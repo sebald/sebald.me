@@ -18,7 +18,7 @@ const focused = (page: Page) =>
     const labelled = active.getAttribute('aria-labelledby');
     const label =
       (labelled && document.getElementById(labelled)?.textContent) ||
-      active.labels?.[0]?.textContent ||
+      (active as HTMLInputElement).labels?.[0]?.textContent ||
       active.textContent;
     return label?.trim() ?? active.tagName;
   });
