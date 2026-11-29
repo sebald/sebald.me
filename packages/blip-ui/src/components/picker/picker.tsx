@@ -74,7 +74,7 @@ interface NotePlace {
 
 /**
  * Where the description box goes, in stage pixels: beside the window the
- * list sits in, reaching a little over its frame, at the row's height;
+ * list sits in, 4 apart (over it, it would cover a row's value), at the row's height;
  * on the right, or on the left where the right has no room. A window
  * that fills the stage has no room on either side: there it goes beside
  * the list itself, inside the window, and is kept on the stage either
@@ -100,42 +100,52 @@ const useNotePlace = (
       return;
     }
     const frame = row.closest<HTMLElement>('[data-slot=window]') ?? row;
-    const origin = root.getBoundingClientRect();
-    const line = row.getBoundingClientRect();
-    const toStage = (n: number) => Math.round(n / scale);
-    // Held upright the window is as wide as the stage: the box goes
-    // under it, as wide as it
-    if (tall) {
-      const box = frame.getBoundingClientRect();
+    const measure = () => {
+      const origin = root.getBoundingClientRect();
+      const line = row.getBoundingClientRect();
+      const toStage = (n: number) => Math.round(n / scale);
+      // Held upright the window is as wide as the stage: the box goes
+      // under it, as wide as it
+      if (tall) {
+        const box = frame.getBoundingClientRect();
+        setPlace({
+          root,
+          left: toStage(box.left - origin.left),
+          top: toStage(box.bottom - origin.top) + NOTE.margin,
+          width: toStage(box.width),
+        });
+        return;
+      }
+      const width = toStage(origin.width);
+      const max = width - NOTE.margin - NOTE.width;
+      const beside = (box: DOMRect, gap: number) => {
+        const onRight = toStage(box.right - origin.left) + gap;
+        const onLeft = toStage(box.left - origin.left) - gap - NOTE.width;
+        return onRight <= max
+          ? onRight
+          : onLeft >= NOTE.margin
+            ? onLeft
+            : undefined;
+      };
       setPlace({
         root,
-        left: toStage(box.left - origin.left),
-        top: toStage(box.bottom - origin.top) + NOTE.margin,
-        width: toStage(box.width),
+        left:
+          beside(frame.getBoundingClientRect(), NOTE.margin) ??
+          (listRef.current &&
+            beside(listRef.current.getBoundingClientRect(), NOTE.margin)) ??
+          max,
+        top: Math.max(NOTE.margin, toStage(line.top - origin.top) - 4),
+        width: NOTE.width,
       });
-      return;
-    }
-    const width = toStage(origin.width);
-    const max = width - NOTE.margin - NOTE.width;
-    const beside = (box: DOMRect, gap: number) => {
-      const onRight = toStage(box.right - origin.left) + gap;
-      const onLeft = toStage(box.left - origin.left) - gap - NOTE.width;
-      return onRight <= max
-        ? onRight
-        : onLeft >= NOTE.margin
-          ? onLeft
-          : undefined;
     };
-    setPlace({
-      root,
-      left:
-        beside(frame.getBoundingClientRect(), NOTE.margin) ??
-        (listRef.current &&
-          beside(listRef.current.getBoundingClientRect(), NOTE.margin)) ??
-        max,
-      top: Math.max(NOTE.margin, toStage(line.top - origin.top) - 4),
-      width: NOTE.width,
-    });
+    measure();
+    // Again when the window or the stage changes size: a font that loads
+    // late widens the window after the first measure, and the box would
+    // sit over its edge
+    const observer = new ResizeObserver(measure);
+    observer.observe(frame);
+    observer.observe(root);
+    return () => observer.disconnect();
   }, [rowRef, listRef, shown, scrollTop, scale, tall]);
   return shown ? place : null;
 };
