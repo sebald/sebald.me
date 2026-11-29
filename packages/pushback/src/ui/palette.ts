@@ -63,9 +63,9 @@ export const PALETTE = {
   textBright: '#d6d1c2',
   /** Headings and names */
   heading: '#f3eedc',
-  /** Prompts, blurbs, hints, the reply shown after a miss */
+  /** Prompts, blurbs, hints, the legend, an idle role label, the reply shown after a miss */
   muted: '#8a92b8',
-  /** The legend, an idle role label */
+  /** What is not read on its own: a legend's dots, a line at rest (3.05:1 on the window) */
   dim: '#5c6488',
 
   // The ghost
