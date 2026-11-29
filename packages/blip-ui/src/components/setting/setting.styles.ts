@@ -18,6 +18,8 @@ export const setting = {
       more: { true: '', false: 'bui-disabled' },
     },
   }),
-  /** As wide as the longest value (`--bui-value-chars`, from `values`; six characters without), centred */
-  value: cva({ base: 'w-[calc(var(--bui-value-chars,6)*1ch)] text-center' }),
+  /** At least as wide as the longest value (`--bui-value-chars`, from `values`; six characters without), centred; one longer widens it, never spills */
+  value: cva({
+    base: 'min-w-[calc(var(--bui-value-chars,6)*1ch)] text-center',
+  }),
 };

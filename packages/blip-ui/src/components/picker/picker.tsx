@@ -694,7 +694,7 @@ export interface PickerSettingProps extends Omit<
   children: ReactNode;
   /** The value shown between the arrows */
   value: ReactNode;
-  /** The values it steps through: the value's box fits the longest, so the arrows stand by it and stay put. Six characters without */
+  /** The values it steps through, `value` one of them as a string: the value's box fits the longest, so the arrows stand by it and stay put. Six characters without */
   values?: readonly string[];
   /** Left or right on it: the value a step that way */
   onStep: (step: 1 | -1) => void;

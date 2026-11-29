@@ -31,14 +31,17 @@ export const Step = ({
 export const valueRoom = (values?: readonly string[]) =>
   values?.length
     ? ({
-        '--bui-value-chars': Math.max(...values.map(value => value.length)),
+        // Characters as the player sees them, an emoji one
+        '--bui-value-chars': Math.max(
+          ...values.map(value => [...value].length),
+        ),
       } as CSSProperties)
     : undefined;
 
 export interface SettingProps {
   /** The value shown between the arrows */
   children: ReactNode;
-  /** The values it steps through: its box fits the longest, so the arrows stay put by the value. Six characters without */
+  /** The values it steps through, the value one of them: its box fits the longest, so the arrows stay put by the value. Six characters without; a longer value widens it */
   values?: readonly string[];
   /** A range at its first value: the left arrow is dim. A choice goes round and leaves it unset */
   first?: boolean;
