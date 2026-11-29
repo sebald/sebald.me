@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import { onAStage } from '../../../.storybook/stage';
 import { InAWindow as InAWindowExample } from './examples/in-a-window';
 import { QuestLog as QuestLogExample } from './examples/quest-log';
 import { SaveSlots as SaveSlotsExample } from './examples/save-slots';
@@ -110,8 +111,10 @@ export const Overview: Story = {
 export const InAWindow: Story = {
   name: 'In a window',
   parameters: { controls: { disable: true } },
-  // Upright the rows are a thumb's height and the note goes under the
-  // window: more rows, the full width
+  // A screen on a whole stage: upright the window spans it and the note
+  // goes under it. At 1x, under any game's scale, its words have no room
+  tags: ['no-vrt-1x'],
+  decorators: onAStage,
   render: () => <InAWindowExample />,
 };
 
@@ -143,6 +146,8 @@ export const TwoMenus: Story = {
 export const QuestLog: Story = {
   name: 'Quest log',
   parameters: { controls: { disable: true } },
+  tags: ['no-vrt-1x'],
+  decorators: onAStage,
   render: () => <QuestLogExample />,
 };
 
@@ -150,6 +155,8 @@ export const QuestLog: Story = {
 export const SaveSlots: Story = {
   name: 'Save slots',
   parameters: { controls: { disable: true } },
+  tags: ['no-vrt-1x'],
+  decorators: onAStage,
   render: () => <SaveSlotsExample />,
 };
 
@@ -157,6 +164,8 @@ export const SaveSlots: Story = {
 export const ShopWares: Story = {
   name: 'Shop wares',
   parameters: { controls: { disable: true } },
+  tags: ['no-vrt-1x'],
+  decorators: onAStage,
   render: () => <ShopWaresExample />,
 };
 
@@ -164,5 +173,7 @@ export const ShopWares: Story = {
 export const ShopColumns: Story = {
   name: 'Shop in columns',
   parameters: { controls: { disable: true } },
+  tags: ['no-vrt-1x'],
+  decorators: onAStage,
   render: () => <ShopColumnsExample />,
 };

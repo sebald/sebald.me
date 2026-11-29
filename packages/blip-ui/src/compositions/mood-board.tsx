@@ -34,7 +34,7 @@ const Group = ({
   children,
 }: {
   caption: ReactNode;
-  /** Its menu shows a note beside it: across both columns, the window and its caption in the left half and the note in the right; on a phone, room under the window, where the note goes */
+  /** Its menu shows a note beside it: across both columns, the window and its caption in the left half and the note in the right; on a phone, the window across the board as a screen has it, and room under it, where the note goes */
   noted?: boolean;
   children: ReactNode;
 }) => (
@@ -46,7 +46,9 @@ const Group = ({
     }
   >
     {noted ? (
-      <div className="tall:pb-[calc(var(--px)*60)]">{children}</div>
+      <div className="tall:pb-[calc(var(--px)*60)] tall:*:w-full">
+        {children}
+      </div>
     ) : (
       children
     )}

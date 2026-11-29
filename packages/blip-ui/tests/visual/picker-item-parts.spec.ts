@@ -19,9 +19,11 @@ const SHOTS = [
     layout: 'wide',
     viewport: { width: 960, height: 600 },
   },
+  // The smallest wide stage a game shows (`MIN_SCALE`): the stories are
+  // screens on a whole stage, which at 1x has no room for their words
   {
-    name: '1x',
-    scale: 1,
+    name: 'MIN_SCALE',
+    scale: 2.25,
     layout: 'wide',
     viewport: { width: 960, height: 600 },
   },
@@ -128,6 +130,11 @@ test('a long name wraps like text: its mark and value on its last line', async (
   page,
 }) => {
   await page.goto(story('shop-wares', 3, 'wide'));
+  // A window narrower than the name (it would grow to fit it otherwise)
+  await page
+    .locator('[data-slot=window]')
+    .first()
+    .evaluate(el => (el.style.width = '22em'));
   const found = await lantern(page, 'A lantern for the long road north');
   expect(found.lines).toBeGreaterThan(1);
   expect(found.mark).toBeLessThan(4);

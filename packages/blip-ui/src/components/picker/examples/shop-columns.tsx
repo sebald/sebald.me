@@ -1,4 +1,5 @@
 import { Actions, Title } from '../../parts/parts';
+import { Screen } from '../../screen/screen';
 import { Tag } from '../../tag/tag';
 import { Legend, Window } from '../../window/window';
 import {
@@ -15,13 +16,14 @@ const noop = () => {};
  * A shop whose wares have two values, the price and how many the player
  * owns: the Picker's `columns` name them over the list, each row's values
  * line up under their names, and a screen reader hears `Tonic Price 25g
- * Owned 3`. A ware out of reach is there, dimmed, with what it is short
+ * Owned 3`. A ware out of reach is there, dimmed, with what it is short.
+ * A screen of its own: put it on a `Stage`
  */
 export function ShopColumns() {
   return (
     // Upright the note goes under the window: room for it below
-    <div className="tall:pb-[9em]">
-      <Window className="w-[24em] tall:w-full">
+    <Screen>
+      <Window>
         <Title>Wares · 30g</Title>
         <Actions>
           <Picker columns={['Item', 'Price', 'Owned']}>
@@ -79,6 +81,6 @@ export function ShopColumns() {
           touch="Tap a ware"
         />
       </Window>
-    </div>
+    </Screen>
   );
 }
