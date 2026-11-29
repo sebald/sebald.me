@@ -1,8 +1,8 @@
 ---
-status: doing # todo | doing | done
+status: done # todo | doing | done
 step: N5 # forms and navigation
 depends: [field, stepper, form-navigation, content-rhythm, patterns]
-pr:
+pr: 273
 ---
 
 # `pattern-form-window`: Pattern: a form window
