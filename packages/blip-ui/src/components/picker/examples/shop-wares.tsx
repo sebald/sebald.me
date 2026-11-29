@@ -20,7 +20,7 @@ export function ShopWares() {
   return (
     // Upright the note goes under the window: room for it below
     <div className="tall:pb-[9em]">
-      <Window>
+      <Window className="tall:w-full">
         <Title>Wares · 30g</Title>
         <Actions>
           <Picker>

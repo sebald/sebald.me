@@ -766,8 +766,9 @@ export interface PickerItemValueProps extends PickerItemPartProps {
 }
 
 /**
- * A value at the row's end, where every value in a window ends: a price,
- * a play time, a count. Figures keep their width as they change
+ * A value at the row's end, where a menu's values end, its rows as wide
+ * as the longest: a price, a play time, a count. Figures keep their width
+ * as they change
  */
 export const PickerItemValue = ({
   variant,

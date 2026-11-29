@@ -21,10 +21,11 @@ export const screen = {
     variants: {
       variant: {
         /**
-         * A column from the top down. Its windows are as wide as what is in
-         * them; held upright, as wide as the stage, for a thumb
+         * A column from the top down. Its windows (and tabs) are as wide as
+         * what is in them; held upright, as wide as the stage, for a thumb
          */
-        default: 'tall:*:data-[slot=window]:w-full',
+        default:
+          'tall:*:data-[slot=window]:w-full tall:*:data-[slot=tabs]:w-full',
         /** One group in the middle, its text centred */
         centered: 'items-center justify-center text-center',
         /**
@@ -35,8 +36,11 @@ export const screen = {
          * in its own room
          */
         split: [
-          'grid grid-cols-[repeat(2,minmax(0,max-content))] grid-rows-[minmax(0,1fr)] items-start justify-start gap-x-section',
-          '*:data-[slot=window]:max-h-full tall:*:data-[slot=window]:w-full',
+          // A third, flexible column takes the room the two leave, so the
+          // title spans the stage and is centred on it, and a longer title
+          // widens no window
+          'grid grid-cols-[repeat(2,minmax(0,max-content))_1fr] grid-rows-[minmax(0,1fr)] not-tall:items-start gap-x-section',
+          '*:data-[slot=window]:max-h-full tall:*:data-[slot=window]:w-full tall:*:data-[slot=tabs]:w-full',
           'has-[>[data-slot=screen-title]]:grid-rows-[auto_minmax(0,1fr)]',
           '*:data-[slot=screen-title]:col-span-full',
           'tall:flex',

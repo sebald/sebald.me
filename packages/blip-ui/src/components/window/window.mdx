@@ -46,10 +46,11 @@ building.
 - **Do** use Tabs for a window with pages, not a Window with tabs put on
   it.
 - **Don't** nest windows. A description box sits beside its window, not in it.
-- **Don't** give a window a width of your own: it is as wide as its
-  longest row (its legend too), so a value sits by its name. A screen
-  that wants it wider says so for every window (a `Dialog`'s size, a
-  `Screen` held upright).
+- **Don't** give a window a width of your own on the wide stage: it is
+  as wide as its longest row (its legend too), so a value sits by its
+  name. Held upright it spans the stage, for a thumb: a `Screen` and a
+  `Dialog` do that for their windows, and a window placed by hand
+  takes `tall:w-full`.
 - **A window fits its screen by itself.** In a `Screen` it is never
   taller than the stage: its list gives up the room and scrolls, the rest
   keeps its size (`Screen`, a list longer than the stage).

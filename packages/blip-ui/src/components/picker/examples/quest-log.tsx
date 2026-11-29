@@ -14,7 +14,7 @@ export function QuestLog() {
   return (
     // Upright the note goes under the window: room for it below
     <div className="tall:pb-[9em]">
-      <Window>
+      <Window className="tall:w-full">
         <Title>Quests</Title>
         <Actions>
           <Picker>

@@ -35,6 +35,8 @@ test('side by side on the wide stage', async ({ page }) => {
   // Each as tall as its rows: Sell, with fewer, ends higher
   expect(sell!.bottom).toBeLessThan(buy!.bottom);
   expect(sell!.left).toBeGreaterThan(buy!.right);
+  // Each as wide as its rows, together less than the stage
+  expect(sell!.right).toBeLessThan(960 / 2);
   expect(await escapes(page)).toEqual([]);
   expect(await cursorRoom(page)).toEqual([]);
 });
