@@ -22,10 +22,13 @@ export const screen = {
       variant: {
         /**
          * A column from the top down. Its windows (and tabs) are as wide as
-         * what is in them; held upright, as wide as the stage, for a thumb
+         * what is in them and centred under the title, which is centred on
+         * the stage; held upright, as wide as the stage, for a thumb
          */
-        default:
+        default: [
+          '*:data-[slot=window]:self-center *:data-[slot=tabs]:self-center',
           'tall:*:data-[slot=window]:w-full tall:*:data-[slot=tabs]:w-full',
+        ],
         /** One group in the middle, its text centred */
         centered: 'items-center justify-center text-center',
         /**
