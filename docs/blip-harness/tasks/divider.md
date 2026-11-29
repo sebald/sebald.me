@@ -1,5 +1,5 @@
 ---
-status: todo # todo | doing | done
+status: done # todo | doing | done
 step: D+ # common component: accept, change or cut
 depends: [rule-format, manifest-props, examples-and-patterns]
 pr:
@@ -47,3 +47,5 @@ dividers. Take a new baseline once it ships.
 Filled in while the task is worked on: what changed, decisions, numbers.
 
 **2026-11-22.** Part of the forms and navigation work (step N1 in the [README](README.md#forms-and-navigation)): the form and options patterns group rows with it.
+
+**Cut** (2026-11-29, by the user). No `Divider`: groups in a window are told apart by their order and the spacing between rows, and a window that needs two headed groups holds two things, so it is two steps. `pattern-form-window` ships without it.

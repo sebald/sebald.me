@@ -1,5 +1,5 @@
 ---
-status: todo # todo | doing | done
+status: doing # todo | doing | done
 step: N5 # forms and navigation
 depends: [field, stepper, form-navigation, content-rhythm, divider, patterns]
 pr:
@@ -31,3 +31,5 @@ pr:
 Filled in while the task is worked on: what changed, decisions, numbers.
 
 Decided 2026-11-22, after the design review of `TextField` (#215) and the research in [`research/forms-and-navigation.md`](../research/forms-and-navigation.md).
+
+- 2026-11-29: `divider` cut by the user, so groups are told apart by order and spacing. The example is a `Screen` with a `ScreenTitle` and one window: Name (`maxLength` 12), Class, Difficulty, Hints, Start and Back. Checked by looking at 3x, 2.25 (`MIN_SCALE`) and the phone; at 1x a whole screen has no room (`no-vrt-1x`, as every screen story). Keys in `tests/visual/form-window.spec.ts`. VoiceOver for `list-position` checked by the user the same day.
