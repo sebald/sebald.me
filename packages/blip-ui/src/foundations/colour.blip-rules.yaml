@@ -12,3 +12,7 @@ rules:
     text: Never let yellow carry a meaning alone; the cursor is a shape and the call is in words.
     source: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html
     markers: [review]
+  - id: A-COLOUR-2
+    text: Write every word the player reads, a legend's too, in --bui-muted or brighter (4.5:1 on a window); keep --bui-dim for what is not read on its own, a separator, a line at rest, a disabled part.
+    source: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
+    markers: [review]

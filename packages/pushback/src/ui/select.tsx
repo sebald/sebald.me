@@ -110,7 +110,8 @@ const styles = {
   role: cva({
     base: 'absolute text-center text-[0.75em] font-semibold',
     variants: {
-      active: { true: 'text-(--pb-heading)', false: 'text-(--pb-dim)' },
+      // An idle role's name is still read: muted, over 4.5:1, not dim
+      active: { true: 'text-(--pb-heading)', false: 'text-(--pb-muted)' },
     },
   }),
 };

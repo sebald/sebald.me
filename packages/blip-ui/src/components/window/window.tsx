@@ -115,7 +115,7 @@ const Hints = ({ keys, touch }: Omit<LegendProps, 'className'>) => {
     <>
       {keys.map(([key, does], i) => (
         <span key={key}>
-          {i > 0 && ' · '}
+          {i > 0 && <span className={styles.separator()}> · </span>}
           <span className={styles.key()}>{key}</span> {does}
         </span>
       ))}
