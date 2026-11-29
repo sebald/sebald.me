@@ -134,6 +134,10 @@ export const TextInput = ({
       data-slot="text-input"
       value={text}
       maxLength={maxLength}
+      // Its width is the styles' (`--tf-chars`), not the browser's; not a
+      // prop, so nothing overrides it (`size` has no meaning to a screen
+      // reader)
+      size={1}
       // The phone's keyboard shows its own "done" for Enter
       enterKeyHint="done"
       className={styles.input({ className })}

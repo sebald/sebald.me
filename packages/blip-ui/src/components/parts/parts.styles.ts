@@ -39,14 +39,17 @@ export const parts = {
    * them over by subgrid): the labels, as wide as the longest; the
    * controls right after them, 4 stage pixels on; what is left at the end
    * of a line (a field's count). So a value sits by its name and the
-   * window is as wide as its rows. Not on a tall stage, where there is no
+   * window is as wide as its rows. On a wide stage it is as wide as its
+   * rows too, not as the window (a legend can make that wider): a text
+   * field's line, which fills its cell, ends where the rows need it to,
+   * its count under that end. Not on a tall stage, where there is no
    * room for a column: a field's label goes above it. Its children are
    * rows, 4 stage pixels apart: the one gap every screen would otherwise
    * spell for itself
    */
   content: cva({
     base: [
-      'm-0 grid gap-regular not-tall:grid-cols-[max-content_minmax(0,1fr)_max-content]',
+      'm-0 grid gap-regular not-tall:grid-cols-[max-content_minmax(0,1fr)_max-content] not-tall:self-start',
       ...rows,
     ],
   }),
