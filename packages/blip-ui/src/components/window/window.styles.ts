@@ -22,7 +22,14 @@ export const window = {
       '*:data-[slot=legend]:mt-auto *:data-[slot=legend]:pt-regular *:data-[slot=legend]:text-right',
     ],
   }),
-  /** The legend's own look; where it sits is its parent's (a window's body, the stage) */
-  legend: cva({ base: 'text-[0.75em] text-(--bui-dim)' }),
-  key: cva({ base: 'text-(--bui-muted)' }),
+  /**
+   * The legend's own look; where it sits is its parent's (a window's
+   * body, the stage). Words the player reads, so muted, 5.78:1 on the
+   * window (dim, 3.05:1, is under the 4.5:1 small text needs); each key
+   * brighter, so the keys stand out; the dots between them, which are
+   * not read, dim
+   */
+  legend: cva({ base: 'text-[0.75em] text-(--bui-muted)' }),
+  key: cva({ base: 'text-(--bui-text)' }),
+  separator: cva({ base: 'text-(--bui-dim)' }),
 };
