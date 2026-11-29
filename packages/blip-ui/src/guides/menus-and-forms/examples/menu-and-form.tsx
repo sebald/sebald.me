@@ -22,9 +22,9 @@ const noop = () => {};
  * a setting stepped by Left and Right, Back last. The form is a Form of
  * fields: a name to type, a stepper for a choice, Save and Back as
  * buttons. Each window is as short as that, so held upright both fit the
- * stage and the menu shows every row. No key code of the game's own: the Picker and
- * the Form move by Up and Down, change by Left and Right, and share the
- * arrows by the one the player last pointed at or tapped
+ * stage and the menu shows every row. No key code of the game's own: the
+ * Picker and the Form move by Up and Down, change by Left and Right, and
+ * share the arrows by the one the player last pointed at or tapped
  */
 export function MenuAndForm() {
   const [sound, setSound] = useState(true);
