@@ -1,5 +1,5 @@
 ---
-status: doing # todo | doing | done
+status: done # todo | doing | done
 step: N4 # forms and navigation
 depends: [window-layout, menus-and-forms-guide]
 pr: 268
