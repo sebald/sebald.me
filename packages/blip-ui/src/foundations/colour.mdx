@@ -47,6 +47,15 @@ What is not:
   palette, and the player's own pieces in it (a meter of their side, a
   timer's face, a bitmap "WIN") are art, not a sign
 
+## Text the player reads
+
+Every word the player reads, a legend's included, is `--bui-muted` or
+brighter: 5.78:1 on a window, over the 4.5:1 small text needs (WCAG 1.4.3,
+Xbox guideline 102). `--bui-dim` (3.05:1) is for what is not read on its
+own: the dots between a legend's keys, a text field's underline at rest, a
+stepper's arrows at rest, and a disabled part (`bui-disabled`), which
+WCAG exempts.
+
 ## Do and don't
 
 - **Do** keep one yellow sign per screen that asks for the player: the
