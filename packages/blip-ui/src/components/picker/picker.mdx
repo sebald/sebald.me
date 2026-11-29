@@ -18,7 +18,12 @@ and its window's title is its name:
   <Title>Options</Title>
   <Actions>
     <Picker>
-      <PickerSetting id="mode" value="Normal" onStep={step}>
+      <PickerSetting
+        id="mode"
+        value="Normal"
+        values={['Easy', 'Normal', 'Hard']}
+        onStep={step}
+      >
         Mode
       </PickerSetting>
       <PickerItem id="hard" disabled note="Beat the Stakeholder first." onSelect={…}>

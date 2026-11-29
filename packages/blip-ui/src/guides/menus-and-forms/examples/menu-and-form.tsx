@@ -39,6 +39,7 @@ export function MenuAndForm() {
             <PickerSetting
               id="sound"
               value={sound ? 'On' : 'Off'}
+              values={['Off', 'On']}
               onStep={() => setSound(!sound)}
             >
               Sound

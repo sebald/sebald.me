@@ -92,6 +92,7 @@ export function MoodBoard() {
               <PickerSetting
                 id="mode"
                 value="Normal"
+                values={['Easy', 'Normal', 'Hard']}
                 note="Ghosts help you; nothing rushes you."
                 onStep={noop}
               >

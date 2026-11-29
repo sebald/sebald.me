@@ -1133,6 +1133,7 @@ export const DuelScreen = ({
               <PickerSetting
                 id="sound"
                 value={sound.music || sound.effects ? 'On' : 'Off'}
+                values={['Off', 'On']}
                 onSelect={toggleSound}
                 onStep={toggleSound}
               >
