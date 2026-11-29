@@ -21,7 +21,7 @@ rules:
     text: Give a Window, its Actions or its Picker no height, max-height or overflow of your own to fit a screen; in a Screen the list takes the room that is left and scrolls.
     markers: [review]
   - id: C-WINDOW-4
-    text: Give a Window no width of your own; it is as wide as what is in it. Put it in a Screen or a Dialog, which widen it to the stage held upright.
+    text: Give a Window in a Screen or a Dialog no width of your own; it is as wide as what is in it, and they widen it to the stage held upright. Only a panel the game places on the stage by hand (a duel's window, a HUD) is sized by the game's own layout.
     markers: [review]
 when-not:
   - text: A window with pages is Tabs, not a Window with tabs put on it.

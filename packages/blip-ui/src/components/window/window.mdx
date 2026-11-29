@@ -46,10 +46,12 @@ building.
 - **Do** use Tabs for a window with pages, not a Window with tabs put on
   it.
 - **Don't** nest windows. A description box sits beside its window, not in it.
-- **Don't** give a window a width of your own: it is as wide as its
-  longest row (its legend too), so a value sits by its name. Put it in a
-  `Screen` or a `Dialog`: held upright they widen it to the stage, for a
-  thumb.
+- **Don't** give a window in a `Screen` or a `Dialog` a width of your
+  own: it is as wide as its longest row (its legend too), so a value sits
+  by its name, and held upright they widen it to the stage, for a thumb.
+  A menu, a form or a list belongs in one of them. Only a panel the game
+  places on the stage by hand, a duel's window or a HUD, is sized by the
+  game's own layout, as it is positioned.
 - **A window fits its screen by itself.** In a `Screen` it is never
   taller than the stage: its list gives up the room and scrolls, the rest
   keeps its size (`Screen`, a list longer than the stage).
