@@ -1,4 +1,5 @@
 import { Actions, Title } from '../../parts/parts';
+import { Screen } from '../../screen/screen';
 import { Tag } from '../../tag/tag';
 import { Legend, Window } from '../../window/window';
 import { Picker, PickerGroup, PickerItem, PickerItemDetail } from '../picker';
@@ -8,13 +9,14 @@ const noop = () => {};
 /**
  * A quest log: each quest its name, who gave it and, while it is open,
  * what to do next, a line each; the done ones after, kept apart and
- * marked. Choosing one shows its whole description, a note
+ * marked. Choosing one shows its whole description, a note. A screen of
+ * its own: put it on a `Stage`
  */
 export function QuestLog() {
   return (
     // Upright the note goes under the window: room for it below
-    <div className="tall:pb-[9em]">
-      <Window className="tall:w-full">
+    <Screen>
+      <Window>
         <Title>Quests</Title>
         <Actions>
           <Picker>
@@ -65,6 +67,6 @@ export function QuestLog() {
           touch="Tap a quest to read it"
         />
       </Window>
-    </div>
+    </Screen>
   );
 }

@@ -1,4 +1,5 @@
 import { Actions, Title } from '../../parts/parts';
+import { Screen } from '../../screen/screen';
 import { Legend, Window } from '../../window/window';
 import {
   Picker,
@@ -13,13 +14,14 @@ const noop = () => {};
 /**
  * Save slots to load from: each its place, the play time at the end, and
  * who leads the party and when it was saved under them. An empty slot is
- * there, dimmed, and says why it can't be loaded
+ * there, dimmed, and says why it can't be loaded. A screen of its own:
+ * put it on a `Stage`
  */
 export function SaveSlots() {
   return (
     // Upright the note goes under the window: room for it below
-    <div className="tall:pb-[9em]">
-      <Window className="tall:w-full">
+    <Screen>
+      <Window>
         <Title>Load</Title>
         <Actions>
           <Picker>
@@ -56,6 +58,6 @@ export function SaveSlots() {
           touch="Tap a slot"
         />
       </Window>
-    </div>
+    </Screen>
   );
 }

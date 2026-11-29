@@ -19,9 +19,11 @@ const SHOTS = [
     layout: 'wide',
     viewport: { width: 960, height: 600 },
   },
+  // The smallest wide stage a game shows (`MIN_SCALE`): the stories are
+  // screens on a whole stage, which at 1x has no room for their words
   {
-    name: '1x',
-    scale: 1,
+    name: 'MIN_SCALE',
+    scale: 2.25,
     layout: 'wide',
     viewport: { width: 960, height: 600 },
   },
