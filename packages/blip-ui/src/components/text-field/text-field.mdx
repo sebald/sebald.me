@@ -40,10 +40,12 @@ Which control a form uses for which job, and its keys: [Menus and forms](?path=/
 2. **The field**, the `TextInput`, on the window's own ground, with
    one underline as its only edge, one stage pixel: `--bui-dim` at rest,
    `--bui-primary` with the focus, `--bui-danger` when invalid; it never
-   grows. As wide as its `maxLength` and a caret (15 characters without
-   one), so the line ends where the name can, and the window hugs it; on
-   a tall stage, the row's width. A line of text with four stage pixels above and below (the
-   `field` inset, 44 CSS pixels at 3x, a thumb's height); none at the
+   grows. At least as wide as its `maxLength` and a caret (15
+   characters without one), the characters left included, which is all
+   it asks of a window's width; it fills the control's cell, so the
+   characters left end right under the end of its line. On a tall stage,
+   the row's width. A line of text with four stage pixels above and
+   below (the `field` inset, 44 CSS pixels at 3x, a thumb's height); none at the
    sides, so the text, its line and the words under it start on one
    edge
 3. **Description** and **error**, the `Field`'s, under the field: what to
