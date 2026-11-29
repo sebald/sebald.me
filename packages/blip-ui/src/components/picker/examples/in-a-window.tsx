@@ -20,6 +20,7 @@ export function InAWindow() {
             <PickerSetting
               id="mode"
               value="Easy"
+              values={['Easy', 'Normal', 'Hard']}
               note="A ghost helps you and nothing rushes you."
               onStep={noop}
             >

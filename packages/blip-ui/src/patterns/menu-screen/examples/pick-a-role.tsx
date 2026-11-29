@@ -36,7 +36,12 @@ export function PickARole() {
               <PickerItem id="start" variant="accent" onSelect={noop}>
                 Start the run
               </PickerItem>
-              <PickerSetting id="music" value="On" onStep={noop}>
+              <PickerSetting
+                id="music"
+                value="On"
+                values={['Off', 'On']}
+                onStep={noop}
+              >
                 Music
               </PickerSetting>
               <PickerItem

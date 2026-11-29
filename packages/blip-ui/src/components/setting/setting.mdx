@@ -17,9 +17,9 @@ The same look in both, so a choice reads alike wherever it is.
 ## Anatomy
 
 1. **Left step**, a pixel triangle, dim only at a range's first value
-2. **Value**, centred in six characters so the arrows stay put, a
-   `regular` gap (4 stage pixels) from each arrow, so even a six-letter
-   value stands clear of them
+2. **Value**, centred in the room of the longest of its `values` (six
+   characters without them), so the arrows stand by it and stay put as it
+   steps, a `regular` gap (4 stage pixels) from each arrow
 3. **Right step**, dim only at a range's last value
 
 <Canvas of={SettingStories.Overview} />
@@ -28,6 +28,9 @@ The same look in both, so a choice reads alike wherever it is.
 
 - **Do** use `PickerSetting` in a Picker: it draws the Setting and takes
   the keys.
+- **Do** give it its `values` (`['Off', 'On']`), as a `Stepper` has them:
+  the value's box fits the longest, so "On" sits by its name, not in a box
+  of six characters.
 - **Do** use `Stepper` in a form: it draws the same arrows, takes the
   focus and the keys, and sends its value with the form.
 - **Do** show every setting this way, even one of two values (On and
