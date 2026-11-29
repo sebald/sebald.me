@@ -19,9 +19,10 @@ const noop = () => {};
 
 /**
  * One menu window and one form window on a screen. The menu is a Picker:
- * a row to go somewhere, a setting stepped by Left and Right, Back last.
- * The form is a Form of fields: a name to type, a stepper for each choice,
- * Save and Back as buttons. No key code of the game's own: the Picker and
+ * a setting stepped by Left and Right, Back last. The form is a Form of
+ * fields: a name to type, a stepper for a choice, Save and Back as
+ * buttons. Each window is as short as that, so held upright both fit the
+ * stage and the menu shows every row. No key code of the game's own: the Picker and
  * the Form move by Up and Down, change by Left and Right, and share the
  * arrows by the one the player last pointed at or tapped
  */
@@ -35,9 +36,6 @@ export function MenuAndForm() {
         <Title>Camp</Title>
         <Actions>
           <Picker>
-            <PickerItem id="rest" onSelect={noop}>
-              Rest
-            </PickerItem>
             <PickerSetting
               id="sound"
               value={sound ? 'On' : 'Off'}
@@ -70,9 +68,6 @@ export function MenuAndForm() {
             </TextField>
             <Stepper name="class" values={['Scout', 'Smith', 'Sage']}>
               Class
-            </Stepper>
-            <Stepper name="hints" values={['Off', 'On']} defaultValue="On">
-              Hints
             </Stepper>
             <Actions>
               <Button type="submit">Save</Button>
