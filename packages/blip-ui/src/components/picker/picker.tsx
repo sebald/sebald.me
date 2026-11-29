@@ -58,8 +58,12 @@ export const ScrollRail = ({
   </div>
 );
 
-/** The description box: its width, how far it reaches over the menu's window, the stage's margin */
-const NOTE = { width: 72, overlap: 6, margin: 4 } as const;
+/**
+ * The description box: its width, and the stage's margin, which is also
+ * its gap to the menu's window (over the window it would cover a row's
+ * value at its end)
+ */
+const NOTE = { width: 72, margin: 4 } as const;
 
 interface NotePlace {
   root: HTMLElement;
@@ -113,9 +117,9 @@ const useNotePlace = (
     }
     const width = toStage(origin.width);
     const max = width - NOTE.margin - NOTE.width;
-    const beside = (box: DOMRect, overlap: number) => {
-      const onRight = toStage(box.right - origin.left) - overlap;
-      const onLeft = toStage(box.left - origin.left) + overlap - NOTE.width;
+    const beside = (box: DOMRect, gap: number) => {
+      const onRight = toStage(box.right - origin.left) + gap;
+      const onLeft = toStage(box.left - origin.left) - gap - NOTE.width;
       return onRight <= max
         ? onRight
         : onLeft >= NOTE.margin
@@ -125,9 +129,9 @@ const useNotePlace = (
     setPlace({
       root,
       left:
-        beside(frame.getBoundingClientRect(), NOTE.overlap) ??
+        beside(frame.getBoundingClientRect(), NOTE.margin) ??
         (listRef.current &&
-          beside(listRef.current.getBoundingClientRect(), -NOTE.margin)) ??
+          beside(listRef.current.getBoundingClientRect(), NOTE.margin)) ??
         max,
       top: Math.max(NOTE.margin, toStage(line.top - origin.top) - 4),
       width: NOTE.width,

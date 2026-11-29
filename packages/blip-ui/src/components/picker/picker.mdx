@@ -200,7 +200,8 @@ focused has them. Each is named by its own window's title.
 ## The description box
 
 The note is rendered into the closest `[data-stage]` (what `Pixels`
-sets), so no window can cut it off. It goes beside the list's window, on
+sets), so no window can cut it off. It goes beside the list's window, 4
+stage pixels from it and never over it (it would cover a row's value), on
 the right or on the left where the right has no room. The stage's width
 is measured. On the tall
 layout it goes under the window, as wide as it.
