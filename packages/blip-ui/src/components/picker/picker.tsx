@@ -694,6 +694,8 @@ export interface PickerSettingProps extends Omit<
   children: ReactNode;
   /** The value shown between the arrows */
   value: ReactNode;
+  /** The values it steps through: the value's box fits the longest, so the arrows stand by it and stay put. Six characters without */
+  values?: readonly string[];
   /** Left or right on it: the value a step that way */
   onStep: (step: 1 | -1) => void;
   /** Enter or a tap; a step to the right by default, so it goes round */
@@ -712,6 +714,7 @@ export interface PickerSettingProps extends Omit<
 export const PickerSetting = ({
   children,
   value,
+  values,
   onStep,
   onSelect = () => onStep(1),
   first,
@@ -721,7 +724,7 @@ export const PickerSetting = ({
   <Row {...props} onSelect={onSelect} onStep={onStep}>
     <span className={styles.setting()}>
       {children}
-      <Setting first={first} last={last}>
+      <Setting values={values} first={first} last={last}>
         {value}
       </Setting>
     </span>

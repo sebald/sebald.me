@@ -35,6 +35,7 @@ export function Options(props: Partial<ComponentProps<typeof Dialog>>) {
             <PickerSetting
               id="music"
               value={music ? 'On' : 'Off'}
+              values={['Off', 'On']}
               onStep={() => setMusic(!music)}
             >
               Music

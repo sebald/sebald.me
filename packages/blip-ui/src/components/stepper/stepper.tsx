@@ -22,7 +22,7 @@ import {
   FieldError,
   FieldLabel,
 } from '../field/field';
-import { Step } from '../setting/setting';
+import { Step, valueRoom } from '../setting/setting';
 import { isToggle, stepTo } from './stepper.keys';
 import { stepper as styles } from './stepper.styles';
 
@@ -146,7 +146,9 @@ export const StepperControl = ({
       onClick={forward}
     >
       <Step points="left" className={styles.step()} />
-      <span className={styles.value()}>{values[at]}</span>
+      <span className={styles.value()} style={valueRoom(values)}>
+        {values[at]}
+      </span>
       <Step className={styles.step()} />
       {name !== undefined && (
         <input type="hidden" name={name} value={values[at] ?? ''} />

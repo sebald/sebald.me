@@ -3,8 +3,8 @@ import type { StepProps } from './setting';
 
 export const setting = {
   root: cva({
-    // The arrows a gap from the value, so even a value of six characters
-    // stands clear of them; the same in a menu and in a form
+    // The arrows a gap from the value, so even its longest stands clear
+    // of them; the same in a menu and in a form
     base: 'ml-auto flex items-center gap-regular',
   }),
   /** Left or right of the value: a pixel triangle, dim at the end it cannot go past */
@@ -18,5 +18,6 @@ export const setting = {
       more: { true: '', false: 'bui-disabled' },
     },
   }),
-  value: cva({ base: 'w-[6ch] text-center' }),
+  /** As wide as the longest value (`--bui-value-chars`, from `values`; six characters without), centred */
+  value: cva({ base: 'w-[calc(var(--bui-value-chars,6)*1ch)] text-center' }),
 };
