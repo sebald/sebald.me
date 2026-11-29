@@ -1,7 +1,7 @@
 ---
 status: todo # todo | doing | done
 step: N5 # forms and navigation
-depends: [stepper, form-navigation, divider, window-layout, pattern-form-window]
+depends: [stepper, form-navigation, window-layout, pattern-form-window]
 pr:
 ---
 
@@ -9,7 +9,7 @@ pr:
 
 **Problem.** An options screen is the commonest form in a game and the one where the mocks and Pushback's own `options.tsx` differ most: On and Off as a switch here, a `PickerSetting` there, a volume as two Buttons around a `Setting`.
 
-**Outcome.** A pattern named for what it is: a form window of `Field`s holding steppers (On and Off included), a `Divider` between groups (sound, display), and Back as a `Button`; side by side with a second window (for example a key legend or a preview) on the wide stage. At the minimum desktop scale (2.25x) only about three rows fit; the pattern says what to do with more (a second page or a scrolling `Content`) and shows it.
+**Outcome.** A pattern named for what it is: a form window of `Field`s holding steppers (On and Off included), groups (sound, display) told apart by order and spacing (`divider` was cut), and Back as a `Button`; side by side with a second window (for example a key legend or a preview) on the wide stage. At the minimum desktop scale (2.25x) only about three rows fit; the pattern says what to do with more (a second page or a scrolling `Content`) and shows it.
 
 **Included.** The pattern page, example, rules, tests of the keys, a check against Pushback's options screen, which is moved over if it fits.
 
@@ -24,7 +24,7 @@ pr:
 - Design review by the user before it is merged, because it is the reference an agent will copy
 - `pnpm test`, `pnpm typecheck`, `pnpm vrt:blip-ui` in Docker (asked first), a changeset, and a fresh-context review in the pull request
 
-**Depends on.** [`stepper`](stepper.md), [`form-navigation`](form-navigation.md), [`divider`](divider.md), [`window-layout`](window-layout.md), [`pattern-form-window`](pattern-form-window.md).
+**Depends on.** [`stepper`](stepper.md), [`form-navigation`](form-navigation.md), [`window-layout`](window-layout.md), [`pattern-form-window`](pattern-form-window.md).
 
 ## Notes
 

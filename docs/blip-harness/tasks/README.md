@@ -66,7 +66,7 @@ so a new baseline is taken on the tarball that ships them:
 | [`text-field`](text-field.md)     | A one-line text input (naming a hero or a save)    | D+                                   |
 | [`switch`](switch.md)             | On and off; first decides `Setting` variant or not | D+                                   |
 | [`portrait`](portrait.md)         | A framed face for dialogue and the party           | D+                                   |
-| [`divider`](divider.md)           | A rule between groups, with an optional label      | D+                                   |
+| [`divider`](divider.md)           | A rule between groups (cut by the user)            | D+                                   |
 | [`notification`](notification.md) | A message that comes and goes                      | after L: gap drafts fire on it first |
 | [`empty-state`](empty-state.md)   | What a window shows instead of an empty list       | after L: gap drafts fire on it first |
 
