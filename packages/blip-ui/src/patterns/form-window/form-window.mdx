@@ -24,8 +24,8 @@ How menus and forms differ, and the keys of each: [Menus and forms](?path=/docs/
 - Not for a list to choose from, which is a menu (`blip docs picker`); not
   for a list and the values of one of its items, which is a menu and then
   this window, one step after the other (pick, then edit).
-- Not for one question that interrupts a screen: a `Dialog` (`blip docs
-dialog`) or a `Confirm` (`blip docs confirm`).
+- Not for one question that interrupts a screen: a `Dialog` or a
+  `Confirm` (`blip docs dialog`, `blip docs confirm`).
 
 ## Parts
 
@@ -43,9 +43,13 @@ dialog`) or a `Confirm` (`blip docs confirm`).
 
 - <Rule id="C-FORM-1" />
 - <Rule id="C-FORM-2" />
+- <Rule id="C-FIELD-1" />
+- <Rule id="C-TEXT-FIELD-1" />
 - <Rule id="C-STEPPER-1" />
+- <Rule id="C-STEPPER-2" />
 - <Rule id="C-BUTTON-1" />
 - <Rule id="C-BUTTON-2" />
+- <Rule id="C-SCREEN-3" />
 
 ## Layout
 
@@ -65,14 +69,15 @@ are a second step or a `Dialog`.
 
 ## Keys
 
-| Key         | On a field                         | On a stepper                            | On a button          |
-| ----------- | ---------------------------------- | --------------------------------------- | -------------------- |
-| Up, Down    | the row above, below               | the row above, below; round at the ends | the row above, below |
-| Left, Right | the caret                          | steps the value                         | the next button      |
-| Enter       | sends the form                     | steps it on                             | presses it           |
-| Esc         | lets go of the field               | Back                                    | Back                 |
-| Tab         | the next control, in reading order | the same                                | the same             |
+| Key         | On a field                                 | On a stepper                            | On a button          |
+| ----------- | ------------------------------------------ | --------------------------------------- | -------------------- |
+| Up, Down    | the row above, below                       | the row above, below; round at the ends | the row above, below |
+| Left, Right | the caret                                  | steps the value                         | the next button      |
+| Enter       | sends the form                             | steps it on                             | presses it           |
+| Esc         | lets go of the field; the next Esc is Back | Back                                    | Back                 |
+| Tab         | the next control, in reading order         | the same                                | the same             |
 
 - <Rule id="C-FORM-4" />
+- <Rule id="C-TEXT-FIELD-3" />
 
 <Rules for="form-window" />

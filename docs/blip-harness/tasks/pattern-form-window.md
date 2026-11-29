@@ -1,7 +1,7 @@
 ---
 status: doing # todo | doing | done
 step: N5 # forms and navigation
-depends: [field, stepper, form-navigation, content-rhythm, divider, patterns]
+depends: [field, stepper, form-navigation, content-rhythm, patterns]
 pr:
 ---
 
@@ -9,7 +9,7 @@ pr:
 
 **Problem.** An agent that builds a screen with a text field and a few choices has no reference for how they sit together: the review mocks needed a Switch, a field, a stepper and a Back all in one window, and each combination was hand-made.
 
-**Outcome.** A pattern named for what it is, a form window: a `Window` whose `Content` holds `Field` rows (a text field, steppers), a `Divider` between groups where it helps, and `Actions` with the primary `Button` and Back. Mocked first as a hero's name and options before a run; the example in the kit is named for the pattern, not for that screen. One primary action per window; the legend says what the keys do.
+**Outcome.** A pattern named for what it is, a form window: a `Window` whose `Content` holds `Field` rows (a text field, steppers), groups told apart by order and spacing (`divider` was cut), and `Actions` with the primary `Button` and Back. Mocked first as a hero's name and options before a run; the example in the kit is named for the pattern, not for that screen. One primary action per window; the legend says what the keys do.
 
 **Included.** The pattern page, example, rules, the tests of its keyboard model, the legend.
 
@@ -24,7 +24,7 @@ pr:
 - Design review by the user before it is merged, because it is the reference an agent will copy
 - `pnpm test`, `pnpm typecheck`, `pnpm vrt:blip-ui` in Docker (asked first), a changeset, and a fresh-context review in the pull request
 
-**Depends on.** [`field`](field.md), [`stepper`](stepper.md), [`form-navigation`](form-navigation.md), [`content-rhythm`](content-rhythm.md), [`divider`](divider.md), [`patterns`](patterns.md).
+**Depends on.** [`field`](field.md), [`stepper`](stepper.md), [`form-navigation`](form-navigation.md), [`content-rhythm`](content-rhythm.md), [`patterns`](patterns.md).
 
 ## Notes
 

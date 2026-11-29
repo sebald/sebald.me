@@ -1,7 +1,7 @@
 page: form-window
 rules:
   - id: P-FORM-WINDOW-1
-    text: Give a form window one main action, a Button type="submit" named for what it does (Start, Save), with Back as the secondary Button beside it; never two main buttons, OK or Submit.
+    text: Give a form window one main action, its submit Button named for what it does (Start, Save); never two main buttons, OK or Submit.
     markers: [review]
   - id: P-FORM-WINDOW-2
     text: Make a form window fit the stage on a phone held upright; it has no scroll of its own, so a form with more rows than fit is two steps or a Dialog.

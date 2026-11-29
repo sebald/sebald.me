@@ -31,7 +31,7 @@ export function FormWindow() {
           <Form
             onSubmit={data =>
               setStarted(
-                `${String(data.get('name')) || 'Rowan'} sets out, ${String(data.get('difficulty')).toLowerCase()}.`,
+                `${String(data.get('name')) || 'Rowan'} the ${String(data.get('class'))} sets out, ${String(data.get('difficulty')).toLowerCase()}.`,
               )
             }
           >

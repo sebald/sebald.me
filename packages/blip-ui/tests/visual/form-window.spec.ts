@@ -80,6 +80,35 @@ test.describe('the form window pattern', () => {
     expect(await focused(page)).toBe('Class');
   });
 
+  test('Enter steps a choice on, and Right wraps past the last value', async ({
+    page,
+  }) => {
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    expect(await focused(page)).toBe('Class');
+    await page.keyboard.press('Enter');
+    expect(await value(page, 'class')).toBe('Smith');
+    await page.keyboard.press('ArrowRight');
+    expect(await value(page, 'class')).toBe('Sage');
+    await page.keyboard.press('ArrowRight');
+    expect(await value(page, 'class')).toBe('Scout');
+  });
+
+  test('Esc on a choice is Back', async ({ page }) => {
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('Enter');
+    await expect(
+      page.getByText('Rowan the Scout sets out, normal.'),
+    ).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    expect(await focused(page)).toBe('Class');
+    await page.keyboard.press('Escape');
+    await expect(
+      page.getByText('Rowan the Scout sets out, normal.'),
+    ).toBeHidden();
+  });
+
   test('Left and Right move along the buttons, round at the ends', async ({
     page,
   }) => {
@@ -103,20 +132,28 @@ test.describe('the form window pattern', () => {
     await page.keyboard.press('ArrowUp');
     expect(await focused(page)).toBe('Name');
     await page.keyboard.press('Enter');
-    await expect(page.getByText('Mira sets out, hard.')).toBeVisible();
+    await expect(
+      page.getByText('Mira the Scout sets out, hard.'),
+    ).toBeVisible();
   });
 
   test('Esc lets go of the name, then is Back', async ({ page }) => {
     await page.keyboard.press('ArrowUp');
     await page.keyboard.press('Enter');
-    await expect(page.getByText('Rowan sets out, normal.')).toBeVisible();
+    await expect(
+      page.getByText('Rowan the Scout sets out, normal.'),
+    ).toBeVisible();
     await page.keyboard.press('ArrowDown');
     expect(await focused(page)).toBe('Name');
     await page.keyboard.press('Escape');
     expect(await focused(page)).toBe('nothing');
-    await expect(page.getByText('Rowan sets out, normal.')).toBeVisible();
+    await expect(
+      page.getByText('Rowan the Scout sets out, normal.'),
+    ).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.getByText('Rowan sets out, normal.')).toBeHidden();
+    await expect(
+      page.getByText('Rowan the Scout sets out, normal.'),
+    ).toBeHidden();
   });
 
   test('Tab visits every control in reading order, unchanged', async ({
