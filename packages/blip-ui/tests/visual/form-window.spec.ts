@@ -137,6 +137,21 @@ test.describe('the form window pattern', () => {
     ).toBeVisible();
   });
 
+  test('the line it sends wraps in the window, which keeps its place', async ({
+    page,
+  }) => {
+    const box = () =>
+      page.locator('[data-slot=screen] > [data-slot=window]').boundingBox();
+    const before = await box();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.type('Bartholomew');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText(/^Bartholomew the Scout/)).toBeVisible();
+    const after = await box();
+    expect(after!.x).toBeCloseTo(before!.x, 0);
+    expect(after!.width).toBeCloseTo(before!.width, 0);
+  });
+
   test('Esc lets go of the name, then is Back', async ({ page }) => {
     await page.keyboard.press('ArrowUp');
     await page.keyboard.press('Enter');

@@ -56,7 +56,11 @@ export function FormWindow() {
             <Stepper name="hints" values={['Off', 'On']} defaultValue="On">
               Hints
             </Stepper>
-            {started && <Text>{started}</Text>}
+            {/* Wraps in the width the rows give: a long name doesn't
+                widen the window and move it under the title */}
+            {started && (
+              <Text className="[contain:inline-size]">{started}</Text>
+            )}
             <Actions>
               <Button type="submit">Start</Button>
               <Button variant="secondary" onClick={back}>
