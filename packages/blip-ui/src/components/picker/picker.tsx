@@ -401,8 +401,8 @@ export const Picker = ({
       !parts.slice(0, first).some(part => part.dataset.slot === 'picker-item')
     )
       first = parts.length;
-    // Each pinned above the ones after it and the list's gap between them
-    const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
+    // Each pinned right above the ones after it (its styles take the
+    // list's gap back, so none shows a row through)
     let below = 0;
     for (let at = parts.length - 1; at >= 0; at -= 1) {
       const part = parts[at]!;
@@ -413,7 +413,7 @@ export const Picker = ({
       }
       part.dataset.trailing = at === first ? 'first' : '';
       part.style.setProperty('--picker-pinned', `${below}px`);
-      below += part.offsetHeight + gap;
+      below += part.offsetHeight;
     }
     if (first < parts.length) {
       list.dataset.pinned = String(below);

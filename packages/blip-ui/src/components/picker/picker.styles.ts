@@ -35,7 +35,9 @@ export const picker = {
       // lifted over the rows as the columns' names are
       'data-pinned:grid-rows-[repeat(var(--picker-lead),max-content)_1fr] data-pinned:auto-rows-max',
       '[&>[data-trailing]]:sticky [&>[data-trailing]]:bottom-(--picker-pinned) [&>[data-trailing]]:z-1 [&>[data-trailing]]:bg-(--bui-surface)',
-      '[&>[data-trailing]]:pt-regular [&>[data-trailing=first]]:self-end',
+      // The list's gap before each taken back into its padding: no gap
+      // between them for a row to show through
+      '[&>[data-trailing]]:-mt-joined [&>[data-trailing]]:pt-regular [&>[data-trailing=first]]:self-end',
     ],
     variants: {
       /**
