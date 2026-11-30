@@ -1,5 +1,5 @@
 ---
-status: todo # todo | doing | done
+status: doing # todo | doing | done
 step: N5 # forms and navigation
 depends: [pattern-form-window, menu-title, back-action, picker-key-scope]
 pr:
@@ -31,3 +31,5 @@ pr:
 Filled in while the task is worked on: what changed, decisions, numbers.
 
 Decided 2026-11-22, after the design review of `TextField` (#215) and the research in [`research/forms-and-navigation.md`](../research/forms-and-navigation.md).
+
+- 2026-11-30: built as `src/patterns/pick-then-edit/` with the example `name-a-save.tsx`: a menu window of two saves, an empty slot (disabled, with a note) and Back; Enter opens a form window titled by the save, Name (filled in, `maxLength` 12) and Locked (`['Off', 'On']`), Save and Back. Both steps keep the ScreenTitle "Saves". The menu comes back with the cursor on the edited save through the Picker's `initial` (the menu mounts again), and Save announces `Saved as …` because the menu itself says nothing. Keys in `tests/visual/pick-then-edit.spec.ts` (9 tests; without `initial` the 4 that check where the cursor lands fail). Checked by looking at 3x, 2.25 and the phone, both steps; `no-vrt-1x` like every screen story. Found on the way, in the kit, not fixed here: End in a text field whose caret is already at the end scrolls the Storybook page (the form window story does it too).

@@ -1,0 +1,20 @@
+page: pick-then-edit
+rules:
+  - id: P-PICK-THEN-EDIT-1
+    text: Pick, then edit in two steps on one screen, a menu window of the items and then a form window about the one picked, shown one at a time; never the list and the fields in one window, nor both windows side by side.
+    markers: [review]
+  - id: P-PICK-THEN-EDIT-2
+    text: When the form closes, by its main button, Back or Esc, show the menu again with the cursor on the item that was edited (the Picker's `initial`), never on the first row.
+    markers: [review]
+  - id: P-PICK-THEN-EDIT-3
+    text: Make the form's Back and Esc return to the menu and drop what was changed; only the menu's Back and Esc leave the screen.
+    markers: [review]
+  - id: P-PICK-THEN-EDIT-4
+    text: Title the form window by the item picked, its fields filled in with its values; keep the ScreenTitle of the menu step, so the player knows it is the same screen.
+    markers: [review]
+  - id: P-PICK-THEN-EDIT-5
+    text: Say what the form changed when the menu comes back (useAnnounce, `Saved as …`); the menu itself says nothing to a screen reader.
+    markers: [review]
+when-not:
+  - text: A list and the values of all its items at once (options, key bindings) is a form window, or a menu of PickerSettings; there is nothing to pick first.
+    use: form-window

@@ -11,4 +11,4 @@ rules:
     markers: [review]
 when-not:
   - text: A list and the values of one of its items are a menu, then a form window (pick, then edit), never both in this window.
-    use: menus-and-forms
+    use: pick-then-edit
