@@ -48,22 +48,24 @@ test('each part is read as a word of its own', async ({ page }) => {
   await expect(
     menu.getByRole('button', { name: 'Lantern New 12g' }),
   ).toBeVisible();
+  // Out of reach is not off: its price is red, the row is not dimmed
+  await expect(menu.getByRole('button', { name: 'Rope 45g' })).toBeEnabled();
   await expect(
-    menu.getByRole('button', { name: 'Rope 45g 15g short' }),
+    menu.getByRole('button', { name: 'Tent 55g Sold out' }),
   ).toBeDisabled();
 });
 
 test('a disabled item dims its parts with its name', async ({ page }) => {
   await page.goto(story('shop-wares', 3, 'wide'));
   const label = page
-    .locator('[data-slot=picker-item][data-id=rope] [data-cursor-target]')
+    .locator('[data-slot=picker-item][data-id=tent] [data-cursor-target]')
     .first();
   // The parts sit in the dimmed label, not beside it
   await expect(label.locator('[data-slot=picker-item-value]')).toHaveText(
-    '45g',
+    '55g',
   );
   await expect(label.locator('[data-slot=picker-item-detail]')).toHaveText(
-    '15g short',
+    'Sold out',
   );
   // `bui-disabled`, after the label's short fade
   await expect
