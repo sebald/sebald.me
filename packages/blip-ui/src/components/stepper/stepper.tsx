@@ -138,8 +138,9 @@ export const StepperControl = ({
     const next = stepTo(event.key, at, values.length, range);
     if (next === null) return;
     event.preventDefault();
-    // A held key runs through the steps; it would only blink two values
-    if (values.length === 2 && event.repeat) return;
+    // A held key runs through the steps; it would only blink two values,
+    // and bump again and again at a range's end
+    if (event.repeat && (values.length === 2 || next === at)) return;
     go(next);
   };
 

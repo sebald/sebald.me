@@ -137,13 +137,16 @@ test.describe('the options pattern', () => {
   test('a page not open is out of reach: Tab never reaches its rows', async ({
     page,
   }) => {
-    const seen = new Set<string>();
     for (let i = 0; i < 6; i++) {
       await page.keyboard.press('Tab');
-      seen.add(await focused(page));
+      // Never on a page not open: outside the tabs, or on the open page
+      const where = await page.evaluate(() => {
+        const active = document.activeElement!;
+        const page = active.closest('[data-slot=tab-panel]');
+        return page ? (page.hasAttribute('inert') ? 'shut' : 'open') : 'out';
+      });
+      expect(where).not.toBe('shut');
     }
-    expect([...seen]).not.toContain('Shake');
-    expect([...seen]).not.toContain('Mode');
   });
 });
 

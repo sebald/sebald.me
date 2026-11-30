@@ -1,7 +1,7 @@
 'use client';
 
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
-import { useRef } from 'react';
+import { type ComponentProps, useContext, useRef } from 'react';
 
 import { CORNERS, rounded } from '../../foundations/corners';
 import { ReachContext, useKeyScope, useKeydown } from '../../hooks/key-layer';
@@ -47,7 +47,10 @@ const focusRow = (tab: HTMLElement, row: number, frames = 6) => {
     return;
   }
   const stops = allStops(page);
-  stops[Math.min(row, stops.length - 1)]?.focus({ preventScroll: true });
+  // A page with no stops: the tab, so the focus is never lost
+  (stops[Math.min(row, stops.length - 1)] ?? tab).focus({
+    preventScroll: true,
+  });
 };
 
 /** The keys that switch the tab, and which way, by `keys` */
@@ -95,12 +98,14 @@ export const Tabs = ({
 }: TabsProps) => {
   const play = useFeedback();
   const ref = useRef<HTMLDivElement>(null);
-  const { holds } = useKeyScope('tabs', ref, keys !== undefined);
+  // A boolean from an untyped caller (the old `keys`) turns nothing on
+  const steps = typeof keys === 'string' ? STEPS[keys] : undefined;
+  const { holds } = useKeyScope('tabs', ref, Boolean(steps));
   useKeydown(event => {
     // Another tabs on this layer has the keys
-    if (!holds() || !keys) return;
+    if (!holds() || !steps) return;
     if (event.altKey || event.ctrlKey || event.metaKey) return;
-    const by = STEPS[keys][event.key];
+    const by = steps[event.key];
     if (!by) return;
     // The focus in the page goes to the same row of the next one
     const row = ref.current?.contains(document.activeElement)
@@ -110,7 +115,7 @@ export const Tabs = ({
     if (!tab) return;
     event.preventDefault();
     if (row !== null) focusRow(tab, row);
-  }, keys !== undefined);
+  }, Boolean(steps));
   return (
     <BaseTabs.Root
       ref={ref}
@@ -224,17 +229,22 @@ export const Tab = ({ className, children, ...props }: TabProps) => (
 
 /**
  * A page as Base UI renders it, kept when not open: not `hidden`, which
- * would take its room, but unseen (`data-hidden`, in the styles), `inert`,
- * and out of reach of the keys
+ * would take its room, but unseen (`data-shut`, in the styles) and out of
+ * reach of the keys from the moment it closes, as Base UI makes it
+ * `inert`. A page inside a page out of reach is out of reach too
  */
-const renderPage: BaseTabs.Panel.Props['render'] = (
-  { children, ...page },
-  { hidden },
-) => (
-  <div {...page} hidden={undefined} inert={hidden || undefined}>
-    <ReachContext value={!hidden}>{children}</ReachContext>
-  </div>
-);
+const Page = ({
+  children,
+  ...page
+}: ComponentProps<'div'> & { inert?: boolean }) => {
+  const open = useContext(ReachContext) && !page.inert;
+  return (
+    <div {...page} hidden={undefined} data-shut={page.inert || undefined}>
+      <ReachContext value={open}>{children}</ReachContext>
+    </div>
+  );
+};
+const renderPage: BaseTabs.Panel.Props['render'] = page => <Page {...page} />;
 
 export interface TabPanelProps extends Omit<
   BaseTabs.Panel.Props,

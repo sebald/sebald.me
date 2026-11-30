@@ -19,6 +19,7 @@ import { createPortal } from 'react-dom';
 
 import {
   KeyLayerContext,
+  ReachContext,
   useKeyLayer,
   useKeyScope,
   useKeydown,
@@ -294,6 +295,9 @@ export const Picker = ({
   className,
 }: PickerProps) => {
   const play = useFeedback();
+  // On a tab's page not open it is no menu yet: no keys, no note
+  const inReach = use(ReachContext);
+  const live = active && inReach;
   const [current, setCurrent] = useState<string | undefined>(initial);
   const [held, setHeld] = useState<string | undefined>();
   const [entries] = useState(() => new Map<string, Entry>());
@@ -324,7 +328,7 @@ export const Picker = ({
       ?.querySelector('button')
       ?.focus({ preventScroll: true });
   }, [held]);
-  const { holds: hasKeys, resting } = useKeyScope('menu', rootRef, active);
+  const { holds: hasKeys, resting } = useKeyScope('menu', rootRef, live);
   const scroll = useScroll(listRef, Children.count(children));
   const overflow = overflows(scroll);
   const touch = useInputKind() === 'touch';
@@ -524,7 +528,7 @@ export const Picker = ({
         }
         break;
     }
-  }, active);
+  }, live);
 
   // The list and the rail beside it: under it the position, where shown
   const list = (
@@ -572,7 +576,7 @@ export const Picker = ({
         setCurrent,
         choose,
         entries,
-        active,
+        active: live,
         resting,
         touch,
         overflow,

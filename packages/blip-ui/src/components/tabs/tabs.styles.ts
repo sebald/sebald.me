@@ -87,7 +87,7 @@ export const tabs = {
     base: [
       'relative col-start-1 row-start-2 flex min-h-0 flex-col outline-none',
       // The pages not open hold their room, unseen (and inert)
-      'data-[hidden]:invisible',
+      'data-shut:invisible',
       // The mark over the window's own edge: the window is the panel's
       // child and would cover an outline of the panel's
       'after:pointer-events-none after:absolute after:inset-0 after:content-[""] focus-visible:after:bui-focus',
