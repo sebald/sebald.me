@@ -10,8 +10,8 @@ import { cursorRoom, escapes } from './layout';
  * page back, Back and Esc leave. The window keeps its size as the pages
  * turn. No screenshots, so it runs on any system
  */
-const story = (globals = 'scale:3') =>
-  `/iframe.html?id=patterns-options--game-options&viewMode=story&globals=${globals}`;
+const story = (globals = 'scale:3', id = 'game-options') =>
+  `/iframe.html?id=patterns-options--${id}&viewMode=story&globals=${globals}`;
 
 const tab = (page: Page) => page.locator('[role=tab][aria-selected=true]');
 /** The focused row's label, or the focused button's name */
@@ -27,7 +27,7 @@ const focused = (page: Page) =>
   });
 const value = (page: Page, label: string) =>
   page
-    .locator('[data-slot=tab-panel]:not([inert]) [data-slot=field]', {
+    .locator('[data-slot=page]:not([inert]) [data-slot=field]', {
       has: page.locator('[data-slot=field-label]', { hasText: label }),
     })
     .getByRole(label === 'Shake' || label === 'Hints' ? 'switch' : 'slider');
@@ -121,6 +121,21 @@ test.describe('the options pattern', () => {
     expect(await left(page)).toBe(2);
   });
 
+  test('Back and Defaults stay in one place on every tab', async ({ page }) => {
+    const at = async () => {
+      const box = await page
+        .getByRole('button', { name: 'Back' })
+        .boundingBox();
+      return [Math.round(box!.x), Math.round(box!.y)];
+    };
+    const first = await at();
+    for (const key of ['e', 'e']) {
+      await page.keyboard.press(key);
+      await expect(tab(page)).not.toHaveText('Sound');
+      expect(await at()).toEqual(first);
+    }
+  });
+
   test('the window keeps its size as the pages turn', async ({ page }) => {
     const size = () =>
       page.locator('[data-slot=tabs]').evaluate(el => {
@@ -140,13 +155,74 @@ test.describe('the options pattern', () => {
     for (let i = 0; i < 6; i++) {
       await page.keyboard.press('Tab');
       // Never on a page not open: outside the tabs, or on the open page
-      const where = await page.evaluate(() => {
-        const active = document.activeElement!;
-        const page = active.closest('[data-slot=tab-panel]');
-        return page ? (page.hasAttribute('inert') ? 'shut' : 'open') : 'out';
-      });
+      const where = await page.evaluate(() =>
+        document.activeElement!.closest('[inert]') ? 'shut' : 'open',
+      );
       expect(where).not.toBe('shut');
     }
+  });
+});
+
+test.describe('the options as a menu and settings', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto(story('scale:3', 'options-menu'));
+    await page.locator('[data-slot=picker]').waitFor();
+  });
+
+  test('Enter takes the keys into the kind picked, Esc back to the menu, Esc again leaves', async ({
+    page,
+  }) => {
+    await page.keyboard.press('ArrowDown'); // Display
+    await page.keyboard.press('Enter');
+    await expect.poll(() => focused(page)).toBe('Text');
+    await expect(
+      page.locator('[data-slot=window]').nth(1).locator('[data-slot=title]'),
+    ).toHaveText('Display');
+    // The kind open keeps a hollow cursor while its settings have the keys
+    await expect(
+      page.locator(
+        '[data-slot=picker-item][data-id=Display] [data-slot=cursor]',
+      ),
+    ).toBeVisible();
+    await page.keyboard.press('ArrowRight');
+    await expect(value(page, 'Text')).toHaveAttribute('aria-valuetext', 'Fast');
+    await page.keyboard.press('Escape');
+    await expect.poll(() => focused(page)).toBe('Display');
+    expect(await left(page)).toBe(0);
+    await page.keyboard.press('Escape');
+    expect(await left(page)).toBe(1);
+  });
+
+  test('the settings window keeps its size, Defaults its place, as the kind changes', async ({
+    page,
+  }) => {
+    const settings = page.locator('[data-slot=window]').nth(1);
+    const measure = async () => {
+      const box = await settings.boundingBox();
+      const defaults = await page
+        .getByRole('button', { name: 'Defaults' })
+        .boundingBox();
+      return [box!.width, box!.height, defaults!.y].map(Math.round);
+    };
+    const first = await measure();
+    for (const kind of ['Display', 'Game']) {
+      await page.getByRole('button', { name: kind }).click();
+      expect(await measure()).toEqual(first);
+    }
+  });
+
+  test('upright, one window at a time: the menu, then the settings with a Back', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 402, height: 714 });
+    await page.goto(story('scale:1.25625;layout:tall', 'options-menu'));
+    await page.locator('[data-slot=picker]').waitFor();
+    await expect(page.locator('[data-slot=window]')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Game' }).click();
+    await expect(page.locator('[data-slot=picker]')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Back' }).click();
+    await expect(page.locator('[data-slot=picker]')).toHaveCount(1);
+    expect(await left(page)).toBe(0);
   });
 });
 
@@ -177,5 +253,9 @@ for (const shot of [
         .nth((i + 1) % 3)
         .click();
     }
+    await page.goto(story(shot.globals, 'options-menu'));
+    await page.locator('[data-slot=picker]').waitFor();
+    expect(await escapes(page)).toEqual([]);
+    expect(await cursorRoom(page)).toEqual([]);
   });
 }

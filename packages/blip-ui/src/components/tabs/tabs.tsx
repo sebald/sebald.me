@@ -1,13 +1,14 @@
 'use client';
 
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
-import { type ComponentProps, useContext, useRef } from 'react';
+import { useRef } from 'react';
 
 import { CORNERS, rounded } from '../../foundations/corners';
 import { ReachContext, useKeyScope, useKeydown } from '../../hooks/key-layer';
 import { useFeedback } from '../../providers/feedback';
 import { allStops } from '../../utils/stops';
 import { cn } from '../../utils/styles';
+import { StackedPage } from '../pages/pages';
 import { Step } from '../setting/setting';
 import { WINDOW_LIGHT, WindowFrame } from '../window/window';
 import { tabs as styles } from './tabs.styles';
@@ -42,7 +43,8 @@ const focusedRow = () => {
  */
 const focusRow = (tab: HTMLElement, row: number, frames = 6) => {
   const page = document.getElementById(tab.getAttribute('aria-controls') ?? '');
-  if (!page || page.inert) {
+  // Never at once: the page, or the `Pages` in it, changes as it renders
+  if (frames === 6 || !page || page.inert) {
     if (frames > 0) requestAnimationFrame(() => focusRow(tab, row, frames - 1));
     return;
   }
@@ -229,22 +231,14 @@ export const Tab = ({ className, children, ...props }: TabProps) => (
 
 /**
  * A page as Base UI renders it, kept when not open: not `hidden`, which
- * would take its room, but unseen (`data-shut`, in the styles) and out of
- * reach of the keys from the moment it closes, as Base UI makes it
- * `inert`. A page inside a page out of reach is out of reach too
+ * would take its room, but stacked and shut from the moment it closes,
+ * as Base UI makes it `inert`
  */
-const Page = ({
-  children,
+const renderPage: BaseTabs.Panel.Props['render'] = ({
+  inert,
+  hidden: _hidden,
   ...page
-}: ComponentProps<'div'> & { inert?: boolean }) => {
-  const open = useContext(ReachContext) && !page.inert;
-  return (
-    <div {...page} hidden={undefined} data-shut={page.inert || undefined}>
-      <ReachContext value={open}>{children}</ReachContext>
-    </div>
-  );
-};
-const renderPage: BaseTabs.Panel.Props['render'] = page => <Page {...page} />;
+}) => <StackedPage {...page} shut={Boolean(inert)} />;
 
 export interface TabPanelProps extends Omit<
   BaseTabs.Panel.Props,

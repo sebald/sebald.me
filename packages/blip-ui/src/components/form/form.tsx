@@ -1,10 +1,17 @@
 'use client';
 
-import { type FormEvent, type ReactNode, useEffect, useRef } from 'react';
+import {
+  type FormEvent,
+  type ReactNode,
+  type Ref,
+  useEffect,
+  useRef,
+} from 'react';
 
 import { LINE, useKeyScope, useKeydown } from '../../hooks/key-layer';
 import { useFeedback } from '../../providers/feedback';
 import { building } from '../../utils/dev';
+import { mergeRefs } from '../../utils/refs';
 import { ROWS, stops } from '../../utils/stops';
 import { form as styles } from './form.styles';
 
@@ -13,6 +20,8 @@ export interface FormProps {
   children: ReactNode;
   /** It was sent (Enter in a field, or a button with `type="submit"`), with its fields' values by `name` */
   onSubmit?: (data: FormData) => void;
+  /** The `<form>`, for `focusPart` */
+  ref?: Ref<HTMLFormElement>;
   className?: string;
 }
 
@@ -29,7 +38,12 @@ export interface FormProps {
  * the one last pointed at or focused has them. A window is a menu or a
  * form, so a `Picker` inside a `Form` is refused.
  */
-export const Form = ({ children, onSubmit, className }: FormProps) => {
+export const Form = ({
+  children,
+  onSubmit,
+  ref: outer,
+  className,
+}: FormProps) => {
   const ref = useRef<HTMLFormElement>(null);
   const play = useFeedback();
   const { holds } = useKeyScope('menu', ref);
@@ -131,7 +145,7 @@ export const Form = ({ children, onSubmit, className }: FormProps) => {
 
   return (
     <form
-      ref={ref}
+      ref={mergeRefs(ref, outer)}
       data-slot="form"
       noValidate
       className={styles.root({ className })}

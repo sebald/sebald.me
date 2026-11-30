@@ -22,3 +22,16 @@ export const stops = (row: Element) => {
 /** Every stop in a container, row by row, as a form's arrows reach them */
 export const allStops = (container: Element) =>
   [...container.querySelectorAll(ROWS)].flatMap(stops);
+
+/**
+ * The focus into a part, where the keys go in it: a menu's cursor row, or
+ * a form's first row that takes it (on the open page of its `Pages`).
+ * For a screen that hands the keys from one window to another itself (a
+ * menu of kinds and the settings of one beside it)
+ */
+export const focusPart = (part: Element | null) => {
+  if (!part) return;
+  const target =
+    part.querySelector<HTMLElement>('[aria-current=true]') ?? allStops(part)[0];
+  target?.focus({ preventScroll: true });
+};

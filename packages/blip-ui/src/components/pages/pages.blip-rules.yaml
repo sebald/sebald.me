@@ -1,0 +1,19 @@
+page: pages
+rules:
+  - id: C-PAGES-1
+    text: Put rows that change with a kind (tabs, a menu of kinds) in Pages inside the Form, a Page for each kind, and what stays (Actions) after them; never render only the open kind's rows, which resizes the window and moves its buttons.
+    markers: [review]
+    fix: |
+      <Form>
+        <Pages value={kind}>
+          <Page value="Sound">…</Page>
+          <Page value="Display">…</Page>
+        </Pages>
+        <Actions>…</Actions>
+      </Form>
+  - id: C-PAGES-2
+    text: Give each page its own rows; a page not open is unseen and out of reach, so never hide one yourself or move the focus into it.
+    markers: [review]
+when-not:
+  - text: Pages the player turns with tabs over the window are a Tabs' TabPanels (or one TabPanel holding Pages).
+    use: tabs

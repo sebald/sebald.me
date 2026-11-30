@@ -4,6 +4,7 @@ import {
   Children,
   type CSSProperties,
   type ReactNode,
+  type Ref,
   type RefObject,
   createContext,
   isValidElement,
@@ -31,6 +32,7 @@ import { useAnnounce } from '../../providers/announcer';
 import { useFeedback } from '../../providers/feedback';
 import { usePixels } from '../../providers/pixels';
 import { building } from '../../utils/dev';
+import { mergeRefs } from '../../utils/refs';
 import { FOCUSABLE } from '../../utils/stops';
 import { cn } from '../../utils/styles';
 import { TitleIdContext } from '../parts/parts';
@@ -201,6 +203,8 @@ interface PickerContextValue {
   /** The item a `PickerWindow` is open about: its cursor holds, hollow, and the list hears nothing */
   held: string | undefined;
   setHeld: (id: string | undefined) => void;
+  /** The item whose window is open beside the list: its cursor holds there, hollow, while that window has the keys */
+  opened: string | undefined;
 }
 
 /** The column a value sits in: its name, read out before it, and whether it is the last */
@@ -252,6 +256,13 @@ export interface PickerProps {
    */
   active?: boolean;
   /**
+   * The item whose window is open beside the list (a menu of kinds, the
+   * settings of one beside it): while that window has the keys, the
+   * item's cursor stays on it, hollow, as under a `PickerWindow`, so the
+   * menu says which is open. The list still answers a tap
+   */
+  opened?: string;
+  /**
    * The list's accessible name, only where nothing names it: in a window
    * or a dialog with a `Title`, the title is its name
    */
@@ -273,6 +284,8 @@ export interface PickerProps {
    */
   position?: boolean;
   /** On the list itself */
+  /** Its root, for `focusPart` */
+  ref?: Ref<HTMLDivElement>;
   className?: string;
 }
 
@@ -292,6 +305,8 @@ export const Picker = ({
   label,
   columns,
   position = false,
+  opened,
+  ref: outer,
   className,
 }: PickerProps) => {
   const play = useFeedback();
@@ -588,10 +603,11 @@ export const Picker = ({
         takeKeyMove,
         held,
         setHeld,
+        opened,
       }}
     >
       <div
-        ref={rootRef}
+        ref={mergeRefs(rootRef, outer)}
         data-slot="picker"
         // A list with its position keeps its room as it narrows: its
         // parents give it the height and width they have (`Actions`,
@@ -711,8 +727,9 @@ const Row = ({
   const rowRef = useRef<HTMLLIElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const isCurrent = picker.current === id;
-  // A window open about this row: the cursor stays on it, hollow
-  const held = picker.held === id;
+  // A window open about this row, stacked over the list or beside it
+  // with the keys: the cursor stays on it, hollow
+  const held = picker.held === id || (picker.opened === id && picker.resting);
 
   // Moved here by the keys, the row takes the focus: a screen reader says
   // it as the cursor reaches it, its name and its place (`3 of 12`), as
@@ -851,7 +868,7 @@ const Row = ({
         <span
           aria-hidden
           data-slot="cursor"
-          className={styles.cursor({ shown: marked, held })}
+          className={styles.cursor({ shown: marked || held, held })}
         />
         <span
           data-cursor-target

@@ -69,14 +69,15 @@ Which control a menu or a form uses, and the keys on every screen: [Menus and fo
 
 <Canvas of={PickerStories.Overview} />
 
-| Prop               | Effect                                                                         |
-| ------------------ | ------------------------------------------------------------------------------ |
-| `variant="accent"` | The loud one: primary colour, blinking (steady under reduced motion)           |
-| `variant="back"`   | It leaves: Back or Cancel, which sound like stepping back, not like confirming |
-| `disabled`         | Dimmed and reachable, but it bumps when picked. Give it a `note` why           |
-| `refusal`          | Out of reach for now: looks as any, bumps when picked and its note says this   |
-| `ruledOut`         | From 0 to 1, how far a hint has ruled it out: it fades, still there to pick    |
-| `note`             | What it does, or why it is off, in a window beside the list                    |
+| Prop               | Effect                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------- |
+| `variant="accent"` | The loud one: primary colour, blinking (steady under reduced motion)                                    |
+| `variant="back"`   | It leaves: Back or Cancel, which sound like stepping back, not like confirming                          |
+| `disabled`         | Dimmed and reachable, but it bumps when picked. Give it a `note` why                                    |
+| `refusal`          | Out of reach for now: looks as any, bumps when picked and its note says this                            |
+| `ruledOut`         | From 0 to 1, how far a hint has ruled it out: it fades, still there to pick                             |
+| `note`             | What it does, or why it is off, in a window beside the list                                             |
+| `opened` (Picker)  | The item whose window is open beside the list: its cursor holds, hollow, while that window has the keys |
 
 ## Compositions
 
