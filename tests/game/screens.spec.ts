@@ -65,11 +65,6 @@ test.describe('screens', { tag: '@screens' }, () => {
     await press(page, 'Enter');
     await expect(screen(page)).toHaveAccessibleName('Pushback, roster');
     await shot(page, 'roster');
-    // A colleague still locked: its note beside the window, not over it
-    await press(page, 'ArrowDown');
-    await expect(said(page)).toContainText('One at a time');
-    await shot(page, 'roster-locked');
-    await press(page, 'ArrowUp');
 
     await press(page, 'Enter');
     await expect(screen(page)).toHaveAccessibleName(/duel against/);
@@ -92,6 +87,15 @@ test.describe('screens', { tag: '@screens' }, () => {
     await playDuel(page);
     await expect(screen(page)).toHaveAccessibleName('Pushback, roster');
     await shot(page, 'roster-after-a-win');
+  });
+
+  test('a colleague still locked: its note beside the window, not over it', async ({
+    page,
+  }) => {
+    await toRoster(page);
+    await press(page, 'ArrowDown');
+    await expect(said(page)).toContainText('One at a time');
+    await shot(page, 'roster-locked');
   });
 
   test('what a won duel adds: the glossary, and erasing the save', async ({
