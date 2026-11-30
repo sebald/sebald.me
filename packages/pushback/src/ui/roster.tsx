@@ -179,8 +179,9 @@ export const RosterScreen = ({
         {`Your run as ${ROLE_LABELS[run.role]}`}
       </ScreenTitle>
 
-      {/* The run, centred, the window as large as the list; 160 wide, which
-          leaves 80 on each side, room for a row's note beside it */}
+      {/* The run, centred, the window as large as the list; 160 wide at most:
+          that leaves 80 on each side, exactly a Picker note (72) and its gap
+          of 4 on either side, so a row's note sits beside it, not over it */}
       <div
         className="absolute inset-x-0 flex items-center justify-center"
         style={{
