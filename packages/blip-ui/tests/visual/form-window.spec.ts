@@ -164,6 +164,14 @@ test.describe('the form window pattern', () => {
       });
     const scrolled = () =>
       page.evaluate(() => document.scrollingElement!.scrollTop);
+    // The story's page can scroll, so a scroll would show
+    expect(
+      await page.evaluate(
+        () =>
+          document.scrollingElement!.scrollHeight >
+          document.scrollingElement!.clientHeight,
+      ),
+    ).toBe(true);
     // At the end already, End moves nothing, and the page stays put
     await page.keyboard.press('End');
     expect(await caret()).toEqual([4, 4]);
@@ -172,9 +180,18 @@ test.describe('the form window pattern', () => {
     expect(await caret()).toEqual([0, 0]);
     await page.keyboard.press('Shift+End');
     expect(await caret()).toEqual([0, 4]);
+    // From the end, Shift+Home selects back to the start
     await page.keyboard.press('End');
     await page.keyboard.press('Shift+Home');
     expect(await caret()).toEqual([0, 4]);
+    // From the middle the caret's place is the anchor, either way
+    await page.keyboard.press('Home');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Shift+End');
+    expect(await caret()).toEqual([2, 4]);
+    await page.keyboard.press('Shift+Home');
+    expect(await caret()).toEqual([0, 2]);
     expect(await scrolled()).toBe(0);
     expect(await focused(page)).toBe('Name');
   });
