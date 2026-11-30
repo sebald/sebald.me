@@ -7,16 +7,16 @@ import {
   Picker,
   PickerGroup,
   PickerItem,
-  PickerItemDetail,
+  PickerItemField,
   PickerItemValue,
-  PickerSetting,
   PickerWindow,
 } from '../../../components/picker/picker';
 import { Screen } from '../../../components/screen/screen';
+import { Tab, TabList, TabPanel, Tabs } from '../../../components/tabs/tabs';
 import { Tag } from '../../../components/tag/tag';
 import { TextField } from '../../../components/text-field/text-field';
 import { ScreenTitle } from '../../../components/text/text';
-import { Legend, Window } from '../../../components/window/window';
+import { Legend } from '../../../components/window/window';
 import { useKeys } from '../../../hooks/use-keys';
 
 interface Ware {
@@ -91,10 +91,11 @@ export interface BrowseWaresProps {
 
 /**
  * A list to filter, with columns: a shop's wares under Item, Price and
- * Owned, the position under the list, scrolling in its window. Show
- * narrows it (All or Sale), stepped by Left and Right; Search opens a
- * window over the menu, hung from its row, whose name is typed and taken
- * back with Enter. The title says what the list shows. Put it on a `Stage`
+ * Owned, the position under the list, scrolling in its window. Its tabs
+ * narrow it (All or Sale), switched by Left and Right; Search, over the
+ * columns' names, opens a window hung from its row, whose name is typed
+ * and taken back with Enter. Back is last, under the list. Put it on a
+ * `Stage`
  */
 export function BrowseWares({
   query: initialQuery = '',
@@ -113,13 +114,8 @@ export function BrowseWares({
       (show === 'All' || ware.sale) &&
       ware.name.toLowerCase().includes(query.toLowerCase()),
   );
-  // The title names the list and what narrows it
-  const title = [
-    show === 'Sale' ? 'Wares on sale' : 'Wares',
-    query && `: ${query}`,
-  ].join('');
-  const step = (by: 1 | -1) =>
-    setShow(SHOW[(SHOW.indexOf(show) + by + SHOW.length) % SHOW.length]!);
+  // The title names the list and the name searched; the tab says the rest
+  const title = query ? `Wares: ${query}` : 'Wares';
   const buy = (ware: Ware) => {
     setGold(left => left - ware.price);
     setWares(all =>
@@ -132,107 +128,113 @@ export function BrowseWares({
   return (
     <Screen>
       <ScreenTitle blurb={`${gold}g to spend.`}>Shop</ScreenTitle>
-      <Window>
-        <Title>{title}</Title>
-        <Actions>
-          <Picker
-            columns={['Item', 'Price', 'Owned']}
-            position
-            initial={searching ? 'search' : undefined}
-          >
-            {shown.map(ware => (
-              <PickerItem
-                key={ware.id}
-                id={ware.id}
-                disabled={ware.price > gold}
-                note={
-                  ware.price > gold ? `${ware.price - gold}g short.` : ware.note
-                }
-                onSelect={() => buy(ware)}
-              >
-                {ware.name}
-                {ware.sale && <Tag>Sale</Tag>}
-                <PickerItemValue>{ware.price}g</PickerItemValue>
-                <PickerItemValue>{ware.owned}</PickerItemValue>
-              </PickerItem>
-            ))}
-            <PickerGroup>
-              <PickerSetting
-                id="show"
-                value={show}
-                values={SHOW}
-                note="Every ware, or only those on sale."
-                onStep={step}
-              >
-                Show
-              </PickerSetting>
-              <PickerItem
-                id="search"
-                note="Find wares by their name."
-                onSelect={() => setAsking(true)}
-              >
-                Search
-                {query && <PickerItemDetail>{query}</PickerItemDetail>}
-              </PickerItem>
-            </PickerGroup>
-            <PickerGroup>
-              <PickerItem id="back" variant="back" onSelect={onLeave}>
-                Back
-              </PickerItem>
-            </PickerGroup>
-            {asking && (
-              <PickerWindow item="search" onClose={() => setAsking(false)}>
-                <Title>Search</Title>
-                <Content>
-                  <Form
-                    onSubmit={data => {
-                      // Blank shows every ware again
-                      setQuery(String(data.get('query')).trim());
-                      setAsking(false);
-                    }}
-                  >
-                    <TextField
-                      name="query"
-                      maxLength={12}
-                      defaultValue={query}
-                      autoComplete="off"
-                      description="Blank for every ware."
+      <Tabs keys value={show} onValueChange={value => setShow(value as Show)}>
+        <TabList aria-label="Show">
+          {SHOW.map(value => (
+            <Tab key={value} value={value}>
+              {value}
+            </Tab>
+          ))}
+        </TabList>
+        {/* One panel for both tabs: the list stays, narrowed, its cursor
+            on a row that is there */}
+        <TabPanel value={show}>
+          <Title>{title}</Title>
+          <Actions>
+            <Picker
+              columns={['Item', 'Price', 'Owned']}
+              position
+              initial={searching ? 'search' : undefined}
+            >
+              <PickerGroup pinned="top">
+                <PickerItem
+                  id="search"
+                  note="Find wares by their name."
+                  onSelect={() => setAsking(true)}
+                >
+                  Search
+                  <PickerItemField placeholder="Any name">
+                    {query}
+                  </PickerItemField>
+                </PickerItem>
+              </PickerGroup>
+              {shown.map(ware => (
+                <PickerItem
+                  key={ware.id}
+                  id={ware.id}
+                  disabled={ware.price > gold}
+                  note={
+                    ware.price > gold
+                      ? `${ware.price - gold}g short.`
+                      : ware.note
+                  }
+                  onSelect={() => buy(ware)}
+                >
+                  {ware.name}
+                  {ware.sale && <Tag>Sale</Tag>}
+                  <PickerItemValue>{ware.price}g</PickerItemValue>
+                  <PickerItemValue>{ware.owned}</PickerItemValue>
+                </PickerItem>
+              ))}
+              <PickerGroup pinned="bottom">
+                <PickerItem id="back" variant="back" onSelect={onLeave}>
+                  Back
+                </PickerItem>
+              </PickerGroup>
+              {asking && (
+                <PickerWindow item="search" onClose={() => setAsking(false)}>
+                  <Title>Search</Title>
+                  <Content>
+                    <Form
+                      onSubmit={data => {
+                        // Blank shows every ware again
+                        setQuery(String(data.get('query')).trim());
+                        setAsking(false);
+                      }}
                     >
-                      Name
-                    </TextField>
-                    <Actions>
-                      <Button type="submit">Search</Button>
-                      <Button
-                        variant="secondary"
-                        onClick={() => setAsking(false)}
+                      <TextField
+                        name="query"
+                        maxLength={12}
+                        defaultValue={query}
+                        autoComplete="off"
+                        description="Blank for every ware."
                       >
-                        Back
-                      </Button>
-                    </Actions>
-                  </Form>
-                </Content>
-                <Legend
-                  keys={[
-                    ['↑↓', 'row'],
-                    ['Enter', 'search'],
-                    ['Esc', 'back'],
-                  ]}
-                  touch="Tap the name"
-                />
-              </PickerWindow>
-            )}
-          </Picker>
-        </Actions>
-        <Legend
-          keys={[
-            ['↑↓', 'choose'],
-            ['←→', 'show'],
-            ['Enter', 'buy'],
-            ['Esc', 'back'],
-          ]}
-          touch="Tap a ware"
-        />
-      </Window>
+                        Name
+                      </TextField>
+                      <Actions>
+                        <Button type="submit">Search</Button>
+                        <Button
+                          variant="secondary"
+                          onClick={() => setAsking(false)}
+                        >
+                          Back
+                        </Button>
+                      </Actions>
+                    </Form>
+                  </Content>
+                  <Legend
+                    keys={[
+                      ['↑↓', 'row'],
+                      ['Enter', 'search'],
+                      ['Esc', 'back'],
+                    ]}
+                    touch="Tap the name"
+                  />
+                </PickerWindow>
+              )}
+            </Picker>
+          </Actions>
+          <Legend
+            keys={[
+              ['↑↓', 'choose'],
+              ['←→', 'show'],
+              ['Enter', 'buy'],
+              ['Esc', 'back'],
+            ]}
+            touch="Tap a ware or a tab"
+          />
+        </TabPanel>
+      </Tabs>
     </Screen>
   );
 }

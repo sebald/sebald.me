@@ -237,7 +237,7 @@ const Position = ({
 export interface PickerProps {
   /** Its items: `PickerItem`s and `PickerSetting`s, in `PickerGroup`s where they belong together */
   children: ReactNode;
-  /** The item the cursor is on at first, by id; the first enabled one by default */
+  /** The item the cursor is on at first, by id; by default the first enabled entry (in `columns`, the first enabled row with values) */
   initial?: string;
   /**
    * Keyboard handling on. With several on one layer the keys go to the
@@ -379,12 +379,12 @@ export const Picker = ({
     );
   });
 
-  // With its position, the groups after the last row (a filter, Search,
-  // Back) are pinned to the list's bottom: there when the list fits, and
-  // in sight while it scrolls, the rows passing under them. Narrowed, the
-  // list keeps them where they were, never moving the cursor's row. Each
-  // is pinned above the ones after it; the list's rows before them take
-  // their height, the room left goes above the first
+  // The groups `pinned` to the list's top (a Search, over the columns'
+  // names) or its bottom (Back), as each says. In sight while the rows
+  // scroll between them; with the position, in the same place when the
+  // list is short, so narrowed it never moves the cursor's row. Each is
+  // pinned against the ones nearer the edge; the rows before the bottom
+  // ones take their height, the room left goes above the first of them
   useLayoutEffect(() => {
     const list = listRef.current;
     if (!list) return;
@@ -393,48 +393,77 @@ export const Picker = ({
         part instanceof HTMLElement &&
         /^picker-(header|item|group)$/.test(part.dataset.slot ?? ''),
     );
-    let first = parts.length;
-    while (position && parts[first - 1]?.dataset.slot === 'picker-group')
-      first -= 1;
-    // A list of groups only has no rows to pin them under
+    const pin = (part?: HTMLElement) => part?.dataset.pin;
+    // The bottom ones are the last children, the top ones go first
+    let last = parts.length;
+    while (pin(parts[last - 1]) === 'bottom') last -= 1;
     if (
-      !parts.slice(0, first).some(part => part.dataset.slot === 'picker-item')
+      building() &&
+      parts.some((part, at) => pin(part) === 'bottom' && at < last)
     )
-      first = parts.length;
-    // Each pinned right above the ones after it (its styles take the
-    // list's gap back, so none shows a row through)
+      console.error(
+        "Blip UI: a PickerGroup pinned to the bottom before other rows. Write it last among the Picker's children, or leave it unpinned.",
+      );
+    const header = parts.find(part => part.dataset.slot === 'picker-header');
+    // The top: its groups, then the columns' names under them (their
+    // styles take the list's gap back, as below)
+    let above = 0;
+    for (const part of parts) {
+      if (part === header) continue;
+      if (pin(part) === 'top') {
+        part.dataset.leading = '';
+        part.style.setProperty('--picker-top', `${above}px`);
+        above += part.offsetHeight;
+      } else if (part.dataset.leading !== undefined) {
+        delete part.dataset.leading;
+        part.style.removeProperty('--picker-top');
+      }
+    }
+    if (header) header.style.setProperty('--picker-top', `${above}px`);
+    // The bottom
     let below = 0;
     for (let at = parts.length - 1; at >= 0; at -= 1) {
       const part = parts[at]!;
-      if (at < first) {
+      if (at < last) {
         delete part.dataset.trailing;
         part.style.removeProperty('--picker-pinned');
         continue;
       }
-      part.dataset.trailing = at === first ? 'first' : '';
+      part.dataset.trailing = at === last ? 'first' : '';
       part.style.setProperty('--picker-pinned', `${below}px`);
       below += part.offsetHeight;
     }
-    if (first < parts.length) {
+    list.dataset.covered = String(above + (header?.offsetHeight ?? 0));
+    if (last < parts.length) {
       list.dataset.pinned = String(below);
-      list.style.setProperty('--picker-lead', String(first));
+      list.style.setProperty('--picker-lead', String(last));
     } else {
       delete list.dataset.pinned;
       list.style.removeProperty('--picker-lead');
     }
   });
 
-  // The cursor on an item that is there: the first enabled one at first,
-  // and again when its item goes
+  // The cursor on an item that is there: the first enabled entry at first
+  // (a row the position counts), and again when its item goes
   useLayoutEffect(() => {
     const ids = order();
     if (current !== undefined && ids.includes(current)) return;
-    const first = ids.find(id => !entries.get(id)?.disabled) ?? ids[0];
+    // An entry before a row that acts on the list (a Search over them),
+    // as the position counts them
+    const enabled = (id: string) => !entries.get(id)?.disabled;
+    const entryIds = rows()
+      .filter(
+        row =>
+          !hasColumns ||
+          row.querySelector('[data-slot=picker-item-value]') !== null,
+      )
+      .map(row => row.dataset.id!);
+    const first = entryIds.find(enabled) ?? ids.find(enabled) ?? ids[0];
     // The items' order is the DOM's, which is there only after a render:
     // this effect syncs with it, once, before the frame is painted
     // oxlint-disable-next-line react/set-state-in-effect
     if (first !== undefined) setCurrent(first);
-  }, [children, current, entries]);
+  }, [children, current, entries, hasColumns]);
 
   // An item chosen: refused with a bump when disabled
   const choose = (entry: Entry) => {
@@ -704,17 +733,18 @@ const Row = ({
       list.getBoundingClientRect().top +
       list.scrollTop;
     const bottom = top + row.offsetHeight;
-    // The columns' names stay at the top: a row comes into view under them
-    const header = list.querySelector<HTMLElement>('[data-slot=picker-header]');
-    const covered = header?.offsetHeight ?? 0;
-    // A row pinned to the bottom is always in sight; the others come into
-    // view over the pinned ones
-    if (row.closest('[data-trailing]')) return;
+    // A pinned row is always in sight; the others come into view between
+    // what is pinned to the top (the columns' names, a Search over them)
+    // and to the bottom
+    if (row.closest('[data-leading], [data-trailing]')) return;
+    const covered = Number(list.dataset.covered ?? 0);
     const pinned = Number(list.dataset.pinned ?? 0);
     // The first row brings the list back to its top, not a gap short of it
     if (top - covered < list.scrollTop)
       list.scrollTop =
-        row.previousElementSibling === header ? 0 : top - covered;
+        list.querySelector(':scope > [data-slot=picker-item]') === row
+          ? 0
+          : top - covered;
     else if (bottom > list.scrollTop + list.clientHeight - pinned)
       list.scrollTop = bottom - list.clientHeight + pinned;
   }, [isCurrent, picker.overflow, listRef]);
@@ -1135,6 +1165,38 @@ export const PickerItemDetail = ({
   </span>
 );
 
+export interface PickerItemFieldProps {
+  /** What it holds: the text the row's window took; none while empty */
+  children?: ReactNode;
+  /** What it says while empty, muted: what an empty one means (`Any name`) */
+  placeholder?: string;
+  className?: string;
+}
+
+/**
+ * A field's look in a row: what the window the row opens takes (a name
+ * searched), on a field's underline after the item's name, its
+ * placeholder muted while empty. Never typed in itself, as a menu has no
+ * field: picking the row opens the window where it is typed (a
+ * `PickerWindow`), as a console's search box opens its keyboard
+ */
+export const PickerItemField = ({
+  placeholder,
+  className,
+  children,
+}: PickerItemFieldProps) => {
+  const empty = children === undefined || children === null || children === '';
+  return (
+    <span
+      data-slot="picker-item-field"
+      className={styles.field({ empty, className })}
+    >
+      <Gap />
+      {empty ? placeholder : children}
+    </span>
+  );
+};
+
 export interface PickerItemValueProps extends PickerItemPartProps {
   /**
    * What it is: `default`, what the row is about (a price, a play time),
@@ -1170,11 +1232,23 @@ export const PickerItemValue = ({
   );
 };
 
+export interface PickerGroupProps {
+  children: ReactNode;
+  /**
+   * Kept in sight while the rows scroll, at the list's `top` (over the
+   * columns' names) or its `bottom`; written first or last among the
+   * list's children. For the rows that act on the list (a Search, Back),
+   * never for entries. With `position` the list also keeps its size, so
+   * a pinned group stays put as the list is narrowed, even to nothing
+   */
+  pinned?: 'top' | 'bottom';
+}
+
 /** Items that belong together, apart from the rest: room above them */
-export const PickerGroup = ({ children }: { children: ReactNode }) => {
+export const PickerGroup = ({ children, pinned }: PickerGroupProps) => {
   const columns = use(PickerContext)?.columns;
   return (
-    <li data-slot="picker-group">
+    <li data-slot="picker-group" data-pin={pinned}>
       <ul className={styles.group({ columned: Boolean(columns) })}>
         {children}
       </ul>

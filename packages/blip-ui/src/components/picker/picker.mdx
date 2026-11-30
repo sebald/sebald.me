@@ -59,8 +59,9 @@ Which control a menu or a form uses, and the keys on every screen: [Menus and fo
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------- |
 | `PickerItem`       | Something to pick                                                                                                         |
 | `PickerSetting`    | A setting: its name and its value between the step arrows, shown on the cursor's row; left and right step it (Setting)    |
-| `PickerGroup`      | Items that belong together, with room above them                                                                          |
+| `PickerGroup`      | Items that belong together, with room above them; `pinned` keeps it at the list's `top` or `bottom` while the rows scroll |
 | `PickerItemDetail` | In an item: a second line under its name, quieter and smaller                                                             |
+| `PickerItemField`  | In an item: a field's look after its name, what the window the row opens takes (a name searched); never typed in itself   |
 | `PickerItemValue`  | In an item: a value at the row's end, where a setting's value ends; `variant="progress"` for how far along (`3/8`), muted |
 | `PickerWindow`     | In the Picker, open while one item is edited: a window about it, hung from its row; the row's cursor holds, hollow        |
 
@@ -100,10 +101,16 @@ A list with its position also keeps its size, for a list the game narrows
 or that changes as the player acts: nothing moves under the cursor. It
 takes all the room its window is given, and in a `Screen` its window takes
 the stage's height, whatever the list holds; the rail keeps its room when
-the list fits, so the values stay in their columns. The groups after its
-last row (a filter, Search, Back) are pinned to its bottom: in sight while
-the rows scroll under them, and in the same place when the list is short.
-A list narrowed to nothing leaves its room empty above them.
+the list fits, so the values stay in their columns. A list narrowed to
+nothing leaves its room empty.
+
+The rows that act on such a list, not entries of it, go in a
+`PickerGroup` with `pinned`: `pinned="top"` (a Search) stays at the list's
+top, over the columns' names, and `pinned="bottom"` (Back), written last,
+at its bottom. In sight while the rows scroll between them, and in the
+same place when the list is short. Where a group sits is never what pins
+it: a group of entries first (Favourites) is no more than a group. The
+cursor starts on the first entry, not on a pinned Search over it.
 
 ```tsx
 <Picker label="Colleagues" position>
@@ -143,6 +150,20 @@ A screen reader reads the row as its words in order, each part one of them
 belongs in its `note`, not in a third line. A disabled item dims its details with its
 name, so a detail may say why (`15g short`) but is never the only place
 it is said: its `note` says it in full, readable, on the cursor's row.
+
+A row that opens a window to type in (a name searched, a save's name)
+shows what it holds as a `PickerItemField` after its name: a field's look,
+its underline dim, primary on the cursor's row as a focused field's, its
+`placeholder` muted while empty (`Any name`). It is never typed in
+itself, as a menu has no field: picking the row opens a `PickerWindow`
+with the `TextField`, as a console's search box opens its keyboard.
+
+```tsx
+<PickerItem id="search" onSelect={() => setAsking(true)}>
+  Search
+  <PickerItemField placeholder="Any name">{query}</PickerItemField>
+</PickerItem>
+```
 
 A count of how far along (`3/8` colleagues, `12/60` collected) is a
 `PickerItemValue variant="progress"`: muted, on the cursor's row too, as
