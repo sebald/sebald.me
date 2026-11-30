@@ -132,7 +132,9 @@ export const opponents = (page: Page): Locator =>
 /**
  * React has rendered what the last step set: its scheduler posts a
  * message, which the held clock does not hold, and a message posted after
- * it comes after it. Twice, for a render that yields once
+ * it comes after it. With the clock held a render never yields (its time
+ * stands still), so once would do; twice is a margin for a flow whose
+ * clock runs, where a long render may yield
  */
 const rendered = (page: Page) =>
   page.evaluate(async () => {
@@ -173,7 +175,9 @@ export const settle = async (page: Page, ms = 250) => {
   // In the game's own steps, React rendering between them: the frame loop
   // calls the screen's latest step, which a render sets. In one jump it
   // would run several steps on the last render's state, how many by how
-  // fast the machine is, and a duel's answer time (its speed points) with them
+  // fast the machine is, and a duel's answer time (its speed points) with them.
+  // A chunk of FRAME_MS is one step; were the frames and the step ever out
+  // of line, the loop carries the rest over, so the total stays the same
   for (let left = ms; left > 0; left -= FRAME_MS) {
     await page.clock.runFor(Math.min(FRAME_MS, left));
     await rendered(page);

@@ -49,6 +49,7 @@ test.describe('screens', { tag: '@screens' }, () => {
 
   test('the demo, left alone on the title', async ({ page }) => {
     await toMenu(page);
+    // One jump on purpose: the demo sends no score, and a jump is the same every run
     await page.clock.runFor(21_000);
     await settle(page, 500);
     await expect(screen(page)).toHaveAccessibleName(/duel against/);
