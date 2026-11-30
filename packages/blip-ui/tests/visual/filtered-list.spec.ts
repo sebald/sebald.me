@@ -254,14 +254,14 @@ test.describe('the filtered-list pattern', () => {
     expect(await place('back')).toEqual([null, null]);
   });
 
-  test('a dimmed row scrolled under the columns’ names stays under them', async ({
+  test('a row out of reach scrolled under the columns’ names stays under them', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 720, height: 600 });
     await page.goto(story('browse-wares', 'scale:2.25'));
     await menu(page).waitFor();
     await page.keyboard.press('Enter'); // Tonic: 35g left, Rope and Tent out of reach
-    // Rope, dimmed, scrolled to sit right under the names
+    // Rope, its price red, scrolled to sit right under the names
     const top = await page.evaluate(() => {
       const list = document.querySelector('[data-slot=picker] ul')!;
       const rope = document.querySelector('[data-id=rope]')!;
@@ -272,7 +272,7 @@ test.describe('the filtered-list pattern', () => {
       // Rope is under the names: the check below is about it
       const under = rope.getBoundingClientRect();
       if (Math.abs(under.top - header.top) > 2) return 'not under';
-      if (!rope.querySelector('[aria-disabled=true]')) return 'not dimmed';
+      if (rope.querySelector('[aria-disabled=true]')) return 'dimmed';
       const hit = document.elementFromPoint(
         header.left + header.width / 2,
         header.top + header.height / 2,
@@ -335,7 +335,7 @@ test.describe('the filtered-list pattern', () => {
     );
   });
 
-  test('Enter on a ware buys it: the gold and its count follow, one out of reach bumps', async ({
+  test('Enter on a ware buys it: the gold and its count follow, one out of reach is refused in its note', async ({
     page,
   }) => {
     await page.keyboard.press('Enter'); // Tonic, 25g
@@ -347,8 +347,18 @@ test.describe('the filtered-list pattern', () => {
     // Rope, 45g, is out of reach now
     for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
     expect(await current(page)).toBe('Rope');
+    // Not dimmed: it reads as any, its price red, its note says the rest
+    const rope = page.locator('[data-slot=picker-item][data-id=rope]');
+    await expect(rope.getByRole('button')).not.toHaveAttribute('aria-disabled');
+    // The note's window, not the live region that reads it out
+    const note = (text: string) => page.locator('p', { hasText: text });
+    await expect(note('Strong enough. 10g short.')).toBeVisible();
     await page.keyboard.press('Enter');
     await expect(page.getByText('35g to spend.')).toBeVisible();
+    await expect(note('Not enough gold: 10g short.')).toBeVisible();
+    // Gone as the cursor leaves
+    await page.keyboard.press('ArrowDown');
+    await expect(note('Not enough gold: 10g short.')).toBeHidden();
   });
 
   test('Tab visits the tabs, then each row in order; the menu’s Back and Esc leave the screen', async ({

@@ -78,6 +78,14 @@ rules:
         Search
         <PickerItemField placeholder="Any name">{query}</PickerItemField>
       </PickerItem>
+  - id: C-PICKER-11
+    text: An item the player could have but can't afford now is never `disabled`; it takes a `refusal` (bumps and says why in its note) and its price a PickerItemValue with `variant="short"`. `disabled` is for what is not on offer (locked, sold out).
+    markers: [review]
+    fix: |
+      <PickerItem id="rope" refusal="Not enough gold: 15g short." note="Strong enough. 15g short." onSelect={buy}>
+        Rope
+        <PickerItemValue variant="short">45g</PickerItemValue>
+      </PickerItem>
 when-not:
   - text: Values the player fills in or sets on one screen, saved together, are fields in a Form, not a Picker.
     use: form

@@ -55,15 +55,15 @@ Which control a menu or a form uses, and the keys on every screen: [Menus and fo
 
 ## Parts
 
-| Part               | What it is                                                                                                                |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| `PickerItem`       | Something to pick                                                                                                         |
-| `PickerSetting`    | A setting: its name and its value between the step arrows, shown on the cursor's row; left and right step it (Setting)    |
-| `PickerGroup`      | Items that belong together, with room above them; `pinned` keeps it at the list's `top` or `bottom` while the rows scroll |
-| `PickerItemDetail` | In an item: a second line under its name, quieter and smaller                                                             |
-| `PickerItemField`  | In an item: a field's look after its name, what the window the row opens takes (a name searched); never typed in itself   |
-| `PickerItemValue`  | In an item: a value at the row's end, where a setting's value ends; `variant="progress"` for how far along (`3/8`), muted |
-| `PickerWindow`     | In the Picker, open while one item is edited: a window about it, hung from its row; the row's cursor holds, hollow        |
+| Part               | What it is                                                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `PickerItem`       | Something to pick                                                                                                              |
+| `PickerSetting`    | A setting: its name and its value between the step arrows, shown on the cursor's row; left and right step it (Setting)         |
+| `PickerGroup`      | Items that belong together, with room above them; `pinned` keeps it at the list's `top` or `bottom` while the rows scroll      |
+| `PickerItemDetail` | In an item: a second line under its name, quieter and smaller                                                                  |
+| `PickerItemField`  | In an item: a field's look after its name, what the window the row opens takes (a name searched); never typed in itself        |
+| `PickerItemValue`  | In an item: a value at the row's end; `variant="progress"` for how far along (`3/8`), muted; `"short"`, too little for it, red |
+| `PickerWindow`     | In the Picker, open while one item is edited: a window about it, hung from its row; the row's cursor holds, hollow             |
 
 ## Variants and states
 
@@ -74,6 +74,7 @@ Which control a menu or a form uses, and the keys on every screen: [Menus and fo
 | `variant="accent"` | The loud one: primary colour, blinking (steady under reduced motion)           |
 | `variant="back"`   | It leaves: Back or Cancel, which sound like stepping back, not like confirming |
 | `disabled`         | Dimmed and reachable, but it bumps when picked. Give it a `note` why           |
+| `refusal`          | Out of reach for now: looks as any, bumps when picked and its note says this   |
 | `ruledOut`         | From 0 to 1, how far a hint has ruled it out: it fades, still there to pick    |
 | `note`             | What it does, or why it is off, in a window beside the list                    |
 
@@ -133,10 +134,14 @@ a size or an opacity of their own, every list says the same thing the
 same way, and a disabled item dims them all with its name.
 
 ```tsx
-<PickerItem id="rope" disabled note="Sell something first." onSelect={buy}>
+<PickerItem
+  id="rope"
+  refusal="Not enough gold: 15g short."
+  note="Strong enough for a ferry. 15g short."
+  onSelect={buy}
+>
   Rope
-  <PickerItemValue>45g</PickerItemValue>
-  <PickerItemDetail>15g short</PickerItemDetail>
+  <PickerItemValue variant="short">45g</PickerItemValue>
 </PickerItem>
 ```
 
@@ -145,7 +150,7 @@ same way, and a disabled item dims them all with its name.
 <Canvas of={PickerStories.ShopWares} />
 
 A screen reader reads the row as its words in order, each part one of them
-(`Rope 45g 15g short`, dimmed). A tag says what it means in words
+(`Rope 45g`). A tag says what it means in words
 (`New`, `Done`), never by colour alone. What a whole quest or ware says
 belongs in its `note`, not in a third line. A disabled item dims its details with its
 name, so a detail may say why (`15g short`) but is never the only place
@@ -225,6 +230,13 @@ focused has them. Each is named by its own window's title.
   beside a form's).
 - **Do** put a picker in a Window, with a Legend that names the keys.
 - **Do** keep a disabled item in the list and say why in its note.
+- **Do** tell what is off from what is out of reach. `disabled` dims what
+  is not on offer (locked, sold out). What the player could have with
+  more gold reads as any row, its price `short` (red), with a `refusal`:
+  picked, it bumps and the note says why in red, where the eye already
+  is, until the cursor moves. No window to close, no extra press, as
+  shops in games refuse a sale. Colour is never the only cue: the note
+  says what is short in words.
 - **Don't** hide what is not available. Nothing in a menu is hidden.
 - **Don't** switch a picker off for a `Dialog` (or a `Confirm`) over it.
   A dialog is a layer of its own: the menu under it hears no keys until
@@ -304,7 +316,7 @@ handover waits for gamepad input, Q18).
 ## Sound
 
 `move` when the cursor moves or a value steps, `confirm` when an item is
-picked, `back` for a `back` item and `bump` for a disabled one.
+picked, `back` for a `back` item and `bump` for a disabled or refused one.
 
 ## Accessibility
 
@@ -323,7 +335,7 @@ picked, `back` for a `back` item and `bump` for a disabled one.
   reaches it; the list's opening and a pointer move take no focus. How each
   reader says the place differs and is not checked with one yet. The position under the
   list is for the eye only, and in English (`of`)
-- The note is an `aria-live` region
+- The note is an `aria-live` region; a refusal is read as it shows
 - The focus mark (`foundations/focus.mdx`) is the cursor, always in the
   primary colour (10.51:1 on the window): Tab puts the cursor on the row it
   reaches, so there is one cursor and a row does not grow an outline.

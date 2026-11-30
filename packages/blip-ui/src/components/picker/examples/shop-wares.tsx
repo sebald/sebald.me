@@ -2,20 +2,14 @@ import { Actions, Title } from '../../parts/parts';
 import { Screen } from '../../screen/screen';
 import { Tag } from '../../tag/tag';
 import { Legend, Window } from '../../window/window';
-import {
-  Picker,
-  PickerGroup,
-  PickerItem,
-  PickerItemDetail,
-  PickerItemValue,
-} from '../picker';
+import { Picker, PickerGroup, PickerItem, PickerItemValue } from '../picker';
 
 const noop = () => {};
 
 /**
  * A shop's wares: each its name and its price at the row's end. One the
- * player can't afford is there, dimmed with its price, and says how much
- * is missing, so it reads at a glance. A screen of its own: put it on a
+ * player can't afford reads as any, its price red; its note says how much
+ * is missing, and picking it bumps and says so. A screen of its own: put it on a
  * `Stage`
  */
 export function ShopWares() {
@@ -45,13 +39,12 @@ export function ShopWares() {
             </PickerItem>
             <PickerItem
               id="rope"
-              disabled
-              note="15g short. Sell something first: it is strong enough for a ferry."
+              refusal="Not enough gold: 15g short."
+              note="Strong enough for a ferry. 15g short: sell something first."
               onSelect={noop}
             >
               Rope
-              <PickerItemValue>45g</PickerItemValue>
-              <PickerItemDetail>15g short</PickerItemDetail>
+              <PickerItemValue variant="short">45g</PickerItemValue>
             </PickerItem>
             <PickerGroup>
               <PickerItem id="back" variant="back" onSelect={noop}>

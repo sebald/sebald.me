@@ -158,24 +158,33 @@ export function BrowseWares({
                   </PickerItemField>
                 </PickerItem>
               </PickerGroup>
-              {shown.map(ware => (
-                <PickerItem
-                  key={ware.id}
-                  id={ware.id}
-                  disabled={ware.price > gold}
-                  note={
-                    ware.price > gold
-                      ? `${ware.price - gold}g short.`
-                      : ware.note
-                  }
-                  onSelect={() => buy(ware)}
-                >
-                  {ware.name}
-                  {ware.sale && <Tag>Sale</Tag>}
-                  <PickerItemValue>{ware.price}g</PickerItemValue>
-                  <PickerItemValue>{ware.owned}</PickerItemValue>
-                </PickerItem>
-              ))}
+              {shown.map(ware => {
+                // Out of reach for now, not off: the row as any, its price
+                // red, a bump and the shop's word when it is picked
+                const short = ware.price - gold;
+                return (
+                  <PickerItem
+                    key={ware.id}
+                    id={ware.id}
+                    refusal={
+                      short > 0
+                        ? `Not enough gold: ${short}g short.`
+                        : undefined
+                    }
+                    note={
+                      short > 0 ? `${ware.note} ${short}g short.` : ware.note
+                    }
+                    onSelect={() => buy(ware)}
+                  >
+                    {ware.name}
+                    {ware.sale && <Tag>Sale</Tag>}
+                    <PickerItemValue variant={short > 0 ? 'short' : undefined}>
+                      {ware.price}g
+                    </PickerItemValue>
+                    <PickerItemValue>{ware.owned}</PickerItemValue>
+                  </PickerItem>
+                );
+              })}
               <PickerGroup pinned="bottom">
                 <PickerItem id="back" variant="back" onSelect={onLeave}>
                   Back

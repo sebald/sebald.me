@@ -164,6 +164,9 @@ const useNotePlace = (
 interface Entry {
   disabled: boolean;
   variant: NonNullable<PickerItemProps['variant']>;
+  /** Picked, it bumps and says why instead */
+  refusal?: string;
+  onRefused?: () => void;
   onSelect: () => void;
   onStep?: (step: 1 | -1) => void;
 }
@@ -171,7 +174,7 @@ interface Entry {
 interface PickerContextValue {
   current: string | undefined;
   setCurrent: (id: string) => void;
-  /** Pick an item, with its sound: a bump for one that is off */
+  /** Pick an item, with its sound: a bump for one that is off or refused */
   choose: (entry: Entry) => void;
   entries: Map<string, Entry>;
   active: boolean;
@@ -465,10 +468,12 @@ export const Picker = ({
     if (first !== undefined) setCurrent(first);
   }, [children, current, entries, hasColumns]);
 
-  // An item chosen: refused with a bump when disabled
+  // An item chosen: refused with a bump when disabled, or out of reach
+  // (its refusal said in its note)
   const choose = (entry: Entry) => {
-    if (entry.disabled) {
+    if (entry.disabled || entry.refusal) {
       play('bump');
+      if (!entry.disabled) entry.onRefused?.();
       return;
     }
     play(entry.variant === 'back' ? 'back' : 'confirm');
@@ -621,10 +626,19 @@ export interface PickerItemProps {
   variant?: 'default' | 'accent' | 'back';
   /**
    * Shown, dimmed, and reachable by the cursor, but picking it bumps:
-   * nothing in a menu is hidden, so give it a `note` that says why
+   * nothing in a menu is hidden, so give it a `note` that says why. For
+   * what is not on offer at all (locked, sold out); one only out of reach
+   * for now (too little gold) takes a `refusal`
    * @default false
    */
   disabled?: boolean;
+  /**
+   * Out of reach for now: the row looks as any, but picking it bumps and
+   * its note says this instead, in the danger colour, until the cursor
+   * leaves (`Not enough gold.`). What it lacks shows on the row as well,
+   * a `PickerItemValue` with `variant="short"`
+   */
+  refusal?: string;
   /**
    * What it does, or why it is off: a small window of its own beside the
    * menu's, at its row, while the cursor is on it
@@ -682,6 +696,7 @@ const Row = ({
   children,
   variant = 'default',
   disabled = false,
+  refusal,
   note,
   ruledOut = 0,
   onSelect,
@@ -708,7 +723,17 @@ const Row = ({
   }, [isCurrent]);
 
   // The keys reach the item through the picker: its latest handlers
-  const entry: Entry = { disabled, variant, onSelect, onStep };
+  // Refused: its note says why until the cursor leaves the row
+  const [refused, setRefused] = useState(false);
+  if (refused && (!isCurrent || !refusal)) setRefused(false);
+  const entry: Entry = {
+    disabled,
+    variant,
+    refusal,
+    onRefused: () => setRefused(true),
+    onSelect,
+    onStep,
+  };
   useLayoutEffect(() => {
     picker.entries.set(id, entry);
   });
@@ -750,17 +775,19 @@ const Row = ({
   }, [isCurrent, picker.overflow, listRef]);
 
   // Not under a window about a row: it has the player's eye and the keys
+  const said = refused ? refusal : note;
   const shownNote =
     picker.active &&
     !picker.resting &&
     picker.held === undefined &&
     isCurrent &&
-    Boolean(note);
-  // Read out as it shows, after the item's own name
+    Boolean(said);
+  // Read out as it shows, after the item's own name; a refusal as it is
+  // said, each time the item is picked
   const announce = useAnnounce();
   useEffect(() => {
-    if (shownNote && note) announce(note);
-  }, [shownNote, note, announce]);
+    if (shownNote && said) announce(said);
+  }, [shownNote, said, announce]);
   const place = useNotePlace(
     rowRef,
     picker.listRef,
@@ -770,7 +797,7 @@ const Row = ({
   // Under a finger there is no cursor to move, and a marked row would read
   // as chosen already: only the row a description is about is marked
   const marked =
-    isCurrent && !picker.resting && (!picker.touch || Boolean(note));
+    isCurrent && !picker.resting && (!picker.touch || Boolean(said));
 
   // Its place among what the list counts: none for a row that acts on
   // the list (a filter, Back) beside rows with values
@@ -854,7 +881,7 @@ const Row = ({
               width: `calc(var(--px) * ${place.width})`,
             }}
           >
-            <p className="m-0">{note}</p>
+            <p className={styles.noteText({ refused })}>{said}</p>
           </Window>,
           place.root,
         )}
@@ -1201,10 +1228,12 @@ export interface PickerItemValueProps extends PickerItemPartProps {
   /**
    * What it is: `default`, what the row is about (a price, a play time),
    * in the row's colour; `progress`, how far along it is (`3/8`), muted,
-   * so the name stays what the eye reads first
+   * so the name stays what the eye reads first; `short`, what the player
+   * has too little for (a price over their gold), in the danger colour,
+   * the row's `refusal` and note saying it in words too
    * @default 'default'
    */
-  variant?: 'default' | 'progress';
+  variant?: 'default' | 'progress' | 'short';
 }
 
 /**

@@ -250,6 +250,8 @@ export const picker = {
         // Only the colour, never a smaller size: the value floats, and a
         // float of other letters need not share the name's baseline
         progress: 'text-(--bui-muted)',
+        // As an error's words: the price, not the row, is what is wrong
+        short: 'text-(--bui-danger-light)',
       } satisfies Record<
         NonNullable<PickerItemValueProps['variant']>,
         ClassValue
@@ -292,5 +294,10 @@ export const picker = {
   /** The description box beside the menu's window */
   note: cva({
     base: 'pointer-events-none absolute z-(--bui-layer-note) text-[0.85em] leading-[1.35] text-balance',
+  }),
+  /** Its words; an item's refusal in an error's colour */
+  noteText: cva({
+    base: 'm-0',
+    variants: { refused: { true: 'text-(--bui-danger-light)', false: '' } },
   }),
 };
