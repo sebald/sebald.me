@@ -152,6 +152,33 @@ test.describe('the form window pattern', () => {
     expect(after!.width).toBeCloseTo(before!.width, 0);
   });
 
+  test('Home and End move the caret in the name, never the page', async ({
+    page,
+  }) => {
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.type('Mira');
+    const caret = () =>
+      page.evaluate(() => {
+        const input = document.activeElement as HTMLInputElement;
+        return [input.selectionStart, input.selectionEnd];
+      });
+    const scrolled = () =>
+      page.evaluate(() => document.scrollingElement!.scrollTop);
+    // At the end already, End moves nothing, and the page stays put
+    await page.keyboard.press('End');
+    expect(await caret()).toEqual([4, 4]);
+    expect(await scrolled()).toBe(0);
+    await page.keyboard.press('Home');
+    expect(await caret()).toEqual([0, 0]);
+    await page.keyboard.press('Shift+End');
+    expect(await caret()).toEqual([0, 4]);
+    await page.keyboard.press('End');
+    await page.keyboard.press('Shift+Home');
+    expect(await caret()).toEqual([0, 4]);
+    expect(await scrolled()).toBe(0);
+    expect(await focused(page)).toBe('Name');
+  });
+
   test('Esc lets go of the name, then is Back', async ({ page }) => {
     await page.keyboard.press('ArrowUp');
     await page.keyboard.press('Enter');

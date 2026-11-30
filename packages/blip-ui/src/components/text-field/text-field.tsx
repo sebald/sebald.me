@@ -116,6 +116,29 @@ export const TextInput = ({
       play('back');
       event.currentTarget.blur();
     } else if (
+      (event.key === 'Home' || event.key === 'End') &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey
+    ) {
+      // The caret to an end, moved here: the browser's own End, with the
+      // caret there already, scrolls the page instead. Shift selects to it
+      event.preventDefault();
+      const input = event.currentTarget;
+      const to = event.key === 'Home' ? 0 : input.value.length;
+      if (!event.shiftKey) input.setSelectionRange(to, to);
+      else {
+        const anchor =
+          input.selectionDirection === 'backward'
+            ? (input.selectionEnd ?? to)
+            : (input.selectionStart ?? to);
+        input.setSelectionRange(
+          Math.min(anchor, to),
+          Math.max(anchor, to),
+          to < anchor ? 'backward' : 'forward',
+        );
+      }
+    } else if (
       full &&
       event.key.length === 1 &&
       !event.ctrlKey &&
