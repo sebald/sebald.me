@@ -236,6 +236,7 @@ export const Tab = ({ className, children, ...props }: TabProps) => (
  */
 const renderPage: BaseTabs.Panel.Props['render'] = ({
   inert,
+  // Left out: `hidden` would take the page's room
   hidden: _hidden,
   ...page
 }) => <StackedPage {...page} shut={Boolean(inert)} />;

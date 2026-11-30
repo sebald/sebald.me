@@ -31,7 +31,12 @@ export const allStops = (container: Element) =>
  */
 export const focusPart = (part: Element | null) => {
   if (!part) return;
-  const target =
-    part.querySelector<HTMLElement>('[aria-current=true]') ?? allStops(part)[0];
-  target?.focus({ preventScroll: true });
+  const cursor = part.querySelector<HTMLElement>('[aria-current=true]');
+  const first = () => {
+    for (const row of part.querySelectorAll(ROWS)) {
+      const [stop] = stops(row);
+      if (stop) return stop;
+    }
+  };
+  (cursor ?? first())?.focus({ preventScroll: true });
 };

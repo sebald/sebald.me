@@ -11,7 +11,7 @@ import {
 import { LINE, useKeyScope, useKeydown } from '../../hooks/key-layer';
 import { useFeedback } from '../../providers/feedback';
 import { building } from '../../utils/dev';
-import { mergeRefs } from '../../utils/refs';
+import { useMergedRef } from '../../utils/refs';
 import { ROWS, stops } from '../../utils/stops';
 import { form as styles } from './form.styles';
 
@@ -45,6 +45,7 @@ export const Form = ({
   className,
 }: FormProps) => {
   const ref = useRef<HTMLFormElement>(null);
+  const refs = useMergedRef(ref, outer);
   const play = useFeedback();
   const { holds } = useKeyScope('menu', ref);
   // The row last left, so the next arrow after Esc goes back to it
@@ -145,7 +146,7 @@ export const Form = ({
 
   return (
     <form
-      ref={mergeRefs(ref, outer)}
+      ref={refs}
       data-slot="form"
       noValidate
       className={styles.root({ className })}

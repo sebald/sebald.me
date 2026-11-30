@@ -32,7 +32,7 @@ import { useAnnounce } from '../../providers/announcer';
 import { useFeedback } from '../../providers/feedback';
 import { usePixels } from '../../providers/pixels';
 import { building } from '../../utils/dev';
-import { mergeRefs } from '../../utils/refs';
+import { useMergedRef } from '../../utils/refs';
 import { FOCUSABLE } from '../../utils/stops';
 import { cn } from '../../utils/styles';
 import { TitleIdContext } from '../parts/parts';
@@ -327,6 +327,7 @@ export const Picker = ({
     return moved;
   };
   const rootRef = useRef<HTMLDivElement>(null);
+  const rootRefs = useMergedRef(rootRef, outer);
   // The window about a row closed: the focus back on that row, as the
   // list takes it again (not before: under the window it is inert)
   const wasHeld = useRef<string | undefined>(undefined);
@@ -607,7 +608,7 @@ export const Picker = ({
       }}
     >
       <div
-        ref={mergeRefs(rootRef, outer)}
+        ref={rootRefs}
         data-slot="picker"
         // A list with its position keeps its room as it narrows: its
         // parents give it the height and width they have (`Actions`,

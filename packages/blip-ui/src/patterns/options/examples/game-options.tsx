@@ -2,15 +2,13 @@ import { useState } from 'react';
 
 import { Button } from '../../../components/button/button';
 import { Form } from '../../../components/form/form';
-import { Page, Pages } from '../../../components/pages/pages';
 import { Actions, Content } from '../../../components/parts/parts';
 import { Screen } from '../../../components/screen/screen';
-import { Stepper } from '../../../components/stepper/stepper';
 import { Tab, TabList, TabPanel, Tabs } from '../../../components/tabs/tabs';
 import { ScreenTitle } from '../../../components/text/text';
 import { Legend } from '../../../components/window/window';
 import { useKeys } from '../../../hooks/use-keys';
-import { KINDS, initial } from './settings';
+import { KINDS, KindPages, useOptions } from './settings';
 
 const noop = () => {};
 
@@ -29,11 +27,8 @@ export interface GameOptionsProps {
  */
 export function GameOptions({ onLeave = noop }: GameOptionsProps) {
   const [kind, setKind] = useState(KINDS[0]!.name);
-  const [options, setOptions] = useState(() =>
-    initial(KINDS.flatMap(each => each.settings)),
-  );
+  const { options, set, reset } = useOptions();
   useKeys({ Escape: onLeave });
-  const settings = KINDS.find(each => each.name === kind)!.settings;
 
   return (
     <Screen>
@@ -55,35 +50,10 @@ export function GameOptions({ onLeave = noop }: GameOptionsProps) {
         <TabPanel value={kind}>
           <Content>
             <Form>
-              <Pages value={kind}>
-                {KINDS.map(each => (
-                  <Page key={each.name} value={each.name}>
-                    {each.settings.map(setting => (
-                      <Stepper
-                        key={setting.name}
-                        name={setting.name}
-                        values={setting.values}
-                        range={setting.range}
-                        value={options[setting.name]}
-                        onValueChange={value =>
-                          setOptions(all => ({ ...all, [setting.name]: value }))
-                        }
-                        description={setting.description}
-                      >
-                        {setting.label}
-                      </Stepper>
-                    ))}
-                  </Page>
-                ))}
-              </Pages>
+              <KindPages kind={kind} options={options} onChange={set} />
               <Actions>
                 <Button onClick={onLeave}>Back</Button>
-                <Button
-                  variant="secondary"
-                  onClick={() =>
-                    setOptions(all => ({ ...all, ...initial(settings) }))
-                  }
-                >
+                <Button variant="secondary" onClick={() => reset(kind)}>
                   Defaults
                 </Button>
               </Actions>
