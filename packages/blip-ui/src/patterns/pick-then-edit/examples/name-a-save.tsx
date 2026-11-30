@@ -1,4 +1,3 @@
-// A name left blank keeps the old one: a save always has one
 import { useState } from 'react';
 
 import { Button } from '../../../components/button/button';
@@ -10,120 +9,55 @@ import {
   PickerItem,
   PickerItemDetail,
   PickerItemValue,
+  PickerWindow,
 } from '../../../components/picker/picker';
 import { Screen } from '../../../components/screen/screen';
-import { Stepper } from '../../../components/stepper/stepper';
 import { TextField } from '../../../components/text-field/text-field';
 import { ScreenTitle } from '../../../components/text/text';
 import { Legend, Window } from '../../../components/window/window';
 import { useKeys } from '../../../hooks/use-keys';
-import { useAnnounce } from '../../../providers/announcer';
 
 interface Slot {
   id: string;
   name: string;
   time: string;
   saved: string;
-  locked: boolean;
 }
 
 const SLOTS: Slot[] = [
-  {
-    id: 'slot-1',
-    name: 'Hollow Gate',
-    time: '3:25',
-    saved: 'Level 4 · today',
-    locked: false,
-  },
+  { id: 'slot-1', name: 'Hollow Gate', time: '3:25', saved: 'Level 4 · today' },
   {
     id: 'slot-2',
     name: 'The mill',
     time: '2:01',
     saved: 'Level 3 · yesterday',
-    locked: true,
   },
 ];
 
 const noop = () => {};
 
-/**
- * Pick, then edit: a menu window of saves, then a form window about the
- * one picked, one step after the other on the same screen. Enter on a
- * save opens its form; Save or Back (Esc too) closes it, and the cursor
- * is back on that save. Back in the menu, and Esc there, leave the
- * screen. Put it on a `Stage`
- */
-export function NameASave() {
-  const [slots, setSlots] = useState(SLOTS);
-  // The save being edited, and the one the menu's cursor starts on
-  const [editing, setEditing] = useState<Slot | null>(null);
-  const [last, setLast] = useState<string>();
-  const announce = useAnnounce();
-  // A real screen goes back here: the menu's Back and Esc do the same
-  const leave = noop;
-  const close = () => {
-    setLast(editing?.id);
-    setEditing(null);
-  };
-  useKeys({ Escape: editing ? close : leave });
+export interface NameASaveProps {
+  /** A save whose window is open at first, by id: the story of the second step */
+  editing?: string;
+}
 
-  if (editing)
-    return (
-      <Screen>
-        <ScreenTitle blurb="A name to find it by.">Saves</ScreenTitle>
-        <Window>
-          <Title>{editing.name}</Title>
-          <Content>
-            <Form
-              onSubmit={data => {
-                const name = String(data.get('name')).trim() || editing.name;
-                const locked = data.get('locked') === 'On';
-                setSlots(all =>
-                  all.map(slot =>
-                    slot.id === editing.id ? { ...slot, name, locked } : slot,
-                  ),
-                );
-                // The menu comes back without a word: say what changed
-                announce(`Saved as ${name}.`);
-                close();
-              }}
-            >
-              <TextField
-                name="name"
-                maxLength={12}
-                defaultValue={editing.name}
-                autoComplete="off"
-              >
-                Name
-              </TextField>
-              <Stepper
-                name="locked"
-                values={['Off', 'On']}
-                defaultValue={editing.locked ? 'On' : 'Off'}
-                description="A locked save isn't saved over."
-              >
-                Locked
-              </Stepper>
-              <Actions>
-                <Button type="submit">Save</Button>
-                <Button variant="secondary" onClick={close}>
-                  Back
-                </Button>
-              </Actions>
-            </Form>
-          </Content>
-          <Legend
-            keys={[
-              ['↑↓', 'row'],
-              ['←→', 'change'],
-              ['Enter', 'save'],
-              ['Esc', 'back'],
-            ]}
-            touch="Tap a row"
-          />
-        </Window>
-      </Screen>
-    );
+/**
+ * Pick, then edit: a menu window of saves, and a window about the one
+ * picked, stacked beside its row. The menu stays in sight, its cursor
+ * held on the save, hollow; the stacked window has the keys. Save, Back
+ * or Esc closes it, and the menu has the keys again on that save. Back in
+ * the menu, and Esc there, leave the screen. Put it on a `Stage`
+ */
+export function NameASave({ editing: initial }: NameASaveProps) {
+  const [slots, setSlots] = useState(SLOTS);
+  // The save being named; its window is open while it is set
+  const [editing, setEditing] = useState(initial);
+  const slot = slots.find(each => each.id === editing);
+  const close = () => setEditing(undefined);
+  // A real screen goes back here: the menu's Back and Esc do the same.
+  // While the stacked window is open it has Esc, not the screen
+  const leave = noop;
+  useKeys({ Escape: leave });
 
   return (
     <Screen>
@@ -131,18 +65,16 @@ export function NameASave() {
       <Window>
         <Title>Slots</Title>
         <Actions>
-          <Picker initial={last}>
-            {slots.map(slot => (
+          <Picker initial={initial}>
+            {slots.map(each => (
               <PickerItem
-                key={slot.id}
-                id={slot.id}
-                onSelect={() => setEditing(slot)}
+                key={each.id}
+                id={each.id}
+                onSelect={() => setEditing(each.id)}
               >
-                {slot.name}
-                <PickerItemValue>{slot.time}</PickerItemValue>
-                <PickerItemDetail>
-                  {slot.locked ? `${slot.saved} · locked` : slot.saved}
-                </PickerItemDetail>
+                {each.name}
+                <PickerItemValue>{each.time}</PickerItemValue>
+                <PickerItemDetail>{each.saved}</PickerItemDetail>
               </PickerItem>
             ))}
             <PickerItem
@@ -158,6 +90,48 @@ export function NameASave() {
                 Back
               </PickerItem>
             </PickerGroup>
+            {slot && (
+              <PickerWindow item={slot.id} onClose={close}>
+                <Title>{slot.name}</Title>
+                <Content>
+                  <Form
+                    onSubmit={data => {
+                      // A name left blank keeps the old one: a save always has one
+                      const name = String(data.get('name')).trim() || slot.name;
+                      setSlots(all =>
+                        all.map(each =>
+                          each.id === slot.id ? { ...each, name } : each,
+                        ),
+                      );
+                      close();
+                    }}
+                  >
+                    <TextField
+                      name="name"
+                      maxLength={12}
+                      defaultValue={slot.name}
+                      autoComplete="off"
+                    >
+                      Name
+                    </TextField>
+                    <Actions>
+                      <Button type="submit">Save</Button>
+                      <Button variant="secondary" onClick={close}>
+                        Back
+                      </Button>
+                    </Actions>
+                  </Form>
+                </Content>
+                <Legend
+                  keys={[
+                    ['↑↓', 'row'],
+                    ['Enter', 'save'],
+                    ['Esc', 'back'],
+                  ]}
+                  touch="Tap the name"
+                />
+              </PickerWindow>
+            )}
           </Picker>
         </Actions>
         <Legend

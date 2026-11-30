@@ -20,3 +20,10 @@ export const NameASave: Story = {
   tags: ['no-vrt-1x'],
   render: () => <NameASaveExample />,
 };
+
+/** The second step: The mill picked, its window stacked beside the menu */
+export const NameASaveEditing: Story = {
+  name: 'Name a save, editing',
+  tags: ['no-vrt-1x'],
+  render: () => <NameASaveExample editing="slot-2" />,
+};

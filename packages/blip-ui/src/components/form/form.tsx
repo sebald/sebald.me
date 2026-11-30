@@ -61,8 +61,10 @@ export const Form = ({ children, onSubmit, className }: FormProps) => {
       if (!root || !holds()) return;
       const target = event.target as HTMLElement | null;
       const inside = !!target && root.contains(target);
-      // Keys on something outside the form are its own
-      if (!inside && target !== document.body) return;
+      // Keys on something outside the form are its own; the window that
+      // holds it (a stacked window has the focus as it opens) passes them on
+      if (!inside && target !== document.body && !target?.contains(root))
+        return;
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       // While an input method composes, its keys pick the candidate
       if (event.isComposing) return;

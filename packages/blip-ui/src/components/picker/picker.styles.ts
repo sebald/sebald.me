@@ -127,8 +127,17 @@ export const picker = {
   }),
   /** The cursor: a stepped pixel triangle, in `--bui-px` like every control */
   cursor: cva({
-    base: 'text-(--bui-primary) h-[calc(var(--bui-px)*5)] w-[calc(var(--bui-px)*3)] shrink-0 bui-point-right',
-    variants: { shown: { true: 'opacity-100', false: 'opacity-0' } },
+    base: 'h-[calc(var(--bui-px)*5)] w-[calc(var(--bui-px)*3)] shrink-0',
+    variants: {
+      shown: { true: 'opacity-100', false: 'opacity-0' },
+      // Held while a window about the row is open: hollow and quiet, the
+      // keys are in that window (its own cursor is the bright one)
+      held: {
+        true: 'text-(--bui-muted) bui-point-right-hollow',
+        false: 'text-(--bui-primary) bui-point-right',
+      },
+    },
+    defaultVariants: { held: false },
   }),
   label: cva({
     // Dimmed or lit by a change of state, a short fade; its parts with it.
@@ -222,6 +231,16 @@ export const picker = {
   }),
   thumb: cva({ base: 'absolute inset-x-0 bg-(--bui-neutral)' }),
   /** The description box beside the menu's window */
+  /** A window about one row, stacked over the stage beside it */
+  window: cva({
+    base: 'absolute z-(--bui-layer-dialog) w-max max-w-[calc(var(--px)*312)] outline-none',
+    variants: {
+      // Measured first, unseen, then placed
+      placed: { true: 'visible', false: 'invisible' },
+    },
+  }),
+  /** Behind it, the stage: a tap there closes it */
+  outside: cva({ base: 'absolute inset-0 z-(--bui-layer-dialog)' }),
   note: cva({
     base: 'pointer-events-none absolute z-(--bui-layer-note) text-[0.85em] leading-[1.35] text-balance',
   }),

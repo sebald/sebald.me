@@ -7,6 +7,7 @@ import {
   type RefObject,
   createContext,
   isValidElement,
+  useCallback,
   use,
   useEffect,
   useEffectEvent,
@@ -16,8 +17,14 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 
-import { useKeyScope, useKeydown } from '../../hooks/key-layer';
+import {
+  KeyLayerContext,
+  useKeyLayer,
+  useKeyScope,
+  useKeydown,
+} from '../../hooks/key-layer';
 import { useInputKind } from '../../hooks/use-input-kind';
+import { useKeys } from '../../hooks/use-keys';
 import { type Scroll, overflows, useScroll } from '../../hooks/use-scroll';
 import { useAnnounce } from '../../providers/announcer';
 import { useFeedback } from '../../providers/feedback';
@@ -177,6 +184,9 @@ interface PickerContextValue {
   ids: readonly string[];
   /** Whether the keys moved the cursor to this row, asked once by the row it reaches: it takes the focus */
   takeKeyMove: (id: string) => boolean;
+  /** The item a `PickerWindow` is open about: its cursor holds, hollow, and the list hears nothing */
+  held: string | undefined;
+  setHeld: (id: string | undefined) => void;
 }
 
 /** The column a value sits in: its name, read out before it, and whether it is the last */
@@ -268,6 +278,7 @@ export const Picker = ({
 }: PickerProps) => {
   const play = useFeedback();
   const [current, setCurrent] = useState<string | undefined>(initial);
+  const [held, setHeld] = useState<string | undefined>();
   const [entries] = useState(() => new Map<string, Entry>());
   const listRef = useRef<HTMLUListElement>(null);
   // The row the keys last moved the cursor to, until a row that becomes
@@ -280,6 +291,22 @@ export const Picker = ({
     return moved;
   };
   const rootRef = useRef<HTMLDivElement>(null);
+  // The window about a row closed: the focus back on that row, as the
+  // list takes it again (not before: under the window it is inert)
+  const wasHeld = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    const was = wasHeld.current;
+    wasHeld.current = held;
+    if (held !== undefined || was === undefined) return;
+    [
+      ...(listRef.current?.querySelectorAll<HTMLElement>(
+        '[data-slot=picker-item]',
+      ) ?? []),
+    ]
+      .find(row => row.dataset.id === was)
+      ?.querySelector('button')
+      ?.focus({ preventScroll: true });
+  }, [held]);
   const { holds: hasKeys, resting } = useKeyScope('menu', rootRef, active);
   const scroll = useScroll(listRef, Children.count(children));
   const overflow = overflows(scroll);
@@ -440,11 +467,16 @@ export const Picker = ({
         columns: hasColumns ? columns : undefined,
         ids,
         takeKeyMove,
+        held,
+        setHeld,
       }}
     >
       <div
         ref={rootRef}
         data-slot="picker"
+        // Under a window about one of its rows: no focus, no pointer, not
+        // read, as under a dialog; the window has them
+        inert={held !== undefined}
         className={styles.root({ positioned: position })}
       >
         {position ? (
@@ -546,6 +578,8 @@ const Row = ({
   const rowRef = useRef<HTMLLIElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const isCurrent = picker.current === id;
+  // A window open about this row: the cursor stays on it, hollow
+  const held = picker.held === id;
 
   // Moved here by the keys, the row takes the focus: a screen reader says
   // it as the cursor reaches it, its name and its place (`3 of 12`), as
@@ -650,7 +684,7 @@ const Row = ({
         <span
           aria-hidden
           data-slot="cursor"
-          className={styles.cursor({ shown: marked })}
+          className={styles.cursor({ shown: marked, held })}
         />
         <span
           data-cursor-target
@@ -699,6 +733,231 @@ const Row = ({
 
 /** One item of a Picker: something to pick */
 export const PickerItem = (props: PickerItemProps) => <Row {...props} />;
+
+/** A stacked window's gap to its menu's window, and the stage's margin */
+const STACK = { gap: 4, margin: 4 } as const;
+
+interface StackPlace {
+  root: HTMLElement;
+  left: number;
+  top: number;
+  /** Held upright: as wide as the menu's window */
+  width?: number;
+}
+
+/**
+ * Where a window about a row goes, in stage pixels. Beside the menu's
+ * window, its top at the row's: on the right, or on the left where the
+ * right has no room. Where neither side has room (a menu in the middle,
+ * a form wider than the space beside it), over the menu's window, under
+ * the row and from the row's name on, so the window's title and the row
+ * picked stay in sight; above the row where under it there is no room.
+ * Held upright: under the menu's window, as wide, or over its lower part
+ * from under the row. Always on the stage.
+ */
+const useStackPlace = (
+  rowOf: () => HTMLElement | null,
+  boxRef: RefObject<HTMLDivElement | null>,
+  /** Where it renders, once known: the box is there to measure */
+  ready: unknown,
+): StackPlace | null => {
+  const { scale, tall } = usePixels();
+  const [place, setPlace] = useState<StackPlace | null>(null);
+  useLayoutEffect(() => {
+    const row = rowOf();
+    const box = boxRef.current;
+    const root =
+      row?.closest<HTMLElement>('[data-slot=dialog]') ??
+      row?.closest<HTMLElement>('[data-stage]');
+    if (!row || !box || !root) return;
+    const frame = row.closest<HTMLElement>('[data-slot=window]') ?? row;
+    const name = row.querySelector<HTMLElement>('[data-cursor-target]') ?? row;
+    const measure = () => {
+      const origin = root.getBoundingClientRect();
+      const toStage = (n: number) => Math.round(n / scale);
+      const of = (rect: DOMRect) => ({
+        left: toStage(rect.left - origin.left),
+        right: toStage(rect.right - origin.left),
+        top: toStage(rect.top - origin.top),
+        bottom: toStage(rect.bottom - origin.top),
+      });
+      const stage = {
+        width: toStage(origin.width),
+        height: toStage(origin.height),
+      };
+      const win = of(frame.getBoundingClientRect());
+      const line = of(row.getBoundingClientRect());
+      const own = box.getBoundingClientRect();
+      const width = toStage(own.width);
+      const height = toStage(own.height);
+      const { gap, margin } = STACK;
+      const fit = (top: number) =>
+        Math.max(margin, Math.min(top, stage.height - margin - height));
+      if (tall) {
+        const under = win.bottom + gap;
+        setPlace({
+          root,
+          left: win.left,
+          width: win.right - win.left,
+          top: fit(
+            under + height <= stage.height - margin ? under : line.bottom + gap,
+          ),
+        });
+        return;
+      }
+      const onRight = win.right + gap;
+      const onLeft = win.left - gap - width;
+      if (onRight + width <= stage.width - margin || onLeft >= margin) {
+        setPlace({
+          root,
+          left: onRight + width <= stage.width - margin ? onRight : onLeft,
+          top: fit(line.top - gap),
+        });
+        return;
+      }
+      const under = line.bottom + gap;
+      setPlace({
+        root,
+        left: Math.max(
+          margin,
+          Math.min(
+            of(name.getBoundingClientRect()).left,
+            stage.width - margin - width,
+          ),
+        ),
+        top: fit(
+          under + height <= stage.height - margin
+            ? under
+            : line.top - gap - height,
+        ),
+      });
+    };
+    measure();
+    // Again when its form, the menu's window or the stage changes size
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    observer.observe(frame);
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [rowOf, boxRef, ready, scale, tall]);
+  return place;
+};
+
+export interface PickerWindowProps {
+  /** The item it is about, by id: it opens beside that row, whose cursor holds there */
+  item: string;
+  /** Closes it: Escape, a tap beside it, or a Back of its own */
+  onClose: () => void;
+  /** Its parts, as a `Window`'s: a `Title` naming the item, `Content` (a `Form`), a `Legend` */
+  children: ReactNode;
+  className?: string;
+}
+
+/** Its keys: Escape closes it, as Back, on the window's own layer */
+const StackKeys = ({ onClose }: { onClose: () => void }) => {
+  useKeys({ Escape: onClose });
+  return null;
+};
+
+/**
+ * A window about one item of a Picker, stacked over the screen beside
+ * its row while it is open: rename a save, use an item. The menu stays
+ * in sight, its cursor held on the row, hollow, and hears no key; the
+ * window has the keys and the focus. Escape, a tap beside it or its own
+ * Back closes it, and the menu has the keys again on the same row, as
+ * it was. Put it in the Picker, open while the item is being edited
+ */
+export const PickerWindow = ({
+  item,
+  onClose,
+  children,
+  className,
+}: PickerWindowProps) => {
+  const picker = usePicker();
+  const play = useFeedback();
+  const layer = useKeyLayer(true);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const { listRef, setHeld } = picker;
+  const rowOf = useCallback(
+    () =>
+      [
+        ...(listRef.current?.querySelectorAll<HTMLElement>(
+          '[data-slot=picker-item]',
+        ) ?? []),
+      ].find(row => row.dataset.id === item) ?? null,
+    [listRef, item],
+  );
+  const [root, setRoot] = useState<HTMLElement | null>(null);
+  const place = useStackPlace(rowOf, boxRef, root);
+
+  // The row's cursor holds while it is open
+  useLayoutEffect(() => {
+    setHeld(item);
+    return () => setHeld(undefined);
+  }, [item, setHeld]);
+
+  // Rendered into the stage (or the dialog the menu is in), over all.
+  // After the layout effects: open from the start, it mounts inside the
+  // list before the list's ref is there
+  useEffect(() => {
+    const row = rowOf();
+    // Where it renders is in the DOM, there only after the list's commit
+    // oxlint-disable-next-line react/set-state-in-effect
+    setRoot(
+      row?.closest<HTMLElement>('[data-slot=dialog]') ??
+        row?.closest<HTMLElement>('[data-stage]') ??
+        null,
+    );
+  }, [rowOf]);
+
+  // The focus goes in as it opens, so a screen reader says the window;
+  // the Picker puts it back on the row as it closes
+  useEffect(() => {
+    if (!place) return;
+    const box = boxRef.current;
+    if (!box || box.contains(document.activeElement)) return;
+    const title = box.querySelector<HTMLElement>('[data-slot=title]');
+    if (title?.id) box.setAttribute('aria-labelledby', title.id);
+    box.focus({ preventScroll: true });
+  }, [place]);
+
+  if (!root) return null;
+  return createPortal(
+    <KeyLayerContext value={layer}>
+      <StackKeys onClose={onClose} />
+      <div
+        aria-hidden
+        className={styles.outside()}
+        onPointerDown={() => {
+          play('back');
+          onClose();
+        }}
+      />
+      <div
+        ref={boxRef}
+        role="dialog"
+        tabIndex={-1}
+        data-slot="picker-window"
+        className={styles.window({ placed: Boolean(place), className })}
+        style={
+          place
+            ? {
+                left: `calc(var(--px) * ${place.left})`,
+                top: `calc(var(--px) * ${place.top})`,
+                width:
+                  place.width === undefined
+                    ? undefined
+                    : `calc(var(--px) * ${place.width})`,
+              }
+            : undefined
+        }
+      >
+        <Window className="w-full">{children}</Window>
+      </div>
+    </KeyLayerContext>,
+    root,
+  );
+};
 
 export interface PickerSettingProps extends Omit<
   PickerItemProps,

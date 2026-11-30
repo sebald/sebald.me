@@ -2,10 +2,10 @@ import { type Page, expect, test } from '@playwright/test';
 
 /**
  * The pick-then-edit pattern's flow, run against its example: a menu of
- * saves, then a form window about the one picked. Enter on a save opens
- * its form; Save, Back and Esc close it and the cursor is on that save
- * again. In the menu Up and Down move and wrap; in the form the arrows
- * move the rows, Left and Right step a choice. Esc in the menu leaves the
+ * saves, and a window about the one picked, stacked beside its row. Enter
+ * on a save opens it; the menu stays, its cursor held on the save, and
+ * hears no key. Save, Back, Esc and a tap beside it close it, and the
+ * focus and the keys are on that save again. Esc in the menu leaves the
  * screen, which the example leaves to the game (it does nothing here), so
  * it has no test. No screenshots, so it runs on any system
  */
@@ -18,28 +18,31 @@ const current = (page: Page) =>
     .locator('[data-slot=picker-item]:has([aria-current=true])')
     .evaluate(row => (row as HTMLElement).innerText.split('\n')[0]!.trim());
 
-/** What has the focus in the form: a field's label, or a button's words */
+/** What has the focus: a field's label, a button's words, a row's name */
 const focused = (page: Page) =>
   page.evaluate(() => {
     const active = document.activeElement as HTMLElement | null;
     if (!active || active === document.body) return 'nothing';
+    if (active.dataset.slot === 'picker-window') return 'the window';
     const labelled = active.getAttribute('aria-labelledby');
     const label =
       (labelled && document.getElementById(labelled)?.textContent) ||
       (active as HTMLInputElement).labels?.[0]?.textContent ||
-      active.textContent;
+      (active.closest('[data-slot=picker-item]')
+        ? active.innerText.split('\n')[0]
+        : active.textContent);
     return label?.trim() ?? active.tagName;
   });
 
-const form = (page: Page) => page.locator('form[data-slot=form]');
+const stacked = (page: Page) => page.locator('[data-slot=picker-window]');
 const menu = (page: Page) => page.locator('[data-slot=picker]');
 
-/** From the first save, Down to The mill and open its form */
+/** From the first save, Down to The mill and open its window */
 const openTheMill = async (page: Page) => {
   await page.keyboard.press('ArrowDown');
   expect(await current(page)).toBe('The mill');
   await page.keyboard.press('Enter');
-  await expect(form(page)).toBeVisible();
+  await expect(stacked(page)).toBeVisible();
 };
 
 test.describe('the pick-then-edit pattern', () => {
@@ -73,16 +76,35 @@ test.describe('the pick-then-edit pattern', () => {
     expect(await current(page)).toBe('Back');
   });
 
-  test('Enter on a save opens its form: titled by it, its name filled in', async ({
+  test('in the menu Left and Right do nothing; Tab visits each row in order', async ({
+    page,
+  }) => {
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowLeft');
+    expect(await current(page)).toBe('Hollow Gate');
+    await expect(stacked(page)).toBeHidden();
+    const seen = [];
+    for (let i = 0; i < 4; i++) {
+      await page.keyboard.press('Tab');
+      seen.push(await current(page));
+    }
+    expect(seen).toEqual(['Hollow Gate', 'The mill', 'Empty', 'Back']);
+  });
+
+  test('Enter on a save stacks its window: titled by it, its name filled in, the menu held under it', async ({
     page,
   }) => {
     await openTheMill(page);
-    await expect(menu(page)).toBeHidden();
-    await expect(
-      page.locator('[data-slot=window] [data-slot=title]'),
-    ).toHaveText('The mill');
+    await expect(stacked(page).locator('[data-slot=title]')).toHaveText(
+      'The mill',
+    );
+    await expect(stacked(page)).toHaveAccessibleName('The mill');
     await expect(page.locator('input[name=name]')).toHaveValue('The mill');
-    await expect(page.locator('input[name=locked]')).toHaveValue('On');
+    expect(await focused(page)).toBe('the window');
+    // The menu stays in sight, its cursor held on the save, out of reach
+    await expect(menu(page)).toBeVisible();
+    expect(await current(page)).toBe('The mill');
+    await expect(menu(page)).toHaveAttribute('inert');
   });
 
   test('Enter on the empty slot opens nothing', async ({ page }) => {
@@ -90,27 +112,29 @@ test.describe('the pick-then-edit pattern', () => {
     await page.keyboard.press('ArrowDown');
     expect(await current(page)).toBe('Empty');
     await page.keyboard.press('Enter');
-    await expect(form(page)).toBeHidden();
+    await expect(stacked(page)).toBeHidden();
     expect(await current(page)).toBe('Empty');
   });
 
-  test('in the form Down visits each row and wraps; Left and Right step Locked', async ({
+  test('in the window Down visits each row and wraps, Left and Right the buttons; the menu hears none', async ({
     page,
   }) => {
     await openTheMill(page);
     const seen = [];
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 3; i++) {
       await page.keyboard.press('ArrowDown');
       seen.push(await focused(page));
     }
-    expect(seen).toEqual(['Name', 'Locked', 'Save', 'Name']);
+    expect(seen).toEqual(['Name', 'Save', 'Name']);
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('ArrowRight');
-    await expect(page.locator('input[name=locked]')).toHaveValue('Off');
-    expect(await focused(page)).toBe('Locked');
+    expect(await focused(page)).toBe('Back');
+    await page.keyboard.press('ArrowRight');
+    expect(await focused(page)).toBe('Save');
+    expect(await current(page)).toBe('The mill');
   });
 
-  test('Save changes the save, and the cursor is back on it', async ({
+  test('Save names the save; the focus and the keys are back on it', async ({
     page,
   }) => {
     await openTheMill(page);
@@ -118,17 +142,12 @@ test.describe('the pick-then-edit pattern', () => {
     await page.keyboard.press('ControlOrMeta+a');
     await page.keyboard.type('Old mill');
     await page.keyboard.press('ArrowDown');
-    await page.keyboard.press('ArrowRight');
-    await page.keyboard.press('ArrowDown');
     expect(await focused(page)).toBe('Save');
     await page.keyboard.press('Enter');
-    await expect(form(page)).toBeHidden();
+    await expect(stacked(page)).toBeHidden();
     expect(await current(page)).toBe('Old mill');
-    await expect(
-      page.locator('[data-slot=picker-item]:has([aria-current=true])'),
-    ).not.toContainText('locked');
-    await expect(page.getByText('Saved as Old mill.')).toBeAttached();
-    // The menu has the keys again, from that save
+    expect(await focused(page)).toBe('Old mill');
+    await expect(menu(page)).not.toHaveAttribute('inert');
     await page.keyboard.press('ArrowUp');
     expect(await current(page)).toBe('Hollow Gate');
   });
@@ -138,7 +157,7 @@ test.describe('the pick-then-edit pattern', () => {
     await page.keyboard.press('ArrowDown');
     await page.keyboard.type(' 2');
     await page.keyboard.press('Enter');
-    await expect(form(page)).toBeHidden();
+    await expect(stacked(page)).toBeHidden();
     expect(await current(page)).toBe('The mill 2');
   });
 
@@ -149,18 +168,18 @@ test.describe('the pick-then-edit pattern', () => {
     await page.keyboard.press('ArrowDown');
     await page.keyboard.type(' 2');
     await page.keyboard.press('ArrowUp');
-    expect(await focused(page)).toBe('Save');
     await page.keyboard.press('ArrowRight');
     expect(await focused(page)).toBe('Back');
     await page.keyboard.press('Enter');
-    await expect(form(page)).toBeHidden();
+    await expect(stacked(page)).toBeHidden();
     expect(await current(page)).toBe('The mill');
-    // Opened again, the form has the old name
+    expect(await focused(page)).toBe('The mill');
+    // Opened again, the window has the old name
     await page.keyboard.press('Enter');
     await expect(page.locator('input[name=name]')).toHaveValue('The mill');
   });
 
-  test('Esc lets go of the name, then closes the form on the save, its changes dropped', async ({
+  test('Esc lets go of the name, then closes the window, its changes dropped', async ({
     page,
   }) => {
     await openTheMill(page);
@@ -168,37 +187,59 @@ test.describe('the pick-then-edit pattern', () => {
     expect(await focused(page)).toBe('Name');
     await page.keyboard.type(' 2');
     await page.keyboard.press('Escape');
-    await expect(form(page)).toBeVisible();
-    expect(await focused(page)).toBe('nothing');
+    await expect(stacked(page)).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(form(page)).toBeHidden();
+    await expect(stacked(page)).toBeHidden();
+    expect(await current(page)).toBe('The mill');
+    expect(await focused(page)).toBe('The mill');
+  });
+
+  test('a tap beside the window closes it', async ({ page }) => {
+    await openTheMill(page);
+    // On the menu's first save: under the window it is out of reach, the
+    // tap only closes the window
+    const row = (await page.getByText('Hollow Gate').boundingBox())!;
+    await page.mouse.click(row.x + 4, row.y + row.height / 2);
+    await expect(stacked(page)).toBeHidden();
     expect(await current(page)).toBe('The mill');
   });
 
-  test('in the menu Left and Right do nothing; Tab visits each row in order', async ({
-    page,
-  }) => {
-    await page.keyboard.press('ArrowRight');
-    await page.keyboard.press('ArrowLeft');
-    expect(await current(page)).toBe('Hollow Gate');
-    await expect(form(page)).toBeHidden();
-    const seen = [];
-    for (let i = 0; i < 4; i++) {
-      await page.keyboard.press('Tab');
-      seen.push(await current(page));
-    }
-    expect(seen).toEqual(['Hollow Gate', 'The mill', 'Empty', 'Back']);
-  });
-
-  test('Tab visits every control of the form in reading order', async ({
+  test('Tab visits every control of the window in reading order', async ({
     page,
   }) => {
     await openTheMill(page);
     const seen = [];
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 3; i++) {
       await page.keyboard.press('Tab');
       seen.push(await focused(page));
     }
-    expect(seen).toEqual(['Name', 'Locked', 'Save', 'Back']);
+    expect(seen).toEqual(['Name', 'Save', 'Back']);
+  });
+
+  test('beside the menu where there is room, over it from the row down where there is not', async ({
+    page,
+  }) => {
+    const boxes = () =>
+      page.evaluate(() => {
+        const rect = (selector: string) =>
+          document.querySelector(selector)!.getBoundingClientRect();
+        const menu = rect('[data-slot=screen] > [data-slot=window]');
+        const row = rect('[data-slot=picker-item]:has([aria-current=true])');
+        const window = rect('[data-slot=picker-window]');
+        return {
+          beside: window.left >= menu.right,
+          under: window.top >= row.bottom,
+        };
+      });
+    // At 3x the window fits on the menu's right
+    await openTheMill(page);
+    expect((await boxes()).beside).toBe(true);
+    // A form wider than the room beside: over the menu, under the row
+    await page.keyboard.press('Escape');
+    await page.setViewportSize({ width: 720, height: 600 });
+    await page.goto(story.replace('scale:3', 'scale:2.25'));
+    await menu(page).waitFor();
+    await openTheMill(page);
+    expect(await boxes()).toEqual({ beside: false, under: true });
   });
 });
