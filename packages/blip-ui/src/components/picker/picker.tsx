@@ -283,9 +283,9 @@ export interface PickerProps {
    * @default false
    */
   position?: boolean;
-  /** On the list itself */
   /** Its root, for `focusPart` */
   ref?: Ref<HTMLDivElement>;
+  /** On the list itself */
   className?: string;
 }
 
@@ -869,6 +869,7 @@ const Row = ({
         <span
           aria-hidden
           data-slot="cursor"
+          data-held={held || undefined}
           className={styles.cursor({ shown: marked || held, held })}
         />
         <span

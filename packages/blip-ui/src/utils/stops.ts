@@ -25,7 +25,8 @@ export const allStops = (container: Element) =>
 
 /**
  * The focus into a part, where the keys go in it: a menu's cursor row, or
- * a form's first row that takes it (on the open page of its `Pages`).
+ * a form's first row that takes it (on the open page of its `Pages`),
+ * always its first, not the row last left.
  * For a screen that hands the keys from one window to another itself (a
  * menu of kinds and the settings of one beside it)
  */

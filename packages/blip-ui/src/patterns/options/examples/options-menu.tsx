@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '../../../components/button/button';
 import { Form } from '../../../components/form/form';
+import { Page, Pages } from '../../../components/pages/pages';
 import { Actions, Content, Title } from '../../../components/parts/parts';
 import {
   Picker,
@@ -9,11 +10,98 @@ import {
   PickerItem,
 } from '../../../components/picker/picker';
 import { Screen } from '../../../components/screen/screen';
+import { Stepper } from '../../../components/stepper/stepper';
 import { Legend, Window } from '../../../components/window/window';
 import { useKeys } from '../../../hooks/use-keys';
 import { usePixels } from '../../../providers/pixels';
 import { focusPart } from '../../../utils/stops';
-import { KINDS, KindPages, useOptions } from './settings';
+
+/** A volume, low to high: a range, which stops at its ends */
+const VOLUME = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
+const SWITCH = ['Off', 'On'];
+
+interface Setting {
+  name: string;
+  label: string;
+  values: readonly string[];
+  /** What a new player has, which Defaults puts back */
+  initial: string;
+  range?: boolean;
+  description?: string;
+}
+
+/**
+ * A game's options by kind, three to a kind: what fits the smallest wide
+ * stage (2.25x) in a window with its buttons. A fourth goes in a kind
+ */
+const KINDS: { name: string; settings: Setting[] }[] = [
+  {
+    name: 'Sound',
+    settings: [
+      {
+        name: 'music',
+        label: 'Music',
+        values: VOLUME,
+        initial: '7',
+        range: true,
+      },
+      {
+        name: 'effects',
+        label: 'Effects',
+        values: VOLUME,
+        initial: '7',
+        range: true,
+      },
+      {
+        name: 'away',
+        label: 'Away',
+        values: ['Play', 'Mute'],
+        initial: 'Mute',
+        description: 'When the game is not in front.',
+      },
+    ],
+  },
+  {
+    name: 'Display',
+    settings: [
+      {
+        name: 'speed',
+        label: 'Text',
+        values: ['Slow', 'Normal', 'Fast'],
+        initial: 'Normal',
+      },
+      { name: 'shake', label: 'Shake', values: SWITCH, initial: 'On' },
+      {
+        name: 'flashes',
+        label: 'Flashes',
+        values: ['Full', 'Fewer'],
+        initial: 'Full',
+        description: 'Fewer for eyes that flashes hurt.',
+      },
+    ],
+  },
+  {
+    name: 'Game',
+    settings: [
+      {
+        name: 'mode',
+        label: 'Mode',
+        values: ['Easy', 'Normal', 'Hard'],
+        initial: 'Normal',
+      },
+      { name: 'hints', label: 'Hints', values: SWITCH, initial: 'On' },
+      { name: 'autosave', label: 'Autosave', values: SWITCH, initial: 'On' },
+    ],
+  },
+];
+
+/** Each setting's value as a new player has it */
+const initial = (settings: Setting[]) =>
+  Object.fromEntries(settings.map(setting => [setting.name, setting.initial]));
+
+/** A kind's settings, by its name */
+const settingsOf = (kind: string) =>
+  KINDS.find(each => each.name === kind)?.settings ?? [];
 
 const noop = () => {};
 
@@ -33,22 +121,44 @@ export interface OptionsMenuProps {
  */
 export function OptionsMenu({ onLeave = noop }: OptionsMenuProps) {
   const [kind, setKind] = useState(KINDS[0]!.name);
-  // Which window the player moved the keys to: none until they do, so
-  // opening the screen takes no focus
-  const [keys, setKeys] = useState<'menu' | 'settings' | null>(null);
-  const editing = keys === 'settings';
-  const { options, set, reset } = useOptions();
+  // Whether the settings have the focus, kept as it moves (Enter, Esc, a
+  // tap, Tab), so Esc always does what is in sight
+  const [editing, setEditing] = useState(false);
+  // A move of the focus asked for: each one its own, so Enter on the kind
+  // already open moves it again. None at first: opening takes no focus
+  const [move, setMove] = useState<{ to: 'menu' | 'settings' } | null>(null);
+  const go = (to: 'menu' | 'settings') => {
+    setEditing(to === 'settings');
+    setMove({ to });
+  };
+  const [options, setOptions] = useState(() =>
+    initial(KINDS.flatMap(each => each.settings)),
+  );
+  const set = (name: string, value: string) =>
+    setOptions(all => ({ ...all, [name]: value }));
+  // Defaults: the open kind's settings as a new player has them
+  const reset = () =>
+    setOptions(all => ({ ...all, ...initial(settingsOf(kind)) }));
   // Upright there is room for one window: the menu, then the settings
   // of the kind picked in its place, as a phone's settings go
   const { tall } = usePixels();
   const menu = useRef<HTMLDivElement>(null);
   const form = useRef<HTMLFormElement>(null);
-  // The focus follows the keys once the window is there; again for
-  // another kind tapped while its settings have them
+  // The focus where it was asked to go, once that window is there
   useEffect(() => {
-    if (keys) focusPart(keys === 'menu' ? menu.current : form.current);
-  }, [keys, kind]);
-  useKeys({ Escape: () => (editing ? setKeys('menu') : onLeave()) });
+    if (move) focusPart(move.to === 'menu' ? menu.current : form.current);
+  }, [move]);
+  // Moved by a tap or Tab instead: the window it is in has the keys
+  useEffect(() => {
+    const follow = (event: FocusEvent) => {
+      const target = event.target as Node;
+      if (menu.current?.contains(target)) setEditing(false);
+      else if (form.current?.contains(target)) setEditing(true);
+    };
+    document.addEventListener('focusin', follow);
+    return () => document.removeEventListener('focusin', follow);
+  }, []);
+  useKeys({ Escape: () => (editing ? go('menu') : onLeave()) });
 
   return (
     // No screen title: the menu's names the screen, and upright the two
@@ -66,7 +176,7 @@ export function OptionsMenu({ onLeave = noop }: OptionsMenuProps) {
                 id={each.name}
                 onSelect={() => {
                   setKind(each.name);
-                  setKeys('settings');
+                  go('settings');
                 }}
               >
                 {each.name}
@@ -90,15 +200,34 @@ export function OptionsMenu({ onLeave = noop }: OptionsMenuProps) {
       )}
       {(!tall || editing) && (
         <Window>
-          <Title>{kind}</Title>
+          {/* Upright alone on the screen: it names the screen too */}
+          <Title>{tall ? `Options: ${kind}` : kind}</Title>
           <Content>
             <Form ref={form}>
-              <KindPages kind={kind} options={options} onChange={set} />
+              <Pages value={kind}>
+                {KINDS.map(each => (
+                  <Page key={each.name} value={each.name}>
+                    {each.settings.map(setting => (
+                      <Stepper
+                        key={setting.name}
+                        name={setting.name}
+                        values={setting.values}
+                        range={setting.range}
+                        value={options[setting.name]}
+                        onValueChange={value => set(setting.name, value)}
+                        description={setting.description}
+                      >
+                        {setting.label}
+                      </Stepper>
+                    ))}
+                  </Page>
+                ))}
+              </Pages>
               <Actions>
                 {/* Upright the menu is not in sight: back to it, for a
                     finger, as Esc does */}
-                {tall && <Button onClick={() => setKeys('menu')}>Back</Button>}
-                <Button variant="secondary" onClick={() => reset(kind)}>
+                {tall && <Button onClick={() => go('menu')}>Back</Button>}
+                <Button variant="secondary" onClick={reset}>
                   Defaults
                 </Button>
               </Actions>

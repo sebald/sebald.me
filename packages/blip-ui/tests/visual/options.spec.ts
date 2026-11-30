@@ -181,7 +181,7 @@ test.describe('the options as a menu and settings', () => {
     // The kind open keeps a hollow cursor while its settings have the keys
     await expect(
       page.locator(
-        '[data-slot=picker-item][data-id=Display] [data-slot=cursor]',
+        '[data-slot=picker-item][data-id=Display] [data-slot=cursor][data-held]',
       ),
     ).toBeVisible();
     await page.keyboard.press('ArrowRight');
@@ -189,6 +189,20 @@ test.describe('the options as a menu and settings', () => {
     await page.keyboard.press('Escape');
     await expect.poll(() => focused(page)).toBe('Display');
     expect(await left(page)).toBe(0);
+    await page.keyboard.press('Escape');
+    expect(await left(page)).toBe(1);
+  });
+
+  test('Enter on the kind already open moves the keys in again; Esc follows where the focus is', async ({
+    page,
+  }) => {
+    await page.keyboard.press('Enter'); // Sound
+    await expect.poll(() => focused(page)).toBe('Music');
+    // Back to the menu by a click, not Esc: Esc then leaves
+    await page.getByRole('button', { name: 'Sound' }).focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => focused(page)).toBe('Music');
+    await page.getByRole('button', { name: 'Game' }).focus();
     await page.keyboard.press('Escape');
     expect(await left(page)).toBe(1);
   });
@@ -218,8 +232,19 @@ test.describe('the options as a menu and settings', () => {
     await page.goto(story('scale:1.25625;layout:tall', 'options-menu'));
     await page.locator('[data-slot=picker]').waitFor();
     await expect(page.locator('[data-slot=window]')).toHaveCount(1);
-    await page.getByRole('button', { name: 'Game' }).click();
+    // By keys: Enter in, Esc out, the menu's cursor on its row
+    await page.keyboard.press('ArrowUp'); // Back
+    await page.keyboard.press('ArrowUp'); // Game
+    await page.keyboard.press('Enter');
     await expect(page.locator('[data-slot=picker]')).toHaveCount(0);
+    // Alone on the screen, the settings name it too, and take the focus
+    await expect(page.locator('[data-slot=title]')).toHaveText('Options: Game');
+    await expect.poll(() => focused(page)).toBe('Mode');
+    await page.keyboard.press('Escape');
+    await expect.poll(() => focused(page)).toBe('Game');
+    // By taps: a kind, then the settings' own Back
+    await page.getByRole('button', { name: 'Display' }).click();
+    await expect.poll(() => focused(page)).toBe('Text');
     await page.getByRole('button', { name: 'Back' }).click();
     await expect(page.locator('[data-slot=picker]')).toHaveCount(1);
     expect(await left(page)).toBe(0);
