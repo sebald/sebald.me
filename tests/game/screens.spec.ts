@@ -89,7 +89,7 @@ test.describe('screens', { tag: '@screens' }, () => {
     await shot(page, 'roster-after-a-win');
   });
 
-  test('a colleague still locked: its note beside the window, not over it', async ({
+  test('a colleague still locked: its note clear of the window', async ({
     page,
   }) => {
     await toRoster(page);
