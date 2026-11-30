@@ -7,6 +7,7 @@ import {
 } from '@base-ui/react/internals/labelable-provider';
 import {
   type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
   useEffect,
   useEffectEvent,
@@ -39,6 +40,13 @@ export interface StepperControlProps {
   defaultValue?: string;
   /** The value changed: Left, Right, Enter, Space or a tap */
   onValueChange?: (value: string) => void;
+  /**
+   * The values are a range, low to high (a volume, a brightness): it
+   * stops at its ends, the arrow there dim, a push past it bumps, and a
+   * tap steps by the arrow it is nearer. Without it a choice goes round
+   * @default false
+   */
+  range?: boolean;
   /** Whether it ignores the player; dim. Its `Field`'s `disabled` does the same */
   disabled?: boolean;
   /** Identifies its value when a form is submitted; its `Field`'s `name` does the same */
@@ -59,6 +67,7 @@ export const StepperControl = ({
   value,
   defaultValue,
   onValueChange,
+  range = false,
   disabled: disabledProp = false,
   name: nameProp,
   className,
@@ -69,6 +78,7 @@ export const StepperControl = ({
   // Not a labelable element: the label names it by `aria-labelledby`
   useLabelableId({ id: null });
   const ref = useRef<HTMLDivElement>(null);
+  const valueRef = useRef<HTMLSpanElement>(null);
   const [inner, setInner] = useState(defaultValue ?? values[0]);
   const current = value ?? inner;
   const at = Math.max(0, values.indexOf(current ?? ''));
@@ -85,13 +95,25 @@ export const StepperControl = ({
   }, [current, values]);
 
   const go = (index: number | null) => {
-    if (disabled || index === null || index === at) return;
+    if (disabled || index === null) return;
+    // A range pushed past its end stays, and says so
+    if (index === at) {
+      if (range) play('bump');
+      return;
+    }
     play('move');
     setInner(values[index]!);
     onValueChange?.(values[index]!);
   };
   /** On to the next value, as a tap */
-  const forward = () => go(stepTo('ArrowRight', at, values.length));
+  const forward = () => go(stepTo('ArrowRight', at, values.length, range));
+  /** A tap on the value: on, or for a range by the arrow it is nearer */
+  const tap = (event: MouseEvent<HTMLDivElement>) => {
+    const value = valueRef.current?.getBoundingClientRect();
+    if (range && value && event.clientX < value.left + value.width / 2)
+      go(stepTo('ArrowLeft', at, values.length, true));
+    else forward();
+  };
 
   // A tap on its field's label steps it as a tap on the value does: the
   // label is not tied to it by `for`, which only a native control takes.
@@ -113,7 +135,7 @@ export const StepperControl = ({
   const keydown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
       return;
-    const next = stepTo(event.key, at, values.length);
+    const next = stepTo(event.key, at, values.length, range);
     if (next === null) return;
     event.preventDefault();
     // A held key runs through the steps; it would only blink two values
@@ -143,13 +165,13 @@ export const StepperControl = ({
       tabIndex={disabled ? undefined : 0}
       className={styles.root({ className })}
       onKeyDown={keydown}
-      onClick={forward}
+      onClick={tap}
     >
-      <Step points="left" className={styles.step()} />
-      <span className={styles.value()} style={valueRoom(values)}>
+      <Step points="left" more={!range || at > 0} className={styles.step()} />
+      <span ref={valueRef} className={styles.value()} style={valueRoom(values)}>
         {values[at]}
       </span>
-      <Step className={styles.step()} />
+      <Step more={!range || at < values.length - 1} className={styles.step()} />
       {name !== undefined && (
         <input type="hidden" name={name} value={values[at] ?? ''} />
       )}
@@ -171,7 +193,7 @@ export interface StepperProps extends Omit<StepperControlProps, 'className'> {
 /**
  * The form's one choice control, a setting with its label: `Music ◀ On ▶`,
  * `Speed ◀ Normal ▶`. A `Field` holding a `StepperControl`: two values flip
- * (On and Off), more step and go round. `description` and `error` are its
+ * (On and Off), more step and go round, a `range` stops at its ends. `description` and `error` are its
  * `FieldDescription` and `FieldError`. In a menu, the same row is a
  * `PickerSetting`.
  */

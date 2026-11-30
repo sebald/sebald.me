@@ -8,18 +8,24 @@ export const isToggle = (values: readonly string[]) =>
 
 /**
  * Where a key takes a stepper at `at` of `count` values: Left back, Right,
- * Enter and Space on, both round past the ends; Home and End to them.
- * `null` for a key that is not its own, or with nothing to step to
+ * Enter and Space on, round past the ends, or, for a `range`, stopping
+ * there (the value it is at); Home and End to them. `null` for a key that
+ * is not its own, or with nothing to step to
  */
-export const stepTo = (key: string, at: number, count: number) => {
+export const stepTo = (
+  key: string,
+  at: number,
+  count: number,
+  range = false,
+) => {
   if (count < 2) return null;
   switch (key) {
     case 'ArrowLeft':
-      return (at - 1 + count) % count;
+      return range ? Math.max(0, at - 1) : (at - 1 + count) % count;
     case 'ArrowRight':
     case 'Enter':
     case ' ':
-      return (at + 1) % count;
+      return range ? Math.min(count - 1, at + 1) : (at + 1) % count;
     case 'Home':
       return 0;
     case 'End':

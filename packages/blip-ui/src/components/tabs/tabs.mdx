@@ -48,11 +48,16 @@ set a fixed size from outside when the pages differ in length.
 
 ## Usage
 
-- **Do** give each `Tab` a `value` and the `TabPanel` the same one.
+- **Do** give each `Tab` a `value` and the `TabPanel` the same one. Every
+  page stays, stacked in one place, the others unseen and out of reach
+  (`inert`): the window takes the size of its largest page and keeps it
+  as the tabs turn. A menu or a form on a page not open takes no keys.
 - **Do** name the list with `aria-label`.
 - **Do** use Tabs for a window with pages, not a `Window` with tabs put
   on it.
-- **Do** turn on `keys` on a screen where nothing else uses left and right.
+- **Do** give the tabs `keys="arrows"` on a screen where nothing else uses
+  left and right (a list), and `keys="shoulders"` where the rows do (a
+  form of steppers, an options screen): Q and E, a pad's shoulder buttons.
 - **Don't** use tabs for steps in a flow. They are pages that can be
   visited in any order.
 
@@ -60,8 +65,11 @@ set a fixed size from outside when the pages differ in length.
 
 - Click or tap a tab
 - Left and right (or Home and End) on a focused tab, as Base UI does
-- With `keys`, left and right (or A and D) switch from anywhere and wrap
-  around. With several `keys` tabs on one layer, the one the player last
+- With `keys="arrows"`, left and right (or A and D) switch from anywhere
+  and wrap around; with `keys="shoulders"`, Q and E do, and the arrows are
+  left to the rows. Never while a text field has the focus, which types them.
+  With the focus in a page, the keys take it to the same row of the next
+  (its last, if it has fewer) With several `keys` tabs on one layer, the one the player last
   pointed at, clicked or focused has them, the first until then (as with
   Pickers)
 - The arrows at the row's ends switch too, round past the ends (for a

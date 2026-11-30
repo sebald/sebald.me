@@ -1,5 +1,5 @@
 ---
-status: todo # todo | doing | done
+status: doing # todo | doing | done
 step: N5 # forms and navigation
 depends: [stepper, form-navigation, window-layout, pattern-form-window]
 pr:
@@ -31,3 +31,5 @@ pr:
 Filled in while the task is worked on: what changed, decisions, numbers.
 
 Decided 2026-11-22, after the design review of `TextField` (#215) and the research in [`research/forms-and-navigation.md`](../research/forms-and-navigation.md).
+
+**2026-11-30.** Built as pages of steppers under tabs (Sound, Display, Game), three rows a page, each change at once, Back and Defaults as buttons. Two gaps filled in the kit: `Stepper` `range` (a volume stops at its ends, which the old two Buttons around a `Setting` did by hand) and `Tabs` `keys="shoulders"` (Q and E, the arrows left to the steppers), with every page kept mounted and stacked so the window keeps its size, and the focus carried to the same row. No second window: a description stays under its row, and a preview only fits a setting with something to show. Pushback's options stay as they are: a `Dialog` over the title, a menu of three settings beside an action (Erase save), which the pattern's when-not sends to `PickerSetting` rows; moving them would make Erase save a button in a form for no gain.

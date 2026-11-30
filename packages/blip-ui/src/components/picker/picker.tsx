@@ -30,6 +30,7 @@ import { useAnnounce } from '../../providers/announcer';
 import { useFeedback } from '../../providers/feedback';
 import { usePixels } from '../../providers/pixels';
 import { building } from '../../utils/dev';
+import { FOCUSABLE } from '../../utils/stops';
 import { cn } from '../../utils/styles';
 import { TitleIdContext } from '../parts/parts';
 import { Setting } from '../setting/setting';
@@ -726,11 +727,16 @@ const Row = ({
   // Refused: its note says why until the cursor leaves the row
   const [refused, setRefused] = useState(false);
   if (refused && (!isCurrent || !refusal)) setRefused(false);
+  const announce = useAnnounce();
   const entry: Entry = {
     disabled,
     variant,
     refusal,
-    onRefused: () => setRefused(true),
+    // Read out at each refusal, the same words again too
+    onRefused: () => {
+      setRefused(true);
+      if (refusal) announce(refusal);
+    },
     onSelect,
     onStep,
   };
@@ -782,12 +788,11 @@ const Row = ({
     picker.held === undefined &&
     isCurrent &&
     Boolean(said);
-  // Read out as it shows, after the item's own name; a refusal as it is
-  // said, each time the item is picked
-  const announce = useAnnounce();
+  // The note read out as it shows, after the item's own name (a refusal
+  // is read as it is made)
   useEffect(() => {
-    if (shownNote && said) announce(said);
-  }, [shownNote, said, announce]);
+    if (shownNote && note) announce(note);
+  }, [shownNote, note, announce]);
   const place = useNotePlace(
     rowRef,
     picker.listRef,
@@ -1072,9 +1077,7 @@ export const PickerWindow = ({
     if (!box || box.contains(document.activeElement)) return;
     const title = box.querySelector<HTMLElement>('[data-slot=title]');
     if (title?.id) box.setAttribute('aria-labelledby', title.id);
-    const first = box.querySelector<HTMLElement>(
-      'input, select, textarea, button, [tabindex]:not([tabindex="-1"])',
-    );
+    const first = box.querySelector<HTMLElement>(FOCUSABLE);
     (touch ? box : (first ?? box)).focus({ preventScroll: true });
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- on opening only
   }, [placed]);
@@ -1257,6 +1260,8 @@ export const PickerItemValue = ({
       {/* In columns, the column's name before it: `Price 25g` */}
       {column && <span className="sr-only">{column.name} </span>}
       {children}
+      {/* Its colour in words, for a reader: `45g short` */}
+      {variant === 'short' && <span className="sr-only">short</span>}
     </span>
   );
 };

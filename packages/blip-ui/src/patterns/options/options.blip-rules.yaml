@@ -1,0 +1,19 @@
+page: options
+rules:
+  - id: P-OPTIONS-1
+    text: Build a game's options as Tabs with `keys="shoulders"`, a TabPanel per page, each holding a Form of Steppers; never a Picker of PickerSettings on a screen of its own, and never Left and Right for the tabs, which are the steppers'.
+    markers: [review]
+  - id: P-OPTIONS-2
+    text: Apply each change as it is made (a controlled Stepper's `onValueChange`); no Save or OK button, Back the main Button and Esc the same, Defaults a secondary one that puts the page's settings back.
+    markers: [review]
+  - id: P-OPTIONS-3
+    text: Put at most three settings on a page, what fits the smallest wide stage; a fourth goes on another page, never in a scroll, a second window or smaller text.
+    markers: [review]
+  - id: P-OPTIONS-4
+    text: Make a volume or a brightness a Stepper with `range` and its values low to high; a choice goes round.
+    markers: [review]
+when-not:
+  - text: Values set together and confirmed with one button (a new run) are a form window.
+    use: form-window
+  - text: A setting or two among actions in a menu (a pause menu's Music) are PickerSetting rows in that menu.
+    use: picker

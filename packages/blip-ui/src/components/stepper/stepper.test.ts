@@ -28,6 +28,14 @@ describe('a stepper', () => {
     assert.equal(stepTo('End', 0, 2), 1);
   });
 
+  it('stops a range at its ends, where it was', () => {
+    assert.equal(stepTo('ArrowLeft', 0, 11, true), 0);
+    assert.equal(stepTo('ArrowRight', 10, 11, true), 10);
+    assert.equal(stepTo('Enter', 10, 11, true), 10);
+    assert.equal(stepTo('ArrowRight', 3, 11, true), 4);
+    assert.equal(stepTo('ArrowLeft', 3, 11, true), 2);
+  });
+
   it('leaves Up and Down, and steps nowhere with one value', () => {
     assert.equal(stepTo('ArrowUp', 0, 3), null);
     assert.equal(stepTo('ArrowDown', 0, 3), null);

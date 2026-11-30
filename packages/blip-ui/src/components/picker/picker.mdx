@@ -150,7 +150,7 @@ same way, and a disabled item dims them all with its name.
 <Canvas of={PickerStories.ShopWares} />
 
 A screen reader reads the row as its words in order, each part one of them
-(`Rope 45g`). A tag says what it means in words
+(`Rope 45g short`). A tag says what it means in words
 (`New`, `Done`), never by colour alone. What a whole quest or ware says
 belongs in its `note`, not in a third line. A disabled item dims its details with its
 name, so a detail may say why (`15g short`) but is never the only place
@@ -235,8 +235,9 @@ focused has them. Each is named by its own window's title.
   more gold reads as any row, its price `short` (red), with a `refusal`:
   picked, it bumps and the note says why in red, where the eye already
   is, until the cursor moves. No window to close, no extra press, as
-  shops in games refuse a sale. Colour is never the only cue: the note
-  says what is short in words.
+  shops in games refuse a sale. The red is a glance down the list; the
+  words are the note's, on the cursor's row, and a screen reader hears
+  the price as `45g short`.
 - **Don't** hide what is not available. Nothing in a menu is hidden.
 - **Don't** switch a picker off for a `Dialog` (or a `Confirm`) over it.
   A dialog is a layer of its own: the menu under it hears no keys until

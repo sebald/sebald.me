@@ -92,7 +92,7 @@ test('each value is read with its column’s name', async ({ page }) => {
     menu.getByRole('button', { name: 'Lantern New Price 12g Owned 0' }),
   ).toBeVisible();
   await expect(
-    menu.getByRole('button', { name: 'Rope Price 45g Owned 1' }),
+    menu.getByRole('button', { name: 'Rope Price 45g short Owned 1' }),
   ).toBeEnabled();
   // The header is for the eye: not an item of the list
   await expect(menu.getByRole('listitem')).toHaveCount(6);

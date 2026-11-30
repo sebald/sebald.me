@@ -482,7 +482,8 @@ that measures it. The rendered pass in the reviewer comes right after v1. `tasks
 list. Every change to Blip is its own pull request and is checked a second time by a subagent
 with fresh context before it is merged. A component task merges once that review is answered and CI is
 green; a pattern gets one design review by the user, and its feedback is fixed and merged
-without another round (journal, 2026-11-30).
+without another round (journal, 2026-11-30). `/simplify` runs over the touched code first,
+and a pull request that changes after its review is reviewed again.
 
 ## 6. Out of scope
 

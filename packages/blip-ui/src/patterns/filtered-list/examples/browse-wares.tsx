@@ -128,7 +128,11 @@ export function BrowseWares({
   return (
     <Screen>
       <ScreenTitle blurb={`${gold}g to spend.`}>Shop</ScreenTitle>
-      <Tabs keys value={show} onValueChange={value => setShow(value as Show)}>
+      <Tabs
+        keys="arrows"
+        value={show}
+        onValueChange={value => setShow(value as Show)}
+      >
         <TabList aria-label="Show">
           {SHOW.map(value => (
             <Tab key={value} value={value}>
