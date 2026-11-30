@@ -61,8 +61,11 @@ export const Form = ({ children, onSubmit, className }: FormProps) => {
       if (!root || !holds()) return;
       const target = event.target as HTMLElement | null;
       const inside = !!target && root.contains(target);
-      // Keys on something outside the form are its own
-      if (!inside && target !== document.body) return;
+      // Keys on something outside the form are its own; a stacked window
+      // that holds it (focused as it opens on a tap) passes them on
+      const holder = target?.closest('[data-slot=picker-window]');
+      if (!inside && target !== document.body && !holder?.contains(root))
+        return;
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       // While an input method composes, its keys pick the candidate
       if (event.isComposing) return;
@@ -107,7 +110,14 @@ export const Form = ({ children, onSubmit, className }: FormProps) => {
 
       // Enter in a line of text sends the form, as a game's "done"
       // (once: the browser's own submit on Enter is held back)
-      if (event.key === 'Enter' && inside && target!.matches(LINE)) {
+      // Not a held Enter's repeats: the press that opened the form's window
+      // would send it at once
+      if (
+        event.key === 'Enter' &&
+        !event.repeat &&
+        inside &&
+        target!.matches(LINE)
+      ) {
         event.preventDefault();
         play('confirm');
         root.requestSubmit();

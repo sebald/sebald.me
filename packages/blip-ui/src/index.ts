@@ -161,6 +161,8 @@ export {
   type PickerProps,
   PickerSetting,
   type PickerSettingProps,
+  PickerWindow,
+  type PickerWindowProps,
   ScrollRail,
 } from './components/picker/picker';
 export {

@@ -52,6 +52,19 @@
       calc(var(--bui-px) * 2) / var(--bui-px) var(--bui-px);
   background-repeat: no-repeat;
 }
+/* The cursor held: its back edge and its point, the rest open */
+@utility bui-point-right-hollow {
+  background:
+    linear-gradient(currentColor 0 0) 0 0 / var(--bui-px)
+      calc(var(--bui-px) * 5),
+    linear-gradient(currentColor 0 0) var(--bui-px) var(--bui-px) /
+      var(--bui-px) var(--bui-px),
+    linear-gradient(currentColor 0 0) var(--bui-px) calc(var(--bui-px) * 3) /
+      var(--bui-px) var(--bui-px),
+    linear-gradient(currentColor 0 0) calc(var(--bui-px) * 2)
+      calc(var(--bui-px) * 2) / var(--bui-px) var(--bui-px);
+  background-repeat: no-repeat;
+}
 @utility bui-point-left {
   background:
     linear-gradient(currentColor 0 0) calc(var(--bui-px) * 2) 0 / var(--bui-px)

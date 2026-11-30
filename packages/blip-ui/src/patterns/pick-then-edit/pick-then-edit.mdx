@@ -1,0 +1,95 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+
+import { Rule, Rules } from '../../../.storybook/blocks';
+import * as PickThenEditStories from './pick-then-edit.stories';
+
+<Meta title="Patterns/Pick then edit" />
+
+# Pick then edit
+
+Choose one thing from a list, then change something about it: name a
+save, rename a party member, choose what to do with an item. A menu
+window of the items; picking one stacks a small window about it, hung
+from its row over the menu, as an RPG's menus do. The menu stays in sight, its cursor held on
+the item, so the player always sees what they are editing. When the
+window closes the menu has the keys again, on the same row.
+
+How menus and forms differ, and the keys of each: [Menus and forms](?path=/docs/guides-menus-and-forms--docs).
+
+<Canvas of={PickThenEditStories.NameASave} />
+
+Picked, the window hung from the save:
+
+<Canvas of={PickThenEditStories.NameASaveEditing} />
+
+## When to use
+
+- The player picks one of several things and changes a value or two of
+  it: a save's name, a hero's name, what to do with an item (Use, Give,
+  Drop as a menu in the stacked window).
+- Not for values that belong to no item, or to all at once (options, key
+  bindings): one form window (`blip docs form-window`), or a menu of
+  `PickerSetting`s.
+- Not for an editor with more rows than fit under the row on a phone
+  held upright (a hero's whole equipment): a screen of its own, the item
+  named in its title.
+- Not for deleting an item, which asks first: a `Confirm`
+  (`blip docs confirm`).
+
+## Parts
+
+| Part                    | What it does here                                                                       |
+| ----------------------- | --------------------------------------------------------------------------------------- |
+| `Screen`, `ScreenTitle` | The screen and its title; the menu window under it                                      |
+| `Window`, `Picker`      | The menu: a `Title`, the items as `PickerItem`s with their parts, Back last, a `Legend` |
+| `PickerWindow`          | In the Picker, while one item is edited: the stacked window, hung from the item's row   |
+| `Title`                 | In the stacked window, the item's name                                                  |
+| `Content`, `Form`       | The fields, filled in with the item's values, and `Actions`: Save and Back              |
+| `Legend`                | In each window, its keys                                                                |
+
+An item that can't be edited (an empty slot) stays in the menu, disabled,
+with a `note` that says why.
+
+- <Rule id="C-WINDOW-1" />
+- <Rule id="C-PICKER-3" />
+- <Rule id="C-PICKER-4" />
+- <Rule id="C-PICKER-6" />
+- <Rule id="C-FORM-1" />
+- <Rule id="C-FORM-2" />
+- <Rule id="C-BUTTON-1" />
+- <Rule id="C-WINDOW-4" />
+
+## Layout
+
+The `Screen` places the menu window under its title. The stacked window
+places itself (`blip docs picker`, "A window about one item"): hung from
+the row, over the menu, its top under the row and its left at the row's
+name, so the menu's title and the row picked stay in sight while it
+covers the rows below; held upright as wide as the menu. Keep it small:
+a field or two and its buttons fit under the row on every stage.
+
+It opens with the cursor on its first control, Name here: Down goes to
+the buttons. Opened by a tap it takes the focus itself, not the field, so
+a phone's keyboard opens only when the player taps the name. A screen reader hears the window's title, which is the item's
+name, then the control; the menu under it is not read while it is open, as
+under a dialog.
+
+## Keys
+
+| Key         | In the menu                                         | In the stacked window                                |
+| ----------- | --------------------------------------------------- | ---------------------------------------------------- |
+| Up, Down    | the row above, below; round at the ends             | the row above, below; round at the ends              |
+| Left, Right | —                                                   | the caret in a field, the next button                |
+| Enter       | stacks the item's window, its first control focused | in the field or on Save, saves; the menu is back     |
+| Esc         | Back: leaves the screen                             | lets go of a field, then Back: the menu, on the item |
+| Tab         | the next row                                        | the next control, in reading order                   |
+
+A tap beside the stacked window closes it as Back does; the menu under
+it answers no tap while it is open.
+
+- <Rule id="C-PICKER-5" />
+- <Rule id="C-BUTTON-2" />
+- <Rule id="C-FORM-4" />
+- <Rule id="C-TEXT-FIELD-3" />
+
+<Rules for="pick-then-edit" />

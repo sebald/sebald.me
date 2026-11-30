@@ -1,0 +1,17 @@
+page: pick-then-edit
+rules:
+  - id: P-PICK-THEN-EDIT-1
+    text: Edit one picked item in a PickerWindow inside the menu's Picker, hung from its row over the menu while it is open; never the list and the fields in one window, and never a window that replaces the menu for an edit small enough to stack.
+    markers: [review]
+  - id: P-PICK-THEN-EDIT-2
+    text: Close the stacked window by its main button, its Back, Escape and a tap beside it, all with one handler; write no focus or cursor handling of your own, the Picker puts both back on the row.
+    markers: [review]
+  - id: P-PICK-THEN-EDIT-3
+    text: Make the stacked window's Back, Escape and a tap beside it drop what was changed; only its main button keeps it, and only the menu's Back and Escape leave the screen.
+    markers: [review]
+  - id: P-PICK-THEN-EDIT-4
+    text: Title the stacked window by the item picked, its fields filled in with its values, and keep it small (a field or two and its buttons); an editor with more rows than fit under the row on a phone held upright is a screen of its own.
+    markers: [review]
+when-not:
+  - text: A list and the values of all its items at once (options, key bindings) is a form window, or a menu of PickerSettings; there is nothing to pick first.
+    use: form-window
