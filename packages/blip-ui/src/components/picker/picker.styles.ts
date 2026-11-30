@@ -186,6 +186,9 @@ export const picker = {
    */
   header: cva({
     base: [
+      // Over a list that scrolls the names stay, the rows passing under
+      // them: positioned, it paints over the rows, none of which is
+      'sticky top-0 bg-(--bui-surface)',
       'items-baseline px-control text-[0.85em] text-(--bui-muted)',
       '*:not-first:not-nth-2:pl-regular *:not-first:not-nth-2:text-right',
       '*:last:not-nth-2:-mr-control',

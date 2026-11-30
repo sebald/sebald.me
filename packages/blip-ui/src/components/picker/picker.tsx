@@ -216,8 +216,11 @@ const Position = ({
   const at = current === undefined ? -1 : ids.indexOf(current);
   return (
     <p aria-hidden data-slot="picker-position" className={styles.position()}>
-      {/* No cursor yet: the line keeps its height, so the list stays put */}
-      {at < 0 ? '\u00a0' : `${at + 1} of ${ids.length}`}
+      {/* No cursor yet: the line keeps its height, so the list stays put.
+          On a row it does not count (a filter, a Back), how many there are */}
+      {current === undefined
+        ? '\u00a0'
+        : `${at < 0 ? '\u2013' : at + 1} of ${ids.length}`}
     </p>
   );
 };
@@ -250,7 +253,8 @@ export interface PickerProps {
   /**
    * Where the cursor is, `3 of 12`, under the list at its end: for a list
    * longer than its window, whose rail shows how far down it is but not
-   * which. A short list needs none
+   * which. A short list needs none. In `columns` it counts the rows
+   * with values, not a filter, a Search or Back beside them
    * @default false
    */
   position?: boolean;
@@ -315,12 +319,23 @@ export const Picker = ({
   const hasColumns = Boolean(columns?.length);
 
   /** The items' ids in the order the list shows them */
-  const order = () =>
-    [
-      ...(listRef.current?.querySelectorAll<HTMLElement>(
-        '[data-slot=picker-item]',
-      ) ?? []),
-    ].map(row => row.dataset.id!);
+  const rows = () => [
+    ...(listRef.current?.querySelectorAll<HTMLElement>(
+      '[data-slot=picker-item]',
+    ) ?? []),
+  ];
+  const order = () => rows().map(row => row.dataset.id!);
+  // What the position counts: in columns the entries, the rows with a
+  // value under them, not the rows that act on the list (a filter, a
+  // Search, Back); without columns every row
+  const counted = () =>
+    rows()
+      .filter(
+        row =>
+          !hasColumns ||
+          row.querySelector('[data-slot=picker-item-value]') !== null,
+      )
+      .map(row => row.dataset.id!);
 
   // A menu has a name: its window's title, or its label where nothing
   // names it. Say so while building one
@@ -338,6 +353,7 @@ export const Picker = ({
   // The items in the list's order, kept for each row's place in it (a
   // screen reader's `3 of 12`, across groups) and for the position
   const [ids, setIds] = useState<readonly string[]>([]);
+  const [countedIds, setCountedIds] = useState<readonly string[]>([]);
   useLayoutEffect(() => {
     const next = order();
     // Synced with the DOM's order after every render, an item's own too
@@ -346,6 +362,12 @@ export const Picker = ({
     // oxlint-disable-next-line react/set-state-in-effect
     setIds(previous =>
       previous.join('\n') === next.join('\n') ? previous : next,
+    );
+    if (!position) return;
+    const entries = counted();
+    // oxlint-disable-next-line react/set-state-in-effect
+    setCountedIds(previous =>
+      previous.join('\n') === entries.join('\n') ? previous : entries,
     );
   });
 
@@ -484,7 +506,7 @@ export const Picker = ({
             <div data-slot="picker-body" className={styles.body()}>
               {list}
             </div>
-            <Position ids={ids} current={current} />
+            <Position ids={countedIds} current={current} />
           </>
         ) : (
           list
@@ -620,13 +642,21 @@ const Row = ({
       list.getBoundingClientRect().top +
       list.scrollTop;
     const bottom = top + row.offsetHeight;
-    if (top < list.scrollTop) list.scrollTop = top;
+    // The columns' names stay at the top: a row comes into view under them
+    const header = list.querySelector<HTMLElement>('[data-slot=picker-header]');
+    const covered = header?.offsetHeight ?? 0;
+    if (top - covered < list.scrollTop) list.scrollTop = top - covered;
     else if (bottom > list.scrollTop + list.clientHeight)
       list.scrollTop = bottom - list.clientHeight;
   }, [isCurrent, picker.overflow, listRef]);
 
+  // Not under a window about a row: it has the player's eye and the keys
   const shownNote =
-    picker.active && !picker.resting && isCurrent && Boolean(note);
+    picker.active &&
+    !picker.resting &&
+    picker.held === undefined &&
+    isCurrent &&
+    Boolean(note);
   // Read out as it shows, after the item's own name
   const announce = useAnnounce();
   useEffect(() => {

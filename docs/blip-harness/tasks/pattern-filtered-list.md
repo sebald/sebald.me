@@ -1,5 +1,5 @@
 ---
-status: todo # todo | doing | done
+status: doing # todo | doing | done
 step: N5 # forms and navigation
 depends:
   [columns, list-position, window-scroll, menu-title, form-navigation, patterns]

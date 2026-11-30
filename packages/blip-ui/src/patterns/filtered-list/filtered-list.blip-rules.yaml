@@ -1,0 +1,19 @@
+page: filtered-list
+rules:
+  - id: P-FILTERED-LIST-1
+    text: "Narrow a long list with values in one menu window, a Picker with `columns` and `position`; a filter is a PickerSetting and a search a Search PickerItem, both in a PickerGroup after the rows and before Back, never over the columns' names."
+    markers: [review]
+  - id: P-FILTERED-LIST-2
+    text: "Type a search's name in a PickerWindow hung from the Search row, taken back by its Search button or Enter and dropped by Back, Escape or a tap beside it; never a text field in the menu window, and never a list narrowed as the player types."
+    markers: [review]
+  - id: P-FILTERED-LIST-3
+    text: "Say what narrows the list in its window's Title (`Wares on sale: oil`) and the name searched as the Search row's PickerItemDetail; a blank search shows every row again."
+    markers: [review]
+  - id: P-FILTERED-LIST-4
+    text: 'Write no cursor handling for a narrowed list; the Picker keeps its cursor on a row that is there.'
+    markers: [review]
+when-not:
+  - text: 'A short list, every row in sight, is a menu with `columns` and no filter, search or position.'
+    use: picker
+  - text: "Editing one row's values (a name, a note) is a window stacked from its row."
+    use: pick-then-edit

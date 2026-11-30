@@ -1,0 +1,99 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+
+import { Rule, Rules } from '../../../.storybook/blocks';
+import * as FilteredListStories from './filtered-list.stories';
+
+<Meta title="Patterns/Filtered list" />
+
+# Filtered list
+
+A long list with more than one value per row, which the player narrows:
+a shop's wares, an inventory, a bestiary. One menu window: the rows under
+their columns' names, the position under the list, and after the rows
+the ways to narrow it, a filter stepped in place (Show: All or Sale) and
+a Search whose name is typed in a small window stacked over the menu.
+The title says what the list shows.
+
+How menus and forms differ, and the keys of each: [Menus and forms](?path=/docs/guides-menus-and-forms--docs).
+
+<Canvas of={FilteredListStories.BrowseWares} />
+
+Search picked, its window hung from the row:
+
+<Canvas of={FilteredListStories.BrowseWaresSearching} />
+
+Narrowed by the search, which the title and the Search row say:
+
+<Canvas of={FilteredListStories.BrowseWaresFound} />
+
+## When to use
+
+- A list too long to read at once, whose rows have values to compare (a
+  price, how many are owned), that the player narrows by a kind or a name.
+- Not for a short list, all of it in sight: a menu with `columns`
+  (`blip docs picker`), no filter, no position.
+- Not for sorting: the list keeps the order the game gives it.
+- Not for a list narrowed as the player types: there is no field in a
+  menu window, so the name is typed in its own window and taken back by
+  Enter.
+
+## Parts
+
+| Part                    | What it does here                                                                                   |
+| ----------------------- | --------------------------------------------------------------------------------------------------- |
+| `Screen`, `ScreenTitle` | The screen and its title; what the player has to spend in its blurb                                 |
+| `Window`, `Title`       | The menu window; its title names the list and what narrows it (`Wares on sale: oil`)                |
+| `Picker`                | `columns` for the values' names, `position` for the cursor's place among the rows                   |
+| `PickerItem`            | Each row, its values as `PickerItemValue`s in the columns' order, a `Tag` for a kind (Sale)         |
+| `PickerSetting`         | The filter, in a `PickerGroup` after the rows: its values (`All`, `Sale`) stepped by Left and Right |
+| `PickerItem`            | Search, beside the filter: the name searched as its `PickerItemDetail`                              |
+| `PickerWindow`          | The search step, hung from the Search row: a `Form` with a `TextField`, Search and Back             |
+| `PickerItem`            | Back, last, in a group of its own                                                                   |
+| `Legend`                | In each window, its keys; the menu's names Left and Right for the filter                            |
+
+- <Rule id="C-PICKER-7" />
+- <Rule id="C-PICKER-8" />
+- <Rule id="C-PICKER-6" />
+- <Rule id="C-PICKER-4" />
+- <Rule id="C-PICKER-3" />
+- <Rule id="C-WINDOW-3" />
+- <Rule id="C-FORM-1" />
+
+## Layout
+
+No layout of its own. The `Screen` places the window and gives it the
+stage's height; a list taller than that scrolls inside it, the rail beside
+it, the columns' names staying at its top. The position goes under the
+list and counts the rows only: on the filter, Search or Back it says how
+many there are (`– of 10`), which is what the player looks for after a
+step of the filter.
+
+The filter and Search come after the rows, not over them: the columns'
+names belong over the rows they name, and the cursor starts on the first
+row. Up from the first row reaches them at once, the list wrapping over
+Back.
+
+Narrowed, the list keeps the cursor on a row that is there: on the filter
+it stays, and on a row the filter took away it moves to the first. A
+search that finds nothing leaves the filter, Search and Back, and the
+position says `– of 0`; the title says what was searched.
+
+## Keys
+
+| Key         | On a row                        | On the filter              | On Search                | In the search window                                |
+| ----------- | ------------------------------- | -------------------------- | ------------------------ | --------------------------------------------------- |
+| Up, Down    | the row above, below; round     | the same                   | the same                 | the field, the buttons                              |
+| Left, Right | —                               | steps it; the list follows | —                        | the caret in the field, the next button             |
+| Enter       | buys it (bumps if out of reach) | steps it on                | stacks the search window | searches: the list narrowed, the cursor on Search   |
+| Esc         | Back: leaves the screen         | the same                   | the same                 | lets go of the field, then Back: the list unchanged |
+| Tab         | the next row                    | the same                   | the same                 | the next control                                    |
+
+The search window closes as in pick then edit
+(`blip docs pick-then-edit`): Search, Back, Esc or a tap beside it, the
+cursor back on Search. A blank name shows every row again.
+
+- <Rule id="C-PICKER-5" />
+- <Rule id="C-FORM-4" />
+- <Rule id="C-TEXT-FIELD-3" />
+
+<Rules for="filtered-list" />

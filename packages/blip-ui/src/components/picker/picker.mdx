@@ -87,7 +87,11 @@ left (`Screen`, a list longer than the stage).
 The rail shows how far down the list is, not which item the cursor is on.
 For a list that long, `position` adds the cursor's place under the list at
 its end (`3 of 12`): quiet and small, following the cursor, wrapping with
-it. It counts every item, a disabled one and those in groups too. A list
+it. It counts every item, a disabled one and those in groups too; in
+`columns` it counts the entries, the rows that write their values (every
+one does, `–` where it has none), not the rows that act on the list (a
+filter, a Search, Back), and on one of those it says how many there are
+(`– of 12`). A list
 that fits its window needs none, since every row is in sight: use it
 where the list scrolls, or where the player needs the count (a roster, an
 inventory page).
@@ -165,7 +169,10 @@ values (Back, a `PickerSetting`) takes the whole width.
 <Canvas of={PickerStories.ShopColumns} />
 
 A screen reader hears each value with its column's name (`Tonic Price
-25g Owned 3`), so the header row is for the eye only. One value a row
+25g Owned 3`), so the header row is for the eye only. In a list that
+scrolls the names stay at its top, the rows passing under them. A list
+to narrow by a filter or a search is the pattern
+[Filtered list](?path=/docs/patterns-filtered-list--docs). One value a row
 needs no columns: it sits at the row's end, and the window's title says
 what it is (`Wares · 30g`).
 
