@@ -1,8 +1,8 @@
 ---
-status: doing # todo | doing | done
+status: done # todo | doing | done
 step: N5 # forms and navigation
 depends: [pattern-form-window, menu-title, back-action, picker-key-scope]
-pr:
+pr: 280
 ---
 
 # `pattern-pick-then-edit`: Pattern: pick an item, then edit it
