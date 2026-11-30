@@ -128,7 +128,7 @@ test.describe('the filtered-list pattern', () => {
     expect(await current(page)).toBe('Show');
   });
 
-  test('the cursor stays on a row that is there: on a ware the filter took away, it moves to the first', async ({
+  test('a tap on Show steps it, the cursor on it; the rows on sale follow, the count with them', async ({
     page,
   }) => {
     // Tonic, not on sale, under the cursor; Show stepped by a tap
@@ -154,6 +154,87 @@ test.describe('the filtered-list pattern', () => {
     await expect(page.locator('input[name=query]')).toBeFocused();
     expect(await current(page)).toBe('Search');
     await expect(menu(page)).toHaveAttribute('inert');
+    // The row's note hides under the window, and shows again after it
+    await expect(
+      page.locator('[data-slot=window]', {
+        hasText: 'Find wares by their name.',
+      }),
+    ).toBeHidden();
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await expect(searchWindow(page)).toBeHidden();
+    await expect(
+      page.locator('[data-slot=window]', {
+        hasText: 'Find wares by their name.',
+      }),
+    ).toBeVisible();
+  });
+
+  test('the window’s Back and a tap beside it close it too, the list as it was', async ({
+    page,
+  }) => {
+    await toRow(page, 'Search');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('rope');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter'); // Back
+    await expect(searchWindow(page)).toBeHidden();
+    expect(await wares(page)).toEqual(ALL);
+    expect(await current(page)).toBe('Search');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('rope');
+    const shop = (await page.getByText('Shop', { exact: true }).boundingBox())!;
+    await page.mouse.click(shop.x + 4, shop.y + shop.height / 2);
+    await expect(searchWindow(page)).toBeHidden();
+    expect(await wares(page)).toEqual(ALL);
+    expect(await current(page)).toBe('Search');
+    expect(await left(page)).toBe(0);
+  });
+
+  test('a screen reader counts what the eye does: the wares, not Show, Search or Back', async ({
+    page,
+  }) => {
+    const place = (id: string) =>
+      page
+        .locator(`[data-slot=picker-item][data-id=${id}]`)
+        .evaluate(row => [
+          row.getAttribute('aria-posinset'),
+          row.getAttribute('aria-setsize'),
+        ]);
+    expect(await place('tonic')).toEqual(['1', '10']);
+    expect(await place('oil')).toEqual(['10', '10']);
+    expect(await place('show')).toEqual([null, null]);
+    expect(await place('back')).toEqual([null, null]);
+  });
+
+  test('a dimmed row scrolled under the columns’ names stays under them', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 720, height: 600 });
+    await page.goto(story('browse-wares', 'scale:2.25'));
+    await menu(page).waitFor();
+    await page.keyboard.press('Enter'); // Tonic: 35g left, Rope and Tent out of reach
+    // Rope, dimmed, scrolled to sit right under the names
+    const top = await page.evaluate(() => {
+      const list = document.querySelector('[data-slot=picker] ul')!;
+      const rope = document.querySelector('[data-id=rope]')!;
+      list.scrollTop +=
+        rope.getBoundingClientRect().top - list.getBoundingClientRect().top;
+      const header = document
+        .querySelector('[data-slot=picker-header]')!
+        .getBoundingClientRect();
+      // Rope is under the names: the check below is about it
+      const under = rope.getBoundingClientRect();
+      if (Math.abs(under.top - header.top) > 2) return 'not under';
+      if (!rope.querySelector('[aria-disabled=true]')) return 'not dimmed';
+      const hit = document.elementFromPoint(
+        header.left + header.width / 2,
+        header.top + header.height / 2,
+      );
+      return hit?.closest('[data-slot=picker-header]') !== null;
+    });
+    expect(top).toBe(true);
   });
 
   test('Enter in the window narrows the list: the title, the Search row and the position say so', async ({
@@ -287,5 +368,15 @@ test('on a phone: a tap on Search opens its window under the row, focused itself
       () => (document.activeElement as HTMLElement).dataset.slot,
     ),
   ).toBe('picker-window');
+  // The name tapped, cleared and taken back: every ware again
+  await page.locator('input[name=query]').tap();
+  await page.locator('input[name=query]').fill('');
+  await searchWindow(page)
+    .getByRole('button', { name: 'Search', exact: true })
+    .tap();
+  await expect(searchWindow(page)).toBeHidden();
+  await expect(
+    page.locator('[data-slot=screen] > [data-slot=window] [data-slot=title]'),
+  ).toHaveText('Wares');
   await context.close();
 });

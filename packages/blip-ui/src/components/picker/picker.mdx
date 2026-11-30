@@ -229,7 +229,8 @@ pattern [Pick then edit](?path=/docs/patterns-pick-then-edit--docs).
 
 - The menu stays in sight. Its cursor holds on the row, hollow and quiet;
   the list is inert under the window, as under a dialog: no keys, no
-  focus, no pointer, not read.
+  focus, no pointer, not read. The row's note hides while the window is
+  open and shows again, read out once more, when it closes.
 - The window has its own key layer and the focus. Escape (a text field
   takes the first, to let go of itself), a tap beside it and its own Back
   close it; the focus goes back to the row, and the list has the keys
@@ -285,7 +286,9 @@ picked, `back` for a `back` item and `bump` for a disabled one.
   is not read as an item of the list
 - Each row carries its place in the whole list, groups and all
   (`aria-posinset`, `aria-setsize`, on the row's `li`: a `button` can't
-  carry them), for a screen reader to say with its name. A move by the keys
+  carry them), for a screen reader to say with its name; in `columns`
+  its place among the rows with values, as the position counts, and a
+  filter, a Search or Back carries none. A move by the keys
   takes the focus to the row, so the reader says the row as the cursor
   reaches it; the list's opening and a pointer move take no focus. How each
   reader says the place differs and is not checked with one yet. The position under the

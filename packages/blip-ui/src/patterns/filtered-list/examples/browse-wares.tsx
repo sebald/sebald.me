@@ -166,7 +166,11 @@ export function BrowseWares({
               >
                 Show
               </PickerSetting>
-              <PickerItem id="search" onSelect={() => setAsking(true)}>
+              <PickerItem
+                id="search"
+                note="Find wares by their name."
+                onSelect={() => setAsking(true)}
+              >
                 Search
                 {query && <PickerItemDetail>{query}</PickerItemDetail>}
               </PickerItem>
@@ -209,6 +213,7 @@ export function BrowseWares({
                 </Content>
                 <Legend
                   keys={[
+                    ['↑↓', 'row'],
                     ['Enter', 'search'],
                     ['Esc', 'back'],
                   ]}
@@ -223,6 +228,7 @@ export function BrowseWares({
             ['↑↓', 'choose'],
             ['←→', 'show'],
             ['Enter', 'buy'],
+            ['Esc', 'back'],
           ]}
           touch="Tap a ware"
         />

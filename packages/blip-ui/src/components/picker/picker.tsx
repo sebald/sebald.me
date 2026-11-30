@@ -180,8 +180,14 @@ interface PickerContextValue {
   listRef: RefObject<HTMLUListElement | null>;
   /** The columns' names, the name's first, where the list has columns */
   columns: readonly string[] | undefined;
-  /** The items' ids in the list's order, across its groups: each row's place in it */
+  /** The items' ids in the list's order, across its groups */
   ids: readonly string[];
+  /**
+   * What the places count, in order: every row, or in columns the rows
+   * with values (`counted`); the position and a screen reader's `3 of 12`
+   * say the same
+   */
+  places: readonly string[];
   /** Whether the keys moved the cursor to this row, asked once by the row it reaches: it takes the focus */
   takeKeyMove: (id: string) => boolean;
   /** The item a `PickerWindow` is open about: its cursor holds, hollow, and the list hears nothing */
@@ -363,7 +369,6 @@ export const Picker = ({
     setIds(previous =>
       previous.join('\n') === next.join('\n') ? previous : next,
     );
-    if (!position) return;
     const entries = counted();
     // oxlint-disable-next-line react/set-state-in-effect
     setCountedIds(previous =>
@@ -488,6 +493,7 @@ export const Picker = ({
         listRef,
         columns: hasColumns ? columns : undefined,
         ids,
+        places: countedIds,
         takeKeyMove,
         held,
         setHeld,
@@ -645,7 +651,10 @@ const Row = ({
     // The columns' names stay at the top: a row comes into view under them
     const header = list.querySelector<HTMLElement>('[data-slot=picker-header]');
     const covered = header?.offsetHeight ?? 0;
-    if (top - covered < list.scrollTop) list.scrollTop = top - covered;
+    // The first row brings the list back to its top, not a gap short of it
+    if (top - covered < list.scrollTop)
+      list.scrollTop =
+        row.previousElementSibling === header ? 0 : top - covered;
     else if (bottom > list.scrollTop + list.clientHeight)
       list.scrollTop = bottom - list.clientHeight;
   }, [isCurrent, picker.overflow, listRef]);
@@ -673,7 +682,9 @@ const Row = ({
   const marked =
     isCurrent && !picker.resting && (!picker.touch || Boolean(note));
 
-  const at = picker.ids.indexOf(id);
+  // Its place among what the list counts: none for a row that acts on
+  // the list (a filter, Back) beside rows with values
+  const at = picker.places.indexOf(id);
 
   const { columns } = picker;
   const parts = columns ? inColumns(children, columns) : children;
@@ -684,9 +695,9 @@ const Row = ({
       ref={rowRef}
       data-slot="picker-item"
       data-id={id}
-      // Its place in the whole list, groups and all, read with its name
+      // Its place in the list, groups and all, read with its name
       aria-posinset={at >= 0 ? at + 1 : undefined}
-      aria-setsize={at >= 0 ? picker.ids.length : undefined}
+      aria-setsize={at >= 0 ? picker.places.length : undefined}
     >
       <button
         ref={buttonRef}
