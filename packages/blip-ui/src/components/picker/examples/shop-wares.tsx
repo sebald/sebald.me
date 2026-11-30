@@ -14,8 +14,9 @@ const noop = () => {};
 
 /**
  * A shop's wares: each its name and its price at the row's end. One the
- * player can't afford is there, dimmed with its price, and says how much
- * is missing, so it reads at a glance. A screen of its own: put it on a
+ * player can't afford reads as any, its price red; its note says how much
+ * is missing, and picking it bumps and says so. One sold out is dimmed:
+ * not on offer at all. A screen of its own: put it on a
  * `Stage`
  */
 export function ShopWares() {
@@ -45,13 +46,23 @@ export function ShopWares() {
             </PickerItem>
             <PickerItem
               id="rope"
-              disabled
-              note="15g short. Sell something first: it is strong enough for a ferry."
+              refusal="Not enough gold: 15g short."
+              note="Strong enough for a ferry. 15g short: sell something first."
               onSelect={noop}
             >
               Rope
-              <PickerItemValue>45g</PickerItemValue>
-              <PickerItemDetail>15g short</PickerItemDetail>
+              <PickerItemValue variant="short">45g</PickerItemValue>
+            </PickerItem>
+            {/* Not on offer at all: dimmed, its parts with it */}
+            <PickerItem
+              id="tent"
+              disabled
+              note="Sold out. More come in next week."
+              onSelect={noop}
+            >
+              Tent
+              <PickerItemValue>55g</PickerItemValue>
+              <PickerItemDetail>Sold out</PickerItemDetail>
             </PickerItem>
             <PickerGroup>
               <PickerItem id="back" variant="back" onSelect={noop}>

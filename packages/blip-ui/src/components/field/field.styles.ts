@@ -71,6 +71,8 @@ export const field = {
   count: cva({
     base: [
       'text-[0.85em] text-(--bui-muted) tabular-nums',
+      // Room for the limit's digits, at the end: 9 and 10 take the same
+      'min-w-[calc(var(--fc-digits)*1ch)] text-right',
       'data-[disabled]:bui-disabled',
     ],
   }),

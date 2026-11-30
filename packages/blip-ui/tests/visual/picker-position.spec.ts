@@ -34,15 +34,15 @@ test('each row is read with its place in the whole list', async ({ page }) => {
 });
 
 test('a group counts on from the rows before it', async ({ page }) => {
-  // Back sits in a group of its own: the fourth of four, not the first of one
+  // Back sits in a group of its own: the fifth of five, not the first of one
   await page.goto(story('shop-wares'));
   const back = page.locator('[data-slot=picker-item][data-id=back]');
-  await expect(back).toHaveAttribute('aria-posinset', '4');
-  await expect(back).toHaveAttribute('aria-setsize', '4');
+  await expect(back).toHaveAttribute('aria-posinset', '5');
+  await expect(back).toHaveAttribute('aria-setsize', '5');
   // A disabled ware counts too
   await expect(
-    page.locator('[data-slot=picker-item][data-id=rope]'),
-  ).toHaveAttribute('aria-posinset', '3');
+    page.locator('[data-slot=picker-item][data-id=tent]'),
+  ).toHaveAttribute('aria-posinset', '4');
 });
 
 for (const shot of [

@@ -480,7 +480,9 @@ as soon as runs can be made and counted; the rendered layer, the judge and `vali
 to it later by collecting again. Then rules, examples, `validate`, and the plugin's pieces, each followed by the configuration
 that measures it. The rendered pass in the reviewer comes right after v1. `tasks/` has the
 list. Every change to Blip is its own pull request and is checked a second time by a subagent
-with fresh context before it is merged.
+with fresh context before it is merged. A component task merges once that review is answered and CI is
+green; a pattern gets one design review by the user, and its feedback is fixed and merged
+without another round (journal, 2026-11-30).
 
 ## 6. Out of scope
 

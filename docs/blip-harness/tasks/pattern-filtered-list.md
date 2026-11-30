@@ -1,9 +1,9 @@
 ---
-status: todo # todo | doing | done
+status: done # todo | doing | done
 step: N5 # forms and navigation
 depends:
   [columns, list-position, window-scroll, menu-title, form-navigation, patterns]
-pr:
+pr: 283
 ---
 
 # `pattern-filtered-list`: Pattern: a list you can filter, with columns
@@ -32,3 +32,9 @@ pr:
 Filled in while the task is worked on: what changed, decisions, numbers.
 
 Decided 2026-11-22, after the design review of `TextField` (#215) and the research in [`research/forms-and-navigation.md`](../research/forms-and-navigation.md).
+
+Merged as #283 after four design rounds. Beyond the brief: Tabs with `keys` replaced the
+`PickerSetting` filter; Search became a pinned row with a `PickerItemField`; `PickerGroup`
+takes `pinned`; a `Picker` with `position` keeps its size; a `Field`'s count keeps its width;
+Clear in the search window; a ware out of reach takes a `refusal` and a `short` price
+instead of `disabled`.

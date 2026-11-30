@@ -2,6 +2,7 @@
 
 import { Field as BaseField } from '@base-ui/react/field';
 import {
+  type CSSProperties,
   type ReactNode,
   createContext,
   useContext,
@@ -89,6 +90,8 @@ export const Field = ({
             data-slot="field-count"
             data-disabled={disabled || undefined}
             className={styles.count()}
+            // As wide as the most it shows, so nothing moves as it counts
+            style={{ '--fc-digits': String(count.max).length } as CSSProperties}
           >
             {left}
           </span>

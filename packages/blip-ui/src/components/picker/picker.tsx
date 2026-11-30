@@ -40,12 +40,15 @@ import { picker as styles } from './picker.styles';
 /** The rail beside a list that does not fit: an arrow lit where there is more, the track */
 export const ScrollRail = ({
   scroll,
+  shown = true,
   className,
 }: {
   scroll: Scroll;
+  /** Unseen, it keeps its room: a list that keeps its size as it narrows */
+  shown?: boolean;
   className?: string;
 }) => (
-  <div aria-hidden className={styles.rail({ className })}>
+  <div aria-hidden className={styles.rail({ shown, className })}>
     <span className={styles.arrow({ up: true, more: scroll.top > 1 })} />
     <span className={styles.track()}>
       <span
@@ -161,6 +164,9 @@ const useNotePlace = (
 interface Entry {
   disabled: boolean;
   variant: NonNullable<PickerItemProps['variant']>;
+  /** Picked, it bumps and says why instead */
+  refusal?: string;
+  onRefused?: () => void;
   onSelect: () => void;
   onStep?: (step: 1 | -1) => void;
 }
@@ -168,7 +174,7 @@ interface Entry {
 interface PickerContextValue {
   current: string | undefined;
   setCurrent: (id: string) => void;
-  /** Pick an item, with its sound: a bump for one that is off */
+  /** Pick an item, with its sound: a bump for one that is off or refused */
   choose: (entry: Entry) => void;
   entries: Map<string, Entry>;
   active: boolean;
@@ -180,8 +186,14 @@ interface PickerContextValue {
   listRef: RefObject<HTMLUListElement | null>;
   /** The columns' names, the name's first, where the list has columns */
   columns: readonly string[] | undefined;
-  /** The items' ids in the list's order, across its groups: each row's place in it */
+  /** The items' ids in the list's order, across its groups */
   ids: readonly string[];
+  /**
+   * What the places count, in order: every row, or in columns the rows
+   * with values (`counted`); the position and a screen reader's `3 of 12`
+   * say the same
+   */
+  places: readonly string[];
   /** Whether the keys moved the cursor to this row, asked once by the row it reaches: it takes the focus */
   takeKeyMove: (id: string) => boolean;
   /** The item a `PickerWindow` is open about: its cursor holds, hollow, and the list hears nothing */
@@ -216,8 +228,11 @@ const Position = ({
   const at = current === undefined ? -1 : ids.indexOf(current);
   return (
     <p aria-hidden data-slot="picker-position" className={styles.position()}>
-      {/* No cursor yet: the line keeps its height, so the list stays put */}
-      {at < 0 ? '\u00a0' : `${at + 1} of ${ids.length}`}
+      {/* No cursor yet: the line keeps its height, so the list stays put.
+          On a row it does not count (a filter, a Back), how many there are */}
+      {current === undefined
+        ? '\u00a0'
+        : `${at < 0 ? '\u2013' : at + 1} of ${ids.length}`}
     </p>
   );
 };
@@ -225,7 +240,7 @@ const Position = ({
 export interface PickerProps {
   /** Its items: `PickerItem`s and `PickerSetting`s, in `PickerGroup`s where they belong together */
   children: ReactNode;
-  /** The item the cursor is on at first, by id; the first enabled one by default */
+  /** The item the cursor is on at first, by id; by default the first enabled entry (in `columns`, the first enabled row with values) */
   initial?: string;
   /**
    * Keyboard handling on. With several on one layer the keys go to the
@@ -250,7 +265,8 @@ export interface PickerProps {
   /**
    * Where the cursor is, `3 of 12`, under the list at its end: for a list
    * longer than its window, whose rail shows how far down it is but not
-   * which. A short list needs none
+   * which. A short list needs none. In `columns` it counts the rows
+   * with values, not a filter, a Search or Back beside them
    * @default false
    */
   position?: boolean;
@@ -315,12 +331,23 @@ export const Picker = ({
   const hasColumns = Boolean(columns?.length);
 
   /** The items' ids in the order the list shows them */
-  const order = () =>
-    [
-      ...(listRef.current?.querySelectorAll<HTMLElement>(
-        '[data-slot=picker-item]',
-      ) ?? []),
-    ].map(row => row.dataset.id!);
+  const rows = () => [
+    ...(listRef.current?.querySelectorAll<HTMLElement>(
+      '[data-slot=picker-item]',
+    ) ?? []),
+  ];
+  const order = () => rows().map(row => row.dataset.id!);
+  // What the position counts: in columns the entries, the rows with a
+  // value under them, not the rows that act on the list (a filter, a
+  // Search, Back); without columns every row
+  const counted = () =>
+    rows()
+      .filter(
+        row =>
+          !hasColumns ||
+          row.querySelector('[data-slot=picker-item-value]') !== null,
+      )
+      .map(row => row.dataset.id!);
 
   // A menu has a name: its window's title, or its label where nothing
   // names it. Say so while building one
@@ -338,6 +365,7 @@ export const Picker = ({
   // The items in the list's order, kept for each row's place in it (a
   // screen reader's `3 of 12`, across groups) and for the position
   const [ids, setIds] = useState<readonly string[]>([]);
+  const [countedIds, setCountedIds] = useState<readonly string[]>([]);
   useLayoutEffect(() => {
     const next = order();
     // Synced with the DOM's order after every render, an item's own too
@@ -347,24 +375,105 @@ export const Picker = ({
     setIds(previous =>
       previous.join('\n') === next.join('\n') ? previous : next,
     );
+    const entries = counted();
+    // oxlint-disable-next-line react/set-state-in-effect
+    setCountedIds(previous =>
+      previous.join('\n') === entries.join('\n') ? previous : entries,
+    );
   });
 
-  // The cursor on an item that is there: the first enabled one at first,
-  // and again when its item goes
+  // The groups `pinned` to the list's top (a Search, over the columns'
+  // names) or its bottom (Back), as each says. In sight while the rows
+  // scroll between them; with the position, in the same place when the
+  // list is short, so narrowed it never moves the cursor's row. Each is
+  // pinned against the ones nearer the edge; the rows before the bottom
+  // ones take their height, the room left goes above the first of them
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const parts = [...list.children].filter(
+      (part): part is HTMLElement =>
+        part instanceof HTMLElement &&
+        /^picker-(header|item|group)$/.test(part.dataset.slot ?? ''),
+    );
+    const pin = (part?: HTMLElement) => part?.dataset.pin;
+    // The bottom ones are the last children, the top ones go first
+    let last = parts.length;
+    while (pin(parts[last - 1]) === 'bottom') last -= 1;
+    if (
+      building() &&
+      parts.some((part, at) => pin(part) === 'bottom' && at < last)
+    )
+      console.error(
+        "Blip UI: a PickerGroup pinned to the bottom before other rows. Write it last among the Picker's children, or leave it unpinned.",
+      );
+    const header = parts.find(part => part.dataset.slot === 'picker-header');
+    // The top: its groups, then the columns' names under them (their
+    // styles take the list's gap back, as below)
+    let above = 0;
+    for (const part of parts) {
+      if (part === header) continue;
+      if (pin(part) === 'top') {
+        part.dataset.leading = '';
+        part.style.setProperty('--picker-top', `${above}px`);
+        above += part.offsetHeight;
+      } else if (part.dataset.leading !== undefined) {
+        delete part.dataset.leading;
+        part.style.removeProperty('--picker-top');
+      }
+    }
+    if (header) header.style.setProperty('--picker-top', `${above}px`);
+    // The bottom
+    let below = 0;
+    for (let at = parts.length - 1; at >= 0; at -= 1) {
+      const part = parts[at]!;
+      if (at < last) {
+        delete part.dataset.trailing;
+        part.style.removeProperty('--picker-pinned');
+        continue;
+      }
+      part.dataset.trailing = at === last ? 'first' : '';
+      part.style.setProperty('--picker-pinned', `${below}px`);
+      below += part.offsetHeight;
+    }
+    list.dataset.covered = String(above + (header?.offsetHeight ?? 0));
+    if (last < parts.length) {
+      list.dataset.pinned = String(below);
+      list.style.setProperty('--picker-lead', String(last));
+    } else {
+      delete list.dataset.pinned;
+      list.style.removeProperty('--picker-lead');
+    }
+  });
+
+  // The cursor on an item that is there: the first enabled entry at first
+  // (a row the position counts), and again when its item goes
   useLayoutEffect(() => {
     const ids = order();
     if (current !== undefined && ids.includes(current)) return;
-    const first = ids.find(id => !entries.get(id)?.disabled) ?? ids[0];
+    // An entry before a row that acts on the list (a Search over them),
+    // as the position counts them
+    const enabled = (id: string) => !entries.get(id)?.disabled;
+    const entryIds = rows()
+      .filter(
+        row =>
+          !hasColumns ||
+          row.querySelector('[data-slot=picker-item-value]') !== null,
+      )
+      .map(row => row.dataset.id!);
+    const first = entryIds.find(enabled) ?? ids.find(enabled) ?? ids[0];
     // The items' order is the DOM's, which is there only after a render:
     // this effect syncs with it, once, before the frame is painted
     // oxlint-disable-next-line react/set-state-in-effect
     if (first !== undefined) setCurrent(first);
-  }, [children, current, entries]);
+  }, [children, current, entries, hasColumns]);
 
-  // An item chosen: refused with a bump when disabled
+  // An item chosen: refused with a bump when disabled, or out of reach
+  // (its refusal said in its note)
   const choose = (entry: Entry) => {
-    if (entry.disabled) {
+    if (entry.disabled || entry.refusal) {
       play('bump');
+      if (!entry.disabled) entry.onRefused?.();
       return;
     }
     play(entry.variant === 'back' ? 'back' : 'confirm');
@@ -447,7 +556,11 @@ export const Picker = ({
         )}
         {children}
       </ul>
-      {overflow && <ScrollRail scroll={scroll} />}
+      {/* With its position the rail keeps its room when the list fits,
+          so a narrowed list's values stay where they were */}
+      {(overflow || position) && (
+        <ScrollRail scroll={scroll} shown={overflow} />
+      )}
     </>
   );
 
@@ -466,6 +579,7 @@ export const Picker = ({
         listRef,
         columns: hasColumns ? columns : undefined,
         ids,
+        places: countedIds,
         takeKeyMove,
         held,
         setHeld,
@@ -474,6 +588,10 @@ export const Picker = ({
       <div
         ref={rootRef}
         data-slot="picker"
+        // A list with its position keeps its room as it narrows: its
+        // parents give it the height and width they have (`Actions`,
+        // `Screen`), so nothing moves under the cursor
+        data-positioned={position || undefined}
         // Under a window about one of its rows: no focus, no pointer, not
         // read, as under a dialog; the window has them
         inert={held !== undefined}
@@ -484,7 +602,7 @@ export const Picker = ({
             <div data-slot="picker-body" className={styles.body()}>
               {list}
             </div>
-            <Position ids={ids} current={current} />
+            <Position ids={countedIds} current={current} />
           </>
         ) : (
           list
@@ -508,10 +626,19 @@ export interface PickerItemProps {
   variant?: 'default' | 'accent' | 'back';
   /**
    * Shown, dimmed, and reachable by the cursor, but picking it bumps:
-   * nothing in a menu is hidden, so give it a `note` that says why
+   * nothing in a menu is hidden, so give it a `note` that says why. For
+   * what is not on offer at all (locked, sold out); one only out of reach
+   * for now (too little gold) takes a `refusal`
    * @default false
    */
   disabled?: boolean;
+  /**
+   * Out of reach for now: the row looks as any, but picking it bumps and
+   * its note says this instead, in the danger colour, until the cursor
+   * leaves (`Not enough gold.`). What it lacks shows on the row as well,
+   * a `PickerItemValue` with `variant="short"`
+   */
+  refusal?: string;
   /**
    * What it does, or why it is off: a small window of its own beside the
    * menu's, at its row, while the cursor is on it
@@ -569,6 +696,7 @@ const Row = ({
   children,
   variant = 'default',
   disabled = false,
+  refusal,
   note,
   ruledOut = 0,
   onSelect,
@@ -595,7 +723,17 @@ const Row = ({
   }, [isCurrent]);
 
   // The keys reach the item through the picker: its latest handlers
-  const entry: Entry = { disabled, variant, onSelect, onStep };
+  // Refused: its note says why until the cursor leaves the row
+  const [refused, setRefused] = useState(false);
+  if (refused && (!isCurrent || !refusal)) setRefused(false);
+  const entry: Entry = {
+    disabled,
+    variant,
+    refusal,
+    onRefused: () => setRefused(true),
+    onSelect,
+    onStep,
+  };
   useLayoutEffect(() => {
     picker.entries.set(id, entry);
   });
@@ -620,18 +758,36 @@ const Row = ({
       list.getBoundingClientRect().top +
       list.scrollTop;
     const bottom = top + row.offsetHeight;
-    if (top < list.scrollTop) list.scrollTop = top;
-    else if (bottom > list.scrollTop + list.clientHeight)
-      list.scrollTop = bottom - list.clientHeight;
+    // A pinned row is always in sight; the others come into view between
+    // what is pinned to the top (the columns' names, a Search over them)
+    // and to the bottom
+    if (row.closest('[data-leading], [data-trailing]')) return;
+    const covered = Number(list.dataset.covered ?? 0);
+    const pinned = Number(list.dataset.pinned ?? 0);
+    // The first row brings the list back to its top, not a gap short of it
+    if (top - covered < list.scrollTop)
+      list.scrollTop =
+        list.querySelector(':scope > [data-slot=picker-item]') === row
+          ? 0
+          : top - covered;
+    else if (bottom > list.scrollTop + list.clientHeight - pinned)
+      list.scrollTop = bottom - list.clientHeight + pinned;
   }, [isCurrent, picker.overflow, listRef]);
 
+  // Not under a window about a row: it has the player's eye and the keys
+  const said = refused ? refusal : note;
   const shownNote =
-    picker.active && !picker.resting && isCurrent && Boolean(note);
-  // Read out as it shows, after the item's own name
+    picker.active &&
+    !picker.resting &&
+    picker.held === undefined &&
+    isCurrent &&
+    Boolean(said);
+  // Read out as it shows, after the item's own name; a refusal as it is
+  // said, each time the item is picked
   const announce = useAnnounce();
   useEffect(() => {
-    if (shownNote && note) announce(note);
-  }, [shownNote, note, announce]);
+    if (shownNote && said) announce(said);
+  }, [shownNote, said, announce]);
   const place = useNotePlace(
     rowRef,
     picker.listRef,
@@ -641,9 +797,11 @@ const Row = ({
   // Under a finger there is no cursor to move, and a marked row would read
   // as chosen already: only the row a description is about is marked
   const marked =
-    isCurrent && !picker.resting && (!picker.touch || Boolean(note));
+    isCurrent && !picker.resting && (!picker.touch || Boolean(said));
 
-  const at = picker.ids.indexOf(id);
+  // Its place among what the list counts: none for a row that acts on
+  // the list (a filter, Back) beside rows with values
+  const at = picker.places.indexOf(id);
 
   const { columns } = picker;
   const parts = columns ? inColumns(children, columns) : children;
@@ -654,9 +812,9 @@ const Row = ({
       ref={rowRef}
       data-slot="picker-item"
       data-id={id}
-      // Its place in the whole list, groups and all, read with its name
+      // Its place in the list, groups and all, read with its name
       aria-posinset={at >= 0 ? at + 1 : undefined}
-      aria-setsize={at >= 0 ? picker.ids.length : undefined}
+      aria-setsize={at >= 0 ? picker.places.length : undefined}
     >
       <button
         ref={buttonRef}
@@ -723,7 +881,7 @@ const Row = ({
               width: `calc(var(--px) * ${place.width})`,
             }}
           >
-            <p className="m-0">{note}</p>
+            <p className={styles.noteText({ refused })}>{said}</p>
           </Window>,
           place.root,
         )}
@@ -1034,14 +1192,48 @@ export const PickerItemDetail = ({
   </span>
 );
 
+export interface PickerItemFieldProps {
+  /** What it holds: the text the row's window took; none while empty */
+  children?: ReactNode;
+  /** What it says while empty, muted: what an empty one means (`Any name`) */
+  placeholder?: string;
+  className?: string;
+}
+
+/**
+ * A field's look in a row: what the window the row opens takes (a name
+ * searched), on a field's underline after the item's name, its
+ * placeholder muted while empty. Never typed in itself, as a menu has no
+ * field: picking the row opens the window where it is typed (a
+ * `PickerWindow`), as a console's search box opens its keyboard
+ */
+export const PickerItemField = ({
+  placeholder,
+  className,
+  children,
+}: PickerItemFieldProps) => {
+  const empty = children === undefined || children === null || children === '';
+  return (
+    <span
+      data-slot="picker-item-field"
+      className={styles.field({ empty, className })}
+    >
+      <Gap />
+      {empty ? placeholder : children}
+    </span>
+  );
+};
+
 export interface PickerItemValueProps extends PickerItemPartProps {
   /**
    * What it is: `default`, what the row is about (a price, a play time),
    * in the row's colour; `progress`, how far along it is (`3/8`), muted,
-   * so the name stays what the eye reads first
+   * so the name stays what the eye reads first; `short`, what the player
+   * has too little for (a price over their gold), in the danger colour,
+   * the row's `refusal` and note saying it in words too
    * @default 'default'
    */
-  variant?: 'default' | 'progress';
+  variant?: 'default' | 'progress' | 'short';
 }
 
 /**
@@ -1069,11 +1261,23 @@ export const PickerItemValue = ({
   );
 };
 
+export interface PickerGroupProps {
+  children: ReactNode;
+  /**
+   * Kept in sight while the rows scroll, at the list's `top` (over the
+   * columns' names) or its `bottom`; written first or last among the
+   * list's children. For the rows that act on the list (a Search, Back),
+   * never for entries. With `position` the list also keeps its size, so
+   * a pinned group stays put as the list is narrowed, even to nothing
+   */
+  pinned?: 'top' | 'bottom';
+}
+
 /** Items that belong together, apart from the rest: room above them */
-export const PickerGroup = ({ children }: { children: ReactNode }) => {
+export const PickerGroup = ({ children, pinned }: PickerGroupProps) => {
   const columns = use(PickerContext)?.columns;
   return (
-    <li data-slot="picker-group">
+    <li data-slot="picker-group" data-pin={pinned}>
       <ul className={styles.group({ columned: Boolean(columns) })}>
         {children}
       </ul>

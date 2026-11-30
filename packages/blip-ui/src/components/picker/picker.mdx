@@ -55,14 +55,15 @@ Which control a menu or a form uses, and the keys on every screen: [Menus and fo
 
 ## Parts
 
-| Part               | What it is                                                                                                                |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| `PickerItem`       | Something to pick                                                                                                         |
-| `PickerSetting`    | A setting: its name and its value between the step arrows, shown on the cursor's row; left and right step it (Setting)    |
-| `PickerGroup`      | Items that belong together, with room above them                                                                          |
-| `PickerItemDetail` | In an item: a second line under its name, quieter and smaller                                                             |
-| `PickerItemValue`  | In an item: a value at the row's end, where a setting's value ends; `variant="progress"` for how far along (`3/8`), muted |
-| `PickerWindow`     | In the Picker, open while one item is edited: a window about it, hung from its row; the row's cursor holds, hollow        |
+| Part               | What it is                                                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `PickerItem`       | Something to pick                                                                                                              |
+| `PickerSetting`    | A setting: its name and its value between the step arrows, shown on the cursor's row; left and right step it (Setting)         |
+| `PickerGroup`      | Items that belong together, with room above them; `pinned` keeps it at the list's `top` or `bottom` while the rows scroll      |
+| `PickerItemDetail` | In an item: a second line under its name, quieter and smaller                                                                  |
+| `PickerItemField`  | In an item: a field's look after its name, what the window the row opens takes (a name searched); never typed in itself        |
+| `PickerItemValue`  | In an item: a value at the row's end; `variant="progress"` for how far along (`3/8`), muted; `"short"`, too little for it, red |
+| `PickerWindow`     | In the Picker, open while one item is edited: a window about it, hung from its row; the row's cursor holds, hollow             |
 
 ## Variants and states
 
@@ -73,6 +74,7 @@ Which control a menu or a form uses, and the keys on every screen: [Menus and fo
 | `variant="accent"` | The loud one: primary colour, blinking (steady under reduced motion)           |
 | `variant="back"`   | It leaves: Back or Cancel, which sound like stepping back, not like confirming |
 | `disabled`         | Dimmed and reachable, but it bumps when picked. Give it a `note` why           |
+| `refusal`          | Out of reach for now: looks as any, bumps when picked and its note says this   |
 | `ruledOut`         | From 0 to 1, how far a hint has ruled it out: it fades, still there to pick    |
 | `note`             | What it does, or why it is off, in a window beside the list                    |
 
@@ -87,10 +89,29 @@ left (`Screen`, a list longer than the stage).
 The rail shows how far down the list is, not which item the cursor is on.
 For a list that long, `position` adds the cursor's place under the list at
 its end (`3 of 12`): quiet and small, following the cursor, wrapping with
-it. It counts every item, a disabled one and those in groups too. A list
+it. It counts every item, a disabled one and those in groups too; in
+`columns` it counts the entries, the rows that write their values (every
+one does, `–` where it has none), not the rows that act on the list (a
+filter, a Search, Back), and on one of those it says how many there are
+(`– of 12`). A list
 that fits its window needs none, since every row is in sight: use it
 where the list scrolls, or where the player needs the count (a roster, an
 inventory page).
+
+A list with its position also keeps its size, for a list the game narrows
+or that changes as the player acts: nothing moves under the cursor. It
+takes all the room its window is given, and in a `Screen` its window takes
+the stage's height, whatever the list holds; the rail keeps its room when
+the list fits, so the values stay in their columns. A list narrowed to
+nothing leaves its room empty.
+
+The rows that act on such a list, not entries of it, go in a
+`PickerGroup` with `pinned`: `pinned="top"` (a Search) stays at the list's
+top, over the columns' names, and `pinned="bottom"` (Back), written last,
+at its bottom. In sight while the rows scroll between them, and in the
+same place when the list is short. Where a group sits is never what pins
+it: a group of entries first (Favourites) is no more than a group. The
+cursor starts on the first entry, not on a pinned Search over it.
 
 ```tsx
 <Picker label="Colleagues" position>
@@ -113,10 +134,14 @@ a size or an opacity of their own, every list says the same thing the
 same way, and a disabled item dims them all with its name.
 
 ```tsx
-<PickerItem id="rope" disabled note="Sell something first." onSelect={buy}>
+<PickerItem
+  id="rope"
+  refusal="Not enough gold: 15g short."
+  note="Strong enough for a ferry. 15g short."
+  onSelect={buy}
+>
   Rope
-  <PickerItemValue>45g</PickerItemValue>
-  <PickerItemDetail>15g short</PickerItemDetail>
+  <PickerItemValue variant="short">45g</PickerItemValue>
 </PickerItem>
 ```
 
@@ -125,11 +150,25 @@ same way, and a disabled item dims them all with its name.
 <Canvas of={PickerStories.ShopWares} />
 
 A screen reader reads the row as its words in order, each part one of them
-(`Rope 45g 15g short`, dimmed). A tag says what it means in words
+(`Rope 45g`). A tag says what it means in words
 (`New`, `Done`), never by colour alone. What a whole quest or ware says
 belongs in its `note`, not in a third line. A disabled item dims its details with its
 name, so a detail may say why (`15g short`) but is never the only place
 it is said: its `note` says it in full, readable, on the cursor's row.
+
+A row that opens a window to type in (a name searched, a save's name)
+shows what it holds as a `PickerItemField` after its name: a field's look,
+its underline dim, primary on the cursor's row as a focused field's, its
+`placeholder` muted while empty (`Any name`). It is never typed in
+itself, as a menu has no field: picking the row opens a `PickerWindow`
+with the `TextField`, as a console's search box opens its keyboard.
+
+```tsx
+<PickerItem id="search" onSelect={() => setAsking(true)}>
+  Search
+  <PickerItemField placeholder="Any name">{query}</PickerItemField>
+</PickerItem>
+```
 
 A count of how far along (`3/8` colleagues, `12/60` collected) is a
 `PickerItemValue variant="progress"`: muted, on the cursor's row too, as
@@ -165,7 +204,10 @@ values (Back, a `PickerSetting`) takes the whole width.
 <Canvas of={PickerStories.ShopColumns} />
 
 A screen reader hears each value with its column's name (`Tonic Price
-25g Owned 3`), so the header row is for the eye only. One value a row
+25g Owned 3`), so the header row is for the eye only. In a list that
+scrolls the names stay at its top, the rows passing under them. A list
+to narrow by a filter or a search is the pattern
+[Filtered list](?path=/docs/patterns-filtered-list--docs). One value a row
 needs no columns: it sits at the row's end, and the window's title says
 what it is (`Wares · 30g`).
 
@@ -188,6 +230,13 @@ focused has them. Each is named by its own window's title.
   beside a form's).
 - **Do** put a picker in a Window, with a Legend that names the keys.
 - **Do** keep a disabled item in the list and say why in its note.
+- **Do** tell what is off from what is out of reach. `disabled` dims what
+  is not on offer (locked, sold out). What the player could have with
+  more gold reads as any row, its price `short` (red), with a `refusal`:
+  picked, it bumps and the note says why in red, where the eye already
+  is, until the cursor moves. No window to close, no extra press, as
+  shops in games refuse a sale. Colour is never the only cue: the note
+  says what is short in words.
 - **Don't** hide what is not available. Nothing in a menu is hidden.
 - **Don't** switch a picker off for a `Dialog` (or a `Confirm`) over it.
   A dialog is a layer of its own: the menu under it hears no keys until
@@ -222,7 +271,8 @@ pattern [Pick then edit](?path=/docs/patterns-pick-then-edit--docs).
 
 - The menu stays in sight. Its cursor holds on the row, hollow and quiet;
   the list is inert under the window, as under a dialog: no keys, no
-  focus, no pointer, not read.
+  focus, no pointer, not read. The row's note hides while the window is
+  open and shows again, read out once more, when it closes.
 - The window has its own key layer and the focus. Escape (a text field
   takes the first, to let go of itself), a tap beside it and its own Back
   close it; the focus goes back to the row, and the list has the keys
@@ -266,7 +316,7 @@ handover waits for gamepad input, Q18).
 ## Sound
 
 `move` when the cursor moves or a value steps, `confirm` when an item is
-picked, `back` for a `back` item and `bump` for a disabled one.
+picked, `back` for a `back` item and `bump` for a disabled or refused one.
 
 ## Accessibility
 
@@ -278,12 +328,14 @@ picked, `back` for a `back` item and `bump` for a disabled one.
   is not read as an item of the list
 - Each row carries its place in the whole list, groups and all
   (`aria-posinset`, `aria-setsize`, on the row's `li`: a `button` can't
-  carry them), for a screen reader to say with its name. A move by the keys
+  carry them), for a screen reader to say with its name; in `columns`
+  its place among the rows with values, as the position counts, and a
+  filter, a Search or Back carries none. A move by the keys
   takes the focus to the row, so the reader says the row as the cursor
   reaches it; the list's opening and a pointer move take no focus. How each
   reader says the place differs and is not checked with one yet. The position under the
   list is for the eye only, and in English (`of`)
-- The note is an `aria-live` region
+- The note is an `aria-live` region; a refusal is read as it shows
 - The focus mark (`foundations/focus.mdx`) is the cursor, always in the
   primary colour (10.51:1 on the window): Tab puts the cursor on the row it
   reaches, so there is one cursor and a row does not grow an outline.

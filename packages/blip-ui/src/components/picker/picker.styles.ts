@@ -26,8 +26,24 @@ export const picker = {
       '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
       // A group after other items: room above it; not right under the
       // columns' names, which belong to the rows under them
-      '*:data-[slot=picker-group]:not-first:mt-regular',
+      '*:data-[slot=picker-group]:not-first:not-data-trailing:not-data-leading:mt-regular',
       '[&>[data-slot=picker-header]+[data-slot=picker-group]]:mt-0',
+      // With its position, the groups after the rows pinned to its bottom
+      // (`Picker` marks them): the rows before take their height, the
+      // room left goes above the first. Each on the surface, its room
+      // above as padding, so no row shows through as it passes under;
+      // lifted over the rows as the columns' names are
+      'data-pinned:grid-rows-[repeat(var(--picker-lead),max-content)_1fr] data-pinned:auto-rows-max',
+      '[&>[data-trailing]]:sticky [&>[data-trailing]]:bottom-(--picker-pinned) [&>[data-trailing]]:z-1 [&>[data-trailing]]:bg-(--bui-surface)',
+      // The list's gap before each taken back into its padding: no gap
+      // between them for a row to show through
+      '[&>[data-trailing]]:-mt-joined [&>[data-trailing]]:pt-regular [&>[data-trailing=first]]:self-end',
+      // The groups before the rows pinned to its top, over the columns'
+      // names (`Picker` marks them, and puts the names under them): first
+      // in the grid, on the surface, their room below as padding, the
+      // list's gap after each taken back
+      '[&>[data-leading]]:-order-1 [&>[data-leading]]:sticky [&>[data-leading]]:top-(--picker-top) [&>[data-leading]]:z-1 [&>[data-leading]]:bg-(--bui-surface)',
+      '[&>[data-leading]]:mt-0 [&>[data-leading]]:-mb-joined [&>[data-leading]]:pb-regular',
     ],
     variants: {
       /**
@@ -159,6 +175,9 @@ export const picker = {
       // The value ends where a setting's does, every value in a window
       '*:data-[slot=picker-item-value]:-mr-control',
       '*:data-[slot=picker-item-detail]:block *:data-[slot=picker-item-detail]:clear-both',
+      // A field after the name, the rest of the line
+      'has-[>[data-slot=picker-item-field]]:flex has-[>[data-slot=picker-item-field]]:items-baseline',
+      '*:data-[slot=picker-item-field]:ml-regular *:data-[slot=picker-item-field]:flex-1',
     ],
   }),
   /**
@@ -178,6 +197,10 @@ export const picker = {
       // in a window
       '*:data-last-column:-mr-control',
       '*:data-[slot=picker-item-detail]:col-span-full',
+      // A field after the name, the rest of the row
+      'has-[>[data-slot=picker-item-name]>[data-slot=picker-item-field]]:*:data-[slot=picker-item-name]:flex',
+      'has-[>[data-slot=picker-item-name]>[data-slot=picker-item-field]]:*:data-[slot=picker-item-name]:items-baseline',
+      '[&>[data-slot=picker-item-name]>[data-slot=picker-item-field]]:ml-regular [&>[data-slot=picker-item-name]>[data-slot=picker-item-field]]:flex-1',
     ],
   }),
   /**
@@ -186,10 +209,35 @@ export const picker = {
    */
   header: cva({
     base: [
+      // Over a list that scrolls the names stay, the rows passing under
+      // them; lifted over them, as a dimmed row is a layer of its own
+      // (under the groups pinned over them, `--picker-top`, where there are)
+      'sticky top-(--picker-top) z-1 bg-(--bui-surface)',
       'items-baseline px-control text-[0.85em] text-(--bui-muted)',
       '*:not-first:not-nth-2:pl-regular *:not-first:not-nth-2:text-right',
       '*:last:not-nth-2:-mr-control',
     ],
+  }),
+  /**
+   * A field's look in a row, as a `TextField` has it: no ground, one
+   * underline (`--ul`), dim, primary on the cursor's row as a focused
+   * field's (its second cue), dim again while a window about the row
+   * holds it; the text bright, the placeholder muted
+   */
+  field: cva({
+    base: [
+      'min-w-0 wrap-anywhere pb-joined',
+      '[--ul:var(--bui-dim)] shadow-[inset_0_calc(var(--bui-px)*-1)_0_var(--ul)]',
+      // Not while a window about the row has the keys: its field is the
+      // bright one, the row's held cursor hollow
+      'group-aria-[current=true]:not-in-[[inert]]:[--ul:var(--bui-primary)]',
+    ],
+    variants: {
+      empty: {
+        true: 'text-(--bui-muted)',
+        false: 'text-(--bui-text-bright)',
+      },
+    },
   }),
   /** A second line: quieter and smaller, never the loud one's weight */
   detail: cva({ base: 'text-[0.85em] font-normal text-(--bui-muted)' }),
@@ -202,6 +250,8 @@ export const picker = {
         // Only the colour, never a smaller size: the value floats, and a
         // float of other letters need not share the name's baseline
         progress: 'text-(--bui-muted)',
+        // As an error's words: the price, not the row, is what is wrong
+        short: 'text-(--bui-danger-light)',
       } satisfies Record<
         NonNullable<PickerItemValueProps['variant']>,
         ClassValue
@@ -211,7 +261,8 @@ export const picker = {
   }),
   /** The rail beside a list that does not fit: an arrow, a track, an arrow */
   rail: cva({
-    base: 'ml-related flex w-[calc(var(--bui-px)*5)] shrink-0 flex-col items-center',
+    base: 'ml-regular flex w-[calc(var(--bui-px)*5)] shrink-0 flex-col items-center',
+    variants: { shown: { true: '', false: 'invisible' } },
   }),
   arrow: cva({
     base: 'h-[calc(var(--bui-px)*3)] w-[calc(var(--bui-px)*5)] shrink-0',
@@ -243,5 +294,10 @@ export const picker = {
   /** The description box beside the menu's window */
   note: cva({
     base: 'pointer-events-none absolute z-(--bui-layer-note) text-[0.85em] leading-[1.35] text-balance',
+  }),
+  /** Its words; an item's refusal in an error's colour */
+  noteText: cva({
+    base: 'm-0',
+    variants: { refused: { true: 'text-(--bui-danger-light)', false: '' } },
   }),
 };

@@ -17,6 +17,9 @@ export const screen = {
       // A form has no scroll of its own: its window keeps its height, and a
       // menu window in the same column, which scrolls, takes the cut
       '*:data-[slot=window]:has-[[data-slot=form]]:shrink-0',
+      // A window (or tabs) whose list has its position takes the column's height,
+      // whatever it holds: narrowed, it never shrinks under the cursor
+      '*:data-[slot=window]:has-[[data-positioned]]:flex-1 *:data-[slot=tabs]:has-[[data-positioned]]:flex-1',
     ],
     variants: {
       variant: {

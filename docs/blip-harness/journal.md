@@ -167,6 +167,22 @@ researched and mocked in a throwaway Storybook before a decision
 - _Caught while checking the links:_ the Game UI Database answers scripted requests with a
   browser challenge (HTTP 403), so it is listed as "open it in a browser".
 
+## 2026-11-30 · A faster loop after the filtered list
+
+The filtered list (#283) took four design rounds, each waiting on a yes for every step. From
+here on:
+
+- Process: a component or kit task merges without asking once CI is green, its fresh-context
+  review is answered in the pull request and its baselines are looked at.
+- Process: a pattern gets one design review by the user. Feedback from it is fixed, checked
+  (tests, baselines looked at, CI green) and merged without another round; only a question
+  the feedback leaves open, or a change of plan, goes back to the user.
+- Process: `pnpm vrt:update:ci` stays approved for Blip pull requests. Anything else that costs
+  or shows (Docker VRT outside it, day-zero proposals, eval runs, the game's CI re-runs) is
+  still asked first.
+- Decision from the review: a ware out of reach is refused, not dimmed (`PickerItem`
+  `refusal`, a `short` price in red); `disabled` stays for what is not on offer (C-PICKER-11).
+
 ## Numbers so far
 
 |                                          |                                                            |

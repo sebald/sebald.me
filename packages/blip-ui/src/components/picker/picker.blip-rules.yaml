@@ -57,12 +57,35 @@ rules:
         </PickerItem>
       </Picker>
   - id: C-PICKER-8
-    text: Give a Picker that scrolls, or whose count the player needs, `position` for the cursor's place (`3 of 12`); never a Readout or text of your own that counts the rows. A list that fits its window needs none.
+    text: Give a Picker that scrolls, whose count the player needs or that the game narrows, `position` for the cursor's place (`3 of 12`), which also keeps its size; never a Readout or text of your own that counts the rows, and never a height of your own for its window. A list that fits its window and never changes needs none.
     markers: [review]
     fix: |
       <Picker label="Colleagues" position>
         <PickerItem id="ada" onSelect={pick}>Ada</PickerItem>
       </Picker>
+  - id: C-PICKER-9
+    text: Put the rows that act on a long list (a Search, Back) in a PickerGroup with `pinned` (`top` or `bottom`, written last); never pin a group of entries, and never rely on where a group sits to pin it.
+    markers: [review]
+    fix: |
+      <PickerGroup pinned="bottom">
+        <PickerItem id="back" variant="back" onSelect={back}>Back</PickerItem>
+      </PickerGroup>
+  - id: C-PICKER-10
+    text: Show what a row's window takes as typed text (a name searched) as a PickerItemField after the row's name, with a `placeholder` for empty; never as a PickerItemDetail, and never a TextField in the menu.
+    markers: [review]
+    fix: |
+      <PickerItem id="search" onSelect={() => setAsking(true)}>
+        Search
+        <PickerItemField placeholder="Any name">{query}</PickerItemField>
+      </PickerItem>
+  - id: C-PICKER-11
+    text: An item the player could have but can't afford now is never `disabled`; it takes a `refusal` (bumps and says why in its note) and its price a PickerItemValue with `variant="short"`. `disabled` is for what is not on offer (locked, sold out).
+    markers: [review]
+    fix: |
+      <PickerItem id="rope" refusal="Not enough gold: 15g short." note="Strong enough. 15g short." onSelect={buy}>
+        Rope
+        <PickerItemValue variant="short">45g</PickerItemValue>
+      </PickerItem>
 when-not:
   - text: Values the player fills in or sets on one screen, saved together, are fields in a Form, not a Picker.
     use: form
