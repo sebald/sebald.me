@@ -9,6 +9,7 @@ import {
   openWith,
   playDuel,
   press,
+  said,
   saveWith,
   screen,
   settle,
@@ -86,6 +87,15 @@ test.describe('screens', { tag: '@screens' }, () => {
     await playDuel(page);
     await expect(screen(page)).toHaveAccessibleName('Pushback, roster');
     await shot(page, 'roster-after-a-win');
+  });
+
+  test('a colleague still locked: its note clear of the window', async ({
+    page,
+  }) => {
+    await toRoster(page);
+    await press(page, 'ArrowDown');
+    await expect(said(page)).toContainText('One at a time');
+    await shot(page, 'roster-locked');
   });
 
   test('what a won duel adds: the glossary, and erasing the save', async ({
