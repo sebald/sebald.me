@@ -892,8 +892,11 @@ export const PickerWindow = ({
   }, [rowOf]);
 
   // The focus goes in as it opens, on its first control, so the cursor is
-  // there at once and a screen reader says the window and the control;
-  // the Picker puts it back on the row as it closes
+  // there at once and a screen reader says the window and the control.
+  // Opened by a tap, on the window itself: a text field focused would open
+  // a phone's keyboard before the player chose to type. The Picker puts
+  // the focus back on the row as it closes
+  const touch = picker.touch;
   useEffect(() => {
     if (!place) return;
     const box = boxRef.current;
@@ -903,8 +906,8 @@ export const PickerWindow = ({
     const first = box.querySelector<HTMLElement>(
       'input, select, textarea, button, [tabindex]:not([tabindex="-1"])',
     );
-    (first ?? box).focus({ preventScroll: true });
-  }, [place]);
+    (touch ? box : (first ?? box)).focus({ preventScroll: true });
+  }, [place, touch]);
 
   if (!root) return null;
   return createPortal(

@@ -242,3 +242,19 @@ test.describe('the pick-then-edit pattern', () => {
     expect(await place()).toEqual(hangs);
   });
 });
+
+test('opened by a tap, the window takes the focus, not the field: no keyboard pops up', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    hasTouch: true,
+    viewport: { width: 402, height: 714 },
+  });
+  const page = await context.newPage();
+  await page.goto(story.replace('scale:3', `scale:${402 / 320};layout:tall`));
+  await menu(page).waitFor();
+  await page.getByText('The mill').tap();
+  await expect(stacked(page)).toBeVisible();
+  expect(await focused(page)).toBe('the window');
+  await context.close();
+});
