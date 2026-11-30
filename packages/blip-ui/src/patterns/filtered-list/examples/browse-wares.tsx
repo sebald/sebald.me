@@ -203,6 +203,19 @@ export function BrowseWares({
                       </TextField>
                       <Actions>
                         <Button type="submit">Search</Button>
+                        {/* Only while there is a search to clear: every
+                            ware again in one press */}
+                        {query && (
+                          <Button
+                            variant="secondary"
+                            onClick={() => {
+                              setQuery('');
+                              setAsking(false);
+                            }}
+                          >
+                            Clear
+                          </Button>
+                        )}
                         <Button
                           variant="secondary"
                           onClick={() => setAsking(false)}

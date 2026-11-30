@@ -259,7 +259,7 @@ export const picker = {
   }),
   /** The rail beside a list that does not fit: an arrow, a track, an arrow */
   rail: cva({
-    base: 'ml-related flex w-[calc(var(--bui-px)*5)] shrink-0 flex-col items-center',
+    base: 'ml-regular flex w-[calc(var(--bui-px)*5)] shrink-0 flex-col items-center',
     variants: { shown: { true: '', false: 'invisible' } },
   }),
   arrow: cva({

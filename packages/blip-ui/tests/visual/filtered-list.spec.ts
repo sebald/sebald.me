@@ -173,6 +173,49 @@ test.describe('the filtered-list pattern', () => {
     ).toBeVisible();
   });
 
+  test('the window keeps its width as the count of characters left goes from 10 to 9', async ({
+    page,
+  }) => {
+    await toRow(page, 'Search');
+    await page.keyboard.press('Enter');
+    const width = () =>
+      searchWindow(page).evaluate(window =>
+        Math.round(window.getBoundingClientRect().width),
+      );
+    await page.keyboard.type('ab');
+    const ten = await width();
+    await page.keyboard.type('c');
+    expect(await width()).toBe(ten);
+  });
+
+  test('with a search set, Clear in its window shows every ware again in one press', async ({
+    page,
+  }) => {
+    await toRow(page, 'Search');
+    await page.keyboard.press('Enter');
+    // Nothing to clear yet: no Clear
+    await expect(
+      searchWindow(page).getByRole('button', { name: 'Clear' }),
+    ).toHaveCount(0);
+    await page.keyboard.type('oil');
+    await page.keyboard.press('Enter');
+    expect(await wares(page)).toEqual(['Snake oil', 'Lamp oil']);
+    await page.keyboard.press('Enter');
+    await expect(
+      searchWindow(page).getByRole('button', { name: 'Clear' }),
+    ).toBeVisible();
+    // By the keys: the field, then Search, then Clear
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
+    await expect(searchWindow(page)).toBeHidden();
+    expect(await wares(page)).toEqual(ALL);
+    await expect(page.locator('[data-slot=picker-item-field]')).toHaveText(
+      'Any name',
+    );
+    expect(await current(page)).toBe('Search');
+  });
+
   test('the window’s Back and a tap beside it close it too, the list as it was', async ({
     page,
   }) => {

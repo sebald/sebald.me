@@ -4,7 +4,7 @@ rules:
     text: 'Narrow a long list with values in one menu window, a Picker with `columns` and `position` in a TabPanel; the kinds it narrows to are Tabs with `keys`, one TabPanel for all of them, never rows of the list or a PickerSetting.'
     markers: [review]
   - id: P-FILTERED-LIST-2
-    text: "Type a search's name in a PickerWindow hung from a Search row pinned to the list's top, taken back by its Search button or Enter and dropped by Back, Escape or a tap beside it; never a text field in the menu window, and never a list narrowed as the player types."
+    text: "Type a search's name in a PickerWindow hung from a Search row pinned to the list's top, taken back by its Search button or Enter, emptied in one press by a Clear shown while a search is set, and dropped by Back, Escape or a tap beside it; never a text field in the menu window, and never a list narrowed as the player types."
     markers: [review]
   - id: P-FILTERED-LIST-3
     text: "Say the name searched in the window's Title (`Wares: oil`) and as the Search row's PickerItemField (`Any name` while empty); the selected tab says the kind. A blank search shows every row again."
