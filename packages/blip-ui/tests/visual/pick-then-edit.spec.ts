@@ -5,8 +5,9 @@ import { type Page, expect, test } from '@playwright/test';
  * saves, then a form window about the one picked. Enter on a save opens
  * its form; Save, Back and Esc close it and the cursor is on that save
  * again. In the menu Up and Down move and wrap; in the form the arrows
- * move the rows, Left and Right step a choice. No screenshots, so it runs
- * on any system
+ * move the rows, Left and Right step a choice. Esc in the menu leaves the
+ * screen, which the example leaves to the game (it does nothing here), so
+ * it has no test. No screenshots, so it runs on any system
  */
 const story =
   '/iframe.html?id=patterns-pick-then-edit--name-a-save&viewMode=story&globals=scale:3';
@@ -154,20 +155,39 @@ test.describe('the pick-then-edit pattern', () => {
     await page.keyboard.press('Enter');
     await expect(form(page)).toBeHidden();
     expect(await current(page)).toBe('The mill');
+    // Opened again, the form has the old name
+    await page.keyboard.press('Enter');
+    await expect(page.locator('input[name=name]')).toHaveValue('The mill');
   });
 
-  test('Esc lets go of the name, then closes the form on the save', async ({
+  test('Esc lets go of the name, then closes the form on the save, its changes dropped', async ({
     page,
   }) => {
     await openTheMill(page);
     await page.keyboard.press('ArrowDown');
     expect(await focused(page)).toBe('Name');
+    await page.keyboard.type(' 2');
     await page.keyboard.press('Escape');
     await expect(form(page)).toBeVisible();
     expect(await focused(page)).toBe('nothing');
     await page.keyboard.press('Escape');
     await expect(form(page)).toBeHidden();
     expect(await current(page)).toBe('The mill');
+  });
+
+  test('in the menu Left and Right do nothing; Tab visits each row in order', async ({
+    page,
+  }) => {
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowLeft');
+    expect(await current(page)).toBe('Hollow Gate');
+    await expect(form(page)).toBeHidden();
+    const seen = [];
+    for (let i = 0; i < 4; i++) {
+      await page.keyboard.press('Tab');
+      seen.push(await current(page));
+    }
+    expect(seen).toEqual(['Hollow Gate', 'The mill', 'Empty', 'Back']);
   });
 
   test('Tab visits every control of the form in reading order', async ({

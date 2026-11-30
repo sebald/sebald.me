@@ -41,30 +41,34 @@ An item that can't be edited (an empty slot) stays in the menu, disabled,
 with a `note` that says why.
 
 - <Rule id="C-WINDOW-1" />
+- <Rule id="C-PICKER-3" />
 - <Rule id="C-PICKER-4" />
 - <Rule id="C-PICKER-6" />
 - <Rule id="C-FORM-1" />
 - <Rule id="C-FORM-2" />
 - <Rule id="C-BUTTON-1" />
+- <Rule id="C-WINDOW-4" />
 
 ## Layout
 
 No layout of its own: each step is one window in a `Screen`, which places
 it under the title, as wide as what is in it. The two windows are never
 on the stage together; the menu step is gone while the form is open, and
-comes back as it was, the cursor where the player left it.
+comes back mounted anew, with the cursor on the item that was edited.
 
 ## Keys
 
-| Key         | In the menu                             | In the form                                      |
-| ----------- | --------------------------------------- | ------------------------------------------------ |
-| Up, Down    | the row above, below; round at the ends | the row above, below; round at the ends          |
-| Left, Right | —                                       | steps a choice, the caret in a field, the button |
-| Enter       | opens the item's form                   | saves; the menu is back on the item              |
-| Esc         | Back: leaves the screen                 | lets go of a field, then Back: the menu again    |
-| Tab         | the next row                            | the next control, in reading order               |
+| Key         | In the menu                             | In the form                                         |
+| ----------- | --------------------------------------- | --------------------------------------------------- |
+| Up, Down    | the row above, below; round at the ends | the row above, below; round at the ends             |
+| Left, Right | —                                       | steps a choice, the caret in a field, the button    |
+| Enter       | opens the item's form                   | in a field or on Save, saves; on a choice, steps it |
+| Esc         | Back: leaves the screen                 | lets go of a field, then Back: the menu again       |
+| Tab         | the next row                            | the next control, in reading order                  |
 
 - <Rule id="C-PICKER-5" />
 - <Rule id="C-BUTTON-2" />
+- <Rule id="C-FORM-4" />
+- <Rule id="C-TEXT-FIELD-3" />
 
 <Rules for="pick-then-edit" />

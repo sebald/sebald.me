@@ -1,3 +1,4 @@
+// A name left blank keeps the old one: a save always has one
 import { useState } from 'react';
 
 import { Button } from '../../../components/button/button';
