@@ -797,20 +797,28 @@ const useStackPlace = (
           ? under
           : line.top - gap - height,
       );
-      setPlace(
-        tall
-          ? { root, left: win.left, width: win.right - win.left, top }
-          : {
-              root,
-              left: Math.max(
-                margin,
-                Math.min(
-                  of(name.getBoundingClientRect()).left,
-                  stage.width - margin - width,
-                ),
+      const next: StackPlace = tall
+        ? { root, left: win.left, width: win.right - win.left, top }
+        : {
+            root,
+            left: Math.max(
+              margin,
+              Math.min(
+                of(name.getBoundingClientRect()).left,
+                stage.width - margin - width,
               ),
-              top,
-            },
+            ),
+            top,
+          };
+      // Kept when nothing moved: the observer calls on every resize
+      setPlace(previous =>
+        previous &&
+        previous.root === next.root &&
+        previous.left === next.left &&
+        previous.top === next.top &&
+        previous.width === next.width
+          ? previous
+          : next,
       );
     };
     measure();
@@ -897,8 +905,11 @@ export const PickerWindow = ({
   // a phone's keyboard before the player chose to type. The Picker puts
   // the focus back on the row as it closes
   const touch = picker.touch;
+  // Once, as it is first placed: a later resize (a phone's keyboard) must
+  // not pull the focus back after the player let go of a field
+  const placed = Boolean(place);
   useEffect(() => {
-    if (!place) return;
+    if (!placed) return;
     const box = boxRef.current;
     if (!box || box.contains(document.activeElement)) return;
     const title = box.querySelector<HTMLElement>('[data-slot=title]');
@@ -907,7 +918,8 @@ export const PickerWindow = ({
       'input, select, textarea, button, [tabindex]:not([tabindex="-1"])',
     );
     (touch ? box : (first ?? box)).focus({ preventScroll: true });
-  }, [place, touch]);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- on opening only
+  }, [placed]);
 
   if (!root) return null;
   return createPortal(
@@ -916,7 +928,9 @@ export const PickerWindow = ({
       <div
         aria-hidden
         className={styles.outside()}
-        onPointerDown={() => {
+        // On the click, once the finger is up: closed on the press, the
+        // tap's click would land on the row under it
+        onClick={() => {
           play('back');
           onClose();
         }}
@@ -924,6 +938,7 @@ export const PickerWindow = ({
       <div
         ref={boxRef}
         role="dialog"
+        aria-modal="true"
         tabIndex={-1}
         data-slot="picker-window"
         className={styles.window({ placed: Boolean(place), className })}

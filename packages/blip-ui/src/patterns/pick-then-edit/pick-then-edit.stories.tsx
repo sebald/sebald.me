@@ -18,7 +18,16 @@ export const NameASave: Story = {
   // A screen on a whole stage has no room for its words at 1x, which a
   // game never shows (under `MIN_SCALE`, 2.25)
   tags: ['no-vrt-1x'],
-  render: () => <NameASaveExample />,
+  // Leaving counted on the page, for the keys test: Esc in the stacked
+  // window must never reach the screen
+  render: () => (
+    <NameASaveExample
+      onLeave={() => {
+        const root = document.documentElement;
+        root.dataset.left = String(Number(root.dataset.left ?? 0) + 1);
+      }}
+    />
+  ),
 };
 
 /** The second step: The mill picked, its window stacked beside the menu */

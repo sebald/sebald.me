@@ -230,8 +230,7 @@ export const picker = {
     base: 'relative my-joined w-(--bui-px) flex-1 bg-(--bui-empty-dots)',
   }),
   thumb: cva({ base: 'absolute inset-x-0 bg-(--bui-neutral)' }),
-  /** The description box beside the menu's window */
-  /** A window about one row, stacked over the stage beside it */
+  /** A window about one row, hung from it over the menu */
   window: cva({
     base: 'absolute z-(--bui-layer-dialog) w-max max-w-[calc(var(--px)*312)] outline-none',
     variants: {
@@ -241,6 +240,7 @@ export const picker = {
   }),
   /** Behind it, the stage: a tap there closes it */
   outside: cva({ base: 'absolute inset-0 z-(--bui-layer-dialog)' }),
+  /** The description box beside the menu's window */
   note: cva({
     base: 'pointer-events-none absolute z-(--bui-layer-note) text-[0.85em] leading-[1.35] text-balance',
   }),

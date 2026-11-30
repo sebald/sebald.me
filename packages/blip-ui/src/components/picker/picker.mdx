@@ -214,8 +214,9 @@ layout it goes under the window, as wide as it.
 
 A `PickerWindow` opens a window about one item over the screen, hung
 from the item's row: rename a save, choose what to do with an item. Put it in
-the Picker, rendered while the item is being edited, with `item` its id
-and `onClose`; its parts are a `Window`'s (a `Title` naming the item,
+the Picker, rendered while the item is being edited and keyed by it (another
+item picked is another window), with `item` its id and `onClose`; one at a
+time; its parts are a `Window`'s (a `Title` naming the item,
 `Content` with a `Form`, a `Legend`). How a whole screen uses it is the
 pattern [Pick then edit](?path=/docs/patterns-pick-then-edit--docs).
 

@@ -2,12 +2,12 @@ import { type Page, expect, test } from '@playwright/test';
 
 /**
  * The pick-then-edit pattern's flow, run against its example: a menu of
- * saves, and a window about the one picked, stacked beside its row. Enter
- * on a save opens it; the menu stays, its cursor held on the save, and
- * hears no key. Save, Back, Esc and a tap beside it close it, and the
- * focus and the keys are on that save again. Esc in the menu leaves the
- * screen, which the example leaves to the game (it does nothing here), so
- * it has no test. No screenshots, so it runs on any system
+ * saves, and a window about the one picked, hung from its row over the
+ * menu. Enter on a save opens it on its first control; the menu stays,
+ * its cursor held on the save, and hears no key. Save, Back, Esc and a
+ * tap beside it close it, and the focus and the keys are on that save
+ * again; none of them reaches the screen, whose Back the story counts.
+ * No screenshots, so it runs on any system
  */
 const story =
   '/iframe.html?id=patterns-pick-then-edit--name-a-save&viewMode=story&globals=scale:3';
@@ -33,6 +33,10 @@ const focused = (page: Page) =>
         : active.textContent);
     return label?.trim() ?? active.tagName;
   });
+
+/** How often the screen was left: the story counts its `onLeave` */
+const left = (page: Page) =>
+  page.evaluate(() => Number(document.documentElement.dataset.left ?? 0));
 
 const stacked = (page: Page) => page.locator('[data-slot=picker-window]');
 const menu = (page: Page) => page.locator('[data-slot=picker]');
@@ -194,12 +198,15 @@ test.describe('the pick-then-edit pattern', () => {
 
   test('a tap beside the window closes it', async ({ page }) => {
     await openTheMill(page);
-    // On the menu's first save: under the window it is out of reach, the
-    // tap only closes the window
-    const row = (await page.getByText('Hollow Gate').boundingBox())!;
-    await page.mouse.click(row.x + 4, row.y + row.height / 2);
+    // On the screen's title: nothing to pick there, the tap only closes
+    const title = (await page
+      .getByText('Saves', { exact: true })
+      .first()
+      .boundingBox())!;
+    await page.mouse.click(title.x + 4, title.y + title.height / 2);
     await expect(stacked(page)).toBeHidden();
     expect(await current(page)).toBe('The mill');
+    expect(await focused(page)).toBe('The mill');
   });
 
   test('Tab visits every control of the window in reading order', async ({
@@ -212,6 +219,28 @@ test.describe('the pick-then-edit pattern', () => {
       seen.push(await focused(page));
     }
     expect(seen).toEqual(['Name', 'Save', 'Back']);
+  });
+
+  test('only the menu leaves the screen: Esc, Back and a tap in the window never reach it', async ({
+    page,
+  }) => {
+    await openTheMill(page);
+    await page.keyboard.press('Escape'); // lets go of the name
+    await page.keyboard.press('Escape'); // closes the window
+    await expect(stacked(page)).toBeHidden();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter'); // Back
+    await expect(stacked(page)).toBeHidden();
+    await page.keyboard.press('Enter');
+    const row = (await page.getByText('Hollow Gate').boundingBox())!;
+    await page.mouse.click(row.x + 4, row.y + row.height / 2);
+    await expect(stacked(page)).toBeHidden();
+    expect(await left(page)).toBe(0);
+    // The menu's own Esc does leave
+    await page.keyboard.press('Escape');
+    expect(await left(page)).toBe(1);
   });
 
   test('the window hangs from the row: under it, from its name, over the menu', async ({
@@ -243,7 +272,7 @@ test.describe('the pick-then-edit pattern', () => {
   });
 });
 
-test('opened by a tap, the window takes the focus, not the field: no keyboard pops up', async ({
+test('on a phone: opened by a tap the window takes the focus, not the field; it hangs under the row; a tap beside closes it', async ({
   browser,
 }) => {
   const context = await browser.newContext({
@@ -256,5 +285,24 @@ test('opened by a tap, the window takes the focus, not the field: no keyboard po
   await page.getByText('The mill').tap();
   await expect(stacked(page)).toBeVisible();
   expect(await focused(page)).toBe('the window');
+  // Upright: under the row, as wide as the menu's window
+  const place = await page.evaluate(() => {
+    const rect = (selector: string) =>
+      document.querySelector(selector)!.getBoundingClientRect();
+    const menu = rect('[data-slot=screen] > [data-slot=window]');
+    const line = rect('[data-slot=picker-item]:has([aria-current=true])');
+    const window = rect('[data-slot=picker-window]');
+    return {
+      under: window.top >= line.bottom,
+      asWide: Math.abs(window.width - menu.width) < 2,
+    };
+  });
+  expect(place).toEqual({ under: true, asWide: true });
+  // A tap beside it closes it, and lands on nothing under it
+  const row = (await page.getByText('Hollow Gate').boundingBox())!;
+  await page.touchscreen.tap(row.x + 4, row.y + row.height / 2);
+  await expect(stacked(page)).toBeHidden();
+  await page.waitForTimeout(300);
+  await expect(stacked(page)).toBeHidden();
   await context.close();
 });

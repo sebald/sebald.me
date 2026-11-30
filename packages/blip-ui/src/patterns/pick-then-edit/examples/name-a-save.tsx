@@ -39,6 +39,8 @@ const noop = () => {};
 export interface NameASaveProps {
   /** A save whose window is open at first, by id: the story of the second step */
   editing?: string;
+  /** Where the menu's Back and Esc go: the screen before, as the game says */
+  onLeave?: () => void;
 }
 
 /**
@@ -48,15 +50,18 @@ export interface NameASaveProps {
  * or Esc closes it, and the menu has the keys again on that save. Back in
  * the menu, and Esc there, leave the screen. Put it on a `Stage`
  */
-export function NameASave({ editing: initial }: NameASaveProps) {
+export function NameASave({
+  editing: initial,
+  onLeave = noop,
+}: NameASaveProps) {
   const [slots, setSlots] = useState(SLOTS);
   // The save being named; its window is open while it is set
   const [editing, setEditing] = useState(initial);
   const slot = slots.find(each => each.id === editing);
   const close = () => setEditing(undefined);
-  // A real screen goes back here: the menu's Back and Esc do the same.
-  // While the stacked window is open it has Esc, not the screen
-  const leave = noop;
+  // The menu's Back and Esc leave the screen. While the stacked window is
+  // open it has Esc, not the screen
+  const leave = onLeave;
   useKeys({ Escape: leave });
 
   return (
@@ -91,7 +96,8 @@ export function NameASave({ editing: initial }: NameASaveProps) {
               </PickerItem>
             </PickerGroup>
             {slot && (
-              <PickerWindow item={slot.id} onClose={close}>
+              // Keyed by the save: another save picked is another window
+              <PickerWindow key={slot.id} item={slot.id} onClose={close}>
                 <Title>{slot.name}</Title>
                 <Content>
                   <Form
