@@ -21,6 +21,7 @@ import {
   emptySave,
   startRun,
 } from '@sebald/pushback/lib/save';
+import { FRAME_MS } from '@sebald/pushback/lib/sprites';
 
 /**
  * The game played through its screens, by what a player and a screen
@@ -128,8 +129,28 @@ export const opponents = (page: Page): Locator =>
     .getByRole('list', { name: 'Opponents in run order' })
     .getByRole('button');
 
+/**
+ * React has rendered what the last step set: its scheduler posts a
+ * message, which the held clock does not hold, and a message posted after
+ * it comes after it. Twice, for a render that yields once
+ */
+const rendered = (page: Page) =>
+  page.evaluate(async () => {
+    const task = () =>
+      new Promise<void>(resolve => {
+        const channel = new MessageChannel();
+        channel.port1.onmessage = () => resolve();
+        channel.port2.postMessage(null);
+      });
+    await task();
+    await task();
+  });
+
 /** Until the page has stopped changing for a real moment: React has rendered */
 const rest = async (page: Page) => {
+  // What React has queued first: a busy machine may not have run it within
+  // the quiet moment below, and a key read after would see the old screen
+  await rendered(page);
   const changes = () =>
     page.evaluate(() => (window as unknown as { __changes: number }).__changes);
   let before = -1;
@@ -149,7 +170,14 @@ const rest = async (page: Page) => {
  */
 export const settle = async (page: Page, ms = 250) => {
   await rest(page);
-  await page.clock.runFor(ms);
+  // In the game's own steps, React rendering between them: the frame loop
+  // calls the screen's latest step, which a render sets. In one jump it
+  // would run several steps on the last render's state, how many by how
+  // fast the machine is, and a duel's answer time (its speed points) with them
+  for (let left = ms; left > 0; left -= FRAME_MS) {
+    await page.clock.runFor(Math.min(FRAME_MS, left));
+    await rendered(page);
+  }
   await rest(page);
 };
 
