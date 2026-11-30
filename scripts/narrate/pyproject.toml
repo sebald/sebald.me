@@ -11,7 +11,7 @@ dependencies = [
   "soundfile>=0.13",
   # Newer releases break loading the spaCy model ("Python int too large to
   # convert to C ssize_t" in the tokenizer)
-  "spacy==3.8.7",
+  "spacy==3.8.18",
   "thinc==8.3.6",
   "preshed==3.0.10",
   "cymem==2.0.16",
