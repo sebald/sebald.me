@@ -734,7 +734,7 @@ const Row = ({
 /** One item of a Picker: something to pick */
 export const PickerItem = (props: PickerItemProps) => <Row {...props} />;
 
-/** A stacked window's gap to its menu's window, and the stage's margin */
+/** A stacked window's gap under the row it is about, and the stage's margin */
 const STACK = { gap: 4, margin: 4 } as const;
 
 interface StackPlace {
@@ -746,14 +746,12 @@ interface StackPlace {
 }
 
 /**
- * Where a window about a row goes, in stage pixels. Beside the menu's
- * window, its top at the row's: on the right, or on the left where the
- * right has no room. Where neither side has room (a menu in the middle,
- * a form wider than the space beside it), over the menu's window, under
- * the row and from the row's name on, so the window's title and the row
- * picked stay in sight; above the row where under it there is no room.
- * Held upright: under the menu's window, as wide, or over its lower part
- * from under the row. Always on the stage.
+ * Where a window about a row goes, in stage pixels: hung from the row,
+ * over the menu's window, as an RPG's menus stack. Its top under the row,
+ * its left at the row's name, so the menu's title, the row picked and
+ * its cursor stay in sight while the window covers the rows below; above
+ * the row where there is no room under it. Held upright: as wide as the
+ * menu's window, under the row. Always on the stage.
  */
 const useStackPlace = (
   rowOf: () => HTMLElement | null,
@@ -793,44 +791,27 @@ const useStackPlace = (
       const { gap, margin } = STACK;
       const fit = (top: number) =>
         Math.max(margin, Math.min(top, stage.height - margin - height));
-      if (tall) {
-        const under = win.bottom + gap;
-        setPlace({
-          root,
-          left: win.left,
-          width: win.right - win.left,
-          top: fit(
-            under + height <= stage.height - margin ? under : line.bottom + gap,
-          ),
-        });
-        return;
-      }
-      const onRight = win.right + gap;
-      const onLeft = win.left - gap - width;
-      if (onRight + width <= stage.width - margin || onLeft >= margin) {
-        setPlace({
-          root,
-          left: onRight + width <= stage.width - margin ? onRight : onLeft,
-          top: fit(line.top - gap),
-        });
-        return;
-      }
       const under = line.bottom + gap;
-      setPlace({
-        root,
-        left: Math.max(
-          margin,
-          Math.min(
-            of(name.getBoundingClientRect()).left,
-            stage.width - margin - width,
-          ),
-        ),
-        top: fit(
-          under + height <= stage.height - margin
-            ? under
-            : line.top - gap - height,
-        ),
-      });
+      const top = fit(
+        under + height <= stage.height - margin
+          ? under
+          : line.top - gap - height,
+      );
+      setPlace(
+        tall
+          ? { root, left: win.left, width: win.right - win.left, top }
+          : {
+              root,
+              left: Math.max(
+                margin,
+                Math.min(
+                  of(name.getBoundingClientRect()).left,
+                  stage.width - margin - width,
+                ),
+              ),
+              top,
+            },
+      );
     };
     measure();
     // Again when its form, the menu's window or the stage changes size
@@ -844,7 +825,7 @@ const useStackPlace = (
 };
 
 export interface PickerWindowProps {
-  /** The item it is about, by id: it opens beside that row, whose cursor holds there */
+  /** The item it is about, by id: it hangs from that row, whose cursor holds there */
   item: string;
   /** Closes it: Escape, a tap beside it, or a Back of its own */
   onClose: () => void;
@@ -860,10 +841,10 @@ const StackKeys = ({ onClose }: { onClose: () => void }) => {
 };
 
 /**
- * A window about one item of a Picker, stacked over the screen beside
- * its row while it is open: rename a save, use an item. The menu stays
- * in sight, its cursor held on the row, hollow, and hears no key; the
- * window has the keys and the focus. Escape, a tap beside it or its own
+ * A window about one item of a Picker, hung from its row over the menu
+ * while it is open: rename a save, use an item. The menu stays in sight,
+ * its cursor held on the row, hollow, and hears no key; the window has
+ * the keys and the focus, on its first control. Escape, a tap beside it or its own
  * Back closes it, and the menu has the keys again on the same row, as
  * it was. Put it in the Picker, open while the item is being edited
  */
@@ -910,7 +891,8 @@ export const PickerWindow = ({
     );
   }, [rowOf]);
 
-  // The focus goes in as it opens, so a screen reader says the window;
+  // The focus goes in as it opens, on its first control, so the cursor is
+  // there at once and a screen reader says the window and the control;
   // the Picker puts it back on the row as it closes
   useEffect(() => {
     if (!place) return;
@@ -918,7 +900,10 @@ export const PickerWindow = ({
     if (!box || box.contains(document.activeElement)) return;
     const title = box.querySelector<HTMLElement>('[data-slot=title]');
     if (title?.id) box.setAttribute('aria-labelledby', title.id);
-    box.focus({ preventScroll: true });
+    const first = box.querySelector<HTMLElement>(
+      'input, select, textarea, button, [tabindex]:not([tabindex="-1"])',
+    );
+    (first ?? box).focus({ preventScroll: true });
   }, [place]);
 
   if (!root) return null;

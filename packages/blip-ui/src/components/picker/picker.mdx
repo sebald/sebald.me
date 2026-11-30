@@ -62,7 +62,7 @@ Which control a menu or a form uses, and the keys on every screen: [Menus and fo
 | `PickerGroup`      | Items that belong together, with room above them                                                                          |
 | `PickerItemDetail` | In an item: a second line under its name, quieter and smaller                                                             |
 | `PickerItemValue`  | In an item: a value at the row's end, where a setting's value ends; `variant="progress"` for how far along (`3/8`), muted |
-| `PickerWindow`     | In the Picker, open while one item is edited: a window about it, stacked beside its row; the row's cursor holds, hollow   |
+| `PickerWindow`     | In the Picker, open while one item is edited: a window about it, hung from its row; the row's cursor holds, hollow        |
 
 ## Variants and states
 
@@ -212,8 +212,8 @@ layout it goes under the window, as wide as it.
 
 ## A window about one item
 
-A `PickerWindow` opens a window about one item over the screen, beside
-the item's row: rename a save, choose what to do with an item. Put it in
+A `PickerWindow` opens a window about one item over the screen, hung
+from the item's row: rename a save, choose what to do with an item. Put it in
 the Picker, rendered while the item is being edited, with `item` its id
 and `onClose`; its parts are a `Window`'s (a `Title` naming the item,
 `Content` with a `Form`, a `Legend`). How a whole screen uses it is the
@@ -226,12 +226,15 @@ pattern [Pick then edit](?path=/docs/patterns-pick-then-edit--docs).
   takes the first, to let go of itself), a tap beside it and its own Back
   close it; the focus goes back to the row, and the list has the keys
   again, the cursor where it was.
-- Where it goes: beside the menu's window, its top at the row's, on the
-  right or on the left; where neither side has room, over the menu's
-  window, under the row and from the row's name on, so the window's
-  title and the row stay in sight (above the row where there is no room
-  under it). Held upright: under the menu's window, as wide, or over its
-  lower part from under the row. Always on the stage.
+- Where it goes: hung from the row, over the menu's window, as an RPG's
+  menus stack. Its top under the row, its left at the row's name, so the
+  menu's title, the row and its held cursor stay in sight while it covers
+  the rows below; above the row where there is no room under it. Held
+  upright as wide as the menu's window. Always on the stage.
+- The window opens with the focus on its first control: the cursor is
+  there at once, and a screen reader says the window's title and the
+  control. The list under it is not read while it is open, as under a
+  dialog: the title naming the item says what is being edited.
 
 ## Input
 

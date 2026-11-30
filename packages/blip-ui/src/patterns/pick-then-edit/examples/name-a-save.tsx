@@ -43,7 +43,7 @@ export interface NameASaveProps {
 
 /**
  * Pick, then edit: a menu window of saves, and a window about the one
- * picked, stacked beside its row. The menu stays in sight, its cursor
+ * picked, hung from its row over the menu. The menu stays in sight, its cursor
  * held on the save, hollow; the stacked window has the keys. Save, Back
  * or Esc closes it, and the menu has the keys again on that save. Back in
  * the menu, and Esc there, leave the screen. Put it on a `Stage`

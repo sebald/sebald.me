@@ -100,7 +100,8 @@ test.describe('the pick-then-edit pattern', () => {
     );
     await expect(stacked(page)).toHaveAccessibleName('The mill');
     await expect(page.locator('input[name=name]')).toHaveValue('The mill');
-    expect(await focused(page)).toBe('the window');
+    // The cursor is in the window at once, on its first row
+    expect(await focused(page)).toBe('Name');
     // The menu stays in sight, its cursor held on the save, out of reach
     await expect(menu(page)).toBeVisible();
     expect(await current(page)).toBe('The mill');
@@ -120,12 +121,13 @@ test.describe('the pick-then-edit pattern', () => {
     page,
   }) => {
     await openTheMill(page);
+    expect(await focused(page)).toBe('Name');
     const seen = [];
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 2; i++) {
       await page.keyboard.press('ArrowDown');
       seen.push(await focused(page));
     }
-    expect(seen).toEqual(['Name', 'Save', 'Name']);
+    expect(seen).toEqual(['Save', 'Name']);
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('ArrowRight');
     expect(await focused(page)).toBe('Back');
@@ -138,7 +140,6 @@ test.describe('the pick-then-edit pattern', () => {
     page,
   }) => {
     await openTheMill(page);
-    await page.keyboard.press('ArrowDown');
     await page.keyboard.press('ControlOrMeta+a');
     await page.keyboard.type('Old mill');
     await page.keyboard.press('ArrowDown');
@@ -154,7 +155,6 @@ test.describe('the pick-then-edit pattern', () => {
 
   test('Enter in the name saves too', async ({ page }) => {
     await openTheMill(page);
-    await page.keyboard.press('ArrowDown');
     await page.keyboard.type(' 2');
     await page.keyboard.press('Enter');
     await expect(stacked(page)).toBeHidden();
@@ -165,7 +165,6 @@ test.describe('the pick-then-edit pattern', () => {
     page,
   }) => {
     await openTheMill(page);
-    await page.keyboard.press('ArrowDown');
     await page.keyboard.type(' 2');
     await page.keyboard.press('ArrowUp');
     await page.keyboard.press('ArrowRight');
@@ -183,7 +182,6 @@ test.describe('the pick-then-edit pattern', () => {
     page,
   }) => {
     await openTheMill(page);
-    await page.keyboard.press('ArrowDown');
     expect(await focused(page)).toBe('Name');
     await page.keyboard.type(' 2');
     await page.keyboard.press('Escape');
@@ -208,38 +206,39 @@ test.describe('the pick-then-edit pattern', () => {
     page,
   }) => {
     await openTheMill(page);
-    const seen = [];
-    for (let i = 0; i < 3; i++) {
+    const seen = [await focused(page)];
+    for (let i = 0; i < 2; i++) {
       await page.keyboard.press('Tab');
       seen.push(await focused(page));
     }
     expect(seen).toEqual(['Name', 'Save', 'Back']);
   });
 
-  test('beside the menu where there is room, over it from the row down where there is not', async ({
+  test('the window hangs from the row: under it, from its name, over the menu', async ({
     page,
   }) => {
-    const boxes = () =>
+    const place = () =>
       page.evaluate(() => {
         const rect = (selector: string) =>
           document.querySelector(selector)!.getBoundingClientRect();
         const menu = rect('[data-slot=screen] > [data-slot=window]');
-        const row = rect('[data-slot=picker-item]:has([aria-current=true])');
+        const row = '[data-slot=picker-item]:has([aria-current=true])';
+        const line = rect(row);
+        const name = rect(`${row} [data-cursor-target]`);
         const window = rect('[data-slot=picker-window]');
         return {
-          beside: window.left >= menu.right,
-          under: window.top >= row.bottom,
+          under: window.top >= line.bottom,
+          fromName: Math.abs(window.left - name.left) < 2,
+          over: window.left < menu.right && window.top < menu.bottom,
         };
       });
-    // At 3x the window fits on the menu's right
+    const hangs = { under: true, fromName: true, over: true };
     await openTheMill(page);
-    expect((await boxes()).beside).toBe(true);
-    // A form wider than the room beside: over the menu, under the row
-    await page.keyboard.press('Escape');
+    expect(await place()).toEqual(hangs);
     await page.setViewportSize({ width: 720, height: 600 });
     await page.goto(story.replace('scale:3', 'scale:2.25'));
     await menu(page).waitFor();
     await openTheMill(page);
-    expect(await boxes()).toEqual({ beside: false, under: true });
+    expect(await place()).toEqual(hangs);
   });
 });
