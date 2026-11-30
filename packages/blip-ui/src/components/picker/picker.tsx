@@ -40,12 +40,15 @@ import { picker as styles } from './picker.styles';
 /** The rail beside a list that does not fit: an arrow lit where there is more, the track */
 export const ScrollRail = ({
   scroll,
+  shown = true,
   className,
 }: {
   scroll: Scroll;
+  /** Unseen, it keeps its room: a list that keeps its size as it narrows */
+  shown?: boolean;
   className?: string;
 }) => (
-  <div aria-hidden className={styles.rail({ className })}>
+  <div aria-hidden className={styles.rail({ shown, className })}>
     <span className={styles.arrow({ up: true, more: scroll.top > 1 })} />
     <span className={styles.track()}>
       <span
@@ -376,6 +379,51 @@ export const Picker = ({
     );
   });
 
+  // With its position, the groups after the last row (a filter, Search,
+  // Back) are pinned to the list's bottom: there when the list fits, and
+  // in sight while it scrolls, the rows passing under them. Narrowed, the
+  // list keeps them where they were, never moving the cursor's row. Each
+  // is pinned above the ones after it; the list's rows before them take
+  // their height, the room left goes above the first
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const parts = [...list.children].filter(
+      (part): part is HTMLElement =>
+        part instanceof HTMLElement &&
+        /^picker-(header|item|group)$/.test(part.dataset.slot ?? ''),
+    );
+    let first = parts.length;
+    while (position && parts[first - 1]?.dataset.slot === 'picker-group')
+      first -= 1;
+    // A list of groups only has no rows to pin them under
+    if (
+      !parts.slice(0, first).some(part => part.dataset.slot === 'picker-item')
+    )
+      first = parts.length;
+    // Each pinned above the ones after it and the list's gap between them
+    const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
+    let below = 0;
+    for (let at = parts.length - 1; at >= 0; at -= 1) {
+      const part = parts[at]!;
+      if (at < first) {
+        delete part.dataset.trailing;
+        part.style.removeProperty('--picker-pinned');
+        continue;
+      }
+      part.dataset.trailing = at === first ? 'first' : '';
+      part.style.setProperty('--picker-pinned', `${below}px`);
+      below += part.offsetHeight + gap;
+    }
+    if (first < parts.length) {
+      list.dataset.pinned = String(below);
+      list.style.setProperty('--picker-lead', String(first));
+    } else {
+      delete list.dataset.pinned;
+      list.style.removeProperty('--picker-lead');
+    }
+  });
+
   // The cursor on an item that is there: the first enabled one at first,
   // and again when its item goes
   useLayoutEffect(() => {
@@ -474,7 +522,11 @@ export const Picker = ({
         )}
         {children}
       </ul>
-      {overflow && <ScrollRail scroll={scroll} />}
+      {/* With its position the rail keeps its room when the list fits,
+          so a narrowed list's values stay where they were */}
+      {(overflow || position) && (
+        <ScrollRail scroll={scroll} shown={overflow} />
+      )}
     </>
   );
 
@@ -502,6 +554,10 @@ export const Picker = ({
       <div
         ref={rootRef}
         data-slot="picker"
+        // A list with its position keeps its room as it narrows: its
+        // parents give it the height and width they have (`Actions`,
+        // `Screen`), so nothing moves under the cursor
+        data-positioned={position || undefined}
         // Under a window about one of its rows: no focus, no pointer, not
         // read, as under a dialog; the window has them
         inert={held !== undefined}
@@ -651,12 +707,16 @@ const Row = ({
     // The columns' names stay at the top: a row comes into view under them
     const header = list.querySelector<HTMLElement>('[data-slot=picker-header]');
     const covered = header?.offsetHeight ?? 0;
+    // A row pinned to the bottom is always in sight; the others come into
+    // view over the pinned ones
+    if (row.closest('[data-trailing]')) return;
+    const pinned = Number(list.dataset.pinned ?? 0);
     // The first row brings the list back to its top, not a gap short of it
     if (top - covered < list.scrollTop)
       list.scrollTop =
         row.previousElementSibling === header ? 0 : top - covered;
-    else if (bottom > list.scrollTop + list.clientHeight)
-      list.scrollTop = bottom - list.clientHeight;
+    else if (bottom > list.scrollTop + list.clientHeight - pinned)
+      list.scrollTop = bottom - list.clientHeight + pinned;
   }, [isCurrent, picker.overflow, listRef]);
 
   // Not under a window about a row: it has the player's eye and the keys

@@ -1,7 +1,7 @@
 page: filtered-list
 rules:
   - id: P-FILTERED-LIST-1
-    text: "Narrow a long list with values in one menu window, a Picker with `columns` and `position`; a filter is a PickerSetting and a search a Search PickerItem, both in a PickerGroup after the rows and before Back, never over the columns' names."
+    text: "Narrow a long list with values in one menu window, a Picker with `columns` and `position`; a filter is a PickerSetting and a search a Search PickerItem, both in a PickerGroup after the rows and before Back (pinned to the list's bottom), never over the columns' names."
     markers: [review]
   - id: P-FILTERED-LIST-2
     text: "Type a search's name in a PickerWindow hung from the Search row, taken back by its Search button or Enter and dropped by Back, Escape or a tap beside it; never a text field in the menu window, and never a list narrowed as the player types."
@@ -11,6 +11,9 @@ rules:
     markers: [review]
   - id: P-FILTERED-LIST-4
     text: 'Write no cursor handling for a narrowed list; the Picker keeps its cursor on a row that is there.'
+    markers: [review]
+  - id: P-FILTERED-LIST-5
+    text: "Never resize a window under the cursor: narrowed, the list keeps its window's size, the filter, Search and Back their place and the values their columns, which `position` does; no height, width or empty-row padding of your own."
     markers: [review]
 when-not:
   - text: 'A short list, every row in sight, is a menu with `columns` and no filter, search or position.'

@@ -333,9 +333,19 @@ test.describe('the filtered-list pattern', () => {
         const header = list
           .querySelector('[data-slot=picker-header]')!
           .getBoundingClientRect();
+        // Over Show, Search and Back, pinned to the bottom, unless it is one
+        const pinned = list.querySelector('[data-trailing=first]')!;
+        const isPinned = Boolean(
+          document.querySelector(
+            '[data-trailing] [data-slot=picker-item]:has([aria-current=true])',
+          ),
+        );
+        const floor = isPinned
+          ? box.bottom
+          : pinned.getBoundingClientRect().top;
         return {
           scrolls: list.scrollHeight > list.clientHeight,
-          inView: row.top >= header.bottom - 1 && row.bottom <= box.bottom + 1,
+          inView: row.top >= header.bottom - 1 && row.bottom <= floor + 1,
           header: Math.abs(header.top - box.top) < 1,
         };
       });
@@ -346,6 +356,36 @@ test.describe('the filtered-list pattern', () => {
       expect(seen.inView).toBe(true);
       expect(seen.header).toBe(true);
     }
+  });
+
+  test('narrowed, nothing moves: the window keeps its size, Show, Search and Back their place, the values their columns', async ({
+    page,
+  }) => {
+    const layout = () =>
+      page.evaluate(() => {
+        const box = (selector: string) => {
+          const { x, y, width, height } = document
+            .querySelector(selector)!
+            .getBoundingClientRect();
+          return [x, y, width, height].map(Math.round);
+        };
+        return {
+          window: box('[data-slot=screen] > [data-slot=window]'),
+          show: box('[data-slot=picker-item][data-id=show]'),
+          back: box('[data-slot=picker-item][data-id=back]'),
+          // The Price column's right edge, where its values end
+          price: box('[data-slot=picker-header] > :nth-child(3)'),
+        };
+      });
+    await toRow(page, 'Show');
+    const all = await layout();
+    await page.keyboard.press('ArrowRight');
+    await expect(position(page)).toHaveText('– of 3');
+    expect(await layout()).toEqual(all);
+    expect(await current(page)).toBe('Show');
+    await page.keyboard.press('ArrowLeft');
+    await expect(position(page)).toHaveText('– of 10');
+    expect(await layout()).toEqual(all);
   });
 });
 

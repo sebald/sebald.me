@@ -71,6 +71,10 @@ export const parts = {
       // makes the window wider; held upright it spans the width, so a tap
       // anywhere on a row reaches it. A button beside it keeps its own
       'has-[>[data-slot=picker]]:min-h-0 has-[>[data-slot=picker]]:flex-col has-[>[data-slot=picker]]:items-start tall:*:data-[slot=picker]:self-stretch',
+      // A list with its position takes all the room it is given, high and
+      // wide: narrowed, it keeps its size, the rows after it and its
+      // values' columns staying where they were
+      'has-[>[data-positioned]]:flex-1 *:data-positioned:flex-1 *:data-positioned:self-stretch',
       'has-[>[data-slot=button]]:pl-cursor-column',
     ],
   }),

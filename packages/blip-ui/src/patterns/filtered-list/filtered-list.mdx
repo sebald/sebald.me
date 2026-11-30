@@ -62,21 +62,29 @@ Narrowed by the search, which the title and the Search row say:
 ## Layout
 
 No layout of its own. The `Screen` places the window and gives it the
-stage's height; a list taller than that scrolls inside it, the rail beside
-it, the columns' names staying at its top. The position goes under the
-list and counts the rows only: on the filter, Search or Back it says how
-many there are (`– of 10`), which is what the player looks for after a
-step of the filter.
+stage's height, whatever the list holds; a list taller than that scrolls
+inside it, the rail beside it, the columns' names staying at its top. The
+position goes under the list and counts the rows only: on the filter,
+Search or Back it says how many there are (`– of 10`), which is what the
+player looks for after a step of the filter.
 
 The filter and Search come after the rows, not over them: the columns'
 names belong over the rows they name, and the cursor starts on the first
 row. Up from the first row reaches them in a few presses, the list
-wrapping: Back, Search, then Show.
+wrapping: Back, Search, then Show. They are pinned to the list's bottom,
+in sight while the rows scroll under them.
 
-Narrowed, the list keeps the cursor on a row that is there, with no code
-of the screen's own: on the filter or Search it stays, as the player
-narrows from there. A search that finds nothing leaves the filter, Search and Back, and the
+Narrowed, nothing moves under the cursor, as in a game's shop or
+inventory, whose panel keeps its size while what is in it changes: the
+window keeps its height, the filter, Search and Back their place, the
+values their columns (the rail keeps its room when the list fits). The
+room the list no longer needs stays empty above the filter. The list
+keeps the cursor on a row that is there, with no code of the screen's
+own: on the filter or Search it stays, as the player narrows from there.
+A search that finds nothing leaves the filter, Search and Back, and the
 position says `– of 0`; the title says what was searched.
+
+- <Rule id="P-FILTERED-LIST-5" />
 
 ## Keys
 

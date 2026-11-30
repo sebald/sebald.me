@@ -26,8 +26,16 @@ export const picker = {
       '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
       // A group after other items: room above it; not right under the
       // columns' names, which belong to the rows under them
-      '*:data-[slot=picker-group]:not-first:mt-regular',
+      '*:data-[slot=picker-group]:not-first:not-data-trailing:mt-regular',
       '[&>[data-slot=picker-header]+[data-slot=picker-group]]:mt-0',
+      // With its position, the groups after the rows pinned to its bottom
+      // (`Picker` marks them): the rows before take their height, the
+      // room left goes above the first. Each on the surface, its room
+      // above as padding, so no row shows through as it passes under;
+      // lifted over the rows as the columns' names are
+      'data-pinned:grid-rows-[repeat(var(--picker-lead),max-content)_1fr] data-pinned:auto-rows-max',
+      '[&>[data-trailing]]:sticky [&>[data-trailing]]:bottom-(--picker-pinned) [&>[data-trailing]]:z-1 [&>[data-trailing]]:bg-(--bui-surface)',
+      '[&>[data-trailing]]:pt-regular [&>[data-trailing=first]]:self-end',
     ],
     variants: {
       /**
@@ -215,6 +223,7 @@ export const picker = {
   /** The rail beside a list that does not fit: an arrow, a track, an arrow */
   rail: cva({
     base: 'ml-related flex w-[calc(var(--bui-px)*5)] shrink-0 flex-col items-center',
+    variants: { shown: { true: '', false: 'invisible' } },
   }),
   arrow: cva({
     base: 'h-[calc(var(--bui-px)*3)] w-[calc(var(--bui-px)*5)] shrink-0',

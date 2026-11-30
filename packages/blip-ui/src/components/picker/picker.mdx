@@ -96,6 +96,15 @@ that fits its window needs none, since every row is in sight: use it
 where the list scrolls, or where the player needs the count (a roster, an
 inventory page).
 
+A list with its position also keeps its size, for a list the game narrows
+or that changes as the player acts: nothing moves under the cursor. It
+takes all the room its window is given, and in a `Screen` its window takes
+the stage's height, whatever the list holds; the rail keeps its room when
+the list fits, so the values stay in their columns. The groups after its
+last row (a filter, Search, Back) are pinned to its bottom: in sight while
+the rows scroll under them, and in the same place when the list is short.
+A list narrowed to nothing leaves its room empty above them.
+
 ```tsx
 <Picker label="Colleagues" position>
   …

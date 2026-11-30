@@ -57,7 +57,7 @@ rules:
         </PickerItem>
       </Picker>
   - id: C-PICKER-8
-    text: Give a Picker that scrolls, or whose count the player needs, `position` for the cursor's place (`3 of 12`); never a Readout or text of your own that counts the rows. A list that fits its window needs none.
+    text: Give a Picker that scrolls, whose count the player needs or that the game narrows, `position` for the cursor's place (`3 of 12`), which also keeps its size and pins the groups after its rows to its bottom; never a Readout or text of your own that counts the rows, and never a height of your own for its window. A list that fits its window and never changes needs none.
     markers: [review]
     fix: |
       <Picker label="Colleagues" position>
