@@ -12,7 +12,7 @@ export const rows = [
   // Form rows start 8 in, a cursor column as a Picker's and Actions':
   // a focused field's cursor has room left of its label, and the
   // names line up with a menu's labels and the buttons
-  '*:data-[slot=field]:ml-cursor-column *:data-[slot=readout]:ml-cursor-column *:data-[slot=ledger]:ml-cursor-column',
+  '*:data-[slot=field]:ml-cursor-column *:data-[slot=readout]:ml-cursor-column *:data-[slot=ledger]:ml-cursor-column *:data-[slot=meter]:ml-cursor-column',
   // A readout's name in the label column, its number where the controls
   // start, as a field's value; upright, its number at the row's end
   'not-tall:*:data-[slot=readout]:grid not-tall:*:data-[slot=readout]:grid-cols-subgrid',
@@ -37,7 +37,14 @@ export const rows = [
 /** The parts' own look; where they sit is the container's */
 export const parts = {
   /** A heading's look */
-  title: text.heading,
+  title: cva({
+    base: [
+      text.heading(),
+      // A tag after the name (a turn, a state) has its room here, as in a
+      // menu row or a tab
+      '*:data-[slot=tag]:ml-related',
+    ],
+  }),
   /**
    * Three columns the rows in it share (a `Field` and a `Readout` take
    * them over by subgrid): the labels, as wide as the longest; the

@@ -1,7 +1,7 @@
 'use client';
 
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
-import { type ReactNode, useRef, useState } from 'react';
+import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 
 import { KeyLayerContext, useKeyLayer } from '../../hooks/key-layer';
 import { useFeedback } from '../../providers/feedback';
@@ -68,6 +68,13 @@ export const Dialog = ({
   const shown = open ?? inner;
   const layer = useKeyLayer(shown);
   const popup = useRef<HTMLDivElement>(null);
+  // When it was shown: an Esc that opened it (heard by this dialog's own
+  // dismiss listener, attached while that same key was still on its way)
+  // is not one that closes it
+  const openedAt = useRef(0);
+  useLayoutEffect(() => {
+    if (shown) openedAt.current = performance.now();
+  }, [shown]);
 
   // The stage it covers (once it is there); outside any, the page
   const stage = useStage();
@@ -80,6 +87,14 @@ export const Dialog = ({
       modal
       disablePointerDismissal={role === 'alertdialog'}
       onOpenChange={(next, details) => {
+        if (
+          !next &&
+          details.reason === 'escape-key' &&
+          details.event.timeStamp <= openedAt.current
+        ) {
+          details.cancel();
+          return;
+        }
         if (
           !next &&
           (details.reason === 'escape-key' ||

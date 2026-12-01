@@ -1,0 +1,103 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+
+import { Rule, Rules } from '../../../.storybook/blocks';
+import * as PauseStories from './pause.stories';
+
+<Meta title="Patterns/Pause" />
+
+# Pause
+
+The pause menu: Esc over a game, from anywhere in it, to stop, change a
+few options, look up the controls or leave the run. It is a `Dialog` over
+the scene, not a screen of its own: the game stays in sight behind it,
+dimmed, and its clock stops until the player resumes. On a phone a Pause
+button in the corner or on the bar opens it.
+
+How menus and forms differ, and the keys of each: [Menus and forms](?path=/docs/guides-menus-and-forms--docs).
+
+<Canvas of={PauseStories.PauseMenu} />
+
+Leave the run picked:
+
+<Canvas of={PauseStories.LeavingTheRun} />
+
+The camp, not paused yet, with the way to pause by touch:
+
+<Canvas of={PauseStories.Camp} />
+
+## When to use
+
+- A pause over a scene the player is in, a run, a camp, a fight: Resume,
+  a few options that count at once, the controls, and leaving.
+- Not for a game's options on a screen of their own (a title's Options): the
+  [options](?path=/docs/patterns-options--docs) pattern, whose tabs hold
+  every setting. The pause holds the few a player changes mid-run, as rows
+  of the same menu.
+- Not for the title menu: a screen (`blip docs menu-screen`), which has no
+  scene under it to resume.
+- Not for a question that interrupts (Leave the run?): a `Confirm` over the
+  pause, as here (`blip docs confirm`).
+
+## Parts
+
+| Part                     | What it does here                                                                                            |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `Dialog`                 | The pause: over the stage, dimmed, with the keys; `Esc` closes it as Resume does                             |
+| `Title`                  | `Paused`, which names it                                                                                     |
+| `Picker`                 | Resume first, the settings, Controls, and Leave the run last in a group of its own                           |
+| `PickerSetting`          | A setting as a row: a volume is a `range` (`first`, `last`) low to high, a choice goes round                 |
+| `Dialog` (second)        | The controls: a `Ledger` of what each key does, over the pause, with a Back                                  |
+| `Confirm`                | Before leaving ends the run: names what is lost, `Keep playing` first and selected                           |
+| `Controls`, `IconButton` | The touch way in: `slot="leave"`, the pause icon, labelled `Pause (Esc)`; the corner for touch, the tall bar |
+| `useKeys`                | Esc opens it while it is closed; the dialog's own layer has the keys while it is open                        |
+| `Legend`                 | The keys, or the one line a touch screen shows                                                               |
+
+- <Rule id="C-DIALOG-1" />
+- <Rule id="C-DIALOG-4" />
+- <Rule id="C-DIALOG-5" />
+- <Rule id="C-PICKER-3" />
+- <Rule id="C-PICKER-4" />
+
+## Stopping the game
+
+Opening the pause calls the game's `onPause`, resuming its `onResume`: the
+game stops its clock, its animation and its sounds there, and carries on
+from the same frame. The screen under the pause hears no key while it is
+open, and the dialog needs nothing switched off (`Dialog`, the key layers).
+A player can stop in the middle of anything, so nothing in the scene may
+keep running while the pause is open.
+
+## The first row
+
+The cursor starts on Resume, the first row, because the player who
+opened the pause most often wants to close it. Esc is Resume. Leave the run
+is last and in a group of its own, away from the cursor's start, and asks:
+the pause is where a player goes to stop, not to lose a run by a slip.
+
+## Options in the pause
+
+A volume is a `PickerSetting` with a `range` from `0` to `10`: it stops at
+its ends, the arrow there dim, and a change counts at once, as it does in
+the options pattern. A choice (message speed: Slow, Normal, Fast) goes
+round. No Save, no Apply, and Back is Resume. More than a few settings is
+not a pause: link to the options screen instead.
+
+## Touch
+
+A phone has no Esc. A Pause button, an `IconButton` with `slot="leave"`
+in `Controls`, shows in the wide stage's corner for touch and on the tall
+stage's bar always, labelled with its key (`Pause (Esc)`), so a thumb can
+reach it from anywhere in the game. The dialog's rows are taps.
+
+## Keys
+
+| Key         | Over the scene  | In the pause                                |
+| ----------- | --------------- | ------------------------------------------- |
+| Esc         | opens the pause | Resume                                      |
+| Up, Down    | the game's      | the row above, below; round                 |
+| Left, Right | the game's      | steps a setting                             |
+| Enter       | the game's      | resumes; opens Controls; asks about leaving |
+
+In the question before leaving, Up and Down choose, Enter answers, Esc keeps playing.
+
+<Rules for="pause" />

@@ -45,8 +45,27 @@ const byPrefix = x => SPECS.filter(s => s === x || s.startsWith(`${x}-`));
 // Specs that exercise a component through another's folder: a change to
 // the key reaches these too
 const DEPENDENTS = {
-  picker: ['pick-then-edit', 'filtered-list', 'menus-and-forms'],
+  picker: [
+    'pick-then-edit',
+    'filtered-list',
+    'menus-and-forms',
+    'shop',
+    'saves',
+    'pause',
+  ],
+  dialog: ['pause'],
+  // The dialog spec drives the pause pattern's camp
+  pause: ['dialog'],
+  confirm: ['shop', 'saves', 'pause'],
+  tabs: ['shop', 'saves'],
+  controls: ['pause'],
+  'icon-button': ['pause'],
+  ledger: ['hud', 'pause'],
+  tag: ['hud'],
+  readout: ['shop', 'hud'],
+  meter: ['hud'],
   window: [
+    'hud',
     'form-window',
     'pick-then-edit',
     'menus-and-forms',
