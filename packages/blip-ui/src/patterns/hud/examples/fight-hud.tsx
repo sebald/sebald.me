@@ -76,8 +76,8 @@ export function FightHud({
   const bar = usePixels().tall ? 5 : 10;
   return (
     <>
-      <div className="absolute inset-0 flex flex-col justify-between p-edge pb-[calc(var(--bui-bar)+--theme(--spacing-edge))]">
-        <div className="flex justify-center">
+      <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-edge pb-[calc(var(--bui-bar)+--theme(--spacing-edge))]">
+        <div className="pointer-events-auto flex justify-center">
           <Window>
             <Title>Enemies</Title>
             <Content>
@@ -100,7 +100,7 @@ export function FightHud({
             </Content>
           </Window>
         </div>
-        <div className="grid grid-cols-3 gap-section tall:grid-cols-2">
+        <div className="pointer-events-auto grid grid-cols-3 gap-section tall:grid-cols-2">
           {party.map(member => {
             const down = member.hp <= 0;
             return (

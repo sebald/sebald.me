@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 /**
- * A dialog opened by a window-level Esc handler, as a pause is: the Esc
+ * A dialog opened by a window-level Esc handler, the pattern Pause's camp: the Esc
  * that opened it does not close it (Base UI's own listener hears that same
  * key), and the next one does. No screenshots, so it runs on any system
  */
@@ -10,8 +10,10 @@ test.describe('the dialog', () => {
     page,
   }) => {
     await page.goto(
-      '/iframe.html?id=components-dialog--opened-by-esc-story&viewMode=story&globals=scale:3',
+      '/iframe.html?id=patterns-pause--camp&viewMode=story&globals=scale:3',
     );
+    // The camp is up before the first Esc
+    await page.getByText('The fire is low.').waitFor();
     const dialog = page.getByRole('dialog', { name: 'Paused' });
     await expect(dialog).toBeHidden();
     await page.keyboard.press('Escape');
