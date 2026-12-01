@@ -23,6 +23,33 @@ rules:
   - id: C-WINDOW-4
     text: Give a Window in a Screen or a Dialog no width of your own; it is as wide as what is in it, and they widen it to the stage held upright. Only a panel the game places on the stage by hand (a duel's window, a HUD) is sized by the game's own layout.
     markers: [review]
+  - id: C-WINDOW-5
+    text: Put all text the player reads on the stage in a Window.
+    markers: [review]
+  - id: C-WINDOW-6
+    text: Give a Window that takes input a Legend that names the keys.
+    severity: warning
+    check: window-legend
+    fix: |
+      <Window>
+        <Title>Options</Title>
+        <Actions>
+          <Picker>…</Picker>
+        </Actions>
+        <Legend keys={[['↑↓', 'choose'], ['Enter', 'confirm']]} touch="Tap a line" />
+      </Window>
+  - id: C-WINDOW-7
+    text: Nest no Window in another; a description box sits beside its window.
+    severity: warning
+    check: window-nested
+    fix: |
+      <>
+        <Window>…</Window>
+        <Window>…</Window>
+      </>
+  - id: C-WINDOW-8
+    text: Keep a Window's content inside its padding, so it is never cut at a corner.
+    markers: [review]
 when-not:
   - text: A window with pages is Tabs, not a Window with tabs put on it.
     use: tabs
