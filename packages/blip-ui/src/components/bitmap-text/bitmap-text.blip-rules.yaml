@@ -4,7 +4,7 @@ rules:
     text: Use neutral for the bad news and primary for the good.
     markers: [review]
   - id: C-BITMAP-TEXT-2
-    text: Put no BitmapText inside a Window or a tab's panel; set it over the stage, with the art it belongs to.
+    text: Put no BitmapText inside a Window or a tab's panel.
     severity: warning
     check: bitmap-text-in-window
     fix: |
@@ -19,6 +19,9 @@ rules:
     markers: [review]
   - id: C-BITMAP-TEXT-4
     text: Pass drawBitmapText a whole unit, a whole number of canvas pixels to a stage pixel.
+    markers: [review]
+  - id: C-BITMAP-TEXT-5
+    text: Set BitmapText over the stage, with the art it belongs to.
     markers: [review]
   - id: T-BITMAP-TEXT-1
     text: Keep BitmapText to a word or two.

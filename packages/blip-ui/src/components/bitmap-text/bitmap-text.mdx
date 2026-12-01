@@ -79,9 +79,8 @@ share, draw the same letters on a canvas with `drawBitmapText(ctx, text,
 plain colours (`ink`, `light`, `main`, `shade`), since a canvas has no CSS
 variables. It returns the word's box. Both draw from `bitmapTextLayout`,
 the word as the rectangles it is made of, so the canvas and the component
-never differ. Smoothing would blend the letters' edges and a fractional
-unit would put them between canvas pixels, so the rules below keep both
-off the canvas.
+never differ. A canvas that blends or a unit that falls between canvas
+pixels would soften the letters' edges, which the rules above guard against.
 
 ## Accessibility
 
