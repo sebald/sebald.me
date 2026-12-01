@@ -45,7 +45,17 @@ const byPrefix = x => SPECS.filter(s => s === x || s.startsWith(`${x}-`));
 // Specs that exercise a component through another's folder: a change to
 // the key reaches these too
 const DEPENDENTS = {
-  picker: ['pick-then-edit', 'filtered-list', 'menus-and-forms'],
+  picker: [
+    'pick-then-edit',
+    'filtered-list',
+    'menus-and-forms',
+    'shop',
+    'saves',
+    'pause',
+  ],
+  dialog: ['pause'],
+  readout: ['shop', 'hud'],
+  meter: ['hud'],
   window: [
     'form-window',
     'pick-then-edit',

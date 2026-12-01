@@ -1,0 +1,114 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+
+import { Rule, Rules } from '../../../.storybook/blocks';
+import * as SavesStories from './saves.stories';
+
+<Meta title="Patterns/Saves" />
+
+# Saves
+
+One screen to save the game and to load a save: a few slots, each saying
+what is in it (the place, who leads the party and their level, how long it
+was played, when it was saved). Save and Load are the two tabs of one
+window over the same slots, so the player always sees which one they are
+doing, and the slots stay where they are when they switch.
+
+How menus and forms differ, and the keys of each: [Menus and forms](?path=/docs/guides-menus-and-forms--docs).
+
+<Canvas of={SavesStories.SaveOrLoad} />
+
+Loading, with an empty slot dimmed:
+
+<Canvas of={SavesStories.Loading} />
+
+Nothing saved yet:
+
+<Canvas of={SavesStories.NoSaves} />
+
+## When to use
+
+- A handful of slots (three to six) the player saves into and loads from,
+  by name of place and progress, not by number alone.
+- Not for naming a save or editing it (a name, a note): that is a window
+  stacked from the slot, [pick then edit](?path=/docs/patterns-pick-then-edit--docs).
+- Not for a game that saves on its own and keeps one: a `Continue` row on
+  the title (`blip docs picker`), and an autosave's confirmation in words
+  (see Saying it saved).
+- Not for deleting a save: it asks first, a `Confirm` (`blip docs confirm`).
+
+## Parts
+
+| Part                    | What it does here                                                                                               |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `Screen`, `ScreenTitle` | The screen and its title; its blurb says what a save would write down now (`Now: The old well, Rowan, level 4`) |
+| `Tabs`, `Tab`           | Save and Load, switched by Left and Right (`keys="arrows"`); one `TabPanel` for both, the slots stay in place   |
+| `Title`                 | What the tab does: `Save to a slot`, `Load a slot`                                                              |
+| `Picker`                | The slots, then Back; keyed by the tab so the cursor starts on the first slot of each                           |
+| `PickerItem`            | A slot: `Slot 1: Hollow Gate`; Empty for a free one, `disabled` with a note when loading                        |
+| `PickerItemValue`       | The play time at the row's end, `3h 25m`                                                                        |
+| `PickerItemDetail`      | Under the name: who leads, their level, and when it was saved, `Rowan, level 4 · today, 18:40`                  |
+| `Confirm`               | Before a save is written over another game: names it and what is lost, the safe answer first                    |
+| `Text`, `useAnnounce`   | What saved or loaded: a line under the window, and to a screen reader                                           |
+| `Legend`                | The keys, or the one line a touch screen shows                                                                  |
+
+A slot's summary has no component: the name, a value and a detail are the
+item's parts (`blip docs picker`, "An item with parts"), and the example
+holds two small functions (a play time and a date a player reads), because
+the kit has no time readout yet. They are the closest fit; a component
+would take their place.
+
+- <Rule id="C-PICKER-6" />
+- <Rule id="C-PICKER-4" />
+
+## Slots
+
+- **A game in it.** Name the place first, as a player knows a save, and
+  give the slot's number before it (`Slot 1: Hollow Gate`) so the player
+  can say which. The play time is its value, who leads and when it was
+  saved its detail: a player compares saves by how far along they are and
+  how recent.
+- **Empty.** `Slot 3: Empty`. Saving, it is free and picked at once. Loading,
+  it stays in the list, dimmed (`disabled`), and its note says why:
+  `Nothing saved in this slot.` It is never hidden, so the player always
+  sees three slots.
+- **Overwriting.** Saving into a slot that holds a game asks first, naming
+  what is lost, with `Keep it` first and selected and `Save over it`
+  second.
+- **No name to type.** A save is its place and its time, so the screen
+  never asks for a name, and never needs a keyboard on a phone.
+
+## Writing the numbers
+
+Write a play time as a player says it, `3h 25m`, never `12300s`, and a date
+as today, yesterday or how many days ago, with the time of day for the
+first two (`today, 18:40`). The kit has no formatter: write them once, in
+the screen, and use them for every slot.
+
+- <Rule id="T-SAVES-110" />
+
+## Saying it saved
+
+A save that is written says so, each time, in a line under the window
+(`Saved to slot 1.`) and to a screen reader with `useAnnounce`; the same
+for a load. A sound alone, or a slot that quietly changes, says nothing to a
+player who is not looking at it. The game may also save on its own at the
+end of a fight; when it does, it says so the same way.
+
+## Layout
+
+No layout of its own. The `Screen` places the title, the tabs with their
+window, and the line under it; the window is as wide as its widest slot and
+keeps its size as the tab changes. The note of a slot (a disabled one's
+reason) appears beside the list, and held upright under the window.
+
+## Keys
+
+| Key         | On a slot                         | On Back           |
+| ----------- | --------------------------------- | ----------------- |
+| Up, Down    | the slot above, below; round      | the same          |
+| Left, Right | the other tab; round              | the same          |
+| Enter       | saves or loads it (empty: bumps)  | leaves the screen |
+| Esc         | leaves the screen                 | the same          |
+| Tab         | the tabs, then the slots in order | the same          |
+
+<Rules for="saves" />

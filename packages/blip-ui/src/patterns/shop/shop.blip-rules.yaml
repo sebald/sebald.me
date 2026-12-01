@@ -1,0 +1,49 @@
+page: shop
+rules:
+  # The pattern's own rules (as the options pattern's), from its example
+  - id: P-SHOP-1
+    text: Make buying and selling the two tabs of one window (Tabs with `keys="arrows"`, one TabPanel, a Picker with `columns` Item, Price and Held, in each tab the same three); never two screens with a way back of their own.
+    markers: [review]
+  - id: P-SHOP-2
+    text: Refuse what the player can't afford, or has no room for, with a `refusal` and a `short` price; leave `disabled` for what the shop has none of. Never hide an item, and never dim it for gold.
+    markers: [review]
+  - id: P-SHOP-3
+    text: Say what a buy or a sale did, on screen in a line off the cursor's row and to a screen reader with `useAnnounce`; the gold is a Readout, which announces its own change.
+    markers: [review]
+  - id: P-SHOP-4
+    text: Give each empty list a line that says why it is empty over the Back that stays, never a window with no rows.
+    markers: [review]
+
+  # Proposed from the research candidates, awaiting approval
+  - id: P-SHOP-101
+    text: Show the player's gold on the shop screen the whole time.
+    markers: [review]
+    source: https://www.nngroup.com/articles/ten-usability-heuristics/
+  - id: P-SHOP-102
+    text: Put an item's price in its row.
+    markers: [review]
+    source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/103
+  - id: P-SHOP-103
+    text: Mark an item the player can't afford by more than its colour.
+    markers: [review]
+    source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/103
+  # Open: XAG 115 asks for a way to review, confirm or undo a sale. Asking first or
+  # letting the player buy it back at the price they sold it for are the two ways;
+  # the example asks only for what the shop can't sell back (C-CONFIRM-102).
+  - id: P-SHOP-104
+    text: Ask before selling an item.
+    markers: [open]
+    source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/115
+  - id: P-SHOP-105
+    text: Show how many the player holds beside each item they can sell.
+    markers: [review]
+    source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/103
+  - id: T-SHOP-101
+    text: Say in an unaffordable item's note how much gold is missing.
+    markers: [review]
+    source: https://www.nngroup.com/articles/error-message-guidelines/
+when-not:
+  - text: A long list the player narrows by a kind or a name is a filtered list.
+    use: filtered-list
+  - text: A price or a trade among actions in a menu (a camp's Rest) is a PickerItem with its price as a value.
+    use: picker

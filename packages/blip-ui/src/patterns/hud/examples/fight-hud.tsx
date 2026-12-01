@@ -1,0 +1,131 @@
+import { Ledger, LedgerRow } from '../../../components/ledger/ledger';
+import { Meter } from '../../../components/meter/meter';
+import { Content, Title } from '../../../components/parts/parts';
+import { Readout } from '../../../components/readout/readout';
+import { Tag } from '../../../components/tag/tag';
+import { Text } from '../../../components/text/text';
+import { Window } from '../../../components/window/window';
+
+interface Member {
+  name: string;
+  hp: number;
+  maxHp: number;
+  mp: number;
+  maxMp: number;
+  /** In words: `Poisoned`, `Asleep` */
+  status?: string[];
+}
+
+interface Enemy {
+  name: string;
+  /** How much of it is left, 0 to 1: the player is never told more */
+  health: number;
+}
+
+const PARTY: Member[] = [
+  { name: 'Rowan', hp: 42, maxHp: 50, mp: 6, maxMp: 10 },
+  { name: 'Mira', hp: 18, maxHp: 40, mp: 9, maxMp: 12, status: ['Poisoned'] },
+  { name: 'Tobias', hp: 0, maxHp: 36, mp: 0, maxMp: 8 },
+];
+
+const ENEMIES: Enemy[] = [
+  { name: 'Gremlin', health: 0.8 },
+  { name: 'Hollow imp', health: 0.3 },
+];
+
+/** How hurt an enemy is in words, which is all a player gets */
+const condition = (health: number) =>
+  health > 0.75
+    ? 'unhurt'
+    : health > 0.5
+      ? 'hurt'
+      : health > 0.25
+        ? 'badly hurt'
+        : 'nearly down';
+
+/** The cells of a bar of ten for a share of a pool, never none while any is left */
+const cells = (value: number, max: number, of = 10) =>
+  value <= 0 ? 0 : Math.max(1, Math.round((value / max) * of));
+
+export interface FightHudProps {
+  party?: Member[];
+  enemies?: Enemy[];
+  /** Whose turn it is, by name */
+  turn?: string;
+}
+
+/**
+ * A fight's HUD over the scene, nothing to choose on it: the enemies in a
+ * window at the top, each with a bar of how hurt it is and no number; the
+ * party along the bottom, a window for each member with their name, a
+ * tag for whose turn it is, HP as a bar and as current out of max, MP,
+ * and any status in words. A member who has fallen keeps their window and
+ * says so. The windows keep their place for the whole fight. Put it on a
+ * `Stage`; on the tall one the bottom clears the bar of controls
+ */
+export function FightHud({
+  party = PARTY,
+  enemies = ENEMIES,
+  turn = 'Rowan',
+}: FightHudProps) {
+  return (
+    <>
+      <div className="absolute inset-x-edge top-edge flex justify-center">
+        <Window>
+          <Title>Enemies</Title>
+          <Content>
+            <Ledger>
+              {enemies.map(enemy => (
+                <LedgerRow key={enemy.name} label={enemy.name}>
+                  {/* Cells of a bar, so what it says in words is the name a
+                      screen reader reads in place of `3 of 5` */}
+                  <Meter
+                    aria-label={enemy.name}
+                    aria-valuetext={condition(enemy.health)}
+                    variant="secondary"
+                    size="compact"
+                    value={cells(enemy.health, 1, 5)}
+                    max={5}
+                  />
+                </LedgerRow>
+              ))}
+            </Ledger>
+          </Content>
+        </Window>
+      </div>
+      <div className="absolute inset-x-edge bottom-edge grid grid-cols-3 gap-section tall:bottom-[calc(var(--bui-bar)+--theme(--spacing-edge))] tall:grid-cols-1">
+        {party.map(member => {
+          const down = member.hp <= 0;
+          return (
+            <Window key={member.name}>
+              {/* A Title leaves a Tag no room of its own yet: this one gives it */}
+              <Title className="*:data-[slot=tag]:ml-related">
+                {member.name}
+                {member.name === turn && <Tag>Turn</Tag>}
+                {down && <Tag variant="done">Down</Tag>}
+              </Title>
+              <Content>
+                <Readout value={member.hp} max={member.maxHp}>
+                  HP
+                </Readout>
+                <Meter
+                  className="ml-cursor-column"
+                  aria-label={`${member.name} HP`}
+                  size="compact"
+                  value={cells(member.hp, member.maxHp)}
+                  max={10}
+                />
+                <Readout value={member.mp} max={member.maxMp}>
+                  MP
+                </Readout>
+                {member.status && (
+                  <Text size="small">{member.status.join(', ')}</Text>
+                )}
+              </Content>
+            </Window>
+          );
+        })}
+      </div>
+    </>
+  );
+}

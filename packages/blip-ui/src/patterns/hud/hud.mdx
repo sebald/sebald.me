@@ -1,0 +1,85 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+
+import { Rule, Rules } from '../../../.storybook/blocks';
+import * as HudStories from './hud.stories';
+
+<Meta title="Patterns/HUD" />
+
+# HUD
+
+What the player sees during a fight, with nothing to choose on it: every
+party member with their name, HP and MP, any status, and whose turn it is;
+the enemies by name, with how hurt each is and no number. It is a
+read-out of the fight's state laid over the scene, not a menu: the scene
+stays in sight between the enemies at the top and the party along the
+bottom.
+
+<Canvas of={HudStories.FightHud} />
+
+## When to use
+
+- The state of a turn-based fight (a party, enemies, a turn), read at a
+  glance while something else happens: a move being chosen, an animation
+  playing.
+- Not for choosing the move: that is a menu (`blip docs picker`), which
+  takes its place beside or over the HUD; the HUD has no cursor and takes
+  no keys.
+- Not for a full status screen of a member (equipment, stats, history): a
+  screen of its own with a `Ledger`, which the HUD only summarises.
+- Not for a timed exchange of lines with a score on each side: the
+  [duel](?path=/docs/patterns-duel--docs).
+
+## Parts
+
+| Part                  | What it does here                                                                                                           |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `Window`              | One for the enemies and one for each member of the party, placed on the stage by the game, as a duel's window is            |
+| `Title`               | The member's name, and a `Tag` for the turn (`Turn`) or for the fallen (`Down`); `Enemies` for the other window             |
+| `Readout`             | A member's HP and MP as current out of max: `HP 42/50`; a change is said to a screen reader by the readout                  |
+| `Meter`               | HP as a bar of ten cells (`size="compact"`), under the number; an enemy's condition as a bar of five, `variant="secondary"` |
+| `Ledger`, `LedgerRow` | The enemies: a name and its bar on a row                                                                                    |
+| `Text`                | A member's status in words, `Poisoned`, under their pools                                                                   |
+
+A member's card has no component: it is a `Window` with a `Title`, readouts
+and a bar, the closest fit, and the same card for every member. The status
+is a word, not an icon (the kit has no status icons); where icons come, each
+keeps its word.
+
+- <Rule id="C-READOUT-1" />
+- <Rule id="C-READOUT-2" />
+
+## Layout
+
+The windows are placed by the game, as a HUD must be: the example puts the
+enemies' window centred at the top and the party's windows in a row of three
+along the bottom (one under the other on the tall stage, whose bottom
+clears the bar of controls). The example is absolute, so its parent is the
+`Stage`. The windows keep their place for the whole fight: a member who
+falls keeps theirs, so the size of the party stays readable, and a window
+that moves is one the player must find again.
+
+## States a ticket does not mention
+
+- **Whose turn.** A `Tag` with the word `Turn` beside the name of the member
+  whose turn it is, never a colour or a glow alone. Enemies have no turn
+  mark: the fight's own text says what they did.
+- **Fallen.** A member at 0 HP keeps their window, its bar empty, and
+  `Down` as a quiet tag in words. Their MP stays as it is.
+- **Status.** One word per status, in the card under the pools
+  (`Poisoned, Asleep`), the words a player reads, never an icon alone.
+- **How hurt an enemy is.** A bar of five cells in the secondary colour,
+  never a number: the player is not told an enemy's HP to the point. A
+  screen reader hears it in words, set as the meter's `aria-valuetext`
+  (`badly hurt`), not `2 of 5`. Never fewer than one cell while it lives.
+- **Many on a side.** Past three members the cards no longer fit one row
+  on the wide stage. This pattern does not cover a larger party; it needs
+  a layout of its own, one row more or smaller cards.
+
+- <Rule id="C-TAG-1" />
+
+## Keys
+
+None. The HUD has no focusable part and takes no key; the scene or the
+menu that is open takes them.
+
+<Rules for="hud" />

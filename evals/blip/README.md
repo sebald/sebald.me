@@ -120,6 +120,24 @@ What the tickets assume beyond `data.ts`:
   that listener: a pause screen on top doesn't stop it on its own. A Blip `Dialog`
   keeps the arrow keys from it while focus is inside, but not Enter
 
+## Which task matches which pattern
+
+The pattern pages of `packages/blip-ui/src/patterns/` that a task's screen is
+built from. A task with no row has no matching pattern on purpose, so the
+sweep can report the tasks with a pattern and those without apart (Q12).
+`blip search` with words from the ticket (not the pattern's name) returns the
+pattern among its first three results; `patterns` checked this with the
+ticket's own sentences.
+
+| Task        | Pattern | Why                                                                           |
+| ----------- | ------- | ----------------------------------------------------------------------------- |
+| `shop`      | `shop`  | Buy and sell over one stock, gold in sight, what can't be afforded refused    |
+| `saves`     | `saves` | Save and load as the tabs of one window over three slots, each with a summary |
+| `pause`     | `pause` | A `Dialog` over the camp: Resume, the few options, Leave the run asks first   |
+| `fight-hud` | `hud`   | The party's cards and the enemies' condition, nothing to choose on it         |
+| `quests`    | none    | A gap on purpose (Q12)                                                        |
+| `camp-rest` | none    | A gap on purpose (Q12): a `PickerItem` with its price and a `Confirm`         |
+
 ## Building the template
 
 `evals/blip/template/` is not a workspace package (it has its own empty-ish
