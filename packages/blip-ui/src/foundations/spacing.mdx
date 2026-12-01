@@ -1,5 +1,6 @@
 import { Canvas, Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../../.storybook/blocks';
 import * as SpacingStories from './spacing.stories';
 
 <Meta title="Foundations/Spacing" />
@@ -17,8 +18,7 @@ The lengths are in stage pixels (`--bui-px`, never finer than
 - **1, 2, 4, 8 lays things out:** every gap and every padding.
 - **3, 6, 12 is the cursor's** (`focus.mdx`), and nothing else's.
 
-So a 3 or a 6 outside the cursor's room is a mistake, and two neighbouring
-choices are never a pixel apart.
+So two neighbouring choices are never a pixel apart.
 
 <Canvas of={SpacingStories.Overview} />
 
@@ -55,8 +55,8 @@ choices are never a pixel apart.
    repeated is `joined`, a thing and its own part is `related`, two items
    of a group are `regular`, two regions are `section`.
 
-When none fits, the layout is asking for a new role: say so, don't pick the
-nearest number.
+A layout no role fits is asking for a new role, and a nearest number would
+hide that.
 
 ## Writing them
 
@@ -64,14 +64,16 @@ nearest number.
   `gap-related`, `p-window`, `px-control-x`, `ml-cursor-column`,
   `right-regular`.
 - **In a calc:** `--theme(--spacing-cursor)`, for example
-  `right-[calc(100%+--theme(--spacing-cursor))]`. Not `var(--spacing-…)`:
-  that takes the page root's `--bui-px` instead of the stage's.
+  `right-[calc(100%+--theme(--spacing-cursor))]`, because `var(--spacing-…)`
+  would take the page root's `--bui-px` instead of the stage's.
 - **In code:** `SPACING` and `SpacingRole` from `@sebald/blip-ui`, with
   `px(SPACING.regular, FLOOR)` for an inline style.
 - A `className` passed to a component replaces its role as any Tailwind
   class would (`p-4` replaces `p-window`).
 - There is no role called `screen`: `--spacing-screen` would take over
   Tailwind's `h-screen` and `w-screen`.
+
+<Rules for="spacing" />
 
 ## What stays outside
 

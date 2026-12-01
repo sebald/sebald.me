@@ -1,0 +1,20 @@
+page: spacing
+rules:
+  - id: F-SPACING-1
+    text: Take every padding, margin, gap and offset from a role (gap-related, p-window), never a number.
+    severity: warning
+    check: spacing-from-roles
+    fix: |
+      <div className="flex gap-related p-window" />
+  - id: F-SPACING-2
+    text: Use the cursor roles (cursor, cursor-clear, cursor-apart, cursor-column) for the cursor's room and for nothing else.
+    markers: [review]
+  - id: F-SPACING-3
+    text: Write a role inside a calc as --theme(--spacing-<role>), never as var(--spacing-<role>).
+    severity: warning
+    check: spacing-theme-in-calc
+    fix: |
+      <div className="right-[calc(100%+--theme(--spacing-cursor))]" />
+  - id: F-SPACING-4
+    text: Ask for a new role when none fits; never pick the nearest number.
+    markers: [review]
