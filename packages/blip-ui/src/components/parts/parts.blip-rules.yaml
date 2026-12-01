@@ -6,6 +6,24 @@ rules:
   - id: C-PARTS-2
     text: Put the room under a Title and above the Actions in the window, not as a margin on the Content or the Title.
     markers: [review]
+  - id: C-PARTS-3
+    text: Write the parts in the order they are read, Title, Content, Actions.
+    markers: [review]
+  - id: C-PARTS-4
+    text: Use Heading for a heading inside a Content (a pool's name), never a Title.
+    markers: [review]
+  - id: C-PARTS-5
+    text: Put text inside a Text, never loose beside an inline element in a Content.
+    markers: [review]
+  - id: C-PARTS-6
+    text: Put the rows of a Field (a TextField, a Stepper) and a Readout in a Content.
+    markers: [review]
+  - id: C-PARTS-7
+    text: Wrap a Content's rows in no div to space them.
+    markers: [review]
+  - id: C-PARTS-8
+    text: Use Title, Content and Actions in a container, never a WindowTitle or DialogActions of your own.
+    markers: [review]
 when-not:
   - text: A list of choices the player moves through is a Picker in Actions, not rows in a Content.
     use: picker

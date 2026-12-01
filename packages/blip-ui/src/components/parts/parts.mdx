@@ -1,5 +1,6 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../../../.storybook/blocks';
 import * as PartsStories from './parts.stories';
 
 <Meta of={PartsStories} />
@@ -47,32 +48,33 @@ along the bottom edge.
 
 ## Usage
 
-- **Do** use them in the order they are read: title, content, actions.
-- **Do** leave out what a container doesn't need; none is required, but
-  a dialog needs its title to have a name.
-- **Do** use `Heading` for a heading inside the content (a pool's name):
-  a `Title` in a `Content` is only a heading, never the container's name.
-- **Do** put the rows as children of the `Content` and write no `grid`,
-  `gap` or margin between them: it sets the same gap, 4 stage pixels,
-  between its children, so every screen's rows are as far apart as the others'.
-- **Do** put text inside a `Text`: every direct child of the `Content` is
-  a row, so loose words beside an inline element would split into rows.
-- **Do** put rows of a `Field` (a `TextField` and a `Stepper` are one) and
-  a `Readout` in a `Content`: it gives them one label column on a wide
-  stage (none on a tall one), as wide as the longest label, so the names
-  line up and each value sits right after them, and starts them 8 in, the cursor column a
-  `Picker` and `Actions` have, so a focused field's cursor has room and
-  the labels line up with a menu's. A `Ledger` starts there too.
-- **One edge for values.** In a `Content` every value starts on one edge,
-  right after the longest label: a `Readout`'s number, a text field's
-  line, a `Stepper`'s left arrow. In a menu a setting's right arrow and a
-  price end where the list's rows end, which are as wide as the longest.
-  Neither stretches across the window, so a value sits by its name.
-- **Don't** wrap rows in a `div` to space them or give the `Content` a
-  `className` for a gap: the gap is its own.
-- **Don't** add a `WindowTitle` or `DialogActions` of your own: a new
-  container provides `PartsContext` (what the parts can't know) and
-  places them by their slot.
+None of the three is required: a container takes what it needs, but a
+dialog needs its title to have a name. A `Title` in a `Content` is only a
+heading, never the container's name, which is why a pool's name there is a
+`Heading`.
+
+`Content` sets the same gap, 4 stage pixels, between its children, so every
+screen's rows are as far apart as the others'; a wrapper or a gap of your own
+would make one screen's rows differ. Every direct child of the `Content` is
+a row, so loose words beside an inline element would split into rows. A
+`Content` gives the rows of a `Field` (a `TextField` and a `Stepper` are
+one) and a `Readout` one label column on a wide stage (none on a tall one),
+as wide as the longest label, so the names line up and each value sits right
+after them. It starts them 8 in, the cursor column a `Picker` and `Actions`
+have, so a focused field's cursor has room and the labels line up with a
+menu's. A `Ledger` starts there too.
+
+**One edge for values.** In a `Content` every value starts on one edge,
+right after the longest label: a `Readout`'s number, a text field's line, a
+`Stepper`'s left arrow. In a menu a setting's right arrow and a price end
+where the list's rows end, which are as wide as the longest. Neither
+stretches across the window, so a value sits by its name.
+
+A new container provides `PartsContext` (what the parts can't know) and
+places the parts by their slot, so it needs no `WindowTitle` or
+`DialogActions` of its own.
+
+<Rules for="parts" />
 
 ## Accessibility
 
