@@ -5,7 +5,13 @@ rules:
     text: Build the pause as a Dialog over the scene, titled Paused, with one Picker and a Legend; never a Screen of its own, which would hide the game it stops.
     markers: [review]
   - id: P-PAUSE-2
-    text: Make the few settings a pause holds PickerSetting rows (a volume a `range`, a choice going round) that count at once, with no Save or Apply; a screen's worth of settings is the options pattern, linked from a row.
+    text: Make the few settings a pause holds PickerSetting rows (a volume a `range`, a choice going round).
+    markers: [review]
+  - id: P-PAUSE-3
+    text: Apply a setting as it is stepped; no Save or Apply row.
+    markers: [review]
+  - id: P-PAUSE-4
+    text: Give a screen's worth of settings the options pattern, linked from a row, not more rows in the pause.
     markers: [review]
 
   # Proposed from the research candidates, awaiting approval

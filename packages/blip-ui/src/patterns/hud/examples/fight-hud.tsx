@@ -33,19 +33,22 @@ const ENEMIES: Enemy[] = [
   { name: 'Hollow imp', health: 0.3 },
 ];
 
-/** How hurt an enemy is in words, which is all a player gets */
-const condition = (health: number) =>
-  health > 0.75
-    ? 'unhurt'
-    : health > 0.5
-      ? 'hurt'
-      : health > 0.25
-        ? 'badly hurt'
-        : 'nearly down';
+/**
+ * How hurt an enemy is, the words and the cells of its bar from one list:
+ * the first row whose share it is above. Never none while it lives
+ */
+const CONDITIONS = [
+  { above: 0.75, words: 'unhurt', cells: 5 },
+  { above: 0.5, words: 'hurt', cells: 3 },
+  { above: 0.25, words: 'badly hurt', cells: 2 },
+  { above: 0, words: 'nearly down', cells: 1 },
+];
+const conditionOf = (health: number) =>
+  CONDITIONS.find(each => health > each.above) ?? CONDITIONS.at(-1)!;
 
 /** The cells of a bar of ten for a share of a pool, never none while any is left */
-const cells = (value: number, max: number, of = 10) =>
-  value <= 0 ? 0 : Math.max(1, Math.round((value / max) * of));
+const cells = (value: number, max: number) =>
+  value <= 0 ? 0 : Math.max(1, Math.round((value / max) * 10));
 
 export interface FightHudProps {
   party?: Member[];
@@ -70,21 +73,21 @@ export function FightHud({
 }: FightHudProps) {
   return (
     <>
-      <div className="absolute inset-x-edge top-edge flex justify-center">
+      <div className="absolute inset-x-[calc(var(--px)*16)] top-[calc(var(--px)*12)] flex justify-center">
         <Window>
           <Title>Enemies</Title>
           <Content>
             <Ledger>
               {enemies.map(enemy => (
                 <LedgerRow key={enemy.name} label={enemy.name}>
-                  {/* Cells of a bar, so what it says in words is the name a
-                      screen reader reads in place of `3 of 5` */}
+                  {/* The bar's cells and the words a screen reader reads (in place of
+                      `3 of 5`) come from the same condition */}
                   <Meter
                     aria-label={enemy.name}
-                    aria-valuetext={condition(enemy.health)}
+                    aria-valuetext={conditionOf(enemy.health).words}
                     variant="secondary"
                     size="compact"
-                    value={cells(enemy.health, 1, 5)}
+                    value={conditionOf(enemy.health).cells}
                     max={5}
                   />
                 </LedgerRow>
@@ -93,30 +96,29 @@ export function FightHud({
           </Content>
         </Window>
       </div>
-      <div className="absolute inset-x-edge bottom-edge grid grid-cols-3 gap-section tall:bottom-[calc(var(--bui-bar)+--theme(--spacing-edge))] tall:grid-cols-1">
+      <div className="absolute inset-x-[calc(var(--px)*16)] bottom-[calc(var(--px)*12)] grid grid-cols-3 gap-[calc(var(--px)*6)] tall:bottom-[calc(var(--bui-bar)+var(--px)*12)] tall:grid-cols-1">
         {party.map(member => {
           const down = member.hp <= 0;
           return (
             <Window key={member.name}>
-              {/* A Title leaves a Tag no room of its own yet: this one gives it */}
-              <Title className="*:data-[slot=tag]:ml-related">
+              <Title>
                 {member.name}
                 {member.name === turn && <Tag>Turn</Tag>}
                 {down && <Tag variant="done">Down</Tag>}
               </Title>
               <Content>
                 <Readout value={member.hp} max={member.maxHp}>
-                  HP
+                  <span className="sr-only">{member.name} </span>HP
                 </Readout>
+                {/* The bar repeats the readout above it, which says it in words */}
                 <Meter
-                  className="ml-cursor-column"
-                  aria-label={`${member.name} HP`}
+                  aria-hidden
                   size="compact"
                   value={cells(member.hp, member.maxHp)}
                   max={10}
                 />
                 <Readout value={member.mp} max={member.maxMp}>
-                  MP
+                  <span className="sr-only">{member.name} </span>MP
                 </Readout>
                 {member.status && (
                   <Text size="small">{member.status.join(', ')}</Text>

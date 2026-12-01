@@ -118,6 +118,8 @@ export function BuyAndSell({
   const [gold, setGold] = useState(initialGold);
   const [pack, setPack] = useState(initialPack);
   const [show, setShow] = useState<Show>(initialShow);
+  // Where the cursor goes when the last of an item is sold and its row goes
+  const [after, setAfter] = useState<string>();
   const [said, setSaid] = useState('Buy, or sell what you carry.');
   // The item the shop would not sell back, asked about before it goes
   const [asking, setAsking] = useState<Item | null>(null);
@@ -133,25 +135,36 @@ export function BuyAndSell({
   const buy = (item: Item) => {
     setGold(left => left - item.price!);
     setPack(all => ({ ...all, [item.id]: (all[item.id] ?? 0) + 1 }));
-    say(`Bought a ${item.name} for ${item.price}g.`);
+    say(
+      `Bought a ${item.name} for ${item.price}g. ${gold - item.price!}g left.`,
+    );
   };
   const sell = (item: Item) => {
     setGold(left => left + item.sell);
     setPack(all => ({ ...all, [item.id]: all[item.id]! - 1 }));
-    say(`Sold a ${item.name} for ${item.sell}g.`);
+    // The last one sold: the cursor goes to the row after it, or before
+    if (pack[item.id] === 1) {
+      const at = sellable.indexOf(item);
+      setAfter((sellable[at + 1] ?? sellable[at - 1])?.id);
+    }
+    say(`Sold a ${item.name} for ${item.sell}g. ${gold + item.sell}g left.`);
   };
 
   return (
     <>
       <Screen>
         <ScreenTitle>Shop</ScreenTitle>
-        <Readout value={gold} className="self-center">
+        {/* The line under the window says the gold left: the readout stays quiet */}
+        <Readout value={gold} silent className="self-center">
           Gold
         </Readout>
         <Tabs
           keys="arrows"
           value={show}
-          onValueChange={value => setShow(value as Show)}
+          onValueChange={value => {
+            setShow(value as Show);
+            setAfter(undefined);
+          }}
         >
           <TabList aria-label="Shop">
             {TABS.map(value => (
@@ -160,87 +173,95 @@ export function BuyAndSell({
               </Tab>
             ))}
           </TabList>
-          {/* One panel for both tabs: the window keeps its size */}
-          <TabPanel value={show}>
-            <Title>{show === 'Buy' ? 'Wares' : 'Your pack'}</Title>
-            {show === 'Sell' && sellable.length === 0 && (
-              // Nothing to pick: say why, and keep a way back
-              <Content>
-                <Text>Nothing to sell. Your pack is empty.</Text>
-              </Content>
-            )}
-            <Actions>
-              <Picker key={show} columns={['Item', 'Price', 'Held']} position>
-                {show === 'Buy'
-                  ? STOCK.map(item => {
-                      // Out of reach for now: refused in words, its price red
-                      const short = item.price! - gold;
-                      const reason =
-                        short > 0
-                          ? `Not enough gold: ${short}g short.`
-                          : full
-                            ? 'Your pack is full: sell something first.'
-                            : undefined;
-                      return (
+          {/* A panel for each tab, all there at once: the window takes the size of the larger and keeps it */}
+          {TABS.map(tab => (
+            <TabPanel key={tab} value={tab}>
+              <Title>{tab === 'Buy' ? 'Wares' : 'Your pack'}</Title>
+              {tab === 'Sell' && sellable.length === 0 && (
+                // Nothing to pick: say why, and keep a way back
+                <Content>
+                  <Text>Nothing to sell. Your pack is empty.</Text>
+                </Content>
+              )}
+              <Actions>
+                <Picker
+                  // The pack's list starts again once a row went, the cursor on the row after it
+                  key={tab === 'Sell' ? `Sell-${sellable.length}` : 'Buy'}
+                  initial={tab === 'Sell' ? after : undefined}
+                  columns={['Item', 'Price', 'Held']}
+                  position
+                >
+                  {tab === 'Buy'
+                    ? STOCK.map(item => {
+                        // Out of reach for now: refused in words, its price red
+                        const short = item.price! - gold;
+                        const reason =
+                          short > 0
+                            ? 'Not enough gold.'
+                            : full
+                              ? 'Your pack is full: sell something first.'
+                              : undefined;
+                        return (
+                          <PickerItem
+                            key={item.id}
+                            id={item.id}
+                            // Not on offer at all is `disabled`, not a refusal
+                            disabled={item.soldOut}
+                            refusal={item.soldOut ? undefined : reason}
+                            note={
+                              short > 0 && !item.soldOut
+                                ? `${item.note} ${short}g short.`
+                                : item.note
+                            }
+                            onSelect={() => buy(item)}
+                          >
+                            {item.name}
+                            <PickerItemValue
+                              variant={short > 0 ? 'short' : undefined}
+                            >
+                              {item.price}g
+                            </PickerItemValue>
+                            <PickerItemValue>
+                              {pack[item.id] ?? 0}
+                            </PickerItemValue>
+                          </PickerItem>
+                        );
+                      })
+                    : sellable.map(item => (
                         <PickerItem
                           key={item.id}
                           id={item.id}
-                          // Not on offer at all is `disabled`, not a refusal
-                          disabled={item.soldOut}
-                          refusal={item.soldOut ? undefined : reason}
-                          note={
-                            short > 0 && !item.soldOut
-                              ? `${item.note} ${short}g short.`
-                              : item.note
+                          note={item.note}
+                          onSelect={() =>
+                            // What the shop does not stock is gone for good
+                            item.price === undefined
+                              ? setAsking(item)
+                              : sell(item)
                           }
-                          onSelect={() => buy(item)}
                         >
                           {item.name}
-                          <PickerItemValue
-                            variant={short > 0 ? 'short' : undefined}
-                          >
-                            {item.price}g
-                          </PickerItemValue>
-                          <PickerItemValue>
-                            {pack[item.id] ?? 0}
-                          </PickerItemValue>
+                          <PickerItemValue>{item.sell}g</PickerItemValue>
+                          <PickerItemValue>{pack[item.id]}</PickerItemValue>
                         </PickerItem>
-                      );
-                    })
-                  : sellable.map(item => (
-                      <PickerItem
-                        key={item.id}
-                        id={item.id}
-                        note={item.note}
-                        onSelect={() =>
-                          // What the shop does not stock is gone for good
-                          item.price === undefined
-                            ? setAsking(item)
-                            : sell(item)
-                        }
-                      >
-                        {item.name}
-                        <PickerItemValue>{item.sell}g</PickerItemValue>
-                        <PickerItemValue>{pack[item.id]}</PickerItemValue>
-                      </PickerItem>
-                    ))}
-                <PickerGroup pinned="bottom">
-                  <PickerItem id="back" variant="back" onSelect={onLeave}>
-                    Back
-                  </PickerItem>
-                </PickerGroup>
-              </Picker>
-            </Actions>
-            <Legend
-              keys={[
-                ['↑↓', 'choose'],
-                ['←→', 'buy · sell'],
-                ['Enter', show === 'Buy' ? 'buy' : 'sell'],
-                ['Esc', 'back'],
-              ]}
-              touch="Tap a line or a tab"
-            />
-          </TabPanel>
+                      ))}
+                  <PickerGroup pinned="bottom">
+                    <PickerItem id="back" variant="back" onSelect={onLeave}>
+                      Back
+                    </PickerItem>
+                  </PickerGroup>
+                </Picker>
+              </Actions>
+              <Legend
+                keys={[
+                  ['↑↓', 'choose'],
+                  ['←→', 'buy · sell'],
+                  ['Enter', tab === 'Buy' ? 'buy' : 'sell'],
+                  ['Esc', 'back'],
+                ]}
+                touch="Tap a line or a tab"
+              />
+            </TabPanel>
+          ))}
         </Tabs>
         <Text size="small" className="self-center">
           {said}

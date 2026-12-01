@@ -41,20 +41,20 @@ Selling with nothing to sell:
 
 ## Parts
 
-| Part                    | What it does here                                                                                                           |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `Screen`, `ScreenTitle` | The screen and its title                                                                                                    |
-| `Readout`               | The gold, under the title, the whole time: a change is said to a screen reader by the readout itself                        |
-| `Tabs`, `Tab`           | Buy and Sell, switched by Left and Right from any row (`keys="arrows"`) or a tap; one `TabPanel` for both, the window stays |
-| `Title`                 | The list's name: `Wares`, `Your pack`                                                                                       |
-| `Picker`                | `columns` for Item, Price and Held, `position` for its place; each tab's rows are its own                                   |
-| `PickerItem`            | A ware or an item: the name, its price and how many are held as `PickerItemValue`s; its `note` says what it does            |
-| `PickerItemValue`       | The price; `variant="short"` (red) on a price over the gold in hand                                                         |
-| `PickerGroup pinned`    | Back, written last, under the rows                                                                                          |
-| `Content`, `Text`       | An empty list's line, over the Back that stays                                                                              |
-| `Confirm`               | Before an item that can't be bought back is sold                                                                            |
-| `Text`, `useAnnounce`   | What the buy or the sale did: a line under the window, and to a screen reader                                               |
-| `Legend`                | The keys, or the one line a touch screen shows                                                                              |
+| Part                    | What it does here                                                                                                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Screen`, `ScreenTitle` | The screen and its title                                                                                                                                           |
+| `Readout`               | The gold, under the title, the whole time; `silent`, as the line under the window says the gold left                                                               |
+| `Tabs`, `Tab`           | Buy and Sell, switched by Left and Right from any row (`keys="arrows"`) or a tap; a `TabPanel` each, all there at once, so the window takes the size of the larger |
+| `Title`                 | The list's name: `Wares`, `Your pack`                                                                                                                              |
+| `Picker`                | `columns` for Item, Price and Held, `position` for its place; each tab's rows are its own                                                                          |
+| `PickerItem`            | A ware or an item: the name, its price and how many are held as `PickerItemValue`s; its `note` says what it does                                                   |
+| `PickerItemValue`       | The price; `variant="short"` (red) on a price over the gold in hand                                                                                                |
+| `PickerGroup pinned`    | Back, written last, under the rows                                                                                                                                 |
+| `Content`, `Text`       | An empty list's line, over the Back that stays                                                                                                                     |
+| `Confirm`               | Before an item that can't be bought back is sold                                                                                                                   |
+| `Text`, `useAnnounce`   | What the buy or the sale did: a line under the window, and to a screen reader                                                                                      |
+| `Legend`                | The keys, or the one line a touch screen shows                                                                                                                     |
 
 The gold has no component of its own: a single number with its label is a
 `Readout`, which is not a one-row `Ledger`. The line saying what a buy did
@@ -98,7 +98,8 @@ No layout of its own. The `Screen` places the title, the gold, the tabs and
 their window, and the line under it, in that order, and gives the window the
 stage's height; a longer list scrolls inside it, the columns' names staying
 at its top and Back at its bottom. The window keeps its size as the tab
-changes (one `TabPanel` with `value={show}`), so what the player is looking
+changes (a `TabPanel` for each tab, all there at once, the larger one
+sizing it), so what the player is looking
 at never moves under the cursor. Both tabs have the same three columns, so
 Held reads the same on each: what is in the pack, whether buying or
 selling.

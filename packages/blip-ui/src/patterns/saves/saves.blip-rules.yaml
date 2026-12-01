@@ -2,7 +2,10 @@ page: saves
 rules:
   # The pattern's own rule, from its example
   - id: P-SAVES-1
-    text: Put saving and loading on one screen as the two tabs of one window (Tabs with `keys="arrows"`, one TabPanel, a Picker of the same slots in each); never two screens, and never a Picker row that asks Save or Load.
+    text: Put saving and loading on one screen as the two tabs of one window (Tabs with `keys="arrows"`, one TabPanel, a Picker of the same slots in each); never two screens.
+    markers: [review]
+  - id: P-SAVES-2
+    text: Never ask Save or Load in a Picker row; the tab says which it is.
     markers: [review]
 
   # Proposed from the research candidates, awaiting approval
@@ -37,7 +40,7 @@ rules:
     markers: [review]
     source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/109
   - id: T-SAVES-110
-    text: Write a save's date and play time the way a player reads them, not as seconds or a timestamp code.
+    text: "Write a save's date and play time the way a player reads them, not as seconds or a timestamp code: with `useTimeReadout`, each in a `<time dateTime>`."
     markers: [review]
     source: https://www.nngroup.com/articles/ten-usability-heuristics/
   - id: P-SAVES-111

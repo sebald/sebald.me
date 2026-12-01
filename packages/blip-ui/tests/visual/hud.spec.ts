@@ -16,22 +16,24 @@ test.describe('the HUD pattern', () => {
     await page.locator('[data-slot=readout]').first().waitFor();
   });
 
-  test('every member has their HP and MP as current out of max', async ({
+  test('every member has their HP and MP as current out of max, named for them', async ({
     page,
   }) => {
-    const hp = page.getByRole('meter', { name: 'HP', exact: true });
-    await expect(hp).toHaveCount(3);
-    await expect(hp.nth(0)).toHaveAttribute('aria-valuenow', '42');
-    await expect(hp.nth(0)).toHaveAttribute('aria-valuemax', '50');
-    await expect(hp.nth(1)).toHaveAttribute('aria-valuenow', '18');
-    const mp = page.getByRole('meter', { name: 'MP', exact: true });
-    await expect(mp).toHaveCount(3);
-    await expect(mp.nth(0)).toHaveAttribute('aria-valuenow', '6');
-    // Each bar is named for its member
-    for (const name of ['Rowan', 'Mira', 'Tobias'])
-      await expect(
-        page.getByRole('meter', { name: `${name} HP` }),
-      ).toBeVisible();
+    const hp = page.getByRole('meter', { name: 'Rowan HP' });
+    await expect(hp).toHaveAttribute('aria-valuenow', '42');
+    await expect(hp).toHaveAttribute('aria-valuemax', '50');
+    await expect(page.getByRole('meter', { name: 'Mira HP' })).toHaveAttribute(
+      'aria-valuenow',
+      '18',
+    );
+    await expect(page.getByRole('meter', { name: 'Rowan MP' })).toHaveAttribute(
+      'aria-valuenow',
+      '6',
+    );
+    // The bars repeat them: hidden, so each number is read once
+    await expect(
+      page.locator('[data-slot=meter][aria-hidden=true]'),
+    ).toHaveCount(3);
   });
 
   test('whose turn, who is down and any status are words', async ({ page }) => {
@@ -63,15 +65,12 @@ test.describe('the HUD pattern', () => {
     expect(await enemies.innerText()).not.toMatch(/\d/);
   });
 
-  test('nothing on it takes the keys: no control to focus', async ({
+  test('nothing on it takes the keys: Tab has nowhere to go', async ({
     page,
   }) => {
+    for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
     expect(
-      await page
-        .locator(
-          'button, input, [role=slider], [role=button], [data-slot=picker], [tabindex]:not([tabindex="-1"])',
-        )
-        .count(),
-    ).toBe(0);
+      await page.evaluate(() => document.activeElement === document.body),
+    ).toBe(true);
   });
 });

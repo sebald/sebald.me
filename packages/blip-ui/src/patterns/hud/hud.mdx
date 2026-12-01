@@ -50,13 +50,16 @@ keeps its word.
 
 ## Layout
 
-The windows are placed by the game, as a HUD must be: the example puts the
-enemies' window centred at the top and the party's windows in a row of three
-along the bottom (one under the other on the tall stage, whose bottom
-clears the bar of controls). The example is absolute, so its parent is the
-`Stage`. The windows keep their place for the whole fight: a member who
-falls keeps theirs, so the size of the party stays readable, and a window
-that moves is one the player must find again.
+The windows are placed by the game, which is the one place a Blip screen
+is not a `Screen`: a HUD lies over a scene and must leave it in sight
+between its parts, which a column that fills the stage would not. So the
+example is absolute on the stage, in stage pixels as the duel's is (its
+parent is the `Stage`): the enemies' window centred at the top, the
+party's windows in a row of three along the bottom, one under the other on
+the tall stage, whose bottom clears the bar of controls. The windows keep
+their place for the whole fight: a member who falls keeps theirs, so the
+size of the party stays readable, and a window that moves is one the
+player must find again.
 
 ## States a ticket does not mention
 
@@ -64,7 +67,8 @@ that moves is one the player must find again.
   whose turn it is, never a colour or a glow alone. Enemies have no turn
   mark: the fight's own text says what they did.
 - **Fallen.** A member at 0 HP keeps their window, its bar empty, and
-  `Down` as a quiet tag in words. Their MP stays as it is.
+  `Down` as a quiet tag in words (the `done` variant, the muted one: the
+  kit has no tag for a state, and the word carries it). Their MP stays as it is.
 - **Status.** One word per status, in the card under the pools
   (`Poisoned, Asleep`), the words a player reads, never an icon alone.
 - **How hurt an enemy is.** A bar of five cells in the secondary colour,

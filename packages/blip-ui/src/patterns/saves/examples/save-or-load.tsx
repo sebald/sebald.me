@@ -14,6 +14,7 @@ import { Tab, TabList, TabPanel, Tabs } from '../../../components/tabs/tabs';
 import { ScreenTitle, Text } from '../../../components/text/text';
 import { Legend } from '../../../components/window/window';
 import { useKeys } from '../../../hooks/use-keys';
+import { useTimeReadout } from '../../../hooks/use-time-readout';
 import { useAnnounce } from '../../../providers/announcer';
 
 /** A game as a slot keeps it */
@@ -21,9 +22,10 @@ interface Save {
   place: string;
   leader: string;
   level: number;
-  /** Minutes played */
+  /** Seconds played */
   played: number;
-  savedAt: Date;
+  /** An ISO date */
+  savedAt: string;
 }
 
 /** The game being played, which a save writes down */
@@ -31,32 +33,11 @@ const CURRENT: Omit<Save, 'savedAt'> = {
   place: 'The old well',
   leader: 'Rowan',
   level: 4,
-  played: 232,
+  played: 13920,
 };
 
-/** The moment of the screen, fixed here so the example reads the same each time */
-const NOW = new Date(2026, 11, 1, 19, 5);
-
-/** `205` as `3h 25m`: how long a player says they have played */
-const playTime = (minutes: number) =>
-  minutes < 60
-    ? `${minutes}m`
-    : `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}m`;
-
-/** When it was saved, as a player says it: `today, 18:40`, `yesterday, 21:05` */
-const savedWhen = (saved: Date, now: Date) => {
-  const day = (date: Date) =>
-    new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-  const days = Math.round((day(now) - day(saved)) / 86_400_000);
-  const clock = `${saved.getHours()}:${String(saved.getMinutes()).padStart(2, '0')}`;
-  if (days === 0) return `today, ${clock}`;
-  if (days === 1) return `yesterday, ${clock}`;
-  return `${days} days ago`;
-};
-
-/** What a slot holds, for the question before it is written over */
-const describe = (slot: Save) =>
-  `It holds ${slot.place}: ${slot.leader}, level ${slot.level}, ${playTime(slot.played)}. That game is lost.`;
+/** When the game is saved at the screen, fixed here so the example reads the same each time */
+const NOW = '2026-12-01T19:05:00Z';
 
 const MODES = ['Save', 'Load'] as const;
 type Mode = (typeof MODES)[number];
@@ -87,15 +68,15 @@ export function SaveOrLoad({
       place: 'Hollow Gate',
       leader: 'Rowan',
       level: 4,
-      played: 205,
-      savedAt: new Date(2026, 11, 1, 18, 40),
+      played: 12300,
+      savedAt: '2026-12-01T18:40:00Z',
     },
     {
       place: 'The mill',
       leader: 'Rowan',
       level: 3,
-      played: 121,
-      savedAt: new Date(2026, 10, 30, 21, 5),
+      played: 7260,
+      savedAt: '2026-11-30T21:05:00Z',
     },
     null,
   ],
@@ -103,6 +84,11 @@ export function SaveOrLoad({
   onLeave = noop,
 }: SaveOrLoadProps) {
   const announce = useAnnounce();
+  // Fixed language and zone, so the example reads the same everywhere
+  const { playTime, duration, savedAt } = useTimeReadout({
+    locale: 'en-GB',
+    timeZone: 'UTC',
+  });
   const [slots, setSlots] = useState(initialSlots);
   const [mode, setMode] = useState<Mode>(initialMode);
   const [said, setSaid] = useState('Pick a slot.');
@@ -120,6 +106,9 @@ export function SaveOrLoad({
     );
     say(`Saved to slot ${index + 1}.`);
   };
+  /** What a slot holds, for the question before it is written over */
+  const describe = (slot: Save) =>
+    `It holds ${slot.place}: ${slot.leader}, level ${slot.level}, ${playTime(slot.played)}. That game is lost.`;
   const load = (index: number) => say(`Loaded slot ${index + 1}.`);
 
   return (
@@ -157,9 +146,16 @@ export function SaveOrLoad({
                       }
                     >
                       {`Slot ${index + 1}: ${slot.place}`}
-                      <PickerItemValue>{playTime(slot.played)}</PickerItemValue>
+                      <PickerItemValue>
+                        <time dateTime={duration(slot.played)}>
+                          {playTime(slot.played)}
+                        </time>
+                      </PickerItemValue>
                       <PickerItemDetail>
-                        {`${slot.leader}, level ${slot.level} · ${savedWhen(slot.savedAt, NOW)}`}
+                        {`${slot.leader}, level ${slot.level} · `}
+                        <time dateTime={slot.savedAt}>
+                          {savedAt(slot.savedAt)}
+                        </time>
                       </PickerItemDetail>
                     </PickerItem>
                   ) : (

@@ -20,6 +20,9 @@ const current = (page: Page) =>
 const tab = (page: Page) => page.locator('[role=tab][aria-selected=true]');
 const title = (page: Page) =>
   page.locator('[data-slot=tab-panel] > [data-slot=window] [data-slot=title]');
+/** The visible line under the window, not the live region that repeats it */
+const said = (page: Page, words: string | RegExp) =>
+  page.locator('[data-slot=text]').filter({ hasText: words });
 const left = (page: Page) =>
   page.evaluate(() => Number(document.documentElement.dataset.left ?? 0));
 
@@ -33,8 +36,8 @@ test.describe('the saves pattern', () => {
     await expect(title(page)).toHaveText('Save to a slot');
     expect(await current(page)).toBe('Slot 1: Hollow Gate');
     const picker = page.locator('[data-slot=picker]');
-    await expect(picker).toContainText('3h 25m');
-    await expect(picker).toContainText('Rowan, level 4 · today, 18:40');
+    await expect(picker).toContainText('3:25:00');
+    await expect(picker).toContainText('Rowan, level 4 · 1 Dec, 18:40');
     await expect(picker).toContainText('Slot 3: Empty');
   });
 
@@ -47,7 +50,7 @@ test.describe('the saves pattern', () => {
     await page.keyboard.press('ArrowDown');
     expect(await current(page)).toBe('Slot 3: Empty');
     await page.keyboard.press('Enter');
-    await expect(page.getByText('Saved to slot 3.')).toBeVisible();
+    await expect(said(page, 'Saved to slot 3.')).toBeVisible();
     await expect(page.locator('[data-slot=picker]')).toContainText(
       'Slot 3: The old well',
     );
@@ -64,7 +67,7 @@ test.describe('the saves pattern', () => {
     await expect(ask).toContainText('Hollow Gate');
     await page.keyboard.press('Escape');
     await expect(ask).toBeHidden();
-    await expect(page.getByText('Saved to slot 1.')).toHaveCount(0);
+    await expect(said(page, 'Saved to slot 1.')).toHaveCount(0);
     expect(await left(page)).toBe(0);
     // Asked again, answered: the safe option is first, the save second
     await page.keyboard.press('Enter');
@@ -72,7 +75,7 @@ test.describe('the saves pattern', () => {
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
     await expect(ask).toBeHidden();
-    await expect(page.getByText('Saved to slot 1.')).toBeVisible();
+    await expect(said(page, 'Saved to slot 1.')).toBeVisible();
     await expect(page.locator('[data-slot=picker]')).toContainText(
       'Slot 1: The old well',
     );
@@ -105,12 +108,12 @@ test.describe('the saves pattern', () => {
     await page.keyboard.press('ArrowDown');
     expect(await current(page)).toBe('Slot 3: Empty');
     await page.keyboard.press('Enter');
-    await expect(page.getByText(/^Loaded/)).toHaveCount(0);
+    await expect(said(page, /^Loaded/)).toHaveCount(0);
     await page.keyboard.press('ArrowDown'); // Back
     await page.keyboard.press('ArrowDown'); // Slot 1
     expect(await current(page)).toBe('Slot 1: Hollow Gate');
     await page.keyboard.press('Enter');
-    await expect(page.getByText('Loaded slot 1.')).toBeVisible();
+    await expect(said(page, 'Loaded slot 1.')).toBeVisible();
   });
 
   test('with nothing saved no slot can be loaded', async ({ page }) => {
@@ -120,7 +123,7 @@ test.describe('the saves pattern', () => {
     for (const slot of [1, 2, 3])
       await expect(picker).toContainText(`Slot ${slot}: Empty`);
     await page.keyboard.press('Enter');
-    await expect(page.getByText(/^Loaded/)).toHaveCount(0);
+    await expect(said(page, /^Loaded/)).toHaveCount(0);
   });
 
   test('Back and Esc leave', async ({ page }) => {

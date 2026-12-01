@@ -38,24 +38,22 @@ Nothing saved yet:
 
 ## Parts
 
-| Part                    | What it does here                                                                                               |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `Screen`, `ScreenTitle` | The screen and its title; its blurb says what a save would write down now (`Now: The old well, Rowan, level 4`) |
-| `Tabs`, `Tab`           | Save and Load, switched by Left and Right (`keys="arrows"`); one `TabPanel` for both, the slots stay in place   |
-| `Title`                 | What the tab does: `Save to a slot`, `Load a slot`                                                              |
-| `Picker`                | The slots, then Back; keyed by the tab so the cursor starts on the first slot of each                           |
-| `PickerItem`            | A slot: `Slot 1: Hollow Gate`; Empty for a free one, `disabled` with a note when loading                        |
-| `PickerItemValue`       | The play time at the row's end, `3h 25m`                                                                        |
-| `PickerItemDetail`      | Under the name: who leads, their level, and when it was saved, `Rowan, level 4 · today, 18:40`                  |
-| `Confirm`               | Before a save is written over another game: names it and what is lost, the safe answer first                    |
-| `Text`, `useAnnounce`   | What saved or loaded: a line under the window, and to a screen reader                                           |
-| `Legend`                | The keys, or the one line a touch screen shows                                                                  |
+| Part                    | What it does here                                                                                                      |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `Screen`, `ScreenTitle` | The screen and its title; its blurb says what a save would write down now (`Now: The old well, Rowan, level 4`)        |
+| `Tabs`, `Tab`           | Save and Load, switched by Left and Right (`keys="arrows"`); one `TabPanel` for both, the slots stay in place          |
+| `Title`                 | What the tab does: `Save to a slot`, `Load a slot`                                                                     |
+| `Picker`                | The slots, then Back; keyed by the tab so the cursor starts on the first slot of each                                  |
+| `PickerItem`            | A slot: `Slot 1: Hollow Gate`; Empty for a free one, `disabled` with a note when loading                               |
+| `PickerItemValue`       | The play time at the row's end, `3:25:00`, in a `<time>`                                                               |
+| `PickerItemDetail`      | Under the name: who leads, their level, and when it was saved, `Rowan, level 4 · 1 Dec, 18:40`, its date in a `<time>` |
+| `Confirm`               | Before a save is written over another game: names it and what is lost, the safe answer first                           |
+| `Text`, `useAnnounce`   | What saved or loaded: a line under the window, and to a screen reader                                                  |
+| `Legend`                | The keys, or the one line a touch screen shows                                                                         |
 
 A slot's summary has no component: the name, a value and a detail are the
-item's parts (`blip docs picker`, "An item with parts"), and the example
-holds two small functions (a play time and a date a player reads), because
-the kit has no time readout yet. They are the closest fit; a component
-would take their place.
+item's parts (`blip docs picker`, "An item with parts"), and the play time
+and the date are written by `useTimeReadout` (`blip docs hooks`).
 
 - <Rule id="C-PICKER-6" />
 - <Rule id="C-PICKER-4" />
@@ -79,10 +77,10 @@ would take their place.
 
 ## Writing the numbers
 
-Write a play time as a player says it, `3h 25m`, never `12300s`, and a date
-as today, yesterday or how many days ago, with the time of day for the
-first two (`today, 18:40`). The kit has no formatter: write them once, in
-the screen, and use them for every slot.
+Write a play time and a date as a player reads them, never as seconds or a
+timestamp: `useTimeReadout` gives `playTime(seconds)` (`3:25:00`) and
+`savedAt(iso)` (`1 Dec, 18:40`) and `duration(seconds)` for the `<time>` that holds each. Keep a slot's play time in seconds and its date as
+an ISO string, and write no formatter of your own.
 
 - <Rule id="T-SAVES-110" />
 

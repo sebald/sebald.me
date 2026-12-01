@@ -43,7 +43,6 @@ export const LeavingTheRun: Story = {
 
 /** Not paused yet: the camp, and Esc or the Pause button to open it */
 export const Camp: Story = {
-  tags: ['no-vrt-1x'],
   render: () => (
     <PauseMenuExample
       onPause={count('paused')}

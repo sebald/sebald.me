@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Confirm } from '../../../components/confirm/confirm';
 import { Controls } from '../../../components/controls/controls';
@@ -64,7 +64,13 @@ export function PauseMenu({
   onLeaveRun = noop,
 }: PauseMenuProps) {
   const [open, setOpen] = useState(paused);
-  const [asking, setAsking] = useState(leaving);
+  const [asking, setAsking] = useState(false);
+  // Asked once the pause is up, as it is when a player picks it, so the
+  // two dialogs name themselves in turn
+  useEffect(() => {
+    const timer = setTimeout(() => setAsking(leaving), 50);
+    return () => clearTimeout(timer);
+  }, [leaving]);
   const [keys, setKeys] = useState(false);
   const [options, setOptions] = useState({
     music: '7',
@@ -83,7 +89,8 @@ export function PauseMenu({
     onResume();
   };
   // Esc opens it; once it is open the dialog has the keys, and its Esc is Resume
-  useKeys({ Escape: pause }, !open);
+  // A task later: the dialog it opens must not hear this very Esc and close
+  useKeys({ Escape: () => setTimeout(pause) }, !open);
 
   return (
     <>
@@ -153,46 +160,47 @@ export function PauseMenu({
           ]}
           touch="Tap a line"
         />
+        {/* Inside the pause, so they nest in it: Esc closes the one on top, never the pause under it */}
+        {keys && (
+          <Dialog open onOpenChange={() => setKeys(false)}>
+            <Title>Controls</Title>
+            <Content>
+              <Ledger>
+                <LedgerRow label="Move">Arrows or WASD</LedgerRow>
+                <LedgerRow label="Pick">Enter</LedgerRow>
+                <LedgerRow label="Pause">Esc</LedgerRow>
+              </Ledger>
+            </Content>
+            <Actions>
+              <Picker>
+                <PickerItem
+                  id="back"
+                  variant="back"
+                  onSelect={() => setKeys(false)}
+                >
+                  Back
+                </PickerItem>
+              </Picker>
+            </Actions>
+            <Legend keys={[['Esc', 'back']]} touch="Tap Back" />
+          </Dialog>
+        )}
+        {asking && (
+          <Confirm
+            title="Leave the run?"
+            confirm="Leave the run"
+            cancel="Keep playing"
+            onConfirm={() => {
+              setAsking(false);
+              setOpen(false);
+              onLeaveRun();
+            }}
+            onCancel={() => setAsking(false)}
+          >
+            This ends the run: you lose the three rooms and two items it holds.
+          </Confirm>
+        )}
       </Dialog>
-      {keys && (
-        <Dialog open onOpenChange={() => setKeys(false)}>
-          <Title>Controls</Title>
-          <Content>
-            <Ledger>
-              <LedgerRow label="Move">Arrows or WASD</LedgerRow>
-              <LedgerRow label="Pick">Enter</LedgerRow>
-              <LedgerRow label="Pause">Esc</LedgerRow>
-            </Ledger>
-          </Content>
-          <Actions>
-            <Picker>
-              <PickerItem
-                id="back"
-                variant="back"
-                onSelect={() => setKeys(false)}
-              >
-                Back
-              </PickerItem>
-            </Picker>
-          </Actions>
-          <Legend keys={[['Esc', 'back']]} touch="Tap Back" />
-        </Dialog>
-      )}
-      {asking && (
-        <Confirm
-          title="Leave the run?"
-          confirm="Leave the run"
-          cancel="Keep playing"
-          onConfirm={() => {
-            setAsking(false);
-            setOpen(false);
-            onLeaveRun();
-          }}
-          onCancel={() => setAsking(false)}
-        >
-          This ends the run: you lose the three rooms and two items it holds.
-        </Confirm>
-      )}
     </>
   );
 }
