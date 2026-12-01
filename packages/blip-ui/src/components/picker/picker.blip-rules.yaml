@@ -3,6 +3,9 @@ rules:
   - id: C-PICKER-1
     text: Don't turn a Picker's `active` off only because another Picker is on the screen; Pickers on one layer share the keys by themselves (the one last pointed at, clicked or focused has them, the first until then).
     markers: [review]
+  - id: C-PICKER-15
+    text: Don't turn a Picker's `active` off for a Dialog or Confirm over it; a Dialog is a layer of its own, so the menu under it hears no keys until it closes.
+    markers: [review]
   - id: C-PICKER-2
     text: Use `active={false}` for a menu that must not listen yet (a demo, a menu not shown); directional input alone cannot hand the keys to a second menu on the same layer.
     markers: [review]
@@ -20,6 +23,10 @@ rules:
   - id: A-PICKER-1
     text: Give every Picker a name a screen reader says, its window's Title or its label.
     markers: [review]
+  - id: A-PICKER-2
+    text: Give a Picker a name made of the same words the player sees.
+    markers: [review]
+    source: https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html
   - id: C-PICKER-4
     text: Make a menu's Back its last PickerItem, variant="back"; never a Button beside the Picker.
     severity: warning
@@ -35,6 +42,9 @@ rules:
     text: Give Escape the handler of the menu's Back item (useKeys on the screen).
     markers: [review]
     source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/112
+  - id: C-PICKER-16
+    text: Name Escape's back in the Legend of a menu that has a Back item.
+    markers: [review]
   - id: C-PICKER-6
     text: Write what a row says besides its name as the item's parts (PickerItemDetail, PickerItemValue, a Tag), never as spans with a size, an opacity or a colour of their own, nor as text run into the name (`Tonic · 25g`).
     markers: [review]
@@ -44,6 +54,9 @@ rules:
         <PickerItemValue>25g</PickerItemValue>
         <PickerItemDetail>Heals a little</PickerItemDetail>
       </PickerItem>
+  - id: C-PICKER-17
+    text: Write a count of how far along (`3/8`) as a PickerItemValue with variant="progress", never a muted span.
+    markers: [review]
   - id: C-PICKER-7
     text: Give a Picker whose rows have more than one value its `columns`, the name's column first and one name per PickerItemValue in the order the rows write them.
     markers: [review]
@@ -55,6 +68,21 @@ rules:
           <PickerItemValue>3</PickerItemValue>
         </PickerItem>
       </Picker>
+  - id: C-PICKER-20
+    text: Write no grid, fixed widths or spaces of your own to line a Picker's values up.
+    markers: [review]
+  - id: C-PICKER-21
+    text: Write no header row as an item of a Picker.
+    markers: [review]
+  - id: C-PICKER-18
+    text: Write every row's values in the columns' order, one it has none for as `–`; values fill the columns by place, so a value left out moves the next under the wrong name.
+    markers: [review]
+    fix: |
+      <PickerItem id="rope" onSelect={buy}>
+        Rope
+        <PickerItemValue>45g</PickerItemValue>
+        <PickerItemValue>–</PickerItemValue>
+      </PickerItem>
   - id: C-PICKER-8
     text: Give a Picker that scrolls, whose count the player needs or that the game narrows, `position` for the cursor's place (`3 of 12`).
     markers: [review]
@@ -62,6 +90,9 @@ rules:
       <Picker label="Colleagues" position>
         <PickerItem id="ada" onSelect={pick}>Ada</PickerItem>
       </Picker>
+  - id: C-PICKER-22
+    text: Count a Picker's rows with `position`, never a Readout or text of your own.
+    markers: [review]
   - id: C-PICKER-9
     text: Put the rows that act on a long list (a Search, Back) in a PickerGroup with `pinned` (`top` or `bottom`, written last).
     markers: [review]
@@ -69,6 +100,9 @@ rules:
       <PickerGroup pinned="bottom">
         <PickerItem id="back" variant="back" onSelect={back}>Back</PickerItem>
       </PickerGroup>
+  - id: C-PICKER-23
+    text: Pin only the rows that act on the list, never a group of entries.
+    markers: [review]
   - id: C-PICKER-10
     text: Show what a row's window takes as typed text (a name searched) as a PickerItemField after the row's name, never as a PickerItemDetail.
     markers: [review]
@@ -77,6 +111,12 @@ rules:
         Search
         <PickerItemField placeholder="Any name">{query}</PickerItemField>
       </PickerItem>
+  - id: C-PICKER-24
+    text: Give a PickerItemField a `placeholder` for when it is empty.
+    markers: [review]
+  - id: C-PICKER-25
+    text: Open a PickerWindow with a TextField when a row's text is typed, never put a TextField in the menu.
+    markers: [review]
   - id: C-PICKER-11
     text: An item the player could have but can't afford now takes a `refusal` (it bumps and says why in its note), never `disabled`, which is for what is not on offer (locked, sold out).
     markers: [review]
@@ -85,6 +125,9 @@ rules:
         Rope
         <PickerItemValue variant="short">45g</PickerItemValue>
       </PickerItem>
+  - id: C-PICKER-19
+    text: Give the price of an item that takes a `refusal` a PickerItemValue with variant="short".
+    markers: [review]
   - id: C-PICKER-12
     text: Put a Picker in a Window, unless it sits straight on the stage with a `label`.
     markers: [review]
@@ -98,49 +141,6 @@ rules:
       </PickerItem>
   - id: C-PICKER-14
     text: Keep an item that is not available in the list, disabled or refused, never hidden.
-    markers: [review]
-  - id: C-PICKER-15
-    text: Don't turn a Picker's `active` off for a Dialog or Confirm over it; a Dialog is a layer of its own, so the menu under it hears no keys until it closes.
-    markers: [review]
-  - id: C-PICKER-16
-    text: Name Escape's back in the Legend of a menu that has a Back item.
-    markers: [review]
-  - id: C-PICKER-17
-    text: Write a count of how far along (`3/8`) as a PickerItemValue with variant="progress", never a muted span.
-    markers: [review]
-  - id: C-PICKER-18
-    text: Write every row's values in the columns' order, one it has none for as `–`; values fill the columns by place, so a value left out moves the next under the wrong name.
-    markers: [review]
-    fix: |
-      <PickerItem id="rope" onSelect={buy}>
-        Rope
-        <PickerItemValue>45g</PickerItemValue>
-        <PickerItemValue>–</PickerItemValue>
-      </PickerItem>
-  - id: C-PICKER-19
-    text: Give the price of an item that takes a `refusal` a PickerItemValue with variant="short".
-    markers: [review]
-  - id: A-PICKER-2
-    text: Give a Picker a name made of the same words the player sees.
-    markers: [review]
-    source: https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html
-  - id: C-PICKER-20
-    text: Line a Picker's values up with `columns`, never a grid, fixed widths or spaces of your own.
-    markers: [review]
-  - id: C-PICKER-21
-    text: Name the columns with `columns`, never a header row written as an item.
-    markers: [review]
-  - id: C-PICKER-22
-    text: Count a Picker's rows with `position`, never a Readout or text of your own.
-    markers: [review]
-  - id: C-PICKER-23
-    text: Pin only the rows that act on the list, never a group of entries; where a group sits does not pin it.
-    markers: [review]
-  - id: C-PICKER-24
-    text: Give a PickerItemField a `placeholder` for when it is empty.
-    markers: [review]
-  - id: C-PICKER-25
-    text: Open a PickerWindow with a TextField when a row's text is typed, never put a TextField in the menu.
     markers: [review]
 when-not:
   - text: Values the player fills in or sets on one screen, saved together, are fields in a Form, not a Picker.
