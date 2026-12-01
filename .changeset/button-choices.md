@@ -2,4 +2,4 @@
 '@sebald/blip-ui': minor
 ---
 
-Buttons are choices: a word with no box, the menus' cursor left of it while focused, the word turning white on hover and focus. `primary` is the brightest text, `secondary` the window's, `destructive` the danger colour
+A `Button` among a window's choices is its word and the cursor, no box: `Window`, `Dialog` and `TabPanel` tell their buttons through `PartsContext`. Everywhere else it stays the boxed key. New `look` prop (`key` | `word`) overrides what the parent says

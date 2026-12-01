@@ -16,35 +16,49 @@ Where a button goes in a menu or a form, and the keys: [Menus and forms](?path=/
 <Canvas of={ButtonStories.Default} />
 <Controls of={ButtonStories.Default} />
 
-## Look
+## Two looks, decided by the parent
 
-A choice is its word, no box: the menus' cursor stands left of it while it
-has the focus, the same cursor as on a `Picker` row, and hover and focus
-turn the word `--bui-text-selected`. The weight is the colour of the word.
+A `Button` is a boxed key by default, and its word alone among a window's
+choices. The parent decides, the caller does not set it.
 
-Why no box: a bordered key is a web convention, the shape that says
-"button" on a page. A game's menu says what can be chosen with a cursor
-and a highlighted line (Game UI Database, menus and dialogs), and Xbox
-Accessibility Guideline 112 asks for a clear mark of what has the focus,
-which the cursor is. The text keeps a 44 CSS pixel touch target by its
-height, so nothing is lost for a finger. A box can still make sense for a
-control on a bare scene with no window (a big title-screen action); the
-kit has none, so a screen that needs one asks for it first.
+| Look   | Where                                                                                                 | Looks like                                                                                         |
+| ------ | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `key`  | Anywhere outside a window: a title screen, a bare scene, the stage (Play fullscreen), a corner of art | The boxed key below: it needs its own edge to be found on art                                      |
+| `word` | In a `Window`, `Dialog` or `TabPanel`: its `Actions`, a form's buttons, anything in its `Content`     | The word, no box, with the menus' cursor left of it; hover and focus turn it `--bui-text-selected` |
 
-1. **Word**, the label, in the variant's colour
-2. **Cursor**, focused only: the menus' gold pointer, 3 stage pixels left
-   of the word
+Why: in a window the buttons sit among rows (a `Picker`, fields) that are
+words with a cursor, and a box beside them reads as a web button; games
+mark a choice by its cursor and a lit line (Game UI Database, menus and
+dialogs), and Xbox Accessibility Guideline 112 asks only for a clear mark of
+what has the focus, which the cursor is. On bare art there is no window to
+give the word a ground, so the key keeps its box.
+
+The window tells its buttons through `PartsContext` (`choices`), as it tells
+a `Title` its element: it says what the button is among, and the button
+draws it. `look` is there to override, for the rare button that is the
+exception (`<Button look="key">` in a window); say why in a comment.
+
+As a word, `primary` is `--bui-text-bright`, `secondary` `--bui-text`,
+`destructive` the danger colour, and the touch target keeps its 44 CSS
+pixel height.
+
+## Anatomy
+
+The `key` look:
+
+1. **Ink**, the outline every sprite and window has, with the window's
+   stepped corners (`[3, 1, 1]`)
+2. **Key**, one step in: the face, with a light row along its top and a
+   shade row along its bottom
+3. **Cursor**, focused only: the menus' gold pointer, left of the button
 
 ## Variants
 
-| Variant       | Looks like                                  | When to use                                                                                                                          |
-| ------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `primary`     | The word in `--bui-text-bright`             | The one choice the screen is for: Start, Save, Retry. One per screen. Not yellow: yellow says "look here" (`foundations/colour.mdx`) |
-| `secondary`   | The word in `--bui-text`, the window's text | Beside a primary: back, options, cancel                                                                                              |
-| `destructive` | The word in the danger colour               | What can't be undone: quitting a run, resetting progress. Ask first                                                                  |
-
-Hover and focus turn any of them `--bui-text-selected`, so the focused
-one is told apart by its cursor and the white word, not by colour alone.
+| Variant       | Looks like                                                              | When to use                                                                                                      |
+| ------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `primary`     | A paper key, ink letters: stands out on a window and on the stage alike | The one action the screen is for. One per screen. Not yellow: yellow says "look here" (`foundations/colour.mdx`) |
+| `secondary`   | A muted key a step lighter than the window, light letters               | Beside a primary: back, options, cancel                                                                          |
+| `destructive` | The key in the danger colour                                            | What can't be undone: quitting a run, resetting progress. Ask first                                              |
 
 <Canvas of={ButtonStories.Overview} />
 
@@ -85,20 +99,28 @@ first lets go of the field; the next one goes back.
 
 ## The pixel
 
-The cursor draws in `--bui-px`: the stage's pixel, but never finer than
-`--bui-min-px` (3 CSS pixels). Switch the toolbar's scale to 1x to see it
-hold.
+The button draws in `--bui-px`: the stage's pixel, but never finer than
+`--bui-min-px` (3 CSS pixels). On a phone's tall stage a stage pixel is
+barely more than one CSS pixel, and the ink, the steps and the bevel would
+thin to nothing. Switch the toolbar's scale to 1x to see it hold.
+
+A key is lit like the icons: a light row along its top and a shade row
+along its bottom, one pixel each, so the label sits in the middle.
+Pressed, the whole face goes a step darker with the shade along its top, and nothing moves. Swapping the two rows alone was too small a change for a click, which lasts about a tenth of a second: it read as a blink.
 
 ## Accessibility
 
 - A native `<button>`, `type="button"` unless set otherwise
 - Focus (`foundations/focus.mdx`) shows for the keyboard only
   (`:focus-visible`): the menus' cursor, 3 by 5 pixels in the primary
-  colour, 3 seen pixels left of the word, the same on every variant. It
-  takes no room, so the button never grows. 10.51:1 on the window; 2.4.13
-  (AAA) fails, as a `Picker`'s cursor does: it is smaller than the
-  button's perimeter
-- Without a box, what tells a word is a choice is its place (in `Actions`,
-  under the content) and its cursor, as in a menu; the label starts with a verb
+  colour, 3 seen pixels left of the face (2 from the ink), the same on every variant (a mark
+  on the face would change with its colour). It takes no room, so the
+  button never grows. 10.51:1 on the window; 2.4.13 (AAA) fails, as a
+  `Picker`'s cursor does: it is smaller than the button's perimeter
+- The secondary's letters are 6.47:1 on its face; the face is 1.79:1 to
+  the window, so its bevel and its label tell it is a button
+- As a word, only its cursor and its place (in `Actions`, under the content)
+  tell it is a choice, as in a menu; the white word on hover and focus is a
+  second cue, and the label starts with a verb
 - Disabled buttons fade and lose their colour; prefer explaining why
   something is locked next to it

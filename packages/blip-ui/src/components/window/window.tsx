@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties, PropsWithChildren } from 'react';
+import { type CSSProperties, type PropsWithChildren, useContext } from 'react';
 
 import { CORNERS, rounded } from '../../foundations/corners';
 import {
@@ -9,7 +9,7 @@ import {
   ditherRows,
 } from '../../foundations/dither';
 import { useInputKind } from '../../hooks/use-input-kind';
-import { NamedByTitle } from '../parts/parts';
+import { NamedByTitle, PartsContext } from '../parts/parts';
 import { window as styles } from './window.styles';
 
 /** The window's rings, from the outside in, one stage pixel each */
@@ -63,33 +63,42 @@ export interface WindowProps extends PropsWithChildren {
  * corners in pixel steps. Not exported from the kit. A `Legend` in it
  * goes to its bottom edge by itself.
  */
-export const WindowFrame = ({ className, style, children }: WindowProps) => (
-  // `data-slot="window"`: also what a picker's description box sits beside
-  <div data-slot="window" className={styles.root({ className })} style={style}>
-    {/* The rings; the content is not clipped, so nothing is cut at a corner */}
-    {RINGS.map((colour, i) => (
-      <span
-        key={colour}
-        aria-hidden
-        className={styles.ring()}
-        style={{
-          inset: `calc(var(--px) * ${i})`,
-          backgroundColor: colour,
-          clipPath: rounded(CORNERS[i]!),
-        }}
-      />
-    ))}
-    {/* `window-body`: where a container that is a window places its parts */}
+export const WindowFrame = ({ className, style, children }: WindowProps) => {
+  const parts = useContext(PartsContext);
+  return (
+    // `data-slot="window"`: also what a picker's description box sits beside
     <div
-      data-slot="window-body"
-      className={styles.body()}
-      style={{ margin: `calc(var(--px) * ${RINGS.length})`, ...FILL }}
+      data-slot="window"
+      className={styles.root({ className })}
+      style={style}
     >
-      {/* Its title names it, and a menu in it */}
-      <NamedByTitle>{children}</NamedByTitle>
+      {/* The rings; the content is not clipped, so nothing is cut at a corner */}
+      {RINGS.map((colour, i) => (
+        <span
+          key={colour}
+          aria-hidden
+          className={styles.ring()}
+          style={{
+            inset: `calc(var(--px) * ${i})`,
+            backgroundColor: colour,
+            clipPath: rounded(CORNERS[i]!),
+          }}
+        />
+      ))}
+      {/* `window-body`: where a container that is a window places its parts */}
+      <div
+        data-slot="window-body"
+        className={styles.body()}
+        style={{ margin: `calc(var(--px) * ${RINGS.length})`, ...FILL }}
+      >
+        {/* Its title names it, and a menu in it */}
+        <PartsContext value={{ ...parts, choices: true }}>
+          <NamedByTitle>{children}</NamedByTitle>
+        </PartsContext>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 /**
  * The quiet RPG window every text sits in: ink, a pale frame, a dark
