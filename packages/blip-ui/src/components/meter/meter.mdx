@@ -1,5 +1,6 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../../../.storybook/blocks';
 import * as MeterStories from './meter.stories';
 
 <Meta of={MeterStories} />
@@ -45,12 +46,13 @@ itself, and holds it steady under reduced motion.
 
 ## Usage
 
-- **Do** keep `max` small, ten at most; more cells stop reading as boxes.
-  A longer pool that has to be counted out (twenty) is `compact`.
-- **Do** put the name next to the meter, and give the meter an `aria-label`.
-- **Don't** pass fractions. The value is rounded to a whole cell.
-- **Don't** rely on the variant alone: the lit count is what carries the value.
-- **Don't** add a colour for a new kind of pool before a screen needs it.
+More than ten cells stop reading as boxes; a longer pool that has to be
+counted out, twenty across a phone, is `compact`. The value is rounded to a
+whole cell, so a fraction shows as the cell it rounds to. The variant is
+only the pool's side. A new colour for a new kind of pool waits until a
+screen needs it.
+
+<Rules for="meter" />
 
 ## Accessibility
 

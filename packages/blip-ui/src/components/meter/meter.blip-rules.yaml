@@ -1,0 +1,28 @@
+page: meter
+rules:
+  - id: C-METER-1
+    text: Keep max at ten or fewer unless the Meter is compact.
+    severity: warning
+    check: meter-max
+    fix: |
+      <Meter aria-label="Momentum" value={3} max={10} />
+      <Meter aria-label="Stamina" value={14} max={20} size="compact" />
+  - id: C-METER-2
+    text: Pass a whole number as value, never a fraction.
+    severity: warning
+    check: meter-whole-value
+    fix: |
+      <Meter aria-label="Momentum" value={3} max={5} />
+  - id: C-METER-3
+    text: Put the name next to the Meter.
+    markers: [review]
+  - id: A-METER-1
+    text: Give every Meter an aria-label.
+    severity: error
+    check: meter-label
+    fix: |
+      <Meter aria-label="Momentum" value={3} max={5} />
+  - id: A-METER-2
+    text: Let the count of lit cells carry the value, never the variant's colour alone.
+    markers: [review]
+    source: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html
