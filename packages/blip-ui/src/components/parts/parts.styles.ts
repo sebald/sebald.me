@@ -60,11 +60,11 @@ export const parts = {
   /**
    * Side by side 12 stage pixels apart, the room a focused `Button`'s
    * cursor needs between two (`foundations/focus.mdx`): 3 seen from its
-   * button, at least twice that from the one before; a row under another
-   * 4. Its parent puts a section's room (8) above a row of buttons after
-   * other rows. Holding buttons, it starts 8 in, a cursor column like a `Picker`'s:
-   * the first button's cursor has room, and the buttons line up with a
-   * menu's labels
+   * button, at least twice that from the one before; buttons wrapped
+   * onto a second line 4 under the first. Its parent puts a section (8)
+   * above it when rows come before it. Holding buttons, it starts 8 in,
+   * a cursor column like a `Picker`'s: the first button's cursor has
+   * room, and the buttons line up with a menu's labels
    */
   actions: cva({
     base: [
