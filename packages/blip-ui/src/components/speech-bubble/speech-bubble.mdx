@@ -1,5 +1,6 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../../../.storybook/blocks';
 import * as SpeechBubbleStories from './speech-bubble.stories';
 
 <Meta of={SpeechBubbleStories} />
@@ -33,13 +34,14 @@ or `start` (left) edge to the tail's centre.
 
 ## Usage
 
-- **Do** aim the tail at the speaker and leave room for it past the edge.
-- **Do** keep a bubble to a line or two.
-- **Don't** put controls inside a bubble. It is a line of speech.
+The tail reaches 5 stage pixels past the edge, so a bubble at the stage's
+edge has none unless room is left. A bubble that holds more than a line or
+two stops being speech and becomes a window.
+
+<Rules for="speech-bubble" />
 
 ## Accessibility
 
 - A `<p>`: the text is read as any paragraph. The outline, the tail and the
   shade are `aria-hidden`
-- Text is `--bui-paper-foreground` on `--bui-paper`; keep the pair readable
-  when you theme them
+- Text is `--bui-paper-foreground` on `--bui-paper`
