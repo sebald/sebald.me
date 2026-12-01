@@ -86,6 +86,20 @@ rules:
         Rope
         <PickerItemValue variant="short">45g</PickerItemValue>
       </PickerItem>
+  - id: C-PICKER-12
+    text: Put a Picker in a Window.
+    markers: [review]
+  - id: C-PICKER-13
+    text: Give a disabled PickerItem a note that says why, and keep it in the list.
+    severity: warning
+    check: disabled-item-note
+    fix: |
+      <PickerItem id="hard" disabled note="Beat the Stakeholder first." onSelect={start}>
+        Hard mode
+      </PickerItem>
+  - id: C-PICKER-14
+    text: Hide no item that is not available; show it disabled or refused.
+    markers: [review]
 when-not:
   - text: Values the player fills in or sets on one screen, saved together, are fields in a Form, not a Picker.
     use: form
