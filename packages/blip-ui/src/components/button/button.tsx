@@ -2,12 +2,7 @@
 
 import type { ButtonHTMLAttributes } from 'react';
 
-import { CORNERS, rounded } from '../../foundations/corners';
 import { button } from './button.styles';
-
-/** The ink's and the key's stepped corners: the same for every button */
-const INK = { clipPath: rounded(CORNERS[0], '--b-px') };
-const FACE = { clipPath: rounded(CORNERS[1], '--b-px') };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /**
@@ -25,11 +20,11 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 /**
- * A pixel button, for the actions a screen offers outside its menus: a
- * key with stepped corners like the windows', `primary` for the main
- * action, `secondary` beside it and `destructive` for what can't be undone.
- * Focused, the menus' cursor points at it from the left.
- * Sized in the stage's pixel (`--px`), never finer than 3 CSS pixels.
+ * A choice, for the actions a screen offers outside its menus: its word,
+ * no box, as a game's menu has it. `primary` is the main action (the
+ * brightest word), `secondary` beside it and `destructive` for what can't
+ * be undone. Hover and focus turn the word white, and focused, the menus'
+ * cursor points at it from the left.
  */
 export const Button = ({
   variant,
@@ -44,13 +39,7 @@ export const Button = ({
     className={button.root({ variant, size, className })}
     {...props}
   >
-    {/* The focus cursor, left of the button; the ink and the key in spans
-        below it, so the button itself is not clipped and the cursor shows */}
     <span aria-hidden data-slot="cursor" className={button.cursor()} />
-    <span className={button.ink()} style={INK}>
-      <span data-cursor-target className={button.face()} style={FACE}>
-        {children}
-      </span>
-    </span>
+    <span data-cursor-target>{children}</span>
   </button>
 );
