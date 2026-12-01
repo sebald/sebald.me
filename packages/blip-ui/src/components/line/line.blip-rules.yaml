@@ -7,6 +7,6 @@ rules:
     text: Mark the line being answered past, so the live one stands out.
     markers: [review]
   - id: A-LINE-1
-    text: Name a speaker in the words or the surrounding text where it matters; the colour of the mark never names one alone.
+    text: Name a speaker in words, never by the mark's colour alone.
     markers: [review]
     source: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html
