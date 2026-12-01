@@ -1,0 +1,21 @@
+page: controls
+rules:
+  - id: C-CONTROLS-1
+    text: Give each button in Controls its slot; slot="leave" for what leaves the screen (Back, Pause), the rest are system.
+    markers: [review]
+  - id: C-CONTROLS-2
+    text: Give each IconButton and IconToggle in Controls a label.
+    severity: warning
+    check: controls-button-label
+    fix: |
+      <Controls>
+        <IconButton slot="leave" icon="back" label="Back" aria-label="Back (Esc)" onClick={back} />
+      </Controls>
+  - id: C-CONTROLS-3
+    text: Bind each action a Controls button has to a key with useKeys, calling the same function as the button.
+    markers: [review]
+    fix: |
+      useKeys({ Escape: back, m: toggleSound });
+  - id: C-CONTROLS-4
+    text: Put no more than two or three buttons in a slot.
+    markers: [review]

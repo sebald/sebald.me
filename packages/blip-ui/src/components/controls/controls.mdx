@@ -1,5 +1,6 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../../../.storybook/blocks';
 import * as ControlsStories from './controls.stories';
 
 <Meta of={ControlsStories} />
@@ -40,13 +41,14 @@ is 0.
 
 ## Usage
 
-- **Do** give each button its `slot`, `leave` for what leaves the screen;
-  the rest are `system`. Where they go is Controls' rule, not the screen's.
-- **Do** give each button a `label`: the bar shows it, a corner shows the
-  icon alone.
-- **Do** keep the keys in the game. Controls has none: bind Esc and M with
-  `useKeys` and have the buttons call the same actions.
-- **Don't** put more than two or three buttons in a slot.
+Where a button goes is Controls' rule, not the screen's, which is why a
+button names its `slot` and nothing else about its place. The bar shows a
+label and a corner only the icon, so the label is there for the bar. Controls
+has no keys: they belong to the game, so a keyboard player never needs the
+touch controls, and both call the same actions. A slot is a corner, and a
+bar holds only a few buttons before its labels crowd.
+
+<Rules for="controls" />
 
 ```tsx
 useKeys({ Escape: back, m: toggleSound });
