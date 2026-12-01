@@ -1,8 +1,8 @@
 ---
-status: doing # todo | doing | done
+status: done # todo | doing | done
 step: N5 # forms and navigation
 depends: [stepper, form-navigation, window-layout, pattern-form-window]
-pr:
+pr: 284
 ---
 
 # `pattern-options`: Pattern: an options screen
