@@ -5,6 +5,7 @@ import { Readout } from '../../../components/readout/readout';
 import { Tag } from '../../../components/tag/tag';
 import { Text } from '../../../components/text/text';
 import { Window } from '../../../components/window/window';
+import { usePixels } from '../../../providers/pixels';
 
 interface Member {
   name: string;
@@ -46,9 +47,9 @@ const CONDITIONS = [
 const conditionOf = (health: number) =>
   CONDITIONS.find(each => health > each.above) ?? CONDITIONS.at(-1)!;
 
-/** The cells of a bar of ten for a share of a pool, never none while any is left */
-const cells = (value: number, max: number) =>
-  value <= 0 ? 0 : Math.max(1, Math.round((value / max) * 10));
+/** The cells of a bar of `of` for a share of a pool, never none while any is left */
+const cells = (value: number, max: number, of: number) =>
+  value <= 0 ? 0 : Math.max(1, Math.round((value / max) * of));
 
 export interface FightHudProps {
   party?: Member[];
@@ -71,62 +72,66 @@ export function FightHud({
   enemies = ENEMIES,
   turn = 'Rowan',
 }: FightHudProps) {
+  // Upright a card is half the stage wide: the bar has five cells, not ten
+  const bar = usePixels().tall ? 5 : 10;
   return (
     <>
-      <div className="absolute inset-x-edge top-edge flex justify-center">
-        <Window>
-          <Title>Enemies</Title>
-          <Content>
-            <Ledger>
-              {enemies.map(enemy => (
-                <LedgerRow key={enemy.name} label={enemy.name}>
-                  {/* The bar's cells and the words a screen reader reads (in place of
+      <div className="absolute inset-0 flex flex-col justify-between p-edge pb-[calc(var(--bui-bar)+--theme(--spacing-edge))]">
+        <div className="flex justify-center">
+          <Window>
+            <Title>Enemies</Title>
+            <Content>
+              <Ledger>
+                {enemies.map(enemy => (
+                  <LedgerRow key={enemy.name} label={enemy.name}>
+                    {/* The bar's cells and the words a screen reader reads (in place of
                       `3 of 5`) come from the same condition */}
+                    <Meter
+                      aria-label={enemy.name}
+                      aria-valuetext={conditionOf(enemy.health).words}
+                      variant="secondary"
+                      size="compact"
+                      value={conditionOf(enemy.health).cells}
+                      max={5}
+                    />
+                  </LedgerRow>
+                ))}
+              </Ledger>
+            </Content>
+          </Window>
+        </div>
+        <div className="grid grid-cols-3 gap-section tall:grid-cols-2">
+          {party.map(member => {
+            const down = member.hp <= 0;
+            return (
+              <Window key={member.name}>
+                <Title>
+                  {member.name}
+                  {member.name === turn && <Tag>Turn</Tag>}
+                  {down && <Tag variant="done">Down</Tag>}
+                </Title>
+                <Content>
+                  <Readout value={member.hp} max={member.maxHp}>
+                    <span className="sr-only">{member.name} </span>HP
+                  </Readout>
+                  {/* The bar repeats the readout above it, which says it in words */}
                   <Meter
-                    aria-label={enemy.name}
-                    aria-valuetext={conditionOf(enemy.health).words}
-                    variant="secondary"
+                    aria-hidden
                     size="compact"
-                    value={conditionOf(enemy.health).cells}
-                    max={5}
+                    value={cells(member.hp, member.maxHp, bar)}
+                    max={bar}
                   />
-                </LedgerRow>
-              ))}
-            </Ledger>
-          </Content>
-        </Window>
-      </div>
-      <div className="absolute inset-x-edge bottom-edge grid grid-cols-3 gap-section tall:bottom-[calc(var(--bui-bar)+--theme(--spacing-edge))] tall:grid-cols-1">
-        {party.map(member => {
-          const down = member.hp <= 0;
-          return (
-            <Window key={member.name}>
-              <Title>
-                {member.name}
-                {member.name === turn && <Tag>Turn</Tag>}
-                {down && <Tag variant="done">Down</Tag>}
-              </Title>
-              <Content>
-                <Readout value={member.hp} max={member.maxHp}>
-                  <span className="sr-only">{member.name} </span>HP
-                </Readout>
-                {/* The bar repeats the readout above it, which says it in words */}
-                <Meter
-                  aria-hidden
-                  size="compact"
-                  value={cells(member.hp, member.maxHp)}
-                  max={10}
-                />
-                <Readout value={member.mp} max={member.maxMp}>
-                  <span className="sr-only">{member.name} </span>MP
-                </Readout>
-                {member.status && (
-                  <Text size="small">{member.status.join(', ')}</Text>
-                )}
-              </Content>
-            </Window>
-          );
-        })}
+                  <Readout value={member.mp} max={member.maxMp}>
+                    <span className="sr-only">{member.name} </span>MP
+                  </Readout>
+                  {member.status && (
+                    <Text size="small">{member.status.join(', ')}</Text>
+                  )}
+                </Content>
+              </Window>
+            );
+          })}
+        </div>
       </div>
     </>
   );

@@ -53,13 +53,15 @@ keeps its word.
 The windows are placed by the game, which is the one place a Blip screen
 is not a `Screen`: a HUD lies over a scene and must leave it in sight
 between its parts, which a column that fills the stage would not. So the
-example is absolute on the stage, its offsets the spacing roles (`edge`,
-`section`; its parent is the `Stage`): the enemies' window centred at the top, the
-party's windows in a row of three along the bottom, one under the other on
-the tall stage, whose bottom clears the bar of controls. The windows keep
-their place for the whole fight: a member who falls keeps theirs, so the
-size of the party stays readable, and a window that moves is one the
-player must find again.
+example fills the stage (its parent is the `Stage`) with one column that
+puts the enemies' window at the top and the party's at the bottom, the
+scene between them, its padding the spacing role `edge` and its bottom
+clearing the bar of controls. The party's windows are a row of three on the
+wide stage and two columns upright, where three in a row would be too
+narrow and three one under the other too tall. The windows keep their place
+for the whole fight: a member who falls keeps theirs, so the size of the
+party stays readable, and a window that moves is one the player must find
+again.
 
 ## States a ticket does not mention
 

@@ -7,6 +7,7 @@ import { Actions, Content, Title } from '../parts/parts';
 import { Text } from '../text/text';
 import { Legend } from '../window/window';
 import { Dialog } from './dialog';
+import { OpenedByEsc } from './examples/opened-by-esc';
 import { Options } from './examples/options';
 
 /** A stage to cover, in stage pixels; at least as big in em as its text needs (text has a floor, so at 1x it needs more room than the stage pixels give) */
@@ -110,4 +111,19 @@ export const Overview: Story = {
       </Stage>
     </>
   ),
+};
+
+/** Opened by Esc, as a pause is: that Esc does not close it, the next one does */
+export const OpenedByEscStory: Story = {
+  name: 'Opened by Esc',
+  tags: ['no-vrt'],
+  parameters: { controls: { disable: true } },
+  decorators: [
+    Story => (
+      <Stage>
+        <Story />
+      </Stage>
+    ),
+  ],
+  render: () => <OpenedByEsc />,
 };
