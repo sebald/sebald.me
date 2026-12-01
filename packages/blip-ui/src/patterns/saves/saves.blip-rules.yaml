@@ -8,7 +8,7 @@ rules:
     text: Never ask Save or Load in a Picker row; the tab says which it is.
     markers: [review]
 
-  # Proposed from the research candidates, awaiting approval
+  # From the research candidates, approved in the design review (#290)
   - id: P-SAVES-101
     text: Show in each slot the place and the progress it holds.
     markers: [review]

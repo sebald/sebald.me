@@ -14,7 +14,7 @@ rules:
     text: Give a screen's worth of settings the options pattern, linked from a row, not more rows in the pause.
     markers: [review]
 
-  # Proposed from the research candidates, awaiting approval
+  # From the research candidates, approved in the design review (#290)
   # Open: Blip's own call. XAG 113 only asks that focus start on the first control
   # of a dialog (see P-PAUSE-107).
   - id: P-PAUSE-101

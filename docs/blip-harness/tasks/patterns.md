@@ -1,5 +1,5 @@
 ---
-status: doing # todo | doing | done
+status: done # todo | doing | done
 step: G
 depends:
   - examples-and-patterns
@@ -7,7 +7,7 @@ depends:
   - day-zero
   - research-game-ui
   - research-web-ux
-pr:
+pr: 290
 ---
 
 # `patterns`: Write pattern pages for the screens a small game needs

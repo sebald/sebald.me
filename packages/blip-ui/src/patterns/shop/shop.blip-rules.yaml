@@ -20,7 +20,7 @@ rules:
     text: Give each empty list a line that says why it is empty over the Back that stays, never a window with no rows.
     markers: [review]
 
-  # Proposed from the research candidates, awaiting approval
+  # From the research candidates, approved in the design review (#290)
   - id: P-SHOP-101
     text: Show the player's gold on the shop screen the whole time.
     markers: [review]

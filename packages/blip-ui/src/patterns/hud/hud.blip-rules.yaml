@@ -5,7 +5,7 @@ rules:
     text: Build a fight's HUD from Windows the game places over the scene (the enemies' at the top, a card for each member along the bottom), with no Picker, Button or cursor on it; what is chosen is a menu that takes its place beside it.
     markers: [review]
 
-  # Proposed from the research candidates, awaiting approval
+  # From the research candidates, approved in the design review (#290)
   - id: P-HUD-101
     text: Keep each part of the HUD in the same place for the whole fight.
     markers: [review]
