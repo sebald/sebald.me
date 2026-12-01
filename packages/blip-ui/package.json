@@ -37,7 +37,8 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static --quiet",
     "typecheck": "tsc --noEmit",
-    "prepack": "rm -rf dist docs && tsc -p tsconfig.build.json && tsc -p tsconfig.cli.json && cp src/styles.css src/tokens.css dist/ && node dist/cli/build/index.js"
+    "prepack": "rm -rf dist docs && tsc -p tsconfig.build.json && tsc -p tsconfig.cli.json && cp src/styles.css src/tokens.css dist/ && node dist/cli/build/index.js",
+    "test:spec": "node tests/spec.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

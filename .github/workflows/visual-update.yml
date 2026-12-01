@@ -1,14 +1,22 @@
 name: Update Visual Baselines
+# The suites it regenerates, which scripts/baseline-gate.sh reads
+run-name: Update Visual Baselines (${{ inputs.suite }})
 
 # Regenerates the screenshot baselines in the same image the visual
-# regression tests run in, the site's, the game's screens and Blip UI's
-# stories, and commits
-# them to the branch. Alternative to
-# `pnpm vrt:update` without Docker: `pnpm vrt:update:ci` starts it and
-# approves the pull request checks for the bot commit (GitHub holds runs
-# triggered by GITHUB_TOKEN pushes for approval).
+# regression tests run in (the site's, the game's screens and Blip UI's
+# stories), runs the same suites again without --update-snapshots to verify
+# what it wrote, and only then pushes the commit to the branch. Alternative to
+# `pnpm vrt:update` without Docker: `pnpm vrt:update:ci` starts it (picking
+# the suites from the changed paths) and approves the pull request checks
+# for the bot commit (GitHub holds runs triggered by GITHUB_TOKEN pushes
+# for approval).
 on:
   workflow_dispatch:
+    inputs:
+      suite:
+        description: 'Suites to update: all, or a comma-separated list of site, blip-ui, game (`pnpm vrt:update:ci` picks them from the changed paths)'
+        type: string
+        default: all
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -41,26 +49,99 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Pick the suites
+        id: suites
+        env:
+          SUITE: ${{ inputs.suite }}
+        run: |
+          # "blip-ui, game" is as good as "blip-ui,game"
+          SUITE=$(printf %s "$SUITE" | tr -d '[:space:]')
+          SUITE="${SUITE:-all}"
+          # Fail on a name that is none of them, a typo must not update nothing
+          for s in $(echo "$SUITE" | tr ',' ' '); do
+            case "$s" in all | site | blip-ui | game) ;; *) echo "Unknown suite: $s" >&2; exit 1 ;; esac
+          done
+          picked=0
+          for s in site blip-ui game; do
+            case ",$SUITE," in
+              *,all,* | *,"$s",*)
+                echo "$s=true" >> "$GITHUB_OUTPUT"
+                picked=$((picked + 1))
+                ;;
+              *) echo "$s=false" >> "$GITHUB_OUTPUT" ;;
+            esac
+          done
+          if [ "$picked" -eq 0 ]; then
+            echo "No suite picked from '$SUITE'" >&2
+            exit 1
+          fi
+
       - name: Update baselines
+        if: steps.suites.outputs.site == 'true'
         run: pnpm exec playwright test --update-snapshots
 
       - name: Update Blip UI baselines
+        if: steps.suites.outputs.blip-ui == 'true'
         run: pnpm exec playwright test --config packages/blip-ui/playwright.config.ts --update-snapshots
 
       - name: Update the game's baselines
+        if: steps.suites.outputs.game == 'true'
         run: pnpm exec playwright test --config playwright.game.config.ts --update-snapshots
 
-      - name: Commit and push
+      - name: Commit
+        id: commit
         run: |
           # The checkout is owned by a different user than the container's
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          # Only the suites' own baselines; unselected ones are untouched
+          DIRS=""
+          [ "${{ steps.suites.outputs.site }}" = true ] && DIRS="$DIRS tests/visual/__screenshots__"
+          [ "${{ steps.suites.outputs.game }}" = true ] && DIRS="$DIRS tests/game/__screenshots__"
+          [ "${{ steps.suites.outputs.blip-ui }}" = true ] && DIRS="$DIRS packages/blip-ui/tests/visual/__screenshots__"
           # `git status`, not `git diff`: a new test's baselines are untracked
-          if [ -z "$(git status --porcelain -- tests/visual/__screenshots__ tests/game/__screenshots__ packages/blip-ui/tests/visual/__screenshots__)" ]; then
+          # shellcheck disable=SC2086
+          if [ -z "$(git status --porcelain -- $DIRS)" ]; then
             echo "Baselines are up to date"
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898810+github-actions[bot]@users.noreply.github.com'
-          git add tests/visual/__screenshots__ tests/game/__screenshots__ packages/blip-ui/tests/visual/__screenshots__
+          # shellcheck disable=SC2086
+          git add $DIRS
           git commit -m 'test: update VRT baselines'
-          git push
+          echo "made=true" >> "$GITHUB_OUTPUT"
+
+      # The suites run once more against what was just written, without
+      # --update-snapshots, so the bot's commit is verified before it is
+      # pushed: a flaky baseline fails this run and never reaches the
+      # branch, and the pull request's own runs may skip what got through
+      # (scripts/baseline-gate.sh).
+      - name: Verify the baselines
+        run: |
+          status=0
+          if [ "${{ steps.suites.outputs.site }}" = true ]; then
+            pnpm exec playwright test || status=1
+          fi
+          if [ "${{ steps.suites.outputs.blip-ui }}" = true ]; then
+            pnpm exec playwright test --config packages/blip-ui/playwright.config.ts || status=1
+          fi
+          if [ "${{ steps.suites.outputs.game }}" = true ]; then
+            pnpm exec playwright test --config playwright.game.config.ts || status=1
+          fi
+          exit $status
+
+      # Last, so a run that succeeded is one whose commit was verified
+      - name: Push
+        if: steps.commit.outputs.made == 'true'
+        run: git push
+
+      - name: Upload report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: update-report
+          path: |
+            playwright-report/
+            packages/blip-ui/playwright-report/
+            test-results/
+          retention-days: 14

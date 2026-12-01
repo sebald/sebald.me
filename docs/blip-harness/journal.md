@@ -183,6 +183,35 @@ here on:
 - Decision from the review: a ware out of reach is refused, not dimmed (`PickerItem`
   `refusal`, a `short` price in red); `disabled` stays for what is not on offer (C-PICKER-11).
 
+## 2026-12-01 · Right-sized reviews and a faster verification loop
+
+The filtered list's rounds showed where the time went: every change ran the full review, the
+baselines were regenerated for rounds that moved no pixel, and a check was written by hand each
+time. From here on:
+
+- Process: `/simplify` runs four agents for kit logic, one (reuse and altitude) for a change of
+  docs or examples only, none for a mechanical rename (`git diff -M`, high similarity); the fresh
+  review of a rename only checks references.
+- Process: a later design round reviews only the commits since the last review; the reviewed sha
+  is recorded in the pull request comment.
+- Process: baselines run once per round, after the last change that moves pixels, never for a
+  round of docs alone or a rename.
+- Process: design work starts with a spike of two or three variants (a mock first) for the user
+  to pick from, instead of one design reworked over several rounds.
+- Tooling: `pnpm blip:check` (the CI checks in parallel, by changed paths), `pnpm blip:spec`
+  (behaviour specs against a static Storybook build, replacing the hand-written temp config),
+  `pnpm blip:shots` (three sizes plus the layout checks), `pnpm blip:sheet` (old and new baselines
+  on one page), an oxfmt hook after edits, and `pnpm vrt:update:ci` that insists on a clean,
+  pushed tree, picks the suites from the changed paths and stops when the branch moves.
+- Known gap: a site change that moves the game's pixels does not select the game suite in
+  `vrt:update:ci`; the "Game" workflow's own path filter has the same gap.
+- The bot's baseline commit no longer runs CI a second time: a `gate` job in the three
+  screenshot workflows (`scripts/baseline-gate.sh`) skips a suite when the head commit is the bot's
+  `test: update VRT baselines` touching only `__screenshots__`, and the update run on its parent
+  regenerated that suite and succeeded. The update workflow pushes only after verifying, so a
+  failed check never reaches the branch, and a commit that merely looks like the bot's has no such
+  run. A gate that errors or doubts runs the suites, never skips them.
+
 ## Numbers so far
 
 |                                          |                                                            |
