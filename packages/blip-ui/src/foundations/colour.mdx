@@ -1,5 +1,7 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../../.storybook/blocks';
+
 <Meta title="Foundations/Colour" />
 
 # Colour
@@ -49,23 +51,15 @@ What is not:
 
 ## Text the player reads
 
-Every word the player reads, a legend's included, is `--bui-muted` or
-brighter: 5.78:1 on a window, over the 4.5:1 small text needs (WCAG 1.4.3,
-Xbox guideline 102). `--bui-dim` (3.05:1) is for what is not read on its
-own: the dots between a legend's keys, a text field's underline at rest, a
-stepper's arrows at rest, and a disabled part (`bui-disabled`), which
-WCAG exempts.
+`--bui-muted` is 5.78:1 on a window, over the 4.5:1 small text needs
+(WCAG 1.4.3, Xbox guideline 102). `--bui-dim` (3.05:1) is for what is not
+read on its own: the dots between a legend's keys, a text field's underline
+at rest, a stepper's arrows at rest, and a disabled part (`bui-disabled`),
+which WCAG exempts.
 
-## Do and don't
+## Rules
 
-- **Do** keep one yellow sign per screen that asks for the player: the
-  focus, or the next step when nothing has the focus yet
-- **Do** point at what is next with the yellow you have (the cursor on
-  it, the accent item) rather than a new mark
-- **Don't** colour a control yellow to make it look important: place it
-  first, give it the focus, and the yellow follows
-- **Don't** rely on yellow alone: the cursor is a shape, the call is in
-  words, so a player who sees no colour loses nothing (WCAG 1.4.1)
+<Rules for="colour" />
 
 ## Sources
 
