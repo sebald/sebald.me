@@ -6,9 +6,11 @@ import type { Page } from '@playwright/test';
  * keeps the fault as the expected look. Only what is visible counts: a
  * part clipped by an ancestor (a scrolling list, a masked edge) is left
  * out up to that ancestor's edge. Each as "tag.class by Npx", the first
- * few. Text cut off inside the story counts too: by an ancestor that
- * hides its overflow (a stage too small for its words), though not by one
- * that scrolls. `rootSelector` is the box measured against: the story by
+ * few. What is cut off inside the story counts too, by an ancestor that
+ * hides its overflow (a stage), though not by one that scrolls: a part of
+ * the kit (`data-slot`), the outermost one cut ("window cut by …", a
+ * window past the stage's edge), and text (a stage too small for its
+ * words). `rootSelector` is the box measured against: the story by
  * default, a game's stage for the eval's rendered layer; `limit` the number
  * of faults it stops at.
  */
@@ -23,6 +25,7 @@ export const escapes = (
       if (!root) return [];
       const box = root.getBoundingClientRect();
       const found: string[] = [];
+      const cut: Element[] = [];
       for (const el of root.querySelectorAll('*')) {
         const rect = el.getBoundingClientRect();
         if (!rect.width || !rect.height) continue;
@@ -31,13 +34,42 @@ export const escapes = (
         // viewport to catch a tap outside, and it draws nothing
         if (el.matches('[data-base-ui-inert]')) continue;
         let { left, top, right, bottom } = rect;
+        // A part of the kit cut off by a box that hides what overflows it (a
+        // stage, a window), not one that scrolls (a list, whose rail shows
+        // there is more): the cut part never shows, inside the story or not.
+        // The outermost part only, not every row of a cut window
+        let scrolled = false;
         for (
           let up = el.parentElement;
           up && up !== root;
           up = up.parentElement
         ) {
-          if (getComputedStyle(up).overflow === 'visible') continue;
+          const { overflow, overflowX, overflowY } = getComputedStyle(up);
+          if (overflow === 'visible') continue;
           const clip = up.getBoundingClientRect();
+          if ([overflowX, overflowY].some(o => o === 'auto' || o === 'scroll'))
+            scrolled = true;
+          // Hidden on purpose, for assistive technology only (`sr-only`)
+          else if (
+            !scrolled &&
+            el.hasAttribute('data-slot') &&
+            clip.width > 1 &&
+            clip.height > 1 &&
+            !cut.some(part => part.contains(el))
+          ) {
+            const by = Math.max(
+              clip.left - rect.left,
+              clip.top - rect.top,
+              rect.right - clip.right,
+              rect.bottom - clip.bottom,
+            );
+            if (by > 1) {
+              cut.push(el);
+              found.push(
+                `${el.getAttribute('data-slot')} cut by ${up.tagName.toLowerCase()}.${String(up.getAttribute('class') ?? '').slice(0, 40)} by ${Math.round(by)}px`,
+              );
+            }
+          }
           left = Math.max(left, clip.left);
           top = Math.max(top, clip.top);
           right = Math.min(right, clip.right);
@@ -55,7 +87,7 @@ export const escapes = (
           const name = `${el.tagName.toLowerCase()}.${String(el.getAttribute('class') ?? '').slice(0, 60)}`;
           found.push(`${name} by ${Math.round(by)}px`);
         }
-        if (found.length === max) break;
+        if (found.length >= max) break;
       }
       // Text cut off inside the story: by an ancestor that hides what
       // overflows it (a stage, a window), not one that scrolls (a list,
@@ -63,7 +95,7 @@ export const escapes = (
       for (const node of [...root.querySelectorAll('*')].flatMap(el => [
         ...el.childNodes,
       ])) {
-        if (found.length === max) break;
+        if (found.length >= max) break;
         if (node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim())
           continue;
         const range = document.createRange();
@@ -154,7 +186,7 @@ export const cursorRoom = (
       };
       const found: string[] = [];
       for (const cursor of cursors) {
-        if (found.length === max) break;
+        if (found.length >= max) break;
         const c = cursor.getBoundingClientRect();
         if (!c.width) continue;
         const px = c.width / 3;
