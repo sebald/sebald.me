@@ -1,8 +1,8 @@
 ---
-status: doing # todo | doing | done
+status: done # todo | doing | done
 step: follow-up # of patterns (#290)
 depends: [patterns]
-pr:
+pr: 291
 ---
 
 # `layout-stage-edge`: The layout check sees a part the stage cuts off
@@ -32,3 +32,13 @@ every row inside it. The visual tests' every-story shots, the specs that call it
 ## Notes
 
 Approved by the user after #290, without the overlap check.
+
+**Changed.** `escapes` in `tests/visual/layout.ts`: one in-page walk, `cutBy(rect, from)`, finds the box
+that cuts a rect off (hides its overflow, doesn't scroll, isn't `sr-only`), used by the new part
+check (`data-slot`, the outermost cut part only) and the existing text check; `overhang` and
+`label` shared with the outside-the-story check. `tests/visual/layout.spec.ts`: a window pushed a
+viewport down is one finding naming it; rows a list scrolls away and an `sr-only` part are none.
+
+**Checked.** 147 specs; all 110 stories at 720x405, 960x540 and the phone: no part or text cut off.
+The review's one-axis note (`overflow-x` and `overflow-y` set apart) is left as it is, as the
+text check already did: clipping is taken on both axes.
