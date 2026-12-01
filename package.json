@@ -75,6 +75,10 @@
     "vrt:blip-ui": "./scripts/vrt.sh --config packages/blip-ui/playwright.config.ts",
     "vrt:game": "./scripts/vrt.sh --config playwright.game.config.ts",
     "vrt:game:update": "./scripts/vrt.sh --config playwright.game.config.ts --update-snapshots",
-    "vrt:blip-ui:update": "./scripts/vrt.sh --config packages/blip-ui/playwright.config.ts --update-snapshots"
+    "vrt:blip-ui:update": "./scripts/vrt.sh --config packages/blip-ui/playwright.config.ts --update-snapshots",
+    "blip:check": "node scripts/blip-check.mjs",
+    "blip:spec": "pnpm --filter @sebald/blip-ui test:spec",
+    "blip:shots": "node --import tsx scripts/blip-shots.mts",
+    "blip:sheet": "node scripts/blip-sheet.mjs"
   }
 }

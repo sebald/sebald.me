@@ -484,6 +484,14 @@ with fresh context before it is merged. A component task merges once that review
 green; a pattern gets one design review by the user, and its feedback is fixed and merged
 without another round (journal, 2026-11-30).
 
+Reviews are sized to the change (journal, 2026-12-01). `/simplify` runs four agents for kit
+logic, one (reuse and altitude) for a change of docs or examples only, and none for a mechanical
+rename (`git diff -M` with high similarity); the fresh-context review of a rename only checks
+the references. Later design rounds review only the commits since the last review, and the
+reviewed sha goes into the pull request comment. Baselines run once per round, after the last
+change that moves pixels, never for a round of docs alone or a rename. Design work starts with
+a spike of two or three variants, a mock first, for the user to pick from.
+
 ## 6. Out of scope
 
 An MCP server, telemetry to any server, filing gaps automatically, rules for building Blip,
