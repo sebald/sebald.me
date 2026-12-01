@@ -9,40 +9,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The update workflow's own commit (only baselines, by the bot) skips the
-  # run: it already ran the suites against those baselines before pushing
-  # them (visual-update.yml, "Verify the baselines"). A job skipped by its
-  # `if` counts as passed for a required check
+  # The update workflow's own commit skips the run when that workflow
+  # regenerated this suite and verified it before pushing
+  # (scripts/baseline-gate.sh says when). A job skipped by its `if` counts
+  # as passed for a required check
   gate:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
     outputs:
       skip: ${{ steps.check.outputs.skip }}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/baseline-gate.sh
+          sparse-checkout-cone-mode: false
       - id: check
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.pull_request.head.sha }}
           REPO: ${{ github.repository }}
-        run: |
-          skip=false
-          if [ -n "$SHA" ]; then
-            # An API error runs the suites: never skip on a guess. The API lists
-            # at most 300 files; the bot commits only screenshot folders anyway
-            commit=$(gh api "repos/$REPO/commits/$SHA" 2>/dev/null) || commit="{}"
-            author=$(jq -r '.commit.author.name' <<<"$commit")
-            subject=$(jq -r '.commit.message // "" | split("\n")[0]' <<<"$commit")
-            others=$(jq '[.files // [] | .[].filename | select(contains("/__screenshots__/") | not)] | length' <<<"$commit")
-            files=$(jq '.files // [] | length' <<<"$commit")
-            if [ "$author" = "github-actions[bot]" ] &&
-              [ "$subject" = "test: update VRT baselines" ] &&
-              [ "$files" -gt 0 ] && [ "$others" -eq 0 ]; then
-              skip=true
-            fi
-          fi
-          echo "skip=$skip" >> "$GITHUB_OUTPUT"
-          echo "Skip: $skip"
+        run: scripts/baseline-gate.sh site | tee -a "$GITHUB_OUTPUT"
 
   visual:
     needs: gate

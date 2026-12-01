@@ -206,9 +206,11 @@ time. From here on:
 - Known gap: a site change that moves the game's pixels does not select the game suite in
   `vrt:update:ci`; the "Game" workflow's own path filter has the same gap.
 - The bot's baseline commit no longer runs CI a second time: a `gate` job in the three
-  screenshot workflows skips the suites when the head commit is the bot's `test: update VRT
-  baselines` touching only `__screenshots__`, which the update workflow has just verified. A gate
-  that errors runs the suites, never skips them.
+  screenshot workflows (`scripts/baseline-gate.sh`) skips a suite when the head commit is the bot's
+  `test: update VRT baselines` touching only `__screenshots__`, and the update run on its parent
+  regenerated that suite and succeeded. The update workflow pushes only after verifying, so a
+  failed check never reaches the branch, and a commit that merely looks like the bot's has no such
+  run. A gate that errors or doubts runs the suites, never skips them.
 
 ## Numbers so far
 

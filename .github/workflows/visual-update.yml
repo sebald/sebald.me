@@ -1,9 +1,11 @@
 name: Update Visual Baselines
+# The suites it regenerates, which scripts/baseline-gate.sh reads
+run-name: Update Visual Baselines (${{ inputs.suite }})
 
 # Regenerates the screenshot baselines in the same image the visual
 # regression tests run in (the site's, the game's screens and Blip UI's
-# stories) and commits them to the branch, then runs the same suites again
-# without --update-snapshots to verify what it wrote. Alternative to
+# stories), runs the same suites again without --update-snapshots to verify
+# what it wrote, and only then pushes the commit to the branch. Alternative to
 # `pnpm vrt:update` without Docker: `pnpm vrt:update:ci` starts it (picking
 # the suites from the changed paths) and approves the pull request checks
 # for the bot commit (GitHub holds runs triggered by GITHUB_TOKEN pushes
@@ -86,7 +88,8 @@ jobs:
         if: steps.suites.outputs.game == 'true'
         run: pnpm exec playwright test --config playwright.game.config.ts --update-snapshots
 
-      - name: Commit and push
+      - name: Commit
+        id: commit
         run: |
           # The checkout is owned by a different user than the container's
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
@@ -106,11 +109,13 @@ jobs:
           # shellcheck disable=SC2086
           git add $DIRS
           git commit -m 'test: update VRT baselines'
-          git push
+          echo "made=true" >> "$GITHUB_OUTPUT"
 
       # The suites run once more against what was just written, without
-      # --update-snapshots, so the bot's commit is verified here: a flaky
-      # baseline fails this run, not a later one nobody started.
+      # --update-snapshots, so the bot's commit is verified before it is
+      # pushed: a flaky baseline fails this run and never reaches the
+      # branch, and the pull request's own runs may skip what got through
+      # (scripts/baseline-gate.sh).
       - name: Verify the baselines
         run: |
           status=0
@@ -124,6 +129,11 @@ jobs:
             pnpm exec playwright test --config playwright.game.config.ts || status=1
           fi
           exit $status
+
+      # Last, so a run that succeeded is one whose commit was verified
+      - name: Push
+        if: steps.commit.outputs.made == 'true'
+        run: git push
 
       - name: Upload report
         if: failure()

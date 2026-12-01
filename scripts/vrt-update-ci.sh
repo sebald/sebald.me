@@ -107,7 +107,8 @@ FAILED=""
 # workflow's push would be rejected, and its work is for a stale commit
 while :; do
   sleep 10
-  git fetch --quiet origin "$BRANCH"
+  # A dropped connection is no reason to stop watching: try again
+  git fetch --quiet origin "$BRANCH" || continue
   TIP=$(git rev-parse "origin/$BRANCH")
   if [ "$TIP" != "$BEFORE" ] && [ "$TIP" != "$BOT" ]; then
     if [ "$(git rev-parse "$TIP^" 2>/dev/null)" = "$BEFORE" ] &&
@@ -120,18 +121,19 @@ while :; do
       exit 1
     fi
   fi
-  STATE=$(gh run view "$RUN" --json status,conclusion --jq '.status + " " + .conclusion')
+  STATE=$(gh run view "$RUN" --json status,conclusion --jq '.status + " " + .conclusion') || continue
   case "$STATE" in
     "completed success") break ;;
     completed*)
-      # Ended badly after the commit was pushed (the verify step failed,
-      # or the run was cancelled or timed out): that commit's checks still
-      # need approving, so pull and approve, then say what happened
+      # The run pushes only after verifying, so a failed check of the new
+      # baselines never reaches the branch. Ended badly after the push
+      # (cancelled or timed out in its last moments): that commit's checks
+      # still need approving, so pull and approve, then say what happened
       if [ -n "$BOT" ]; then
         FAILED="${STATE#completed }"
         break
       fi
-      echo "The update run did not succeed (${STATE#completed }): $URL" >&2
+      echo "The update run did not succeed (${STATE#completed }), nothing was pushed. Its report says why: $URL" >&2
       exit 1
       ;;
   esac
@@ -172,10 +174,7 @@ fi
 git log --oneline -1
 approve
 
-if [ "$FAILED" = "failure" ]; then
-  echo "Verify failed: the baselines were committed, but running the suites again against them did not pass. See $URL" >&2
-  exit 1
-elif [ -n "$FAILED" ]; then
-  echo "The run ended $FAILED after committing the baselines; they are pulled and the checks approved, but they were not verified. See $URL" >&2
+if [ -n "$FAILED" ]; then
+  echo "The run ended $FAILED after pushing the verified baselines; they are pulled and the checks approved. See $URL" >&2
   exit 1
 fi
