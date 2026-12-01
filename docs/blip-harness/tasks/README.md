@@ -54,6 +54,7 @@ Follow-up: [`window-scroll`](window-scroll.md), a long list in a window scrolls 
 (found by `screen-layout`; before a game screen relies on `Screen`).
 Follow-up: [`tag`](tag.md), the picker's mark as a `Tag` any container can hold (found testing `picker-item-parts`).
 Follow-up: [`text-size`](text-size.md), one size for a line that says less (`Text size="small"`).
+Follow-up: [`layout-stage-edge`](layout-stage-edge.md), the layout check sees a part the stage cuts off (found in `patterns`).
 
 ## Common components
 
