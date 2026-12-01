@@ -25,6 +25,8 @@ jobs:
   # as passed for a required check
   gate:
     runs-on: ubuntu-latest
+    # The script waits for the update run a few minutes at most
+    timeout-minutes: 10
     permissions:
       contents: read
       actions: read

@@ -105,10 +105,20 @@ BOT=""
 FAILED=""
 # Watch by polling, so a branch that moves under the run is noticed: the
 # workflow's push would be rejected, and its work is for a stale commit
+# A dropped connection is no reason to stop watching: try again, but give
+# up after about 5 minutes of failures in a row (a deleted branch, an
+# expired login)
+MISSES=0
+miss() {
+  MISSES=$((MISSES + 1))
+  if [ "$MISSES" -ge 30 ]; then
+    echo "Lost track of the run (GitHub or the branch could not be reached for 5 minutes). See $URL" >&2
+    exit 1
+  fi
+}
 while :; do
   sleep 10
-  # A dropped connection is no reason to stop watching: try again
-  git fetch --quiet origin "$BRANCH" || continue
+  git fetch --quiet origin "$BRANCH" || { miss; continue; }
   TIP=$(git rev-parse "origin/$BRANCH")
   if [ "$TIP" != "$BEFORE" ] && [ "$TIP" != "$BOT" ]; then
     if [ "$(git rev-parse "$TIP^" 2>/dev/null)" = "$BEFORE" ] &&
@@ -121,7 +131,8 @@ while :; do
       exit 1
     fi
   fi
-  STATE=$(gh run view "$RUN" --json status,conclusion --jq '.status + " " + .conclusion') || continue
+  STATE=$(gh run view "$RUN" --json status,conclusion --jq '.status + " " + .conclusion') || { miss; continue; }
+  MISSES=0
   case "$STATE" in
     "completed success") break ;;
     completed*)
