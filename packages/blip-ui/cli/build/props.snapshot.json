@@ -34,7 +34,7 @@
         ],
         "default": "key",
         "required": false,
-        "description": "`key` is the boxed key; `word` its word alone, with the cursor. Left out, the container decides: a window's choices are words, anywhere else (a title screen, bare art) the key"
+        "description": "`key` is the boxed key; `word` its word alone, with the cursor. Left out it is `key`, and `word` inside a window, which tells it; set it only to override that"
       }
     ]
   },

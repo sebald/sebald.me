@@ -66,13 +66,20 @@ export const Overview: Story = {
       </div>
       {/* The same buttons among a window's choices: the word, told by the window */}
       <Window className="w-fit">
-        <Actions>
-          {VARIANTS.map(variant => (
-            <Button key={variant} variant={variant}>
-              {variant}
-            </Button>
-          ))}
-        </Actions>
+        {[...SIZES, 'disabled' as const].map(row => (
+          <Actions key={row}>
+            {VARIANTS.map(variant => (
+              <Button
+                key={variant}
+                variant={variant}
+                size={row === 'disabled' ? 'default' : row}
+                disabled={row === 'disabled'}
+              >
+                {variant}
+              </Button>
+            ))}
+          </Actions>
+        ))}
       </Window>
     </div>
   ),

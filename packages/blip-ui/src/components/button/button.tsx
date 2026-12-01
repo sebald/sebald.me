@@ -25,8 +25,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: 'default' | 'small';
   /**
    * `key` is the boxed key; `word` its word alone, with the cursor. Left
-   * out, the container decides: a window's choices are words, anywhere
-   * else (a title screen, bare art) the key
+   * out it is `key`, and `word` inside a window, which tells it; set it
+   * only to override that
    * @default 'key'
    */
   look?: 'key' | 'word';
@@ -36,7 +36,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
  * A button, for the actions a screen offers outside its menus. By default
  * a key with stepped corners like the windows'; among a window's choices
  * (its `Actions`, a form's buttons) it is the word alone, as a menu row
- * is, which the window tells it (`PartsContext`), so no caller sets it.
+ * is, which the window tells it (`PartsContext`); `look` overrides.
  * `primary` for the main action, `secondary` beside it and `destructive`
  * for what can't be undone. Focused, the menus' cursor points at it from
  * the left. Sized in the stage's pixel (`--px`), never finer than 3 CSS

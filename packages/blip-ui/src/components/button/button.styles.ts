@@ -20,7 +20,9 @@ import type { ButtonProps } from './button';
  *
  * Among a window's choices (`look: 'word'`, told by the window) the box is
  * dropped: the word alone in the variant's colour, the same cursor three
- * pixels from it, white on hover and focus.
+ * pixels from it, white on hover and focus (the danger word keeps its colour: the cursor is
+ * its focus cue). At least 44 CSS pixels wide as well as tall, the word at
+ * the left edge, so the cursor stays 3 pixels from it.
  *
  * The pixel is `--bui-px`, the stage's never finer than `--bui-min-px`:
  * on a phone's tall stage a stage pixel is barely more than one CSS
@@ -49,7 +51,7 @@ export const button = {
         primary: [
           '[--b-face:color-mix(in_srgb,var(--bui-paper),var(--bui-paper-shade)_55%)] [--b-light:var(--bui-paper)]',
           '[--b-shade:color-mix(in_srgb,var(--bui-paper-shade),var(--bui-ink)_22%)]',
-          '[--b-text:var(--bui-paper-foreground)] [--b-word:var(--bui-text-bright)]',
+          '[--b-text:var(--bui-paper-foreground)] [--b-word:var(--bui-text-bright)] [--b-lit:var(--bui-text-selected)]',
         ],
         /**
          * A quieter one beside it: a muted key a step lighter than the
@@ -62,12 +64,12 @@ export const button = {
           '[--b-face:color-mix(in_srgb,var(--bui-surface-light),var(--bui-neutral)_22%)]',
           '[--b-light:color-mix(in_srgb,var(--bui-surface-light),var(--bui-neutral)_45%)]',
           '[--b-shade:color-mix(in_srgb,var(--b-face),var(--bui-surface-shade)_55%)]',
-          '[--b-text:var(--bui-text-bright)] [--b-word:var(--bui-text)]',
+          '[--b-text:var(--bui-text-bright)] [--b-word:var(--bui-text)] [--b-lit:var(--bui-text-selected)]',
         ],
         /** What can't be undone: the key, in the danger colour */
         destructive: [
           '[--b-face:var(--bui-danger)] [--b-light:var(--bui-danger-light)] [--b-shade:var(--bui-danger-shade)]',
-          '[--b-text:var(--bui-danger-foreground)] [--b-word:var(--bui-danger-light)]',
+          '[--b-text:var(--bui-danger-foreground)] [--b-word:var(--bui-danger-light)] [--b-lit:var(--bui-danger-light)]',
         ],
       } satisfies Record<NonNullable<ButtonProps['variant']>, ClassValue>,
       size: {
@@ -86,8 +88,8 @@ export const button = {
          * the variant's colour, white on hover and focus, as a menu row
          */
         word: [
-          'inline-flex min-h-(--b-height) items-center text-(--b-word)',
-          'enabled:hover:text-(--bui-text-selected) focus-visible:text-(--bui-text-selected)',
+          'inline-flex min-h-(--b-height) min-w-11 items-center text-(--b-word)',
+          'enabled:hover:text-(--b-lit) focus-visible:text-(--b-lit)',
         ],
       } satisfies Record<NonNullable<ButtonProps['look']>, ClassValue>,
     },

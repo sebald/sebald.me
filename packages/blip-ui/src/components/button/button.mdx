@@ -21,10 +21,10 @@ Where a button goes in a menu or a form, and the keys: [Menus and forms](?path=/
 A `Button` is a boxed key by default, and its word alone among a window's
 choices. The parent decides, the caller does not set it.
 
-| Look   | Where                                                                                                 | Looks like                                                                                         |
-| ------ | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `key`  | Anywhere outside a window: a title screen, a bare scene, the stage (Play fullscreen), a corner of art | The boxed key below: it needs its own edge to be found on art                                      |
-| `word` | In a `Window`, `Dialog` or `TabPanel`: its `Actions`, a form's buttons, anything in its `Content`     | The word, no box, with the menus' cursor left of it; hover and focus turn it `--bui-text-selected` |
+| Look   | Where                                                                                                 | Looks like                                                                                                                                                                     |
+| ------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `key`  | Anywhere outside a window: a title screen, a bare scene, the stage (Play fullscreen), a corner of art | The boxed key below: it needs its own edge to be found on art                                                                                                                  |
+| `word` | In a `Window`, `Dialog` or `TabPanel`: its `Actions`, a form's buttons, anything in its `Content`     | The word, no box, with the menus' cursor left of it; hover and focus turn it `--bui-text-selected` (the destructive word keeps its danger colour; the cursor is its focus cue) |
 
 Why: in a window the buttons sit among rows (a `Picker`, fields) that are
 words with a cursor, and a box beside them reads as a web button; games
@@ -39,8 +39,9 @@ draws it. `look` is there to override, for the rare button that is the
 exception (`<Button look="key">` in a window); say why in a comment.
 
 As a word, `primary` is `--bui-text-bright`, `secondary` `--bui-text`,
-`destructive` the danger colour, and the touch target keeps its 44 CSS
-pixel height.
+`destructive` the danger colour, and the touch target keeps both its 44
+CSS pixel height and width (a short word like _OK_ is still 44 × 44; the
+word sits at the left edge, so the cursor stays 3 pixels from it).
 
 ## Anatomy
 
@@ -106,7 +107,7 @@ thin to nothing. Switch the toolbar's scale to 1x to see it hold.
 
 A key is lit like the icons: a light row along its top and a shade row
 along its bottom, one pixel each, so the label sits in the middle.
-Pressed, the whole face goes a step darker with the shade along its top, and nothing moves. Swapping the two rows alone was too small a change for a click, which lasts about a tenth of a second: it read as a blink.
+On the `key` look, pressed, the whole face goes a step darker with the shade along its top, and nothing moves. Swapping the two rows alone was too small a change for a click, which lasts about a tenth of a second: it read as a blink.
 
 ## Accessibility
 
@@ -120,7 +121,7 @@ Pressed, the whole face goes a step darker with the shade along its top, and not
 - The secondary's letters are 6.47:1 on its face; the face is 1.79:1 to
   the window, so its bevel and its label tell it is a button
 - As a word, only its cursor and its place (in `Actions`, under the content)
-  tell it is a choice, as in a menu; the white word on hover and focus is a
+  tell it is a choice, as in a menu; the white word on hover and focus (not the destructive one) is a
   second cue, and the label starts with a verb
 - Disabled buttons fade and lose their colour; prefer explaining why
   something is locked next to it
