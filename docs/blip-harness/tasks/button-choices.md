@@ -1,15 +1,15 @@
 ---
-status: doing # todo | doing | done
+status: done # todo | doing | done
 step: N5 # forms and navigation
 depends: []
-pr:
+pr: 286
 ---
 
 # `button-choices`: Buttons are choices, a word and the cursor
 
 **Problem.** The kit's boxed `Button` (ink line, bevelled key) reads as a web button. A game's menu shows what can be chosen with a cursor and a highlighted line, and the kit's `Picker` already does. Two looks for "something you can pick" made the kit's forms and dialogs feel like two systems.
 
-**Outcome.** `Button` keeps its boxed key as the default (title screens, bare art, Pushback) and is its word with no box among a window's choices; the window tells it through `PartsContext` (`choices`), and a `look` prop (`key` | `word`) overrides. As a word it has no box. The menus' cursor stands 3 stage pixels left of it while it has the focus; hover and focus turn the word `--bui-text-selected`. `primary` is `--bui-text-bright`, `secondary` `--bui-text`, `destructive` the danger colour. The touch target stays 44 CSS pixels tall. The API gains only `look`; Pushback's screens look as before.
+**Outcome.** `Button` keeps its boxed key as the default (title screens, bare art, Pushback) and is its word with no box among a window's choices; the window tells it through `PartsContext` (`choices`), and a `look` prop (`key` | `word`) overrides. As a word it has no box. The menus' cursor stands 3 stage pixels left of it while it has the focus; hover and focus turn the word `--bui-text-selected`. `primary` is `--bui-text-bright`, `secondary` `--bui-text`, `destructive` the danger colour. The touch target stays 44 CSS pixels tall. The API gains only `look`; Pushback's screens look as before. In a window a row of buttons sits a section (8) below the rows above it, so it reads apart from them; the buttons look alike.
 
 **Included.** The new look of every `Button`, `button.mdx` with the reason, the tests that asserted the old look, a check of `IconButton`, `Confirm`, `Actions` and Pushback's use.
 
