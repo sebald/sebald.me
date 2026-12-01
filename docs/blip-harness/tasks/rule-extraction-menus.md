@@ -1,8 +1,8 @@
 ---
-status: doing # todo | doing | done
+status: done # todo | doing | done
 step: G
 depends: [rule-format]
-pr:
+pr: 289
 ---
 
 # `rule-extraction-menus`: Extract the consumer rules of the menu and container pages
