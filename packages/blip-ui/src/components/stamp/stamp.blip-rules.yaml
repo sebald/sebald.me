@@ -1,7 +1,7 @@
 page: stamp
 rules:
   - id: C-STAMP-1
-    text: Position a Stamp from outside, absolute or in a grid; it has no position of its own.
+    text: Position a Stamp from outside, absolute or in a grid.
     markers: [review]
   - id: C-STAMP-2
     text: Use only the letters A D E F H I L N O P S W and the space in a Stamp's word.
