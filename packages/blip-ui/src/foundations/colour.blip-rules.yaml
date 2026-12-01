@@ -5,8 +5,11 @@ rules:
     source: https://en.wikipedia.org/wiki/Yellow_paint_debate
     markers: [review]
   - id: C-COLOUR-2
-    text: Show one yellow sign that asks for the player per screen, the focus or the next step; make something important by placing it first or giving it the focus, not by colouring it yellow.
+    text: Show one yellow sign that asks for the player per screen, the focus, or the next step when nothing has the focus yet; make something important by placing it first or giving it the focus, not by colouring it yellow.
     source: https://lkrsova.github.io/blog/vonrestorff-effect
+    markers: [review]
+  - id: C-COLOUR-3
+    text: Point at what is next with the yellow you have, the cursor on it or the accent item, never a new mark.
     markers: [review]
   - id: A-COLOUR-1
     text: Never let yellow carry a meaning alone; the cursor is a shape and the call is in words.
@@ -23,5 +26,8 @@ rules:
     fix: |
       <div className="bg-bui-surface text-bui-muted" />
   - id: F-COLOUR-2
-    text: Ask a component for a role through its variant (primary, neutral, danger), never for a colour.
-    markers: [review]
+    text: Ask a component for a role through its variant, never for a colour.
+    severity: warning
+    check: colour-named-variant
+    fix: |
+      <Button variant="secondary">Back</Button>
