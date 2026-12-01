@@ -18,6 +18,12 @@ import type { ButtonProps } from './button';
  * ink, three from the face you see, as a menu's from its label. A row of
  * buttons leaves it room (`Actions`, `foundations/focus.mdx`).
  *
+ * Among a window's choices (`look: 'word'`, told by the window) the box is
+ * dropped: the word alone in the variant's colour, the same cursor three
+ * pixels from it, white on hover and focus (the danger word keeps its colour: the cursor is
+ * its focus cue). At least 44 CSS pixels wide as well as tall, the word at
+ * the left edge, so the cursor stays 3 pixels from it.
+ *
  * The pixel is `--bui-px`, the stage's never finer than `--bui-min-px`:
  * on a phone's tall stage a stage pixel is barely more than one CSS
  * pixel, and the ink, the steps and the bevel would thin to nothing.
@@ -26,7 +32,7 @@ export const button = {
   root: cva({
     base: [
       '[--b-px:var(--bui-px)]',
-      'group relative inline-block cursor-pointer border-0 bg-transparent p-0 align-middle outline-none',
+      'group relative cursor-pointer border-0 bg-transparent p-0 align-middle outline-none',
       'disabled:cursor-default disabled:bui-disabled',
       // Pressed, a key goes a step darker with the shade along its top
       '[--b-rest:inset_0_var(--b-px)_0_var(--b-light),inset_0_calc(var(--b-px)*-1)_0_var(--b-shade)]',
@@ -45,7 +51,7 @@ export const button = {
         primary: [
           '[--b-face:color-mix(in_srgb,var(--bui-paper),var(--bui-paper-shade)_55%)] [--b-light:var(--bui-paper)]',
           '[--b-shade:color-mix(in_srgb,var(--bui-paper-shade),var(--bui-ink)_22%)]',
-          '[--b-text:var(--bui-paper-foreground)]',
+          '[--b-text:var(--bui-paper-foreground)] [--b-word:var(--bui-text-bright)] [--b-lit:var(--bui-text-selected)]',
         ],
         /**
          * A quieter one beside it: a muted key a step lighter than the
@@ -58,12 +64,12 @@ export const button = {
           '[--b-face:color-mix(in_srgb,var(--bui-surface-light),var(--bui-neutral)_22%)]',
           '[--b-light:color-mix(in_srgb,var(--bui-surface-light),var(--bui-neutral)_45%)]',
           '[--b-shade:color-mix(in_srgb,var(--b-face),var(--bui-surface-shade)_55%)]',
-          '[--b-text:var(--bui-text-bright)]',
+          '[--b-text:var(--bui-text-bright)] [--b-word:var(--bui-text)] [--b-lit:var(--bui-text-selected)]',
         ],
         /** What can't be undone: the key, in the danger colour */
         destructive: [
           '[--b-face:var(--bui-danger)] [--b-light:var(--bui-danger-light)] [--b-shade:var(--bui-danger-shade)]',
-          '[--b-text:var(--bui-danger-foreground)]',
+          '[--b-text:var(--bui-danger-foreground)] [--b-word:var(--bui-danger-light)] [--b-lit:var(--bui-danger-light)]',
         ],
       } satisfies Record<NonNullable<ButtonProps['variant']>, ClassValue>,
       size: {
@@ -74,16 +80,36 @@ export const button = {
         small:
           '[--b-height:--spacing(8)] [--b-inline:--theme(--spacing-control-x)] text-[0.85em]',
       } satisfies Record<NonNullable<ButtonProps['size']>, ClassValue>,
+      look: {
+        /** The boxed key: ink, face and bevel */
+        key: 'inline-block',
+        /**
+         * Its word alone, among a window's choices: no box, the word in
+         * the variant's colour, white on hover and focus, as a menu row
+         */
+        word: [
+          'inline-flex min-h-(--b-height) min-w-11 items-center text-(--b-word)',
+          'enabled:hover:text-(--b-lit) focus-visible:text-(--b-lit)',
+        ],
+      } satisfies Record<NonNullable<ButtonProps['look']>, ClassValue>,
     },
-    defaultVariants: { variant: 'primary', size: 'default' },
+    defaultVariants: { variant: 'primary', size: 'default', look: 'key' },
   }),
-  /** The cursor: a stepped triangle as a Picker's, 3 seen pixels from the face */
+  /** The cursor: a stepped triangle as a Picker's, 3 seen pixels from the face or the word */
   cursor: cva({
     base: [
-      'pointer-events-none absolute top-1/2 right-[calc(100%+--theme(--spacing-cursor)-var(--b-px))] -translate-y-1/2',
+      'pointer-events-none absolute top-1/2 -translate-y-1/2',
       'h-[calc(var(--b-px)*5)] w-[calc(var(--b-px)*3)] text-(--bui-primary) bui-point-right',
       'opacity-0 group-focus-visible:opacity-100',
     ],
+    variants: {
+      look: {
+        /** The ink is one pixel between the cursor and the face */
+        key: 'right-[calc(100%+--theme(--spacing-cursor)-var(--b-px))]',
+        word: 'right-[calc(100%+--theme(--spacing-cursor))]',
+      },
+    },
+    defaultVariants: { look: 'key' },
   }),
   /** The ink line round the key */
   ink: cva({ base: 'block bg-(--bui-ink) p-(--b-px)' }),

@@ -28,6 +28,10 @@ export const rows = [
   "not-tall:*:data-[slot=field]:[grid-template-areas:'label_control_control'_'label_description_count'_'label_error_count'_'label_._.']",
   'not-tall:*:data-[slot=field]:grid-rows-[auto_auto_auto_minmax(0,1fr)]',
   'not-tall:*:data-[slot=field]:*:data-[slot=field-label]:mb-0',
+  // A row of buttons after the rows is a section's room below them (the
+  // gap and as much again): what can be done reads apart from the rows,
+  // not as one more of them
+  '*:data-[slot=actions]:has-[>[data-slot=button]]:not-first:mt-regular',
 ];
 
 /** The parts' own look; where they sit is the container's */
@@ -56,10 +60,11 @@ export const parts = {
   /**
    * Side by side 12 stage pixels apart, the room a focused `Button`'s
    * cursor needs between two (`foundations/focus.mdx`): 3 seen from its
-   * button, at least twice that from the one before; a row under another
-   * 4. Holding buttons, it starts 8 in, a cursor column like a `Picker`'s:
-   * the first button's cursor has room, and the buttons line up with a
-   * menu's labels
+   * button, at least twice that from the one before; buttons wrapped
+   * onto a second line 4 under the first. Its parent puts a section (8)
+   * above it when rows come before it. Holding buttons, it starts 8 in,
+   * a cursor column like a `Picker`'s: the first button's cursor has
+   * room, and the buttons line up with a menu's labels
    */
   actions: cva({
     base: [

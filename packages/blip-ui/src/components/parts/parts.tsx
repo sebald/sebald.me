@@ -21,6 +21,12 @@ export interface PartsValue {
   title?: ElementType;
   /** Draws the content here; a `div` when not given */
   content?: ElementType;
+  /**
+   * The actions here are among a window's choices: a `Button` is its
+   * word and the cursor, as a menu row is, not a boxed key. Meaning, not
+   * a look: the window says what the button is among, the button draws it
+   */
+  choices?: boolean;
 }
 
 /** The parts' context; a container that wires its parts provides it */
@@ -66,11 +72,14 @@ export const Title = ({ className, children }: PartProps) => {
  * the caller's, so a Title in it is a heading, not the container's name
  */
 export const Content = ({ className, children }: PartProps) => {
-  const Tag: ElementType = useContext(PartsContext)?.content ?? 'div';
+  const parts = useContext(PartsContext);
+  const Tag: ElementType = parts?.content ?? 'div';
   return (
     <Tag data-slot="content" className={styles.content({ className })}>
       <TitleIdContext value={undefined}>
-        <PartsContext value={null}>{children}</PartsContext>
+        <PartsContext value={parts?.choices ? { choices: true } : null}>
+          {children}
+        </PartsContext>
       </TitleIdContext>
     </Tag>
   );

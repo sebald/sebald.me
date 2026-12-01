@@ -61,7 +61,7 @@ describe('readProps', () => {
 
   it('lists no prop that comes from a native element', () => {
     const names = props.get('Button')!.props.map(p => p.name);
-    assert.deepEqual(names, ['variant', 'size']);
+    assert.deepEqual(names, ['variant', 'size', 'look']);
   });
 });
 

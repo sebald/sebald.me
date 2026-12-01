@@ -130,7 +130,10 @@ parts by role.
   (`NamedByTitle`): one id the container makes, the `Title` wears and a
   `Picker` points at, so a menu needs no second name to keep in step.
   Only meaning goes through context,
-  never a look and never a place.
+  never a look and never a place. The one case that looks like a look is
+  `choices`: a window says its buttons are among its choices, and a
+  `Button` draws that as its word (`Button`'s `look` overrides it). What
+  the window tells is what the button is among, not how it is drawn.
 - **The container places the parts by their slot**, in its own styles,
   as with any child: the window's body puts room under a title and above
   the actions.
