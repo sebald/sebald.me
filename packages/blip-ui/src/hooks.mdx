@@ -24,11 +24,40 @@ with.
 
 ## Time, scale, sound
 
-| Hook                      | Does                                                                                                                  |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `useClock(running, tick)` | Ticks since mount, for a piece that animates on its own; stopped, it rests at zero                                    |
-| `usePixels()`             | The scale, the tall layout and the rows of the stage around a piece                                                   |
-| `useScroll(ref, key)`     | How far a list is scrolled and how much of it shows                                                                   |
-| `useFeedback()`           | Play a UI sound by what happened (`move`, `confirm`, `back`…); the game decides what plays                            |
-| `useAnnounce()`           | Say something to a screen reader, politely: a line, a description, a result. Every stage holds one live region for it |
-| `useFullscreen()`         | Whether the game is fullscreen; `toggleFullscreen()` and `canFullscreen()` go with it                                 |
+| Hook                                     | Does                                                                                                                  |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `useClock(running, tick)`                | Ticks since mount, for a piece that animates on its own; stopped, it rests at zero                                    |
+| `usePixels()`                            | The scale, the tall layout and the rows of the stage around a piece                                                   |
+| `useScroll(ref, key)`                    | How far a list is scrolled and how much of it shows                                                                   |
+| `useFeedback()`                          | Play a UI sound by what happened (`move`, `confirm`, `back`…); the game decides what plays                            |
+| `useAnnounce()`                          | Say something to a screen reader, politely: a line, a description, a result. Every stage holds one live region for it |
+| `useTimeReadout({ locale?, timeZone? })` | Play time and a save's date as a player reads them; see Time readouts below                                           |
+| `useFullscreen()`                        | Whether the game is fullscreen; `toggleFullscreen()` and `canFullscreen()` go with it                                 |
+
+## Time readouts
+
+`useTimeReadout({ locale?, timeZone? })` is formatting only: a screen puts
+the text in its own `<time dateTime>`. For a slot that shows how long it
+was played and when it was saved:
+
+| Call           | Gives                                                                                                                                                                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `playTime(s)`  | `3:25` for 205 s, `1:02:03` for 3723 s: `m:ss` below an hour, `h:mm:ss` from one. Negative or not a number is `0:00`                                                                                                                        |
+| `duration(s)`  | `PT3M25S`, the machine value for the same seconds                                                                                                                                                                                           |
+| `savedAt(iso)` | A short month and the time in the viewer's language ("2 Nov, 10:00"); a string that is no date, a malformed locale tag or an unknown zone gives the text as it was given (a well-formed locale the browser lacks falls back to its default) |
+
+The ISO string is already the machine value of `savedAt`. Never show a
+player raw seconds or an ISO timestamp, and do not write helpers for either.
+A clock that ticks is a different piece.
+
+Without `locale` and `timeZone`, the date uses the server's defaults while
+rendering on the server and the browser's on the client, so the two can
+differ on hydration. Render `savedAt` after mount (a save read from storage
+already is), or pass both when server-rendering.
+
+```tsx
+const { playTime, duration, savedAt } = useTimeReadout();
+
+<time dateTime={duration(slot.seconds)}>{playTime(slot.seconds)}</time>
+<time dateTime={slot.savedAt}>{savedAt(slot.savedAt)}</time>
+```

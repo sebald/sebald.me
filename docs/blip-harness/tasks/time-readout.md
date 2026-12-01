@@ -1,8 +1,8 @@
 ---
-status: todo # todo | doing | done
+status: done # todo | doing | done
 step: D+ # proposal from day-zero: accept, change or cut
 depends: [day-zero]
-pr:
+pr: 287
 ---
 
 # `time-readout`: Play time and a save's date, written the way a player reads them
@@ -42,3 +42,9 @@ without the agent doing anything for it.
 ## Notes
 
 Filled in while the task is worked on: what changed, decisions, numbers.
+
+- Decision (user): a hook, not a component. `useTimeReadout({ locale?, timeZone? })` in `packages/blip-ui/src/hooks/use-time-readout.ts`, returns `{ playTime, duration, savedAt }`. The pure `timeReadout()` factory is exported from the file (not the package) so tests run without React.
+- `duration(s)` gives `PT3M25S` for `<time dateTime>`; an ISO save date is already its own machine value.
+- Locale: the browser's by default (Intl), `locale` overrides; `timeZone` option exists so tests are stable. Unknown locale/zone or bad ISO: the text given comes back, never throws.
+- Docs: one "Time readouts" section appended to `hooks.mdx` (no examples folder on the hooks page, so an inline snippet).
+- Day-zero `saves` outputs are not in the repo (only a stub `no-cli/saves-1`); the check was done on a reconstruction in a scratch copy (not committed): both helpers (~16 lines) are replaced by one `useTimeReadout()` call.

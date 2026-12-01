@@ -81,6 +81,11 @@ export {
 export { useAnyKey } from './hooks/use-any-key';
 export { useIdle } from './hooks/use-idle';
 export { useKeys } from './hooks/use-keys';
+export {
+  type TimeReadout,
+  type TimeReadoutOptions,
+  useTimeReadout,
+} from './hooks/use-time-readout';
 export { type Scroll, overflows, useScroll } from './hooks/use-scroll';
 
 // Components
