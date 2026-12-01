@@ -10,23 +10,39 @@
 import { spawn, spawnSync } from 'node:child_process';
 
 const args = process.argv.slice(2);
-const all = args.includes('--all');
+let all = args.includes('--all');
 const baseAt = args.indexOf('--base');
 const base = baseAt === -1 ? 'origin/blip-harness' : args[baseAt + 1];
 
-const git = (...a) =>
-  spawnSync('git', a, { encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
+const git = (...a) => {
+  const { status, stdout } = spawnSync('git', a, { encoding: 'utf8' });
+  return { ok: status === 0, lines: stdout.split('\n').filter(Boolean) };
+};
+
+// The branch against its base; a base that is missing must not read as "nothing changed"
+let against = git('diff', '--name-only', `${base}...HEAD`);
+if (!against.ok) {
+  console.error(`Cannot diff against ${base}, trying origin/main`);
+  against = git('diff', '--name-only', 'origin/main...HEAD');
+}
+if (!against.ok) {
+  console.error('Cannot diff against origin/main either: running everything');
+  all = true;
+}
 
 const changed = new Set([
-  ...git('diff', '--name-only', `${base}...HEAD`),
-  ...git('diff', '--name-only', 'HEAD'),
-  ...git('ls-files', '--others', '--exclude-standard'),
+  ...against.lines,
+  ...git('diff', '--name-only', 'HEAD').lines,
+  ...git('ls-files', '--others', '--exclude-standard').lines,
 ]);
 
+// What the unit tests read counts as code: styles.css and the foundations'
+// MDX are read by foundations/uniformity.test.ts
 const code = [...changed].some(f =>
-  /^packages\/[^/]+\/(src|cli)\/.*\.tsx?$/.test(f),
+  /^packages\/[^/]+\/(src|cli)\/.*\.(tsx?|css|mdx)$/.test(f),
 );
 const kit = [...changed].some(f => f.startsWith('packages/blip-ui/'));
+const pushback = [...changed].some(f => f.startsWith('packages/pushback/'));
 
 const STEPS = [
   {
@@ -40,6 +56,11 @@ const STEPS = [
     name: 'typecheck',
     cmd: 'pnpm --filter @sebald/blip-ui run typecheck',
     when: all || code,
+  },
+  {
+    name: 'pushback',
+    cmd: 'pnpm --filter @sebald/pushback typecheck',
+    when: all || pushback,
   },
   { name: 'lint', cmd: 'pnpm lint', when: all || code },
   { name: 'unit tests', cmd: 'pnpm test', when: all || code },

@@ -99,20 +99,36 @@ URL=$(gh workflow run visual-update.yml --ref "$BRANCH" -f "suite=$SUITE" 2>&1 |
 RUN="${URL##*/}"
 echo "Updating baselines ($SUITE): $URL"
 
+# The workflow's own commit moves origin/<branch> too: a single commit of
+# the bot on top of BEFORE. Anything else is somebody else's push.
+BOT=""
+FAILED=""
 # Watch by polling, so a branch that moves under the run is noticed: the
 # workflow's push would be rejected, and its work is for a stale commit
 while :; do
   sleep 10
   git fetch --quiet origin "$BRANCH"
-  if [ "$(git rev-parse "origin/$BRANCH")" != "$BEFORE" ]; then
-    gh run cancel "$RUN" >/dev/null 2>&1 || true
-    echo "origin/$BRANCH moved while the baselines were updating, so the run was cancelled. Pull, then run this again." >&2
-    exit 1
+  TIP=$(git rev-parse "origin/$BRANCH")
+  if [ "$TIP" != "$BEFORE" ] && [ "$TIP" != "$BOT" ]; then
+    if [ "$(git rev-parse "$TIP^" 2>/dev/null)" = "$BEFORE" ] &&
+      [ "$(git log -1 --format=%an "$TIP")" = "github-actions[bot]" ]; then
+      BOT="$TIP"
+    else
+      gh run cancel "$RUN" >/dev/null 2>&1 || true
+      echo "origin/$BRANCH moved while the baselines were updating, so the run was cancelled. Pull, then run this again." >&2
+      exit 1
+    fi
   fi
   STATE=$(gh run view "$RUN" --json status,conclusion --jq '.status + " " + .conclusion')
   case "$STATE" in
     "completed success") break ;;
     completed*)
+      # Only the verify step failing, after the commit was pushed, still
+      # leaves a commit whose checks need approving
+      if [ -n "$BOT" ]; then
+        FAILED="${STATE#completed }"
+        break
+      fi
       echo "The update run did not succeed (${STATE#completed }): $URL" >&2
       exit 1
       ;;
@@ -122,31 +138,39 @@ done
 git pull --ff-only --quiet
 SHA=$(git rev-parse HEAD)
 
+approve() {
+  # The held runs show up a few seconds after the push
+  RUNS=""
+  for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    RUNS=$(gh run list --commit "$SHA" --status action_required \
+      --json databaseId --jq '.[].databaseId')
+    [ -n "$RUNS" ] && break
+    sleep 5
+  done
+
+  if [ -z "$RUNS" ]; then
+    echo "No checks waiting for approval, nothing left to do."
+    return 0
+  fi
+
+  # Give the remaining workflows a moment to register as well
+  sleep 5
+  for ID in $(gh run list --commit "$SHA" --status action_required \
+    --json databaseId --jq '.[].databaseId'); do
+    gh api --silent -X POST "repos/{owner}/{repo}/actions/runs/$ID/approve"
+    echo "Approved run $ID"
+  done
+}
+
 if [ "$SHA" = "$BEFORE" ]; then
   echo "Baselines are up to date."
   exit 0
 fi
 
 git log --oneline -1
+approve
 
-# The held runs show up a few seconds after the push
-RUNS=""
-for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
-  RUNS=$(gh run list --commit "$SHA" --status action_required \
-    --json databaseId --jq '.[].databaseId')
-  [ -n "$RUNS" ] && break
-  sleep 5
-done
-
-if [ -z "$RUNS" ]; then
-  echo "No checks waiting for approval, nothing left to do."
-  exit 0
+if [ -n "$FAILED" ]; then
+  echo "Verify failed ($FAILED): the baselines were committed, but running the suites again against them did not pass. See $URL" >&2
+  exit 1
 fi
-
-# Give the remaining workflows a moment to register as well
-sleep 5
-for ID in $(gh run list --commit "$SHA" --status action_required \
-  --json databaseId --jq '.[].databaseId'); do
-  gh api --silent -X POST "repos/{owner}/{repo}/actions/runs/$ID/approve"
-  echo "Approved run $ID"
-done

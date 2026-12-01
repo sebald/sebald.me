@@ -52,17 +52,27 @@ jobs:
         env:
           SUITE: ${{ inputs.suite }}
         run: |
+          # "blip-ui, game" is as good as "blip-ui,game"
+          SUITE=$(printf %s "$SUITE" | tr -d '[:space:]')
           SUITE="${SUITE:-all}"
           # Fail on a name that is none of them, a typo must not update nothing
           for s in $(echo "$SUITE" | tr ',' ' '); do
             case "$s" in all | site | blip-ui | game) ;; *) echo "Unknown suite: $s" >&2; exit 1 ;; esac
           done
+          picked=0
           for s in site blip-ui game; do
             case ",$SUITE," in
-              *,all,* | *,"$s",*) echo "$s=true" >> "$GITHUB_OUTPUT" ;;
+              *,all,* | *,"$s",*)
+                echo "$s=true" >> "$GITHUB_OUTPUT"
+                picked=$((picked + 1))
+                ;;
               *) echo "$s=false" >> "$GITHUB_OUTPUT" ;;
             esac
           done
+          if [ "$picked" -eq 0 ]; then
+            echo "No suite picked from '$SUITE'" >&2
+            exit 1
+          fi
 
       - name: Update baselines
         if: steps.suites.outputs.site == 'true'

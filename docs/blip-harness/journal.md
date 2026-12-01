@@ -203,6 +203,8 @@ time. From here on:
   `pnpm blip:shots` (three sizes plus the layout checks), `pnpm blip:sheet` (old and new baselines
   on one page), an oxfmt hook after edits, and `pnpm vrt:update:ci` that insists on a clean,
   pushed tree, picks the suites from the changed paths and stops when the branch moves.
+- Known gap: a site change that moves the game's pixels does not select the game suite in
+  `vrt:update:ci`; the "Game" workflow's own path filter has the same gap.
 
 ## Numbers so far
 
