@@ -63,7 +63,7 @@ The `key` look:
 
 | Variant       | Looks like                                                              | When to use                                                                                                      |
 | ------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `primary`     | A paper key, ink letters: stands out on a window and on the stage alike | The one action the screen is for. One per screen. Not yellow: yellow says "look here" (`foundations/colour.mdx`) |
+| `primary`     | A paper key, ink letters: stands out on a window and on the stage alike | The one action the screen is for. Not yellow: yellow says "look here" (`foundations/colour.mdx`) |
 | `secondary`   | A muted key a step lighter than the window, light letters               | Beside a primary: back, options, cancel                                                                          |
 | `destructive` | The key in the danger colour                                            | What can't be undone: quitting a run, resetting progress. Ask first                                              |
 
@@ -77,20 +77,17 @@ screen can be touched.
 
 ## Usage
 
-- **Do** give a screen one primary button. Pair it with a secondary for the
-  way back.
-- **Do** put buttons in `Actions`: it leaves the room the focus cursor
-  needs, left of the first button and between two (12 apart; see
-  `foundations/focus.mdx`, the cursor's room).
-- **Do** start the label with a verb, or name what starts: _Start_, _Retry_,
-  _Play fullscreen_.
-- **Don't** use buttons for a list of choices. That's a Picker, with a
-  cursor and the keys.
-- **Don't** put two primary buttons side by side.
+A screen has one primary button because it is the action the screen is for;
+two side by side leave the player to guess which one. The way back is a
+secondary beside it. Buttons sit in `Actions`, which leaves the room the
+focus cursor needs, left of the first button and between two (12 apart; see
+`foundations/focus.mdx`, the cursor's room). A label that starts with a verb
+or names what starts (_Start_, _Retry_, _Play fullscreen_) says what a press
+does.
 
 <Canvas of={ButtonStories.Pair} />
 
-## Back
+### Back
 
 Back is one thing in a game and two in the kit, by the window it is in.
 In a menu it is the list's last item, so the cursor reaches it like any
@@ -129,5 +126,5 @@ On the `key` look, pressed, the whole face goes a step darker with the shade alo
 - As a word, only its cursor and its place (in `Actions`, under the content)
   tell it is a choice, as in a menu; the white word on hover and focus (not the destructive one) is a
   second cue, and the label starts with a verb
-- Disabled buttons fade and lose their colour; prefer explaining why
-  something is locked next to it
+- Disabled buttons fade and lose their colour, which says that they are
+  locked and never why
