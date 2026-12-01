@@ -22,13 +22,13 @@ form, which control does which job, and the keys on every screen.
   `--bui-min-px`. Only the touch parts are sized in CSS pixels, for a thumb.
 - **One scale each.** Every padding, gap and margin is named for what it
   is for (`gap-related`, `p-window`, `ml-cursor-column`), on two ladders of
-  `--bui-px` (`foundations/spacing.mdx`). Text has a size for each job: a
-  legend, a small line (a note, a blurb, a small button), the body, a
-  title. Anything that can't be used right now looks the same everywhere
+  `--bui-px` (`foundations/spacing.mdx`). Text has a size for each job: 0.75em
+  for a legend, 0.85em for a small line (a note, a blurb, a small button),
+  1em for the body, 2em for a title. Anything that can't be used right now looks the same everywhere
   (`bui-disabled`: faded and grey). A test
   (`foundations/uniformity.test.ts`) fails on a style from outside them.
-- **Intent, not colour.** Components ask for roles (`primary`, `neutral`,
-  `danger`); a game's theme decides what colour a role is.
+- **Intent, not colour.** Components ask for roles (`primary`, `secondary`,
+  `destructive`); a game's theme decides what colour a role is.
 - **Every input is equal.** Keys, touch and the pointer each play the whole
   game.
 - **Motion in steps.** What moves in pixels moves at the stage's 8 frames a
@@ -43,6 +43,13 @@ player, `ease-bui-in-out` for what moves across the stage. Game art (a
 character, a title slamming in, the stage jolted by a hit) moves like a
 sprite, in stepped keyframes, in whole stage pixels and whole frames; the
 kit's are `animate-bui-*`.
+
+A transition names its properties because a bare `transition` animates
+every one, the layout's size among them, and a scale or a clip would draw
+the art between device pixels while it moves. It stays at 300 ms or under
+because the interface that answers slower feels slow to the player. What
+moves in pixels stops under reduced motion, since it is the motion those
+players are most sensitive to.
 
 ## Tokens
 
