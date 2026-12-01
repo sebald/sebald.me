@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 /**
- * A dialog opened by a window-level Esc handler, the pattern Pause's camp: the Esc
+ * A dialog opened by a window-level Esc handler, the Pause pattern's camp: the Esc
  * that opened it does not close it (Base UI's own listener hears that same
  * key), and the next one does. No screenshots, so it runs on any system
  */

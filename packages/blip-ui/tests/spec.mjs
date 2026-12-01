@@ -54,6 +54,8 @@ const DEPENDENTS = {
     'pause',
   ],
   dialog: ['pause'],
+  // The dialog spec drives the pause pattern's camp
+  pause: ['dialog'],
   confirm: ['shop', 'saves', 'pause'],
   tabs: ['shop', 'saves'],
   controls: ['pause'],
