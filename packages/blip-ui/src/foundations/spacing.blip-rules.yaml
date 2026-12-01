@@ -11,10 +11,8 @@ rules:
     severity: warning
     check: cursor-roles
     fix: |
-      <Actions>
-        <Button>Save</Button>
-        <Button variant="secondary">Back</Button>
-      </Actions>
+      // wrong: <div className="ml-[8px]">…</div>
+      <div className="ml-cursor-column">…</div>
   - id: F-SPACING-3
     text: Write a role inside a calc as --theme(--spacing-<role>), never as var(--spacing-<role>).
     severity: warning

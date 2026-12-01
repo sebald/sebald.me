@@ -9,7 +9,7 @@ rules:
     source: https://lkrsova.github.io/blog/vonrestorff-effect
     markers: [review]
   - id: C-COLOUR-3
-    text: Point at what is next with the yellow you have, the cursor on it or the accent item, never a new mark.
+    text: Add no new mark to point at what is next; use the cursor on it or the accent item.
     markers: [review]
   - id: A-COLOUR-1
     text: Never let yellow carry a meaning alone; the cursor is a shape and the call is in words.
@@ -30,4 +30,5 @@ rules:
     severity: warning
     check: colour-named-variant
     fix: |
+      // wrong: <Button variant="yellow">Back</Button>
       <Button variant="secondary">Back</Button>

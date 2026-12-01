@@ -47,8 +47,9 @@ measures where it is in the viewport and moves itself by the remainder with
 `translate` (`useSnap`, `snapOffset`), again after every scroll, resize and
 change of the device pixel ratio. It does so only when the scale is crisp and
 the ratio is above 1: at 1x the browser snaps the box itself. What is laid over
-the stage (dialogs, notes) is absolute inside it and moves with it, which a fixed
-element would escape.
+the stage (dialogs, notes) is absolute inside it and moves with it, which a
+`position: fixed` element does not: it stays put in the window while the
+stage scales and snaps.
 
 The pure maths is `scaleFor`, `fitFor`, `tallFor`, `crispScale`, `crisp`,
 `backingFor`, `snapOffset` and `fontSizeFor` in `foundations/scale`, all but

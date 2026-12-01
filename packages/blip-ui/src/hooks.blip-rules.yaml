@@ -9,11 +9,9 @@ rules:
   - id: C-HOOKS-3
     text: Play a UI sound through useFeedback(), by what happened.
     markers: [review]
-    source: ?path=/docs/hooks--docs
   - id: C-HOOKS-4
     text: Read the stage's scale from usePixels().
     markers: [review]
-    source: ?path=/docs/hooks--docs
   - id: A-HOOKS-1
     text: Say something to a screen reader through useAnnounce(), with no aria-live region of your own.
     severity: warning

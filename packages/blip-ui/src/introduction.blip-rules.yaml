@@ -14,7 +14,11 @@ rules:
       <div style={{ width: 'calc(var(--bui-px) * 4)' }} />
   - id: F-LENGTH-3
     text: Count spacing, controls and readouts in --bui-px, not in --px, so a phone's tall stage does not thin them to nothing.
-    markers: [review]
+    severity: warning
+    check: length-unit-role
+    fix: |
+      // wrong: <div className="p-window" style={{ width: 'calc(var(--px) * 40)' }} />
+      <div className="p-window" style={{ width: 'calc(var(--bui-px) * 40)' }} />
   - id: F-GRID-1
     text: Draw shapes on the pixel grid, with no clip-path polygon the browser would blend.
     severity: warning

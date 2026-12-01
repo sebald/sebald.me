@@ -27,8 +27,8 @@ form, which control does which job, and the keys on every screen.
   1em for the body, 2em for a title. Anything that can't be used right now looks the same everywhere
   (`bui-disabled`: faded and grey). A test
   (`foundations/uniformity.test.ts`) fails on a style from outside them.
-- **Intent, not colour.** Components ask for roles (`primary`, `secondary`,
-  `destructive`); a game's theme decides what colour a role is.
+- **Intent, not colour.** Components ask for roles (a Button's `primary`, `secondary` or
+  `destructive`, a BitmapText's `neutral`); a game's theme decides what colour a role is.
 - **Every input is equal.** Keys, touch and the pointer each play the whole
   game.
 - **Motion in steps.** What moves in pixels moves at the stage's 8 frames a
@@ -45,11 +45,11 @@ sprite, in stepped keyframes, in whole stage pixels and whole frames; the
 kit's are `animate-bui-*`.
 
 A transition names its properties because a bare `transition` animates
-every one, the layout's size among them, and a scale or a clip would draw
-the art between device pixels while it moves. It stays at 300 ms or under
+every one, so it animates what nobody meant to, the layout among them, and
+costs a paint for each. It stays at 300 ms or under
 because the interface that answers slower feels slow to the player. What
-moves in pixels stops under reduced motion, since it is the motion those
-players are most sensitive to.
+moves in pixels stops under reduced motion, since motion is what a player
+who asks for less of it wants less of.
 
 ## Tokens
 
