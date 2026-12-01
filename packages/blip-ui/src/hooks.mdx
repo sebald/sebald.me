@@ -35,6 +35,11 @@ with.
 | `useAnnounce()`           | Say something to a screen reader, politely: a line, a description, a result. Every stage holds one live region for it |
 | `useFullscreen()`         | Whether the game is fullscreen; `toggleFullscreen()` and `canFullscreen()` go with it                                 |
 
+A game decides what plays through `useFeedback()`, so a part that plays its
+own sound speaks over the game's choice. The scale belongs to the stage and
+moves when the stage snaps or goes tall, so a part that measures it itself
+drifts from what `usePixels()` reports.
+
 ## Rules
 
 <Rules for="hooks" />
