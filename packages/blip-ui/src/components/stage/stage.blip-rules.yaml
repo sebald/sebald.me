@@ -22,13 +22,16 @@ rules:
     text: Leave scale to docs and workbenches; set it in no game.
     markers: [review]
   - id: C-STAGE-8
-    text: Put no position fixed element inside the Stage; lay it over the stage as absolute.
+    text: Put no position fixed element inside the Stage.
     severity: warning
     check: stage-no-fixed
     fix: |
       <Stage>
         <div className="absolute inset-0" />
       </Stage>
+  - id: C-STAGE-9
+    text: Lay what goes over the stage as absolute inside it.
+    markers: [review]
 when-not:
   - text: A screen's frame is a Screen, not Stage.Center.
     use: screen

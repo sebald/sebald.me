@@ -47,8 +47,8 @@ measures where it is in the viewport and moves itself by the remainder with
 `translate` (`useSnap`, `snapOffset`), again after every scroll, resize and
 change of the device pixel ratio. It does so only when the scale is crisp and
 the ratio is above 1: at 1x the browser snaps the box itself. What is laid over
-the stage (dialogs, notes) is absolute inside it and moves with it, which is
-why nothing in it may be `position: fixed`.
+the stage (dialogs, notes) is absolute inside it and moves with it, which a fixed
+element would escape.
 
 The pure maths is `scaleFor`, `fitFor`, `tallFor`, `crispScale`, `crisp`,
 `backingFor`, `snapOffset` and `fontSizeFor` in `foundations/scale`, all but
@@ -63,9 +63,9 @@ scale to draw a canvas at), `turn` and `small`. The stage sets `--px`, `--bui-ba
 
 ## Usage
 
-A fixed `scale` is for docs and workbenches because a fixed stage is
-never tall and never turned. Sizes inside the stage follow the foundations'
-length rules (`F-LENGTH-1`), which count in stage pixels.
+A fixed stage is never tall and never turned, so it cannot show how a game
+behaves on a phone. Sizes inside it count in stage pixels, as the
+foundations do everywhere.
 
 <Rules for="stage" />
 
