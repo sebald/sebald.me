@@ -37,16 +37,13 @@ describe('timeReadout', () => {
       timeReadout({ locale, timeZone: 'UTC' }).savedAt(iso);
     assert.match(at('en-GB'), /^2 Nov,? 10:00$/);
     assert.match(at('de'), /^2\. Nov\.?,? 10:00$/);
-    assert.equal(at('en'), 'Nov 2, 10:00 AM');
+    assert.equal(at('en').replace(/\s/g, ' '), 'Nov 2, 10:00 AM');
   });
 
   it('gives back a bad date as it was given, never throwing', () => {
     assert.equal(savedAt('not a date'), 'not a date');
     assert.equal(savedAt(''), '');
-    assert.equal(
-      timeReadout({ locale: 'xx-invalid-@@' }).savedAt('later'),
-      'later',
-    );
+    assert.equal(timeReadout({ locale: 'xx-invalid-@@' }).savedAt(iso), iso);
     assert.equal(timeReadout({ timeZone: 'Nowhere/Land' }).savedAt(iso), iso);
   });
 });
