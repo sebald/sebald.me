@@ -42,7 +42,9 @@ const code = [...changed].some(f =>
   /^packages\/[^/]+\/(src|cli)\/.*\.(tsx?|css|mdx)$/.test(f),
 );
 const kit = [...changed].some(f => f.startsWith('packages/blip-ui/'));
-const pushback = [...changed].some(f => f.startsWith('packages/pushback/'));
+// The game is built from the kit's source: a kit change can break its types
+const pushback =
+  kit || [...changed].some(f => f.startsWith('packages/pushback/'));
 
 const STEPS = [
   {

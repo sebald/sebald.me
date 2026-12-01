@@ -100,7 +100,7 @@ RUN="${URL##*/}"
 echo "Updating baselines ($SUITE): $URL"
 
 # The workflow's own commit moves origin/<branch> too: a single commit of
-# the bot on top of BEFORE. Anything else is somebody else's push.
+# the bot on top of BEFORE, with its subject. Anything else is somebody else's push.
 BOT=""
 FAILED=""
 # Watch by polling, so a branch that moves under the run is noticed: the
@@ -111,7 +111,8 @@ while :; do
   TIP=$(git rev-parse "origin/$BRANCH")
   if [ "$TIP" != "$BEFORE" ] && [ "$TIP" != "$BOT" ]; then
     if [ "$(git rev-parse "$TIP^" 2>/dev/null)" = "$BEFORE" ] &&
-      [ "$(git log -1 --format=%an "$TIP")" = "github-actions[bot]" ]; then
+      [ "$(git log -1 --format=%an "$TIP")" = "github-actions[bot]" ] &&
+      [ "$(git log -1 --format=%s "$TIP")" = "test: update VRT baselines" ]; then
       BOT="$TIP"
     else
       gh run cancel "$RUN" >/dev/null 2>&1 || true
@@ -123,8 +124,9 @@ while :; do
   case "$STATE" in
     "completed success") break ;;
     completed*)
-      # Only the verify step failing, after the commit was pushed, still
-      # leaves a commit whose checks need approving
+      # Ended badly after the commit was pushed (the verify step failed,
+      # or the run was cancelled or timed out): that commit's checks still
+      # need approving, so pull and approve, then say what happened
       if [ -n "$BOT" ]; then
         FAILED="${STATE#completed }"
         break
@@ -170,7 +172,10 @@ fi
 git log --oneline -1
 approve
 
-if [ -n "$FAILED" ]; then
-  echo "Verify failed ($FAILED): the baselines were committed, but running the suites again against them did not pass. See $URL" >&2
+if [ "$FAILED" = "failure" ]; then
+  echo "Verify failed: the baselines were committed, but running the suites again against them did not pass. See $URL" >&2
+  exit 1
+elif [ -n "$FAILED" ]; then
+  echo "The run ended $FAILED after committing the baselines; they are pulled and the checks approved, but they were not verified. See $URL" >&2
   exit 1
 fi

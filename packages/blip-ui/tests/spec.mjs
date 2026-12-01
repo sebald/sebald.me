@@ -46,6 +46,14 @@ const byPrefix = x => SPECS.filter(s => s === x || s.startsWith(`${x}-`));
 // the key reaches these too
 const DEPENDENTS = {
   picker: ['pick-then-edit', 'filtered-list', 'menus-and-forms'],
+  window: [
+    'form-window',
+    'pick-then-edit',
+    'menus-and-forms',
+    'screen-default',
+    'screen-split',
+  ],
+  form: ['menus-and-forms', 'stepper'],
 };
 
 let picked;
@@ -80,7 +88,11 @@ if (flag('--changed')) {
       if (SPECS.includes(spec[1])) found.add(spec[1]);
       continue;
     }
-    if (rel.startsWith('tests/visual/') || rel === 'playwright.config.ts') {
+    if (
+      rel.startsWith('tests/visual/') ||
+      rel === 'tests/serve.mjs' ||
+      rel === 'playwright.config.ts'
+    ) {
       all = true;
       why.push(rel);
       continue;
