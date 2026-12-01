@@ -1,5 +1,6 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../../../.storybook/blocks';
 import * as TimerStories from './timer.stories';
 
 <Meta of={TimerStories} />
@@ -41,12 +42,12 @@ The current phase is on the element as `data-phase`.
 
 ## Usage
 
-- **Do** feed it `remaining` from one clock, so the wedge and the sound
-  stay in step.
-- **Do** pause it while the game is paused: no blink, no sound, the wedge
-  stays.
-- **Don't** use it for long spans. A wedge shows a share, not minutes.
-- **Don't** position it inside: place it from outside, in a corner.
+The timer is controlled: it knows nothing of the game's pause or of how
+long the span is, so those are for the screen that owns the clock. It
+has no position of its own. A timer that keeps blinking and ticking through
+a pause tells the player time is still running.
+
+<Rules for="timer" />
 
 <Canvas of={TimerStories.Running} />
 
@@ -58,8 +59,7 @@ Under reduced motion it does not blink, but the ticks continue.
 
 ## Accessibility
 
-- `role="timer"` with an `aria-label` of the seconds left; pass your own
-  `aria-label` to name what is timed. It is not a live region, so it
-  does not read out every change
+- `role="timer"` with an `aria-label` of the seconds left, or your own. It is
+  not a live region, so it does not read out every change
 - The blink stops under `prefers-reduced-motion`, and the colour is not
   the only signal: the wedge's size carries the time

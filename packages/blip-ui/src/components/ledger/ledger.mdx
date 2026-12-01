@@ -1,5 +1,6 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../../../.storybook/blocks';
 import * as LedgerStories from './ledger.stories';
 
 <Meta of={LedgerStories} />
@@ -35,9 +36,11 @@ the value leave, six pixels at least.
 
 ## Usage
 
-- **Do** keep labels short, one line each.
-- **Do** put numbers in values; tabular figures keep them aligned.
-- **Don't** use it for data with several columns. That is a table.
+A row is a term and one value, which is why the leader fits and a
+description list is the right element; data with several columns is a
+table, which the kit does not have.
+
+<Rules for="ledger" />
 
 <Canvas of={LedgerStories.WithMeter} />
 

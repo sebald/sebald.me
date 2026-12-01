@@ -1,5 +1,7 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../.storybook/blocks';
+
 <Meta title="Hooks" />
 
 # Hooks
@@ -9,13 +11,13 @@ screen reader hears. Each one is a shared helper, not a component.
 
 ## Input
 
-| Hook                               | Does                                                                                                                                                                                                          |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `useKeys(handlers, active, quiet)` | Key handlers by `event.key`, while mounted. Escape sounds like going back unless `quiet`                                                                                                                      |
-| `useAnyKey(onPress, active)`       | Any key or a tap: press start, tap to continue, leave the demo. A tap counts on its click; the press that opened the screen does not count                                                                    |
-| `useIdle(ms, onIdle, active)`      | `onIdle` once nothing was pressed or touched for `ms`: the attract mode                                                                                                                                       |
-| `useInputKind()`                   | `keys` or `touch`, by the last input, so a legend names the right thing                                                                                                                                       |
-| `useOnTop()`, `useKeyLayer(open)`  | The layers keys go to. A part that listens checks `useOnTop()` when a key comes in; a `Dialog` opens a layer for its parts, so the screen under it hears nothing. Only for a part of your own that is a layer |
+| Hook                               | Does                                                                                                                                       |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `useKeys(handlers, active, quiet)` | Key handlers by `event.key`, while mounted. Escape sounds like going back unless `quiet`                                                   |
+| `useAnyKey(onPress, active)`       | Any key or a tap: press start, tap to continue, leave the demo. A tap counts on its click; the press that opened the screen does not count |
+| `useIdle(ms, onIdle, active)`      | `onIdle` once nothing was pressed or touched for `ms`: the attract mode                                                                    |
+| `useInputKind()`                   | `keys` or `touch`, by the last input, so a legend names the right thing                                                                    |
+| `useOnTop()`, `useKeyLayer(open)`  | The layers keys go to. A `Dialog` opens a layer for its parts, so the screen under it hears nothing                                        |
 
 The kit's listeners run in the capture phase, so a dialog's popup can't
 stop a key on its way, and they leave alone the keys a focused element
@@ -33,6 +35,11 @@ with.
 | `useAnnounce()`                          | Say something to a screen reader, politely: a line, a description, a result. Every stage holds one live region for it |
 | `useTimeReadout({ locale?, timeZone? })` | Play time and a save's date as a player reads them; see Time readouts below                                           |
 | `useFullscreen()`                        | Whether the game is fullscreen; `toggleFullscreen()` and `canFullscreen()` go with it                                 |
+
+A game decides what plays through `useFeedback()`, so a part that plays its
+own sound speaks over the game's choice. The scale belongs to the stage and
+moves when the stage snaps or goes tall, so a part that measures it itself
+drifts from what `usePixels()` reports.
 
 ## Time readouts
 
@@ -61,3 +68,7 @@ const { playTime, duration, savedAt } = useTimeReadout();
 <time dateTime={duration(slot.seconds)}>{playTime(slot.seconds)}</time>
 <time dateTime={slot.savedAt}>{savedAt(slot.savedAt)}</time>
 ```
+
+## Rules
+
+<Rules for="hooks" />

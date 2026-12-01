@@ -1,0 +1,21 @@
+page: hooks
+rules:
+  - id: C-HOOKS-1
+    text: Open a layer with useKeyLayer(open) only for a part of your own that is a layer.
+    markers: [review]
+  - id: C-HOOKS-2
+    text: Check useOnTop() when a key comes in, in a part of your own that listens for keys.
+    markers: [review]
+  - id: C-HOOKS-3
+    text: Play a UI sound through useFeedback(), by what happened.
+    markers: [review]
+  - id: C-HOOKS-4
+    text: Read the stage's scale from usePixels().
+    markers: [review]
+  - id: A-HOOKS-1
+    text: Say something to a screen reader through useAnnounce(), with no aria-live region of your own.
+    severity: warning
+    check: no-own-aria-live
+    fix: |
+      const announce = useAnnounce();
+      announce('Saved');

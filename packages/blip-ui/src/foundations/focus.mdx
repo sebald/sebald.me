@@ -1,5 +1,6 @@
 import { Canvas, Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../../.storybook/blocks';
 import * as FocusStories from './focus.stories';
 
 <Meta title="Foundations/Focus" />
@@ -125,10 +126,12 @@ game, instead of the orange outline it had.
 
 ## Accessibility
 
-- Every focusable part of the kit shows the mark under `:focus-visible`:
-  from the keyboard and not after a tap or a click
-- Shown by a line, frame or cursor that appears or thickens, and by its
-  colour besides: never by colour alone
-- No part is bigger focused than not, so zoom and layout are not disturbed
-- Under forced colours the mark is an outline, which the browser keeps; the
-  underline and the cursor follow the text colour
+Every focusable part of the kit shows the mark under `:focus-visible`: from
+the keyboard and not after a tap or a click. No part is bigger focused than
+not, so zoom and layout are not disturbed. Under forced colours the mark is
+an outline, which the browser keeps; the underline and the cursor follow the
+text colour.
+
+## Rules
+
+<Rules for="focus" />
