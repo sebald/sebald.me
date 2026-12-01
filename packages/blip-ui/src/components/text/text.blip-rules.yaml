@@ -16,5 +16,5 @@ rules:
     fix: |
       <Text variant="call">Press start</Text>
   - id: T-TEXT-1
-    text: Keep a ScreenTitle to a few words, 17 characters at most.
+    text: Keep a ScreenTitle to a few words, 17 characters at most in the medium letters of the tall stage.
     markers: [review]
