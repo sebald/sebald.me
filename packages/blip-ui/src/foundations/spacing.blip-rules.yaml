@@ -8,7 +8,13 @@ rules:
       <div className="flex gap-related p-window" />
   - id: F-SPACING-2
     text: Use the cursor roles (cursor, cursor-clear, cursor-apart, cursor-column) for the cursor's room and for nothing else.
-    markers: [review]
+    severity: warning
+    check: cursor-roles
+    fix: |
+      <Actions>
+        <Button>Save</Button>
+        <Button variant="secondary">Back</Button>
+      </Actions>
   - id: F-SPACING-3
     text: Write a role inside a calc as --theme(--spacing-<role>), never as var(--spacing-<role>).
     severity: warning

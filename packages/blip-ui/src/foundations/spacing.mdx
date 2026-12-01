@@ -16,7 +16,8 @@ The lengths are in stage pixels (`--bui-px`, never finer than
 `--bui-min-px`). They sit on two ladders, each step double the last:
 
 - **1, 2, 4, 8 lays things out:** every gap and every padding.
-- **3, 6, 12 is the cursor's** (`focus.mdx`), and nothing else's.
+- **3, 6, 12 are the cursor's room** (`focus.mdx`), measured in them by the
+  visual tests.
 
 So two neighbouring choices are never a pixel apart.
 
@@ -63,9 +64,9 @@ hide that.
 - **As a class:** any spacing or offset utility takes the role's name:
   `gap-related`, `p-window`, `px-control-x`, `ml-cursor-column`,
   `right-regular`.
-- **In a calc:** `--theme(--spacing-cursor)`, for example
-  `right-[calc(100%+--theme(--spacing-cursor))]`, because `var(--spacing-…)`
-  would take the page root's `--bui-px` instead of the stage's.
+- **In a calc:** `right-[calc(100%+--theme(--spacing-cursor))]`. The page
+  root's `--bui-px` is not the stage's, so a calc reads the role through
+  `--theme()`.
 - **In code:** `SPACING` and `SpacingRole` from `@sebald/blip-ui`, with
   `px(SPACING.regular, FLOOR)` for an inline style.
 - A `className` passed to a component replaces its role as any Tailwind
