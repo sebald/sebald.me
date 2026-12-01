@@ -130,7 +130,7 @@ test.describe('the shop pattern', () => {
     await page.keyboard.press('ArrowDown'); // Rope, the only one held
     expect(await current(page)).toBe('Rope');
     await page.keyboard.press('Enter');
-    expect(await current(page)).toBe('Lucky charm');
+    await expect.poll(() => current(page)).toBe('Lucky charm');
   });
 
   test('a full pack refuses every buy, gold or not', async ({ page }) => {

@@ -2,7 +2,7 @@ page: shop
 rules:
   # The pattern's own rules (as the options pattern's), from its example
   - id: P-SHOP-1
-    text: Make buying and selling the two tabs of one window (Tabs with `keys="arrows"`, one TabPanel); never two screens with a way back of their own.
+    text: Make buying and selling the two tabs of one window (Tabs with `keys="arrows"`, a TabPanel for each so the larger list sizes the window); never two screens with a way back of their own.
     markers: [review]
   - id: P-SHOP-5
     text: Give both tabs' lists the same columns, Item, Price and Held, so Held reads the same whether buying or selling.

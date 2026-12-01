@@ -33,6 +33,9 @@ test.describe('the pause pattern', () => {
     await expect(pause(page)).toBeHidden();
     await page.keyboard.press('Escape');
     await expect(pause(page)).toBeVisible();
+    // The very Esc that opened it must not close it
+    await page.waitForTimeout(300);
+    await expect(pause(page)).toBeVisible();
     expect(await count(page, 'paused')).toBe(1);
     await page.keyboard.press('Escape');
     await expect(pause(page)).toBeHidden();
@@ -103,7 +106,7 @@ test.describe('the pause pattern', () => {
     expect(await count(page, 'left')).toBe(1);
   });
 
-  test('the question before leaving is open at once in its story', async ({
+  test('the story of leaving the run shows the question, asked as a player asks it', async ({
     page,
   }) => {
     await page.goto(story('leaving-the-run'));

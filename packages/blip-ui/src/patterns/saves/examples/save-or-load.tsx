@@ -84,7 +84,8 @@ export function SaveOrLoad({
   onLeave = noop,
 }: SaveOrLoadProps) {
   const announce = useAnnounce();
-  // Fixed language and zone, so the example reads the same everywhere
+  // Fixed language and zone so the example reads the same everywhere; a
+  // real game omits both and writes for the player's own
   const { playTime, duration, savedAt } = useTimeReadout({
     locale: 'en-GB',
     timeZone: 'UTC',
@@ -108,7 +109,7 @@ export function SaveOrLoad({
   };
   /** What a slot holds, for the question before it is written over */
   const describe = (slot: Save) =>
-    `It holds ${slot.place}: ${slot.leader}, level ${slot.level}, ${playTime(slot.played)}. That game is lost.`;
+    `It holds ${slot.place}: ${slot.leader}, level ${slot.level}, played ${playTime(slot.played)}. That game is lost.`;
   const load = (index: number) => say(`Loaded slot ${index + 1}.`);
 
   return (

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { Confirm } from '../../../components/confirm/confirm';
 import { Controls } from '../../../components/controls/controls';
@@ -38,8 +38,6 @@ const noop = () => {};
 export interface PauseMenuProps {
   /** Opens paused: the screen under the pause menu is the camp */
   paused?: boolean;
-  /** Opens with the question before leaving up */
-  leaving?: boolean;
   /** The game stops its clock here, and its sounds */
   onPause?: () => void;
   /** And carries on from here */
@@ -58,19 +56,12 @@ export interface PauseMenuProps {
  */
 export function PauseMenu({
   paused = false,
-  leaving = false,
   onPause = noop,
   onResume = noop,
   onLeaveRun = noop,
 }: PauseMenuProps) {
   const [open, setOpen] = useState(paused);
   const [asking, setAsking] = useState(false);
-  // Asked once the pause is up, as it is when a player picks it, so the
-  // two dialogs name themselves in turn
-  useEffect(() => {
-    const timer = setTimeout(() => setAsking(leaving), 50);
-    return () => clearTimeout(timer);
-  }, [leaving]);
   const [keys, setKeys] = useState(false);
   const [options, setOptions] = useState({
     music: '7',
@@ -89,8 +80,8 @@ export function PauseMenu({
     onResume();
   };
   // Esc opens it; once it is open the dialog has the keys, and its Esc is Resume
-  // A task later: the dialog it opens must not hear this very Esc and close
-  useKeys({ Escape: () => setTimeout(pause) }, !open);
+  // Quiet: opening the pause is not going back
+  useKeys({ Escape: pause }, !open, true);
 
   return (
     <>

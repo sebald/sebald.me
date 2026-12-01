@@ -73,7 +73,7 @@ export function FightHud({
 }: FightHudProps) {
   return (
     <>
-      <div className="absolute inset-x-[calc(var(--px)*16)] top-[calc(var(--px)*12)] flex justify-center">
+      <div className="absolute inset-x-edge top-edge flex justify-center">
         <Window>
           <Title>Enemies</Title>
           <Content>
@@ -96,7 +96,7 @@ export function FightHud({
           </Content>
         </Window>
       </div>
-      <div className="absolute inset-x-[calc(var(--px)*16)] bottom-[calc(var(--px)*12)] grid grid-cols-3 gap-[calc(var(--px)*6)] tall:bottom-[calc(var(--bui-bar)+var(--px)*12)] tall:grid-cols-1">
+      <div className="absolute inset-x-edge bottom-edge grid grid-cols-3 gap-section tall:bottom-[calc(var(--bui-bar)+--theme(--spacing-edge))] tall:grid-cols-1">
         {party.map(member => {
           const down = member.hp <= 0;
           return (

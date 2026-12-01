@@ -67,8 +67,7 @@ line plus `useAnnounce`), no member card (a `Window`), no status icons (words).
 - Buy and Sell, Save and Load: tabs, not two screens. Shop keeps a `TabPanel` per tab (two
   different lists must size the window together); saves shares one panel (same slots).
 - Pause is a `Dialog` over the scene; the Controls dialog and the leave question nest in it
-  (siblings would each close the pause on Esc). Esc opens it a task later, so the dialog it
-  opens does not hear that same Esc.
+  (siblings would each close the pause on Esc). `Dialog` ignores the Esc that opened it (kit fix).
 - The HUD is hand-placed on the stage, the one exception to `Screen`, as the duel is.
 - The shop asks before a sale only for an item the shop does not stock (C-CONFIRM-102, open),
   not P-SHOP-104 as written.

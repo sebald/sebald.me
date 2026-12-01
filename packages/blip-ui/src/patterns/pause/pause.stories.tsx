@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { userEvent, within } from 'storybook/test';
 
 import { onAStage } from '../../../.storybook/stage';
 import { PauseMenu as PauseMenuExample } from './examples/pause-menu';
@@ -38,7 +39,15 @@ export const PauseMenu: Story = {
 export const LeavingTheRun: Story = {
   name: 'Leaving the run',
   tags: ['no-vrt-1x'],
-  render: () => <PauseMenuExample paused leaving />,
+  render: () => <PauseMenuExample paused />,
+  // As a player does it: Leave the run, picked
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      await within(canvasElement).findByRole('button', {
+        name: 'Leave the run',
+      }),
+    );
+  },
 };
 
 /** Not paused yet: the camp, and Esc or the Pause button to open it */
