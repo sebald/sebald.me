@@ -1,8 +1,8 @@
 ---
-status: doing # todo | doing | done
+status: done # todo | doing | done
 step: D+ # proposal from day-zero: accept, change or cut
 depends: [day-zero]
-pr:
+pr: 287
 ---
 
 # `time-readout`: Play time and a save's date, written the way a player reads them

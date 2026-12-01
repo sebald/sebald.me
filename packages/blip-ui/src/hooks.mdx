@@ -40,11 +40,11 @@ with.
 the text in its own `<time dateTime>`. For a slot that shows how long it
 was played and when it was saved:
 
-| Call           | Gives                                                                                                                                                        |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `playTime(s)`  | `3:25` for 205 s, `1:02:03` for 3723 s: `m:ss` below an hour, `h:mm:ss` from one. Negative or not a number is `0:00`                                         |
-| `duration(s)`  | `PT3M25S`, the machine value for the same seconds                                                                                                            |
-| `savedAt(iso)` | A short month and the time in the viewer's language ("2 Nov, 10:00"); a string that is no date, or an unknown locale or zone, gives the text as it was given |
+| Call           | Gives                                                                                                                                                                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `playTime(s)`  | `3:25` for 205 s, `1:02:03` for 3723 s: `m:ss` below an hour, `h:mm:ss` from one. Negative or not a number is `0:00`                                                                                                                        |
+| `duration(s)`  | `PT3M25S`, the machine value for the same seconds                                                                                                                                                                                           |
+| `savedAt(iso)` | A short month and the time in the viewer's language ("2 Nov, 10:00"); a string that is no date, a malformed locale tag or an unknown zone gives the text as it was given (a well-formed locale the browser lacks falls back to its default) |
 
 The ISO string is already the machine value of `savedAt`. Never show a
 player raw seconds or an ISO timestamp, and do not write helpers for either.
