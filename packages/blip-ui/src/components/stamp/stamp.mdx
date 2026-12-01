@@ -1,5 +1,6 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../../../.storybook/blocks';
 import * as StampStories from './stamp.stories';
 
 <Meta of={StampStories} />
@@ -42,10 +43,12 @@ to place it.
 
 ## Usage
 
-- **Do** position it from outside (absolute, or in a grid). It has no
-  position of its own.
-- **Do** keep words short: the stamp is `4 × letters + 3` pixels wide.
-- **Don't** use it as the only place a result is said. It is decorative.
+The stamp is `4 × letters + 3` pixels wide, so a long word covers the
+face it marks. Its font has twelve letters, and any other character is left
+blank. It repeats what the screen says in text, which is why it is
+`aria-hidden`.
+
+<Rules for="stamp" />
 
 ## Accessibility
 
