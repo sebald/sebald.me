@@ -4,13 +4,13 @@ rules:
     text: Feed remaining from one clock, so the wedge and the sound stay in step.
     markers: [review]
   - id: C-TIMER-2
-    text: Pause the Timer while the game is paused, with no blink, no sound and the wedge held.
+    text: Pause the Timer while the game is paused.
     markers: [review]
   - id: C-TIMER-3
     text: Use no Timer for long spans; a wedge shows a share, not minutes.
     markers: [review]
   - id: C-TIMER-4
-    text: Place a Timer from outside, in a corner; it has no position of its own.
+    text: Place a Timer from outside, in a corner.
     markers: [review]
   - id: A-TIMER-1
     text: Pass your own aria-label to name what a Timer times.
