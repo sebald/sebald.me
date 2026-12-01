@@ -1,0 +1,33 @@
+page: tabs
+rules:
+  - id: C-TABS-1
+    text: Give each Tab a value and the TabPanel of its page the same one.
+    severity: warning
+    check: tab-panel-value
+    fix: |
+      <Tabs defaultValue="pm">
+        <TabList aria-label="Pools">
+          <Tab value="pm">PM</Tab>
+        </TabList>
+        <TabPanel value="pm">…</TabPanel>
+      </Tabs>
+  - id: C-TABS-2
+    text: Give the tabs keys="arrows" on a screen where nothing else uses Left and Right (a list).
+    markers: [review]
+  - id: C-TABS-3
+    text: Give the tabs keys="shoulders" on a screen where the rows use Left and Right (a form of steppers, an options screen).
+    markers: [review]
+  - id: C-TABS-4
+    text: Use Tabs only for pages that can be visited in any order, never for the steps of a flow.
+    markers: [review]
+  - id: A-TABS-1
+    text: Name the TabList with aria-label.
+    severity: warning
+    check: tablist-label
+    fix: |
+      <TabList aria-label="Pools">
+        <Tab value="pm">PM</Tab>
+      </TabList>
+when-not:
+  - text: Tabs over one form whose rows change by kind are FormPages inside the Form, so its buttons stay in one place.
+    use: form-pages

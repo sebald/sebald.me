@@ -1,5 +1,6 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../../../.storybook/blocks';
 import * as IconButtonStories from './icon-button.stories';
 
 <Meta of={IconButtonStories} />
@@ -42,13 +43,13 @@ a label for each (`label`, `pressedLabel`).
 
 ## Usage
 
-- **Do** write the `aria-label` as what the button does, with its key:
-  _Sound (M)_.
-- **Do** keep the label the same in both states of a toggle. The icon shows
-  the state, `aria-pressed` tells assistive technology.
-- **Don't** use one for a screen's main action. That is a Button.
-- **Don't** start sound from it unless the game's engine does so on the tap
-  (a tap is the gesture browsers need).
+A screen reader says only the `aria-label`, so the key in it is how a
+player who can't see the icon finds the one that works. The icon shows a
+toggle's state and `aria-pressed` tells assistive technology, so a label
+that changed with it would say the state twice. A tap is the gesture
+browsers need before they allow audio.
+
+<Rules for="icon-button" />
 
 ## Input
 
