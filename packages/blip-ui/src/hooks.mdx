@@ -1,5 +1,7 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../.storybook/blocks';
+
 <Meta title="Hooks" />
 
 # Hooks
@@ -9,13 +11,13 @@ screen reader hears. Each one is a shared helper, not a component.
 
 ## Input
 
-| Hook                               | Does                                                                                                                                                                                                          |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `useKeys(handlers, active, quiet)` | Key handlers by `event.key`, while mounted. Escape sounds like going back unless `quiet`                                                                                                                      |
-| `useAnyKey(onPress, active)`       | Any key or a tap: press start, tap to continue, leave the demo. A tap counts on its click; the press that opened the screen does not count                                                                    |
-| `useIdle(ms, onIdle, active)`      | `onIdle` once nothing was pressed or touched for `ms`: the attract mode                                                                                                                                       |
-| `useInputKind()`                   | `keys` or `touch`, by the last input, so a legend names the right thing                                                                                                                                       |
-| `useOnTop()`, `useKeyLayer(open)`  | The layers keys go to. A part that listens checks `useOnTop()` when a key comes in; a `Dialog` opens a layer for its parts, so the screen under it hears nothing. Only for a part of your own that is a layer |
+| Hook                               | Does                                                                                                                                       |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `useKeys(handlers, active, quiet)` | Key handlers by `event.key`, while mounted. Escape sounds like going back unless `quiet`                                                   |
+| `useAnyKey(onPress, active)`       | Any key or a tap: press start, tap to continue, leave the demo. A tap counts on its click; the press that opened the screen does not count |
+| `useIdle(ms, onIdle, active)`      | `onIdle` once nothing was pressed or touched for `ms`: the attract mode                                                                    |
+| `useInputKind()`                   | `keys` or `touch`, by the last input, so a legend names the right thing                                                                    |
+| `useOnTop()`, `useKeyLayer(open)`  | The layers keys go to. A `Dialog` opens a layer for its parts, so the screen under it hears nothing                                        |
 
 The kit's listeners run in the capture phase, so a dialog's popup can't
 stop a key on its way, and they leave alone the keys a focused element
@@ -32,3 +34,7 @@ with.
 | `useFeedback()`           | Play a UI sound by what happened (`move`, `confirm`, `back`…); the game decides what plays                            |
 | `useAnnounce()`           | Say something to a screen reader, politely: a line, a description, a result. Every stage holds one live region for it |
 | `useFullscreen()`         | Whether the game is fullscreen; `toggleFullscreen()` and `canFullscreen()` go with it                                 |
+
+## Rules
+
+<Rules for="hooks" />
