@@ -7,7 +7,7 @@ rules:
     text: Leave room for the tail past the bubble's edge.
     markers: [review]
   - id: C-SPEECH-BUBBLE-3
-    text: Put no controls inside a SpeechBubble; it is a line of speech.
+    text: Put no controls inside a SpeechBubble.
     severity: warning
     check: speech-bubble-controls
     fix: |
