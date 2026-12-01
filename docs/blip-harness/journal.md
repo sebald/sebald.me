@@ -205,6 +205,10 @@ time. From here on:
   pushed tree, picks the suites from the changed paths and stops when the branch moves.
 - Known gap: a site change that moves the game's pixels does not select the game suite in
   `vrt:update:ci`; the "Game" workflow's own path filter has the same gap.
+- The bot's baseline commit no longer runs CI a second time: a `gate` job in the three
+  screenshot workflows skips the suites when the head commit is the bot's `test: update VRT
+  baselines` touching only `__screenshots__`, which the update workflow has just verified. A gate
+  that errors runs the suites, never skips them.
 
 ## Numbers so far
 

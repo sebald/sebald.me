@@ -9,7 +9,45 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The update workflow's own commit (only baselines, by the bot) skips the
+  # run: it already ran the suites against those baselines before pushing
+  # them (visual-update.yml, "Verify the baselines"). A job skipped by its
+  # `if` counts as passed for a required check
+  gate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          skip=false
+          if [ -n "$SHA" ]; then
+            # An API error runs the suites: never skip on a guess. The API lists
+            # at most 300 files; the bot commits only screenshot folders anyway
+            commit=$(gh api "repos/$REPO/commits/$SHA" 2>/dev/null) || commit="{}"
+            author=$(jq -r '.commit.author.name' <<<"$commit")
+            subject=$(jq -r '.commit.message // "" | split("\n")[0]' <<<"$commit")
+            others=$(jq '[.files // [] | .[].filename | select(contains("/__screenshots__/") | not)] | length' <<<"$commit")
+            files=$(jq '.files // [] | length' <<<"$commit")
+            if [ "$author" = "github-actions[bot]" ] &&
+              [ "$subject" = "test: update VRT baselines" ] &&
+              [ "$files" -gt 0 ] && [ "$others" -eq 0 ]; then
+              skip=true
+            fi
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+          echo "Skip: $skip"
+
   visual:
+    needs: gate
+    # Not only when the gate succeeded: a failed gate must not skip the suites
+    if: ${{ !cancelled() && needs.gate.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     # Must match the @playwright/test version in package.json
     container:
