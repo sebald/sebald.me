@@ -1,0 +1,35 @@
+page: setting
+rules:
+  - id: C-SETTING-1
+    text: Use a Setting only through PickerSetting in a Picker or Stepper in a form; never alone, it has no keys or click of its own.
+    severity: warning
+    check: setting-not-alone
+    fix: |
+      <Picker>
+        <PickerSetting id="mode" value="Normal" values={['Easy', 'Normal', 'Hard']} onStep={step}>
+          Mode
+        </PickerSetting>
+      </Picker>
+  - id: C-SETTING-2
+    text: Give a PickerSetting and a Stepper their values (['Off', 'On']), so the value's box fits the longest.
+    severity: warning
+    check: setting-values
+    fix: |
+      <PickerSetting id="sound" value="On" values={['Off', 'On']} onStep={step}>
+        Sound
+      </PickerSetting>
+  - id: C-SETTING-3
+    text: Show a setting of two values (On and Off) as a Setting too, in a menu and in a form.
+    markers: [review]
+  - id: C-SETTING-4
+    text: Leave first and last unset on a choice, so left from the first value goes to the last.
+    markers: [review]
+  - id: C-SETTING-5
+    text: Set first and last on a range (a volume, a brightness), so it stops at its ends and the arrow there dims.
+    markers: [review]
+  - id: A-SETTING-1
+    text: Name the setting and its value in the row's label.
+    markers: [review]
+when-not:
+  - text: A number the player only reads is a Readout, not a Setting.
+    use: readout
