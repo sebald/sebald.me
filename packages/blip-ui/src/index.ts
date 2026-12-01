@@ -193,6 +193,13 @@ export {
 export { Tag, type TagProps } from './components/tag/tag';
 export { Form, type FormProps } from './components/form/form';
 export {
+  FormPage,
+  FormPages,
+  type FormPageProps,
+  type FormPagesProps,
+} from './components/form-pages/form-pages';
+export { focusPart } from './utils/stops';
+export {
   Field,
   FieldDescription,
   FieldError,

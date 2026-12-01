@@ -42,6 +42,12 @@ Which control a menu or a form uses, and the keys on every screen: [Menus and fo
 </Window>
 ```
 
+A screen that hands the keys to a form itself (a menu of kinds beside the
+settings of one) gives the `Form` a `ref` and calls `focusPart` with it:
+the focus goes to its first row that takes it, on the open page of its
+`FormPages`, not the row last left. `focusPart` with a `Picker`'s `ref` takes it to the menu's cursor
+row.
+
 ## Anatomy
 
 1. **Rows**: each `Field` (a `TextField` is one), and each `Actions`, its

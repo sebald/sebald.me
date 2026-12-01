@@ -49,7 +49,9 @@ test('each part is read as a word of its own', async ({ page }) => {
     menu.getByRole('button', { name: 'Lantern New 12g' }),
   ).toBeVisible();
   // Out of reach is not off: its price is red, the row is not dimmed
-  await expect(menu.getByRole('button', { name: 'Rope 45g' })).toBeEnabled();
+  await expect(
+    menu.getByRole('button', { name: 'Rope 45g short' }),
+  ).toBeEnabled();
   await expect(
     menu.getByRole('button', { name: 'Tent 55g Sold out' }),
   ).toBeDisabled();

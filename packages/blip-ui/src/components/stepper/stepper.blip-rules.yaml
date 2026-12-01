@@ -11,6 +11,11 @@ rules:
   - id: C-STEPPER-3
     text: Order more values the way Right steps through them, from least to most where they have an order.
     markers: [review]
+  - id: C-STEPPER-4
+    text: Give a Stepper whose values are a range, low to high (a volume, a brightness), `range`, so it stops at its ends; a choice goes round, and never two Buttons around a Setting for a range.
+    markers: [review]
+    fix: |
+      <Stepper name="music" range values={['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10']}>Music</Stepper>
   - id: A-STEPPER-1
     text: Keep the label the same whatever the value; the value is said in words, never by colour alone.
     markers: [review]
