@@ -1,8 +1,9 @@
 'use client';
 
-import type { ButtonHTMLAttributes } from 'react';
+import { type ButtonHTMLAttributes, useContext } from 'react';
 
 import { CORNERS, rounded } from '../../foundations/corners';
+import { PartsContext } from '../parts/parts';
 import { button } from './button.styles';
 
 /** The ink's and the key's stepped corners: the same for every button */
@@ -22,35 +23,58 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
    * @default 'default'
    */
   size?: 'default' | 'small';
+  /**
+   * `key` is the boxed key; `word` its word alone, with the cursor. Left
+   * out it is `key`, and `word` inside a window, which tells it; set it
+   * only to override that
+   * @default 'key'
+   */
+  look?: 'key' | 'word';
 }
 
 /**
- * A pixel button, for the actions a screen offers outside its menus: a
- * key with stepped corners like the windows', `primary` for the main
- * action, `secondary` beside it and `destructive` for what can't be undone.
- * Focused, the menus' cursor points at it from the left.
- * Sized in the stage's pixel (`--px`), never finer than 3 CSS pixels.
+ * A button, for the actions a screen offers outside its menus. By default
+ * a key with stepped corners like the windows'; among a window's choices
+ * (its `Actions`, a form's buttons) it is the word alone, as a menu row
+ * is, which the window tells it (`PartsContext`); `look` overrides.
+ * `primary` for the main action, `secondary` beside it and `destructive`
+ * for what can't be undone. Focused, the menus' cursor points at it from
+ * the left. Sized in the stage's pixel (`--px`), never finer than 3 CSS
+ * pixels.
  */
 export const Button = ({
   variant,
   size,
+  look,
   className,
   children,
   ...props
-}: ButtonProps) => (
-  <button
-    type="button"
-    data-slot="button"
-    className={button.root({ variant, size, className })}
-    {...props}
-  >
-    {/* The focus cursor, left of the button; the ink and the key in spans
-        below it, so the button itself is not clipped and the cursor shows */}
-    <span aria-hidden data-slot="cursor" className={button.cursor()} />
-    <span className={button.ink()} style={INK}>
-      <span data-cursor-target className={button.face()} style={FACE}>
-        {children}
-      </span>
-    </span>
-  </button>
-);
+}: ButtonProps) => {
+  const inWindow = useContext(PartsContext)?.choices;
+  const shown = look ?? (inWindow ? 'word' : 'key');
+  return (
+    <button
+      type="button"
+      data-slot="button"
+      className={button.root({ variant, size, look: shown, className })}
+      {...props}
+    >
+      {/* The focus cursor, left of the button; the ink and the key in spans
+          below it, so the button itself is not clipped and the cursor shows */}
+      <span
+        aria-hidden
+        data-slot="cursor"
+        className={button.cursor({ look: shown })}
+      />
+      {shown === 'word' ? (
+        <span data-cursor-target>{children}</span>
+      ) : (
+        <span className={button.ink()} style={INK}>
+          <span data-cursor-target className={button.face()} style={FACE}>
+            {children}
+          </span>
+        </span>
+      )}
+    </button>
+  );
+};

@@ -223,6 +223,8 @@ const FOCUS_ALLOWED: Record<string, string> = {
   'stepper/stepper.styles.ts group-focus-visible/stepper:opacity-100': 'arrows',
   // A button's cursor, left of it, shows: the menus' mark, on every variant
   'button/button.styles.ts group-focus-visible:opacity-100': 'cursor',
+  // A button's word turns `--b-lit` (white, the danger word keeps its colour) with the focus, as with hover: its second cue, beside the cursor
+  'button/button.styles.ts focus-visible:text-(--b-lit)': 'word',
   // An icon button's cursor shows, as a button's
   'icon-button/icon-button.styles.ts group-focus-visible:opacity-100': 'cursor',
   // A picker row's cursor shows, in the primary colour

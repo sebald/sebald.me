@@ -24,6 +24,17 @@
         "default": "default",
         "required": false,
         "description": "`default` is a thumb's height (44 CSS pixels); `small` only where a pointer aims"
+      },
+      {
+        "name": "look",
+        "type": "'key' | 'word'",
+        "values": [
+          "key",
+          "word"
+        ],
+        "default": "key",
+        "required": false,
+        "description": "`key` is the boxed key; `word` its word alone, with the cursor. Left out it is `key`, and `word` inside a window, which tells it; set it only to override that"
       }
     ]
   },
