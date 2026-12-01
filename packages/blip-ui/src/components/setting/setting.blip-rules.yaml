@@ -19,7 +19,7 @@ rules:
         Sound
       </PickerSetting>
   - id: C-SETTING-3
-    text: Show a setting of two values (On and Off) as a PickerSetting too, never a switch of your own.
+    text: Show a setting of two values (On and Off) as a PickerSetting too.
     markers: [review]
   - id: C-SETTING-4
     text: Leave first and last unset on a choice, so left from the first value goes to the last.
@@ -40,10 +40,13 @@ rules:
     fix: |
       <Stepper name="sound" values={['Off', 'On']}>Sound</Stepper>
   - id: C-SETTING-8
-    text: Show a setting of two values (On and Off) as a Stepper too, never a switch of your own.
+    text: Show a setting of two values (On and Off) as a Stepper too.
     markers: [review]
   - id: A-SETTING-1
     text: Name the setting and its value in the row's label.
+    markers: [review]
+  - id: C-SETTING-9
+    text: Draw a setting with Setting through PickerSetting or Stepper, never a switch of your own, whatever its values.
     markers: [review]
 when-not:
   - text: A number the player only reads is a Readout, not a Setting.

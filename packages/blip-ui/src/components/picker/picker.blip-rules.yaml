@@ -20,7 +20,6 @@ rules:
   - id: A-PICKER-1
     text: Give every Picker a name a screen reader says, its window's Title or its label.
     markers: [review]
-    source: https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html
   - id: C-PICKER-4
     text: Make a menu's Back its last PickerItem, variant="back"; never a Button beside the Picker.
     severity: warning
@@ -46,7 +45,7 @@ rules:
         <PickerItemDetail>Heals a little</PickerItemDetail>
       </PickerItem>
   - id: C-PICKER-7
-    text: Give a Picker whose rows have more than one value its `columns`, the name's column first and one name per PickerItemValue in the order the rows write them; never a grid, fixed widths or spaces of your own to line values up, and never a header row written as an item.
+    text: Give a Picker whose rows have more than one value its `columns`, the name's column first and one name per PickerItemValue in the order the rows write them.
     markers: [review]
     fix: |
       <Picker columns={['Item', 'Price', 'Owned']}>
@@ -57,21 +56,21 @@ rules:
         </PickerItem>
       </Picker>
   - id: C-PICKER-8
-    text: Give a Picker that scrolls, whose count the player needs or that the game narrows, `position` for the cursor's place (`3 of 12`), which also keeps its size; never a Readout or text of your own that counts the rows.
+    text: Give a Picker that scrolls, whose count the player needs or that the game narrows, `position` for the cursor's place (`3 of 12`).
     markers: [review]
     fix: |
       <Picker label="Colleagues" position>
         <PickerItem id="ada" onSelect={pick}>Ada</PickerItem>
       </Picker>
   - id: C-PICKER-9
-    text: Put the rows that act on a long list (a Search, Back) in a PickerGroup with `pinned` (`top` or `bottom`, written last); never pin a group of entries, and never rely on where a group sits to pin it.
+    text: Put the rows that act on a long list (a Search, Back) in a PickerGroup with `pinned` (`top` or `bottom`, written last).
     markers: [review]
     fix: |
       <PickerGroup pinned="bottom">
         <PickerItem id="back" variant="back" onSelect={back}>Back</PickerItem>
       </PickerGroup>
   - id: C-PICKER-10
-    text: Show what a row's window takes as typed text (a name searched) as a PickerItemField after the row's name, with a `placeholder` for empty; never as a PickerItemDetail, and never a TextField in the menu.
+    text: Show what a row's window takes as typed text (a name searched) as a PickerItemField after the row's name, never as a PickerItemDetail.
     markers: [review]
     fix: |
       <PickerItem id="search" onSelect={() => setAsking(true)}>
@@ -120,6 +119,28 @@ rules:
       </PickerItem>
   - id: C-PICKER-19
     text: Give the price of an item that takes a `refusal` a PickerItemValue with variant="short".
+    markers: [review]
+  - id: A-PICKER-2
+    text: Give a Picker a name made of the same words the player sees.
+    markers: [review]
+    source: https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html
+  - id: C-PICKER-20
+    text: Line a Picker's values up with `columns`, never a grid, fixed widths or spaces of your own.
+    markers: [review]
+  - id: C-PICKER-21
+    text: Name the columns with `columns`, never a header row written as an item.
+    markers: [review]
+  - id: C-PICKER-22
+    text: Count a Picker's rows with `position`, never a Readout or text of your own.
+    markers: [review]
+  - id: C-PICKER-23
+    text: Pin only the rows that act on the list, never a group of entries; where a group sits does not pin it.
+    markers: [review]
+  - id: C-PICKER-24
+    text: Give a PickerItemField a `placeholder` for when it is empty.
+    markers: [review]
+  - id: C-PICKER-25
+    text: Open a PickerWindow with a TextField when a row's text is typed, never put a TextField in the menu.
     markers: [review]
 when-not:
   - text: Values the player fills in or sets on one screen, saved together, are fields in a Form, not a Picker.

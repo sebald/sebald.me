@@ -16,9 +16,6 @@ rules:
   - id: C-BUTTON-3
     text: Give a screen one primary Button, never two side by side.
     markers: [review]
-  - id: C-BUTTON-5
-    text: On a screen of Buttons (a title screen), make the way back a secondary Button beside the primary; in a menu it is a PickerItem, and in a form window C-BUTTON-1.
-    markers: [review]
   - id: C-BUTTON-4
     text: Put a Button of a window or dialog in an Actions, the window's own or, in a form, the Form's inside the Content.
     severity: warning
@@ -35,6 +32,9 @@ rules:
           </Form>
         </Content>
       </Window>
+  - id: C-BUTTON-5
+    text: On a screen of Buttons (a title screen), make the way back a secondary Button beside the primary.
+    markers: [review]
   - id: T-BUTTON-1
     text: Start a Button's label with a verb, or name what starts (Start, Retry, Play fullscreen).
     markers: [review]
