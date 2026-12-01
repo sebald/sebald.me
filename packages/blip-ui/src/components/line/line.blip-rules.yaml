@@ -1,0 +1,12 @@
+page: line
+rules:
+  - id: C-LINE-1
+    text: Use the same variant for the same speaker throughout.
+    markers: [review]
+  - id: C-LINE-2
+    text: Mark the line being answered past, so the live one stands out.
+    markers: [review]
+  - id: A-LINE-1
+    text: Name a speaker in words, never by the mark's colour alone.
+    markers: [review]
+    source: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html

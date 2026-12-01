@@ -1,0 +1,20 @@
+page: typewriter
+rules:
+  - id: C-TYPEWRITER-1
+    text: Count typed from the same clock that decides when the line is done.
+    markers: [review]
+  - id: C-TYPEWRITER-2
+    text: Let a press or a tap skip the typing by passing the whole line.
+    markers: [review]
+  - id: C-TYPEWRITER-3
+    text: Pass the whole line under reduced motion.
+    markers: [review]
+  - id: C-TYPEWRITER-4
+    text: Use no Typewriter for menus or for text the player has to act on; show them at once.
+    markers: [review]
+  - id: C-TYPEWRITER-5
+    text: Turn sound on for one copy of a line only, when the line is also rendered unseen to measure it.
+    markers: [review]
+  - id: A-TYPEWRITER-1
+    text: Say the whole line through useAnnounce() when it should be heard at once.
+    markers: [review]

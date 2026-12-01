@@ -1,0 +1,88 @@
+page: introduction
+rules:
+  - id: F-LENGTH-1
+    text: Write every length in stage pixels (--px or --bui-px), never in CSS pixels, except a touch part sized for a thumb.
+    severity: warning
+    check: length-in-stage-pixels
+    fix: |
+      <div className="p-window" style={{ width: 'calc(var(--bui-px) * 40)' }} />
+  - id: F-LENGTH-2
+    text: Count a length as a whole number of stage pixels.
+    severity: warning
+    check: whole-stage-pixels
+    fix: |
+      <div style={{ width: 'calc(var(--bui-px) * 4)' }} />
+  - id: F-LENGTH-3
+    text: Count spacing, controls and readouts in --bui-px, not in --px, so a phone's tall stage does not thin them to nothing.
+    severity: warning
+    check: length-unit-role
+    fix: |
+      // wrong: <div className="p-window" style={{ width: 'calc(var(--px) * 40)' }} />
+      <div className="p-window" style={{ width: 'calc(var(--bui-px) * 40)' }} />
+  - id: F-GRID-1
+    text: Draw shapes on the pixel grid, with no clip-path polygon the browser would blend.
+    severity: warning
+    check: no-slanted-clip
+    fix: |
+      <div className="bg-bui-primary" />
+  - id: F-TEXT-1
+    text: Size text at 0.75em, 0.85em, 1em or 2em.
+    severity: warning
+    check: text-size-scale
+    fix: |
+      <Text size="small">A note under the field</Text>
+  - id: F-DISABLED-1
+    text: Show what cannot be used right now as bui-disabled, never an opacity of your own.
+    severity: warning
+    check: disabled-not-opacity
+    fix: |
+      <div className="bui-disabled" />
+  - id: F-LAYER-1
+    text: Stack what sits over a screen by --bui-layer-note, --bui-layer-controls and --bui-layer-dialog, never by a z-index of your own.
+    severity: warning
+    check: layer-tokens
+    fix: |
+      <div className="z-(--bui-layer-controls)" />
+  - id: F-MOTION-1
+    text: Move game art by stepped keyframes (steps()), never a gliding animation.
+    severity: warning
+    check: gliding-art
+    fix: |
+      --animate-bui-blink: bui-blink 1s steps(2, jump-none) infinite;
+    source: https://developer.mozilla.org/en-US/docs/Web/CSS/easing-function#steps
+  - id: F-MOTION-2
+    text: Name the properties of a UI element's transition, never transition or transition-all.
+    severity: warning
+    check: transition-properties
+    fix: |
+      <div className="transition-opacity duration-150 ease-bui-out" />
+    source: https://developer.mozilla.org/en-US/docs/Web/CSS/transition-property
+  - id: F-MOTION-3
+    text: Put a UI element's transition on ease-bui-out or ease-bui-in-out.
+    severity: warning
+    check: transition-curve
+    fix: |
+      <div className="transition-opacity duration-150 ease-bui-out" />
+    source: https://developer.mozilla.org/en-US/docs/Web/CSS/easing-function
+  - id: F-MOTION-4
+    text: Keep a UI element's transition at 300 ms or under.
+    severity: warning
+    check: transition-duration
+    fix: |
+      <div className="transition-opacity duration-150 ease-bui-out" />
+    source: https://www.nngroup.com/articles/animation-duration/
+  - id: F-MOTION-5
+    text: Stop what moves in pixels under reduced motion.
+    severity: warning
+    check: motion-reduce-guard
+    fix: |
+      <div className="animate-bui-blink motion-reduce:animate-none" />
+    source: https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html
+  - id: A-INTRODUCTION-1
+    text: Make every action playable by keys, by touch and by the pointer, each on its own.
+    markers: [review]
+    source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/112
+  - id: A-INTRODUCTION-2
+    text: Size a touch target at 44 CSS pixels at least.
+    markers: [review]
+    source: https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html

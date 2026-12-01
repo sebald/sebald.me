@@ -29,7 +29,20 @@ What makes a window a menu or a form, and the keys: [Menus and forms](?path=/doc
 5. **Legend**, optional, the control hints along the bottom edge: a
    `Legend` as the window's last child
 
-## A menu or a form
+## Usage
+
+Text over a scene is only readable on a ground, so a window holds all of it.
+It is as wide as its longest row (its legend too), so a value sits by its
+name; held upright, a `Screen` or a `Dialog` widens it to the stage, for a
+thumb. A menu, a form or a list belongs in a `Screen` or a `Dialog`, which
+size the window; a panel the game positions by hand has only the game's own
+layout to size it. A window fits its screen by itself: in a `Screen` it is
+never taller than the stage, its list gives up the room and scrolls and the
+rest keeps its size (`Screen`, a list longer than the stage). The padding is what keeps
+a stepped corner from cutting what is inside, and a window is the frame
+around one thing, so a second one in it has nothing to frame.
+
+### A menu or a form
 
 A window holds one kind of thing the player does, so its keys mean one
 thing, and its title says what that is. A list beside fields gets a
@@ -38,32 +51,12 @@ building.
 
 <Canvas of={WindowStories.AMenu} />
 
-## A window, tabs or form pages
+### A window, tabs or form pages
 
 A window is the frame around one thing. Pages of different things turned
 by tabs are `Tabs`; rows of one form that change with a kind, the window
 and its buttons staying put, are `FormPages` inside its `Form`. Which to use
 when, with examples: [Form pages](?path=/docs/components-form-pages--docs#window-tabs-or-form-pages).
-
-## Usage
-
-- **Do** put all text that the player reads on the stage in a window, so it
-  stays readable over any scene.
-- **Do** give a window that takes input a legend that names the keys.
-- **Do** use Tabs for a window with pages, not a Window with tabs put on
-  it.
-- **Don't** nest windows. A description box sits beside its window, not in it.
-- **Don't** give a window in a `Screen` or a `Dialog` a width of your
-  own: it is as wide as its longest row (its legend too), so a value sits
-  by its name, and held upright they widen it to the stage, for a thumb.
-  A menu, a form or a list belongs in one of them. Only a panel the game
-  places on the stage by hand, a duel's window or a HUD, is sized by the
-  game's own layout, as it is positioned.
-- **A window fits its screen by itself.** In a `Screen` it is never
-  taller than the stage: its list gives up the room and scrolls, the rest
-  keeps its size (`Screen`, a list longer than the stage).
-- **Don't** clip what's inside: the content is never cut at a corner, so
-  keep it inside the padding.
 
 <Rules for="window" />
 

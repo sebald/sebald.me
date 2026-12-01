@@ -1,8 +1,8 @@
 ---
-status: todo # todo | doing | done
+status: done # todo | doing | done
 step: G
 depends: [rule-format]
-pr:
+pr: 288
 ---
 
 # `rule-extraction-display`: Extract the consumer rules of the display pages and the foundations
@@ -33,3 +33,6 @@ lengths in stage pixels, the spacing and text scales, motion, layers) as kind `F
 ## Notes
 
 Filled in while the task is worked on: what changed, decisions, numbers.
+
+**Rules left as `[review]` with no check.** F-SPACING-4 (ask for a new role when none fits): it is about what the
+author does when nothing fits, so no class string or inline style can show it.

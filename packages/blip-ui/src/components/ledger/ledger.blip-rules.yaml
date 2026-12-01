@@ -1,0 +1,11 @@
+page: ledger
+rules:
+  - id: C-LEDGER-1
+    text: Put numbers in the values of a Ledger, where tabular figures keep them aligned.
+    markers: [review]
+  - id: C-LEDGER-2
+    text: Use no Ledger for data with several columns.
+    markers: [review]
+  - id: T-LEDGER-1
+    text: Keep each label to one short line.
+    markers: [review]

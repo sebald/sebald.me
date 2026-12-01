@@ -221,31 +221,30 @@ focused has them. Each is named by its own window's title.
 
 ## Usage
 
-- **The title names the menu**, as on the SNES, where a list had no
-  label of its own: the name the player reads is the one a screen reader
-  says, so the two can't drift apart. A `label` given wins over the
-  title, for a menu straight on the stage or a window whose title says
-  something else (`Gold: 120` over a shop).
-- **Back is an item like the others**, so the cursor reaches it; a
-  `PickerGroup` gives it room in a longer list (`Button`, Back, shows it
-  beside a form's).
-- **Do** put a picker in a Window, with a Legend that names the keys.
-- **Do** keep a disabled item in the list and say why in its note.
-- **Do** tell what is off from what is out of reach. `disabled` dims what
-  is not on offer (locked, sold out). What the player could have with
-  more gold reads as any row, its price `short` (red), with a `refusal`:
-  picked, it bumps and the note says why in red, where the eye already
-  is, until the cursor moves. No window to close, no extra press, as
-  shops in games refuse a sale. The red is a glance down the list; the
-  words are the note's, on the cursor's row, and a screen reader hears
-  the price as `45g short`.
-- **Don't** hide what is not available. Nothing in a menu is hidden.
-- **Don't** switch a picker off for a `Dialog` (or a `Confirm`) over it.
-  A dialog is a layer of its own: the menu under it hears no keys until
-  it closes, without turning its `active` off.
-- **Do** leave several pickers on one layer as they are: they share the
-  keys by themselves (see Input). The list itself is what a click or the
-  pointer hands the keys over by, not the Window around it.
+The title names the menu, as on the SNES, where a list had no label of its
+own: the name the player reads is the one a screen reader says, so the two
+can't drift apart. A `label` wins over the title where nothing names the
+menu (straight on the stage) or the title says something else (`Gold: 120`
+over a shop).
+
+**Back is an item like the others**, so the cursor reaches it; a
+`PickerGroup` gives it room in a longer list (`Button`, Back, shows it
+beside a form's).
+
+What is off differs from what is out of reach. `disabled` dims what is not
+on offer (locked, sold out). What the player could have with more gold
+reads as any row, its price `short` (red), with a `refusal`: picked, it
+bumps and the note says why in red, where the eye already is, until the
+cursor moves. No window to close, no extra press, as shops in games refuse a
+sale. The red is a glance down the list; the words are the note's, on the
+cursor's row, and a screen reader hears the price as `45g short`.
+
+A disabled item stays in the list with its note: nothing in a menu is
+hidden, so the player learns what exists and what unlocks it. A dialog is a
+layer of its own, so the menu under it hears no keys until it closes,
+without turning its `active` off; several pickers on one layer share the
+keys by themselves (see Input). The list itself is what a click or the
+pointer hands the keys over by, not the Window around it.
 
 <Rules for="picker" />
 
