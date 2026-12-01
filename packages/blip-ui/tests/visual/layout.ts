@@ -12,7 +12,8 @@ import type { Page } from '@playwright/test';
  * window past the stage's edge), and text (a stage too small for its
  * words). `rootSelector` is the box measured against: the story by
  * default, a game's stage for the eval's rendered layer; `limit` the number
- * of faults it stops at.
+ * of faults it stops at (one more when one element is both cut and
+ * outside). Clipping is taken on both axes, as `overflow` mostly is.
  */
 export const escapes = (
   page: Page,
@@ -24,8 +25,38 @@ export const escapes = (
       const root = document.querySelector(selector);
       if (!root) return [];
       const box = root.getBoundingClientRect();
+      // How far `inner` reaches past `outer` on its farthest side
+      const overhang = (inner: DOMRect, outer: DOMRect) =>
+        Math.max(
+          outer.left - inner.left,
+          outer.top - inner.top,
+          inner.right - outer.right,
+          inner.bottom - outer.bottom,
+        );
+      const label = (el: Element, length: number) =>
+        `${el.tagName.toLowerCase()}.${String(el.getAttribute('class') ?? '').slice(0, length)}`;
+      // The box that cuts `rect` off, from `from` up: one that hides what
+      // overflows it (a stage, a window), not one that scrolls (a list,
+      // whose rail shows there is more; its overflow is `auto` both ways,
+      // so it stops the walk before the stage above it could count)
+      const cutBy = (rect: DOMRect, from: Element | null) => {
+        for (let up = from; up && up !== root; up = up.parentElement) {
+          const { overflowX, overflowY } = getComputedStyle(up);
+          if ([overflowX, overflowY].some(o => o === 'auto' || o === 'scroll'))
+            return;
+          if (![overflowX, overflowY].some(o => o === 'hidden' || o === 'clip'))
+            continue;
+          const clip = up.getBoundingClientRect();
+          // Hidden on purpose, for assistive technology only (`sr-only`)
+          if (clip.width <= 1 || clip.height <= 1) return;
+          const by = overhang(rect, clip);
+          // Sub-pixel rounding at fractional scales is not a fault
+          if (by > 1) return `cut by ${label(up, 40)} by ${Math.round(by)}px`;
+        }
+      };
       const found: string[] = [];
-      const cut: Element[] = [];
+      // The last part reported as cut: its rows are not reported again
+      let cut: Element | undefined;
       for (const el of root.querySelectorAll('*')) {
         const rect = el.getBoundingClientRect();
         if (!rect.width || !rect.height) continue;
@@ -33,65 +64,38 @@ export const escapes = (
         // A modal dialog's backdrop from Base UI: fixed over the whole
         // viewport to catch a tap outside, and it draws nothing
         if (el.matches('[data-base-ui-inert]')) continue;
+        // A part of the kit cut off inside the story never shows: a window
+        // past the stage's edge. The outermost part only
+        if (el.hasAttribute('data-slot') && !cut?.contains(el)) {
+          const fault = cutBy(rect, el.parentElement);
+          if (fault) {
+            cut = el;
+            found.push(`${el.getAttribute('data-slot')} ${fault}`);
+          }
+        }
+        // What shows of it, clipped by every ancestor that clips
         let { left, top, right, bottom } = rect;
-        // A part of the kit cut off by a box that hides what overflows it (a
-        // stage, a window), not one that scrolls (a list, whose rail shows
-        // there is more): the cut part never shows, inside the story or not.
-        // The outermost part only, not every row of a cut window
-        let scrolled = false;
         for (
           let up = el.parentElement;
           up && up !== root;
           up = up.parentElement
         ) {
-          const { overflow, overflowX, overflowY } = getComputedStyle(up);
-          if (overflow === 'visible') continue;
+          if (getComputedStyle(up).overflow === 'visible') continue;
           const clip = up.getBoundingClientRect();
-          if ([overflowX, overflowY].some(o => o === 'auto' || o === 'scroll'))
-            scrolled = true;
-          // Hidden on purpose, for assistive technology only (`sr-only`)
-          else if (
-            !scrolled &&
-            el.hasAttribute('data-slot') &&
-            clip.width > 1 &&
-            clip.height > 1 &&
-            !cut.some(part => part.contains(el))
-          ) {
-            const by = Math.max(
-              clip.left - rect.left,
-              clip.top - rect.top,
-              rect.right - clip.right,
-              rect.bottom - clip.bottom,
-            );
-            if (by > 1) {
-              cut.push(el);
-              found.push(
-                `${el.getAttribute('data-slot')} cut by ${up.tagName.toLowerCase()}.${String(up.getAttribute('class') ?? '').slice(0, 40)} by ${Math.round(by)}px`,
-              );
-            }
-          }
           left = Math.max(left, clip.left);
           top = Math.max(top, clip.top);
           right = Math.min(right, clip.right);
           bottom = Math.min(bottom, clip.bottom);
         }
         if (right <= left || bottom <= top) continue;
-        const by = Math.max(
-          box.left - left,
-          box.top - top,
-          right - box.right,
-          bottom - box.bottom,
+        const by = overhang(
+          new DOMRect(left, top, right - left, bottom - top),
+          box,
         );
-        // Sub-pixel rounding at fractional scales is not a fault
-        if (by > 1) {
-          const name = `${el.tagName.toLowerCase()}.${String(el.getAttribute('class') ?? '').slice(0, 60)}`;
-          found.push(`${name} by ${Math.round(by)}px`);
-        }
+        if (by > 1) found.push(`${label(el, 60)} by ${Math.round(by)}px`);
         if (found.length >= max) break;
       }
-      // Text cut off inside the story: by an ancestor that hides what
-      // overflows it (a stage, a window), not one that scrolls (a list,
-      // whose rail shows there is more)
+      // Text cut off inside the story (a stage too small for its words)
       for (const node of [...root.querySelectorAll('*')].flatMap(el => [
         ...el.childNodes,
       ])) {
@@ -102,34 +106,9 @@ export const escapes = (
         range.selectNodeContents(node);
         const text = range.getBoundingClientRect();
         if (!text.width || !text.height) continue;
-        for (
-          let up = node.parentElement;
-          up && up !== root;
-          up = up.parentElement
-        ) {
-          const { overflowX, overflowY } = getComputedStyle(up);
-          // A list that scrolls first: its overflow is `auto` both ways, so
-          // the clipping test below would pass over it to the stage
-          if ([overflowX, overflowY].some(o => o === 'auto' || o === 'scroll'))
-            break;
-          if (![overflowX, overflowY].some(o => o === 'hidden' || o === 'clip'))
-            continue;
-          const clip = up.getBoundingClientRect();
-          // Hidden on purpose, for assistive technology only (`sr-only`)
-          if (clip.width <= 1 || clip.height <= 1) break;
-          const by = Math.max(
-            clip.left - text.left,
-            clip.top - text.top,
-            text.right - clip.right,
-            text.bottom - clip.bottom,
-          );
-          if (by > 1) {
-            found.push(
-              `"${node.textContent.trim().slice(0, 30)}" cut by ${up.tagName.toLowerCase()}.${String(up.getAttribute('class') ?? '').slice(0, 40)} by ${Math.round(by)}px`,
-            );
-            break;
-          }
-        }
+        const fault = cutBy(text, node.parentElement);
+        if (fault)
+          found.push(`"${node.textContent.trim().slice(0, 30)}" ${fault}`);
       }
       return found;
     },

@@ -6,7 +6,7 @@ import { escapes } from './layout';
  * The layout check itself (`escapes`), on a story with two windows
  * (`buy-and-sell`): a window the stage cuts off is a fault even though the
  * story's box holds the stage, and a list's rows its own scrolling hides
- * are not. No screenshots, so it runs on any system
+ * are not, nor what only a screen reader gets (`sr-only`). No screenshots, so it runs on any system
  */
 const open = async (page: Page, scale: number, layout: string) => {
   await page.goto(
@@ -20,11 +20,12 @@ test('a window the stage cuts off is a fault', async ({ page }) => {
   await page.setViewportSize({ width: 960, height: 600 });
   await open(page, 2.25, 'wide');
   expect(await escapes(page)).toEqual([]);
-  // Pushed past the stage's bottom edge, where the stage hides it
+  // Pushed a whole viewport down, past the stage's bottom edge, where the
+  // stage hides it
   await page
     .locator('[data-slot=window]')
     .first()
-    .evaluate(el => (el.style.marginTop = '200px'));
+    .evaluate(el => ((el as HTMLElement).style.marginTop = `${innerHeight}px`));
   // The window, once, not every part inside it as well; the cut text
   // its legend shows is the text check's, reported with it
   const parts = (await escapes(page, '#storybook-root', 10)).filter(
@@ -44,5 +45,18 @@ test('rows a list scrolls out of sight are not', async ({ page }) => {
       .getByRole('list', { name: 'Buy' })
       .evaluate(el => el.scrollHeight > el.clientHeight),
   ).toBe(true);
+  expect(await escapes(page)).toEqual([]);
+});
+
+test('what only a screen reader gets is not', async ({ page }) => {
+  await open(page, 3, 'wide');
+  // A part inside a 1 px box that hides the rest, as `sr-only` does
+  await page.locator('[data-slot=screen]').evaluate(screen => {
+    const hidden = document.createElement('div');
+    hidden.className = 'sr-only';
+    hidden.innerHTML =
+      '<span data-slot="text">Bought the rope for 12 gold</span>';
+    screen.append(hidden);
+  });
   expect(await escapes(page)).toEqual([]);
 });
