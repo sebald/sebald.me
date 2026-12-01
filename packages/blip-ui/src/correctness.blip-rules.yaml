@@ -11,10 +11,12 @@ rules:
     severity: error
     check: unknown-prop
     fix: |
+      // wrong: <Button colour="red">Back</Button>
       <Button variant="secondary">Back</Button>
   - id: X-VALUE-1
     text: Give a prop only a value from its listed values.
     severity: error
     check: value-outside-values
     fix: |
-      <Button variant="secondary">Back</Button>
+      // wrong: <Button variant="danger">Delete</Button>
+      <Button variant="destructive">Delete</Button>
