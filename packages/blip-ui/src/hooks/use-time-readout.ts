@@ -20,8 +20,15 @@ export interface TimeReadout {
   savedAt: (iso: string) => string;
 }
 
-const whole = (seconds: number) =>
-  Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
+/** Seconds as whole hours, minutes and seconds; odd input is zero */
+const split = (seconds: number) => {
+  const total = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
+  return {
+    h: Math.floor(total / 3600),
+    m: Math.floor((total % 3600) / 60),
+    s: total % 60,
+  };
+};
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -44,17 +51,12 @@ export const timeReadout = ({
   }
   return {
     playTime: seconds => {
-      const total = whole(seconds);
-      const h = Math.floor(total / 3600);
-      const m = Math.floor((total % 3600) / 60);
-      const s = total % 60;
+      const { h, m, s } = split(seconds);
       return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
     },
     duration: seconds => {
-      const total = whole(seconds);
-      const h = Math.floor(total / 3600);
-      const m = Math.floor((total % 3600) / 60);
-      return `PT${h ? `${h}H` : ''}${h || m ? `${m}M` : ''}${total % 60}S`;
+      const { h, m, s } = split(seconds);
+      return `PT${h ? `${h}H` : ''}${h || m ? `${m}M` : ''}${s}S`;
     },
     savedAt: iso => {
       const date = new Date(iso);
