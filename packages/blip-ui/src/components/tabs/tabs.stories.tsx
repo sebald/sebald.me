@@ -7,10 +7,13 @@ import { Tab, TabList, TabPanel, Tabs } from './tabs';
 const meta = {
   title: 'Components/Tabs',
   component: Tabs,
-  args: { defaultValue: 'pm', keys: false },
+  args: { defaultValue: 'pm' },
   argTypes: {
     defaultValue: { control: 'text' },
-    keys: { control: 'boolean', table: { defaultValue: { summary: 'false' } } },
+    keys: {
+      control: 'select',
+      options: [undefined, 'arrows', 'shoulders'],
+    },
     value: { control: false },
     onValueChange: { control: false },
   },
@@ -60,7 +63,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Click a tab or an arrow, or arrow keys on a focused tab; turn on `keys` for left and right from anywhere */
+/** Click a tab or an arrow, or arrow keys on a focused tab; set `keys` for left and right (or Q and E) from anywhere */
 export const Default: Story = {};
 
 /** The active tab, an idle one and a disabled one side by side */

@@ -4,9 +4,11 @@ import { Tabs as BaseTabs } from '@base-ui/react/tabs';
 import { useRef } from 'react';
 
 import { CORNERS, rounded } from '../../foundations/corners';
-import { useKeyScope, useKeydown } from '../../hooks/key-layer';
+import { ReachContext, useKeyScope, useKeydown } from '../../hooks/key-layer';
 import { useFeedback } from '../../providers/feedback';
+import { allStops } from '../../utils/stops';
 import { cn } from '../../utils/styles';
+import { StackedPage } from '../form-pages/form-pages';
 import { Step } from '../setting/setting';
 import { WINDOW_LIGHT, WindowFrame } from '../window/window';
 import { tabs as styles } from './tabs.styles';
@@ -15,24 +17,50 @@ import { tabs as styles } from './tabs.styles';
  * The next or previous tab that can be picked, round past the ends, as
  * a click on it; nothing when there is none
  */
-const stepTab = (root: Element | null, by: number) => {
-  if (!root) return false;
+const stepTab = (root: Element | null, by: number): HTMLElement | null => {
+  if (!root) return null;
   const list = [
     ...root.querySelectorAll<HTMLElement>('[role=tab]:not([disabled])'),
   ];
   const at = list.findIndex(tab => tab.ariaSelected === 'true');
   const next = list[(at + by + list.length) % list.length];
-  if (!next) return false;
+  if (!next) return null;
   next.click();
-  return true;
+  return next;
 };
 
-/** The keys that switch the tab, and which way */
-const STEPS: Record<string, -1 | 1> = {
-  ArrowLeft: -1,
-  a: -1,
-  ArrowRight: 1,
-  d: 1,
+/** Which of the open page's stops has the focus, row by row as its form's */
+const focusedRow = () => {
+  const page = document.activeElement?.closest('[data-slot=tab-panel]');
+  if (!page) return null;
+  const at = allStops(page).indexOf(document.activeElement as HTMLElement);
+  return at < 0 ? null : at;
+};
+
+/**
+ * The focus to that stop of the tab's page, or its last, once the page is
+ * open: Base UI opens it a frame or two after the tab is picked
+ */
+const focusRow = (tab: HTMLElement, row: number, frames = 6) => {
+  const page = document.getElementById(tab.getAttribute('aria-controls') ?? '');
+  // Never at once: the page, or the `FormPages` in it, changes as it renders
+  if (frames === 6 || !page || page.inert) {
+    if (frames > 0) requestAnimationFrame(() => focusRow(tab, row, frames - 1));
+    return;
+  }
+  const stops = allStops(page);
+  // A page with no stops: the tab, so the focus is never lost
+  (stops[Math.min(row, stops.length - 1)] ?? tab).focus({
+    preventScroll: true,
+  });
+};
+
+/** The keys that switch the tab, and which way, by `keys` */
+const STEPS: Record<NonNullable<TabsProps['keys']>, Record<string, -1 | 1>> = {
+  arrows: { ArrowLeft: -1, a: -1, ArrowRight: 1, d: 1 },
+  // A pad's shoulder buttons, on a keyboard Q and E: the arrows are the
+  // rows' (a form's steppers), as in a game's options
+  shoulders: { q: -1, Q: -1, e: 1, E: 1 },
 };
 
 export interface TabsProps extends Omit<
@@ -45,12 +73,14 @@ export interface TabsProps extends Omit<
   defaultValue?: BaseTabs.Tab.Value;
   onValueChange?: (value: BaseTabs.Tab.Value) => void;
   /**
-   * Left and right (or A and D) switch the tab from anywhere on the
-   * screen, as in a game where no tab has focus; they wrap around.
-   * Arrow keys on a focused tab work either way.
-   * @default false
+   * Keys that switch the tab from anywhere on the screen, as in a game
+   * where no tab has focus; they wrap around. `arrows`: Left and Right
+   * (or A and D), where nothing else on the screen uses them (a list);
+   * `shoulders`: Q and E, a pad's shoulder buttons, where the rows take
+   * Left and Right (a form of steppers). Arrow keys on a focused tab work
+   * either way. None by default
    */
-  keys?: boolean;
+  keys?: 'arrows' | 'shoulders';
   className?: string;
 }
 
@@ -62,7 +92,7 @@ export interface TabsProps extends Omit<
  * left and right.
  */
 export const Tabs = ({
-  keys = false,
+  keys,
   className,
   onValueChange,
   children,
@@ -70,13 +100,24 @@ export const Tabs = ({
 }: TabsProps) => {
   const play = useFeedback();
   const ref = useRef<HTMLDivElement>(null);
-  const { holds } = useKeyScope('tabs', ref, keys);
+  // A boolean from an untyped caller (the old `keys`) turns nothing on
+  const steps = typeof keys === 'string' ? STEPS[keys] : undefined;
+  const { holds } = useKeyScope('tabs', ref, Boolean(steps));
   useKeydown(event => {
     // Another tabs on this layer has the keys
-    if (!holds()) return;
-    const by = STEPS[event.key];
-    if (by && stepTab(ref.current, by)) event.preventDefault();
-  }, keys);
+    if (!holds() || !steps) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const by = steps[event.key];
+    if (!by) return;
+    // The focus in the page goes to the same row of the next one
+    const row = ref.current?.contains(document.activeElement)
+      ? focusedRow()
+      : null;
+    const tab = stepTab(ref.current, by);
+    if (!tab) return;
+    event.preventDefault();
+    if (row !== null) focusRow(tab, row);
+  }, Boolean(steps));
   return (
     <BaseTabs.Root
       ref={ref}
@@ -188,6 +229,18 @@ export const Tab = ({ className, children, ...props }: TabProps) => (
   </BaseTabs.Tab>
 );
 
+/**
+ * A page as Base UI renders it, kept when not open: not `hidden`, which
+ * would take its room, but stacked and shut from the moment it closes,
+ * as Base UI makes it `inert`
+ */
+const renderPage: BaseTabs.Panel.Props['render'] = ({
+  inert,
+  // Left out: `hidden` would take the page's room
+  hidden: _hidden,
+  ...page
+}) => <StackedPage {...page} shut={Boolean(inert)} />;
+
 export interface TabPanelProps extends Omit<
   BaseTabs.Panel.Props,
   'className' | 'render'
@@ -200,7 +253,16 @@ export interface TabPanelProps extends Omit<
  * last in it sits along its bottom edge
  */
 export const TabPanel = ({ className, children, ...props }: TabPanelProps) => (
-  <BaseTabs.Panel data-slot="tab-panel" className={styles.panel()} {...props}>
+  <BaseTabs.Panel
+    data-slot="tab-panel"
+    className={styles.panel()}
+    // Every page stays, stacked in one place, the others unseen and out
+    // of reach: the window takes the size of its largest page and keeps
+    // it as the tabs turn, as a game's window does
+    keepMounted
+    render={renderPage}
+    {...props}
+  >
     <WindowFrame className={cn('min-h-0 w-full flex-1', className)}>
       {children}
     </WindowFrame>

@@ -4,6 +4,7 @@ import {
   Children,
   type CSSProperties,
   type ReactNode,
+  type Ref,
   type RefObject,
   createContext,
   isValidElement,
@@ -19,6 +20,7 @@ import { createPortal } from 'react-dom';
 
 import {
   KeyLayerContext,
+  ReachContext,
   useKeyLayer,
   useKeyScope,
   useKeydown,
@@ -30,6 +32,8 @@ import { useAnnounce } from '../../providers/announcer';
 import { useFeedback } from '../../providers/feedback';
 import { usePixels } from '../../providers/pixels';
 import { building } from '../../utils/dev';
+import { useMergedRef } from '../../utils/refs';
+import { FOCUSABLE } from '../../utils/stops';
 import { cn } from '../../utils/styles';
 import { TitleIdContext } from '../parts/parts';
 import { Setting } from '../setting/setting';
@@ -199,6 +203,8 @@ interface PickerContextValue {
   /** The item a `PickerWindow` is open about: its cursor holds, hollow, and the list hears nothing */
   held: string | undefined;
   setHeld: (id: string | undefined) => void;
+  /** The item whose window is open beside the list: its cursor holds there, hollow, while that window has the keys */
+  opened: string | undefined;
 }
 
 /** The column a value sits in: its name, read out before it, and whether it is the last */
@@ -250,6 +256,13 @@ export interface PickerProps {
    */
   active?: boolean;
   /**
+   * The item whose window is open beside the list (a menu of kinds, the
+   * settings of one beside it): while that window has the keys, the
+   * item's cursor stays on it, hollow, as under a `PickerWindow`, so the
+   * menu says which is open. The list still answers a tap
+   */
+  opened?: string;
+  /**
    * The list's accessible name, only where nothing names it: in a window
    * or a dialog with a `Title`, the title is its name
    */
@@ -270,6 +283,8 @@ export interface PickerProps {
    * @default false
    */
   position?: boolean;
+  /** Its root, for `focusPart` */
+  ref?: Ref<HTMLDivElement>;
   /** On the list itself */
   className?: string;
 }
@@ -290,9 +305,14 @@ export const Picker = ({
   label,
   columns,
   position = false,
+  opened,
+  ref: outer,
   className,
 }: PickerProps) => {
   const play = useFeedback();
+  // On a tab's page not open it is no menu yet: no keys, no note
+  const inReach = use(ReachContext);
+  const live = active && inReach;
   const [current, setCurrent] = useState<string | undefined>(initial);
   const [held, setHeld] = useState<string | undefined>();
   const [entries] = useState(() => new Map<string, Entry>());
@@ -307,6 +327,7 @@ export const Picker = ({
     return moved;
   };
   const rootRef = useRef<HTMLDivElement>(null);
+  const rootRefs = useMergedRef(rootRef, outer);
   // The window about a row closed: the focus back on that row, as the
   // list takes it again (not before: under the window it is inert)
   const wasHeld = useRef<string | undefined>(undefined);
@@ -323,7 +344,7 @@ export const Picker = ({
       ?.querySelector('button')
       ?.focus({ preventScroll: true });
   }, [held]);
-  const { holds: hasKeys, resting } = useKeyScope('menu', rootRef, active);
+  const { holds: hasKeys, resting } = useKeyScope('menu', rootRef, live);
   const scroll = useScroll(listRef, Children.count(children));
   const overflow = overflows(scroll);
   const touch = useInputKind() === 'touch';
@@ -523,7 +544,7 @@ export const Picker = ({
         }
         break;
     }
-  }, active);
+  }, live);
 
   // The list and the rail beside it: under it the position, where shown
   const list = (
@@ -571,7 +592,7 @@ export const Picker = ({
         setCurrent,
         choose,
         entries,
-        active,
+        active: live,
         resting,
         touch,
         overflow,
@@ -583,10 +604,11 @@ export const Picker = ({
         takeKeyMove,
         held,
         setHeld,
+        opened,
       }}
     >
       <div
-        ref={rootRef}
+        ref={rootRefs}
         data-slot="picker"
         // A list with its position keeps its room as it narrows: its
         // parents give it the height and width they have (`Actions`,
@@ -706,8 +728,9 @@ const Row = ({
   const rowRef = useRef<HTMLLIElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const isCurrent = picker.current === id;
-  // A window open about this row: the cursor stays on it, hollow
-  const held = picker.held === id;
+  // A window open about this row, stacked over the list or beside it
+  // with the keys: the cursor stays on it, hollow
+  const held = picker.held === id || (picker.opened === id && picker.resting);
 
   // Moved here by the keys, the row takes the focus: a screen reader says
   // it as the cursor reaches it, its name and its place (`3 of 12`), as
@@ -726,11 +749,16 @@ const Row = ({
   // Refused: its note says why until the cursor leaves the row
   const [refused, setRefused] = useState(false);
   if (refused && (!isCurrent || !refusal)) setRefused(false);
+  const announce = useAnnounce();
   const entry: Entry = {
     disabled,
     variant,
     refusal,
-    onRefused: () => setRefused(true),
+    // Read out at each refusal, the same words again too
+    onRefused: () => {
+      setRefused(true);
+      if (refusal) announce(refusal);
+    },
     onSelect,
     onStep,
   };
@@ -782,12 +810,11 @@ const Row = ({
     picker.held === undefined &&
     isCurrent &&
     Boolean(said);
-  // Read out as it shows, after the item's own name; a refusal as it is
-  // said, each time the item is picked
-  const announce = useAnnounce();
+  // The note read out as it shows, after the item's own name (a refusal
+  // is read as it is made)
   useEffect(() => {
-    if (shownNote && said) announce(said);
-  }, [shownNote, said, announce]);
+    if (shownNote && note) announce(note);
+  }, [shownNote, note, announce]);
   const place = useNotePlace(
     rowRef,
     picker.listRef,
@@ -842,7 +869,8 @@ const Row = ({
         <span
           aria-hidden
           data-slot="cursor"
-          className={styles.cursor({ shown: marked, held })}
+          data-held={held || undefined}
+          className={styles.cursor({ shown: marked || held, held })}
         />
         <span
           data-cursor-target
@@ -1072,9 +1100,7 @@ export const PickerWindow = ({
     if (!box || box.contains(document.activeElement)) return;
     const title = box.querySelector<HTMLElement>('[data-slot=title]');
     if (title?.id) box.setAttribute('aria-labelledby', title.id);
-    const first = box.querySelector<HTMLElement>(
-      'input, select, textarea, button, [tabindex]:not([tabindex="-1"])',
-    );
+    const first = box.querySelector<HTMLElement>(FOCUSABLE);
     (touch ? box : (first ?? box)).focus({ preventScroll: true });
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- on opening only
   }, [placed]);
@@ -1257,6 +1283,8 @@ export const PickerItemValue = ({
       {/* In columns, the column's name before it: `Price 25g` */}
       {column && <span className="sr-only">{column.name} </span>}
       {children}
+      {/* Its colour in words, for a reader: `45g short` */}
+      {variant === 'short' && <span className="sr-only">short</span>}
     </span>
   );
 };

@@ -16,16 +16,18 @@ import { cva } from '../../utils/styles';
 export const tabs = {
   // As wide as the wider of its tabs and its panel's content, as a
   // window is: the panel then spans under every tab
-  root: cva({ base: 'flex min-h-0 w-fit max-w-full flex-col' }),
+  // Its pages stacked in one cell under the tabs, the largest sizing it
+  root: cva({
+    base: [
+      '[--t-ring:calc(var(--px)*3)] [--t-over:calc(var(--px)*4)] [--t-label:calc(var(--bui-px)*9)]',
+      'grid min-h-0 w-fit max-w-full grid-rows-[auto_minmax(0,1fr)]',
+    ],
+  }),
   // Neighbours share their ink column
   list: cva({ base: 'flex items-end [&>*+*]:-ml-(--px)' }),
   /** The row: the arrows and the list, from the window's top left */
   row: cva({
-    base: [
-      '[--t-ring:calc(var(--px)*3)] [--t-over:calc(var(--px)*4)] [--t-label:calc(var(--bui-px)*9)]',
-      'flex items-end gap-related',
-      '-mb-(--t-over) ml-(--t-over)',
-    ],
+    base: ['flex items-end gap-related', 'ml-(--t-over)'],
   }),
   /** An arrow: a tab's height, standing where the others stand, so it centres on the labels */
   arrow: cva({
@@ -82,7 +84,11 @@ export const tabs = {
   }),
   panel: cva({
     base: [
-      'relative flex min-h-0 flex-1 flex-col outline-none',
+      'relative col-start-1 row-start-2 flex min-h-0 flex-col outline-none',
+      // Up under the tabs, which reach over its top edge
+      '-mt-(--t-over)',
+      // The pages not open hold their room, unseen (and inert)
+      'data-shut:invisible',
       // The mark over the window's own edge: the window is the panel's
       // child and would cover an outline of the panel's
       'after:pointer-events-none after:absolute after:inset-0 after:content-[""] focus-visible:after:bui-focus',

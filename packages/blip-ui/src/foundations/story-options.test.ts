@@ -116,9 +116,13 @@ const stories = files.filter(file => file.endsWith('.stories.tsx'));
 
 /**
  * Props whose values look alike, so the Overview (what the visual tests
- * compare) needn't show each: an `alertdialog` is drawn as a `dialog`
+ * compare) needn't show each: an `alertdialog` is drawn as a `dialog`,
+ * tabs look the same whichever keys turn them
  */
-const LOOK_ALIKE = new Set(['dialog/dialog.stories.tsx role']);
+const LOOK_ALIKE = new Set([
+  'dialog/dialog.stories.tsx role',
+  'tabs/tabs.stories.tsx keys',
+]);
 
 describe('story options', () => {
   it('finds stories with options to check', () => {

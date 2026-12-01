@@ -177,6 +177,12 @@ here on:
 - Process: a pattern gets one design review by the user. Feedback from it is fixed, checked
   (tests, baselines looked at, CI green) and merged without another round; only a question
   the feedback leaves open, or a change of plan, goes back to the user.
+- Process: after the work on a pull request, `/simplify` runs over the code it touched, and
+  its findings are fixed or answered before the review.
+- Process: the fresh-context review covers the pull request as merged: when it changes after
+  its review (a design round), the commits since are reviewed again. #283's rounds 3 and 4
+  missed this; their review found a refusal read out only once and a red price with no words
+  for a screen reader, fixed in the options pull request.
 - Process: `pnpm vrt:update:ci` stays approved for Blip pull requests. Anything else that costs
   or shows (Docker VRT outside it, day-zero proposals, eval runs, the game's CI re-runs) is
   still asked first.

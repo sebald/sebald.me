@@ -356,6 +356,14 @@ test.describe('the filtered-list pattern', () => {
     await page.keyboard.press('Enter');
     await expect(page.getByText('35g to spend.')).toBeVisible();
     await expect(note('Not enough gold: 10g short.')).toBeVisible();
+    // Read out at each refusal, the same words again too
+    const live = page.locator('[aria-live]').last();
+    await expect(live).toHaveText('Not enough gold: 10g short.');
+    const before = await live.evaluate(el => el.textContent);
+    await page.keyboard.press('Enter');
+    await expect
+      .poll(() => live.evaluate(el => el.textContent))
+      .not.toBe(before);
     // Gone as the cursor leaves
     await page.keyboard.press('ArrowDown');
     await expect(note('Not enough gold: 10g short.')).toBeHidden();

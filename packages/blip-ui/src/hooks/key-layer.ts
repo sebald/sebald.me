@@ -22,6 +22,12 @@ const stack: symbol[] = [];
 export const KeyLayerContext = createContext<symbol | null>(null);
 
 /**
+ * Whether what is inside is in reach: false on a tab's page not open,
+ * there but unseen. A menu or a form there takes no keys
+ */
+export const ReachContext = createContext(true);
+
+/**
  * Whether the keys reach the layer a part is in: a check for the
  * moment a key comes in, not a value to render with
  */
@@ -148,7 +154,7 @@ export const restsInScope = (
  * go to the one the player last pointed at, pressed on or moved the
  * focus into; until the player has done any, to the first of them on the
  * page, so a screen with one menu works with no click. Only while
- * `active`; the part's own `ref` is its edge.
+ * `active` and in reach (`ReachContext`); the part's own `ref` is its edge.
  *
  * `holds()` is the check for the moment a key comes in; `resting` is
  * render state, true while another part on the layer has the keys, for
@@ -161,11 +167,14 @@ export const useKeyScope = (
   active = true,
 ) => {
   const layer = useContext(KeyLayerContext);
+  // Out of reach (a tab's page not open), it is in no scope
+  const inReach = useContext(ReachContext);
+  const joined = active && inReach;
   useLayoutEffect(() => {
     const element = ref.current;
-    if (!active || !element) return;
+    if (!joined || !element) return;
     return joinKeyScope(kind, layer, element);
-  }, [kind, ref, active, layer]);
+  }, [kind, ref, joined, layer]);
   const holds = useCallback(() => {
     const element = ref.current;
     return element ? holdsKeys(kind, layer, element) : false;

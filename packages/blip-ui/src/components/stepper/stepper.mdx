@@ -78,6 +78,10 @@ Which control a form uses for which job, and its keys: [Menus and forms](?path=/
   for the choice: `Difficulty`, not `Hard mode`.
 - **Do** write more values in the order Right goes through them: Slow,
   Normal, Fast. It goes round: Right from the last is the first again.
+- **Do** give a range, low to high (a volume `0` to `10`, a brightness),
+  `range`: it stops at its ends, the arrow there dim, and a push past an
+  end bumps. A tap steps by the arrow it is nearer. Never two `Button`s
+  around a `Setting` for one.
 - **Don't** use it for a number the player only reads (a `Readout`), or a
   choice among actions or places (a `Picker` in a menu window).
 
@@ -87,9 +91,12 @@ Which control a form uses for which job, and its keys: [Menus and forms](?path=/
 
 ## Input
 
-- Left and Right step it, back and on, and go round at the ends
+- Left and Right step it, back and on, and go round at the ends; a
+  `range` stops there, with the `bump` sound
 - Enter, Space and a tap step it on; on two values that is a flip. A tap
-  on its label does the same, so the whole row is the target
+  on its label steps it on too, so the whole row is the target (a
+  `range` up to its end). A tap on a `range`'s value steps by the arrow
+  it is nearer: down on the left half
 - Home and End go to the first and the last value
 - Up and Down are not its own: in a `Form` they move to the row above or
   below

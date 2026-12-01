@@ -1,10 +1,18 @@
 'use client';
 
-import { type FormEvent, type ReactNode, useEffect, useRef } from 'react';
+import {
+  type FormEvent,
+  type ReactNode,
+  type Ref,
+  useEffect,
+  useRef,
+} from 'react';
 
 import { LINE, useKeyScope, useKeydown } from '../../hooks/key-layer';
 import { useFeedback } from '../../providers/feedback';
 import { building } from '../../utils/dev';
+import { useMergedRef } from '../../utils/refs';
+import { ROWS, stops } from '../../utils/stops';
 import { form as styles } from './form.styles';
 
 export interface FormProps {
@@ -12,28 +20,10 @@ export interface FormProps {
   children: ReactNode;
   /** It was sent (Enter in a field, or a button with `type="submit"`), with its fields' values by `name` */
   onSubmit?: (data: FormData) => void;
+  /** The `<form>`, for `focusPart` */
+  ref?: Ref<HTMLFormElement>;
   className?: string;
 }
-
-/** A row the arrows stop at: a field's control, or a row of buttons */
-const ROWS = '[data-slot=field], [data-slot=actions]';
-/** What in a row takes the focus */
-const FOCUSABLE =
-  'input:not([type=hidden]), select, textarea, button, [tabindex]:not([tabindex="-1"])';
-
-/** Takes the focus: not disabled (by itself or its fieldset), not hidden */
-const reachable = (element: HTMLElement) =>
-  !element.matches(':disabled') &&
-  !element.closest('[inert]') &&
-  (element.checkVisibility?.({ visibilityProperty: true }) ?? true);
-
-/** A row's stops: a field's one control, or each button in a row of them */
-const stops = (row: Element) => {
-  const all = [...row.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-    reachable,
-  );
-  return row.matches('[data-slot=actions]') ? all : all.slice(0, 1);
-};
 
 /**
  * A form window's controls, moved between as a game does: Up and Down go
@@ -48,8 +38,14 @@ const stops = (row: Element) => {
  * the one last pointed at or focused has them. A window is a menu or a
  * form, so a `Picker` inside a `Form` is refused.
  */
-export const Form = ({ children, onSubmit, className }: FormProps) => {
+export const Form = ({
+  children,
+  onSubmit,
+  ref: outer,
+  className,
+}: FormProps) => {
   const ref = useRef<HTMLFormElement>(null);
+  const refs = useMergedRef(ref, outer);
   const play = useFeedback();
   const { holds } = useKeyScope('menu', ref);
   // The row last left, so the next arrow after Esc goes back to it
@@ -150,7 +146,7 @@ export const Form = ({ children, onSubmit, className }: FormProps) => {
 
   return (
     <form
-      ref={ref}
+      ref={refs}
       data-slot="form"
       noValidate
       className={styles.root({ className })}
