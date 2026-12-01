@@ -2,12 +2,12 @@ import { cva } from '../../utils/styles';
 import { rows } from '../parts/parts.styles';
 
 /**
- * Pages stacked in one place, the largest sizing them, so the window
+ * FormPages stacked in one place, the largest sizing them, so the window
  * around keeps its size as the page turns. In a `Form` (or a `Content`)
  * they are its rows' columns, by subgrid, and each page lays its rows out
  * as the form does
  */
-export const pages = {
+export const formPages = {
   root: cva({
     base: [
       'grid not-tall:col-span-full not-tall:grid-cols-subgrid',

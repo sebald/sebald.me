@@ -27,7 +27,7 @@ const focused = (page: Page) =>
   });
 const value = (page: Page, label: string) =>
   page
-    .locator('[data-slot=page]:not([inert]) [data-slot=field]', {
+    .locator('[data-slot=form-page]:not([inert]) [data-slot=field]', {
       has: page.locator('[data-slot=field-label]', { hasText: label }),
     })
     .getByRole(label === 'Shake' || label === 'Hints' ? 'switch' : 'slider');

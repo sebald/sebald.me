@@ -8,7 +8,7 @@ import { Actions, Content, Title } from '../parts/parts';
 import { Stepper } from '../stepper/stepper';
 import { Window } from '../window/window';
 import { KindsOfSettings as KindsOfSettingsExample } from './examples/kinds-of-settings';
-import { Page, Pages } from './pages';
+import { FormPage, FormPages } from './form-pages';
 
 /** A piece of stage, wide enough for a form's words at 1x too */
 const Stage = ({ children }: { children: ReactNode }) => {
@@ -29,8 +29,8 @@ const Stage = ({ children }: { children: ReactNode }) => {
 };
 
 const meta = {
-  title: 'Components/Pages',
-  component: Pages,
+  title: 'Components/Form pages',
+  component: FormPages,
   args: { value: 'Sound', children: null },
   argTypes: {
     // The open page by its name: Sound or Display
@@ -44,7 +44,7 @@ const meta = {
       </Stage>
     ),
   ],
-} satisfies Meta<typeof Pages>;
+} satisfies Meta<typeof FormPages>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -59,21 +59,21 @@ export const Default: Story = {
       <Title>{value}</Title>
       <Content>
         <Form>
-          <Pages value={value}>
-            <Page value="Sound">
+          <FormPages value={value}>
+            <FormPage value="Sound">
               <Stepper values={['Off', 'On']} defaultValue="On">
                 Music
               </Stepper>
-            </Page>
-            <Page value="Display">
+            </FormPage>
+            <FormPage value="Display">
               <Stepper
                 values={['Slow', 'Normal', 'Fast']}
                 defaultValue="Normal"
               >
                 Text
               </Stepper>
-            </Page>
-          </Pages>
+            </FormPage>
+          </FormPages>
           <Actions>
             <Button>Back</Button>
           </Actions>

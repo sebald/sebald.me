@@ -3,9 +3,9 @@
 import { type ComponentProps, type ReactNode, createContext, use } from 'react';
 
 import { ReachContext } from '../../hooks/key-layer';
-import { pages as styles } from './pages.styles';
+import { formPages as styles } from './form-pages.styles';
 
-const PagesContext = createContext<string | undefined>(undefined);
+const FormPagesContext = createContext<string | undefined>(undefined);
 
 /**
  * A page kept while it is not open: its room held, unseen, `inert`, and
@@ -25,10 +25,10 @@ export const StackedPage = ({
   );
 };
 
-export interface PagesProps {
+export interface FormPagesProps {
   /** The open page, by its `value` */
   value: string;
-  /** Its `Page`s */
+  /** Its `FormPage`s */
   children: ReactNode;
   className?: string;
 }
@@ -40,27 +40,27 @@ export interface PagesProps {
  * and what follows them (a `Form`'s `Actions`) stays put. Put it in a
  * `Form`, around the fields that change with the page
  */
-export const Pages = ({ value, children, className }: PagesProps) => (
-  <PagesContext value={value}>
-    <div data-slot="pages" className={styles.root({ className })}>
+export const FormPages = ({ value, children, className }: FormPagesProps) => (
+  <FormPagesContext value={value}>
+    <div data-slot="form-pages" className={styles.root({ className })}>
       {children}
     </div>
-  </PagesContext>
+  </FormPagesContext>
 );
 
-export interface PageProps {
-  /** Names it, for the `Pages`' `value` */
+export interface FormPageProps {
+  /** Names it, for the `FormPages`' `value` */
   value: string;
   /** Its rows: `Field`s, as a `Form`'s */
   children: ReactNode;
   className?: string;
 }
 
-/** One page of `Pages`: its rows, seen while it is the open one */
-export const Page = ({ value, children, className }: PageProps) => (
+/** One page of `FormPages`: its rows, seen while it is the open one */
+export const FormPage = ({ value, children, className }: FormPageProps) => (
   <StackedPage
-    data-slot="page"
-    shut={use(PagesContext) !== value}
+    data-slot="form-page"
+    shut={use(FormPagesContext) !== value}
     className={styles.page({ className })}
   >
     {children}

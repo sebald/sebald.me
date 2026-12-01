@@ -62,6 +62,14 @@ turn.
 - **Don't** use tabs for steps in a flow. They are pages that can be
   visited in any order.
 
+## Tabs or form pages
+
+Tabs whose pages are different things (a duel's pools and its log) have a
+`TabPanel` each. Tabs over one form whose rows change by kind (options:
+Sound, Display, Game) have one `TabPanel` holding `FormPages`, so the form's
+buttons stay in one place on every tab: [Form pages](?path=/docs/components-form-pages--docs#window-tabs-or-form-pages),
+[Options](?path=/docs/patterns-options--docs).
+
 ## Input
 
 - Click or tap a tab

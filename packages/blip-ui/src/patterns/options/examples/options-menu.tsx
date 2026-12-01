@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '../../../components/button/button';
+import { FormPage, FormPages } from '../../../components/form-pages/form-pages';
 import { Form } from '../../../components/form/form';
-import { Page, Pages } from '../../../components/pages/pages';
 import { Actions, Content, Title } from '../../../components/parts/parts';
 import {
   Picker,
@@ -117,7 +117,7 @@ export interface OptionsMenuProps {
  * leaves. Side by side on the wide stage; upright one at a time, the
  * menu, then the settings in its place. The menu's title names the
  * screen. The settings window keeps its size as the kind changes
- * (`Pages`). Each change counts at once. Put it on a `Stage`
+ * (`FormPages`). Each change counts at once. Put it on a `Stage`
  */
 export function OptionsMenu({ onLeave = noop }: OptionsMenuProps) {
   const [kind, setKind] = useState(KINDS[0]!.name);
@@ -204,9 +204,9 @@ export function OptionsMenu({ onLeave = noop }: OptionsMenuProps) {
           <Title>{tall ? `Options: ${kind}` : kind}</Title>
           <Content>
             <Form ref={form}>
-              <Pages value={kind}>
+              <FormPages value={kind}>
                 {KINDS.map(each => (
-                  <Page key={each.name} value={each.name}>
+                  <FormPage key={each.name} value={each.name}>
                     {each.settings.map(setting => (
                       <Stepper
                         key={setting.name}
@@ -220,9 +220,9 @@ export function OptionsMenu({ onLeave = noop }: OptionsMenuProps) {
                         {setting.label}
                       </Stepper>
                     ))}
-                  </Page>
+                  </FormPage>
                 ))}
-              </Pages>
+              </FormPages>
               <Actions>
                 {/* Upright the menu is not in sight: back to it, for a
                     finger, as Esc does */}

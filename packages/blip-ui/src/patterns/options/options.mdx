@@ -20,7 +20,7 @@ How menus and forms differ, and the keys of each: [Menus and forms](?path=/docs/
 <Canvas of={OptionsStories.GameOptions} />
 
 One window under tabs, a kind on each, turned by Q and E as a pad's
-shoulder buttons turn them. The settings are pages of one form (`Pages`),
+shoulder buttons turn them. The settings are pages of one form (`FormPages`),
 and Back and Defaults come after them, in the same place on every tab.
 
 ## Menu and settings
@@ -76,7 +76,7 @@ Either way Back goes back one step and never further
 | `Tabs`      | Under tabs: a kind on each, `keys="shoulders"`; one `TabPanel` for all, the window      |
 | `Picker`    | Menu and settings: the kinds and Back; `opened` marks the kind open beside it           |
 | `Form`      | The settings, with no `onSubmit`, as nothing is sent                                    |
-| `Pages`     | The kinds' settings in one form, the open one seen; the window keeps the largest's size |
+| `FormPages` | The kinds' settings in one form, the open one seen; the window keeps the largest's size |
 | `Stepper`   | Each setting, controlled: `value` and `onValueChange` apply it at once                  |
 | `Actions`   | After the pages: Back, the main `Button`, and Defaults, a secondary one                 |
 | `focusPart` | Menu and settings: the focus into the settings on Enter, and back to the menu on Esc    |
@@ -89,7 +89,7 @@ Either way Back goes back one step and never further
 ## Layout
 
 Nothing moves as the kind changes. The settings of every kind are pages
-of one `Pages`, stacked in one place, so the window takes the size of the
+of one `FormPages`, stacked in one place, so the window takes the size of the
 largest and keeps it, and the buttons after them stay where they are.
 
 At the smallest wide stage (2.25x) a window has room for three settings

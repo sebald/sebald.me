@@ -1,8 +1,8 @@
 import { useState } from 'react';
 
 import { Button } from '../../../components/button/button';
+import { FormPage, FormPages } from '../../../components/form-pages/form-pages';
 import { Form } from '../../../components/form/form';
-import { Page, Pages } from '../../../components/pages/pages';
 import { Actions, Content } from '../../../components/parts/parts';
 import { Screen } from '../../../components/screen/screen';
 import { Stepper } from '../../../components/stepper/stepper';
@@ -108,7 +108,7 @@ export interface GameOptionsProps {
 /**
  * The options under tabs: a kind on each (Sound, Display, Game), turned
  * by Q and E (a pad's shoulder buttons), as the arrows step the rows.
- * One window, one form: its settings in `Pages`, the tab's open, and its
+ * One window, one form: its settings in `FormPages`, the tab's open, and its
  * buttons after them, Back and Defaults in the same place on every tab.
  * Each change counts at once, so there is nothing to send. Put it on a
  * `Stage`
@@ -145,9 +145,9 @@ export function GameOptions({ onLeave = noop }: GameOptionsProps) {
         <TabPanel value={kind}>
           <Content>
             <Form>
-              <Pages value={kind}>
+              <FormPages value={kind}>
                 {KINDS.map(each => (
-                  <Page key={each.name} value={each.name}>
+                  <FormPage key={each.name} value={each.name}>
                     {each.settings.map(setting => (
                       <Stepper
                         key={setting.name}
@@ -161,9 +161,9 @@ export function GameOptions({ onLeave = noop }: GameOptionsProps) {
                         {setting.label}
                       </Stepper>
                     ))}
-                  </Page>
+                  </FormPage>
                 ))}
-              </Pages>
+              </FormPages>
               <Actions>
                 <Button onClick={onLeave}>Back</Button>
                 <Button variant="secondary" onClick={reset}>

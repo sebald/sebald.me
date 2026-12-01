@@ -5,7 +5,7 @@ import { Form } from '../../form/form';
 import { Actions, Content, Title } from '../../parts/parts';
 import { Stepper } from '../../stepper/stepper';
 import { Window } from '../../window/window';
-import { Page, Pages } from '../pages';
+import { FormPage, FormPages } from '../form-pages';
 
 /**
  * Two kinds of settings in one window, picked by the first row: the
@@ -26,13 +26,13 @@ export function KindsOfSettings() {
           >
             Kind
           </Stepper>
-          <Pages value={kind}>
-            <Page value="Sound">
+          <FormPages value={kind}>
+            <FormPage value="Sound">
               <Stepper values={['Off', 'On']} defaultValue="On">
                 Music
               </Stepper>
-            </Page>
-            <Page value="Display">
+            </FormPage>
+            <FormPage value="Display">
               <Stepper
                 values={['Slow', 'Normal', 'Fast']}
                 defaultValue="Normal"
@@ -45,8 +45,8 @@ export function KindsOfSettings() {
               >
                 Flashes
               </Stepper>
-            </Page>
-          </Pages>
+            </FormPage>
+          </FormPages>
           <Actions>
             <Button>Back</Button>
           </Actions>

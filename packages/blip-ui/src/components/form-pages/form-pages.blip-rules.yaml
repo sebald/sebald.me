@@ -1,0 +1,19 @@
+page: form-pages
+rules:
+  - id: C-FORM-PAGES-1
+    text: Put rows that change with a kind (tabs, a menu of kinds) in FormPages inside the Form, a FormPage for each kind, and what stays (Actions) after them; never render only the open kind's rows, which resizes the window and moves its buttons.
+    markers: [review]
+    fix: |
+      <Form>
+        <FormPages value={kind}>
+          <FormPage value="Sound">…</FormPage>
+          <FormPage value="Display">…</FormPage>
+        </FormPages>
+        <Actions>…</Actions>
+      </Form>
+  - id: C-FORM-PAGES-2
+    text: Give each page its own rows; a page not open is unseen and out of reach, so never hide one yourself or move the focus into it.
+    markers: [review]
+when-not:
+  - text: FormPages the player turns with tabs over the window are a Tabs' TabPanels (or one TabPanel holding FormPages).
+    use: tabs

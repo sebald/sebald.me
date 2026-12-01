@@ -8,7 +8,7 @@ import { ReachContext, useKeyScope, useKeydown } from '../../hooks/key-layer';
 import { useFeedback } from '../../providers/feedback';
 import { allStops } from '../../utils/stops';
 import { cn } from '../../utils/styles';
-import { StackedPage } from '../pages/pages';
+import { StackedPage } from '../form-pages/form-pages';
 import { Step } from '../setting/setting';
 import { WINDOW_LIGHT, WindowFrame } from '../window/window';
 import { tabs as styles } from './tabs.styles';
@@ -43,7 +43,7 @@ const focusedRow = () => {
  */
 const focusRow = (tab: HTMLElement, row: number, frames = 6) => {
   const page = document.getElementById(tab.getAttribute('aria-controls') ?? '');
-  // Never at once: the page, or the `Pages` in it, changes as it renders
+  // Never at once: the page, or the `FormPages` in it, changes as it renders
   if (frames === 6 || !page || page.inert) {
     if (frames > 0) requestAnimationFrame(() => focusRow(tab, row, frames - 1));
     return;
