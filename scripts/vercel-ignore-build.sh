@@ -3,22 +3,28 @@
 # build, 1 builds. A preview is built only when a commit changes something the
 # site renders: Blip UI's stories, docs, tests and baselines, the harness's
 # docs, the evals, CI and scripts never reach a page. `main` always builds,
-# and so does any commit whose base can't be found (better a build too many).
+# and so does a push whose base can't be found (better a build too many).
 set -u
 
 [ "${VERCEL_GIT_COMMIT_REF:-}" = main ] && exit 1
 
-# The last commit Vercel deployed on this branch, else the parent
+# The last commit Vercel deployed on this branch. None (a branch's first
+# push, a force push) or one the clone can't reach: build, since the tip's
+# own diff says nothing about the commits pushed with it
 base="${VERCEL_GIT_PREVIOUS_SHA:-}"
-if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
-  git fetch -q --depth=50 origin "${VERCEL_GIT_COMMIT_REF:-HEAD}" 2>/dev/null
-  if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2>/dev/null; then :
-  elif git cat-file -e HEAD^ 2>/dev/null; then base=HEAD^
-  else exit 1
-  fi
+[ -z "$base" ] && exit 1
+if ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+  git fetch -q --depth=100 origin "${VERCEL_GIT_COMMIT_REF:-HEAD}" 2>/dev/null
+  git cat-file -e "$base^{commit}" 2>/dev/null || exit 1
 fi
+head="${VERCEL_GIT_COMMIT_SHA:-HEAD}"
 
-if git diff --quiet "$base" "${VERCEL_GIT_COMMIT_SHA:-HEAD}" -- . \
+# This script decides for its own change too
+git diff --quiet "$base" "$head" -- scripts/vercel-ignore-build.sh || exit 1
+
+# Tailwind's `@source './'` in the packages also scans stories, examples and
+# MDX, so a change there can add a rule to the site's CSS that no page uses
+if git diff --quiet "$base" "$head" -- . \
   ':(exclude)docs' \
   ':(exclude)evals' \
   ':(exclude)tests' \
@@ -28,10 +34,10 @@ if git diff --quiet "$base" "${VERCEL_GIT_COMMIT_SHA:-HEAD}" -- . \
   ':(exclude)scripts' \
   ':(exclude)*.md' \
   ':(exclude)**/__screenshots__/**' \
-  ':(exclude)packages/*/tests' \
-  ':(exclude)packages/*/research' \
-  ':(exclude)packages/*/cli' \
-  ':(exclude)packages/*/.storybook' \
+  ':(exclude)packages/*/tests/**' \
+  ':(exclude)packages/*/research/**' \
+  ':(exclude)packages/*/cli/**' \
+  ':(exclude)packages/*/.storybook/**' \
   ':(exclude)packages/*/playwright.config.ts' \
   ':(exclude)packages/**/*.stories.tsx' \
   ':(exclude)packages/**/*.mdx' \
