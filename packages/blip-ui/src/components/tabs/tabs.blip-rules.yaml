@@ -28,3 +28,6 @@ rules:
       <TabList aria-label="Pools">
         <Tab value="pm">PM</Tab>
       </TabList>
+when-not:
+  - text: Tabs over one form whose rows change by kind are FormPages inside the Form, so its buttons stay in one place.
+    use: form-pages

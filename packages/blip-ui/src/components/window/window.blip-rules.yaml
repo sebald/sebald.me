@@ -24,7 +24,7 @@ rules:
     text: Give a Window in a Screen or a Dialog no width of your own; it is as wide as what is in it, and they widen it to the stage held upright. Only a panel the game places on the stage by hand (a duel's window, a HUD) is sized by the game's own layout.
     markers: [review]
   - id: C-WINDOW-5
-    text: Put all text the player reads on the stage in a Window.
+    text: Put the text the player reads on the stage in a Window; a Legend on the bare stage, the Controls bar and a SpeechBubble are the exceptions.
     markers: [review]
   - id: C-WINDOW-6
     text: Give a Window that takes input a Legend that names the keys.

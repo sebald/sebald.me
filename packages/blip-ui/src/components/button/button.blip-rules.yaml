@@ -14,19 +14,26 @@ rules:
     markers: [review]
     source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/112
   - id: C-BUTTON-3
-    text: Give a screen one primary Button; the way back is a secondary beside it.
+    text: Give a screen one primary Button, never two side by side.
+    markers: [review]
+  - id: C-BUTTON-5
+    text: On a screen of Buttons (a title screen), make the way back a secondary Button beside the primary; in a menu it is a PickerItem, and in a form window C-BUTTON-1.
     markers: [review]
   - id: C-BUTTON-4
-    text: Put a window's or dialog's Buttons in its Actions.
+    text: Put a Button of a window or dialog in an Actions, the window's own or, in a form, the Form's inside the Content.
     severity: warning
     check: button-in-actions
     fix: |
       <Window>
-        <Title>Leave the duel?</Title>
-        <Actions>
-          <Button variant="secondary">Stay</Button>
-          <Button>Leave</Button>
-        </Actions>
+        <Title>Rename</Title>
+        <Content>
+          <Form onSubmit={save}>
+            <TextField name="name">Name</TextField>
+            <Actions>
+              <Button type="submit">Save</Button>
+            </Actions>
+          </Form>
+        </Content>
       </Window>
   - id: T-BUTTON-1
     text: Start a Button's label with a verb, or name what starts (Start, Retry, Play fullscreen).

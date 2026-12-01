@@ -77,13 +77,10 @@ screen can be touched.
 
 ## Usage
 
-A screen has one primary button because it is the action the screen is for;
-two side by side leave the player to guess which one. The way back is a
-secondary beside it. Buttons sit in `Actions`, which leaves the room the
-focus cursor needs, left of the first button and between two (12 apart; see
-`foundations/focus.mdx`, the cursor's room). A label that starts with a verb
-or names what starts (_Start_, _Retry_, _Play fullscreen_) says what a press
-does.
+The primary is the action the screen is for; two side by side leave the
+player to guess which one. `Actions` leaves the room the focus cursor needs,
+left of the first button and between two (12 apart; see
+`foundations/focus.mdx`, the cursor's room). A verb says what a press does.
 
 <Canvas of={ButtonStories.Pair} />
 
@@ -125,6 +122,6 @@ On the `key` look, pressed, the whole face goes a step darker with the shade alo
   the window, so its bevel and its label tell it is a button
 - As a word, only its cursor and its place (in `Actions`, under the content)
   tell it is a choice, as in a menu; the white word on hover and focus (not the destructive one) is a
-  second cue, and the label starts with a verb
+  second cue
 - Disabled buttons fade and lose their colour, which says that they are
   locked and never why
