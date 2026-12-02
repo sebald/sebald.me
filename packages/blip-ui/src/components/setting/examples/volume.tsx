@@ -19,6 +19,7 @@ export function Volume() {
           <PickerSetting
             id="volume"
             value={String(volume)}
+            // The value's box fits the longest of `values`, so the arrows stay put
             values={['10']}
             first={volume === 0}
             last={volume === 10}

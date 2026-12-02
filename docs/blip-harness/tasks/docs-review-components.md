@@ -1,8 +1,8 @@
 ---
 status: doing # todo | doing | done
-step: N
+step: D+
 depends: []
-pr:
+pr: 295
 ---
 
 # `docs-review-components`: Fix the components', foundations' and guides' docs after the docs review

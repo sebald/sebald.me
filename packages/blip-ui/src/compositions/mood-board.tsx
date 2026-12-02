@@ -13,7 +13,6 @@ import {
   PickerItem,
   PickerSetting,
 } from '../components/picker/picker';
-import { PixelIcon } from '../components/pixel-icon/pixel-icon';
 import { Readout } from '../components/readout/readout';
 import { SpeechBubble } from '../components/speech-bubble/speech-bubble';
 import { Stamp } from '../components/stamp/stamp';
@@ -283,9 +282,6 @@ export function MoodBoard() {
             <Text variant="hint">A hint, quieter.</Text>
             <Text variant="call">Press Enter to play</Text>
             <div className="flex items-center gap-regular">
-              <PixelIcon icon="back" />
-              <PixelIcon icon="pause" />
-              <PixelIcon icon="soundOn" />
               <BitmapText>WIN</BitmapText>
               <BitmapText variant="spark">FLAWLESS</BitmapText>
             </div>

@@ -122,9 +122,12 @@ it: a group of entries first (Favourites) is no more than a group. The
 cursor starts on the first entry, not on a pinned Search over it.
 
 ```tsx
-<Picker label="Colleagues" position>
-  …
-</Picker>
+<Window>
+  <Title>Colleagues</Title>
+  <Actions>
+    <Picker position>…</Picker>
+  </Actions>
+</Window>
 ```
 
 <Canvas of={PickerStories.ScrollingList} />

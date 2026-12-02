@@ -10,7 +10,7 @@ rules:
     text: Keep an IconToggle's aria-label the same in both states.
     markers: [review]
   - id: C-ICON-BUTTON-2
-    text: Put an IconButton or IconToggle only in Controls, never in a Window, Dialog, TabPanel, Content or Actions, a menu row or a line of text. A window's Back is a PickerItem variant="back" (a menu) or a secondary Button (a form).
+    text: Put an IconButton or IconToggle only in Controls (C-WINDOW-9 says where else not).
     markers: [review]
     fix: |
       <Controls>

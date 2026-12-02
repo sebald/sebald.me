@@ -47,13 +47,13 @@ rules:
         <Window>…</Window>
         <Window>…</Window>
       </>
-  - id: C-WINDOW-9
-    text: Put no IconButton or IconToggle, and no Screen, Dialog or second window, in a Window, Dialog, TabPanel, Content or Actions; icons live only in Controls. A window's Back is a PickerItem variant="back" (a menu) or a Button (a form).
-    markers: [review]
-    source: docs/blip-harness/research/forms-and-navigation.md
   - id: C-WINDOW-8
     text: Keep a Window's content inside its padding, so it is never cut at a corner.
     markers: [review]
+  - id: C-WINDOW-9
+    text: Put no IconButton or IconToggle, and no Screen, Dialog or second window, in a Window, Dialog, TabPanel, Content or Actions; icons live only in Controls. A window's Back is a PickerItem variant="back" (a menu) or a Button (a form; the main one on a screen with no Save, see C-BUTTON-1).
+    markers: [review]
+    source: docs/blip-harness/research/forms-and-navigation.md
 when-not:
   - text: A window with pages is Tabs, not a Window with tabs put on it.
     use: tabs

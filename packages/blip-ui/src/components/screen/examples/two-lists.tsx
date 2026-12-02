@@ -25,15 +25,15 @@ export function TwoLists() {
         <Title>Party</Title>
         <Actions>
           <Picker>
-            <PickerItem id="coffee" onSelect={noop}>
+            <PickerItem id="mira" onSelect={noop}>
               Mira
               <PickerItemValue>Lv 4</PickerItemValue>
             </PickerItem>
-            <PickerItem id="desk" onSelect={noop}>
+            <PickerItem id="ben" onSelect={noop}>
               Ben
               <PickerItemValue>Lv 3</PickerItemValue>
             </PickerItem>
-            <PickerItem id="plant" onSelect={noop}>
+            <PickerItem id="ada" onSelect={noop}>
               Ada
               <PickerItemValue>Lv 5</PickerItemValue>
             </PickerItem>
@@ -56,11 +56,11 @@ export function TwoLists() {
         <Title>Quests</Title>
         <Actions>
           <Picker>
-            <PickerItem id="mug" onSelect={noop}>
+            <PickerItem id="build" onSelect={noop}>
               Fix the build
               <PickerItemValue>Open</PickerItemValue>
             </PickerItem>
-            <PickerItem id="stapler" onSelect={noop}>
+            <PickerItem id="demo" onSelect={noop}>
               Demo day
               <PickerItemValue>Open</PickerItemValue>
             </PickerItem>

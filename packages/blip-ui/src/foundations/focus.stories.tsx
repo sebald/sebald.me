@@ -54,7 +54,7 @@ export const Overview: Story = {
             <Text>Tab to a row, or use the arrows: the cursor marks it.</Text>
           </Content>
           <Actions>
-            <Picker label="Menu">
+            <Picker>
               <PickerItem id="start" onSelect={noop}>
                 Start
               </PickerItem>

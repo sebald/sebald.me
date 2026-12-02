@@ -1,7 +1,7 @@
 page: pixel-icon
 rules:
   - id: A-PIXEL-ICON-1
-    text: Give an icon its name through the control that draws it, an IconButton or IconToggle in Controls with an aria-label and an icon prop; use no PixelIcon of your own beside a word.
+    text: Give an icon its name through the control that draws it, an IconButton or IconToggle (C-WINDOW-9) with an aria-label and an icon prop; use no PixelIcon of your own beside a word.
     severity: warning
     check: pixel-icon-label
     fix: |

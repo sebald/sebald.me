@@ -23,9 +23,9 @@ rules:
   - id: C-CONTROLS-5
     text: Give a button that leaves the screen (Back, Pause) slot="leave"; the rest are system.
     markers: [review]
-  - id: C-CONTROLS-7
-    text: Make Controls a child of the Stage, after the Screen, and the only place for icon buttons; write the leave buttons first, as Tab order follows the DOM.
-    markers: [review]
   - id: C-CONTROLS-6
     text: Have a Controls button and its key call the same function.
+    markers: [review]
+  - id: C-CONTROLS-7
+    text: Make Controls a child of the Stage, after the Screen, with the leave buttons written first, as Tab order follows the DOM; icon buttons go nowhere else (C-WINDOW-9).
     markers: [review]
