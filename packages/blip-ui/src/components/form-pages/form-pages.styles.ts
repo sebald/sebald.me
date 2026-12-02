@@ -10,13 +10,13 @@ import { rows } from '../parts/parts.styles';
 export const formPages = {
   root: cva({
     base: [
-      'grid not-tall:col-span-full not-tall:grid-cols-subgrid',
+      'grid col-span-full grid-cols-subgrid',
       '*:col-span-full *:row-start-1',
     ],
   }),
   page: cva({
     base: [
-      'grid content-start gap-regular not-tall:grid-cols-subgrid',
+      'grid content-start gap-regular grid-cols-subgrid',
       ...rows,
       // Not the open one: its room kept, unseen (and inert)
       'data-shut:invisible',

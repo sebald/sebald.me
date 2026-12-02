@@ -48,6 +48,9 @@ rules:
   - id: C-SETTING-9
     text: Never draw a setting as a switch of your own, whatever its values.
     markers: [review]
+  - id: C-SETTING-10
+    text: Leave a setting's value right after its label column, never pushed to the row's end or to the window's edge, on a wide and a tall stage alike.
+    markers: [review]
 when-not:
   - text: A number the player only reads is a Readout, not a Setting.
     use: readout

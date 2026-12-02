@@ -55,6 +55,7 @@ Follow-up: [`window-scroll`](window-scroll.md), a long list in a window scrolls 
 Follow-up: [`tag`](tag.md), the picker's mark as a `Tag` any container can hold (found testing `picker-item-parts`).
 Follow-up: [`text-size`](text-size.md), one size for a line that says less (`Text size="small"`).
 Follow-up: [`layout-stage-edge`](layout-stage-edge.md), the layout check sees a part the stage cuts off (found in `patterns`).
+Follow-up: [`setting-label-column`](setting-label-column.md), a setting's value right after the label column on both stages (owner's D9: settings were too wide, labels too far from their controls).
 
 ## Common components
 
@@ -139,6 +140,7 @@ parallel, a row starts when the rows it needs are merged.
 | [`mood-board`](mood-board.md)                         | Every control on one sheet, captioned, in the visual tests: the kit kept one look                                |
 | [`look-here`](look-here.md)                           | Yellow says "look here" alone; a paper primary button, a text secondary                                          |
 | [`window-edge`](window-edge.md)                       | One left edge and one right edge in a window: ledger, readouts, steppers, menu settings                          |
+| [`setting-label-column`](setting-label-column.md)     | A setting's value right after the label column, on a wide and a tall stage                                       |
 | [`tab-light`](tab-light.md)                           | The open tab continues the window's light instead of a flat fill                                                 |
 | [`stepper-cursor`](stepper-cursor.md)                 | A stepper shows its field's cursor, its arrows white; the arrows a gap from the value                            |
 | [`field-ground`](field-ground.md)                     | A text field is a line to write on, no ground, a pixel taller                                                    |

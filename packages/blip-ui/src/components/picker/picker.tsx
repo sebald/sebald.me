@@ -880,7 +880,7 @@ const Row = ({
             // columns it spans them, as the label does
             className:
               variant !== 'accent'
-                ? placed
+                ? cn(placed, onStep && !columns && 'grid grid-cols-subgrid')
                 : columns && 'grid grid-cols-subgrid',
           })}
           style={ruledOut ? { opacity: 1 - 0.75 * ruledOut } : undefined}
@@ -1180,16 +1180,19 @@ export const PickerSetting = ({
   first,
   last,
   ...props
-}: PickerSettingProps) => (
-  <Row {...props} onSelect={onSelect} onStep={onStep}>
-    <span className={styles.setting()}>
-      {children}
-      <Setting values={values} first={first} last={last}>
-        {value}
-      </Setting>
-    </span>
-  </Row>
-);
+}: PickerSettingProps) => {
+  const { columns } = usePicker();
+  return (
+    <Row {...props} onSelect={onSelect} onStep={onStep}>
+      <span className={styles.setting({ columned: Boolean(columns) })}>
+        <span className="min-w-0">{children}</span>
+        <Setting values={values} first={first} last={last}>
+          {value}
+        </Setting>
+      </span>
+    </Row>
+  );
+};
 
 export interface PickerItemPartProps {
   children: ReactNode;

@@ -21,6 +21,7 @@ export const picker = {
   }),
   menu: cva({
     base: [
+      'group/menu',
       'grid min-h-0 flex-1 content-start gap-joined overflow-y-auto',
       // The native scrollbar is off: the pixel one beside it shows the rest
       '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
@@ -60,27 +61,59 @@ export const picker = {
           'gap-x-0',
           '*:col-span-full *:grid *:grid-cols-subgrid',
         ],
+        /**
+         * With settings: the cursor's, the label column (as wide as the
+         * longest setting's name), the values right after it (as wide as
+         * the widest), the room that is left. Each row takes them as its
+         * own, so a value sits by its name, on a phone's stage too, where
+         * the window spans it; a plain item's text spans all three
+         */
+        false: [
+          'has-[[data-slot=setting]]:grid-cols-[auto_minmax(0,max-content)_auto_minmax(0,1fr)]',
+          'has-[[data-slot=setting]]:gap-x-0',
+          'has-[[data-slot=setting]]:*:col-span-full has-[[data-slot=setting]]:*:grid has-[[data-slot=setting]]:*:grid-cols-subgrid',
+        ],
       },
     },
   }),
   /** A group's items, spaced as the menu's */
   group: cva({
-    base: 'grid gap-joined',
+    base: [
+      'grid gap-joined',
+      // In a menu with settings the group takes its columns too
+      'group-has-[[data-slot=setting]]/menu:col-span-full group-has-[[data-slot=setting]]/menu:grid-cols-subgrid group-has-[[data-slot=setting]]/menu:gap-x-0',
+      'group-has-[[data-slot=setting]]/menu:*:col-span-full group-has-[[data-slot=setting]]/menu:*:grid group-has-[[data-slot=setting]]/menu:*:grid-cols-subgrid',
+    ],
     variants: {
       columned: {
         true: 'col-span-full grid-cols-subgrid gap-x-0 *:col-span-full *:grid *:grid-cols-subgrid',
       },
     },
   }),
-  /** A setting's row: its name, the value at the end */
+  /**
+   * A setting's row: its name in the label column, the value right after
+   * it, where the list's values start. In columns the name has the row
+   * and the value stays at its end
+   */
   setting: cva({
-    base: [
-      'flex w-full items-center gap-regular',
-      // The value reaches into the row's right room, so it ends where
-      // every value in a window ends; the row keeps its room, which a
-      // neighbour's cursor needs
-      '*:data-[slot=setting]:-mr-control',
-    ],
+    base: 'items-center',
+    variants: {
+      columned: {
+        true: [
+          'flex w-full gap-regular',
+          // The value reaches into the row's right room, so it ends where
+          // every value in a window ends; the row keeps its room, which a
+          // neighbour's cursor needs
+          '*:data-[slot=setting]:-mr-control',
+        ],
+        false: [
+          'col-span-full grid grid-cols-subgrid',
+          // Left in its column, the arrows a gap (`regular`) from the name
+          // however long the longest label is
+          '*:data-[slot=setting]:ml-regular *:data-[slot=setting]:justify-self-start',
+        ],
+      },
+    },
   }),
   item: cva({
     base: [
@@ -98,6 +131,10 @@ export const picker = {
       // A setting's arrows bright, whatever the row's colour: never a
       // second yellow beside the cursor, whatever a game makes it
       '[&_[data-slot=step]]:text-(--bui-text-bright)',
+      // In a menu with settings the row takes the list's columns: the
+      // cursor in the first, its text across the rest
+      'group-has-[[data-slot=setting]]/menu:col-span-full group-has-[[data-slot=setting]]/menu:grid group-has-[[data-slot=setting]]/menu:grid-cols-subgrid group-has-[[data-slot=setting]]/menu:gap-0',
+      'group-has-[[data-slot=setting]]/menu:*:data-[slot=cursor]:mr-cursor group-has-[[data-slot=setting]]/menu:*:data-cursor-target:col-[2/-1]',
     ],
     variants: {
       selected: {

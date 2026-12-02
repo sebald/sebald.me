@@ -9,6 +9,6 @@ export const form = {
    * start 8 in, as anywhere
    */
   root: cva({
-    base: ['m-0 grid gap-regular not-tall:grid-cols-subgrid', ...rows],
+    base: ['m-0 grid gap-regular grid-cols-subgrid', ...rows],
   }),
 };

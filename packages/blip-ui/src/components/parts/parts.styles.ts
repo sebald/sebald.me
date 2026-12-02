@@ -28,6 +28,11 @@ export const rows = [
   "not-tall:*:data-[slot=field]:[grid-template-areas:'label_control_control'_'label_description_count'_'label_error_count'_'label_._.']",
   'not-tall:*:data-[slot=field]:grid-rows-[auto_auto_auto_minmax(0,1fr)]',
   'not-tall:*:data-[slot=field]:*:data-[slot=field-label]:mb-0',
+  // A stepper's field keeps the label column on a tall stage too: its
+  // value right after the longest label, not at the row's end. The
+  // other fields stay stacked, label above control
+  'tall:*:data-[slot=field]:has-[>[data-slot=stepper]]:grid-cols-subgrid',
+  "tall:*:data-[slot=field]:has-[>[data-slot=stepper]]:[grid-template-areas:'label_control_control'_'description_description_description'_'error_error_error']",
   // A row of buttons after the rows is a section's room below them (the
   // gap and as much again): what can be done reads apart from the rows,
   // not as one more of them
@@ -61,6 +66,9 @@ export const parts = {
   content: cva({
     base: [
       'm-0 grid gap-regular not-tall:grid-cols-[max-content_minmax(0,1fr)_max-content] not-tall:self-start',
+      // On a tall stage only for steppers' sake: the label column the
+      // fields beside a text field have no use for
+      'tall:has-[[data-slot=stepper]]:grid-cols-[max-content_minmax(0,1fr)_max-content]',
       ...rows,
     ],
   }),

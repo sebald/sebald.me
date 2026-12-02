@@ -210,7 +210,10 @@ scrolls the names stay at its top, the rows passing under them. A list
 to narrow by a filter or a search is the pattern
 [Filtered list](?path=/docs/patterns-filtered-list--docs). One value a row
 needs no columns: it sits at the row's end, and the window's title says
-what it is (`Wares · 30g`).
+what it is (`Wares · 30g`). A `PickerSetting` is not such a value: its
+settings share a label column as wide as the longest name, and the value
+sits right after it on a wide and a tall stage alike, the rows around them
+(Back, a plain `PickerItem`) keeping the whole width.
 
 ### Menus side by side
 
