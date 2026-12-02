@@ -1,6 +1,5 @@
 import { Actions, Title } from '../../parts/parts';
 import { Picker, PickerGroup, PickerItem } from '../../picker/picker';
-import { Text } from '../../text/text';
 import { Legend, Window } from '../../window/window';
 import { Empty } from '../empty';
 
@@ -16,9 +15,10 @@ export function NoQuests() {
     <Window>
       <Title>Quests</Title>
       <Actions>
-        <Empty>
-          <Text>You have no quests yet.</Text>
-          <Text size="small">Talk to people in town to get one.</Text>
+        <Empty
+          why="You have no quests yet."
+          fills="Talk to people in town to get one."
+        >
           <Picker>
             <PickerItem id="ask" onSelect={noop}>
               Ask around

@@ -10,23 +10,17 @@ import { cursorRoom, escapes } from './layout';
 const story = (id: string, scale = 3, layout = 'wide') =>
   `/iframe.html?id=${id}&viewMode=story&globals=scale:${scale};layout:${layout}`;
 
-test('the reason comes first, the cursor is on a row and the action takes the focus by the keys only', async ({
+test('the list is described by the reason, the cursor is on a row and the action takes the focus by the keys only', async ({
   page,
 }) => {
   await page.goto(story('components-empty--no-quests'));
   const ask = page.getByRole('button', { name: 'Ask around' });
   const back = page.getByRole('button', { name: 'Back' });
-  // The reason is text ahead of the action, in reading order
-  const reason = page.getByText('You have no quests yet.');
-  await expect(reason).toBeVisible();
-  const before = await reason.evaluate(
-    (line, row) =>
-      Boolean(
-        line.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING,
-      ),
-    await ask.elementHandle(),
+  // A screen reader reaching the list hears its name, then why it is empty
+  const list = page.getByRole('list', { name: 'Quests' });
+  await expect(list).toHaveAccessibleDescription(
+    'You have no quests yet. Talk to people in town to get one.',
   );
-  expect(before).toBe(true);
   // Never on nothing: one cursor, on the first row, and opening takes no focus
   await expect(
     page.locator('[data-slot=empty] button[aria-current=true]'),

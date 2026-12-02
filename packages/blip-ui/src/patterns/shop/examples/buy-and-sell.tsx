@@ -181,9 +181,10 @@ export function BuyAndSell({
               <Actions>
                 {tab === 'Sell' && sellable.length === 0 ? (
                   // Nothing to pick: say why and what fills it, and keep a way back
-                  <Empty>
-                    <Text>Nothing to sell. Your pack is empty.</Text>
-                    <Text size="small">Buy something first, or find loot.</Text>
+                  <Empty
+                    why="Nothing to sell. Your pack is empty."
+                    fills="Buy something first, or find loot."
+                  >
                     <Picker>
                       <PickerGroup>
                         <PickerItem id="back" variant="back" onSelect={onLeave}>

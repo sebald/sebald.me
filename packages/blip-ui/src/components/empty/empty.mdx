@@ -16,12 +16,13 @@ cursor is never on nothing, and the player is never left with a blank window.
 
 ## Anatomy
 
-1. **Why**, a `Text`: `Nothing to sell. Your pack is empty.`
-2. **What fills it**, optional, a `Text size="small"`: `Talk to people in town to get one.`
-3. **Action**, optional, a `Picker` of one or two rows: the way on
+1. **Why**, the `why` prop: `Nothing to sell. Your pack is empty.`
+2. **What fills it**, optional, the `fills` prop: `Talk to people in town to get one.`
+3. **Action**, optional, its child, a `Picker` of one or two rows: the way on
    (`Ask around`) and Back, the cursor on the first
 
-`Empty` places nothing. The window's parts place its lines and its `Picker`
+`Empty` draws the two lines itself, so they look the same on every screen, and
+places nothing. The window's parts place them and the `Picker`
 as they would the children of `Content` or `Actions`, so the lines sit the
 same in both, and the window is as wide as its longest line: keep the lines
 short.
@@ -53,7 +54,10 @@ rows or an `Empty`, and the game decides by whether it has rows.
   `Title`) are the Picker's, see
   [Picker](?path=/docs/components-picker--docs#accessibility). Without an
   action there is nothing to focus and nothing for a cursor to be on
-- Its lines are plain text in reading order, ahead of the action. It is not
-  a live region: what the player finds is not an event. Say what happened
-  (the last item sold) in the screen's own line, as the `Shop` does
+- The action's list is described by the lines (`aria-describedby`, set at
+  render), so a screen reader that reaches the list hears its name, then why
+  it is empty. Lines only (a readout) have nothing to describe and are plain
+  text. It is not a live region: what the player finds is not an event. Say
+  what happened (the last item sold) in the screen's own line, as the `Shop`
+  does
 - The reason is text, never an icon or a colour alone

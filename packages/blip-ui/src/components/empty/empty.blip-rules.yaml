@@ -1,7 +1,7 @@
 page: empty
 rules:
   - id: P-EMPTY-101
-    text: Say why a list is empty and, where there is something to say, what fills it, in the lines of an Empty (a Text, then a Text size="small"), never a blank window or a bare "Empty".
+    text: Say why a list is empty and, where there is something to say, what fills it, in an Empty's `why` and `fills`, never a blank window or a bare "Empty".
     markers: [review]
     source: https://www.nngroup.com/articles/empty-state-interface-design/
   - id: P-EMPTY-102
@@ -9,7 +9,7 @@ rules:
     markers: [review]
     source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/112
   - id: C-EMPTY-1
-    text: Put an Empty with an action in Actions where the Picker would be, and one with lines only in the Content of a window that takes no input (a readout, with no Legend); the lines first, the action last.
+    text: Put an Empty with an action in Actions where the Picker would be, and one with lines only in the Content of a window that takes no input (a readout, with no Legend); give it its lines as `why` and `fills`, never as Text children.
     markers: [review]
     fix: |
       <Window>
