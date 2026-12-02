@@ -31,19 +31,14 @@ player reads is on the one screen.
 
 ## Layout
 
-A `Screen` places it, so the spacing is the kit's roles (`edge` from the
-stage, `section` between the parts), not numbers. The bubble and the clock
-are one row at the top. The stage's `Controls` take the top corners on the
-wide stage (a back arrow at the left, the sound at the right), so that row
-starts after them and ends before them; upright the controls are the bar
-along the bottom, which the `Screen` clears itself (`--bui-bar`), and the
-row spans the stage. The exchange and the tabs sit side by side on the wide
-stage (3 to 2) and stack on the tall one. Put the screen on a `Stage` with
-its `Controls`.
+A `Screen` places it. The bubble and the clock are one row at the top, which
+starts after the wide stage's corner buttons (`--bui-controls-end`, 0 upright,
+where the controls are the bar the `Screen` already clears). The exchange and
+the tabs sit side by side on the wide stage (3 to 2) and stack on the tall
+one. The exchange is a readout, no input:
 
-The exchange has no Legend or Title: it takes no input, a readout window (C-WINDOW-12)
-(`blip docs window`). A `Timer` has no position of its own: the screen puts
-it in the row and the game pauses it with the game (`blip docs timer`).
+<Rule id="C-WINDOW-12" />A `Timer` has no position of its own: the
+[Controls](?path=/docs/components-controls--docs) page has the corners.
 
 - <Rule id="P-DUEL-4" />
 

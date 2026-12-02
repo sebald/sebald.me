@@ -8,7 +8,7 @@ rules:
     text: Give both tabs' lists the same columns, Item, Price and Held, so Held reads the same whether buying or selling.
     markers: [review]
   - id: P-SHOP-2
-    text: "Refuse what the player can't afford, or has no room for, with a `refusal` (for gold, the amount short in it: `Not enough gold: 15g short.`) and a `short` price; leave `disabled` for what the shop has none of. Never hide an item, and never dim it for gold."
+    text: 'Make the refusal for gold carry the amount short (`Not enough gold: 15g short.`); a refusal and a `short` price are C-PICKER-11 and C-PICKER-19, `disabled` is for what the shop has none of.'
     markers: [review]
   - id: P-SHOP-3
     text: Say what a buy or a sale did on screen, in a line off the cursor's row, and to a screen reader with `useAnnounce`.

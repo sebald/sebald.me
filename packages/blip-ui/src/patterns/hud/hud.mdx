@@ -31,21 +31,21 @@ bottom.
 
 ## Parts
 
-| Part                  | What it does here                                                                                                                                                                                   |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Window`              | One for the enemies and one for each member of the party, placed on the stage by the game, as a duel's window is                                                                                    |
-| `Title`               | The member's name, and a `Tag` for the turn (`Turn`) or for the fallen (`Down`); `Enemies` for the other window                                                                                     |
-| `Readout`             | A member's HP and MP as current out of max: `HP 42/50`; a change is said to a screen reader by the readout                                                                                          |
-| `Meter`               | HP as a bar of ten cells, five upright (`size="compact"`, `aria-hidden` but labelled: the readout above it says it), under the number; an enemy's condition as a bar of five, `variant="secondary"` |
-| `Ledger`, `LedgerRow` | The enemies: a name and its bar on a row                                                                                                                                                            |
-| `Text`                | A member's status in words, `Poisoned`, under their pools                                                                                                                                           |
+| Part                  | What it does here                                                                                                                |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `Window`              | One for the enemies and one for each member of the party, placed on the stage by the game                                        |
+| `Title`               | The member's name and a `Tag` (`Turn`, `Down`); `Enemies` for the other window                                                   |
+| `Readout`             | A member's HP and MP as current out of max: `HP 42/50`                                                                           |
+| `Meter`               | HP as a bar of ten cells, five upright `compact`, under the number; an enemy's condition as a bar of five, `variant="secondary"` |
+| `Ledger`, `LedgerRow` | The enemies: a name and its bar on a row                                                                                         |
+| `Text`                | A member's status in words, `Poisoned`, under their pools                                                                        |
 
-A card is a readout window (C-WINDOW-12): no input, so no `Legend`
-(`blip docs window`). A member's card has no component: it is a `Window`
-with a `Title`, readouts and a bar, the closest fit, and the same card for
+A member's card has no component: it is a readout `Window` with a `Title`,
+readouts and a bar, the closest fit, and the same card for
 every member. The status is a word, not an icon (the kit has no status
 icons); where icons come, each keeps its word.
 
+- <Rule id="C-WINDOW-12" />
 - <Rule id="C-READOUT-1" />
 - <Rule id="C-READOUT-2" />
 

@@ -40,17 +40,17 @@ The camp, not paused yet, with the way to pause by touch:
 
 ## Parts
 
-| Part                     | What it does here                                                                                                                       |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `Dialog`                 | The pause: over the stage, dimmed, with the keys; `Esc` closes it as Resume does                                                        |
-| `Title`                  | `Paused`, which names it                                                                                                                |
-| `Picker`                 | Resume first, the settings, Controls, and Leave the run last in a group of its own                                                      |
-| `PickerSetting`          | A setting as a row: a volume is a range, low to high (`first` and `last` set at its ends), a choice goes round                          |
-| `Dialog` (second)        | The controls: a message, so the default size, a `Ledger` of what each key does (key names, so a Ledger), with a Back, over the pause    |
-| `Confirm`                | Before leaving ends the run: names what is lost, `Keep playing` first and selected                                                      |
-| `Controls`, `IconButton` | The touch way in: `slot="leave"`, the pause icon, visible label `Pause`, `aria-label` `Pause (Esc)`; the corner for touch, the tall bar |
-| `useKeys`                | Esc opens it while it is closed; the dialog's own layer has the keys while it is open                                                   |
-| `Legend`                 | The keys, or the one line a touch screen shows                                                                                          |
+| Part                     | What it does here                                                                                                                    |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `Dialog`                 | The pause: over the stage, dimmed, with the keys; `Esc` closes it as Resume does                                                     |
+| `Title`                  | `Paused`, which names it                                                                                                             |
+| `Picker`                 | Resume first, the settings, Controls, and Leave the run last in a group of its own                                                   |
+| `PickerSetting`          | A setting as a row: a volume is a range, low to high (`first` and `last` set at its ends), a choice goes round                       |
+| `Dialog` (second)        | The controls: a message, so the default size, a `Ledger` of what each key does (key names, so a Ledger), with a Back, over the pause |
+| `Confirm`                | Before leaving ends the run: names what is lost, `Keep playing` first and selected                                                   |
+| `Controls`, `IconButton` | The touch way in: `slot="leave"`, the pause icon; how a button is labelled and placed is `blip docs controls`                        |
+| `useKeys`                | Esc opens it while it is closed; the dialog's own layer has the keys while it is open                                                |
+| `Legend`                 | The keys, or the one line a touch screen shows                                                                                       |
 
 - <Rule id="C-DIALOG-1" />
 - <Rule id="C-DIALOG-4" />
@@ -86,9 +86,8 @@ to the options screen instead.
 
 A phone has no Esc. A Pause button, an `IconButton` with `slot="leave"` in
 `Controls`, shows in the wide stage's corner for touch and on the tall
-stage's bar always. Its visible label is `Pause` and its `aria-label` `Pause
-(Esc)`, which names its key, so a thumb can reach it from anywhere in the
-game. The dialog's rows are taps.
+stage's bar always. How it is labelled is `blip docs icon-button`; a thumb can reach it from
+anywhere in the game. The dialog's rows are taps.
 
 ## Keys
 

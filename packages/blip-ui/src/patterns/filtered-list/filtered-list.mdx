@@ -52,15 +52,9 @@ Narrowed by the search, which the title and the Search field say:
 | `PickerWindow`                | The search step, hung from the Search row: a `Form` with a `TextField`, Search and Back                                  |
 | `Legend`                      | In each window, its keys; the menu's names Left and Right for the tabs                                                   |
 
-What a row does on Enter is the game's: a shop's ware is bought, refused
-if out of reach; an inventory's item is used or opened to a window of its
-own; a bestiary's entry shows its page. The example is a shop, so it buys.
-A ware the player can't afford is not hidden or `disabled`: it takes a
-`refusal` (it bumps and says why, the amount short in it) and its price a
-`PickerItemValue` with `variant="short"`, as in the
-[shop](?path=/docs/patterns-shop--docs); the row's `note` says what the
-ware does. A search that is set shows a Clear in its window, which shows
-every row again.
+What a row does on Enter is the game's (a ware bought, an item used, an entry
+opened); the example buys, and a ware out of reach is refused as in the
+[shop](?path=/docs/patterns-shop--docs).
 
 - <Rule id="C-PICKER-7" />
 - <Rule id="C-PICKER-8" />

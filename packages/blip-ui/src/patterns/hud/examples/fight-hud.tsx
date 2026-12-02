@@ -114,9 +114,7 @@ export function FightHud({
                   <Readout value={member.hp} max={member.maxHp}>
                     <span className="sr-only">{member.name} </span>HP
                   </Readout>
-                  {/* A decorative repeat of the Readout above it, which says the same in words, so a screen reader skips it (`aria-hidden`); it still carries a label, as every Meter does */}
                   <Meter
-                    aria-label={`${member.name} HP`}
                     aria-hidden
                     size="compact"
                     value={cells(member.hp, member.maxHp, bar)}

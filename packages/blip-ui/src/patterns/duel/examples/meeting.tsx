@@ -8,19 +8,13 @@ import { Timer } from '../../../components/timer/timer';
 import { Window } from '../../../components/window/window';
 
 /**
- * A duel: who says what in a window, the other side's bubble, the
- * pools as a ledger of meters, the clock, and the tabs of a log, in a
- * `Screen`. On the wide stage the bubble and the clock sit between the
- * corners the stage's `Controls` take; on the tall one the bottom clears
- * the bar. Put it on a `Stage`
+ * A duel: the exchange in a window, the other side's bubble, the clock,
+ * the pools and a log under tabs, in a `Screen`. Put it on a `Stage`
  */
 export function Meeting() {
   return (
     <Screen>
-      {/* The wide stage's Controls take the top corners: the screen's
-          `--s-controls` starts the bubble and the clock after them (0
-          upright, where the controls are the bar below) */}
-      <div className="flex items-start justify-between gap-section px-(--s-controls)">
+      <div className="-mx-edge flex items-start justify-between gap-section px-[max(var(--bui-controls-end),--theme(--spacing-edge))]">
         <SpeechBubble
           side="bottom"
           align="start"

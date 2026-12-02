@@ -47,7 +47,7 @@ export interface NameAHeroProps {
  */
 export function NameAHero({
   editing: initial,
-  onLeave = noop,
+  onLeave: leave = noop,
 }: NameAHeroProps) {
   const [heroes, setHeroes] = useState(HEROES);
   // The hero being renamed; its window is open while it is set
@@ -56,7 +56,6 @@ export function NameAHero({
   const close = () => setEditing(undefined);
   // The menu's Back and Esc leave the screen. While the stacked window is
   // open it has Esc, not the screen
-  const leave = onLeave;
   useKeys({ Escape: leave });
 
   return (

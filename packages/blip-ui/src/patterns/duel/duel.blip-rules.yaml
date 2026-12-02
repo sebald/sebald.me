@@ -11,10 +11,7 @@ rules:
     text: Keep the exchange and what it needs (the bubble, the clock, the pools) on one screen, with the history in a log tab beside it; a Log holds Lines, one per line said, and says so while it is empty.
     markers: [review]
   - id: P-DUEL-4
-    text: Build the duel in a Screen and keep the bubble and the Timer clear of the stage's Controls (the top corners on the wide stage), by starting that row after them; place no part in a corner by hand, and use the spacing roles (`edge`, `section`, `related`), never numbers.
-    markers: [review]
-  - id: P-DUEL-5
-    text: Make the exchange's window a readout, without Title or Legend, as it takes no input; the choices of the reply are a menu that takes its place beside or over it.
+    text: Start the top row (the bubble and the Timer) after the Controls corners with `--bui-controls-end`, in a Screen (C-TIMER-4, C-SCREEN-1).
     markers: [review]
 when-not:
   - text: A fight's state read at a glance, with no clock and no lines, is a HUD.

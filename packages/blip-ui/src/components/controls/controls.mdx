@@ -41,6 +41,10 @@ On the tall stage the `Stage` writes `--bui-bar` (its `bar` prop, 52 CSS
 pixels), so screens keep clear of it: pad by `var(--bui-bar)`. Elsewhere it
 is 0.
 
+On the wide stage `--bui-controls-end` is where the corner buttons end from the
+stage's edge (their offset, a 44 CSS pixel button and a cursor's room past it),
+so a top row of a screen can start after them; it is 0 upright.
+
 ## Usage
 
 Where a button goes is Controls' rule, not the screen's, which is why a

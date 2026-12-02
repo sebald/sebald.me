@@ -26,6 +26,6 @@ rules:
     text: Make a search over a list its own step, a form window the list's Search row opens (a PickerWindow) with a TextField, whose result is the list's menu; never a text field inside the menu's window.
     markers: [review]
   - id: A-MENUS-AND-FORMS-1
-    text: Make every menu and form screen playable by the arrows, Enter and Esc alone, and by touch alone; the keys it uses are in its Legend, Esc (the screen's back) named once per screen, in one window's Legend, not in every window's.
+    text: Make every menu and form screen playable by the arrows, Enter and Esc alone, and by touch alone; the keys it uses are in its Legend (C-WINDOW-6).
     markers: [review]
     source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/112

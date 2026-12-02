@@ -2,19 +2,10 @@ page: menu-screen
 rules:
   # The pattern's own rules, from its example
   - id: P-MENU-SCREEN-1
-    text: 'Build a menu screen as a Screen with a ScreenTitle first and one Window under it: a Title naming the list, one Picker in Actions, a Legend; place nothing by hand.'
-    markers: [review]
-  - id: P-MENU-SCREEN-2
-    text: Make starting and going back items of the menu (Back a `variant="back"` PickerItem, last, in its own PickerGroup, Escape doing the same), never Buttons beside the Picker.
+    text: 'Build a menu screen as a Screen with a ScreenTitle first and one menu Window under it (C-WINDOW-1, C-PICKER-3).'
     markers: [review]
   - id: P-MENU-SCREEN-3
     text: Mark one item `variant="accent"`, the main one, and none else.
-    markers: [review]
-  - id: P-MENU-SCREEN-4
-    text: Give the window at most one line of Content above the Picker, for context the choices need; more is a message, a Dialog.
-    markers: [review]
-  - id: P-MENU-SCREEN-5
-    text: Keep a locked item in the list, disabled, with a note that says why it is locked; never hide it.
     markers: [review]
 when-not:
   - text: A question that interrupts a screen is a Dialog or a Confirm, over the screen behind it.
