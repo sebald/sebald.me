@@ -16,7 +16,7 @@ them from the screen, never in CSS pixels.
 
 | Role                  | Colour          | Use                                                                                                         |
 | --------------------- | --------------- | ----------------------------------------------------------------------------------------------------------- |
-| `Heading`             | `--bui-heading` | The title inside a window, a name; an `h2` or `h3`                                                          |
+| `Heading`             | `--bui-heading` | A heading inside a window's `Content`, a name; an `h2` or `h3` (`level`). A window's own title is `Title`   |
 | `Text`                | `--bui-muted`   | A hint: a prompt over options, a blurb; a paragraph                                                         |
 | `Text variant="call"` | `--bui-primary` | The call to act right now, blinking; inline                                                                 |
 | `Text size="small"`   | as its variant  | A line under what it belongs to, saying less: a blurb, a field's description, a count under a meter; 0.85em |
@@ -36,9 +36,11 @@ feel like part of the art (a title screen's "press start"): the call blinks
 it, but the letters are aria-hidden, so a screen reader has nothing to read
 there. A blurb says what a title has no room for; on the tall stage the
 title's letters are `medium`, three stage pixels a letter pixel, which is
-what limits it to 17 characters. One size for every blurb and description
-keeps the scale at one. A role that is missing is a gap in the kit, a token
-to add.
+what limits it to 17 characters (26 on the wide stage). A `ScreenTitle`'s
+`blurb` is its line under the title, one size for every blurb and description
+to keep the scale at one. Do not invent a role: ask for one. A hint or a
+call that is plain text is placed by its container, never bare on the stage
+except as a one-line status under a window.
 
 <Rules for="text" />
 

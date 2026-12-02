@@ -12,6 +12,12 @@ rules:
   - id: C-HOOKS-4
     text: Read the stage's scale from usePixels().
     markers: [review]
+  - id: C-HOOKS-5
+    text: Listen for keys through useKeys or useKeydown, never a keydown listener of your own, so a dialog's layer and a focused field keep their keys.
+    markers: [review]
+  - id: C-HOOKS-6
+    text: Show a play time or a save's date through useTimeReadout, never raw seconds or an ISO timestamp.
+    markers: [review]
   - id: A-HOOKS-1
     text: Say something to a screen reader through useAnnounce(), with no aria-live region of your own.
     severity: warning

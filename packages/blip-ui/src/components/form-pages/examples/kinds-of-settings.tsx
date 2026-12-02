@@ -4,13 +4,14 @@ import { Button } from '../../button/button';
 import { Form } from '../../form/form';
 import { Actions, Content, Title } from '../../parts/parts';
 import { Stepper } from '../../stepper/stepper';
-import { Window } from '../../window/window';
+import { Legend, Window } from '../../window/window';
 import { FormPage, FormPages } from '../form-pages';
 
 /**
  * Two kinds of settings in one window, picked by the first row: the
  * window keeps the size of the larger kind, and Back stays where it is as
- * the kind changes
+ * the kind changes. Each change applies as it is made, so there is no Save:
+ * Back is the main button and Defaults the quieter one
  */
 export function KindsOfSettings() {
   const [kind, setKind] = useState('Sound');
@@ -49,9 +50,18 @@ export function KindsOfSettings() {
           </FormPages>
           <Actions>
             <Button>Back</Button>
+            <Button variant="secondary">Defaults</Button>
           </Actions>
         </Form>
       </Content>
+      <Legend
+        keys={[
+          ['↑↓', 'row'],
+          ['←→', 'change'],
+          ['Esc', 'back'],
+        ]}
+        touch="Tap a row to change it"
+      />
     </Window>
   );
 }

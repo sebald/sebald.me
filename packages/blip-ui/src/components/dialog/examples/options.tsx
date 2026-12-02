@@ -1,9 +1,8 @@
 import { type ComponentProps, useState } from 'react';
 
-import { Actions, Content, Title } from '../../parts/parts';
+import { Actions, Title } from '../../parts/parts';
 import { Picker, PickerItem, PickerSetting } from '../../picker/picker';
-import { Heading } from '../../text/text';
-import { Legend } from '../../window/window';
+import { Legend, Window } from '../../window/window';
 import { Dialog } from '../dialog';
 
 const noop = () => {};
@@ -17,17 +16,26 @@ export function Options(props: Partial<ComponentProps<typeof Dialog>>) {
   const [music, setMusic] = useState(true);
   return (
     <>
-      <Content>
-        <Heading>Menu</Heading>
-        <Picker label="Menu">
-          <PickerItem id="start" variant="accent" onSelect={noop}>
-            Start
-          </PickerItem>
-          <PickerItem id="options" onSelect={() => setOpen(true)}>
-            Options
-          </PickerItem>
-        </Picker>
-      </Content>
+      <Window>
+        <Title>Menu</Title>
+        <Actions>
+          <Picker>
+            <PickerItem id="start" variant="accent" onSelect={noop}>
+              Start
+            </PickerItem>
+            <PickerItem id="options" onSelect={() => setOpen(true)}>
+              Options
+            </PickerItem>
+          </Picker>
+        </Actions>
+        <Legend
+          keys={[
+            ['↑↓', 'choose'],
+            ['Enter', 'confirm'],
+          ]}
+          touch="Tap a line"
+        />
+      </Window>
       <Dialog {...props} open={open} onOpenChange={setOpen}>
         <Title>Options</Title>
         <Actions>

@@ -38,7 +38,7 @@ in the name's line, smaller and bold, and is read with it.
 ## Compositions
 
 A container that holds a tag gives it its room, a `related` gap after the
-name: a `PickerItem` (`Picker`, An item with parts) and a `Tab`.
+name: a `PickerItem` (`Picker`, An item with parts), a `Tab` and a `Title`.
 
 <Canvas of={TagStories.InATab} />
 
@@ -46,7 +46,9 @@ name: a `PickerItem` (`Picker`, An item with parts) and a `Tab`.
 
 - **Do** write it after the name it marks, in the same line.
 - **Do** keep it to one short word, written out: its child is a string,
-  so a count or an icon is something else (a value, a `Readout`).
+  so a count or an icon is something else (a value, a `Readout`). The words
+  are `New` and `Done`; `Locked` or `Sold out` is a `disabled` item with a
+  `note`, not a tag.
 - **Don't** give it a margin, a size or a colour of its own: the container
   places it, the variant colours it.
 - **Tag or Stamp:** a tag is a word in the text, read in order. A `Stamp`

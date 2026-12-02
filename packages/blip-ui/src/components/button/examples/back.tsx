@@ -51,14 +51,14 @@ export function Back() {
           />
         </Window>
         <Window>
-          <Title>Save</Title>
+          <Title>Rename hero</Title>
           <Content>
             <Form onSubmit={noop}>
-              <TextField name="name" maxLength={12} placeholder="Slot 1">
+              <TextField name="name" maxLength={12} placeholder="Ada">
                 Name
               </TextField>
               <Actions>
-                <Button type="submit">Save</Button>
+                <Button type="submit">Rename</Button>
                 <Button variant="secondary" onClick={back}>
                   Back
                 </Button>
@@ -68,7 +68,7 @@ export function Back() {
           <Legend
             keys={[
               ['↑↓', 'row'],
-              ['Enter', 'save'],
+              ['Enter', 'rename'],
               ['Esc', 'back'],
             ]}
             touch="Tap a field to type"

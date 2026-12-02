@@ -1,6 +1,6 @@
 import { SpeechBubble } from '../speech-bubble';
 
-/** Pointing up to the speaker under the bubble's tail */
+/** The tail points up to the speaker, who stands above the bubble */
 export function AboveSpeaker() {
   return (
     <div className="grid w-[calc(var(--px)*160)] max-w-full justify-items-end gap-[calc(var(--px)*6)] tall:w-full">

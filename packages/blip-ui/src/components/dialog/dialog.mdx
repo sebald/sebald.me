@@ -8,7 +8,9 @@ import * as DialogStories from './dialog.stories';
 # Dialog
 
 A window over the stage, for what interrupts a screen: options, a pause,
-how it works, a question before something can't be undone. The stage is
+how it works, a harmless question. A question that can't be undone is a
+[Confirm](?path=/docs/components-confirm--docs), never a plain `Dialog`
+with a main "Leave" or "Erase". The stage is
 dimmed down to the bar of controls, the window sits in the middle, and
 while it is open it has the keys: the screen under it hears none. Built
 on Base UI's Dialog (focus, Escape, a tap outside, the roles).
@@ -20,9 +22,16 @@ on Base UI's Dialog (focus, Escape, a tap outside, the roles).
 <Dialog open={open} onOpenChange={setOpen}>
   <Title>Options</Title>
   <Actions>
-    <Picker label="Options">…</Picker>
+    <Picker>…</Picker>
   </Actions>
-  <Legend keys={[['Esc', 'back']]} touch="Tap a line" />
+  <Legend
+    keys={[
+      ['↑↓', 'choose'],
+      ['Enter', 'confirm'],
+      ['Esc', 'back'],
+    ]}
+    touch="Tap a line"
+  />
 </Dialog>
 ```
 
@@ -50,13 +59,16 @@ actions.
 ## Usage
 
 The dialog covers the stage, not the part it is placed in, so wherever it
-sits inside the stage it is the same window. It takes the keys from the
+sits inside the stage it is the same window. The scrim lies over the screen and the
+corner controls (a tap on them only closes the dialog) and stops above the
+tall stage's bar. It takes the keys from the
 screen under it by itself, which is why the screen's Picker has no need to
 be switched off. A tap outside closes it; for a question that can't be
 undone that would be an answer nobody gave, so an `alertdialog` ignores
 it. A dialog without a name is a wall: the title is what names it for
 everyone, a screen reader included. The large size is for text that is
-read, the default for what is answered at a glance.
+read, the default for what is answered at a glance; use `onOpenChange` to
+follow the open state. A `Confirm` is exactly two options, the safe one first.
 
 <Rules for="dialog" />
 
@@ -76,6 +88,6 @@ read, the default for what is answered at a glance.
 - `role="dialog"` or `alertdialog`, named by its title and described by
   its content
 - The focus moves into it and stays there, and goes back where it was
-  when it closes. It lands on the window, not on a control, and shows no
-  mark there: the keys pick, and the control inside shows the kit's mark
-  (`foundations/focus.mdx`). A `Dialog` has no close button
+  when it closes. Focus lands on the window; a `Picker` inside it shows the
+  cursor on its row (`foundations/focus.mdx`). The window itself shows no
+  mark: the keys pick. A `Dialog` has no close button

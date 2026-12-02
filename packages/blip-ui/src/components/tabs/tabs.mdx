@@ -62,8 +62,18 @@ any order, which a flow's steps cannot.
 
 ## Tabs or form pages
 
-Tabs whose pages are different things (a duel's pools and its log) have a
-`TabPanel` each. Tabs over one form whose rows change by kind (options:
+Tabs are also the answer when two views are the same kind of list: buying
+and selling, saving and loading, the kinds of options. Two layouts, by what
+the pages are:
+
+- **Pages that are different things** (a duel's pools and its log) have a
+  `TabPanel` each.
+- **One list that changes with the tab** (buy and sell, save and load) is one
+  `TabPanel` holding one list whose rows follow the tab.
+
+When the second window shows something other than the first's kind of list
+(a list and what its row shows), it is a
+[`split` screen](?path=/docs/components-screen--docs), not tabs. Tabs over one form whose rows change by kind (options:
 Sound, Display, Game) have one `TabPanel` holding `FormPages`, so the form's
 buttons stay in one place on every tab: [Form pages](?path=/docs/components-form-pages--docs#window-tabs-or-form-pages),
 [Options](?path=/docs/patterns-options--docs).
@@ -76,9 +86,9 @@ buttons stay in one place on every tab: [Form pages](?path=/docs/components-form
   and wrap around; with `keys="shoulders"`, Q and E do, and the arrows are
   left to the rows. Never while a text field has the focus, which types them.
   With the focus in a page, the keys take it to the same row of the next
-  (its last, if it has fewer) With several `keys` tabs on one layer, the one the player last
-  pointed at, clicked or focused has them, the first until then (as with
-  Pickers)
+  page (its last, if it has fewer). With several `keys` tabs on one layer,
+  the one the player last pointed at, clicked or focused has them, the first
+  until then (as with Pickers)
 - The arrows at the row's ends switch too, round past the ends (for a
   pointer; they are not in the tab order, the keys do that)
 

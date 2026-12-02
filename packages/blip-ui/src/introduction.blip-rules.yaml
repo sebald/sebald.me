@@ -78,6 +78,9 @@ rules:
     fix: |
       <div className="animate-bui-blink motion-reduce:animate-none" />
     source: https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html
+  - id: F-MOTION-6
+    text: Step game art at the stage's 8 frames a second, and keep a fade under reduced motion.
+    markers: [review]
   - id: A-INTRODUCTION-1
     text: Make every action playable by keys, by touch and by the pointer, each on its own.
     markers: [review]

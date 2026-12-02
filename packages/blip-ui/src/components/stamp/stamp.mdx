@@ -27,17 +27,21 @@ something done on top of an image or a card, like SHIPPED or DONE.
 
 The font has these letters: `A D E F H I L N O P S W` and the space. The
 word is upper-cased; any other character is left blank, so check the word
-reads before you ship it. `stampSize(word)` gives its size in stage pixels,
+reads before you ship it. Words that work: `DONE`, `SHIPPED`, `FLAWLESS`,
+`WON`, `SOLD`, `PASS`, `FAIL`, `PAID`; `LOST` does not (no T). The set is
+`STAMP_GLYPHS`, and `stampSize(word)` gives the word's size in stage pixels,
 to place it.
 
 ## Variants
 
-| Variant   | Ink             | When to use                            |
-| --------- | --------------- | -------------------------------------- |
-| `danger`  | `--bui-danger`  | A job done: the usual stamp            |
-| `primary` | `--bui-primary` | A job done without a scratch, the best |
+| Variant   | Ink             | When to use                             |
+| --------- | --------------- | --------------------------------------- |
+| `danger`  | `--bui-danger`  | A job done or a result: the usual stamp |
+| `primary` | `--bui-primary` | A job done without a scratch, the best  |
 
 <Canvas of={StampStories.Overview} />
+
+A plain paper square stands for the face it is stamped on:
 
 <Canvas of={StampStories.OnAFace} />
 
@@ -46,7 +50,8 @@ to place it.
 The stamp has no position of its own. It is `4 × letters + 3` pixels wide, so a long word covers the
 face it marks. Its font has twelve letters, and any other character is left
 blank. It repeats what the screen says in text, which is why it is
-`aria-hidden`.
+`aria-hidden`. A `Tag` is the word in the text, read in order; a stamp is
+art over a face.
 
 <Rules for="stamp" />
 

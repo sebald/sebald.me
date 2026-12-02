@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import { Picker, PickerItem } from '../picker/picker';
 import { InventoryTabs as InventoryTabsExample } from './examples/inventory-tabs';
 import { Tag } from './tag';
 
@@ -27,16 +28,16 @@ export const Default: Story = {};
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
-    <div className="grid w-fit grid-cols-[auto_auto] items-baseline gap-x-8 gap-y-4">
-      <span className="text-[0.75em] text-(--bui-dim)">new</span>
-      <span>
-        Lantern <Tag>New</Tag>
-      </span>
-      <span className="text-[0.75em] text-(--bui-dim)">done</span>
-      <span>
-        The lost cat <Tag variant="done">Done</Tag>
-      </span>
-    </div>
+    <Picker label="Tags" active={false}>
+      <PickerItem id="lantern" onSelect={() => {}}>
+        Lantern
+        <Tag>New</Tag>
+      </PickerItem>
+      <PickerItem id="cat" onSelect={() => {}}>
+        The lost cat
+        <Tag variant="done">Done</Tag>
+      </PickerItem>
+    </Picker>
   ),
 };
 

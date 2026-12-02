@@ -9,7 +9,7 @@ import * as MeterStories from './meter.stories';
 
 A row of boxes, some lit and the rest empty: how much of a pool is
 collected. Momentum beside a name, a score towards a goal. Whole cells
-only; for a value that runs smoothly, draw a bar instead.
+only: a value that runs smoothly has no home in the kit, so round it to cells or show it as a `Readout`.
 
 <Canvas of={MeterStories.Default} />
 <Controls of={MeterStories.Default} />
@@ -28,15 +28,15 @@ pixel.
 
 ## Variants
 
-| Variant     | When to use                     |
-| ----------- | ------------------------------- |
-| `primary`   | The player's pool, the main one |
-| `secondary` | The other side's pool           |
+| Variant     | When to use                            |
+| ----------- | -------------------------------------- |
+| `primary`   | The player's pool, the main one        |
+| `secondary` | The other side's pool or its condition |
 
-| Size      | When to use                                                  |
-| --------- | ------------------------------------------------------------ |
-| `default` | Most meters                                                  |
-| `compact` | A long pool where room is short: twenty cells across a phone |
+| Size      | When to use                                                                                                               |
+| --------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `default` | Most meters                                                                                                               |
+| `compact` | A long pool where room is short (twenty cells across a phone), or a bar inside a row of a window or card, such as a HUD's |
 
 `blink` blinks the lit cells between their colour and its light, at the
 arcade rhythm, for a full pool asking to be used. The meter runs it
@@ -46,8 +46,12 @@ itself, and holds it steady under reduced motion.
 
 ## Usage
 
-Past ten cells the boxes stop reading as boxes; `compact` is for the pool
-that has to be counted out, twenty across a phone. The value is rounded to a
+The size follows the count: 1 to 10 cells are `default`, 11 to 20 are
+`compact`, and more than 20 is not a `Meter`. Past ten cells the boxes stop
+reading as boxes; `compact` is for the pool that has to be counted out,
+twenty across a phone. Put the name next to the meter (a `Readout`'s label,
+a `Heading`), and let the count of lit cells carry the value: the side's
+colour only repeats it. The value is rounded to a
 whole cell, so a fraction shows as the cell it rounds to. The variant names
 a pool's side and nothing more. A new colour for a new kind of pool waits
 until a screen needs it.
@@ -59,4 +63,5 @@ until a screen needs it.
 - `role="meter"` with `aria-valuemin`, `aria-valuemax` and `aria-valuenow`,
   and `aria-valuetext` like "3 of 5"
 - The cells are hidden from assistive technology
+- A meter that only repeats adjacent text (a HUD's bar beside its `Readout`) is `aria-hidden`; any other has its `aria-label`
 - Not focusable: it only shows a value

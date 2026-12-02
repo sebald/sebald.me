@@ -1,12 +1,12 @@
 import { type Page, expect, test } from '@playwright/test';
 
 /**
- * A default `Screen` (`shop`): its one window as wide as its rows and
+ * A default `Screen` (`menu`): its one window as wide as its rows and
  * centred under the title, which is centred on the stage; upright, as
  * wide as the stage. No screenshots, so it runs on any system
  */
 const story = (scale: number, layout: string) =>
-  `/iframe.html?id=components-screen--shop&viewMode=story&globals=scale:${scale};layout:${layout}`;
+  `/iframe.html?id=components-screen--menu&viewMode=story&globals=scale:${scale};layout:${layout}`;
 
 const centres = (page: Page) =>
   page.evaluate(() => {

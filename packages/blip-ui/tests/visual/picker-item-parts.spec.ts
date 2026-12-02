@@ -43,7 +43,7 @@ const FIRST_NOTE: Record<string, string | undefined> = {
 
 test('each part is read as a word of its own', async ({ page }) => {
   await page.goto(story('shop-wares', 3, 'wide'));
-  const menu = page.getByRole('list', { name: 'Wares · 30g' });
+  const menu = page.getByRole('list', { name: 'Wares' });
   await expect(menu.getByRole('button', { name: 'Tonic 25g' })).toBeVisible();
   await expect(
     menu.getByRole('button', { name: 'Lantern New 12g' }),

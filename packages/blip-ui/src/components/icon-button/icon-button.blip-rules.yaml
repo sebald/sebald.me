@@ -12,3 +12,5 @@ rules:
 when-not:
   - text: A screen's main action is a Button, not an IconButton.
     use: button
+  - text: An icon in a window or a dialog (a Back too) is not allowed; icons live only in Controls (C-WINDOW-9).
+    use: controls

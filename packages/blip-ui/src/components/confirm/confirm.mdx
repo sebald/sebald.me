@@ -8,11 +8,16 @@ import * as ConfirmStories from './confirm.stories';
 # Confirm
 
 Asks before something that can't be undone: erasing a save, restarting a
-run. The stage is dimmed, a quiet window says what it costs, and two
-options follow, the safe one first and selected.
+run, leaving a duel. The stage is dimmed, a quiet window says what it
+costs, and two options follow, the safe one first, with the cursor on it.
+A harmless question is a plain [Dialog](?path=/docs/components-dialog--docs).
 
 <Canvas of={ConfirmStories.Default} />
 <Controls of={ConfirmStories.Default} />
+
+The Erase save button that asks it:
+
+<Canvas of={ConfirmStories.EraseSave} />
 
 ## Anatomy
 
@@ -23,6 +28,10 @@ A `Dialog` with `role="alertdialog"`:
 3. **Actions**, a Picker with the safe option first, then the one
    that does it
 4. **Legend**
+
+Props: `title`, `confirm` (the option that does it) and `cancel` (the safe
+one, default "Cancel"; name it when "Cancel" is not what it is), the cost as
+`children`, a short text; `onConfirm` and `onCancel`.
 
 ## Usage
 
@@ -43,5 +52,5 @@ takes the keys from the menu under it by itself.
 ## Accessibility
 
 - `role="alertdialog"`, named by the title and described by the cost
-- The focus moves into it and stays there; it shows on the choice in the
-  window, the `Picker`'s cursor (`foundations/focus.mdx`)
+- The focus moves into it and stays there. Its `Picker` starts on Cancel,
+  the safe choice, with the cursor on it (`foundations/focus.mdx`)
