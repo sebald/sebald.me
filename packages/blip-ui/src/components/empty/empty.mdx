@@ -1,0 +1,74 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import { Rules } from '../../../.storybook/blocks';
+import * as EmptyStories from './empty.stories';
+
+<Meta of={EmptyStories} />
+
+# Empty
+
+What a menu window shows in a `Picker`'s place when the list has no rows: a
+line that says why it is empty, an optional line on what fills it, and an
+optional action. The cursor is never on nothing, and the player is never
+left with a blank window.
+
+<Canvas of={EmptyStories.Default} />
+<Controls of={EmptyStories.Default} />
+
+## Anatomy
+
+1. **Why**, a `Text`: `Nothing to sell. Your pack is empty.`
+2. **What fills it**, optional, a `Text size="small"`: `Talk to people in town to get one.`
+3. **Action**, optional, a `Picker` of one or two rows: the way on
+   (`Ask around`) and Back, the cursor on the first
+
+Its lines start 8 stage pixels in, a `Picker`'s cursor column, so they line
+up with the names of a menu's rows and the action's cursor has its room. A
+line wraps at about a menu's width and never widens the window.
+
+<Canvas of={EmptyStories.Overview} />
+
+## Usage
+
+An `Empty` goes in `Actions` under the window's `Title`, where the `Picker`
+would be, and the window keeps its `Legend`. The window stays a menu, one of
+the [four shapes of a window](?path=/docs/components-window--docs): its
+`Title` names the list, one `Picker` (the action's) in `Actions`, a `Legend`.
+That is why the action is a `Picker` and never a `Button`: a `Button` in
+`Actions` would make it a question, and a menu's Back is a row
+(`C-PICKER-4`). Give the `Picker` Back as its last row, so Esc and the
+cursor lead out of the empty list, and the way on (`Ask around`, `Go to the
+market`) before it when there is one.
+
+Show it instead of a `Picker` with no rows, never beside one: a list is
+either rows or an `Empty`, and the game decides by whether it has rows. A
+window with no input at all (a log, a party card) takes an `Empty` with
+lines only, no `Picker` and no `Legend`: it is a readout.
+
+<Canvas of={EmptyStories.NoQuests} />
+
+### Focus and reading
+
+`Empty` has no keys and no focus of its own. Its action is a `Picker`, so it
+takes the keys and the focus as any row does: the cursor on its first row,
+arrows and a tap, the focus where the keys move it. Without one there is
+nothing to focus, and nothing for a cursor to be on.
+
+For a screen reader it is a group named by the window's `Title` and
+described by its lines, so the reason is read when the list is reached, with
+the name of the list, and not read again unless the player comes back. A
+change is not announced: it is what the player finds, not an event. Say what
+happened (the last item sold) in the screen's own line, as a `Shop` does.
+
+<Rules for="empty" />
+
+## Accessibility
+
+- A `role="group"` named by the window's `Title` (`aria-labelledby`) and
+  described by its lines (`aria-describedby`): the reason is the first thing
+  said about the list
+- The reason is text, never an icon or a colour alone
+- The action is a `Picker`, so its keys and its focus are the Picker's, see
+  [Picker](?path=/docs/components-picker--docs#accessibility)
+- Mistakes are said while building: an `Empty` with no line, or with a
+  `Picker` that has no rows, writes a console error

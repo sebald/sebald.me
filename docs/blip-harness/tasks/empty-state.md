@@ -1,6 +1,6 @@
 ---
-status: todo # todo | doing | done
-step: after L # common component held back: gap drafts fire on this gap first
+status: doing # todo | doing | done
+step: D+ # built now, by the owner's decision, not held for the sweep
 depends: [rule-format, manifest-props, examples-and-patterns]
 pr:
 ---
@@ -48,4 +48,10 @@ line in every run. Take a new baseline once it ships.
 
 ## Notes
 
-Filled in while the task is worked on: what changed, decisions, numbers.
+- **Component `Empty`** (`components/empty/`), named by what it does, not a pattern: it has behaviour (a group named by the window's `Title`, described by its lines, a build-time error for a missing line or a Picker with no rows). Plain markup, no Base UI. No `variant` or `size`: a look of its own is never needed.
+- **Action is a `Picker`, not a `Button`.** D6 says a menu is a `Title`, at most one `Content` line, one `Picker` in `Actions`, a `Legend`. A `Button` in `Actions` makes the window a question (C-WINDOW-11) and C-PICKER-4 keeps a menu's Back a row, never a Button. So `Empty` goes in `Actions` in the Picker's place and holds its lines and a `Picker` of one or two rows (the way on, Back). The window stays a menu. A window with no input (a log) takes lines only and no `Legend` (a readout).
+- **Parts are children**: a `Text` (why), a `Text size="small"` (what fills it), the `Picker`; no new part components. Its lines start in the cursor column (8 stage pixels) and wrap at 112 `--bui-px`, so a long line never widens the window.
+- **Focus and reading**: it has no keys or focus of its own; the action's `Picker` takes them as any row does. Reading: `role="group"` named by `TitleIdContext` (the window's `Title`) and `aria-describedby` set from its `Text` children in a layout effect, so the reason is read when the list is reached. No live announcement: it is what the player finds, not an event.
+- **Rules**: P-EMPTY-101, P-EMPTY-102, C-EMPTY-1 to 5, A-EMPTY-1 in `empty.blip-rules.yaml`; C-PICKER-26 and a paragraph on the Picker page say to use it; the shop pattern's Sell tab (P-SHOP-4, `shop.mdx`, the example) now shows an `Empty` instead of a `Content` line over a Back-only Picker.
+- **Stories**: `Default`, `Overview`, `NoQuests` (an example); `Nothing to sell` of the shop pattern changed (needs a new baseline). Spec: `tests/visual/empty.spec.ts`.
+- **Not done**: `pnpm test:game` (the game is unchanged), `pnpm vrt:blip-ui` (the lead runs it). `pnpm test` fails one unrelated test, `evals/blip/rendered.test.mjs` (a browser picture, in this sandbox).

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 
 import { Confirm } from '../../../components/confirm/confirm';
-import { Actions, Content, Title } from '../../../components/parts/parts';
+import { Empty } from '../../../components/empty/empty';
+import { Actions, Title } from '../../../components/parts/parts';
 import {
   Picker,
   PickerGroup,
@@ -177,79 +178,88 @@ export function BuyAndSell({
           {TABS.map(tab => (
             <TabPanel key={tab} value={tab}>
               <Title>{tab === 'Buy' ? 'Wares' : 'Your pack'}</Title>
-              {tab === 'Sell' && sellable.length === 0 && (
-                // Nothing to pick: say why, and keep a way back
-                <Content>
-                  <Text>Nothing to sell. Your pack is empty.</Text>
-                </Content>
-              )}
               <Actions>
-                <Picker
-                  // The pack's list starts again once a row went, the cursor on the row after it
-                  key={tab === 'Sell' ? `Sell-${sellable.length}` : 'Buy'}
-                  initial={tab === 'Sell' ? after : undefined}
-                  columns={['Item', 'Price', 'Held']}
-                  position
-                >
-                  {tab === 'Buy'
-                    ? STOCK.map(item => {
-                        // Out of reach for now: refused in words, its price red
-                        const short = item.soldOut ? 0 : item.price! - gold;
-                        const reason =
-                          short > 0
-                            ? `Not enough gold: ${short}g short.`
-                            : full
-                              ? 'Your pack is full: sell something first.'
-                              : undefined;
-                        return (
+                {tab === 'Sell' && sellable.length === 0 ? (
+                  // Nothing to pick: say why and what fills it, and keep a way back
+                  <Empty>
+                    <Text>Nothing to sell. Your pack is empty.</Text>
+                    <Text size="small">Buy something first, or find loot.</Text>
+                    <Picker>
+                      <PickerGroup>
+                        <PickerItem id="back" variant="back" onSelect={onLeave}>
+                          Back
+                        </PickerItem>
+                      </PickerGroup>
+                    </Picker>
+                  </Empty>
+                ) : (
+                  <Picker
+                    // The pack's list starts again once a row went, the cursor on the row after it
+                    key={tab === 'Sell' ? `Sell-${sellable.length}` : 'Buy'}
+                    initial={tab === 'Sell' ? after : undefined}
+                    columns={['Item', 'Price', 'Held']}
+                    position
+                  >
+                    {tab === 'Buy'
+                      ? STOCK.map(item => {
+                          // Out of reach for now: refused in words, its price red
+                          const short = item.soldOut ? 0 : item.price! - gold;
+                          const reason =
+                            short > 0
+                              ? `Not enough gold: ${short}g short.`
+                              : full
+                                ? 'Your pack is full: sell something first.'
+                                : undefined;
+                          return (
+                            <PickerItem
+                              key={item.id}
+                              id={item.id}
+                              // Not on offer at all is `disabled`, not a refusal
+                              disabled={item.soldOut}
+                              refusal={item.soldOut ? undefined : reason}
+                              note={
+                                short > 0
+                                  ? `${item.note} ${short}g short.`
+                                  : item.note
+                              }
+                              onSelect={() => buy(item)}
+                            >
+                              {item.name}
+                              <PickerItemValue
+                                variant={short > 0 ? 'short' : undefined}
+                              >
+                                {item.price}g
+                              </PickerItemValue>
+                              <PickerItemValue>
+                                {pack[item.id] ?? 0}
+                              </PickerItemValue>
+                            </PickerItem>
+                          );
+                        })
+                      : sellable.map(item => (
                           <PickerItem
                             key={item.id}
                             id={item.id}
-                            // Not on offer at all is `disabled`, not a refusal
-                            disabled={item.soldOut}
-                            refusal={item.soldOut ? undefined : reason}
-                            note={
-                              short > 0
-                                ? `${item.note} ${short}g short.`
-                                : item.note
+                            note={item.note}
+                            onSelect={() =>
+                              // What the shop does not stock is gone for good
+                              item.price === undefined
+                                ? setAsking(item)
+                                : sell(item)
                             }
-                            onSelect={() => buy(item)}
                           >
                             {item.name}
-                            <PickerItemValue
-                              variant={short > 0 ? 'short' : undefined}
-                            >
-                              {item.price}g
-                            </PickerItemValue>
-                            <PickerItemValue>
-                              {pack[item.id] ?? 0}
-                            </PickerItemValue>
+                            <PickerItemValue>{item.sell}g</PickerItemValue>
+                            <PickerItemValue>{pack[item.id]}</PickerItemValue>
                           </PickerItem>
-                        );
-                      })
-                    : sellable.map(item => (
-                        <PickerItem
-                          key={item.id}
-                          id={item.id}
-                          note={item.note}
-                          onSelect={() =>
-                            // What the shop does not stock is gone for good
-                            item.price === undefined
-                              ? setAsking(item)
-                              : sell(item)
-                          }
-                        >
-                          {item.name}
-                          <PickerItemValue>{item.sell}g</PickerItemValue>
-                          <PickerItemValue>{pack[item.id]}</PickerItemValue>
-                        </PickerItem>
-                      ))}
-                  <PickerGroup pinned="bottom">
-                    <PickerItem id="back" variant="back" onSelect={onLeave}>
-                      Back
-                    </PickerItem>
-                  </PickerGroup>
-                </Picker>
+                        ))}
+                    <PickerGroup pinned="bottom">
+                      <PickerItem id="back" variant="back" onSelect={onLeave}>
+                        Back
+                      </PickerItem>
+                    </PickerGroup>
+                  </Picker>
+                )}
               </Actions>
               <Legend
                 keys={[

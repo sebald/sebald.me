@@ -249,6 +249,10 @@ cursor moves. No window to close, no extra press, as shops in games refuse a
 sale. The red is a glance down the list; the words are the note's, on the
 cursor's row, and a screen reader hears the price as `45g short`.
 
+A list with no rows is not a `Picker` with nothing in it: the cursor would be
+on nothing. Show an [`Empty`](?path=/docs/components-empty--docs) in its place,
+a line saying why and a `Picker` of the way on and Back.
+
 A disabled item stays in the list with its note: nothing in a menu is
 hidden, so the player learns what exists and what unlocks it. A dialog is a
 layer of its own, so the menu under it hears no keys until it closes,
