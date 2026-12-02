@@ -1,6 +1,10 @@
 import { type ClassValue, cva } from '../../utils/styles';
 import type { PickerItemProps, PickerItemValueProps } from './picker';
 
+/** Every row of a list in columns, or of one with a setting, takes the list's columns by subgrid */
+const toRows = '*:col-span-full *:grid *:grid-cols-subgrid';
+const toGroup = 'col-span-full grid-cols-subgrid gap-x-0';
+
 /** The picker's parts, and the rail and description box beside it */
 export const picker = {
   root: cva({
@@ -21,7 +25,6 @@ export const picker = {
   }),
   menu: cva({
     base: [
-      'group/menu',
       'grid min-h-0 flex-1 content-start gap-joined overflow-y-auto',
       // The native scrollbar is off: the pixel one beside it shows the rest
       '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
@@ -59,19 +62,18 @@ export const picker = {
           // No gap between columns at any depth: a subgrid with a gap of
           // its own would shift its cells off the header's
           'gap-x-0',
-          '*:col-span-full *:grid *:grid-cols-subgrid',
+          toRows,
         ],
         /**
-         * With settings: the cursor's, the label column (as wide as the
-         * longest setting's name), the values right after it (as wide as
-         * the widest), the room that is left. Each row takes them as its
-         * own, so a value sits by its name, on a phone's stage too, where
-         * the window spans it; a plain item's text spans all three
+         * With a setting: the cursor's, the label column (as wide as the
+         * longest name), the values right after it, the room that is left;
+         * every row takes them, so a value sits by its name on a phone's
+         * stage too. The same chain as in columns, in the classes below
          */
         false: [
-          'data-settings:grid-cols-[auto_minmax(0,max-content)_auto_minmax(0,1fr)]',
-          'data-settings:gap-x-0',
-          'data-settings:*:col-span-full data-settings:*:grid data-settings:*:grid-cols-subgrid',
+          'group/settings',
+          'has-[[data-slot=setting]]:grid-cols-[auto_minmax(0,max-content)_auto_minmax(0,1fr)] has-[[data-slot=setting]]:gap-x-0',
+          'has-[[data-slot=setting]]:*:col-span-full has-[[data-slot=setting]]:*:grid has-[[data-slot=setting]]:*:grid-cols-subgrid',
         ],
       },
     },
@@ -80,14 +82,11 @@ export const picker = {
   group: cva({
     base: [
       'grid gap-joined',
-      // In a menu with settings the group takes its columns too
-      'group-data-settings/menu:col-span-full group-data-settings/menu:grid-cols-subgrid group-data-settings/menu:gap-x-0',
-      'group-data-settings/menu:*:col-span-full group-data-settings/menu:*:grid group-data-settings/menu:*:grid-cols-subgrid',
+      'group-has-[[data-slot=setting]]/settings:col-span-full group-has-[[data-slot=setting]]/settings:grid-cols-subgrid group-has-[[data-slot=setting]]/settings:gap-x-0',
+      'group-has-[[data-slot=setting]]/settings:*:col-span-full group-has-[[data-slot=setting]]/settings:*:grid group-has-[[data-slot=setting]]/settings:*:grid-cols-subgrid',
     ],
     variants: {
-      columned: {
-        true: 'col-span-full grid-cols-subgrid gap-x-0 *:col-span-full *:grid *:grid-cols-subgrid',
-      },
+      columned: { true: [toGroup, toRows] },
     },
   }),
   /**
@@ -131,10 +130,10 @@ export const picker = {
       // A setting's arrows bright, whatever the row's colour: never a
       // second yellow beside the cursor, whatever a game makes it
       '[&_[data-slot=step]]:text-(--bui-text-bright)',
-      // In a menu with settings the row takes the list's columns: the
-      // cursor in the first, its text across the rest
-      'group-data-settings/menu:col-span-full group-data-settings/menu:grid group-data-settings/menu:grid-cols-subgrid group-data-settings/menu:gap-0',
-      'group-data-settings/menu:*:data-[slot=cursor]:mr-cursor group-data-settings/menu:*:data-cursor-target:col-[2/-1]',
+      // With a setting in the list: the row takes its columns, the cursor
+      // in the first, its text across the rest
+      'group-has-[[data-slot=setting]]/settings:col-span-full group-has-[[data-slot=setting]]/settings:grid group-has-[[data-slot=setting]]/settings:grid-cols-subgrid group-has-[[data-slot=setting]]/settings:gap-0',
+      'group-has-[[data-slot=setting]]/settings:*:data-[slot=cursor]:mr-cursor group-has-[[data-slot=setting]]/settings:*:data-cursor-target:col-[2/-1]',
     ],
     variants: {
       selected: {
@@ -196,7 +195,11 @@ export const picker = {
     // Dimmed or lit by a change of state, a short fade; its parts with it.
     // A word longer than the window breaks, so no row widens the list
     base: 'min-w-0 flex-1 wrap-anywhere transition-opacity duration-200 ease-bui-out',
-    variants: { disabled: { true: 'bui-disabled' } },
+    variants: {
+      disabled: { true: 'bui-disabled' },
+      /** A setting's, in a list with a label column: its name and value are cells of it */
+      setting: { true: 'grid grid-cols-subgrid' },
+    },
   }),
   /**
    * What holds an item's text, the label or an accent item's blinking

@@ -35,13 +35,12 @@ Which control a form uses for which job, and its keys: [Menus and forms](?path=/
 
 ## Anatomy
 
-1. **Label**, its children, the `Field`'s label: in the window's label
-   column, as wide as the longest label, so the value follows it, as a
-   `PickerSetting`'s does; on a tall stage too, in a `Content` that holds a
-   stepper. Outside a window's rows (a `Form` with no `Content`) there is
-   no label column: the name and the value are on one line, the value at
-   the row's end, as on a phone's settings screen. The `Field`'s cursor
-   points at it while the stepper has the keys' focus, as at every field
+1. **Label**, its children, the `Field`'s label: in the label column of a
+   window's rows (a `Content`), as wide as the longest label, so the value
+   follows it, as a `PickerSetting`'s does. A `Form` outside a `Content`
+   offers none: name and value are on one line, the value at the row's
+   end. The `Field`'s cursor points at it while the stepper has the keys'
+   focus, as at every field
 2. **Left step** and **right step**, the `Setting`'s pixel triangles (`Step`),
    shown only where Left and Right work: bright (`--bui-text-bright`)
    while it has the keys' focus, its second cue beside the `Field`'s
@@ -53,13 +52,12 @@ Which control a form uses for which job, and its keys: [Menus and forms](?path=/
    is kept, so nothing shifts when they show. Under a finger there is no
    cursor to show them: they stay, dim, as the sign that a tap steps it
 3. **Value**, bright, centred between the arrows in the room of its
-   longest value (from `values`), so the arrows stand by it. In a
-   window's rows the left arrow starts the control column, right after
-   the longest label, where a text field's line and a readout's number
-   start, so the value sits by its name, never at the window's edge;
-   outside them the right arrow ends at the row's end. The arrows stay
-   put as it steps. The stepper still
-   takes the whole column, so a tap anywhere on the row reaches it
+   longest value (from `values`), so the arrows stand by it. In a window's
+   rows the left arrow starts the control column, right after the longest
+   label, where a text field's line and a readout's number start; outside
+   them the right arrow ends at the row's end. The arrows stay put as it
+   steps. The stepper still takes the whole column, so a tap anywhere on
+   the row reaches it
 4. **Description** and **error**, the `Field`'s, right under the row.
    In a window's label column they start where a `TextField`'s do, at the
    control column, so every description and error in a form shares one

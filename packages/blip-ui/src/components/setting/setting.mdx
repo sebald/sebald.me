@@ -11,11 +11,9 @@ A value between two step arrows, for a row that is a setting: Mode
 ◀ Normal ▶. It shows the value; in a menu, `PickerSetting` draws it and
 takes the `Picker`'s keys, and in a form a `Stepper` draws the same arrows (`Step`) and takes its own. Both show the arrows only on the row Left and Right reach (the cursor's, or the one under the pointer) and always under a finger; on its own a `Setting` always shows them.
 The same look in both, and the same place: the value sits right after the
-label column, the labels of the rows in one list or form sharing one column
-as wide as the longest, and never at the row's end (but in a `Picker` with columns, where it stays at
-the row's end), so a window that spans a phone's stage does not put it far
-from its name. A choice reads alike
-wherever it is.
+label column of its list or form, never at the row's end, so a window that
+spans a phone's stage does not put it far from its name. A choice reads
+alike wherever it is.
 
 <Canvas of={SettingStories.Default} />
 <Controls of={SettingStories.Default} />

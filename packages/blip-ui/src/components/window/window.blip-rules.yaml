@@ -66,9 +66,6 @@ rules:
   - id: C-WINDOW-13
     text: Put no Screen, Dialog or second window in a Window.
     markers: [review]
-  - id: C-WINDOW-14
-    text: Let a window that spans a phone's stage keep a setting's value right after its label column, not at the window's edge, except in a Picker with columns.
-    markers: [review]
 when-not:
   - text: A window with pages is Tabs, not a Window with tabs put on it.
     use: tabs

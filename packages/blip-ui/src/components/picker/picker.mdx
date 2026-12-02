@@ -90,10 +90,6 @@ at its ends, which `first` and `last` say by dimming the arrow there.
 
 <Canvas of={PickerStories.SettingsAndItems} />
 
-Settings among other rows share a label column as wide as the longest name
-and each value sits right after it; an item with a value and Back keep the
-whole row.
-
 A list that is taller than its room scrolls, keeps the cursor in view and
 shows the rail. In a window in a `Screen` the room is what the stage has
 left (see [Screen](?path=/docs/components-screen--docs), a list longer than the
@@ -228,10 +224,9 @@ to narrow by a filter or a search is the pattern
 needs no columns: it sits at the row's end, and the window's title names the
 list (`Wares`). A figure about the whole list, such as the gold the player
 has, is a `Readout`, not part of the title. A `PickerSetting` is not such a
-value: outside a list in columns, its settings share a label column as wide as the longest name,
-and the value sits right after it on a wide and a tall stage alike, the rows around them (Back, a
-plain `PickerItem`) keeping the whole width. In a list in columns the setting's name has the row's
-columns and its value stays at the row's end.
+value: a list offers its settings a label column (not one in columns, where
+the value stays at the row's end), and the rows around them keep the whole
+width.
 
 ### Menus side by side
 

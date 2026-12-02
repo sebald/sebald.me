@@ -20,9 +20,6 @@ rules:
     text: Keep the label the same whatever the value; the value is said in words, never by colour alone.
     markers: [review]
     source: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html
-  - id: C-STEPPER-5
-    text: Leave a Stepper's value right after its label column, never pushed to the window's edge, on a wide and a tall stage alike, in a window's rows (a Content); a Form outside one has no label column.
-    markers: [review]
 when-not:
   - text: A setting in a menu row, moved to with the Picker's keys, is a PickerSetting.
     use: picker
