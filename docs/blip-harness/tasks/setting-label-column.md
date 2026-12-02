@@ -44,3 +44,7 @@ from the row's end to the control column the same way.
   tall stage; no cursor, focus or layout check fails
 - A menu that mixes settings, Back and plain items looks right
 - `pnpm blip:check`, `pnpm blip:spec`, `pnpm test` pass
+
+**Follow-up (seen in the baselines).** On the tall stage a `Stepper`'s hint ("How fast lines are
+written out.") now wraps inside the value column, three lines, where it used to span the window.
+Let a hint span both columns (`col-span-full` under the row) in its own task.
