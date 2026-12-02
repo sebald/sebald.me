@@ -1,5 +1,25 @@
 import type { Page } from '@playwright/test';
 
+/** A story's own page at a scale and layout, as the visual tests open it */
+export const story = (id: string, scale: number, layout: string) =>
+  `/iframe.html?id=${id}&viewMode=story&globals=scale:${scale};layout:${layout}`;
+
+/** The shots a behaviour spec runs at: the wide stage at 3x, and the phone's, upright */
+export const SHOTS = [
+  {
+    name: '3x',
+    scale: 3,
+    layout: 'wide',
+    viewport: { width: 960, height: 600 },
+  },
+  {
+    name: 'tall',
+    scale: 402 / 320,
+    layout: 'tall',
+    viewport: { width: 402, height: 714 },
+  },
+];
+
 /**
  * The parts of a story that show outside `#storybook-root`, the box the
  * screenshot takes: cut off in the picture, so a baseline taken of it

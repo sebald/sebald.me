@@ -878,6 +878,7 @@ const Row = ({
             disabled,
             // An accent item's call holds its parts, so it places them; in
             // columns it spans them, as the label does
+            setting: Boolean(onStep) && !columns,
             className:
               variant !== 'accent'
                 ? placed
@@ -1180,16 +1181,19 @@ export const PickerSetting = ({
   first,
   last,
   ...props
-}: PickerSettingProps) => (
-  <Row {...props} onSelect={onSelect} onStep={onStep}>
-    <span className={styles.setting()}>
-      {children}
-      <Setting values={values} first={first} last={last}>
-        {value}
-      </Setting>
-    </span>
-  </Row>
-);
+}: PickerSettingProps) => {
+  const { columns } = usePicker();
+  return (
+    <Row {...props} onSelect={onSelect} onStep={onStep}>
+      <span className={styles.setting({ columned: Boolean(columns) })}>
+        <span className="min-w-0">{children}</span>
+        <Setting values={values} first={first} last={last}>
+          {value}
+        </Setting>
+      </span>
+    </Row>
+  );
+};
 
 export interface PickerItemPartProps {
   children: ReactNode;

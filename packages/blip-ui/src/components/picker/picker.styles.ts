@@ -1,6 +1,10 @@
 import { type ClassValue, cva } from '../../utils/styles';
 import type { PickerItemProps, PickerItemValueProps } from './picker';
 
+/** Every row of a list in columns, or of one with a setting, takes the list's columns by subgrid */
+const toRows = '*:col-span-full *:grid *:grid-cols-subgrid';
+const toGroup = 'col-span-full grid-cols-subgrid gap-x-0';
+
 /** The picker's parts, and the rail and description box beside it */
 export const picker = {
   root: cva({
@@ -58,29 +62,57 @@ export const picker = {
           // No gap between columns at any depth: a subgrid with a gap of
           // its own would shift its cells off the header's
           'gap-x-0',
-          '*:col-span-full *:grid *:grid-cols-subgrid',
+          toRows,
+        ],
+        /**
+         * With a setting: the cursor's, the label column (as wide as the
+         * longest name), the values right after it, the room that is left;
+         * every row takes them, so a value sits by its name on a phone's
+         * stage too. The same chain as in columns, in the classes below
+         */
+        false: [
+          'group/settings',
+          'has-[[data-slot=setting]]:grid-cols-[auto_minmax(0,max-content)_auto_minmax(0,1fr)] has-[[data-slot=setting]]:gap-x-0',
+          'has-[[data-slot=setting]]:*:col-span-full has-[[data-slot=setting]]:*:grid has-[[data-slot=setting]]:*:grid-cols-subgrid',
         ],
       },
     },
   }),
   /** A group's items, spaced as the menu's */
   group: cva({
-    base: 'grid gap-joined',
+    base: [
+      'grid gap-joined',
+      'group-has-[[data-slot=setting]]/settings:col-span-full group-has-[[data-slot=setting]]/settings:grid-cols-subgrid group-has-[[data-slot=setting]]/settings:gap-x-0',
+      'group-has-[[data-slot=setting]]/settings:*:col-span-full group-has-[[data-slot=setting]]/settings:*:grid group-has-[[data-slot=setting]]/settings:*:grid-cols-subgrid',
+    ],
     variants: {
-      columned: {
-        true: 'col-span-full grid-cols-subgrid gap-x-0 *:col-span-full *:grid *:grid-cols-subgrid',
-      },
+      columned: { true: [toGroup, toRows] },
     },
   }),
-  /** A setting's row: its name, the value at the end */
+  /**
+   * A setting's row: its name in the label column, the value right after
+   * it, where the list's values start. In columns the name has the row
+   * and the value stays at its end
+   */
   setting: cva({
-    base: [
-      'flex w-full items-center gap-regular',
-      // The value reaches into the row's right room, so it ends where
-      // every value in a window ends; the row keeps its room, which a
-      // neighbour's cursor needs
-      '*:data-[slot=setting]:-mr-control',
-    ],
+    base: 'items-center',
+    variants: {
+      columned: {
+        true: [
+          'flex w-full gap-regular',
+          // The value reaches into the row's right room, so it ends where
+          // every value in a window ends; the row keeps its room, which a
+          // neighbour's cursor needs
+          '*:data-[slot=setting]:-mr-control',
+        ],
+        false: [
+          'col-span-full grid grid-cols-subgrid',
+          // Left in its column, the arrows a gap (`regular`) from the name
+          // however long the longest label is
+          '*:data-[slot=setting]:ml-regular *:data-[slot=setting]:justify-self-start',
+        ],
+      },
+    },
   }),
   item: cva({
     base: [
@@ -98,6 +130,10 @@ export const picker = {
       // A setting's arrows bright, whatever the row's colour: never a
       // second yellow beside the cursor, whatever a game makes it
       '[&_[data-slot=step]]:text-(--bui-text-bright)',
+      // With a setting in the list: the row takes its columns, the cursor
+      // in the first, its text across the rest
+      'group-has-[[data-slot=setting]]/settings:col-span-full group-has-[[data-slot=setting]]/settings:grid group-has-[[data-slot=setting]]/settings:grid-cols-subgrid group-has-[[data-slot=setting]]/settings:gap-0',
+      'group-has-[[data-slot=setting]]/settings:*:data-[slot=cursor]:mr-cursor group-has-[[data-slot=setting]]/settings:*:data-cursor-target:col-[2/-1]',
     ],
     variants: {
       selected: {
@@ -159,7 +195,11 @@ export const picker = {
     // Dimmed or lit by a change of state, a short fade; its parts with it.
     // A word longer than the window breaks, so no row widens the list
     base: 'min-w-0 flex-1 wrap-anywhere transition-opacity duration-200 ease-bui-out',
-    variants: { disabled: { true: 'bui-disabled' } },
+    variants: {
+      disabled: { true: 'bui-disabled' },
+      /** A setting's, in a list with a label column: its name and value are cells of it */
+      setting: { true: 'grid grid-cols-subgrid' },
+    },
   }),
   /**
    * What holds an item's text, the label or an accent item's blinking
