@@ -17,7 +17,7 @@ rules:
     text: Make the gold a Readout, `silent` when the line saying what happened says the gold left.
     markers: [review]
   - id: P-SHOP-4
-    text: Show an Empty in each empty list's place, a line that says why, one on what fills it where there is something to say, and the Back that stays, never a window with no rows.
+    text: Show an Empty in each empty list's place, a line that says why, one on what fills it, and the Back that stays, never a window with no rows.
     markers: [review]
 
   # From the research candidates, approved in the design review (#290)

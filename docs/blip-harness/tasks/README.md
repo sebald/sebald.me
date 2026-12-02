@@ -81,7 +81,7 @@ layout primitive (folded into [`screen-layout`](screen-layout.md)).
 Every catalog gap that at least one task touches is above or here. These stay open so gap drafts
 have something to fire on, or because a pattern or what exists is enough:
 
-- **Empty list** (2 tasks): built as the component `Empty` ([`empty-state`](empty-state.md)), the owner having decided not to hold it for the sweep. A line of `Text` over a Back-only `Picker` was the pattern until then; 11 of 12 runs wrote a line of `Text` or `Heading`, each in its own words and place, and nobody built anything
+- **Empty list** (2 tasks): built as the component `Empty` ([`empty-state`](empty-state.md)); 11 of 12 runs wrote a line of `Text` or `Heading`
 - **Notification / Result of a transaction** (2): drafted as [`notification`](notification.md), held until after the sweep. `useAnnounce` and the screen's own line cover it; the
   shop's result is only announced to a screen reader, a candidate for a gap draft
 - **Bar, Enemy condition** (1): `Meter` in four cells fit in 6 of 6 runs; the missing piece is the HP-to-words mapping

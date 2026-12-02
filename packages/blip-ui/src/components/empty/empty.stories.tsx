@@ -47,10 +47,7 @@ export const Default: Story = {
   ),
 };
 
-/**
- * What it can hold: the reason alone or with what fills it (in a window
- * that only shows, with no keys), the reason with Back, and all three
- */
+/** Lines only, in the `Content` of a window that takes no input: the reason alone, and with what fills it */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -72,29 +69,6 @@ export const Overview: Story = {
           </Empty>
         </Content>
       </Window>
-      <Window>
-        <Title>Your pack</Title>
-        <Actions>
-          <Empty>
-            <Text>Nothing to sell. Your pack is empty.</Text>
-            <Picker>
-              <PickerGroup>
-                <PickerItem id="back" variant="back" onSelect={noop}>
-                  Back
-                </PickerItem>
-              </PickerGroup>
-            </Picker>
-          </Empty>
-        </Actions>
-        <Legend
-          keys={[
-            ['Enter', 'back'],
-            ['Esc', 'back'],
-          ]}
-          touch="Tap Back"
-        />
-      </Window>
-      <NoQuestsExample />
     </div>
   ),
 };
