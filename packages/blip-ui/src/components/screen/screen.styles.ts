@@ -13,7 +13,7 @@ export const screen = {
       // starts to clear the wide stage's corner buttons (Controls' offset,
       // a 44 CSS pixel button and a section gap); 0 upright, where the
       // controls are the bar below
-      '[--s-controls:max(0px,calc(max(var(--px)*5,--theme(--spacing-cursor-clear))+44px+--theme(--spacing-section)-(--theme(--spacing-edge))))] tall:[--s-controls:0px]',
+      '[--s-controls:max(0px,calc(max(var(--px)*5,--theme(--spacing-cursor-clear))+44px+--theme(--spacing-section)+--theme(--spacing-cursor-column)-(--theme(--spacing-edge))))] tall:[--s-controls:0px]',
       'p-edge pb-(--s-bottom)',
       // The title is the column's first row, in the flow instead of drawn
       // at the stage's top: what follows starts under it, whatever its

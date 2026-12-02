@@ -27,7 +27,7 @@ rules:
     text: Keep stage furniture bare (a ScreenTitle or title card, a one-line status, a Screen-level Readout row, a Legend, Controls, a SpeechBubble); put sentences the player reads in a Window.
     markers: [review]
   - id: C-WINDOW-6
-    text: Give a Window that takes input a Legend that names the keys.
+    text: Give a Window that takes input a Legend that names the keys (Esc once per screen, in one window's Legend).
     severity: warning
     check: window-legend
     fix: |

@@ -1,8 +1,8 @@
 ---
-status: doing # todo | doing | done
+status: done # todo | doing | done
 step: D+ # follow-up of the docs review (2026-12-02), patterns half
 depends: []
-pr: 0
+pr: 294
 ---
 
 # `docs-review-patterns`: Fixes from the docs review, patterns
