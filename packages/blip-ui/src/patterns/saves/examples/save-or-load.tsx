@@ -134,7 +134,7 @@ export function SaveOrLoad({
           </TabList>
           {/* One panel for both: the slots stay where they are */}
           <TabPanel value={mode}>
-            <Title>{mode === 'Save' ? 'Save to a slot' : 'Load a slot'}</Title>
+            <Title>Slots</Title>
             <Actions>
               <Picker key={mode}>
                 {slots.map((slot, index) =>

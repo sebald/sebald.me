@@ -33,7 +33,7 @@ test.describe('the saves pattern', () => {
     await page.goto(story());
     await page.locator('[data-slot=picker]').waitFor();
     await expect(tab(page)).toHaveText('Save');
-    await expect(title(page)).toHaveText('Save to a slot');
+    await expect(title(page)).toHaveText('Slots');
     expect(await current(page)).toBe('Slot 1: Hollow Gate');
     const picker = page.locator('[data-slot=picker]');
     await expect(picker).toContainText('3:25:00');
@@ -94,7 +94,7 @@ test.describe('the saves pattern', () => {
     const first = await size();
     await page.keyboard.press('ArrowRight');
     await expect(tab(page)).toHaveText('Load');
-    await expect(title(page)).toHaveText('Load a slot');
+    await expect(title(page)).toHaveText('Slots');
     expect(await size()).toEqual(first);
     await page.keyboard.press('ArrowRight');
     await expect(tab(page)).toHaveText('Save');

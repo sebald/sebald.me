@@ -31,16 +31,17 @@ bottom.
 
 ## Parts
 
-| Part                  | What it does here                                                                                                                                                                                    |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Window`              | One for the enemies and one for each member of the party, placed on the stage by the game, as a duel's window is                                                                                     |
-| `Title`               | The member's name, and a `Tag` for the turn (`Turn`) or for the fallen (`Down`); `Enemies` for the other window                                                                                      |
-| `Readout`             | A member's HP and MP as current out of max: `HP 42/50`; a change is said to a screen reader by the readout                                                                                           |
-| `Meter`               | HP as a bar of ten cells, five upright (`size="compact"`, hidden from a screen reader: the readout above it says it), under the number; an enemy's condition as a bar of five, `variant="secondary"` |
-| `Ledger`, `LedgerRow` | The enemies: a name and its bar on a row                                                                                                                                                             |
-| `Text`                | A member's status in words, `Poisoned`, under their pools                                                                                                                                            |
+| Part                  | What it does here                                                                                                                                                                                   |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Window`              | One for the enemies and one for each member of the party, placed on the stage by the game, as a duel's window is                                                                                    |
+| `Title`               | The member's name, and a `Tag` for the turn (`Turn`) or for the fallen (`Down`); `Enemies` for the other window                                                                                     |
+| `Readout`             | A member's HP and MP as current out of max: `HP 42/50`; a change is said to a screen reader by the readout                                                                                          |
+| `Meter`               | HP as a bar of ten cells, five upright (`size="compact"`, `aria-hidden` but labelled: the readout above it says it), under the number; an enemy's condition as a bar of five, `variant="secondary"` |
+| `Ledger`, `LedgerRow` | The enemies: a name and its bar on a row                                                                                                                                                            |
+| `Text`                | A member's status in words, `Poisoned`, under their pools                                                                                                                                           |
 
-A member's card has no component: it is a `Window` with a `Title`, readouts
+A card is a readout, the fourth window shape: no input, so no `Legend`
+(`blip docs window`). A member's card has no component: it is a `Window` with a `Title`, readouts
 and a bar, the closest fit, and the same card for every member. The status
 is a word, not an icon (the kit has no status icons); where icons come, each
 keeps its word.
@@ -51,13 +52,14 @@ keeps its word.
 ## Layout
 
 The windows are placed by the game, which is the one place a Blip screen
-is not a `Screen`: a HUD lies over a scene and must leave it in sight
+is not a `Screen`, like the [duel](?path=/docs/patterns-duel--docs): a HUD lies over a scene and must leave it in sight
 between its parts. The example's column fills the stage (its parent is the
 `Stage`) but is empty between its two groups, and lets pointer events
 through, so the scene under it stays in sight and takes its clicks. The
 column puts the enemies' window at the top and the party's at the bottom,
 its padding the spacing role `edge` and its bottom clearing the bar of
-controls. The party's windows are a row of three on the wide stage and two
+controls. The bars are `compact` because they sit in a card's row, five cells wide,
+not because the pool is long. The party's windows are a row of three on the wide stage and two
 columns upright, where three in a row would be too narrow and three one
 under the other too tall. The windows keep their place for the whole fight:
 a member who falls keeps theirs, so the size of the party stays readable,

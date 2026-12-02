@@ -67,9 +67,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * A menu screen: the title along the top, a window with a title, what
- * it says and a picker with a setting and a disabled item, its legend,
- * and the buttons under it
+ * A menu screen: the title along the top, a window titled by its list
+ * with a picker of roles and a disabled one, Back as its last item, and
+ * its legend
  */
 export const Menu: Story = {
   render: () => <MenuScreen />,
@@ -77,7 +77,8 @@ export const Menu: Story = {
 
 /**
  * A duel: who says what in a window, the other side's bubble, the
- * pools as a ledger of meters, the clock, and the tabs of a log
+ * pools as a ledger of meters, the clock, and the tabs of a log, the
+ * bubble and the clock clear of the stage's controls
  */
 export const Duel: Story = {
   render: () => <DuelMeeting />,

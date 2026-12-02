@@ -197,7 +197,7 @@ export function BuyAndSell({
                         const short = item.price! - gold;
                         const reason =
                           short > 0
-                            ? 'Not enough gold.'
+                            ? `Not enough gold: ${short}g short.`
                             : full
                               ? 'Your pack is full: sell something first.'
                               : undefined;
@@ -217,7 +217,9 @@ export function BuyAndSell({
                           >
                             {item.name}
                             <PickerItemValue
-                              variant={short > 0 ? 'short' : undefined}
+                              variant={
+                                short > 0 && !item.soldOut ? 'short' : undefined
+                              }
                             >
                               {item.price}g
                             </PickerItemValue>
