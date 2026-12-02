@@ -263,12 +263,19 @@ export function BuyAndSell({
                 )}
               </Actions>
               <Legend
-                keys={[
-                  ['↑↓', 'choose'],
-                  ['←→', 'buy · sell'],
-                  ['Enter', tab === 'Buy' ? 'buy' : 'sell'],
-                  ['Esc', 'back'],
-                ]}
+                keys={
+                  tab === 'Sell' && sellable.length === 0
+                    ? [
+                        ['←→', 'buy · sell'],
+                        ['Esc', 'back'],
+                      ]
+                    : [
+                        ['↑↓', 'choose'],
+                        ['←→', 'buy · sell'],
+                        ['Enter', tab === 'Buy' ? 'buy' : 'sell'],
+                        ['Esc', 'back'],
+                      ]
+                }
                 touch="Tap a line or a tab"
               />
             </TabPanel>
