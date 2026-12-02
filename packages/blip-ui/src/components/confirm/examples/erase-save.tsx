@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Button } from '../../button/button';
 import { Confirm } from '../confirm';
 
-/** Asks before the save is erased: the safe option is first and selected, Escape cancels */
+/** Asks before the save is erased: the safe option is first, with the cursor on it, Escape cancels */
 export function EraseSave({ onErase }: { onErase: () => void }) {
   const [asking, setAsking] = useState(false);
   return (

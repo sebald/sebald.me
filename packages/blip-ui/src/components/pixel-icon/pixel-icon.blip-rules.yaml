@@ -1,13 +1,13 @@
 page: pixel-icon
 rules:
   - id: A-PIXEL-ICON-1
-    text: Put a PixelIcon in a button that has an aria-label.
+    text: Give an icon its name through the control that draws it, an IconButton or IconToggle in Controls with an aria-label and an icon prop; use no PixelIcon of your own beside a word.
     severity: warning
     check: pixel-icon-label
     fix: |
-      <IconButton aria-label="Back" onClick={back}>
-        <PixelIcon icon="back" />
-      </IconButton>
+      <Controls>
+        <IconButton slot="leave" icon="back" label="Back" aria-label="Back (Esc)" onClick={back} />
+      </Controls>
   - id: A-PIXEL-ICON-2
     text: Never use a PixelIcon alone to carry a meaning; it is aria-hidden.
     markers: [review]

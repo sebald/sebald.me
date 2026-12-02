@@ -21,7 +21,7 @@ Which control a menu or a form uses, and the keys on every screen: [Menus and fo
 
 ```tsx
 <Window>
-  <Title>Save</Title>
+  <Title>Hero</Title>
   <Content>
     <Form onSubmit={data => save(data.get('name'))}>
       <TextField name="name">Name</TextField>
@@ -38,6 +38,7 @@ Which control a menu or a form uses, and the keys on every screen: [Menus and fo
       ['↑↓', 'row'],
       ['Enter', 'save'],
     ]}
+    touch="Tap a field to type"
   />
 </Window>
 ```
@@ -45,7 +46,8 @@ Which control a menu or a form uses, and the keys on every screen: [Menus and fo
 A screen that hands the keys to a form itself (a menu of kinds beside the
 settings of one) gives the `Form` a `ref` and calls `focusPart` with it:
 the focus goes to its first row that takes it, on the open page of its
-`FormPages`, not the row last left. `focusPart` with a `Picker`'s `ref` takes it to the menu's cursor
+`FormPages`, not the row last left (`focusPart` is exported from the
+package root). `focusPart` with a `Picker`'s `ref` takes it to the menu's cursor
 row.
 
 ## Anatomy
@@ -54,7 +56,7 @@ row.
    buttons one row. Nothing else is a stop for the arrows: a `Text` or a
    `Readout` between them is skipped
 2. **The form** lays them out as the window's `Content` does, 4 stage
-   pixels apart, the labels in the window's label column, so it goes
+   pixels apart, the labels in the window's label column (above their fields on a tall stage), so it goes
    inside the `Content` and looks as its rows
 
 <Canvas of={FormStories.Overview} />
@@ -89,19 +91,21 @@ row.
 
 ## Usage
 
-- **A window is a menu or a form.** A form holds fields and buttons; a list
-  of actions or places is a `Picker` in a window of its own. A `Picker`
+- **A form is one of a window's four shapes** (`Window`, the four shapes). A
+  form holds fields and buttons; a list of actions or places is a `Picker` in
+  a window of its own. A `Picker`
   inside a `Form` is refused while building, with a message in the console
 - **Give the primary button `type="submit"`**, so Enter in a field and the
   button do the same thing, and read the values from `onSubmit`'s
   `FormData` by the fields' `name`s
 - **Back is a button**, as the rows are controls, not a list a cursor
-  walks (`Button`, Back, shows it beside a menu's)
+  walks (`Button`, Back, shows it beside a menu's). Secondary beside the
+  main one; the main one itself on a screen with no Save
 - **Say the keys in the window's legend**, `↑↓ row` and what Enter does;
   a form doesn't write it for you, as a window's other keys are the
   screen's
 
-<Canvas of={FormStories.SavingAGame} />
+<Canvas of={FormStories.NamingAHero} />
 
 <Rules for="form" />
 

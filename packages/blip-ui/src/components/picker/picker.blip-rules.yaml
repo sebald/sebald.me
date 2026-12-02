@@ -10,7 +10,7 @@ rules:
     text: Use `active={false}` for a menu that must not listen yet (a demo, a menu not shown); directional input alone cannot hand the keys to a second menu on the same layer.
     markers: [review]
   - id: C-PICKER-3
-    text: Give a Picker under a Window's or Dialog's Title no label that repeats it; the title names the menu.
+    text: Give a Picker under a Window's or Dialog's Title no label; the title names the list, always, and a label is only for a Picker with no window.
     severity: warning
     check: picker-named-by-title
     fix: |

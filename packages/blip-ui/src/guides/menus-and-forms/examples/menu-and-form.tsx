@@ -54,6 +54,7 @@ export function MenuAndForm() {
         <Legend
           keys={[
             ['↑↓', 'choose'],
+            ['←→', 'change'],
             ['Enter', 'confirm'],
             ['Esc', 'back'],
           ]}

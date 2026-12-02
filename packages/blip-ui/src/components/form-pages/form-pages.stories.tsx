@@ -6,7 +6,7 @@ import { Button } from '../button/button';
 import { Form } from '../form/form';
 import { Actions, Content, Title } from '../parts/parts';
 import { Stepper } from '../stepper/stepper';
-import { Window } from '../window/window';
+import { Legend, Window } from '../window/window';
 import { KindsOfSettings as KindsOfSettingsExample } from './examples/kinds-of-settings';
 import { FormPage, FormPages } from './form-pages';
 
@@ -76,9 +76,18 @@ export const Default: Story = {
           </FormPages>
           <Actions>
             <Button>Back</Button>
+            <Button variant="secondary">Defaults</Button>
           </Actions>
         </Form>
       </Content>
+      <Legend
+        keys={[
+          ['↑↓', 'row'],
+          ['←→', 'change'],
+          ['Esc', 'back'],
+        ]}
+        touch="Tap a row to change it"
+      />
     </Window>
   ),
 };

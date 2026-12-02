@@ -34,12 +34,12 @@ const Label = ({ children }: { children: string }) => (
 /** A button and a disabled one at the start, a toggle off and on at the end */
 const States = () => (
   <>
-    <IconButton slot="leave" icon="back" label="Back" aria-label="Back" />
+    <IconButton slot="leave" icon="back" label="Back" aria-label="Back (Esc)" />
     <IconButton
       slot="leave"
       icon="pause"
       label="Pause"
-      aria-label="Pause"
+      aria-label="Pause (Esc)"
       disabled
     />
     <IconToggle
@@ -48,7 +48,7 @@ const States = () => (
       pressedIcon="soundOn"
       label="Sound off"
       pressedLabel="Sound on"
-      aria-label="Sound"
+      aria-label="Sound (M)"
       onPressedChange={() => {}}
     />
     <IconToggle
@@ -57,7 +57,7 @@ const States = () => (
       pressedIcon="soundOn"
       label="Sound off"
       pressedLabel="Sound on"
-      aria-label="Sound"
+      aria-label="Sound (M)"
       onPressedChange={() => {}}
     />
   </>

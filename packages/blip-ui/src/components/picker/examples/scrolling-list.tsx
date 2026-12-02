@@ -7,7 +7,8 @@ const noop = () => {};
 /**
  * More items than fit: the list scrolls with the cursor, a pixel rail
  * beside it shows how far down it is, an arrow lit at each end with more,
- * and the position under it says which (`3 of 12`)
+ * and the position under it says which (`3 of 12`). Placed by hand on the
+ * stage, as a HUD is; in a `Screen` the window takes the room the stage has
  */
 export function ScrollingList() {
   const pixels = usePixels();

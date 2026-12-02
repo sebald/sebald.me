@@ -26,18 +26,21 @@ What is yellow:
 
 - **The cursor**: a menu row's, a button's, a field's
 - **The focus' second cue**: a text field's underline
-  while it is typed in, a tab's underline and a panel's frame
+  while it is typed in, a tab's underline and a panel's frame while it is
+  focused (only then)
 - **The next step**: the menu item to pick first (`PickerItem` with
   `variant="accent"`), the call to press a key (`Text variant="call"`)
 - **Whose line it is**: the player's speaker mark on a `Line`, art of
-  the player's side as below
+  the player's side (a meter of their side, a timer's face, a bitmap
+  "WIN")
 
 What is not:
 
 - A button's face: the main action is a paper key, the quieter one a
   muted key (among a window's choices, bright and plain words), and the
   cursor beside one says which has the focus (`Button`)
-- Frames, headings, titles, a window's ground, a large area
+- Frames (a panel's frame only while it has the focus), headings, titles, a
+  window's ground, a large area
 - A hint, whatever its state: a `Field`'s characters left stay muted when
   the field is full; the 0 says it, and yellow there would pull the eye
   from the field the player is typing in
@@ -51,11 +54,33 @@ What is not:
 
 ## Text the player reads
 
-`--bui-muted` is 5.78:1 on a window, over the 4.5:1 small text needs
-(WCAG 1.4.3, Xbox guideline 102). `--bui-dim` (3.05:1) is for what is not
-read on its own: the dots between a legend's keys, a text field's underline
+All against a window (`--bui-surface`). `--bui-muted` is 5.78:1, over the
+4.5:1 small text needs (WCAG 1.4.3, Xbox guideline 102). `--bui-dim` is
+3.05:1, for what is not read on its own: the dots between a legend's keys, a text field's underline
 at rest, a stepper's arrows at rest, and a disabled part (`bui-disabled`),
-which WCAG exempts.
+which WCAG exempts. `--bui-danger` is 4.15:1: it colours a mark
+and a field's underline, and the error itself is a sentence in
+`--bui-danger-light` (6.46:1), never danger text.
+
+## The tokens
+
+Take every colour from a `--bui-*` token (`tokens.css`). The roles, by what
+they paint:
+
+| Token                                                 | Paints                                                                  |
+| ----------------------------------------------------- | ----------------------------------------------------------------------- |
+| `--bui-ground`, `--bui-ink`                           | The stage behind everything; the ink line round every sprite and window |
+| `--bui-surface`, `-light`, `-shade`                   | A window's fill, lit under its frame and shaded at the bottom           |
+| `--bui-frame`, `--bui-frame-dim`, `--bui-frame-inner` | A window's rings, from the outside in                                   |
+| `--bui-text`, `--bui-text-bright`, `--bui-heading`    | Body text, a line to pick, headings                                     |
+| `--bui-text-selected`                                 | The row under the cursor, brighter and not gold                         |
+| `--bui-muted`, `--bui-dim`                            | Hints and legends (read); separators and rests (not read)               |
+| `--bui-primary`                                       | "Look here": the cursor, the focus, the next step                       |
+| `--bui-secondary`, `--bui-neutral`, `--bui-info`      | The other side; the quieter keys; time                                  |
+| `--bui-danger`                                        | What can't be undone, a stamp, the last seconds                         |
+
+Each coloured role has a `-light`, a `-shade` and a `-foreground` (the
+letters on it).
 
 ## Rules
 

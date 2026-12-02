@@ -12,7 +12,10 @@ upright) a bar along the bottom, `--bui-bar` tall; on the wide stage small
 pixel buttons in the corners. It knows no buttons of its own: each button
 says what it is with its `slot`, and Controls places it, so the same JSX
 works in both layouts. The buttons take their look from it, so they have
-no layout prop.
+no layout prop. It is a child of the `Stage`, after the `Screen`, and the
+only home of icon buttons: never in a window, a dialog, a tab's panel or a
+`Content`. A window's Back is a `PickerItem variant="back"` (a menu) or a
+`Button` (a form), and the touch way out of a screen is `slot="leave"` here.
 
 <Canvas of={ControlsStories.Default} />
 <Controls of={ControlsStories.Default} />
@@ -46,7 +49,7 @@ button names its `slot` and nothing else about its place. The bar shows a
 label and a corner only the icon, so the label is there for the bar. Controls
 has no keys: they belong to the game, so a keyboard player never needs the
 touch controls, and both call the same actions. A slot is a corner, and a
-bar holds only a few buttons before its labels crowd.
+bar holds at most three buttons in a slot before its labels crowd.
 
 <Rules for="controls" />
 
@@ -81,4 +84,4 @@ keyboard player never sees them. The tall bar is always there.
 ## Accessibility
 
 - Each button is a native `<button>` with an `aria-label`
-- Tab order follows the DOM: start, then end
+- Tab order follows the DOM, so write the `leave` buttons first, then the rest

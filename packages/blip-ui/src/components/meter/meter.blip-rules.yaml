@@ -17,7 +17,7 @@ rules:
     text: Put the name next to the Meter.
     markers: [review]
   - id: A-METER-1
-    text: Give every Meter an aria-label.
+    text: Give every Meter an aria-label; a Meter that only repeats a Readout beside it may be aria-hidden, and keeps its aria-label.
     severity: error
     check: meter-label
     fix: |

@@ -1,7 +1,7 @@
 import { Content, Title } from '../../parts/parts';
 import { Readout } from '../../readout/readout';
 import { Stepper } from '../../stepper/stepper';
-import { Window } from '../../window/window';
+import { Legend, Window } from '../../window/window';
 import { TextField } from '../text-field';
 
 /**
@@ -24,7 +24,7 @@ export function OptionsRows() {
           defaultValue="Mira"
           maxLength={8}
           placeholder="Hero"
-          description="Shown on the save."
+          description="Shown in the duel."
         >
           Hero
         </TextField>
@@ -37,6 +37,13 @@ export function OptionsRows() {
           Team tag
         </TextField>
       </Content>
+      <Legend
+        keys={[
+          ['↑↓', 'row'],
+          ['←→', 'change'],
+        ]}
+        touch="Tap a row"
+      />
     </Window>
   );
 }

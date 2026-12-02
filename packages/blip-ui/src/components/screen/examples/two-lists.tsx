@@ -12,30 +12,30 @@ import { Screen } from '../screen';
 const noop = () => {};
 
 /**
- * Two windows on one screen, `variant="split"`: the shop's wares and the
- * player's bag side by side on the wide stage, one above the other upright.
- * Each is a menu of its own, with its title, its legend, its Back and its
- * keys: the one last pointed at or tapped has them
+ * Two windows on one screen, `variant="split"`: the party and its quests,
+ * two lists of different things, side by side on the wide stage, one above
+ * the other upright. Each is a menu of its own, with its title, its legend,
+ * its Back and its keys: the one last pointed at or tapped has them
  */
-export function BuyAndSell() {
+export function TwoLists() {
   return (
     <Screen variant="split">
-      <ScreenTitle blurb="Gold: 120">Shop</ScreenTitle>
+      <ScreenTitle blurb="Who is in, and what for.">Camp</ScreenTitle>
       <Window>
-        <Title>Buy</Title>
+        <Title>Party</Title>
         <Actions>
           <Picker>
             <PickerItem id="coffee" onSelect={noop}>
-              Coffee
-              <PickerItemValue>4g</PickerItemValue>
+              Mira
+              <PickerItemValue>Lv 4</PickerItemValue>
             </PickerItem>
             <PickerItem id="desk" onSelect={noop}>
-              Standing desk
-              <PickerItemValue>90g</PickerItemValue>
+              Ben
+              <PickerItemValue>Lv 3</PickerItemValue>
             </PickerItem>
             <PickerItem id="plant" onSelect={noop}>
-              Office plant
-              <PickerItemValue>15g</PickerItemValue>
+              Ada
+              <PickerItemValue>Lv 5</PickerItemValue>
             </PickerItem>
             <PickerGroup>
               <PickerItem id="back" variant="back" onSelect={noop}>
@@ -47,22 +47,22 @@ export function BuyAndSell() {
         <Legend
           keys={[
             ['↑↓', 'choose'],
-            ['Enter', 'buy'],
+            ['Enter', 'open'],
           ]}
-          touch="Tap to buy"
+          touch="Tap to open"
         />
       </Window>
       <Window>
-        <Title>Sell</Title>
+        <Title>Quests</Title>
         <Actions>
           <Picker>
             <PickerItem id="mug" onSelect={noop}>
-              Old mug
-              <PickerItemValue>2g</PickerItemValue>
+              Fix the build
+              <PickerItemValue>Open</PickerItemValue>
             </PickerItem>
             <PickerItem id="stapler" onSelect={noop}>
-              Red stapler
-              <PickerItemValue>8g</PickerItemValue>
+              Demo day
+              <PickerItemValue>Open</PickerItemValue>
             </PickerItem>
             <PickerGroup>
               <PickerItem id="sell-back" variant="back" onSelect={noop}>
@@ -74,9 +74,9 @@ export function BuyAndSell() {
         <Legend
           keys={[
             ['↑↓', 'choose'],
-            ['Enter', 'sell'],
+            ['Enter', 'open'],
           ]}
-          touch="Tap to sell"
+          touch="Tap to open"
         />
       </Window>
     </Screen>

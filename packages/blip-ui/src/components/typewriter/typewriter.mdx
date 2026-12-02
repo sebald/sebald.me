@@ -10,7 +10,10 @@ import * as TypewriterStories from './typewriter.stories';
 A line typing itself out, a few characters a step, the way a game's
 dialogue does. Use it for a line someone says: the opponent's phrase, the
 player's reply. It is controlled: you own the clock and pass how many
-characters are `typed`.
+characters are `typed`. Its `children` are the whole line, a string, and
+`typed` the characters shown, counted from a clock of yours (the kit's
+`useClock` steps every 125 ms by default). The line goes in a `Window`'s
+`Content` as a `Line`'s words do, or in a `SpeechBubble` over a scene.
 
 <Canvas of={TypewriterStories.Default} />
 <Controls of={TypewriterStories.Default} />
@@ -45,4 +48,5 @@ would play every sound twice.
 ## Accessibility
 
 - Plain text in a `<span>`; the rest of the line is `visibility: hidden`,
-  so a screen reader reads only what is typed
+  so a screen reader reads only what is typed; say the whole line once with
+  `useAnnounce()` (see Hooks) when it should be heard at once

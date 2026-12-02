@@ -8,40 +8,39 @@ import { Legend, Window } from '../../window/window';
 import { Form } from '../form';
 
 /**
- * Naming a save: a form window whose rows the arrows move through with no
- * key code of the game's own. Down goes from the name to the note to the
+ * Naming a hero: a form window whose rows the arrows move through with no
+ * key code of the game's own. Down goes from the name to the motto to the
  * buttons and round again, Left and Right between the buttons, Enter in a
  * field saves, Esc lets go of a field
  */
-export function SaveSlot() {
+export function HeroSheet() {
   const [saved, setSaved] = useState('');
   return (
     <Window>
-      <Title>Save</Title>
+      <Title>Hero</Title>
       <Content>
         <Form
           onSubmit={data =>
-            setSaved(`Saved as ${String(data.get('name')) || 'Slot 1'}.`)
+            setSaved(`Hero ${String(data.get('name')) || 'Ada'} saved.`)
           }
         >
           <TextField
             name="name"
             maxLength={12}
-            placeholder="Slot 1"
+            placeholder="Ada"
             autoComplete="off"
           >
             Name
           </TextField>
           <TextField
-            name="note"
+            name="motto"
             maxLength={24}
-            placeholder="Before the boss"
+            placeholder="Ship it"
             autoComplete="off"
-            description="A line to find it by."
+            description="A line they say."
           >
-            Note
+            Motto
           </TextField>
-          {saved && <Text>{saved}</Text>}
           <Actions>
             <Button type="submit">Save</Button>
             <Button variant="secondary" onClick={() => setSaved('')}>
@@ -49,6 +48,7 @@ export function SaveSlot() {
             </Button>
           </Actions>
         </Form>
+        {saved && <Text>{saved}</Text>}
       </Content>
       <Legend
         keys={[

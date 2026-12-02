@@ -32,8 +32,10 @@ does; how it looks follows from that.
 | A choice, as a string | One of named options: `left` or `right`, never a boolean for one of them                 | `Step points="left"`                                  |
 | Content               | `children`, the words or the parts                                                       | `<Tab value="pm">PM</Tab>`                            |
 
-- **`variant` and `size` only**, with defaults, and the default is the
-  common case. No `tone`, `kind`, `type` or `on`. A variant names a use,
+- **`variant` and `size` for the kind and the room**, with defaults, and
+  the default is the common case. Every other choice is a named string
+  (`points`, `look`, `slot`, a Dialog's `size`). No `tone`, `kind`, `type`
+  or `on`. A variant names a use,
   not a colour (`secondary` is the other side, not "ember") and never a
   place (no `variant="bar"`).
 - **A variant only when something needs it.** No look for "maybe
@@ -79,8 +81,9 @@ does; how it looks follows from that.
 - **Compound components share state through context.** The root holds the
   state that concerns all parts (`Tabs`' value); the parts read it and take no prop for it.
 - **The look is shared by internal parts, not by exported styles.** A tab's
-  panel and a `Dialog` are drawn by the same `WindowFrame` as a `Window`,
-  so there is no `Window` to put in them: their parts go straight in. A
+  panel and a `Dialog` are drawn the same way as a `Window` (by one
+  internal frame), so there is no `Window` to put in them: their parts go
+  straight in. A
   window in a window is never right, and the Blip visual tests fail on one
   in any story. Style objects are
   not part of the kit's API.
@@ -104,6 +107,11 @@ Learned from React Aria and Marigold, which do the same with slots.
   `<IconButton slot="leave">` goes where `Controls` puts what leaves the
   screen (the start), the rest to the end. The rule lives in one parent,
   not in every screen.
+- **Icons live only in `Controls`.** An `IconButton` or `IconToggle` goes
+  in the screen's corners or the tall bar, never in a Window, Dialog,
+  TabPanel, `Content` or `Actions`, a menu row or a line of text. A
+  window's Back is a `PickerItem variant="back"` (a menu) or a `Button`
+  (a form).
 - **Context for what a child must know to behave.** Where CSS can't do it,
   the parent tells its children through context, never through a prop the
   caller has to repeat: `Controls` tells its buttons whether they are on
@@ -138,8 +146,9 @@ parts by role.
   as with any child: the window's body puts room under a title and above
   the actions.
 - **A part works anywhere**: outside a container a `Title` is a heading.
-  Nothing throws, and `Content` clears the context, so what the caller
-  nests in it is never taken for the container's parts.
+  Nothing throws, and `Content` clears the context (all but
+  `choices`, which a `Button` in it still needs), so what the caller nests
+  in it is never taken for the container's parts.
 - **A new container checks these first.** If it has a title, something it
   says or things to do, it takes the shared parts and provides the
   context; a part of its own only for a role no other container has.
@@ -177,15 +186,14 @@ Two kinds of motion, told apart by what moves.
   list, a row lighting up, happens at once: list navigation doesn't
   animate.
 - **Reduced motion**, `motion-reduce:`: what moves snaps, and a fade may
-  stay.
+  stay (the introduction says the same).
 
 New or changed motion follows the `emil-design-eng` skill
 (emilkowalski/skills: should it animate at all, its purpose, easing,
-duration) within these rules; where they are stricter they win. The layout
-properties above are for a move that would rest between device pixels on
-pixel art; a move by whole stage pixels (`translate` of `calc(var(--bui-px)*n)`)
-rests on whole device pixels at every scale measured (2.25x, 3x, a phone's
-1.256x, at 1x and 2x device pixels) and may use the transform.
+duration) within these rules; where they are stricter they win. A move by
+whole stage pixels rests on whole device pixels at every scale measured
+(2.25x, 3x, a phone's 1.256x, at 1x and 2x device pixels), which is why it
+may use `translate`.
 
 A game's own art follows the same rule in its own stylesheet; where a
 piece of art glides on purpose, its comment says why.
@@ -200,7 +208,7 @@ a table of each control's look and its ratios (`foundations/focus.mdx`).
   new control does too, pointing at its name. A control may add a second
   cue inside its box that changes colour, never size (a field's underline
   turns gold). Only the exceptions
-  the focus page lists (`Tab`, `TabPanel`) keep a line or a frame.
+  the focus page lists (`Tab`, `TabPanel`, and a game's own tiles) keep a line or a frame.
 
 - **Nothing grows.** A focused control is exactly as big as an unfocused
   one: `bui-focus` is an outline one `--bui-px` thick with a negative
@@ -218,9 +226,9 @@ a table of each control's look and its ratios (`foundations/focus.mdx`).
   side by side, focusable things are 12 apart (`foundations/focus.mdx`,
   the cursor's room). The visual tests check it in every story.
 - **Primary, or its inverse.** The mark is the primary colour (3:1 against
-  the window, WCAG 1.4.11). Where the control's own face is the primary
-  colour (the key), the mark is the letters' colour on it
-  (`--bui-focus-color`).
+  the window, WCAG 1.4.11). A button face is never primary, so the kit has
+  no control whose face needs the inverse; a part inside the kit whose face
+  is primary takes the letters' colour for its mark (`--bui-focus-color`).
 - **Never colour alone.** A line, a cursor or a thicker line appears where
   there was none (WCAG 1.4.1, Xbox
   [103](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/103)),

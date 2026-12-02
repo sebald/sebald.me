@@ -9,7 +9,7 @@ import { TextField } from '../text-field';
 
 /**
  * Naming the hero before a run: a form window, the field and the buttons
- * under it in a `Form`, no menu (a window is a menu or a form). Type a
+ * under it in a `Form`, no menu (a form is a window of its own). Type a
  * name, Enter takes it; Down goes to the buttons, Left and Right between
  * them; Start does the same as Enter, Clear empties the field
  */
@@ -20,8 +20,13 @@ export function NameHero() {
     <Window>
       <Title>New game</Title>
       <Content>
-        <Form onSubmit={() => setStarted(name.trim() !== '')}>
+        <Form
+          onSubmit={data => {
+            setStarted(String(data.get('name') ?? '').trim() !== '');
+          }}
+        >
           <TextField
+            name="name"
             maxLength={10}
             placeholder="Hero"
             autoComplete="off"

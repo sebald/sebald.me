@@ -24,7 +24,7 @@ export function ShopWares() {
     // Upright the note goes under the window: room for it below
     <Screen>
       <Window>
-        <Title>Wares · 30g</Title>
+        <Title>Wares</Title>
         <Actions>
           <Picker>
             <PickerItem

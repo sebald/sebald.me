@@ -9,8 +9,11 @@ import * as IconButtonStories from './icon-button.stories';
 
 The round of the controls: a pixel icon in a button at least 44 CSS pixels
 to touch. `IconButton` does something (back, pause); `IconToggle` is on or
-off (sound, fullscreen). They stand alone in a corner or sit in
-[Controls](?path=/docs/components-controls--docs).
+off (sound, fullscreen). They live only in
+[Controls](?path=/docs/components-controls--docs), the screen's corners or
+the tall bar: never in a window, a dialog, a tab's panel, a `Content` or
+`Actions`, a menu row or a line of text. A window's Back is a
+`PickerItem variant="back"` in a menu or a `Button` in a form.
 
 <Canvas of={IconButtonStories.Default} />
 <Controls of={IconButtonStories.Default} />
@@ -28,7 +31,7 @@ both layouts.
 
 | Where                             | Looks like                              |
 | --------------------------------- | --------------------------------------- |
-| A corner of the wide stage, alone | The icon alone, brighter on hover       |
+| A corner of the wide stage        | The icon alone, brighter on hover       |
 | The tall stage's bar (`Controls`) | Icon and label in the muted text colour |
 
 <Canvas of={IconButtonStories.Overview} />
@@ -37,9 +40,20 @@ both layouts.
 
 `IconToggle` takes `pressed` and `onPressedChange`; the state lives with
 you. Give it an icon for each state (`icon`, `pressedIcon`) and, on the bar,
-a label for each (`label`, `pressedLabel`).
+a label for each (`label`, `pressedLabel`). The `aria-label` stays the same
+in both states; only the visible label changes.
 
 <Canvas of={IconButtonStories.SoundToggle} />
+
+## Props
+
+`slot` is `'leave'` (Back, Pause: the start of the bar, the top left corner)
+or `'system'` (sound, fullscreen: the end, the top right corner), and
+`'system'` is the default. `icon` names the icon the button draws itself
+(a [PixelIcon](?path=/docs/components-pixelicon--docs) is not put inside
+it), `label` is the text the bar shows, and `children` go after the icon.
+`IconToggle` adds `pressed`, `onPressedChange`, `pressedIcon` and
+`pressedLabel`.
 
 ## Usage
 
@@ -47,7 +61,8 @@ A screen reader says only the `aria-label`, so the key in it is how a
 player who can't see the icon finds the one that works. The icon shows a
 toggle's state and `aria-pressed` tells assistive technology, so a label
 that changed with it would say the state twice. A tap is the gesture
-browsers need before they allow audio.
+browsers need before they allow audio, so a sound button's tap handler is
+what starts the game's audio.
 
 <Rules for="icon-button" />
 

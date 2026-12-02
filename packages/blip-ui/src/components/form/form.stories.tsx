@@ -5,8 +5,8 @@ import { Pixels, usePixels } from '../../providers/pixels';
 import { Button } from '../button/button';
 import { Actions, Content } from '../parts/parts';
 import { TextField } from '../text-field/text-field';
-import { Window } from '../window/window';
-import { SaveSlot } from './examples/save-slot';
+import { Legend, Window } from '../window/window';
+import { HeroSheet } from './examples/hero-sheet';
 import { Form } from './form';
 
 /** A piece of stage, wide enough for a field's text at 1x too */
@@ -65,6 +65,13 @@ export const Default: Story = {
           </Actions>
         </Form>
       </Content>
+      <Legend
+        keys={[
+          ['↑↓', 'row'],
+          ['Enter', 'save'],
+        ]}
+        touch="Tap a field to type"
+      />
     </Window>
   ),
 };
@@ -97,12 +104,19 @@ export const Overview: Story = {
           </Actions>
         </Form>
       </Content>
+      <Legend
+        keys={[
+          ['↑↓', 'row'],
+          ['Enter', 'save'],
+        ]}
+        touch="Tap a field to type"
+      />
     </Window>
   ),
 };
 
-/** Naming a save: no key code of the game's own, the form moves its rows */
-export const SavingAGame: Story = {
+/** Naming a hero: no key code of the game's own, the form moves its rows */
+export const NamingAHero: Story = {
   parameters: { controls: { disable: true } },
-  render: () => <SaveSlot />,
+  render: () => <HeroSheet />,
 };

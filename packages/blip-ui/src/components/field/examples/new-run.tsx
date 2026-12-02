@@ -20,7 +20,9 @@ export function NewRun() {
   const wrong = !/^\d*$/.test(seed);
   const start = (data: FormData) => {
     if (!wrong)
-      setStarted(`${data.get('hero')} sets out, seed ${seed || 'random'}.`);
+      setStarted(
+        `${data.get('hero')} sets out, seed ${data.get('seed') || 'random'}.`,
+      );
   };
   return (
     <Window>
@@ -39,6 +41,7 @@ export function NewRun() {
           <Field>
             <FieldLabel>Seed</FieldLabel>
             <TextInput
+              name="seed"
               inputMode="numeric"
               autoComplete="off"
               maxLength={6}
@@ -50,11 +53,11 @@ export function NewRun() {
             </FieldDescription>
             {wrong && <FieldError>Digits only, such as 1987.</FieldError>}
           </Field>
-          {started && <Text>{started}</Text>}
           <Actions>
             <Button type="submit">Start</Button>
           </Actions>
         </Form>
+        {started && <Text>{started}</Text>}
       </Content>
       <Legend
         keys={[

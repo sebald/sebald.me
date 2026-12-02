@@ -65,6 +65,11 @@ Which control a menu or a form uses, and the keys on every screen: [Menus and fo
 | `PickerItemValue`  | In an item: a value at the row's end; `variant="progress"` for how far along (`3/8`), muted; `"short"`, too little for it, red |
 | `PickerWindow`     | In the Picker, open while one item is edited: a window about it, hung from its row; the row's cursor holds, hollow             |
 
+A `PickerSetting` is a row with a value: `value` is what shows between the
+arrows, `values` the choices it steps through (its box fits the longest, so
+the arrows stay put), and `onStep` gets `1` or `-1` for Right or Left. A choice goes round; a range stops
+at its ends, which `first` and `last` say by dimming the arrow there.
+
 ## Variants and states
 
 <Canvas of={PickerStories.Overview} />
@@ -85,7 +90,9 @@ Which control a menu or a form uses, and the keys on every screen: [Menus and fo
 
 A list that is taller than its room scrolls, keeps the cursor in view and
 shows the rail. In a window in a `Screen` the room is what the stage has
-left (`Screen`, a list longer than the stage).
+left (see [Screen](?path=/docs/components-screen--docs), a list longer than the
+stage). The example below is a window placed by hand, like a HUD, so it has a
+size of its own.
 
 The rail shows how far down the list is, not which item the cursor is on.
 For a list that long, `position` adds the cursor's place under the list at
@@ -157,7 +164,7 @@ belongs in its `note`, not in a third line. A disabled item dims its details wit
 name, so a detail may say why (`15g short`) but is never the only place
 it is said: its `note` says it in full, readable, on the cursor's row.
 
-A row that opens a window to type in (a name searched, a save's name)
+A row that opens a window to type in (a name searched, a hero's name)
 shows what it holds as a `PickerItemField` after its name: a field's look,
 its underline dim, primary on the cursor's row as a focused field's, its
 `placeholder` muted while empty (`Any name`). It is never typed in
@@ -209,8 +216,9 @@ A screen reader hears each value with its column's name (`Tonic Price
 scrolls the names stay at its top, the rows passing under them. A list
 to narrow by a filter or a search is the pattern
 [Filtered list](?path=/docs/patterns-filtered-list--docs). One value a row
-needs no columns: it sits at the row's end, and the window's title says
-what it is (`Wares · 30g`).
+needs no columns: it sits at the row's end, and the window's title names the
+list (`Wares`). A figure about the whole list, such as the gold the player
+has, is a `Readout`, not part of the title.
 
 ### Menus side by side
 
@@ -221,11 +229,10 @@ focused has them. Each is named by its own window's title.
 
 ## Usage
 
-The title names the menu, as on the SNES, where a list had no label of its
-own: the name the player reads is the one a screen reader says, so the two
-can't drift apart. A `label` wins over the title where nothing names the
-menu (straight on the stage) or the title says something else (`Gold: 120`
-over a shop).
+The title names the menu, always, as on the SNES, where a list had no label
+of its own: the name the player reads is the one a screen reader says, so the
+two can't drift apart. A `label` is only for a Picker with no window, straight
+on the stage.
 
 **Back is an item like the others**, so the cursor reaches it; a
 `PickerGroup` gives it room in a longer list (`Button`, Back, shows it
@@ -263,7 +270,7 @@ layout it goes under the window, as wide as it.
 ## A window about one item
 
 A `PickerWindow` opens a window about one item over the screen, hung
-from the item's row: rename a save, choose what to do with an item. Put it in
+from the item's row: rename a hero, choose what to do with an item. Put it in
 the Picker, rendered while the item is being edited and keyed by it (another
 item picked is another window), with `item` its id and `onClose`; one at a
 time; its parts are a `Window`'s (a `Title` naming the item,
@@ -312,7 +319,7 @@ keys moves the focus with its cursor; the one at rest never takes it.
 This follows the web: the keys change hands by pointer or focus (Tab). By
 directional input alone, with no pointer, a second menu cannot be
 reached; a screen that needs that switches `active` itself (directional
-handover waits for gamepad input, Q18).
+handover waits for gamepad input, which is not built yet).
 
 ## Sound
 

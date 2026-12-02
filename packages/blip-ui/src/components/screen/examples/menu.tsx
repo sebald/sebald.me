@@ -11,19 +11,19 @@ const noop = () => {};
  * under it, the legend last. No position, inset or bar of its own: put it
  * on a `Stage`
  */
-export function Shop() {
+export function Menu() {
   return (
     <Screen>
-      <ScreenTitle>Shop</ScreenTitle>
+      <ScreenTitle>Journal</ScreenTitle>
       <Window>
-        <Title>Gold: 120</Title>
+        <Title>Entries</Title>
         <Actions>
-          <Picker label="Shop">
-            <PickerItem id="coffee" onSelect={noop}>
-              Coffee
+          <Picker>
+            <PickerItem id="first" onSelect={noop}>
+              The first day
             </PickerItem>
-            <PickerItem id="desk" onSelect={noop}>
-              Standing desk
+            <PickerItem id="second" onSelect={noop}>
+              The standup
             </PickerItem>
             <PickerGroup>
               <PickerItem id="back" variant="back" onSelect={noop}>
@@ -35,7 +35,7 @@ export function Shop() {
         <Legend
           keys={[
             ['↑↓', 'choose'],
-            ['Enter', 'buy'],
+            ['Enter', 'read'],
           ]}
           touch="Tap a line"
         />

@@ -15,34 +15,35 @@ windows built on different days come out the same.
 The lengths are in stage pixels (`--bui-px`, never finer than
 `--bui-min-px`). They sit on two ladders, each step double the last:
 
-- **1, 2, 4, 8 lays things out:** every gap and every padding.
+- **1, 2, 4, 8 lays things out:** every gap and every padding, and the
+  cursor's column (8), which is a margin.
 - **3, 6, 12 are the cursor's room** (`focus.mdx`), measured in them by the
   visual tests.
 
-So two neighbouring choices are never a pixel apart.
+Within a ladder, two neighbouring choices are never a pixel apart.
 
 <Canvas of={SpacingStories.Overview} />
 
 ## The roles
 
-| Role            | Step | For                                                                                                                                                         |
-| --------------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Gap**         |      | between neighbours, by how related they are                                                                                                                 |
-| `joined`        | 1    | Repeats of one thing: a menu's rows, a meter's cells (compact)                                                                                              |
-| `related`       | 2    | A thing and its own parts: a label and its control, a control and its description, a title and its blurb, a mark and its text, the lines of a ledger        |
-| `regular`       | 4    | Separate items of one group: a form's fields, a menu's groups, a name and its value, the content and the buttons under it, a title and its window's content |
-| `section`       | 8    | Regions: the stage's parts, windows side by side, a window's buttons below its rows                                                                         |
-| **Inset**       |      | the padding inside, by what holds it                                                                                                                        |
-| `control`       | 2    | Inside a control, on its block axis: a menu row, a corner button                                                                                            |
-| `field`         | 4    | Inside a text field, above and below its text: a line to write on, a thumb's height                                                                         |
-| `control-x`     | 4    | Inside a control, on its inline axis: a button's label, a tab's                                                                                             |
-| `window`        | 4    | Inside a window or a speech bubble                                                                                                                          |
-| `edge`          | 8    | From the stage's or a screen's edge, and round a dialog                                                                                                     |
-| **Cursor**      |      | the cursor's room, for nothing else                                                                                                                         |
-| `cursor`        | 3    | The cursor to what it points at                                                                                                                             |
-| `cursor-clear`  | 6    | Nothing else nearer the cursor on its side; the room a bar button keeps for it                                                                              |
-| `cursor-apart`  | 12   | Between focusable neighbours (`Actions`)                                                                                                                    |
-| `cursor-column` | 8    | The column left of a row or the first button, which the cursor sits in                                                                                      |
+| Role            | Step | For                                                                                                                                                  |
+| --------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Gap**         |      | between neighbours, by how related they are                                                                                                          |
+| `joined`        | 1    | Repeats of one thing: a menu's rows, a meter's cells (compact)                                                                                       |
+| `related`       | 2    | A thing and its own parts: a label and its control, a control and its description, a title and its blurb, a mark and its text, the lines of a ledger |
+| `regular`       | 4    | Separate items of one group: a form's fields, a menu's groups, a name and its value, a title and its window's content                                |
+| `section`       | 8    | Regions: the stage's parts, windows side by side, a window's buttons below its rows (the content and the buttons under it)                           |
+| **Inset**       |      | the padding inside, by what holds it                                                                                                                 |
+| `control`       | 2    | Inside a control, on its block axis: a menu row, a corner button                                                                                     |
+| `field`         | 4    | Inside a text field, above and below its text: a line to write on, a thumb's height                                                                  |
+| `control-x`     | 4    | Inside a control, on its inline axis: a button's label, a tab's                                                                                      |
+| `window`        | 4    | Inside a window or a speech bubble                                                                                                                   |
+| `edge`          | 8    | From the stage's or a screen's edge, and round a dialog                                                                                              |
+| **Cursor**      |      | the cursor's room, for nothing else                                                                                                                  |
+| `cursor`        | 3    | The cursor to what it points at                                                                                                                      |
+| `cursor-clear`  | 6    | Nothing else nearer the cursor on its side; the room a bar button keeps for it                                                                       |
+| `cursor-apart`  | 12   | Between focusable neighbours (`Actions`)                                                                                                             |
+| `cursor-column` | 8    | The column left of a row or the first button, which the cursor sits in                                                                               |
 
 ## Which one?
 

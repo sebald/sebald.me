@@ -34,7 +34,8 @@ in one element.
 
 1. **`FieldLabel`**, the control's name, in the window's bright text
 2. **The control**, any child that is not one of the words: a `TextInput`
-   today, the stepper when it comes
+   or a `StepperControl`. On a hand-composed `Field` the `name` goes on the
+   control (`<TextInput name="seed">`), as `TextField` passes it on
 3. **`FieldDescription`**, under the control: what to type or in what form,
    a hint in `Text size="small"`'s letters (0.85em, muted)
 4. **`FieldError`**, under that: what is wrong, a sentence in red. While it
@@ -52,8 +53,8 @@ A line with nothing in it takes no room.
 
 ## Usage
 
-**Where the label goes.** Beside the control in a window's rows, above it on
-a phone. Labels above their fields are the faster form to complete and the
+**Where the label goes.** Beside the control in a window's rows on a wide
+stage; above it on a tall stage and anywhere outside a window's rows. Labels above their fields are the faster form to complete and the
 one that works on a narrow screen (Baymard's checkout research, and
 Wroblewski's _Web Form Design_ before it), which is why a tall stage stacks
 them, every label and control starting at the row's left edge. Wroblewski's
@@ -89,7 +90,8 @@ so one rule places all their labels:
   label element to tie to a control. Its label takes the same column, so a
   readout's row lines up with the fields'
 - Not a `Picker`: a menu's window title names the list, and a window is a
-  menu or a form, never both
+  menu or a form, never both. A stepping value is a `Stepper` in a form and
+  a `PickerSetting` in a menu
 
 **An error is a sentence, not a colour.** The control turns red for whoever
 sees it; the sentence is what a screen reader and a colour-blind player get,

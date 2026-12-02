@@ -17,7 +17,7 @@ two sides apart without names.
 ## Anatomy
 
 1. **Mark**, a small square in the speaker's colour
-2. **Line**, the words; a gap of 3 `--bui-px` between them
+2. **Line**, the words, with a `related` gap between them and the mark
 
 ## Variants
 
@@ -33,7 +33,11 @@ shown. It is quieter, so the live line stands out.
 
 ## Usage
 
-The mark tells two sides apart without names, so it only works while a
+A `Line` goes in a `Window`'s `Content`, a conversation's log: two sides
+told apart by the mark. A character speaking over a scene is a
+[SpeechBubble](?path=/docs/components-speechbubble--docs) instead, and a
+[Typewriter](?path=/docs/components-typewriter--docs) types the words of
+either out. The mark tells two sides apart without names, so it only works while a
 side keeps its variant, and a `past` line is quieter so the live one is the
 one the eye finds.
 
