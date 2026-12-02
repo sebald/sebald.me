@@ -1,72 +1,46 @@
 import { Readout } from '../../readout/readout';
 import { Window } from '../../window/window';
-import { Portrait } from '../portrait';
+import { Portrait, PortraitFallback, PortraitImage } from '../portrait';
 
-const ROWS = [
-  '..HHHH..',
-  '.HHHHHH.',
-  '.HSSSSH.',
-  '.SESSES.',
-  '.SSSSSS.',
-  '.SSMMSS.',
-  '..SSSS..',
-  '...SS...',
-];
-
-const FILL = {
-  H: 'fill-(--bui-secondary-shade)',
-  S: 'fill-(--bui-neutral-light)',
-  E: 'fill-(--bui-ink)',
-  M: 'fill-(--bui-danger-shade)',
-} as const;
-
-/** The art is the game's: a small pixel face drawn as an `svg`, the portrait's child */
-function Face() {
-  return (
-    <svg viewBox="0 0 8 8" aria-hidden>
-      {ROWS.flatMap((row, y) =>
-        [...row].map((cell, x) =>
-          cell === '.' ? null : (
-            <rect
-              key={`${x}-${y}`}
-              x={x}
-              y={y}
-              width={1}
-              height={1}
-              className={FILL[cell as keyof typeof FILL]}
-            />
-          ),
-        ),
-      )}
-    </svg>
-  );
-}
+/** A tiny picture file (a paper square on blue), standing for the game's art */
+const PICTURE =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Crect width='4' height='4' fill='%236ec3f2'/%3E%3Crect x='1' y='1' width='2' height='2' fill='%23f6f3e8'/%3E%3C/svg%3E";
 
 /**
- * Two party members as readout windows: no input, so no `Legend`. The
- * name is in words beside each portrait; the fallen one's HP says it too
+ * Two party members as readout windows (no input, so no `Legend`). Mira's
+ * art is a picture file with her initials until it loads; Odo has only the
+ * initials. The name and the state are words beside each portrait
  */
 export function PartyCard() {
   return (
     <div className="flex flex-wrap items-start gap-section">
-      {[
-        { name: 'Mira', hp: 42, fallen: false },
-        { name: 'Odo', hp: 0, fallen: true },
-      ].map(({ name, hp, fallen }) => (
-        <Window key={name}>
-          <div className="flex items-start gap-regular">
-            <Portrait variant="primary" state={fallen ? 'fallen' : undefined}>
-              <Face />
-            </Portrait>
-            <div className="grid gap-related">
-              <span>{fallen ? `${name}, fallen` : name}</span>
-              <Readout value={hp} max={50}>
-                HP
-              </Readout>
-            </div>
+      <Window>
+        <div className="flex items-start gap-regular">
+          <Portrait>
+            <PortraitImage src={PICTURE} />
+            <PortraitFallback>MI</PortraitFallback>
+          </Portrait>
+          <div className="grid gap-related">
+            <span>Mira</span>
+            <Readout value={42} max={50}>
+              HP
+            </Readout>
           </div>
-        </Window>
-      ))}
+        </div>
+      </Window>
+      <Window>
+        <div className="flex items-start gap-regular">
+          <Portrait state="fallen">
+            <PortraitFallback>OD</PortraitFallback>
+          </Portrait>
+          <div className="grid gap-related">
+            <span>Odo, fallen</span>
+            <Readout value={0} max={50}>
+              HP
+            </Readout>
+          </div>
+        </div>
+      </Window>
     </div>
   );
 }

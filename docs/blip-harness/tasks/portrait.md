@@ -49,23 +49,10 @@ new baseline once it ships.
 ## Notes
 
 Built as `Portrait` (`packages/blip-ui/src/components/portrait/`) on `@base-ui/react/avatar`, with
-`PortraitImage` and `PortraitFallback` as its parts; the name stays `Portrait`.
+`PortraitImage` and `PortraitFallback`; props `size` and `state` (`speaking | fallen`, for the eye only:
+the text beside it says it). `Line` and `SpeechBubble` place a portrait child by `data-slot`.
 
-- **Props.** `size` (`small | medium | large`, art 16, 24, 40 stage pixels inside a 2 pixel frame),
-  `variant` (`primary | secondary`, the side's mark, none when omitted), `state`
-  (`speaking | fallen`, one string: a fallen character is not speaking). The art is the child
-- **State without colour.** Speaking: the frame's line is twice as thick and bright. Fallen: a
-  checkerboard of ink over the art. Both are added to the accessible name (`Mira, speaking`)
-- **Name or hidden.** An `aria-label` makes it `role="img"`; without one it is `aria-hidden`, and the
-  page says the name and state then belong in text
-- **Placement.** `Line` and `SpeechBubble` float a `[data-slot=portrait]` child to the start of their
-  words (no new props). Where it goes and does not go is on the page and in `C-PORTRAIT-2`: art, not
-  an icon, so it may sit beside a `Line`, in a `SpeechBubble` or beside readouts in a readout window,
-  never in a `Picker` row, `Actions`, `Controls`, a `Legend` or a `Title`, and never as something to
-  press. The Window page's "What goes in a window" names it too
-- **Yellow.** The side's mark is a small square on the art's corner, as a `Line`'s; the colour page
-  and its rule list it with the player's side
-- **P-DIALOGUE-101.** A sidecar's scope must be its page's name (`rules` validation), so the rule is
-  `T-PORTRAIT-101` on this page, text as in the task
-- **Not done here.** `pnpm test:game` (the game did not change), `pnpm vrt:blip-ui` (asked first;
-  new stories need baselines)
+- **Rule id.** `P-DIALOGUE-101` is `T-PORTRAIT-101`: a sidecar's scope must be its page's name
+- **No side mark.** A `variant` mark was dropped: `Line` already marks the side and a party card is
+  the player's side throughout, so no yellow is spent on it
+- **Not done.** `pnpm test:game` (the game did not change), `pnpm vrt:blip-ui` (asked first; new stories need baselines)

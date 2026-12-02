@@ -1,7 +1,7 @@
 page: colour
 rules:
   - id: C-COLOUR-1
-    text: Keep yellow (--bui-primary) for "look here", the cursor, the focus and its second cue, and the next step (an accent menu item, a call to press a key), and for the player's side, the player's Line or Portrait mark and the art of their side; never a button face, a frame (a panel's focus frame only while it has the focus), a heading or a large area. The game's art (a meter of the player's side, a timer, bitmap letters) is art, not UI, and keeps its palette.
+    text: Keep yellow (--bui-primary) for "look here", the cursor, the focus and its second cue, and the next step (an accent menu item, a call to press a key), and for the player's side, the player's Line mark and the art of their side; never a button face, a frame (a panel's focus frame only while it has the focus), a heading or a large area. The game's art (a meter of the player's side, a timer, bitmap letters) is art, not UI, and keeps its palette.
     source: https://en.wikipedia.org/wiki/Yellow_paint_debate
     markers: [review]
   - id: C-COLOUR-2

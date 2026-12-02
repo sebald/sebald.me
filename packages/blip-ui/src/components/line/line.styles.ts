@@ -1,4 +1,5 @@
 import { type ClassValue, cva } from '../../utils/styles';
+import { PORTRAIT_PLACE } from '../portrait/portrait.styles';
 import type { LineProps } from './line';
 
 export const line = {
@@ -6,11 +7,8 @@ export const line = {
     base: 'm-0 flex items-start gap-related',
     variants: { past: { true: 'text-(--bui-muted)' } },
   }),
-  // The words; a portrait among them (`data-slot`) stands at their start,
-  // the words running on beside and under it
-  text: cva({
-    base: 'flow-root *:data-[slot=portrait]:float-left *:data-[slot=portrait]:mr-regular',
-  }),
+  // The words, with a portrait among them at their start
+  text: cva({ base: PORTRAIT_PLACE }),
   mark: cva({
     base: 'mt-[0.4em] inline-block size-[0.55em] shrink-0',
     variants: {

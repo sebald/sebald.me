@@ -1,4 +1,5 @@
 import { cva } from '../../utils/styles';
+import { PORTRAIT_PLACE } from '../portrait/portrait.styles';
 
 /**
  * The bubble's parts: the paper's box with its text, the ink outline and
@@ -13,8 +14,6 @@ export const speechBubble = {
   paper: cva({ base: 'absolute inset-(--px)' }),
   tailInk: cva({ base: 'absolute h-(--px) bg-(--bui-ink)' }),
   tailPaper: cva({ base: 'absolute bg-(--bui-paper)' }),
-  // A portrait among the words (`data-slot`) stands at their start
-  text: cva({
-    base: 'relative flow-root *:data-[slot=portrait]:float-left *:data-[slot=portrait]:mr-regular',
-  }),
+  // The words, with a portrait among them at their start
+  text: cva({ base: ['relative', PORTRAIT_PLACE] }),
 };
