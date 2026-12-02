@@ -56,7 +56,6 @@ export function MenuAndForm() {
             ['↑↓', 'move'],
             ['←→', 'set'],
             ['Enter', 'pick'],
-            ['Esc', 'back'],
           ]}
           touch="Tap a line"
         />
