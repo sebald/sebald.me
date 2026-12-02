@@ -8,7 +8,7 @@ import * as FormWindowStories from './form-window.stories';
 # Form window
 
 A window of values the player sets together and sends with one button: a
-hero's name and options before a run, a save's name and note, a key
+hero's name and options before a run, a profile's name and note, a key
 binding. A text field for what is typed, a stepper for each choice, then
 the main button and Back. The arrows move through the rows and Enter sends
 it, with no key code of the screen's own.
@@ -20,7 +20,7 @@ How menus and forms differ, and the keys of each: [Menus and forms](?path=/docs/
 ## When to use
 
 - The player fills in or sets a few values of one thing and confirms them
-  together: a new run, a save's name, a profile.
+  together: a new run, a profile.
 - Not for a list to choose from, which is a menu (`blip docs picker`); not
   for a list and the values of one of its items, which is a menu with a
   small window stacked over it, hung from the item picked
@@ -37,11 +37,14 @@ How menus and forms differ, and the keys of each: [Menus and forms](?path=/docs/
 | `Window`      | The form window; its `Title` names the thing set                                    |
 | `Content`     | Holds the `Form`; gives its rows one label column, each value right after its label |
 | `Form`        | Moves the rows by the arrows, sends on Enter; holds the fields, then `Actions`      |
-| `TextField`   | A name to type, with its `maxLength` and the characters left under its line         |
-| `Stepper`     | Each choice, two values or more, On and Off too                                     |
+| `TextField`   | A name to type, with its `maxLength` and the characters left                        |
+| `Stepper`     | Each choice, two values or more, On and Off too, a volume a `range`                 |
 | `Actions`     | The main `Button type="submit"` and Back, a secondary `Button` beside it            |
 | `Legend`      | The keys at the window's bottom, or the one line a touch screen shows               |
 
+`TextField` and `Stepper` bring their own `Field` (label and underline).
+
+- <Rule id="C-WINDOW-10" />
 - <Rule id="C-FORM-1" />
 - <Rule id="C-FORM-2" />
 - <Rule id="C-FIELD-1" />

@@ -8,7 +8,7 @@ rules:
     text: Give both tabs' lists the same columns, Item, Price and Held, so Held reads the same whether buying or selling.
     markers: [review]
   - id: P-SHOP-2
-    text: Refuse what the player can't afford, or has no room for, with a `refusal` and a `short` price; leave `disabled` for what the shop has none of. Never hide an item, and never dim it for gold.
+    text: 'Make the refusal for gold carry the amount short (`Not enough gold: 15g short.`); a refusal and a `short` price are C-PICKER-11 and C-PICKER-19, `disabled` is for what the shop has none of.'
     markers: [review]
   - id: P-SHOP-3
     text: Say what a buy or a sale did on screen, in a line off the cursor's row, and to a screen reader with `useAnnounce`.
@@ -33,12 +33,11 @@ rules:
     text: Mark an item the player can't afford by more than its colour.
     markers: [review]
     source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/103
-  # Open: XAG 115 asks for a way to review, confirm or undo a sale. Asking first or
-  # letting the player buy it back at the price they sold it for are the two ways;
-  # the example asks only for what the shop can't sell back (C-CONFIRM-102).
+  # XAG 115 asks for a way to review, confirm or undo a sale. A shop that stocks an
+  # item again lets the player buy it back; one it never stocks asks first (C-CONFIRM-102).
   - id: P-SHOP-104
-    text: Ask before selling an item.
-    markers: [open]
+    text: Ask before selling an item the shop never stocks, since it can't be bought back; sell a stocked item without asking.
+    markers: [review]
     source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/115
   - id: P-SHOP-105
     text: Show how many the player holds beside each item they can sell.

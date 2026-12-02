@@ -13,5 +13,5 @@ rules:
     text: Title the stacked window by the item picked, its fields filled in with its values, and keep it small (a field or two and its buttons); an editor with more rows than fit under the row on a phone held upright is a screen of its own.
     markers: [review]
 when-not:
-  - text: A list and the values of all its items at once (options, key bindings) is a form window, or a menu of PickerSettings; there is nothing to pick first.
-    use: form-window
+  - text: A list and the values of all its items at once (options, key bindings) is options, under tabs or beside a menu of the kinds; there is nothing to pick first.
+    use: options

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { onAStage } from '../../../.storybook/stage';
-import { NameASave as NameASaveExample } from './examples/name-a-save';
+import { NameAHero as NameAHeroExample } from './examples/name-a-hero';
 
 const meta = {
   title: 'Patterns/Pick then edit',
@@ -12,16 +12,16 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Saves to pick from, then a form window naming the one picked */
-export const NameASave: Story = {
-  name: 'Name a save',
+/** Heroes to pick from, then a form window renaming the one picked */
+export const NameAHero: Story = {
+  name: 'Rename a hero',
   // A screen on a whole stage has no room for its words at 1x, which a
   // game never shows (under `MIN_SCALE`, 2.25)
   tags: ['no-vrt-1x'],
   // Leaving counted on the page, for the keys test: Esc in the stacked
   // window must never reach the screen
   render: () => (
-    <NameASaveExample
+    <NameAHeroExample
       onLeave={() => {
         const root = document.documentElement;
         root.dataset.left = String(Number(root.dataset.left ?? 0) + 1);
@@ -30,9 +30,9 @@ export const NameASave: Story = {
   ),
 };
 
-/** The second step: The mill picked, its window stacked beside the menu */
-export const NameASaveEditing: Story = {
-  name: 'Name a save, editing',
+/** The second step: Mira picked, its window stacked over the menu */
+export const NameAHeroEditing: Story = {
+  name: 'Rename a hero, editing',
   tags: ['no-vrt-1x'],
-  render: () => <NameASaveExample editing="slot-2" />,
+  render: () => <NameAHeroExample editing="hero-2" />,
 };

@@ -2,15 +2,15 @@ import { type Page, expect, test } from '@playwright/test';
 
 /**
  * The pick-then-edit pattern's flow, run against its example: a menu of
- * saves, and a window about the one picked, hung from its row over the
- * menu. Enter on a save opens it on its first control; the menu stays,
- * its cursor held on the save, and hears no key. Save, Back, Esc and a
- * tap beside it close it, and the focus and the keys are on that save
+ * heroes, and a window about the one picked, hung from its row over the
+ * menu. Enter on a hero opens it on its first control; the menu stays,
+ * its cursor held on the hero, and hears no key. Save, Back, Esc and a
+ * tap beside it close it, and the focus and the keys are on that hero
  * again; none of them reaches the screen, whose Back the story counts.
  * No screenshots, so it runs on any system
  */
 const story =
-  '/iframe.html?id=patterns-pick-then-edit--name-a-save&viewMode=story&globals=scale:3';
+  '/iframe.html?id=patterns-pick-then-edit--name-a-hero&viewMode=story&globals=scale:3';
 
 /** The menu's row the cursor is on, by its name (the row's first line) */
 const current = (page: Page) =>
@@ -41,10 +41,10 @@ const left = (page: Page) =>
 const stacked = (page: Page) => page.locator('[data-slot=picker-window]');
 const menu = (page: Page) => page.locator('[data-slot=picker]');
 
-/** From the first save, Down to The mill and open its window */
-const openTheMill = async (page: Page) => {
+/** From the first hero, Down to Mira and open its window */
+const openMira = async (page: Page) => {
   await page.keyboard.press('ArrowDown');
-  expect(await current(page)).toBe('The mill');
+  expect(await current(page)).toBe('Mira');
   await page.keyboard.press('Enter');
   await expect(stacked(page)).toBeVisible();
 };
@@ -69,13 +69,13 @@ test.describe('the pick-then-edit pattern', () => {
   test('in the menu Down visits each row and wraps at the end; Up reverses', async ({
     page,
   }) => {
-    expect(await current(page)).toBe('Hollow Gate');
+    expect(await current(page)).toBe('Rowan');
     const seen = [];
     for (let i = 0; i < 4; i++) {
       await page.keyboard.press('ArrowDown');
       seen.push(await current(page));
     }
-    expect(seen).toEqual(['The mill', 'Empty', 'Back', 'Hollow Gate']);
+    expect(seen).toEqual(['Mira', 'Empty', 'Back', 'Rowan']);
     await page.keyboard.press('ArrowUp');
     expect(await current(page)).toBe('Back');
   });
@@ -85,34 +85,32 @@ test.describe('the pick-then-edit pattern', () => {
   }) => {
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowLeft');
-    expect(await current(page)).toBe('Hollow Gate');
+    expect(await current(page)).toBe('Rowan');
     await expect(stacked(page)).toBeHidden();
     const seen = [];
     for (let i = 0; i < 4; i++) {
       await page.keyboard.press('Tab');
       seen.push(await current(page));
     }
-    expect(seen).toEqual(['Hollow Gate', 'The mill', 'Empty', 'Back']);
+    expect(seen).toEqual(['Rowan', 'Mira', 'Empty', 'Back']);
   });
 
-  test('Enter on a save stacks its window: titled by it, its name filled in, the menu held under it', async ({
+  test('Enter on a hero stacks its window: titled by it, its name filled in, the menu held under it', async ({
     page,
   }) => {
-    await openTheMill(page);
-    await expect(stacked(page).locator('[data-slot=title]')).toHaveText(
-      'The mill',
-    );
-    await expect(stacked(page)).toHaveAccessibleName('The mill');
-    await expect(page.locator('input[name=name]')).toHaveValue('The mill');
+    await openMira(page);
+    await expect(stacked(page).locator('[data-slot=title]')).toHaveText('Mira');
+    await expect(stacked(page)).toHaveAccessibleName('Mira');
+    await expect(page.locator('input[name=name]')).toHaveValue('Mira');
     // The cursor is in the window at once, on its first row
     expect(await focused(page)).toBe('Name');
-    // The menu stays in sight, its cursor held on the save, out of reach
+    // The menu stays in sight, its cursor held on the hero, out of reach
     await expect(menu(page)).toBeVisible();
-    expect(await current(page)).toBe('The mill');
+    expect(await current(page)).toBe('Mira');
     await expect(menu(page)).toHaveAttribute('inert');
   });
 
-  test('Enter on the empty slot opens nothing', async ({ page }) => {
+  test('Enter on the empty seat opens nothing', async ({ page }) => {
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('ArrowDown');
     expect(await current(page)).toBe('Empty');
@@ -124,7 +122,7 @@ test.describe('the pick-then-edit pattern', () => {
   test('in the window Down visits each row and wraps, Left and Right the buttons; the menu hears none', async ({
     page,
   }) => {
-    await openTheMill(page);
+    await openMira(page);
     expect(await focused(page)).toBe('Name');
     const seen = [];
     for (let i = 0; i < 2; i++) {
@@ -137,82 +135,82 @@ test.describe('the pick-then-edit pattern', () => {
     expect(await focused(page)).toBe('Back');
     await page.keyboard.press('ArrowRight');
     expect(await focused(page)).toBe('Save');
-    expect(await current(page)).toBe('The mill');
+    expect(await current(page)).toBe('Mira');
   });
 
-  test('Save names the save; the focus and the keys are back on it', async ({
+  test('Save renames the hero; the focus and the keys are back on it', async ({
     page,
   }) => {
-    await openTheMill(page);
+    await openMira(page);
     await page.keyboard.press('ControlOrMeta+a');
-    await page.keyboard.type('Old mill');
+    await page.keyboard.type('Mira B');
     await page.keyboard.press('ArrowDown');
     expect(await focused(page)).toBe('Save');
     await page.keyboard.press('Enter');
     await expect(stacked(page)).toBeHidden();
-    expect(await current(page)).toBe('Old mill');
-    expect(await focused(page)).toBe('Old mill');
+    expect(await current(page)).toBe('Mira B');
+    expect(await focused(page)).toBe('Mira B');
     await expect(menu(page)).not.toHaveAttribute('inert');
     await page.keyboard.press('ArrowUp');
-    expect(await current(page)).toBe('Hollow Gate');
+    expect(await current(page)).toBe('Rowan');
   });
 
   test('Enter in the name saves too', async ({ page }) => {
-    await openTheMill(page);
+    await openMira(page);
     await page.keyboard.type(' 2');
     await page.keyboard.press('Enter');
     await expect(stacked(page)).toBeHidden();
-    expect(await current(page)).toBe('The mill 2');
+    expect(await current(page)).toBe('Mira 2');
   });
 
-  test('Back drops the changes, and the cursor is back on the save', async ({
+  test('Back drops the changes, and the cursor is back on the hero', async ({
     page,
   }) => {
-    await openTheMill(page);
+    await openMira(page);
     await page.keyboard.type(' 2');
     await page.keyboard.press('ArrowUp');
     await page.keyboard.press('ArrowRight');
     expect(await focused(page)).toBe('Back');
     await page.keyboard.press('Enter');
     await expect(stacked(page)).toBeHidden();
-    expect(await current(page)).toBe('The mill');
-    expect(await focused(page)).toBe('The mill');
+    expect(await current(page)).toBe('Mira');
+    expect(await focused(page)).toBe('Mira');
     // Opened again, the window has the old name
     await page.keyboard.press('Enter');
-    await expect(page.locator('input[name=name]')).toHaveValue('The mill');
+    await expect(page.locator('input[name=name]')).toHaveValue('Mira');
   });
 
   test('Esc lets go of the name, then closes the window, its changes dropped', async ({
     page,
   }) => {
-    await openTheMill(page);
+    await openMira(page);
     expect(await focused(page)).toBe('Name');
     await page.keyboard.type(' 2');
     await page.keyboard.press('Escape');
     await expect(stacked(page)).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(stacked(page)).toBeHidden();
-    expect(await current(page)).toBe('The mill');
-    expect(await focused(page)).toBe('The mill');
+    expect(await current(page)).toBe('Mira');
+    expect(await focused(page)).toBe('Mira');
   });
 
   test('a tap beside the window closes it', async ({ page }) => {
-    await openTheMill(page);
+    await openMira(page);
     // On the screen's title: nothing to pick there, the tap only closes
     const title = (await page
-      .getByText('Saves', { exact: true })
+      .getByText('Party', { exact: true })
       .first()
       .boundingBox())!;
     await page.mouse.click(title.x + 4, title.y + title.height / 2);
     await expect(stacked(page)).toBeHidden();
-    expect(await current(page)).toBe('The mill');
-    expect(await focused(page)).toBe('The mill');
+    expect(await current(page)).toBe('Mira');
+    expect(await focused(page)).toBe('Mira');
   });
 
   test('Tab visits every control of the window in reading order', async ({
     page,
   }) => {
-    await openTheMill(page);
+    await openMira(page);
     const seen = [await focused(page)];
     for (let i = 0; i < 2; i++) {
       await page.keyboard.press('Tab');
@@ -224,7 +222,7 @@ test.describe('the pick-then-edit pattern', () => {
   test('only the menu leaves the screen: Esc, Back and a tap in the window never reach it', async ({
     page,
   }) => {
-    await openTheMill(page);
+    await openMira(page);
     await page.keyboard.press('Escape'); // lets go of the name
     await page.keyboard.press('Escape'); // closes the window
     await expect(stacked(page)).toBeHidden();
@@ -234,7 +232,7 @@ test.describe('the pick-then-edit pattern', () => {
     await page.keyboard.press('Enter'); // Back
     await expect(stacked(page)).toBeHidden();
     await page.keyboard.press('Enter');
-    const row = (await page.getByText('Hollow Gate').boundingBox())!;
+    const row = (await page.getByText('Rowan').boundingBox())!;
     await page.mouse.click(row.x + 4, row.y + row.height / 2);
     await expect(stacked(page)).toBeHidden();
     expect(await left(page)).toBe(0);
@@ -262,12 +260,12 @@ test.describe('the pick-then-edit pattern', () => {
         };
       });
     const hangs = { under: true, fromName: true, over: true };
-    await openTheMill(page);
+    await openMira(page);
     expect(await place()).toEqual(hangs);
     await page.setViewportSize({ width: 720, height: 600 });
     await page.goto(story.replace('scale:3', 'scale:2.25'));
     await menu(page).waitFor();
-    await openTheMill(page);
+    await openMira(page);
     expect(await place()).toEqual(hangs);
   });
 });
@@ -282,7 +280,7 @@ test('on a phone: opened by a tap the window takes the focus, not the field; it 
   const page = await context.newPage();
   await page.goto(story.replace('scale:3', `scale:${402 / 320};layout:tall`));
   await menu(page).waitFor();
-  await page.getByText('The mill').tap();
+  await page.getByText('Mira').tap();
   await expect(stacked(page)).toBeVisible();
   expect(await focused(page)).toBe('the window');
   // Upright: under the row, as wide as the menu's window
@@ -299,7 +297,7 @@ test('on a phone: opened by a tap the window takes the focus, not the field; it 
   });
   expect(place).toEqual({ under: true, asWide: true });
   // A tap beside it closes it, and lands on nothing under it
-  const row = (await page.getByText('Hollow Gate').boundingBox())!;
+  const row = (await page.getByText('Rowan').boundingBox())!;
   await page.touchscreen.tap(row.x + 4, row.y + row.height / 2);
   await expect(stacked(page)).toBeHidden();
   await page.waitForTimeout(300);

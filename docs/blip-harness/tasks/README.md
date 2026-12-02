@@ -55,6 +55,7 @@ Follow-up: [`window-scroll`](window-scroll.md), a long list in a window scrolls 
 Follow-up: [`tag`](tag.md), the picker's mark as a `Tag` any container can hold (found testing `picker-item-parts`).
 Follow-up: [`text-size`](text-size.md), one size for a line that says less (`Text size="small"`).
 Follow-up: [`layout-stage-edge`](layout-stage-edge.md), the layout check sees a part the stage cuts off (found in `patterns`).
+Follow-up: [`docs-review-patterns`](docs-review-patterns.md), the patterns' half of the docs review's fixes (the components' half is its own pull request).
 Follow-up: [`docs-review-components`](docs-review-components.md), the docs review's fixes for the components, foundations and guides (the patterns' are in `docs-review-patterns`).
 
 ## Common components

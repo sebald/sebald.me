@@ -114,7 +114,6 @@ export function FightHud({
                   <Readout value={member.hp} max={member.maxHp}>
                     <span className="sr-only">{member.name} </span>HP
                   </Readout>
-                  {/* The bar repeats the readout above it, which says it in words */}
                   <Meter
                     aria-hidden
                     size="compact"

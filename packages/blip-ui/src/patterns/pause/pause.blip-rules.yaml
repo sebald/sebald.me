@@ -15,11 +15,12 @@ rules:
     markers: [review]
 
   # From the research candidates, approved in the design review (#290)
-  # Open: Blip's own call. XAG 113 only asks that focus start on the first control
-  # of a dialog (see P-PAUSE-107).
+  # Settled by the page: XAG 113 only asks that focus start on the first control of
+  # a dialog (see P-PAUSE-107); Blip puts Resume there, since that is what most
+  # players who open the pause want.
   - id: P-PAUSE-101
     text: Put Resume first in the pause menu.
-    markers: [open]
+    markers: [review]
     source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/113
   - id: P-PAUSE-102
     text: Stop the game's clock while the pause menu is open.
