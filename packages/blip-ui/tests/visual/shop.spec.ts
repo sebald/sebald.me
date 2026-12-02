@@ -54,6 +54,7 @@ test.describe('the shop pattern', () => {
       .locator('[data-slot=tab-panel]:not([inert]) [data-slot=picker]')
       .waitFor();
     await page.keyboard.press('Enter'); // a Tonic, 35g left
+    await expect(said(page, /^Bought/)).toBeVisible();
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('ArrowDown');
     expect(await current(page)).toBe('Rope'); // 45g, 10g short

@@ -8,10 +8,9 @@ import * as NotificationStories from './notification.stories';
 # Notification
 
 A message that comes and goes: "Bought a Rope", "Saved", an item gained.
-Use it for news that needs no answer. It is one line of text at the end of
-a `Screen`'s column, under the window, where the cursor is not. It stays
-until the player moves on, and a screen reader is told once. It is built on
-Base UI's Toast, with the timer off.
+Use it for news that needs no answer. Wrap the `Screen` in a
+`NotificationProvider`, put a `Notification` last in the `Screen`, and call
+`useNotify()` from a handler.
 
 <Canvas of={NotificationStories.Default} />
 <Controls of={NotificationStories.Default} />
@@ -22,89 +21,53 @@ Base UI's Toast, with the timer off.
     <Window>…</Window>
     <Notification />
   </Screen>
-</NotificationProvider>
-```
+</NotificationProvider>;
 
-```tsx
-const notify = useNotify();
 // in a handler
 notify('Bought a Rope for 45g. 15g left.');
 ```
 
 ## Anatomy
 
-1. **The place**, `Notification`: the last child of the `Screen`, one line
-   tall (`0.85em` text) even when empty, so nothing moves when a message
-   comes or goes
-2. **The message**, bare text in `--bui-text-bright`, centred under the
-   window, no frame and no yellow
+1. **The place**, `Notification`: the last child of the `Screen`, so under
+   the window, one line tall (`0.85em`) even when empty, so nothing moves
+   when a message comes or goes. It has the screen's width and a line of its
+   own: never over a row or the cursor, clear of the wide stage's top-corner
+   `Controls` (`--bui-controls-end`) and, on the tall stage, above the bar.
+   It is the fourth kind of text the stage shows bare (C-WINDOW-5)
+2. **The message**, bare text in `--bui-text-bright`, centred, no frame and
+   no yellow
 3. **The provider**, `NotificationProvider`, around the `Screen`: it draws
    no box and holds the one message
-4. **`useNotify()`**, the call that shows a message and says it to a
-   screen reader
+4. **`useNotify()`**, which shows a message and says it to a screen reader
 
 <Canvas of={NotificationStories.Overview} />
 
-## Usage
+## Moving on
 
-- **Do** call `useNotify()` from a handler: a buy, a save, a rest.
-- **Do** write one short sentence of what happened, and what is left when it matters.
-- **Do** wrap the `Screen` in one `NotificationProvider` with one `Notification`.
-- **Do** put the `Notification` last in the `Screen`, under the window. It
-  has the screen's width and a line of its own, so it is never over a row,
-  never over the cursor, and clear of the corner `Controls` (they are in
-  the top corners, `--bui-controls-end` from the edge) and of the tall
-  stage's bar.
-- **Don't** put a question in it, or news that must be answered: that is a
-  `Confirm`.
-- **Don't** add a Close button, a timer or a queue. There is none of the
-  three.
-- **Don't** give it a position, a size or a motion of its own: its line is
-  the `Screen`'s, and it arrives by its own short fade.
-- **Don't** say the same words with `useAnnounce`, an `aria-live` or a
-  `Text`: `notify` shows and announces them.
+A message stays until the player moves on: their next key press (not a
+modifier alone) or tap, on the layer the notification is on, so a key in a
+`Dialog` over the screen leaves it. It is the kit's `useAnyKey`, so a tap
+counts on its click, and the press that brought the message does not take it
+away. A new message replaces the one before; there is no timer, no Close
+button and no queue: the player has read it or has not, and a timer would take
+it from a slow reader. It takes no key or tap of its own.
 
-### Moving on
-
-A message stays until the player moves on: their next key press (any key
-except a modifier, a lock key or F6 alone) or tap, made after it arrived. The key that
-brought it does not take it away; a new `notify` replaces the one before.
-The press is caught before it acts, so the cursor moves under a line that
-is already gone.
-
-### Only the latest
-
-A notification shows one message. A second `notify` replaces the first at
-once (the Base UI provider's limit is one); there is no stack to read.
-
-### Where it sits
-
-It is the last row of the `Screen`'s column, so on the wide stage it is
-under the window at the bottom, and on the tall stage above the bar of
-controls. This is the one more kind of text the stage shows bare, next to
-a title, a one-line status `Text` and a `Readout` row (C-WINDOW-5): what
-just happened, in the line under the window.
-
-<Canvas of={NotificationStories.BoughtARope} />
+A screen reader is told once, politely, by `notify` through the stage's live
+region (`useAnnounce`); the message itself is not live, so nothing says it
+twice. Say the gold left in the message and keep the `Readout` next to it
+`silent`.
 
 ## Motion
 
-A message arrives by a transition on `opacity` and `translate` (a rise of
-two pixels, whole device pixels), 150 ms on `ease-bui-out`. With reduced
-motion it appears with no transition. It leaves with none.
+A message arrives by a transition on `opacity` and `translate` (a rise of two
+pixels, whole device pixels), 150 ms on `ease-bui-out`, with none for reduced
+motion. It leaves with none.
+
+## Usage
+
+- **Do** write one short sentence of what happened, and what is left when it
+  matters.
+- **Don't** put a question in it: that is a `Confirm`.
 
 <Rules for="notification" />
-
-## Input
-
-None: the notification takes no key and no tap. Any key or tap moves on
-from it. Base UI's F6 shortcut, which would move the focus into the
-notification, is turned off so the focus stays on the row the cursor is on.
-
-## Accessibility
-
-- `notify` says the message once, politely, through the stage's live region
-  (`useAnnounce`)
-- The notification's own region is `aria-live="off"`: Base UI's would say
-  it a second time
-- It takes no focus (`tabIndex={-1}`, a group, no dialog) and no swipe
