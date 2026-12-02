@@ -40,30 +40,31 @@ bottom.
 | `Ledger`, `LedgerRow` | The enemies: a name and its bar on a row                                                                                                                                                            |
 | `Text`                | A member's status in words, `Poisoned`, under their pools                                                                                                                                           |
 
-A card is a readout, the fourth window shape: no input, so no `Legend`
-(`blip docs window`). A member's card has no component: it is a `Window` with a `Title`, readouts
-and a bar, the closest fit, and the same card for every member. The status
-is a word, not an icon (the kit has no status icons); where icons come, each
-keeps its word.
+A card is a readout window: no input, so no `Legend`
+(`blip docs window`). A member's card has no component: it is a `Window`
+with a `Title`, readouts and a bar, the closest fit, and the same card for
+every member. The status is a word, not an icon (the kit has no status
+icons); where icons come, each keeps its word.
 
 - <Rule id="C-READOUT-1" />
 - <Rule id="C-READOUT-2" />
 
 ## Layout
 
-The windows are placed by the game, which is the one place a Blip screen
-is not a `Screen`, like the [duel](?path=/docs/patterns-duel--docs): a HUD lies over a scene and must leave it in sight
-between its parts. The example's column fills the stage (its parent is the
-`Stage`) but is empty between its two groups, and lets pointer events
-through, so the scene under it stays in sight and takes its clicks. The
-column puts the enemies' window at the top and the party's at the bottom,
-its padding the spacing role `edge` and its bottom clearing the bar of
-controls. The bars are `compact` because they sit in a card's row, five cells wide,
-not because the pool is long. The party's windows are a row of three on the wide stage and two
-columns upright, where three in a row would be too narrow and three one
-under the other too tall. The windows keep their place for the whole fight:
-a member who falls keeps theirs, so the size of the party stays readable,
-and a window that moves is one the player must find again.
+The windows are placed by the game, which is the one place a Blip screen is
+not a `Screen`: a HUD lies
+over a scene and must leave it in sight between its parts. The example's
+column fills the stage (its parent is the `Stage`) but is empty between its
+two groups, and lets pointer events through, so the scene under it stays in
+sight and takes its clicks. The column puts the enemies' window at the top
+and the party's at the bottom, its padding the spacing role `edge` and its
+bottom clearing the bar of controls. The bars are `compact` because they sit
+in a card's row, five cells wide, not because the pool is long. The party's
+windows are a row of three on the wide stage and two columns upright, where
+three in a row would be too narrow and three one under the other too tall.
+The windows keep their place for the whole fight: a member who falls keeps
+theirs, so the size of the party stays readable, and a window that moves is
+one the player must find again.
 
 ## States a ticket does not mention
 

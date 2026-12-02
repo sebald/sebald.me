@@ -76,18 +76,19 @@ the pause is where a player goes to stop, not to lose a run by a slip.
 ## Options in the pause
 
 A volume is a `PickerSetting` running from `0` to `10`: `first` is true at
-`0` and `last` at `10`, so it stops at its ends, the arrow there dim, and a change counts at once, as it does in
-the options pattern. A choice (message speed: Slow, Normal, Fast) goes
-round. No Save, no Apply, and the pause has no Back item: Resume is Back. More than a few settings is
-not a pause: link to the options screen instead.
+`0` and `last` at `10`, so it stops at its ends, the arrow there dim, and a
+change counts at once, as it does in the options pattern. A choice (message
+speed: Slow, Normal, Fast) goes round. No Save, no Apply, and the pause has
+no Back item: Resume is Back. More than a few settings is not a pause: link
+to the options screen instead.
 
 ## Touch
 
-A phone has no Esc. A Pause button, an `IconButton` with `slot="leave"`
-in `Controls`, shows in the wide stage's corner for touch and on the tall
-stage's bar always. Its visible label is `Pause` and its `aria-label`
-`Pause (Esc)`, which names its key, so a thumb can reach it from anywhere
-in the game. The dialog's rows are taps.
+A phone has no Esc. A Pause button, an `IconButton` with `slot="leave"` in
+`Controls`, shows in the wide stage's corner for touch and on the tall
+stage's bar always. Its visible label is `Pause` and its `aria-label` `Pause
+(Esc)`, which names its key, so a thumb can reach it from anywhere in the
+game. The dialog's rows are taps.
 
 ## Keys
 

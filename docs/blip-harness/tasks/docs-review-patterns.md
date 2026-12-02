@@ -37,7 +37,7 @@ D8 bare text, D10 open rules resolved).
   rewritten as `first`/`last`, C-PICKER-4 dropped (Resume is Back), Controls dialog's size and Ledger
   explained.
 - hud: P-HUD-105/109/110 settled, the bar is labelled (A-METER-1) though `aria-hidden`, compact
-  explained, "the HUD and the duel" are the places a screen is not a `Screen`, the card is the
+  explained, the HUD is the one place a screen is not a `Screen`, the card is the
   readout shape.
 - filtered-list: `refusal`, `variant="short"`, `note`, Clear and what Enter does are said, C-PICKER-11,
   19 and 13 listed, "rail" is "scroll bar".
@@ -50,6 +50,8 @@ D8 bare text, D10 open rules resolved).
   form-window spec measures; left for a task of its own.
 - HUD's `secondary` meter for an enemy against the Meter page's "other side's pool" (C20): the Meter
   page is the components'.
+- "Naming a save" leftovers in `components/form` and `components/picker`, and Screen's split prose
+  (shop, saves): both go to the components PR.
 - Open rules are resolved, not listed apart: after this none remains in the patterns. The Rules block
   still prints a rule marked `open` inline; a separate "Open questions" list there is a change to
   `.storybook/blocks`, not to a pattern.

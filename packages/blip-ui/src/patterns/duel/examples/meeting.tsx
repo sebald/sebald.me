@@ -17,14 +17,14 @@ import { Window } from '../../../components/window/window';
 export function Meeting() {
   return (
     <Screen>
-      {/* The wide stage's Controls take the top corners (a 44 CSS pixel
-          button, 5 stage pixels in): the bubble and the clock start
-          after them. Upright the controls are the bar below */}
-      <div className="flex items-start justify-between gap-section px-[calc(44px_+_var(--px)*5_-_--theme(--spacing-edge))] tall:px-0">
+      {/* The wide stage's Controls take the top corners: the screen's
+          `--s-controls` starts the bubble and the clock after them (0
+          upright, where the controls are the bar below) */}
+      <div className="flex items-start justify-between gap-section px-(--s-controls)">
         <SpeechBubble
           side="bottom"
           align="start"
-          className="w-[calc(var(--px)*120)]"
+          className="max-w-[calc(var(--bui-px)*120)]"
         >
           Can we circle back on that after lunch?
         </SpeechBubble>
