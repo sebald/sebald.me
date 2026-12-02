@@ -1,11 +1,11 @@
 page: colour
 rules:
   - id: C-COLOUR-1
-    text: Keep yellow (--bui-primary) for "look here" alone, the cursor, the focus and its second cue, and the next step (an accent menu item, a call to press a key), never a button face, a frame (a panel's focus frame only while it has the focus), a heading or a large area. The game's art (a meter of the player's side, a timer, bitmap letters) is art, not UI, and keeps its palette.
+    text: Keep yellow (--bui-primary) for "look here", the cursor, the focus and its second cue, and the next step (an accent menu item, a call to press a key), and for the player's side, the player's Line mark and the art of their side; never a button face, a frame (a panel's focus frame only while it has the focus), a heading or a large area. The game's art (a meter of the player's side, a timer, bitmap letters) is art, not UI, and keeps its palette.
     source: https://en.wikipedia.org/wiki/Yellow_paint_debate
     markers: [review]
   - id: C-COLOUR-2
-    text: Show one cursor per screen, the focus, with at most one next step, which is the only sign when nothing has the focus yet; make something important by placing it first or giving it the focus, not by colouring it yellow.
+    text: Show one cursor per screen, the focus, with at most one next step, which is the only sign when nothing has the focus yet; the player's side marks whose it is and is not a cursor, so it may stand beside the one cursor; make something important by placing it first or giving it the focus, not by colouring it yellow.
     source: https://lkrsova.github.io/blog/vonrestorff-effect
     markers: [review]
   - id: C-COLOUR-3
