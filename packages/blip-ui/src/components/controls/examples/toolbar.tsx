@@ -16,8 +16,6 @@ export function Toolbar(props: Partial<ControlsProps>) {
         pressed={false}
         icon="fullscreen"
         pressedIcon="exitFullscreen"
-        label="Fullscreen"
-        aria-label="Fullscreen"
         onPressedChange={() => {}}
       />
       <IconToggle

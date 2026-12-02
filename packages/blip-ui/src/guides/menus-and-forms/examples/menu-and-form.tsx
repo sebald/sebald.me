@@ -53,9 +53,9 @@ export function MenuAndForm() {
         </Actions>
         <Legend
           keys={[
-            ['↑↓', 'choose'],
-            ['←→', 'change'],
-            ['Enter', 'confirm'],
+            ['↑↓', 'move'],
+            ['←→', 'set'],
+            ['Enter', 'pick'],
             ['Esc', 'back'],
           ]}
           touch="Tap a line"
