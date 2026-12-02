@@ -45,21 +45,21 @@ function Face() {
 
 /**
  * A conversation in a window, each speaker's portrait at the start of
- * their line. The first line names the speaker in words; the portrait is
- * named too and the line being said has the speaking frame
+ * their line. The portraits are decorative: each line names its speaker in
+ * words, so a screen reader hears the name once
  */
 export function SpeakerLine() {
   return (
     <Window>
       <Content>
         <Line variant="secondary" past>
-          <Portrait aria-label="Mira" size="small">
+          <Portrait size="small">
             <Face />
           </Portrait>
           Mira: We need this by Monday.
         </Line>
         <Line>
-          <Portrait aria-label="Hero" size="small" state="speaking">
+          <Portrait size="small" state="speaking">
             <Face />
           </Portrait>
           Hero: Monday, as in next quarter?

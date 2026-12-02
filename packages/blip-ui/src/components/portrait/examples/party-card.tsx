@@ -55,11 +55,7 @@ export function PartyCard() {
       ].map(({ name, hp, fallen }) => (
         <Window key={name}>
           <div className="flex items-start gap-regular">
-            <Portrait
-              aria-label={name}
-              variant="primary"
-              state={fallen ? 'fallen' : undefined}
-            >
+            <Portrait variant="primary" state={fallen ? 'fallen' : undefined}>
               <Face />
             </Portrait>
             <div className="grid gap-related">

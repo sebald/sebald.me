@@ -417,9 +417,9 @@ The speaker's face beside the line.
 
 - **Use** when several people speak in one box.
 - **Not** as the only sign of who speaks.
-- **Blip:** gap (art; no frame for it)
+- **Blip:** `portrait`
 - **Tasks:** none
-- **Rules:** `P-DIALOGUE-101`
+- **Rules:** `T-PORTRAIT-101`
 
 ## Save and load
 

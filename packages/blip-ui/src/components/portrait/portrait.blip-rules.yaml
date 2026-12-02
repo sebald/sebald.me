@@ -4,7 +4,7 @@ rules:
     text: Pass the art as the Portrait's child (an img, an svg, a canvas, or PortraitImage with a PortraitFallback), never through a prop.
     markers: [review]
   - id: C-PORTRAIT-2
-    text: Place a Portrait only at the start of a Line or a SpeechBubble's words, or beside readouts in a readout window; never in a Picker row, Actions, Controls, a Legend or a Title, and never as something to press.
+    text: Place a Portrait only at the start of a Line or a SpeechBubble's words, or beside readouts in a readout window (in a SpeechBubble, for a speaker its tail does not point to); never in a Picker row, Actions, Controls, a Legend or a Title, and never as something to press.
     markers: [review]
   - id: C-PORTRAIT-3
     text: Give a Portrait a variant only where no Line beside it already carries the side's mark (a party screen's primary marks the player's side).

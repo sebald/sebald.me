@@ -25,11 +25,12 @@ there is none.
 ## Anatomy
 
 1. **Art**, the child: an `img`, an `svg`, a canvas, or `PortraitImage`.
-   Blip ships none; the game passes its own. It fills the frame with hard edges
+   Blip ships none; the game passes its own, never through a prop. It fills the frame with hard edges
 2. **Frame**, a one pixel line with a pixel of ink inside it, drawn over the
    art's edge so a picture never covers it
 3. **Fallback**, `PortraitFallback`: the initials in the stage's font, shown
-   while a `PortraitImage` loads or when it fails or there is none
+   while a `PortraitImage` loads or when it fails or there is none, two letters
+   at most
 4. **Mark**, a small square on the art's corner in the side's colour, only
    when the portrait has a `variant`
 5. **State**, a change of the frame or the art itself: see below
@@ -65,7 +66,7 @@ speaking. It does not move, so there is nothing for reduced motion to stop.
 
 `variant` marks whose face it is, as a `Line`'s mark does: `primary` is the
 side the screen is about, the player's, a gold square; `secondary` the other
-side, an ember one. The mark is a small square on the art's corner, never
+side, an ember one. The two sides differ by hue alone, as a `Line`'s marks do, which is why the speaker is also named in words. The mark is a small square on the art's corner, never
 a frame or a large area, so the yellow stays "look here". Leave it off beside a
 `Line`: the line's own mark already says whose it is.
 
@@ -105,14 +106,14 @@ art; the kit's rule on what sits bare on the stage is about text.
 ## Usage
 
 - **Do** name the speaker in words the first time they speak in a scene
-  (`Mira: …`). A portrait is never the only sign of who speaks: a player who
+  (`Mira: …`; a portrait beside it is then decorative, with no `aria-label`, so the name is read once). A portrait is never the only sign of who speaks: a player who
   cannot see it, or tell two faces apart, would not know
 - **Do** give a portrait that means something an `aria-label` with the
   character's name. Without one it is decorative and hidden
 - **Do** put a `PortraitFallback` after a `PortraitImage`, with the initials
 - **Don't** darken, grey or tint the art yourself to show a state; `state`
   does it so every portrait shows it the same way
-- **Don't** use a portrait for a thing: an item or a place is art of its own, not a face
+- **Don't** use a portrait for a thing: an item or a place is art of its own, not a face (sidecar: C-PORTRAIT-2 keeps it to faces by its places)
 
 <Rules for="portrait" />
 

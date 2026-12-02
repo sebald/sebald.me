@@ -49,7 +49,7 @@ export function SpeakerBubble() {
   return (
     <div className="w-[calc(var(--px)*180)] max-w-full">
       <SpeechBubble side="bottom" align="start" className="w-full">
-        <Portrait aria-label="Boss" state="speaking">
+        <Portrait state="speaking">
           <Face />
         </Portrait>
         Boss: Can we circle back on that after lunch?

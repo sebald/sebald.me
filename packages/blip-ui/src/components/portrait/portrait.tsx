@@ -5,7 +5,10 @@ import type { ComponentProps } from 'react';
 
 import { portrait } from './portrait.styles';
 
-export interface PortraitProps extends ComponentProps<'span'> {
+export interface PortraitProps extends Omit<
+  ComponentProps<'span'>,
+  'tabIndex' | 'onClick' | 'role'
+> {
   /**
    * How much room it takes: the art is 16, 24 or 40 stage pixels square
    * @default 'medium'
@@ -48,10 +51,12 @@ export const Portrait = ({
     data-slot="portrait"
     data-state={state}
     className={portrait.root({ size, className })}
+    {...props}
     {...(name
       ? { role: 'img', 'aria-label': state ? `${name}, ${state}` : name }
-      : { 'aria-hidden': true })}
-    {...props}
+      : props['aria-labelledby']
+        ? { role: 'img' }
+        : { 'aria-hidden': true })}
   >
     {children}
     <span aria-hidden className={portrait.frame({ state })} />
