@@ -20,12 +20,15 @@ rules:
   - id: C-NOTIFICATION-6
     text: Give a Notification no position, size or motion of its own; its line is the Screen's, and it arrives by its own short fade.
     markers: [review]
+  - id: C-NOTIFICATION-7
+    text: Leave a Notification to go by itself with the next key or tap after it arrived; do not close it from the press that brought it, and do not count a lone modifier or F6 as moving on.
+    markers: [review]
   - id: A-NOTIFICATION-1
     text: Announce a Notification once and politely; leave its region not live, so a screen reader does not hear it twice.
     markers: [review]
     source: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
   - id: T-NOTIFICATION-1
-    text: Write one short sentence of what happened and what is left (`Bought a Rope for 45g. 15g left.`).
+    text: Write one short sentence of what happened, and what is left when it matters (`Bought a Rope for 45g. 15g left.`).
     markers: [review]
 when-not:
   - text: A question, or news that must be answered, is a Confirm.

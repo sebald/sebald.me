@@ -48,7 +48,8 @@ notify('Bought a Rope for 45g. 15g left.');
 ## Usage
 
 - **Do** call `useNotify()` from a handler: a buy, a save, a rest.
-- **Do** write one short sentence of what happened and what is left.
+- **Do** write one short sentence of what happened, and what is left when it matters.
+- **Do** wrap the `Screen` in one `NotificationProvider` with one `Notification`.
 - **Do** put the `Notification` last in the `Screen`, under the window. It
   has the screen's width and a line of its own, so it is never over a row,
   never over the cursor, and clear of the corner `Controls` (they are in
@@ -66,7 +67,7 @@ notify('Bought a Rope for 45g. 15g left.');
 ### Moving on
 
 A message stays until the player moves on: their next key press (any key
-except a modifier alone) or tap, made after it arrived. The key that
+except a modifier, a lock key or F6 alone) or tap, made after it arrived. The key that
 brought it does not take it away; a new `notify` replaces the one before.
 The press is caught before it acts, so the cursor moves under a line that
 is already gone.

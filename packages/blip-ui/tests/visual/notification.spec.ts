@@ -51,6 +51,7 @@ test('the next key or tap moves on from it; a modifier alone does not', async ({
   await page.keyboard.press('Enter');
   await expect(said(page)).toBeVisible();
   await page.keyboard.press('Shift');
+  await page.waitForTimeout(150);
   await expect(said(page)).toBeVisible();
   // The cursor moves: it goes
   await page.keyboard.press('ArrowDown');
@@ -68,13 +69,24 @@ test('the key that brings it does not take it away, and only the latest shows', 
   await open(page);
   await page.keyboard.press('Enter'); // a Rope
   await expect(said(page, 'Bought a Rope')).toBeVisible();
-  await page.keyboard.press('Enter'); // another: the second press moves on, the new one shows
-  await expect(said(page, 'Bought a Rope')).toBeVisible();
-  await expect(said(page)).toHaveCount(1);
+  await page
+    .locator('[data-slot=notification] p')
+    .first()
+    .evaluate(el => {
+      el.setAttribute('data-first', '');
+    });
   await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('Enter');
-  await expect(said(page)).toHaveCount(1);
+  await page.keyboard.press('Enter'); // a Tonic: the new one shows, the Rope's is gone
   await expect(said(page, 'Bought a Tonic')).toBeVisible();
+  await expect(said(page)).toHaveCount(1);
+  await expect(
+    page.locator('[data-slot=notification] p:visible[data-first]'),
+  ).toHaveCount(0);
+  // The same row again: the press moves on from the old and brings a new one
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(150);
+  await expect(said(page, 'Bought a Tonic')).toBeVisible();
+  await expect(said(page)).toHaveCount(1);
 });
 
 test('it is said once, politely: its own region is not live and takes no focus', async ({
@@ -116,9 +128,11 @@ test('it is said once, politely: its own region is not live and takes no focus',
     () => (window as unknown as { told: string[] }).told,
   );
   // Whatever it saw, the notification itself is in no live region
+  expect(told.length).toBeGreaterThan(0);
   expect(told.every(text => /Bought a Rope for 45g\./.test(text))).toBe(true);
   const place = page.locator('[data-slot=notification]');
   await expect(place).toHaveAttribute('aria-live', 'off');
+  await expect(place).toHaveAttribute('role', 'presentation');
   const toast = place.locator('[role]').first();
   await expect(toast).toHaveAttribute('role', 'group');
   await expect(toast).toHaveAttribute('tabindex', '-1');
@@ -129,10 +143,15 @@ test('it is said once, politely: its own region is not live and takes no focus',
 test('F6 does not take the focus off the cursor’s row', async ({ page }) => {
   await open(page);
   await page.keyboard.press('Tab');
+  expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe(
+    'BODY',
+  );
   const before = await page.evaluate(() => document.activeElement?.outerHTML);
   await page.keyboard.press('Enter');
   await expect(said(page)).toBeVisible();
   await page.keyboard.press('F6');
+  // F6 is not moving on either
+  await expect(said(page)).toBeVisible();
   expect(await page.evaluate(() => document.activeElement?.outerHTML)).toBe(
     before,
   );
@@ -189,7 +208,9 @@ for (const where of [WIDE, TALL]) {
       await page.keyboard.press('Enter');
       await expect(said(page, `Bought a ${row}`)).toBeVisible();
       // Let the arrival finish: its rise is a transform
-      await page.waitForTimeout(400);
+      await page.evaluate(() =>
+        Promise.all(document.getAnimations().map(a => a.finished)),
+      );
       const at = await layout(page);
       expect(at.row.top).toBeGreaterThan(at.window.top);
       // The cursor is 3 stage pixels left of its row and nothing it could

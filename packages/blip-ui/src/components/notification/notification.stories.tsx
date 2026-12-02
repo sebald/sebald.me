@@ -21,7 +21,7 @@ const Pack = () => (
   </Window>
 );
 
-/** A story's notification, already there: says its words once it is mounted */
+/** A story's notification, already there: says its words once it is mounted. Only for a story to have a picture; a game calls `notify` from a handler */
 const Says = ({ words }: { words: string }) => {
   const notify = useNotify();
   useEffect(() => notify(words), [notify, words]);

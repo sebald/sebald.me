@@ -31,7 +31,22 @@ export const useNotify = (): Notify => useContext(NotifyContext) ?? NOTHING;
  * Base UI would use to take the focus into the notification, off the row
  * the cursor is on
  */
-const NOT_INPUT = new Set(['Shift', 'Control', 'Alt', 'Meta', 'F6']);
+const NOT_INPUT = new Set([
+  'Shift',
+  'Control',
+  'Alt',
+  'AltGraph',
+  'Meta',
+  'OS',
+  'Super',
+  'Hyper',
+  'CapsLock',
+  'NumLock',
+  'ScrollLock',
+  'Fn',
+  'FnLock',
+  'F6',
+]);
 
 /**
  * Whether an event is the player moving on from a notification: a key
@@ -51,6 +66,7 @@ const Bridge = ({ children }: PropsWithChildren) => {
   // `add` and `close` are the provider's own, the same on every render
   const { toasts, add, close } = Toast.useToastManager();
   const arrivedAt = useRef(0);
+  const exists = toasts.length > 0;
   const showing = toasts.some(toast => toast.transitionStatus !== 'ending');
 
   const notify = useCallback<Notify>(
@@ -71,12 +87,13 @@ const Bridge = ({ children }: PropsWithChildren) => {
   // pressed acts. A press that brings a notification of its own is older
   // than it, so it does not take it away again.
   useEffect(() => {
-    if (!showing) return;
+    if (!exists) return;
     const onInput = (event: Event) => {
       const key = (event as KeyboardEvent).key;
       // F6 would take the focus into the notification
       if (event.type === 'keydown' && key === 'F6') event.stopPropagation();
       if (
+        showing &&
         movesOn(
           { type: event.type, timeStamp: event.timeStamp, key },
           arrivedAt.current,
@@ -90,7 +107,7 @@ const Bridge = ({ children }: PropsWithChildren) => {
       window.removeEventListener('keydown', onInput, true);
       window.removeEventListener('pointerdown', onInput, true);
     };
-  }, [showing, close]);
+  }, [exists, showing, close]);
 
   return <NotifyContext value={notify}>{children}</NotifyContext>;
 };
@@ -128,6 +145,8 @@ export const Notification = ({ className }: NotificationProps) => {
     <Toast.Viewport
       data-slot="notification"
       aria-live="off"
+      // Not a landmark: it is empty most of the time
+      role="presentation"
       className={notification.root({ className })}
     >
       {toasts.map(toast => (
