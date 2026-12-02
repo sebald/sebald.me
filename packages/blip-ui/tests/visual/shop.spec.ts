@@ -25,14 +25,14 @@ const title = (page: Page) =>
   page.locator(
     '[data-slot=tab-panel]:not([inert]) > [data-slot=window] [data-slot=title]',
   );
-/** The visible line under the window, not the live region that repeats it */
+/** The notification under the window, not the live region that repeats it */
 const said = (page: Page, words: string | RegExp) =>
-  page.locator('[data-slot=text]').filter({ hasText: words });
+  page.locator('[data-slot=notification] p:visible').filter({ hasText: words });
 const left = (page: Page) =>
   page.evaluate(() => Number(document.documentElement.dataset.left ?? 0));
 
 test.describe('the shop pattern', () => {
-  test('the gold is in sight and follows a buy at once; the result is said under the window', async ({
+  test('the gold is in sight and follows a buy at once; the result is a notification under the window', async ({
     page,
   }) => {
     await page.goto(story());
@@ -57,9 +57,12 @@ test.describe('the shop pattern', () => {
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('ArrowDown');
     expect(await current(page)).toBe('Rope'); // 45g, 10g short
+    // The cursor moved: the Tonic's notification went with the key
+    await expect(said(page, /^Bought/)).toHaveCount(0);
     await page.keyboard.press('Enter');
     await expect(gold(page)).toHaveText(/Gold\s*35/);
-    await expect(said(page, 'Bought a Tonic for 25g. 35g left.')).toBeVisible();
+    // A refusal buys nothing and says nothing of its own: the row does
+    await expect(said(page, /^Bought/)).toHaveCount(0);
   });
 
   test('Left and Right switch between Buy and Sell, round; the window keeps its size', async ({

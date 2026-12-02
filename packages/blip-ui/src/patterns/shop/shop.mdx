@@ -44,7 +44,7 @@ Selling with nothing to sell:
 | Part                    | What it does here                                                                                                                                                  |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `Screen`, `ScreenTitle` | The screen and its title                                                                                                                                           |
-| `Readout`               | The gold, under the title, the whole time; `silent`, as the line under the window says the gold left                                                               |
+| `Readout`               | The gold, under the title, the whole time; `silent`, as the notification says the gold left                                                                        |
 | `Tabs`, `Tab`           | Buy and Sell, switched by Left and Right from any row (`keys="arrows"`) or a tap; a `TabPanel` each, all there at once, so the window takes the size of the larger |
 | `Title`                 | The list's name: `Wares`, `Your pack`                                                                                                                              |
 | `Picker`                | `columns` for Item, Price and Held, `position` for its place; each tab's rows are its own                                                                          |
@@ -53,15 +53,14 @@ Selling with nothing to sell:
 | `PickerGroup pinned`    | Back, written last, under the rows                                                                                                                                 |
 | `Content`, `Text`       | An empty list's line, over the Back that stays                                                                                                                     |
 | `Confirm`               | Before an item that can't be bought back is sold                                                                                                                   |
-| `Text`, `useAnnounce`   | What the buy or the sale did: a line under the window, and to a screen reader                                                                                      |
+| `Notification`          | What the buy or the sale did (`Bought a Rope for 45g. 15g left.`): the Screen's last line under the window, said once to a screen reader, gone with the next key   |
 | `Legend`                | The keys, or the one line a touch screen shows                                                                                                                     |
 
 The gold has no component of its own: a single number with its label is a
-`Readout`, which is not a one-row `Ledger`. The line saying what a buy did
-has none either (there is no toast yet): a small `Text` under the window,
-off the cursor's row, and the same words to `useAnnounce`. They are the
-closest fit, not a new part; a notification component would replace the
-line.
+`Readout`, which is not a one-row `Ledger`. What a buy did is a
+[Notification](?path=/docs/components-notification--docs): `notify` from the
+handler, a `Notification` under the window, off the cursor's row. It says the
+gold left, so the readout stays `silent`.
 
 - <Rule id="C-READOUT-1" />
 - <Rule id="C-PICKER-7" />
@@ -90,9 +89,10 @@ line.
   can go without asking: the player can buy it back. One it never stocks (an
   heirloom) is gone for good, so every sale of it asks first: a `Confirm`
   names it and what it pays, the safe answer first (`Keep it`).
-- **Nothing happened yet.** The line under the window starts as a hint
-  (`Buy, or sell what you carry.`) so the window never jumps when the first
-  result comes.
+- **Nothing happened yet.** The notification's line under the window is
+  there and empty, so the window never jumps when the first result comes.
+  It goes with the player's next key (a refused buy leaves none), so a
+  result is never read as the answer to a later row.
 
 ## Layout
 

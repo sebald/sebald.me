@@ -1,0 +1,36 @@
+page: notification
+rules:
+  - id: C-NOTIFICATION-1
+    text: Keep a Notification until the player's next key or tap; give it no timer, and no Close button (an icon button lives only in Controls).
+    markers: [review]
+    source: P-FEEDBACK-103; https://gameaccessibilityguidelines.com/allow-players-to-progress-through-text-prompts-at-their-own-pace/
+  - id: C-NOTIFICATION-2
+    text: Put the Notification as the last child of the Screen, under the window; never over a row or the cursor, and never in or under the corner Controls.
+    markers: [review]
+    source: P-FEEDBACK-104; https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html
+  - id: C-NOTIFICATION-3
+    text: Say what just happened with useNotify, from a handler; it shows the message and announces it once, so add no useAnnounce, aria-live or Text for the same words.
+    markers: [review]
+  - id: C-NOTIFICATION-4
+    text: Wrap the Screen in one NotificationProvider and give it one Notification; only the latest message is shown, so never queue several.
+    markers: [review]
+  - id: C-NOTIFICATION-5
+    text: Use a Notification only for news that needs no answer; a question is a Confirm or a Dialog, and a refused pick says why in its row (C-PICKER-11).
+    markers: [review]
+  - id: C-NOTIFICATION-6
+    text: Give a Notification no position, size or motion of its own; its line is the Screen's, and it arrives by its own short fade.
+    markers: [review]
+  - id: A-NOTIFICATION-1
+    text: Announce a Notification once and politely; leave its region not live, so a screen reader does not hear it twice.
+    markers: [review]
+    source: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+  - id: T-NOTIFICATION-1
+    text: Write one short sentence of what happened and what is left (`Bought a Rope for 45g. 15g left.`).
+    markers: [review]
+when-not:
+  - text: A question, or news that must be answered, is a Confirm.
+    use: confirm
+  - text: Why a pick was refused is the Picker row's own refusal, in its note's place.
+    use: picker
+  - text: A number that changes (gold, HP) is a Readout; the Notification says the change.
+    use: readout

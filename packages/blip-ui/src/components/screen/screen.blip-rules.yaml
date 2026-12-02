@@ -29,6 +29,10 @@ rules:
         <Window>…</Window>
         <Window>…</Window>
       </Screen>
+  - id: C-SCREEN-7
+    text: Say what just happened in a Notification, the last child of the Screen, under the window; never a Text of your own there, and no other bare text on the stage.
+    markers: [review]
+    source: task notification, amends D8
 when-not:
   - text: A question or options that interrupt a screen are a Dialog, which covers the stage itself.
     use: dialog
