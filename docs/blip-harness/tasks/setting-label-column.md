@@ -1,7 +1,8 @@
 ---
-status: doing # todo | doing | done
+status: done # todo | doing | done
 step: N+ # design decision D9 (owner): settings too wide, labels too far from their controls
 depends: [window-edge]
+pr: 293
 ---
 
 # `setting-label-column`: A setting's value right after the label column
@@ -24,12 +25,17 @@ whole width.
 target); menu, group, row and the row's button take them by subgrid, as a columned list already
 does. A setting's wrapper spans the label column and the value's. A list in columns keeps its own
 columns and the old placement. For the steppers, `Content` takes its three columns on a tall stage
-too when it holds a stepper, and the `Form`, `FormPages` and `FormPage` between pass them on by
-subgrid on both stages; a stepper's field takes the label column and the control column, its words
-the row's width (a text field is still stacked on a tall stage).
+too when it holds a stepper (`group/content`), and the `Form`, `FormPages` and `FormPage` in such a
+`Content` pass them on by subgrid; a stepper's field has the areas it has on a wide stage, its words
+in the control column (a text field is still stacked on a tall stage). A tall `Form` outside a
+`Content` is as it was. A `Picker` in columns keeps its setting at the row's end. A menu's rows know
+they hold a setting by `data-settings` on the list, set by `PickerSetting` in a layout effect.
 
-**Before and after (screenshot pixels, pause menu, `Music` 7).** Wide (768 px shot): the value ended at the window's content edge (x 333) and now follows `Messages`, the longest label (x 300); tall (450 px shot): x 354 before, x 211 now. Tall `Stepper` rows (stepper, form-pages, text-field and
-mood-board stories): the value was at the row's end, now after the label column.
+**Before and after (pause menu, `Music` 7).** Before, the value ended at the window's content edge,
+the width of the window away from its name on a phone's stage. Now it starts 4 stage pixels (the
+`regular` gap) after the longest name, `Messages`, on both stages (`picker-settings.spec.ts` measures
+it). Tall `Stepper` rows in a `Content` (stepper, form-pages, text-field and mood-board stories) moved
+from the row's end to the control column the same way.
 
 **Included.** `picker.styles.ts`/`picker.tsx`, `parts.styles.ts`, `form.styles.ts`,
 `form-pages.styles.ts`; the pages and rules of window, setting, stepper and picker.

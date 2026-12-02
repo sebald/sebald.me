@@ -49,7 +49,7 @@ rules:
     text: Never draw a setting as a switch of your own, whatever its values.
     markers: [review]
   - id: C-SETTING-10
-    text: Leave a setting's value right after its label column, never pushed to the row's end or to the window's edge, on a wide and a tall stage alike.
+    text: Leave a setting's value right after its label column, never pushed to the row's end or to the window's edge, on a wide and a tall stage alike. Not in a Picker with columns, where the value stays at the row's end, and not a Stepper outside a window's rows.
     markers: [review]
 when-not:
   - text: A number the player only reads is a Readout, not a Setting.

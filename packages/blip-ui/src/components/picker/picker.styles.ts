@@ -69,9 +69,9 @@ export const picker = {
          * the window spans it; a plain item's text spans all three
          */
         false: [
-          'has-[[data-slot=setting]]:grid-cols-[auto_minmax(0,max-content)_auto_minmax(0,1fr)]',
-          'has-[[data-slot=setting]]:gap-x-0',
-          'has-[[data-slot=setting]]:*:col-span-full has-[[data-slot=setting]]:*:grid has-[[data-slot=setting]]:*:grid-cols-subgrid',
+          'data-settings:grid-cols-[auto_minmax(0,max-content)_auto_minmax(0,1fr)]',
+          'data-settings:gap-x-0',
+          'data-settings:*:col-span-full data-settings:*:grid data-settings:*:grid-cols-subgrid',
         ],
       },
     },
@@ -81,8 +81,8 @@ export const picker = {
     base: [
       'grid gap-joined',
       // In a menu with settings the group takes its columns too
-      'group-has-[[data-slot=setting]]/menu:col-span-full group-has-[[data-slot=setting]]/menu:grid-cols-subgrid group-has-[[data-slot=setting]]/menu:gap-x-0',
-      'group-has-[[data-slot=setting]]/menu:*:col-span-full group-has-[[data-slot=setting]]/menu:*:grid group-has-[[data-slot=setting]]/menu:*:grid-cols-subgrid',
+      'group-data-settings/menu:col-span-full group-data-settings/menu:grid-cols-subgrid group-data-settings/menu:gap-x-0',
+      'group-data-settings/menu:*:col-span-full group-data-settings/menu:*:grid group-data-settings/menu:*:grid-cols-subgrid',
     ],
     variants: {
       columned: {
@@ -133,8 +133,8 @@ export const picker = {
       '[&_[data-slot=step]]:text-(--bui-text-bright)',
       // In a menu with settings the row takes the list's columns: the
       // cursor in the first, its text across the rest
-      'group-has-[[data-slot=setting]]/menu:col-span-full group-has-[[data-slot=setting]]/menu:grid group-has-[[data-slot=setting]]/menu:grid-cols-subgrid group-has-[[data-slot=setting]]/menu:gap-0',
-      'group-has-[[data-slot=setting]]/menu:*:data-[slot=cursor]:mr-cursor group-has-[[data-slot=setting]]/menu:*:data-cursor-target:col-[2/-1]',
+      'group-data-settings/menu:col-span-full group-data-settings/menu:grid group-data-settings/menu:grid-cols-subgrid group-data-settings/menu:gap-0',
+      'group-data-settings/menu:*:data-[slot=cursor]:mr-cursor group-data-settings/menu:*:data-cursor-target:col-[2/-1]',
     ],
     variants: {
       selected: {

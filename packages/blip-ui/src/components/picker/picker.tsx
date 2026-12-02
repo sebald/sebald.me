@@ -205,6 +205,8 @@ interface PickerContextValue {
   setHeld: (id: string | undefined) => void;
   /** The item whose window is open beside the list: its cursor holds there, hollow, while that window has the keys */
   opened: string | undefined;
+  /** A `PickerSetting` says it is in the list, so the list lays its rows out in the label column; it answers by taking it back */
+  registerSetting: () => () => void;
 }
 
 /** The column a value sits in: its name, read out before it, and whether it is the last */
@@ -315,6 +317,13 @@ export const Picker = ({
   const live = active && inReach;
   const [current, setCurrent] = useState<string | undefined>(initial);
   const [held, setHeld] = useState<string | undefined>();
+  // How many settings the list holds, a layout effect each: the list has
+  // its label column before the first paint
+  const [settings, setSettings] = useState(0);
+  const registerSetting = useCallback(() => {
+    setSettings(count => count + 1);
+    return () => setSettings(count => count - 1);
+  }, []);
   const [entries] = useState(() => new Map<string, Entry>());
   const listRef = useRef<HTMLUListElement>(null);
   // The row the keys last moved the cursor to, until a row that becomes
@@ -552,6 +561,8 @@ export const Picker = ({
       <ul
         ref={listRef}
         className={styles.menu({ columned: hasColumns, className })}
+        // A setting in a list that is not in columns: the label column
+        data-settings={settings > 0 && !hasColumns ? '' : undefined}
         style={
           hasColumns
             ? ({ '--picker-values': columns!.length - 1 } as CSSProperties)
@@ -605,6 +616,7 @@ export const Picker = ({
         held,
         setHeld,
         opened,
+        registerSetting,
       }}
     >
       <div
@@ -1181,11 +1193,13 @@ export const PickerSetting = ({
   last,
   ...props
 }: PickerSettingProps) => {
-  const { columns } = usePicker();
+  const { columns, registerSetting } = usePicker();
+  useLayoutEffect(() => registerSetting(), [registerSetting]);
   return (
     <Row {...props} onSelect={onSelect} onStep={onStep}>
       <span className={styles.setting({ columned: Boolean(columns) })}>
-        <span className="min-w-0">{children}</span>
+        {/* In the label column the name is one cell of the row's grid */}
+        {columns ? children : <span className="min-w-0">{children}</span>}
         <Setting values={values} first={first} last={last}>
           {value}
         </Setting>

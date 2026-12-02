@@ -21,22 +21,45 @@ export const rows = [
   // control after it, a stepper's as a text field's: every description
   // and error in a window starts on one edge, the control column's. These
   // areas override the `Field`'s own stepper areas by source order (the two
-  // selectors weigh the same). On a tall stage it stays stacked, as anywhere.
+  // selectors weigh the same). On a tall stage a text field stays stacked,
+  // as anywhere; a stepper's field takes the same areas where the container
+  // has the columns (`tallSteppers`, `contentSteppers`).
   // The label spans the rows and a last row takes what a label on two
   // lines adds, so the words stay right under the control
   'not-tall:*:data-[slot=field]:grid-cols-subgrid',
   "not-tall:*:data-[slot=field]:[grid-template-areas:'label_control_control'_'label_description_count'_'label_error_count'_'label_._.']",
   'not-tall:*:data-[slot=field]:grid-rows-[auto_auto_auto_minmax(0,1fr)]',
   'not-tall:*:data-[slot=field]:*:data-[slot=field-label]:mb-0',
-  // A stepper's field keeps the label column on a tall stage too: its
-  // value right after the longest label, not at the row's end. The
-  // other fields stay stacked, label above control
-  'tall:*:data-[slot=field]:has-[>[data-slot=stepper]]:grid-cols-subgrid',
-  "tall:*:data-[slot=field]:has-[>[data-slot=stepper]]:[grid-template-areas:'label_control_control'_'description_description_description'_'error_error_error']",
   // A row of buttons after the rows is a section's room below them (the
   // gap and as much again): what can be done reads apart from the rows,
   // not as one more of them
   '*:data-[slot=actions]:has-[>[data-slot=button]]:not-first:mt-regular',
+];
+
+/**
+ * A tall stage has no label column for a text field, whose label goes
+ * above it, but a stepper's field keeps one: its value right after the
+ * longest label, as a `PickerSetting`'s, and not at the window's edge. So
+ * a `Content` that holds a stepper has its columns on a tall stage too
+ * (`content`), and the containers in it that pass them on (`Form`,
+ * `FormPages`, a page) take them by subgrid, only in such a `Content`
+ * (`group/content`): a stepper's field there has the same areas as on a
+ * wide stage, its words in the control column. A tall `Form` outside a
+ * `Content` has no columns, and its steppers keep the value at the row's end
+ */
+/** The stepper's field in a `Content` of its own: its columns are the `Content`'s */
+export const contentSteppers = [
+  'tall:has-[[data-slot=stepper]]:grid-cols-[max-content_minmax(0,1fr)_max-content]',
+  'tall:has-[[data-slot=stepper]]:*:data-[slot=field]:has-[>[data-slot=stepper]]:grid-cols-subgrid',
+  "tall:has-[[data-slot=stepper]]:*:data-[slot=field]:has-[>[data-slot=stepper]]:[grid-template-areas:'label_control_control'_'label_description_count'_'label_error_count'_'label_._.']",
+  'tall:has-[[data-slot=stepper]]:*:data-[slot=field]:has-[>[data-slot=stepper]]:grid-rows-[auto_auto_auto_minmax(0,1fr)]',
+];
+/** The same in a container inside such a `Content`: it passes its columns on too */
+export const tallSteppers = [
+  'tall:group-has-[[data-slot=stepper]]/content:grid-cols-subgrid',
+  'tall:group-has-[[data-slot=stepper]]/content:*:data-[slot=field]:has-[>[data-slot=stepper]]:grid-cols-subgrid',
+  "tall:group-has-[[data-slot=stepper]]/content:*:data-[slot=field]:has-[>[data-slot=stepper]]:[grid-template-areas:'label_control_control'_'label_description_count'_'label_error_count'_'label_._.']",
+  'tall:group-has-[[data-slot=stepper]]/content:*:data-[slot=field]:has-[>[data-slot=stepper]]:grid-rows-[auto_auto_auto_minmax(0,1fr)]',
 ];
 
 /** The parts' own look; where they sit is the container's */
@@ -59,16 +82,15 @@ export const parts = {
    * rows too, not as the window (a legend can make that wider): a text
    * field's line, which fills its cell, ends where the rows need it to,
    * its count under that end. Not on a tall stage, where there is no
-   * room for a column: a field's label goes above it. Its children are
+   * room for a column: a text field's label goes above it. A stepper's
+   * field keeps the columns there (`contentSteppers`). Its children are
    * rows, 4 stage pixels apart: the one gap every screen would otherwise
    * spell for itself
    */
   content: cva({
     base: [
-      'm-0 grid gap-regular not-tall:grid-cols-[max-content_minmax(0,1fr)_max-content] not-tall:self-start',
-      // On a tall stage only for steppers' sake: the label column the
-      // fields beside a text field have no use for
-      'tall:has-[[data-slot=stepper]]:grid-cols-[max-content_minmax(0,1fr)_max-content]',
+      'group/content m-0 grid gap-regular not-tall:grid-cols-[max-content_minmax(0,1fr)_max-content] not-tall:self-start',
+      ...contentSteppers,
       ...rows,
     ],
   }),

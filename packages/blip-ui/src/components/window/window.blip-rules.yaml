@@ -51,7 +51,7 @@ rules:
     text: Keep a Window's content inside its padding, so it is never cut at a corner.
     markers: [review]
   - id: C-WINDOW-9
-    text: Let a window that spans a phone's stage keep a setting's value right after its label column, not at the window's edge.
+    text: Let a window that spans a phone's stage keep a setting's value right after its label column, not at the window's edge, except in a Picker with columns.
     markers: [review]
 when-not:
   - text: A window with pages is Tabs, not a Window with tabs put on it.

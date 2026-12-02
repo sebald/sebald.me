@@ -1,5 +1,5 @@
 import { cva } from '../../utils/styles';
-import { rows } from '../parts/parts.styles';
+import { rows, tallSteppers } from '../parts/parts.styles';
 
 /**
  * FormPages stacked in one place, the largest sizing them, so the window
@@ -10,13 +10,15 @@ import { rows } from '../parts/parts.styles';
 export const formPages = {
   root: cva({
     base: [
-      'grid col-span-full grid-cols-subgrid',
+      'grid not-tall:col-span-full not-tall:grid-cols-subgrid',
+      'tall:group-has-[[data-slot=stepper]]/content:col-span-full tall:group-has-[[data-slot=stepper]]/content:grid-cols-subgrid',
       '*:col-span-full *:row-start-1',
     ],
   }),
   page: cva({
     base: [
-      'grid content-start gap-regular grid-cols-subgrid',
+      'grid content-start gap-regular not-tall:grid-cols-subgrid',
+      ...tallSteppers,
       ...rows,
       // Not the open one: its room kept, unseen (and inert)
       'data-shut:invisible',

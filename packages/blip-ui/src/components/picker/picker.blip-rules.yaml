@@ -143,7 +143,7 @@ rules:
     text: Keep an item that is not available in the list, disabled or refused, never hidden.
     markers: [review]
   - id: C-PICKER-26
-    text: Leave a PickerSetting's value right after the label column its settings share, on a wide and a tall stage alike; never space it to the window's edge.
+    text: Leave a PickerSetting's value right after the label column its settings share, on a wide and a tall stage alike; never space it to the window's edge. Not in a Picker with columns, where the value stays at the row's end.
     markers: [review]
 when-not:
   - text: Values the player fills in or sets on one screen, saved together, are fields in a Form, not a Picker.
