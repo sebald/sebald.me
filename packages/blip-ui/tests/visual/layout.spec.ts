@@ -4,13 +4,13 @@ import { escapes } from './layout';
 
 /**
  * The layout check itself (`escapes`), on a story with two windows
- * (`buy-and-sell`): a window the stage cuts off is a fault even though the
+ * (`two-lists`): a window the stage cuts off is a fault even though the
  * story's box holds the stage, and a list's rows its own scrolling hides
  * are not, nor what only a screen reader gets (`sr-only`). No screenshots, so it runs on any system
  */
 const open = async (page: Page, scale: number, layout: string) => {
   await page.goto(
-    `/iframe.html?id=components-screen--buy-and-sell&viewMode=story&globals=scale:${scale};layout:${layout}`,
+    `/iframe.html?id=components-screen--two-lists&viewMode=story&globals=scale:${scale};layout:${layout}`,
   );
   await page.locator('[data-slot=screen]').waitFor();
   await page.evaluate(() => document.fonts.ready);
@@ -42,7 +42,7 @@ test('rows a list scrolls out of sight are not', async ({ page }) => {
   // Both lists are longer than their room upright, by design
   expect(
     await page
-      .getByRole('list', { name: 'Buy' })
+      .getByRole('list', { name: 'Party' })
       .evaluate(el => el.scrollHeight > el.clientHeight),
   ).toBe(true);
   expect(await escapes(page)).toEqual([]);

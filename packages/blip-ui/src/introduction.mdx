@@ -9,8 +9,23 @@ import { Rules } from '../.storybook/blocks';
 A design system for small pixel-art games, built like a product one.
 Pushback is its first game.
 
-Building a screen? Start with [Menus and forms](?path=/docs/guides-menus-and-forms--docs): every window is a menu or a
-form, which control does which job, and the keys on every screen.
+Building a screen? Start with [Menus and forms](?path=/docs/guides-menus-and-forms--docs): every window is one of
+four shapes (a menu, a form, a question, a readout), which control does which
+job, and the keys on every screen.
+
+## Where to go
+
+- [Building components](?path=/docs/building-components--docs): how a
+  component is made and what its props mean
+- [Colour](?path=/docs/foundations-colour--docs): yellow says "look here"
+- [Focus](?path=/docs/foundations-focus--docs): the cursor, one mark for
+  "you are here"
+- [Spacing](?path=/docs/foundations-spacing--docs): named gaps and insets,
+  never a number
+- [Menus and forms](?path=/docs/guides-menus-and-forms--docs): the four
+  shapes of a window, the controls and the keys
+- [Hooks](?path=/docs/hooks--docs): input, time, scale and what a screen
+  reader hears
 
 ## Principles
 
@@ -29,27 +44,23 @@ form, which control does which job, and the keys on every screen.
   (`foundations/uniformity.test.ts`) fails on a style from outside them.
 - **Intent, not colour.** Components ask for roles (a Button's `primary`, `secondary` or
   `destructive`, a BitmapText's `neutral`); a game's theme decides what colour a role is.
+- **Yellow says "look here", and one mark says "you are here".** The primary
+  colour is for the cursor, the focus and the next step only, and a focused
+  control shows the menus' cursor, never a ring that grows it (`Colour`,
+  `Focus`).
+- **Icons live only in `Controls`** (`Controls` page).
 - **Every input is equal.** Keys, touch and the pointer each play the whole
-  game.
+  game, and a touch target is 44 CSS pixels at least.
 - **Motion in steps.** What moves in pixels moves at the stage's 8 frames a
-  second.
+  second, and a fade survives reduced motion.
 
 ## Motion
 
-Two kinds of motion, told apart by what moves. A UI element (a window, a
-menu, a bar) moves smoothly, by a CSS transition that can be interrupted,
-on the kit's curves: `ease-bui-out` for what enters, leaves or answers the
-player, `ease-bui-in-out` for what moves across the stage. Game art (a
-character, a title slamming in, the stage jolted by a hit) moves like a
-sprite, in stepped keyframes, in whole stage pixels and whole frames; the
-kit's are `animate-bui-*`.
-
-A transition names its properties because a bare `transition` animates
-every one, so it animates what nobody meant to, the layout among them, and
-costs a paint for each. It stays at 300 ms or under
-because the interface that answers slower feels slow to the player. What
-moves in pixels stops under reduced motion, since motion is what a player
-who asks for less of it wants less of.
+Two kinds of motion, told apart by what moves: a UI element moves smoothly
+by a transition, game art like a sprite in stepped keyframes. Which curves,
+which properties, how long and what stops under reduced motion is one
+statement, in [Building components](?path=/docs/building-components--docs),
+Motion.
 
 ## Tokens
 
@@ -64,8 +75,9 @@ values for the same names on its stage:
 }
 ```
 
-What sits over a screen stacks by three of them, bottom to top: a
-picker's note, the controls, a dialog and its scrim. A component may also
+What sits over a screen stacks by three of them, bottom to top:
+`--bui-layer-note` (a picker's note), `--bui-layer-controls` and
+`--bui-layer-dialog` (a dialog and its scrim). A component may also
 lift a part over its neighbours inside it (`z-1`, the open tab); the same
 test holds it to that.
 

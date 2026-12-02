@@ -81,16 +81,15 @@ export const Overview: Story = {
     <>
       <Stage>
         <Dialog defaultOpen>
-          <Title>Leave the duel?</Title>
+          <Title>Hide the hints?</Title>
           <Content>
-            <Text>The round so far is lost.</Text>
+            <Text>You can show them again in Options.</Text>
           </Content>
           <Actions>
-            <Button variant="secondary" size="small">
-              Stay
-            </Button>
-            <Button size="small">Leave</Button>
+            <Button variant="secondary">Stay</Button>
+            <Button>Hide</Button>
           </Actions>
+          <Legend keys={[['Esc', 'stay']]} touch="Tap a button" />
         </Dialog>
       </Stage>
       <Stage>

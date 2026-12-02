@@ -21,11 +21,11 @@ rules:
     source: task screen-layout, candidate rule
     markers: [review]
   - id: C-SCREEN-6
-    text: Put two windows side by side with variant="split", the one read first written first; never a flex row, a grid or a breakpoint of your own around them.
+    text: Put two windows side by side with variant="split" only when the second shows something other than the first's kind of list (a list and what its row shows, a menu of kinds and its form); two views of one kind of list are the tabs of one window. Write the one read first first; never a flex row, a grid or a breakpoint of your own around them.
     markers: [review]
     fix: |
       <Screen variant="split">
-        <ScreenTitle>Shop</ScreenTitle>
+        <ScreenTitle>Camp</ScreenTitle>
         <Window>…</Window>
         <Window>…</Window>
       </Screen>

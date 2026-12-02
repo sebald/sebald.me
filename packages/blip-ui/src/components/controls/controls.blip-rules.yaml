@@ -26,3 +26,6 @@ rules:
   - id: C-CONTROLS-6
     text: Have a Controls button and its key call the same function.
     markers: [review]
+  - id: C-CONTROLS-7
+    text: Write the leave buttons first, as Tab order follows the DOM.
+    markers: [review]

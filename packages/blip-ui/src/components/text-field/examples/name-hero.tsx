@@ -9,42 +9,48 @@ import { TextField } from '../text-field';
 
 /**
  * Naming the hero before a run: a form window, the field and the buttons
- * under it in a `Form`, no menu (a window is a menu or a form). Type a
- * name, Enter takes it; Down goes to the buttons, Left and Right between
+ * under it in a `Form`, no menu (a form is a window of its own). Type a
+ * name, Enter sends the form; Down goes to the buttons, Left and Right between
  * them; Start does the same as Enter, Clear empties the field
  */
 export function NameHero() {
-  const [name, setName] = useState('');
-  const [started, setStarted] = useState(false);
+  const [started, setStarted] = useState('');
+  // A new key empties the field: Clear
+  const [round, setRound] = useState(0);
   return (
     <Window>
       <Title>New game</Title>
       <Content>
-        <Form onSubmit={() => setStarted(name.trim() !== '')}>
+        <Form
+          key={round}
+          onSubmit={data => {
+            const name = String(data.get('name')).trim();
+            setStarted(name && `${name} sets out.`);
+          }}
+        >
           <TextField
+            name="name"
             maxLength={10}
             placeholder="Hero"
             autoComplete="off"
             description="Up to ten letters."
-            value={name}
-            onValueChange={setName}
           >
             Name
           </TextField>
-          {started && <Text>{name.trim()} sets out.</Text>}
           <Actions>
             <Button type="submit">Start</Button>
             <Button
               variant="secondary"
               onClick={() => {
-                setName('');
-                setStarted(false);
+                setRound(round + 1);
+                setStarted('');
               }}
             >
               Clear
             </Button>
           </Actions>
         </Form>
+        {started && <Text>{started}</Text>}
       </Content>
       <Legend
         keys={[

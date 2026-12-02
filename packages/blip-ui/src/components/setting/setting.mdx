@@ -25,6 +25,11 @@ The same look in both, so a choice reads alike wherever it is.
 
 <Canvas of={SettingStories.Overview} />
 
+The Volume rows show the arrows dim at each end of a range; the Normal row
+shows both lit. A range in a real menu:
+
+<Canvas of={SettingStories.Range} />
+
 ## Usage
 
 A `Setting` has no keys or click of its own: its two homes give it theirs
@@ -35,7 +40,9 @@ drawn this way, even one of two values, so that all of them read and work
 alike. A choice goes round (Mode, Music On/Off), as left from the first
 value is the last, both arrows lit; a volume or a brightness has a min and
 a max, where 10 jumping to 0 would be a surprise, so the arrow at an end
-dims.
+dims. The ends are `first` and `last` on a `Setting` and a `PickerSetting`,
+and `range` on a `Stepper`, which works them out itself. A range is never
+two `Button`s around a `Setting`.
 
 <Rules for="setting" />
 

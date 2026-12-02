@@ -8,7 +8,7 @@ import * as TextFieldStories from './text-field.stories';
 # TextField
 
 A text input, one line the player types: a name entry for the hero, a
-save, a pet. `TextInput` is the line itself, the text in the stage's own
+profile, a pet. `TextInput` is the line itself, the text in the stage's own
 font with a caret, a native `<input>`, so the phone's keyboard opens on its
 own; built on Base UI's Input. `TextField` is the commonest form of it, a
 `Field` with a label holding a `TextInput`, in one element: its children are
@@ -61,10 +61,9 @@ Which control a form uses for which job, and its keys: [Menus and forms](?path=/
 **Why only an underline.** A field lives in a `Window`, and a framed
 box there reads as a window inside a window, a container, where a field is
 a place to type. So it has no outline and no fill: one underline is the
-edge, a line to write on. A dark ink fill was tried: at 1.10:1 against the
-window it added nothing that 1.4.11 counts, and with the `Field`'s cursor
-marking the row it said nothing the line didn't (a lighter fill, 1.27:1,
-read as a box on a box). Without it a field sits in a form as a
+edge, a line to write on. A fill adds nothing that 1.4.11 counts
+(1.10:1 for a dark ink fill, 1.27:1 for a lighter one that reads as a box on
+a box), and the `Field`'s cursor already marks the row. Without it a field sits in a form as a
 `Stepper` does, a label and a value, the line telling them apart.
 The underline's rest colour is `--bui-dim`,
 the dimmest tone that still holds 3:1 against the
@@ -82,7 +81,8 @@ label column, above it on a phone ([Field](?path=/docs/components-field--docs)).
 
 A game rarely asks for text, and a name is the usual reason; every
 screen that does makes typing the exception to a game's own keys, so
-ask only where the player gains by it. The limit belongs to what the
+ask only where the player gains by it. A hero or a profile has a name; a
+save has none, its slot and its time name it. The limit belongs to what the
 text is for: a name that is drawn in a fixed space gets the width it can
 hold, and the characters left show it before it is reached. A screen
 reader hears it too, when the field is full and again when more is typed.

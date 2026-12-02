@@ -84,7 +84,7 @@ for (const shot of SHOTS) {
 
 test('each value is read with its column’s name', async ({ page }) => {
   await page.goto(story(3, 'wide'));
-  const menu = page.getByRole('list', { name: 'Wares · 30g' });
+  const menu = page.getByRole('list', { name: 'Wares' });
   await expect(
     menu.getByRole('button', { name: 'Tonic Price 25g Owned 3' }),
   ).toBeVisible();

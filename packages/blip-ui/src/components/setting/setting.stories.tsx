@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import { Volume as VolumeExample } from './examples/volume';
 import { Setting } from './setting';
 
 const meta = {
@@ -53,4 +54,11 @@ export const Overview: Story = {
       ))}
     </div>
   ),
+};
+
+/** A range in a menu: a volume stops at 0 and 10, the arrow it cannot follow dim */
+export const Range: Story = {
+  tags: ['no-vrt'],
+  parameters: { controls: { disable: true } },
+  render: () => <VolumeExample />,
 };

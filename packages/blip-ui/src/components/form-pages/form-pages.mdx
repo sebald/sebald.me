@@ -29,9 +29,12 @@ buttons) stays where it is. Nothing moves under the cursor.
   </FormPages>
   <Actions>
     <Button onClick={back}>Back</Button>
+    <Button variant="secondary" onClick={defaults}>Defaults</Button>
   </Actions>
 </Form>
 ```
+
+There is no Save here, so Back is the main button (`Button`, Usage).
 
 ## Window, tabs or form pages
 
@@ -40,11 +43,11 @@ question. A window is the frame; tabs give a window pages the player turns
 with tabs on its edge; form pages change some of a form's rows inside one
 window, picked by something else on the screen.
 
-| You have                                                        | Use                       | Example                                                                                                                                                            |
-| --------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| One thing to show or set: a menu, a form, a readout             | `Window`                  | [Form window](?path=/docs/patterns-form-window--docs)                                                                                                              |
-| Pages of different things, turned by tabs on the window's edge  | `Tabs`, a `TabPanel` each | [Tabs, the duel log](?path=/docs/components-tabs--docs)                                                                                                            |
-| One form whose rows change with a kind, the buttons staying put | `FormPages` in the `Form` | [Options, under tabs](?path=/docs/patterns-options--docs) (one `TabPanel` holding them) or [menu and settings](?path=/docs/patterns-options--docs) (a menu beside) |
+| You have                                                        | Use                       | Example                                                                                                                          |
+| --------------------------------------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| One thing to show or set: a menu, a form, a question, a readout | `Window`                  | [Form window](?path=/docs/patterns-form-window--docs)                                                                            |
+| Pages of different things, turned by tabs on the window's edge  | `Tabs`, a `TabPanel` each | [Tabs, the duel log](?path=/docs/components-tabs--docs)                                                                          |
+| One form whose rows change with a kind, the buttons staying put | `FormPages` in the `Form` | [Options](?path=/docs/patterns-options--docs), under tabs (one `TabPanel` holding them) or with a menu of kinds beside (`split`) |
 
 - A `FormPage` has no frame, title or legend of its own: those are the
   window's, and stay as its pages change. If each page needs its own title
@@ -70,6 +73,8 @@ window, picked by something else on the screen.
 
 - A page not open is unseen and `inert`: not read, not a stop for Tab or
   the form's arrows, and a menu or a form on it takes no keys
+- `value` is the kind that is open, a string the screen holds and each
+  `FormPage` repeats as its own
 - `focusPart` takes the focus into the open page's first row, for a
   screen that hands the keys to it (a menu of kinds beside it)
 - A `TabPanel` keeps its pages the same way: tabs with a `TabPanel` each,

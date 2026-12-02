@@ -31,12 +31,14 @@ Each `LedgerRow` is a row:
 3. **Value**, on the right, in the heading colour with tabular figures
    (its children)
 
-The ledger fills the width it is given. The leader takes what the label and
+`LedgerRow` takes `label` and its children as the value. The ledger fills the width it is given. The leader takes what the label and
 the value leave, six pixels at least.
 
 ## Usage
 
-A row is a term and one value, which is why the leader fits and a
+A `Ledger` sits in a window's `Content`, a window of its own as a readout
+(no input, no `Legend`), or among a question's lines. Its values are numbers
+or a `Meter`, and key names fit it as well (a controls list). A row is a term and one value, which is why the leader fits and a
 description list is the right element; data with several columns is a
 table, which the kit does not have.
 

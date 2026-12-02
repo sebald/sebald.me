@@ -8,7 +8,7 @@ rules:
     text: Give the form's main button type="submit" and read the values from onSubmit's FormData by each field's name.
     markers: [review]
   - id: C-FORM-3
-    text: Keep a Picker out of a Form; a window is a menu or a form.
+    text: Keep a Picker out of a Form; a window with a form is not also a menu.
     markers: [review]
     source: docs/blip-harness/research/forms-and-navigation.md
   - id: C-FORM-4
