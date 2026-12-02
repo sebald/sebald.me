@@ -27,6 +27,16 @@ const Stage = ({ children }: { children: ReactNode }) => {
   );
 };
 
+const legend = (
+  <Legend
+    keys={[
+      ['↑↓', 'row'],
+      ['Enter', 'save'],
+    ]}
+    touch="Tap a field to type"
+  />
+);
+
 const meta = {
   title: 'Components/Form',
   component: Form,
@@ -65,13 +75,7 @@ export const Default: Story = {
           </Actions>
         </Form>
       </Content>
-      <Legend
-        keys={[
-          ['↑↓', 'row'],
-          ['Enter', 'save'],
-        ]}
-        touch="Tap a field to type"
-      />
+      {legend}
     </Window>
   ),
 };
@@ -104,13 +108,7 @@ export const Overview: Story = {
           </Actions>
         </Form>
       </Content>
-      <Legend
-        keys={[
-          ['↑↓', 'row'],
-          ['Enter', 'save'],
-        ]}
-        touch="Tap a field to type"
-      />
+      {legend}
     </Window>
   ),
 };

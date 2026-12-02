@@ -12,8 +12,6 @@ rules:
     text: Put a legend with the field's keys, Enter and Esc, on the screen it is in.
     markers: [review]
     source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/107
-  # Settled: a save is its place and its time (saves page); text entry stays
-  # for a hero's or a profile's name.
   - id: P-TEXT-FIELD-1
     text: Don't ask for a name to save, since a save has none and its slot and its time name it.
     markers: [review]

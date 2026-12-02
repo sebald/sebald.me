@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import { onAStage } from '../../../.storybook/stage';
 import { Pixels, usePixels } from '../../providers/pixels';
 import { Controls } from '../controls/controls';
 import { ICONS, type IconName } from '../pixel-icon/icons';
@@ -107,6 +108,7 @@ export const Overview: Story = {
 
 /** A toggle whose state lives with the caller, like the sound button */
 export const SoundToggle: Story = {
+  decorators: onAStage,
   parameters: { controls: { disable: true } },
   render: () => <SoundToggleExample />,
 };

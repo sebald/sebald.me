@@ -20,9 +20,7 @@ export function NewRun() {
   const wrong = !/^\d*$/.test(seed);
   const start = (data: FormData) => {
     if (!wrong)
-      setStarted(
-        `${data.get('hero')} sets out, seed ${data.get('seed') || 'random'}.`,
-      );
+      setStarted(`${data.get('hero')} sets out, seed ${seed || 'random'}.`);
   };
   return (
     <Window>

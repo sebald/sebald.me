@@ -63,3 +63,14 @@ task's), and the verified fixes of the review's part 2 are in. The patterns are
 **Needs a visual baseline update** (`pnpm vrt:update:ci`): Focus, Form, Screen (Menu,
 TwoLists), Picker (ShopWares, ShopColumns), Dialog, Parts, SoundToggle, Tag Overview,
 Spacing Overview, Stage Fitted.
+
+**Follow-ups left out of the simplify pass.**
+
+- The scrolling-list example sizes its Window by hand: a Window in a `Screen` can't
+  give a Picker a scroll height. A component task.
+- The colour and spacing token tables are written by hand; generating them from
+  `tokens.css` is a tooling task.
+- Controls' `IconButton`s need both `label` and `aria-label` even where they match
+  (`aria-label` is required by the type).
+- Whether yellow may also mean "the player's side" is the owner's call; the docs keep
+  yellow to the cursor, the focus and the next step.

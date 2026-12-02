@@ -10,7 +10,7 @@ rules:
     text: Use no Timer for long spans; a wedge shows a share, not minutes.
     markers: [review]
   - id: C-TIMER-4
-    text: Place a Timer from outside, in a corner that is not one of Controls' (they hold the top corners of the wide stage), or beside a window.
+    text: Place a Timer from outside, clear of the Controls corners.
     markers: [review]
   - id: A-TIMER-1
     text: Pass your own aria-label to name what a Timer times.

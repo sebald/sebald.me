@@ -21,9 +21,8 @@ for whoever misses a small pointer (the Xbox guidelines ask for more than
 one cue). A few controls can't hold a cursor yet and keep
 a line or a frame (Exceptions, below).
 
-Icon buttons live only in `Controls`, in the screen's corners or the tall
-bar, never in a window, so a window's `Actions` holds Buttons or one Picker
-and nothing else. The `Controls` page shows their cursor.
+A window's `Actions` holds Buttons or one Picker; icon buttons are in
+`Controls` (see its page).
 
 It shows for the keyboard only (`:focus-visible`), and in a game the keys
 and the d-pad move a cursor of their own (`Picker`), which is the same sign.
@@ -70,10 +69,7 @@ The cursor is the mark; these two are for the exceptions. A `Button` and
 an `IconButton` show the cursor, not a frame: one mark on every variant and over any scene, where a frame on the face would have to change with its colour
 (gold on gold shows nothing). `Actions` leaves it room. A game changes the mark by
 changing `--bui-primary`, not by a role of its own; it has the same colour
-as the game's accent everywhere. (Inside the kit, a part whose own face is
-the primary colour sets `--bui-focus-color` to its letters' colour and
-`--bui-focus-inset`; a game's control never needs it, since no button face
-is primary.)
+as the game's accent everywhere.
 
 `foundations/uniformity.test.ts` fails on a focus style outside this table:
 an outline outside the box, a ring, a fill that lifts (an icon button's ink fill darkens), a colour of its own.

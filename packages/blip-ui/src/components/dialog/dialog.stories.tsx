@@ -81,13 +81,13 @@ export const Overview: Story = {
     <>
       <Stage>
         <Dialog defaultOpen>
-          <Title>Skip the intro?</Title>
+          <Title>Hide the hints?</Title>
           <Content>
-            <Text>You can watch it again from the menu.</Text>
+            <Text>You can show them again in Options.</Text>
           </Content>
           <Actions>
             <Button variant="secondary">Stay</Button>
-            <Button>Skip</Button>
+            <Button>Hide</Button>
           </Actions>
           <Legend keys={[['Esc', 'stay']]} touch="Tap a button" />
         </Dialog>

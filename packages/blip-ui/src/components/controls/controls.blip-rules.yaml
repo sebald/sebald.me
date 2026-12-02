@@ -27,5 +27,5 @@ rules:
     text: Have a Controls button and its key call the same function.
     markers: [review]
   - id: C-CONTROLS-7
-    text: Make Controls a child of the Stage, after the Screen, with the leave buttons written first, as Tab order follows the DOM; icon buttons go nowhere else (C-WINDOW-9).
+    text: Write the leave buttons first, as Tab order follows the DOM.
     markers: [review]

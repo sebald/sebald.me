@@ -9,15 +9,8 @@ rules:
   - id: A-ICON-BUTTON-2
     text: Keep an IconToggle's aria-label the same in both states.
     markers: [review]
-  - id: C-ICON-BUTTON-2
-    text: Put an IconButton or IconToggle only in Controls (C-WINDOW-9 says where else not).
-    markers: [review]
-    fix: |
-      <Controls>
-        <IconButton slot="leave" icon="back" label="Back" aria-label="Back (Esc)" onClick={back} />
-      </Controls>
 when-not:
   - text: A screen's main action is a Button, not an IconButton.
     use: button
-  - text: A window's Back is a PickerItem variant="back" or a Button, not an IconButton.
-    use: picker
+  - text: An icon in a window or a dialog (a Back too) is not allowed; icons live only in Controls (C-WINDOW-9).
+    use: controls

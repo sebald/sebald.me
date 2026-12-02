@@ -28,6 +28,17 @@ const Stage = ({ children }: { children: ReactNode }) => {
   );
 };
 
+const legend = (
+  <Legend
+    keys={[
+      ['↑↓', 'row'],
+      ['←→', 'change'],
+      ['Esc', 'back'],
+    ]}
+    touch="Tap a row to change it"
+  />
+);
+
 const meta = {
   title: 'Components/Form pages',
   component: FormPages,
@@ -80,14 +91,7 @@ export const Default: Story = {
           </Actions>
         </Form>
       </Content>
-      <Legend
-        keys={[
-          ['↑↓', 'row'],
-          ['←→', 'change'],
-          ['Esc', 'back'],
-        ]}
-        touch="Tap a row to change it"
-      />
+      {legend}
     </Window>
   ),
 };

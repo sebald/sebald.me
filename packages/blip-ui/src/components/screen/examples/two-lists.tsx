@@ -58,14 +58,12 @@ export function TwoLists() {
           <Picker>
             <PickerItem id="build" onSelect={noop}>
               Fix the build
-              <PickerItemValue>Open</PickerItemValue>
             </PickerItem>
             <PickerItem id="demo" onSelect={noop}>
               Demo day
-              <PickerItemValue>Open</PickerItemValue>
             </PickerItem>
             <PickerGroup>
-              <PickerItem id="sell-back" variant="back" onSelect={noop}>
+              <PickerItem id="quests-back" variant="back" onSelect={noop}>
                 Back
               </PickerItem>
             </PickerGroup>

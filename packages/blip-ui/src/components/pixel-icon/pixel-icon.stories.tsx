@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+import { onAStage } from '../../../.storybook/stage';
 import { ControlsLayout } from '../controls/controls';
 import { BackInControls as BackInControlsExample } from './examples/back-in-controls';
 import { ICONS, type IconName } from './icons';
@@ -46,6 +47,8 @@ export const Overview: Story = {
 /** An icon where it lives: drawn by an `IconButton` in a `Controls` corner */
 export const InControls: Story = {
   name: 'In controls',
+  tags: ['no-vrt'],
+  decorators: onAStage,
   parameters: { controls: { disable: true } },
   render: () => <BackInControlsExample />,
 };

@@ -1,7 +1,7 @@
 page: window
 rules:
   - id: C-WINDOW-1
-    text: Make a window one of four shapes. A menu is a Title, at most one Content line of text above, one Picker in Actions and a Legend; a form is a Title, a Form (its Actions inside) and a Legend; a question (Dialog, Confirm) is a Title, a Content and Actions of Buttons or one Picker, with a Legend; a readout (a HUD card, a Ledger) takes no input and needs no Legend. Never a menu and a form in one window.
+    text: Build a menu window from a Title, at most one line of Content, one Picker in Actions and a Legend; never a form in it too.
     severity: warning
     check: window-menu-or-form
     fix: |
@@ -14,7 +14,7 @@ rules:
       </Window>
     source: docs/blip-harness/research/forms-and-navigation.md
   - id: C-WINDOW-2
-    text: Name a menu window by its Title, the list's name, always; give a Picker a label only when it has no window, and put a figure like gold in a Readout, not in the Title.
+    text: Name a menu window by its Title, the list's name, and put a figure like gold in a Readout, not in the Title (C-PICKER-3 has the Picker's label).
     markers: [review]
     source: docs/blip-harness/research/forms-and-navigation.md
   - id: C-WINDOW-3
@@ -24,7 +24,7 @@ rules:
     text: Give a Window in a Screen or a Dialog no width of your own; it is as wide as what is in it, and they widen it to the stage held upright. Only a panel the game places on the stage by hand (a HUD card) is sized by the game's own layout.
     markers: [review]
   - id: C-WINDOW-5
-    text: Put the text the player reads on the stage in a Window. Bare on the stage only a ScreenTitle or a centred title card, a one-line status Text under a window, a Screen-level Readout row (gold, time), a Legend, the Controls bar and a SpeechBubble.
+    text: Keep stage furniture bare (a ScreenTitle or title card, a one-line status, a Screen-level Readout row, a Legend, Controls, a SpeechBubble); put sentences the player reads in a Window.
     markers: [review]
   - id: C-WINDOW-6
     text: Give a Window that takes input a Legend that names the keys.
@@ -51,9 +51,21 @@ rules:
     text: Keep a Window's content inside its padding, so it is never cut at a corner.
     markers: [review]
   - id: C-WINDOW-9
-    text: Put no IconButton or IconToggle, and no Screen, Dialog or second window, in a Window, Dialog, TabPanel, Content or Actions; icons live only in Controls. A window's Back is a PickerItem variant="back" (a menu) or a Button (a form; the main one on a screen with no Save, see C-BUTTON-1).
+    text: Put no IconButton or IconToggle in a Window, Dialog, TabPanel, Content or Actions; icons live only in Controls.
     markers: [review]
     source: docs/blip-harness/research/forms-and-navigation.md
+  - id: C-WINDOW-10
+    text: Build a form window from a Title, a Form (its Actions inside) and a Legend.
+    markers: [review]
+  - id: C-WINDOW-11
+    text: Build a question (Dialog, Confirm) from a Title, a Content, Actions of Buttons or one Picker, and a Legend.
+    markers: [review]
+  - id: C-WINDOW-12
+    text: Give a readout window (a HUD card, a Ledger) no input and no Legend.
+    markers: [review]
+  - id: C-WINDOW-13
+    text: Put no Screen, Dialog or second window in a Window.
+    markers: [review]
 when-not:
   - text: A window with pages is Tabs, not a Window with tabs put on it.
     use: tabs

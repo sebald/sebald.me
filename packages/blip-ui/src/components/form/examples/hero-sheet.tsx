@@ -11,7 +11,7 @@ import { Form } from '../form';
  * Naming a hero: a form window whose rows the arrows move through with no
  * key code of the game's own. Down goes from the name to the motto to the
  * buttons and round again, Left and Right between the buttons, Enter in a
- * field saves, Esc lets go of a field
+ * field sends the form, Esc lets go of a field
  */
 export function HeroSheet() {
   const [saved, setSaved] = useState('');

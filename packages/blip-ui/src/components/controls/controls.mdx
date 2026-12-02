@@ -12,10 +12,9 @@ upright) a bar along the bottom, `--bui-bar` tall; on the wide stage small
 pixel buttons in the corners. It knows no buttons of its own: each button
 says what it is with its `slot`, and Controls places it, so the same JSX
 works in both layouts. The buttons take their look from it, so they have
-no layout prop. It is a child of the `Stage`, after the `Screen`, and the
-only home of icon buttons: never in a window, a dialog, a tab's panel or a
-`Content`. A window's Back is a `PickerItem variant="back"` (a menu) or a
-`Button` (a form), and the touch way out of a screen is `slot="leave"` here.
+no layout prop. It is the only home of icon buttons: never in a window, a
+dialog, a tab's panel or a `Content`. The touch way out of a screen is
+`slot="leave"` here; where it sits in the `Stage` is on the Stage page.
 
 <Canvas of={ControlsStories.Default} />
 <Controls of={ControlsStories.Default} />

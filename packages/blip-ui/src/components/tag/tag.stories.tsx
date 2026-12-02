@@ -28,22 +28,16 @@ export const Default: Story = {};
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
-    <div className="grid w-fit grid-cols-[auto_auto] items-baseline gap-x-8 gap-y-4">
-      <span className="text-[0.75em] text-(--bui-dim)">new</span>
-      <Picker label="New" active={false}>
-        <PickerItem id="lantern" onSelect={() => {}}>
-          Lantern
-          <Tag>New</Tag>
-        </PickerItem>
-      </Picker>
-      <span className="text-[0.75em] text-(--bui-dim)">done</span>
-      <Picker label="Done" active={false}>
-        <PickerItem id="cat" onSelect={() => {}}>
-          The lost cat
-          <Tag variant="done">Done</Tag>
-        </PickerItem>
-      </Picker>
-    </div>
+    <Picker label="Tags" active={false}>
+      <PickerItem id="lantern" onSelect={() => {}}>
+        Lantern
+        <Tag>New</Tag>
+      </PickerItem>
+      <PickerItem id="cat" onSelect={() => {}}>
+        The lost cat
+        <Tag variant="done">Done</Tag>
+      </PickerItem>
+    </Picker>
   ),
 };
 

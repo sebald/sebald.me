@@ -42,8 +42,7 @@ has no `position`, `inset` or `--bui-bar` of its own.
 ## Usage
 
 - **Do** make a screen's top-level box a `Screen`, the first child of the
-  `Stage`, and put the rest in it. `Controls` and a `Dialog` are children of
-  the `Stage` after it, never inside it.
+  `Stage`, and put the rest in it. Where `Controls` and a `Dialog` sit is on the Stage page.
 - **Do** leave out the padding, the gap and the top clearance for the title:
   the frame has them. A one-off placement is a `className` on the part, not
   on the frame.
