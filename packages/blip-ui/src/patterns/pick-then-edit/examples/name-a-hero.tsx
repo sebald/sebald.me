@@ -17,75 +17,69 @@ import { ScreenTitle } from '../../../components/text/text';
 import { Legend, Window } from '../../../components/window/window';
 import { useKeys } from '../../../hooks/use-keys';
 
-interface Slot {
+interface Hero {
   id: string;
   name: string;
-  time: string;
-  saved: string;
+  level: string;
+  role: string;
 }
 
-const SLOTS: Slot[] = [
-  { id: 'slot-1', name: 'Hollow Gate', time: '3:25', saved: 'Level 4 · today' },
-  {
-    id: 'slot-2',
-    name: 'The mill',
-    time: '2:01',
-    saved: 'Level 3 · yesterday',
-  },
+const HEROES: Hero[] = [
+  { id: 'hero-1', name: 'Rowan', level: 'Lv 4', role: 'Knight' },
+  { id: 'hero-2', name: 'Mira', level: 'Lv 3', role: 'Mender' },
 ];
 
 const noop = () => {};
 
-export interface NameASaveProps {
-  /** A save whose window is open at first, by id: the story of the second step */
+export interface NameAHeroProps {
+  /** A hero whose window is open at first, by id: the story of the second step */
   editing?: string;
   /** Where the menu's Back and Esc go: the screen before, as the game says */
   onLeave?: () => void;
 }
 
 /**
- * Pick, then edit: a menu window of saves, and a window about the one
+ * Pick, then edit: a menu window of heroes, and a window about the one
  * picked, hung from its row over the menu. The menu stays in sight, its cursor
- * held on the save, hollow; the stacked window has the keys. Save, Back
- * or Esc closes it, and the menu has the keys again on that save. Back in
+ * held on the hero; the stacked window has the keys. Save, Back
+ * or Esc closes it, and the menu has the keys again on that hero. Back in
  * the menu, and Esc there, leave the screen. Put it on a `Stage`
  */
-export function NameASave({
+export function NameAHero({
   editing: initial,
-  onLeave = noop,
-}: NameASaveProps) {
-  const [slots, setSlots] = useState(SLOTS);
-  // The save being named; its window is open while it is set
+  onLeave: leave = noop,
+}: NameAHeroProps) {
+  const [heroes, setHeroes] = useState(HEROES);
+  // The hero being renamed; its window is open while it is set
   const [editing, setEditing] = useState(initial);
-  const slot = slots.find(each => each.id === editing);
+  const hero = heroes.find(each => each.id === editing);
   const close = () => setEditing(undefined);
   // The menu's Back and Esc leave the screen. While the stacked window is
   // open it has Esc, not the screen
-  const leave = onLeave;
   useKeys({ Escape: leave });
 
   return (
     <Screen>
-      <ScreenTitle blurb="Pick a save to name it.">Saves</ScreenTitle>
+      <ScreenTitle blurb="Pick a hero to rename.">Party</ScreenTitle>
       <Window>
-        <Title>Slots</Title>
+        <Title>Heroes</Title>
         <Actions>
           <Picker initial={initial}>
-            {slots.map(each => (
+            {heroes.map(each => (
               <PickerItem
                 key={each.id}
                 id={each.id}
                 onSelect={() => setEditing(each.id)}
               >
                 {each.name}
-                <PickerItemValue>{each.time}</PickerItemValue>
-                <PickerItemDetail>{each.saved}</PickerItemDetail>
+                <PickerItemValue>{each.level}</PickerItemValue>
+                <PickerItemDetail>{each.role}</PickerItemDetail>
               </PickerItem>
             ))}
             <PickerItem
-              id="slot-3"
+              id="hero-3"
               disabled
-              note="Nothing saved here to name."
+              note="No hero in this seat to rename."
               onSelect={noop}
             >
               Empty
@@ -95,18 +89,18 @@ export function NameASave({
                 Back
               </PickerItem>
             </PickerGroup>
-            {slot && (
-              // Keyed by the save: another save picked is another window
-              <PickerWindow key={slot.id} item={slot.id} onClose={close}>
-                <Title>{slot.name}</Title>
+            {hero && (
+              // Keyed by the hero: another hero picked is another window
+              <PickerWindow key={hero.id} item={hero.id} onClose={close}>
+                <Title>{hero.name}</Title>
                 <Content>
                   <Form
                     onSubmit={data => {
-                      // A name left blank keeps the old one: a save always has one
-                      const name = String(data.get('name')).trim() || slot.name;
-                      setSlots(all =>
+                      // A name left blank keeps the old one: a hero always has one
+                      const name = String(data.get('name')).trim() || hero.name;
+                      setHeroes(all =>
                         all.map(each =>
-                          each.id === slot.id ? { ...each, name } : each,
+                          each.id === hero.id ? { ...each, name } : each,
                         ),
                       );
                       close();
@@ -115,7 +109,7 @@ export function NameASave({
                     <TextField
                       name="name"
                       maxLength={12}
-                      defaultValue={slot.name}
+                      defaultValue={hero.name}
                       autoComplete="off"
                     >
                       Name
@@ -143,10 +137,10 @@ export function NameASave({
         <Legend
           keys={[
             ['↑↓', 'choose'],
-            ['Enter', 'name it'],
+            ['Enter', 'rename'],
             ['Esc', 'back'],
           ]}
-          touch="Tap a save"
+          touch="Tap a hero"
         />
       </Window>
     </Screen>

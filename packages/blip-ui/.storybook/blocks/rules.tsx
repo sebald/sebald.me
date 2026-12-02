@@ -4,6 +4,7 @@ import {
   KINDS,
   type Rule as RuleData,
   flags,
+  isOpen,
   sortRules,
 } from '../../cli/rules.ts';
 import { sidecars } from './sidecars.ts';
@@ -45,13 +46,15 @@ const Group = ({ label, children }: { label: string; children: ReactNode }) => (
 );
 
 /**
- * All the rules of a page, by kind, then when not to use it. An open
- * question is shown too, marked `[open]`: here is where it is reviewed.
+ * All the settled rules of a page, by kind, then when not to use it. An open
+ * question is not a rule yet: it is listed apart, under "Open questions",
+ * marked `[open]`, where it is reviewed.
  */
 export const Rules = ({ for: page }: { for: string }) => {
   const sidecar = sidecars.find(sidecar => sidecar.page === page);
   if (!sidecar) throw new Error(`<Rules for="${page}" />: no sidecar for it`);
-  const rules = sortRules(sidecar.rules);
+  const rules = sortRules(sidecar.rules.filter(rule => !isOpen(rule)));
+  const open = sortRules(sidecar.rules.filter(isOpen));
   return (
     <div data-rules={page}>
       {KINDS.map(([kind, label]) => {
@@ -64,6 +67,13 @@ export const Rules = ({ for: page }: { for: string }) => {
           </Group>
         );
       })}
+      {open.length > 0 && (
+        <Group label="Open questions">
+          {open.map(rule => (
+            <RuleItem key={rule.id} rule={rule} />
+          ))}
+        </Group>
+      )}
       {sidecar.whenNot.length > 0 && (
         <Group label="When not">
           {sidecar.whenNot.map(entry => (

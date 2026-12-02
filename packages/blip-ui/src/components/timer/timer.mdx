@@ -9,7 +9,9 @@ import * as TimerStories from './timer.stories';
 
 A pixel stopwatch whose face is a wedge of the time left. Use it where a
 choice runs against the clock: a counter to pick before the silence ends.
-It is controlled; you own the clock and pass how much time is left.
+It is controlled; you own the clock and pass `duration`, the whole span, and
+`remaining`, how much is left, both in milliseconds. `paused` holds the blink
+and the ticks while the game is paused.
 
 <Canvas of={TimerStories.Default} />
 <Controls of={TimerStories.Default} />
@@ -44,7 +46,9 @@ The current phase is on the element as `data-phase`.
 
 The timer is controlled: it knows nothing of the game's pause or of how
 long the span is, so those are for the screen that owns the clock. It
-has no position of its own. A timer that keeps blinking and ticking through
+has no position of its own: place it from outside, in a corner that is not
+one of `Controls`' (they hold the top corners of the wide stage), or beside
+a window; `TIMER_SIZE` is its box in stage pixels. A timer that keeps blinking and ticking through
 a pause tells the player time is still running.
 
 <Rules for="timer" />
@@ -59,7 +63,8 @@ Under reduced motion it does not blink, but the ticks continue.
 
 ## Accessibility
 
-- `role="timer"` with an `aria-label` of the seconds left, or your own. It is
+- `role="timer"` with an `aria-label` of the seconds left, or your own that
+  names what it times (`aria-label="Time to answer: 8 seconds"`). It is
   not a live region, so it does not read out every change
 - The blink stops under `prefers-reduced-motion`, and the colour is not
   the only signal: the wedge's size carries the time

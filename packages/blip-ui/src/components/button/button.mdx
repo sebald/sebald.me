@@ -87,6 +87,10 @@ A menu's way back is its last `PickerItem` and a form window's is a
 secondary in its Actions, so the secondary beside the primary is for screens
 that have only buttons.
 
+One exception: a screen that applies each change as it is made (an options
+screen, with no Save) has leaving as the one action it is for, so Back is
+the main `Button` and Defaults the secondary.
+
 <Canvas of={ButtonStories.Pair} />
 
 ### Back
@@ -94,7 +98,8 @@ that have only buttons.
 Back is one thing in a game and two in the kit, by the window it is in.
 In a menu it is the list's last item, so the cursor reaches it like any
 other and it sounds like stepping back (`Picker`). In a form the rows are
-controls, so it is the quieter button beside the main one. Esc is Back in
+controls, so it is the quieter button beside the main one (except on a
+screen with no Save, above). Esc is Back in
 both, as B was on a pad: the screen gives Escape the handler Back has
 (`useKeys`), and a `Dialog` closes on it by itself. In a text field Esc
 first lets go of the field; the next one goes back.
@@ -112,7 +117,7 @@ thin to nothing. Switch the toolbar's scale to 1x to see it hold.
 
 A key is lit like the icons: a light row along its top and a shade row
 along its bottom, one pixel each, so the label sits in the middle.
-On the `key` look, pressed, the whole face goes a step darker with the shade along its top, and nothing moves. Swapping the two rows alone was too small a change for a click, which lasts about a tenth of a second: it read as a blink.
+On the `key` look, pressed, the whole face goes a step darker with the shade along its top, and nothing moves.
 
 ## Accessibility
 

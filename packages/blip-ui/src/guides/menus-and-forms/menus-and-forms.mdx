@@ -7,14 +7,17 @@ import * as GuideStories from './menus-and-forms.stories';
 
 # Menus and forms
 
-How a game's menus, settings and forms take input: every window is a menu
-or a form, each job has one control, and the keys work the same on every
+How a game's menus, settings and forms take input: every window is one of
+four shapes, each job has one control, and the keys work the same on every
 screen. Read it before building a title, an options, a shop or a naming
 screen; each control's own page has the details.
 
 <Canvas of={GuideStories.MenuAndForm} />
 
-## A window is a menu or a form
+## Four shapes of a window
+
+Every window is one of four shapes. Most are a menu or a form; a question
+and a readout are the other two.
 
 |                | A menu                                           | A form                                                                           |
 | -------------- | ------------------------------------------------ | -------------------------------------------------------------------------------- |
@@ -24,8 +27,16 @@ screen; each control's own page has the details.
 | A choice       | A `PickerSetting` row, stepped by Left and Right | A `Stepper` in a `Field`                                                         |
 | Back           | The last `PickerItem`, `variant="back"`          | A secondary `Button` beside the main one                                         |
 
-Never both in one window: a list next to fields gets its own window or its
-own step.
+| Shape      | Built from                                                                      | Legend |
+| ---------- | ------------------------------------------------------------------------------- | ------ |
+| A menu     | `Title`, at most one `Content` line of text above, one `Picker` in `Actions`    | Yes    |
+| A form     | `Title`, a `Form` in `Content` (fields, then its `Actions`)                     | Yes    |
+| A question | A `Dialog` or `Confirm`: `Title`, `Content`, `Actions` of Buttons or one Picker | Yes    |
+| A readout  | No input: a HUD card, a `Ledger`                                                | No     |
+
+Never a menu and a form in one window: a list next to fields gets its own
+window or its own step. A menu's `Title` names the list, always; a `Picker`'s
+own `label` is only for one with no window.
 
 - <Rule id="C-WINDOW-1" />
 - <Rule id="C-FORM-3" />
@@ -33,16 +44,16 @@ own step.
 
 ## Which control for which job
 
-| The player wants to                          | Use                                          | Where                   |
-| -------------------------------------------- | -------------------------------------------- | ----------------------- |
-| Do something or go somewhere                 | `PickerItem`                                 | a menu                  |
-| Change a setting on the spot                 | `PickerSetting`                              | a menu                  |
-| Choose one of several values, On and Off too | `Stepper` (`values={['Off', 'On']}`)         | a form                  |
-| Type a name or a line                        | `TextField`                                  | a form                  |
-| Set a value with a control of your own       | `Field` around it, with a `FieldLabel`       | a form                  |
-| Send or leave a form                         | `Button type="submit"`, a secondary `Button` | a form's `Actions`      |
-| Read a number (gold, HP 42/50)               | `Readout`; rows of numbers a `Ledger`        | anywhere, not a control |
-| Leave a screen                               | Back as above, and Esc                       | every screen            |
+| The player wants to                          | Use                                                                                        | Where                   |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------- |
+| Do something or go somewhere                 | `PickerItem`                                                                               | a menu                  |
+| Change a setting on the spot                 | `PickerSetting`                                                                            | a menu                  |
+| Choose one of several values, On and Off too | `Stepper` (`values={['Off', 'On']}`)                                                       | a form                  |
+| Type a name or a line                        | `TextField`                                                                                | a form                  |
+| Set a value with a control of your own       | `Field` around it, with a `FieldLabel`                                                     | a form                  |
+| Send or leave a form                         | `Button type="submit"`, a secondary `Button`                                               | a form's `Actions`      |
+| Read a number (gold, HP 42/50)               | `Readout`; rows of numbers a `Ledger`                                                      | anywhere, not a control |
+| Leave a screen                               | Back as above, and Esc; for touch also `Controls slot="leave"` (never an icon in a window) | every screen            |
 
 There is no switch: a setting that is on or off is a `Stepper` of
 `['Off', 'On']` in a form, a `PickerSetting` in a menu. The `Stepper` and
@@ -88,7 +99,9 @@ gives Esc its screen's back (`useKeys({ Escape: back })`).
   and D for Left and Right; a `Stepper` takes Home and End for its first and
   last value
 - **Name them.** Each window's `Legend` says its keys, as the keyboard has
-  them; there are no controller buttons yet
+  them; there are no controller buttons yet. Esc is the screen's back, so it
+  is named once per screen, in one window's `Legend` (the form's, beside a
+  menu), not in every window's
 
 - <Rule id="C-PICKER-5" />
 - <Rule id="C-BUTTON-2" />
@@ -102,7 +115,7 @@ values of one of its items, it is two steps, or two windows side by side
 
 - **A form window**: the values of one thing, saved together
 - **Pick, then edit**: a menu picks the item, a form window edits it
-- **A filtered list**: a search is its own form window, its result the menu
+- **A filtered list**: a search is a form window the list's Search row opens, its result the menu
 - **An options screen**: a form window of steppers
 
 ## Game guidelines to orient on

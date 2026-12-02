@@ -39,6 +39,7 @@ export function NewRun() {
           <Field>
             <FieldLabel>Seed</FieldLabel>
             <TextInput
+              name="seed"
               inputMode="numeric"
               autoComplete="off"
               maxLength={6}
@@ -50,11 +51,11 @@ export function NewRun() {
             </FieldDescription>
             {wrong && <FieldError>Digits only, such as 1987.</FieldError>}
           </Field>
-          {started && <Text>{started}</Text>}
           <Actions>
             <Button type="submit">Start</Button>
           </Actions>
         </Form>
+        {started && <Text>{started}</Text>}
       </Content>
       <Legend
         keys={[

@@ -167,27 +167,33 @@ export function OptionsMenu({ onLeave = noop }: OptionsMenuProps) {
       {(!tall || !editing) && (
         <Window>
           <Title>Options</Title>
-          {/* The kind open beside it keeps a hollow cursor while its
-              settings have the keys */}
-          <Picker ref={menu} initial={kind} opened={editing ? kind : undefined}>
-            {KINDS.map(each => (
-              <PickerItem
-                key={each.name}
-                id={each.name}
-                onSelect={() => {
-                  setKind(each.name);
-                  go('settings');
-                }}
-              >
-                {each.name}
-              </PickerItem>
-            ))}
-            <PickerGroup>
-              <PickerItem id="back" variant="back" onSelect={onLeave}>
-                Back
-              </PickerItem>
-            </PickerGroup>
-          </Picker>
+          <Actions>
+            {/* The kind open beside it keeps a hollow cursor while its
+                settings have the keys */}
+            <Picker
+              ref={menu}
+              initial={kind}
+              opened={editing ? kind : undefined}
+            >
+              {KINDS.map(each => (
+                <PickerItem
+                  key={each.name}
+                  id={each.name}
+                  onSelect={() => {
+                    setKind(each.name);
+                    go('settings');
+                  }}
+                >
+                  {each.name}
+                </PickerItem>
+              ))}
+              <PickerGroup>
+                <PickerItem id="back" variant="back" onSelect={onLeave}>
+                  Back
+                </PickerItem>
+              </PickerGroup>
+            </Picker>
+          </Actions>
           <Legend
             keys={[
               ['↑↓', 'choose'],

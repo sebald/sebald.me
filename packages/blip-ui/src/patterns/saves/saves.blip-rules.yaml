@@ -25,11 +25,11 @@ rules:
     text: Say in words that the game saved, each time it saves.
     markers: [review]
     source: https://www.nngroup.com/articles/ten-usability-heuristics/
-  # Open: the source only says text entry must work with a controller; whether a
-  # save is named at all is Blip's own call.
+  # The source only says text entry must work with a controller; that a save is
+  # never named is Blip's own call (decided: a save is its slot and its time).
   - id: P-SAVES-107
-    text: Don't ask for a name to save.
-    markers: [open]
+    text: Don't ask for a name to save; a save is its slot and its time.
+    markers: [review]
     source: https://partner.steamgames.com/doc/steamdeck/compat
   - id: P-SAVES-108
     text: Show in each slot when it was saved.
@@ -52,7 +52,7 @@ rules:
     markers: [review]
     source: https://www.nngroup.com/articles/ten-usability-heuristics/
 when-not:
-  - text: Naming or editing a save, or what to do with one, is a window stacked from its slot.
+  - text: What to do with a save (copy it, delete it) is a window stacked from its slot; a save is never named.
     use: pick-then-edit
   - text: Deleting a save asks first.
     use: confirm

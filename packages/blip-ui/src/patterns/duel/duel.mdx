@@ -1,5 +1,6 @@
 import { Canvas, Meta } from '@storybook/addon-docs/blocks';
 
+import { Rule, Rules } from '../../../.storybook/blocks';
 import * as TogetherStories from '../../compositions/together.stories';
 
 <Meta title="Patterns/Duel" />
@@ -19,23 +20,30 @@ player reads is on the one screen.
 
 ## Parts
 
-| Part                 | What it does here                                                                |
-| -------------------- | -------------------------------------------------------------------------------- |
-| `SpeechBubble`       | What the other side just said, tail down to them, in a corner at the top         |
-| `Timer`              | The clock for the answer, in the opposite top corner                             |
-| `Window` and `Line`  | The exchange: the line being answered is `past`, the reply is live               |
-| `Tabs`               | Two panels beside the exchange, the pools and the log                            |
-| `Ledger` and `Meter` | The pools: a label and a meter per side, the other side in `variant="secondary"` |
+| Part                 | What it does here                                                                                                      |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `Screen`             | The frame: the bubble and the clock in a row at the top, the exchange and the tabs below                               |
+| `SpeechBubble`       | What the other side just said, tail down to them, at the top left                                                      |
+| `Timer`              | The clock for the answer, at the top right                                                                             |
+| `Window` and `Line`  | The exchange: the line being answered is `past`, the reply is live                                                     |
+| `Tabs`               | Two panels beside the exchange: the pools, and the log, which holds every line said, the other side's and the player's |
+| `Ledger` and `Meter` | The pools: a label and a meter per side, the other side in `variant="secondary"`                                       |
 
 ## Layout
 
-Everything is placed on the stage in stage pixels. The exchange and the tabs
-sit side by side on the wide stage (3 to 2) and stack on the tall one, where
-the bottom edge also clears the bar of controls (`--bui-bar`), which the
-`Stage` sets. Put the screen on a `Stage` with its `Controls`.
+A `Screen` places it. The bubble and the clock are one row at the top, which
+starts after the wide stage's corner buttons (`--bui-controls-end`, 0 upright,
+where the controls are the bar the `Screen` already clears). The exchange and
+the tabs sit side by side on the wide stage (3 to 2) and stack on the tall
+one. The exchange is a readout, no input:
 
-The example positions itself absolutely, so its parent must be the `Stage`.
+<Rule id="C-WINDOW-12" />A `Timer` has no position of its own: the
+[Controls](?path=/docs/components-controls--docs) page has the corners.
+
+- <Rule id="P-DUEL-4" />
 
 ## Example
 
 <Canvas of={TogetherStories.Duel} />
+
+<Rules for="duel" />

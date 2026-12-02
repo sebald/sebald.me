@@ -9,7 +9,9 @@ import * as SpeechBubbleStories from './speech-bubble.stories';
 
 A comic speech bubble: paper with ink letters and a tail that points to
 whoever is speaking. Use it for a line a character says on the stage, over
-a scene. Text the screen itself says (menus, results) belongs in a Window.
+a scene. Text the screen itself says (menus, results) belongs in a Window,
+and so does a conversation that is a log of `Line`s with no scene to speak
+over.
 
 <Canvas of={SpeechBubbleStories.Default} />
 <Controls of={SpeechBubbleStories.Default} />
@@ -26,7 +28,9 @@ a scene. Text the screen itself says (menus, results) belongs in a Window.
 
 `side` puts the tail on the `top` (pointing up to a speaker above) or the
 `bottom`. `align` measures `offset`, in stage pixels, from the `end` (right)
-or `start` (left) edge to the tail's centre.
+or `start` (left) edge of the bubble to the tail's centre, so a tail under a
+speaker's centre has `offset` the distance from the bubble's edge to that
+centre. The bubble is as wide as what holds it (`className` sets a width).
 
 <Canvas of={SpeechBubbleStories.Overview} />
 

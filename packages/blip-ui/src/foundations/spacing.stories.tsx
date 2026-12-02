@@ -11,7 +11,7 @@ type Story = StoryObj<typeof meta>;
 
 const GROUPS: { name: string; roles: SpacingRole[] }[] = [
   { name: 'Gap', roles: ['joined', 'related', 'regular', 'section'] },
-  { name: 'Inset', roles: ['control', 'control-x', 'window', 'edge'] },
+  { name: 'Inset', roles: ['control', 'field', 'control-x', 'window', 'edge'] },
   {
     name: 'Cursor',
     roles: ['cursor', 'cursor-clear', 'cursor-apart', 'cursor-column'],

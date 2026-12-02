@@ -4,10 +4,10 @@ rules:
     text: Build a game's options with tabs by default (Tabs with `keys="shoulders"`, one TabPanel, a Form with the kinds' settings in FormPages), or, where the kinds outgrow a row of tabs or the game's screens are menus beside windows, a `split` Screen of a Picker of kinds and a window with that Form; never a Picker of PickerSettings on a screen of its own, and never Left and Right for the tabs, which are the steppers'.
     markers: [review]
   - id: P-OPTIONS-2
-    text: Apply each change as it is made (a controlled Stepper's `onValueChange`); no Save or OK button. Back and Defaults go after the FormPages, in the same place for every kind, Back the main Button and Esc the same.
+    text: Apply each change as it is made (a controlled Stepper's `onValueChange`); no Save or OK button. Back and Defaults go after the FormPages, in the same place for every kind, Back the main Button (C-BUTTON-1) and, under tabs, Esc the same; with a menu of kinds, Esc goes from the settings to the menu first.
     markers: [review]
   - id: P-OPTIONS-3
-    text: Put at most three settings in a kind, what fits the smallest wide stage; a fourth goes in a kind, never in a scroll, a second window or smaller text.
+    text: Put at most three settings in a kind, what fits the smallest wide stage; a fourth goes in another kind, never in a scroll, a second window or smaller text.
     markers: [review]
   - id: P-OPTIONS-4
     text: Make a volume or a brightness a Stepper with `range` and its values low to high; a choice goes round.

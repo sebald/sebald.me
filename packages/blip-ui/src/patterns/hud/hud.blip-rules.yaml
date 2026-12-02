@@ -22,12 +22,12 @@ rules:
     text: Say a fallen member's state in words on their card.
     markers: [review]
     source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/103
-  # Open: XAG 112 asks for repeated components to keep their order across screens;
-  # that a fallen card keeps its place (so the party's size stays readable) is
-  # Blip's own call.
+  # XAG 112 asks for repeated components to keep their order across screens; that a
+  # fallen card keeps its place (so the party's size stays readable) is Blip's call
+  # on top of it, taken on the page.
   - id: P-HUD-105
     text: Keep a fallen member's card in its place.
-    markers: [open]
+    markers: [review]
     source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/112
   - id: P-HUD-106
     text: Mark whose turn it is with a shape or a word as well as a colour.
@@ -37,17 +37,17 @@ rules:
     text: Name every status icon in text the player can read.
     markers: [review]
     source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/103
-  # Open: the article prefers a bar over text for a glance and says nothing on
-  # pairing it with a number. The fight-hud ticket asks for the numbers.
+  # The article prefers a bar over text for a glance and says nothing on pairing it
+  # with a number; the fight-hud ticket asks for the numbers, and the page does both.
   - id: P-HUD-109
     text: Write a party member's hit points as current out of max beside the bar.
-    markers: [open]
+    markers: [review]
     source: https://gamedeveloper.com/design/perceiving-without-looking-designing-huds-for-peripheral-vision
-  # Open: Blip's own call, from the fight-hud ticket (the player isn't told an
-  # enemy's HP). The article only says a bar is easier to read than text.
+  # Blip's own call, from the fight-hud ticket (the player isn't told an enemy's HP);
+  # the article only says a bar is easier to read than text.
   - id: P-HUD-110
     text: Show how hurt an enemy is as a bar or in words, never as a number.
-    markers: [open]
+    markers: [review]
     source: https://gamedeveloper.com/design/perceiving-without-looking-designing-huds-for-peripheral-vision
   # WCAG 1.1.1 Non-text Content (A)
   - id: A-HUD-201

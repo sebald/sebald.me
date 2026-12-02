@@ -191,12 +191,17 @@ export const cursorRoom = (
             what = label;
           }
         };
+        // A cursor in a dialog is measured against the dialog alone: what
+        // lies under it is covered and can't be pointed at
+        const layer =
+          cursor.closest('[role="dialog"], [role="alertdialog"]') ?? root;
         for (const other of cursors)
-          if (other !== cursor) consider(target(other), `"${name(other)}"`);
+          if (other !== cursor && layer.contains(other))
+            consider(target(other), `"${name(other)}"`);
         const control =
           cursor.closest('button, [role="option"], li') ??
           cursor.parentElement!;
-        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const walker = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT);
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
           if (!node.textContent?.trim() || control.contains(node)) continue;
           const el = node.parentElement;
@@ -213,7 +218,7 @@ export const cursorRoom = (
           for (const r of range.getClientRects())
             consider(r, `"${node.textContent.trim().slice(0, 20)}"`);
         }
-        for (const el of root.querySelectorAll(
+        for (const el of layer.querySelectorAll(
           'input, textarea, select, svg, img, canvas',
         )) {
           if (control.contains(el) || el.closest('[data-slot="cursor"]'))

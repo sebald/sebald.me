@@ -6,7 +6,7 @@ import { type Page, expect, test } from '@playwright/test';
  * against the `Form` example: no key code of the example's own, the form
  * moves its rows. No screenshots, so it runs on any system
  */
-const story = '/iframe.html?id=components-form--saving-a-game&viewMode=story';
+const story = '/iframe.html?id=components-form--naming-a-hero&viewMode=story';
 
 /** What has the focus: a field's name, or a button's words */
 const focused = (page: Page) =>
@@ -46,11 +46,11 @@ test.describe('a form window', () => {
       await page.keyboard.press('ArrowDown');
       seen.push(await focused(page));
     }
-    expect(seen).toEqual(['name', 'note', 'Save', 'name']);
+    expect(seen).toEqual(['name', 'motto', 'Save', 'name']);
     await page.keyboard.press('ArrowUp');
     expect(await focused(page)).toBe('Save');
     await page.keyboard.press('ArrowUp');
-    expect(await focused(page)).toBe('note');
+    expect(await focused(page)).toBe('motto');
   });
 
   test('in a field Left and Right move the caret, Up and Down leave the row', async ({
@@ -66,7 +66,7 @@ test.describe('a form window', () => {
       ),
     ).toBe(3);
     await page.keyboard.press('ArrowDown');
-    expect(await focused(page)).toBe('note');
+    expect(await focused(page)).toBe('motto');
   });
 
   test('Esc lets go of a field and the next Down goes back to it', async ({
@@ -74,11 +74,11 @@ test.describe('a form window', () => {
   }) => {
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('ArrowDown');
-    expect(await focused(page)).toBe('note');
+    expect(await focused(page)).toBe('motto');
     await page.keyboard.press('Escape');
     expect(await focused(page)).toBe('nothing');
     await page.keyboard.press('ArrowDown');
-    expect(await focused(page)).toBe('note');
+    expect(await focused(page)).toBe('motto');
   });
 
   test('a row of buttons moves with Left and Right, round at the ends', async ({
@@ -110,15 +110,15 @@ test.describe('a form window', () => {
     await page.keyboard.press('ArrowDown');
     await page.keyboard.type('Cave');
     await page.keyboard.press('Enter');
-    await expect(page.getByText('Saved as Cave.')).toBeVisible();
+    await expect(page.getByText('Hero Cave saved.')).toBeVisible();
     expect(await sends()).toBe(1);
     await page.keyboard.press('ArrowUp');
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('Enter');
-    await expect(page.getByText('Saved as Cave.')).toBeHidden();
+    await expect(page.getByText('Hero Cave saved.')).toBeHidden();
     await page.keyboard.press('ArrowLeft');
     await page.keyboard.press('Enter');
-    await expect(page.getByText('Saved as Cave.')).toBeVisible();
+    await expect(page.getByText('Hero Cave saved.')).toBeVisible();
     expect(await sends()).toBe(2);
   });
 
@@ -130,7 +130,7 @@ test.describe('a form window', () => {
       await page.keyboard.press('Tab');
       seen.push(await focused(page));
     }
-    expect(seen).toEqual(['name', 'note', 'Save', 'Back']);
+    expect(seen).toEqual(['name', 'motto', 'Save', 'Back']);
     await page.keyboard.press('Shift+Tab');
     expect(await focused(page)).toBe('Save');
   });

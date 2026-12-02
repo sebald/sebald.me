@@ -7,7 +7,7 @@ import * as ScreenStories from './screen.stories';
 
 # Screen
 
-The frame of a full screen: a menu, a shop, a list of saves, a title card, two windows side by side.
+The frame of a full screen: a menu, a list, a title card, two windows side by side.
 It fills the stage, keeps clear of the bar of controls on the tall stage,
 and places what is in it as a column with the stage's spacing, so a screen
 has no `position`, `inset` or `--bui-bar` of its own.
@@ -33,15 +33,18 @@ has no `position`, `inset` or `--bui-bar` of its own.
    column's first row, 8 stage pixels from the top as it always was, and
    the rows under it follow whatever its height (a blurb, the tall stage's
    larger letters)
+   A row of your own at the top starts after the wide stage's corner
+   buttons with `--bui-controls-end` (0 upright); see the duel
 4. **The column**, what else is in it, one under the other, 4 `--bui-px`
-   apart; in the default variant a `Window` takes the full width
+   apart; in the default variant a `Window` is as wide as what is in it on
+   the wide stage and as wide as the stage on the tall one
 
 <Canvas of={ScreenStories.Overview} />
 
 ## Usage
 
 - **Do** make a screen's top-level box a `Screen`, the first child of the
-  `Stage`, and put the rest in it.
+  `Stage`, and put the rest in it. Where `Controls` and a `Dialog` sit is on the Stage page.
 - **Do** leave out the padding, the gap and the top clearance for the title:
   the frame has them. A one-off placement is a `className` on the part, not
   on the frame.
@@ -58,22 +61,26 @@ has no `position`, `inset` or `--bui-bar` of its own.
 
 ## Variants
 
-`default` is a column from the top down, its windows and tabs as wide as
-what is in them and centred on the stage, under its title if it has one.
-Upright, they are as wide as the stage. `centered` puts one group in the
+`default` is a column from the top down, its windows and tab panels (the
+pages of `Tabs`) as wide as what is in them and centred on the stage, under
+its title if it has one. Upright, they are as wide as the stage. `centered` puts one group in the
 middle of the stage and its text in the middle of the group, with 8
 `--bui-px` around it. It is the same frame, so a screen clears the bar either
 way. `Stage.Center` stays as it is, for a group that is not a screen's frame;
 a screen starts with `Screen`.
 
-<Canvas of={ScreenStories.Shop} />
+<Canvas of={ScreenStories.Menu} />
 <Canvas of={ScreenStories.TitleCard} />
 
 `split` holds two windows: side by side on the wide stage, each as wide
 and as tall as what is in it (at most the room under the title), `section`
 apart, and one above the other on the tall stage, as wide as the stage and
-`regular` apart as the column's rows are. A shop's wares and the bag, two saves
-to compare, a list and what its row shows. Each window is its own: its
+`regular` apart as the column's rows are. Use it when the second window shows
+something other than the first's kind of list: a list and what its row
+shows, a menu of kinds and its form, two different lists such as a party
+and its quests. Two views of one kind of list (buying and selling, saving
+and loading, the kinds of options) are the tabs of one window, not a
+`split` ([Tabs](?path=/docs/components-tabs--docs)). Each window is its own: its
 title names it, its legend says its keys, and its list takes the keys when
 the player last pointed at or tapped it (`Picker`, several on one layer).
 Each list scrolls in its own room. Write the two windows in the order they
@@ -83,17 +90,16 @@ the `default` column, and more than two is no `split`.
 
 ```tsx
 <Screen variant="split">
-  <ScreenTitle>Shop</ScreenTitle>
-  <Window>…Buy…</Window>
-  <Window>…Sell…</Window>
+  <ScreenTitle>Camp</ScreenTitle>
+  <Window>…Party…</Window>
+  <Window>…Quests…</Window>
 </Screen>
 ```
 
-<Canvas of={ScreenStories.BuyAndSell} />
+<Canvas of={ScreenStories.TwoLists} />
 
-The docs' 1x shot leaves this story out: two menus on a whole stage have no
-room for their words that small, and a game never shows a stage under
-2.25x (`MIN_SCALE`), where both fit.
+A game never shows a stage under 2.25x (`MIN_SCALE`), so this story has no
+1x picture: two menus have no room for their words that small.
 
 ## A form beside a menu
 
@@ -109,11 +115,9 @@ Given more rows than fit, the window's list takes the room that is left
 and scrolls: the screen's title, the window's title, what it says and its
 legend stay. The arrows keep the cursor's row in view, jumping to it, as
 list navigation doesn't move; a finger drags the list, and the rail
-beside it shows where it is. The smallest wide stage a game shows is
-2.25x (`MIN_SCALE`; below it the game asks for a bigger window), where
-this shop shows eleven of its twelve rows, and nine upright on a phone.
-The docs' 1x shot is smaller than any game's, so it has room for two and
-a half.
+beside it shows where it is. On the smallest wide stage a game shows
+(2.25x) this list shows eleven of its twelve rows, and nine upright on a
+phone.
 
 <Canvas of={ScreenStories.LongList} />
 

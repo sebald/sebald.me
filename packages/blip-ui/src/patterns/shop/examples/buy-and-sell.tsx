@@ -194,10 +194,10 @@ export function BuyAndSell({
                   {tab === 'Buy'
                     ? STOCK.map(item => {
                         // Out of reach for now: refused in words, its price red
-                        const short = item.price! - gold;
+                        const short = item.soldOut ? 0 : item.price! - gold;
                         const reason =
                           short > 0
-                            ? 'Not enough gold.'
+                            ? `Not enough gold: ${short}g short.`
                             : full
                               ? 'Your pack is full: sell something first.'
                               : undefined;
@@ -209,7 +209,7 @@ export function BuyAndSell({
                             disabled={item.soldOut}
                             refusal={item.soldOut ? undefined : reason}
                             note={
-                              short > 0 && !item.soldOut
+                              short > 0
                                 ? `${item.note} ${short}g short.`
                                 : item.note
                             }

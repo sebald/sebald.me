@@ -40,7 +40,9 @@ it, in a row or a column, as it places any text.
   in a table of rows; a readout stands alone and has behaviour of its own,
   the announcement and the meter role. One number is a `Readout`, several
   to read across are a `Ledger`.
-- **Do** keep the label short, one word.
+- **Do** keep the label short, one word. A label may carry a hidden prefix for
+  a screen reader (a visually hidden `Enemy` before `HP`), written in the label.
+- **Do** put `silent` on a number that changes more than once a second.
 - **Do** give a pool its `max` rather than writing `42/50` into the label.
 - **Don't** put a `Heading` or a bare `span` around a number.
 - **Don't** add an `aria-live` of your own; the readout uses the stage's.

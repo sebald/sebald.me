@@ -8,8 +8,8 @@ import * as PartsStories from './parts.stories';
 # Parts
 
 `Title`, `Content` and `Actions`: the parts that recur in the kit's
-containers, written the same in each. A `Window`, a tab's panel and a
-`Dialog` place them; a container that has to wire them (a dialog's title
+containers, written the same in each. A `Window`, a `Dialog` and a tab's
+panel place them; a container that has to wire them (a dialog's title
 names it) tells them how.
 
 <Canvas of={PartsStories.Default} />
@@ -17,27 +17,34 @@ names it) tells them how.
 
 ```tsx
 <Dialog open={open} onOpenChange={setOpen}>
-  <Title>Leave the duel?</Title>
+  <Title>Skip the intro?</Title>
   <Content>
-    <Text>The round so far is lost.</Text>
+    <Text>You can watch it again from the menu.</Text>
   </Content>
   <Actions>
     <Button variant="secondary">Stay</Button>
-    <Button>Leave</Button>
+    <Button>Skip</Button>
   </Actions>
+  <Legend keys={[['Esc', 'stay']]} touch="Tap a button" />
 </Dialog>
 ```
 
+A question that can't be undone is a [Confirm](?path=/docs/components-confirm--docs),
+never these parts with a main "Leave".
+
 ## Anatomy
 
-1. **Title**, what names the container: a heading, or in a dialog the
-   dialog's name
-2. **Content**, what it says: a line or two, a list. In a dialog it
-   describes it
+1. **Title**, what names the container: in a window, a dialog or a tab's
+   panel its name (an `h2`), outside one a heading
+2. **Content**, what it says: a line or two, or a list of `Text`, `Readout`
+   rows, a `Ledger` or a `Form`, never a `Picker`. In a dialog it describes
+   it
 3. **Actions**, what can be done: a `Picker` across the width, or buttons
-   side by side, 12 stage pixels apart and 8 in from the left, the room a
-   focused button's cursor takes (centred in a dialog, where the space
-   either side holds it)
+   side by side, 12 stage pixels apart (`cursor-apart`) and 8 in from the
+   left (`cursor-column`), the room a focused button's cursor takes
+   (centred in a dialog, where the space either side holds it). In a form
+   it sits inside the `Form`, under the fields. A `Button` among a
+   window's choices is a word with a cursor, not a key (see `Button`). Icon buttons are in none of the three: they live only in `Controls`
 
 Each marks itself (`data-slot="title"`, `"content"`, `"actions"`) and
 places nothing. A window's body puts room under a title and above the
@@ -74,8 +81,16 @@ right after the longest label: a `Readout`'s number, a text field's line, a
 where the list's rows end, which are as wide as the longest. Neither
 stretches across the window, so a value sits by its name.
 
+### Writing a container
+
 A new container provides `PartsContext` (what the parts can't know) and
-places the parts by their slot.
+places the parts by their slot. The value, `PartsValue`, says what the parts
+need: `title` and `content` (the element type that draws them there; an
+`h2` and a `div` when not given) and `choices` (its buttons are among its
+choices). A part's own props are `PartProps`. `NamedByTitle` and
+`TitleIdContext`, which make the one id a `Title` wears and a `Picker`
+points at, are internal to the kit: the kit's containers use them, a new one
+is added to the kit with them.
 
 <Rules for="parts" />
 
@@ -83,7 +98,7 @@ places the parts by their slot.
 
 - In a `Dialog`, the title is its accessible name (`aria-labelledby`)
   and the content its description (`aria-describedby`)
-- In a `Window` or a `Dialog`, the title is also the name of a `Picker`
-  in it, unless the picker has a `label`
+- In a `Window`, a `Dialog` or a tab's panel, the title is also the name of a
+  `Picker` in it, unless the picker has a `label`
 - Elsewhere the title is an `h2`, so the
   screen's outline stays right

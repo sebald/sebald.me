@@ -3,10 +3,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Stage, onAStage } from '../../../.storybook/stage';
 import { ScreenTitle, Text } from '../text/text';
 import { Window } from '../window/window';
-import { BuyAndSell as BuyAndSellExample } from './examples/buy-and-sell';
 import { LongList as LongListExample } from './examples/long-list';
-import { Shop as ShopExample } from './examples/shop';
+import { Menu as MenuExample } from './examples/menu';
 import { TitleCard as TitleCardExample } from './examples/title-card';
+import { TwoLists as TwoListsExample } from './examples/two-lists';
 import { Screen } from './screen';
 
 const meta = {
@@ -87,10 +87,10 @@ export const Overview: Story = {
 };
 
 /** A menu screen: the title first, a window with the choices, the legend last */
-export const Shop: Story = {
+export const Menu: Story = {
   decorators: onAStage,
   parameters: { controls: { disable: true } },
-  render: () => <ShopExample />,
+  render: () => <MenuExample />,
 };
 
 /** More rows than room: the window's list scrolls, its title and legend stay */
@@ -101,15 +101,15 @@ export const LongList: Story = {
 };
 
 /** Two windows, side by side on the wide stage and one above the other upright */
-export const BuyAndSell: Story = {
-  name: 'Buy and sell',
+export const TwoLists: Story = {
+  name: 'Two lists',
   // Two menus across a whole stage have no room for their words at 1x,
   // which a game never shows (under `MIN_SCALE`, 2.25, the stage asks for
   // a bigger window): `screen-split`'s spec checks it at 2.25 instead
   tags: ['no-vrt-1x'],
   decorators: onAStage,
   parameters: { controls: { disable: true } },
-  render: () => <BuyAndSellExample />,
+  render: () => <TwoListsExample />,
 };
 
 /** A title card: one group in the middle of the stage */

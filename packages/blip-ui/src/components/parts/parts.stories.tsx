@@ -10,7 +10,7 @@ import { Actions, Content, Title } from './parts';
 const meta = {
   title: 'Components/Parts',
   component: Title,
-  args: { children: 'Leave the duel?' },
+  args: { children: 'Skip the intro?' },
   argTypes: { children: { control: 'text' } },
   decorators: [
     Story => (
@@ -29,7 +29,7 @@ export const Default: Story = {
   render: args => <InAWindow {...args} />,
 };
 
-/** The same parts in a window, a tab's panel, and on their own */
+/** The same parts in a window (the only one with Actions), a tab's panel, and on their own */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -40,7 +40,7 @@ export const Overview: Story = {
           <Text>Room under the title, the actions under what it says.</Text>
         </Content>
         <Actions>
-          <Button size="small">Go</Button>
+          <Button>Go</Button>
         </Actions>
         <Legend keys={[['Enter', 'go']]} touch="Tap Go" />
       </Window>

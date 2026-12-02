@@ -31,7 +31,10 @@ What makes a window a menu or a form, and the keys: [Menus and forms](?path=/doc
 
 ## Usage
 
-Text over a scene is only readable on a ground, so a window holds all of it.
+Text over a scene is only readable on a ground, so a window holds all of
+it. Three kinds of text sit bare on the stage: a `ScreenTitle` or a
+centred title card, a one-line status `Text` under a window, and a
+`Readout` row the `Screen` places (gold, time).
 It is as wide as its longest row (its legend too); held upright, a `Screen`
 or a `Dialog` widens it to the stage, for a thumb. A setting's value does not
 follow the window's edge: it sits right after the label column, on that
@@ -39,18 +42,36 @@ stage too (`Setting`). A menu, a form or a list belongs in a `Screen` or a `Dial
 size the window; a panel the game positions by hand has only the game's own
 layout to size it. A window fits its screen by itself: in a `Screen` it is
 never taller than the stage, its list gives up the room and scrolls and the
-rest keeps its size (`Screen`, a list longer than the stage). The padding is what keeps
+rest keeps its size (a list longer than the stage, see [Screen](?path=/docs/components-screen--docs)). The padding is what keeps
 a stepped corner from cutting what is inside, and a window is the frame
 around one thing, so a second one in it has nothing to frame.
 
-### A menu or a form
+### The four shapes of a window
 
-A window holds one kind of thing the player does, so its keys mean one
-thing, and its title says what that is. A list beside fields gets a
-window or a step of its own; a `Picker` inside a `Form` is refused while
-building.
+A window holds one kind of thing, so its keys mean one thing, and its
+title says what that is. Every window is one of four shapes:
+
+1. **A menu**: a `Title` naming the list, at most one `Content` line of
+   text above, one `Picker` in `Actions`, a `Legend`.
+2. **A form**: a `Title`, a `Form` (its `Actions` inside it), a `Legend`.
+3. **A question**: a `Dialog` or `Confirm`: a `Title`, a `Content`,
+   `Actions` of Buttons or one Picker, a `Legend`.
+4. **A readout**: no input, so no `Legend` (a HUD card, a `Ledger`).
+
+A list beside fields gets a window or a step of its own; a `Picker` inside
+a `Form` is refused while building. The title names the list, always: a
+`Picker`'s `label` is for one with no window (`Picker`, Usage).
 
 <Canvas of={WindowStories.AMenu} />
+
+### What goes in a window
+
+Text, readouts, a `Ledger`, a `Picker` or a `Form`, a `Legend`. Never a
+`Screen`, a `Dialog`, a second window, or an icon: an `IconButton` or
+`IconToggle` lives only in [Controls](?path=/docs/components-controls--docs).
+A window's Back is the `Button` and `Picker` pages' business. A tab's panel is drawn
+as a window and holds the same; it may hold a menu or a form, one of them
+per panel.
 
 ### A window, tabs or form pages
 
@@ -66,8 +87,9 @@ when, with examples: [Form pages](?path=/docs/components-form-pages--docs#window
 `Legend` shows what works right now: the keys while the player uses keys,
 one line for touch after a tap. It places nothing itself; its parent does
 (`data-slot="legend"`). Last in a window it sits along the bottom edge,
-right aligned. On the stage itself it sits in the bottom right corner, and
-held upright it centres over the bar of controls.
+right aligned. Esc is named once per screen, in one window's Legend
+(`blip docs menus-and-forms`). On the stage itself it sits in the bottom
+right corner, and held upright it centres over the bar of controls.
 
 <Canvas of={WindowStories.WithLegend} />
 <Canvas of={WindowStories.OnTheStage} />

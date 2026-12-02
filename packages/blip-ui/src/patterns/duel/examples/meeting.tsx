@@ -1,36 +1,33 @@
 import { Ledger, LedgerRow } from '../../../components/ledger/ledger';
 import { Line } from '../../../components/line/line';
 import { Meter } from '../../../components/meter/meter';
+import { Screen } from '../../../components/screen/screen';
 import { SpeechBubble } from '../../../components/speech-bubble/speech-bubble';
 import { Tab, TabList, TabPanel, Tabs } from '../../../components/tabs/tabs';
 import { Timer } from '../../../components/timer/timer';
 import { Window } from '../../../components/window/window';
 
 /**
- * A duel: who says what in a window, the other side's bubble, the
- * pools as a ledger of meters, the clock, and the tabs of a log. Put it
- * on a `Stage`; on the tall one the bottom clears the bar of controls
+ * A duel: the exchange in a window, the other side's bubble, the clock,
+ * the pools and a log under tabs, in a `Screen`. Put it on a `Stage`
  */
 export function Meeting() {
   return (
-    <>
-      <SpeechBubble
-        side="bottom"
-        align="start"
-        className="absolute top-[calc(var(--px)*12)] left-[calc(var(--px)*16)] w-[calc(var(--px)*120)] tall:top-[calc(var(--px)*16)]"
-      >
-        Can we circle back on that after lunch?
-      </SpeechBubble>
-      {/* A frozen moment: `paused`, fixed time and meter values. Drive them from the duel's state */}
-      <Timer
-        duration={10000}
-        remaining={4000}
-        paused
-        className="absolute top-[calc(var(--px)*14)] right-[calc(var(--px)*16)] tall:top-[calc(var(--px)*18)]"
-      />
-      <div className="absolute inset-x-[calc(var(--px)*16)] bottom-[calc(var(--px)*12)] grid grid-cols-[3fr_2fr] gap-[calc(var(--px)*6)] tall:bottom-[calc(var(--bui-bar)+var(--px)*12)] tall:grid-cols-1">
+    <Screen>
+      <div className="-mx-edge flex items-start justify-between gap-section px-[max(var(--bui-controls-end),--theme(--spacing-edge))]">
+        <SpeechBubble
+          side="bottom"
+          align="start"
+          className="max-w-[calc(var(--bui-px)*120)]"
+        >
+          Can we circle back on that after lunch?
+        </SpeechBubble>
+        {/* A frozen moment: `paused`, fixed time and meter values. Drive them from the duel's state */}
+        <Timer duration={10000} remaining={4000} paused />
+      </div>
+      <div className="mt-auto grid grid-cols-[3fr_2fr] gap-section tall:grid-cols-1">
         <Window>
-          <div className="grid gap-[calc(var(--px)*3)]">
+          <div className="grid gap-related">
             <Line variant="secondary" past>
               We need this by Monday.
             </Line>
@@ -57,9 +54,11 @@ export function Meeting() {
               </LedgerRow>
             </Ledger>
           </TabPanel>
-          <TabPanel value="log">Nothing yet.</TabPanel>
+          <TabPanel value="log">
+            Nothing said yet: every line lands here.
+          </TabPanel>
         </Tabs>
       </div>
-    </>
+    </Screen>
   );
 }

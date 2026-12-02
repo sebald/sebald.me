@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import { Pixels, usePixels } from '../../providers/pixels';
 import { Confirm } from './confirm';
+import { EraseSave as EraseSaveExample } from './examples/erase-save';
 
 const noop = () => {};
 
@@ -60,5 +61,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Over a stage: dimmed, the safe option first and selected, Escape cancels */
+/** Over a stage: dimmed, the safe option first, with the cursor on it, Escape cancels */
 export const Default: Story = {};
+
+/** The button that asks: Erase save opens the question, Cancel or Escape closes it */
+export const EraseSave: Story = {
+  tags: ['no-vrt'],
+  parameters: { controls: { disable: true } },
+  render: () => <EraseSaveExample onErase={noop} />,
+};

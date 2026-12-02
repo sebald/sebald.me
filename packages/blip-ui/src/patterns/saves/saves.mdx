@@ -29,8 +29,9 @@ Nothing saved yet:
 
 - A handful of slots (three to six) the player saves into and loads from,
   by name of place and progress, not by number alone.
-- Not for naming a save or editing it (a name, a note): that is a window
-  stacked from the slot, [pick then edit](?path=/docs/patterns-pick-then-edit--docs).
+- Not for choosing what to do with a save (copy it, delete it): that is a
+  window stacked from the slot, [pick then edit](?path=/docs/patterns-pick-then-edit--docs).
+  A save is never named: its slot and its time name it.
 - Not for a game that saves on its own and keeps one: a `Continue` row on
   the title (`blip docs picker`), and an autosave's confirmation in words
   (see Saying it saved).
@@ -42,7 +43,7 @@ Nothing saved yet:
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `Screen`, `ScreenTitle` | The screen and its title; its blurb says what a save would write down now (`Now: The old well, Rowan, level 4`)        |
 | `Tabs`, `Tab`           | Save and Load, switched by Left and Right (`keys="arrows"`); one `TabPanel` for both, the slots stay in place          |
-| `Title`                 | What the tab does: `Save to a slot`, `Load a slot`                                                                     |
+| `Title`                 | The list's name, `Slots`; the selected tab says whether it saves or loads                                              |
 | `Picker`                | The slots, then Back; keyed by the tab so the cursor starts on the first slot of each                                  |
 | `PickerItem`            | A slot: `Slot 1: Hollow Gate`; Empty for a free one, `disabled` with a note when loading                               |
 | `PickerItemValue`       | The play time at the row's end, `3:25:00`, in a `<time>`                                                               |

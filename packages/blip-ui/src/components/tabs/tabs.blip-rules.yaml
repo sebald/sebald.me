@@ -20,6 +20,9 @@ rules:
   - id: C-TABS-4
     text: Use Tabs only for pages that can be visited in any order, never for the steps of a flow.
     markers: [review]
+  - id: C-TABS-5
+    text: Use tabs for two views of the same kind of list, one TabPanel per page or one holding a list that follows the tab (C-SCREEN-6 says when a split fits).
+    markers: [review]
   - id: A-TABS-1
     text: Name the TabList with aria-label.
     severity: warning

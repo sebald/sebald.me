@@ -1,7 +1,7 @@
 page: button
 rules:
   - id: C-BUTTON-1
-    text: Make a form window's Back a secondary Button in its Actions, beside the main one; never a PickerItem in a form.
+    text: Make a form window's Back a secondary Button in its Actions, beside the main one; never a PickerItem in a form. The exception is a screen that applies each change as it is made (options, no Save), where Back is the main Button and Defaults the secondary.
     severity: warning
     check: form-back-button
     fix: |

@@ -52,10 +52,17 @@ Narrowed by the search, which the title and the Search field say:
 | `PickerWindow`                | The search step, hung from the Search row: a `Form` with a `TextField`, Search and Back                                  |
 | `Legend`                      | In each window, its keys; the menu's names Left and Right for the tabs                                                   |
 
+What a row does on Enter is the game's (a ware bought, an item used, an entry
+opened); the example buys, and a ware out of reach is refused as in the
+[shop](?path=/docs/patterns-shop--docs).
+
 - <Rule id="C-PICKER-7" />
 - <Rule id="C-PICKER-8" />
 - <Rule id="C-PICKER-9" />
 - <Rule id="C-PICKER-10" />
+- <Rule id="C-PICKER-11" />
+- <Rule id="C-PICKER-19" />
+- <Rule id="C-PICKER-13" />
 - <Rule id="C-PICKER-4" />
 - <Rule id="C-PICKER-3" />
 - <Rule id="C-WINDOW-3" />
@@ -65,7 +72,7 @@ Narrowed by the search, which the title and the Search field say:
 
 No layout of its own. The `Screen` places the tabs and their window and
 gives them the stage's height, whatever the list holds; a list taller
-than that scrolls inside it, the rail beside it, Search and the columns'
+than that scrolls inside it, the scroll bar beside it, Search and the columns'
 names staying at its top and Back at its bottom. The position goes under
 the list and counts the rows only: on Search or Back it says how many
 there are (`– of 10`), which is what the player looks for after a search.
@@ -80,7 +87,7 @@ starts on the first ware.
 Narrowed, nothing moves under the cursor, as in a game's shop or
 inventory, whose panel keeps its size while what is in it changes: the
 window keeps its height, Search and Back their place, the values their
-columns (the rail keeps its room when the list fits). The room the list
+columns (the scroll bar keeps its room when the list fits). The room the list
 no longer needs stays empty above Back. The list keeps the cursor on a
 row that is there, with no code of the screen's own: a ware that goes
 leaves it on the first ware there is, on Search it stays. A search that

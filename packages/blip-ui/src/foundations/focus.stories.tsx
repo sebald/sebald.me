@@ -2,12 +2,12 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Button } from '../components/button/button';
 import { Form } from '../components/form/form';
-import { IconButton } from '../components/icon-button/icon-button';
 import { Actions, Content } from '../components/parts/parts';
 import { Picker, PickerItem } from '../components/picker/picker';
 import { Tab, TabList, TabPanel, Tabs } from '../components/tabs/tabs';
 import { TextField } from '../components/text-field/text-field';
 import { Text } from '../components/text/text';
+import { Legend } from '../components/window/window';
 
 const noop = () => {};
 
@@ -46,22 +46,15 @@ export const Overview: Story = {
                 <Button variant="destructive">Destructive</Button>
               </Actions>
             </Form>
-            <Actions>
-              <IconButton
-                icon="back"
-                label="Back"
-                aria-label="Back"
-                slot="leave"
-              />
-            </Actions>
           </Content>
+          <Legend keys={[['Tab', 'next']]} touch="Tap a field" />
         </TabPanel>
         <TabPanel value="menu">
           <Content>
             <Text>Tab to a row, or use the arrows: the cursor marks it.</Text>
           </Content>
           <Actions>
-            <Picker label="Menu">
+            <Picker>
               <PickerItem id="start" onSelect={noop}>
                 Start
               </PickerItem>
@@ -70,6 +63,13 @@ export const Overview: Story = {
               </PickerItem>
             </Picker>
           </Actions>
+          <Legend
+            keys={[
+              ['↑↓', 'move'],
+              ['Enter', 'choose'],
+            ]}
+            touch="Tap a row"
+          />
         </TabPanel>
       </Tabs>
     </div>

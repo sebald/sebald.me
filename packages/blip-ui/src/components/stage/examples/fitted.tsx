@@ -1,14 +1,19 @@
 import { usePixels } from '../../../providers/pixels';
 import { Button } from '../../button/button';
+import { Screen } from '../../screen/screen';
 import { Heading, Text } from '../../text/text';
+import { Window } from '../../window/window';
 import { Stage, type StageProps } from '../stage';
 
+/** What the stage tells its pieces, in a window as any text on the stage */
 const Readout = () => {
   const { scale, tall, rows, crop, crisp, backing } = usePixels();
   return (
-    <Text className="absolute bottom-3 left-3">
-      {`${scale}x, ${rows} rows, ${tall ? 'tall' : 'wide'}, crop ${crop}, backing ${backing}${crisp ? ', crisp' : ''}`}
-    </Text>
+    <Window>
+      <Text>
+        {`${scale}x, ${rows} rows, ${tall ? 'tall' : 'wide'}, crop ${crop}, backing ${backing}${crisp ? ', crisp' : ''}`}
+      </Text>
+    </Window>
   );
 };
 
@@ -29,11 +34,11 @@ export function Fitted(props: Partial<StageProps>) {
       }
       {...props}
     >
-      <Stage.Center>
+      <Screen variant="centered">
         <Heading>Pushback</Heading>
         <Button>Start</Button>
         <Readout />
-      </Stage.Center>
+      </Screen>
     </Stage>
   );
 }
