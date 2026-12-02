@@ -1,0 +1,130 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import { Rules } from '../../../.storybook/blocks';
+import * as PortraitStories from './portrait.stories';
+
+<Meta of={PortraitStories} />
+
+# Portrait
+
+A framed face on the stage's pixel grid, for a conversation or the party.
+It takes the game's art as a child and adds a frame, an optional side
+mark and an optional state: the character is `speaking` or `fallen`. It is
+built on Base UI's Avatar, so initials show while a picture loads or when
+there is none.
+
+<Canvas of={PortraitStories.Default} />
+<Controls of={PortraitStories.Default} />
+
+```tsx
+<Portrait aria-label="Mira" state="speaking">
+  <svg viewBox="0 0 8 8">…</svg>
+</Portrait>
+```
+
+## Anatomy
+
+1. **Art**, the child: an `img`, an `svg`, a canvas, or `PortraitImage`.
+   Blip ships none; the game passes its own. It fills the frame with hard edges
+2. **Frame**, a one pixel line with a pixel of ink inside it, drawn over the
+   art's edge so a picture never covers it
+3. **Fallback**, `PortraitFallback`: the initials in the stage's font, shown
+   while a `PortraitImage` loads or when it fails or there is none
+4. **Mark**, a small square on the art's corner in the side's colour, only
+   when the portrait has a `variant`
+5. **State**, a change of the frame or the art itself: see below
+
+The frame sits on the grid in `--px`: its lines and the art's size are whole
+stage pixels at every scale.
+
+## Sizes
+
+| Size     | Art     | Frame including its ink |
+| -------- | ------- | ----------------------- |
+| `small`  | 16 × 16 | 20 × 20                 |
+| `medium` | 24 × 24 | 28 × 28                 |
+| `large`  | 40 × 40 | 44 × 44                 |
+
+`medium` is the default. The fallback's initials grow with the size.
+
+## State
+
+| State      | The frame and the art                                   | Said to a screen reader |
+| ---------- | ------------------------------------------------------- | ----------------------- |
+| (none)     | A dim line                                              | The name                |
+| `speaking` | A line twice as thick and bright (a second line inside) | `Mira, speaking`        |
+| `fallen`   | A checkerboard of ink over the art, a pixel to a square | `Mira, fallen`          |
+
+A state is never colour alone (WCAG 1.4.1, Xbox
+[103](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/103)):
+a thicker line appears where there was none, or a texture over the art. The
+state is one string, not two booleans: a character who has fallen is not
+speaking. It does not move, so there is nothing for reduced motion to stop.
+
+## Side
+
+`variant` marks whose face it is, as a `Line`'s mark does: `primary` is the
+side the screen is about, the player's, a gold square; `secondary` the other
+side, an ember one. The mark is a small square on the art's corner, never
+a frame or a large area, so the yellow stays "look here". Leave it off beside a
+`Line`: the line's own mark already says whose it is.
+
+<Canvas of={PortraitStories.Overview} />
+
+## Where a portrait goes
+
+A portrait is art, a face, not an icon, so it is not bound by the rule that
+keeps icons out of windows (`IconButton` and `IconToggle` live only in
+[Controls](?path=/docs/components-controls--docs)). It still has places and
+non-places, so the screen stays readable and the cursor has room.
+
+It goes:
+
+- **Beside a `Line`**, among its children: it stands at the start of the words,
+  which run on beside and under it. The `Line` places it by its
+  `data-slot`; neither has a prop for the other. The `Line` goes in a
+  `Window`'s `Content`, which is then a readout window (no input, no `Legend`)
+- **In a `SpeechBubble`**, the same way, for a speaker the bubble's tail does
+  not point to
+- **Beside readouts in a readout window**, a party member's HP next to their face
+
+<Canvas of={PortraitStories.SpeakerLine} />
+<Canvas of={PortraitStories.SpeakerBubble} />
+<Canvas of={PortraitStories.PartyCard} />
+
+It never goes:
+
+- In a `Picker` row, `Actions`, a `Legend`, a `Title` or `Controls`: those
+  are for the cursor, and a face there reads as a button
+- As something to press. It takes no focus and has no handlers; a character to
+  choose is a `PickerItem` with the name, and the face beside the list
+
+On the stage itself the game places a portrait over its scene as it places any
+art; the kit's rule on what sits bare on the stage is about text.
+
+## Usage
+
+- **Do** name the speaker in words the first time they speak in a scene
+  (`Mira: …`). A portrait is never the only sign of who speaks: a player who
+  cannot see it, or tell two faces apart, would not know
+- **Do** give a portrait that means something an `aria-label` with the
+  character's name. Without one it is decorative and hidden
+- **Do** put a `PortraitFallback` after a `PortraitImage`, with the initials
+- **Don't** darken, grey or tint the art yourself to show a state; `state`
+  does it so every portrait shows it the same way
+- **Don't** use a portrait for a thing: an item or a place is art of its own, not a face
+
+<Rules for="portrait" />
+
+<Canvas of={PortraitStories.WithFallback} />
+
+## Accessibility
+
+- With an `aria-label`, `role="img"` named by it, with the state added after a
+  comma (`Mira, speaking`). The art inside is hidden from assistive technology
+  (an image's children are presentational), and a `PortraitImage` has an empty `alt`
+- Without one, `aria-hidden`: a decorative face. The name and any state must
+  then be in text beside it
+- The frame, the thicker line and the checkerboard are for the eye; every state
+  reaches a screen reader through the name
+- No focus: a portrait is not a control, and the cursor never goes to it

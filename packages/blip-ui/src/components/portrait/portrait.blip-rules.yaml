@@ -1,0 +1,39 @@
+page: portrait
+rules:
+  - id: C-PORTRAIT-1
+    text: Pass the art as the Portrait's child (an img, an svg, a canvas, or PortraitImage with a PortraitFallback), never through a prop.
+    markers: [review]
+  - id: C-PORTRAIT-2
+    text: Place a Portrait only at the start of a Line or a SpeechBubble's words, or beside readouts in a readout window; never in a Picker row, Actions, Controls, a Legend or a Title, and never as something to press.
+    markers: [review]
+  - id: C-PORTRAIT-3
+    text: Give a Portrait a variant only where no Line beside it already carries the side's mark (a party screen's primary marks the player's side).
+    markers: [review]
+  - id: C-PORTRAIT-4
+    text: Show speaking and fallen with the state prop; draw no filter, opacity or colour of your own over the art.
+    markers: [review]
+  - id: C-PORTRAIT-5
+    text: Put a PortraitFallback with the initials after a PortraitImage, so the frame is never empty while the picture loads.
+    markers: [review]
+  - id: A-PORTRAIT-1
+    text: Give a Portrait that means something an aria-label with the character's name; leave it off a decorative one, which is then hidden.
+    markers: [review]
+  - id: A-PORTRAIT-2
+    text: Say a state (speaking, fallen) in text wherever the portrait has no aria-label; the frame and the checkerboard are for the eye.
+    markers: [review]
+    source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/103
+  - id: T-PORTRAIT-1
+    text: Keep the fallback to the character's initials, two letters at most.
+    markers: [review]
+  # The candidate rule P-DIALOGUE-101, kept here: a sidecar's scope is its page's name
+  - id: T-PORTRAIT-101
+    text: Name the speaker in words the first time they speak in a scene, so a portrait is never the only sign of who speaks.
+    markers: [review]
+    source: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html
+when-not:
+  - text: A mark that tells two sides apart in a conversation, with no face, is the mark on a Line.
+    use: line
+  - text: A glyph that stands for an action or a state is an icon, which lives only in Controls.
+    use: icon-button
+  - text: Something the player presses is a Button, or a row in a Picker.
+    use: button

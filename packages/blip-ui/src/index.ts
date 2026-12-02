@@ -119,6 +119,14 @@ export {
   type StampProps,
   stampSize,
 } from './components/stamp/stamp';
+export {
+  Portrait,
+  PortraitFallback,
+  type PortraitFallbackProps,
+  PortraitImage,
+  type PortraitImageProps,
+  type PortraitProps,
+} from './components/portrait/portrait';
 export { Button, type ButtonProps } from './components/button/button';
 export {
   Ledger,

@@ -17,7 +17,11 @@ export interface LineProps extends HTMLAttributes<HTMLParagraphElement> {
   past?: boolean;
 }
 
-/** One line of a conversation, with its speaker's mark in front of it */
+/**
+ * One line of a conversation, with its speaker's mark in front of it. A
+ * `Portrait` among its children stands at the start of the words, which
+ * run on beside it
+ */
 export const Line = ({
   variant,
   past = false,
@@ -27,6 +31,6 @@ export const Line = ({
 }: LineProps) => (
   <p data-slot="line" className={line.line({ past, className })} {...props}>
     <span className={line.mark({ variant })} aria-hidden />
-    <span>{children}</span>
+    <span className={line.text()}>{children}</span>
   </p>
 );
