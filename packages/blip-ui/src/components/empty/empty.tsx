@@ -29,7 +29,7 @@ export interface EmptyProps {
  * or two rows (the way on, Back). Plain markup with no keys of its own: the
  * action is a `Picker` and takes the focus as any row does. It is a group
  * named by its window's `Title` and described by its lines, so a screen
- * reader says why when the player reaches the list. Put it in `Actions`
+ * reader can say why with the list's name (set once mounted). Put it in `Actions`
  * under a `Title`, where the `Picker` would be, and keep the window's
  * `Legend`.
  */
@@ -38,38 +38,43 @@ export const Empty = ({ children, className }: EmptyProps) => {
   const root = useRef<HTMLDivElement>(null);
   const prefix = useId();
 
+  const warned = useRef(false);
+
   useLayoutEffect(() => {
     const box = root.current;
     if (!box) return;
+    // Its lines, at any depth but not a Picker's own
     const lines = [
-      ...box.querySelectorAll<HTMLElement>(':scope > [data-slot=text]'),
-    ];
-    // Described by its lines: its window's title is the name, the words say why
+      ...box.querySelectorAll<HTMLElement>('[data-slot=text]'),
+    ].filter(line => !line.closest('[data-slot=picker]'));
     lines.forEach((line, at) => {
       if (!line.id) line.id = `${prefix}-${at}`;
     });
-    if (lines.length)
-      box.setAttribute(
-        'aria-describedby',
-        lines.map(line => line.id).join(' '),
-      );
-    else box.removeAttribute('aria-describedby');
-    if (!building()) return;
-    if (!lines.length)
+    const ids = lines.map(line => line.id).join(' ');
+    if (ids && box.getAttribute('aria-describedby') !== ids)
+      box.setAttribute('aria-describedby', ids);
+    if (!ids) box.removeAttribute('aria-describedby');
+    if (!building() || warned.current) return;
+    if (!lines.length) {
+      warned.current = true;
       console.error(
         'Blip UI: an Empty with no line. Say why the list is empty in a Text, its first child.',
       );
+    }
     for (const picker of box.querySelectorAll('[data-slot=picker]'))
-      if (!picker.querySelector('[data-slot=picker-item]'))
+      if (!picker.querySelector('[data-slot=picker-item]')) {
+        warned.current = true;
         console.error(
           'Blip UI: an Empty with a Picker that has no rows. Give it the action and Back as rows, or leave the Picker out.',
         );
+      }
   });
 
   return (
     <div
       ref={root}
-      role="group"
+      // A group only where a title names it (in a `Content` there is none)
+      role={titleId ? 'group' : undefined}
       aria-labelledby={titleId}
       data-slot="empty"
       className={styles.root({ className })}

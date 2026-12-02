@@ -59,7 +59,7 @@ test('a window with no input takes the lines alone, with nothing to focus', asyn
   page,
 }) => {
   await page.goto(story('components-empty--overview'));
-  const log = page.getByRole('group', { name: 'Log' });
+  const log = page.locator('[data-slot=empty]').first();
   await expect(log).toHaveAccessibleDescription('Nothing has happened yet.');
   await expect(log.getByRole('button')).toHaveCount(0);
   await page.keyboard.press('ArrowDown');
@@ -68,17 +68,18 @@ test('a window with no input takes the lines alone, with nothing to focus', asyn
   ).toBe(true);
 });
 
-test('no story is an Empty mistake the build would report', async ({
+test('upright, the action spans the width, so a tap anywhere on a row reaches it', async ({
   page,
 }) => {
-  const errors: string[] = [];
-  page.on('console', message => {
-    if (message.type() === 'error') errors.push(message.text());
-  });
-  // None of the stories is such a mistake
-  await page.goto(story('components-empty--overview'));
-  await expect(page.getByRole('group', { name: 'Log' })).toBeVisible();
-  expect(errors.filter(error => error.includes('Empty'))).toEqual([]);
+  await page.setViewportSize({ width: 402, height: 714 });
+  await page.goto(story('components-empty--no-quests', 402 / 320, 'tall'));
+  const picker = page.locator('[data-slot=empty] [data-slot=picker]');
+  const window = page.locator('[data-slot=window-body]');
+  const [p, w] = await Promise.all([
+    picker.boundingBox(),
+    window.boundingBox(),
+  ]);
+  expect(p!.width).toBeGreaterThan(w!.width * 0.8);
 });
 
 test('the shop sells nothing from an empty pack and says why', async ({

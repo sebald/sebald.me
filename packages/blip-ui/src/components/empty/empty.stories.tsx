@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { Actions, Title } from '../parts/parts';
+import { Actions, Content, Title } from '../parts/parts';
 import { Picker, PickerGroup, PickerItem } from '../picker/picker';
 import { Text } from '../text/text';
 import { Legend, Window } from '../window/window';
@@ -57,20 +57,20 @@ export const Overview: Story = {
     <div className="flex flex-wrap items-start gap-section">
       <Window>
         <Title>Log</Title>
-        <Actions>
+        <Content>
           <Empty>
             <Text>Nothing has happened yet.</Text>
           </Empty>
-        </Actions>
+        </Content>
       </Window>
       <Window>
         <Title>Party</Title>
-        <Actions>
+        <Content>
           <Empty>
             <Text>No one has joined you.</Text>
             <Text size="small">Meet people on the road to ask them along.</Text>
           </Empty>
-        </Actions>
+        </Content>
       </Window>
       <Window>
         <Title>Your pack</Title>
