@@ -13,6 +13,7 @@ const Groups = () => (
       pressed={false}
       icon="fullscreen"
       pressedIcon="exitFullscreen"
+      aria-label="Fullscreen"
       onPressedChange={() => {}}
     />
     <IconToggle
