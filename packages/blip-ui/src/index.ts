@@ -127,6 +127,7 @@ export {
   type LedgerRowProps,
 } from './components/ledger/ledger';
 export { Meter, type MeterProps } from './components/meter/meter';
+export { Empty, type EmptyProps } from './components/empty/empty';
 export {
   Notification,
   type NotificationProps,

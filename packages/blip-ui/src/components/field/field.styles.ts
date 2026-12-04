@@ -25,11 +25,8 @@ export const field = {
       '*:data-[slot=field-error]:mt-related',
       '*:data-[slot=field-count]:[grid-area:count]',
       '*:data-[slot=field-count]:mt-related',
-      // A stepper's row is a setting's, as on a phone's settings screen:
-      // the name and the value on one line, the value at its end, its
-      // words under the whole row. In a container with a label column
-      // (`Content`, wide) the container's areas apply instead: the label
-      // in that column, the words in the control's, as a text field's
+      // A stepper's row is a setting's: name and value on one line, its
+      // words under the row; in a label column the container's areas apply
       "has-[>[data-slot=stepper]]:[grid-template-areas:'label_control'_'description_description'_'error_error']",
       'has-[>[data-slot=stepper]]:*:data-[slot=field-label]:mb-0',
       // A stepper's words sit right under its row, a line's leading

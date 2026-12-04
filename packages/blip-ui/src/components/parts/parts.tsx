@@ -40,6 +40,12 @@ export const PartsContext = createContext<PartsValue | null>(null);
 export const TitleIdContext = createContext<string | undefined>(undefined);
 
 /**
+ * The ids of the lines that say why a list is empty (`Empty`), for the
+ * list in it to be described by; `undefined` elsewhere
+ */
+export const DescribedByContext = createContext<string | undefined>(undefined);
+
+/**
  * Lets the `Title` in it name what is in it: a container whose title is
  * its name wraps its parts in it (a window, a dialog), so a menu in it is
  * called what the title says, with no second name to keep in step

@@ -35,7 +35,7 @@ import { building } from '../../utils/dev';
 import { useMergedRef } from '../../utils/refs';
 import { FOCUSABLE } from '../../utils/stops';
 import { cn } from '../../utils/styles';
-import { TitleIdContext } from '../parts/parts';
+import { DescribedByContext, TitleIdContext } from '../parts/parts';
 import { Setting } from '../setting/setting';
 import { Text } from '../text/text';
 import { Window } from '../window/window';
@@ -349,6 +349,7 @@ export const Picker = ({
   const overflow = overflows(scroll);
   const touch = useInputKind() === 'touch';
   const titleId = use(TitleIdContext);
+  const described = use(DescribedByContext);
   const hasColumns = Boolean(columns?.length);
 
   /** The items' ids in the order the list shows them */
@@ -559,6 +560,8 @@ export const Picker = ({
         }
         aria-label={label}
         aria-labelledby={label === undefined ? titleId : undefined}
+        // In an `Empty`: why the list is empty
+        aria-describedby={described}
       >
         {hasColumns && (
           // For the eye: each value says its column's name itself, and
@@ -878,6 +881,7 @@ const Row = ({
             disabled,
             // An accent item's call holds its parts, so it places them; in
             // columns it spans them, as the label does
+            setting: Boolean(onStep) && !columns,
             className:
               variant !== 'accent'
                 ? placed
@@ -1180,16 +1184,19 @@ export const PickerSetting = ({
   first,
   last,
   ...props
-}: PickerSettingProps) => (
-  <Row {...props} onSelect={onSelect} onStep={onStep}>
-    <span className={styles.setting()}>
-      {children}
-      <Setting values={values} first={first} last={last}>
-        {value}
-      </Setting>
-    </span>
-  </Row>
-);
+}: PickerSettingProps) => {
+  const { columns } = usePicker();
+  return (
+    <Row {...props} onSelect={onSelect} onStep={onStep}>
+      <span className={styles.setting({ columned: Boolean(columns) })}>
+        <span className="min-w-0">{children}</span>
+        <Setting values={values} first={first} last={last}>
+          {value}
+        </Setting>
+      </span>
+    </Row>
+  );
+};
 
 export interface PickerItemPartProps {
   children: ReactNode;

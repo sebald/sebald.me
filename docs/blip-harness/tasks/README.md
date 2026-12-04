@@ -57,6 +57,7 @@ Follow-up: [`text-size`](text-size.md), one size for a line that says less (`Tex
 Follow-up: [`layout-stage-edge`](layout-stage-edge.md), the layout check sees a part the stage cuts off (found in `patterns`).
 Follow-up: [`docs-review-patterns`](docs-review-patterns.md), the patterns' half of the docs review's fixes (the components' half is its own pull request).
 Follow-up: [`docs-review-components`](docs-review-components.md), the docs review's fixes for the components, foundations and guides (the patterns' are in `docs-review-patterns`).
+Follow-up: [`setting-label-column`](setting-label-column.md), a setting's value right after the label column on both stages (owner's D9: settings were too wide, labels too far from their controls).
 
 ## Common components
 
@@ -64,14 +65,14 @@ Components almost every design system has and Blip lacks, drafted so the kit is 
 one and an agent has more to choose from. Also **proposals**; none of the six eval tasks needs them,
 so a new baseline is taken on the tarball that ships them:
 
-| Task                              | What it adds                                       | Step                                 |
-| --------------------------------- | -------------------------------------------------- | ------------------------------------ |
-| [`text-field`](text-field.md)     | A one-line text input (naming a hero or a save)    | D+                                   |
-| [`switch`](switch.md)             | On and off; first decides `Setting` variant or not | D+                                   |
-| [`portrait`](portrait.md)         | A framed face for dialogue and the party           | D+                                   |
-| [`divider`](divider.md)           | A rule between groups (cut by the user)            | D+                                   |
-| [`notification`](notification.md) | A message that comes and goes                      | D+                                   |
-| [`empty-state`](empty-state.md)   | What a window shows instead of an empty list       | after L: gap drafts fire on it first |
+| Task                              | What it adds                                       | Step                    |
+| --------------------------------- | -------------------------------------------------- | ----------------------- |
+| [`text-field`](text-field.md)     | A one-line text input (naming a hero or a save)    | D+                      |
+| [`switch`](switch.md)             | On and off; first decides `Setting` variant or not | D+                      |
+| [`portrait`](portrait.md)         | A framed face for dialogue and the party           | D+                      |
+| [`divider`](divider.md)           | A rule between groups (cut by the user)            | D+                      |
+| [`notification`](notification.md) | A message that comes and goes                      | D+                      |
+| [`empty-state`](empty-state.md)   | What a window shows instead of an empty list       | doing: built as `Empty` |
 
 Left out: a tooltip (Blip is touch-first), a spinner (a pixel game rarely waits on a network), a
 layout primitive (folded into [`screen-layout`](screen-layout.md)).
@@ -81,7 +82,7 @@ layout primitive (folded into [`screen-layout`](screen-layout.md)).
 Every catalog gap that at least one task touches is above or here. These stay open so gap drafts
 have something to fire on, or because a pattern or what exists is enough:
 
-- **Empty list** (2 tasks): drafted as [`empty-state`](empty-state.md), held until after the sweep. A pattern, not a component, for now. 11 of 12 runs wrote a line of `Text` or `Heading`; nobody built anything
+- **Empty list** (2 tasks): built as the component `Empty` ([`empty-state`](empty-state.md)); 11 of 12 runs wrote a line of `Text` or `Heading`
 - **Notification / Result of a transaction** (2): built as [`notification`](notification.md) (`Notification`, `NotificationProvider`, `useNotify`), by the owner's call, ahead of the sweep. It is the shop's and the camp's result on screen, said once to a screen reader; a gap draft no longer fires on it
 - **Bar, Enemy condition** (1): `Meter` in four cells fit in 6 of 6 runs; the missing piece is the HP-to-words mapping
 - **Party member card, Fallen member** (1): a `hud` pattern over `Window`, `Ledger`, `Meter` (the `patterns` task), not a component
@@ -140,6 +141,7 @@ parallel, a row starts when the rows it needs are merged.
 | [`mood-board`](mood-board.md)                         | Every control on one sheet, captioned, in the visual tests: the kit kept one look                                |
 | [`look-here`](look-here.md)                           | Yellow says "look here" alone; a paper primary button, a text secondary                                          |
 | [`window-edge`](window-edge.md)                       | One left edge and one right edge in a window: ledger, readouts, steppers, menu settings                          |
+| [`setting-label-column`](setting-label-column.md)     | A setting's value right after the label column, on a wide and a tall stage                                       |
 | [`tab-light`](tab-light.md)                           | The open tab continues the window's light instead of a flat fill                                                 |
 | [`stepper-cursor`](stepper-cursor.md)                 | A stepper shows its field's cursor, its arrows white; the arrows a gap from the value                            |
 | [`field-ground`](field-ground.md)                     | A text field is a line to write on, no ground, a pixel taller                                                    |

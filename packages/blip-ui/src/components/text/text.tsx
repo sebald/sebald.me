@@ -74,6 +74,8 @@ export const ScreenTitle = ({
 };
 
 export interface TextProps extends BaseProps {
+  /** For something to point at (`aria-describedby`), as `Empty` does for its lines */
+  id?: string;
   /**
    * What the line is for: `hint`, a quieter paragraph (a prompt over the
    * options, a blurb, a hint); `call`, the call to act right now, inline,
@@ -94,6 +96,7 @@ export interface TextProps extends BaseProps {
 
 /** A line of text by what it is for: a hint, or the call to act */
 export const Text = ({
+  id,
   variant = 'hint',
   size = 'default',
   className,
@@ -103,6 +106,7 @@ export const Text = ({
   const Tag = variant === 'call' ? 'span' : 'p';
   return (
     <Tag
+      id={id}
       data-slot="text"
       className={styles.text({ variant, size, className })}
       style={style}

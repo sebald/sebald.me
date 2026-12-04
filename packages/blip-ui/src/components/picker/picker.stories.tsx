@@ -5,6 +5,7 @@ import { InAWindow as InAWindowExample } from './examples/in-a-window';
 import { QuestLog as QuestLogExample } from './examples/quest-log';
 import { SaveSlots as SaveSlotsExample } from './examples/save-slots';
 import { ScrollingList as ScrollingListExample } from './examples/scrolling-list';
+import { SettingsMenu as SettingsMenuExample } from './examples/settings-menu';
 import { ShopColumns as ShopColumnsExample } from './examples/shop-columns';
 import { ShopWares as ShopWaresExample } from './examples/shop-wares';
 import { TwoMenus as TwoMenusExample } from './examples/two-menus';
@@ -116,6 +117,18 @@ export const InAWindow: Story = {
   tags: ['no-vrt-1x'],
   decorators: onAStage,
   render: () => <InAWindowExample />,
+};
+
+/**
+ * Settings among other rows: one label column, each value right after
+ * it, an item with a value and Back keeping the whole row
+ */
+export const SettingsAndItems: Story = {
+  name: 'Settings and items',
+  parameters: { controls: { disable: true } },
+  tags: ['no-vrt-1x'],
+  decorators: onAStage,
+  render: () => <SettingsMenuExample />,
 };
 
 /**

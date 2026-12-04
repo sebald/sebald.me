@@ -142,6 +142,9 @@ rules:
   - id: C-PICKER-14
     text: Keep an item that is not available in the list, disabled or refused, never hidden.
     markers: [review]
+  - id: C-PICKER-26
+    text: Show an Empty in a Picker's place when the list has no rows, never a Picker with nothing in it or a window with no rows.
+    markers: [review]
 when-not:
   - text: Values the player fills in or sets on one screen, saved together, are fields in a Form, not a Picker.
     use: form

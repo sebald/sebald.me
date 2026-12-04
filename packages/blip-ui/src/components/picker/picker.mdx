@@ -88,6 +88,8 @@ at its ends, which `first` and `last` say by dimming the arrow there.
 
 <Canvas of={PickerStories.InAWindow} />
 
+<Canvas of={PickerStories.SettingsAndItems} />
+
 A list that is taller than its room scrolls, keeps the cursor in view and
 shows the rail. In a window in a `Screen` the room is what the stage has
 left (see [Screen](?path=/docs/components-screen--docs), a list longer than the
@@ -221,7 +223,10 @@ to narrow by a filter or a search is the pattern
 [Filtered list](?path=/docs/patterns-filtered-list--docs). One value a row
 needs no columns: it sits at the row's end, and the window's title names the
 list (`Wares`). A figure about the whole list, such as the gold the player
-has, is a `Readout`, not part of the title.
+has, is a `Readout`, not part of the title. A `PickerSetting` is not such a
+value: a list offers its settings a label column (not one in columns, where
+the value stays at the row's end), and the rows around them keep the whole
+width.
 
 ### Menus side by side
 
@@ -248,6 +253,10 @@ bumps and the note says why in red, where the eye already is, until the
 cursor moves. No window to close, no extra press, as shops in games refuse a
 sale. The red is a glance down the list; the words are the note's, on the
 cursor's row, and a screen reader hears the price as `45g short`.
+
+A list with no rows is not a `Picker` with nothing in it: the cursor would be
+on nothing. Show an [`Empty`](?path=/docs/components-empty--docs) in its place,
+a line saying why and a `Picker` of the way on and Back.
 
 A disabled item stays in the list with its note: nothing in a menu is
 hidden, so the player learns what exists and what unlocks it. A dialog is a
