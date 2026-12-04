@@ -1,8 +1,8 @@
 ---
-status: doing # todo | doing | done
+status: done # todo | doing | done
 step: D+ # built now, by the owner's decision, not held for the sweep
 depends: [rule-format, manifest-props, examples-and-patterns]
-pr:
+pr: 296
 ---
 
 # `empty-state`: Say why a list is empty and what fills it
