@@ -1,5 +1,5 @@
 ---
-status: doing # todo | doing | done
+status: done # todo | doing | done
 step: D+ # common component, built with the other two held back ones, by the owner's call
 depends: [rule-format, manifest-props, examples-and-patterns]
 pr: 297
