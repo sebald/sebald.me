@@ -46,7 +46,7 @@ export const NothingToSell: Story = {
   render: () => <BuyAndSellExample show="Sell" pack={{}} />,
 };
 
-/** Just after a buy: the toast on the stage's bottom edge, off the window and the cursor */
+/** Just after a buy: the toast over the stage's bottom edge, off the cursor */
 export const AfterABuy: Story = {
   name: 'After a buy',
   tags: ['no-vrt-1x'],

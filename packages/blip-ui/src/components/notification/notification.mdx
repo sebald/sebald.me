@@ -30,21 +30,22 @@ notify('Bought a Rope for 45g. 15g left.');
 
 ## Anatomy
 
-1. **The plate**, the message in white on `--bui-ink` with one thin
-   `--bui-neutral-light` line round it: no rings, no dither, no title and no
-   yellow, so it cannot be taken for a window, a button or the cursor. Text
-   is `0.85em`, wrapping to two lines at most
-2. **The place**, the stage's bottom edge, centred, `edge` in from the sides
-   and above the tall stage's bar (`--bui-bar`). Games put news at an edge
-   (Stardew's item toasts, Pokémon's message box, Switch and Xbox
-   achievement banners), away from the menu the player is in; the bottom is
-   clear of the screen's title and of the wide stage's top-corner
-   `Controls` (`--bui-controls-end`)
-   Upright, the room also holds a picker's note under the window, so the plate
-   is clear of it too; never under the bar
-3. **The room**: the `Screen` before it keeps the bottom of its frame clear
-   (two lines and the plate's padding), so the plate is never over a row or
-   the cursor and a window never grows under it
+1. **The plate**, the message in ink letters on the info blue
+   (`--bui-info`, `--bui-info-foreground`), an ink line round it as round
+   every sprite and a hard shadow a pixel under it: flat, with no rings, no
+   dither, no title and no yellow, so it reads as something laid on top of
+   the stage, not as a window (dark, ringed and lit), a button or the
+   cursor. Text is `0.85em`, wrapping to two lines at most
+2. **The place**, over the stage's bottom edge, centred, `edge` in from the
+   sides and above the tall stage's bar (`--bui-bar`). Games put news at an
+   edge (Stardew's item toasts, Switch and Xbox achievement banners), over
+   whatever is there. It takes no room from the `Screen`: for the moment it
+   shows it may lie over a window's last line or its legend, which the next
+   key brings back
+3. **Never over the cursor**: when the bottom edge would cover the cursor's
+   row (and the 6 stage pixels round it), the plate shows at the top edge
+   instead, between the wide stage's corner `Controls`
+   (`--bui-controls-end`)
 4. **The provider**, `NotificationProvider`: it draws no box and holds the
    one message
 5. **`useNotify()`**, which shows a message and says it to a screen reader

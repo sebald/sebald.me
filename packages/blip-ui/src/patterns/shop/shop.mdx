@@ -53,14 +53,14 @@ Selling with nothing to sell:
 | `PickerGroup pinned`    | Back, written last, under the rows                                                                                                                                 |
 | `Empty`, `Text`         | An empty list's lines, with the Back that stays as its action                                                                                                      |
 | `Confirm`               | Before an item that can't be bought back is sold                                                                                                                   |
-| `Notification`          | What the buy or the sale did (`Bought a Rope for 45g. 15g left.`): a toast on the stage's bottom edge, said once to a screen reader, gone with the next key        |
+| `Notification`          | What the buy or the sale did (`Bought a Rope for 45g. 15g left.`): a blue toast over the stage's bottom edge, said once to a screen reader, gone with the next key |
 | `Legend`                | The keys, or the one line a touch screen shows                                                                                                                     |
 
 The gold has no component of its own: a single number with its label is a
 `Readout`, which is not a one-row `Ledger`. What a buy did is a
 [Notification](?path=/docs/components-notification--docs): `notify` from the
 handler, a `Notification` right after the `Screen`: a toast on the stage's
-bottom edge, off the window and the cursor's row. It says the gold left, so
+bottom edge, over whatever is there but never the cursor's row. It says the gold left, so
 the readout stays `silent`.
 
 - <Rule id="C-READOUT-1" />
@@ -91,9 +91,9 @@ the readout stays `silent`.
   can go without asking: the player can buy it back. One it never stocks (an
   heirloom) is gone for good, so every sale of it asks first: a `Confirm`
   names it and what it pays, the safe answer first (`Keep it`).
-- **Nothing happened yet.** No toast is up and the window keeps its size: the
-  `Screen` holds the bottom of its frame for the toast from the start. The
-  toast goes with the player's next key (a refused buy leaves none), so a
+- **Nothing happened yet.** No toast is up and the window has the whole
+  screen: the toast takes no room, it lies over the bottom edge (the top when
+  the cursor is down there) until the next key. It goes with the player's next key (a refused buy leaves none), so a
   result is never read as the answer to a later row.
 
 <Canvas of={ShopStories.AfterABuy} />

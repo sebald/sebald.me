@@ -293,7 +293,7 @@ function Shop({
           ))}
         </Tabs>
       </Screen>
-      {/* The toast, on the stage's bottom edge after the screen */}
+      {/* The toast, over the stage's bottom edge, after the screen */}
       <Notification />
       {/* Over the stage, not in the screen's column */}
       {asking && (

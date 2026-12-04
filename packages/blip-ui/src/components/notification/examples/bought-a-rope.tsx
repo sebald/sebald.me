@@ -52,7 +52,7 @@ function Wares() {
           />
         </Window>
       </Screen>
-      {/* On the stage's bottom edge, after the Screen, which keeps clear of it */}
+      {/* Over the stage's bottom edge, after the Screen */}
       <Notification />
       <Controls show="always">
         <IconButton
@@ -67,7 +67,7 @@ function Wares() {
 }
 
 /**
- * A shop's wares: buying one says so in a notification under the window,
+ * A shop's wares: buying one says so in a notification over the stage's bottom edge,
  * which stays until the player's next key or tap. Put it on a `Stage`
  */
 export function BoughtARope() {

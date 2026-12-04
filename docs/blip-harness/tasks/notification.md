@@ -52,9 +52,12 @@ announcing it. Take a new baseline once it ships.
   ink fill, one thin neutral line, white text, no title, no yellow; it slides up 4 pixels while it
   fades in. The bottom because games put news at an edge away from the menu (Stardew item toasts,
   Pokemon's message box, Switch and Xbox banners; from memory, not looked up again), and the top
-  holds the title and the wide stage's corner controls. The `Screen` keeps its bottom clear for it
-  (`has-[+[data-slot=notification]]`), upright with room for a picker's note too: that costs a
-  list on the phone about two rows.
+  holds the title and the wide stage's corner controls.
+- **Floating, blue (owner's second review).** A reserved strip cost the phone's list two rows, and
+  the ink plate with a light line read as a border only. Now the plate floats over the bottom edge
+  and takes no room: info blue, ink letters, an ink line and a hard shadow a pixel under it. It may
+  lie over a window's last line or legend until the next key, never over the cursor: when the
+  bottom would cover the cursor's row it shows at the top edge, between the corner controls.
 - **D8 amended.** Text bare on the stage stays three kinds: ScreenTitle or title card, a one-line
   status `Text` under a window, a Screen-level Readout row. A `Notification` is no bare text but a
   toast with its own plate (`window.mdx`, C-WINDOW-5, `text.mdx`, `screen.mdx` with C-SCREEN-7,

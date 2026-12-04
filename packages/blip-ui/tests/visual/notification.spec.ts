@@ -3,8 +3,9 @@ import { type Page, expect, test } from '@playwright/test';
 /**
  * A notification, as a player and a screen reader get it: it comes with a
  * buy, stays until the player's next key or tap, shows only the latest, is
- * said once, and sits off the cursor's row and clear of the corner controls
- * and the bar, on the wide stage and the tall one. No screenshots, so it
+ * said once, and lies over the stage off the cursor's row and clear of the
+ * corner controls and the bar, on the wide stage and the tall one: at the
+ * bottom edge, or the top one when the bottom would cover the cursor. No screenshots, so it
  * runs on any system
  */
 const story = (scale: number, layout: string) =>
@@ -107,7 +108,6 @@ const layout = (page: Page) =>
       ),
       message: box(one('[data-slot=notification-message]')),
       stage: box(one('[data-stage]')),
-      window: box(one('[data-slot=window]')),
       row: box(one('[data-slot=picker-item]:has([aria-current=true])')),
       controls: [...document.querySelectorAll('[data-slot=controls] > *')].map(
         box,
@@ -117,7 +117,7 @@ const layout = (page: Page) =>
   });
 
 for (const where of [WIDE, SMALLEST, TALL, TALL_1X]) {
-  test(`on the ${where.layout} stage at ${where.scale.toFixed(2)}x a message is never over the cursor, the window or the controls`, async ({
+  test(`on the ${where.layout} stage at ${where.scale.toFixed(2)}x a message is never over the cursor or the controls`, async ({
     page,
   }) => {
     await open(page, where);
@@ -140,9 +140,10 @@ for (const where of [WIDE, SMALLEST, TALL, TALL_1X]) {
         bottom: at.row.bottom + room,
       }),
     ).toBe(false);
-    // Under the window and its whole screen, inside the stage
-    expect(overlaps(at.message, at.window)).toBe(false);
-    expect(at.message.top).toBeGreaterThanOrEqual(at.window.bottom);
+    // Over the stage's bottom edge, inside the stage
+    expect(at.message.top).toBeGreaterThan(
+      (at.stage.top + at.stage.bottom) / 2,
+    );
     expect(at.message.bottom).toBeLessThanOrEqual(at.stage.bottom);
     expect(at.message.left).toBeGreaterThanOrEqual(at.stage.left);
     expect(at.message.right).toBeLessThanOrEqual(at.stage.right);
@@ -153,6 +154,45 @@ for (const where of [WIDE, SMALLEST, TALL, TALL_1X]) {
     if (where.layout === 'tall')
       expect(at.message.bottom).toBeLessThanOrEqual(at.bar.top);
     else expect(at.message.top).toBeGreaterThan(at.bar.bottom);
+  });
+
+  test(`on the ${where.layout} stage at ${where.scale.toFixed(2)}x a message that would cover the cursor shows at the top edge`, async ({
+    page,
+  }) => {
+    await open(page, where);
+    // The window low on the stage, its wares its last rows: the bottom edge
+    // is where the cursor is
+    await page.evaluate(() => {
+      document.querySelector<HTMLElement>(
+        '[data-slot=screen]',
+      )!.style.justifyContent = 'flex-end';
+      for (const el of document.querySelectorAll<HTMLElement>(
+        '[data-slot=legend], [data-slot=picker-group]',
+      ))
+        el.style.display = 'none';
+    });
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(said(page, 'Bought a Tonic')).toBeVisible();
+    await page.evaluate(() =>
+      Promise.all(document.getAnimations().map(a => a.finished)),
+    );
+    const at = await layout(page);
+    const room = at.px * 6;
+    expect(
+      overlaps(at.message, {
+        left: at.row.left - room,
+        top: at.row.top - room,
+        right: at.row.right + room,
+        bottom: at.row.bottom + room,
+      }),
+    ).toBe(false);
+    expect(at.message.bottom).toBeLessThan(
+      (at.stage.top + at.stage.bottom) / 2,
+    );
+    expect(at.message.top).toBeGreaterThanOrEqual(at.stage.top);
+    for (const control of at.controls)
+      expect(overlaps(at.message, control)).toBe(false);
   });
 }
 

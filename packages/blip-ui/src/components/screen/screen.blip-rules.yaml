@@ -30,7 +30,7 @@ rules:
         <Window>…</Window>
       </Screen>
   - id: C-SCREEN-7
-    text: Say what just happened in a Notification, the Stage's child right after the Screen, never a Text of your own; the Screen then keeps its bottom clear.
+    text: Say what just happened in a Notification, the Stage's child right after the Screen, never a Text of your own; it lies over the screen and takes none of its room.
     markers: [review]
 when-not:
   - text: A question or options that interrupt a screen are a Dialog, which covers the stage itself.

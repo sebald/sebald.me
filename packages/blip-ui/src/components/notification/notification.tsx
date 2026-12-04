@@ -5,6 +5,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -77,16 +78,59 @@ export interface NotificationProps {
   className?: string;
 }
 
+interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+const overlaps = (a: Box, b: Box) =>
+  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
 /**
- * The toast: a small plate on the stage's bottom edge, centred, above the
- * tall stage's bar. A child of the `Stage` right after the `Screen`, which
- * keeps its column clear of it, so it is never over a row or the cursor, nor
- * under the corner controls. Not live: `notify` says it, once.
+ * The toast: a small plate over the stage's bottom edge, centred, above the
+ * tall stage's bar. A child of the `Stage` right after the `Screen`; it
+ * takes no room from it and may lie over a window for the moment it shows,
+ * but never over the cursor: when the bottom would cover the cursor's row,
+ * it shows at the top edge, between the corner controls. Not live:
+ * `notify` says it, once.
  */
 export const Notification = ({ className }: NotificationProps) => {
   const message = useContext(NotificationContext)?.message;
+  const ref = useRef<HTMLDivElement>(null);
+  // The message that goes at the top. A new one is laid at the bottom
+  // first and moved before it is painted
+  const [atTop, setAtTop] = useState<number | null>(null);
+  const top = message != null && atTop === message.id;
+  useLayoutEffect(() => {
+    const plate = ref.current?.firstElementChild;
+    const stage = ref.current?.closest('[data-stage]');
+    if (!message || !plate || !stage || top) return;
+    const focused = stage.contains(document.activeElement)
+      ? document.activeElement
+      : null;
+    const cursor = stage.querySelector('[aria-current="true"]') ?? focused;
+    if (!cursor) return;
+    // The cursor stands left of its row, and nothing else it could point
+    // at comes closer than 6 stage pixels: keep that much of it clear
+    const room =
+      parseFloat(getComputedStyle(stage).getPropertyValue('--px')) * 6 || 0;
+    const row = cursor.getBoundingClientRect();
+    const clear = {
+      left: row.left - room,
+      top: row.top - room,
+      right: row.right + room,
+      bottom: row.bottom + room,
+    };
+    if (overlaps(plate.getBoundingClientRect(), clear)) setAtTop(message.id);
+  }, [message, top]);
   return (
-    <div data-slot="notification" className={notification.root({ className })}>
+    <div
+      ref={ref}
+      data-slot="notification"
+      className={notification.root({ top, className })}
+    >
       {message && (
         <p
           key={message.id}
