@@ -27,8 +27,8 @@ export const portrait = {
     variants: {
       /** How much room: the art is 16, 24 or 40 stage pixels square inside the frame */
       size: {
-        small: 'size-[calc(var(--px)*20)] text-[0.75em]',
-        medium: 'size-[calc(var(--px)*28)]',
+        small: 'size-[calc(var(--px)*20)]',
+        medium: 'size-[calc(var(--px)*28)] text-[2em] tall:text-[1em]',
         large: 'size-[calc(var(--px)*44)] text-[2em]',
       } satisfies Record<NonNullable<PortraitProps['size']>, ClassValue>,
       /** The state, told in the frame's line or a texture, never by colour alone */
@@ -38,7 +38,7 @@ export const portrait = {
           'after:shadow-[inset_0_0_0_var(--px)_var(--bui-frame),inset_0_0_0_calc(var(--px)*2)_var(--bui-text-selected)]',
         // A checkerboard of ink over the art, a pixel to a square
         fallen:
-          'after:bg-[repeating-conic-gradient(var(--bui-ink)_0_25%,transparent_0_50%)] after:bg-[length:calc(var(--px)*2)_calc(var(--px)*2)]',
+          'after:bg-[repeating-conic-gradient(var(--bui-ink)_0_25%,transparent_0_50%)] after:bg-[length:calc(var(--px)*2)_calc(var(--px)*2)] has-[>[data-slot=portrait-fallback]]:after:bg-[repeating-conic-gradient(var(--bui-ink)_0_25%,transparent_0_100%)]',
       } satisfies Record<NonNullable<PortraitProps['state']>, ClassValue>,
     },
     defaultVariants: { size: 'medium' },

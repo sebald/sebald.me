@@ -31,7 +31,7 @@ Mira: We need this by Monday.
 2. **Frame**, a one pixel line with a pixel of ink inside it, drawn over the
    art's edge so a picture never covers it
 3. **Fallback**, `PortraitFallback`: the character's initials in the stage's
-   font, two letters at most, shown while a `PortraitImage` loads or when
+   font, two letters at most, as large as the size allows (1em on `small`, 2em on `medium` and `large`, 1em on the phone's tall stage where `medium` would not fit), shown while a `PortraitImage` loads or when
    there is none
 
 The frame and the art sit on the grid in `--px`, whole stage pixels at every scale.
@@ -48,11 +48,11 @@ The frame and the art sit on the grid in `--px`, whole stage pixels at every sca
 
 ## State
 
-| State      | The frame and the art                                   |
-| ---------- | ------------------------------------------------------- |
-| (none)     | A dim line                                              |
-| `speaking` | A line twice as thick and bright (a second line inside) |
-| `fallen`   | A checkerboard of ink over the art, a pixel to a square |
+| State      | The frame and the art                                                                                                             |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| (none)     | A dim line                                                                                                                        |
+| `speaking` | A line twice as thick and bright (a second line inside)                                                                           |
+| `fallen`   | A checkerboard of ink over the art, a pixel to a square; over initials a lighter pattern, one pixel in four, so they stay legible |
 
 A state is never colour alone (WCAG 1.4.1, Xbox
 [103](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/103)):
