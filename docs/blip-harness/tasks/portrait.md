@@ -1,8 +1,8 @@
 ---
-status: todo # todo | doing | done
-step: D+ # common component: accept, change or cut
+status: done # todo | doing | done
+step: D+ # built now, with `empty-state` and `notification` (owner's decision)
 depends: [rule-format, manifest-props, examples-and-patterns]
-pr:
+pr: 298
 ---
 
 # `portrait`: Show who speaks, and who is in the party
@@ -48,4 +48,11 @@ new baseline once it ships.
 
 ## Notes
 
-Filled in while the task is worked on: what changed, decisions, numbers.
+Built as `Portrait` (`packages/blip-ui/src/components/portrait/`) on `@base-ui/react/avatar`, with
+`PortraitImage` and `PortraitFallback`; props `size` and `state` (`speaking | fallen`, for the eye only:
+the text beside it says it). `Line` and `SpeechBubble` place a portrait child by `data-slot`.
+
+- **Rule id.** `P-DIALOGUE-101` is `T-PORTRAIT-101`: a sidecar's scope must be its page's name
+- **No side mark.** A `variant` mark was dropped: `Line` already marks the side and a party card is
+  the player's side throughout, so no yellow is spent on it
+- **Not done.** `pnpm test:game` (the game did not change), `pnpm vrt:blip-ui` (asked first; new stories need baselines)
