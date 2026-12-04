@@ -1,8 +1,8 @@
 ---
-status: doing # todo | doing | done
+status: done # todo | doing | done
 step: D+ # built now, with `empty-state` and `notification` (owner's decision)
 depends: [rule-format, manifest-props, examples-and-patterns]
-pr: https://github.com/sebald/sebald.me/pull/298
+pr: 298
 ---
 
 # `portrait`: Show who speaks, and who is in the party
