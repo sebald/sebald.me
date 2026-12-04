@@ -53,14 +53,15 @@ Selling with nothing to sell:
 | `PickerGroup pinned`    | Back, written last, under the rows                                                                                                                                 |
 | `Empty`, `Text`         | An empty list's lines, with the Back that stays as its action                                                                                                      |
 | `Confirm`               | Before an item that can't be bought back is sold                                                                                                                   |
-| `Notification`          | What the buy or the sale did (`Bought a Rope for 45g. 15g left.`): the Screen's last line under the window, said once to a screen reader, gone with the next key   |
+| `Notification`          | What the buy or the sale did (`Bought a Rope for 45g. 15g left.`): a toast on the stage's bottom edge, said once to a screen reader, gone with the next key        |
 | `Legend`                | The keys, or the one line a touch screen shows                                                                                                                     |
 
 The gold has no component of its own: a single number with its label is a
 `Readout`, which is not a one-row `Ledger`. What a buy did is a
 [Notification](?path=/docs/components-notification--docs): `notify` from the
-handler, a `Notification` under the window, off the cursor's row. It says the
-gold left, so the readout stays `silent`.
+handler, a `Notification` right after the `Screen`: a toast on the stage's
+bottom edge, off the window and the cursor's row. It says the gold left, so
+the readout stays `silent`.
 
 - <Rule id="C-READOUT-1" />
 - <Rule id="C-PICKER-7" />
@@ -90,15 +91,17 @@ gold left, so the readout stays `silent`.
   can go without asking: the player can buy it back. One it never stocks (an
   heirloom) is gone for good, so every sale of it asks first: a `Confirm`
   names it and what it pays, the safe answer first (`Keep it`).
-- **Nothing happened yet.** The notification's line under the window is
-  there and empty, so the window never jumps when the first result comes.
-  It goes with the player's next key (a refused buy leaves none), so a
+- **Nothing happened yet.** No toast is up and the window keeps its size: the
+  `Screen` holds the bottom of its frame for the toast from the start. The
+  toast goes with the player's next key (a refused buy leaves none), so a
   result is never read as the answer to a later row.
+
+<Canvas of={ShopStories.AfterABuy} />
 
 ## Layout
 
 No layout of its own. The `Screen` places the title, the gold, the tabs and
-their window, and the line under it, in that order, and gives the window the
+their window, in that order, and gives the window the
 stage's height; a longer list scrolls inside it, the columns' names staying
 at its top and Back at its bottom. The window keeps its size as the tab
 changes (a `TabPanel` for each tab, all there at once, the larger one

@@ -38,10 +38,10 @@ has no `position`, `inset` or `--bui-bar` of its own.
 4. **The column**, what else is in it, one under the other, 4 `--bui-px`
    apart; in the default variant a `Window` is as wide as what is in it on
    the wide stage and as wide as the stage on the tall one
-5. **The notification**, optional: a `Notification` as the column's last
-   child is the one place a screen says what just happened, bare under the
-   window, one line tall even when empty; it is clear of the top corners'
-   controls and of the bar, and never over a row or the cursor
+5. **The room for a toast**, when a `Notification` follows the `Screen` in the
+   `Stage`: the bottom of the frame keeps two lines and the toast's padding
+   clear above the bar (upright, three lines more for a picker's note under the
+   window), so the toast is never over a row or the cursor
    ([Notification](?path=/docs/components-notification--docs))
 
 <Canvas of={ScreenStories.Overview} />

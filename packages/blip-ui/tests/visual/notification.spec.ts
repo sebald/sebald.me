@@ -11,9 +11,20 @@ const story = (scale: number, layout: string) =>
   `/iframe.html?id=components-notification--bought-a-rope&viewMode=story&globals=scale:${scale};layout:${layout}`;
 
 const WIDE = { size: { width: 1100, height: 700 }, scale: 3, layout: 'wide' };
+const SMALLEST = {
+  size: { width: 800, height: 500 },
+  scale: 2.25,
+  layout: 'wide',
+};
 const TALL = {
   size: { width: 402, height: 714 },
   scale: 402 / 320,
+  layout: 'tall',
+};
+// The phone's 1x: the finest the tall stage gets
+const TALL_1X = {
+  size: { width: 320, height: 640 },
+  scale: 1,
   layout: 'tall',
 };
 
@@ -94,7 +105,7 @@ const layout = (page: Page) =>
       px: parseFloat(
         getComputedStyle(one('[data-stage]')).getPropertyValue('--px'),
       ),
-      message: box(one('[data-slot=notification] p')),
+      message: box(one('[data-slot=notification-message]')),
       stage: box(one('[data-stage]')),
       window: box(one('[data-slot=window]')),
       row: box(one('[data-slot=picker-item]:has([aria-current=true])')),
@@ -105,8 +116,8 @@ const layout = (page: Page) =>
     };
   });
 
-for (const where of [WIDE, TALL]) {
-  test(`on the ${where.layout} stage a message is never over the cursor, the window or the controls`, async ({
+for (const where of [WIDE, SMALLEST, TALL, TALL_1X]) {
+  test(`on the ${where.layout} stage at ${where.scale.toFixed(2)}x a message is never over the cursor, the window or the controls`, async ({
     page,
   }) => {
     await open(page, where);
@@ -129,7 +140,8 @@ for (const where of [WIDE, TALL]) {
         bottom: at.row.bottom + room,
       }),
     ).toBe(false);
-    // Under the window, inside the stage
+    // Under the window and its whole screen, inside the stage
+    expect(overlaps(at.message, at.window)).toBe(false);
     expect(at.message.top).toBeGreaterThanOrEqual(at.window.bottom);
     expect(at.message.bottom).toBeLessThanOrEqual(at.stage.bottom);
     expect(at.message.left).toBeGreaterThanOrEqual(at.stage.left);

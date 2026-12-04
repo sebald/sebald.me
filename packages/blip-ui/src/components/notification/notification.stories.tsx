@@ -38,33 +38,33 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The place under a window, with a message in it */
+/** The toast on the stage's bottom edge, under a window */
 export const Default: Story = {
   decorators: onAStage,
   render: args => (
     <NotificationProvider>
       <Screen>
         <Pack />
-        <Says words="Bought a Rope for 45g." />
-        <Notification {...args} />
       </Screen>
+      <Says words="Bought a Rope for 45g. 15g left." />
+      <Notification {...args} />
     </NotificationProvider>
   ),
 };
 
-/** The place with nothing to say, which keeps its line, and with a message */
+/** Nothing to say, which draws nothing, and a message */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
     <div className="flex flex-wrap gap-section">
-      {[undefined, 'Bought a Rope for 45g.'].map(words => (
+      {[undefined, 'Bought a Rope for 45g. 15g left.'].map(words => (
         <Stage key={words ?? 'empty'}>
           <NotificationProvider>
             <Screen>
               <Pack />
-              {words && <Says words={words} />}
-              <Notification />
             </Screen>
+            {words && <Says words={words} />}
+            <Notification />
           </NotificationProvider>
         </Stage>
       ))}
@@ -72,7 +72,7 @@ export const Overview: Story = {
   ),
 };
 
-/** Buying a ware says so under the window; the next key takes it away */
+/** Buying a ware puts a toast on the stage's edge; the next key takes it away */
 export const BoughtARope: Story = {
   name: 'Bought a Rope',
   parameters: { controls: { disable: true } },

@@ -10,6 +10,11 @@ export const screen = {
       'absolute inset-0 flex min-h-0 flex-col gap-regular',
       '[--s-bottom:calc(var(--bui-bar)+--theme(--spacing-edge))] [--s-top:calc(var(--px)*8)]',
       'p-edge pb-(--s-bottom)',
+      // A Notification after the screen lays its toast over the stage's
+      // bottom edge: the column keeps clear of it, two lines of it; held
+      // upright a picker's note hangs under the window, so three more
+      'has-[+[data-slot=notification]]:[--s-bottom:calc(var(--bui-bar)+--theme(--spacing-edge)*2+1.7lh+--theme(--spacing-control)*2)]',
+      'tall:has-[+[data-slot=notification]]:[--s-bottom:calc(var(--bui-bar)+--theme(--spacing-edge)*2+5.2lh+--theme(--spacing-control)*2)]',
       // The title is the column's first row, in the flow instead of drawn
       // at the stage's top: what follows starts under it, whatever its
       // height (a blurb, the tall stage's larger letters)

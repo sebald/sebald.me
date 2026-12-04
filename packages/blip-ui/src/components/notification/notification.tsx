@@ -78,16 +78,21 @@ export interface NotificationProps {
 }
 
 /**
- * The place a notification shows: a line at the end of a `Screen`'s
- * column, under its window, one line tall even when empty so nothing moves
- * under the cursor when one comes. Not live: `notify` says it, once.
+ * The toast: a small plate on the stage's bottom edge, centred, above the
+ * tall stage's bar. A child of the `Stage` right after the `Screen`, which
+ * keeps its column clear of it, so it is never over a row or the cursor, nor
+ * under the corner controls. Not live: `notify` says it, once.
  */
 export const Notification = ({ className }: NotificationProps) => {
   const message = useContext(NotificationContext)?.message;
   return (
     <div data-slot="notification" className={notification.root({ className })}>
       {message && (
-        <p key={message.id} className={notification.message()}>
+        <p
+          key={message.id}
+          data-slot="notification-message"
+          className={notification.message()}
+        >
           {message.text}
         </p>
       )}

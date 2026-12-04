@@ -47,9 +47,18 @@ announcing it. Take a new baseline once it ships.
 
 ## Notes
 
-- **D8 amended.** Text bare on the stage is four kinds: ScreenTitle or title card, a one-line
-  status `Text` under a window, a `Notification`, a Screen-level Readout row (`window.mdx`,
-  C-WINDOW-5, `text.mdx`, `screen.mdx` with C-SCREEN-7, `stage.mdx`).
+- **A toast, not a line (owner's review).** First a bare line in the Screen's column, which read as
+  the old status line. Now a plate on the stage's bottom edge, after the `Screen` in the `Stage`:
+  ink fill, one thin neutral line, white text, no title, no yellow; it slides up 4 pixels while it
+  fades in. The bottom because games put news at an edge away from the menu (Stardew item toasts,
+  Pokemon's message box, Switch and Xbox banners; from memory, not looked up again), and the top
+  holds the title and the wide stage's corner controls. The `Screen` keeps its bottom clear for it
+  (`has-[+[data-slot=notification]]`), upright with room for a picker's note too: that costs a
+  list on the phone about two rows.
+- **D8 amended.** Text bare on the stage stays three kinds: ScreenTitle or title card, a one-line
+  status `Text` under a window, a Screen-level Readout row. A `Notification` is no bare text but a
+  toast with its own plate (`window.mdx`, C-WINDOW-5, `text.mdx`, `screen.mdx` with C-SCREEN-7,
+  `stage.mdx` with C-STAGE-10).
 - **Rule ids.** The candidates `P-FEEDBACK-103` and `P-FEEDBACK-104` are `C-NOTIFICATION-1` and
   `-2` (a sidecar's ids carry its page's name).
 - **Base UI dropped** (see above). A tap clears on its click, as `useAnyKey` counts it.

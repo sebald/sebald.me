@@ -51,9 +51,9 @@ function Wares() {
             touch="Tap a line"
           />
         </Window>
-        {/* Under the window, off the cursor's row and clear of the corners */}
-        <Notification />
       </Screen>
+      {/* On the stage's bottom edge, after the Screen, which keeps clear of it */}
+      <Notification />
       <Controls show="always">
         <IconButton
           slot="leave"

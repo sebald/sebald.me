@@ -65,14 +65,14 @@ Components almost every design system has and Blip lacks, drafted so the kit is 
 one and an agent has more to choose from. Also **proposals**; none of the six eval tasks needs them,
 so a new baseline is taken on the tarball that ships them:
 
-| Task                              | What it adds                                       | Step                    |
-| --------------------------------- | -------------------------------------------------- | ----------------------- |
-| [`text-field`](text-field.md)     | A one-line text input (naming a hero or a save)    | D+                      |
-| [`switch`](switch.md)             | On and off; first decides `Setting` variant or not | D+                      |
-| [`portrait`](portrait.md)         | A framed face for dialogue and the party           | D+                      |
-| [`divider`](divider.md)           | A rule between groups (cut by the user)            | D+                      |
-| [`notification`](notification.md) | A message that comes and goes                      | D+                      |
-| [`empty-state`](empty-state.md)   | What a window shows instead of an empty list       | D+                      |
+| Task                              | What it adds                                       | Step |
+| --------------------------------- | -------------------------------------------------- | ---- |
+| [`text-field`](text-field.md)     | A one-line text input (naming a hero or a save)    | D+   |
+| [`switch`](switch.md)             | On and off; first decides `Setting` variant or not | D+   |
+| [`portrait`](portrait.md)         | A framed face for dialogue and the party           | D+   |
+| [`divider`](divider.md)           | A rule between groups (cut by the user)            | D+   |
+| [`notification`](notification.md) | A message that comes and goes                      | D+   |
+| [`empty-state`](empty-state.md)   | What a window shows instead of an empty list       | D+   |
 
 Left out: a tooltip (Blip is touch-first), a spinner (a pixel game rarely waits on a network), a
 layout primitive (folded into [`screen-layout`](screen-layout.md)).

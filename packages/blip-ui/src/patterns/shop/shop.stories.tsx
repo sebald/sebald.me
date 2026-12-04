@@ -45,3 +45,16 @@ export const NothingToSell: Story = {
   tags: ['no-vrt-1x'],
   render: () => <BuyAndSellExample show="Sell" pack={{}} />,
 };
+
+/** Just after a buy: the toast on the stage's bottom edge, off the window and the cursor */
+export const AfterABuy: Story = {
+  name: 'After a buy',
+  tags: ['no-vrt-1x'],
+  render: () => (
+    <BuyAndSellExample
+      gold={15}
+      pack={{ tonic: 3, rope: 2, charm: 2, heirloom: 1 }}
+      notice="Bought a Rope for 45g. 15g left."
+    />
+  ),
+};

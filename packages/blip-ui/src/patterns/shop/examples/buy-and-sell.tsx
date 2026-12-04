@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Confirm } from '../../../components/confirm/confirm';
 import { Empty } from '../../../components/empty/empty';
@@ -101,6 +101,8 @@ export interface BuyAndSellProps {
   pack?: Pack;
   /** The tab open at first */
   show?: Show;
+  /** A notification already up, for a picture of the screen after a buy */
+  notice?: string;
   /** Where Back and Esc go: the screen before, as the game says */
   onLeave?: () => void;
 }
@@ -110,9 +112,9 @@ export interface BuyAndSellProps {
  * Buy and Sell as the tabs of one window, each a list in columns (Item,
  * Price, Held). A ware out of reach is refused with its words, one not on
  * offer is dimmed, an item the shop would not sell back is asked about,
- * an empty list says why. What a buy or a sale did is a notification
- * under the window (`Bought a Rope for 45g. 15g left.`), said to a screen
- * reader once, and gone with the player's next key. Put it on a `Stage`
+ * an empty list says why. What a buy or a sale did is a toast on the
+ * stage's bottom edge (`Bought a Rope for 45g. 15g left.`), said to a
+ * screen reader once, and gone with the player's next key. Put it on a `Stage`
  */
 export function BuyAndSell(props: BuyAndSellProps) {
   return (
@@ -126,9 +128,13 @@ function Shop({
   gold: initialGold = 60,
   pack: initialPack = { tonic: 3, rope: 1, charm: 2, heirloom: 1 },
   show: initialShow = 'Buy',
+  notice,
   onLeave = noop,
 }: BuyAndSellProps) {
   const notify = useNotify();
+  useEffect(() => {
+    if (notice) notify(notice);
+  }, [notice, notify]);
   const [gold, setGold] = useState(initialGold);
   const [pack, setPack] = useState(initialPack);
   const [show, setShow] = useState<Show>(initialShow);
@@ -286,9 +292,9 @@ function Shop({
             </TabPanel>
           ))}
         </Tabs>
-        {/* Under the window, where the cursor is not; one line tall even when empty */}
-        <Notification />
       </Screen>
+      {/* The toast, on the stage's bottom edge after the screen */}
+      <Notification />
       {/* Over the stage, not in the screen's column */}
       {asking && (
         <Confirm

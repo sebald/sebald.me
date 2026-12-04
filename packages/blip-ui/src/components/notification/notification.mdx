@@ -7,20 +7,21 @@ import * as NotificationStories from './notification.stories';
 
 # Notification
 
-A message that comes and goes: "Bought a Rope", "Saved", an item gained.
-Use it for news that needs no answer. Wrap the `Screen` in a
-`NotificationProvider`, put a `Notification` last in the `Screen`, and call
-`useNotify()` from a handler.
+A toast: a small plate on the stage's bottom edge that says news needing no
+answer ("Bought a Rope", "Saved", an item gained) and goes with the player's
+next key. It is not a window and not a line inside one: it has no title and
+no keys, and it lies over the stage rather than in a screen's column.
+
+Wrap the `Screen` in a `NotificationProvider`, put a `Notification` right
+after the `Screen` in the `Stage`, and call `useNotify()` from a handler.
 
 <Canvas of={NotificationStories.Default} />
 <Controls of={NotificationStories.Default} />
 
 ```tsx
 <NotificationProvider>
-  <Screen>
-    <Window>…</Window>
-    <Notification />
-  </Screen>
+  <Screen>…</Screen>
+  <Notification />
 </NotificationProvider>;
 
 // in a handler
@@ -29,19 +30,28 @@ notify('Bought a Rope for 45g. 15g left.');
 
 ## Anatomy
 
-1. **The place**, `Notification`: the last child of the `Screen`, so under
-   the window, one line tall (`0.85em`) even when empty, so nothing moves
-   when a message comes or goes. It has the screen's width and a line of its
-   own: never over a row or the cursor, clear of the wide stage's top-corner
-   `Controls` (`--bui-controls-end`) and, on the tall stage, above the bar.
-   It is the fourth kind of text the stage shows bare (C-WINDOW-5)
-2. **The message**, bare text in `--bui-text-bright`, centred, no frame and
-   no yellow
-3. **The provider**, `NotificationProvider`, around the `Screen`: it draws
-   no box and holds the one message
-4. **`useNotify()`**, which shows a message and says it to a screen reader
+1. **The plate**, the message in white on `--bui-ink` with one thin
+   `--bui-neutral-light` line round it: no rings, no dither, no title and no
+   yellow, so it cannot be taken for a window, a button or the cursor. Text
+   is `0.85em`, wrapping to two lines at most
+2. **The place**, the stage's bottom edge, centred, `edge` in from the sides
+   and above the tall stage's bar (`--bui-bar`). Games put news at an edge
+   (Stardew's item toasts, Pokémon's message box, Switch and Xbox
+   achievement banners), away from the menu the player is in; the bottom is
+   clear of the screen's title and of the wide stage's top-corner
+   `Controls` (`--bui-controls-end`)
+   Upright, the room also holds a picker's note under the window, so the plate
+   is clear of it too; never under the bar
+3. **The room**: the `Screen` before it keeps the bottom of its frame clear
+   (two lines and the plate's padding), so the plate is never over a row or
+   the cursor and a window never grows under it
+4. **The provider**, `NotificationProvider`: it draws no box and holds the
+   one message
+5. **`useNotify()`**, which shows a message and says it to a screen reader
 
 <Canvas of={NotificationStories.Overview} />
+
+<Canvas of={NotificationStories.BoughtARope} />
 
 ## Moving on
 
@@ -60,14 +70,14 @@ twice. Say the gold left in the message and keep the `Readout` next to it
 
 ## Motion
 
-A message arrives by a transition on `opacity` and `translate` (a rise of two
-pixels, whole device pixels), 150 ms on `ease-bui-out`, with none for reduced
-motion. It leaves with none.
+The plate slides up four pixels (whole device pixels) while it fades in, 200 ms
+on `ease-bui-out`, with none for reduced motion. It leaves with none.
 
 ## Usage
 
 - **Do** write one short sentence of what happened, and what is left when it
   matters.
 - **Don't** put a question in it: that is a `Confirm`.
+- **Don't** put it in a `Window` or the `Screen`'s column: it is a toast.
 
 <Rules for="notification" />
