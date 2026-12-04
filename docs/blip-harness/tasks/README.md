@@ -72,7 +72,7 @@ so a new baseline is taken on the tarball that ships them:
 | [`portrait`](portrait.md)         | A framed face for dialogue and the party           | D+                      |
 | [`divider`](divider.md)           | A rule between groups (cut by the user)            | D+                      |
 | [`notification`](notification.md) | A message that comes and goes                      | D+                      |
-| [`empty-state`](empty-state.md)   | What a window shows instead of an empty list       | doing: built as `Empty` |
+| [`empty-state`](empty-state.md)   | What a window shows instead of an empty list       | D+                      |
 
 Left out: a tooltip (Blip is touch-first), a spinner (a pixel game rarely waits on a network), a
 layout primitive (folded into [`screen-layout`](screen-layout.md)).
