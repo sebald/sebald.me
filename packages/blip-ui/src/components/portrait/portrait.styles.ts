@@ -27,9 +27,9 @@ export const portrait = {
     variants: {
       /** How much room: the art is 16, 24 or 40 stage pixels square inside the frame */
       size: {
-        small: 'size-[calc(var(--px)*20)]',
-        medium: 'size-[calc(var(--px)*28)] text-[2em] tall:text-[1em]',
-        large: 'size-[calc(var(--px)*44)] text-[2em]',
+        small: 'size-[calc(var(--px)*20)] text-[length:calc(var(--px)*10)]',
+        medium: 'size-[calc(var(--px)*28)] text-[length:calc(var(--px)*16)]',
+        large: 'size-[calc(var(--px)*44)] text-[length:calc(var(--px)*28)]',
       } satisfies Record<NonNullable<PortraitProps['size']>, ClassValue>,
       /** The state, told in the frame's line or a texture, never by colour alone */
       state: {

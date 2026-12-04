@@ -47,6 +47,8 @@ for (const [id, scale, layout] of [
   ['overview', 1.256, 'tall'],
   ['speaker-line', 3, 'wide'],
   ['party-card', 3, 'wide'],
+  ['party-card', 1, 'wide'],
+  ['overview', 1, 'wide'],
   ['party-card', 1.256, 'tall'],
 ] as const) {
   test(`${id} at ${scale}x ${layout}: nothing cut off, the cursor has room`, async ({

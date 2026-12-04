@@ -31,7 +31,8 @@ Mira: We need this by Monday.
 2. **Frame**, a one pixel line with a pixel of ink inside it, drawn over the
    art's edge so a picture never covers it
 3. **Fallback**, `PortraitFallback`: the character's initials in the stage's
-   font, two letters at most, as large as the size allows (1em on `small`, 2em on `medium` and `large`, 1em on the phone's tall stage where `medium` would not fit), shown while a `PortraitImage` loads or when
+   font, two letters at most, sized in stage pixels like the art it stands for (10, 16 and 28 for the three sizes, so they fill the frame
+   and fit at every scale), shown while a `PortraitImage` loads or when
    there is none
 
 The frame and the art sit on the grid in `--px`, whole stage pixels at every scale.
