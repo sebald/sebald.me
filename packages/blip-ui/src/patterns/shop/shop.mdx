@@ -51,7 +51,7 @@ Selling with nothing to sell:
 | `PickerItem`            | A ware or an item: the name, its price and how many are held as `PickerItemValue`s; its `note` says what it does                                                   |
 | `PickerItemValue`       | The price; `variant="short"` (red) on a price over the gold in hand                                                                                                |
 | `PickerGroup pinned`    | Back, written last, under the rows                                                                                                                                 |
-| `Content`, `Text`       | An empty list's line, over the Back that stays                                                                                                                     |
+| `Empty`, `Text`         | An empty list's lines, with the Back that stays as its action                                                                                                      |
 | `Confirm`               | Before an item that can't be bought back is sold                                                                                                                   |
 | `Text`, `useAnnounce`   | What the buy or the sale did: a line under the window, and to a screen reader                                                                                      |
 | `Legend`                | The keys, or the one line a touch screen shows                                                                                                                     |
@@ -83,9 +83,10 @@ line.
   its reason (`Your pack is full: sell something first.`), even for a
   player with gold to spare. The prices stay as they are: the gold is not
   what is missing.
-- **Empty.** With nothing in the pack the Sell tab says why in a line
-  (`Nothing to sell. Your pack is empty.`), never a window with no rows or
-  a cursor on nothing. The Back row stays, so the player can leave.
+- **Empty.** With nothing in the pack the Sell tab shows an
+  [`Empty`](?path=/docs/components-empty--docs) in the list's place: a line
+  that says why (`Nothing to sell. Your pack is empty.`), never a window with no rows or a cursor on nothing. The Back row
+  stays as its action, so the player can leave.
 - **Selling something the shop doesn't stock.** An item the shop sells again
   can go without asking: the player can buy it back. One it never stocks (an
   heirloom) is gone for good, so every sale of it asks first: a `Confirm`

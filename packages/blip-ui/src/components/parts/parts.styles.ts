@@ -8,7 +8,7 @@ import { text } from '../text/text.styles';
 export const rows = [
   // Every row spans the columns; a field and a readout take them over
   // (below), the rest is a row of its own across them
-  '*:col-span-full',
+  '*:col-span-full *:data-[slot=empty]:*:col-span-full',
   // Form rows start 8 in, a cursor column as a Picker's and Actions':
   // a focused field's cursor has room left of its label, and the
   // names line up with a menu's labels and the buttons
@@ -104,6 +104,9 @@ export const parts = {
       // makes the window wider; held upright it spans the width, so a tap
       // anywhere on a row reaches it. A button beside it keeps its own
       'has-[>[data-slot=picker]]:min-h-0 has-[>[data-slot=picker]]:flex-col has-[>[data-slot=picker]]:items-start tall:*:data-[slot=picker]:self-stretch',
+      // An `Empty` is transparent: its lines and its menu are placed as the
+      // children of `Actions` they would be without it
+      'has-[>[data-slot=empty]]:flex-col has-[>[data-slot=empty]]:items-start tall:*:data-[slot=empty]:*:data-[slot=picker]:self-stretch',
       // A list with its position takes all the room it is given, high and
       // wide: narrowed, it keeps its size, the rows after it and its
       // values' columns staying where they were

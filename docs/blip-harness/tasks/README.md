@@ -72,7 +72,7 @@ so a new baseline is taken on the tarball that ships them:
 | [`portrait`](portrait.md)         | A framed face for dialogue and the party           | D+                                   |
 | [`divider`](divider.md)           | A rule between groups (cut by the user)            | D+                                   |
 | [`notification`](notification.md) | A message that comes and goes                      | after L: gap drafts fire on it first |
-| [`empty-state`](empty-state.md)   | What a window shows instead of an empty list       | after L: gap drafts fire on it first |
+| [`empty-state`](empty-state.md)   | What a window shows instead of an empty list       | doing: built as `Empty`              |
 
 Left out: a tooltip (Blip is touch-first), a spinner (a pixel game rarely waits on a network), a
 layout primitive (folded into [`screen-layout`](screen-layout.md)).
@@ -82,7 +82,7 @@ layout primitive (folded into [`screen-layout`](screen-layout.md)).
 Every catalog gap that at least one task touches is above or here. These stay open so gap drafts
 have something to fire on, or because a pattern or what exists is enough:
 
-- **Empty list** (2 tasks): drafted as [`empty-state`](empty-state.md), held until after the sweep. A pattern, not a component, for now. 11 of 12 runs wrote a line of `Text` or `Heading`; nobody built anything
+- **Empty list** (2 tasks): built as the component `Empty` ([`empty-state`](empty-state.md)); 11 of 12 runs wrote a line of `Text` or `Heading`
 - **Notification / Result of a transaction** (2): drafted as [`notification`](notification.md), held until after the sweep. `useAnnounce` and the screen's own line cover it; the
   shop's result is only announced to a screen reader, a candidate for a gap draft
 - **Bar, Enemy condition** (1): `Meter` in four cells fit in 6 of 6 runs; the missing piece is the HP-to-words mapping
