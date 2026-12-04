@@ -2,6 +2,7 @@
 
 import {
   type PropsWithChildren,
+  type ReactNode,
   createContext,
   useCallback,
   useContext,
@@ -11,8 +12,10 @@ import {
   useState,
 } from 'react';
 
+import { CORNERS, rounded } from '../../foundations/corners';
 import { useAnyKey } from '../../hooks/use-any-key';
 import { useAnnounce } from '../../providers/announcer';
+import { WINDOW_FILL } from '../window/window';
 import { notification } from './notification.styles';
 
 type Notify = (message: string) => void;
@@ -78,6 +81,53 @@ export interface NotificationProps {
   className?: string;
 }
 
+/**
+ * The drawer's rings, from the outside in, one stage pixel each: a
+ * window's, with the kit's quiet blue (the hints', the empty state's) for
+ * the pale frame, so it reads as the game's news, not a window to enter
+ */
+const RINGS = [
+  'var(--bui-ink)',
+  'var(--bui-neutral)',
+  'var(--bui-frame-inner)',
+];
+
+const px = (n: number) => `calc(var(--px) * ${n})`;
+
+/**
+ * Each side's width in stage pixels, top first: none on the edge the
+ * drawer comes out of, so its frame runs off the stage there
+ */
+const sides = (n: number, top: boolean) =>
+  top ? `0 ${px(n)} ${px(n)} ${px(n)}` : `${px(n)} ${px(n)} 0 ${px(n)}`;
+
+/**
+ * The drawer: a window's rings and dithered fill out of the stage's edge,
+ * its free corners stepped as a window's, the ones on the edge square
+ */
+const Drawer = ({ top, children }: { top: boolean; children: ReactNode }) => (
+  <span className={notification.drawer()}>
+    {RINGS.map((colour, i) => (
+      <span
+        key={colour}
+        aria-hidden
+        className={notification.ring({ top })}
+        style={{
+          inset: sides(i, top),
+          backgroundColor: colour,
+          clipPath: rounded(CORNERS[i]!, '--px', 'top'),
+        }}
+      />
+    ))}
+    <span
+      className={notification.body()}
+      style={{ margin: sides(RINGS.length, top), ...WINDOW_FILL }}
+    >
+      {children}
+    </span>
+  </span>
+);
+
 interface Box {
   left: number;
   top: number;
@@ -89,12 +139,12 @@ const overlaps = (a: Box, b: Box) =>
   a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
 /**
- * The toast: a small plate over the stage's bottom edge, centred, above the
- * tall stage's bar. A child of the `Stage` right after the `Screen`; it
- * takes no room from it and may lie over a window for the moment it shows,
- * but never over the cursor: when the bottom would cover the cursor's row,
- * it shows at the top edge, between the corner controls. Not live:
- * `notify` says it, once.
+ * The toast: a drawer out of the stage's bottom edge, centred, standing on
+ * the tall stage's bar. A child of the `Stage` right after the `Screen`; it
+ * takes no room from it and may lie over a window or a picker's note for
+ * the moment it shows, but never over the cursor: when the bottom would
+ * cover the cursor's row, it comes out of the top edge instead, between
+ * the corner controls. Not live: `notify` says it, once.
  */
 export const Notification = ({ className }: NotificationProps) => {
   const message = useContext(NotificationContext)?.message;
@@ -104,9 +154,9 @@ export const Notification = ({ className }: NotificationProps) => {
   const [atTop, setAtTop] = useState<number | null>(null);
   const top = message != null && atTop === message.id;
   useLayoutEffect(() => {
-    const plate = ref.current?.firstElementChild;
+    const drawer = ref.current?.firstElementChild;
     const stage = ref.current?.closest('[data-stage]');
-    if (!message || !plate || !stage || top) return;
+    if (!message || !drawer || !stage || top) return;
     const focused = stage.contains(document.activeElement)
       ? document.activeElement
       : null;
@@ -123,7 +173,7 @@ export const Notification = ({ className }: NotificationProps) => {
       right: row.right + room,
       bottom: row.bottom + room,
     };
-    if (overlaps(plate.getBoundingClientRect(), clear)) setAtTop(message.id);
+    if (overlaps(drawer.getBoundingClientRect(), clear)) setAtTop(message.id);
   }, [message, top]);
   return (
     <div
@@ -135,9 +185,9 @@ export const Notification = ({ className }: NotificationProps) => {
         <p
           key={message.id}
           data-slot="notification-message"
-          className={notification.message()}
+          className={notification.message({ top })}
         >
-          {message.text}
+          <Drawer top={top}>{message.text}</Drawer>
         </p>
       )}
     </div>

@@ -1,34 +1,48 @@
 import { cva } from '../../utils/styles';
 
 export const notification = {
-  // The toast's place, over the stage and over what is on it: the bottom
-  // edge, centred, above the tall stage's bar; the top edge, between the
-  // wide stage's corner controls, when the bottom would cover the cursor.
-  // It draws nothing itself and takes no tap, so a tap goes on to what is
+  // The toast's place, over the stage and what is on it: out of the bottom
+  // edge, centred, standing on the tall stage's bar; out of the top edge,
+  // between the wide stage's corner controls, when the bottom would cover
+  // the cursor. On the controls' layer, so a picker's note (on the notes'
+  // layer, after it) never covers it; it is never where a control is. It
+  // draws nothing itself and takes no tap, so a tap goes on to what is
   // under it
   root: cva({
-    base: 'pointer-events-none absolute z-(--bui-layer-note) flex justify-center',
+    base: 'pointer-events-none absolute z-(--bui-layer-controls) flex justify-center',
     variants: {
       top: {
-        false:
-          'inset-x-edge bottom-[calc(var(--bui-bar)+--theme(--spacing-edge))]',
-        true: 'inset-x-[max(--theme(--spacing-edge),var(--bui-controls-end))] top-edge',
+        false: 'inset-x-edge bottom-(--bui-bar)',
+        true: 'inset-x-[max(--theme(--spacing-edge),var(--bui-controls-end))] top-0',
       },
     },
     defaultVariants: { top: false },
   }),
-  // The toast: not a window. A flat plate in the info blue with ink
-  // letters, an ink line round it as round every sprite and a hard shadow
-  // a pixel under it: something laid on top of the stage, not a frame to
-  // enter (a window is dark, ringed and lit). It slides up a few pixels
-  // (whole device pixels) while it fades in; none with reduced motion
+  // The message. It slides out of its edge a few pixels (whole device
+  // pixels) while it fades in; none with reduced motion
   message: cva({
     base: [
-      'm-0 w-fit max-w-full border-[length:var(--bui-px)] border-(--bui-ink) bg-(--bui-info) px-control-x py-control text-center text-[0.85em] text-(--bui-info-foreground)',
-      'shadow-[0_var(--bui-px)_0_0_var(--bui-ground)]',
+      'm-0 w-fit max-w-full text-center text-[0.85em]',
       'transition-[opacity,translate] duration-200 ease-bui-out',
-      'starting:translate-y-[calc(var(--bui-px)*4)] starting:opacity-0',
-      'motion-reduce:transition-none',
+      'starting:opacity-0 motion-reduce:transition-none',
     ],
+    variants: {
+      top: {
+        false: 'starting:translate-y-[calc(var(--bui-px)*4)]',
+        true: 'starting:-translate-y-[calc(var(--bui-px)*4)]',
+      },
+    },
+    defaultVariants: { top: false },
+  }),
+  // The drawer's box: the rings behind, the body in front
+  drawer: cva({ base: 'relative flex' }),
+  // A ring: clipped with its free corners stepped; at the top edge turned
+  // over, so they step at its bottom
+  ring: cva({
+    base: 'absolute',
+    variants: { top: { true: '-scale-y-100', false: '' } },
+  }),
+  body: cva({
+    base: 'relative flex-1 bg-(--bui-surface) px-control-x py-control text-(--bui-text-bright)',
   }),
 };

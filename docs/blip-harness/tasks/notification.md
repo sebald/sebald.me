@@ -53,11 +53,16 @@ announcing it. Take a new baseline once it ships.
   fades in. The bottom because games put news at an edge away from the menu (Stardew item toasts,
   Pokemon's message box, Switch and Xbox banners; from memory, not looked up again), and the top
   holds the title and the wide stage's corner controls.
-- **Floating, blue (owner's second review).** A reserved strip cost the phone's list two rows, and
-  the ink plate with a light line read as a border only. Now the plate floats over the bottom edge
-  and takes no room: info blue, ink letters, an ink line and a hard shadow a pixel under it. It may
-  lie over a window's last line or legend until the next key, never over the cursor: when the
-  bottom would cover the cursor's row it shows at the top edge, between the corner controls.
+- **Floating (owner's second review).** A reserved strip cost the phone's list two rows. Now the
+  toast floats over the bottom edge and takes no room. It may lie over a window's last line or
+  legend until the next key, never over the cursor: when the bottom would cover the cursor's row
+  it shows at the top edge, between the corner controls.
+- **A drawer in the window's materials (owner's third review).** The plate (ink with a light line,
+  then flat info blue) was off the kit's language. Of eight looks built from the window (small
+  window, blue frame, drawer, pip, banner, and drawers in info, muted and night blue), the owner
+  picked the drawer with the muted blue frame (`--bui-neutral`): a window's rings and fill coming
+  out of the stage's edge, the frame running off it. On the controls' layer, since a picker's note
+  on the notes' layer came after it and covered it on the phone.
 - **D8 amended.** Text bare on the stage stays three kinds: ScreenTitle or title card, a one-line
   status `Text` under a window, a Screen-level Readout row. A `Notification` is no bare text but a
   toast with its own plate (`window.mdx`, C-WINDOW-5, `text.mdx`, `screen.mdx` with C-SCREEN-7,

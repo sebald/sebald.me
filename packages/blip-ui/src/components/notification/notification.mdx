@@ -7,7 +7,7 @@ import * as NotificationStories from './notification.stories';
 
 # Notification
 
-A toast: a small plate on the stage's bottom edge that says news needing no
+A toast: a small drawer out of the stage's bottom edge that says news needing no
 answer ("Bought a Rope", "Saved", an item gained) and goes with the player's
 next key. It is not a window and not a line inside one: it has no title and
 no keys, and it lies over the stage rather than in a screen's column.
@@ -30,20 +30,23 @@ notify('Bought a Rope for 45g. 15g left.');
 
 ## Anatomy
 
-1. **The plate**, the message in ink letters on the info blue
-   (`--bui-info`, `--bui-info-foreground`), an ink line round it as round
-   every sprite and a hard shadow a pixel under it: flat, with no rings, no
-   dither, no title and no yellow, so it reads as something laid on top of
-   the stage, not as a window (dark, ringed and lit), a button or the
-   cursor. Text is `0.85em`, wrapping to two lines at most
-2. **The place**, over the stage's bottom edge, centred, `edge` in from the
-   sides and above the tall stage's bar (`--bui-bar`). Games put news at an
-   edge (Stardew's item toasts, Switch and Xbox achievement banners), over
-   whatever is there. It takes no room from the `Screen`: for the moment it
-   shows it may lie over a window's last line or its legend, which the next
-   key brings back
+1. **The drawer**, a window's materials coming out of the stage's edge: the
+   ink line, the frame and the inner line, one stage pixel each, round the
+   window's dithered fill, its free corners stepped as a window's and the
+   frame running off the stage on the edge it comes out of. The frame is
+   the kit's quiet blue (`--bui-neutral`, the hints' and the empty state's)
+   in place of a window's pale one, and it has no title, no keys, no icon
+   and no yellow: the game's news, in the kit's language, never a window
+   to enter. Text is `0.85em`, wrapping to two lines at most
+2. **The place**, out of the stage's bottom edge, centred, standing on the
+   tall stage's bar (`--bui-bar`). Games put news at an edge (Stardew's item
+   toasts, Switch and Xbox achievement banners), over whatever is there. It
+   takes no room from the `Screen`: for the moment it shows it may lie over
+   a window's last line, its legend or a picker's note (it is on the
+   controls' layer, never where a control is), which the next key brings
+   back
 3. **Never over the cursor**: when the bottom edge would cover the cursor's
-   row (and the 6 stage pixels round it), the plate shows at the top edge
+   row (and the 6 stage pixels round it), it comes out of the top edge
    instead, between the wide stage's corner `Controls`
    (`--bui-controls-end`)
 4. **The provider**, `NotificationProvider`: it draws no box and holds the
@@ -71,7 +74,7 @@ twice. Say the gold left in the message and keep the `Readout` next to it
 
 ## Motion
 
-The plate slides up four pixels (whole device pixels) while it fades in, 200 ms
+The drawer slides out of its edge four pixels (whole device pixels) while it fades in, 200 ms
 on `ease-bui-out`, with none for reduced motion. It leaves with none.
 
 ## Usage
