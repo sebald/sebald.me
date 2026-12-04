@@ -196,6 +196,32 @@ for (const where of [WIDE, SMALLEST, TALL, TALL_1X]) {
   });
 }
 
+test("on the phone it stands on a picker's note, so neither hides the other", async ({
+  page,
+}) => {
+  await page.setViewportSize(TALL.size);
+  await page.goto(
+    `/iframe.html?id=patterns-shop--after-a-buy&viewMode=story&globals=scale:${TALL.scale};layout:tall`,
+  );
+  await expect(said(page, 'Bought a Rope')).toBeVisible();
+  await page.evaluate(() =>
+    Promise.all(document.getAnimations().map(a => a.finished)),
+  );
+  const at = await page.evaluate(() => {
+    const box = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+    };
+    return {
+      message: box(document.querySelector('[data-slot=notification-message]')!),
+      note: box(document.querySelector('[data-stage] > [data-slot=window]')!),
+    };
+  });
+  expect(overlaps(at.message, at.note)).toBe(false);
+  // On it, not somewhere above it
+  expect(Math.abs(at.message.bottom - at.note.top)).toBeLessThan(1);
+});
+
 test('it arrives by a transition of named properties on the kit’s curve, none with reduced motion', async ({
   page,
 }) => {

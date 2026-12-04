@@ -140,46 +140,117 @@ const overlaps = (a: Box, b: Box) =>
 
 /**
  * The toast: a drawer out of the stage's bottom edge, centred, standing on
- * the tall stage's bar. A child of the `Stage` right after the `Screen`; it
- * takes no room from it and may lie over a window or a picker's note for
- * the moment it shows, but never over the cursor: when the bottom would
- * cover the cursor's row, it comes out of the top edge instead, between
- * the corner controls. Not live: `notify` says it, once.
+ * the tall stage's bar, or on a picker's note that is there. A child of
+ * the `Stage` right after the `Screen`; it takes no room from it and may
+ * lie over a window for the moment it shows, but never over the cursor:
+ * when the bottom would cover the cursor's row, it comes out of the top
+ * edge instead, between the corner controls. Not live: `notify` says it,
+ * once.
  */
 export const Notification = ({ className }: NotificationProps) => {
   const message = useContext(NotificationContext)?.message;
   const ref = useRef<HTMLDivElement>(null);
-  // The message that goes at the top. A new one is laid at the bottom
-  // first and moved before it is painted
-  const [atTop, setAtTop] = useState<number | null>(null);
-  const top = message != null && atTop === message.id;
+  // Where the message goes, when not simply on the bottom edge: the top
+  // edge, or raised (CSS pixels) to stand on a picker's note. A new one is
+  // laid on the bottom edge first and moved before it is painted
+  const [placed, setPlaced] = useState<{
+    id: number;
+    top: boolean;
+    lift: number;
+  } | null>(null);
+  const place = message && placed?.id === message.id ? placed : null;
+  const top = place?.top ?? false;
+  const lift = place?.lift ?? 0;
   useLayoutEffect(() => {
-    const drawer = ref.current?.firstElementChild;
-    const stage = ref.current?.closest('[data-stage]');
-    if (!message || !drawer || !stage || top) return;
-    const focused = stage.contains(document.activeElement)
-      ? document.activeElement
-      : null;
-    const cursor = stage.querySelector('[aria-current="true"]') ?? focused;
-    if (!cursor) return;
-    // The cursor stands left of its row, and nothing else it could point
-    // at comes closer than 6 stage pixels: keep that much of it clear
-    const room =
-      parseFloat(getComputedStyle(stage).getPropertyValue('--px')) * 6 || 0;
-    const row = cursor.getBoundingClientRect();
-    const clear = {
-      left: row.left - room,
-      top: row.top - room,
-      right: row.right + room,
-      bottom: row.bottom + room,
+    const root = ref.current;
+    const stage = root?.closest('[data-stage]');
+    if (!message || !root || !stage) return;
+    const lay = (lifted: number) => {
+      const drawer = root.firstElementChild;
+      if (!drawer || root.dataset.top === 'true') return;
+      // Where it is on the bottom edge itself, without a lift it has
+      const laid = drawer.getBoundingClientRect();
+      let at: Box = {
+        left: laid.left,
+        top: laid.top + lifted,
+        right: laid.right,
+        bottom: laid.bottom + lifted,
+      };
+      // A picker's note (a window of the stage's own) where it would come
+      // out: it stands on the note instead, so neither hides the other
+      const under = [...stage.querySelectorAll(':scope > [data-slot=window]')]
+        .map(note => note.getBoundingClientRect())
+        .filter(note => overlaps(at, note));
+      const raise = under.length
+        ? at.bottom - Math.min(...under.map(note => note.top))
+        : 0;
+      at = { ...at, top: at.top - raise, bottom: at.bottom - raise };
+      const focused = stage.contains(document.activeElement)
+        ? document.activeElement
+        : null;
+      const row = (
+        stage.querySelector('[aria-current="true"]') ?? focused
+      )?.getBoundingClientRect();
+      // The cursor stands left of its row, and nothing else it could
+      // point at comes closer than 6 stage pixels: keep that much clear
+      const room =
+        parseFloat(getComputedStyle(stage).getPropertyValue('--px')) * 6 || 0;
+      const covers =
+        row != null &&
+        overlaps(at, {
+          left: row.left - room,
+          top: row.top - room,
+          right: row.right + room,
+          bottom: row.bottom + room,
+        });
+      const next = { id: message.id, top: covers, lift: covers ? 0 : raise };
+      setPlaced(before =>
+        before?.id === next.id &&
+        before.top === next.top &&
+        Math.abs(before.lift - next.lift) < 0.5
+          ? before
+          : next,
+      );
     };
-    if (overlaps(drawer.getBoundingClientRect(), clear)) setAtTop(message.id);
-  }, [message, top]);
+    lay(lift);
+    // A note is placed after it is measured, and moves with the cursor's
+    // row: lay the message again when one comes, goes or moves
+    const watch = new MutationObserver(changes => {
+      // Only the stage's own windows coming, going or moving
+      const note = (node: Node) =>
+        node.parentNode === stage &&
+        (node as Element).getAttribute?.('data-slot') === 'window';
+      if (
+        changes.some(
+          change =>
+            note(change.target) ||
+            [...change.addedNodes, ...change.removedNodes].some(
+              added =>
+                added.nodeType === 1 &&
+                (added as Element).matches('[data-slot=window]'),
+            ),
+        )
+      )
+        lay(parseFloat(root.dataset.lift ?? '0'));
+    });
+    watch.observe(stage, {
+      childList: true,
+      attributes: true,
+      attributeFilter: ['style'],
+      subtree: true,
+    });
+    return () => watch.disconnect();
+    // `lift` is read at the start only; later lays read it from the DOM
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [message]);
   return (
     <div
       ref={ref}
       data-slot="notification"
+      data-top={top}
+      data-lift={lift}
       className={notification.root({ top, className })}
+      style={lift ? { bottom: `calc(var(--bui-bar) + ${lift}px)` } : undefined}
     >
       {message && (
         <p

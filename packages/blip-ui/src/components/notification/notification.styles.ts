@@ -4,9 +4,9 @@ export const notification = {
   // The toast's place, over the stage and what is on it: out of the bottom
   // edge, centred, standing on the tall stage's bar; out of the top edge,
   // between the wide stage's corner controls, when the bottom would cover
-  // the cursor. On the controls' layer, so a picker's note (on the notes'
-  // layer, after it) never covers it; it is never where a control is. It
-  // draws nothing itself and takes no tap, so a tap goes on to what is
+  // the cursor; raised onto a picker's note that is on the bottom edge (an
+  // inline `bottom`, measured). On the controls' layer, never where a
+  // control is. It draws nothing itself and takes no tap, so a tap goes on to what is
   // under it
   root: cva({
     base: 'pointer-events-none absolute z-(--bui-layer-controls) flex justify-center',

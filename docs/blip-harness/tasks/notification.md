@@ -61,8 +61,9 @@ announcing it. Take a new baseline once it ships.
   then flat info blue) was off the kit's language. Of eight looks built from the window (small
   window, blue frame, drawer, pip, banner, and drawers in info, muted and night blue), the owner
   picked the drawer with the muted blue frame (`--bui-neutral`): a window's rings and fill coming
-  out of the stage's edge, the frame running off it. On the controls' layer, since a picker's note
-  on the notes' layer came after it and covered it on the phone.
+  out of the stage's edge, the frame running off it. On the phone a picker's note sits where it comes
+  out: the drawer stands on the note (owner's pick over lying on top of it), so neither hides the
+  other.
 - **D8 amended.** Text bare on the stage stays three kinds: ScreenTitle or title card, a one-line
   status `Text` under a window, a Screen-level Readout row. A `Notification` is no bare text but a
   toast with its own plate (`window.mdx`, C-WINDOW-5, `text.mdx`, `screen.mdx` with C-SCREEN-7,
