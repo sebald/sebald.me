@@ -43,7 +43,11 @@ const LIGHT = ditherRows(
  */
 export const WINDOW_LIGHT = ditherBackground(LIGHT);
 
-const FILL = ditherBackground([
+/**
+ * The window's fill, light and shade, for a part drawn in a window's
+ * materials (a `Notification`'s drawer); not exported from the kit
+ */
+export const WINDOW_FILL = ditherBackground([
   ...LIGHT,
   ...ditherRows(
     FADE.map(row => ({ ...row, at: row.at - 1 })),
@@ -89,7 +93,7 @@ export const WindowFrame = ({ className, style, children }: WindowProps) => {
       <div
         data-slot="window-body"
         className={styles.body()}
-        style={{ margin: `calc(var(--px) * ${RINGS.length})`, ...FILL }}
+        style={{ margin: `calc(var(--px) * ${RINGS.length})`, ...WINDOW_FILL }}
       >
         {/* Its title names it, and a menu in it */}
         <PartsContext value={{ ...parts, choices: true }}>

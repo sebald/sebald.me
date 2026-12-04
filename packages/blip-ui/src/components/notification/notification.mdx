@@ -1,0 +1,87 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import { Rules } from '../../../.storybook/blocks';
+import * as NotificationStories from './notification.stories';
+
+<Meta of={NotificationStories} />
+
+# Notification
+
+A toast: a small drawer out of the stage's bottom edge that says news needing no
+answer ("Bought a Rope", "Saved", an item gained) and goes with the player's
+next key. It is not a window and not a line inside one: it has no title and
+no keys, and it lies over the stage rather than in a screen's column.
+
+Wrap the `Screen` in a `NotificationProvider`, put a `Notification` right
+after the `Screen` in the `Stage`, and call `useNotify()` from a handler.
+
+<Canvas of={NotificationStories.Default} />
+<Controls of={NotificationStories.Default} />
+
+```tsx
+<NotificationProvider>
+  <Screen>…</Screen>
+  <Notification />
+</NotificationProvider>;
+
+// in a handler
+notify('Bought a Rope for 45g. 15g left.');
+```
+
+## Anatomy
+
+1. **The drawer**, a window's materials coming out of the stage's edge: the
+   ink line, the frame and the inner line, one stage pixel each, round the
+   window's dithered fill, its free corners stepped as a window's and the
+   frame running off the stage on the edge it comes out of. The frame is
+   the kit's quiet blue (`--bui-neutral`, the hints' and the empty state's)
+   in place of a window's pale one, and it has no title, no keys, no icon
+   and no yellow: the game's news, in the kit's language, never a window
+   to enter. Text is `0.85em`, wrapping to two lines at most
+2. **The place**, out of the stage's bottom edge, centred, standing on the
+   tall stage's bar (`--bui-bar`). Games put news at an edge (Stardew's item
+   toasts, Switch and Xbox achievement banners), over whatever is there. It
+   takes no room from the `Screen`: for the moment it shows it may lie over
+   a window's last line or its legend, which the next key brings back. A
+   picker's note where it would come out (upright, under the window) it
+   stands on instead, so neither hides the other
+3. **Never over the cursor**: when the bottom edge would cover the cursor's
+   row (and the 6 stage pixels round it), it comes out of the top edge
+   instead, between the wide stage's corner `Controls`
+   (`--bui-controls-end`)
+4. **The provider**, `NotificationProvider`: it draws no box and holds the
+   one message
+5. **`useNotify()`**, which shows a message and says it to a screen reader
+
+<Canvas of={NotificationStories.Overview} />
+
+<Canvas of={NotificationStories.BoughtARope} />
+
+## Moving on
+
+A message stays until the player moves on: their next key press (not a
+modifier alone) or tap, on the layer the notification is on, so a key in a
+`Dialog` over the screen leaves it. It is the kit's `useAnyKey`, so a tap
+counts on its click, and the press that brought the message does not take it
+away. A new message replaces the one before; there is no timer, no Close
+button and no queue: the player has read it or has not, and a timer would take
+it from a slow reader. It takes no key or tap of its own.
+
+A screen reader is told once, politely, by `notify` through the stage's live
+region (`useAnnounce`); the message itself is not live, so nothing says it
+twice. Say the gold left in the message and keep the `Readout` next to it
+`silent`.
+
+## Motion
+
+The drawer slides out of its edge four pixels (whole device pixels) while it fades in, 200 ms
+on `ease-bui-out`, with none for reduced motion. It leaves with none.
+
+## Usage
+
+- **Do** write one short sentence of what happened, and what is left when it
+  matters.
+- **Don't** put a question in it: that is a `Confirm`.
+- **Don't** put it in a `Window` or the `Screen`'s column: it is a toast.
+
+<Rules for="notification" />

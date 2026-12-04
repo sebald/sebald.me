@@ -74,7 +74,8 @@ the phone is on its side or the window is too small.
 ## Usage
 
 Its children are a `Screen` first, then `Controls` and a `Dialog`, in that
-order. A fixed stage is never tall and never turned, so it cannot show how a game
+order. A `Notification` (the toast, with the `NotificationProvider` around it
+and the `Screen`, which draws no box) comes right after the `Screen`. A fixed stage is never tall and never turned, so it cannot show how a game
 behaves on a phone. Sizes inside it count in stage pixels, as the
 foundations do everywhere.
 

@@ -11,10 +11,10 @@ rules:
     text: 'Make the refusal for gold carry the amount short (`Not enough gold: 15g short.`); a refusal and a `short` price are C-PICKER-11 and C-PICKER-19, `disabled` is for what the shop has none of.'
     markers: [review]
   - id: P-SHOP-3
-    text: Say what a buy or a sale did on screen, in a line off the cursor's row, and to a screen reader with `useAnnounce`.
+    text: Say what a buy or a sale did in a Notification, the toast on the stage's bottom edge, which also announces it (`useNotify`), never a Text of your own.
     markers: [review]
   - id: P-SHOP-6
-    text: Make the gold a Readout, `silent` when the line saying what happened says the gold left.
+    text: Make the gold a Readout, `silent` when the Notification saying what happened says the gold left.
     markers: [review]
   - id: P-SHOP-4
     text: Show an Empty in each empty list's place, one line that says why, and the Back that stays, never a window with no rows.

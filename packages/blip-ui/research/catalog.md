@@ -364,8 +364,7 @@ Nothing to sell, no quests yet, no saves.
 - **Use** after every buy, sell or rest: the readout changes and a line says
   what happened.
 - **Not** only a sound.
-- **Blip:** gap (no toast), closest: `hooks` (`useAnnounce`, `useFeedback`)
-  and the readout itself
+- **Blip:** `notification` (and `useAnnounce`, the readout itself)
 - **Tasks:** `shop`, `camp-rest`
 - **Rules:** `P-FEEDBACK-101`, `P-FEEDBACK-102`
 
@@ -577,7 +576,7 @@ A message that comes and goes: an item gained, a quest updated.
 
 - **Use** for news that does not need an answer.
 - **Not** on a timer the player can't stop; not over the cursor.
-- **Blip:** gap
+- **Blip:** `notification`
 - **Tasks:** `shop`, `camp-rest`
 - **Rules:** `P-FEEDBACK-103`, `P-FEEDBACK-104`
 

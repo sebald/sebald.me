@@ -33,7 +33,7 @@ rules:
     text: Lay what goes over the stage as absolute inside it.
     markers: [review]
   - id: C-STAGE-10
-    text: Put a Screen first in the Stage, then Controls, then a Dialog, all as its children.
+    text: Put a Screen first in the Stage, then a Notification, then Controls, then a Dialog, all as its children.
     markers: [review]
 when-not:
   - text: A screen's frame is a Screen, not Stage.Center.

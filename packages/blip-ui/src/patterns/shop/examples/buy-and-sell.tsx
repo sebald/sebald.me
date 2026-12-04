@@ -1,7 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Confirm } from '../../../components/confirm/confirm';
 import { Empty } from '../../../components/empty/empty';
+import {
+  Notification,
+  NotificationProvider,
+  useNotify,
+} from '../../../components/notification/notification';
 import { Actions, Title } from '../../../components/parts/parts';
 import {
   Picker,
@@ -12,10 +17,9 @@ import {
 import { Readout } from '../../../components/readout/readout';
 import { Screen } from '../../../components/screen/screen';
 import { Tab, TabList, TabPanel, Tabs } from '../../../components/tabs/tabs';
-import { ScreenTitle, Text } from '../../../components/text/text';
+import { ScreenTitle } from '../../../components/text/text';
 import { Legend } from '../../../components/window/window';
 import { useKeys } from '../../../hooks/use-keys';
-import { useAnnounce } from '../../../providers/announcer';
 
 interface Item {
   id: string;
@@ -97,6 +101,8 @@ export interface BuyAndSellProps {
   pack?: Pack;
   /** The tab open at first */
   show?: Show;
+  /** A notification already up, for a picture of the screen after a buy */
+  notice?: string;
   /** Where Back and Esc go: the screen before, as the game says */
   onLeave?: () => void;
 }
@@ -106,22 +112,34 @@ export interface BuyAndSellProps {
  * Buy and Sell as the tabs of one window, each a list in columns (Item,
  * Price, Held). A ware out of reach is refused with its words, one not on
  * offer is dimmed, an item the shop would not sell back is asked about,
- * an empty list says why. What a buy or a sale did is a line under the
- * window, and said to a screen reader. Put it on a `Stage`
+ * an empty list says why. What a buy or a sale did is a toast on the
+ * stage's bottom edge (`Bought a Rope for 45g. 15g left.`), said to a
+ * screen reader once, and gone with the player's next key. Put it on a `Stage`
  */
-export function BuyAndSell({
+export function BuyAndSell(props: BuyAndSellProps) {
+  return (
+    <NotificationProvider>
+      <Shop {...props} />
+    </NotificationProvider>
+  );
+}
+
+function Shop({
   gold: initialGold = 60,
   pack: initialPack = { tonic: 3, rope: 1, charm: 2, heirloom: 1 },
   show: initialShow = 'Buy',
+  notice,
   onLeave = noop,
 }: BuyAndSellProps) {
-  const announce = useAnnounce();
+  const notify = useNotify();
+  useEffect(() => {
+    if (notice) notify(notice);
+  }, [notice, notify]);
   const [gold, setGold] = useState(initialGold);
   const [pack, setPack] = useState(initialPack);
   const [show, setShow] = useState<Show>(initialShow);
   // Where the cursor goes when the last of an item is sold and its row goes
   const [after, setAfter] = useState<string>();
-  const [said, setSaid] = useState('Buy, or sell what you carry.');
   // The item the shop would not sell back, asked about before it goes
   const [asking, setAsking] = useState<Item | null>(null);
   useKeys({ Escape: onLeave });
@@ -129,14 +147,10 @@ export function BuyAndSell({
   const full = carried(pack) >= PACK_SIZE;
   const sellable = ITEMS.filter(item => (pack[item.id] ?? 0) > 0);
 
-  const say = (words: string) => {
-    setSaid(words);
-    announce(words);
-  };
   const buy = (item: Item) => {
     setGold(left => left - item.price!);
     setPack(all => ({ ...all, [item.id]: (all[item.id] ?? 0) + 1 }));
-    say(
+    notify(
       `Bought a ${item.name} for ${item.price}g. ${gold - item.price!}g left.`,
     );
   };
@@ -148,14 +162,14 @@ export function BuyAndSell({
       const at = sellable.indexOf(item);
       setAfter((sellable[at + 1] ?? sellable[at - 1])?.id);
     }
-    say(`Sold a ${item.name} for ${item.sell}g. ${gold + item.sell}g left.`);
+    notify(`Sold a ${item.name} for ${item.sell}g. ${gold + item.sell}g left.`);
   };
 
   return (
     <>
       <Screen>
         <ScreenTitle>Shop</ScreenTitle>
-        {/* The line under the window says the gold left: the readout stays quiet */}
+        {/* The notification says the gold left: the readout stays quiet */}
         <Readout value={gold} silent className="self-center">
           Gold
         </Readout>
@@ -278,10 +292,9 @@ export function BuyAndSell({
             </TabPanel>
           ))}
         </Tabs>
-        <Text size="small" className="self-center">
-          {said}
-        </Text>
       </Screen>
+      {/* The toast, over the stage's bottom edge, after the screen */}
+      <Notification />
       {/* Over the stage, not in the screen's column */}
       {asking && (
         <Confirm

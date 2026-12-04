@@ -65,14 +65,14 @@ Components almost every design system has and Blip lacks, drafted so the kit is 
 one and an agent has more to choose from. Also **proposals**; none of the six eval tasks needs them,
 so a new baseline is taken on the tarball that ships them:
 
-| Task                              | What it adds                                       | Step                                 |
-| --------------------------------- | -------------------------------------------------- | ------------------------------------ |
-| [`text-field`](text-field.md)     | A one-line text input (naming a hero or a save)    | D+                                   |
-| [`switch`](switch.md)             | On and off; first decides `Setting` variant or not | D+                                   |
-| [`portrait`](portrait.md)         | A framed face for dialogue and the party           | D+                                   |
-| [`divider`](divider.md)           | A rule between groups (cut by the user)            | D+                                   |
-| [`notification`](notification.md) | A message that comes and goes                      | after L: gap drafts fire on it first |
-| [`empty-state`](empty-state.md)   | What a window shows instead of an empty list       | doing: built as `Empty`              |
+| Task                              | What it adds                                       | Step |
+| --------------------------------- | -------------------------------------------------- | ---- |
+| [`text-field`](text-field.md)     | A one-line text input (naming a hero or a save)    | D+   |
+| [`switch`](switch.md)             | On and off; first decides `Setting` variant or not | D+   |
+| [`portrait`](portrait.md)         | A framed face for dialogue and the party           | D+   |
+| [`divider`](divider.md)           | A rule between groups (cut by the user)            | D+   |
+| [`notification`](notification.md) | A message that comes and goes                      | D+   |
+| [`empty-state`](empty-state.md)   | What a window shows instead of an empty list       | D+   |
 
 Left out: a tooltip (Blip is touch-first), a spinner (a pixel game rarely waits on a network), a
 layout primitive (folded into [`screen-layout`](screen-layout.md)).
@@ -83,8 +83,7 @@ Every catalog gap that at least one task touches is above or here. These stay op
 have something to fire on, or because a pattern or what exists is enough:
 
 - **Empty list** (2 tasks): built as the component `Empty` ([`empty-state`](empty-state.md)); 11 of 12 runs wrote a line of `Text` or `Heading`
-- **Notification / Result of a transaction** (2): drafted as [`notification`](notification.md), held until after the sweep. `useAnnounce` and the screen's own line cover it; the
-  shop's result is only announced to a screen reader, a candidate for a gap draft
+- **Notification / Result of a transaction** (2): built as [`notification`](notification.md) (`Notification`, `NotificationProvider`, `useNotify`), by the owner's call, ahead of the sweep. It is the shop's and the camp's result on screen, said once to a screen reader; a gap draft no longer fires on it
 - **Bar, Enemy condition** (1): `Meter` in four cells fit in 6 of 6 runs; the missing piece is the HP-to-words mapping
 - **Party member card, Fallen member** (1): a `hud` pattern over `Window`, `Ledger`, `Meter` (the `patterns` task), not a component
 - **Turn indicator, Status icons** (1): all 6 runs wrote a `▶` prefix with `aria-current` and the word "Fallen" or the status as text. Left open for gap drafts, which is what they are for
