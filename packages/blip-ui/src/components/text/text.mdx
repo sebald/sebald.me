@@ -14,13 +14,14 @@ them from the screen, never in CSS pixels.
 <Canvas of={TextStories.Default} />
 <Controls of={TextStories.Default} />
 
-| Role                  | Colour          | Use                                                                                                         |
-| --------------------- | --------------- | ----------------------------------------------------------------------------------------------------------- |
-| `Heading`             | `--bui-heading` | A heading inside a window's `Content`, a name; an `h2` or `h3` (`level`). A window's own title is `Title`   |
-| `Text`                | `--bui-muted`   | A hint: a prompt over options, a blurb; a paragraph                                                         |
-| `Text variant="call"` | `--bui-primary` | The call to act right now, blinking; inline                                                                 |
-| `Text size="small"`   | as its variant  | A line under what it belongs to, saying less: a blurb, a field's description, a count under a meter; 0.85em |
-| `ScreenTitle`         | `--bui-primary` | A menu screen's title along the stage's top, in the bitmap letters                                          |
+| Role                       | Colour          | Use                                                                                                         |
+| -------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------- |
+| `Heading`                  | `--bui-heading` | A heading inside a window's `Content`, a name; an `h2` or `h3` (`level`). A window's own title is `Title`   |
+| `Text`                     | `--bui-muted`   | A hint: a prompt over options, a blurb; a paragraph                                                         |
+| `Text variant="statement"` | `--bui-text`    | What a window says, as a menu row's label reads: why a list is empty                                        |
+| `Text variant="call"`      | `--bui-primary` | The call to act right now, blinking; inline                                                                 |
+| `Text size="small"`        | as its variant  | A line under what it belongs to, saying less: a blurb, a field's description, a count under a meter; 0.85em |
+| `ScreenTitle`              | `--bui-primary` | A menu screen's title along the stage's top, in the bitmap letters                                          |
 
 `Heading` and `ScreenTitle` are components of their own because they do
 something else: a heading is in the page's outline, a screen title is drawn

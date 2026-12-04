@@ -78,13 +78,14 @@ export interface TextProps extends BaseProps {
   id?: string;
   /**
    * What the line is for: `hint`, a quieter paragraph (a prompt over the
-   * options, a blurb, a hint); `call`, the call to act right now, inline,
+   * options, a blurb, a hint); `statement`, the line a window is saying, in
+   * the text colour as a menu row's label (why a list is empty); `call`, the call to act right now, inline,
    * bold, in the primary colour and blinking at the arcade rhythm (half a
    * second on, half off, no fade; steady under reduced motion; how low it
    * goes is `--blink-low`, 0.6 by default)
    * @default 'hint'
    */
-  variant?: 'hint' | 'call';
+  variant?: 'hint' | 'statement' | 'call';
   /**
    * How much it says: `default`, the line itself; `small`, a line under
    * something it belongs to, saying less (a blurb under a title, a

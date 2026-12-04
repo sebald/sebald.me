@@ -32,7 +32,9 @@ export const Empty = ({ why, fills, children, className }: EmptyProps) => {
   const described = [`${id}-why`, ...(fills ? [`${id}-fills`] : [])].join(' ');
   return (
     <div data-slot="empty" className={styles.root({ className })}>
-      <Text id={`${id}-why`}>{why}</Text>
+      <Text id={`${id}-why`} variant="statement">
+        {why}
+      </Text>
       {fills && (
         <Text id={`${id}-fills`} size="small">
           {fills}
