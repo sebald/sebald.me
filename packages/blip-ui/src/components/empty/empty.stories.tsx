@@ -14,7 +14,6 @@ const meta = {
   args: { why: 'Nothing to sell. Your pack is empty.' },
   argTypes: {
     why: { control: 'text' },
-    fills: { control: 'text' },
     children: { control: false },
   },
 } satisfies Meta<typeof Empty>;
@@ -49,7 +48,7 @@ export const Default: Story = {
   ),
 };
 
-/** Lines only, in the `Content` of a window that takes no input: the reason alone, and with what fills it */
+/** The line alone, in the `Content` of a window that takes no input */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -63,17 +62,14 @@ export const Overview: Story = {
       <Window>
         <Title>Party</Title>
         <Content>
-          <Empty
-            why="No one has joined you."
-            fills="Meet people on the road to ask them along."
-          />
+          <Empty why="No one has joined you. Meet people on the road." />
         </Content>
       </Window>
     </div>
   ),
 };
 
-/** A quest log with nothing in it: why, what fills it, and a way on beside Back */
+/** A quest log with nothing in it: why and what fills it in one line, and a way on beside Back */
 export const NoQuests: Story = {
   parameters: { controls: { disable: true } },
   render: () => <NoQuestsExample />,

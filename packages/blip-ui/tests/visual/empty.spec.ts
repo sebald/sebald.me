@@ -19,7 +19,7 @@ test('the list is described by the reason, the cursor is on a row and the action
   // A screen reader reaching the list hears its name, then why it is empty
   const list = page.getByRole('list', { name: 'Quests' });
   await expect(list).toHaveAccessibleDescription(
-    'You have no quests yet. Talk to people in town to get one.',
+    'No quests yet. Talk to people in town.',
   );
   // Never on nothing: one cursor, on the first row, and opening takes no focus
   await expect(
@@ -47,9 +47,6 @@ test('the shop says why, and Back stays the cursor', async ({ page }) => {
   await page.goto(story('patterns-shop--nothing-to-sell'));
   await expect(
     page.getByText('Nothing to sell. Your pack is empty.'),
-  ).toBeVisible();
-  await expect(
-    page.getByText('Buy something first, or find loot.'),
   ).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Back', exact: true }),

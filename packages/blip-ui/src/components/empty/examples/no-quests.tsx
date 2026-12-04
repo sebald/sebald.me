@@ -7,7 +7,7 @@ const noop = () => {};
 
 /**
  * A quest log with nothing in it yet: where the list would be, a line says
- * why it is empty and one what fills it, and a Picker keeps the cursor on a
+ * why it is empty and what fills it, and a Picker keeps the cursor on a
  * row, the way on and Back
  */
 export function NoQuests() {
@@ -15,10 +15,7 @@ export function NoQuests() {
     <Window>
       <Title>Quests</Title>
       <Actions>
-        <Empty
-          why="You have no quests yet."
-          fills="Talk to people in town to get one."
-        >
+        <Empty why="No quests yet. Talk to people in town.">
           <Picker>
             <PickerItem id="ask" onSelect={noop}>
               Ask around

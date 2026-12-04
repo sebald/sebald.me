@@ -20,7 +20,7 @@ user's, and so is whether it is a component or a `patterns` entry over `Text`.
 
 **Included.** The component, its `*.styles.ts`, an MDX page with the guidelines, its rules
 sidecar, an example file, stories (`Default`, `Overview`, compositions only where they show
-something new), and the tests `foundations/uniformity.test.ts` runs. The candidate rules `P-EMPTY-101` ("Say why a list is empty and what fills it") and
+something new), and the tests `foundations/uniformity.test.ts` runs. The candidate rules `P-EMPTY-101` ("Say why a list is empty and what fills it"), reworded in the page as one line and
 `P-EMPTY-102` ("Show the empty line instead of a Picker with no rows, so the cursor is never on
 nothing").
 
@@ -48,8 +48,8 @@ line in every run. Take a new baseline once it ships.
 
 ## Notes
 
-- Component `Empty` (`components/empty/`), plain markup, transparent (`display: contents`): the window's parts place its lines and its `Picker` (`parts.styles.ts`), so lines sit the same in `Content` and `Actions`. No variant or size, no new part exports, no width of its own.
-- The action is a `Picker` of one or two rows (the way on, Back), never a `Button`: a Button in `Actions` makes the window a question (C-WINDOW-11) and Back stops being a row (C-PICKER-4). With an action it goes in `Actions`, lines only in a `Content` (a readout).
-- Accessibility is the Picker's (name by the window's `Title`, keys, focus); the lines are text ahead of it. An earlier version set a group role and `aria-describedby` after mount; dropped (DOM patching, double naming, uneven screen reader support).
+- Component `Empty` (`components/empty/`), plain markup, transparent (`display: contents`): the window's parts place its one line (`why`, a string, hint colour, 1em; what fills the list goes in the same sentence) and its `Picker` (`parts.styles.ts`), so it sits the same in `Content` and `Actions`. No variant or size, no width of its own.
+- The action is a `Picker` of one or two rows (the way on, Back), never a `Button`: a Button in `Actions` makes the window a question (C-WINDOW-11) and Back stops being a row (C-PICKER-4). With an action it goes in `Actions`, the line alone in a `Content` (a readout).
+- Accessibility is the Picker's (name by the window's `Title`, keys, focus); the action's list is described by the line (`aria-describedby` via a small context, at render).
 - Rules: P-EMPTY-101, P-EMPTY-102, C-EMPTY-1/2, A-EMPTY-1; C-PICKER-26 and the Picker page point to it. The shop's Sell tab uses it in `Actions` in place of its columned `Picker` (a Back-only list kept the columns' header and `– of 0` over nothing). Spec: `tests/visual/empty.spec.ts`.
 - Not run: `pnpm test:game` (game unchanged), VRT. New baselines: `components-empty--default`, `--overview`, `--no-quests`, `patterns-shop--nothing-to-sell`.

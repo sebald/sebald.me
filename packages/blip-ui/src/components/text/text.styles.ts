@@ -18,8 +18,6 @@ export const text = {
       variant: {
         /** A quieter paragraph: a prompt, a blurb, a hint */
         hint: 'text-(--bui-muted)',
-        /** What the window says, in the text colour */
-        statement: 'text-(--bui-text)',
         /** The call to act, blinking */
         call: [
           'font-semibold text-(--bui-primary)',

@@ -9,7 +9,7 @@ const meta = {
   argTypes: {
     variant: {
       control: 'inline-radio',
-      options: ['hint', 'statement', 'call'],
+      options: ['hint', 'call'],
       table: { defaultValue: { summary: 'hint' } },
     },
     size: {
@@ -31,7 +31,7 @@ const Label = ({ children }: { children: string }) => (
   <span className="text-[0.75em] text-(--bui-dim)">{children}</span>
 );
 
-/** The letters by role side by side: a heading, every variant of Text and its small size, a screen's title */
+/** The letters by role side by side: a heading, both variants of Text and its small size, a screen's title */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -42,8 +42,6 @@ export const Overview: Story = {
       <Text>Pick your counter.</Text>
       <Label>hint, small</Label>
       <Text size="small">Whose side are you on today?</Text>
-      <Label>statement</Label>
-      <Text variant="statement">Nothing to sell. Your pack is empty.</Text>
       <Label>call</Label>
       <Text variant="call">Press Enter to play</Text>
       <Label>ScreenTitle</Label>
