@@ -7,18 +7,10 @@
   "cli": {
     "version": "0.0.0+925ec59d8f14"
   },
-  "layers": [
-    "transcript",
-    "tree",
-    "validate",
-    "rendered",
-    "judge"
-  ],
+  "layers": ["transcript", "tree", "validate", "rendered", "judge"],
   "judge": {
     "prompt": "d5c2bdfad060",
-    "models": [
-      "claude-opus-5-5"
-    ],
+    "models": ["claude-opus-5-5"],
     "costUsd": 4.2207
   },
   "runs": [
@@ -1084,11 +1076,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "alignItems:'center'",
-              "display:'inline-flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'center'", "display:'inline-flex'", "gap:*"],
             "file": "src/screens/fight.tsx",
             "line": 54
           }
@@ -1378,11 +1366,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "display:'grid'",
-              "inset:0",
-              "position:'absolute'"
-            ],
+            "style": ["display:'grid'", "inset:0", "position:'absolute'"],
             "file": "src/screens/fight.tsx",
             "line": 29
           },
@@ -1391,9 +1375,7 @@
             "kind": "blip",
             "element": "Window",
             "classes": [],
-            "style": [
-              "margin:'auto'"
-            ],
+            "style": ["margin:'auto'"],
             "file": "src/screens/fight.tsx",
             "line": 30
           },
@@ -1420,11 +1402,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "flexDirection:'column'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
             "file": "src/screens/fight.tsx",
             "line": 58
           },
@@ -1433,10 +1411,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "...row",
-              "gap:*"
-            ],
+            "style": ["...row", "gap:*"],
             "file": "src/screens/fight.tsx",
             "line": 71
           },
@@ -1445,11 +1420,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "flexDirection:'column'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
             "file": "src/screens/fight.tsx",
             "line": 91
           },
@@ -1458,10 +1429,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "...row",
-              "opacity:*"
-            ],
+            "style": ["...row", "opacity:*"],
             "file": "src/screens/fight.tsx",
             "line": 107
           },
@@ -1470,10 +1438,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "...row",
-              "gap:*"
-            ],
+            "style": ["...row", "gap:*"],
             "file": "src/screens/fight.tsx",
             "line": 113
           }
@@ -1764,10 +1729,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "inset:0",
-              "position:'absolute'"
-            ],
+            "style": ["inset:0", "position:'absolute'"],
             "file": "src/screens/fight.tsx",
             "line": 42
           },
@@ -1803,10 +1765,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "...row",
-              "gap:*"
-            ],
+            "style": ["...row", "gap:*"],
             "file": "src/screens/fight.tsx",
             "line": 74
           },
@@ -2944,9 +2903,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "width:*"
-            ],
+            "style": ["width:*"],
             "file": "src/screens/quests.tsx",
             "line": 41
           },
@@ -2955,9 +2912,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "display:'block'"
-            ],
+            "style": ["display:'block'"],
             "file": "src/screens/quests.tsx",
             "line": 55
           },
@@ -2966,10 +2921,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "display:'block'",
-              "fontSize:*"
-            ],
+            "style": ["display:'block'", "fontSize:*"],
             "file": "src/screens/quests.tsx",
             "line": 57
           },
@@ -2978,10 +2930,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "display:'block'",
-              "fontSize:*"
-            ],
+            "style": ["display:'block'", "fontSize:*"],
             "file": "src/screens/quests.tsx",
             "line": 60
           },
@@ -2990,9 +2939,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "display:'block'"
-            ],
+            "style": ["display:'block'"],
             "file": "src/screens/quests.tsx",
             "line": 75
           },
@@ -3001,10 +2948,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "display:'block'",
-              "fontSize:*"
-            ],
+            "style": ["display:'block'", "fontSize:*"],
             "file": "src/screens/quests.tsx",
             "line": 77
           }
@@ -3573,9 +3517,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "display:'block'"
-            ],
+            "style": ["display:'block'"],
             "file": "src/screens/quests.tsx",
             "line": 37
           },
@@ -3584,11 +3526,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "display:'block'",
-              "fontSize:*",
-              "opacity:*"
-            ],
+            "style": ["display:'block'", "fontSize:*", "opacity:*"],
             "file": "src/screens/quests.tsx",
             "line": 38
           },
@@ -3597,10 +3535,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "display:'block'",
-              "fontSize:*"
-            ],
+            "style": ["display:'block'", "fontSize:*"],
             "file": "src/screens/quests.tsx",
             "line": 42
           },
@@ -4825,10 +4760,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "justifyContent:'space-between'"
-            ],
+            "style": ["display:'flex'", "justifyContent:'space-between'"],
             "file": "src/screens/shop.tsx",
             "line": 43
           }
@@ -6657,11 +6589,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "alignItems:'center'",
-              "display:'inline-flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'center'", "display:'inline-flex'", "gap:*"],
             "file": "src/screens/fight.tsx",
             "line": 58
           },
@@ -6670,10 +6598,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "display:'inline-flex'",
-              "gap:*"
-            ],
+            "style": ["display:'inline-flex'", "gap:*"],
             "file": "src/screens/fight.tsx",
             "line": 103
           }
@@ -6985,10 +6910,7 @@
             "kind": "raw",
             "element": "ul",
             "classes": [],
-            "style": [
-              "display:'grid'",
-              "gap:*"
-            ],
+            "style": ["display:'grid'", "gap:*"],
             "file": "src/screens/fight.tsx",
             "line": 52
           },
@@ -7006,10 +6928,7 @@
             "kind": "raw",
             "element": "ul",
             "classes": [],
-            "style": [
-              "display:'grid'",
-              "gap:*"
-            ],
+            "style": ["display:'grid'", "gap:*"],
             "file": "src/screens/fight.tsx",
             "line": 78
           },
@@ -7018,10 +6937,7 @@
             "kind": "raw",
             "element": "li",
             "classes": [],
-            "style": [
-              "display:'grid'",
-              "gap:*"
-            ],
+            "style": ["display:'grid'", "gap:*"],
             "file": "src/screens/fight.tsx",
             "line": 89
           },
@@ -7030,9 +6946,7 @@
             "kind": "blip",
             "element": "Text",
             "classes": [],
-            "style": [
-              "display:'inline'"
-            ],
+            "style": ["display:'inline'"],
             "file": "src/screens/fight.tsx",
             "line": 99
           }
@@ -7319,9 +7233,7 @@
             "key": "raw:div|p-3",
             "kind": "raw",
             "element": "div",
-            "classes": [
-              "p-3"
-            ],
+            "classes": ["p-3"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 41
@@ -7331,9 +7243,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "paddingBottom:*"
-            ],
+            "style": ["paddingBottom:*"],
             "file": "src/screens/fight.tsx",
             "line": 42
           },
@@ -7341,10 +7251,7 @@
             "key": "raw:ul|list-none,p-0",
             "kind": "raw",
             "element": "ul",
-            "classes": [
-              "list-none",
-              "p-0"
-            ],
+            "classes": ["list-none", "p-0"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 46
@@ -7353,9 +7260,7 @@
             "key": "raw:span|opacity-50",
             "kind": "raw",
             "element": "span",
-            "classes": [
-              "opacity-50"
-            ],
+            "classes": ["opacity-50"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 52
@@ -7364,9 +7269,7 @@
             "key": "raw:span|text-right",
             "kind": "raw",
             "element": "span",
-            "classes": [
-              "text-right"
-            ],
+            "classes": ["text-right"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 62
@@ -7375,10 +7278,7 @@
             "key": "raw:ul|list-none,p-0",
             "kind": "raw",
             "element": "ul",
-            "classes": [
-              "list-none",
-              "p-0"
-            ],
+            "classes": ["list-none", "p-0"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 73
@@ -7387,9 +7287,7 @@
             "key": "raw:span|text-(--bui-primary)",
             "kind": "raw",
             "element": "span",
-            "classes": [
-              "text-(--bui-primary)"
-            ],
+            "classes": ["text-(--bui-primary)"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 83
@@ -7398,9 +7296,7 @@
             "key": "raw:span|text-(--bui-danger-light)",
             "kind": "raw",
             "element": "span",
-            "classes": [
-              "text-(--bui-danger-light)"
-            ],
+            "classes": ["text-(--bui-danger-light)"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 87
@@ -7955,11 +7851,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontSize:*",
-              "fontWeight:'bold'"
-            ],
+            "style": ["color:*", "fontSize:*", "fontWeight:'bold'"],
             "file": "src/screens/camp.tsx",
             "line": 70
           },
@@ -7968,9 +7860,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*"
-            ],
+            "style": ["color:*"],
             "file": "src/screens/camp.tsx",
             "line": 74
           },
@@ -7979,11 +7869,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontStyle:'italic'",
-              "minHeight:*"
-            ],
+            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
             "file": "src/screens/camp.tsx",
             "line": 134
           }
@@ -8545,10 +8431,7 @@
             "key": "raw:span|opacity-80,text-[0.85em]",
             "kind": "raw",
             "element": "span",
-            "classes": [
-              "opacity-80",
-              "text-[0.85em]"
-            ],
+            "classes": ["opacity-80", "text-[0.85em]"],
             "style": [],
             "file": "src/screens/quests.tsx",
             "line": 40
@@ -8557,10 +8440,7 @@
             "key": "raw:span|opacity-80,text-[0.85em]",
             "kind": "raw",
             "element": "span",
-            "classes": [
-              "opacity-80",
-              "text-[0.85em]"
-            ],
+            "classes": ["opacity-80", "text-[0.85em]"],
             "style": [],
             "file": "src/screens/quests.tsx",
             "line": 44
@@ -8569,9 +8449,7 @@
             "key": "raw:div|p-[calc(var(--bui-px)*6)]",
             "kind": "raw",
             "element": "div",
-            "classes": [
-              "p-[calc(var(--bui-px)*6)]"
-            ],
+            "classes": ["p-[calc(var(--bui-px)*6)]"],
             "style": [],
             "file": "src/screens/quests.tsx",
             "line": 55
@@ -8581,9 +8459,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "paddingBottom:*"
-            ],
+            "style": ["paddingBottom:*"],
             "file": "src/screens/quests.tsx",
             "line": 56
           }
@@ -8861,9 +8737,7 @@
             "key": "raw:span|text-left",
             "kind": "raw",
             "element": "span",
-            "classes": [
-              "text-left"
-            ],
+            "classes": ["text-left"],
             "style": [],
             "file": "src/screens/quests.tsx",
             "line": 24
@@ -8872,9 +8746,7 @@
             "key": "raw:span|opacity-70",
             "kind": "raw",
             "element": "span",
-            "classes": [
-              "opacity-70"
-            ],
+            "classes": ["opacity-70"],
             "style": [],
             "file": "src/screens/quests.tsx",
             "line": 26
@@ -8883,9 +8755,7 @@
             "key": "raw:div|p-[calc(var(--px)*4)]",
             "kind": "raw",
             "element": "div",
-            "classes": [
-              "p-[calc(var(--px)*4)]"
-            ],
+            "classes": ["p-[calc(var(--px)*4)]"],
             "style": [],
             "file": "src/screens/quests.tsx",
             "line": 63
@@ -8895,9 +8765,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "paddingBottom:*"
-            ],
+            "style": ["paddingBottom:*"],
             "file": "src/screens/quests.tsx",
             "line": 64
           }
@@ -9186,10 +9054,7 @@
             "key": "raw:span|opacity-80,text-[0.85em]",
             "kind": "raw",
             "element": "span",
-            "classes": [
-              "opacity-80",
-              "text-[0.85em]"
-            ],
+            "classes": ["opacity-80", "text-[0.85em]"],
             "style": [],
             "file": "src/screens/quests.tsx",
             "line": 25
@@ -9198,10 +9063,7 @@
             "key": "raw:span|opacity-80,text-[0.85em]",
             "kind": "raw",
             "element": "span",
-            "classes": [
-              "opacity-80",
-              "text-[0.85em]"
-            ],
+            "classes": ["opacity-80", "text-[0.85em]"],
             "style": [],
             "file": "src/screens/quests.tsx",
             "line": 30
@@ -9518,9 +9380,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "minHeight:*"
-            ],
+            "style": ["minHeight:*"],
             "file": "src/screens/saves.tsx",
             "line": 138
           },
@@ -9529,9 +9389,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "minHeight:*"
-            ],
+            "style": ["minHeight:*"],
             "file": "src/screens/saves.tsx",
             "line": 143
           }
@@ -9827,9 +9685,7 @@
             "key": "raw:span|text-(--bui-muted)",
             "kind": "raw",
             "element": "span",
-            "classes": [
-              "text-(--bui-muted)"
-            ],
+            "classes": ["text-(--bui-muted)"],
             "style": [],
             "file": "src/screens/saves.tsx",
             "line": 51
@@ -11254,18 +11110,8 @@
   ],
   "skipped": [],
   "aggregate": {
-    "configs": [
-      "no-cli",
-      "cli"
-    ],
-    "tasks": [
-      "camp-rest",
-      "fight-hud",
-      "pause",
-      "quests",
-      "saves",
-      "shop"
-    ],
+    "configs": ["no-cli", "cli"],
+    "tasks": ["camp-rest", "fight-hud", "pause", "quests", "saves", "shop"],
     "groups": {
       "no-cli": {
         "all": {
@@ -14528,11 +14374,7 @@
         "no-cli/shop-1",
         "no-cli/shop-3"
       ],
-      "tasks": [
-        "fight-hud",
-        "saves",
-        "shop"
-      ],
+      "tasks": ["fight-hud", "saves", "shop"],
       "lines": [
         "cli/fight-hud-1:src/screens/fight.tsx:34",
         "cli/fight-hud-3:src/screens/fight.tsx:54",
@@ -14546,18 +14388,9 @@
       "kind": "raw",
       "element": "div",
       "classes": [],
-      "style": [
-        "paddingBottom:*"
-      ],
-      "runs": [
-        "no-cli/fight-hud-3",
-        "no-cli/quests-1",
-        "no-cli/quests-2"
-      ],
-      "tasks": [
-        "fight-hud",
-        "quests"
-      ],
+      "style": ["paddingBottom:*"],
+      "runs": ["no-cli/fight-hud-3", "no-cli/quests-1", "no-cli/quests-2"],
+      "tasks": ["fight-hud", "quests"],
       "lines": [
         "no-cli/fight-hud-3:src/screens/fight.tsx:42",
         "no-cli/quests-1:src/screens/quests.tsx:56",
