@@ -80,3 +80,9 @@ Filled in while the task is worked on: what changed, decisions, numbers.
 - Time: a 200-line file in the test, about 15 ms (warm, in-process); Pushback's `duel-screen.tsx` (1152 lines) in
   under 100 ms for the whole process.
 - The `blip init` line moved to [`plan-skill`](plan-skill.md), which builds `blip init`.
+- Measure 2 in the eval (`evals/blip/lib/validate.mjs`): `validate --json --changed-since <the
+  run's first commit>` over a run's `src/`, with this checkout's CLI, so `no-cli` is measured the
+  same way. Day zero re-collected (`results/2026-11-20-day-zero`), the 18 missing judge answers
+  added ($0.34 at API prices): median errors 0 for both; warnings 5.5 `no-cli`, 4 `cli`; the most
+  common findings `F-LENGTH-3` (56, 53), `F-COLOUR-1` (18, 12), `F-SPACING-1` (11, 0) and
+  `C-SETTING-2` (10, 9). Rubric 111 of 114 stated statements, 77 of 84 unstated, no judge errors.

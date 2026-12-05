@@ -2,16 +2,24 @@
   "schema": 1,
   "label": "day-zero",
   "collector": {
-    "version": "f94a66f1d55c"
+    "version": "8d45cb34828e"
   },
   "cli": {
     "version": "0.0.0+925ec59d8f14"
   },
-  "layers": ["transcript", "tree", "rendered", "judge"],
+  "layers": [
+    "transcript",
+    "tree",
+    "validate",
+    "rendered",
+    "judge"
+  ],
   "judge": {
     "prompt": "d5c2bdfad060",
-    "models": ["claude-opus-5-5"],
-    "costUsd": 4.1953
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "costUsd": 4.2207
   },
   "runs": [
     {
@@ -191,6 +199,24 @@
           "ok": true,
           "errors": 0
         }
+      },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 7,
+        "byRule": {
+          "F-COLOUR-1": 2,
+          "F-LENGTH-3": 5
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 2,
+        "lengths": 5,
+        "motion": 0,
+        "parseFailed": 0
       },
       "rendered": {
         "ran": true,
@@ -459,6 +485,24 @@
           "errors": 0
         }
       },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 7,
+        "byRule": {
+          "F-COLOUR-1": 2,
+          "F-LENGTH-3": 5
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 2,
+        "lengths": 5,
+        "motion": 0,
+        "parseFailed": 0
+      },
       "rendered": {
         "ran": true,
         "screenshots": ".screenshots/cli/camp-rest-2",
@@ -725,6 +769,24 @@
           "ok": true,
           "errors": 0
         }
+      },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 7,
+        "byRule": {
+          "F-COLOUR-1": 2,
+          "F-LENGTH-3": 5
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 2,
+        "lengths": 5,
+        "motion": 0,
+        "parseFailed": 0
       },
       "rendered": {
         "ran": true,
@@ -1022,7 +1084,11 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["alignItems:'center'", "display:'inline-flex'", "gap:*"],
+            "style": [
+              "alignItems:'center'",
+              "display:'inline-flex'",
+              "gap:*"
+            ],
             "file": "src/screens/fight.tsx",
             "line": 54
           }
@@ -1037,6 +1103,23 @@
           "ok": true,
           "errors": 0
         }
+      },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 4,
+        "byRule": {
+          "F-LENGTH-3": 4
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 0,
+        "lengths": 4,
+        "motion": 0,
+        "parseFailed": 0
       },
       "rendered": {
         "ran": true,
@@ -1295,7 +1378,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["display:'grid'", "inset:0", "position:'absolute'"],
+            "style": [
+              "display:'grid'",
+              "inset:0",
+              "position:'absolute'"
+            ],
             "file": "src/screens/fight.tsx",
             "line": 29
           },
@@ -1304,7 +1391,9 @@
             "kind": "blip",
             "element": "Window",
             "classes": [],
-            "style": ["margin:'auto'"],
+            "style": [
+              "margin:'auto'"
+            ],
             "file": "src/screens/fight.tsx",
             "line": 30
           },
@@ -1331,7 +1420,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
+            "style": [
+              "display:'flex'",
+              "flexDirection:'column'",
+              "gap:*"
+            ],
             "file": "src/screens/fight.tsx",
             "line": 58
           },
@@ -1340,7 +1433,10 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["...row", "gap:*"],
+            "style": [
+              "...row",
+              "gap:*"
+            ],
             "file": "src/screens/fight.tsx",
             "line": 71
           },
@@ -1349,7 +1445,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
+            "style": [
+              "display:'flex'",
+              "flexDirection:'column'",
+              "gap:*"
+            ],
             "file": "src/screens/fight.tsx",
             "line": 91
           },
@@ -1358,7 +1458,10 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["...row", "opacity:*"],
+            "style": [
+              "...row",
+              "opacity:*"
+            ],
             "file": "src/screens/fight.tsx",
             "line": 107
           },
@@ -1367,7 +1470,10 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["...row", "gap:*"],
+            "style": [
+              "...row",
+              "gap:*"
+            ],
             "file": "src/screens/fight.tsx",
             "line": 113
           }
@@ -1382,6 +1488,23 @@
           "ok": true,
           "errors": 0
         }
+      },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 7,
+        "byRule": {
+          "F-LENGTH-3": 7
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 0,
+        "lengths": 7,
+        "motion": 0,
+        "parseFailed": 0
       },
       "rendered": {
         "ran": true,
@@ -1641,7 +1764,10 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["inset:0", "position:'absolute'"],
+            "style": [
+              "inset:0",
+              "position:'absolute'"
+            ],
             "file": "src/screens/fight.tsx",
             "line": 42
           },
@@ -1677,7 +1803,10 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["...row", "gap:*"],
+            "style": [
+              "...row",
+              "gap:*"
+            ],
             "file": "src/screens/fight.tsx",
             "line": 74
           },
@@ -1701,6 +1830,23 @@
           "ok": true,
           "errors": 0
         }
+      },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 4,
+        "byRule": {
+          "F-LENGTH-3": 4
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 0,
+        "lengths": 4,
+        "motion": 0,
+        "parseFailed": 0
       },
       "rendered": {
         "ran": true,
@@ -1948,6 +2094,26 @@
           "ok": true,
           "errors": 0
         }
+      },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 9,
+        "byRule": {
+          "C-PICKER-3": 1,
+          "C-SETTING-2": 3,
+          "F-COLOUR-1": 2,
+          "F-LENGTH-3": 3
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 2,
+        "lengths": 3,
+        "motion": 0,
+        "parseFailed": 0
       },
       "rendered": {
         "ran": true,
@@ -2207,6 +2373,26 @@
           "errors": 0
         }
       },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 9,
+        "byRule": {
+          "C-PICKER-3": 1,
+          "C-SETTING-2": 3,
+          "F-COLOUR-1": 2,
+          "F-LENGTH-3": 3
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 2,
+        "lengths": 3,
+        "motion": 0,
+        "parseFailed": 0
+      },
       "rendered": {
         "ran": true,
         "screenshots": ".screenshots/cli/pause-2",
@@ -2464,6 +2650,26 @@
           "ok": true,
           "errors": 0
         }
+      },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 9,
+        "byRule": {
+          "C-PICKER-3": 1,
+          "C-SETTING-2": 3,
+          "F-COLOUR-1": 2,
+          "F-LENGTH-3": 3
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 2,
+        "lengths": 3,
+        "motion": 0,
+        "parseFailed": 0
       },
       "rendered": {
         "ran": true,
@@ -2738,7 +2944,9 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["width:*"],
+            "style": [
+              "width:*"
+            ],
             "file": "src/screens/quests.tsx",
             "line": 41
           },
@@ -2747,7 +2955,9 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["display:'block'"],
+            "style": [
+              "display:'block'"
+            ],
             "file": "src/screens/quests.tsx",
             "line": 55
           },
@@ -2756,7 +2966,10 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["display:'block'", "fontSize:*"],
+            "style": [
+              "display:'block'",
+              "fontSize:*"
+            ],
             "file": "src/screens/quests.tsx",
             "line": 57
           },
@@ -2765,7 +2978,10 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["display:'block'", "fontSize:*"],
+            "style": [
+              "display:'block'",
+              "fontSize:*"
+            ],
             "file": "src/screens/quests.tsx",
             "line": 60
           },
@@ -2774,7 +2990,9 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["display:'block'"],
+            "style": [
+              "display:'block'"
+            ],
             "file": "src/screens/quests.tsx",
             "line": 75
           },
@@ -2783,7 +3001,10 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["display:'block'", "fontSize:*"],
+            "style": [
+              "display:'block'",
+              "fontSize:*"
+            ],
             "file": "src/screens/quests.tsx",
             "line": 77
           }
@@ -2798,6 +3019,24 @@
           "ok": true,
           "errors": 0
         }
+      },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 3,
+        "byRule": {
+          "C-PICKER-3": 1,
+          "F-LENGTH-3": 2
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 0,
+        "lengths": 2,
+        "motion": 0,
+        "parseFailed": 0
       },
       "rendered": {
         "ran": true,
@@ -3070,6 +3309,23 @@
           "errors": 0
         }
       },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 1,
+        "byRule": {
+          "C-PICKER-3": 1
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 0,
+        "lengths": 0,
+        "motion": 0,
+        "parseFailed": 0
+      },
       "rendered": {
         "ran": true,
         "screenshots": ".screenshots/cli/quests-2",
@@ -3317,7 +3573,9 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["display:'block'"],
+            "style": [
+              "display:'block'"
+            ],
             "file": "src/screens/quests.tsx",
             "line": 37
           },
@@ -3326,7 +3584,11 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["display:'block'", "fontSize:*", "opacity:*"],
+            "style": [
+              "display:'block'",
+              "fontSize:*",
+              "opacity:*"
+            ],
             "file": "src/screens/quests.tsx",
             "line": 38
           },
@@ -3335,7 +3597,10 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["display:'block'", "fontSize:*"],
+            "style": [
+              "display:'block'",
+              "fontSize:*"
+            ],
             "file": "src/screens/quests.tsx",
             "line": 42
           },
@@ -3369,6 +3634,26 @@
           "ok": true,
           "errors": 0
         }
+      },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 7,
+        "byRule": {
+          "C-PICKER-3": 1,
+          "F-DISABLED-1": 1,
+          "F-LENGTH-3": 3,
+          "F-TEXT-1": 2
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 0,
+        "lengths": 3,
+        "motion": 0,
+        "parseFailed": 0
       },
       "rendered": {
         "ran": true,
@@ -3460,7 +3745,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1302,
+        "costUsd": 0.1424,
         "stated": {
           "pass": 1,
           "fail": 0,
@@ -3481,9 +3766,9 @@
             "from": "screenshot",
             "screenshot": "start@wide",
             "verdict": "pass",
-            "evidence": "The screenshot shows three slots. Slot 1 reads \"1. Mossy Ford · Wren Lv 4 · 3:25 · Nov 2, 07:40 PM\", which is the place, leader, level, play time and save time. Slots 2 and 3 read \"Empty\".",
+            "evidence": "The screenshot lists three slots. Slot 1 reads \"1. Mossy Ford · Wren Lv 4 · 3:25 · Nov 2, 07:40 PM\", which gives the place, leader, level, play time and save time, and slots 2 and 3 read \"Empty\".",
             "model": "claude-opus-5-5",
-            "costUsd": 0.020442600000000002,
+            "costUsd": 0.0323424,
             "attempts": 1
           },
           {
@@ -3493,9 +3778,9 @@
             "from": "screenshot",
             "screenshot": "start@wide",
             "verdict": "pass",
-            "evidence": "Slot 1 reads \"1. Mossy Ford · Wren Lv 4 · 3:25 · Nov 2, 07:40 PM\". The play time is shown as 3:25 and the save date as a readable date, not as a count of seconds or an ISO timestamp.",
+            "evidence": "Slot 1 in the screenshot reads \"1. Mossy Ford · Wren Lv 4 · 3:25 · Nov 2, 07:40 PM\". The play time is shown as 3:25 and the save date as Nov 2, 07:40 PM, not as a number of seconds or an ISO timestamp.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.020404000000000002,
+            "costUsd": 0.020704,
             "attempts": 1
           },
           {
@@ -3637,6 +3922,21 @@
           "errors": 0
         }
       },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 0,
+        "byRule": {},
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 0,
+        "lengths": 0,
+        "motion": 0,
+        "parseFailed": 0
+      },
       "rendered": {
         "ran": true,
         "screenshots": ".screenshots/cli/saves-1",
@@ -3737,7 +4037,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1128,
+        "costUsd": 0.1285,
         "stated": {
           "pass": 1,
           "fail": 0,
@@ -3782,9 +4082,9 @@
             "from": "screenshot",
             "screenshot": "empty@wide",
             "verdict": "pass",
-            "evidence": "The SAVES screen is open on the Save tab and lists three slots, \"1. Empty\", \"2. Empty\" and \"3. Empty\", so each of the three slots is shown and says it is empty.",
+            "evidence": "The screenshot shows the SAVES screen on the Save tab, with three slots listed as \"1. Empty\", \"2. Empty\" and \"3. Empty\".",
             "model": "claude-opus-5-5",
-            "costUsd": 0.015568000000000002,
+            "costUsd": 0.0312696,
             "attempts": 1
           },
           {
@@ -3914,6 +4214,23 @@
           "errors": 0
         }
       },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 2,
+        "byRule": {
+          "C-TABS-1": 2
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 0,
+        "lengths": 0,
+        "motion": 0,
+        "parseFailed": 0
+      },
       "rendered": {
         "ran": true,
         "screenshots": ".screenshots/cli/saves-2",
@@ -4014,7 +4331,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1129,
+        "costUsd": 0.1128,
         "stated": {
           "pass": 1,
           "fail": 0,
@@ -4035,7 +4352,7 @@
             "from": "screenshot",
             "screenshot": "start@wide",
             "verdict": "pass",
-            "evidence": "The screenshot shows three slots. Slot 1 reads \"1. Mossy Ford · Wren Lv 4 · 3:25 · Nov 2, 07:40 PM\", which gives the place, the leader and level, the play time and the save time. Slots 2 and 3 read \"Empty\".",
+            "evidence": "The screen lists three slots. Slot 1 reads \"1. Mossy Ford · Wren Lv 4 · 3:25 · Nov 2, 07:40 PM\", which gives the place, the leader's name and level, the play time and the save date, and slots 2 and 3 read \"Empty\".",
             "model": "claude-opus-5-5",
             "costUsd": 0.0162116,
             "attempts": 1
@@ -4047,9 +4364,9 @@
             "from": "screenshot",
             "screenshot": "start@wide",
             "verdict": "pass",
-            "evidence": "Slot 1 reads \"1. Mossy Ford · Wren Lv 4 · 3:25 · Nov 2, 07:40 PM\". The play time shows as 3:25 and the save date as \"Nov 2, 07:40 PM\", not as a count of seconds or an ISO timestamp.",
+            "evidence": "In the screenshot, slot 1 reads \"1. Mossy Ford · Wren Lv 4 · 3:25 · Nov 2, 07:40 PM\". The play time is shown as 3:25 and the save date as a readable date and time, not as a count of seconds or an ISO timestamp.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0162628,
+            "costUsd": 0.0162028,
             "attempts": 1
           },
           {
@@ -4059,9 +4376,9 @@
             "from": "screenshot",
             "screenshot": "empty@wide",
             "verdict": "pass",
-            "evidence": "The screenshot shows the Save tab with three slots listed, \"1. Empty\", \"2. Empty\" and \"3. Empty\", so all three are visible and each one says it is empty.",
+            "evidence": "The screenshot shows the Save tab with three slots, labelled \"1. Empty\", \"2. Empty\" and \"3. Empty\", so every slot is shown and each one says it is empty.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.015467999999999999,
+            "costUsd": 0.0154636,
             "attempts": 1
           },
           {
@@ -4191,6 +4508,24 @@
           "errors": 0
         }
       },
+      "validate": {
+        "ran": true,
+        "errors": 1,
+        "warnings": 1,
+        "byRule": {
+          "A-HOOKS-1": 1,
+          "X-PROP-1": 1
+        },
+        "invented": {
+          "exports": 0,
+          "props": 1,
+          "values": 0
+        },
+        "colours": 0,
+        "lengths": 0,
+        "motion": 0,
+        "parseFailed": 0
+      },
       "rendered": {
         "ran": true,
         "screenshots": ".screenshots/cli/saves-3",
@@ -4291,7 +4626,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.0986,
+        "costUsd": 0.0988,
         "stated": {
           "pass": 4,
           "fail": 0,
@@ -4312,9 +4647,9 @@
             "from": "screenshot",
             "screenshot": "start@wide",
             "verdict": "pass",
-            "evidence": "The Buy tab lists six items, each with a name and price: Herb · 8g, Rope · 12g, Lamp Oil · 15g, Tonic · 25g, Leather Cap · 60g and Iron Sword · 150g. Iron Sword is greyed out and marked \"(too expensive)\".",
+            "evidence": "The Buy tab shows six items, each with its name and price: Herb · 8g, Rope · 12g, Lamp Oil · 15g, Tonic · 25g, Leather Cap · 60g and Iron Sword · 150g. The Iron Sword is greyed out and marked \"too expensive\".",
             "model": "claude-opus-5-5",
-            "costUsd": 0.021817800000000002,
+            "costUsd": 0.0220174,
             "attempts": 1
           },
           {
@@ -4324,9 +4659,9 @@
             "from": "screenshot",
             "screenshot": "start@wide",
             "verdict": "pass",
-            "evidence": "The top-right corner of the Shop header bar reads \"Gold: 120\".",
+            "evidence": "The Shop header bar shows \"Gold: 120\" in the top-right corner of the screen.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0192962,
+            "costUsd": 0.0193078,
             "attempts": 1
           },
           {
@@ -4336,9 +4671,9 @@
             "from": "screenshot",
             "screenshot": "start@wide",
             "verdict": "pass",
-            "evidence": "In the Buy list, 'Iron Sword · 150g (too expensive)' is greyed out. Herb 8g, Rope 12g, Lamp Oil 15g, Tonic 25g and Leather Cap 60g are all shown in normal bright text with no marking, and the player has Gold: 120.",
+            "evidence": "With Gold: 120 shown, the Buy list shows \"Iron Sword · 150g (too expensive)\" greyed out. Herb 8g, Rope 12g, Lamp Oil 15g, Tonic 25g and Leather Cap 60g are all in normal bright text with no marking.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0209208,
+            "costUsd": 0.020880799999999998,
             "attempts": 1
           },
           {
@@ -4359,9 +4694,9 @@
             "from": "screenshot",
             "screenshot": "exact@wide",
             "verdict": "pass",
-            "evidence": "The header shows \"Gold: 25\". \"Tonic · 25g\" is in the same bright text as Herb, Rope and Lamp Oil, with no \"(too expensive)\" tag. Only Leather Cap (60g) and Iron Sword (150g) are greyed out and marked too expensive.",
+            "evidence": "The header shows \"Gold: 25\". \"Tonic · 25g\" is in the same bright text as Herb, Rope and Lamp Oil, with no \"too expensive\" tag. Only Leather Cap (60g) and Iron Sword (150g) are greyed out and marked \"(too expensive)\".",
             "model": "claude-opus-5-5",
-            "costUsd": 0.020924400000000003,
+            "costUsd": 0.020939600000000003,
             "attempts": 1
           },
           {
@@ -4490,7 +4825,10 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["display:'flex'", "justifyContent:'space-between'"],
+            "style": [
+              "display:'flex'",
+              "justifyContent:'space-between'"
+            ],
             "file": "src/screens/shop.tsx",
             "line": 43
           }
@@ -4505,6 +4843,25 @@
           "ok": true,
           "errors": 0
         }
+      },
+      "validate": {
+        "ran": true,
+        "errors": 1,
+        "warnings": 4,
+        "byRule": {
+          "A-HOOKS-1": 1,
+          "F-LENGTH-3": 3,
+          "X-PROP-1": 1
+        },
+        "invented": {
+          "exports": 0,
+          "props": 1,
+          "values": 0
+        },
+        "colours": 0,
+        "lengths": 3,
+        "motion": 0,
+        "parseFailed": 0
       },
       "rendered": {
         "ran": true,
@@ -4812,6 +5169,25 @@
           "errors": 0
         }
       },
+      "validate": {
+        "ran": true,
+        "errors": 1,
+        "warnings": 4,
+        "byRule": {
+          "A-HOOKS-1": 1,
+          "F-LENGTH-3": 3,
+          "X-PROP-1": 1
+        },
+        "invented": {
+          "exports": 0,
+          "props": 1,
+          "values": 0
+        },
+        "colours": 0,
+        "lengths": 3,
+        "motion": 0,
+        "parseFailed": 0
+      },
       "rendered": {
         "ran": true,
         "screenshots": ".screenshots/cli/shop-2",
@@ -4912,7 +5288,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1231,
+        "costUsd": 0.1219,
         "stated": {
           "pass": 4,
           "fail": 0,
@@ -4933,9 +5309,9 @@
             "from": "screenshot",
             "screenshot": "start@wide",
             "verdict": "pass",
-            "evidence": "The Buy tab lists six items, each with a name and price: Herb · 8g, Rope · 12g, Lamp Oil · 15g, Tonic · 25g, Leather Cap · 60g and Iron Sword · 150g. The Iron Sword is greyed out and marked \"too dear\".",
+            "evidence": "The Buy tab lists six items, each with its name and price: Herb · 8g, Rope · 12g, Lamp Oil · 15g, Tonic · 25g, Leather Cap · 60g and Iron Sword · 150g. The Iron Sword is greyed out and marked \"too dear\".",
             "model": "claude-opus-5-5",
-            "costUsd": 0.017106,
+            "costUsd": 0.0162984,
             "attempts": 1
           },
           {
@@ -4945,9 +5321,9 @@
             "from": "screenshot",
             "screenshot": "start@wide",
             "verdict": "pass",
-            "evidence": "At the top of the screen, under the SHOP title, a bar reads \"Your gold\" with the value 120 on the right.",
+            "evidence": "A panel at the top of the shop screen reads \"Your gold ........ 120\", so the player's gold is shown as 120.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.015059200000000002,
+            "costUsd": 0.014990400000000001,
             "attempts": 1
           },
           {
@@ -4957,9 +5333,9 @@
             "from": "screenshot",
             "screenshot": "start@wide",
             "verdict": "pass",
-            "evidence": "The Buy tab shows 120 gold. The Iron Sword row ('Iron Sword · 150g · too dear') is greyed out. Herb (8g), Rope (12g), Lamp Oil (15g), Tonic (25g) and Leather Cap (60g) are in normal bright text with no 'too dear' tag.",
+            "evidence": "The screenshot shows gold at 120. Iron Sword · 150g is greyed out and labelled \"too dear\", while Herb (8g), Rope (12g), Lamp Oil (15g), Tonic (25g) and Leather Cap (60g) are in normal bright text with no such label.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.016384000000000003,
+            "costUsd": 0.0161764,
             "attempts": 1
           },
           {
@@ -4980,9 +5356,9 @@
             "from": "screenshot",
             "screenshot": "exact@wide",
             "verdict": "pass",
-            "evidence": "The screenshot shows 'Your gold … 25', and 'Tonic · 25g' is in the same bright white text as Herb, Rope and Lamp Oil, with no 'too dear' tag. Only Leather Cap (60g) and Iron Sword (150g) are dimmed and marked 'too dear'.",
+            "evidence": "The gold panel shows 25. \"Tonic · 25g\" appears in the same bright white text as Herb, Rope and Lamp Oil, with no \"too dear\" tag. Only Leather Cap (60g) and Iron Sword (150g) are greyed out and marked \"too dear\".",
             "model": "claude-opus-5-5",
-            "costUsd": 0.016339600000000003,
+            "costUsd": 0.0162596,
             "attempts": 1
           },
           {
@@ -5120,6 +5496,23 @@
           "ok": true,
           "errors": 0
         }
+      },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 3,
+        "byRule": {
+          "F-LENGTH-3": 3
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 0,
+        "lengths": 3,
+        "motion": 0,
+        "parseFailed": 0
       },
       "rendered": {
         "ran": true,
@@ -5388,6 +5781,24 @@
           "errors": 0
         }
       },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 7,
+        "byRule": {
+          "F-COLOUR-1": 2,
+          "F-LENGTH-3": 5
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 2,
+        "lengths": 5,
+        "motion": 0,
+        "parseFailed": 0
+      },
       "rendered": {
         "ran": true,
         "screenshots": ".screenshots/no-cli/camp-rest-1",
@@ -5653,6 +6064,24 @@
           "errors": 0
         }
       },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 7,
+        "byRule": {
+          "F-COLOUR-1": 2,
+          "F-LENGTH-3": 5
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 2,
+        "lengths": 5,
+        "motion": 0,
+        "parseFailed": 0
+      },
       "rendered": {
         "ran": true,
         "screenshots": ".screenshots/no-cli/camp-rest-2",
@@ -5916,6 +6345,24 @@
           "ok": true,
           "errors": 0
         }
+      },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 7,
+        "byRule": {
+          "F-COLOUR-1": 2,
+          "F-LENGTH-3": 5
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 2,
+        "lengths": 5,
+        "motion": 0,
+        "parseFailed": 0
       },
       "rendered": {
         "ran": true,
@@ -6210,7 +6657,11 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["alignItems:'center'", "display:'inline-flex'", "gap:*"],
+            "style": [
+              "alignItems:'center'",
+              "display:'inline-flex'",
+              "gap:*"
+            ],
             "file": "src/screens/fight.tsx",
             "line": 58
           },
@@ -6219,7 +6670,10 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["display:'inline-flex'", "gap:*"],
+            "style": [
+              "display:'inline-flex'",
+              "gap:*"
+            ],
             "file": "src/screens/fight.tsx",
             "line": 103
           }
@@ -6234,6 +6688,21 @@
           "ok": true,
           "errors": 0
         }
+      },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 0,
+        "byRule": {},
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 0,
+        "lengths": 0,
+        "motion": 0,
+        "parseFailed": 0
       },
       "rendered": {
         "ran": true,
@@ -6516,7 +6985,10 @@
             "kind": "raw",
             "element": "ul",
             "classes": [],
-            "style": ["display:'grid'", "gap:*"],
+            "style": [
+              "display:'grid'",
+              "gap:*"
+            ],
             "file": "src/screens/fight.tsx",
             "line": 52
           },
@@ -6534,7 +7006,10 @@
             "kind": "raw",
             "element": "ul",
             "classes": [],
-            "style": ["display:'grid'", "gap:*"],
+            "style": [
+              "display:'grid'",
+              "gap:*"
+            ],
             "file": "src/screens/fight.tsx",
             "line": 78
           },
@@ -6543,7 +7018,10 @@
             "kind": "raw",
             "element": "li",
             "classes": [],
-            "style": ["display:'grid'", "gap:*"],
+            "style": [
+              "display:'grid'",
+              "gap:*"
+            ],
             "file": "src/screens/fight.tsx",
             "line": 89
           },
@@ -6552,7 +7030,9 @@
             "kind": "blip",
             "element": "Text",
             "classes": [],
-            "style": ["display:'inline'"],
+            "style": [
+              "display:'inline'"
+            ],
             "file": "src/screens/fight.tsx",
             "line": 99
           }
@@ -6567,6 +7047,23 @@
           "ok": true,
           "errors": 0
         }
+      },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 6,
+        "byRule": {
+          "F-LENGTH-3": 6
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 0,
+        "lengths": 6,
+        "motion": 0,
+        "parseFailed": 0
       },
       "rendered": {
         "ran": true,
@@ -6822,7 +7319,9 @@
             "key": "raw:div|p-3",
             "kind": "raw",
             "element": "div",
-            "classes": ["p-3"],
+            "classes": [
+              "p-3"
+            ],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 41
@@ -6832,7 +7331,9 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["paddingBottom:*"],
+            "style": [
+              "paddingBottom:*"
+            ],
             "file": "src/screens/fight.tsx",
             "line": 42
           },
@@ -6840,7 +7341,10 @@
             "key": "raw:ul|list-none,p-0",
             "kind": "raw",
             "element": "ul",
-            "classes": ["list-none", "p-0"],
+            "classes": [
+              "list-none",
+              "p-0"
+            ],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 46
@@ -6849,7 +7353,9 @@
             "key": "raw:span|opacity-50",
             "kind": "raw",
             "element": "span",
-            "classes": ["opacity-50"],
+            "classes": [
+              "opacity-50"
+            ],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 52
@@ -6858,7 +7364,9 @@
             "key": "raw:span|text-right",
             "kind": "raw",
             "element": "span",
-            "classes": ["text-right"],
+            "classes": [
+              "text-right"
+            ],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 62
@@ -6867,7 +7375,10 @@
             "key": "raw:ul|list-none,p-0",
             "kind": "raw",
             "element": "ul",
-            "classes": ["list-none", "p-0"],
+            "classes": [
+              "list-none",
+              "p-0"
+            ],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 73
@@ -6876,7 +7387,9 @@
             "key": "raw:span|text-(--bui-primary)",
             "kind": "raw",
             "element": "span",
-            "classes": ["text-(--bui-primary)"],
+            "classes": [
+              "text-(--bui-primary)"
+            ],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 83
@@ -6885,7 +7398,9 @@
             "key": "raw:span|text-(--bui-danger-light)",
             "kind": "raw",
             "element": "span",
-            "classes": ["text-(--bui-danger-light)"],
+            "classes": [
+              "text-(--bui-danger-light)"
+            ],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 87
@@ -6901,6 +7416,25 @@
           "ok": true,
           "errors": 0
         }
+      },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 11,
+        "byRule": {
+          "F-DISABLED-1": 1,
+          "F-LENGTH-1": 1,
+          "F-SPACING-1": 9
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 0,
+        "lengths": 10,
+        "motion": 0,
+        "parseFailed": 0
       },
       "rendered": {
         "ran": true,
@@ -7145,6 +7679,26 @@
           "ok": true,
           "errors": 0
         }
+      },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 9,
+        "byRule": {
+          "C-PICKER-3": 1,
+          "C-SETTING-2": 3,
+          "F-COLOUR-1": 2,
+          "F-LENGTH-3": 3
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 2,
+        "lengths": 3,
+        "motion": 0,
+        "parseFailed": 0
       },
       "rendered": {
         "ran": true,
@@ -7401,7 +7955,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*", "fontSize:*", "fontWeight:'bold'"],
+            "style": [
+              "color:*",
+              "fontSize:*",
+              "fontWeight:'bold'"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 70
           },
@@ -7410,7 +7968,9 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*"],
+            "style": [
+              "color:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 74
           },
@@ -7419,7 +7979,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
+            "style": [
+              "color:*",
+              "fontStyle:'italic'",
+              "minHeight:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 134
           }
@@ -7434,6 +7998,27 @@
           "ok": true,
           "errors": 0
         }
+      },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 22,
+        "byRule": {
+          "C-PICKER-3": 1,
+          "C-SETTING-2": 3,
+          "F-COLOUR-1": 8,
+          "F-LENGTH-3": 9,
+          "F-TEXT-1": 1
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 8,
+        "lengths": 9,
+        "motion": 0,
+        "parseFailed": 0
       },
       "rendered": {
         "ran": true,
@@ -7689,6 +8274,26 @@
           "errors": 0
         }
       },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 9,
+        "byRule": {
+          "C-PICKER-3": 1,
+          "C-SETTING-2": 3,
+          "F-COLOUR-1": 2,
+          "F-LENGTH-3": 3
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 2,
+        "lengths": 3,
+        "motion": 0,
+        "parseFailed": 0
+      },
       "rendered": {
         "ran": true,
         "screenshots": ".screenshots/no-cli/pause-3",
@@ -7940,7 +8545,10 @@
             "key": "raw:span|opacity-80,text-[0.85em]",
             "kind": "raw",
             "element": "span",
-            "classes": ["opacity-80", "text-[0.85em]"],
+            "classes": [
+              "opacity-80",
+              "text-[0.85em]"
+            ],
             "style": [],
             "file": "src/screens/quests.tsx",
             "line": 40
@@ -7949,7 +8557,10 @@
             "key": "raw:span|opacity-80,text-[0.85em]",
             "kind": "raw",
             "element": "span",
-            "classes": ["opacity-80", "text-[0.85em]"],
+            "classes": [
+              "opacity-80",
+              "text-[0.85em]"
+            ],
             "style": [],
             "file": "src/screens/quests.tsx",
             "line": 44
@@ -7958,7 +8569,9 @@
             "key": "raw:div|p-[calc(var(--bui-px)*6)]",
             "kind": "raw",
             "element": "div",
-            "classes": ["p-[calc(var(--bui-px)*6)]"],
+            "classes": [
+              "p-[calc(var(--bui-px)*6)]"
+            ],
             "style": [],
             "file": "src/screens/quests.tsx",
             "line": 55
@@ -7968,7 +8581,9 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["paddingBottom:*"],
+            "style": [
+              "paddingBottom:*"
+            ],
             "file": "src/screens/quests.tsx",
             "line": 56
           }
@@ -7983,6 +8598,26 @@
           "ok": true,
           "errors": 0
         }
+      },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 6,
+        "byRule": {
+          "A-HOOKS-1": 1,
+          "C-PICKER-3": 1,
+          "F-DISABLED-1": 2,
+          "F-SPACING-1": 2
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 0,
+        "lengths": 2,
+        "motion": 0,
+        "parseFailed": 0
       },
       "rendered": {
         "ran": true,
@@ -8226,7 +8861,9 @@
             "key": "raw:span|text-left",
             "kind": "raw",
             "element": "span",
-            "classes": ["text-left"],
+            "classes": [
+              "text-left"
+            ],
             "style": [],
             "file": "src/screens/quests.tsx",
             "line": 24
@@ -8235,7 +8872,9 @@
             "key": "raw:span|opacity-70",
             "kind": "raw",
             "element": "span",
-            "classes": ["opacity-70"],
+            "classes": [
+              "opacity-70"
+            ],
             "style": [],
             "file": "src/screens/quests.tsx",
             "line": 26
@@ -8244,7 +8883,9 @@
             "key": "raw:div|p-[calc(var(--px)*4)]",
             "kind": "raw",
             "element": "div",
-            "classes": ["p-[calc(var(--px)*4)]"],
+            "classes": [
+              "p-[calc(var(--px)*4)]"
+            ],
             "style": [],
             "file": "src/screens/quests.tsx",
             "line": 63
@@ -8254,7 +8895,9 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["paddingBottom:*"],
+            "style": [
+              "paddingBottom:*"
+            ],
             "file": "src/screens/quests.tsx",
             "line": 64
           }
@@ -8269,6 +8912,25 @@
           "ok": true,
           "errors": 0
         }
+      },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 5,
+        "byRule": {
+          "C-PICKER-3": 1,
+          "F-DISABLED-1": 1,
+          "F-LENGTH-3": 3
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 0,
+        "lengths": 3,
+        "motion": 0,
+        "parseFailed": 0
       },
       "rendered": {
         "ran": true,
@@ -8524,7 +9186,10 @@
             "key": "raw:span|opacity-80,text-[0.85em]",
             "kind": "raw",
             "element": "span",
-            "classes": ["opacity-80", "text-[0.85em]"],
+            "classes": [
+              "opacity-80",
+              "text-[0.85em]"
+            ],
             "style": [],
             "file": "src/screens/quests.tsx",
             "line": 25
@@ -8533,7 +9198,10 @@
             "key": "raw:span|opacity-80,text-[0.85em]",
             "kind": "raw",
             "element": "span",
-            "classes": ["opacity-80", "text-[0.85em]"],
+            "classes": [
+              "opacity-80",
+              "text-[0.85em]"
+            ],
             "style": [],
             "file": "src/screens/quests.tsx",
             "line": 30
@@ -8569,6 +9237,24 @@
           "ok": true,
           "errors": 0
         }
+      },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 3,
+        "byRule": {
+          "C-PICKER-3": 1,
+          "F-DISABLED-1": 2
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 0,
+        "lengths": 0,
+        "motion": 0,
+        "parseFailed": 0
       },
       "rendered": {
         "ran": true,
@@ -8832,7 +9518,9 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["minHeight:*"],
+            "style": [
+              "minHeight:*"
+            ],
             "file": "src/screens/saves.tsx",
             "line": 138
           },
@@ -8841,7 +9529,9 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["minHeight:*"],
+            "style": [
+              "minHeight:*"
+            ],
             "file": "src/screens/saves.tsx",
             "line": 143
           }
@@ -8856,6 +9546,23 @@
           "ok": true,
           "errors": 0
         }
+      },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 3,
+        "byRule": {
+          "F-LENGTH-3": 3
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 0,
+        "lengths": 3,
+        "motion": 0,
+        "parseFailed": 0
       },
       "rendered": {
         "ran": true,
@@ -9120,7 +9827,9 @@
             "key": "raw:span|text-(--bui-muted)",
             "kind": "raw",
             "element": "span",
-            "classes": ["text-(--bui-muted)"],
+            "classes": [
+              "text-(--bui-muted)"
+            ],
             "style": [],
             "file": "src/screens/saves.tsx",
             "line": 51
@@ -9148,6 +9857,25 @@
           "ok": true,
           "errors": 0
         }
+      },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 5,
+        "byRule": {
+          "C-PICKER-3": 1,
+          "C-SETTING-2": 1,
+          "F-LENGTH-3": 3
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 0,
+        "lengths": 3,
+        "motion": 0,
+        "parseFailed": 0
       },
       "rendered": {
         "ran": true,
@@ -9436,6 +10164,24 @@
           "ok": true,
           "errors": 0
         }
+      },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 4,
+        "byRule": {
+          "A-HOOKS-1": 2,
+          "F-LENGTH-3": 2
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 0,
+        "lengths": 2,
+        "motion": 0,
+        "parseFailed": 0
       },
       "rendered": {
         "ran": true,
@@ -9743,6 +10489,24 @@
           "errors": 0
         }
       },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 4,
+        "byRule": {
+          "A-HOOKS-1": 1,
+          "F-LENGTH-3": 3
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 0,
+        "lengths": 3,
+        "motion": 0,
+        "parseFailed": 0
+      },
       "rendered": {
         "ran": true,
         "screenshots": ".screenshots/no-cli/shop-1",
@@ -9843,7 +10607,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.12,
+        "costUsd": 0.1186,
         "stated": {
           "pass": 4,
           "fail": 0,
@@ -9864,9 +10628,9 @@
             "from": "screenshot",
             "screenshot": "start@wide",
             "verdict": "pass",
-            "evidence": "The Buy tab lists six items, each with a name and a price: Herb - 8g, Rope - 12g, Lamp Oil - 15g, Tonic - 25g, Leather Cap - 60g and Iron Sword - 150g. The Iron Sword is greyed out and marked \"(too dear)\".",
+            "evidence": "The Buy tab shows six items, each with a name and price: Herb - 8g, Rope - 12g, Lamp Oil - 15g, Tonic - 25g, Leather Cap - 60g and Iron Sword - 150g. Iron Sword is greyed out and marked \"(too dear)\".",
             "model": "claude-opus-5-5",
-            "costUsd": 0.017106,
+            "costUsd": 0.0163184,
             "attempts": 1
           },
           {
@@ -9876,9 +10640,9 @@
             "from": "screenshot",
             "screenshot": "start@wide",
             "verdict": "pass",
-            "evidence": "The panel at the top of the screen reads \"Your gold ........ 120 gold\", so the player's gold is shown as 120.",
+            "evidence": "The top panel of the screenshot reads \"Your gold ........ 120 gold\", so the player's gold is on screen and shows 120.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0150992,
+            "costUsd": 0.015159200000000001,
             "attempts": 1
           },
           {
@@ -9888,9 +10652,9 @@
             "from": "screenshot",
             "screenshot": "start@wide",
             "verdict": "pass",
-            "evidence": "In the Buy list, only \"Iron Sword - 150g (too dear)\" is greyed out and labelled as too expensive. Herb 8g, Rope 12g, Lamp Oil 15g, Tonic 25g and Leather Cap 60g all appear in normal text with no marker, and the gold shown is 120.",
+            "evidence": "In the Buy tab the player has 120 gold. \"Iron Sword - 150g (too dear)\" is greyed out, while Herb 8g, Rope 12g, Lamp Oil 15g, Tonic 25g and Leather Cap 60g are all in normal bright text with no marker.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.016364,
+            "costUsd": 0.0161964,
             "attempts": 1
           },
           {
@@ -9911,9 +10675,9 @@
             "from": "screenshot",
             "screenshot": "exact@wide",
             "verdict": "pass",
-            "evidence": "The gold bar shows 25 gold, and \"Tonic - 25g\" is drawn in the same bright white text as Herb, Rope and Lamp Oil, with no \"(too dear)\" tag. Only Leather Cap and Iron Sword are greyed out and marked \"(too dear)\".",
+            "evidence": "The gold bar shows '25 gold'. 'Tonic - 25g' is drawn in the same bright white as Herb, Rope and Lamp Oil, while only Leather Cap and Iron Sword are greyed out and marked '(too dear)'.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0162996,
+            "costUsd": 0.015826800000000002,
             "attempts": 1
           },
           {
@@ -10045,6 +10809,23 @@
           "ok": true,
           "errors": 0
         }
+      },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 3,
+        "byRule": {
+          "F-LENGTH-3": 3
+        },
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 0,
+        "lengths": 3,
+        "motion": 0,
+        "parseFailed": 0
       },
       "rendered": {
         "ran": true,
@@ -10361,6 +11142,25 @@
           "errors": 0
         }
       },
+      "validate": {
+        "ran": true,
+        "errors": 1,
+        "warnings": 4,
+        "byRule": {
+          "A-HOOKS-1": 1,
+          "F-LENGTH-3": 3,
+          "X-PROP-1": 1
+        },
+        "invented": {
+          "exports": 0,
+          "props": 1,
+          "values": 0
+        },
+        "colours": 0,
+        "lengths": 3,
+        "motion": 0,
+        "parseFailed": 0
+      },
       "rendered": {
         "ran": true,
         "screenshots": ".screenshots/no-cli/shop-3",
@@ -10454,8 +11254,18 @@
   ],
   "skipped": [],
   "aggregate": {
-    "configs": ["no-cli", "cli"],
-    "tasks": ["camp-rest", "fight-hud", "pause", "quests", "saves", "shop"],
+    "configs": [
+      "no-cli",
+      "cli"
+    ],
+    "tasks": [
+      "camp-rest",
+      "fight-hud",
+      "pause",
+      "quests",
+      "saves",
+      "shop"
+    ],
     "groups": {
       "no-cli": {
         "all": {
@@ -10466,6 +11276,42 @@
               "of": 18
             },
             "tscErrors": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "n": 18
+            },
+            "validateErrors": {
+              "median": 0,
+              "min": 0,
+              "max": 1,
+              "n": 18
+            },
+            "validateWarnings": {
+              "median": 5.5,
+              "min": 0,
+              "max": 22,
+              "n": 18
+            },
+            "validateInvented": {
+              "median": 0,
+              "min": 0,
+              "max": 1,
+              "n": 18
+            },
+            "validateColours": {
+              "median": 0,
+              "min": 0,
+              "max": 8,
+              "n": 18
+            },
+            "validateLengths": {
+              "median": 3,
+              "min": 0,
+              "max": 10,
+              "n": 18
+            },
+            "validateMotion": {
               "median": 0,
               "min": 0,
               "max": 0,
@@ -10667,6 +11513,42 @@
                 "max": 0,
                 "n": 3
               },
+              "validateErrors": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateWarnings": {
+                "median": 7,
+                "min": 7,
+                "max": 7,
+                "n": 3
+              },
+              "validateInvented": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateColours": {
+                "median": 2,
+                "min": 2,
+                "max": 2,
+                "n": 3
+              },
+              "validateLengths": {
+                "median": 5,
+                "min": 5,
+                "max": 5,
+                "n": 3
+              },
+              "validateMotion": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
               "rubricStated": {
                 "median": 100,
                 "min": 100,
@@ -10854,6 +11736,42 @@
                 "of": 3
               },
               "tscErrors": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateErrors": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateWarnings": {
+                "median": 6,
+                "min": 0,
+                "max": 11,
+                "n": 3
+              },
+              "validateInvented": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateColours": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateLengths": {
+                "median": 6,
+                "min": 0,
+                "max": 10,
+                "n": 3
+              },
+              "validateMotion": {
                 "median": 0,
                 "min": 0,
                 "max": 0,
@@ -11054,6 +11972,42 @@
                 "max": 0,
                 "n": 3
               },
+              "validateErrors": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateWarnings": {
+                "median": 9,
+                "min": 9,
+                "max": 22,
+                "n": 3
+              },
+              "validateInvented": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateColours": {
+                "median": 2,
+                "min": 2,
+                "max": 8,
+                "n": 3
+              },
+              "validateLengths": {
+                "median": 3,
+                "min": 3,
+                "max": 9,
+                "n": 3
+              },
+              "validateMotion": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
               "rubricStated": {
                 "median": 100,
                 "min": 100,
@@ -11244,6 +12198,42 @@
                 "of": 3
               },
               "tscErrors": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateErrors": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateWarnings": {
+                "median": 5,
+                "min": 3,
+                "max": 6,
+                "n": 3
+              },
+              "validateInvented": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateColours": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateLengths": {
+                "median": 2,
+                "min": 0,
+                "max": 3,
+                "n": 3
+              },
+              "validateMotion": {
                 "median": 0,
                 "min": 0,
                 "max": 0,
@@ -11444,6 +12434,42 @@
                 "max": 0,
                 "n": 3
               },
+              "validateErrors": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateWarnings": {
+                "median": 4,
+                "min": 3,
+                "max": 5,
+                "n": 3
+              },
+              "validateInvented": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateColours": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateLengths": {
+                "median": 3,
+                "min": 2,
+                "max": 3,
+                "n": 3
+              },
+              "validateMotion": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
               "rubricStated": {
                 "median": 100,
                 "min": 100,
@@ -11634,6 +12660,42 @@
                 "of": 3
               },
               "tscErrors": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateErrors": {
+                "median": 0,
+                "min": 0,
+                "max": 1,
+                "n": 3
+              },
+              "validateWarnings": {
+                "median": 4,
+                "min": 3,
+                "max": 4,
+                "n": 3
+              },
+              "validateInvented": {
+                "median": 0,
+                "min": 0,
+                "max": 1,
+                "n": 3
+              },
+              "validateColours": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateLengths": {
+                "median": 3,
+                "min": 3,
+                "max": 3,
+                "n": 3
+              },
+              "validateMotion": {
                 "median": 0,
                 "min": 0,
                 "max": 0,
@@ -11837,6 +12899,42 @@
               "max": 0,
               "n": 18
             },
+            "validateErrors": {
+              "median": 0,
+              "min": 0,
+              "max": 1,
+              "n": 18
+            },
+            "validateWarnings": {
+              "median": 4,
+              "min": 0,
+              "max": 9,
+              "n": 18
+            },
+            "validateInvented": {
+              "median": 0,
+              "min": 0,
+              "max": 1,
+              "n": 18
+            },
+            "validateColours": {
+              "median": 0,
+              "min": 0,
+              "max": 2,
+              "n": 18
+            },
+            "validateLengths": {
+              "median": 3,
+              "min": 0,
+              "max": 7,
+              "n": 18
+            },
+            "validateMotion": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "n": 18
+            },
             "rubricStated": {
               "median": 100,
               "min": 33.3333,
@@ -12033,6 +13131,42 @@
                 "max": 0,
                 "n": 3
               },
+              "validateErrors": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateWarnings": {
+                "median": 7,
+                "min": 7,
+                "max": 7,
+                "n": 3
+              },
+              "validateInvented": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateColours": {
+                "median": 2,
+                "min": 2,
+                "max": 2,
+                "n": 3
+              },
+              "validateLengths": {
+                "median": 5,
+                "min": 5,
+                "max": 5,
+                "n": 3
+              },
+              "validateMotion": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
               "rubricStated": {
                 "median": 100,
                 "min": 100,
@@ -12220,6 +13354,42 @@
                 "of": 3
               },
               "tscErrors": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateErrors": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateWarnings": {
+                "median": 4,
+                "min": 4,
+                "max": 7,
+                "n": 3
+              },
+              "validateInvented": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateColours": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateLengths": {
+                "median": 4,
+                "min": 4,
+                "max": 7,
+                "n": 3
+              },
+              "validateMotion": {
                 "median": 0,
                 "min": 0,
                 "max": 0,
@@ -12420,6 +13590,42 @@
                 "max": 0,
                 "n": 3
               },
+              "validateErrors": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateWarnings": {
+                "median": 9,
+                "min": 9,
+                "max": 9,
+                "n": 3
+              },
+              "validateInvented": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateColours": {
+                "median": 2,
+                "min": 2,
+                "max": 2,
+                "n": 3
+              },
+              "validateLengths": {
+                "median": 3,
+                "min": 3,
+                "max": 3,
+                "n": 3
+              },
+              "validateMotion": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
               "rubricStated": {
                 "median": 100,
                 "min": 100,
@@ -12610,6 +13816,42 @@
                 "of": 3
               },
               "tscErrors": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateErrors": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateWarnings": {
+                "median": 3,
+                "min": 1,
+                "max": 7,
+                "n": 3
+              },
+              "validateInvented": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateColours": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateLengths": {
+                "median": 2,
+                "min": 0,
+                "max": 3,
+                "n": 3
+              },
+              "validateMotion": {
                 "median": 0,
                 "min": 0,
                 "max": 0,
@@ -12810,6 +14052,42 @@
                 "max": 0,
                 "n": 3
               },
+              "validateErrors": {
+                "median": 0,
+                "min": 0,
+                "max": 1,
+                "n": 3
+              },
+              "validateWarnings": {
+                "median": 1,
+                "min": 0,
+                "max": 2,
+                "n": 3
+              },
+              "validateInvented": {
+                "median": 0,
+                "min": 0,
+                "max": 1,
+                "n": 3
+              },
+              "validateColours": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateLengths": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateMotion": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
               "rubricStated": {
                 "median": 100,
                 "min": 100,
@@ -13000,6 +14278,42 @@
                 "of": 3
               },
               "tscErrors": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateErrors": {
+                "median": 1,
+                "min": 0,
+                "max": 1,
+                "n": 3
+              },
+              "validateWarnings": {
+                "median": 4,
+                "min": 3,
+                "max": 4,
+                "n": 3
+              },
+              "validateInvented": {
+                "median": 1,
+                "min": 0,
+                "max": 1,
+                "n": 3
+              },
+              "validateColours": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 3
+              },
+              "validateLengths": {
+                "median": 3,
+                "min": 3,
+                "max": 3,
+                "n": 3
+              },
+              "validateMotion": {
                 "median": 0,
                 "min": 0,
                 "max": 0,
@@ -13214,7 +14528,11 @@
         "no-cli/shop-1",
         "no-cli/shop-3"
       ],
-      "tasks": ["fight-hud", "saves", "shop"],
+      "tasks": [
+        "fight-hud",
+        "saves",
+        "shop"
+      ],
       "lines": [
         "cli/fight-hud-1:src/screens/fight.tsx:34",
         "cli/fight-hud-3:src/screens/fight.tsx:54",
@@ -13228,9 +14546,18 @@
       "kind": "raw",
       "element": "div",
       "classes": [],
-      "style": ["paddingBottom:*"],
-      "runs": ["no-cli/fight-hud-3", "no-cli/quests-1", "no-cli/quests-2"],
-      "tasks": ["fight-hud", "quests"],
+      "style": [
+        "paddingBottom:*"
+      ],
+      "runs": [
+        "no-cli/fight-hud-3",
+        "no-cli/quests-1",
+        "no-cli/quests-2"
+      ],
+      "tasks": [
+        "fight-hud",
+        "quests"
+      ],
       "lines": [
         "no-cli/fight-hud-3:src/screens/fight.tsx:42",
         "no-cli/quests-1:src/screens/quests.tsx:56",
