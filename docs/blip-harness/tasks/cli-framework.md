@@ -1,8 +1,8 @@
 ---
-status: doing # todo | doing | done
+status: done # todo | doing | done
 step: G- # owner's decision, before validate
 depends: [cli-lookup]
-pr:
+pr: 299
 ---
 
 # `cli-framework`: The CLI's commands and flags on Stricli
