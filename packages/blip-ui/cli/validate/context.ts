@@ -6,6 +6,7 @@
  */
 import { parseSync } from 'oxc-parser';
 
+import { utilityOf } from '../../src/foundations/classes.ts';
 import type { Manifest } from '../build/manifest.ts';
 
 export const PACKAGE = '@sebald/blip-ui';
@@ -193,9 +194,9 @@ export const parse = (
   source: string,
   manifest: Manifest | null = null,
 ): Parsed => {
-  const lang = /\.tsx$/.test(file)
+  const lang = file.endsWith('.tsx')
     ? 'tsx'
-    : /\.ts$/.test(file)
+    : file.endsWith('.ts')
       ? 'ts'
       : /\.jsx?$/.test(file)
         ? 'jsx'
@@ -371,13 +372,6 @@ export const parse = (
     },
   };
 };
-
-/**
- * A class without its variants (`tall:`, `group-active:`, a parent's
- * `*:data-[slot=legend]:`): what follows the last colon outside brackets
- */
-export const utilityOf = (token: string) =>
-  token.split(/:(?![^[(]*[\])])/).at(-1)!;
 
 /** The classes in a class string, each with its utility */
 export const tokensOf = (value: string) =>

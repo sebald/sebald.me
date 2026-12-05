@@ -36,7 +36,7 @@ export const MANIFEST: Manifest = {
         {
           page: null,
           kind: entry.kind,
-          ...(props[entry.name] ?? {}),
+          ...props[entry.name],
         },
       ],
     ),

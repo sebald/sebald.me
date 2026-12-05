@@ -37,7 +37,10 @@ export type Checked =
  * The checks to run and the rules each names. A check whose rules are all in
  * `rules.off` still runs, so what it would have said is counted
  */
-export const plan = (rules: readonly Rule[], checks: readonly Check[] = CHECKS) => {
+export const plan = (
+  rules: readonly Rule[],
+  checks: readonly Check[] = CHECKS,
+) => {
   const byCheck = new Map<string, Rule[]>();
   for (const rule of rules) {
     if (!rule.check || isOpen(rule)) continue;

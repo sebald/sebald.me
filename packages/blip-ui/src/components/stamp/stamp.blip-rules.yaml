@@ -8,7 +8,7 @@ rules:
     severity: warning
     check: stamp-letters
     fix: |
-      <Stamp>SHIPPED</Stamp>
+      <Stamp word="SHIPPED" />
   - id: T-STAMP-1
     text: Keep the words short.
     markers: [review]

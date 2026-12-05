@@ -99,6 +99,7 @@
     "packages/blip-ui/dist/**",
     "packages/blip-ui/docs/**",
     "evals/blip/template/**",
-    "evals/blip/fixtures/**"
+    "evals/blip/fixtures/**",
+    "packages/blip-ui/cli/validate/fixtures/**"
   ]
 }

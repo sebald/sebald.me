@@ -59,7 +59,7 @@ export const validateCommand = (docs: Docs, args: Args, io: Io) => {
   const findings: Finding[] = [];
   const failed: { file: string; errors: string[] }[] = [];
   const suppressed = new Map<string, number>();
-  for (const path of [...new Set(files)]) {
+  for (const path of new Set(files)) {
     const file = relative(io.cwd, path) || path;
     const result = checkSource(file, readFileSync(path, 'utf8'), {
       rules: docs.rules,

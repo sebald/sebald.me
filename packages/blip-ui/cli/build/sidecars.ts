@@ -17,7 +17,7 @@ export const loadSidecars = (src: string): Sidecar[] =>
     .sort((a, b) => basename(a).localeCompare(basename(b)))
     .map(file => parseSidecar(readFileSync(join(src, file), 'utf8'), file));
 
-/** The names of the checks, `cli/validate/checks/<name>.ts`: none until `validate` lands */
+/** The names of the checks, `cli/validate/checks/<name>.ts` */
 export const loadCheckNames = (root: string) => {
   const dir = join(root, 'cli', 'validate', 'checks');
   if (!existsSync(dir)) return new Set<string>();
