@@ -35,7 +35,7 @@ export const rulesCommand = (docs: Docs, args: Args, io: Io) => {
 
   const rules = docs.rules
     .filter(rule => name === undefined || rule.page === name)
-    .filter(rule => args.kind === null || rule.kind === args.kind)
+    .filter(rule => !args.kind || rule.kind === args.kind)
     .filter(rule => args.open || !isOpen(rule));
   const listed = name === undefined ? rules : sortRules(rules);
   recordEvent(io.cwd, io.env, {

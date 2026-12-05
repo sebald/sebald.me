@@ -43,7 +43,7 @@ const lookup = {
 };
 
 describe('rulesMarkdown', () => {
-  it('lists the rules by kind and leaves out an open one', async () => {
+  it('lists the rules by kind and leaves out an open one', () => {
     const markdown = rulesMarkdown(RULES);
     assert.match(
       markdown,
@@ -53,14 +53,14 @@ describe('rulesMarkdown', () => {
     assert.doesNotMatch(markdown, /P-DIALOG-3/);
   });
 
-  it('names no kind when there is only one list', async () => {
+  it('names no kind when there is only one list', () => {
     assert.equal(
       rulesMarkdown([RULES[1]!]),
       '- **C-DIALOG-2** [review] Use alertdialog for what can not be undone.',
     );
   });
 
-  it('ends with the when-not list', async () => {
+  it('ends with the when-not list', () => {
     assert.match(
       rulesMarkdown(RULES, WHEN_NOT),
       /\*\*When not\*\*\n\n- A spoken line is a bubble\. \(`blip docs speech-bubble`\)$/,
@@ -80,7 +80,7 @@ It covers the stage. See <Rule id="C-DIALOG-1" /> for the name.
 <Rules for="dialog" />
 `;
 
-  it('turns <Rules> into lists and <Rule> into one inline rule', async () => {
+  it('turns <Rules> into lists and <Rule> into one inline rule', () => {
     const markdown = mdxToMarkdown(mdx, [], '', undefined, lookup);
     assert.match(
       markdown,
@@ -90,7 +90,7 @@ It covers the stage. See <Rule id="C-DIALOG-1" /> for the name.
     assert.doesNotMatch(markdown, /<Rules?\b/);
   });
 
-  it('fails on a rule that does not exist and on a page without rules', async () => {
+  it('fails on a rule that does not exist and on a page without rules', () => {
     assert.throws(
       () => mdxToMarkdown('<Rule id="C-NOPE-1" />', [], '', undefined, lookup),
       /no such rule/,
@@ -102,14 +102,14 @@ It covers the stage. See <Rule id="C-DIALOG-1" /> for the name.
     assert.throws(() => mdxToMarkdown('<Rules for="dialog" />'), /no rules/);
   });
 
-  it('leaves a block inside a code fence alone', async () => {
+  it('leaves a block inside a code fence alone', () => {
     const fenced = '```mdx\n<Rules for="dialog" />\n```\n';
     assert.equal(mdxToMarkdown(fenced, [], '', undefined, lookup), fenced);
   });
 });
 
 describe('mdxToMarkdown with only open rules', () => {
-  it('fails rather than leave a gap', async () => {
+  it('fails rather than leave a gap', () => {
     const open = [rule('P-DIALOG-1', 'Ask.', { markers: ['open'] })];
     assert.throws(
       () =>

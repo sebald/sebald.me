@@ -186,6 +186,35 @@ describe('run', () => {
     }
   });
 
+  it('takes --json before the command too', async () => {
+    const { code, out } = await call(['--json', 'search', 'dialog']);
+    assert.equal(code, 0);
+    assert.ok(Array.isArray((JSON.parse(out) as { hits: unknown[] }).hits));
+  });
+
+  it('takes a word that starts with a dash after --', async () => {
+    assert.equal((await call(['search', '-webkit'])).code, 2);
+    const { code, out } = await call(['--json', 'search', '--', '-webkit']);
+    assert.equal(code, 0);
+    assert.equal((JSON.parse(out) as { query: string }).query, '-webkit');
+  });
+
+  it('exits 3 when a command throws, apart from findings and usage', async () => {
+    const { docsDir, cwd } = setup();
+    const err: string[] = [];
+    const code = await run(['docs', 'dialog'], {
+      docsDir,
+      cwd,
+      env: { BLIP_EVENTS: 'off' },
+      out: () => {
+        throw new Error('the pipe closed');
+      },
+      err: text => err.push(text),
+    });
+    assert.equal(code, 3);
+    assert.match(err.join('\n'), /the pipe closed/);
+  });
+
   it('prints the index for --help anywhere, as JSON with --json', async () => {
     assert.match((await call(['search', '--help'])).out, /blip search/);
     const index = JSON.parse((await call(['--json'])).out) as {

@@ -1,3 +1,5 @@
+import type { RuleKind } from './rules.ts';
+
 export interface Io {
   /** The package's `docs/`, null when it is missing */
   docsDir: string | null;
@@ -7,16 +9,19 @@ export interface Io {
   err: (text: string) => void;
 }
 
-/** What a command reads from its call, after Stricli has parsed the flags */
+/**
+ * What a command reads from its call: its words, and the flags Stricli
+ * parsed (each one only on the commands that take it)
+ */
 export interface Args {
   positionals: string[];
-  json: boolean;
+  json?: boolean;
   /** `--limit n` of `blip search` */
-  limit: number | null;
+  limit?: number;
   /** `--section <name>` of `blip docs` */
-  section: string | null;
+  section?: string;
   /** `--kind C|P|A|T|F|X` of `blip rules` */
-  kind: string | null;
+  kind?: RuleKind;
   /** `--open` of `blip rules` */
-  open: boolean;
+  open?: boolean;
 }

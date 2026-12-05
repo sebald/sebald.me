@@ -153,8 +153,9 @@ Exports come from `src/index.ts`. An export on no page (today: `Stage.Center`,
 
 ### 2.4 The CLI
 
-`blip <command>`, text by default, `--json` everywhere. Exit 0, 1 for findings of severity
-`error`, 2 for a usage error. Every command appends one line to `.blip/events.jsonl` (2.7),
+`blip <command>`, text by default, `--json` everywhere (before or after the command; a word
+that starts with a dash goes after `--`). Exit 0, 1 for findings of severity `error`, 2 for a
+usage error, 3 when blip itself fails. Every command appends one line to `.blip/events.jsonl` (2.7),
 except when `BLIP_EVENTS=off` is set: then nothing is written. The eval's collector always sets
 it, so its own `validate` calls never mix with what the agent did.
 

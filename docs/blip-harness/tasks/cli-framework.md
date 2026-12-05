@@ -14,8 +14,10 @@ process per edit.
 
 **Outcome.** The CLI runs on [Stricli](https://bloomberg.github.io/stricli/) (`@stricli/core`, pinned):
 a route per command, flags typed and checked by it, each command's module loaded only when it runs.
-What a caller sees is unchanged: the same output, `--json`, the index for `blip` and `--help`, exit 0,
-1 or 2.
+What a caller sees is unchanged: the same output, `--json` before or after the command, the index for
+`blip` and `--help`, exit 0, 1 or 2. Two things are new: a word that starts with a dash (`-webkit`) goes
+after `--`, as Stricli reads it as a flag; a command that throws exits 3, so a crash never reads as
+findings.
 
 **Included.** `run()` builds the application and runs it with a context whose streams write to the
 caller's `io`, so the tests stay in-process. Stricli's usage errors (an unknown command or flag, a flag
@@ -27,7 +29,8 @@ and `--help` anywhere print the docs' index, not Stricli's generated help. `run(
 **Acceptance criteria.**
 
 - Every CLI test passes, awaited; `parseArgs`' test is replaced by tests through `run()`: `--kind` in
-  both forms, an unknown flag or command (exit 2 and the pointer), `--help` on a command
+  both forms, an unknown flag or command (exit 2 and the pointer), `--help` on a command, `--json`
+  before the command, a dashed word after `--`, a command that throws (exit 3)
 - The packed CLI (`dist/cli/bin.js`) imports a command's module only when that command runs
 - A call costs no more than before: `blip search dialog` takes about 60 ms end to end
 

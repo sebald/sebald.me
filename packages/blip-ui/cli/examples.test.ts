@@ -140,14 +140,14 @@ describe('search over examples', () => {
     },
   ];
 
-  it('lists the example after its page, with the command that prints it', async () => {
+  it('lists the example after its page, with the command that prints it', () => {
     const hits = search('menu', pages, [], 8, examples);
     assert.equal(hits[0]!.id, 'menu-screen');
     const hit = hits.find(hit => hit.type === 'example')!;
     assert.equal(hit.command, 'blip examples menu-screen/pick-a-role');
   });
 
-  it('finds an example by a word of its name', async () => {
+  it('finds an example by a word of its name', () => {
     assert.equal(search('role', pages, [], 8, examples)[0]!.type, 'example');
   });
 });
