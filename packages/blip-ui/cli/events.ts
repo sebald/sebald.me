@@ -1,4 +1,4 @@
-import { appendFileSync, mkdirSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
@@ -21,4 +21,22 @@ export const recordEvent = (
       `${JSON.stringify({ ts: new Date().toISOString(), ...event })}\n`,
     );
   } catch {}
+};
+
+/** The events logged so far in the working directory; none when there is no log */
+export const readEvents = (cwd: string): Record<string, unknown>[] => {
+  let text: string;
+  try {
+    text = readFileSync(join(cwd, '.blip', 'events.jsonl'), 'utf8');
+  } catch {
+    return [];
+  }
+  return text.split('\n').flatMap(line => {
+    if (!line.trim()) return [];
+    try {
+      return [JSON.parse(line) as Record<string, unknown>];
+    } catch {
+      return [];
+    }
+  });
 };
