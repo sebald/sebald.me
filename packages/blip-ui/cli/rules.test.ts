@@ -5,7 +5,6 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import { mdxToMarkdown } from './build/convert.ts';
-import { parseArgs } from './io.ts';
 import { type Rule, reasoningOf, rulesMarkdown } from './rules.ts';
 import { run } from './run.ts';
 
@@ -124,16 +123,8 @@ describe('mdxToMarkdown with only open rules', () => {
   });
 });
 
-describe('parseArgs flags of blip rules', () => {
-  it('reads --kind (both forms) and --open', () => {
-    assert.equal(parseArgs(['rules', '--kind=C']).kind, 'C');
-    assert.equal(parseArgs(['rules', '--kind', 'P', '--open']).open, true);
-    assert.ok(parseArgs(['rules', '--kind', 'Q']).error);
-  });
-});
-
 describe('reasoningOf', () => {
-  it('is the section that shows the rule, without the rule lists', () => {
+  it('is the section that shows the rule, without the rule lists', async () => {
     const markdown = mdxToMarkdown(
       '# Dialog\n\nA window.\n\n## Usage\n\nIt covers the stage.\n\n<Rules for="dialog" />\n\n## Input\n\nKeys.\n',
       [],
@@ -204,11 +195,11 @@ const setup = () => {
   return { docsDir, cwd };
 };
 
-const call = (argv: string[]) => {
+const call = async (argv: string[]) => {
   const { docsDir, cwd } = setup();
   const out: string[] = [];
   const err: string[] = [];
-  const code = run(argv, {
+  const code = await run(argv, {
     docsDir,
     cwd,
     env: { BLIP_EVENTS: 'off' },
@@ -219,39 +210,46 @@ const call = (argv: string[]) => {
 };
 
 describe('blip rules', () => {
-  it("lists a page's rules with their markers, and none that is open", () => {
-    const { code, out } = call(['rules', 'dialog']);
+  it("lists a page's rules with their markers, and none that is open", async () => {
+    const { code, out } = await call(['rules', 'dialog']);
     assert.equal(code, 0);
     assert.match(out, /^C-DIALOG-1 {2}Give every Dialog a Title\. \(error\)$/m);
     assert.match(out, /^C-DIALOG-2 {2}.* \[review\]$/m);
     assert.doesNotMatch(out, /P-DIALOG-3/);
   });
 
-  it('lists an open rule only with --open', () => {
-    const { out } = call(['rules', 'dialog', '--open']);
+  it('reads --kind in both forms and rejects an unknown kind', async () => {
+    const spaced = await call(['rules', '--kind', 'C']);
+    assert.equal(spaced.code, 0);
+    assert.equal((await call(['rules', '--kind=C'])).out, spaced.out);
+    assert.equal((await call(['rules', '--kind', 'Q'])).code, 2);
+  });
+
+  it('lists an open rule only with --open', async () => {
+    const { out } = await call(['rules', 'dialog', '--open']);
     assert.match(out, /^P-DIALOG-3 {2}Ask only what is needed\. \[open\]$/m);
   });
 
-  it('filters by kind and lists every page without one', () => {
-    const kind = call(['rules', 'dialog', '--kind', 'A']).out;
+  it('filters by kind and lists every page without one', async () => {
+    const kind = (await call(['rules', 'dialog', '--kind', 'A'])).out;
     assert.match(kind, /A-DIALOG-4/);
     assert.doesNotMatch(kind, /C-DIALOG/);
-    assert.match(call(['rules']).out, /C-DIALOG-1/);
+    assert.match((await call(['rules'])).out, /C-DIALOG-1/);
     assert.equal(
-      call(['rules', 'speech-bubble']).out,
+      (await call(['rules', 'speech-bubble'])).out,
       'No rules on the speech-bubble page yet.',
     );
   });
 
-  it('exits 2 for an unknown page or kind', () => {
-    const page = call(['rules', 'dialgo']);
+  it('exits 2 for an unknown page or kind', async () => {
+    const page = await call(['rules', 'dialgo']);
     assert.equal(page.code, 2);
     assert.match(page.err, /closest page is dialog/);
-    assert.equal(call(['rules', '--kind', 'Q']).code, 2);
+    assert.equal((await call(['rules', '--kind', 'Q'])).code, 2);
   });
 
-  it('answers in JSON, open rules still out', () => {
-    const { rules } = JSON.parse(call(['rules', '--json']).out) as {
+  it('answers in JSON, open rules still out', async () => {
+    const { rules } = JSON.parse((await call(['rules', '--json'])).out) as {
       rules: { id: string; page: string }[];
     };
     assert.deepEqual(
@@ -262,8 +260,8 @@ describe('blip rules', () => {
 });
 
 describe('blip docs <rule-id>', () => {
-  it("prints the rule, the page's reasoning and the fix", () => {
-    const { code, out } = call(['docs', 'C-DIALOG-1']);
+  it("prints the rule, the page's reasoning and the fix", async () => {
+    const { code, out } = await call(['docs', 'C-DIALOG-1']);
     assert.equal(code, 0);
     assert.match(
       out,
@@ -277,36 +275,40 @@ describe('blip docs <rule-id>', () => {
     assert.match(out, /The page: blip docs dialog/);
   });
 
-  it('takes the id in any case and says what a [review] rule is', () => {
-    const { out } = call(['docs', 'c-dialog-2']);
+  it('takes the id in any case and says what a [review] rule is', async () => {
+    const { out } = await call(['docs', 'c-dialog-2']);
     assert.match(out, /^C-DIALOG-2/);
     assert.match(out, /the reviewer judges it/);
     assert.doesNotMatch(out, /\nFix\n/);
   });
 
-  it('prints an open rule too, marked, with the page summary as its reason', () => {
-    const { code, out } = call(['docs', 'P-DIALOG-3']);
+  it('prints an open rule too, marked, with the page summary as its reason', async () => {
+    const { code, out } = await call(['docs', 'P-DIALOG-3']);
     assert.equal(code, 0);
     assert.match(out, /An open question/);
     assert.match(out, /A window over the stage\./);
   });
 
-  it('exits 2 for a rule that does not exist', () => {
-    const { code, err } = call(['docs', 'C-DIALOG-9']);
+  it('exits 2 for a rule that does not exist', async () => {
+    const { code, err } = await call(['docs', 'C-DIALOG-9']);
     assert.equal(code, 2);
     assert.match(err, /No rule "C-DIALOG-9"/);
   });
 });
 
 describe('blip search with rules', () => {
-  it('finds a rule by its words, and never an open one', () => {
-    const found = JSON.parse(call(['search', 'alertdialog', '--json']).out) as {
+  it('finds a rule by its words, and never an open one', async () => {
+    const found = JSON.parse(
+      (await call(['search', 'alertdialog', '--json'])).out,
+    ) as {
       hits: { type: string; id: string; command: string }[];
     };
     const hit = found.hits.find(entry => entry.type === 'rule');
     assert.equal(hit?.id, 'C-DIALOG-2');
     assert.equal(hit?.command, 'blip docs C-DIALOG-2');
-    const open = JSON.parse(call(['search', 'needed', '--json']).out) as {
+    const open = JSON.parse(
+      (await call(['search', 'needed', '--json'])).out,
+    ) as {
       hits: { id: string }[];
     };
     assert.ok(!open.hits.some(entry => entry.id === 'P-DIALOG-3'));

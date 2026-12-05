@@ -1,3 +1,5 @@
+import type { RuleKind } from './rules.ts';
+
 export interface Io {
   /** The package's `docs/`, null when it is missing */
   docsDir: string | null;
@@ -7,60 +9,19 @@ export interface Io {
   err: (text: string) => void;
 }
 
-export interface Parsed {
-  command: string | undefined;
+/**
+ * What a command reads from its call: its words, and the flags Stricli
+ * parsed (each one only on the commands that take it)
+ */
+export interface Args {
   positionals: string[];
-  json: boolean;
-  limit: number | null;
+  json?: boolean;
+  /** `--limit n` of `blip search` */
+  limit?: number;
   /** `--section <name>` of `blip docs` */
-  section: string | null;
+  section?: string;
   /** `--kind C|P|A|T|F|X` of `blip rules` */
-  kind: string | null;
+  kind?: RuleKind;
   /** `--open` of `blip rules` */
-  open: boolean;
-  help: boolean;
-  /** A usage error in the flags */
-  error?: string;
+  open?: boolean;
 }
-
-export const parseArgs = (argv: readonly string[]): Parsed => {
-  const parsed: Parsed = {
-    command: undefined,
-    positionals: [],
-    json: false,
-    limit: null,
-    section: null,
-    kind: null,
-    open: false,
-    help: false,
-  };
-  const rest: string[] = [];
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i]!;
-    if (arg === '--json') parsed.json = true;
-    else if (arg === '--help' || arg === '-h') parsed.help = true;
-    else if (arg === '--limit' || arg.startsWith('--limit=')) {
-      const value = arg.includes('=') ? arg.split('=')[1] : argv[++i];
-      const n = Number(value);
-      if (!Number.isInteger(n) || n < 1) {
-        parsed.error = '--limit takes a whole number, 1 or more';
-      } else parsed.limit = n;
-    } else if (arg === '--section' || arg.startsWith('--section=')) {
-      const value = arg.includes('=')
-        ? arg.slice(arg.indexOf('=') + 1)
-        : argv[++i];
-      if (!value || value.startsWith('--'))
-        parsed.error = '--section takes a section name, such as props';
-      else parsed.section = value;
-    } else if (arg === '--open') parsed.open = true;
-    else if (arg === '--kind' || arg.startsWith('--kind=')) {
-      const value = arg.includes('=') ? arg.split('=')[1] : argv[++i];
-      if (value === undefined || !/^[CPATFX]$/.test(value))
-        parsed.error = '--kind takes one of C, P, A, T, F, X';
-      else parsed.kind = value;
-    } else if (arg.startsWith('--')) parsed.error = `Unknown flag ${arg}`;
-    else rest.push(arg);
-  }
-  [parsed.command, ...parsed.positionals] = rest;
-  return parsed;
-};

@@ -1,10 +1,10 @@
 import type { Docs } from '../docs-dir.ts';
 import { recordEvent } from '../events.ts';
-import type { Io, Parsed } from '../io.ts';
+import type { Args, Io } from '../io.ts';
 import { isOpen } from '../rules.ts';
 import { search } from '../search.ts';
 
-export const searchCommand = (docs: Docs, args: Parsed, io: Io) => {
+export const searchCommand = (docs: Docs, args: Args, io: Io) => {
   const query = args.positionals.join(' ');
   if (!query.trim()) {
     io.err('blip search needs words to look for: blip search <words…>');

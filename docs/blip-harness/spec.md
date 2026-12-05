@@ -65,7 +65,7 @@ the `.ts` extension, rewritten to `.js` on emit (`rewriteRelativeImportExtension
 7.0.2), so the emitted CLI runs in Node without a bundler. Node does not strip types inside
 `node_modules`, so the CLI ships as JavaScript.
 
-**Dependencies.** Runtime: what Blip has today plus `oxc-parser` for `validate`'s fast pass.
+**Dependencies.** Runtime: what Blip has today, `@stricli/core` for the CLI's commands and flags ([`cli-framework`](tasks/cli-framework.md)), and `oxc-parser` for `validate`'s fast pass.
 `typescript` is an optional peer, for the compiler pass only: TypeScript 7 has no in-process
 parser, so the CLI runs the project's `tsc` binary instead of importing it. **Q1**. Pack-time
 only (`devDependencies`): `yaml`.
@@ -153,8 +153,9 @@ Exports come from `src/index.ts`. An export on no page (today: `Stage.Center`,
 
 ### 2.4 The CLI
 
-`blip <command>`, text by default, `--json` everywhere. Exit 0, 1 for findings of severity
-`error`, 2 for a usage error. Every command appends one line to `.blip/events.jsonl` (2.7),
+`blip <command>`, text by default, `--json` everywhere (before or after the command; a word
+that starts with a dash goes after `--`). Exit 0, 1 for findings of severity `error`, 2 for a
+usage error, 3 when blip itself fails. Every command appends one line to `.blip/events.jsonl` (2.7),
 except when `BLIP_EVENTS=off` is set: then nothing is written. The eval's collector always sets
 it, so its own `validate` calls never mix with what the agent did.
 

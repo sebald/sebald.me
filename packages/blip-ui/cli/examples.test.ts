@@ -14,7 +14,7 @@ const EXAMPLES = [
 ] as const;
 
 /** Three pages, three examples, and a working directory */
-const call = (argv: string[]) => {
+const call = async (argv: string[]) => {
   const root = mkdtempSync(join(tmpdir(), 'blip-examples-'));
   const docsDir = join(root, 'docs');
   mkdirSync(join(docsDir, 'pages'), { recursive: true });
@@ -63,7 +63,7 @@ const call = (argv: string[]) => {
   );
   const out: string[] = [];
   const err: string[] = [];
-  const code = run(argv, {
+  const code = await run(argv, {
     docsDir,
     cwd: join(root, 'project'),
     env: { BLIP_EVENTS: 'off' },
@@ -74,20 +74,22 @@ const call = (argv: string[]) => {
 };
 
 describe('blip examples', () => {
-  it('lists a page’s examples, and all of them with no argument', () => {
-    const page = call(['examples', 'dialog']);
+  it('lists a page’s examples, and all of them with no argument', async () => {
+    const page = await call(['examples', 'dialog']);
     assert.equal(page.code, 0);
     assert.match(page.out, /^dialog\/options {2}A dialog over a menu\./);
     assert.match(page.out, /→ blip examples dialog\/wide/);
     assert.doesNotMatch(page.out, /menu-screen/);
-    assert.match(call(['examples']).out, /menu-screen\/pick-a-role/);
+    assert.match((await call(['examples'])).out, /menu-screen\/pick-a-role/);
   });
 
-  it('prints one example’s source', () => {
-    const one = call(['examples', 'dialog/options']);
+  it('prints one example’s source', async () => {
+    const one = await call(['examples', 'dialog/options']);
     assert.equal(one.code, 0);
     assert.equal(one.out, '// dialog/options');
-    const json = JSON.parse(call(['examples', 'dialog/options', '--json']).out);
+    const json = JSON.parse(
+      (await call(['examples', 'dialog/options', '--json'])).out,
+    );
     assert.deepEqual(json, {
       id: 'dialog/options',
       page: 'dialog',
@@ -95,18 +97,18 @@ describe('blip examples', () => {
     });
   });
 
-  it('says so for a page without examples, and exits 2 for an unknown name', () => {
-    const none = call(['examples', 'confirm']);
+  it('says so for a page without examples, and exits 2 for an unknown name', async () => {
+    const none = await call(['examples', 'confirm']);
     assert.equal(none.code, 0);
     assert.match(none.out, /confirm page has no examples/);
-    const wrong = call(['examples', 'dialog/optons']);
+    const wrong = await call(['examples', 'dialog/optons']);
     assert.equal(wrong.code, 2);
     assert.match(wrong.err, /closest is dialog\/options/);
-    assert.equal(call(['examples', 'a', 'b']).code, 2);
+    assert.equal((await call(['examples', 'a', 'b'])).code, 2);
   });
 
-  it('is in the index', () => {
-    assert.match(call([]).out, /blip examples \[<page> \| <id>\]/);
+  it('is in the index', async () => {
+    assert.match((await call([])).out, /blip examples \[<page> \| <id>\]/);
   });
 });
 
