@@ -1,10 +1,10 @@
 import type { Docs } from '../docs-dir.ts';
 import { recordEvent } from '../events.ts';
-import type { Io, Parsed } from '../io.ts';
+import type { Args, Io } from '../io.ts';
 import { flags, isOpen, sortRules } from '../rules.ts';
 import { closestPage } from '../search.ts';
 
-export const rulesCommand = (docs: Docs, args: Parsed, io: Io) => {
+export const rulesCommand = (docs: Docs, args: Args, io: Io) => {
   if (args.positionals.length > 1) {
     io.err('blip rules takes at most one page: blip rules [<page>]');
     return 2;

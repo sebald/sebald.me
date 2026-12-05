@@ -65,7 +65,7 @@ the `.ts` extension, rewritten to `.js` on emit (`rewriteRelativeImportExtension
 7.0.2), so the emitted CLI runs in Node without a bundler. Node does not strip types inside
 `node_modules`, so the CLI ships as JavaScript.
 
-**Dependencies.** Runtime: what Blip has today plus `oxc-parser` for `validate`'s fast pass.
+**Dependencies.** Runtime: what Blip has today, `@stricli/core` for the CLI's commands and flags ([`cli-framework`](tasks/cli-framework.md)), and `oxc-parser` for `validate`'s fast pass.
 `typescript` is an optional peer, for the compiler pass only: TypeScript 7 has no in-process
 parser, so the CLI runs the project's `tsc` binary instead of importing it. **Q1**. Pack-time
 only (`devDependencies`): `yaml`.

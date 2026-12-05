@@ -176,3 +176,4 @@ flows, run only for `main`, and are never started without asking first. A task t
 `packages/blip-ui` runs `pnpm typecheck` and `pnpm test:game` locally and, when it changes
 what a story looks like, `pnpm vrt:blip-ui` in Docker, says so in its pull request, and reads
 the draft pull request's checks after it is merged.
+Follow-up: [`cli-framework`](cli-framework.md), the CLI's commands and flags on Stricli before `validate` adds more (owner's decision, after comparing frameworks).

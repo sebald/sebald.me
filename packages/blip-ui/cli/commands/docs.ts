@@ -1,6 +1,6 @@
 import type { Docs } from '../docs-dir.ts';
 import { recordEvent } from '../events.ts';
-import type { Io, Parsed } from '../io.ts';
+import type { Args, Io } from '../io.ts';
 import { isOpen, reasoningOf } from '../rules.ts';
 import type { Rule } from '../rules.ts';
 import { closestPage } from '../search.ts';
@@ -41,7 +41,7 @@ const ruleText = (rule: Rule, docs: Docs) => {
   return sections.join('\n\n');
 };
 
-export const docsCommand = (docs: Docs, args: Parsed, io: Io) => {
+export const docsCommand = (docs: Docs, args: Args, io: Io) => {
   const name = args.positionals[0];
   if (!name || args.positionals.length > 1) {
     io.err(

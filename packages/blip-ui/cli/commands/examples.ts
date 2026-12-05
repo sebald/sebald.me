@@ -1,7 +1,7 @@
 import type { ManifestExample } from '../build/manifest.ts';
 import type { Docs } from '../docs-dir.ts';
 import { recordEvent } from '../events.ts';
-import type { Io, Parsed } from '../io.ts';
+import type { Args, Io } from '../io.ts';
 import { closestPage, distance, oneLine } from '../search.ts';
 
 /** The list as aligned lines: id, what it shows, the command that prints it */
@@ -25,7 +25,7 @@ const closestExample = (name: string, examples: readonly ManifestExample[]) => {
   return best && best.cost <= Math.max(3, name.length / 3) ? best.id : null;
 };
 
-export const examplesCommand = (docs: Docs, args: Parsed, io: Io) => {
+export const examplesCommand = (docs: Docs, args: Args, io: Io) => {
   const name = args.positionals[0];
   if (args.positionals.length > 1) {
     io.err(

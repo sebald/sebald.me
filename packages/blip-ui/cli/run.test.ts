@@ -61,7 +61,7 @@ const setup = (more: readonly (readonly [string, string, string])[] = []) => {
   return { docsDir, cwd };
 };
 
-const call = (
+const call = async (
   argv: string[],
   env: Record<string, string> = {},
   more: readonly (readonly [string, string, string])[] = [],
@@ -69,7 +69,7 @@ const call = (
   const { docsDir, cwd } = setup(more);
   const out: string[] = [];
   const err: string[] = [];
-  const code = run(argv, {
+  const code = await run(argv, {
     docsDir,
     cwd,
     env,
@@ -86,16 +86,16 @@ const events = (cwd: string) =>
     .map(line => JSON.parse(line) as Record<string, unknown>);
 
 describe('run', () => {
-  it('lists the commands and the pages with no arguments', () => {
-    const { code, out } = call([]);
+  it('lists the commands and the pages with no arguments', async () => {
+    const { code, out } = await call([]);
     assert.equal(code, 0);
     assert.match(out, /blip search/);
     assert.match(out, /confirm {2}Asks before something is erased\./);
   });
 
-  it('points to the menus and forms guide first, where it ships', () => {
-    assert.doesNotMatch(call([]).out, /Start with/);
-    const { out } = call([], {}, [
+  it('points to the menus and forms guide first, where it ships', async () => {
+    assert.doesNotMatch((await call([])).out, /Start with/);
+    const { out } = await call([], {}, [
       ['menus-and-forms', 'Menus and forms', 'How screens take input.'],
     ]);
     assert.match(
@@ -104,82 +104,112 @@ describe('run', () => {
     );
   });
 
-  it('prints a page by id or by export name', () => {
+  it('prints a page by id or by export name', async () => {
     assert.equal(
-      call(['docs', 'dialog']).out,
+      (await call(['docs', 'dialog'])).out,
       '# Dialog\n\nA window over the stage.',
     );
-    assert.equal(call(['docs', 'Dialog']).out, call(['docs', 'dialog']).out);
+    assert.equal(
+      (await call(['docs', 'Dialog'])).out,
+      (await call(['docs', 'dialog'])).out,
+    );
   });
 
-  it('prints one section of a page with --section, by export name too', () => {
+  it('prints one section of a page with --section, by export name too', async () => {
     assert.equal(
-      call(['docs', 'button', '--section', 'props']).out,
+      (await call(['docs', 'button', '--section', 'props'])).out,
       '## Props\n\n| Prop |',
     );
     assert.equal(
-      call(['docs', 'Button', '--section=usage']).out,
+      (await call(['docs', 'Button', '--section=usage'])).out,
       '## Usage\n\n- Do',
     );
     const json = JSON.parse(
-      call(['docs', 'button', '--section', 'props', '--json']).out,
+      (await call(['docs', 'button', '--section', 'props', '--json'])).out,
     ) as { section: string; markdown: string };
     assert.equal(json.section, 'props');
     assert.match(json.markdown, /^## Props/);
   });
 
-  it('exits 2 for a section the page lacks and lists the ones it has', () => {
-    const { code, err } = call(['docs', 'button', '--section', 'anatomy']);
+  it('exits 2 for a section the page lacks and lists the ones it has', async () => {
+    const { code, err } = await call([
+      'docs',
+      'button',
+      '--section',
+      'anatomy',
+    ]);
     assert.equal(code, 2);
     assert.match(err, /no "anatomy" section.*Props, Usage/);
-    assert.equal(call(['docs', 'button', '--section']).code, 2);
+    assert.equal((await call(['docs', 'button', '--section'])).code, 2);
   });
 
-  it('exits 2 for an unknown page and names the closest', () => {
-    const { code, err } = call(['docs', 'dialgo']);
+  it('exits 2 for an unknown page and names the closest', async () => {
+    const { code, err } = await call(['docs', 'dialgo']);
     assert.equal(code, 2);
     assert.match(err, /closest page is dialog/);
   });
 
-  it('puts the best match first, and says so when there is none, exiting 0', () => {
-    const found = call(['search', 'confirm', 'before', 'deleting']);
+  it('puts the best match first, and says so when there is none, exiting 0', async () => {
+    const found = await call(['search', 'confirm', 'before', 'deleting']);
     assert.equal(found.code, 0);
     assert.match(found.out.split('\n')[0]!, /^confirm /);
-    const none = call(['search', 'zzzz']);
+    const none = await call(['search', 'zzzz']);
     assert.equal(none.code, 0);
     assert.match(none.out, /Nothing matches "zzzz"/);
   });
 
-  it('answers in JSON with --json', () => {
-    const hits = JSON.parse(call(['search', 'dialog', '--json']).out) as {
+  it('answers in JSON with --json', async () => {
+    const hits = JSON.parse(
+      (await call(['search', 'dialog', '--json'])).out,
+    ) as {
       hits: { id: string }[];
     };
     assert.equal(hits.hits[0]!.id, 'dialog');
   });
 
-  it('exits 2 for a usage error', () => {
-    assert.equal(call(['nope']).code, 2);
-    assert.equal(call(['search']).code, 2);
-    assert.equal(call(['search', 'x', '--limit', 'many']).code, 2);
-    assert.equal(call(['docs', 'a', 'b']).code, 2);
+  it('exits 2 for a usage error', async () => {
+    assert.equal((await call(['nope'])).code, 2);
+    assert.equal((await call(['search'])).code, 2);
+    assert.equal((await call(['search', 'x', '--limit', 'many'])).code, 2);
+    assert.equal((await call(['docs', 'a', 'b'])).code, 2);
   });
 
-  it('appends a lookup event per call', () => {
-    const { cwd } = call(['search', 'confirm']);
+  it('rejects an unknown flag or command, pointing to --help', async () => {
+    for (const argv of [
+      ['search', 'x', '--nope'],
+      ['nope'],
+      ['docs', '--section'],
+    ]) {
+      const { code, err } = await call(argv);
+      assert.equal(code, 2, argv.join(' '));
+      assert.match(err, /blip --help lists the commands\./);
+    }
+  });
+
+  it('prints the index for --help anywhere, as JSON with --json', async () => {
+    assert.match((await call(['search', '--help'])).out, /blip search/);
+    const index = JSON.parse((await call(['--json'])).out) as {
+      commands: unknown[];
+    };
+    assert.ok(index.commands.length > 0);
+  });
+
+  it('appends a lookup event per call', async () => {
+    const { cwd } = await call(['search', 'confirm']);
     const [event] = events(cwd);
     assert.equal(event!.event, 'lookup');
     assert.equal(event!.command, 'search');
     assert.deepEqual(event!.arguments, ['confirm']);
   });
 
-  it('writes nothing, not even the folder, with BLIP_EVENTS=off', () => {
+  it('writes nothing, not even the folder, with BLIP_EVENTS=off', async () => {
     for (const argv of [
       [],
       ['search', 'confirm'],
       ['docs', 'dialog'],
       ['docs', 'nope'],
     ]) {
-      const { cwd } = call(argv, { BLIP_EVENTS: 'off' });
+      const { cwd } = await call(argv, { BLIP_EVENTS: 'off' });
       assert.equal(existsSync(join(cwd, '.blip')), false, argv.join(' '));
     }
   });
