@@ -6,7 +6,7 @@
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
@@ -81,15 +81,27 @@ export const Both = () => (
 const git = (cwd: string, ...args: string[]) =>
   execFileSync('git', args, { cwd, stdio: 'ignore' });
 
+/** A repository with the files committed */
+const repo = (files: Record<string, string>) => {
+  const cwd = folder();
+  git(cwd, 'init', '-q');
+  git(cwd, 'config', 'user.email', 'test@example.com');
+  git(cwd, 'config', 'user.name', 'Test');
+  for (const [name, text] of Object.entries(files)) {
+    mkdirSync(join(cwd, name, '..'), { recursive: true });
+    writeFileSync(join(cwd, name), text);
+  }
+  git(cwd, 'add', '.');
+  git(cwd, 'commit', '-qm', 'first');
+  return cwd;
+};
+
+const lines = (result: { findings: { line: number }[] }) =>
+  result.findings.map(f => f.line);
+
 describe('blip validate', () => {
   it('reports a fault in an element with a changed line, not one in an untouched element', () => {
-    const cwd = folder();
-    git(cwd, 'init', '-q');
-    git(cwd, 'config', 'user.email', 'test@example.com');
-    git(cwd, 'config', 'user.name', 'Test');
-    writeFileSync(join(cwd, 'both.tsx'), TWO_DIALOGS);
-    git(cwd, 'add', '.');
-    git(cwd, 'commit', '-qm', 'first');
+    const cwd = repo({ 'both.tsx': TWO_DIALOGS });
     writeFileSync(
       join(cwd, 'both.tsx'),
       TWO_DIALOGS.replace('Second.', 'Second, changed.'),
@@ -140,6 +152,86 @@ describe('blip validate', () => {
     assert.deepEqual(result.findings, []);
     assert.deepEqual(result.parseFailed, ['cut.tsx']);
     assert.ok(events(cwd).some(e => e.event === 'parse-failed'));
+  });
+
+  it('finds the changed lines of a file whose name has a space', () => {
+    const cwd = repo({ 'two dialogs.tsx': TWO_DIALOGS });
+    writeFileSync(
+      join(cwd, 'two dialogs.tsx'),
+      TWO_DIALOGS.replace('Second.', 'Second, changed.'),
+    );
+    assert.deepEqual(
+      lines(validate(cwd, ['two dialogs.tsx'], 'HEAD').result),
+      [8],
+    );
+  });
+
+  it('counts a moved, unchanged file as unchanged', () => {
+    const cwd = repo({ 'both.tsx': TWO_DIALOGS });
+    mkdirSync(join(cwd, 'moved'));
+    git(cwd, 'mv', 'both.tsx', 'moved/both.tsx');
+    const { code, result } = validate(cwd, ['moved/both.tsx'], 'HEAD');
+    assert.equal(code, 0);
+    assert.deepEqual(result.findings, []);
+  });
+
+  it('exits 2 on a revision the repository does not have, never reporting everything', () => {
+    const cwd = repo({ 'both.tsx': TWO_DIALOGS });
+    const { code, result, err } = validate(cwd, ['both.tsx'], 'no-such-rev');
+    assert.equal(code, 2);
+    assert.equal(result, null);
+    assert.match(err, /unknown revision no-such-rev/);
+  });
+
+  it('scopes each file by its own repository, and a file outside any as all changed', () => {
+    const cwd = repo({ 'both.tsx': TWO_DIALOGS });
+    const outside = folder();
+    writeFileSync(join(outside, 'loose.tsx'), TWO_DIALOGS);
+    const { result } = validate(
+      cwd,
+      ['both.tsx', join(outside, 'loose.tsx')],
+      'HEAD',
+    );
+    assert.deepEqual(
+      result.findings.map((f: { file: string }) =>
+        f.file.endsWith('loose.tsx'),
+      ),
+      [true, true],
+    );
+  });
+
+  it('answers --json with findings, parseFailed and rulesOff', () => {
+    const cwd = folder();
+    writeFileSync(join(cwd, 'both.tsx'), TWO_DIALOGS);
+    const { result } = validate(cwd, ['both.tsx']);
+    assert.deepEqual(Object.keys(result).sort(), [
+      'findings',
+      'parseFailed',
+      'rulesOff',
+    ]);
+    assert.deepEqual(Object.keys(result.findings[0]).sort(), [
+      'anchor',
+      'attempts',
+      'column',
+      'endLine',
+      'file',
+      'fingerprint',
+      'fix',
+      'line',
+      'message',
+      'ref',
+      'rule',
+      'severity',
+    ]);
+  });
+
+  it('takes a folder for its sources', () => {
+    const cwd = folder();
+    mkdirSync(join(cwd, 'src', 'ui'), { recursive: true });
+    writeFileSync(join(cwd, 'src', 'ui', 'both.tsx'), TWO_DIALOGS);
+    writeFileSync(join(cwd, 'src', 'notes.md'), '# not a source');
+    const { result } = validate(cwd, ['src']);
+    assert.deepEqual(lines(result), [5, 8]);
   });
 
   it('checks a 200-line file in under 300 ms', () => {

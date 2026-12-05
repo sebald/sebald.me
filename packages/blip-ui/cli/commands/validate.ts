@@ -5,7 +5,12 @@ import { loadConfig } from '../config.ts';
 import type { Docs } from '../docs-dir.ts';
 import { readEvents, recordEvent, recordEvents } from '../events.ts';
 import type { Args, Io } from '../io.ts';
-import { type Changed, changedLines, touches } from '../validate/changed.ts';
+import {
+  type Changed,
+  UnknownRevision,
+  changedLines,
+  touches,
+} from '../validate/changed.ts';
 import {
   type Finding,
   checkSource,
@@ -14,15 +19,22 @@ import {
 
 const SOURCE = /\.(?:tsx|jsx|ts|js)$/;
 
-/** The files an argument names: a file, or a glob */
-const expand = (cwd: string, arg: string): string[] => {
-  const path = isAbsolute(arg) ? arg : join(cwd, arg);
-  if (existsSync(path) && statSync(path).isFile()) return [path];
-  if (!/[*?[{]/.test(arg)) return [];
-  return globSync(arg, { cwd, exclude: f => f.includes('node_modules') })
+const sources = (pattern: string, cwd: string) =>
+  globSync(pattern, { cwd, exclude: f => f.includes('node_modules') })
     .map(file => (isAbsolute(file) ? file : join(cwd, file)))
     .filter(file => SOURCE.test(file))
     .sort();
+
+/** The files an argument names: a file, a folder's sources, or a glob */
+const expand = (cwd: string, arg: string): string[] => {
+  const path = isAbsolute(arg) ? arg : join(cwd, arg);
+  if (existsSync(path)) {
+    const stat = statSync(path);
+    if (stat.isFile()) return [path];
+    if (stat.isDirectory()) return sources('**/*', path);
+  }
+  if (!/[*?[{]/.test(arg)) return [];
+  return sources(arg, cwd);
 };
 
 export const validateCommand = (docs: Docs, args: Args, io: Io) => {
@@ -57,9 +69,15 @@ export const validateCommand = (docs: Docs, args: Args, io: Io) => {
       seen.set(event.fingerprint, (seen.get(event.fingerprint) ?? 0) + 1);
 
   const unique = [...new Set(files)];
-  const changed = args.changedSince
-    ? changedLines(unique, args.changedSince)
-    : null;
+  let changed: Map<string, Changed> | null = null;
+  if (args.changedSince)
+    try {
+      changed = changedLines(unique, args.changedSince);
+    } catch (error) {
+      if (!(error instanceof UnknownRevision)) throw error;
+      io.err(`--changed-since: ${error.message}`);
+      return 2;
+    }
   const findings: Finding[] = [];
   const failed: { file: string; errors: string[] }[] = [];
   const suppressed = new Map<string, number>();
@@ -127,10 +145,14 @@ export const validateCommand = (docs: Docs, args: Args, io: Io) => {
     for (const { file } of failed)
       parts.push(`${file}  not checked: it does not parse`);
     const warnings = findings.length - errors;
+    const checked = unique.length - failed.length;
+    const plural = (n: number, word: string) =>
+      `${n} ${word}${n === 1 ? '' : 's'}`;
     parts.push(
-      findings.length === 0
-        ? `No findings in ${unique.length} file${unique.length === 1 ? '' : 's'}.`
-        : `${errors} error${errors === 1 ? '' : 's'}, ${warnings} warning${warnings === 1 ? '' : 's'}.`,
+      (findings.length === 0
+        ? `No findings in ${plural(checked, 'file')}.`
+        : `${plural(errors, 'error')}, ${plural(warnings, 'warning')}.`) +
+        (failed.length > 0 ? ` ${failed.length} not checked.` : ''),
     );
     io.out(parts.join('\n\n'));
   }

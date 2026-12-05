@@ -171,8 +171,14 @@ const stringsIn = (node: Node) => {
       found.push({ value: n.value, node: n });
     else if (n.type === 'TemplateLiteral')
       found.push({
+        // A class cut by an interpolation (`w-[${n}px]`) is left out
         value: n.quasis
-          .map((q: Node) => q.value.cooked ?? q.value.raw)
+          .map((q: Node, i: number) => {
+            let text: string = q.value.cooked ?? q.value.raw;
+            if (i > 0) text = text.replace(/^\S+/, '');
+            if (i < n.quasis.length - 1) text = text.replace(/\S+$/, '');
+            return text;
+          })
           .join(' '),
         node: n,
       });

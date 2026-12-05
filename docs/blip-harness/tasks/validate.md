@@ -86,3 +86,9 @@ Filled in while the task is worked on: what changed, decisions, numbers.
   added ($0.34 at API prices): median errors 0 for both; warnings 5.5 `no-cli`, 4 `cli`; the most
   common findings `F-LENGTH-3` (56, 53), `F-COLOUR-1` (18, 12), `F-SPACING-1` (11, 0) and
   `C-SETTING-2` (10, 9). Rubric 111 of 114 stated statements, 77 of 84 unstated, no judge errors.
+- Review (#300): `--changed-since` groups files by repository and checks the revision first (an
+  unknown one exits 2, never a silent "all"), reads a path with a space (git ends its header with
+  a tab) and pairs a moved file with its old path. The motion checks read an element's or `cn()`
+  call's class strings together; a class cut by a template's interpolation is left out. A folder
+  is an argument (its sources); a file that does not parse is "not checked", not in "No findings
+  in N files".
