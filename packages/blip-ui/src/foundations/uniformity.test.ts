@@ -3,6 +3,16 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
+import {
+  RAW_STEP,
+  fractionalPixels,
+  offScaleSpacing,
+  offScaleText,
+  ownLayer,
+  ownOpacity,
+  slantedClip,
+  utilityOf,
+} from './classes';
 import { glidingArt, transitionFaults } from './motion';
 import { SPACING } from './pixel';
 
@@ -31,14 +41,7 @@ const classes = readdirSync(ROOT, { recursive: true, encoding: 'utf8' })
     ]
       .flatMap(match => (match[1] ?? match[2] ?? match[3]!).split(/\s+/))
       .filter(Boolean)
-      // Only the utility, without its variants (`tall:`, `group-active:`,
-      // a parent's `*:data-[slot=legend]:`): what follows the last colon
-      // outside brackets
-      .map(token => ({
-        file,
-        token,
-        utility: token.split(/:(?![^[(]*[\])])/).at(-1)!,
-      })),
+      .map(token => ({ file, token, utility: utilityOf(token) })),
   );
 
 /**
@@ -67,48 +70,13 @@ const ALLOWED: Record<string, string> = {
 const allowed = ({ file, utility }: { file: string; utility: string }) =>
   `${file.replaceAll('\\', '/')} ${utility}` in ALLOWED;
 
-/** The utilities that space or place: padding, margin, gap, and offsets */
-const SPACES =
-  /^-?(?:p[xytrblse]?|m[xytrblse]?|gap(?:-[xy])?|space-[xy]|inset(?:-[xy])?|top|right|bottom|left|start|end)-(.+)$/;
-
-/**
- * A part's own lengths, each made of the stage's pixels: the button's
- * (`--b-*`, of `--bui-px`) and the window tabs' (`--t-*`, the rings in
- * `--px` as the window's, the label's box in `--bui-px`)
- */
-const PART_VARS = [
-  '(--b-px)',
-  '(--b-pad)',
-  '(--b-inline)',
-  '(--b-x)',
-  '(--t-ring)',
-  '(--t-over)',
-  '(--t-inline)',
-  // The screen's: the bottom clears the bar, the top the title
-  '(--s-bottom)',
-  '(--s-top)',
-];
-
-/** A number of stage pixels written out instead of a role */
-const RAW = /--bui-px\)\s*\*|^\(--bui-px\)$/;
-
-const spacingOk = (value: string) => {
-  if (['0', 'auto', 'full', 'px'].includes(value)) return true;
-  if (/^\d+\/\d+$/.test(value)) return true; // a fraction: top-1/2
-  if (value in SPACING || PART_VARS.includes(value)) return true;
-  // A token (art in `(--px)`, `(--bui-bar)`), or arbitrary: roles by
-  // --theme(), art in --px, part variables; never a raw step
-  return /^[[(]/.test(value) && !RAW.test(value);
-};
-
 describe('the kit’s styles', () => {
   it('space everything by its role, never a number', () => {
     const off = classes.filter(c => {
-      const value = SPACES.exec(c.utility)?.[1];
-      const spaced = value !== undefined && !spacingOk(value);
       // A part's own length set from a raw step: `[--b-inline:calc(var(--bui-px)*6)]`
-      const part = /^\[--[bts]-[\w-]+:/.test(c.utility) && RAW.test(c.utility);
-      return (spaced || part) && !allowed(c);
+      const part =
+        /^\[--[bts]-[\w-]+:/.test(c.utility) && RAW_STEP.test(c.utility);
+      return (offScaleSpacing(c.utility) || part) && !allowed(c);
     });
     assert.deepEqual(
       off.map(c => `${c.file}: ${c.token}`),
@@ -118,11 +86,7 @@ describe('the kit’s styles', () => {
   });
 
   it('count stage pixels in whole pixels, with no CSS pixels added', () => {
-    const off = classes.filter(
-      c =>
-        /var\(--(?:bui-)?px\)\s*\*\s*\d*\.\d/.test(c.token) ||
-        /var\(--(?:bui-)?px\)\s*\*\s*[\d.]+\s*[+-]\s*[\d.]+px/.test(c.token),
-    );
+    const off = classes.filter(c => fractionalPixels(c.token));
     assert.deepEqual(
       off.map(c => `${c.file}: ${c.token}`),
       [],
@@ -130,16 +94,7 @@ describe('the kit’s styles', () => {
   });
 
   it('size text from one scale: 0.75em, 0.85em, 1em and 2em', () => {
-    const off = classes.filter(c => {
-      const size =
-        /^text-\[([\d.]+)em\]$/.exec(c.utility)?.[1] ??
-        /^text-(xs|sm|base|lg|xl|\dxl)$/.exec(c.utility)?.[1];
-      return (
-        size !== undefined &&
-        !['0.75', '0.85', '1', '2'].includes(size) &&
-        !allowed(c)
-      );
-    });
+    const off = classes.filter(c => offScaleText(c.utility) && !allowed(c));
     assert.deepEqual(
       off.map(c => `${c.file}: ${c.token}`),
       [],
@@ -170,19 +125,13 @@ describe('the kit’s styles', () => {
 
   it('draw shapes on the pixel grid, never a slanted clip the browser blends', () => {
     const slanted = classes
-      .filter(({ token }) => /clip-path:polygon\(/.test(token))
+      .filter(({ token }) => slantedClip(token))
       .map(({ file, token }) => `${file}: ${token}`);
     assert.deepEqual(slanted, []);
   });
 
   it('show what is off one way, bui-disabled', () => {
-    const off = classes.filter(c => {
-      const value = /^opacity-(\d+)$/.exec(c.utility)?.[1];
-      // Shown or hidden is not faded
-      return (
-        value !== undefined && value !== '0' && value !== '100' && !allowed(c)
-      );
-    });
+    const off = classes.filter(c => ownOpacity(c.utility) && !allowed(c));
     assert.deepEqual(
       off.map(c => `${c.file}: ${c.token}`),
       [],
@@ -191,15 +140,7 @@ describe('the kit’s styles', () => {
   });
 
   it('stack the layers over a screen by the tokens, --bui-layer-*', () => {
-    // `z-1` lifts a part over its neighbours inside it (the open tab)
-    const off = classes.filter(c => {
-      const value = /^-?z-(.+)$/.exec(c.utility)?.[1];
-      return (
-        value !== undefined &&
-        value !== '1' &&
-        !/^\(--bui-layer-[a-z]+\)$/.test(value)
-      );
-    });
+    const off = classes.filter(c => ownLayer(c.utility));
     assert.deepEqual(
       off.map(c => `${c.file}: ${c.token}`),
       [],

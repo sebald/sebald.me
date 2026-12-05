@@ -119,7 +119,10 @@ describe('checkSidecars', () => {
       'page: speech-bubble\nrules:\n  - id: C-SPEECH-BUBBLE-1\n    text: x\n    markers: [review]',
       'components/speech-bubble/speech-bubble.blip-rules.yaml',
     );
-    assert.deepEqual(checkSidecars([bubble], KNOWN).errors, []);
+    assert.deepEqual(
+      checkSidecars([bubble], { ...KNOWN, checks: new Set() }).errors,
+      [],
+    );
   });
 
   it('takes any topic as the scope of an F or X rule', () => {
@@ -127,7 +130,10 @@ describe('checkSidecars', () => {
       'page: introduction\nrules:\n  - id: F-COLOUR-1\n    text: x\n    markers: [review]',
       'introduction.blip-rules.yaml',
     );
-    const known = { ...KNOWN, pages: new Set([...KNOWN.pages, 'introduction']) };
+    const known = {
+      pages: new Set([...KNOWN.pages, 'introduction']),
+      checks: new Set<string>(),
+    };
     assert.deepEqual(checkSidecars([introduction], known).errors, []);
   });
 
@@ -155,22 +161,22 @@ describe('checkSidecars', () => {
     );
   });
 
-  it('warns, without failing, on a check that does not exist', () => {
-    const { errors, warnings } = checkSidecars([sidecar(DIALOG)], {
+  it('fails on a check that does not exist', () => {
+    const { errors } = checkSidecars([sidecar(DIALOG)], {
       ...KNOWN,
       checks: new Set(),
     });
-    assert.deepEqual(errors, []);
-    assert.deepEqual(warnings, ['components/dialog/dialog.blip-rules.yaml: C-DIALOG-1: no check "dialog-title" yet']);
+    assert.deepEqual(errors, [
+      'components/dialog/dialog.blip-rules.yaml: C-DIALOG-1: no check "dialog-title" (cli/validate/checks/dialog-title.ts)',
+    ]);
   });
 
-  it('warns, without failing, on a check no rule names', () => {
-    const { errors, warnings } = checkSidecars([sidecar(DIALOG)], {
+  it('fails on a check no rule names', () => {
+    const { errors } = checkSidecars([sidecar(DIALOG)], {
       ...KNOWN,
       checks: new Set(['dialog-title', 'window-in-window']),
     });
-    assert.deepEqual(errors, []);
-    assert.deepEqual(warnings, ['check "window-in-window" is named by no rule']);
+    assert.deepEqual(errors, ['check "window-in-window" is named by no rule']);
   });
 
   it('fails on a page that does not exist, a file that is not its page, and a when-not to no page', () => {
@@ -194,7 +200,7 @@ describe('the sidecars of src', () => {
   const root = join(import.meta.dirname, '..', '..');
   const sidecars = loadSidecars(join(root, 'src'));
 
-  it('hold to the build rules (only unwritten checks warn)', () => {
+  it('hold to the build rules', () => {
     const { errors, warnings } = checkSidecars(sidecars, {
       // The pages there are: a new component's page needs no edit here
       pages: new Set(
@@ -205,7 +211,7 @@ describe('the sidecars of src', () => {
       checks: loadCheckNames(root),
     });
     assert.deepEqual(errors, []);
-    assert.ok(warnings.every(warning => /no check "|named by no rule/.test(warning)));
+    assert.deepEqual(warnings, []);
   });
 
   it('put an [open] rule in rules.json, with the kind and page of each rule', () => {

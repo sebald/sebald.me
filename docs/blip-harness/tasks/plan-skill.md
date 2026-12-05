@@ -1,7 +1,7 @@
 ---
 status: todo # todo | doing | done
 step: H
-depends: [cli-lookup, examples-and-patterns, rule-format, eval-run]
+depends: [cli-lookup, cli-help, examples-and-patterns, rule-format, eval-run]
 pr:
 ---
 
@@ -26,9 +26,12 @@ Whether it looks anything up before writing is up to it.
 - The outcome of the test in **Q6** is written into `open-questions.md`, and `blip init`
   does what that outcome allows
 - `blip init` run twice changes nothing the second time and keeps existing settings
+- `blip init` adds to the project's `CLAUDE.md` the lines the eval's runs have (`run-lib.mjs`
+  `claudeMd`): `pnpm exec blip` and "`pnpm exec blip validate <file>` checks a file against
+  Blip's rules" (from `validate`: without the line agents never found `validate`)
 - The skill's text names commands and no rule
 
-**Depends on.** [`cli-lookup`](cli-lookup.md), [`examples-and-patterns`](examples-and-patterns.md), [`rule-format`](rule-format.md), [`eval-run`](eval-run.md).
+**Depends on.** [`cli-lookup`](cli-lookup.md), [`cli-help`](cli-help.md) (the skill copies its help), [`examples-and-patterns`](examples-and-patterns.md), [`rule-format`](rule-format.md), [`eval-run`](eval-run.md).
 
 **Changes in the eval.** Configuration `plan`. Metric: share of runs where a `search`, `docs`
 or `examples` call comes before the first `.tsx` write, and whether the skill was invoked.

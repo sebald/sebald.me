@@ -136,7 +136,8 @@ export interface Known {
  * The build's rules over every sidecar. Errors: a duplicate id, an id that
  * does not match its kind and page, a rule with neither `check` nor a marker
  * (or with both), a `check` without a `fix`, a page or a `use` that does not
- * exist. Warnings: a `check` that does not exist, a check no rule names.
+ * exist, a `check` that does not exist, a check no rule names. Warnings:
+ * none yet.
  */
 export const checkSidecars = (
   sidecars: readonly Sidecar[],
@@ -190,7 +191,9 @@ export const checkSidecars = (
       if (rule.check) {
         named.add(rule.check);
         if (!known.checks.has(rule.check))
-          warnings.push(`${where}: no check "${rule.check}" yet`);
+          errors.push(
+            `${where}: no check "${rule.check}" (cli/validate/checks/${rule.check}.ts)`,
+          );
       }
     }
 
@@ -204,7 +207,7 @@ export const checkSidecars = (
 
   for (const check of [...known.checks].sort()) {
     if (!named.has(check))
-      warnings.push(`check "${check}" is named by no rule`);
+      errors.push(`check "${check}" is named by no rule`);
   }
   return { errors, warnings };
 };

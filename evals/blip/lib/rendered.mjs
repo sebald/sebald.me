@@ -197,6 +197,13 @@ export const renderPages = async ({
       ]),
     ),
   );
+  // Under tsx (`pnpm test`), esbuild wraps named functions in `__name()`,
+  // which the functions sent to the page then call
+  await Promise.all(
+    Object.values(contexts).map(context =>
+      context.addInitScript({ content: 'globalThis.__name = f => f;' }),
+    ),
+  );
   try {
     for (const { id, url } of urls) {
       for (const viewport of Object.keys(VIEWPORTS)) {

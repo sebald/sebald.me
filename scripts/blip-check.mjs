@@ -4,7 +4,7 @@
  * work, in parallel, picked by what changed (the branch against its base
  * plus the working tree). Docs, MDX, rules and examples only: the docs
  * build, format, changeset. Any .ts/.tsx under a package's src or cli: also
- * typecheck, lint and the unit tests. `--all` runs everything. One line per
+ * typecheck (the kit's and the site's), lint and the unit tests. `--all` runs everything. One line per
  * step with its time; exits 1 when any step fails (its output follows).
  */
 import { spawn, spawnSync } from 'node:child_process';
@@ -59,6 +59,8 @@ const STEPS = [
     cmd: 'pnpm --filter @sebald/blip-ui run typecheck',
     when: all || code,
   },
+  // The site's tsc, as `next build` runs it: it reads the packages too
+  { name: 'site types', cmd: 'pnpm types:check', when: all || code },
   {
     name: 'pushback',
     cmd: 'pnpm --filter @sebald/pushback typecheck',

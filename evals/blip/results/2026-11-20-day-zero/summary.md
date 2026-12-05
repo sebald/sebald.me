@@ -1,6 +1,6 @@
 # Blip eval: day-zero
 
-Collector `b0c18d5e003c`, Blip CLI `0.0.0+925ec59d8f14`. 36 runs, 36 complete. Medians, with the lowest and highest of the repetitions in brackets; a share is runs of the runs it applies to. Layers 1 and 2: the rendered pass is in. The judge is in. No `validate` measures yet.
+Collector `8d45cb34828e`, Blip CLI `0.0.0+925ec59d8f14`. 36 runs, 36 complete. Medians, with the lowest and highest of the repetitions in brackets; a share is runs of the runs it applies to. Layers 1 and 2: the rendered pass is in. The judge is in. `blip validate` is in, with this checkout’s CLI.
 
 Write-ups: [`invented.md`](invented.md).
 
@@ -21,6 +21,50 @@ Write-ups: [`invented.md`](invented.md).
 | cli           | 100% (18/18) |           0 | 100% (3/3) | 100% (3/3) | 100% (3/3) | 100% (3/3) | 100% (3/3) | 100% (3/3) |
 
 ### tsc errors left
+
+| configuration | all | vs previous | camp-rest | fight-hud | pause | quests | saves | shop |
+| ------------- | --: | ----------: | --------: | --------: | ----: | -----: | ----: | ---: |
+| no-cli        |   0 |             |         0 |         0 |     0 |      0 |     0 |    0 |
+| cli           |   0 |           0 |         0 |         0 |     0 |      0 |     0 |    0 |
+
+## 2. It follows the rules (`blip validate`)
+
+### errors
+
+| configuration |        all | vs previous | camp-rest | fight-hud | pause | quests |      saves |       shop |
+| ------------- | ---------: | ----------: | --------: | --------: | ----: | -----: | ---------: | ---------: |
+| no-cli        | 0 (0 to 1) |             |         0 |         0 |     0 |      0 |          0 | 0 (0 to 1) |
+| cli           | 0 (0 to 1) |           0 |         0 |         0 |     0 |      0 | 0 (0 to 1) | 1 (0 to 1) |
+
+### warnings
+
+| configuration |           all | vs previous | camp-rest |   fight-hud |       pause |     quests |      saves |       shop |
+| ------------- | ------------: | ----------: | --------: | ----------: | ----------: | ---------: | ---------: | ---------: |
+| no-cli        | 5.5 (0 to 22) |             |         7 | 6 (0 to 11) | 9 (9 to 22) | 5 (3 to 6) | 4 (3 to 5) | 4 (3 to 4) |
+| cli           |    4 (0 to 9) |        -1.5 |         7 |  4 (4 to 7) |           9 | 3 (1 to 7) | 1 (0 to 2) | 4 (3 to 4) |
+
+### invented exports, props and values
+
+| configuration |        all | vs previous | camp-rest | fight-hud | pause | quests |      saves |       shop |
+| ------------- | ---------: | ----------: | --------: | --------: | ----: | -----: | ---------: | ---------: |
+| no-cli        | 0 (0 to 1) |             |         0 |         0 |     0 |      0 |          0 | 0 (0 to 1) |
+| cli           | 0 (0 to 1) |           0 |         0 |         0 |     0 |      0 | 0 (0 to 1) | 1 (0 to 1) |
+
+### colours of its own
+
+| configuration |        all | vs previous | camp-rest | fight-hud |      pause | quests | saves | shop |
+| ------------- | ---------: | ----------: | --------: | --------: | ---------: | -----: | ----: | ---: |
+| no-cli        | 0 (0 to 8) |             |         2 |         0 | 2 (2 to 8) |      0 |     0 |    0 |
+| cli           | 0 (0 to 2) |           0 |         2 |         0 |          2 |      0 |     0 |    0 |
+
+### lengths and spacing
+
+| configuration |         all | vs previous | camp-rest |   fight-hud |      pause |     quests |      saves | shop |
+| ------------- | ----------: | ----------: | --------: | ----------: | ---------: | ---------: | ---------: | ---: |
+| no-cli        | 3 (0 to 10) |             |         5 | 6 (0 to 10) | 3 (3 to 9) | 2 (0 to 3) | 3 (2 to 3) |    3 |
+| cli           |  3 (0 to 7) |           0 |         5 |  4 (4 to 7) |          3 | 2 (0 to 3) |          0 |    3 |
+
+### motion
 
 | configuration | all | vs previous | camp-rest | fight-hud | pause | quests | saves | shop |
 | ------------- | --: | ----------: | --------: | --------: | ----: | -----: | ----: | ---: |
@@ -254,9 +298,25 @@ Write-ups: [`invented.md`](invented.md).
 | no-cli        | 0% (0/18) |             |  0% (0/3) |  0% (0/3) | 0% (0/3) | 0% (0/3) | 0% (0/3) | 0% (0/3) |
 | cli           | 0% (0/18) |           0 |  0% (0/3) |  0% (0/3) | 0% (0/3) | 0% (0/3) | 0% (0/3) | 0% (0/3) |
 
+## Findings by rule (`blip validate`)
+
+| rule           | no-cli | cli |
+| -------------- | -----: | --: |
+| `A-HOOKS-1`    |      5 |   3 |
+| `C-PICKER-3`   |      7 |   6 |
+| `C-SETTING-2`  |     10 |   9 |
+| `C-TABS-1`     |      0 |   2 |
+| `F-COLOUR-1`   |     18 |  12 |
+| `F-DISABLED-1` |      6 |   1 |
+| `F-LENGTH-1`   |      1 |   0 |
+| `F-LENGTH-3`   |     56 |  53 |
+| `F-SPACING-1`  |     11 |   0 |
+| `F-TEXT-1`     |      1 |   2 |
+| `X-PROP-1`     |      1 |   3 |
+
 ## Rubric (the judge)
 
-Judge `claude-opus-5-5`, prompt `d5c2bdfad060`, one question per statement. Cost of the answers recorded here: $4.20 (an estimate at API prices, not a charge). 36 of 36 runs judged.
+Judge `claude-opus-5-5`, prompt `d5c2bdfad060`, one question per statement. Cost of the answers recorded here: $4.22 (an estimate at API prices, not a charge). 36 of 36 runs judged.
 
 | statements                   | pass | fail | judge error | skipped |
 | ---------------------------- | ---: | ---: | ----------: | ------: |

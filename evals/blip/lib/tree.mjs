@@ -295,11 +295,12 @@ const git = (cwd, args) =>
  * The lines changed since the run's first commit, by file under `src/`
  * (`'all'` for a file the agent added without committing it)
  */
+/** The run's first commit: the template */
+export const rootCommit = cwd =>
+  git(cwd, ['rev-list', '--max-parents=0', 'HEAD']).trim().split('\n').at(-1);
+
 export const changedLines = cwd => {
-  const root = git(cwd, ['rev-list', '--max-parents=0', 'HEAD'])
-    .trim()
-    .split('\n')
-    .at(-1);
+  const root = rootCommit(cwd);
   const changed = new Map();
   let file = null;
   for (const line of git(cwd, [

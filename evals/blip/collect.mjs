@@ -29,6 +29,7 @@ import {
 import { writeSummary } from './lib/summary.mjs';
 import { analyseTranscript } from './lib/transcript.mjs';
 import { PACKAGE, analyseTree, checkBuild, collectorEnv } from './lib/tree.mjs';
+import { VALIDATOR, validateRun } from './lib/validate.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '../..');
@@ -172,6 +173,8 @@ export const collect = ({
   // `{ [run id]: rendered }` from `renderLabel`, the rendered layer (async, so done by the caller)
   rendered = null,
   judged = null,
+  // The CLI that validates each run (measure 2); none leaves the layer out
+  validator = null,
 }) => {
   if (!/^[\w.-]+$/.test(label) || label.startsWith('.')) {
     throw new Error(
@@ -221,6 +224,7 @@ export const collect = ({
         };
     const cli = cliVersionOf(dir, meta);
     if (cli) cliVersions.add(cli);
+    const validated = validator ? validateRun(dir, validator) : null;
     return [
       {
         id,
@@ -233,6 +237,7 @@ export const collect = ({
         ...(judged?.[id] ? { judge: judged[id] } : {}),
         transcript,
         tree: { ...tree, ...checks },
+        validate: validated ?? { ran: false },
         rendered: rendered?.[id] ?? { ran: false },
       },
     ];
@@ -254,6 +259,7 @@ export const collect = ({
     layers: [
       'transcript',
       'tree',
+      ...(validator ? ['validate'] : []),
       ...(rendered ? ['rendered'] : []),
       ...(judged ? ['judge'] : []),
     ],
@@ -404,6 +410,7 @@ const main = async () => {
       'collector-version': { type: 'string' },
       'skip-build': { type: 'boolean' },
       'skip-render': { type: 'boolean' },
+      'skip-validate': { type: 'boolean' },
       judge: { type: 'boolean' },
       'judge-model': { type: 'string' },
       'judge-parallel': { type: 'string' },
@@ -412,7 +419,7 @@ const main = async () => {
   });
   if (!values.label) {
     console.error(
-      'Usage: node evals/blip/collect.mjs --label <label> [--cache <dir>] [--out <dir>] [--date YYYY-MM-DD] [--against <results dir>] [--skip-build] [--skip-render] [--judge [--judge-model <m>] [--judge-parallel <n>] [--judge-max-usd <n>]]',
+      'Usage: node evals/blip/collect.mjs --label <label> [--cache <dir>] [--out <dir>] [--date YYYY-MM-DD] [--against <results dir>] [--skip-build] [--skip-render] [--skip-validate] [--judge [--judge-model <m>] [--judge-parallel <n>] [--judge-max-usd <n>]]',
     );
     process.exit(2);
   }
@@ -421,6 +428,13 @@ const main = async () => {
     const outRoot = values.out ? resolve(values.out) : join(HERE, 'results');
     const cache = values.cache ?? join(homedir(), '.cache', 'blip-eval');
     const render = !values['skip-build'] && !values['skip-render'];
+    // The collector's own CLI, built from this checkout, validates every run
+    if (!values['skip-validate'])
+      execFileSync('pnpm', ['--filter', PACKAGE, 'run', 'prepack'], {
+        cwd: REPO,
+        env: collectorEnv(),
+        stdio: ['ignore', 'ignore', 'inherit'],
+      });
     // The rendered pass first: the judge reads its screenshots
     const rendered = render
       ? await renderRuns({ label: values.label, cache })
@@ -442,6 +456,7 @@ const main = async () => {
       rendered,
       version: values['collector-version'] ?? collectorVersion(),
       build: !values['skip-build'],
+      validator: values['skip-validate'] ? null : VALIDATOR,
       against: values.against ? resolve(values.against) : null,
       judged,
     });
