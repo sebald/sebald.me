@@ -2,7 +2,7 @@
 status: done # todo | doing | done
 step: G
 depends: [rule-format, manifest-props]
-pr:
+pr: 300
 ---
 
 # `validate`: Check a file against the rules and report findings an agent can act on
