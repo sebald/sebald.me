@@ -33,7 +33,7 @@ const rubricShare = (run, kind) => {
 };
 
 /**
- * Measures of spec 3.6 that exist so far (1, 3, 5, 6, 7). `share` ones are a
+ * Measures of spec 3.6 that exist so far (1 to 7). `share` ones are a
  * yes or no per run, reported as a fraction; the others as median and spread.
  * `of` picks the runs the measure is defined for
  */
@@ -53,6 +53,27 @@ export const MEASURES = [
     of: run => run.tree.tsc.ran,
     value: run => run.tree.tsc.errors,
   },
+  ...[
+    ['validateErrors', 'errors', run => run.validate.errors],
+    ['validateWarnings', 'warnings', run => run.validate.warnings],
+    [
+      'validateInvented',
+      'invented exports, props and values',
+      run =>
+        run.validate.invented.exports +
+        run.validate.invented.props +
+        run.validate.invented.values,
+    ],
+    ['validateColours', 'colours of its own', run => run.validate.colours],
+    ['validateLengths', 'lengths and spacing', run => run.validate.lengths],
+    ['validateMotion', 'motion', run => run.validate.motion],
+  ].map(([id, label, value]) => ({
+    id,
+    group: '2. It follows the rules (`blip validate`)',
+    label,
+    of: run => run.validate?.ran === true,
+    value,
+  })),
   {
     id: 'rubricStated',
     group: '3. It does the job',

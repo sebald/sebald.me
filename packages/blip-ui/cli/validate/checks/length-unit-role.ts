@@ -15,14 +15,14 @@ export default {
       context,
       (_, utility) => SPACES.test(utility) && ART_PX.test(utility),
       token =>
-        `${token} counts spacing in --px, the art’s pixel: spacing is a role (gap-related, p-window), or --bui-px.`,
+        `${token} counts spacing in --px, the art’s pixel, which a phone’s tall stage thins: take a role (gap-related, p-window).`,
     ),
     ...styleFaults(
       context,
       (key, value) =>
         SPACE_KEY.test(key) && typeof value === 'string' && ART_PX.test(value),
       (key, value) =>
-        `${key}: '${value}' counts spacing in --px, the art’s pixel: count it in --bui-px.`,
+        `${key}: '${value}' counts spacing in --px, the art’s pixel, which a phone’s tall stage thins: count it in --bui-px.`,
     ),
   ],
 } satisfies Check;

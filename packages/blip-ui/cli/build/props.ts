@@ -125,7 +125,7 @@ const htmlPropsOf = (
 ): string | null => {
   // A native element's attributes are the ones whose handlers name its element
   const element = inherited
-    .map(prop => /\bHTML\w*Element\b/.exec(checker.typeToString(checker.getTypeOfSymbol(prop)!))?.[0])
+    .map(prop => /\b(?:HTML|SVG)\w*Element\b/.exec(checker.typeToString(checker.getTypeOfSymbol(prop)!))?.[0])
     .find(Boolean);
   if (!element) return null;
   const text = propsType
@@ -135,7 +135,7 @@ const htmlPropsOf = (
   const heritage = /\bextends\s+([^{]+?)\s*\{/.exec(text ?? '')?.[1];
   return heritage
     ? collapse(heritage).replace(/<\s+/g, '<').replace(/\s+>/g, '>').replace(/,\s*>/g, '>')
-    : `HTMLAttributes<${element}>`;
+    : `${element.startsWith('SVG') ? 'SVG' : 'HTML'}Attributes<${element}>`;
 };
 
 /**

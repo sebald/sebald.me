@@ -304,7 +304,7 @@ in that folder is a hand-written write-up, left alone, and `summary.md` links to
 so a re-collect doesn't lose it. It never reruns an
 agent and never writes into a run (`tsc` and the build only add `dist/` there). Options:
 `--cache <dir>` (default `~/.cache/blip-eval`), `--out <dir>` (default `evals/blip/results`),
-`--date`, `--skip-build` (no `tsc`, no build, and so no rendered pass), `--skip-render` (everything but the rendered pass), `--against <results dir>`. Its tests
+`--date`, `--skip-build` (no `tsc`, no build, and so no rendered pass), `--skip-render` (everything but the rendered pass), `--skip-validate` (no `blip validate`, and no build of the CLI), `--against <results dir>`. Its tests
 (`collect.test.mjs`) run in `pnpm test`; `node evals/blip/fixtures/build-cache.mjs <dir>` builds a
 cache from the fixtures to try it by hand.
 
@@ -354,6 +354,15 @@ cache from the fixtures to try it by hand.
 - `scope: all` counts all of `src/`; `changed-lines` counts an element, a `className` or an import
   only when its line (the opening tag's, the attribute's) is added or changed since the run's root
   commit, committed or not, and every line of a file the agent added
+- Rules (measure 2, `lib/validate.mjs`): `blip validate --json` over every `.ts` and `.tsx` under
+  `src/`, run with the collector's own CLI (this checkout's `packages/blip-ui/dist`, which the
+  collector builds first), so `no-cli` is measured the same way as the rest. With `scope:
+  changed-lines`, `--changed-since` the run's first commit: a finding counts when a changed line
+  lies inside its element. Errors and warnings, findings by rule (`summary.md` lists them per
+  configuration), invented exports (`X-IMPORT-1`), props (`X-PROP-1`) and values (`X-VALUE-1`),
+  colours (`F-COLOUR-*`), lengths and spacing (`F-LENGTH-*`, `F-SPACING-*`), motion
+  (`F-MOTION-*`), files that do not parse. A CLI that exits other than 0 or 1 is `ran: false`
+  with its reason
 - Overrides that recur (Q11): per changed `className` on a Blip component or a raw tag, the
   element and its sorted restyling classes (variants kept); a bare raw control has none. Per
   changed inline `style` object literal, the element and its declarations, sorted by key; a value

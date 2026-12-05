@@ -1,5 +1,5 @@
 ---
-status: todo # todo | doing | done
+status: done # todo | doing | done
 step: G
 depends: [rule-format, manifest-props]
 pr:
@@ -55,3 +55,28 @@ Filled in while the task is worked on: what changed, decisions, numbers.
 - From `rule-format`: an unknown or unused `check` only warns in `checkSidecars` while no checks
   exist. Once `cli/validate/checks/` does, make both build errors.
 - From `menus-and-forms-guide`: two more named checks, `no-own-arrow-keys` (a `keydown` or `useKeys` handler for an arrow, Enter or Space in a file with a `Picker` or a `Form`) and `tab-untouched` (a positive `tabIndex`, or a handler for Tab). With `window-menu-or-form`, `picker-named-by-title`, `menu-back-item` and `form-back-button`, they are the menu and form checks this task writes.
+- `validate` is a Stricli command (`cli/run.ts`, after `cli-framework`): `--changed-since` and
+  `--json`; Stricli's `allow-kebab-for-camel` takes `--changed-since` for `changedSince`.
+- 45 checks in `cli/validate/checks/`, each with `fixtures/<check>/fault.tsx` (its findings named by
+  `// expect: <rule> @ <line>`) and `clean.tsx`; `checks.test.ts` runs them all. What several share
+  is in `cli/validate/helpers.ts` (Blip's elements by name, class and style faults, an element's
+  text, key handlers), `motion.ts` (transitions per class string) and `props.ts` (what a component
+  takes, from the manifest). The fixtures are left out of oxfmt and oxlint: a formatter that moves
+  a line breaks their `@ line`.
+- The predicates moved to `src/foundations/classes.ts`; `uniformity.test.ts` and the checks both
+  use them. `tsconfig.cli.json` compiles `src/foundations/{classes,motion,pixel}.ts` with the CLI
+  (`rootDir: .`, the CLI still at `dist/cli`).
+- An unknown or unused check is a build error now (`checkSidecars`).
+- `unknown-prop` only judges a component whose rest goes to a native element (`HTMLAttributes`,
+  `SVGAttributes`, `ComponentProps<'tag'>`) or nowhere; one whose rest goes to a Base UI part is
+  left alone. The manifest missed the SVG attributes of `Stamp`, `BitmapText` and `Timer`
+  (`props.ts` looked only for `HTML…Element`): fixed, they were 13 false `X-PROP-1`s in Pushback.
+- `C-STAMP-2`'s fix wrote the word as children; `Stamp` takes `word`.
+- Three checks read more than the rule says, and say so in their doc comment: `cursor-roles` flags
+  a cursor role where nothing inside or around takes the cursor (whether a margin is "the
+  cursor's room" can't be read from the source); `stage-no-fixed` checks a whole file that imports
+  Blip but renders no `Stage` (a screen, which the Stage holds); `no-own-arrow-keys` checks the key
+  handlers of a file with a `Picker` or `Form`, so a screen's own Enter in that file counts too.
+- Time: a 200-line file in the test, about 15 ms (warm, in-process); Pushback's `duel-screen.tsx` (1152 lines) in
+  under 100 ms for the whole process.
+- The `blip init` line moved to [`plan-skill`](plan-skill.md), which builds `blip init`.

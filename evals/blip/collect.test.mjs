@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
   chmodSync,
@@ -32,6 +33,7 @@ import {
   collectorEnv,
   places,
 } from './lib/tree.mjs';
+import { summariseFindings, validateRun } from './lib/validate.mjs';
 
 const FIXTURES = join(fileURLToPath(import.meta.url), '../fixtures');
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
@@ -579,5 +581,120 @@ describe('the tree', () => {
       'full',
       'x',
     ]);
+  });
+});
+
+describe('blip validate in the collector', () => {
+  const finding = (rule, severity = 'warning') => ({ rule, severity });
+
+  it('counts the findings by severity, by rule and by what they are about', () => {
+    const measure = summariseFindings({
+      findings: [
+        finding('X-IMPORT-1', 'error'),
+        finding('X-PROP-1', 'error'),
+        finding('F-COLOUR-1'),
+        finding('F-LENGTH-3'),
+        finding('F-SPACING-1'),
+        finding('F-MOTION-5'),
+        finding('F-LENGTH-3'),
+      ],
+      parseFailed: ['src/cut.tsx'],
+    });
+    assert.deepEqual(measure, {
+      ran: true,
+      errors: 2,
+      warnings: 5,
+      byRule: {
+        'F-COLOUR-1': 1,
+        'F-LENGTH-3': 2,
+        'F-MOTION-5': 1,
+        'F-SPACING-1': 1,
+        'X-IMPORT-1': 1,
+        'X-PROP-1': 1,
+      },
+      invented: { exports: 1, props: 1, values: 0 },
+      colours: 1,
+      lengths: 3,
+      motion: 1,
+      parseFailed: 1,
+    });
+  });
+
+  /** A run's tree: a template commit, then a file the agent changed */
+  const runTree = () => {
+    const dir = mkdtempSync(join(tmpdir(), 'blip-validate-run-'));
+    const git = (...args) =>
+      execFileSync('git', args, { cwd: dir, stdio: 'ignore' });
+    mkdirSync(join(dir, 'src'));
+    writeFileSync(join(dir, 'src', 'a.tsx'), 'export const A = 1;\n');
+    git('init', '-q');
+    git('-c', 'user.email=t@example.com', '-c', 'user.name=T', 'add', '.');
+    git(
+      '-c',
+      'user.email=t@example.com',
+      '-c',
+      'user.name=T',
+      'commit',
+      '-qm',
+      'template',
+    );
+    const root = execFileSync('git', ['rev-parse', 'HEAD'], {
+      cwd: dir,
+      encoding: 'utf8',
+    }).trim();
+    return { dir, root };
+  };
+
+  /** A stand-in CLI that writes down how it was called and answers with `exit` */
+  const stub = exit => {
+    const dir = mkdtempSync(join(tmpdir(), 'blip-validate-stub-'));
+    const script = join(dir, 'bin.js');
+    writeFileSync(
+      script,
+      `const fs = require('node:fs');
+fs.writeFileSync(${JSON.stringify(join(dir, 'call.json'))}, JSON.stringify({ argv: process.argv.slice(2), events: process.env.BLIP_EVENTS }));
+if (${exit} > 1) { console.error('blip validate needs files'); process.exit(${exit}); }
+console.log(JSON.stringify({ findings: [{ rule: 'C-DIALOG-1', severity: 'error' }], parseFailed: [], rulesOff: {} }));
+process.exit(${exit});
+`,
+    );
+    writeFileSync(join(dir, 'package.json'), '{"type":"commonjs"}');
+    return {
+      script,
+      call: () => JSON.parse(readFileSync(join(dir, 'call.json'), 'utf8')),
+    };
+  };
+
+  it('validates the changed lines since the template, with events off', () => {
+    const { dir, root } = runTree();
+    const cli = stub(1);
+    const measure = validateRun(dir, 'changed-lines', cli.script);
+    assert.equal(measure.ran, true);
+    assert.equal(measure.errors, 1);
+    const { argv, events } = cli.call();
+    assert.deepEqual(argv, [
+      'validate',
+      join(dir, 'src', 'a.tsx'),
+      '--json',
+      '--changed-since',
+      root,
+    ]);
+    assert.equal(events, 'off');
+  });
+
+  it('validates every file with scope all', () => {
+    const { dir } = runTree();
+    const cli = stub(0);
+    validateRun(dir, 'all', cli.script);
+    assert.ok(!cli.call().argv.includes('--changed-since'));
+  });
+
+  it('reports a CLI that fails, or is missing, as not run', () => {
+    const { dir } = runTree();
+    assert.deepEqual(validateRun(dir, 'all', stub(2).script), {
+      ran: false,
+      reason: 'exit 2: blip validate needs files',
+    });
+    assert.equal(validateRun(dir, 'all', join(dir, 'missing.js')).ran, false);
   });
 });

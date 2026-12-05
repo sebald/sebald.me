@@ -26,6 +26,9 @@ Whether it looks anything up before writing is up to it.
 - The outcome of the test in **Q6** is written into `open-questions.md`, and `blip init`
   does what that outcome allows
 - `blip init` run twice changes nothing the second time and keeps existing settings
+- `blip init` adds to the project's `CLAUDE.md` the lines the eval's runs have (`run-lib.mjs`
+  `claudeMd`): `pnpm exec blip` and "`pnpm exec blip validate <file>` checks a file against
+  Blip's rules" (from `validate`: without the line agents never found `validate`)
 - The skill's text names commands and no rule
 
 **Depends on.** [`cli-lookup`](cli-lookup.md), [`examples-and-patterns`](examples-and-patterns.md), [`rule-format`](rule-format.md), [`eval-run`](eval-run.md).
