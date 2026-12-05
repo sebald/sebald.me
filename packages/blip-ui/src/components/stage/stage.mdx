@@ -1,5 +1,6 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../../../.storybook/blocks';
 import * as StageStories from './stage.stories';
 
 <Meta of={StageStories} />
@@ -46,8 +47,9 @@ measures where it is in the viewport and moves itself by the remainder with
 `translate` (`useSnap`, `snapOffset`), again after every scroll, resize and
 change of the device pixel ratio. It does so only when the scale is crisp and
 the ratio is above 1: at 1x the browser snaps the box itself. What is laid over
-the stage (dialogs, notes) is absolute inside it and moves with it; nothing in
-it may be `position: fixed`.
+the stage (dialogs, notes) is absolute inside it and moves with it, which a
+`position: fixed` element does not: it stays put in the window while the
+stage scales and snaps.
 
 The pure maths is `scaleFor`, `fitFor`, `tallFor`, `crispScale`, `crisp`,
 `backingFor`, `snapOffset` and `fontSizeFor` in `foundations/scale`, all but
@@ -60,17 +62,24 @@ scale to draw a canvas at), `turn` and `small`. The stage sets `--px`, `--bui-ba
 (the tall bar's height, `bar` CSS pixels, else 0) and the font size, and
 `data-layout="tall"` for the `tall:` variant.
 
+## Props
+
+`width` and `height` are the native size (320 by 214 by default). `scale`
+pins the scale (docs and workbenches only, never a game), `lift` and `crop`
+move the layer on the tall stage and a short window, `bar` is the tall bar's
+height in CSS pixels, `label` names the section, and `className` and `style`
+go to it. `turned` and `small` are what it shows instead of the game when
+the phone is on its side or the window is too small.
+
 ## Usage
 
-- **Do** give a game one stage, with every screen inside.
-- **Do** fill `turned` with the ask to turn the phone, and `small` with
-  the ask for a bigger window, each with a fullscreen button if the game
-  has one and the screen fits it (`fullscreenFits()`).
-- **Do** use `lift` on the tall stage to centre a group in the rows it does
-  not need.
-- **Don't** set sizes in CSS pixels inside it, except for touch targets.
-- **Don't** use `scale` in a game: it is for docs and workbenches (a fixed
-  stage is never tall and never turned).
+Its children are a `Screen` first, then `Controls` and a `Dialog`, in that
+order. A `Notification` (the toast, with the `NotificationProvider` around it
+and the `Screen`, which draws no box) comes right after the `Screen`. A fixed stage is never tall and never turned, so it cannot show how a game
+behaves on a phone. Sizes inside it count in stage pixels, as the
+foundations do everywhere.
+
+<Rules for="stage" />
 
 ## Input
 

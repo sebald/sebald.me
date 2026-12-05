@@ -1,5 +1,6 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../../../.storybook/blocks';
 import * as WindowStories from './window.stories';
 
 <Meta of={WindowStories} />
@@ -7,8 +8,12 @@ import * as WindowStories from './window.stories';
 # Window
 
 The quiet window every text sits in: the opponent's line, the menus, the
-results, a picker's description box. It grows with what is in it; the
-screen positions and sizes it.
+results, a picker's description box. It is as wide and as tall as what is
+in it, never wider than what holds it, as a game's menu box hugs its rows;
+the screen positions it, and widens it where it should (a `Dialog`, a
+`Screen` held upright).
+
+What makes a window a menu or a form, and the keys: [Menus and forms](?path=/docs/guides-menus-and-forms--docs).
 
 <Canvas of={WindowStories.Default} />
 <Controls of={WindowStories.Default} />
@@ -26,22 +31,67 @@ screen positions and sizes it.
 
 ## Usage
 
-- **Do** put all text that the player reads on the stage in a window, so it
-  stays readable over any scene.
-- **Do** give a window that takes input a legend that names the keys.
-- **Do** use Tabs for a window with pages, not a Window with tabs put on
-  it.
-- **Don't** nest windows. A description box sits beside its window, not in it.
-- **Don't** clip what's inside: the content is never cut at a corner, so
-  keep it inside the padding.
+Text over a scene is only readable on a ground, so a window holds all of
+it. Three kinds of text sit bare on the stage: a `ScreenTitle` or a
+centred title card, a one-line status `Text` under a window, and a
+`Readout` row the `Screen` places (gold, time). A `Notification` is not
+bare text but a toast: a small plate of its own on the stage's bottom edge.
+It is as wide as its longest row (its legend too); held upright, a `Screen`
+or a `Dialog` widens it to the stage, for a thumb. A setting's value follows the
+label column its menu or form offers, not the window's edge (`Setting`). A menu, a form or a list belongs in a `Screen` or a `Dialog`, which
+size the window; a panel the game positions by hand has only the game's own
+layout to size it. A window fits its screen by itself: in a `Screen` it is
+never taller than the stage, its list gives up the room and scrolls and the
+rest keeps its size (a list longer than the stage, see [Screen](?path=/docs/components-screen--docs)). The padding is what keeps
+a stepped corner from cutting what is inside, and a window is the frame
+around one thing, so a second one in it has nothing to frame.
+
+### The four shapes of a window
+
+A window holds one kind of thing, so its keys mean one thing, and its
+title says what that is. Every window is one of four shapes:
+
+1. **A menu**: a `Title` naming the list, at most one `Content` line of
+   text above, one `Picker` in `Actions`, a `Legend`.
+2. **A form**: a `Title`, a `Form` (its `Actions` inside it), a `Legend`.
+3. **A question**: a `Dialog` or `Confirm`: a `Title`, a `Content`,
+   `Actions` of Buttons or one Picker, a `Legend`.
+4. **A readout**: no input, so no `Legend` (a HUD card, a `Ledger`).
+
+A list beside fields gets a window or a step of its own; a `Picker` inside
+a `Form` is refused while building. The title names the list, always: a
+`Picker`'s `label` is for one with no window (`Picker`, Usage).
+
+<Canvas of={WindowStories.AMenu} />
+
+### What goes in a window
+
+Text, readouts, a `Ledger`, a `Picker` or a `Form`, a `Legend`, and a
+[Portrait](?path=/docs/components-portrait--docs) beside a `Line` or a readout
+(a face is art, not an icon). Never a
+`Screen`, a `Dialog`, a second window, or an icon: an `IconButton` or
+`IconToggle` lives only in [Controls](?path=/docs/components-controls--docs).
+A window's Back is the `Button` and `Picker` pages' business. A tab's panel is drawn
+as a window and holds the same; it may hold a menu or a form, one of them
+per panel.
+
+### A window, tabs or form pages
+
+A window is the frame around one thing. Pages of different things turned
+by tabs are `Tabs`; rows of one form that change with a kind, the window
+and its buttons staying put, are `FormPages` inside its `Form`. Which to use
+when, with examples: [Form pages](?path=/docs/components-form-pages--docs#window-tabs-or-form-pages).
+
+<Rules for="window" />
 
 ## Legend
 
 `Legend` shows what works right now: the keys while the player uses keys,
 one line for touch after a tap. It places nothing itself; its parent does
 (`data-slot="legend"`). Last in a window it sits along the bottom edge,
-right aligned. On the stage itself it sits in the bottom right corner, and
-held upright it centres over the bar of controls.
+right aligned. Esc is named once per screen, in one window's Legend
+(`blip docs menus-and-forms`). On the stage itself it sits in the bottom
+right corner, and held upright it centres over the bar of controls.
 
 <Canvas of={WindowStories.WithLegend} />
 <Canvas of={WindowStories.OnTheStage} />
@@ -51,3 +101,9 @@ held upright it centres over the bar of controls.
 The frame is drawn in stage pixels; the padding inside it is 4 `--bui-px`,
 the stage pixel never finer than 3 CSS pixels, because on a phone's tall
 stage a stage pixel is too fine to keep the text off the frame.
+
+## Accessibility
+
+- A window's `Title` is an `h2`, and the name of a `Picker` in the
+  window (`aria-labelledby`): the menu is called what the player reads
+  over it. A `Title` inside its `Content` is only a heading

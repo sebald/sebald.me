@@ -93,7 +93,7 @@ const tallTop = (rows: number, scale: number) =>
 
 const styles = {
   tile: cva({
-    base: 'group relative block cursor-pointer bg-(--pb-fill) outline-none focus-visible:pb-focus',
+    base: 'group relative block cursor-pointer bg-(--pb-fill) outline-none focus-visible:bui-focus',
   }),
   /** The face, dimmed unless chosen; the stamp over it stays lit */
   face: cva({
@@ -110,7 +110,8 @@ const styles = {
   role: cva({
     base: 'absolute text-center text-[0.75em] font-semibold',
     variants: {
-      active: { true: 'text-(--pb-heading)', false: 'text-(--pb-dim)' },
+      // An idle role's name is still read: muted, over 4.5:1, not dim
+      active: { true: 'text-(--pb-heading)', false: 'text-(--pb-muted)' },
     },
   }),
 };

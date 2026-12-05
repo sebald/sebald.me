@@ -1,5 +1,6 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../../../.storybook/blocks';
 import * as TypewriterStories from './typewriter.stories';
 
 <Meta of={TypewriterStories} />
@@ -9,7 +10,10 @@ import * as TypewriterStories from './typewriter.stories';
 A line typing itself out, a few characters a step, the way a game's
 dialogue does. Use it for a line someone says: the opponent's phrase, the
 player's reply. It is controlled: you own the clock and pass how many
-characters are `typed`.
+characters are `typed`. Its `children` are the whole line, a string, and
+`typed` the characters shown, counted from a clock of yours (the kit's
+`useClock` steps every 125 ms by default). The line goes in a `Window`'s
+`Content` as a `Line`'s words do, or in a `SpeechBubble` over a scene.
 
 <Canvas of={TypewriterStories.Default} />
 <Controls of={TypewriterStories.Default} />
@@ -24,13 +28,12 @@ characters are `typed`.
 
 ## Usage
 
-- **Do** count `typed` from the same clock that decides when the line is
-  done, so skipping and moving on stay in step.
-- **Do** let a press or a tap skip the typing: pass the whole line.
-- **Do** pass the whole line under reduced motion. The kit does not
-  decide it for you, since your clock decides when the line is over.
-- **Don't** use it for menus or text the player has to act on. Those
-  show at once.
+A second clock drifts from the first, and the kit cannot know yours: only
+your clock knows when a line is over, which is why skipping and reduced
+motion are yours to pass in. Text the player has to act on is not
+dialogue, so it has no use for typing.
+
+<Rules for="typewriter" />
 
 <Canvas of={TypewriterStories.Running} />
 
@@ -39,11 +42,11 @@ characters are `typed`.
 With `sound`, the typewriter plays `type` through `useFeedback()` each
 time `typed` grows, with the text that step added, so the game can pitch
 a voice by the letter. One sound a step, not a character: the clock's
-step sets the rate. Turn it on for one copy only, if the line is also
-rendered unseen to measure it.
+step sets the rate. A line rendered a second time unseen to measure it
+would play every sound twice.
 
 ## Accessibility
 
 - Plain text in a `<span>`; the rest of the line is `visibility: hidden`,
-  so a screen reader reads only what is typed. Say the whole line through
-  `useAnnounce()` if it should be heard at once
+  so a screen reader reads only what is typed; say the whole line once with
+  `useAnnounce()` (see Hooks) when it should be heard at once

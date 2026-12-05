@@ -1,5 +1,7 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../.storybook/blocks';
+
 <Meta title="Introduction" />
 
 # Blip UI
@@ -7,26 +9,58 @@ import { Meta } from '@storybook/addon-docs/blocks';
 A design system for small pixel-art games, built like a product one.
 Pushback is its first game.
 
+Building a screen? Start with [Menus and forms](?path=/docs/guides-menus-and-forms--docs): every window is one of
+four shapes (a menu, a form, a question, a readout), which control does which
+job, and the keys on every screen.
+
+## Where to go
+
+- [Building components](?path=/docs/building-components--docs): how a
+  component is made and what its props mean
+- [Colour](?path=/docs/foundations-colour--docs): yellow says "look here"
+- [Focus](?path=/docs/foundations-focus--docs): the cursor, one mark for
+  "you are here"
+- [Spacing](?path=/docs/foundations-spacing--docs): named gaps and insets,
+  never a number
+- [Menus and forms](?path=/docs/guides-menus-and-forms--docs): the four
+  shapes of a window, the controls and the keys
+- [Hooks](?path=/docs/hooks--docs): input, time, scale and what a screen
+  reader hears
+
 ## Principles
 
-- **The grid is law.** Every length is a whole number of stage pixels. Art
-  on the stage's grid (a window's frame, bitmap letters, a stamp) counts in
-  `--px`. Spacing, the controls and the readouts (buttons, meters, the
-  stopwatch, icons) count in `--bui-px`, the stage pixel never finer than
-  `--bui-min-px`, so a phone's tall stage doesn't thin them to nothing. A
-  component never invents a CSS pixel value of its own; only the touch
-  parts are sized in CSS pixels, for a thumb.
-- **One scale each.** Every padding, gap and margin is 1, 2, 3, 4, 6 or 8
-  `--bui-px` (`SPACE`). Text is 0.75em (a legend), 0.85em (small: a note, a
-  blurb, a small button), 1em, or 2em. Anything that can't be used right
-  now looks the same everywhere (`bui-disabled`: faded and grey). A test
+- **The grid is law.** A stage scaled by whole numbers stays crisp, and a
+  length that is not a whole count of stage pixels blurs. Art on the
+  stage's grid (a window's frame, bitmap letters, a stamp) counts in `--px`.
+  Spacing, the controls and the readouts (buttons, meters, the stopwatch,
+  icons) count in `--bui-px`, the stage pixel never finer than
+  `--bui-min-px`. Only the touch parts are sized in CSS pixels, for a thumb.
+- **One scale each.** Every padding, gap and margin is named for what it
+  is for (`gap-related`, `p-window`, `ml-cursor-column`), on two ladders of
+  `--bui-px` (`foundations/spacing.mdx`). Text has a size for each job: 0.75em
+  for a legend, 0.85em for a small line (a note, a blurb, a small button),
+  1em for the body, 2em for a title. Anything that can't be used right now looks the same everywhere
+  (`bui-disabled`: faded and grey). A test
   (`foundations/uniformity.test.ts`) fails on a style from outside them.
-- **Intent, not colour.** Components ask for roles (`primary`, `neutral`,
-  `danger`); a game's theme decides what colour a role is.
+- **Intent, not colour.** Components ask for roles (a Button's `primary`, `secondary` or
+  `destructive`, a BitmapText's `neutral`); a game's theme decides what colour a role is.
+- **Yellow says "look here", and one mark says "you are here".** The primary
+  colour is for the cursor, the focus and the next step only, and a focused
+  control shows the menus' cursor, never a ring that grows it (`Colour`,
+  `Focus`).
+- **Icons live only in `Controls`** (`Controls` page).
 - **Every input is equal.** Keys, touch and the pointer each play the whole
-  game. Touch targets are 44 CSS pixels at least.
+  game, and a touch target is 44 CSS pixels at least.
 - **Motion in steps.** What moves in pixels moves at the stage's 8 frames a
-  second, and stops under reduced motion.
+  second, and a fade survives reduced motion.
+
+## Motion
+
+Two kinds of motion, told apart by what moves: a UI element moves smoothly
+by a transition, game art like a sprite in stepped keyframes. Which curves,
+which properties, how long and what stops under reduced motion is one
+statement, in [Building components](?path=/docs/building-components--docs),
+Motion.
 
 ## Tokens
 
@@ -41,11 +75,15 @@ values for the same names on its stage:
 }
 ```
 
-What sits over a screen stacks by three of them, bottom to top: a
-picker's note (`--bui-layer-note`), the controls (`--bui-layer-controls`),
-a dialog and its scrim (`--bui-layer-dialog`). A component stacks only by
-these, or lifts a part over its neighbours inside it (`z-1`, the open
-tab); the same test holds it to that.
+What sits over a screen stacks by three of them, bottom to top:
+`--bui-layer-note` (a picker's note), `--bui-layer-controls` and
+`--bui-layer-dialog` (a dialog and its scrim). A component may also
+lift a part over its neighbours inside it (`z-1`, the open tab); the same
+test holds it to that.
+
+## Rules
+
+<Rules for="introduction" />
 
 ## Status
 

@@ -1,9 +1,6 @@
 import type { HTMLAttributes } from 'react';
 
-import type { VariantProps } from '../../utils/styles';
 import { line } from './line.styles';
-
-type Variants = VariantProps<typeof line.mark>;
 
 export interface LineProps extends HTMLAttributes<HTMLParagraphElement> {
   /**
@@ -11,7 +8,7 @@ export interface LineProps extends HTMLAttributes<HTMLParagraphElement> {
    * gold mark; `secondary` the other side, an ember one
    * @default 'primary'
    */
-  variant?: NonNullable<Variants['variant']>;
+  variant?: 'primary' | 'secondary';
   /**
    * Said already: the line being answered, a reply shown. Quieter, so
    * the live one stands out
@@ -20,7 +17,11 @@ export interface LineProps extends HTMLAttributes<HTMLParagraphElement> {
   past?: boolean;
 }
 
-/** One line of a conversation, with its speaker's mark in front of it */
+/**
+ * One line of a conversation, with its speaker's mark in front of it. A
+ * `Portrait` among its children stands at the start of the words, which
+ * run on beside it
+ */
 export const Line = ({
   variant,
   past = false,
@@ -30,6 +31,6 @@ export const Line = ({
 }: LineProps) => (
   <p data-slot="line" className={line.line({ past, className })} {...props}>
     <span className={line.mark({ variant })} aria-hidden />
-    <span>{children}</span>
+    <span className={line.text()}>{children}</span>
   </p>
 );

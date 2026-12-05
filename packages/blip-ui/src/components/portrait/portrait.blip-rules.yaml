@@ -1,0 +1,23 @@
+page: portrait
+rules:
+  - id: C-PORTRAIT-1
+    text: Place a Portrait only at the start of a Line or a SpeechBubble's words (for a speaker the bubble's tail does not point to), or beside readouts in a readout window; never in a Picker row, Actions, Controls, a Legend or a Title, and never as something to press.
+    markers: [review]
+  - id: C-PORTRAIT-2
+    text: Show speaking and fallen with the state prop, never a filter, opacity or colour of your own over the art.
+    markers: [review]
+  - id: A-PORTRAIT-1
+    text: Give a Portrait an aria-label only when no text beside it names the character; with none it is hidden, and the name and the state (speaking, fallen) are said in words beside it.
+    markers: [review]
+    source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/103
+  - id: T-PORTRAIT-101
+    text: Name the speaker in words the first time they speak in a scene, so a portrait is never the only sign of who speaks.
+    markers: [review]
+    source: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html
+when-not:
+  - text: A mark that tells two sides apart in a conversation, with no face, is the mark on a Line.
+    use: line
+  - text: A glyph that stands for an action or a state is an icon, which lives only in Controls.
+    use: icon-button
+  - text: Something the player presses is a Button, or a row in a Picker.
+    use: button

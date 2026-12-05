@@ -1,0 +1,71 @@
+page: window
+rules:
+  - id: C-WINDOW-1
+    text: Build a menu window from a Title, at most one line of Content, one Picker in Actions and a Legend; never a form in it too.
+    severity: warning
+    check: window-menu-or-form
+    fix: |
+      <Window>
+        <Title>Options</Title>
+        <Actions>
+          <Picker>…</Picker>
+        </Actions>
+        <Legend keys={[['↑↓', 'choose'], ['Enter', 'confirm']]} touch="Tap a line" />
+      </Window>
+    source: docs/blip-harness/research/forms-and-navigation.md
+  - id: C-WINDOW-2
+    text: Name a menu window by its Title, the list's name, and put a figure like gold in a Readout, not in the Title (C-PICKER-3 has the Picker's label).
+    markers: [review]
+    source: docs/blip-harness/research/forms-and-navigation.md
+  - id: C-WINDOW-3
+    text: Give a Window, its Actions or its Picker no height, max-height or overflow of your own to fit a screen; in a Screen the list takes the room that is left and scrolls.
+    markers: [review]
+  - id: C-WINDOW-4
+    text: Give a Window in a Screen or a Dialog no width of your own; it is as wide as what is in it, and they widen it to the stage held upright. Only a panel the game places on the stage by hand (a HUD card) is sized by the game's own layout.
+    markers: [review]
+  - id: C-WINDOW-5
+    text: Keep stage furniture bare (a ScreenTitle or title card, a one-line status, a Screen-level Readout row, a Legend, Controls, a SpeechBubble); put sentences the player reads in a Window; the one exception is a Notification, a toast on the stage's edge with its own plate.
+    markers: [review]
+  - id: C-WINDOW-6
+    text: Give a Window that takes input a Legend that names the keys (Esc once per screen, in one window's Legend).
+    severity: warning
+    check: window-legend
+    fix: |
+      <Window>
+        <Title>Options</Title>
+        <Actions>
+          <Picker>…</Picker>
+        </Actions>
+        <Legend keys={[['↑↓', 'choose'], ['Enter', 'confirm']]} touch="Tap a line" />
+      </Window>
+  - id: C-WINDOW-7
+    text: Nest no Window in another; a description box sits beside its window.
+    severity: warning
+    check: window-nested
+    fix: |
+      <>
+        <Window>…</Window>
+        <Window>…</Window>
+      </>
+  - id: C-WINDOW-8
+    text: Keep a Window's content inside its padding, so it is never cut at a corner.
+    markers: [review]
+  - id: C-WINDOW-9
+    text: Put no IconButton or IconToggle in a Window, Dialog, TabPanel, Content or Actions; icons live only in Controls.
+    markers: [review]
+    source: docs/blip-harness/research/forms-and-navigation.md
+  - id: C-WINDOW-10
+    text: Build a form window from a Title, a Form (its Actions inside) and a Legend.
+    markers: [review]
+  - id: C-WINDOW-11
+    text: Build a question (Dialog, Confirm) from a Title, a Content, Actions of Buttons or one Picker, and a Legend.
+    markers: [review]
+  - id: C-WINDOW-12
+    text: Give a readout window (a HUD card, a Ledger) no input and no Legend.
+    markers: [review]
+  - id: C-WINDOW-13
+    text: Put no Screen, Dialog or second window in a Window.
+    markers: [review]
+when-not:
+  - text: A window with pages is Tabs, not a Window with tabs put on it.
+    use: tabs

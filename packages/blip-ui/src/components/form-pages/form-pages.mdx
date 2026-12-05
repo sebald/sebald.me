@@ -1,0 +1,84 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import { Rules } from '../../../.storybook/blocks';
+import * as FormPagesStories from './form-pages.stories';
+
+<Meta of={FormPagesStories} />
+
+# Form pages
+
+A window's rows in pages, one open at a time: the settings of a kind,
+picked by tabs over the window or a menu beside it. Every page stays,
+stacked in one place, so the window takes the size of the largest and
+keeps it as the page changes, and what comes after the pages (a form's
+buttons) stays where it is. Nothing moves under the cursor.
+
+<Canvas of={FormPagesStories.Default} />
+<Controls of={FormPagesStories.Default} />
+<Canvas of={FormPagesStories.KindsOfSettings} />
+
+```tsx
+<Form>
+  <FormPages value={kind}>
+    <FormPage value="Sound">
+      <Stepper …>Music</Stepper>
+    </FormPage>
+    <FormPage value="Display">
+      <Stepper …>Text</Stepper>
+    </FormPage>
+  </FormPages>
+  <Actions>
+    <Button onClick={back}>Back</Button>
+    <Button variant="secondary" onClick={defaults}>Defaults</Button>
+  </Actions>
+</Form>
+```
+
+There is no Save here, so Back is the main button (`Button`, Usage).
+
+## Window, tabs or form pages
+
+Three parts hold what a screen shows, and each answers a different
+question. A window is the frame; tabs give a window pages the player turns
+with tabs on its edge; form pages change some of a form's rows inside one
+window, picked by something else on the screen.
+
+| You have                                                        | Use                       | Example                                                                                                                          |
+| --------------------------------------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| One thing to show or set: a menu, a form, a question, a readout | `Window`                  | [Form window](?path=/docs/patterns-form-window--docs)                                                                            |
+| Pages of different things, turned by tabs on the window's edge  | `Tabs`, a `TabPanel` each | [Tabs, the duel log](?path=/docs/components-tabs--docs)                                                                          |
+| One form whose rows change with a kind, the buttons staying put | `FormPages` in the `Form` | [Options](?path=/docs/patterns-options--docs), under tabs (one `TabPanel` holding them) or with a menu of kinds beside (`split`) |
+
+- A `FormPage` has no frame, title or legend of its own: those are the
+  window's, and stay as its pages change. If each page needs its own title
+  or keys, it is a window of its own, or a tab's page.
+- Tabs over one form use one `TabPanel` holding `FormPages`, so the form's
+  `Actions` stay in one place on every tab. Tabs over different things (a
+  log, a list of pools) use a `TabPanel` each.
+- A kind picked by a menu beside the window (`Screen` `split`) or by a
+  `Stepper` in the form itself (the second story above) is `FormPages`
+  with no tabs at all.
+
+## Usage
+
+- **Do** put it in a `Form`, around the rows that change with the page,
+  and what stays (`Actions`) after it. In a `Form` the pages' rows line
+  up with the form's in one label column.
+- **Do** pick the open page by a state the screen holds, the same one its
+  tabs or its menu show.
+- **Don't** render only the open page's rows: the window would take the
+  size of each and its buttons would move.
+
+## Behaviour
+
+- A page not open is unseen and `inert`: not read, not a stop for Tab or
+  the form's arrows, and a menu or a form on it takes no keys
+- `value` is the kind that is open, a string the screen holds and each
+  `FormPage` repeats as its own
+- `focusPart` takes the focus into the open page's first row, for a
+  screen that hands the keys to it (a menu of kinds beside it)
+- A `TabPanel` keeps its pages the same way: tabs with a `TabPanel` each,
+  or one `TabPanel` holding `FormPages`, which keeps the form's buttons after
+  them in one place
+
+<Rules for="form-pages" />

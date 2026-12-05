@@ -1,5 +1,7 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../.storybook/blocks';
+
 <Meta title="Hooks" />
 
 # Hooks
@@ -9,26 +11,72 @@ screen reader hears. Each one is a shared helper, not a component.
 
 ## Input
 
-| Hook                               | Does                                                                                                                                                                                                          |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `useKeys(handlers, active, quiet)` | Key handlers by `event.key`, while mounted. Escape sounds like going back unless `quiet`                                                                                                                      |
-| `useAnyKey(onPress, active)`       | Any key or a tap: press start, tap to continue, leave the demo. A tap counts on its click; the press that opened the screen does not count                                                                    |
-| `useIdle(ms, onIdle, active)`      | `onIdle` once nothing was pressed or touched for `ms`: the attract mode                                                                                                                                       |
-| `useInputKind()`                   | `keys` or `touch`, by the last input, so a legend names the right thing                                                                                                                                       |
-| `useOnTop()`, `useKeyLayer(open)`  | The layers keys go to. A part that listens checks `useOnTop()` when a key comes in; a `Dialog` opens a layer for its parts, so the screen under it hears nothing. Only for a part of your own that is a layer |
+| Hook                                      | Does                                                                                                                                                                                                                                                                                       |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `useKeys(handlers, active, quiet)`        | Key handlers by `event.key`, while mounted. Escape sounds like going back unless `quiet`                                                                                                                                                                                                   |
+| `useAnyKey(onPress, active)`              | Any key or a tap: press start, tap to continue, leave the demo. A tap counts on its click; the press that opened the screen does not count                                                                                                                                                 |
+| `useIdle(ms, onIdle, active)`             | `onIdle` once nothing was pressed or touched for `ms`: the attract mode                                                                                                                                                                                                                    |
+| `useInputKind()`                          | `keys` or `touch`, by the last input, so a legend names the right thing                                                                                                                                                                                                                    |
+| `useKeydown(onKey, active, { fromLine })` | One listener for any key, on the top layer only and never for a key a focused element handles itself; `fromLine` lists keys heard even in a single line of text. `useKeys` is built on it                                                                                                  |
+| `useOnTop()`, `useKeyLayer(open)`         | The layers keys go to. `useOnTop()` returns a function to call when a key comes in (true when this layer has the keys); `useKeyLayer(open)` returns the layer to give to its parts through `KeyLayerContext`. A `Dialog` opens a layer for its parts, so the screen under it hears nothing |
 
 The kit's listeners run in the capture phase, so a dialog's popup can't
 stop a key on its way, and they leave alone the keys a focused element
 handles itself: typing in a field, the arrows a focused row of tabs moves
-with.
+with. Use `useKeys` or `useKeydown`, never a `keydown` listener of your own,
+which would hear the keys of a screen under a dialog.
 
 ## Time, scale, sound
 
-| Hook                      | Does                                                                                                                  |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `useClock(running, tick)` | Ticks since mount, for a piece that animates on its own; stopped, it rests at zero                                    |
-| `usePixels()`             | The scale, the tall layout and the rows of the stage around a piece                                                   |
-| `useScroll(ref, key)`     | How far a list is scrolled and how much of it shows                                                                   |
-| `useFeedback()`           | Play a UI sound by what happened (`move`, `confirm`, `back`…); the game decides what plays                            |
-| `useAnnounce()`           | Say something to a screen reader, politely: a line, a description, a result. Every stage holds one live region for it |
-| `useFullscreen()`         | Whether the game is fullscreen; `toggleFullscreen()` and `canFullscreen()` go with it                                 |
+| Hook                                     | Does                                                                                                                                                     |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useClock(running, tick)`                | Ticks since mount, one every `tick` ms (`TICK_MS`, 125, by default), for a piece that animates on its own; stopped, it rests at zero                     |
+| `usePixels()`                            | The stage around a piece: `scale`, `tall`, `rows`, `crop`, `crisp`, `backing`, `turn` and `small` (`useScale` gives the scale alone)                     |
+| `useScroll(ref, key)`                    | `{ top, height, view }` of a scrolling list: how far it is scrolled, how tall it is, how much shows (`overflows(scroll)` says it does not fit)           |
+| `useFeedback()`                          | Play a UI sound by what happened: `move`, `confirm`, `back`, `bump`, `tick`, `ping` and `type` (with the text a step typed); the game decides what plays |
+| `useAnnounce()`                          | Say something to a screen reader, politely: a line, a description, a result. Every stage holds one live region for it                                    |
+| `useTimeReadout({ locale?, timeZone? })` | Play time and a save's date as a player reads them; see Time readouts below                                                                              |
+| `useFullscreen()`                        | Whether the game is fullscreen; `toggleFullscreen()` and `canFullscreen()` go with it                                                                    |
+
+A game decides what plays through `useFeedback()`: it wraps the stage in
+`<FeedbackProvider play={play}>`, and `play(event, text?)` plays the sound
+(nothing plays without one). A part that plays its own sound speaks over the
+game's choice. `Pixels` (the stage's own provider) and `Announcer` (the live
+region `useAnnounce()` speaks through) are in a `Stage` already; outside one
+`prefersReducedMotion()`, `isFullscreen()` and `fullscreenFits()` answer
+without a hook. The scale belongs to the stage and
+moves when the stage snaps or goes tall, so a part that measures it itself
+drifts from what `usePixels()` reports.
+
+## Time readouts
+
+`useTimeReadout({ locale?, timeZone? })` is formatting only: a screen puts
+the text in its own `<time dateTime>`. For a slot that shows how long it
+was played and when it was saved:
+
+| Call           | Gives                                                                                                                                                                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `playTime(s)`  | `3:25` for 205 s, `1:02:03` for 3723 s: `m:ss` below an hour, `h:mm:ss` from one. Negative or not a number is `0:00`                                                                                                                        |
+| `duration(s)`  | `PT3M25S`, the machine value for the same seconds                                                                                                                                                                                           |
+| `savedAt(iso)` | A short month and the time in the viewer's language ("2 Nov, 10:00"); a string that is no date, a malformed locale tag or an unknown zone gives the text as it was given (a well-formed locale the browser lacks falls back to its default) |
+
+The ISO string is already the machine value of `savedAt`. Never show a
+player raw seconds or an ISO timestamp, and do not write helpers for either.
+A clock that ticks is a different piece. A timer's seconds are left to
+`Timer`, which names them in its own `aria-label`.
+
+Without `locale` and `timeZone`, the date uses the server's defaults while
+rendering on the server and the browser's on the client, so the two can
+differ on hydration. Render `savedAt` after mount (a save read from storage
+already is), or pass both when server-rendering.
+
+```tsx
+const { playTime, duration, savedAt } = useTimeReadout();
+
+<time dateTime={duration(slot.seconds)}>{playTime(slot.seconds)}</time>
+<time dateTime={slot.savedAt}>{savedAt(slot.savedAt)}</time>
+```
+
+## Rules
+
+<Rules for="hooks" />

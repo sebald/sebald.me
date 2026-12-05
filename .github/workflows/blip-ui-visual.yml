@@ -5,7 +5,10 @@ name: Blip UI Visual Regression
 # the kit, its dependencies or this workflow change.
 on:
   pull_request:
-    branches: [main]
+    # blip-harness: its task pull requests get the layout checks (overflow,
+    # the focus cursor's room) before they merge, not after on the branch's
+    # own pull request into main. Drop it once the branch has merged
+    branches: [main, blip-harness]
     paths:
       - 'packages/blip-ui/**'
       - 'pnpm-lock.yaml'
@@ -16,7 +19,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The update workflow's own commit skips the run when that workflow
+  # regenerated this suite and verified it before pushing
+  # (scripts/baseline-gate.sh says when). A job skipped by its `if` counts
+  # as passed for a required check
+  gate:
+    runs-on: ubuntu-latest
+    # The script waits for the update run a few minutes at most
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/baseline-gate.sh
+          sparse-checkout-cone-mode: false
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          REPO: ${{ github.repository }}
+        run: scripts/baseline-gate.sh blip-ui | tee -a "$GITHUB_OUTPUT"
+
   visual:
+    needs: gate
+    # Not only when the gate succeeded: a failed gate must not skip the suites
+    if: ${{ !cancelled() && needs.gate.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     # Must match the @playwright/test version in package.json
     container:

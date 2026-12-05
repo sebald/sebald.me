@@ -105,6 +105,7 @@ export const Options = ({
     <PickerSetting
       id={key}
       value={sound[key] ? 'On' : 'Off'}
+      values={['Off', 'On']}
       disabled={!playable}
       note={playable ? SOUND_NOTES[key] : SOUND_NOTES.none}
       onSelect={() => flip(key, !sound[key])}
@@ -118,10 +119,11 @@ export const Options = ({
     // Escape or a tap outside closes it, as Back does
     <Dialog open onOpenChange={open => !open && onClose()} className="w-[19em]">
       <Title>Options</Title>
-      <Picker label="Options" active={asking === null}>
+      <Picker active={asking === null}>
         <PickerSetting
           id="mode"
           value={MODE_LABELS[mode]}
+          values={Object.values(MODE_LABELS)}
           note={MODE_NOTES[mode]}
           // Enter or a tap goes round, and so do left and right: a choice
           // has no ends (a range would, like a volume)

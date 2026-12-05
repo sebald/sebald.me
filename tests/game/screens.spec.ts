@@ -9,6 +9,7 @@ import {
   openWith,
   playDuel,
   press,
+  said,
   saveWith,
   screen,
   settle,
@@ -48,6 +49,7 @@ test.describe('screens', { tag: '@screens' }, () => {
 
   test('the demo, left alone on the title', async ({ page }) => {
     await toMenu(page);
+    // One jump on purpose: the demo sends no score, and a jump is the same every run
     await page.clock.runFor(21_000);
     await settle(page, 500);
     await expect(screen(page)).toHaveAccessibleName(/duel against/);
@@ -86,6 +88,15 @@ test.describe('screens', { tag: '@screens' }, () => {
     await playDuel(page);
     await expect(screen(page)).toHaveAccessibleName('Pushback, roster');
     await shot(page, 'roster-after-a-win');
+  });
+
+  test('a colleague still locked: its note clear of the window', async ({
+    page,
+  }) => {
+    await toRoster(page);
+    await press(page, 'ArrowDown');
+    await expect(said(page)).toContainText('One at a time');
+    await shot(page, 'roster-locked');
   });
 
   test('what a won duel adds: the glossary, and erasing the save', async ({

@@ -1,0 +1,12 @@
+page: pixel-icon
+rules:
+  - id: A-PIXEL-ICON-1
+    text: Draw an icon through an IconButton or IconToggle's icon prop, never a PixelIcon of your own beside a word.
+    markers: [review]
+    fix: |
+      <Controls>
+        <IconButton slot="leave" icon="back" label="Back" aria-label="Back (Esc)" onClick={back} />
+      </Controls>
+  - id: A-PIXEL-ICON-2
+    text: Never use a PixelIcon alone to carry a meaning; it is aria-hidden.
+    markers: [review]

@@ -1,5 +1,6 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../../../.storybook/blocks';
 import * as PartsStories from './parts.stories';
 
 <Meta of={PartsStories} />
@@ -7,8 +8,8 @@ import * as PartsStories from './parts.stories';
 # Parts
 
 `Title`, `Content` and `Actions`: the parts that recur in the kit's
-containers, written the same in each. A `Window`, a tab's panel and a
-`Dialog` place them; a container that has to wire them (a dialog's title
+containers, written the same in each. A `Window`, a `Dialog` and a tab's
+panel place them; a container that has to wire them (a dialog's title
 names it) tells them how.
 
 <Canvas of={PartsStories.Default} />
@@ -16,25 +17,34 @@ names it) tells them how.
 
 ```tsx
 <Dialog open={open} onOpenChange={setOpen}>
-  <Title>Leave the duel?</Title>
+  <Title>Skip the intro?</Title>
   <Content>
-    <Text>The round so far is lost.</Text>
+    <Text>You can watch it again from the menu.</Text>
   </Content>
   <Actions>
     <Button variant="secondary">Stay</Button>
-    <Button>Leave</Button>
+    <Button>Skip</Button>
   </Actions>
+  <Legend keys={[['Esc', 'stay']]} touch="Tap a button" />
 </Dialog>
 ```
 
+A question that can't be undone is a [Confirm](?path=/docs/components-confirm--docs),
+never these parts with a main "Leave".
+
 ## Anatomy
 
-1. **Title**, what names the container: a heading, or in a dialog the
-   dialog's name
-2. **Content**, what it says: a line or two, a list. In a dialog it
-   describes it
+1. **Title**, what names the container: in a window, a dialog or a tab's
+   panel its name (an `h2`), outside one a heading
+2. **Content**, what it says: a line or two, or a list of `Text`, `Readout`
+   rows, a `Ledger` or a `Form`, never a `Picker`. In a dialog it describes
+   it
 3. **Actions**, what can be done: a `Picker` across the width, or buttons
-   side by side
+   side by side, 12 stage pixels apart (`cursor-apart`) and 8 in from the
+   left (`cursor-column`), the room a focused button's cursor takes
+   (centred in a dialog, where the space either side holds it). In a form
+   it sits inside the `Form`, under the fields. A `Button` among a
+   window's choices is a word with a cursor, not a key (see `Button`). Icon buttons are in none of the three: they live only in `Controls`
 
 Each marks itself (`data-slot="title"`, `"content"`, `"actions"`) and
 places nothing. A window's body puts room under a title and above the
@@ -45,18 +55,50 @@ along the bottom edge.
 
 ## Usage
 
-- **Do** use them in the order they are read: title, content, actions.
-- **Do** leave out what a container doesn't need; none is required, but
-  a dialog needs its title to have a name.
-- **Do** use `Heading` for a heading inside the content (a pool's name):
-  a `Title` in a `Content` is only a heading, never the container's name.
-- **Don't** add a `WindowTitle` or `DialogActions` of your own: a new
-  container provides `PartsContext` (what the parts can't know) and
-  places them by their slot.
+None of the three is required: a container takes what it needs, but a
+dialog needs its title to have a name. A `Title` in a `Content` is only a
+heading, never the container's name, which is why a pool's name there is a
+`Heading`.
+
+`Content` sets the same gap, 4 stage pixels, between its children, so every
+screen's rows are as far apart as the others'; a wrapper or a gap of your own
+would make one screen's rows differ. Every direct child of the `Content` is
+a row, so loose words beside an inline element would split into rows. A
+`Content` gives the rows of a `Field` (a `TextField` and a `Stepper` are
+one) and a `Readout` one label column on a wide stage (none on a tall one),
+as wide as the longest label, so the names line up and each value sits right
+after them. It starts them 8 in, the cursor column a `Picker` and `Actions`
+have, so a focused field's cursor has room and the labels line up with a
+menu's. A `Ledger` starts there too.
+
+A `Tag` after a `Title`'s name (`Rowan` `Turn`) has its room there, and a
+`Meter` among a `Content`'s rows starts in the cursor column, as a readout's
+name does: the container places both, so neither needs a class of its own.
+
+**One edge for values.** In a `Content` every value starts on one edge,
+right after the longest label: a `Readout`'s number, a text field's line, a
+`Stepper`'s left arrow. In a menu a setting's right arrow and a price end
+where the list's rows end, which are as wide as the longest. Neither
+stretches across the window, so a value sits by its name.
+
+### Writing a container
+
+A new container provides `PartsContext` (what the parts can't know) and
+places the parts by their slot. The value, `PartsValue`, says what the parts
+need: `title` and `content` (the element type that draws them there; an
+`h2` and a `div` when not given) and `choices` (its buttons are among its
+choices). A part's own props are `PartProps`. `NamedByTitle` and
+`TitleIdContext`, which make the one id a `Title` wears and a `Picker`
+points at, are internal to the kit: the kit's containers use them, a new one
+is added to the kit with them.
+
+<Rules for="parts" />
 
 ## Accessibility
 
 - In a `Dialog`, the title is its accessible name (`aria-labelledby`)
   and the content its description (`aria-describedby`)
+- In a `Window`, a `Dialog` or a tab's panel, the title is also the name of a
+  `Picker` in it, unless the picker has a `label`
 - Elsewhere the title is an `h2`, so the
   screen's outline stays right

@@ -1,0 +1,17 @@
+page: stamp
+rules:
+  - id: C-STAMP-1
+    text: Position a Stamp from outside, absolute or in a grid.
+    markers: [review]
+  - id: C-STAMP-2
+    text: Use only the letters A D E F H I L N O P S W and the space in a Stamp's word.
+    severity: warning
+    check: stamp-letters
+    fix: |
+      <Stamp>SHIPPED</Stamp>
+  - id: T-STAMP-1
+    text: Keep the words short.
+    markers: [review]
+  - id: A-STAMP-1
+    text: Say a result in text on the screen; the Stamp is decorative and never the only place.
+    markers: [review]

@@ -1,5 +1,6 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../../../.storybook/blocks';
 import * as ControlsStories from './controls.stories';
 
 <Meta of={ControlsStories} />
@@ -11,7 +12,9 @@ upright) a bar along the bottom, `--bui-bar` tall; on the wide stage small
 pixel buttons in the corners. It knows no buttons of its own: each button
 says what it is with its `slot`, and Controls places it, so the same JSX
 works in both layouts. The buttons take their look from it, so they have
-no layout prop.
+no layout prop. It is the only home of icon buttons: never in a window, a
+dialog, a tab's panel or a `Content`. The touch way out of a screen is
+`slot="leave"` here; where it sits in the `Stage` is on the Stage page.
 
 <Canvas of={ControlsStories.Default} />
 <Controls of={ControlsStories.Default} />
@@ -38,15 +41,20 @@ On the tall stage the `Stage` writes `--bui-bar` (its `bar` prop, 52 CSS
 pixels), so screens keep clear of it: pad by `var(--bui-bar)`. Elsewhere it
 is 0.
 
+On the wide stage `--bui-controls-end` is where the corner buttons end from the
+stage's edge (their offset, a 44 CSS pixel button and a cursor's room past it),
+so a top row of a screen can start after them; it is 0 upright.
+
 ## Usage
 
-- **Do** give each button its `slot`, `leave` for what leaves the screen;
-  the rest are `system`. Where they go is Controls' rule, not the screen's.
-- **Do** give each button a `label`: the bar shows it, a corner shows the
-  icon alone.
-- **Do** keep the keys in the game. Controls has none: bind Esc and M with
-  `useKeys` and have the buttons call the same actions.
-- **Don't** put more than two or three buttons in a slot.
+Where a button goes is Controls' rule, not the screen's, which is why a
+button names its `slot` and nothing else about its place. The bar shows a
+label and a corner only the icon, so the label is there for the bar. Controls
+has no keys: they belong to the game, so a keyboard player never needs the
+touch controls, and both call the same actions. A slot is a corner, and a
+bar holds at most three buttons in a slot before its labels crowd.
+
+<Rules for="controls" />
 
 ```tsx
 useKeys({ Escape: back, m: toggleSound });
@@ -79,4 +87,4 @@ keyboard player never sees them. The tall bar is always there.
 ## Accessibility
 
 - Each button is a native `<button>` with an `aria-label`
-- Tab order follows the DOM: start, then end
+- Tab order follows the DOM, so write the `leave` buttons first, then the rest
