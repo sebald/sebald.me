@@ -1,11 +1,12 @@
 /**
- * Which lines of a file changed since a commit (spec Q8): the hunks of
- * `git diff -U0 -w <ref> -- <file>`. An untracked file is all changed, and so
- * is any file outside a git repository or when git fails: better a finding
- * too many than one lost.
+ * Which lines of files changed since a commit (spec Q8): the hunks of one
+ * `git diff -U0 -w <ref> -- <files>`. An untracked file is all changed, and
+ * so is every file outside a git repository or when git fails: better a
+ * finding too many than one lost.
  */
 import { execFileSync } from 'node:child_process';
-import { dirname } from 'node:path';
+import { realpathSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 /** `all`, or the changed lines (1-based, of the file as it is now) */
 export type Changed = 'all' | Set<number>;
@@ -30,14 +31,59 @@ export const hunkLines = (diff: string) => {
   return lines;
 };
 
-export const changedLines = (file: string, ref: string): Changed => {
-  const cwd = dirname(file);
+/** Each file's hunks in one diff, by absolute path */
+const lineSets = (diff: string, root: string) => {
+  const byFile = new Map<string, Set<number>>();
+  for (const section of diff.split(/^diff --git /m).slice(1)) {
+    const path = /^\+\+\+ b\/(.+)$/m.exec(section)?.[1];
+    if (path) byFile.set(join(root, path), hunkLines(section));
+  }
+  return byFile;
+};
+
+/**
+ * The changed lines of each file (absolute paths, all in the repository of
+ * the first): two git calls for any number of files
+ */
+export const changedLines = (
+  files: readonly string[],
+  ref: string,
+): Map<string, Changed> => {
+  const all = new Map<string, Changed>(files.map(file => [file, 'all']));
+  if (files.length === 0) return all;
   try {
-    const tracked = git(cwd, ['ls-files', '--', file]).trim();
-    if (!tracked) return 'all';
-    return hunkLines(git(cwd, ['diff', '-U0', '-w', ref, '--', file]));
+    // git answers with real paths (`/private/var` for `/var` on macOS)
+    const real = new Map(files.map(file => [realpathSync(file), file]));
+    const cwd = dirname(files[0]!);
+    const root = git(cwd, ['rev-parse', '--show-toplevel']).trim();
+    const tracked = new Set(
+      git(root, ['ls-files', '--full-name', '-z', '--', ...real.keys()])
+        .split('\0')
+        .filter(Boolean)
+        .map(path => join(root, path)),
+    );
+    const hunks = lineSets(
+      git(root, [
+        '-c',
+        'core.quotePath=false',
+        'diff',
+        '-U0',
+        '-w',
+        '--no-color',
+        '--src-prefix=a/',
+        '--dst-prefix=b/',
+        ref,
+        '--',
+        ...tracked,
+      ]),
+      root,
+    );
+    // A tracked file without a hunk did not change
+    for (const file of tracked)
+      all.set(real.get(file) ?? file, hunks.get(file) ?? new Set());
+    return all;
   } catch {
-    return 'all';
+    return all;
   }
 };
 

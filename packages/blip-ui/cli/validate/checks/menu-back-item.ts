@@ -1,5 +1,5 @@
 import type { Check } from '../check.ts';
-import { at, blip, holds, textOf } from '../helpers.ts';
+import { at, blip, holds, isBack } from '../helpers.ts';
 
 /** C-PICKER-4: a menu's Back as a `Button` beside the `Picker` */
 export default {
@@ -12,12 +12,7 @@ export default {
       .flatMap(win =>
         context
           .descendants(win)
-          .filter(
-            el =>
-              el.blip &&
-              el.name === 'Button' &&
-              /^back$/i.test(textOf(el) ?? ''),
-          )
+          .filter(el => el.blip && el.name === 'Button' && isBack(el))
           .map(el =>
             at(
               el,

@@ -1,18 +1,5 @@
 import type { Check } from '../check.ts';
-import { at, blip } from '../helpers.ts';
-
-const CONTROLS_BLIP = new Set([
-  'Button',
-  'IconButton',
-  'IconToggle',
-  'Picker',
-  'PickerItem',
-  'PickerSetting',
-  'TextField',
-  'Stepper',
-  'Form',
-]);
-const CONTROLS_TAG = new Set(['button', 'a', 'input', 'select', 'textarea']);
+import { at, blip, isControl } from '../helpers.ts';
 
 /** C-SPEECH-BUBBLE-3: a control inside a `SpeechBubble` */
 export default {
@@ -21,9 +8,7 @@ export default {
     blip(context, 'SpeechBubble').flatMap(bubble =>
       context
         .descendants(bubble)
-        .filter(el =>
-          el.blip ? CONTROLS_BLIP.has(el.name) : CONTROLS_TAG.has(el.name),
-        )
+        .filter(el => isControl(el) || (el.blip && el.name === 'Form'))
         .map(el =>
           at(
             el,

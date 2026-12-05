@@ -668,7 +668,7 @@ process.exit(${exit});
   it('validates the changed lines since the template, with events off', () => {
     const { dir, root } = runTree();
     const cli = stub(1);
-    const measure = validateRun(dir, 'changed-lines', cli.script);
+    const measure = validateRun(dir, cli.script);
     assert.equal(measure.ran, true);
     assert.equal(measure.errors, 1);
     const { argv, events } = cli.call();
@@ -682,19 +682,12 @@ process.exit(${exit});
     assert.equal(events, 'off');
   });
 
-  it('validates every file with scope all', () => {
-    const { dir } = runTree();
-    const cli = stub(0);
-    validateRun(dir, 'all', cli.script);
-    assert.ok(!cli.call().argv.includes('--changed-since'));
-  });
-
   it('reports a CLI that fails, or is missing, as not run', () => {
     const { dir } = runTree();
-    assert.deepEqual(validateRun(dir, 'all', stub(2).script), {
+    assert.deepEqual(validateRun(dir, stub(2).script), {
       ran: false,
       reason: 'exit 2: blip validate needs files',
     });
-    assert.equal(validateRun(dir, 'all', join(dir, 'missing.js')).ran, false);
+    assert.equal(validateRun(dir, join(dir, 'missing.js')).ran, false);
   });
 });

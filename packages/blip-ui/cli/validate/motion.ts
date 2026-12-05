@@ -1,53 +1,21 @@
 /**
- * The transitions in a file's class strings, as the three motion checks
- * read them: per string, its transition classes, whether it names one of
- * the kit's curves and its durations (`motion.ts`'s rule, per class string)
+ * The transitions in a file, as the three motion checks read them: per
+ * class string by `transitionOf` (the kit's own rule), and the `transition`
+ * shorthands of inline styles
  */
-import { MOTION_EASE } from '../../src/foundations/motion.ts';
+import { type Transition, transitionOf } from '../../src/foundations/motion.ts';
 import type { ClassString, Context } from './context.ts';
 import { tokensOf } from './context.ts';
 
-export interface Transition {
-  string: ClassString;
-  /** `transition`, `transition-opacity`, … as written */
-  transitions: string[];
-  eased: boolean;
-  /** The durations in ms; empty when none is set */
-  ms: number[];
-}
-
-export const transitionsOf = (context: Context): Transition[] =>
+export const transitionsOf = (
+  context: Context,
+): (Transition & { string: ClassString })[] =>
   context.classes.flatMap(string => {
-    const tokens = tokensOf(string.value);
-    const transitions = tokens
-      .filter(
-        t =>
-          /^transition(?:-|$)/.test(t.utility) &&
-          t.utility !== 'transition-none',
-      )
-      .map(t => t.token);
-    if (transitions.length === 0) return [];
-    return [
-      {
-        string,
-        transitions,
-        eased: tokens.some(t =>
-          (MOTION_EASE as readonly string[]).includes(t.utility),
-        ),
-        ms: tokens.flatMap(t => {
-          const m = /^duration-(?:(\d+)|\[(\d+)ms\]|\[([\d.]+)s\])$/.exec(
-            t.utility,
-          );
-          if (!m) return [];
-          return [
-            m[1] ? Number(m[1]) : m[2] ? Number(m[2]) : Number(m[3]) * 1000,
-          ];
-        }),
-      },
-    ];
+    const t = transitionOf(tokensOf(string.value).map(t => t.token));
+    return t ? [{ ...t, string }] : [];
   });
 
-/** A style's `transition` shorthand, split into its parts */
+/** The inline styles with a `transition` shorthand */
 export const styleTransitions = (context: Context) =>
   context.styles.filter(
     s =>
@@ -56,7 +24,7 @@ export const styleTransitions = (context: Context) =>
       s.literal !== 'none',
   );
 
-export const anchorOf = (t: Transition) => ({
+export const anchorOf = (t: { string: ClassString }) => ({
   anchor: t.string.owner,
   at: t.string.node,
   tag: t.string.element?.name ?? 'class',

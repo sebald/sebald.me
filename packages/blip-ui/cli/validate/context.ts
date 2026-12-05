@@ -262,6 +262,14 @@ export const parse = (
   const styles: StyleEntry[] = [];
   const strings: { value: string; node: Node }[] = [];
   const calls: { callee: string; node: Node }[] = [];
+  /** The nearest element on a path of ancestors */
+  const enclosing = (parents: readonly Node[]) => {
+    for (let i = parents.length - 1; i >= 0; i--) {
+      const element = byNode.get(parents[i]!);
+      if (element) return element;
+    }
+    return null;
+  };
 
   walk(program, (node, parents) => {
     if (node.type === 'ImportDeclaration') return false;
@@ -276,27 +284,20 @@ export const parse = (
       const callee = nameOf(node.callee);
       calls.push({ callee, node });
       if (CLASS_CALLS.has(callee.split('.').at(-1)!)) {
-        const element = [...parents]
-          .reverse()
-          .map(p => byNode.get(p))
-          .find(Boolean);
+        const element = enclosing(parents);
         // A `cn()` inside a `className` is collected with that attribute
         const inClassName = parents.some(
           p => p.type === 'JSXAttribute' && nameOf(p.name) === 'className',
         );
         if (!inClassName)
           for (const s of node.arguments.flatMap((a: Node) => stringsIn(a)))
-            classes.push({ ...s, owner: node, element: element ?? null });
+            classes.push({ ...s, owner: node, element });
       }
     } else if (node.type === 'JSXElement') {
       const opening = node.openingElement;
       const written = nameOf(opening.name);
       const { name, blip } = resolve(written);
-      const parent =
-        [...parents]
-          .reverse()
-          .map(p => byNode.get(p))
-          .find(Boolean) ?? null;
+      const parent = enclosing(parents);
       const attrs = new Map<string, Node>();
       let spread = false;
       for (const attr of opening.attributes as Node[]) {

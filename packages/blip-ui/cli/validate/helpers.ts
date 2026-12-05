@@ -17,9 +17,55 @@ import {
 export const blip = (context: Context, ...names: string[]) =>
   context.elements.filter(el => el.blip && names.includes(el.name));
 
+/** The nearest Blip element of one of these names that encloses `el` */
+export const nearest = (el: Element, ...names: string[]) => {
+  for (let p = el.parent; p; p = p.parent)
+    if (p.blip && names.includes(p.name)) return p;
+  return null;
+};
+
 /** Whether a Blip element of one of these names encloses `el` */
-export const inside = (context: Context, el: Element, ...names: string[]) =>
-  context.ancestors(el).some(a => a.blip && names.includes(a.name));
+export const inside = (_context: Context, el: Element, ...names: string[]) =>
+  nearest(el, ...names) !== null;
+
+/**
+ * The elements inside `container` that are its own: none of the same name
+ * (a nested Window, Tabs) lies between, which then checks its own
+ */
+export const owned = (context: Context, container: Element) =>
+  context
+    .descendants(container)
+    .filter(el => nearest(el, container.name) === container);
+
+/** The Blip controls: what takes the cursor, a click or a key */
+export const CONTROLS = new Set([
+  'Button',
+  'IconButton',
+  'IconToggle',
+  'Picker',
+  'PickerItem',
+  'PickerSetting',
+  'TextField',
+  'Stepper',
+  'Field',
+  'Tab',
+]);
+
+/** A native control */
+export const NATIVE_CONTROLS = new Set([
+  'button',
+  'a',
+  'input',
+  'select',
+  'textarea',
+]);
+
+/** A Blip control, or a native one */
+export const isControl = (el: Element) =>
+  el.blip ? CONTROLS.has(el.name) : NATIVE_CONTROLS.has(el.name);
+
+/** A Button or item whose text is Back */
+export const isBack = (el: Element) => /^back$/i.test(textOf(el) ?? '');
 
 /** Whether a Blip element of one of these names is inside `el` */
 export const holds = (context: Context, el: Element, ...names: string[]) =>
@@ -86,20 +132,18 @@ export const textOf = (el: Element): string | undefined => {
   return text.replace(/\s+/g, ' ').trim();
 };
 
-/** A function the file declares by this name, or the value a const holds */
-const declared = (context: Context, name: string): Node | undefined => {
-  let found: Node | undefined;
+/** The functions the file declares and the values its variables hold, by name (the first of a name) */
+const declarations = (context: Context) => {
+  const found = new Map<string, Node>();
   walk(context.program, node => {
-    if (found) return false;
-    if (node.type === 'FunctionDeclaration' && node.id?.name === name)
-      found = node;
+    if (node.type === 'FunctionDeclaration' && node.id?.name)
+      found.set(node.id.name, found.get(node.id.name) ?? node);
     else if (
       node.type === 'VariableDeclarator' &&
       node.id?.type === 'Identifier' &&
-      node.id.name === name &&
       node.init
     )
-      found = node.init;
+      found.set(node.id.name, found.get(node.id.name) ?? node.init);
   });
   return found;
 };
@@ -109,16 +153,33 @@ const declared = (context: Context, name: string): Node | undefined => {
  * a `useKeys({...})`, an `onKeyDown`/`onKeyUp` (a function of the file
  * resolved by its name) and an `addEventListener('keydown', …)`
  */
-export const keyHandlers = (context: Context) => {
-  const handlers: { anchor: Node; keys: Set<string> }[] = [];
+const handlersOf = new WeakMap<Context, KeyHandler[]>();
+
+interface KeyHandler {
+  anchor: Node;
+  keys: Set<string>;
+}
+
+export const keyHandlers = (context: Context): KeyHandler[] => {
+  const known = handlersOf.get(context);
+  if (known) return known;
+  let declared: Map<string, Node> | undefined;
+  const resolve = (node: Node) =>
+    node.type === 'Identifier'
+      ? (declared ??= declarations(context)).get(node.name)
+      : node;
+  const handlers: KeyHandler[] = [];
   const keysIn = (node: Node) => {
     const keys = new Set<string>();
     walk(node, n => {
       if (n.type === 'Literal' && typeof n.value === 'string')
         keys.add(n.value);
-      else if (n.type === 'Property' && !n.computed) {
-        if (n.key.type === 'Identifier') keys.add(n.key.name);
-      }
+      else if (
+        n.type === 'Property' &&
+        !n.computed &&
+        n.key.type === 'Identifier'
+      )
+        keys.add(n.key.name);
     });
     return keys;
   };
@@ -130,8 +191,7 @@ export const keyHandlers = (context: Context) => {
       /^key(?:down|up)$/.test(String(staticValue(node.arguments[0]))) &&
       node.arguments[1]
     ) {
-      const fn = node.arguments[1];
-      const body = fn.type === 'Identifier' ? declared(context, fn.name) : fn;
+      const body = resolve(node.arguments[1]);
       if (body) handlers.push({ anchor: node, keys: keysIn(body) });
     }
   }
@@ -139,12 +199,9 @@ export const keyHandlers = (context: Context) => {
     for (const name of ['onKeyDown', 'onKeyUp']) {
       const value = el.attrs.get(name)?.value;
       if (value?.type !== 'JSXExpressionContainer') continue;
-      const expression = value.expression;
-      const body =
-        expression.type === 'Identifier'
-          ? declared(context, expression.name)
-          : expression;
+      const body = resolve(value.expression);
       if (body) handlers.push({ anchor: el.node, keys: keysIn(body) });
     }
+  handlersOf.set(context, handlers);
   return handlers;
 };

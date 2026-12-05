@@ -224,7 +224,7 @@ export const collect = ({
         };
     const cli = cliVersionOf(dir, meta);
     if (cli) cliVersions.add(cli);
-    const validated = validator ? validateRun(dir, scope, validator) : null;
+    const validated = validator ? validateRun(dir, validator) : null;
     return [
       {
         id,

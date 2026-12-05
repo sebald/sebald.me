@@ -1,17 +1,14 @@
 import type { Check, Fault } from '../check.ts';
-import { at, blip } from '../helpers.ts';
+import { at, blip, owned } from '../helpers.ts';
 
 /** C-TABS-1: a `Tab` or `TabPanel` without a value, or a value with no partner */
 export default {
   name: 'tab-panel-value',
   run: context =>
     blip(context, 'Tabs').flatMap(tabs => {
-      const inner = context.descendants(tabs).filter(
-        el =>
-          el.blip &&
-          ['Tab', 'TabPanel'].includes(el.name) &&
-          // A nested Tabs checks its own
-          context.ancestors(el).find(a => a.blip && a.name === 'Tabs') === tabs,
+      // A nested Tabs checks its own
+      const inner = owned(context, tabs).filter(
+        el => el.blip && ['Tab', 'TabPanel'].includes(el.name),
       );
       const faults: Fault[] = [];
       const values = {

@@ -63,19 +63,26 @@ export const summariseFindings = ({ findings, parseFailed }) => {
 };
 
 /**
- * Validates a run's `src/`: with `scope: 'changed-lines'` only findings on
+ * Validates a run's `src/`, whatever the task's scope: only findings on
  * elements with a line changed since the run's first commit (committed or
- * not; a file the agent added is all changed). `ran: false` with the reason
- * when there is no CLI or it fails
+ * not; a file the agent added is all changed), so the template's own faults
+ * never count (spec 3.5). `ran: false` with the reason when there is no CLI
+ * or it fails
  */
-export const validateRun = (cwd, scope, validator = VALIDATOR) => {
+export const validateRun = (cwd, validator = VALIDATOR) => {
   if (!validator || !existsSync(validator))
     return { ran: false, reason: 'no CLI: build packages/blip-ui first' };
   const files = sourcesUnder(join(cwd, 'src'));
   if (files.length === 0)
     return summariseFindings({ findings: [], parseFailed: [] });
-  const args = [validator, 'validate', ...files, '--json'];
-  if (scope === 'changed-lines') args.push('--changed-since', rootCommit(cwd));
+  const args = [
+    validator,
+    'validate',
+    ...files,
+    '--json',
+    '--changed-since',
+    rootCommit(cwd),
+  ];
   const result = spawnSync(process.execPath, args, {
     cwd,
     env: collectorEnv(),

@@ -1,23 +1,9 @@
 import type { Check } from '../check.ts';
 import { type Element, tokensOf } from '../context.ts';
-import { at } from '../helpers.ts';
+import { at, isControl } from '../helpers.ts';
 
 const CURSOR_ROLE =
   /-cursor(?:-clear|-apart|-column)?(?:$|\))|--spacing-cursor/;
-const FOCUSABLE_BLIP = new Set([
-  'Button',
-  'IconButton',
-  'IconToggle',
-  'Picker',
-  'PickerItem',
-  'PickerSetting',
-  'TextField',
-  'Stepper',
-  'Field',
-  'Tab',
-  'Actions',
-]);
-const FOCUSABLE_TAG = new Set(['button', 'a', 'input', 'select', 'textarea']);
 
 /**
  * F-SPACING-2: a cursor role (`cursor`, `cursor-clear`, `cursor-apart`,
@@ -27,8 +13,8 @@ export default {
   name: 'cursor-roles',
   run: context => {
     const focusable = (el: Element) =>
-      (el.blip && FOCUSABLE_BLIP.has(el.name)) ||
-      FOCUSABLE_TAG.has(el.name) ||
+      isControl(el) ||
+      (el.blip && el.name === 'Actions') ||
       el.attrs.has('tabIndex');
     return context.classes.flatMap(c => {
       const el = c.element;

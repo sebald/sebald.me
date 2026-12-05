@@ -1,5 +1,5 @@
 import type { Check } from '../check.ts';
-import { at, blip } from '../helpers.ts';
+import { at, blip, nearest } from '../helpers.ts';
 
 /** C-BUTTON-4: a window's or dialog's `Button` outside an `Actions` */
 export default {
@@ -8,12 +8,8 @@ export default {
     blip(context, 'Button')
       .filter(el => {
         // The nearest Actions, Window or Dialog decides
-        const around = context
-          .ancestors(el)
-          .find(
-            a => a.blip && ['Actions', 'Window', 'Dialog'].includes(a.name),
-          );
-        return around !== undefined && around.name !== 'Actions';
+        const around = nearest(el, 'Actions', 'Window', 'Dialog');
+        return around !== null && around.name !== 'Actions';
       })
       .map(el =>
         at(

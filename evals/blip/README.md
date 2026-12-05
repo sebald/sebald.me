@@ -356,9 +356,10 @@ cache from the fixtures to try it by hand.
   commit, committed or not, and every line of a file the agent added
 - Rules (measure 2, `lib/validate.mjs`): `blip validate --json` over every `.ts` and `.tsx` under
   `src/`, run with the collector's own CLI (this checkout's `packages/blip-ui/dist`, which the
-  collector builds first), so `no-cli` is measured the same way as the rest. With `scope:
-  changed-lines`, `--changed-since` the run's first commit: a finding counts when a changed line
-  lies inside its element. Errors and warnings, findings by rule (`summary.md` lists them per
+  collector builds first), so `no-cli` is measured the same way as the rest. Always
+  `--changed-since` the run's first commit, whatever the task's `scope` (spec 3.5): a finding
+  counts when a changed line lies inside its element, so the template's own faults (`camp.tsx`
+  brings 8 colours and 9 `--px` spacings) never count. Errors and warnings, findings by rule (`summary.md` lists them per
   configuration), invented exports (`X-IMPORT-1`), props (`X-PROP-1`) and values (`X-VALUE-1`),
   colours (`F-COLOUR-*`), lengths and spacing (`F-LENGTH-*`, `F-SPACING-*`), motion
   (`F-MOTION-*`), files that do not parse. A CLI that exits other than 0 or 1 is `ran: false`

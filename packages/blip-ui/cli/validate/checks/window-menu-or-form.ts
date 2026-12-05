@@ -1,5 +1,5 @@
 import type { Check, Fault } from '../check.ts';
-import { at, blip } from '../helpers.ts';
+import { at, blip, owned } from '../helpers.ts';
 
 /** C-WINDOW-1: a `Window` that is a menu and a form at once, or two menus */
 export default {
@@ -7,14 +7,7 @@ export default {
   run: context =>
     blip(context, 'Window').flatMap((win): Fault[] => {
       // A nested Window is window-nested's; count only this one's own
-      const own = context
-        .descendants(win)
-        .filter(
-          el =>
-            el.blip &&
-            context.ancestors(el).find(a => a.blip && a.name === 'Window') ===
-              win,
-        );
+      const own = owned(context, win).filter(el => el.blip);
       const pickers = own.filter(el => el.name === 'Picker');
       const form = own.find(el =>
         ['Form', 'TextField', 'Stepper'].includes(el.name),

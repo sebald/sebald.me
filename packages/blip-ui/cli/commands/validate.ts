@@ -3,7 +3,7 @@ import { isAbsolute, join, relative } from 'node:path';
 
 import { loadConfig } from '../config.ts';
 import type { Docs } from '../docs-dir.ts';
-import { readEvents, recordEvent } from '../events.ts';
+import { readEvents, recordEvent, recordEvents } from '../events.ts';
 import type { Args, Io } from '../io.ts';
 import { type Changed, changedLines, touches } from '../validate/changed.ts';
 import {
@@ -56,10 +56,14 @@ export const validateCommand = (docs: Docs, args: Args, io: Io) => {
     if (event.event === 'finding' && typeof event.fingerprint === 'string')
       seen.set(event.fingerprint, (seen.get(event.fingerprint) ?? 0) + 1);
 
+  const unique = [...new Set(files)];
+  const changed = args.changedSince
+    ? changedLines(unique, args.changedSince)
+    : null;
   const findings: Finding[] = [];
   const failed: { file: string; errors: string[] }[] = [];
   const suppressed = new Map<string, number>();
-  for (const path of new Set(files)) {
+  for (const path of unique) {
     const file = relative(io.cwd, path) || path;
     const result = checkSource(file, readFileSync(path, 'utf8'), {
       rules: docs.rules,
@@ -77,36 +81,38 @@ export const validateCommand = (docs: Docs, args: Args, io: Io) => {
     }
     for (const [rule, count] of result.off)
       suppressed.set(rule, (suppressed.get(rule) ?? 0) + count);
-    const changed: Changed = args.changedSince
-      ? changedLines(path, args.changedSince)
-      : 'all';
+    const lines: Changed = changed?.get(path) ?? 'all';
     for (const finding of result.findings)
-      if (touches(changed, finding.anchor))
+      if (touches(lines, finding.anchor))
         findings.push({
           ...finding,
           attempts: seen.get(finding.fingerprint) ?? 0,
         });
   }
 
-  for (const [rule, count] of suppressed)
-    recordEvent(io.cwd, io.env, { event: 'rules-off', rule, count });
-  for (const finding of findings)
-    recordEvent(io.cwd, io.env, {
+  const errors = findings.filter(f => f.severity === 'error').length;
+  recordEvents(io.cwd, io.env, [
+    ...[...suppressed].map(([rule, count]) => ({
+      event: 'rules-off',
+      rule,
+      count,
+    })),
+    ...findings.map(finding => ({
       event: 'finding',
       fingerprint: finding.fingerprint,
       rule: finding.rule,
       file: finding.file,
       attempts: finding.attempts,
-    });
-  const errors = findings.filter(f => f.severity === 'error').length;
-  recordEvent(io.cwd, io.env, {
-    event: 'validate',
-    files: files.length,
-    findings: findings.length,
-    errors,
-    changedSince: args.changedSince ?? null,
-    ms: Math.round(performance.now() - started),
-  });
+    })),
+    {
+      event: 'validate',
+      files: unique.length,
+      findings: findings.length,
+      errors,
+      changedSince: args.changedSince ?? null,
+      ms: Math.round(performance.now() - started),
+    },
+  ]);
 
   if (args.json) {
     io.out(
@@ -123,7 +129,7 @@ export const validateCommand = (docs: Docs, args: Args, io: Io) => {
     const warnings = findings.length - errors;
     parts.push(
       findings.length === 0
-        ? `No findings in ${files.length} file${files.length === 1 ? '' : 's'}.`
+        ? `No findings in ${unique.length} file${unique.length === 1 ? '' : 's'}.`
         : `${errors} error${errors === 1 ? '' : 's'}, ${warnings} warning${warnings === 1 ? '' : 's'}.`,
     );
     io.out(parts.join('\n\n'));

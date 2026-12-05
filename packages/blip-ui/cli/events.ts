@@ -7,21 +7,28 @@ import { join } from 'node:path';
  * eval's collector sets it so its own calls never mix with the agent's. A
  * log that can't be written never fails the command.
  */
+export const recordEvents = (
+  cwd: string,
+  env: Record<string, string | undefined>,
+  events: readonly ({ event: string } & Record<string, unknown>)[],
+) => {
+  if (env.BLIP_EVENTS === 'off' || events.length === 0) return;
+  try {
+    const dir = join(cwd, '.blip');
+    mkdirSync(dir, { recursive: true });
+    const ts = new Date().toISOString();
+    appendFileSync(
+      join(dir, 'events.jsonl'),
+      events.map(event => `${JSON.stringify({ ts, ...event })}\n`).join(''),
+    );
+  } catch {}
+};
+
 export const recordEvent = (
   cwd: string,
   env: Record<string, string | undefined>,
   event: { event: string } & Record<string, unknown>,
-) => {
-  if (env.BLIP_EVENTS === 'off') return;
-  try {
-    const dir = join(cwd, '.blip');
-    mkdirSync(dir, { recursive: true });
-    appendFileSync(
-      join(dir, 'events.jsonl'),
-      `${JSON.stringify({ ts: new Date().toISOString(), ...event })}\n`,
-    );
-  } catch {}
-};
+) => recordEvents(cwd, env, [event]);
 
 /** The events logged so far in the working directory; none when there is no log */
 export const readEvents = (cwd: string): Record<string, unknown>[] => {

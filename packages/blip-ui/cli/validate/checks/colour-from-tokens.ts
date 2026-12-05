@@ -7,10 +7,9 @@ const PROPERTY =
   'bg|text|border(?:-[xytrblse])?|outline|ring|ring-offset|fill|stroke|from|via|to|shadow|decoration|divide|accent|caret|placeholder';
 
 /** A colour of its own in a class: `bg-red-500`, `text-white`, `border-[#f00]` */
-const ownColour = (utility: string) =>
-  new RegExp(
-    `^(?:${PROPERTY})-(?:(?:${PALETTE})-\\d{2,3}|white|black|\\[(?:#|rgba?\\(|hsla?\\(|oklch\\(|oklab\\(|lab\\(|lch\\(|color\\()[^\\]]*\\])(?:/\\d+)?$`,
-  ).test(utility);
+const OWN_COLOUR = new RegExp(
+  `^(?:${PROPERTY})-(?:(?:${PALETTE})-\\d{2,3}|white|black|\\[(?:#|rgba?\\(|hsla?\\(|oklch\\(|oklab\\(|lab\\(|lch\\(|color\\()[^\\]]*\\])(?:/\\d+)?$`,
+);
 
 /** A colour value in a style: hex, a colour function or a named colour */
 const COLOUR_VALUE =
@@ -24,7 +23,7 @@ export default {
   run: context => [
     ...classFaults(
       context,
-      (_, utility) => ownColour(utility),
+      (_, utility) => OWN_COLOUR.test(utility),
       token =>
         `${token} is a colour of its own: take it from a --bui-* role (bg-bui-surface, text-bui-muted).`,
     ),

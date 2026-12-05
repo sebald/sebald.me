@@ -1,5 +1,5 @@
 import type { Check, Fault } from '../check.ts';
-import { at, blip, textOf } from '../helpers.ts';
+import { at, blip, isBack } from '../helpers.ts';
 
 /**
  * C-BUTTON-1: a `PickerItem` inside a `Form`, or a form's Back that is not
@@ -23,10 +23,7 @@ export default {
       if (!buttons.some(b => context.value(b, 'type') === 'submit'))
         return faults;
       for (const b of buttons)
-        if (
-          /^back$/i.test(textOf(b) ?? '') &&
-          context.value(b, 'variant') !== 'secondary'
-        )
+        if (isBack(b) && context.value(b, 'variant') !== 'secondary')
           faults.push(
             at(
               b,
