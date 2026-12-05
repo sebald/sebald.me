@@ -37,6 +37,7 @@
     "node_modules",
     "packages/blip-ui/dist",
     "packages/blip-ui/docs",
+    "packages/blip-ui/cli/validate/fixtures",
     "evals/blip/template",
     "evals/blip/fixtures"
   ]
