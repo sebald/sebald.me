@@ -107,6 +107,15 @@ export const MEASURES = [
     value: run => run.judge.stated.fail + run.judge.unstated.fail === 0,
   },
   {
+    id: 'screensChanged',
+    group: '3. It does the job',
+    label:
+      'changed the list of screens (a new screen, where the ticket says to change one)',
+    share: true,
+    of: run => typeof run.tree?.screensChanged === 'boolean',
+    value: run => run.tree.screensChanged,
+  },
+  {
     id: 'renders',
     group: '4. It renders',
     label: 'every URL renders, wide and on a phone',

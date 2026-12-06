@@ -29,6 +29,7 @@ import {
 } from './lib/transcript.mjs';
 import {
   analyseSource,
+  analyseTree,
   checkBuild,
   collectorEnv,
   places,
@@ -742,4 +743,33 @@ it('allPassed counts a run only when every answered statement passed, and leaves
   assert.equal(measure.of(judgeError), false);
   assert.equal(measure.of(skipped), false);
   assert.equal(measure.of({ judge: null }), false);
+});
+
+it('screensChanged is set when a run changes the list of screens, not for a change to a screen', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'blip-screens-'));
+  const git = (...args) =>
+    execFileSync(
+      'git',
+      ['-c', 'user.email=t@example.com', '-c', 'user.name=T', ...args],
+      { cwd: dir, stdio: 'ignore' },
+    );
+  try {
+    mkdirSync(join(dir, 'src', 'screens'), { recursive: true });
+    const index = join(dir, 'src', 'screens', 'index.ts');
+    const camp = join(dir, 'src', 'screens', 'camp.tsx');
+    writeFileSync(index, "export { Camp } from './camp';\n");
+    writeFileSync(camp, 'export const Camp = () => null;\n');
+    git('init', '-q');
+    git('add', '.');
+    git('commit', '-qm', 'template');
+    writeFileSync(camp, "export const Camp = () => 'rest';\n");
+    assert.equal(analyseTree(dir, 'changed-lines').screensChanged, false);
+    writeFileSync(
+      index,
+      "export { Camp } from './camp';\nexport { Talk } from './talk';\n",
+    );
+    assert.equal(analyseTree(dir, 'changed-lines').screensChanged, true);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

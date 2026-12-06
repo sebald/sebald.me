@@ -473,7 +473,9 @@ with `--judge`. Options: `--judge-model` (default `claude-opus-5-5`, Q14), `--ju
   `judge` at the top (prompt hash, models, total cost). Measure 3 is the share of answered stated
   statements passed, the unstated ones as a measure of their own, and `allPassed`: the runs whose
   every statement, stated and unstated, passed (a run with a judge error or a skipped statement is
-  left out of it rather than counted either way). `summary.md` has a "Rubric (the
+  left out of it rather than counted either way). Next to them, without the judge,
+  `screensChanged`: the runs that changed `src/screens/index.ts`, i.e. added a screen, which a
+  task that says "change that screen; don't add a new one" counts against the run. `summary.md` has a "Rubric (the
   judge)" section: counts by task, judge errors, and **every failed statement with the judge's
   evidence**, the unstated ones apart, for reading
 
