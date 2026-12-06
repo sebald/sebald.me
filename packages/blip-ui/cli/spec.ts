@@ -20,7 +20,17 @@ export interface Context extends CommandContext {
   readonly docs: Docs;
 }
 
-export type Flags = Omit<Args, 'positionals'>;
+/** `changedSince` as it is typed: `changed-since` */
+type Kebab<S extends string> = S extends `${infer H}${infer T}`
+  ? `${H extends Lowercase<H> ? H : `-${Lowercase<H>}`}${Kebab<T>}`
+  : S;
+
+/**
+ * The flags as they are typed, `Args`' names in kebab case: Stricli's
+ * messages, its suggestions and our help all print them so
+ */
+type Named = Omit<Args, 'positionals'>;
+export type Flags = { [K in keyof Named as Kebab<K>]: Named[K] };
 
 export type CommandFn = (docs: Docs, args: Args, io: Io) => number;
 
@@ -33,9 +43,17 @@ export interface Spec<F extends Flags = Flags> {
   brief: string;
   /** One call that runs as written in a game's folder */
   example: string;
+  /**
+   * The example reads a game's files, not only the docs: the docs build
+   * runs the others, the edge test this one, in a repository of its own
+   */
+  exampleReadsGame?: true;
   load: () => Promise<CommandFn>;
   flags: FlagParametersForType<F, Context>;
 }
+
+/** The example's words after `blip`, as `run` takes them */
+export const exampleArgv = (spec: Spec) => spec.example.split(' ').slice(1);
 
 /** The exit codes, the same for every command */
 export const EXIT_CODES = [
@@ -122,15 +140,16 @@ export const SPECS: readonly Spec[] = [
       },
     },
   }),
-  spec<Pick<Flags, 'json' | 'changedSince'>>({
+  spec<Pick<Flags, 'json' | 'changed-since'>>({
     name: 'validate',
     words: '<files | folders…>',
     brief: 'check files against the rules',
     example: 'blip validate src --changed-since HEAD',
+    exampleReadsGame: true,
     load: () => import('./commands/validate.ts').then(m => m.validateCommand),
     flags: {
       json,
-      changedSince: {
+      'changed-since': {
         kind: 'parsed',
         parse: String,
         brief: 'Only findings on lines changed since this git revision',

@@ -2,8 +2,8 @@
  * Every command at its edges, as an agent meets them first: `--help`, a
  * made-up flag, a missing argument and `--json` piped. Each checks the exit
  * code, the stream and that stdout parses. The examples are run against
- * the real docs by the docs build (`build/index.ts`); `validate`'s here, in
- * a git repository of its own
+ * the real docs by the docs build (`build/index.ts`); one that reads a
+ * game's files here, in a git repository of its own
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -12,9 +12,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { kebab, rootHelp } from './help.ts';
+import { rootHelp } from './help.ts';
 import { run } from './run.ts';
-import { EXIT_CODES, SPECS } from './spec.ts';
+import { EXIT_CODES, exampleArgv, SPECS } from './spec.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'blip-edge-'));
 const docsDir = join(root, 'docs');
@@ -64,17 +64,7 @@ const OK: Record<string, string[]> = {
   validate: ['a.tsx'],
 };
 
-/** The commands that need a word */
-const NEEDS_WORDS = ['search', 'docs', 'validate'];
-
 describe('every command at its edges', () => {
-  it('names every command in the test', () => {
-    assert.deepEqual(
-      SPECS.map(s => s.name),
-      Object.keys(OK),
-    );
-  });
-
   for (const spec of SPECS) {
     describe(spec.name, () => {
       it('prints its own help: usage, every flag, the example; exit 0 on stdout', async () => {
@@ -83,7 +73,7 @@ describe('every command at its edges', () => {
         assert.equal(err, '');
         assert.ok(out.startsWith(`blip ${spec.name} `), out);
         for (const flag of Object.keys(spec.flags))
-          assert.ok(out.includes(`--${kebab(flag)}`), `--${kebab(flag)}`);
+          assert.ok(out.includes(`--${flag}`), `--${flag}`);
         assert.ok(out.includes(spec.example));
         const json = JSON.parse(
           (await call([spec.name, '--help', '--json'])).out,
@@ -103,7 +93,8 @@ describe('every command at its edges', () => {
         assert.match(err, /blip --help/);
       });
 
-      if (NEEDS_WORDS.includes(spec.name))
+      // `<words…>` must be given, `[<page>]` may be left out
+      if (spec.words.startsWith('<'))
         it('rejects a missing argument: exit 2, stderr only', async () => {
           const { code, out, err } = await call([spec.name]);
           assert.equal(code, 2);
@@ -162,22 +153,22 @@ describe('every command at its edges', () => {
     assert.match(out.join('\n'), /^blip docs /);
   });
 
-  it("runs validate's example as written, in a game's repository", async () => {
-    const cwd = mkdtempSync(join(tmpdir(), 'blip-edge-game-'));
-    const git = (...args: string[]) =>
-      execFileSync('git', args, { cwd, stdio: 'ignore' });
-    git('init', '-q');
-    git('config', 'user.email', 'test@example.com');
-    git('config', 'user.name', 'Test');
-    mkdirSync(join(cwd, 'src'));
-    writeFileSync(
-      join(cwd, 'src', 'a.tsx'),
-      'export const A = () => <div />;\n',
-    );
-    git('add', '.');
-    git('commit', '-qm', 'first');
-    const example = SPECS.find(s => s.name === 'validate')!.example;
-    const { code, err } = await call(example.split(' ').slice(1), cwd);
-    assert.equal(code, 0, err);
-  });
+  for (const spec of SPECS.filter(s => s.exampleReadsGame))
+    it(`runs ${spec.name}'s example as written, in a game's repository`, async () => {
+      const cwd = mkdtempSync(join(tmpdir(), 'blip-edge-game-'));
+      const git = (...args: string[]) =>
+        execFileSync('git', args, { cwd, stdio: 'ignore' });
+      git('init', '-q');
+      git('config', 'user.email', 'test@example.com');
+      git('config', 'user.name', 'Test');
+      mkdirSync(join(cwd, 'src'));
+      writeFileSync(
+        join(cwd, 'src', 'a.tsx'),
+        'export const A = () => <div />;\n',
+      );
+      git('add', '.');
+      git('commit', '-qm', 'first');
+      const { code, err } = await call(exampleArgv(spec), cwd);
+      assert.equal(code, 0, err);
+    });
 });

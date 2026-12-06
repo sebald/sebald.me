@@ -5,10 +5,6 @@
  */
 import { EXIT_CODES, SPECS, type Spec } from './spec.ts';
 
-/** `changedSince` as it is typed: `changed-since` */
-export const kebab = (name: string) =>
-  name.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`);
-
 interface FlagParam {
   kind: string;
   brief: string;
@@ -20,7 +16,7 @@ const flagsOf = (spec: Spec) =>
   Object.entries(spec.flags as Record<string, FlagParam>).map(
     ([name, param]) => ({
       flag:
-        `--${kebab(name)}` +
+        `--${name}` +
         (param.kind === 'enum'
           ? ` ${param.values!.join('|')}`
           : param.kind === 'parsed'
@@ -39,10 +35,14 @@ export const usageOf = (spec: Spec) =>
       .map(f => `[${f.flag}]`),
   ].join(' ');
 
-const table = (rows: readonly (readonly [string, string])[]) => {
+export const table = (rows: readonly (readonly [string, string])[]) => {
   const width = Math.max(...rows.map(([left]) => left.length));
   return rows.map(([left, right]) => `  ${left.padEnd(width)}  ${right}`);
 };
+
+/** The commands, one row each: `blip <command> <words> [flags]`, what it does */
+export const commandRows = () =>
+  SPECS.map(spec => [usageOf(spec), spec.brief] as const);
 
 const asJson = (spec: Spec) => ({
   usage: usageOf(spec),
@@ -63,10 +63,7 @@ export const rootHelp = (json: boolean) => {
     "blip: Blip UI's docs, examples and rules",
     '',
     'Commands',
-    ...table([
-      ['blip', 'the index of pages'],
-      ...SPECS.map(spec => [usageOf(spec), spec.brief] as const),
-    ]),
+    ...table([['blip', 'the index of pages'], ...commandRows()]),
     '',
     'All take --json. blip <command> --help: flags, an example.',
     '',

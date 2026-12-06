@@ -61,10 +61,12 @@ Filled in while the task is worked on: what changed, decisions, numbers.
 - `blip --help`: 779 characters, about 190 tokens (no o200k tokenizer in the repo; the test holds
   it under 850 characters as a stand-in). Help answers before the docs are read, so it works
   from a broken install.
-- Suggestions: Stricli's argument errors pass through `localization.loadText`, which writes a
-  camelCase flag as it is typed.
-- The examples run as written: the docs build runs every one but `validate`'s against the docs
-  it just built and fails on a non-zero exit; `edge.test.ts` runs `validate`'s in a git repo.
+- Suggestions: the specs key their flags in kebab case (`changed-since`, a `Flags` type mapped
+  from `Args`) and the loader maps them back to `Args` once, so Stricli's errors, its
+  suggestions and the help print the same name. `--changedSince` is no longer accepted.
+- The examples run as written: the docs build runs each one against the docs it just built and
+  fails on a non-zero exit; one marked `exampleReadsGame` (`validate`'s) runs in `edge.test.ts`,
+  in a git repo.
 - Exit codes: 0 done (a search without hits too), 1 `validate` found an error, 2 a usage error or
   no such page or file, 3 blip failed. In the root help and the package README.
 - Time: each example 53 to 81 ms end to end.

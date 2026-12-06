@@ -4,17 +4,25 @@ import {
   buildCommand,
   buildRouteMap,
   run as runApplication,
-  text_en,
 } from '@stricli/core';
 
 import type { Docs } from './docs-dir.ts';
 import { loadDocs } from './docs-dir.ts';
-import { commandHelp, kebab, rootHelp } from './help.ts';
-import type { Io } from './io.ts';
+import { commandHelp, rootHelp } from './help.ts';
+import type { Args, Io } from './io.ts';
 import { type Context, type Flags, SPECS, type Spec } from './spec.ts';
 
 /** Exit code when blip itself fails: a command threw */
 const CRASHED = 3;
+
+/** The flags by `Args`' names: `changed-since` as `changedSince` */
+const asArgs = (flags: Flags) =>
+  Object.fromEntries(
+    Object.entries(flags).map(([name, value]) => [
+      name.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase()),
+      value,
+    ]),
+  ) as Omit<Args, 'positionals'>;
 
 /**
  * A command of ours, loaded only when it runs: its module stays unread for
@@ -29,7 +37,7 @@ const command = (spec: Spec): Command<Context> =>
       return function (this: Context, values, ...positionals: string[]) {
         this.process.exitCode = run(
           this.docs,
-          { ...values, positionals },
+          { ...asArgs(values), positionals },
           this.io,
         );
       };
@@ -49,26 +57,12 @@ const routes = buildRouteMap({
   docs: { brief: "Blip UI's docs, examples and rules" },
 });
 
-/** `--changedSince` in Stricli's messages as it is typed: `--changed-since` */
-const typed = (message: string) =>
-  message.replace(
-    /--([a-z]+[A-Z][A-Za-z]*)/g,
-    (_, name: string) => `--${kebab(name)}`,
-  );
-
 const application = buildApplication(routes, {
   name: 'blip',
   // A word that starts with a dash goes after `--`: blip search -- -webkit
   scanner: {
-    caseStyle: 'allow-kebab-for-camel',
+    caseStyle: 'original',
     allowArgumentEscapeSequence: true,
-  },
-  localization: {
-    loadText: () => ({
-      ...text_en,
-      exceptionWhileParsingArguments: (exc, ansiColor) =>
-        typed(text_en.exceptionWhileParsingArguments(exc, ansiColor)),
-    }),
   },
   determineExitCode: () => CRASHED,
 });

@@ -35,7 +35,7 @@ import {
 } from './manifest.ts';
 import { propsSection, readProps } from './props.ts';
 import { run } from '../run.ts';
-import { SPECS } from '../spec.ts';
+import { exampleArgv, SPECS } from '../spec.ts';
 
 /** Pages about the repo, not about using the kit */
 const NOT_SHIPPED = new Set(['building-components']);
@@ -275,13 +275,12 @@ if (missing.length > 0) {
 }
 
 // Each command's help shows one example that runs as written: run them
-// against the docs just built (validate needs a game's files, so its own
-// test runs it)
+// against the docs just built (one that reads a game's files runs in the
+// edge test)
 const failed: string[] = [];
-for (const spec of SPECS) {
-  if (spec.name === 'validate') continue;
+for (const spec of SPECS.filter(s => !s.exampleReadsGame)) {
   const errors: string[] = [];
-  const code = await run(spec.example.split(' ').slice(1), {
+  const code = await run(exampleArgv(spec), {
     docsDir: docs,
     cwd: root,
     env: { BLIP_EVENTS: 'off' },
