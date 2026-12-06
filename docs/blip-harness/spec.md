@@ -202,10 +202,8 @@ The path of `C-DIALOG-1`:
 6. **Filtered**: changed lines are the hunks of `git diff -U0 -w HEAD -- <file>` (an untracked
    file is all changed). A fault in the element as a whole (a `Dialog` without a `Title`) is
    kept if a changed line lies inside its anchor element's lines; a fault in what is written
-   on its own lines (a class, a style, a prop) only if one of those lines changed
-   (`validate-own-lines`), unless the check reads more than those lines (a class whose fault
-   depends on the element's children, ancestors or other class strings), which keeps the
-   element rule. A fault in an untouched element of the same file is dropped. **Q8**
+   on its own lines and nothing else (a class, a style, a prop; the check says `scope: 'own'`)
+   only if one of those lines changed (`validate-own-lines`). A fault in an untouched element of the same file is dropped. **Q8**
 7. **Counted**: its fingerprint (rule, file, enclosing function, tag, ordinal) is looked up in
    the event log; `attempts` is how often it was reported before.
 8. **Delivered** in the hook's reply, in the format above, and logged.

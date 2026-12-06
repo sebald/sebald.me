@@ -9,6 +9,8 @@ import { execFileSync } from 'node:child_process';
 import { realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
+import type { Finding } from './findings.ts';
+
 /** `all`, or the changed lines (1-based, of the file as it is now) */
 export type Changed = 'all' | Set<number>;
 
@@ -176,12 +178,7 @@ export const changedLines = (
  */
 export const touches = (
   changed: Changed,
-  finding: {
-    line: number;
-    endLine: number;
-    anchor: { start: number; end: number };
-    scope: 'own' | 'element';
-  },
+  finding: Pick<Finding, 'line' | 'endLine' | 'anchor' | 'scope'>,
 ) => {
   if (changed === 'all') return true;
   const { start, end } =

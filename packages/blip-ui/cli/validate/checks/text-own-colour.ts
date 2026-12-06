@@ -24,9 +24,6 @@ export default {
                 `${t.token} colours this ${el.name} itself: its role sets its colour; for another, take a variant (variant="call", "hint").`,
               ),
               at: c.node,
-              // A colour class is a fault only on a Heading or Text, named on
-              // the tag, which may be on another line
-              scope: 'element' as const,
             })),
         ),
     ),

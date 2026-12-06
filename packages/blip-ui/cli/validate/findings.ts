@@ -166,13 +166,7 @@ export const checkSource = (
         start: context.lineOf(fault.anchor.start),
         end: context.lineOf(fault.anchor.end),
       },
-      // Pointed at an attribute, a class or a style: about what is written
-      // there. Pointed at the element (its opening tag) or only anchored: about
-      // the element, which an edit anywhere inside it may have caused. A
-      // check that reads more than the pointed-at lines says so (`scope`)
-      scope:
-        fault.scope ??
-        (fault.at && fault.at.type !== 'JSXOpeningElement' ? 'own' : 'element'),
+      scope: fault.scope ?? 'element',
       fingerprint: createHash('sha1')
         .update(`${key}\u0000${ordinal}`)
         .digest('hex')

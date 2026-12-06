@@ -29,8 +29,6 @@ export default {
             `${roles.map(t => t.token).join(' ')} is the cursor’s room, but nothing here takes the cursor: space it by gap-related, gap-regular or p-window.`,
           ),
           at: c.node,
-          // About what the element holds, which an edit inside it changes
-          scope: 'element',
         },
       ];
     });

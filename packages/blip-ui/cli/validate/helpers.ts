@@ -99,6 +99,7 @@ export const classFaults = (
     .map(t => ({
       anchor: t.anchor,
       at: t.string.node,
+      scope: 'own',
       message: message(t.token),
       tag: t.string.element?.name ?? 'class',
     }));
@@ -114,6 +115,7 @@ export const styleFaults = (
     .map(s => ({
       anchor: s.element.node,
       at: s.node,
+      scope: 'own',
       message: message(s.key, s.literal!),
     }));
 

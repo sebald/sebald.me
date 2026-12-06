@@ -22,6 +22,7 @@ export default {
                 `${el.name}’s ${prop.name} is one of ${prop.values.map(v => `"${v}"`).join(', ')}, not "${value}".`,
               ),
               at: el.attrs.get(prop.name)!,
+              scope: 'own',
             },
           ];
         }),

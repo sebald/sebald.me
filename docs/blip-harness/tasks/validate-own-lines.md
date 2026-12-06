@@ -15,13 +15,13 @@ div's colour classes. In the eval's `plan-skill` runs nearly every finding was s
 template fault (`eval-audit`), and `cli` and `plan` runs spent turns fixing them. The eval
 now filters them out of its score, but agents and real users still get them.
 
-**Outcome.** A fault pointed at an attribute, a class string or a style (`Fault.at` other
-than the opening tag) is reported only when one of its own lines changed. A fault pointed at
-the element (the `at()` helper) or only anchored keeps the element rule. The split follows
-where a check points; a check pointed at a class whose fault depends on more than it (the
-element's children, ancestors or other class strings: `cursor-roles`, `motion-reduce-guard`,
-`stage-no-fixed`, `text-own-colour`, the transition checks) says `scope: 'element'` on its
-fault (found by the review).
+**Outcome.** A fault that depends only on what is written in a class, a style or a prop says
+`scope: 'own'` and is reported only when one of its own lines changed: the class and style
+helpers (`classFaults`, `styleFaults`), `unknown-prop`, `value-outside-values` and the
+transition checks' inline styles. Every other fault keeps the element rule, the default, so
+a new check that forgets to say over-reports instead of hiding. First inferred from where a
+fault points; the review found five checks pointed at a class that read more (children,
+ancestors, other class strings), and /simplify turned the default around.
 
 **Included.**
 

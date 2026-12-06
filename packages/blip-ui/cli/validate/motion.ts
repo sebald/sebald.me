@@ -36,13 +36,9 @@ export const styleTransitions = (context: Context) =>
       s.literal !== 'none',
   );
 
-/**
- * Pointed at the first class string with a transition, but merged across all
- * of the owner's strings: a change to any of them may cause the fault
- */
+/** Merged across all of the owner's strings, so about the element: pointed at the first */
 export const anchorOf = (t: { string: ClassString }) => ({
   anchor: t.string.owner,
   at: t.string.node,
-  scope: 'element' as const,
   tag: t.string.element?.name ?? 'class',
 });
