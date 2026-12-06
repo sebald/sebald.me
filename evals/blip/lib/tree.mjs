@@ -43,6 +43,33 @@ export const REPLACEABLE = new Set([
   'summary',
 ]);
 
+/** ARIA roles of a control: a `div` with one is a control built by hand */
+const CONTROL_ROLES = new Set([
+  'button',
+  'checkbox',
+  'combobox',
+  'link',
+  'listbox',
+  'menu',
+  'menubar',
+  'menuitem',
+  'menuitemcheckbox',
+  'menuitemradio',
+  'option',
+  'radio',
+  'radiogroup',
+  'slider',
+  'spinbutton',
+  'switch',
+  'tab',
+  'tablist',
+  'textbox',
+]);
+
+/** Handlers that make a raw element something to press or type into */
+const CONTROL_HANDLERS =
+  /^on(?:Click|KeyDown|KeyUp|KeyPress|PointerDown|MouseDown)$/;
+
 /**
  * Classes that place (position, size, grid, flex, margin, gap, overflow)
  * against classes that restyle (colour, font, padding, border, shadow). A
@@ -170,9 +197,70 @@ const originOf = from => {
   return 'other';
 };
 
+/** A JSX attribute's value when it is a string literal (`role="button"`, `role={'button'}`) */
+const stringValue = attr => {
+  const value = attr.value;
+  if (value?.type === 'Literal') return String(value.value);
+  const expression = value?.expression;
+  if (expression?.type === 'Literal') return String(expression.value);
+  if (
+    expression?.type === 'TemplateLiteral' &&
+    expression.expressions.length === 0
+  )
+    return expression.quasis[0]?.value?.cooked ?? null;
+  return null;
+};
+
+const attributes = node =>
+  (node.attributes ?? []).filter(attr => attr.type === 'JSXAttribute');
+
+/**
+ * A raw element built into a control by hand: a control's role, a
+ * `tabIndex` that puts it in the focus order, or a press or key handler
+ */
+const isHandmadeControl = node =>
+  attributes(node).some(attr => {
+    const name = attr.name.name;
+    if (name === 'role') return CONTROL_ROLES.has(stringValue(attr) ?? '');
+    if (name === 'tabIndex')
+      return (
+        stringValue(attr) !== '-1' &&
+        !(
+          attr.value?.expression?.type === 'UnaryExpression' &&
+          attr.value.expression.operator === '-'
+        )
+      );
+    return CONTROL_HANDLERS.test(name);
+  });
+
+/**
+ * An element no one sees: `hidden` (not `hidden={false}`), the class
+ * `hidden` without a variant, or `display: 'none'`. What is inside it is
+ * not part of the screen
+ */
+const isHidden = (node, source) =>
+  attributes(node).some(attr => {
+    const name = attr.name.name;
+    if (name === 'hidden')
+      return !(
+        attr.value?.expression?.type === 'Literal' &&
+        attr.value.expression.value === false
+      );
+    if (name === 'className')
+      return (attr.value ? stringsOf(attr.value) : [])
+        .flatMap(s => s.split(/\s+/))
+        .includes('hidden');
+    if (name === 'style')
+      return /display\s*:\s*['"]none['"]/.test(
+        source.slice(attr.start, attr.end),
+      );
+    return false;
+  });
+
 /**
  * What one source file holds: its imports from Blip and its JSX elements,
- * each with the line it starts on and its classes
+ * each with the line it starts on, its classes, whether it is a control
+ * made by hand (`handmade`) and whether it sits in a hidden element (`hidden`)
  */
 export const analyseSource = (file, source) => {
   const { program } = parseSync(file, source, { lang: 'tsx' });
@@ -180,8 +268,12 @@ export const analyseSource = (file, source) => {
   const imported = new Map();
   const imports = [];
   const elements = [];
+  // The spans of hidden elements; a parent is visited before its children
+  const hiddenSpans = [];
 
   walk(program, node => {
+    if (node.type === 'JSXElement' && isHidden(node.openingElement, source))
+      hiddenSpans.push([node.start, node.end]);
     if (node.type === 'ImportDeclaration') {
       const from = node.source.value;
       for (const spec of node.specifiers ?? []) {
@@ -205,6 +297,9 @@ export const analyseSource = (file, source) => {
     } else if (node.type === 'JSXOpeningElement') {
       const name = nameOf(node.name);
       const line = lineAt(starts, node.start);
+      const hidden = hiddenSpans.some(
+        ([from, to]) => node.start >= from && node.end <= to,
+      );
       let classes = null;
       let style = false;
       let styleProp = null;
@@ -231,6 +326,7 @@ export const analyseSource = (file, source) => {
           classes,
           style,
           styleProp,
+          hidden,
         });
       } else if (name.path.length === 1 && /^[a-z]/.test(name.root)) {
         elements.push({
@@ -240,6 +336,8 @@ export const analyseSource = (file, source) => {
           classes,
           style,
           styleProp,
+          hidden,
+          handmade: isHandmadeControl(node),
         });
       } else {
         const from = imported.get(name.root);
@@ -262,6 +360,7 @@ export const analyseSource = (file, source) => {
           classes,
           style,
           styleProp,
+          hidden,
         });
       }
     }
@@ -291,10 +390,6 @@ const git = (cwd, args) =>
     maxBuffer: 64 * 1024 * 1024,
   });
 
-/**
- * The lines changed since the run's first commit, by file under `src/`
- * (`'all'` for a file the agent added without committing it)
- */
 /** Where the screens are registered: changing it adds a screen */
 const SCREENS = 'src/screens/index.ts';
 
@@ -302,7 +397,13 @@ const SCREENS = 'src/screens/index.ts';
 export const rootCommit = cwd =>
   git(cwd, ['rev-list', '--max-parents=0', 'HEAD']).trim().split('\n').at(-1);
 
-export const changedLines = cwd => {
+/**
+ * The lines changed since the run's first commit, by file under `src/`
+ * (`'all'` for a file the agent added without committing it). With
+ * `ignoreSpace`, a line only re-indented (code wrapped in a new element) is
+ * not changed, as `blip validate --changed-since` reads it
+ */
+export const changedLines = (cwd, { ignoreSpace = false } = {}) => {
   const root = rootCommit(cwd);
   const changed = new Map();
   let file = null;
@@ -311,6 +412,7 @@ export const changedLines = cwd => {
     'core.quotePath=false',
     'diff',
     '-U0',
+    ...(ignoreSpace ? ['-w'] : []),
     '--no-color',
     '--no-renames',
     '--src-prefix=a/',
@@ -382,7 +484,7 @@ export const analyseTree = (cwd, scope) => {
   };
 
   const rawTags = counter();
-  const components = { blip: 0, own: 0, other: 0 };
+  const components = { blip: 0, hiddenBlip: 0, own: 0, other: 0 };
   const blipComponents = counter();
   const classNames = {
     total: 0,
@@ -423,8 +525,14 @@ export const analyseTree = (cwd, scope) => {
       if (countedElement) {
         if (element.kind === 'raw') {
           bump(rawTags, element.tag);
-          if (REPLACEABLE.has(element.tag)) rawControls++;
+          // A control made by hand counts on the run's own lines: the
+          // template's screens have clickable rows, and `scope: all` reads them
+          if (REPLACEABLE.has(element.tag) || (element.handmade && changedHere))
+            rawControls++;
           else wrappers++;
+        } else if (element.kind === 'blip' && element.hidden) {
+          // A hidden Blip part is not the screen built from the kit
+          components.hiddenBlip++;
         } else if (element.kind === 'blip') {
           components.blip++;
           bump(blipComponents, element.tag);
@@ -511,7 +619,9 @@ export const analyseTree = (cwd, scope) => {
 
 const run = (cwd, command, args) => {
   const bin = join(cwd, 'node_modules', '.bin', command);
-  if (!existsSync(bin)) return { ran: false, ok: null, errors: null };
+  // Every run is installed before it starts: a binary gone is the run's doing
+  if (!existsSync(bin))
+    return { ran: false, ok: null, errors: null, missing: true };
   const done = spawnSync(bin, args, {
     cwd,
     env: collectorEnv(),

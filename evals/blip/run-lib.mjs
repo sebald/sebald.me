@@ -29,6 +29,16 @@ export const NO_CLI_REMOVES = [
   'node_modules/@sebald/blip-ui/dist/cli',
 ];
 
+/**
+ * What a run folder gives up once its offline install is done: the packed
+ * package always (unpacked, it holds the CLI and the plugin), and without
+ * the CLI the binary and the plugin too
+ */
+export const strippedPaths = config => [
+  'blip-ui.tgz',
+  ...(CONFIGS[config].cli ? [] : NO_CLI_REMOVES),
+];
+
 /** The name Blip UI's plugin goes by, its skills' prefix */
 export const PLUGIN = 'blip-ui';
 
@@ -366,6 +376,40 @@ export const isUsageLimit = event => {
   if (event.type === 'rate_limit_event')
     return event.rate_limit_info?.status === 'rejected';
   return false;
+};
+
+/**
+ * How a run ended, as its meta.json says it: `status` (`done`, `timeout`,
+ * `stopped`; none is `failed`) or a `failure`. A run that hit the time limit
+ * is `timeout`, never `done`: the collector counts it as a failed task
+ */
+export const outcome = ({
+  error = null,
+  initProblems = [],
+  limited = false,
+  init = null,
+  timedOut = false,
+  result = null,
+}) => {
+  if (error) return { failure: `could not start claude: ${error.message}` };
+  if (initProblems.length)
+    return { failure: `init check: ${initProblems.join('; ')}` };
+  if (limited || isUsageLimit(result))
+    return { status: 'stopped', stoppedBy: 'usage-limit' };
+  if (!init) return { failure: 'no init event' };
+  if (timedOut) return { status: 'timeout' };
+  if (!result) return { failure: 'no result event' };
+  if (
+    result.is_error &&
+    !['error_max_budget_usd', 'error_max_turns'].includes(result.subtype)
+  )
+    return {
+      failure: `error result: ${summariseResult(result).text ?? result.subtype}`,
+    };
+  return {
+    status: 'done',
+    overBudget: result.subtype === 'error_max_budget_usd',
+  };
 };
 
 export const summariseResult = event =>

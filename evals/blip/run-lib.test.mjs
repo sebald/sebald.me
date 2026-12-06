@@ -1,7 +1,19 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 
+import { repoLinks } from './lib/isolation.mjs';
 import {
   CONFIGS,
   baselineOf,
@@ -13,7 +25,9 @@ import {
   isUsageLimit,
   judgeBaseline,
   NO_CLI_REMOVES,
+  outcome,
   probeLine,
+  strippedPaths,
   summariseInit,
 } from './run-lib.mjs';
 
@@ -406,4 +420,65 @@ test('no-cli removes the binary and the plugin', () => {
     'node_modules/@sebald/blip-ui/plugin',
     'node_modules/@sebald/blip-ui/dist/cli',
   ]);
+});
+
+test('every run gives up the packed package; no-cli the binary and the plugin too', () => {
+  assert.deepEqual(strippedPaths('cli'), ['blip-ui.tgz']);
+  assert.deepEqual(strippedPaths('plan'), ['blip-ui.tgz']);
+  assert.deepEqual(strippedPaths('no-cli'), ['blip-ui.tgz', ...NO_CLI_REMOVES]);
+});
+
+test('a run that hits the time limit is a timeout, never done', () => {
+  const init = { model: 'm' };
+  const result = { type: 'result', is_error: false, subtype: 'success' };
+  assert.deepEqual(outcome({ init, result }), {
+    status: 'done',
+    overBudget: false,
+  });
+  assert.deepEqual(outcome({ init, result, timedOut: true }), {
+    status: 'timeout',
+  });
+  assert.deepEqual(outcome({ init, timedOut: true }), { status: 'timeout' });
+  assert.deepEqual(outcome({ init, limited: true, timedOut: true }), {
+    status: 'stopped',
+    stoppedBy: 'usage-limit',
+  });
+  assert.deepEqual(outcome({ init }), { failure: 'no result event' });
+  assert.deepEqual(outcome({ result }), { failure: 'no init event' });
+  assert.match(
+    outcome({ init, initProblems: ['unexpected plugin'] }).failure,
+    /^init check: unexpected plugin/,
+  );
+  assert.deepEqual(
+    outcome({
+      init,
+      result: { ...result, is_error: true, subtype: 'error_max_budget_usd' },
+    }),
+    { status: 'done', overBudget: true },
+  );
+});
+
+test('finds a link or a path into the repo in a run folder', () => {
+  // The repo as run.mjs has it: its real path (macOS's tmpdir is a link)
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'blip-links-')));
+  try {
+    const repo = join(root, 'repo');
+    const run = join(root, 'run');
+    mkdirSync(join(repo, 'packages', 'blip-ui'), { recursive: true });
+    mkdirSync(join(run, 'node_modules', '@sebald'), { recursive: true });
+    writeFileSync(join(run, 'package.json'), '{}');
+    writeFileSync(join(run, 'pnpm-lock.yaml'), '');
+    assert.deepEqual(repoLinks(run, repo), []);
+    symlinkSync(
+      join(repo, 'packages', 'blip-ui'),
+      join(run, 'node_modules', '@sebald', 'blip-ui'),
+    );
+    writeFileSync(join(run, 'pnpm-lock.yaml'), `link:${repo}/packages/blip-ui`);
+    assert.deepEqual(repoLinks(run, repo), [
+      join(run, 'node_modules', '@sebald', 'blip-ui'),
+      join(run, 'pnpm-lock.yaml'),
+    ]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

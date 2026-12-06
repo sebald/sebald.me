@@ -1,6 +1,7 @@
 {
   "task": "shop",
   "scope": "all",
+  "addsScreen": true,
   "urls": [
     { "id": "start", "url": "?screen=shop&state=start" },
     { "id": "exact", "url": "?screen=shop&state=exact" },
