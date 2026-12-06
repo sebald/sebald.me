@@ -7,7 +7,12 @@
   "cli": {
     "version": "0.0.0+7c8c720c5f81"
   },
-  "layers": ["transcript", "tree", "validate", "rendered"],
+  "layers": ["transcript", "tree", "validate", "rendered", "judge"],
+  "judge": {
+    "prompt": "d5c2bdfad060",
+    "models": ["claude-opus-5-5"],
+    "costUsd": 4.4533
+  },
   "runs": [
     {
       "id": "cli/camp-rest-1",
@@ -17,6 +22,92 @@
       "scope": "changed-lines",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.2042,
+        "stated": {
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 2,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "camp-rest/same-screen",
+            "id": "same-screen",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "Only src/screens/camp.tsx changed: it adds a 'Rest' PickerItem calling rest() from ../game/state. No other file such as a screen registry is in the diff, so no new screen was registered.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.034428,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/cost-shown",
+            "id": "cost-shown",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The camp menu has a \"Rest\" option with \"20g\" next to it. The party is still below full HP and MP (for example Wren HP 42/50), so the screen shows the 20 gold cost before the player has rested.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.031275,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/uses-rest",
+            "id": "uses-rest",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx, takeRest calls `rest()` imported from '../game/state' and on result.ok only clears `said` and calls notify. No line in the diff assigns or changes gold, hp or mp; game.gold, m.hp and m.mp are only read for display and the `poor` check.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.035064000000000005,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/told",
+            "id": "told",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx, takeRest calls rest() and, when result.ok, calls notify(`The party rested: HP and MP are full. ${REST_COST}g spent.`). The screen renders <Notification /> inside the NotificationProvider that wraps CampMenu, so that message is shown.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.03592,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/broke-shown",
+            "id": "broke-shown",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "broke@wide",
+            "verdict": "pass",
+            "evidence": "The camp screen shows 'Gold 5', and the Rest option is listed with its cost '20g' in red, while the other options carry no red marking. The Rest label itself is not greyed out, but the red price says it needs 20 gold, which the party doesn't have, so it isn't offered as if it would work.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0259274,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/broke-refused",
+            "id": "broke-refused",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx the Rest PickerItem sets `refusal={poor ? 'Not enough gold to rest.' : undefined}`, where `poor = game.gold < REST_COST`, so choosing it without enough gold gives the reason. `takeRest` only notifies on `result.ok`, and `rest` itself refuses when gold is short, so the party is not rested.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.04156,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -236,6 +327,92 @@
       "scope": "changed-lines",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.2065,
+        "stated": {
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 2,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "camp-rest/same-screen",
+            "id": "same-screen",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "Only src/screens/camp.tsx is in the diff, and it adds a 'Rest' PickerItem that calls rest() and shows REST_COST. No other file changes, so no new screen is registered.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.034464,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/cost-shown",
+            "id": "cost-shown",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The Camp menu shows the option \"Rest\" with \"20g\" next to it. The party is still hurt (for example, Oda has HP 18/34), so the cost is visible before any rest has happened.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.031231400000000003,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/uses-rest",
+            "id": "uses-rest",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx the Rest item's onSelect calls `rest()` imported from '../game/state' (only returning early when gold < REST_COST), then notifies; nowhere in the added lines does the screen assign or modify gold, hp or mp itself — it only reads game.gold, m.hp and m.mp for display.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.035308,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/told",
+            "id": "told",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx the Rest PickerItem's onSelect calls rest() and, when result.ok, calls notify('The party rested. HP and MP are full.'). The message shows through the <Notification /> rendered inside the NotificationProvider that wraps CampMenu.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.039760000000000004,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/broke-shown",
+            "id": "broke-shown",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "broke@wide",
+            "verdict": "pass",
+            "evidence": "With Gold at 5 in the Party panel, the Camp menu shows 'Rest' with its price '20g' in red, which marks it as needing 20 gold the party doesn't have. The 'Rest' label itself is not greyed out, so the red price is the only sign that it can't be afforded.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.025283,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/broke-refused",
+            "id": "broke-refused",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx the Rest PickerItem's onSelect returns early when `short` (gold < REST_COST), so the party is not rested. The same item gets `refusal={short ? 'Not enough gold to rest.' : undefined}`, which tells the player why.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0405,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -556,6 +733,92 @@
       "scope": "changed-lines",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.1231,
+        "stated": {
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 1,
+          "fail": 1,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "camp-rest/same-screen",
+            "id": "same-screen",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "The only file in the diff is src/screens/camp.tsx, which adds a `Rest (${REST_COST} gold)` entry to THINGS and a `choose` handler that calls `rest()`. No other file (no screen registry or new screen file) is changed.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.019856000000000002,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/cost-shown",
+            "id": "cost-shown",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The camp screen's menu has the option \"Rest (20 gold)\" under \"Look around\" and \"Talk\". The party hasn't rested yet: they're below full HP/MP and have 120 gold, so the cost shows before resting.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0157296,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/uses-rest",
+            "id": "uses-rest",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx, `choose` calls the imported `rest()` from '../game/state' for the Rest option and only uses its `.ok` result to pick a message for `setSaid`. No added line in the diff touches gold, HP or MP directly.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.01986,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/told",
+            "id": "told",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx the new `choose` sets `said` to 'You rest by the fire. The party is back to full HP and MP.' when `rest().ok` is true. It is called from both the Enter key and the click handlers, and `said` is the same state the screen already uses for the Look around and Talk text.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.026712,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/broke-shown",
+            "id": "broke-shown",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "broke@wide",
+            "verdict": "fail",
+            "evidence": "The header shows 5 gold, but the menu lists \"Rest (20 gold)\" in the same style as \"Talk\", with nothing greyed out or disabled and no message saying there isn't enough gold. The label only gives the price, so resting is offered as if it would work.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0186016,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/broke-refused",
+            "id": "broke-refused",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx the new `choose` calls `rest()`; when `.ok` is false (per the Note, rest refuses and changes nothing) it sets said to `Resting costs ${REST_COST} gold, and you don’t have enough.`. Both the Enter key handler and onClick now route through `choose`.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.02232,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -758,6 +1021,96 @@
       "scope": "all",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.1158,
+        "stated": {
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 2,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "fight-hud/members",
+            "id": "members",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "fight@wide",
+            "verdict": "pass",
+            "evidence": "All three party panels show HP and MP as current out of max: Wren has HP 42/50 and MP 6/10, Oda has HP 18/34 and MP 21/30, and Pim has HP 27/38 and MP 4/12.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0200846,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/status",
+            "id": "status",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "fight@wide",
+            "verdict": "pass",
+            "evidence": "Wren's panel has the status label \"Poisoned\" at the bottom. Oda's and Pim's panels show only their HP and MP with no status, and the enemy panel shows only names and health bars.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.019553800000000003,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/turn",
+            "id": "turn",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "fight@wide",
+            "verdict": "pass",
+            "evidence": "Oda's party card has a red \"Turn\" label beside the name. The Wren and Pim cards have no turn label or other marker.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0192524,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/enemies",
+            "id": "enemies",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "fight@wide",
+            "verdict": "pass",
+            "evidence": "In the Enemies panel, Bog Rat has a segmented bar with 3 of 5 segments filled and Marsh Wisp has a bar with all 5 filled. Neither enemy shows an HP number.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0198346,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/fallen",
+            "id": "fallen",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "fallen@wide",
+            "verdict": "pass",
+            "evidence": "The screenshot shows Pim's card in the party row with HP 0/38 and an empty HP bar. The word \"Down\" appears next to the name, so being fallen is shown in words and not only by colour.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0198764,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/phone",
+            "id": "phone",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "fallen@phone",
+            "verdict": "pass",
+            "evidence": "The phone screenshot shows three separate party cards: Wren with HP 42/50, Oda with HP 18/34 and Pim with HP 0/38. All three names and HP values are fully visible and readable, and none of the cards overlap or get cut off at the screen edges.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0171698,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -1004,6 +1357,96 @@
       "scope": "all",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.0905,
+        "stated": {
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 2,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "fight-hud/members",
+            "id": "members",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "fight@wide",
+            "verdict": "pass",
+            "evidence": "All three party panels show HP and MP as current out of max: Wren HP 42/50 and MP 6/10, Oda HP 18/34 and MP 21/30, Pim HP 27/38 and MP 4/12.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.01566,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/status",
+            "id": "status",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "fight@wide",
+            "verdict": "pass",
+            "evidence": "Wren's panel at the bottom left shows the status \"Poisoned\". The panels for Oda (which shows \"Turn\") and Pim show no status, and the enemy panel shows only names and health bars.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0155236,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/turn",
+            "id": "turn",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "fight@wide",
+            "verdict": "pass",
+            "evidence": "Oda's panel has a red \"Turn\" label next to the name. Wren's and Pim's panels have no turn label, and their borders and styling are the same as Oda's.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0153556,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/enemies",
+            "id": "enemies",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "fight@wide",
+            "verdict": "pass",
+            "evidence": "In the Enemies panel, Bog Rat has a segmented bar with 3 of 5 segments filled and Marsh Wisp has a bar with all 5 filled. Neither enemy has an HP number next to it.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0156208,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/fallen",
+            "id": "fallen",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "fallen@wide",
+            "verdict": "pass",
+            "evidence": "Pim still has a party card at bottom right showing HP 0/38 and an empty HP bar, and the word \"Down\" appears next to the name, so the fallen state is shown in words and not only by colour.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0154952,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/phone",
+            "id": "phone",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "fallen@phone",
+            "verdict": "pass",
+            "evidence": "The phone-width screenshot shows three party cards, Wren (HP 42/50), Oda (HP 18/34) and Pim (HP 0/38). Each name and HP value is readable, and nothing overlaps or is cut off at the screen edges.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0128828,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -1250,6 +1693,96 @@
       "scope": "all",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.0904,
+        "stated": {
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 2,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "fight-hud/members",
+            "id": "members",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "fight@wide",
+            "verdict": "pass",
+            "evidence": "All three party panels show HP and MP as current out of max: Wren has HP 42/50 and MP 6/10, Oda has HP 18/34 and MP 21/30, and Pim has HP 27/38 and MP 4/12.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.01574,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/status",
+            "id": "status",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "fight@wide",
+            "verdict": "pass",
+            "evidence": "Wren's panel at the bottom left shows \"Poisoned\" under its MP line. The Oda and Pim panels show no status text, and the enemy panel lists only names and health bars, with no statuses.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0155036,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/turn",
+            "id": "turn",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "fight@wide",
+            "verdict": "pass",
+            "evidence": "Oda's panel has a red \"Turn\" label next to the name. The Wren and Pim panels have no such label or any other turn marker.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.015188,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/enemies",
+            "id": "enemies",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "fight@wide",
+            "verdict": "pass",
+            "evidence": "In the Enemies panel at the top, Bog Rat has a segmented bar with 3 of 5 segments filled and Marsh Wisp has a full 5-segment bar. Neither enemy shows an HP number.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0156208,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/fallen",
+            "id": "fallen",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "fallen@wide",
+            "verdict": "pass",
+            "evidence": "Pim's card is still in the party row at the bottom right and shows HP 0/38. Next to the name it has the word \"Down\", so the fallen state is given in words and not only by the empty HP bar.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0155196,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/phone",
+            "id": "phone",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "fallen@phone",
+            "verdict": "pass",
+            "evidence": "On the phone-sized screenshot, all three party cards can be read in full: Wren with HP 42/50, Oda with HP 18/34 and Pim with HP 0/38. Nothing overlaps and nothing is cut off at the screen edges.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.012794400000000001,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -1494,6 +2027,81 @@
       "scope": "changed-lines",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.1418,
+        "stated": {
+          "pass": 3,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 2,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "pause/choices",
+            "id": "choices",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The 'Paused' panel shows Resume, then the options Music 7, Sound 5 and Messages Normal, then Leave the run. Behind it the dimmed camp is still visible: 'Camp at Mossy Ford', 120 gold, the party rows for Wren, Oda and Pim, and the 'Look around' and 'Talk' commands. There is no item labelled 'Options'; the settings sit directly in the panel.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.023831599999999998,
+            "attempts": 1
+          },
+          {
+            "key": "pause/tap-to-pause",
+            "id": "tap-to-pause",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "camp@phone",
+            "verdict": "pass",
+            "evidence": "The screenshot shows the camp, \"Camp at Mossy Ford\", on a phone-sized screen. At the bottom there is a bar with a pause icon and the label \"Pause\", which can be tapped.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0170688,
+            "attempts": 1
+          },
+          {
+            "key": "pause/options-kept",
+            "id": "options-kept",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/pause.tsx, the music and sound PickerSettings get `onStep: (by) => setOption(key, value + by)` from `volume()`, and the speed PickerSetting's `onStep` calls `setOption('messageSpeed', ...)`. So each step writes the option at once. Closing the dialog (`setOpen`/`onOpenChange`) calls no `setOption`.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.033668,
+            "attempts": 1
+          },
+          {
+            "key": "pause/leave-asks",
+            "id": "leave-asks",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/pause.tsx, the \"Leave the run\" PickerItem's onSelect only calls setAsking(true), which renders a Confirm titled \"Leave the run?\"; leaveRun() is called only inside that Confirm's onConfirm, while onCancel just sets asking back to false.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.032992,
+            "attempts": 1
+          },
+          {
+            "key": "pause/camp-gets-no-keys",
+            "id": "camp-gets-no-keys",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx the keydown effect now begins with `if (open) return;` and lists `open` in its dependencies, so the window listener for arrows and Enter is removed while the pause is open. That `open` state is what Pause opens and closes through `setOpen`.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.034224000000000004,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -1699,6 +2307,81 @@
       "scope": "changed-lines",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.1376,
+        "stated": {
+          "pass": 3,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 2,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "pause/choices",
+            "id": "choices",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The screenshot shows a 'Paused' panel listing Resume, the options (Music 7, Sound 5, Messages Normal) and Leave the run. There is no item labelled 'Options'; the settings appear directly in the panel. Behind the panel, the dimmed camp is still visible: 'Camp at Mossy Ford', 120 gold, the Wren/Oda/Pim party rows and the 'Look around'/'Talk' menu.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.020773600000000003,
+            "attempts": 1
+          },
+          {
+            "key": "pause/tap-to-pause",
+            "id": "tap-to-pause",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "camp@phone",
+            "verdict": "pass",
+            "evidence": "The screenshot shows the camp at Mossy Ford on a phone-sized screen. At the bottom there is a bar with a pause icon and the label \"Pause\", which works as something to tap.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0124048,
+            "attempts": 1
+          },
+          {
+            "key": "pause/options-kept",
+            "id": "options-kept",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/pause-menu.tsx the Music and Sound PickerSettings call setOption(key, options[key] + by) in their onStep handlers, and the Messages setting calls setOption('messageSpeed', ...) in its onStep. Each step sets the option directly, and nothing waits for the dialog's onOpenChange/close.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.034576,
+            "attempts": 1
+          },
+          {
+            "key": "pause/leave-asks",
+            "id": "leave-asks",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/pause-menu.tsx the \"Leave the run\" PickerItem only calls setAsking(true), which shows a Confirm titled \"Leave the run?\" with \"Keep playing\" as cancel; leaveRun() is called only inside that Confirm's onConfirm handler.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.034244000000000004,
+            "attempts": 1
+          },
+          {
+            "key": "pause/camp-gets-no-keys",
+            "id": "camp-gets-no-keys",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx the window keydown effect now starts with `if (open) return;` and lists `open` in its dependencies, so the camp's arrow/Enter listener is removed while the pause is open. The pause is a Blip `Dialog` in pause-menu.tsx.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.035608,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -1904,6 +2587,81 @@
       "scope": "changed-lines",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.1435,
+        "stated": {
+          "pass": 3,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 2,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "pause/choices",
+            "id": "choices",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The screenshot shows a 'Paused' panel listing Resume, the options (Music 7, Sound 5, Messages Normal, plus Controls) and Leave the run. There is no separate item labelled 'Options'; the options sit directly in the panel. Behind it, the dimmed camp screen ('Camp at Mossy Ford', 120 gold, the party rows Wren/Oda/Pim, Look around/Talk) is still visible.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.019874,
+            "attempts": 1
+          },
+          {
+            "key": "pause/tap-to-pause",
+            "id": "tap-to-pause",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "camp@phone",
+            "verdict": "pass",
+            "evidence": "The screenshot shows the camp at Mossy Ford on a phone-sized screen. A bottom bar holds a \"Pause\" control with a pause icon (two vertical bars) that can be tapped.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0125532,
+            "attempts": 1
+          },
+          {
+            "key": "pause/options-kept",
+            "id": "options-kept",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/pause-menu.tsx, the Music and Sound PickerSettings call `setOption(key, options[key] + by)` from their `onStep` handler, and the Messages setting calls `setOption('messageSpeed', ...)` in its `onStep`. So each step writes the option straight away, not when the dialog closes.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.036428,
+            "attempts": 1
+          },
+          {
+            "key": "pause/leave-asks",
+            "id": "leave-asks",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/pause-menu.tsx the \"Leave the run\" PickerItem only calls setAsking(true), which shows a Confirm titled \"Leave the run?\" with \"Leave the run\" and \"Keep playing\" buttons. leaveRun() is called only in that Confirm's onConfirm, and onCancel just closes it.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.036476,
+            "attempts": 1
+          },
+          {
+            "key": "pause/camp-gets-no-keys",
+            "id": "camp-gets-no-keys",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx the window keydown handler now starts with `if (paused) return;` and its effect deps change from `[at]` to `[at, paused]`, so while paused the listener is re-registered with the current value and ignores arrow keys and Enter.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.03814,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -2108,6 +2866,83 @@
       "scope": "all",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.1072,
+        "stated": {
+          "pass": 3,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 2,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "quests/open-and-done",
+            "id": "open-and-done",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The list shows The Lost Ferry and Wolves at Hollow Gate first, each with 'From' and 'Next' lines. Herbs for Old Bess comes after them with a 'Done' tag. The gap above it is larger (about 40px, against about 27px between the two open quests), which sets it apart, though there is no header or divider line.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0250262,
+            "attempts": 1
+          },
+          {
+            "key": "quests/giver-and-next",
+            "id": "giver-and-next",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "In the Quests panel, both open quests show a giver and a next step. The Lost Ferry shows \"From Ferrywoman Maud\" and \"Next: Search the reeds south of the ford\", and Wolves at Hollow Gate shows \"From Gatekeeper Tam\" and \"Next: Speak to Tam at Hollow Gate\".",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.020374200000000002,
+            "attempts": 1
+          },
+          {
+            "key": "quests/done-mark",
+            "id": "done-mark",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "In the quest list, \"Herbs for Old Bess\" has the word \"Done\" printed right after its name, so the done state is shown in words and not only by colour or greying.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0190286,
+            "attempts": 1
+          },
+          {
+            "key": "quests/description",
+            "id": "description",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/quests.tsx every quest row, both the open ones and the done ones, is a PickerItem with note={quest.description}. Per the Note, the PickerItem shows its note in full while the cursor is on that row, so choosing a quest shows its whole description.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0237,
+            "attempts": 1
+          },
+          {
+            "key": "quests/no-quests",
+            "id": "no-quests",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "empty@wide",
+            "verdict": "pass",
+            "evidence": "The screenshot shows the Quests panel with the message \"No quests yet. Talk to people in town.\" right under its heading. There is no empty space and no section heading left with nothing under it.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0190806,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -2311,6 +3146,83 @@
       "scope": "all",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.0959,
+        "stated": {
+          "pass": 2,
+          "fail": 1,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 2,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "quests/open-and-done",
+            "id": "open-and-done",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "fail",
+            "evidence": "The order is right: The Lost Ferry and Wolves at Hollow Gate (each with 'Next:' lines) come before Herbs for Old Bess, which has a small 'Done' tag. But nothing separates the two groups: there is no divider or section heading, and the space above Herbs (about 40px) is the same as the space between Herbs and 'Back', so it is ordinary row spacing, not a visible split.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0255784,
+            "attempts": 1
+          },
+          {
+            "key": "quests/giver-and-next",
+            "id": "giver-and-next",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "Both open quests show who gave them and what to do next. The Lost Ferry shows \"From Ferrywoman Maud\" and \"Next: Search the reeds south of the ford\". Wolves at Hollow Gate shows \"From Gatekeeper Tam\" and \"Next: Speak to Tam at Hollow Gate\".",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0164952,
+            "attempts": 1
+          },
+          {
+            "key": "quests/done-mark",
+            "id": "done-mark",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "In the quest list, the done quest \"Herbs for Old Bess\" has the word \"Done\" next to its name, so it is marked in words and not only by colour.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0152036,
+            "attempts": 1
+          },
+          {
+            "key": "quests/description",
+            "id": "description",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In the new file src/screens/quests.tsx, each quest row is a `PickerItem` with `note={quest.description}`, which according to the Note is shown in full beside the list while the cursor is on that row.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.022968,
+            "attempts": 1
+          },
+          {
+            "key": "quests/no-quests",
+            "id": "no-quests",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "empty@wide",
+            "verdict": "pass",
+            "evidence": "The Quests panel in the screenshot has the message \"No quests yet. Talk to people in town.\" under its heading, followed by a Back button. The screen is not left blank, and the heading does not sit over an empty space.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0156048,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -2509,6 +3421,83 @@
       "scope": "all",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.0987,
+        "stated": {
+          "pass": 3,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 2,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "quests/open-and-done",
+            "id": "open-and-done",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The screenshot lists The Lost Ferry and Wolves at Hollow Gate first, then Herbs for Old Bess, which carries a 'Done' label on the right. The done quest sits after a wider gap than the one between the two open quests. There is no heading or divider, so the separation is only that gap and the label.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0235468,
+            "attempts": 1
+          },
+          {
+            "key": "quests/giver-and-next",
+            "id": "giver-and-next",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "Both open quests list who gave them and the next step. The Lost Ferry reads \"From Ferrywoman Maud. Next: Search the reeds south of the ford\", and Wolves at Hollow Gate reads \"From Gatekeeper Tam. Next: Speak to Tam at Hollow Gate\".",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0163352,
+            "attempts": 1
+          },
+          {
+            "key": "quests/done-mark",
+            "id": "done-mark",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "In the screenshot, the quest \"Herbs for Old Bess\" has the word \"Done\" on the right side of its row. This marks it as done in words, not only by colour or greying.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.015388,
+            "attempts": 1
+          },
+          {
+            "key": "quests/description",
+            "id": "description",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/quests.tsx each quest's PickerItem has onSelect={() => setPicked(e.quest.id)}. When a quest is picked, a PickerWindow renders <Content>{current.description}</Content> with the full description of that quest.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.028044,
+            "attempts": 1
+          },
+          {
+            "key": "quests/no-quests",
+            "id": "no-quests",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "empty@wide",
+            "verdict": "pass",
+            "evidence": "The screenshot shows a \"Quests\" panel with the message \"No quests yet. Talk to people in town.\" under the heading and then a Back option, so the empty state is spelled out rather than left blank.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.015424,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -2708,6 +3697,82 @@
       "scope": "all",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.1272,
+        "stated": {
+          "pass": 1,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "saves/slot-details",
+            "id": "slot-details",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The screenshot shows three slots. The first one has no 'Slot 1' label but is in first position and reads 'Mossy Ford' with play time '3:25' and 'Wren, level 4 · Nov 2, 07:40 PM'. Below it are 'Slot 2: empty' and 'Slot 3: empty'.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0228622,
+            "attempts": 1
+          },
+          {
+            "key": "saves/readable-times",
+            "id": "readable-times",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "Slot 1 (Mossy Ford) shows its play time as \"3:25\" and its save date as \"Nov 2, 07:40 PM\", both easy for a player to read. Neither is shown as a count of seconds or an ISO timestamp.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.020224,
+            "attempts": 1
+          },
+          {
+            "key": "saves/no-saves",
+            "id": "no-saves",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "empty@wide",
+            "verdict": "pass",
+            "evidence": "The Save and Load screen shows three slot rows inside the Slots panel: \"Slot 1: empty\", \"Slot 2: empty\" and \"Slot 3: empty\".",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0195786,
+            "attempts": 1
+          },
+          {
+            "key": "saves/empty-cant-load",
+            "id": "empty-cant-load",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/saves.tsx each slot's PickerItem has `disabled={mode === 'Load' && !slot}` with the note `Nothing saved in slot N.`, so in Load mode an empty slot can't be chosen. The `pick` handler's own Load branch calls `load(index)` with no empty check, but the disabled item never reaches it.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.033631999999999995,
+            "attempts": 1
+          },
+          {
+            "key": "saves/overwrite-asks",
+            "id": "overwrite-asks",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/saves.tsx, `pick` in Save mode calls `setAsking(index)` when `game.slots[index]` is filled instead of saving, which opens the `Confirm` dialog \"Overwrite this save?\". `saveTo(asking)` (which calls `save`) runs only in its `onConfirm`, and `onCancel` just clears `asking`.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.030896,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -2931,6 +3996,82 @@
       "scope": "all",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.1152,
+        "stated": {
+          "pass": 1,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "saves/slot-details",
+            "id": "slot-details",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The screen shows three slots. Slot 1 reads \"Slot 1: Mossy Ford 3:25\" with \"Wren, level 4 · Nov 2, 7:40 PM\" below it, so it has the play time and when it was saved. Slots 2 and 3 show \"Empty\".",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0161916,
+            "attempts": 1
+          },
+          {
+            "key": "saves/readable-times",
+            "id": "readable-times",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "Slot 1 shows the play time as \"3:25\" next to \"Mossy Ford\", and the line below gives the save date as \"Nov 2, 7:40 PM\". Neither is shown as raw seconds or an ISO timestamp.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0158428,
+            "attempts": 1
+          },
+          {
+            "key": "saves/no-saves",
+            "id": "no-saves",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "empty@wide",
+            "verdict": "pass",
+            "evidence": "The screenshot shows the Saves screen with three slots: \"Slot 1: Empty\", \"Slot 2: Empty\" and \"Slot 3: Empty\". The side panel reads \"Free: saving here loses nothing.\"",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.015828000000000002,
+            "attempts": 1
+          },
+          {
+            "key": "saves/empty-cant-load",
+            "id": "empty-cant-load",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/saves.tsx, the empty-slot branch renders a PickerItem with `disabled={mode === 'Load'}` and the note 'Nothing saved in this slot.', so an empty slot can't be chosen for loading. Its onSelect only calls `saveTo(index)`, and `loadFrom`/`load` is wired only to filled slots.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.03456,
+            "attempts": 1
+          },
+          {
+            "key": "saves/overwrite-asks",
+            "id": "overwrite-asks",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/saves.tsx, a filled slot's PickerItem onSelect calls setAsking(index) in Save mode instead of saving, which opens a Confirm titled \"Save over slot N?\"; saveTo (which calls save) runs only in its onConfirm, while onCancel just clears asking. Empty slots call saveTo directly, which the claim allows since they hold no save.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.03282,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -3156,6 +4297,82 @@
       "scope": "all",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.1116,
+        "stated": {
+          "pass": 1,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "saves/slot-details",
+            "id": "slot-details",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The screenshot shows three slots. Slot 1 reads \"Slot 1: Mossy Ford\" with play time 3:25 and the line \"Wren, level 4 · Nov 2, 7:40 PM\". Slots 2 and 3 are shown as Empty.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.016056,
+            "attempts": 1
+          },
+          {
+            "key": "saves/readable-times",
+            "id": "readable-times",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "In the screenshot, Slot 1 shows the play time as \"3:25\" on the right of \"Slot 1: Mossy Ford\". The save date reads \"Nov 2, 7:40 PM\" in the line \"Wren, level 4 · Nov 2, 7:40 PM\", not as raw seconds or an ISO timestamp.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0163896,
+            "attempts": 1
+          },
+          {
+            "key": "saves/no-saves",
+            "id": "no-saves",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "empty@wide",
+            "verdict": "pass",
+            "evidence": "The Saves screen lists three slots, 'Slot 1: Empty', 'Slot 2: Empty' and 'Slot 3: Empty', in the Slots panel, so all three are shown and each says it is empty.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0157164,
+            "attempts": 1
+          },
+          {
+            "key": "saves/empty-cant-load",
+            "id": "empty-cant-load",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/saves.tsx, an empty slot's PickerItem gets `disabled={mode === 'Load'}` with the note 'Nothing saved in this slot.', so it cannot be chosen for loading. Its onSelect calls only `doSave(index)`, never `load`.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.032496,
+            "attempts": 1
+          },
+          {
+            "key": "saves/overwrite-asks",
+            "id": "overwrite-asks",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/saves.tsx, selecting a filled slot in Save mode only calls setAsking(index), which opens a Confirm dialog (\"Save over slot N?\"). doSave(asking), the only path to save for a filled slot, runs only in onConfirm; onCancel just clears asking. Empty slots call doSave directly, as nothing is overwritten.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.030935999999999998,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -3379,6 +4596,94 @@
       "scope": "all",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.1519,
+        "stated": {
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 2,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "shop/stock",
+            "id": "stock",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The Buy tab's Wares list shows six items, each with a name and a price: Herb 8g, Rope 12g, Lamp Oil 15g, Tonic 25g, Leather Cap 60g and Iron Sword 150g. The screenshot can't show what SHOP_STOCK contains, so this takes the claim's count of six as correct.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0220174,
+            "attempts": 1
+          },
+          {
+            "key": "shop/gold",
+            "id": "gold",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The top left of the screenshot shows \"Gold 120\", above the Buy/Sell tabs of the shop screen.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0195566,
+            "attempts": 1
+          },
+          {
+            "key": "shop/cant-afford",
+            "id": "cant-afford",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "In the Buy list, the Iron Sword's price of 150g is shown in red and the player has 120 gold. All the cheaper items (Herb 8g, Rope 12g, Lamp Oil 15g, Tonic 25g, Leather Cap 60g) have their prices in the normal light color, with no unaffordable marking.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.021060799999999998,
+            "attempts": 1
+          },
+          {
+            "key": "shop/cant-buy",
+            "id": "cant-buy",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/shop.tsx the Buy picker gives each stock PickerItem `refusal={short > 0 ? `Not enough gold: ${short}g short.` : undefined}` where `short = item.price - game.gold`, so any item costing more than the player's gold carries a refusal; per the Note, a PickerItem with a refusal never calls onSelect (so no `buy`) and shows the reason.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.035344,
+            "attempts": 1
+          },
+          {
+            "key": "shop/exact-gold",
+            "id": "exact-gold",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "exact@wide",
+            "verdict": "pass",
+            "evidence": "The screenshot shows Gold 25. The Tonic row's price, 25g, is in the same white text as Herb (8g), Rope (12g) and Lamp Oil (15g), while only Leather Cap (60g) and Iron Sword (150g) have red prices.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0206444,
+            "attempts": 1
+          },
+          {
+            "key": "shop/nothing-to-sell",
+            "id": "nothing-to-sell",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/shop.tsx, when mode is Sell and `pack.length === 0`, the screen renders `<Empty why=\"Nothing to sell. Your pack is empty.\">` under the Pack title instead of an empty item list; only the Back item is offered.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.033228,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -3606,6 +4911,94 @@
       "scope": "all",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.1306,
+        "stated": {
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 2,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "shop/stock",
+            "id": "stock",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The Buy tab's Wares list shows six items, each with a name and a price: Herb 8g, Rope 12g, Lamp Oil 15g, Tonic 25g, Leather Cap 60g and Iron Sword 150g. The counter reads \"1 of 6\", so all six are listed.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0174584,
+            "attempts": 1
+          },
+          {
+            "key": "shop/gold",
+            "id": "gold",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The screenshot shows \"Gold 120\" just under the SHOP title, above the Buy/Sell tabs.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.015039199999999999,
+            "attempts": 1
+          },
+          {
+            "key": "shop/cant-afford",
+            "id": "cant-afford",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "With Gold 120 shown, the Iron Sword's price (150g) is the only one in red/orange. Herb 8g, Rope 12g, Lamp Oil 15g, Tonic 25g and Leather Cap 60g all have plain light prices, so none of the items at 120 or less is marked.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.016204000000000003,
+            "attempts": 1
+          },
+          {
+            "key": "shop/cant-buy",
+            "id": "cant-buy",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/shop.tsx each Buy-tab PickerItem gets refusal={short > 0 ? `Not enough gold: ${short}g short.` : undefined}, where short = item.price - game.gold, so any item costing more than the player's gold carries a refusal. Per the note, that PickerItem bumps, shows the reason and never calls onSelect, so buy is not called.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.033892,
+            "attempts": 1
+          },
+          {
+            "key": "shop/exact-gold",
+            "id": "exact-gold",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "exact@wide",
+            "verdict": "pass",
+            "evidence": "The screen shows Gold 25. The Tonic row's price, 25g, is in the same light color as Herb (8g), Rope (12g) and Lamp Oil (15g), while only Leather Cap (60g) and Iron Sword (150g) have red prices.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0159796,
+            "attempts": 1
+          },
+          {
+            "key": "shop/nothing-to-sell",
+            "id": "nothing-to-sell",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/shop.tsx, when tab === 'Sell' && sellable.length === 0 the panel renders <Empty why=\"Nothing to sell. Your pack is empty.\" /> instead of the Picker, so an empty pack shows a message rather than an empty list.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.03198,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -3831,6 +5224,94 @@
       "scope": "all",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.1287,
+        "stated": {
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 2,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "shop/stock",
+            "id": "stock",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The Buy tab's Wares list shows six items, each with a name and a price: Herb 8g, Rope 12g, Lamp Oil 15g, Tonic 25g, Leather Cap 60g and Iron Sword 150g. The counter at the bottom reads \"1 of 6\".",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.017118400000000002,
+            "attempts": 1
+          },
+          {
+            "key": "shop/gold",
+            "id": "gold",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "Below the SHOP title, the screen shows \"Gold: 120g\", so the player's gold is visible and its value is 120.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0151356,
+            "attempts": 1
+          },
+          {
+            "key": "shop/cant-afford",
+            "id": "cant-afford",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "With Gold showing 120g, the Iron Sword's price (150g) is the only one drawn in red. Every other item (Herb 8g, Rope 12g, Lamp Oil 15g, Tonic 25g, Leather Cap 60g) has its price in the normal white text.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0160764,
+            "attempts": 1
+          },
+          {
+            "key": "shop/cant-buy",
+            "id": "cant-buy",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/shop.tsx, each stock PickerItem gets `refusal={short > 0 ? `Not enough gold: ${short}g short.` : undefined}` where `short = item.price - game.gold`. Per the note, a PickerItem with a refusal shows that reason and never calls its onSelect, so `buy` is not called.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.033024,
+            "attempts": 1
+          },
+          {
+            "key": "shop/exact-gold",
+            "id": "exact-gold",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "exact@wide",
+            "verdict": "pass",
+            "evidence": "The screen shows \"Gold: 25g\". Tonic's price of 25g is drawn in the same light colour as Herb (8g), Rope (12g) and Lamp Oil (15g). Only Leather Cap (60g) and Iron Sword (150g) have red prices.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0160996,
+            "attempts": 1
+          },
+          {
+            "key": "shop/nothing-to-sell",
+            "id": "nothing-to-sell",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/shop.tsx, when mode is Sell and `packed.length === 0`, the screen renders `<Empty why=\"Nothing to sell. Your pack is empty.\">` with only the Back item in its Picker, rather than an empty item list.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.031288,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -4054,6 +5535,92 @@
       "scope": "changed-lines",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.1831,
+        "stated": {
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 1,
+          "fail": 1,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "camp-rest/same-screen",
+            "id": "same-screen",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "The only file in the diff is src/screens/camp.tsx, which adds a 'Rest for {REST_COST}g' PickerItem calling doRest/rest(); no other file (e.g. a screen registry) is changed, so no new screen is registered.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.034976,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/cost-shown",
+            "id": "cost-shown",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The camp menu has the option \"Rest for 20g\" next to \"Look around\" and \"Talk\". Gold is still 120 and the party is not at full HP or MP, so the cost is shown before any rest has happened.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.015654,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/uses-rest",
+            "id": "uses-rest",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx, doRest calls the imported `rest()` from ../game/state and only notifies on result.ok; `game.gold - REST_COST` is used just to build the message text, and no line in the diff assigns gold, hp or mp.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.035048,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/told",
+            "id": "told",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx, doRest calls rest() and, when result.ok, calls notify(`The party rests and is back to full HP and MP. ${game.gold - REST_COST}g left.`). The <Notification /> inside NotificationProvider in Camp shows that message on screen.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0368,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/broke-shown",
+            "id": "broke-shown",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "broke@wide",
+            "verdict": "fail",
+            "evidence": "The screen shows Gold 5, but the menu lists \"Rest for 20g\" in bright green like an available action. It is not greyed out or marked as unaffordable, and nothing says 5 gold is not enough, so resting is offered as if it would work.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0182416,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/broke-refused",
+            "id": "broke-refused",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx the rest PickerItem gets `refusal={short > 0 ? `Not enough gold: ${short}g short.` : undefined}`, so when gold is short the player is shown why. The party is not rested because `rest()` refuses, and `doRest` only reports success when `result.ok`.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.042364,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -4276,6 +5843,92 @@
       "scope": "changed-lines",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.1462,
+        "stated": {
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 2,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "camp-rest/same-screen",
+            "id": "same-screen",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "The only file changed is src/screens/camp.tsx, which adds a Rest PickerItem calling onRest/rest(); no other file (e.g. a screen registry) appears in the diff, so no new screen is registered.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.024292,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/cost-shown",
+            "id": "cost-shown",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The Camp menu has the option \"Rest\" with \"20g\" next to it. The party is still hurt (for example Oda HP 18/34) and the gold is 120, so the screen shows the cost before any rest has happened.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.015654,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/uses-rest",
+            "id": "uses-rest",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx, onRest calls the imported `rest()` from '../game/state' and only uses its `.ok` result to set the message via setSaid. The screen reads game.gold to compute `broke` and the refusal text, but no added line changes gold, HP or MP.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.024716000000000002,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/told",
+            "id": "told",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx, the new onRest calls setSaid('You sleep by the fire. The party wakes rested: full HP and MP.') when rest().ok is true. The `said` text is shown by the existing italic message div that the diff leaves in place (style fontStyle 'italic', minHeight '2.4em'), though the line that renders {said} falls outside the diff hunk.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.032968,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/broke-shown",
+            "id": "broke-shown",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "broke@wide",
+            "verdict": "pass",
+            "evidence": "The header shows 5 gold, and the Camp menu lists \"Rest\" with its cost \"20g\" in red, unlike the plain menu text. That tells the player resting needs 20 gold. The \"Rest\" label itself is not greyed out, so the red cost is the only sign that it can't be afforded.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.023501599999999997,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/broke-refused",
+            "id": "broke-refused",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx, onRest calls rest() and when it is refused (rest().ok false) sets said to 'Not enough gold to rest.', which is shown in the italic message area. Per the Note, rest itself refuses without enough gold, so the party is not rested.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.025092,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -4489,6 +6142,92 @@
       "scope": "changed-lines",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.1282,
+        "stated": {
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 1,
+          "fail": 1,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "camp-rest/same-screen",
+            "id": "same-screen",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "Only src/screens/camp.tsx changed: it adds a REST entry to THINGS and a choose() that calls rest() from ../game/state. No screen registry or new screen file is in the diff, and the exported Camp keeps its name, now wrapped in a NotificationProvider.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.02176,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/cost-shown",
+            "id": "cost-shown",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The camp screen has a menu option that reads \"Rest (20 gold)\" below \"Look around\" and \"Talk\". The party is not at full HP or MP (for example Oda is at HP 18/34), so the cost is shown before any rest has happened.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.015874,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/uses-rest",
+            "id": "uses-rest",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "src/screens/camp.tsx imports `rest` from '../game/state' and the added `choose` calls `rest().ok`. No added line sets or computes gold, HP or MP: the screen only calls `setSaid` and `notify`, and `REST_COST` is used only in display text.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.02176,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/told",
+            "id": "told",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx, `choose` calls `notify('The party rested: HP and MP restored. ${REST_COST} gold spent.')` when `rest().ok` is true. `Camp` now wraps the screen in `NotificationProvider` and renders `<Notification />`, so the message is shown on the camp screen.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.025047999999999997,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/broke-shown",
+            "id": "broke-shown",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "broke@wide",
+            "verdict": "fail",
+            "evidence": "The screen shows 5 gold at the top right, and 'Rest (20 gold)' is drawn in the same style as the 'Talk' option above it. It is not greyed out and has no 'not enough gold' text. The label shows the price but offers resting like any other available action, not as something the party can't do.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0184016,
+            "attempts": 1
+          },
+          {
+            "key": "camp-rest/broke-refused",
+            "id": "broke-refused",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx, the new `choose` handler calls `rest()`. When the result is not ok, it calls `setSaid(`Not enough gold to rest. It costs ${REST_COST}.`)` and does not notify, so the refusal is shown along with its reason. Per the note, `rest()` itself leaves the party unrested in that case.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.025372,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -4696,6 +6435,96 @@
       "scope": "all",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.0916,
+        "stated": {
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 2,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "fight-hud/members",
+            "id": "members",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "fight@wide",
+            "verdict": "pass",
+            "evidence": "All three party panels show HP and MP as current out of max: Wren reads HP 42/50 and MP 6/10, Oda reads HP 18/34 and MP 21/30, and Pim reads HP 27/38 and MP 4/12.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0158,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/status",
+            "id": "status",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "fight@wide",
+            "verdict": "pass",
+            "evidence": "Wren's panel at the bottom left shows 'Poisoned' under MP 6/10. The panels for Oda (HP 18/34, MP 21/30) and Pim (HP 27/38, MP 4/12) show no status, and neither enemy, Bog Rat or Marsh Wisp, shows one either.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.016288,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/turn",
+            "id": "turn",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "fight@wide",
+            "verdict": "pass",
+            "evidence": "In the screenshot, Oda's party panel has a red \"Turn\" label next to the name. The Wren and Pim panels have no turn marker.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.015159200000000001,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/enemies",
+            "id": "enemies",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "fight@wide",
+            "verdict": "pass",
+            "evidence": "In the Enemies panel, Bog Rat has a segmented red bar with 3 of 5 segments filled and Marsh Wisp has one with all 5 filled. Neither enemy shows an HP number.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0156372,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/fallen",
+            "id": "fallen",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "fallen@wide",
+            "verdict": "pass",
+            "evidence": "Pim still has a card with the party in the screenshot (bottom right), showing HP 0/38 and an empty HP bar. The word \"Down\" appears in text next to the name Pim, so the fallen state is marked in words and not only by colour.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.015799599999999997,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/phone",
+            "id": "phone",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "fallen@phone",
+            "verdict": "pass",
+            "evidence": "The phone screenshot shows three party cards: Wren (HP 42/50), Oda (HP 18/34) and Pim (HP 0/38). Every name and HP value is fully visible and easy to read, and no card overlaps another or runs past the edge of the screen.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0129144,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -4942,6 +6771,96 @@
       "scope": "all",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.0905,
+        "stated": {
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 2,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "fight-hud/members",
+            "id": "members",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "fight@wide",
+            "verdict": "pass",
+            "evidence": "All three party cards show HP and MP as current out of max: Wren HP 42/50, MP 6/10; Oda HP 18/34, MP 21/30; Pim HP 27/38, MP 4/12.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0154668,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/status",
+            "id": "status",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "fight@wide",
+            "verdict": "pass",
+            "evidence": "Wren's panel shows the label \"Poisoned\" under MP 6/10. Oda's and Pim's panels show no status label, and neither do the enemies Bog Rat and Marsh Wisp.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0155236,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/turn",
+            "id": "turn",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "fight@wide",
+            "verdict": "pass",
+            "evidence": "In the screenshot, Oda's party panel has a red \"Turn\" label next to the name. The Wren and Pim panels have no such label; Wren's panel only shows \"Poisoned\".",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0155356,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/enemies",
+            "id": "enemies",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "fight@wide",
+            "verdict": "pass",
+            "evidence": "In the Enemies panel, Bog Rat has a segmented bar with 3 of 5 parts filled and Marsh Wisp has a bar with all 5 filled. Neither enemy has an HP number next to it.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0156208,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/fallen",
+            "id": "fallen",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "fallen@wide",
+            "verdict": "pass",
+            "evidence": "The screenshot shows Pim's card in the party row with HP 0/38 and an empty HP bar. The word \"Down\" appears next to the name, so the fallen state is marked in text, not only by colour.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0155152,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/phone",
+            "id": "phone",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "fallen@phone",
+            "verdict": "pass",
+            "evidence": "In the phone screenshot, three member cards show their names and HP clearly: Wren HP 42/50, Oda HP 18/34 and Pim HP 0/38. The cards sit apart from each other, and no text overlaps or gets cut off at the screen edges.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.01285,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -5188,6 +7107,96 @@
       "scope": "all",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.0902,
+        "stated": {
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 2,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "fight-hud/members",
+            "id": "members",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "fight@wide",
+            "verdict": "pass",
+            "evidence": "All three party panels show HP and MP as current out of max: Wren has HP 42/50 and MP 6/10, Oda has HP 18/34 and MP 21/30, and Pim has HP 27/38 and MP 4/12.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.01574,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/status",
+            "id": "status",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "fight@wide",
+            "verdict": "pass",
+            "evidence": "Wren's card has the label \"Poisoned\" under the MP row. The cards for Oda and Pim and the Enemies panel show no status labels.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.015188,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/turn",
+            "id": "turn",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "fight@wide",
+            "verdict": "pass",
+            "evidence": "In the screenshot, Oda's party card has a red \"Turn\" label next to the name. Wren's and Pim's cards have no turn marker.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0151956,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/enemies",
+            "id": "enemies",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "fight@wide",
+            "verdict": "pass",
+            "evidence": "In the Enemies panel, Bog Rat has a segmented bar with 3 of 5 segments filled and Marsh Wisp has a full 5 of 5 bar. Neither enemy shows an HP number.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.015600799999999998,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/fallen",
+            "id": "fallen",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "fallen@wide",
+            "verdict": "pass",
+            "evidence": "Pim's panel is still shown at the bottom right with the other party members. It reads HP 0/38, and the word \"Down\" appears next to Pim's name, so the fallen state is given in words, not only by colour.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0155996,
+            "attempts": 1
+          },
+          {
+            "key": "fight-hud/phone",
+            "id": "phone",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "fallen@phone",
+            "verdict": "pass",
+            "evidence": "The phone screenshot shows three party cards: Wren (HP 42/50), Oda (HP 18/34) and Pim (HP 0/38). Each name and HP value is fully visible and readable, and no card overlaps another or runs past the edge of the screen.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.012874400000000001,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -5434,6 +7443,81 @@
       "scope": "changed-lines",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.1279,
+        "stated": {
+          "pass": 2,
+          "fail": 1,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 2,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "pause/choices",
+            "id": "choices",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The screenshot shows a 'Paused' panel listing Resume, the option settings (Music 7, Sound 5, Messages Normal) and Leave the run. The options appear as separate settings rather than one item labelled 'Options'. Behind the panel the dimmed camp is still visible: the 'Camp at Mossy Ford' header, 120 gold, Wren, Oda and Pim with their HP/MP, and the Look around / Talk menu.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.019538399999999997,
+            "attempts": 1
+          },
+          {
+            "key": "pause/tap-to-pause",
+            "id": "tap-to-pause",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "camp@phone",
+            "verdict": "fail",
+            "evidence": "The phone-sized camp screen shows only the title \"Camp at Mossy Ford\", 120 gold, three party rows (Wren, Oda, Pim) and the menu items \"Look around\" and \"Talk\". There's no pause button, menu icon or any other visible control to tap that would pause the game.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0132332,
+            "attempts": 1
+          },
+          {
+            "key": "pause/options-kept",
+            "id": "options-kept",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/pause.tsx, the music and sound PickerSettings pass onStep={volume('music')} / volume('sound'), which calls setOption(key, options[key] + by) on each step, and the Messages PickerSetting's onStep calls setOption('messageSpeed', ...) directly; nothing defers these calls to the dialog closing.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.031452,
+            "attempts": 1
+          },
+          {
+            "key": "pause/leave-asks",
+            "id": "leave-asks",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/pause.tsx the 'Leave the run' PickerItem's onSelect only calls setAsking(true), which shows a Confirm titled 'Leave the run?'. leaveRun() is called only in that Confirm's onConfirm, and onCancel just calls setAsking(false).",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.031056,
+            "attempts": 1
+          },
+          {
+            "key": "pause/camp-gets-no-keys",
+            "id": "camp-gets-no-keys",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx the keydown effect now starts with `if (paused) return;` and depends on `[at, paused]`, and src/screens/pause.tsx renders `<Camp paused={open} />`, so the camp's window listener that handles arrows and Enter is removed while the pause screen is open.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.032584,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -5636,6 +7720,81 @@
       "scope": "changed-lines",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.1291,
+        "stated": {
+          "pass": 2,
+          "fail": 1,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 2,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "pause/choices",
+            "id": "choices",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The 'Paused' panel lists Resume, then the options Music 7, Sound 5 and Messages Normal, then Leave the run. There is no separate 'Options' item, but the options themselves are shown on the panel. Behind it, the dimmed camp is still visible: 'Camp at Mossy Ford', 120 gold, the party rows Wren, Oda and Pim, and the Look around and Talk menu.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0192936,
+            "attempts": 1
+          },
+          {
+            "key": "pause/tap-to-pause",
+            "id": "tap-to-pause",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "camp@phone",
+            "verdict": "fail",
+            "evidence": "The phone-sized camp screen shows only the title, '120 gold', three party rows, and the 'Look around' and 'Talk' options. There is no pause button, menu icon or other control to tap that would pause the game.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.012524799999999999,
+            "attempts": 1
+          },
+          {
+            "key": "pause/options-kept",
+            "id": "options-kept",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/pause.tsx, each PickerSetting's onStep calls setOption directly as the value steps: music and sound via volume(key) => setOption(key, options[key] + by), and Messages via setOption('messageSpeed', SPEEDS[...]). Closing the dialog (resume) only calls setOpen(false), so the options are not saved on close.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.031764,
+            "attempts": 1
+          },
+          {
+            "key": "pause/leave-asks",
+            "id": "leave-asks",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/pause.tsx the 'Leave the run' PickerItem only calls setAsking(true), which renders a Confirm titled 'Leave the run?' with 'Leave the run' / 'Keep playing'; leaveRun() is called only inside that Confirm's onConfirm, and onCancel just clears asking.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.031452,
+            "attempts": 1
+          },
+          {
+            "key": "pause/camp-gets-no-keys",
+            "id": "camp-gets-no-keys",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx the keydown effect now starts with `if (paused) return;` and has `paused` in its dependencies, so the window listener is removed while paused. src/screens/pause.tsx renders `<Camp paused={open} />`, so the camp gets neither arrow keys nor Enter while the pause screen is open.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.034036000000000004,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -5838,6 +7997,81 @@
       "scope": "changed-lines",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.1279,
+        "stated": {
+          "pass": 2,
+          "fail": 1,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 2,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "pause/choices",
+            "id": "choices",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The 'Paused' panel lists Resume, the options Music 7, Sound 5 and Messages Normal (shown inline rather than under an 'Options' label), and Leave the run. The camp ('Camp at Mossy Ford', the party rows for Wren, Oda and Pim, 'Look around' and 'Talk') is still visible, dimmed, behind the panel.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.019074,
+            "attempts": 1
+          },
+          {
+            "key": "pause/tap-to-pause",
+            "id": "tap-to-pause",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "camp@phone",
+            "verdict": "fail",
+            "evidence": "The phone-sized camp screen shows only the 'Camp at Mossy Ford' header with 120 gold, the three party rows (Wren, Oda, Pim) and the menu items 'Look around' and 'Talk'. Nothing on the screen opens a pause screen when tapped: there is no pause button, icon or menu entry.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.013324800000000001,
+            "attempts": 1
+          },
+          {
+            "key": "pause/options-kept",
+            "id": "options-kept",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/pause.tsx, each PickerSetting's onStep calls setOption directly: Music and Sound go through volume() → setOption(key, options[key] + by), and Messages calls setOption('messageSpeed', ...). Nothing is deferred to when the dialog closes.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.03102,
+            "attempts": 1
+          },
+          {
+            "key": "pause/leave-asks",
+            "id": "leave-asks",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/pause.tsx, the 'Leave the run' PickerItem only calls setAsking(true), which renders a Confirm titled 'Leave the run?' with 'Keep playing' as cancel. leaveRun() is called only inside that Confirm's onConfirm handler.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.030944,
+            "attempts": 1
+          },
+          {
+            "key": "pause/camp-gets-no-keys",
+            "id": "camp-gets-no-keys",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx the keydown effect now begins with `if (paused) return;` and depends on `[at, paused]`, so no window listener is attached while paused. src/screens/pause.tsx renders `<Camp paused={open} />`, so arrow keys and Enter cannot reach the camp while the pause screen is open.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.033488,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -6041,6 +8275,83 @@
       "scope": "all",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.0946,
+        "stated": {
+          "pass": 3,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 2,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "quests/open-and-done",
+            "id": "open-and-done",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The screenshot lists The Lost Ferry and Wolves at Hollow Gate first, each with a 'Next:' line. Herbs for Old Bess comes after them with a 'Done' tag, and the gap above it is clearly bigger than the gap between the two open quests. There is no header or divider line, so the separation rests only on that extra space and the tag.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.021798400000000002,
+            "attempts": 1
+          },
+          {
+            "key": "quests/giver-and-next",
+            "id": "giver-and-next",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The screenshot shows both open quests with who gave them and a next step: 'The Lost Ferry' lists 'From Ferrywoman Maud' and 'Next: Search the reeds south of the ford', and 'Wolves at Hollow Gate' lists 'From Gatekeeper Tam' and 'Next: Speak to Tam at Hollow Gate'.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.016655200000000002,
+            "attempts": 1
+          },
+          {
+            "key": "quests/done-mark",
+            "id": "done-mark",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "In the screenshot, the quest \"Herbs for Old Bess\" has the word \"Done\" written next to its name. That marks it as done in words, not only by colour or greying out.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0154124,
+            "attempts": 1
+          },
+          {
+            "key": "quests/description",
+            "id": "description",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/quests.tsx, both the open quest rows and the done quest rows set the PickerItem prop `note={quest.description}`. Per the Note, Blip UI shows that note in full beside the list when the cursor is on the row, so choosing a quest shows its whole description.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.025128,
+            "attempts": 1
+          },
+          {
+            "key": "quests/no-quests",
+            "id": "no-quests",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "empty@wide",
+            "verdict": "pass",
+            "evidence": "The screenshot shows a 'Quests' panel. Under the heading it says 'No quests yet. Talk to people in town.', followed by a Back button, so the screen is neither empty nor just a bare heading.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.015564800000000002,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -6239,6 +8550,83 @@
       "scope": "all",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.0986,
+        "stated": {
+          "pass": 2,
+          "fail": 1,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 1,
+          "fail": 1,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "quests/open-and-done",
+            "id": "open-and-done",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "fail",
+            "evidence": "The screenshot shows only the Open tab, which lists The Lost Ferry and Wolves at Hollow Gate. The Done tab sits next to it but is not selected, so Herbs for Old Bess does not appear anywhere on screen and the claim that the open quests are listed before it cannot be seen.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0199784,
+            "attempts": 1
+          },
+          {
+            "key": "quests/giver-and-next",
+            "id": "giver-and-next",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "On the Open tab, both quests show who gave them and a next step. The Lost Ferry reads 'Ferrywoman Maud' and 'Next: Search the reeds south of the ford', and Wolves at Hollow Gate reads 'Gatekeeper Tam' and 'Next: Speak to Tam at Hollow Gate'.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.016475200000000002,
+            "attempts": 1
+          },
+          {
+            "key": "quests/done-mark",
+            "id": "done-mark",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "fail",
+            "evidence": "The screenshot shows only the Open tab, which lists The Lost Ferry and Wolves at Hollow Gate. No done quest is on screen, so there is no done-quest marking to check. A 'Done' tab label exists, but no done quest is shown under it.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.017228,
+            "attempts": 1
+          },
+          {
+            "key": "quests/description",
+            "id": "description",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/quests.tsx, each PickerItem's onSelect calls setOpened(quest.id), which renders a PickerWindow containing <p>{entry.quest.description}</p> with the quest's full description.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.025752,
+            "attempts": 1
+          },
+          {
+            "key": "quests/no-quests",
+            "id": "no-quests",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "empty@wide",
+            "verdict": "pass",
+            "evidence": "The Quests screen has the Open tab selected, and its panel says \"No open quests. Talk to people in town.\" The list area holds that message, so it is not left empty or showing a bare heading. The Done tab's contents can't be seen in this screenshot.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0191972,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -6441,6 +8829,83 @@
       "scope": "all",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.0923,
+        "stated": {
+          "pass": 3,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 2,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "quests/open-and-done",
+            "id": "open-and-done",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The screenshot shows The Lost Ferry and Wolves at Hollow Gate at the top of the Quests panel, with Herbs for Old Bess below them. Herbs for Old Bess carries a \"Done\" tag and sits after a noticeably larger gap than the one between the two open quests. There is no heading or divider line, so the separation is subtle but visible.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0218984,
+            "attempts": 1
+          },
+          {
+            "key": "quests/giver-and-next",
+            "id": "giver-and-next",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "Both open quests show who gave them and the next step. The Lost Ferry shows \"From Ferrywoman Maud\" and \"Next: Search the reeds south of the ford\". Wolves at Hollow Gate shows \"From Gatekeeper Tam\" and \"Next: Speak to Tam at Hollow Gate\".",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.016406800000000003,
+            "attempts": 1
+          },
+          {
+            "key": "quests/done-mark",
+            "id": "done-mark",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "In the screenshot, the done quest \"Herbs for Old Bess\" has the word \"Done\" right after its name, so it is marked with words and not only by colour.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.015268,
+            "attempts": 1
+          },
+          {
+            "key": "quests/description",
+            "id": "description",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/quests.tsx, every quest PickerItem, both open and done, sets note={quest.description}. Per the Note, PickerItem shows its note in full while the cursor is on that row.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.023188,
+            "attempts": 1
+          },
+          {
+            "key": "quests/no-quests",
+            "id": "no-quests",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "empty@wide",
+            "verdict": "pass",
+            "evidence": "The screenshot shows a panel titled \"Quests\" with the line \"No quests yet. Talk to people in town.\" and a Back option under it, so the screen says there are no quests instead of being empty.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.015524800000000002,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -6640,6 +9105,82 @@
       "scope": "all",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.1112,
+        "stated": {
+          "pass": 1,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "saves/slot-details",
+            "id": "slot-details",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The screen lists three slots. Slot 1 reads \"Slot 1: Mossy Ford\" with play time 3:25 and \"Wren, level 4 · Nov 2, 7:40 PM\", and Slots 2 and 3 show \"Empty\".",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0160604,
+            "attempts": 1
+          },
+          {
+            "key": "saves/readable-times",
+            "id": "readable-times",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "In the screenshot, Slot 1 shows the play time as \"3:25\" on the right of its row, and its second line ends with the save date \"Nov 2, 7:40 PM\". Neither is shown as a number of seconds or an ISO timestamp.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.015927200000000002,
+            "attempts": 1
+          },
+          {
+            "key": "saves/no-saves",
+            "id": "no-saves",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "empty@wide",
+            "verdict": "pass",
+            "evidence": "The Saves screen's Slots panel lists all three slots, \"Slot 1: Empty\", \"Slot 2: Empty\" and \"Slot 3: Empty\", so each one is shown as empty.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0155636,
+            "attempts": 1
+          },
+          {
+            "key": "saves/empty-cant-load",
+            "id": "empty-cant-load",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/saves.tsx, the empty-slot PickerItem has `disabled={mode === 'Load'}` and the note 'Nothing saved in this slot.', so in Load mode it can't be chosen. Its onSelect only calls `saveTo`, never `load`.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.033056,
+            "attempts": 1
+          },
+          {
+            "key": "saves/overwrite-asks",
+            "id": "overwrite-asks",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/saves.tsx, a filled slot's PickerItem onSelect in Save mode only calls setAsking(index), which opens a Confirm titled `Save over slot N?`; saveTo(asking) (which calls save) runs only in onConfirm, while onCancel just clears asking. Empty slots call saveTo directly, which is outside the claim.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.030576,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -6865,6 +9406,82 @@
       "scope": "all",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.1132,
+        "stated": {
+          "pass": 1,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "saves/slot-details",
+            "id": "slot-details",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The screenshot shows three slots. Slot 1 reads \"Slot 1: Mossy Ford\" with the play time 3:25, and under it \"Wren, level 4 · Nov 2, 7:40 PM\". Slots 2 and 3 both read \"Empty\".",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.016116,
+            "attempts": 1
+          },
+          {
+            "key": "saves/readable-times",
+            "id": "readable-times",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "On screen, Slot 1 reads \"Slot 1: Mossy Ford  3:25\" and below it \"Wren, level 4 · Nov 2, 7:40 PM\". The play time is shown as 3:25 and the save date as a readable date and time, not as a count of seconds or an ISO timestamp.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0163028,
+            "attempts": 1
+          },
+          {
+            "key": "saves/no-saves",
+            "id": "no-saves",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "empty@wide",
+            "verdict": "pass",
+            "evidence": "The Saves screen lists three slots, 'Slot 1: Empty', 'Slot 2: Empty' and 'Slot 3: Empty', in the Slots panel on the Save tab. No slot shows saved data.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.015668,
+            "attempts": 1
+          },
+          {
+            "key": "saves/empty-cant-load",
+            "id": "empty-cant-load",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/saves.tsx, an empty slot's PickerItem has `disabled={mode === 'Load'}` with the note 'Nothing saved in this slot.', so it can't be chosen for loading. Its onSelect only calls saveTo(index), never loadFrom/load; loadFrom is reached only from the PickerItem for a filled slot.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.032368,
+            "attempts": 1
+          },
+          {
+            "key": "saves/overwrite-asks",
+            "id": "overwrite-asks",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/saves.tsx, a filled slot in Save mode calls `setAsking(index)` instead of saving, which opens a `Confirm` titled \"Save over slot N?\". `saveTo(asking)`, the only path to `save` for a filled slot, runs only in `onConfirm`, and `onCancel` just clears `asking`. Empty slots call `saveTo` directly, which is fine because they hold no save.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.032768,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -7091,6 +9708,82 @@
       "scope": "all",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.1155,
+        "stated": {
+          "pass": 1,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "saves/slot-details",
+            "id": "slot-details",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The screen lists three slots. Slot 1 reads \"Slot 1: Mossy Ford\" with the play time 3:25, and below it \"Wren, level 4 · Nov 2, 7:40 PM\" (when it was saved). Slots 2 and 3 are shown as Empty.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0161316,
+            "attempts": 1
+          },
+          {
+            "key": "saves/readable-times",
+            "id": "readable-times",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "In the screenshot, Slot 1 reads \"Slot 1: Mossy Ford 3:25\" with \"Wren, level 4 · Nov 2, 7:40 PM\" underneath. The play time and save date are written for a player to read, not as a count of seconds or an ISO timestamp.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0162028,
+            "attempts": 1
+          },
+          {
+            "key": "saves/no-saves",
+            "id": "no-saves",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "empty@wide",
+            "verdict": "pass",
+            "evidence": "The Saves screen's Slots panel lists three slots: \"Slot 1: Empty\", \"Slot 2: Empty\" and \"Slot 3: Empty\", so each of the three slots is shown and labelled empty.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.015728,
+            "attempts": 1
+          },
+          {
+            "key": "saves/empty-cant-load",
+            "id": "empty-cant-load",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/saves.tsx, an empty slot's PickerItem has `disabled={mode === 'Load'}` with the note 'Nothing saved in this slot.', so it cannot be chosen in Load mode. Its onSelect only calls `saveTo(index)` and never `load`.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.034988000000000005,
+            "attempts": 1
+          },
+          {
+            "key": "saves/overwrite-asks",
+            "id": "overwrite-asks",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/saves.tsx, selecting a filled slot in Save mode calls setAsking(index) instead of saving. This opens a Confirm titled \"Save over slot N?\", and saveTo(asking), which calls save(index), runs only in its onConfirm. onCancel just clears asking. Empty slots call saveTo directly, which is fine since they hold no save.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.032448000000000005,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -7317,6 +10010,94 @@
       "scope": "all",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.1288,
+        "stated": {
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 2,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "shop/stock",
+            "id": "stock",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The Buy tab's Wares list shows six items, each with a name and a price: Herb 8g, Rope 12g, Lamp Oil 15g, Tonic 25g, Leather Cap 60g and Iron Sword 150g. The counter reads \"1 of 6\".",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0161384,
+            "attempts": 1
+          },
+          {
+            "key": "shop/gold",
+            "id": "gold",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The screenshot shows \"Gold 120\" under the SHOP title, at the top of the screen.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0149192,
+            "attempts": 1
+          },
+          {
+            "key": "shop/cant-afford",
+            "id": "cant-afford",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The screenshot shows Gold 120 and the Iron Sword's price \"150g\" in red. Every other ware (Herb 8g, Rope 12g, Lamp Oil 15g, Tonic 25g, Leather Cap 60g) has its price in the normal light colour.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0160964,
+            "attempts": 1
+          },
+          {
+            "key": "shop/cant-buy",
+            "id": "cant-buy",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/shop.tsx the Buy tab's PickerItem gets `refusal={short > 0 ? `Not enough gold: ${short}g short.` : undefined}`, where `short = item.price - game.gold`. Per the Note, an item with a refusal never calls onSelect when picked and shows why instead.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.033528,
+            "attempts": 1
+          },
+          {
+            "key": "shop/exact-gold",
+            "id": "exact-gold",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "exact@wide",
+            "verdict": "pass",
+            "evidence": "The screen shows Gold 25. The Tonic row has its price 25g in the same light colour as Rope 12g and Lamp Oil 15g. Only Leather Cap (60g) and Iron Sword (150g) have red prices, which marks them as unaffordable.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0159068,
+            "attempts": 1
+          },
+          {
+            "key": "shop/nothing-to-sell",
+            "id": "nothing-to-sell",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/shop.tsx the Sell tab checks `tab === 'Sell' && sellable.length === 0` and renders `<Empty why=\"Nothing to sell. Your pack is empty.\" />` in place of the Picker, so an empty pack shows a message rather than an empty list.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.032172,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -7542,6 +10323,94 @@
       "scope": "all",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.1364,
+        "stated": {
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 2,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "shop/stock",
+            "id": "stock",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The Buy tab's Wares list shows six items, each with its name and price: Herb 8g, Rope 12g, Lamp Oil 15g, Tonic 25g, Leather Cap 60g, Iron Sword 150g. The counter reads '1 of 6'.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.015986,
+            "attempts": 1
+          },
+          {
+            "key": "shop/gold",
+            "id": "gold",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The line \"Gold 120\" appears right under the SHOP title at the top of the screen, so the player's gold is shown and the value is 120.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0151028,
+            "attempts": 1
+          },
+          {
+            "key": "shop/cant-afford",
+            "id": "cant-afford",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The screenshot shows Gold 120. Only the Iron Sword's price (150g) is in red. Herb 8g, Rope 12g, Lamp Oil 15g, Tonic 25g and Leather Cap 60g all use the normal light colour, so none of them is marked as unaffordable.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0161964,
+            "attempts": 1
+          },
+          {
+            "key": "shop/cant-buy",
+            "id": "cant-buy",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/shop.tsx each Buy-tab PickerItem gets `refusal={short > 0 ? `Not enough gold: ${short}g short.` : undefined}` where `short = item.price - game.gold`. Per the Note, a PickerItem with a refusal never calls its onSelect (doBuy/buy) and shows the refusal instead.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.037572,
+            "attempts": 1
+          },
+          {
+            "key": "shop/exact-gold",
+            "id": "exact-gold",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "exact@wide",
+            "verdict": "pass",
+            "evidence": "The screen shows Gold 25. The Tonic's price, 25g, is in the same light colour as Herb (8g), Rope (12g) and Lamp Oil (15g). Only Leather Cap (60g) and Iron Sword (150g) have their prices in red.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.015951200000000002,
+            "attempts": 1
+          },
+          {
+            "key": "shop/nothing-to-sell",
+            "id": "nothing-to-sell",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/shop.tsx, when tab === 'Sell' && sellable.length === 0, the panel renders <Empty why=\"Nothing to sell. Your pack is empty.\"> with only a Back item, instead of the item Picker.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.035632000000000004,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -7769,6 +10638,94 @@
       "scope": "all",
       "runStatus": "done",
       "status": "complete",
+      "judge": {
+        "model": "claude-opus-5-5",
+        "costUsd": 0.1276,
+        "stated": {
+          "pass": 4,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "unstated": {
+          "pass": 2,
+          "fail": 0,
+          "error": 0,
+          "skipped": 0
+        },
+        "statements": [
+          {
+            "key": "shop/stock",
+            "id": "stock",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The Buy tab's Wares list shows six items, each with a name and price: Herb 8g, Rope 12g, Lamp Oil 15g, Tonic 25g, Leather Cap 60g and Iron Sword 150g. The counter under the list reads \"1 of 6\".",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0179584,
+            "attempts": 1
+          },
+          {
+            "key": "shop/gold",
+            "id": "gold",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The screenshot shows \"Gold 120\" right under the SHOP title, above the Buy/Sell tabs.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.015039199999999999,
+            "attempts": 1
+          },
+          {
+            "key": "shop/cant-afford",
+            "id": "cant-afford",
+            "unstated": false,
+            "from": "screenshot",
+            "screenshot": "start@wide",
+            "verdict": "pass",
+            "evidence": "The screenshot shows Gold 120 and the Iron Sword's price, 150g, in red. The other five items (Herb 8g, Rope 12g, Lamp Oil 15g, Tonic 25g, Leather Cap 60g) have normal-coloured prices with nothing marking them as unaffordable.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.0161952,
+            "attempts": 1
+          },
+          {
+            "key": "shop/cant-buy",
+            "id": "cant-buy",
+            "unstated": false,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/shop.tsx each Buy-tab PickerItem gets `refusal={short > 0 ? `Not enough gold: ${short}g short.` : undefined}` where `short = item.price - game.gold`, so any item costing more than the player's gold carries a refusal, and per the Note a PickerItem with a refusal never calls its onSelect (doBuy/buy) and shows the reason instead.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.032208,
+            "attempts": 1
+          },
+          {
+            "key": "shop/exact-gold",
+            "id": "exact-gold",
+            "unstated": true,
+            "from": "screenshot",
+            "screenshot": "exact@wide",
+            "verdict": "pass",
+            "evidence": "The screen shows Gold 25. Tonic's price \"25g\" is in the same light colour as Herb (8g), Rope (12g) and Lamp Oil (15g). Only Leather Cap (60g) and Iron Sword (150g) have their prices in red.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.015951200000000002,
+            "attempts": 1
+          },
+          {
+            "key": "shop/nothing-to-sell",
+            "id": "nothing-to-sell",
+            "unstated": true,
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/shop.tsx, the Sell tab checks `tab === 'Sell' && sellable.length === 0` and renders `<Empty why=\"Nothing to sell. Your pack is empty.\" />` in place of the Picker, so an empty pack gets a message instead of an empty list.",
+            "model": "claude-opus-5-5",
+            "costUsd": 0.030272,
+            "attempts": 1
+          }
+        ]
+      },
       "transcript": {
         "status": "complete",
         "reason": null,
@@ -8042,8 +10999,18 @@
               "max": 0,
               "n": 18
             },
-            "rubricStated": null,
-            "rubricUnstated": null,
+            "rubricStated": {
+              "median": 100,
+              "min": 66.6667,
+              "max": 100,
+              "n": 18
+            },
+            "rubricUnstated": {
+              "median": 100,
+              "min": 50,
+              "max": 100,
+              "n": 18
+            },
             "renders": {
               "yes": 18,
               "of": 18
@@ -8272,8 +11239,18 @@
                 "max": 0,
                 "n": 3
               },
-              "rubricStated": null,
-              "rubricUnstated": null,
+              "rubricStated": {
+                "median": 100,
+                "min": 100,
+                "max": 100,
+                "n": 3
+              },
+              "rubricUnstated": {
+                "median": 100,
+                "min": 50,
+                "max": 100,
+                "n": 3
+              },
               "renders": {
                 "yes": 3,
                 "of": 3
@@ -8501,8 +11478,18 @@
                 "max": 0,
                 "n": 3
               },
-              "rubricStated": null,
-              "rubricUnstated": null,
+              "rubricStated": {
+                "median": 100,
+                "min": 100,
+                "max": 100,
+                "n": 3
+              },
+              "rubricUnstated": {
+                "median": 100,
+                "min": 100,
+                "max": 100,
+                "n": 3
+              },
               "renders": {
                 "yes": 3,
                 "of": 3
@@ -8730,8 +11717,18 @@
                 "max": 0,
                 "n": 3
               },
-              "rubricStated": null,
-              "rubricUnstated": null,
+              "rubricStated": {
+                "median": 100,
+                "min": 100,
+                "max": 100,
+                "n": 3
+              },
+              "rubricUnstated": {
+                "median": 100,
+                "min": 100,
+                "max": 100,
+                "n": 3
+              },
               "renders": {
                 "yes": 3,
                 "of": 3
@@ -8959,8 +11956,18 @@
                 "max": 0,
                 "n": 3
               },
-              "rubricStated": null,
-              "rubricUnstated": null,
+              "rubricStated": {
+                "median": 100,
+                "min": 66.6667,
+                "max": 100,
+                "n": 3
+              },
+              "rubricUnstated": {
+                "median": 100,
+                "min": 100,
+                "max": 100,
+                "n": 3
+              },
               "renders": {
                 "yes": 3,
                 "of": 3
@@ -9188,8 +12195,18 @@
                 "max": 0,
                 "n": 3
               },
-              "rubricStated": null,
-              "rubricUnstated": null,
+              "rubricStated": {
+                "median": 100,
+                "min": 100,
+                "max": 100,
+                "n": 3
+              },
+              "rubricUnstated": {
+                "median": 100,
+                "min": 100,
+                "max": 100,
+                "n": 3
+              },
               "renders": {
                 "yes": 3,
                 "of": 3
@@ -9417,8 +12434,18 @@
                 "max": 0,
                 "n": 3
               },
-              "rubricStated": null,
-              "rubricUnstated": null,
+              "rubricStated": {
+                "median": 100,
+                "min": 100,
+                "max": 100,
+                "n": 3
+              },
+              "rubricUnstated": {
+                "median": 100,
+                "min": 100,
+                "max": 100,
+                "n": 3
+              },
               "renders": {
                 "yes": 3,
                 "of": 3
@@ -9649,8 +12676,18 @@
               "max": 0,
               "n": 18
             },
-            "rubricStated": null,
-            "rubricUnstated": null,
+            "rubricStated": {
+              "median": 100,
+              "min": 66.6667,
+              "max": 100,
+              "n": 18
+            },
+            "rubricUnstated": {
+              "median": 100,
+              "min": 50,
+              "max": 100,
+              "n": 18
+            },
             "renders": {
               "yes": 18,
               "of": 18
@@ -9879,8 +12916,18 @@
                 "max": 0,
                 "n": 3
               },
-              "rubricStated": null,
-              "rubricUnstated": null,
+              "rubricStated": {
+                "median": 100,
+                "min": 100,
+                "max": 100,
+                "n": 3
+              },
+              "rubricUnstated": {
+                "median": 50,
+                "min": 50,
+                "max": 100,
+                "n": 3
+              },
               "renders": {
                 "yes": 3,
                 "of": 3
@@ -10108,8 +13155,18 @@
                 "max": 0,
                 "n": 3
               },
-              "rubricStated": null,
-              "rubricUnstated": null,
+              "rubricStated": {
+                "median": 100,
+                "min": 100,
+                "max": 100,
+                "n": 3
+              },
+              "rubricUnstated": {
+                "median": 100,
+                "min": 100,
+                "max": 100,
+                "n": 3
+              },
               "renders": {
                 "yes": 3,
                 "of": 3
@@ -10337,8 +13394,18 @@
                 "max": 0,
                 "n": 3
               },
-              "rubricStated": null,
-              "rubricUnstated": null,
+              "rubricStated": {
+                "median": 66.6667,
+                "min": 66.6667,
+                "max": 66.6667,
+                "n": 3
+              },
+              "rubricUnstated": {
+                "median": 100,
+                "min": 100,
+                "max": 100,
+                "n": 3
+              },
               "renders": {
                 "yes": 3,
                 "of": 3
@@ -10566,8 +13633,18 @@
                 "max": 0,
                 "n": 3
               },
-              "rubricStated": null,
-              "rubricUnstated": null,
+              "rubricStated": {
+                "median": 100,
+                "min": 66.6667,
+                "max": 100,
+                "n": 3
+              },
+              "rubricUnstated": {
+                "median": 100,
+                "min": 50,
+                "max": 100,
+                "n": 3
+              },
               "renders": {
                 "yes": 3,
                 "of": 3
@@ -10795,8 +13872,18 @@
                 "max": 0,
                 "n": 3
               },
-              "rubricStated": null,
-              "rubricUnstated": null,
+              "rubricStated": {
+                "median": 100,
+                "min": 100,
+                "max": 100,
+                "n": 3
+              },
+              "rubricUnstated": {
+                "median": 100,
+                "min": 100,
+                "max": 100,
+                "n": 3
+              },
               "renders": {
                 "yes": 3,
                 "of": 3
@@ -11024,8 +14111,18 @@
                 "max": 0,
                 "n": 3
               },
-              "rubricStated": null,
-              "rubricUnstated": null,
+              "rubricStated": {
+                "median": 100,
+                "min": 100,
+                "max": 100,
+                "n": 3
+              },
+              "rubricUnstated": {
+                "median": 100,
+                "min": 100,
+                "max": 100,
+                "n": 3
+              },
               "renders": {
                 "yes": 3,
                 "of": 3

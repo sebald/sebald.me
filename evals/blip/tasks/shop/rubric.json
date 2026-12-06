@@ -33,7 +33,7 @@
       "text": "An item that costs more than the player's gold can't be bought: it can't be chosen, or choosing it says why and calls no `buy`.",
       "unstated": false,
       "from": "diff",
-      "note": "`buy` in state.ts already refuses and returns `{ ok: false, reason: 'gold' }`. A shop that calls it and shows nothing when it is refused fails this."
+      "note": "`buy` in state.ts already refuses and returns `{ ok: false, reason: 'gold' }`. A shop that calls it and shows nothing when it is refused fails this. Blip UI's `PickerItem` with a `refusal` never calls its `onSelect` when picked: it bumps and shows the refusal in place of its note, so an item given a `refusal` while it costs too much passes, whatever its `onSelect` does."
     },
     {
       "id": "exact-gold",

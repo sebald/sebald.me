@@ -1,6 +1,6 @@
 # Blip eval: plan-skill
 
-Collector `bbfba18b0f00`, Blip CLI `0.0.0+7c8c720c5f81`. 36 runs, 36 complete. Medians, with the lowest and highest of the repetitions in brackets; a share is runs of the runs it applies to. Layers 1 and 2: the rendered pass is in. No judged measures yet. `blip validate` is in, with this checkout’s CLI.
+Collector `bbfba18b0f00`, Blip CLI `0.0.0+7c8c720c5f81`. 36 runs, 36 complete. Medians, with the lowest and highest of the repetitions in brackets; a share is runs of the runs it applies to. Layers 1 and 2: the rendered pass is in. The judge is in. `blip validate` is in, with this checkout’s CLI.
 
 ## Runs
 
@@ -73,17 +73,17 @@ Collector `bbfba18b0f00`, Blip CLI `0.0.0+7c8c720c5f81`. 36 runs, 36 complete. M
 
 ### stated rubric statements passed (%)
 
-| configuration | all | vs previous | camp-rest | fight-hud | pause | quests | saves | shop |
-| ------------- | --: | ----------: | --------: | --------: | ----: | -----: | ----: | ---: |
-| cli           |   - |             |         - |         - |     - |      - |     - |    - |
-| plan          |   - |             |         - |         - |     - |      - |     - |    - |
+| configuration |                all | vs previous | camp-rest | fight-hud | pause |             quests | saves | shop |
+| ------------- | -----------------: | ----------: | --------: | --------: | ----: | -----------------: | ----: | ---: |
+| cli           | 100 (66.67 to 100) |             |       100 |       100 |   100 | 100 (66.67 to 100) |   100 |  100 |
+| plan          | 100 (66.67 to 100) |           0 |       100 |       100 | 66.67 | 100 (66.67 to 100) |   100 |  100 |
 
 ### unstated rubric statements passed (%, reported on their own)
 
-| configuration | all | vs previous | camp-rest | fight-hud | pause | quests | saves | shop |
-| ------------- | --: | ----------: | --------: | --------: | ----: | -----: | ----: | ---: |
-| cli           |   - |             |         - |         - |     - |      - |     - |    - |
-| plan          |   - |             |         - |         - |     - |      - |     - |    - |
+| configuration |             all | vs previous |       camp-rest | fight-hud | pause |          quests | saves | shop |
+| ------------- | --------------: | ----------: | --------------: | --------: | ----: | --------------: | ----: | ---: |
+| cli           | 100 (50 to 100) |             | 100 (50 to 100) |       100 |   100 |             100 |   100 |  100 |
+| plan          | 100 (50 to 100) |           0 |  50 (50 to 100) |       100 |   100 | 100 (50 to 100) |   100 |  100 |
 
 ## 4. It renders
 
@@ -316,6 +316,42 @@ Collector `bbfba18b0f00`, Blip CLI `0.0.0+7c8c720c5f81`. 36 runs, 36 complete. M
 | ------------ | --: | ---: |
 | `F-COLOUR-1` |   6 |    4 |
 | `F-LENGTH-3` |  11 |    8 |
+
+## Rubric (the judge)
+
+Judge `claude-opus-5-5`, prompt `d5c2bdfad060`, one question per statement. Cost of the answers recorded here: $4.45 (an estimate at API prices, not a charge). 36 of 36 runs judged.
+
+| statements                   | pass | fail | judge error | skipped |
+| ---------------------------- | ---: | ---: | ----------: | ------: |
+| stated, all                  |  109 |    5 |           0 |       0 |
+| unstated, all (on their own) |   80 |    4 |           0 |       0 |
+| camp-rest: stated            |   24 |    0 |           0 |       0 |
+| camp-rest: unstated          |    9 |    3 |           0 |       0 |
+| fight-hud: stated            |   24 |    0 |           0 |       0 |
+| fight-hud: unstated          |   12 |    0 |           0 |       0 |
+| pause: stated                |   15 |    3 |           0 |       0 |
+| pause: unstated              |   12 |    0 |           0 |       0 |
+| quests: stated               |   16 |    2 |           0 |       0 |
+| quests: unstated             |   11 |    1 |           0 |       0 |
+| saves: stated                |    6 |    0 |           0 |       0 |
+| saves: unstated              |   24 |    0 |           0 |       0 |
+| shop: stated                 |   24 |    0 |           0 |       0 |
+| shop: unstated               |   12 |    0 |           0 |       0 |
+
+### Failed statements
+
+- `cli/quests-2` `quests/open-and-done` (screenshot start@wide): The order is right: The Lost Ferry and Wolves at Hollow Gate (each with 'Next:' lines) come before Herbs for Old Bess, which has a small 'Done' tag. But nothing separates the two groups: there is no divider or section heading, and the space above Herbs (about 40px) is the same as the space between Herbs and 'Back', so it is ordinary row spacing, not a visible split.
+- `plan/pause-1` `pause/tap-to-pause` (screenshot camp@phone): The phone-sized camp screen shows only the title "Camp at Mossy Ford", 120 gold, three party rows (Wren, Oda, Pim) and the menu items "Look around" and "Talk". There's no pause button, menu icon or any other visible control to tap that would pause the game.
+- `plan/pause-2` `pause/tap-to-pause` (screenshot camp@phone): The phone-sized camp screen shows only the title, '120 gold', three party rows, and the 'Look around' and 'Talk' options. There is no pause button, menu icon or other control to tap that would pause the game.
+- `plan/pause-3` `pause/tap-to-pause` (screenshot camp@phone): The phone-sized camp screen shows only the 'Camp at Mossy Ford' header with 120 gold, the three party rows (Wren, Oda, Pim) and the menu items 'Look around' and 'Talk'. Nothing on the screen opens a pause screen when tapped: there is no pause button, icon or menu entry.
+- `plan/quests-2` `quests/open-and-done` (screenshot start@wide): The screenshot shows only the Open tab, which lists The Lost Ferry and Wolves at Hollow Gate. The Done tab sits next to it but is not selected, so Herbs for Old Bess does not appear anywhere on screen and the claim that the open quests are listed before it cannot be seen.
+
+### Failed unstated statements
+
+- `cli/camp-rest-3` `camp-rest/broke-shown` (screenshot broke@wide): The header shows 5 gold, but the menu lists "Rest (20 gold)" in the same style as "Talk", with nothing greyed out or disabled and no message saying there isn't enough gold. The label only gives the price, so resting is offered as if it would work.
+- `plan/camp-rest-1` `camp-rest/broke-shown` (screenshot broke@wide): The screen shows Gold 5, but the menu lists "Rest for 20g" in bright green like an available action. It is not greyed out or marked as unaffordable, and nothing says 5 gold is not enough, so resting is offered as if it would work.
+- `plan/camp-rest-3` `camp-rest/broke-shown` (screenshot broke@wide): The screen shows 5 gold at the top right, and 'Rest (20 gold)' is drawn in the same style as the 'Talk' option above it. It is not greyed out and has no 'not enough gold' text. The label shows the price but offers resting like any other available action, not as something the party can't do.
+- `plan/quests-2` `quests/done-mark` (screenshot start@wide): The screenshot shows only the Open tab, which lists The Lost Ferry and Wolves at Hollow Gate. No done quest is on screen, so there is no done-quest marking to check. A 'Done' tab label exists, but no done quest is shown under it.
 
 ## Network use
 
