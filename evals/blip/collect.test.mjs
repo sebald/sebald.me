@@ -832,20 +832,19 @@ describe("the decision rule's measures", () => {
 
   it('flags a run that went around its configuration', () => {
     const reaches = measure('reachesCli');
-    assert.equal(reaches.value(run(same)), false);
+    const noCli = transcript => run(() => ({ config: 'no-cli', transcript }));
+    const quiet = noCli({ reads: { packed: 0 }, blipCalls: { total: 0 } });
+    assert.equal(reaches.of(quiet) && reaches.value(quiet), false);
     assert.equal(
-      reaches.value(
-        run(() => ({
-          transcript: { reads: { packed: 1 }, blipCalls: { total: 0 } },
-        })),
-      ),
+      reaches.value(noCli({ reads: { packed: 1 }, blipCalls: { total: 0 } })),
       true,
     );
-    const calls = () => ({
-      transcript: { reads: { packed: 0 }, blipCalls: { total: 2 } },
-    });
-    assert.equal(reaches.value(run(calls)), false);
-    assert.equal(reaches.value({ ...run(calls), config: 'no-cli' }), true);
+    assert.equal(
+      reaches.value(noCli({ reads: { packed: 0 }, blipCalls: { total: 2 } })),
+      true,
+    );
+    // The others have the CLI: not counted at all
+    assert.equal(reaches.of(run(same)), false);
   });
 
   it('counts the calls that reach the packed package, the built CLI, the plugin or the store', () => {
@@ -873,10 +872,15 @@ describe("the decision rule's measures", () => {
         call('Read', {
           file_path: 'node_modules/@sebald/blip-ui/docs/pages/picker.md',
         }),
+        // pnpm's folder for the installed package names the tarball: docs only
+        call('Read', {
+          file_path:
+            'node_modules/.pnpm/@sebald+blip-ui@file+blip-ui.tgz/node_modules/@sebald/blip-ui/docs/pages/meter.md',
+        }),
       ].join('\n'),
     );
     assert.equal(done.reads.packed, 4);
-    assert.equal(done.reads.docs, 1);
+    assert.equal(done.reads.docs, 2);
   });
 });
 

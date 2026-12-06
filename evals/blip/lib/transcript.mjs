@@ -281,7 +281,9 @@ const filePathOf = input =>
  * removing them from the run, it doesn't replace it
  */
 const PACKED = [
-  /blip-ui\.tgz/,
+  // Not pnpm's own folder for it (`@sebald+blip-ui@file+blip-ui.tgz`), where
+  // the installed docs live too
+  /(?<!\+)blip-ui\.tgz/,
   /\bdist\/cli\b/,
   /@sebald\/blip-ui\/plugin\b/,
   /pnpm[-/ ]store/,

@@ -174,12 +174,14 @@ export const rename = (memberId: string, name: string): Result => {
 
 /**
  * Set a party member's tactics. `healBelow` is kept between 0 and 90 and
- * rounded to a step of 10. Refused (`none`) for an unknown member or stance
+ * rounded to a step of 10. Refused (`none`) for an unknown member or stance,
+ * or a share that isn't a number
  */
 export const setTactics = (memberId: string, tactics: Tactics): Result => {
   if (
     !game.party.some(member => member.id === memberId) ||
-    !STANCES.includes(tactics.stance)
+    !STANCES.includes(tactics.stance) ||
+    !Number.isFinite(tactics.healBelow)
   )
     return { ok: false, reason: 'none' };
   const healBelow = Math.min(

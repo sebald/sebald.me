@@ -216,6 +216,15 @@ export const writeSummary = ({ results, comparison, writeups = [] }) => {
         ]),
       ),
     );
+    // The rule reruns these before it is read
+    const around = done.filter(run => {
+      const m = MEASURES.find(x => x.id === 'reachesCli');
+      return m.of(run) && m.value(run);
+    });
+    if (around.length)
+      out.push(
+        `Went around \`${BASELINE}\` (\`reachesCli\`): ${around.map(run => `\`${run.task} #${run.rep}\``).join(', ')}.`,
+      );
   }
 
   let heading = null;

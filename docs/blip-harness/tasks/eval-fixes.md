@@ -34,13 +34,14 @@ better in the ways it can't check. So a win now needs both (decided with the own
 - `run.mjs`: `blip-ui.tgz` is removed from the run after its install, in every configuration.
   A `pnpm install` by the agent then fails (the installed packages stay); the same for all.
 - `lib/transcript.mjs`: `reads.packed`, the calls that touch the packed package, `dist/cli`,
-  the plugin or pnpm's store. `aggregate.mjs`: `reachesCli`, a run that went around its
-  configuration (that, or `blip` from `no-cli`).
+  the plugin or pnpm's store (not pnpm's own folder for the package). `aggregate.mjs`:
+  `reachesCli`, a `no-cli` run that went around its configuration (that, or a `blip` call),
+  listed by name in `summary.md`.
 - `aggregate.mjs`: `usesKit` (the changed lines have a Blip component and no raw control),
   `doneRight` (builds, every statement passed, `usesKit`, no new screen) and `clean`
   (`doneRight` and no `validate` finding, warnings included).
 - `lib/compare.mjs` and `summary.md`'s "Against no-cli": each configuration against `no-cli`
-  on `clean` and `doneRight`, every task together: the difference of the shares, a 97.5%
+  on `clean`, `doneRight` and `builds`, every task together: the difference of the shares, a 97.5%
   interval from a seeded bootstrap over tasks and then runs (two configurations against one
   baseline: 5% together), and the tasks it is better, the same or worse on.
 - `lib/judge.mjs`: a `blip` command named in the diff is blinded.

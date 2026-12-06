@@ -256,7 +256,9 @@ into the repo), `BLIP_EVAL_CLAUDE` names another executable for `claude`
   In every configuration `blip-ui.tgz` is removed after the install: it holds
   the CLI and the plugin, and a `pnpm install` from it would put `dist/cli` back.
   A `pnpm install` by the agent then fails (what is installed stays), the same in
-  every configuration. A run that reaches for any of it anyway is `reachesCli`.
+  every configuration. A `no-cli` run that reaches for any of it anyway (or calls
+  `blip`) is `reachesCli`, listed by name under "Against no-cli"; a path heuristic, so it
+  backs up the removal rather than replacing it.
   Nothing in the folder resolves into this repo (checked before the agent
   starts, symlinks and the lockfile's paths).
 
@@ -489,14 +491,17 @@ with `--judge`. Options: `--judge-model` (default `claude-opus-5-5`, Q14), `--ju
   left out of it rather than counted either way). Next to them, without the judge,
   `screensChanged`: the runs that changed `src/screens/index.ts`, i.e. added a screen, which a
   task that says "change that screen; don't add a new one" counts against the run.
-- **Clean runs** (group 0, what the decision rule reads): `usesKit` (the changed lines have a
-  Blip component and no raw control), `doneRight` (builds, every statement passed, `usesKit`,
+- **Clean runs** (group 0, what the decision rule reads): `usesKit` (the changed lines have
+  any Blip component and no raw control: it doesn't check the component is the one the task
+  needs, which the rubric's statements and `validate` do), `doneRight` (builds, every statement passed, `usesKit`,
   no new screen) and `clean` (`doneRight` and no `validate` finding, warnings included).
   `doneRight` is there because `cli` and `plan` can run the checker the collector scores with:
   a win must also hold on what they can't check. `summary.md`'s "Against no-cli" compares each
   configuration with `no-cli` on both, every task together (`lib/compare.mjs`): the difference
-  of the shares, a 97.5% interval from a seeded bootstrap over tasks and then runs, and the
-  tasks it is better, the same or worse on. `summary.md` has a "Rubric (the
+  of the shares, a 97.5% interval from a seeded bootstrap over tasks and then runs (with five
+  tasks a percentile interval runs narrow, so the rule also asks for a large difference and
+  for most tasks to agree), and the tasks it is better, the same or worse on; `builds` too,
+  which part 2 of the rule reads. `summary.md` has a "Rubric (the
   judge)" section: counts by task, judge errors, and **every failed statement with the judge's
   evidence**, the unstated ones apart, for reading
 

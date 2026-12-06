@@ -93,6 +93,7 @@ export const MEASURES = [
   {
     id: 'builds',
     group: '1. It builds',
+    decision: true,
     label: 'tsc and build clean',
     share: true,
     of: run => run.tree.tsc.ran && run.tree.build.ran,
@@ -267,12 +268,14 @@ export const MEASURES = [
     id: 'reachesCli',
     group: '6. It looks things up',
     label:
-      'went around its configuration: the packed package, `dist/cli`, the plugin or the pnpm store, or `blip` without the CLI',
+      '`no-cli` went around its configuration: the packed package, `dist/cli`, the plugin, the pnpm store or a `blip` call',
     share: true,
-    of: run => typeof run.transcript.reads?.packed === 'number',
+    // Only `no-cli`: the others have `dist/cli` and the plugin installed
+    of: run =>
+      run.config === 'no-cli' &&
+      typeof run.transcript.reads?.packed === 'number',
     value: run =>
-      run.transcript.reads.packed > 0 ||
-      (run.config === 'no-cli' && run.transcript.blipCalls.total > 0),
+      run.transcript.reads.packed > 0 || run.transcript.blipCalls.total > 0,
   },
   {
     id: 'readsDist',
