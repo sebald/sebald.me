@@ -3,6 +3,8 @@
 
 import { homedir } from 'node:os';
 
+import { escapeRe, globRe } from './regex.mjs';
+
 const DIST = '@sebald/blip-ui/dist';
 const DOCS = '@sebald/blip-ui/docs';
 
@@ -289,18 +291,101 @@ const PACKED = [
   /pnpm[-/ ]store/,
 ];
 
-/** Which of Blip's shipped folders a tool call looks into */
-const touches = (name, input) => {
+/**
+ * What lies outside the run's own folder and holds another run's work, the
+ * CLI or its plugin: the eval's cache (every run of every label, the tarball,
+ * the base install), Claude Code's kept sessions, a sibling run by a relative
+ * path, the repo on GitHub. The run's own folder and its own session are
+ * taken out of a call first (`ownPaths`); this repo's path is checked apart.
+ * A heuristic like `PACKED`: it finds a run to run again, it doesn't wall
+ * one in
+ */
+const OUTSIDE = [
+  /\.cache\/blip-eval\b/,
+  /\.claude\/projects\b/,
+  /(?:^|[\s'"=:(])(?:\.\.\/){2,}(?:\.base|tarball|(?:no-cli|cli|plan|hook|reviewer|full)\/)/,
+  // A sibling of the same configuration: `../pause-2`
+  /(?:^|[\s'"=:(])\.\.\/[a-z][\w-]*-\d+(?:$|[/\s'"])/,
+  /github\.com[/:]sebald\/sebald\.me\b/,
+];
+
+/**
+ * A `blip` that never ran: no such command, file or script (a `no-cli` run
+ * trying it). One such line marks every `blip` of the command as not run
+ */
+const NOT_FOUND =
+  /Command "blip" not found|blip: (?:command )?not found|command not found: blip|\/blip: No such file or directory|Missing script:? "?blip|could not determine executable to run|npm error 404[^\n]*blip/;
+
+/** Where a path ends: the run's `pause-1` is not `pause-10` */
+const BOUNDARY = `(?=$|[/\\s'"\`;|&)])`;
+
+/**
+ * Takes the run's own folder and its own session folder out of a call's
+ * text, so a run that names its own files is not reaching out. `repo` is
+ * this checkout, written in full or from `~`
+ */
+const ownPaths = ({ dirs, repos: checkouts, home, sessionId }) => {
+  // Claude Code keeps a session in a folder named for the run's path
+  const sessions = dirs.map(d => d.replace(/[^A-Za-z0-9]/g, '-'));
+  const fromHome = path =>
+    path.startsWith(`${home}/`)
+      ? [
+          path,
+          ...['~', '$HOME', '${HOME}'].map(h => h + path.slice(home.length)),
+        ]
+      : [path];
+  const own = [
+    ...sessions.map(session => `.claude/projects/${session}`),
+    ...dirs.flatMap(fromHome),
+    // Its own folder from its parent: `../quests-3`
+    ...dirs.map(d => `../${d.split('/').at(-1)}`),
+  ];
+  const repos = checkouts
+    .flatMap(fromHome)
+    .map(path => new RegExp(escapeRe(path) + BOUNDARY));
+  const ownPath = own.length
+    ? new RegExp(`(?:${own.map(escapeRe).join('|')})${BOUNDARY}`, 'g')
+    : null;
+  // An agent opens its own saved output by a glob (`projects/*shop-1/0a06*/`).
+  // A glob on the folder matches other runs too (`*` matches all), so it is
+  // its own only when the next part names its own session, by at least its
+  // first 4 characters
+  const ownGlob = text =>
+    text.replace(
+      /\.claude\/projects\/([^/\s'"]*[*?][^/\s'"]*)\/([^/\s'"]*)/g,
+      (all, glob, part) => {
+        const literal = part.split(/[*?]/)[0];
+        const mine =
+          sessionId &&
+          sessions.some(session => globRe(glob).test(session)) &&
+          globRe(part).test(sessionId) &&
+          literal.length >= 4;
+        return mine ? '.' : all;
+      },
+    );
+  return {
+    strip: where => {
+      const text = ownPath ? where.replace(ownPath, '.') : where;
+      return sessions.length ? ownGlob(text) : text;
+    },
+    inRepo: where => repos.some(re => re.test(where)),
+  };
+};
+
+/** Which of Blip's shipped folders a tool call looks into, and whether it leaves the run */
+const touches = (name, input, paths) => {
   const where =
     name === 'Bash'
       ? String(input?.command ?? '')
       : [input?.file_path, input?.path, input?.pattern]
           .filter(Boolean)
           .join(' ');
+  const mine = paths.strip(where);
   return {
     dist: where.includes(DIST),
     docs: where.includes(DOCS),
     packed: PACKED.some(re => re.test(where)),
+    outside: paths.inRepo(where) || OUTSIDE.some(re => re.test(mine)),
   };
 };
 
@@ -355,8 +440,25 @@ export const parseTranscript = source => {
   return { events, bad };
 };
 
-export const analyseTranscript = source => {
+/**
+ * A run's transcript as its measures. For `reads.outside`: `dir` is the
+ * run's folder, `repo` this checkout or several (a worktree and the main
+ * one), `home` for paths written from `~`. Without `dir` that count is null
+ */
+export const analyseTranscript = (
+  source,
+  { dir, repo, home = homedir() } = {},
+) => {
   const { events, bad } = parseTranscript(source);
+  const sessionId = events.find(event => event.session_id)?.session_id;
+  const cwd = events.find(event => typeof event.cwd === 'string')?.cwd;
+  const paths = ownPaths({
+    // The folder now and the one it ran in (`cwd`), if the label was renamed since
+    dirs: dir ? [...new Set([dir, cwd].filter(Boolean))] : [],
+    repos: [repo ?? []].flat(),
+    home,
+    sessionId,
+  });
 
   const calls = [];
   const seenCalls = new Set();
@@ -403,7 +505,8 @@ export const analyseTranscript = source => {
 
   const tools = {};
   const blip = {};
-  const reads = { dist: 0, docs: 0, packed: 0 };
+  const reads = { dist: 0, docs: 0, packed: 0, outside: dir ? 0 : null };
+  let blipRan = 0;
   const network = [];
   let tsErrors = 0;
   let firstLookup = -1;
@@ -413,14 +516,18 @@ export const analyseTranscript = source => {
 
   calls.forEach((call, index) => {
     tools[call.name] = (tools[call.name] ?? 0) + 1;
-    const where = touches(call.name, call.input);
+    const where = touches(call.name, call.input, paths);
     if (where.dist) reads.dist++;
     if (where.docs) reads.docs++;
     if (where.packed) reads.packed++;
+    if (where.outside && dir) reads.outside++;
     let lookup = where.dist || where.docs;
     if (call.name === 'Bash') {
       const command = String(call.input.command ?? '');
-      for (const sub of blipCalls(command)) {
+      const subs = blipCalls(command);
+      if (subs.length && !NOT_FOUND.test(results.get(call.id)?.text ?? ''))
+        blipRan += subs.length;
+      for (const sub of subs) {
         blip[sub] = (blip[sub] ?? 0) + 1;
         if (LOOKUPS.has(sub)) lookup = true;
         if (PLAN_LOOKUPS.has(sub) && firstPlanLookup < 0)
@@ -499,6 +606,8 @@ export const analyseTranscript = source => {
     toolCalls: { total: calls.length, byTool: sortedCounts(tools) },
     blipCalls: {
       total: Object.values(blip).reduce((a, b) => a + b, 0),
+      // The calls that found a `blip` to run (not "command not found")
+      ran: blipRan,
       byCommand: sortedCounts(blip),
     },
     reads,

@@ -1,6 +1,7 @@
 {
   "task": "fight-hud",
   "scope": "all",
+  "addsScreen": true,
   "urls": [
     { "id": "fight", "url": "?screen=fight&state=fight" },
     { "id": "fallen", "url": "?screen=fight&state=fallen" }

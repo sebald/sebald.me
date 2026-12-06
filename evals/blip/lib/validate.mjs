@@ -7,7 +7,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { collectorEnv, rootCommit } from './tree.mjs';
+import { changedLines, collectorEnv, rootCommit } from './tree.mjs';
 
 /** The CLI `pnpm --filter @sebald/blip-ui run prepack` builds */
 export const VALIDATOR = resolve(
@@ -35,8 +35,28 @@ const sourcesUnder = (dir, out = []) => {
 
 const count = (findings, test) => findings.filter(test).length;
 
+/**
+ * A finding is the agent's when one of its own lines (`line` to `endLine`)
+ * was changed. `--changed-since` keeps a finding whose element holds a
+ * changed line, so a `Meter` added inside a template `div` brings the div's
+ * colours along: those are the template's, not the run's
+ */
+export const ownFindings = (findings, changed) =>
+  findings.filter(finding => {
+    const lines = changed.get(finding.file);
+    if (lines === 'all') return true;
+    if (!lines) return false;
+    for (
+      let line = finding.line;
+      line <= (finding.endLine ?? finding.line);
+      line++
+    )
+      if (lines.has(line)) return true;
+    return false;
+  });
+
 /** `validate --json`'s output as the run's measure 2 */
-export const summariseFindings = ({ findings, parseFailed }) => {
+export const summariseFindings = ({ findings, parseFailed, inherited = 0 }) => {
   const byRule = {};
   for (const finding of findings)
     byRule[finding.rule] = (byRule[finding.rule] ?? 0) + 1;
@@ -59,15 +79,17 @@ export const summariseFindings = ({ findings, parseFailed }) => {
       ]),
     ),
     parseFailed: parseFailed.length,
+    // Findings `--changed-since` reported on template lines the run left alone
+    inherited,
   };
 };
 
 /**
  * Validates a run's `src/`, whatever the task's scope: only findings on
- * elements with a line changed since the run's first commit (committed or
- * not; a file the agent added is all changed), so the template's own faults
- * never count (spec 3.5). `ran: false` with the reason when there is no CLI
- * or it fails
+ * lines changed since the run's first commit (committed or not, whitespace
+ * aside; a file the agent added is all changed), so the template's own
+ * faults never count (spec 3.5, `ownFindings`). `ran: false` with the reason
+ * when there is no CLI or it fails
  */
 export const validateRun = (cwd, validator = VALIDATOR) => {
   if (!validator || !existsSync(validator))
@@ -92,7 +114,17 @@ export const validateRun = (cwd, validator = VALIDATOR) => {
   if (result.status !== 0 && result.status !== 1)
     return {
       ran: false,
+      // It ran on the run's files and failed: not clean, not left out
+      failed: true,
       reason: `exit ${result.status}: ${(result.stderr || result.stdout).trim().split('\n')[0]}`,
     };
-  return summariseFindings(JSON.parse(result.stdout));
+  const { findings, parseFailed } = JSON.parse(result.stdout);
+  const own = findings.length
+    ? ownFindings(findings, changedLines(cwd, { ignoreSpace: true }))
+    : findings;
+  return summariseFindings({
+    findings: own,
+    parseFailed,
+    inherited: findings.length - own.length,
+  });
 };

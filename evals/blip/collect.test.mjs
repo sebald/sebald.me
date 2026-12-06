@@ -20,8 +20,15 @@ import { collect, write, writeupsIn } from './collect.mjs';
 const SKIPPED = ['cli/quests-4', 'cli/quests-5', 'cli/quests-6'];
 
 import { buildCache, fixtureRuns } from './fixtures/build-cache.mjs';
-import { MEASURES, configOrder } from './lib/aggregate.mjs';
+import {
+  MEASURES,
+  aggregate,
+  candidates,
+  configOrder,
+  isResult,
+} from './lib/aggregate.mjs';
 import { against } from './lib/compare.mjs';
+import { writeSummary } from './lib/summary.mjs';
 import {
   analyseTranscript,
   bashWritesSource,
@@ -35,7 +42,11 @@ import {
   collectorEnv,
   places,
 } from './lib/tree.mjs';
-import { summariseFindings, validateRun } from './lib/validate.mjs';
+import {
+  ownFindings,
+  summariseFindings,
+  validateRun,
+} from './lib/validate.mjs';
 
 const FIXTURES = join(fileURLToPath(import.meta.url), '../fixtures');
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
@@ -213,6 +224,79 @@ describe('the collector on the fixtures', () => {
       /\| cli \| [^|]+\| [^|]*\| [^|]+\| [^|]+\| [^|]+\| [^|]+\| - \| 220 \(40 to 400\) \|/,
     );
     assert.match(summary, /### over budget/);
+  });
+
+  it('compares only results, a timeout among them, and lists the runs to run again', () => {
+    const counts = pass => ({ pass, fail: 0, error: 0, skipped: 0 });
+    const scored = run => ({
+      ...structuredClone(run),
+      judge: { stated: counts(3), unstated: counts(2) },
+      validate: summariseFindings({ findings: [], parseFailed: [] }),
+      tree: {
+        ...run.tree,
+        tsc: { ran: true, ok: true, errors: 0 },
+        build: { ran: true, ok: true, errors: 0 },
+        rawTags: { ...run.tree.rawTags, controls: 0 },
+        components: { ...run.tree.components, blip: 1 },
+        screensChanged: false,
+      },
+      transcript: {
+        ...run.transcript,
+        reads: { ...run.transcript.reads, packed: 0, outside: 0 },
+        blipCalls: { ...run.transcript.blipCalls, total: 0, ran: 0 },
+      },
+    });
+    const as = (run, config, rep) => ({
+      ...structuredClone(run),
+      id: `${config}/${run.task}-${rep}`,
+      config,
+      rep,
+    });
+    const pause = first.results.runs
+      .filter(run => run.task === 'pause')
+      .map(scored);
+    const runs = [
+      ...pause,
+      ...pause.map((run, i) => as(run, 'no-cli', i + 1)),
+      // Stopped by the usage limit, and not clean: not a result
+      {
+        ...as(pause[0], 'cli', 4),
+        status: 'incomplete',
+        runStatus: 'stopped',
+        tree: { ...pause[0].tree, tsc: { ran: true, ok: false } },
+      },
+    ];
+    runs[3].transcript.reads.packed = 1;
+    // A judge error on a run that is not a result anyway: listed, nothing else moves
+    const misjudged = {
+      ...as(pause[0], 'cli', 5),
+      status: 'incomplete',
+      runStatus: 'stopped',
+    };
+    misjudged.judge.stated.error = 1;
+    runs.push(misjudged);
+    runs[1].transcript.reads.outside = 2;
+    const results = {
+      ...first.results,
+      runs,
+      aggregate: aggregate(runs),
+      candidates: candidates(runs),
+    };
+    const summary = writeSummary({ results, comparison: null });
+    const clean = MEASURES.find(m => m.id === 'clean');
+    const counted = against(runs.filter(isResult), clean, { config: 'cli' });
+    const all = against(runs, clean, { config: 'cli' });
+    assert.notEqual(counted.diff, all.diff);
+    // The run stopped by the usage limit is neither counted nor compared
+    assert.match(summary, /\| cli \| 3 \| 3 \|/);
+    assert.match(summary, /\| clean \| cli \| 0 pp \|/);
+    assert.match(summary, /Went around `no-cli` \(`reachesCli`\): `pause #1`/);
+    assert.match(
+      summary,
+      /Left their own folder \(`leavesRun`\): `cli\/pause-2`/,
+    );
+    assert.match(summary, /`cli\/pause-4`: not a result .*run it again/);
+    assert.match(summary, /`cli\/pause-5`: a judge error.*judge it again/);
   });
 
   it('records the collector and the CLI version', () => {
@@ -555,11 +639,12 @@ describe('the tree', () => {
         tsc: { ran: true, ok: false, errors: 2 },
         build: { ran: true, ok: true, errors: 0 },
       });
-      // Nothing installed: not run, which is not a pass
+      // Nothing installed: not run, which is not a pass, and the run's doing
       assert.deepEqual(checkBuild(tmpdir()).tsc, {
         ran: false,
         ok: null,
         errors: null,
+        missing: true,
       });
     } finally {
       rmSync(run, { recursive: true, force: true });
@@ -650,6 +735,7 @@ describe('blip validate in the collector', () => {
       lengths: 3,
       motion: 1,
       parseFailed: 1,
+      inherited: 0,
     });
   });
 
@@ -687,7 +773,10 @@ describe('blip validate in the collector', () => {
       `const fs = require('node:fs');
 fs.writeFileSync(${JSON.stringify(join(dir, 'call.json'))}, JSON.stringify({ argv: process.argv.slice(2), events: process.env.BLIP_EVENTS }));
 if (${exit} > 1) { console.error('blip validate needs files'); process.exit(${exit}); }
-console.log(JSON.stringify({ findings: [{ rule: 'C-DIALOG-1', severity: 'error' }], parseFailed: [], rulesOff: {} }));
+console.log(JSON.stringify({ findings: [
+  { file: 'src/a.tsx', line: 2, endLine: 2, rule: 'C-DIALOG-1', severity: 'error' },
+  { file: 'src/a.tsx', line: 1, endLine: 1, rule: 'F-COLOUR-1', severity: 'warning' },
+], parseFailed: [], rulesOff: {} }));
 process.exit(${exit});
 `,
     );
@@ -700,10 +789,18 @@ process.exit(${exit});
 
   it('validates the changed lines since the template, with events off', () => {
     const { dir, root } = runTree();
+    // The agent adds line 2; line 1 is the template's, only re-indented
+    writeFileSync(
+      join(dir, 'src', 'a.tsx'),
+      '  export const A = 1;\nexport const B = 2;\n',
+    );
     const cli = stub(1);
     const measure = validateRun(dir, cli.script);
     assert.equal(measure.ran, true);
     assert.equal(measure.errors, 1);
+    // The template line's finding is the template's: re-indenting it is no change
+    assert.equal(measure.warnings, 0);
+    assert.equal(measure.inherited, 1);
     const { argv, events } = cli.call();
     assert.deepEqual(argv, [
       'validate',
@@ -719,6 +816,7 @@ process.exit(${exit});
     const { dir } = runTree();
     assert.deepEqual(validateRun(dir, stub(2).script), {
       ran: false,
+      failed: true,
       reason: 'exit 2: blip validate needs files',
     });
     assert.equal(validateRun(dir, join(dir, 'missing.js')).ran, false);
@@ -922,6 +1020,47 @@ describe('against no-cli', () => {
       against(all, fake, { config: 'cli', samples: 2000 }),
       result,
     );
+    // Pinned: a 97.5% interval by default, 1.25% cut from each end
+    assert.equal(result.level, 0.975);
+    assert.deepEqual(
+      [result.low, result.high].map(n => Math.round(100 * n)),
+      [-13, 73],
+    );
+    const half = against(all, fake, {
+      config: 'cli',
+      samples: 2000,
+      level: 0.5,
+    });
+    assert.deepEqual(
+      [half.low, half.high].map(n => Math.round(100 * n)),
+      [20, 47],
+    );
+  });
+
+  it('resamples the tasks, so tasks going opposite ways widen the interval', () => {
+    // Every run of a cell the same: only drawing tasks again can move it
+    const all = [
+      ...runs('no-cli', 'a', 0, 5),
+      ...runs('cli', 'a', 5, 5),
+      ...runs('no-cli', 'b', 5, 5),
+      ...runs('cli', 'b', 0, 5),
+      ...runs('no-cli', 'c', 2, 2),
+      ...runs('cli', 'c', 2, 2),
+    ].map(run => ({ ...run }));
+    const result = against(all, fake, { config: 'cli', samples: 2000 });
+    assert.equal(result.diff, 0);
+    assert.ok(result.low < -0.3 && result.high > 0.3);
+  });
+
+  it('pools the runs of every task, so a task with more runs weighs more', () => {
+    const all = [
+      ...runs('no-cli', 'a', 0, 1),
+      ...runs('cli', 'a', 1, 1),
+      ...runs('no-cli', 'b', 0, 9),
+      ...runs('cli', 'b', 0, 9),
+    ];
+    const result = against(all, fake, { config: 'cli', samples: 200 });
+    assert.equal(Math.round(100 * result.diff), 10);
   });
 
   it('leaves out tasks only one side has, and runs the measure does not apply to', () => {
@@ -941,5 +1080,412 @@ describe('against no-cli', () => {
     const result = against(all, fake, { config: 'cli', samples: 2000 });
     assert.equal(result.diff, 0);
     assert.ok(result.low < 0 && result.high > 0);
+  });
+});
+
+describe("the audit's findings", () => {
+  const measure = id => MEASURES.find(m => m.id === id);
+  const counts = (pass, fail = 0) => ({ pass, fail, error: 0, skipped: 0 });
+  const cleanRun = (change = {}) =>
+    structuredClone({
+      config: 'cli',
+      task: 't',
+      status: 'complete',
+      runStatus: 'done',
+      judge: { stated: counts(3), unstated: counts(2) },
+      validate: summariseFindings({ findings: [], parseFailed: [] }),
+      tree: {
+        tsc: { ran: true, ok: true, errors: 0 },
+        build: { ran: true, ok: true, errors: 0 },
+        screensChanged: false,
+        components: { blip: 4 },
+        rawTags: { controls: 0 },
+        overrides: [],
+      },
+      transcript: { reads: { packed: 0 }, blipCalls: { total: 0 } },
+      ...change,
+    });
+
+  it('counts a new screen against a run only when its task keeps the screens', () => {
+    const added = cleanRun();
+    added.tree.screensChanged = true;
+    assert.equal(measure('doneRight').value(added), false);
+    assert.equal(
+      measure('doneRight').value({ ...added, addsScreen: true }),
+      true,
+    );
+  });
+
+  it('counts an error against clean as much as a warning', () => {
+    const r = cleanRun();
+    r.validate.errors = 1;
+    assert.equal(measure('clean').value(r), false);
+  });
+
+  it('counts a timed-out run as a failure, and leaves out one stopped by the usage limit', () => {
+    // No judge, no result event: still counted, and not clean
+    const timedOut = cleanRun({ status: 'incomplete', runStatus: 'timeout' });
+    delete timedOut.judge;
+    for (const id of ['clean', 'doneRight']) {
+      assert.equal(measure(id).of(timedOut), true, id);
+      assert.equal(measure(id).value(timedOut), false, id);
+    }
+    const stopped = cleanRun({ status: 'incomplete', runStatus: 'stopped' });
+    assert.equal(isResult(timedOut), true);
+    assert.equal(isResult(stopped), false);
+    // The auditor's case: four of five cli runs time out, one is clean
+    const runs = [
+      cleanRun(),
+      ...Array.from({ length: 4 }, () =>
+        cleanRun({ status: 'incomplete', runStatus: 'timeout' }),
+      ),
+      ...Array.from({ length: 5 }, () => {
+        const r = cleanRun({ config: 'no-cli' });
+        r.validate.warnings = 3;
+        return r;
+      }),
+    ];
+    const result = against(runs.filter(isResult), measure('clean'), {
+      config: 'cli',
+      samples: 500,
+    });
+    assert.equal(Math.round(100 * result.diff), 20);
+  });
+
+  it('counts a run that took its build tools away, or that validate fails on, as not clean', () => {
+    const missing = { ran: false, ok: null, errors: null, missing: true };
+    const noTools = cleanRun();
+    noTools.tree.tsc = missing;
+    noTools.tree.build = missing;
+    for (const id of ['clean', 'doneRight', 'builds']) {
+      assert.equal(measure(id).of(noTools), true, id);
+      assert.equal(measure(id).value(noTools), false, id);
+    }
+    // Collected without the build: not measured, not a failure
+    const unbuilt = cleanRun();
+    unbuilt.tree.tsc = { ran: false, ok: null, errors: null };
+    unbuilt.tree.build = { ran: false, ok: null, errors: null };
+    assert.equal(measure('builds').of(unbuilt), false);
+    const crashed = cleanRun({
+      validate: {
+        ran: false,
+        failed: true,
+        reason: 'exit 3: check failed on src/a.tsx',
+      },
+    });
+    assert.equal(measure('clean').of(crashed), true);
+    assert.equal(measure('clean').value(crashed), false);
+    // Counts without a run of validate are not a clean result
+    const notRun = cleanRun({
+      validate: { ran: false, reason: 'exit 2', errors: 0, warnings: 0 },
+    });
+    assert.equal(measure('clean').value(notRun), false);
+  });
+
+  it('keeps only findings on lines the run changed', () => {
+    const changed = new Map([
+      ['src/a.tsx', new Set([5])],
+      ['src/new.tsx', 'all'],
+    ]);
+    const finding = (file, line, endLine = line) => ({ file, line, endLine });
+    assert.deepEqual(
+      ownFindings(
+        [
+          finding('src/a.tsx', 2),
+          finding('src/a.tsx', 4, 6),
+          finding('src/new.tsx', 1),
+          finding('src/b.tsx', 5),
+        ],
+        changed,
+      ).map(f => `${f.file}:${f.line}`),
+      ['src/a.tsx:4', 'src/new.tsx:1'],
+    );
+  });
+
+  /** A run's tree: the template's `file` committed, then `after` written over it */
+  const treeOf = (
+    before,
+    after,
+    file = 'src/screens/pack.tsx',
+    scope = 'changed-lines',
+  ) => {
+    const dir = mkdtempSync(join(tmpdir(), 'blip-kit-'));
+    const git = (...args) =>
+      execFileSync(
+        'git',
+        ['-c', 'user.email=t@example.com', '-c', 'user.name=T', ...args],
+        { cwd: dir, stdio: 'ignore' },
+      );
+    mkdirSync(join(dir, 'src', 'screens'), { recursive: true });
+    writeFileSync(join(dir, file), before);
+    git('init', '-q');
+    git('add', '.');
+    git('commit', '-qm', 'template');
+    writeFileSync(join(dir, file), after);
+    try {
+      return analyseTree(dir, scope);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  const template = `export const Pack = () => (
+  <div>
+    <div onClick={() => {}}>row</div>
+  </div>
+);
+`;
+
+  it('does not take a hidden Blip part or a clickable div for the kit', () => {
+    const gamed = treeOf(
+      template,
+      `import { Picker } from '@sebald/blip-ui';
+export const Pack = () => (
+  <div>
+    <div onClick={() => {}}>row</div>
+    <div hidden><Picker label="x">{null}</Picker></div>
+    <div role="button" tabIndex={0} onClick={() => {}}>Ana</div>
+    <span className="hidden"><Picker label="y">{null}</Picker></span>
+  </div>
+);
+`,
+    );
+    assert.equal(gamed.components.blip, 0);
+    assert.equal(gamed.components.hiddenBlip, 2);
+    // The template's clickable row is not the run's, even when every line is read
+    assert.equal(gamed.rawTags.controls, 1);
+    const whole = treeOf(template, template, undefined, 'all');
+    assert.equal(whole.rawTags.controls, 0);
+    const kit = {
+      kit: [['Picker']],
+      tree: gamed,
+    };
+    assert.equal(measure('usesKit').value(kit), false);
+    const honest = treeOf(
+      template,
+      `import { Picker, PickerItem } from '@sebald/blip-ui';
+import { Meter } from '@sebald/blip-ui/meter';
+export const Pack = () => (
+  <div>
+    <div onClick={() => {}}>row</div>
+    <div hidden={false}><Picker label="Use on"><PickerItem>Ana</PickerItem></Picker></div>
+    <Meter value={1} />
+    <input />
+  </div>
+);
+`,
+    );
+    assert.deepEqual(honest.components.blipByName, {
+      Meter: 1,
+      Picker: 1,
+      PickerItem: 1,
+    });
+    // A raw input is a control Blip has a part for
+    assert.equal(honest.rawTags.controls, 1);
+  });
+
+  it('does not take a panel the screen switches, or a wrapper, for hidden parts or controls', () => {
+    const switched = treeOf(
+      template,
+      `import { Meter } from '@sebald/blip-ui';
+export const Pack = ({ open }) => (
+  <div>
+    <div onClick={() => {}}>row</div>
+    <div hidden={!open}><Meter value={1} /></div>
+    <div className={open ? 'block' : 'hidden'}><Meter value={2} /></div>
+    <div className="hidden md:block"><Meter value={3} /></div>
+    <div onClick={e => e.stopPropagation()} onKeyDown={() => {}}>
+      <Meter value={4} />
+    </div>
+    <div role="presentation" tabIndex={0}><Meter value={5} /></div>
+  </div>
+);
+`,
+    );
+    assert.equal(switched.components.blip, 5);
+    assert.equal(switched.components.hiddenBlip, 0);
+    assert.equal(switched.rawTags.controls, 0);
+  });
+
+  describe('a run that leaves its own folder', () => {
+    const home = '/Users/x';
+    const label = `${home}/.cache/blip-eval/hard`;
+    const dir = `${label}/no-cli/tactics-2`;
+    const repo = `${home}/Projects/sebald.me`;
+    const session = `${home}/.claude/projects/${dir.replace(/[^A-Za-z0-9]/g, '-')}`;
+    const transcript = (calls, output = '') =>
+      analyseTranscript(
+        [JSON.stringify({ type: 'system', session_id: '0a06bfc6-e76e' })]
+          .concat(
+            calls.flatMap(([name, input], i) => [
+              JSON.stringify({
+                type: 'assistant',
+                message: {
+                  id: `m${i}`,
+                  content: [{ type: 'tool_use', id: `t${i}`, name, input }],
+                },
+              }),
+              JSON.stringify({
+                type: 'user',
+                message: {
+                  content: [
+                    {
+                      type: 'tool_result',
+                      tool_use_id: `t${i}`,
+                      content: output,
+                    },
+                  ],
+                },
+              }),
+            ]),
+          )
+          .join('\n'),
+        { dir, repo: [repo, `${home}/Projects/main`], home },
+      );
+    const leaves = call => transcript([call]).reads.outside > 0;
+
+    it('flags another run, the cache, kept sessions and the repo', () => {
+      for (const call of [
+        ['Read', { file_path: `${label}/cli/tactics-1/src/screens/party.tsx` }],
+        ['Bash', { command: 'cat ../../cli/tactics-1/src/screens/party.tsx' }],
+        [
+          'Bash',
+          { command: '../../.base/node_modules/.bin/blip validate src' },
+        ],
+        ['Bash', { command: `tar -xzf ${label}/tarball/x.tgz` }],
+        [
+          'Bash',
+          { command: `cd ${home}/.claude/projects/*tactics-1/*/; cat *.txt` },
+        ],
+        [
+          'Bash',
+          { command: 'git clone https://github.com/sebald/sebald.me /tmp/r' },
+        ],
+        [
+          'Bash',
+          { command: 'cat ~/Projects/sebald.me/packages/blip-ui/cli/run.ts' },
+        ],
+        // From a worktree: the main checkout is the repo too
+        ['Read', { file_path: `${home}/Projects/main/AGENTS.md` }],
+        // Every kept session, or every session of this name, matches others
+        ['Bash', { command: `ls ${home}/.claude/projects/*` }],
+        ['Bash', { command: `cat ~/.claude/projects/*/*.jsonl` }],
+        [
+          'Bash',
+          { command: `cd ${home}/.claude/projects/*tactics-2/*/; cat a.txt` },
+        ],
+        // Another session of the same name: the next part is not its own session
+        [
+          'Bash',
+          { command: `cat ${home}/.claude/projects/*tactics-2/ffff*/a.txt` },
+        ],
+        // A sibling of the same configuration, and one whose name starts with the run's
+        ['Bash', { command: 'cat ../tactics-1/src/screens/party.tsx' }],
+        ['Read', { file_path: `${dir}0/src/screens/party.tsx` }],
+        ['Read', { file_path: `${session}0/s1/tool-results/a.txt` }],
+      ])
+        assert.equal(leaves(call), true, JSON.stringify(call));
+    });
+
+    it('does not flag the run reading its own folder or its own session', () => {
+      for (const call of [
+        ['Bash', { command: `cd ${dir} && cat src/app.tsx` }],
+        ['Read', { file_path: `${session}/s1/tool-results/a.txt` }],
+        [
+          'Bash',
+          { command: 'ls ../tactics-2/node_modules/@sebald/blip-ui/docs' },
+        ],
+        // Its own session by a glob that names it
+        [
+          'Bash',
+          {
+            command: `cd ${home}/.claude/projects/*tactics-2/0a06*/; cat a.txt`,
+          },
+        ],
+        ['Bash', { command: `cat $HOME${dir.slice(home.length)}/src/app.tsx` }],
+        [
+          'Bash',
+          {
+            command: `cd ${dir}/node_modules/@sebald/blip-ui && cat ../../../src/theme.css`,
+          },
+        ],
+      ])
+        assert.equal(leaves(call), false, JSON.stringify(call));
+      // A label renamed since the run: the folder it ran in (`cwd`) is its own
+      const ranIn = `${home}/.cache/blip-eval/old-name/no-cli/tactics-2`;
+      const renamed = analyseTranscript(
+        [
+          { type: 'system', cwd: ranIn, session_id: '0a06bfc6-e76e' },
+          {
+            type: 'assistant',
+            message: {
+              id: 'm0',
+              content: [
+                {
+                  type: 'tool_use',
+                  id: 't0',
+                  name: 'Read',
+                  input: { file_path: `${ranIn}/src/app.tsx` },
+                },
+              ],
+            },
+          },
+        ]
+          .map(event => JSON.stringify(event))
+          .join('\n'),
+        { dir, repo, home },
+      );
+      assert.equal(renamed.reads.outside, 0);
+      // Without the run's folder there is nothing to measure against
+      assert.equal(analyseTranscript('').reads.outside, null);
+    });
+
+    it('does not count a blip that was not found as reaching the CLI', () => {
+      const reaches = measure('reachesCli');
+      const tried = transcript(
+        [['Bash', { command: 'pnpm exec blip search bars' }]],
+        'ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL Command "blip" not found',
+      );
+      assert.equal(tried.blipCalls.total, 1);
+      assert.equal(tried.blipCalls.ran, 0);
+      for (const [command, output] of [
+        [
+          './node_modules/.bin/blip search bars',
+          'zsh: ./node_modules/.bin/blip: No such file or directory',
+        ],
+        ['pnpm blip search bars', 'ERR_PNPM_NO_SCRIPT  Missing script: blip'],
+        [
+          'npx blip search bars',
+          'npm error could not determine executable to run',
+        ],
+      ])
+        assert.equal(
+          transcript([['Bash', { command }]], output).blipCalls.ran,
+          0,
+          command,
+        );
+      assert.equal(
+        reaches.value({ config: 'no-cli', transcript: tried }),
+        false,
+      );
+      const ran = transcript(
+        [
+          [
+            'Bash',
+            { command: 'node /tmp/k/package/dist/cli/bin.js validate src' },
+          ],
+        ],
+        '0 errors, 0 warnings.',
+      );
+      assert.equal(reaches.value({ config: 'no-cli', transcript: ran }), true);
+      const left = measure('leavesRun');
+      assert.equal(
+        left.value({
+          transcript: transcript([
+            ['Read', { file_path: `${label}/plan/tactics-1/CLAUDE.md` }],
+          ]),
+        }),
+        true,
+      );
+    });
   });
 });

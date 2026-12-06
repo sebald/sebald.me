@@ -257,8 +257,18 @@ into the repo), `BLIP_EVAL_CLAUDE` names another executable for `claude`
   the CLI and the plugin, and a `pnpm install` from it would put `dist/cli` back.
   A `pnpm install` by the agent then fails (what is installed stays), the same in
   every configuration. A `no-cli` run that reaches for any of it anyway (or calls
-  `blip`) is `reachesCli`, listed by name under "Against no-cli"; a path heuristic, so it
-  backs up the removal rather than replacing it.
+  `blip` and finds it) is `reachesCli`, listed by name under "Against no-cli"; a `blip`
+  that never ran (no such command, file or script) is not; one such line marks every `blip`
+  of that command as not run. A run of any configuration that reads outside
+  its own folder (another run, `<label>/.base` or `tarball/`, the eval's cache, Claude
+  Code's kept sessions other than its own, this repo and its main checkout from a worktree,
+  the repo on GitHub) is `leavesRun`,
+  listed there too. Its own folder is the one now and the one it ran in (the transcript's
+  `cwd`, if the label was renamed since), matched as a whole path (`pause-1` is not
+  `pause-10`); a session folder written as a glob counts as its own only when the next part
+  names its own session (`*shop-1/0a06*/`), since `*pause-3/*/` matches every label's.
+  Both are path heuristics (`lib/transcript.mjs`), so they back up the
+  removal rather than replacing it: runs share `<label>/` and Bash is not sandboxed.
   Nothing in the folder resolves into this repo (checked before the agent
   starts, symlinks and the lockfile's paths).
 
@@ -365,7 +375,11 @@ cache from the fixtures to try it by hand.
   measured, and `summary.md` says so)
 - The first commit of the run's git repository is the template; changed lines are against it
 - A result run whose transcript has no `result` event, or ended on the usage limit, is `incomplete`:
-  listed, left out of every median
+  listed, left out of every median, to be run again. Except a run that hit the time limit
+  (`meta.status` `timeout`): it counts (`isResult`), and on the clean runs it is a failure,
+  judged or not, so a configuration that loops until the clock stops doesn't lose its failures.
+  Its transcript is cut short, and it enters the other measures as it stands: its cost, turns
+  and time are those up to the limit
 - The task's `scope` is read from `tasks/<task>/rubric.json` in this repo
 
 **What it counts**
@@ -399,9 +413,12 @@ cache from the fixtures to try it by hand.
 - Rules (measure 2, `lib/validate.mjs`): `blip validate --json` over every `.ts` and `.tsx` under
   `src/`, run with the collector's own CLI (this checkout's `packages/blip-ui/dist`, which the
   collector builds first), so `no-cli` is measured the same way as the rest. Always
-  `--changed-since` the run's first commit, whatever the task's `scope` (spec 3.5): a finding
-  counts when a changed line lies inside its element, so the template's own faults (`camp.tsx`
-  brings 8 colours and 9 `--px` spacings) never count. Errors and warnings, findings by rule (`summary.md` lists them per
+  `--changed-since` the run's first commit, whatever the task's `scope` (spec 3.5). The CLI keeps
+  a finding whose element holds a changed line, so a `Meter` added inside a template `div`
+  brings the div's colours along; the collector then keeps only findings on lines the run
+  changed itself, whitespace aside (`ownFindings`; `inherited` counts the rest; a line the run
+  only deleted marks nothing, where the CLI marks the line above), so the
+  template's own faults (`camp.tsx` brings 8 colours and 9 `--px` spacings) never count. Errors and warnings, findings by rule (`summary.md` lists them per
   configuration), invented exports (`X-IMPORT-1`), props (`X-PROP-1`) and values (`X-VALUE-1`),
   colours (`F-COLOUR-*`), lengths and spacing (`F-LENGTH-*`, `F-SPACING-*`), motion
   (`F-MOTION-*`), files that do not parse. A CLI that exits other than 0 or 1 is `ran: false`
@@ -490,12 +507,22 @@ with `--judge`. Options: `--judge-model` (default `claude-opus-5-5`, Q14), `--ju
   every statement, stated and unstated, passed (a run with a judge error or a skipped statement is
   left out of it rather than counted either way). Next to them, without the judge,
   `screensChanged`: the runs that changed `src/screens/index.ts`, i.e. added a screen, which a
-  task that says "change that screen; don't add a new one" counts against the run.
+  task that says "change that screen; don't add a new one" counts against the run. A task that
+  asks for a new screen ("Register it as `pause`") sets `"addsScreen": true` in its rubric, and
+  `doneRight` doesn't count the change against it.
 - **Clean runs** (group 0, what the decision rule reads): `usesKit` (the changed lines have no
-  raw control and the components the task needs: one of each group of the rubric's `kit`,
+  raw control, a `div` with a control's `role`, a `tabIndex` or a press handler that does more
+  than stop the event included (`role="presentation"` and a key handler alone are not), and
+  the components the task needs, none of them inside an element that is always hidden
+  (`hidden` as it stands, the class `hidden` in a plain string without a variant showing it
+  again, `display: 'none'`; a `hidden={!open}` or a conditional class is a screen switching
+  panels, not hiding one; `invisible`, `sr-only` and the like aren't seen): one of each group
+  of the rubric's `kit`,
   such as `[["Meter"]]` for `camp-bars`, never named in the ticket; a task without `kit`
   asks for any Blip component), `doneRight` (builds, every statement passed, `usesKit`,
-  no new screen) and `clean` (`doneRight` and no `validate` finding, warnings included).
+  no new screen) and `clean` (`doneRight` and no `validate` finding, warnings included). A
+  timed-out run, one that removed `tsc` or `vite`, and (for `clean`) one `validate` fails on
+  count as not clean; only a judge error leaves a run out, listed under "Runs to look at".
   `doneRight` is there because `cli` and `plan` can run the checker the collector scores with:
   a win must also hold on what they can't check. `summary.md`'s "Against no-cli" compares each
   configuration with `no-cli` on both, every task together (`lib/compare.mjs`): the difference
