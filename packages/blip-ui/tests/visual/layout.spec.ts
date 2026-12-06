@@ -69,16 +69,19 @@ test("nor a hidden part placed outside the story, as Base UI's are", async ({
   // nothing and fixed at the page's corner, which can lie outside the
   // stage, with no box between that hides it
   await page.locator('#storybook-root').evaluate(root => {
-    const hidden = document.createElement('span');
-    hidden.setAttribute(
-      'style',
-      'position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap',
-    );
-    hidden.textContent = 'x';
-    root.append(hidden);
-    const { left } = root.getBoundingClientRect();
-    hidden.style.left = `${left - 24}px`;
-    hidden.style.top = `${root.getBoundingClientRect().top}px`;
+    // Hidden by `clip-path`, as Base UI does, and by the older `clip`
+    for (const hiding of ['clip-path: inset(50%)', 'clip: rect(0 0 0 0)']) {
+      const hidden = document.createElement('span');
+      hidden.setAttribute(
+        'style',
+        `position: fixed; width: 1px; height: 1px; overflow: hidden; ${hiding}; white-space: nowrap`,
+      );
+      hidden.textContent = 'x';
+      root.append(hidden);
+      const { left, top } = root.getBoundingClientRect();
+      hidden.style.left = `${left - 24}px`;
+      hidden.style.top = `${top}px`;
+    }
   });
   expect(await escapes(page)).toEqual([]);
 });
