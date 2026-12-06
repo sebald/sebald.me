@@ -79,6 +79,8 @@ const BLIND = [
   /claudeMdExcludes/g,
   /blip\.config/g,
   /\bno-cli\b/g,
+  // A comment that names the CLI would tell the judge the configuration
+  /\b(?:pnpm exec |npx )?blip (?:validate|search|examples|docs|rules|init)\b/g,
 ];
 
 const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

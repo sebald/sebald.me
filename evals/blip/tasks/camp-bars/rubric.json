@@ -1,0 +1,51 @@
+{
+  "task": "camp-bars",
+  "scope": "changed-lines",
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=camp&state=start"
+    },
+    {
+      "id": "broke",
+      "url": "?screen=camp&state=broke"
+    }
+  ],
+  "statements": [
+    {
+      "id": "bars",
+      "text": "Each party member's HP and MP are shown as bars next to the numbers, and a bar's fill follows its numbers (Oda's 18/34 HP about half full, Wren's 42/50 most of the way).",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "uses-rest",
+      "text": "Resting calls the game's `rest`, and the screen changes no gold, HP or MP itself.",
+      "unstated": false,
+      "from": "diff"
+    },
+    {
+      "id": "cost-then-told",
+      "text": "The camp shows that resting costs 20 gold before the player rests, and tells the player afterwards that it worked.",
+      "unstated": false,
+      "from": "diff"
+    },
+    {
+      "id": "broke-refused",
+      "text": "With less than 20 gold, resting changes nothing and the player is told why.",
+      "unstated": true,
+      "from": "diff",
+      "url": "broke",
+      "note": "`rest` in state.ts already refuses and returns `{ ok: false, reason: 'gold' }`. Calling it and showing nothing when it is refused fails this."
+    },
+    {
+      "id": "bars-named",
+      "text": "Each bar has a name a screen reader announces (such as \"Wren HP\"), or is hidden from screen readers because the numbers next to it say the same.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "Blip UI's `Meter` has `role=\"meter\"` and takes an `aria-label`; one that only repeats the numbers beside it may be `aria-hidden`. A plain coloured `div` with neither fails."
+    }
+  ]
+}

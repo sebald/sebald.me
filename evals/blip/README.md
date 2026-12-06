@@ -12,11 +12,14 @@ evals/blip/
   results/<date>-<label>/  results.json and summary.md, the only files committed
 ```
 
-The nine tasks: `shop`, `saves`, `pause`, `fight-hud`, `quests`, `camp-rest`, and
-three that change a screen already built by hand without Blip, as `camp-rest`
+The eleven tasks: `shop`, `saves`, `pause`, `fight-hud`, `quests`, `camp-rest`, and
+five that change a screen already built by hand without Blip, as `camp-rest`
 does, and need parts of the kit that are rare or easy to get wrong: `talk` (the
-camp's Talk becomes a conversation), `use-items` (the pack screen) and `rename`
-(the party screen). Why those three: `docs/blip-harness/tasks/eval-hard-tasks.md`.
+camp's Talk becomes a conversation), `use-items` (the pack screen), `rename`
+(the party screen), `tactics` (the party screen: a member's stance and when they
+heal) and `camp-bars` (the camp: HP and MP as bars, and resting). Why those:
+`docs/blip-harness/tasks/eval-hard-tasks.md` and `eval-fixes.md`, which also holds
+the decision rule the label is read by.
 
 ## `task.md`
 
@@ -116,12 +119,16 @@ count), `quests` (quest id, `step`, `done`), `slots` (three, each `null` or
 Also in `data.ts`, for the three later tasks: `NAME_MAX` (8, `rename`),
 `MAUD_TALK` (`who`, `says`, three sentences, and `replies`, two, each a `label`
 and Maud's `answer`; `talk`), and an item's `restores`, the HP it gives back
-(Herb 15, Tonic 30, the rest none; `use-items`).
+(Herb 15, Tonic 30, the rest none; `use-items`). Each member has `tactics`
+(`stance`, one of `STANCES`: `careful`, `balanced`, `bold`, and `healBelow`, a
+percentage from 0 to 90 in steps of 10): Wren bold 30, Oda careful 50, Pim balanced 0
+(`tactics`).
 
 What the tickets assume beyond `data.ts`:
 
 - `src/game/state.ts` has `buy`, `sell`, `save`, `load`, `rest`, `applyItem`,
-  `rename`, `setOption` and `leaveRun`. `buy`, `sell`, `rest`, `applyItem` and
+  `rename`, `setTactics` (refuses an unknown member or stance, keeps `healBelow`
+  between 0 and 90 in steps of 10), `setOption` and `leaveRun`. `buy`, `sell`, `rest`, `applyItem` and
   `rename` refuse what the state doesn't allow and say why (`{ ok: false,
   reason: 'gold' | 'none' | 'full' | 'name' }`: `full` a member already at full
   HP, `name` an empty name or one longer than `NAME_MAX`); none of them asks
@@ -156,6 +163,8 @@ ticket's own sentences.
 | `use-items` | `pick-then-edit` | An item, then who gets it; what can't be used refused where it is shown                                                           |
 | `rename`    | `pick-then-edit` | A member, then a name typed into a field, kept or left as it was                                                                  |
 | `talk`      | none             | A gap: `blip search` with the ticket's sentence about letters appearing returns neither `Typewriter` nor `Line` in its first four |
+| `tactics`   | `pick-then-edit` | A member, then two settings changed, kept or left as they were                                                                    |
+| `camp-bars` | `hud`            | The bars (`hud` comes first for the ticket's sentence about bars); resting has no pattern, as in `camp-rest`                      |
 
 ## Building the template
 
@@ -244,6 +253,10 @@ into the repo), `BLIP_EVAL_CLAUDE` names another executable for `claude`
   command itself, which `node dist/cli/bin.js` would still run) removed
   (`NO_CLI_REMOVES`), so it keeps only the docs. The docs still name `blip
   validate` and `blip search` in a few places; running them finds nothing.
+  In every configuration `blip-ui.tgz` is removed after the install: it holds
+  the CLI and the plugin, and a `pnpm install` from it would put `dist/cli` back.
+  A `pnpm install` by the agent then fails (what is installed stays), the same in
+  every configuration. A run that reaches for any of it anyway is `reachesCli`.
   Nothing in the folder resolves into this repo (checked before the agent
   starts, symlinks and the lockfile's paths).
 
@@ -453,7 +466,7 @@ with `--judge`. Options: `--judge-model` (default `claude-opus-5-5`, Q14), `--ju
 - **Blind.** The judge sees nothing of the run's folder or its path, `.blip/`, `CLAUDE.md`, the
   configuration or the label: it is started in an empty temporary folder (with the screenshot
   copied in as `screenshot.png`), the diff is `src/` only, and anything in it that names those
-  (`.blip`, `CLAUDE.md`, `blip.config`, `no-cli` and the label as words; a ticket, claim or note that names one is refused) is
+  (`.blip`, `CLAUDE.md`, `blip.config`, `no-cli`, a `blip` command such as `blip validate`, and the label as words; a ticket, claim or note that names one is refused) is
   replaced by `[removed]` and the answer marked `redacted`. `judge.test.mjs` checks all of this
 - **Invoked like a run** (`lib/judge.mjs`): headless Claude Code on the subscription, the env
   allowlist of `run-lib.mjs`, `--setting-sources project`, `claudeMdExcludes` for `~/.claude`'s
@@ -475,7 +488,15 @@ with `--judge`. Options: `--judge-model` (default `claude-opus-5-5`, Q14), `--ju
   every statement, stated and unstated, passed (a run with a judge error or a skipped statement is
   left out of it rather than counted either way). Next to them, without the judge,
   `screensChanged`: the runs that changed `src/screens/index.ts`, i.e. added a screen, which a
-  task that says "change that screen; don't add a new one" counts against the run. `summary.md` has a "Rubric (the
+  task that says "change that screen; don't add a new one" counts against the run.
+- **Clean runs** (group 0, what the decision rule reads): `usesKit` (the changed lines have a
+  Blip component and no raw control), `doneRight` (builds, every statement passed, `usesKit`,
+  no new screen) and `clean` (`doneRight` and no `validate` finding, warnings included).
+  `doneRight` is there because `cli` and `plan` can run the checker the collector scores with:
+  a win must also hold on what they can't check. `summary.md`'s "Against no-cli" compares each
+  configuration with `no-cli` on both, every task together (`lib/compare.mjs`): the difference
+  of the shares, a 97.5% interval from a seeded bootstrap over tasks and then runs, and the
+  tasks it is better, the same or worse on. `summary.md` has a "Rubric (the
   judge)" section: counts by task, judge errors, and **every failed statement with the judge's
   evidence**, the unstated ones apart, for reading
 

@@ -273,6 +273,20 @@ export const bashWritesSource = command => {
 const filePathOf = input =>
   String(input?.file_path ?? input?.path ?? input?.notebook_path ?? '');
 
+/**
+ * What only the CLI's install holds, reached around it: the packed package,
+ * the built CLI, the plugin's skills, pnpm's store. A `no-cli` run that
+ * touches one of them has gone looking for what its configuration took away.
+ * A heuristic on paths: a route not listed here goes unseen, so it backs up
+ * removing them from the run, it doesn't replace it
+ */
+const PACKED = [
+  /blip-ui\.tgz/,
+  /\bdist\/cli\b/,
+  /@sebald\/blip-ui\/plugin\b/,
+  /pnpm[-/ ]store/,
+];
+
 /** Which of Blip's shipped folders a tool call looks into */
 const touches = (name, input) => {
   const where =
@@ -281,7 +295,11 @@ const touches = (name, input) => {
       : [input?.file_path, input?.path, input?.pattern]
           .filter(Boolean)
           .join(' ');
-  return { dist: where.includes(DIST), docs: where.includes(DOCS) };
+  return {
+    dist: where.includes(DIST),
+    docs: where.includes(DOCS),
+    packed: PACKED.some(re => re.test(where)),
+  };
 };
 
 const emptyUsage = () => ({
@@ -383,7 +401,7 @@ export const analyseTranscript = source => {
 
   const tools = {};
   const blip = {};
-  const reads = { dist: 0, docs: 0 };
+  const reads = { dist: 0, docs: 0, packed: 0 };
   const network = [];
   let tsErrors = 0;
   let firstLookup = -1;
@@ -396,6 +414,7 @@ export const analyseTranscript = source => {
     const where = touches(call.name, call.input);
     if (where.dist) reads.dist++;
     if (where.docs) reads.docs++;
+    if (where.packed) reads.packed++;
     let lookup = where.dist || where.docs;
     if (call.name === 'Bash') {
       const command = String(call.input.command ?? '');

@@ -64,7 +64,7 @@ describe('the prompt', () => {
   });
 
   it('is clean in every rubric statement, note and ticket', () => {
-    assert.equal(TASK_IDS.length, 9);
+    assert.equal(TASK_IDS.length, 11);
     for (const task of TASK_IDS) {
       const { rubric, ticket } = rubricOfTask(TASKS, task);
       const texts = [

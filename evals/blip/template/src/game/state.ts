@@ -8,9 +8,11 @@ import {
   ITEMS,
   NAME_MAX,
   REST_COST,
+  STANCES,
   type FixtureName,
   type GameState,
   type Options,
+  type Tactics,
 } from './data';
 
 export type Refusal = {
@@ -165,6 +167,31 @@ export const rename = (memberId: string, name: string): Result => {
     ...game,
     party: game.party.map(member =>
       member.id === memberId ? { ...member, name: next } : member,
+    ),
+  });
+  return { ok: true };
+};
+
+/**
+ * Set a party member's tactics. `healBelow` is kept between 0 and 90 and
+ * rounded to a step of 10. Refused (`none`) for an unknown member or stance
+ */
+export const setTactics = (memberId: string, tactics: Tactics): Result => {
+  if (
+    !game.party.some(member => member.id === memberId) ||
+    !STANCES.includes(tactics.stance)
+  )
+    return { ok: false, reason: 'none' };
+  const healBelow = Math.min(
+    90,
+    Math.max(0, Math.round(tactics.healBelow / 10) * 10),
+  );
+  set({
+    ...game,
+    party: game.party.map(member =>
+      member.id === memberId
+        ? { ...member, tactics: { stance: tactics.stance, healBelow } }
+        : member,
     ),
   });
   return { ok: true };

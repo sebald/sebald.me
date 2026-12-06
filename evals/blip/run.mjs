@@ -633,6 +633,9 @@ const prepare = r => {
     env: childEnv(process.env, { repo: REPO, cwd: r.dir }),
   });
   const installMs = Date.now() - started;
+  // The install is offline and done: the packed package goes, so no run can
+  // unpack the CLI or the plugin from it (a `no-cli` run would get both)
+  rmSync(join(r.dir, 'blip-ui.tgz'), { force: true });
   // Without the CLI, nothing of the harness but the docs: the binary and the
   // package's plugin (its skills, which `blip init` installs) both go
   if (!CONFIGS[config].cli)

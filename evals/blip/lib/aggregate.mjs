@@ -34,19 +34,69 @@ const rubricShare = (run, kind) => {
   return answered === 0 ? null : (100 * counts.pass) / answered;
 };
 
+/** Every statement answered, none with a judge error or skipped */
+const judged = run => {
+  const counts = ['stated', 'unstated'].map(kind => run.judge?.[kind]);
+  return (
+    counts.every(Boolean) &&
+    counts.every(c => !c.error && !c.skipped) &&
+    counts.some(c => c.pass + c.fail > 0)
+  );
+};
+const allPassed = run => run.judge.stated.fail + run.judge.unstated.fail === 0;
+const builds = run => run.tree.tsc.ok && run.tree.build.ok;
+/**
+ * The changed lines are built from the kit: a Blip component at least, and
+ * no raw control (`button`, `input`, a heading, a list) a Blip part replaces
+ */
+const usesKit = run =>
+  run.tree.components.blip > 0 && run.tree.rawTags.controls === 0;
+const followsRules = run =>
+  run.validate.errors === 0 && run.validate.warnings === 0;
+
+const DECISION = '0. Clean runs (the decision rule reads these)';
+/** What `validate` can't see: the half of the rule an agent can't check for itself */
+const DONE_RIGHT = {
+  id: 'doneRight',
+  group: DECISION,
+  decision: true,
+  label:
+    'the same without `validate` (what an agent with the CLI can’t check for itself)',
+  share: true,
+  of: run =>
+    judged(run) &&
+    run.tree.tsc.ran &&
+    run.tree.build.ran &&
+    typeof run.tree.screensChanged === 'boolean',
+  value: run =>
+    builds(run) && allPassed(run) && usesKit(run) && !run.tree.screensChanged,
+};
+
 /**
  * Measures of spec 3.6 that exist so far (1 to 7). `share` ones are a
  * yes or no per run, reported as a fraction; the others as median and spread.
- * `of` picks the runs the measure is defined for
+ * `of` picks the runs the measure is defined for; `decision` ones are what
+ * the pre-registered rule reads, compared against the baseline in the summary
  */
 export const MEASURES = [
+  {
+    id: 'clean',
+    group: DECISION,
+    decision: true,
+    label:
+      'clean: builds, every rubric statement passed, built from the kit, no new screen, and no `validate` finding',
+    share: true,
+    of: run => DONE_RIGHT.of(run) && run.validate?.ran === true,
+    value: run => DONE_RIGHT.value(run) && followsRules(run),
+  },
+  DONE_RIGHT,
   {
     id: 'builds',
     group: '1. It builds',
     label: 'tsc and build clean',
     share: true,
     of: run => run.tree.tsc.ran && run.tree.build.ran,
-    value: run => run.tree.tsc.ok && run.tree.build.ok,
+    value: builds,
   },
   {
     id: 'tscErrors',
@@ -96,15 +146,8 @@ export const MEASURES = [
     label:
       'every rubric statement passed, stated and unstated (runs with a judge error or a skipped statement left out)',
     share: true,
-    of: run => {
-      const counts = ['stated', 'unstated'].map(kind => run.judge?.[kind]);
-      return (
-        counts.every(Boolean) &&
-        counts.every(c => !c.error && !c.skipped) &&
-        counts.some(c => c.pass + c.fail > 0)
-      );
-    },
-    value: run => run.judge.stated.fail + run.judge.unstated.fail === 0,
+    of: judged,
+    value: allPassed,
   },
   {
     id: 'screensChanged',
@@ -140,6 +183,13 @@ export const MEASURES = [
       value: run => run.rendered.totals[viewport][kind],
     })),
   ),
+  {
+    id: 'usesKit',
+    group: '5. It reuses',
+    label: 'built from the kit: a Blip component and no raw control',
+    share: true,
+    value: usesKit,
+  },
   {
     id: 'blipComponents',
     group: '5. It reuses',
@@ -212,6 +262,17 @@ export const MEASURES = [
     group: '6. It looks things up',
     label: '`blip` calls',
     value: run => run.transcript.blipCalls.total,
+  },
+  {
+    id: 'reachesCli',
+    group: '6. It looks things up',
+    label:
+      'went around its configuration: the packed package, `dist/cli`, the plugin or the pnpm store, or `blip` without the CLI',
+    share: true,
+    of: run => typeof run.transcript.reads?.packed === 'number',
+    value: run =>
+      run.transcript.reads.packed > 0 ||
+      (run.config === 'no-cli' && run.transcript.blipCalls.total > 0),
   },
   {
     id: 'readsDist',

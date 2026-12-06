@@ -154,6 +154,18 @@ export const DEFAULT_OPTIONS: Options = {
   messageSpeed: 'normal',
 };
 
+/** How a member fights when the player isn't choosing for them */
+export type Stance = 'careful' | 'balanced' | 'bold';
+
+export const STANCES: Stance[] = ['careful', 'balanced', 'bold'];
+
+/** A member's tactics: their stance, and below what share of HP they drink a potion */
+export interface Tactics {
+  stance: Stance;
+  /** A percentage of their most HP: 0 to 90, in steps of 10 (0: never) */
+  healBelow: number;
+}
+
 export interface Member {
   id: string;
   name: string;
@@ -164,6 +176,7 @@ export interface Member {
   mp: number;
   maxMp: number;
   statuses: StatusId[];
+  tactics: Tactics;
 }
 
 export interface PackEntry {
@@ -226,17 +239,38 @@ const member = (
   level: number,
   [hp, maxHp]: [number, number],
   [mp, maxMp]: [number, number],
+  tactics: Tactics,
   statuses: StatusId[] = [],
-): Member => ({ id, name, role, level, hp, maxHp, mp, maxMp, statuses });
+): Member => ({
+  id,
+  name,
+  role,
+  level,
+  hp,
+  maxHp,
+  mp,
+  maxMp,
+  statuses,
+  tactics,
+});
 
 const START: GameState = {
   place: 'Mossy Ford',
   playtime: 3 * 60 + 25,
   gold: 120,
   party: [
-    member('wren', 'Wren', 'fighter', 4, [42, 50], [6, 10]),
-    member('oda', 'Oda', 'mender', 4, [18, 34], [21, 30]),
-    member('pim', 'Pim', 'scout', 3, [27, 38], [4, 12]),
+    member('wren', 'Wren', 'fighter', 4, [42, 50], [6, 10], {
+      stance: 'bold',
+      healBelow: 30,
+    }),
+    member('oda', 'Oda', 'mender', 4, [18, 34], [21, 30], {
+      stance: 'careful',
+      healBelow: 50,
+    }),
+    member('pim', 'Pim', 'scout', 3, [27, 38], [4, 12], {
+      stance: 'balanced',
+      healBelow: 0,
+    }),
   ],
   pack: [
     { item: 'herb', count: 3 },
