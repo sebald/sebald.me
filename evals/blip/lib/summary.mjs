@@ -2,6 +2,7 @@
 // of runs behind each
 
 import { MEASURES } from './aggregate.mjs';
+import { against, BASELINE } from './compare.mjs';
 
 const num = n =>
   Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2)));
@@ -23,13 +24,16 @@ const point = (measure, summary) => {
   return measure.share ? value.yes / value.of : value.median;
 };
 
+/** A difference of shares in percentage points, signed */
+const pp = diff => `${diff > 0 ? '+' : ''}${Math.round(diff * 100)} pp`;
+
 const delta = (measure, now, before) => {
   const [a, b] = [point(measure, now), point(measure, before)];
   if (a === null || b === null) return '';
   const diff = a - b;
   if (diff === 0) return '0';
-  const text = measure.share ? `${Math.round(diff * 100)} pp` : num(diff);
-  return diff > 0 ? `+${text}` : text;
+  if (measure.share) return pp(diff);
+  return diff > 0 ? `+${num(diff)}` : num(diff);
 };
 
 const table = (header, rows) =>
@@ -179,6 +183,49 @@ export const writeSummary = ({ results, comparison, writeups = [] }) => {
       ]),
     ),
   );
+
+  // The decision rule's numbers: each configuration against the baseline on
+  // the measures the rule reads, every task together
+  const done = runs.filter(run => run.status === 'complete');
+  const compared = MEASURES.filter(m => m.decision).flatMap(measure =>
+    configs
+      .filter(config => config !== BASELINE)
+      .map(config => against(done, measure, { config }))
+      .filter(Boolean),
+  );
+  if (configs.includes(BASELINE) && compared.length > 0) {
+    out.push(`## Against ${BASELINE}`);
+    out.push(
+      `Every task together; the interval is ${100 * compared[0].level}%, from a bootstrap over tasks and then runs (\`lib/compare.mjs\`).`,
+    );
+    out.push(
+      table(
+        [
+          'measure',
+          'configuration',
+          'difference',
+          'interval',
+          'tasks better / same / worse',
+        ],
+        compared.map(c => [
+          c.measure,
+          c.config,
+          pp(c.diff),
+          `${pp(c.low)} to ${pp(c.high)}`,
+          `${c.better} / ${c.same} / ${c.worse}`,
+        ]),
+      ),
+    );
+    // The rule reruns these before it is read
+    const around = done.filter(run => {
+      const m = MEASURES.find(x => x.id === 'reachesCli');
+      return m.of(run) && m.value(run);
+    });
+    if (around.length)
+      out.push(
+        `Went around \`${BASELINE}\` (\`reachesCli\`): ${around.map(run => `\`${run.task} #${run.rep}\``).join(', ')}.`,
+      );
+  }
 
   let heading = null;
   for (const measure of MEASURES) {

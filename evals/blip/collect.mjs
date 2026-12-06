@@ -189,21 +189,23 @@ export const collect = ({
     throw new Error(`No run directories in ${labelDir}`);
   }
 
-  const scopes = {};
-  const scopeOf = task => {
-    if (!(task in scopes)) {
+  // Per task: what the tree counts (`scope`) and the Blip components the
+  // task needs (`kit`: one of each group in the changed lines, for `usesKit`)
+  const rubrics = {};
+  const rubricFor = task => {
+    if (!(task in rubrics)) {
       const path = join(tasksDir, task, 'rubric.json');
       if (!existsSync(path))
         throw new Error(`No rubric for task "${task}" (${path})`);
-      const scope = readJson(path).scope ?? 'all';
+      const { scope = 'all', kit = null } = readJson(path);
       if (scope !== 'all' && scope !== 'changed-lines') {
         throw new Error(
           `${path}: scope must be "all" or "changed-lines", not "${scope}"`,
         );
       }
-      scopes[task] = scope;
+      rubrics[task] = { scope, kit };
     }
-    return scopes[task];
+    return rubrics[task];
   };
 
   const cliVersions = new Set();
@@ -214,7 +216,7 @@ export const collect = ({
       return [];
     }
     const transcript = analyseTranscript(readFileSync(path, 'utf8'));
-    const scope = scopeOf(task);
+    const { scope, kit } = rubricFor(task);
     const tree = analyseTree(dir, scope);
     const checks = build
       ? checkBuild(dir)
@@ -232,6 +234,7 @@ export const collect = ({
         task,
         rep,
         scope,
+        ...(kit ? { kit } : {}),
         runStatus: meta.status,
         status: transcript.status,
         ...(judged?.[id] ? { judge: judged[id] } : {}),

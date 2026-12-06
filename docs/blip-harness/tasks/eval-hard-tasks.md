@@ -41,7 +41,7 @@ decision rule written before the run.
 **Not included.** Running the label (it spends the subscription: by hand, after this is
 merged). Changes to the six earlier tasks.
 
-**Decision rule, fixed before the run.** Label on one build: the three new tasks × `no-cli`,
+**Decision rule, fixed before the run** (replaced by [`eval-fixes`](eval-fixes.md) before it ran). Label on one build: the three new tasks × `no-cli`,
 `cli`, `plan` × 5 repetitions (45 runs, about $7, judging about $5). Read from `summary.md`,
 per task:
 

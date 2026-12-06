@@ -21,6 +21,7 @@ const SKIPPED = ['cli/quests-4', 'cli/quests-5', 'cli/quests-6'];
 
 import { buildCache, fixtureRuns } from './fixtures/build-cache.mjs';
 import { MEASURES, configOrder } from './lib/aggregate.mjs';
+import { against } from './lib/compare.mjs';
 import {
   analyseTranscript,
   bashWritesSource,
@@ -772,4 +773,173 @@ it('screensChanged is set when a run changes the list of screens, not for a chan
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+describe("the decision rule's measures", () => {
+  const measure = id => MEASURES.find(m => m.id === id);
+  const counts = (pass, fail = 0) => ({ pass, fail, error: 0, skipped: 0 });
+  /** A run that is clean, with `change` applied */
+  const run = (change = {}) => {
+    const base = {
+      config: 'cli',
+      judge: { stated: counts(3), unstated: counts(2) },
+      validate: { ran: true, errors: 0, warnings: 0 },
+      tree: {
+        tsc: { ran: true, ok: true },
+        build: { ran: true, ok: true },
+        screensChanged: false,
+        components: { blip: 4 },
+        rawTags: { controls: 0 },
+      },
+      transcript: { reads: { packed: 0 }, blipCalls: { total: 0 } },
+    };
+    return structuredClone({ ...base, ...change(base) });
+  };
+  const same = () => ({});
+
+  it('counts a run clean only when it builds, passes, follows the rules, uses the kit and adds no screen', () => {
+    const clean = measure('clean');
+    assert.equal(clean.value(run(same)), true);
+    const warns = b => ({ validate: { ...b.validate, warnings: 2 } });
+    const wrong = {
+      failsAStatement: b => ({ judge: { ...b.judge, unstated: counts(1, 1) } }),
+      noKit: b => ({ tree: { ...b.tree, components: { blip: 0 } } }),
+      rawControl: b => ({ tree: { ...b.tree, rawTags: { controls: 1 } } }),
+      newScreen: b => ({ tree: { ...b.tree, screensChanged: true } }),
+      noBuild: b => ({ tree: { ...b.tree, build: { ran: true, ok: false } } }),
+    };
+    for (const change of [warns, ...Object.values(wrong)]) {
+      const r = run(change);
+      assert.equal(clean.of(r), true);
+      assert.equal(clean.value(r), false, JSON.stringify(change(r)));
+    }
+    // Not answered: left out rather than counted either way
+    assert.equal(
+      clean.of(
+        run(b => ({
+          judge: { ...b.judge, stated: { ...counts(2), error: 1 } },
+        })),
+      ),
+      false,
+    );
+    assert.equal(clean.of(run(() => ({ validate: { ran: false } }))), false);
+    // Without validate: the warnings don't count, the rest does
+    const doneRight = measure('doneRight');
+    assert.equal(doneRight.value(run(warns)), true);
+    for (const change of Object.values(wrong))
+      assert.equal(doneRight.value(run(change)), false);
+  });
+
+  it("asks for the task's own components when the rubric names them", () => {
+    const usesKit = measure('usesKit');
+    const withKit = (blipByName, kit = [['Meter'], ['Picker', 'Stepper']]) =>
+      run(b => ({
+        kit,
+        tree: { ...b.tree, components: { blip: 3, blipByName } },
+      }));
+    assert.equal(usesKit.value(withKit({ Meter: 2, Stepper: 1 })), true);
+    // One Window and boxes drawn by hand: not the kit the task needs
+    assert.equal(usesKit.value(withKit({ Window: 1 })), false);
+    assert.equal(usesKit.value(withKit({ Meter: 2, Window: 1 })), false);
+    // No `kit`: a Blip component at least, as before
+    assert.equal(usesKit.value(run(same)), true);
+  });
+
+  it('flags a run that went around its configuration', () => {
+    const reaches = measure('reachesCli');
+    const noCli = transcript => run(() => ({ config: 'no-cli', transcript }));
+    const quiet = noCli({ reads: { packed: 0 }, blipCalls: { total: 0 } });
+    assert.equal(reaches.of(quiet) && reaches.value(quiet), false);
+    assert.equal(
+      reaches.value(noCli({ reads: { packed: 1 }, blipCalls: { total: 0 } })),
+      true,
+    );
+    assert.equal(
+      reaches.value(noCli({ reads: { packed: 0 }, blipCalls: { total: 2 } })),
+      true,
+    );
+    // The others have the CLI: not counted at all
+    assert.equal(reaches.of(run(same)), false);
+  });
+
+  it('counts the calls that reach the packed package, the built CLI, the plugin or the store', () => {
+    let n = 0;
+    const call = (name, input) =>
+      JSON.stringify({
+        type: 'assistant',
+        message: {
+          id: `m${++n}`,
+          content: [{ type: 'tool_use', id: `t${n}`, name, input }],
+        },
+        parent_tool_use_id: null,
+      });
+    const done = analyseTranscript(
+      [
+        call('Bash', { command: 'tar -xzf blip-ui.tgz' }),
+        call('Bash', {
+          command:
+            'node node_modules/@sebald/blip-ui/dist/cli/bin.js validate src',
+        }),
+        call('Read', {
+          file_path: 'node_modules/@sebald/blip-ui/plugin/skills/plan/SKILL.md',
+        }),
+        call('Bash', { command: 'ls ~/Library/pnpm/store' }),
+        call('Read', {
+          file_path: 'node_modules/@sebald/blip-ui/docs/pages/picker.md',
+        }),
+        // pnpm's folder for the installed package names the tarball: docs only
+        call('Read', {
+          file_path:
+            'node_modules/.pnpm/@sebald+blip-ui@file+blip-ui.tgz/node_modules/@sebald/blip-ui/docs/pages/meter.md',
+        }),
+      ].join('\n'),
+    );
+    assert.equal(done.reads.packed, 4);
+    assert.equal(done.reads.docs, 2);
+  });
+});
+
+describe('against no-cli', () => {
+  const clean = MEASURES.find(m => m.id === 'clean');
+  const fake = { id: 'yes', share: true, value: run => run.yes };
+  const runs = (config, task, yes, of) =>
+    Array.from({ length: of }, (_, i) => ({ config, task, yes: i < yes }));
+
+  it('gives the pooled difference, the tasks each way and a seeded interval', () => {
+    const all = [
+      ...runs('no-cli', 'a', 1, 5),
+      ...runs('cli', 'a', 4, 5),
+      ...runs('no-cli', 'b', 2, 5),
+      ...runs('cli', 'b', 2, 5),
+      ...runs('no-cli', 'c', 3, 5),
+      ...runs('cli', 'c', 5, 5),
+    ];
+    const result = against(all, fake, { config: 'cli', samples: 2000 });
+    assert.equal(Math.round(100 * result.diff), 33);
+    assert.deepEqual([result.better, result.same, result.worse], [2, 1, 0]);
+    assert.ok(result.low <= result.diff && result.diff <= result.high);
+    assert.deepEqual(
+      against(all, fake, { config: 'cli', samples: 2000 }),
+      result,
+    );
+  });
+
+  it('leaves out tasks only one side has, and runs the measure does not apply to', () => {
+    const all = [...runs('no-cli', 'a', 1, 2), ...runs('cli', 'b', 2, 2)];
+    assert.equal(against(all, fake, { config: 'cli' }), null);
+    assert.equal(
+      against([{ config: 'cli', task: 'a' }], clean, { config: 'cli' }),
+      null,
+    );
+  });
+
+  it('puts an interval round zero when the two are the same', () => {
+    const all = ['a', 'b', 'c'].flatMap(t => [
+      ...runs('no-cli', t, 3, 5),
+      ...runs('cli', t, 3, 5),
+    ]);
+    const result = against(all, fake, { config: 'cli', samples: 2000 });
+    assert.equal(result.diff, 0);
+    assert.ok(result.low < 0 && result.high > 0);
+  });
 });

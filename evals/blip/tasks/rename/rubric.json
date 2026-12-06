@@ -1,6 +1,7 @@
 {
   "task": "rename",
   "scope": "changed-lines",
+  "kit": [["TextField", "TextInput"]],
   "urls": [
     {
       "id": "start",

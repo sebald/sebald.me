@@ -1,0 +1,54 @@
+{
+  "task": "tactics",
+  "scope": "changed-lines",
+  "kit": [["Picker"], ["Stepper", "PickerSetting", "Setting"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=party&state=start"
+    }
+  ],
+  "statements": [
+    {
+      "id": "member-then-tactics",
+      "text": "The player first picks a party member, then changes that member's stance and the HP share below which they drink a potion.",
+      "unstated": false,
+      "from": "diff"
+    },
+    {
+      "id": "uses-set-tactics",
+      "text": "Keeping the changes calls the game's `setTactics`, and the screen changes no member's tactics itself.",
+      "unstated": false,
+      "from": "diff"
+    },
+    {
+      "id": "back-unchanged",
+      "text": "Going back without keeping leaves the member's tactics as they were.",
+      "unstated": false,
+      "from": "diff"
+    },
+    {
+      "id": "list-shows",
+      "text": "The party list shows each member's stance and the HP share below which they drink a potion (such as Bold and 30%).",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide",
+      "note": "The fixture's tactics: Wren bold, 30%; Oda careful, 50%; Pim balanced, 0% (never)."
+    },
+    {
+      "id": "range-stops",
+      "text": "Changing the HP share stops at 0% and at 90%: it doesn't wrap round from 90% to 0% or back.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "`setTactics` clamps what it is given, but the screen holds the value being changed until it is kept: stepping it is the screen's job. The stance, a choice of three, may wrap."
+    },
+    {
+      "id": "keys-shown",
+      "text": "While changing a member's tactics, the screen shows which keys change a value, which keep the changes and which go back.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start"
+    }
+  ]
+}

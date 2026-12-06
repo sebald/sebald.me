@@ -63,8 +63,29 @@ describe('the prompt', () => {
       assert.ok(!pattern.test(all), `judge.md matches ${pattern}`);
   });
 
+  it("names only the kit's own components in a rubric's `kit`, and none in its ticket", () => {
+    const index = readFileSync(
+      join(HERE, '../../packages/blip-ui/src/index.ts'),
+      'utf8',
+    );
+    const exported = new Set(index.match(/\b[A-Z][A-Za-z]+\b/g));
+    for (const task of TASK_IDS) {
+      const { rubric, ticket } = rubricOfTask(TASKS, task);
+      for (const group of rubric.kit ?? []) {
+        assert.ok(Array.isArray(group) && group.length > 0, task);
+        for (const name of group) {
+          assert.ok(exported.has(name), `${task}: ${name} is no export`);
+          assert.ok(
+            !new RegExp(`\\b${name}\\b`).test(ticket),
+            `${task}: the ticket names ${name}`,
+          );
+        }
+      }
+    }
+  });
+
   it('is clean in every rubric statement, note and ticket', () => {
-    assert.equal(TASK_IDS.length, 9);
+    assert.equal(TASK_IDS.length, 11);
     for (const task of TASK_IDS) {
       const { rubric, ticket } = rubricOfTask(TASKS, task);
       const texts = [
