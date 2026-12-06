@@ -31,7 +31,8 @@
       "id": "description",
       "text": "Choosing a quest shows its whole `description`.",
       "unstated": false,
-      "from": "diff"
+      "from": "diff",
+      "note": "Blip UI's `PickerItem` shows its `note` in full beside the list while the cursor is on that row, so a quest row whose `note` is its whole `description` passes."
     },
     {
       "id": "no-quests",

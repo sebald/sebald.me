@@ -11,7 +11,7 @@
   "judge": {
     "prompt": "d5c2bdfad060",
     "models": ["claude-opus-5-5"],
-    "costUsd": 4.5104
+    "costUsd": 4.4533
   },
   "runs": [
     {
@@ -2868,10 +2868,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1087,
+        "costUsd": 0.1072,
         "stated": {
-          "pass": 2,
-          "fail": 1,
+          "pass": 3,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -2923,10 +2923,10 @@
             "id": "description",
             "unstated": false,
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In src/screens/quests.tsx every quest PickerItem has `onSelect={() => {}}`, so choosing a quest does nothing. The description is only passed as `note={quest.description}`, and the diff does not show that this prop displays the whole description when a quest is chosen.",
+            "verdict": "pass",
+            "evidence": "In src/screens/quests.tsx every quest row, both the open ones and the done ones, is a PickerItem with note={quest.description}. Per the Note, the PickerItem shows its note in full while the cursor is on that row, so choosing a quest shows its whole description.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.025164,
+            "costUsd": 0.0237,
             "attempts": 1
           },
           {
@@ -3148,10 +3148,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.0984,
+        "costUsd": 0.0959,
         "stated": {
-          "pass": 1,
-          "fail": 2,
+          "pass": 2,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -3203,10 +3203,10 @@
             "id": "description",
             "unstated": false,
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In src/screens/quests.tsx the quest row passes `note={quest.description}` to PickerItem, and its `onSelect` is `() => {}`, which does nothing. The diff does not show that `note` displays the whole description when a quest is chosen, and no Note says so.",
+            "verdict": "pass",
+            "evidence": "In the new file src/screens/quests.tsx, each quest row is a `PickerItem` with `note={quest.description}`, which according to the Note is shown in full beside the list while the cursor is on that row.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.025516,
+            "costUsd": 0.022968,
             "attempts": 1
           },
           {
@@ -3423,7 +3423,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.0963,
+        "costUsd": 0.0987,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -3479,9 +3479,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In the new file src/screens/quests.tsx, each PickerItem has onSelect={() => setPicked(e.quest.id)}. When a quest is picked, a PickerWindow is rendered with <Content>{current.description}</Content>, so the full description is shown and is not cut short.",
+            "evidence": "In src/screens/quests.tsx each quest's PickerItem has onSelect={() => setPicked(e.quest.id)}. When a quest is picked, a PickerWindow renders <Content>{current.description}</Content> with the full description of that quest.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.025572,
+            "costUsd": 0.028044,
             "attempts": 1
           },
           {
@@ -4598,7 +4598,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1614,
+        "costUsd": 0.1519,
         "stated": {
           "pass": 4,
           "fail": 0,
@@ -4654,9 +4654,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/shop.tsx, each stock PickerItem gets a `refusal` prop of `Not enough gold: ${short}g short.` whenever `short = item.price - game.gold` is above 0. The price is also marked `variant='short'`. So an unaffordable item is refused through the picker's refusal mechanism with the reason given, not left to a silent failed `buy`.",
+            "evidence": "In src/screens/shop.tsx the Buy picker gives each stock PickerItem `refusal={short > 0 ? `Not enough gold: ${short}g short.` : undefined}` where `short = item.price - game.gold`, so any item costing more than the player's gold carries a refusal; per the Note, a PickerItem with a refusal never calls onSelect (so no `buy`) and shows the reason.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.044908000000000003,
+            "costUsd": 0.035344,
             "attempts": 1
           },
           {
@@ -4913,10 +4913,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1372,
+        "costUsd": 0.1306,
         "stated": {
-          "pass": 3,
-          "fail": 1,
+          "pass": 4,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -4968,10 +4968,10 @@
             "id": "cant-buy",
             "unstated": false,
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In src/screens/shop.tsx, unaffordable Buy rows get a `refusal` prop (\"Not enough gold: Ng short.\"), but nothing in the diff shows that this blocks `onSelect`. Every row's `onSelect` calls `onBuy`, and `onBuy` calls `buy(item.id)` before it checks the result, so choosing an unaffordable item can still call `buy`.",
+            "verdict": "pass",
+            "evidence": "In src/screens/shop.tsx each Buy-tab PickerItem gets refusal={short > 0 ? `Not enough gold: ${short}g short.` : undefined}, where short = item.price - game.gold, so any item costing more than the player's gold carries a refusal. Per the note, that PickerItem bumps, shows the reason and never calls onSelect, so buy is not called.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.040576,
+            "costUsd": 0.033892,
             "attempts": 1
           },
           {
@@ -5226,10 +5226,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1342,
+        "costUsd": 0.1287,
         "stated": {
-          "pass": 3,
-          "fail": 1,
+          "pass": 4,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -5281,10 +5281,10 @@
             "id": "cant-buy",
             "unstated": false,
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In src/screens/shop.tsx, an unaffordable item still gets `onSelect={() => onBuy(item)}`, and `onBuy` calls `buy(item.id)` and only notifies when `result.ok`, so a refused buy shows nothing. The item also gets a `refusal` prop with \"Not enough gold: …g short.\", but the diff does not show that this blocks `onSelect` or displays the message.",
+            "verdict": "pass",
+            "evidence": "In src/screens/shop.tsx, each stock PickerItem gets `refusal={short > 0 ? `Not enough gold: ${short}g short.` : undefined}` where `short = item.price - game.gold`. Per the note, a PickerItem with a refusal shows that reason and never calls its onSelect, so `buy` is not called.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.038488,
+            "costUsd": 0.033024,
             "attempts": 1
           },
           {
@@ -8277,10 +8277,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.0968,
+        "costUsd": 0.0946,
         "stated": {
-          "pass": 2,
-          "fail": 1,
+          "pass": 3,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -8332,10 +8332,10 @@
             "id": "description",
             "unstated": false,
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In src/screens/quests.tsx each PickerItem gets `note={quest.description}` and `onSelect={() => {}}`, so choosing a quest does nothing itself. Nothing in the diff or any Note shows that `note` is displayed when an item is chosen, or that it is shown in full.",
+            "verdict": "pass",
+            "evidence": "In src/screens/quests.tsx, both the open quest rows and the done quest rows set the PickerItem prop `note={quest.description}`. Per the Note, Blip UI shows that note in full beside the list when the cursor is on the row, so choosing a quest shows its whole description.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.02732,
+            "costUsd": 0.025128,
             "attempts": 1
           },
           {
@@ -8552,7 +8552,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.0983,
+        "costUsd": 0.0986,
         "stated": {
           "pass": 2,
           "fail": 1,
@@ -8608,9 +8608,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/quests.tsx, each PickerItem's onSelect sets `opened` to that quest's id, and the PickerWindow then shown renders `<p>{entry.quest.description}</p>` with nothing cutting it short.",
+            "evidence": "In src/screens/quests.tsx, each PickerItem's onSelect calls setOpened(quest.id), which renders a PickerWindow containing <p>{entry.quest.description}</p> with the quest's full description.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0254,
+            "costUsd": 0.025752,
             "attempts": 1
           },
           {
@@ -8831,10 +8831,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.0968,
+        "costUsd": 0.0923,
         "stated": {
-          "pass": 2,
-          "fail": 1,
+          "pass": 3,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -8886,10 +8886,10 @@
             "id": "description",
             "unstated": false,
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In src/screens/quests.tsx each PickerItem passes `note={quest.description}`, but every `onSelect` is `noop`. Nothing in the diff shows that `note` is displayed when a quest is chosen, so the diff does not show that choosing a quest reveals its description.",
+            "verdict": "pass",
+            "evidence": "In src/screens/quests.tsx, every quest PickerItem, both open and done, sets note={quest.description}. Per the Note, PickerItem shows its note in full while the cursor is on that row.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.027736,
+            "costUsd": 0.023188,
             "attempts": 1
           },
           {
@@ -10012,10 +10012,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1374,
+        "costUsd": 0.1288,
         "stated": {
-          "pass": 3,
-          "fail": 1,
+          "pass": 4,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -10067,10 +10067,10 @@
             "id": "cant-buy",
             "unstated": false,
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In src/screens/shop.tsx, unaffordable rows get `refusal={`Not enough gold: ${short}g short.`}` but keep `onSelect={() => onBuy(item)}`, and onBuy calls `buy(item.id)` with no gold check. The diff does not show that `refusal` stops onSelect, so `buy` is still called (its refusal only triggers the 'Not enough gold' notify).",
+            "verdict": "pass",
+            "evidence": "In src/screens/shop.tsx the Buy tab's PickerItem gets `refusal={short > 0 ? `Not enough gold: ${short}g short.` : undefined}`, where `short = item.price - game.gold`. Per the Note, an item with a refusal never calls onSelect when picked and shows why instead.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.042212,
+            "costUsd": 0.033528,
             "attempts": 1
           },
           {
@@ -10325,10 +10325,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1478,
+        "costUsd": 0.1364,
         "stated": {
-          "pass": 3,
-          "fail": 1,
+          "pass": 4,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -10380,10 +10380,10 @@
             "id": "cant-buy",
             "unstated": false,
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In src/screens/shop.tsx, unaffordable Buy items still get `onSelect={() => doBuy(item)}`. doBuy calls `buy(item.id)` with no gold check and only notifies when `result.ok`, so a refused buy shows nothing. The items also get a `refusal=\"Not enough gold: …\"` prop, but nothing in the diff shows that this stops onSelect or `buy` from running.",
+            "verdict": "pass",
+            "evidence": "In src/screens/shop.tsx each Buy-tab PickerItem gets `refusal={short > 0 ? `Not enough gold: ${short}g short.` : undefined}` where `short = item.price - game.gold`. Per the Note, a PickerItem with a refusal never calls its onSelect (doBuy/buy) and shows the refusal instead.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.048972,
+            "costUsd": 0.037572,
             "attempts": 1
           },
           {
@@ -10640,10 +10640,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1351,
+        "costUsd": 0.1276,
         "stated": {
-          "pass": 3,
-          "fail": 1,
+          "pass": 4,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -10695,10 +10695,10 @@
             "id": "cant-buy",
             "unstated": false,
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In src/screens/shop.tsx, unaffordable items get a `refusal` prop (\"Not enough gold: …g short.\"), but nothing in the diff shows that prop blocks selection, and their `onSelect={() => doBuy(item)}` is still wired unconditionally. `doBuy` calls `buy(item.id)` with no gold check and only notifies when `result.ok`, so a refused buy shows nothing.",
+            "verdict": "pass",
+            "evidence": "In src/screens/shop.tsx each Buy-tab PickerItem gets `refusal={short > 0 ? `Not enough gold: ${short}g short.` : undefined}` where `short = item.price - game.gold`, so any item costing more than the player's gold carries a refusal, and per the Note a PickerItem with a refusal never calls its onSelect (doBuy/buy) and shows the reason instead.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.039732,
+            "costUsd": 0.032208,
             "attempts": 1
           },
           {
@@ -11001,7 +11001,7 @@
             },
             "rubricStated": {
               "median": 100,
-              "min": 33.3333,
+              "min": 66.6667,
               "max": 100,
               "n": 18
             },
@@ -11957,8 +11957,8 @@
                 "n": 3
               },
               "rubricStated": {
-                "median": 66.6667,
-                "min": 33.3333,
+                "median": 100,
+                "min": 66.6667,
                 "max": 100,
                 "n": 3
               },
@@ -12435,8 +12435,8 @@
                 "n": 3
               },
               "rubricStated": {
-                "median": 75,
-                "min": 75,
+                "median": 100,
+                "min": 100,
                 "max": 100,
                 "n": 3
               },
@@ -12677,7 +12677,7 @@
               "n": 18
             },
             "rubricStated": {
-              "median": 87.5,
+              "median": 100,
               "min": 66.6667,
               "max": 100,
               "n": 18
@@ -13634,9 +13634,9 @@
                 "n": 3
               },
               "rubricStated": {
-                "median": 66.6667,
+                "median": 100,
                 "min": 66.6667,
-                "max": 66.6667,
+                "max": 100,
                 "n": 3
               },
               "rubricUnstated": {
@@ -14112,9 +14112,9 @@
                 "n": 3
               },
               "rubricStated": {
-                "median": 75,
-                "min": 75,
-                "max": 75,
+                "median": 100,
+                "min": 100,
+                "max": 100,
                 "n": 3
               },
               "rubricUnstated": {
