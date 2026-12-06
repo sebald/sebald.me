@@ -1,24 +1,14 @@
 import type { Docs } from '../docs-dir.ts';
 import { recordEvent } from '../events.ts';
+import { commandRows, table } from '../help.ts';
 import type { Io } from '../io.ts';
 import { oneLine } from '../search.ts';
 
-export const COMMANDS = [
+/** The commands as the index lists them, from their definitions */
+const COMMANDS = [
   ['blip', 'this index'],
-  [
-    'blip search <words…> [--limit n]',
-    'find pages, rules, examples and exports',
-  ],
-  [
-    'blip docs <page | export | rule-id> [--section <name>]',
-    'print a page (or one section, such as props) as markdown, or a rule with its fix',
-  ],
-  ['blip examples [<page> | <id>]', 'list examples, or print one'],
-  ['blip rules [<page>] [--kind C|P|A|T|F|X]', 'list the rules'],
-  [
-    'blip validate <files…> [--changed-since <ref>]',
-    'check files against the rules: each finding with its fix',
-  ],
+  ...commandRows(),
+  ['blip --help', 'the commands, their exit codes; blip <command> --help'],
 ] as const;
 
 /** The page to read before building a screen */
@@ -55,11 +45,7 @@ export const indexCommand = (docs: Docs, json: boolean, io: Io) => {
   // Where a screen's input starts: menus, forms and the keys
   if (docs.manifest.pages.some(page => page.id === START))
     lines.push(`Building a screen? Start with blip docs ${START}`, '');
-  lines.push('Commands');
-  const width = Math.max(...COMMANDS.map(([usage]) => usage.length));
-  for (const [usage, does] of COMMANDS) {
-    lines.push(`  ${usage.padEnd(width)}  ${does}`);
-  }
+  lines.push('Commands', ...table(COMMANDS));
   const idWidth = Math.max(...docs.manifest.pages.map(page => page.id.length));
   for (const [kind, heading] of KINDS) {
     const pages = docs.manifest.pages.filter(page => page.kind === kind);

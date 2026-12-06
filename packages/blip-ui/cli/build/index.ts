@@ -34,6 +34,8 @@ import {
   withoutDescription,
 } from './manifest.ts';
 import { propsSection, readProps } from './props.ts';
+import { run } from '../run.ts';
+import { exampleArgv, SPECS } from '../spec.ts';
 
 /** Pages about the repo, not about using the kit */
 const NOT_SHIPPED = new Set(['building-components']);
@@ -270,4 +272,25 @@ if (bare.length > 0) {
 if (missing.length > 0) {
   console.log(`docs: ${missing.length} exports are on no page:`);
   console.log(`  ${missing.join(', ')}`);
+}
+
+// Each command's help shows one example that runs as written: run them
+// against the docs just built (one that reads a game's files runs in the
+// edge test)
+const failed: string[] = [];
+for (const spec of SPECS.filter(s => !s.exampleReadsGame)) {
+  const errors: string[] = [];
+  const code = await run(exampleArgv(spec), {
+    docsDir: docs,
+    cwd: root,
+    env: { BLIP_EVENTS: 'off' },
+    out: () => {},
+    err: text => errors.push(text),
+  });
+  if (code !== 0)
+    failed.push(`${spec.example}: exit ${code}, ${errors.join(' ')}`);
+}
+if (failed.length > 0) {
+  console.error(`docs: a help example fails:\n  ${failed.join('\n  ')}`);
+  process.exit(1);
 }

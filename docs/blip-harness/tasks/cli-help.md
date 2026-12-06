@@ -1,8 +1,8 @@
 ---
-status: todo # todo | doing | done
+status: done # todo | doing | done
 step: H
 depends: [validate]
-pr:
+pr: 301
 ---
 
 # `cli-help`: Give each command its own help, a short root help and documented exit codes
@@ -53,3 +53,20 @@ hook, the eval's runs, the reviewer) has a shell.
 ## Notes
 
 Filled in while the task is worked on: what changed, decisions, numbers.
+
+- The commands are defined once, in `cli/spec.ts` (usage words, brief, flags with placeholders,
+  one example, the loader): Stricli's routes (`run.ts`), both helps and the index's list
+  (`help.ts`) read it. Our help, not Stricli's: Stricli's printed `words`/`value` placeholders,
+  `--json/--no-json` and no example, about twice as long.
+- `blip --help`: 779 characters, about 190 tokens (no o200k tokenizer in the repo; the test holds
+  it under 850 characters as a stand-in). Help answers before the docs are read, so it works
+  from a broken install.
+- Suggestions: the specs key their flags in kebab case (`changed-since`, a `Flags` type mapped
+  from `Args`) and the loader maps them back to `Args` once, so Stricli's errors, its
+  suggestions and the help print the same name. `--changedSince` is no longer accepted.
+- The examples run as written: the docs build runs each one against the docs it just built and
+  fails on a non-zero exit; one marked `exampleReadsGame` (`validate`'s) runs in `edge.test.ts`,
+  in a git repo.
+- Exit codes: 0 done (a search without hits too), 1 `validate` found an error, 2 a usage error or
+  no such page or file, 3 blip failed. In the root help and the package README.
+- Time: each example 53 to 81 ms end to end.
