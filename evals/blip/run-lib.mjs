@@ -45,7 +45,11 @@ export const claudeMd = config => {
     '`?screen=<name>&state=<fixture>` opens a screen from `src/screens/index.ts` on a game state from `src/game/data.ts` (`FIXTURES`). `?screen=camp&state=start` is the default.',
   ];
   if (CONFIGS[config].cli) {
-    lines.push('', "Blip UI's docs, examples and rules: `pnpm exec blip`");
+    lines.push(
+      '',
+      "Blip UI's docs, examples and rules: `pnpm exec blip`",
+      "`pnpm exec blip validate <file>` checks a file against Blip's rules",
+    );
   }
   return lines.join('\n') + '\n';
 };

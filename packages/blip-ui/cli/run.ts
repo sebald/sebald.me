@@ -122,6 +122,19 @@ const routes = buildRouteMap({
         },
       },
     ),
+    validate: command<Pick<Flags, 'json' | 'changedSince'>>(
+      () => import('./commands/validate.ts').then(m => m.validateCommand),
+      "check a game's files against the rules",
+      {
+        json,
+        changedSince: {
+          kind: 'parsed',
+          parse: String,
+          brief: 'Only findings on lines changed since this git ref',
+          optional: true,
+        },
+      },
+    ),
   },
   docs: { brief: "Blip UI's docs, examples and rules" },
 });
@@ -129,7 +142,10 @@ const routes = buildRouteMap({
 const application = buildApplication(routes, {
   name: 'blip',
   // A word that starts with a dash goes after `--`: blip search -- -webkit
-  scanner: { caseStyle: 'original', allowArgumentEscapeSequence: true },
+  scanner: {
+    caseStyle: 'allow-kebab-for-camel',
+    allowArgumentEscapeSequence: true,
+  },
   determineExitCode: () => CRASHED,
 });
 

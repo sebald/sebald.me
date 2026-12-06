@@ -24,4 +24,6 @@ export interface Args {
   kind?: RuleKind;
   /** `--open` of `blip rules` */
   open?: boolean;
+  /** `--changed-since <ref>` of `blip validate` */
+  changedSince?: string;
 }

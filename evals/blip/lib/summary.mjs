@@ -155,7 +155,11 @@ export const writeSummary = ({ results, comparison, writeups = [] }) => {
         layers.includes('rendered')
           ? 'Layers 1 and 2: the rendered pass is in.'
           : 'Layer 1 only.'
-      } ${results.judge ? 'The judge is in.' : 'No judged measures yet.'} No \`validate\` measures yet.`,
+      } ${results.judge ? 'The judge is in.' : 'No judged measures yet.'} ${
+        layers.includes('validate')
+          ? '`blip validate` is in, with this checkout’s CLI.'
+          : 'No `validate` measures yet.'
+      }`,
   );
 
   // Hand-written files beside this one, which a new collect leaves alone
@@ -199,6 +203,35 @@ export const writeSummary = ({ results, comparison, writeups = [] }) => {
           ...tasks.map(task => cell(measure, groups[config].tasks[task])),
         ]),
       ),
+    );
+  }
+
+  const validated = runs.filter(run => run.validate?.ran);
+  if (validated.length > 0) {
+    out.push('## Findings by rule (`blip validate`)');
+    const rules = [
+      ...new Set(validated.flatMap(run => Object.keys(run.validate.byRule))),
+    ].sort();
+    const sum = (config, rule) =>
+      validated
+        .filter(run => run.config === config)
+        .reduce((total, run) => total + (run.validate.byRule[rule] ?? 0), 0);
+    out.push(
+      rules.length === 0
+        ? 'No findings.'
+        : table(
+            ['rule', ...configs],
+            rules.map(rule => [
+              `\`${rule}\``,
+              ...configs.map(config => String(sum(config, rule))),
+            ]),
+          ),
+    );
+  }
+  const unvalidated = runs.filter(run => run.validate && !run.validate.ran);
+  if (validated.length > 0 && unvalidated.length > 0) {
+    out.push(
+      `\`blip validate\` did not run on ${unvalidated.length} runs: ${unvalidated.map(run => `\`${run.id}\` (${run.validate.reason ?? 'not run'})`).join(', ')}.`,
     );
   }
 

@@ -63,9 +63,10 @@ test('the command line carries the spec 3.3 flags, the same tools twice', () => 
 test('CLAUDE.md names the command from cli on, not before', () => {
   assert.ok(!claudeMd('no-cli').includes('pnpm exec blip'));
   assert.ok(claudeMd('cli').includes('pnpm exec blip'));
+  assert.ok(claudeMd('cli').includes('pnpm exec blip validate <file>'));
   assert.equal(
     claudeMd('cli').split('\n').length - claudeMd('no-cli').split('\n').length,
-    2,
+    3,
   );
   assert.deepEqual(
     Object.entries(CONFIGS)

@@ -15,6 +15,10 @@ export const COMMANDS = [
   ],
   ['blip examples [<page> | <id>]', 'list examples, or print one'],
   ['blip rules [<page>] [--kind C|P|A|T|F|X]', 'list the rules'],
+  [
+    'blip validate <files…> [--changed-since <ref>]',
+    'check files against the rules: each finding with its fix',
+  ],
 ] as const;
 
 /** The page to read before building a screen */
