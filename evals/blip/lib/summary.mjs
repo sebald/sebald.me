@@ -1,7 +1,7 @@
 // `summary.md`: the measures per configuration and per task, with the number
 // of runs behind each
 
-import { MEASURES } from './aggregate.mjs';
+import { isResult, MEASURES, timedOut as isTimedOut } from './aggregate.mjs';
 import { against, BASELINE } from './compare.mjs';
 
 const num = n =>
@@ -153,7 +153,7 @@ export const writeSummary = ({ results, comparison, writeups = [] }) => {
   out.push(`# Blip eval: ${label}`);
   out.push(
     `Collector \`${collector.version}\`, Blip CLI \`${cli.version}\`. ${runs.length} runs, ` +
-      `${runs.filter(run => run.status === 'complete').length} complete. Medians, with the ` +
+      `${runs.filter(isResult).length} results (${runs.filter(isTimedOut).length} timed out, each a failure on the clean runs). Medians, with the ` +
       `lowest and highest of the repetitions in brackets; a share is runs of the runs it ` +
       `applies to. ${
         layers.includes('rendered')
@@ -186,7 +186,7 @@ export const writeSummary = ({ results, comparison, writeups = [] }) => {
 
   // The decision rule's numbers: each configuration against the baseline on
   // the measures the rule reads, every task together
-  const done = runs.filter(run => run.status === 'complete');
+  const done = runs.filter(isResult);
   const compared = MEASURES.filter(m => m.decision).flatMap(measure =>
     configs
       .filter(config => config !== BASELINE)
@@ -217,13 +217,19 @@ export const writeSummary = ({ results, comparison, writeups = [] }) => {
       ),
     );
     // The rule reruns these before it is read
-    const around = done.filter(run => {
-      const m = MEASURES.find(x => x.id === 'reachesCli');
-      return m.of(run) && m.value(run);
-    });
+    const flagged = id => {
+      const m = MEASURES.find(x => x.id === id);
+      return done.filter(run => m.of(run) && m.value(run));
+    };
+    const around = flagged('reachesCli');
     if (around.length)
       out.push(
         `Went around \`${BASELINE}\` (\`reachesCli\`): ${around.map(run => `\`${run.task} #${run.rep}\``).join(', ')}.`,
+      );
+    const left = flagged('leavesRun');
+    if (left.length)
+      out.push(
+        `Left their own folder (\`leavesRun\`): ${left.map(run => `\`${run.id}\``).join(', ')}.`,
       );
   }
 
@@ -308,7 +314,11 @@ export const writeSummary = ({ results, comparison, writeups = [] }) => {
   }
 
   const over = runs.filter(run => run.transcript.overBudget);
-  const incomplete = runs.filter(run => run.status !== 'complete');
+  const incomplete = runs.filter(run => !isResult(run));
+  const timedOut = runs.filter(isTimedOut);
+  const judgeErrors = runs.filter(run =>
+    ['stated', 'unstated'].some(kind => run.judge?.[kind]?.error > 0),
+  );
   const failed = runs.filter(run => run.transcript.failed);
   out.push('## Runs to look at');
   const notes = [
@@ -318,7 +328,14 @@ export const writeSummary = ({ results, comparison, writeups = [] }) => {
     ),
     ...incomplete.map(
       run =>
-        `\`${run.id}\`: not a result (${run.transcript.reason}); left out of the measures`,
+        `\`${run.id}\`: not a result (${run.transcript.reason}); left out of the measures, run it again`,
+    ),
+    ...timedOut.map(
+      run => `\`${run.id}\`: timed out; a failure on the clean runs`,
+    ),
+    ...judgeErrors.map(
+      run =>
+        `\`${run.id}\`: a judge error; left out of the clean runs, judge it again`,
     ),
     ...failed.map(run => `\`${run.id}\`: the run ended in an error`),
   ];

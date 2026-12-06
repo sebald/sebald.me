@@ -58,6 +58,10 @@ kit bigger: the agents barely read the docs (`no-cli` a median of 0.5 reads a ru
 alone won't move it; near-duplicate components and a real deprecation stay ideas, added only
 if the kit wants them anyway.
 
+**Superseded by [`eval-audit`](eval-audit.md):** an independent audit found that `clean` mostly
+counted the template's own faults and that 5 × 5 can't confirm +20 pp; the next label is
+exploratory and this rule is not read on it.
+
 **Decision rule, fixed before the run.** Label on one build: `talk`, `use-items`, `rename`,
 `tactics`, `camp-bars` × `no-cli`, `cli`, `plan` × 5 repetitions (75 runs, about $12, judging
 about $8). Before reading:

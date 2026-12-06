@@ -33,6 +33,21 @@ import { VALIDATOR, validateRun } from './lib/validate.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '../..');
+/** This checkout and, from a worktree, the main one: a run reading either reaches into the repo */
+let repos;
+const reposOf = () =>
+  (repos ??= (() => {
+    try {
+      const common = execFileSync(
+        'git',
+        ['rev-parse', '--path-format=absolute', '--git-common-dir'],
+        { cwd: REPO, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+      ).trim();
+      return [...new Set([REPO, dirname(common)])];
+    } catch {
+      return [REPO];
+    }
+  })());
 
 export const SCHEMA = 1;
 
@@ -190,20 +205,21 @@ export const collect = ({
   }
 
   // Per task: what the tree counts (`scope`) and the Blip components the
-  // task needs (`kit`: one of each group in the changed lines, for `usesKit`)
+  // task needs (`kit`: one of each group in the changed lines, for `usesKit`),
+  // and whether it asks for a new screen (`addsScreen`, for `doneRight`)
   const rubrics = {};
   const rubricFor = task => {
     if (!(task in rubrics)) {
       const path = join(tasksDir, task, 'rubric.json');
       if (!existsSync(path))
         throw new Error(`No rubric for task "${task}" (${path})`);
-      const { scope = 'all', kit = null } = readJson(path);
+      const { scope = 'all', kit = null, addsScreen = false } = readJson(path);
       if (scope !== 'all' && scope !== 'changed-lines') {
         throw new Error(
           `${path}: scope must be "all" or "changed-lines", not "${scope}"`,
         );
       }
-      rubrics[task] = { scope, kit };
+      rubrics[task] = { scope, kit, addsScreen };
     }
     return rubrics[task];
   };
@@ -215,8 +231,11 @@ export const collect = ({
       skipped.push({ id, status: meta.status, reason: 'no transcript.jsonl' });
       return [];
     }
-    const transcript = analyseTranscript(readFileSync(path, 'utf8'));
-    const { scope, kit } = rubricFor(task);
+    const transcript = analyseTranscript(readFileSync(path, 'utf8'), {
+      dir,
+      repo: reposOf(),
+    });
+    const { scope, kit, addsScreen } = rubricFor(task);
     const tree = analyseTree(dir, scope);
     const checks = build
       ? checkBuild(dir)
@@ -235,6 +254,7 @@ export const collect = ({
         rep,
         scope,
         ...(kit ? { kit } : {}),
+        ...(addsScreen ? { addsScreen } : {}),
         runStatus: meta.status,
         status: transcript.status,
         ...(judged?.[id] ? { judge: judged[id] } : {}),

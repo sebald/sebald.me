@@ -1,6 +1,7 @@
 {
   "task": "quests",
   "scope": "all",
+  "addsScreen": true,
   "urls": [
     { "id": "start", "url": "?screen=quests&state=start" },
     { "id": "empty", "url": "?screen=quests&state=empty" }

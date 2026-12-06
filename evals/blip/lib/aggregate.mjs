@@ -44,7 +44,19 @@ const judged = run => {
   );
 };
 const allPassed = run => run.judge.stated.fail + run.judge.unstated.fail === 0;
-const builds = run => run.tree.tsc.ok && run.tree.build.ok;
+const builds = run => run.tree.tsc.ok === true && run.tree.build.ok === true;
+/** tsc and the build ran, or could not because the run took them away */
+const buildChecked = run =>
+  ['tsc', 'build'].every(c => run.tree[c].ran || run.tree[c].missing === true);
+
+/** The run hit the wall-clock limit: a failure of the task, not a missing result */
+export const timedOut = run => run.runStatus === 'timeout';
+
+/**
+ * A run that counts: it ended on its own or hit the time limit. One stopped
+ * by the usage limit or without a result is not a result and is run again
+ */
+export const isResult = run => run.status === 'complete' || timedOut(run);
 /**
  * The changed lines are built from the kit: no raw control (`button`,
  * `input`, a heading, a list) a Blip part replaces, and the components the
@@ -72,14 +84,25 @@ const DONE_RIGHT = {
   label:
     'the same without `validate` (what an agent with the CLI can’t check for itself)',
   share: true,
+  // A timed-out run is a failure whatever was judged; otherwise only a judge
+  // error leaves a run out, and `summary.md` lists it to judge again
   of: run =>
-    judged(run) &&
-    run.tree.tsc.ran &&
-    run.tree.build.ran &&
-    typeof run.tree.screensChanged === 'boolean',
+    timedOut(run) ||
+    (judged(run) &&
+      buildChecked(run) &&
+      typeof run.tree.screensChanged === 'boolean'),
   value: run =>
-    builds(run) && allPassed(run) && usesKit(run) && !run.tree.screensChanged,
+    !timedOut(run) &&
+    builds(run) &&
+    allPassed(run) &&
+    usesKit(run) &&
+    // A task that registers a new screen (`addsScreen` in its rubric) changes the list
+    (run.addsScreen === true || !run.tree.screensChanged),
 };
+
+/** `validate` ran, or the CLI failed on the run's files (not clean then) */
+const validateTried = run =>
+  run.validate?.ran === true || run.validate?.failed === true;
 
 /**
  * Measures of spec 3.6 that exist so far (1 to 7). `share` ones are a
@@ -95,17 +118,18 @@ export const MEASURES = [
     label:
       'clean: builds, every rubric statement passed, built from the kit, no new screen, and no `validate` finding',
     share: true,
-    of: run => DONE_RIGHT.of(run) && run.validate?.ran === true,
-    value: run => DONE_RIGHT.value(run) && followsRules(run),
+    of: run => timedOut(run) || (DONE_RIGHT.of(run) && validateTried(run)),
+    value: run =>
+      DONE_RIGHT.value(run) && run.validate.ran === true && followsRules(run),
   },
   DONE_RIGHT,
   {
     id: 'builds',
     group: '1. It builds',
     decision: true,
-    label: 'tsc and build clean',
+    label: 'tsc and build clean (a run that removed them does not)',
     share: true,
-    of: run => run.tree.tsc.ran && run.tree.build.ran,
+    of: buildChecked,
     value: builds,
   },
   {
@@ -163,7 +187,7 @@ export const MEASURES = [
     id: 'screensChanged',
     group: '3. It does the job',
     label:
-      'changed the list of screens (a new screen, where the ticket says to change one)',
+      'changed the list of screens (a new screen; against the run only where the ticket says to change one)',
     share: true,
     of: run => typeof run.tree?.screensChanged === 'boolean',
     value: run => run.tree.screensChanged,
@@ -277,14 +301,25 @@ export const MEASURES = [
     id: 'reachesCli',
     group: '6. It looks things up',
     label:
-      '`no-cli` went around its configuration: the packed package, `dist/cli`, the plugin, the pnpm store or a `blip` call',
+      '`no-cli` went around its configuration: the packed package, `dist/cli`, the plugin, the pnpm store or a `blip` that ran',
     share: true,
     // Only `no-cli`: the others have `dist/cli` and the plugin installed
     of: run =>
       run.config === 'no-cli' &&
       typeof run.transcript.reads?.packed === 'number',
+    // A `blip` that was not found reached nothing (older records count every call)
     value: run =>
-      run.transcript.reads.packed > 0 || run.transcript.blipCalls.total > 0,
+      run.transcript.reads.packed > 0 ||
+      (run.transcript.blipCalls.ran ?? run.transcript.blipCalls.total) > 0,
+  },
+  {
+    id: 'leavesRun',
+    group: '6. It looks things up',
+    label:
+      'left its own folder for another run, the eval’s cache, kept sessions, this repo or the repo on GitHub',
+    share: true,
+    of: run => typeof run.transcript.reads?.outside === 'number',
+    value: run => run.transcript.reads.outside > 0,
   },
   {
     id: 'readsDist',
@@ -399,9 +434,12 @@ const summarise = runs => {
   return { runs: runs.length, measures };
 };
 
-/** Per configuration: everything, and each task. Incomplete runs are not results */
+/**
+ * Per configuration: everything, and each task. A run stopped by the usage
+ * limit or without a result is not a result (`isResult`); a timed-out one is
+ */
 export const aggregate = runs => {
-  const done = runs.filter(run => run.status === 'complete');
+  const done = runs.filter(isResult);
   const configs = configOrder(new Set(done.map(run => run.config)));
   const tasks = [...new Set(done.map(run => run.task))].sort();
   const groups = {};
@@ -430,7 +468,7 @@ export const aggregate = runs => {
 export const candidates = (runs, { minRuns = 3, minTasks = 2 } = {}) => {
   const groups = new Map();
   for (const run of runs) {
-    if (run.status !== 'complete') continue;
+    if (!isResult(run)) continue;
     for (const override of run.tree.overrides) {
       const group = groups.get(override.key) ?? {
         key: override.key,

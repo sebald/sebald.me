@@ -1,6 +1,7 @@
 {
   "task": "pause",
   "scope": "changed-lines",
+  "addsScreen": true,
   "urls": [
     { "id": "camp", "url": "?screen=camp&state=start" },
     { "id": "start", "url": "?screen=pause&state=start" }

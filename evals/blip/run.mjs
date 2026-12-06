@@ -7,7 +7,6 @@ import { createHash } from 'node:crypto';
 import {
   createWriteStream,
   existsSync,
-  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -23,6 +22,7 @@ import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
+import { repoLinks } from './lib/isolation.mjs';
 import {
   canaryPrompt,
   probeLine,
@@ -36,11 +36,12 @@ import {
   claudeMd,
   isDone,
   isUsageLimit,
-  NO_CLI_REMOVES,
+  outcome,
   parseLine,
   parseList,
   runName,
   settingsJson,
+  strippedPaths,
   summariseInit,
   summariseResult,
 } from './run-lib.mjs';
@@ -588,30 +589,6 @@ const canary = async record => {
 
 // ---- One run -----------------------------------------------------------
 
-const repoLinks = dir => {
-  const found = [];
-  const inRepo = p => p === REPO || p.startsWith(REPO + sep);
-  const walk = d => {
-    for (const name of readdirSync(d)) {
-      if (name === '.git') continue;
-      const p = join(d, name);
-      const st = lstatSync(p);
-      if (st.isSymbolicLink()) {
-        try {
-          if (inRepo(realpathSync(p))) found.push(p);
-        } catch {
-          /* dangling */
-        }
-      } else if (st.isDirectory()) walk(p);
-    }
-  };
-  walk(dir);
-  for (const file of ['package.json', 'pnpm-lock.yaml'])
-    if (readFileSync(join(dir, file), 'utf8').includes(REPO))
-      found.push(join(dir, file));
-  return found;
-};
-
 const prepare = r => {
   rmSync(r.dir, { recursive: true, force: true });
   mkdirSync(dirname(r.dir), { recursive: true });
@@ -633,14 +610,10 @@ const prepare = r => {
     env: childEnv(process.env, { repo: REPO, cwd: r.dir }),
   });
   const installMs = Date.now() - started;
-  // The install is offline and done: the packed package goes, so no run can
-  // unpack the CLI or the plugin from it (a `no-cli` run would get both)
-  rmSync(join(r.dir, 'blip-ui.tgz'), { force: true });
-  // Without the CLI, nothing of the harness but the docs: the binary and the
-  // package's plugin (its skills, which `blip init` installs) both go
-  if (!CONFIGS[config].cli)
-    for (const path of NO_CLI_REMOVES)
-      rmSync(join(r.dir, path), { recursive: true, force: true });
+  // The install is offline and done: what the configuration must not reach
+  // goes (`strippedPaths`: the packed package, and for `no-cli` the CLI and plugin)
+  for (const path of strippedPaths(config))
+    rmSync(join(r.dir, path), { recursive: true, force: true });
   // What a game gets from `blip init` (the plan skill, CLAUDE.md's lines,
   // blip.config.json, .gitignore), in the template's first commit
   if (CONFIGS[config].init)
@@ -652,7 +625,7 @@ const prepare = r => {
         BLIP_EVENTS: 'off',
       },
     });
-  const links = repoLinks(r.dir);
+  const links = repoLinks(r.dir, REPO);
   if (links.length)
     throw new Error(
       `Paths in the run directory reach into this repo: ${links.join(', ')}`,
@@ -767,33 +740,16 @@ const execute = async (r, record, state) => {
     result: summariseResult(result),
     stderr: ended.stderr.trim().slice(-2000),
   };
-  if (ended.error)
-    return finish({
-      ...base,
-      failure: `could not start claude: ${ended.error.message}`,
-    });
-  if (meta.initProblems.length)
-    return finish({
-      ...base,
-      failure: `init check: ${meta.initProblems.join('; ')}`,
-    });
-  if (limited || isUsageLimit(result))
-    return finish({ ...base, status: 'stopped', stoppedBy: 'usage-limit' });
-  if (!init) return finish({ ...base, failure: 'no init event' });
-  if (ended.timedOut) return finish({ ...base, status: 'timeout' });
-  if (!result) return finish({ ...base, failure: 'no result event' });
-  if (
-    result.is_error &&
-    !['error_max_budget_usd', 'error_max_turns'].includes(result.subtype)
-  )
-    return finish({
-      ...base,
-      failure: `error result: ${base.result.text ?? result.subtype}`,
-    });
   return finish({
     ...base,
-    status: 'done',
-    overBudget: result.subtype === 'error_max_budget_usd',
+    ...outcome({
+      error: ended.error,
+      initProblems: meta.initProblems,
+      limited,
+      init,
+      timedOut: ended.timedOut,
+      result,
+    }),
   });
 };
 

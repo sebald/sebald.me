@@ -1,6 +1,7 @@
 // The judge's tests: a stand-in answers, no real call is made
 
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import {
   chmodSync,
   copyFileSync,
@@ -458,6 +459,33 @@ describe('the diff and what the judge may see', () => {
     assert.doesNotMatch(diff, /\.blip|CLAUDE\.md|transcript|meta\.json/);
   });
 
+  it('leaves out a change outside src/, committed or not', () => {
+    const repo = mkdtempSync(join(tmpdir(), 'blip-judge-src-'));
+    const git = (...args) =>
+      execFileSync(
+        'git',
+        ['-c', 'user.email=t@example.com', '-c', 'user.name=T', ...args],
+        { cwd: repo, stdio: 'ignore' },
+      );
+    try {
+      mkdirSync(join(repo, 'src'));
+      writeFileSync(join(repo, 'src', 'a.tsx'), 'export const A = 1;\n');
+      writeFileSync(join(repo, 'package.json'), '{}\n');
+      git('init', '-q');
+      git('add', '.');
+      git('commit', '-qm', 'template');
+      writeFileSync(join(repo, 'src', 'a.tsx'), 'export const A = 2;\n');
+      writeFileSync(join(repo, 'package.json'), '{"x":1}\n');
+      git('commit', '-qam', 'agent');
+      writeFileSync(join(repo, 'CLAUDE.md'), 'notes\n');
+      const diff = srcDiff(repo);
+      assert.match(diff, /A = 2/);
+      assert.doesNotMatch(diff, /package\.json|CLAUDE\.md/);
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
+    }
+  });
+
   it('shows the judge nothing of the configuration, the label, a path or .blip/', async () => {
     for (const id of ['cli/shop-1', 'cli/camp-rest-1']) {
       const run = runOf(id);
@@ -515,6 +543,13 @@ describe('the diff and what the judge may see', () => {
         .redacted,
       false,
     );
+    // A `blip` command in a comment tells the judge the CLI was there
+    const call = blind(
+      '// checked with pnpm exec blip validate src/a.tsx',
+      patterns,
+    );
+    assert.equal(call.redacted, true);
+    assert.doesNotMatch(call.text, /blip validate/);
   });
 
   it('asks a screenshot statement with the picture, and a diff statement without', async () => {
@@ -610,6 +645,31 @@ describe('the diff and what the judge may see', () => {
       statements: [{ ...rubric.statements[0], text: 'It guards more.' }],
     });
     assert.equal(calls, first + 1);
+  });
+
+  it('asks again when the model changes', async () => {
+    const run = runOf('cli/shop-1');
+    const judgeDir = join(dir, 'judge-models');
+    let calls = 0;
+    const askFn = async () => (calls++, answer());
+    const one = { task: 'shop', statements: [rubric.statements[0]] };
+    const go = model =>
+      judgeRun({
+        run,
+        label: 'fx',
+        rubric: one,
+        ticket: '# T',
+        prompt,
+        labelDir: cache,
+        judgeDir,
+        askFn,
+        askOptions: { model },
+      });
+    await go('a');
+    await go('a');
+    assert.equal(calls, 1);
+    await go('b');
+    assert.equal(calls, 2);
   });
 
   it('does not cache a judge error', async () => {

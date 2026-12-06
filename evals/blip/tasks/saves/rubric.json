@@ -1,6 +1,7 @@
 {
   "task": "saves",
   "scope": "all",
+  "addsScreen": true,
   "urls": [
     { "id": "start", "url": "?screen=saves&state=start" },
     { "id": "full", "url": "?screen=saves&state=full" },
