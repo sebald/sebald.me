@@ -36,6 +36,7 @@ import {
   claudeMd,
   isDone,
   isUsageLimit,
+  NO_CLI_REMOVES,
   parseLine,
   parseList,
   runName,
@@ -632,8 +633,11 @@ const prepare = r => {
     env: childEnv(process.env, { repo: REPO, cwd: r.dir }),
   });
   const installMs = Date.now() - started;
+  // Without the CLI, nothing of the harness but the docs: the binary and the
+  // package's plugin (its skills, which `blip init` installs) both go
   if (!CONFIGS[config].cli)
-    rmSync(join(r.dir, 'node_modules', '.bin', 'blip'), { force: true });
+    for (const path of NO_CLI_REMOVES)
+      rmSync(join(r.dir, path), { recursive: true, force: true });
   // What a game gets from `blip init` (the plan skill, CLAUDE.md's lines,
   // blip.config.json, .gitignore), in the template's first commit
   if (CONFIGS[config].init)

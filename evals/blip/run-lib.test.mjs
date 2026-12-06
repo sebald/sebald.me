@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import {
@@ -11,6 +12,7 @@ import {
   isDone,
   isUsageLimit,
   judgeBaseline,
+  NO_CLI_REMOVES,
   probeLine,
   summariseInit,
 } from './run-lib.mjs';
@@ -387,4 +389,20 @@ test('childEnv is an allowlist: only listed names and LC_* pass', () => {
   for (const name of Object.keys(env))
     if (!['CLAUDE_CODE_DISABLE_AUTO_MEMORY', 'PWD'].includes(name))
       assert.equal(env[name], given[name]);
+});
+
+// What no-cli removes is what the packed package installs: its one binary and
+// the plugin folder it ships
+test('no-cli removes the binary and the plugin', () => {
+  const pkg = new URL('../../packages/blip-ui/', import.meta.url);
+  const manifest = JSON.parse(
+    readFileSync(new URL('package.json', pkg), 'utf8'),
+  );
+  assert.deepEqual(Object.keys(manifest.publishConfig.bin), ['blip']);
+  assert.ok(manifest.files.includes('plugin'));
+  assert.ok(existsSync(new URL('plugin/skills', pkg)));
+  assert.deepEqual(NO_CLI_REMOVES, [
+    'node_modules/.bin/blip',
+    'node_modules/@sebald/blip-ui/plugin',
+  ]);
 });

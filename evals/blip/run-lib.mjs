@@ -18,6 +18,16 @@ export const CONFIGS = {
 // project's settings, Q6), so the eval runs what a game gets.
 export const PLAN_SKILL = 'blip-plan';
 
+/**
+ * What a configuration without the CLI removes from a run's install, relative
+ * to the run: the binary, and the plugin whose skills `blip init` installs.
+ * The package path goes through pnpm's link to the run's own copy
+ */
+export const NO_CLI_REMOVES = [
+  'node_modules/.bin/blip',
+  'node_modules/@sebald/blip-ui/plugin',
+];
+
 /** The name Blip UI's plugin goes by, its skills' prefix */
 export const PLUGIN = 'blip-ui';
 
