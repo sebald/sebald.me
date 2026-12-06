@@ -7,12 +7,7 @@
   "cli": {
     "version": "0.0.0+7c8c720c5f81"
   },
-  "layers": [
-    "transcript",
-    "tree",
-    "validate",
-    "rendered"
-  ],
+  "layers": ["transcript", "tree", "validate", "rendered"],
   "runs": [
     {
       "id": "cli/camp-rest-1",
@@ -874,9 +869,7 @@
             "key": "raw:div|pointer-events-auto",
             "kind": "raw",
             "element": "div",
-            "classes": [
-              "pointer-events-auto"
-            ],
+            "classes": ["pointer-events-auto"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 44
@@ -885,9 +878,7 @@
             "key": "raw:div|pointer-events-auto",
             "kind": "raw",
             "element": "div",
-            "classes": [
-              "pointer-events-auto"
-            ],
+            "classes": ["pointer-events-auto"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 70
@@ -896,9 +887,7 @@
             "key": "raw:span|sr-only",
             "kind": "raw",
             "element": "span",
-            "classes": [
-              "sr-only"
-            ],
+            "classes": ["sr-only"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 82
@@ -907,9 +896,7 @@
             "key": "raw:span|sr-only",
             "kind": "raw",
             "element": "span",
-            "classes": [
-              "sr-only"
-            ],
+            "classes": ["sr-only"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 91
@@ -1128,9 +1115,7 @@
             "key": "raw:div|pointer-events-auto",
             "kind": "raw",
             "element": "div",
-            "classes": [
-              "pointer-events-auto"
-            ],
+            "classes": ["pointer-events-auto"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 44
@@ -1139,9 +1124,7 @@
             "key": "raw:div|pointer-events-auto",
             "kind": "raw",
             "element": "div",
-            "classes": [
-              "pointer-events-auto"
-            ],
+            "classes": ["pointer-events-auto"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 70
@@ -1150,9 +1133,7 @@
             "key": "raw:span|sr-only",
             "kind": "raw",
             "element": "span",
-            "classes": [
-              "sr-only"
-            ],
+            "classes": ["sr-only"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 82
@@ -1161,9 +1142,7 @@
             "key": "raw:span|sr-only",
             "kind": "raw",
             "element": "span",
-            "classes": [
-              "sr-only"
-            ],
+            "classes": ["sr-only"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 91
@@ -1380,9 +1359,7 @@
             "key": "raw:div|pointer-events-auto",
             "kind": "raw",
             "element": "div",
-            "classes": [
-              "pointer-events-auto"
-            ],
+            "classes": ["pointer-events-auto"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 41
@@ -1391,9 +1368,7 @@
             "key": "raw:div|pointer-events-auto",
             "kind": "raw",
             "element": "div",
-            "classes": [
-              "pointer-events-auto"
-            ],
+            "classes": ["pointer-events-auto"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 67
@@ -1402,9 +1377,7 @@
             "key": "raw:span|sr-only",
             "kind": "raw",
             "element": "span",
-            "classes": [
-              "sr-only"
-            ],
+            "classes": ["sr-only"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 79
@@ -1413,9 +1386,7 @@
             "key": "raw:span|sr-only",
             "kind": "raw",
             "element": "span",
-            "classes": [
-              "sr-only"
-            ],
+            "classes": ["sr-only"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 88
@@ -4114,9 +4085,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 18,
         "tokens": {
@@ -4337,9 +4306,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 2,
         "turns": 12,
         "tokens": {
@@ -4551,9 +4518,7 @@
         },
         "lookupBeforeFirstTsxWrite": null,
         "planLookupBeforeFirstTsxWrite": null,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 8,
         "tokens": {
@@ -4759,9 +4724,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 8,
         "tokens": {
@@ -4844,9 +4807,7 @@
             "key": "raw:div|pointer-events-auto",
             "kind": "raw",
             "element": "div",
-            "classes": [
-              "pointer-events-auto"
-            ],
+            "classes": ["pointer-events-auto"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 44
@@ -4855,9 +4816,7 @@
             "key": "raw:div|pointer-events-auto",
             "kind": "raw",
             "element": "div",
-            "classes": [
-              "pointer-events-auto"
-            ],
+            "classes": ["pointer-events-auto"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 71
@@ -4866,9 +4825,7 @@
             "key": "raw:span|sr-only",
             "kind": "raw",
             "element": "span",
-            "classes": [
-              "sr-only"
-            ],
+            "classes": ["sr-only"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 83
@@ -4877,9 +4834,7 @@
             "key": "raw:span|sr-only",
             "kind": "raw",
             "element": "span",
-            "classes": [
-              "sr-only"
-            ],
+            "classes": ["sr-only"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 92
@@ -5015,9 +4970,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 8,
         "tokens": {
@@ -5100,9 +5053,7 @@
             "key": "raw:div|pointer-events-auto",
             "kind": "raw",
             "element": "div",
-            "classes": [
-              "pointer-events-auto"
-            ],
+            "classes": ["pointer-events-auto"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 43
@@ -5111,9 +5062,7 @@
             "key": "raw:div|pointer-events-auto",
             "kind": "raw",
             "element": "div",
-            "classes": [
-              "pointer-events-auto"
-            ],
+            "classes": ["pointer-events-auto"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 70
@@ -5122,9 +5071,7 @@
             "key": "raw:span|sr-only",
             "kind": "raw",
             "element": "span",
-            "classes": [
-              "sr-only"
-            ],
+            "classes": ["sr-only"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 82
@@ -5133,9 +5080,7 @@
             "key": "raw:span|sr-only",
             "kind": "raw",
             "element": "span",
-            "classes": [
-              "sr-only"
-            ],
+            "classes": ["sr-only"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 91
@@ -5271,9 +5216,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 9,
         "tokens": {
@@ -5356,9 +5299,7 @@
             "key": "raw:div|pointer-events-auto",
             "kind": "raw",
             "element": "div",
-            "classes": [
-              "pointer-events-auto"
-            ],
+            "classes": ["pointer-events-auto"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 47
@@ -5367,9 +5308,7 @@
             "key": "raw:div|pointer-events-auto",
             "kind": "raw",
             "element": "div",
-            "classes": [
-              "pointer-events-auto"
-            ],
+            "classes": ["pointer-events-auto"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 74
@@ -5378,9 +5317,7 @@
             "key": "raw:span|sr-only",
             "kind": "raw",
             "element": "span",
-            "classes": [
-              "sr-only"
-            ],
+            "classes": ["sr-only"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 86
@@ -5389,9 +5326,7 @@
             "key": "raw:span|sr-only",
             "kind": "raw",
             "element": "span",
-            "classes": [
-              "sr-only"
-            ],
+            "classes": ["sr-only"],
             "style": [],
             "file": "src/screens/fight.tsx",
             "line": 95
@@ -5527,9 +5462,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 8,
         "tokens": {
@@ -5731,9 +5664,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 7,
         "tokens": {
@@ -5936,9 +5867,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 1,
         "turns": 10,
         "tokens": {
@@ -6140,9 +6069,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 11,
         "tokens": {
@@ -6339,9 +6266,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 9,
         "tokens": {
@@ -6545,9 +6470,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 11,
         "tokens": {
@@ -6745,9 +6668,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 9,
         "tokens": {
@@ -6972,9 +6893,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 10,
         "tokens": {
@@ -7200,9 +7119,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 9,
         "tokens": {
@@ -7428,9 +7345,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 9,
         "tokens": {
@@ -7655,9 +7570,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 10,
         "tokens": {
@@ -7884,9 +7797,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 8,
         "tokens": {
@@ -8078,18 +7989,8 @@
   ],
   "skipped": [],
   "aggregate": {
-    "configs": [
-      "cli",
-      "plan"
-    ],
-    "tasks": [
-      "camp-rest",
-      "fight-hud",
-      "pause",
-      "quests",
-      "saves",
-      "shop"
-    ],
+    "configs": ["cli", "plan"],
+    "tasks": ["camp-rest", "fight-hud", "pause", "quests", "saves", "shop"],
     "groups": {
       "cli": {
         "all": {
