@@ -1,6 +1,7 @@
 {
   "task": "camp-bars",
   "scope": "changed-lines",
+  "kit": [["Meter"]],
   "urls": [
     {
       "id": "start",

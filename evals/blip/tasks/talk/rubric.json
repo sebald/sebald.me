@@ -1,6 +1,7 @@
 {
   "task": "talk",
   "scope": "changed-lines",
+  "kit": [["Typewriter"], ["Picker"]],
   "urls": [
     {
       "id": "start",

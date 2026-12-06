@@ -1,6 +1,7 @@
 {
   "task": "tactics",
   "scope": "changed-lines",
+  "kit": [["Picker"], ["Stepper", "PickerSetting", "Setting"]],
   "urls": [
     {
       "id": "start",

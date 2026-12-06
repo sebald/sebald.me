@@ -37,7 +37,9 @@ better in the ways it can't check. So a win now needs both (decided with the own
   the plugin or pnpm's store (not pnpm's own folder for the package). `aggregate.mjs`:
   `reachesCli`, a `no-cli` run that went around its configuration (that, or a `blip` call),
   listed by name in `summary.md`.
-- `aggregate.mjs`: `usesKit` (the changed lines have a Blip component and no raw control),
+- `aggregate.mjs`: `usesKit` (the changed lines have no raw control and the components the
+  task needs: each rubric of the label has a `kit`, groups of which one must be used, such as
+  `Meter` for `camp-bars`, `Typewriter` and `Picker` for `talk`; the ticket names none),
   `doneRight` (builds, every statement passed, `usesKit`, no new screen) and `clean`
   (`doneRight` and no `validate` finding, warnings included).
 - `lib/compare.mjs` and `summary.md`'s "Against no-cli": each configuration against `no-cli`

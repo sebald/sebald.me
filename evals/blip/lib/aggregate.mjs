@@ -46,11 +46,20 @@ const judged = run => {
 const allPassed = run => run.judge.stated.fail + run.judge.unstated.fail === 0;
 const builds = run => run.tree.tsc.ok && run.tree.build.ok;
 /**
- * The changed lines are built from the kit: a Blip component at least, and
- * no raw control (`button`, `input`, a heading, a list) a Blip part replaces
+ * The changed lines are built from the kit: no raw control (`button`,
+ * `input`, a heading, a list) a Blip part replaces, and the components the
+ * task needs, one of each group of the rubric's `kit` (a `Meter` for bars);
+ * a task without `kit` asks for a Blip component at least
  */
-const usesKit = run =>
-  run.tree.components.blip > 0 && run.tree.rawTags.controls === 0;
+const usesKit = run => {
+  const used = run.tree.components.blipByName ?? {};
+  const needs = run.kit ?? [];
+  return (
+    run.tree.components.blip > 0 &&
+    run.tree.rawTags.controls === 0 &&
+    needs.every(group => group.some(name => used[name] > 0))
+  );
+};
 const followsRules = run =>
   run.validate.errors === 0 && run.validate.warnings === 0;
 

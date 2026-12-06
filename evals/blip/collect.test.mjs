@@ -830,6 +830,21 @@ describe("the decision rule's measures", () => {
       assert.equal(doneRight.value(run(change)), false);
   });
 
+  it("asks for the task's own components when the rubric names them", () => {
+    const usesKit = measure('usesKit');
+    const withKit = (blipByName, kit = [['Meter'], ['Picker', 'Stepper']]) =>
+      run(b => ({
+        kit,
+        tree: { ...b.tree, components: { blip: 3, blipByName } },
+      }));
+    assert.equal(usesKit.value(withKit({ Meter: 2, Stepper: 1 })), true);
+    // One Window and boxes drawn by hand: not the kit the task needs
+    assert.equal(usesKit.value(withKit({ Window: 1 })), false);
+    assert.equal(usesKit.value(withKit({ Meter: 2, Window: 1 })), false);
+    // No `kit`: a Blip component at least, as before
+    assert.equal(usesKit.value(run(same)), true);
+  });
+
   it('flags a run that went around its configuration', () => {
     const reaches = measure('reachesCli');
     const noCli = transcript => run(() => ({ config: 'no-cli', transcript }));

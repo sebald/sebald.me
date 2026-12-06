@@ -491,9 +491,10 @@ with `--judge`. Options: `--judge-model` (default `claude-opus-5-5`, Q14), `--ju
   left out of it rather than counted either way). Next to them, without the judge,
   `screensChanged`: the runs that changed `src/screens/index.ts`, i.e. added a screen, which a
   task that says "change that screen; don't add a new one" counts against the run.
-- **Clean runs** (group 0, what the decision rule reads): `usesKit` (the changed lines have
-  any Blip component and no raw control: it doesn't check the component is the one the task
-  needs, which the rubric's statements and `validate` do), `doneRight` (builds, every statement passed, `usesKit`,
+- **Clean runs** (group 0, what the decision rule reads): `usesKit` (the changed lines have no
+  raw control and the components the task needs: one of each group of the rubric's `kit`,
+  such as `[["Meter"]]` for `camp-bars`, never named in the ticket; a task without `kit`
+  asks for any Blip component), `doneRight` (builds, every statement passed, `usesKit`,
   no new screen) and `clean` (`doneRight` and no `validate` finding, warnings included).
   `doneRight` is there because `cli` and `plan` can run the checker the collector scores with:
   a win must also hold on what they can't check. `summary.md`'s "Against no-cli" compares each
