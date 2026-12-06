@@ -80,7 +80,17 @@ export const escapes = (
       for (const el of root.querySelectorAll('*')) {
         const rect = el.getBoundingClientRect();
         if (!rect.width || !rect.height) continue;
-        if (getComputedStyle(el).visibility === 'hidden') continue;
+        const style = getComputedStyle(el);
+        if (style.visibility === 'hidden') continue;
+        // For a screen reader only, clipped to nothing where it stands:
+        // Base UI's hidden parts (a `Readout`'s meter) sit fixed at the
+        // page's corner, outside a stage that doesn't start there. The
+        // forms `sr-only` and Base UI write; `clip` counts only positioned
+        if (
+          style.clipPath === 'inset(50%)' ||
+          (style.position !== 'static' && /^rect\(0px,? 0px/.test(style.clip))
+        )
+          continue;
         // A modal dialog's backdrop from Base UI: fixed over the whole
         // viewport to catch a tap outside, and it draws nothing
         if (el.matches('[data-base-ui-inert]')) continue;
