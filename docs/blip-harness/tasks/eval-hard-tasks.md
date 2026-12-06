@@ -28,22 +28,40 @@ decision rule written before the run.
   `applyItem`. Unstated: the Rope shown as unusable on the list, a member at full HP refused and
   told why, the pack on a phone.
 - `rename` (changes a new hand-made `party.tsx`): a member, then a name, through `rename`.
-  Unstated: a real text input (a phone's keyboard), an empty name refused in words
+  Unstated: a real text input (a phone's keyboard, which the ticket no longer mentions), an empty name refused in words
   (`C-TEXT-FIELD-2`), the keys shown (`C-TEXT-FIELD-3`).
 - The template: `NAME_MAX`, `MAUD_TALK`, an item's `restores`, the `healthy` fixture,
   `applyItem` and `rename` in `state.ts` (refusing with `full` and `name`), the two hand-made
   screens registered as `pack` and `party`.
-- `run.mjs`: `no-cli` also removes `node_modules/@sebald/blip-ui/plugin` (`NO_CLI_REMOVES`).
+- `run.mjs`: `no-cli` also removes the package's `plugin` and `dist/cli` (`NO_CLI_REMOVES`), so
+  the command can't be run through `node` either.
+- `aggregate.mjs`: the `allPassed` measure the decision rule reads.
 
 **Not included.** Running the label (it spends the subscription: by hand, after this is
 merged). Changes to the six earlier tasks.
 
 **Decision rule, fixed before the run.** Label on one build: the three new tasks × `no-cli`,
-`cli`, `plan` × 5 repetitions (45 runs, about $7, judging about $5). The CLI earns its place
-if `cli` or `plan` beats `no-cli` by at least 2 of 5 runs on the task's statements passed
-(stated and unstated together, the runs with all of them passing) on at least two of the three
-tasks, with nothing worse on build, `validate` errors or invented exports. Otherwise the
-harness's investment in the CLI stops, and the docs are what ships.
+`cli`, `plan` × 5 repetitions (45 runs, about $7, judging about $5). Read from `summary.md`,
+per task:
+
+- **The measure** is `allPassed`: the runs with every statement passed, stated and unstated. A
+  run with a judge error or a skipped statement is left out; it is judged again before the rule
+  is read.
+- **A configuration wins a task** when its `allPassed` is at least 2 runs above `no-cli`'s and
+  it is not worse on that task: no lower `builds` share, no higher median of `validateErrors`,
+  and no higher median of `invented` (imports from Blip that are not exports).
+- **`cli` and `plan` are read separately.** The CLI earns its place if the same one of them
+  wins at least two of the three tasks.
+- **A close result gets a second round, fixed now, not after the numbers.** If the best of
+  `cli` and `plan` wins exactly one task, or wins two but one of them by exactly 2 runs, then
+  that configuration and `no-cli` run 5 more repetitions on every task where its gap is 1 to 3
+  runs (at most 30 runs, about $8 with judging). On those tasks the bar becomes 4 of 10. The
+  rule is then read once more, with no further round.
+- **Why the second round.** Five runs is few: if the CLI changed nothing, a 2-run gap would turn
+  up by chance on about one task in four, and the rule as a whole would pass by luck about one
+  time in five. The second round makes a lucky pass rarer, and makes a modest real gain less
+  likely to be missed.
+- **Otherwise** the harness's investment in the CLI stops, and the docs are what ships.
 
 **Acceptance criteria.**
 
@@ -52,6 +70,8 @@ harness's investment in the CLI stops, and the docs are what ships.
 - Each new task changes a screen that already exists and says so
 - Every unstated statement is reachable through a fixture in the task's URLs or is judged from
   the diff, with a `note` where the judge needs the kit's behaviour
+- Each rubric has 3 to 6 statements, none that the starter screen already passes
+- The decision rule can be read from `summary.md` (`allPassed` per configuration and task)
 - The template type-checks and builds against the packed kit; the two screens render wide and
   on a phone
 - `node --test evals/blip/*.test.mjs` passes

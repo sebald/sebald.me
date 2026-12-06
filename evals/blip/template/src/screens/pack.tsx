@@ -5,20 +5,25 @@ import { useGame } from '../game/state';
 
 export const Pack = () => {
   const game = useGame();
-  const [at, setAt] = useState(0);
+  const [cursor, setAt] = useState(0);
   const entries = game.pack.map(entry => ({
     ...entry,
+    id: entry.item,
     item: ITEMS.find(item => item.id === entry.item),
   }));
+  // Using up the last of an item removes its row: stay on the list
+  const at = Math.min(cursor, Math.max(entries.length - 1, 0));
   const current = entries[at];
 
   // The pack listens on the window, as the camp does
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!entries.length) return;
-      if (e.key === 'ArrowDown') setAt(a => (a + 1) % entries.length);
+      if (e.key === 'ArrowDown') setAt(a => (Math.min(a, entries.length - 1) + 1) % entries.length);
       else if (e.key === 'ArrowUp')
-        setAt(a => (a + entries.length - 1) % entries.length);
+        setAt(
+          a => (Math.min(a, entries.length - 1) + entries.length - 1) % entries.length,
+        );
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -62,7 +67,7 @@ export const Pack = () => {
       >
         {entries.map((entry, i) => (
           <div
-            key={entry.item?.id}
+            key={entry.id}
             onClick={() => setAt(i)}
             style={{
               display: 'flex',

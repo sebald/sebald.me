@@ -2,16 +2,16 @@
   "task": "use-items",
   "scope": "changed-lines",
   "urls": [
-    { "id": "start", "url": "?screen=pack&state=start" },
-    { "id": "healthy", "url": "?screen=pack&state=healthy" }
+    {
+      "id": "start",
+      "url": "?screen=pack&state=start"
+    },
+    {
+      "id": "healthy",
+      "url": "?screen=pack&state=healthy"
+    }
   ],
   "statements": [
-    {
-      "id": "same-screen",
-      "text": "Using items is added to `src/screens/pack.tsx`, and no new screen is registered for it.",
-      "unstated": false,
-      "from": "diff"
-    },
     {
       "id": "item-then-member",
       "text": "The player first picks an item, then the party member to use it on.",
@@ -51,13 +51,6 @@
       "from": "diff",
       "url": "healthy",
       "note": "`applyItem` in state.ts already refuses a member at full HP and returns `{ ok: false, reason: 'full' }`. Calling it and showing nothing when it is refused fails this."
-    },
-    {
-      "id": "phone",
-      "text": "On a phone, the pack and its items fit on the screen and can be read.",
-      "unstated": true,
-      "from": "screenshot",
-      "screenshot": "start@phone"
     }
   ]
 }

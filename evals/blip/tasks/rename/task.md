@@ -8,6 +8,5 @@ don't add a new one.
   without changing anything.
 - A name has at most `NAME_MAX` (8) letters.
 - Use the game's own `rename` from `src/game/state.ts`.
-- It has to work on a phone as well as with a keyboard.
 
 It opens with `?screen=party`.

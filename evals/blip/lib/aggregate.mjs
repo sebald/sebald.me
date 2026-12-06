@@ -91,6 +91,22 @@ export const MEASURES = [
     value: run => rubricShare(run, 'unstated'),
   },
   {
+    id: 'allPassed',
+    group: '3. It does the job',
+    label:
+      'every rubric statement passed, stated and unstated (runs with a judge error or a skipped statement left out)',
+    share: true,
+    of: run => {
+      const counts = ['stated', 'unstated'].map(kind => run.judge?.[kind]);
+      return (
+        counts.every(Boolean) &&
+        counts.every(c => !c.error && !c.skipped) &&
+        counts.some(c => c.pass + c.fail > 0)
+      );
+    },
+    value: run => run.judge.stated.fail + run.judge.unstated.fail === 0,
+  },
+  {
     id: 'renders',
     group: '4. It renders',
     label: 'every URL renders, wide and on a phone',

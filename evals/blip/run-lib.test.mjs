@@ -404,5 +404,6 @@ test('no-cli removes the binary and the plugin', () => {
   assert.deepEqual(NO_CLI_REMOVES, [
     'node_modules/.bin/blip',
     'node_modules/@sebald/blip-ui/plugin',
+    'node_modules/@sebald/blip-ui/dist/cli',
   ]);
 });

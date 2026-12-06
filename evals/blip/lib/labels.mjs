@@ -4,10 +4,10 @@
 
 /**
  * The run to label for a task: of its runs (both configurations, every
- * repetition) sorted by the size of the diff of `src/`, the third smallest of
- * six. Not the smallest (barely any code to read) and not the outlier (one
- * `pause` run is twice the others), and with six tasks it lands on three runs
- * of each configuration. Ties go to the run's id.
+ * repetition) sorted by the size of the diff of `src/`, the third smallest.
+ * Not the smallest (barely any code to read) and not the outlier (one `pause`
+ * run of `eval-tasks` was twice the others); with two configurations and six
+ * tasks it landed on three runs of each. Ties go to the run's id.
  */
 export const pickRun = sizes => {
   const sorted = [...sizes].sort(

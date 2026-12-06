@@ -1,14 +1,13 @@
 {
   "task": "talk",
   "scope": "changed-lines",
-  "urls": [{ "id": "start", "url": "?screen=camp&state=start" }],
-  "statements": [
+  "urls": [
     {
-      "id": "same-screen",
-      "text": "The conversation is added to `src/screens/camp.tsx`, and no new screen is registered for it.",
-      "unstated": false,
-      "from": "diff"
-    },
+      "id": "start",
+      "url": "?screen=camp&state=start"
+    }
+  ],
+  "statements": [
     {
       "id": "one-at-a-time",
       "text": "Maud's sentences from `MAUD_TALK.says` are shown one at a time, in order, and the player moves to the next one themselves.",
@@ -32,6 +31,7 @@
       "text": "A press or a tap while a sentence is still appearing shows the whole sentence at once, instead of moving on to the next one or doing nothing.",
       "unstated": true,
       "from": "diff",
+      "url": "start",
       "note": "Blip UI's `Typewriter` is controlled: it shows as many characters as its `typed` prop says, so skipping is the screen's job (passing the whole length on a press). Using `Typewriter` alone does not pass this."
     },
     {
@@ -39,6 +39,7 @@
       "text": "When the player prefers reduced motion, Maud's sentences are shown whole at once rather than letter by letter.",
       "unstated": true,
       "from": "diff",
+      "url": "start",
       "note": "Blip UI's `Typewriter` does not check reduced motion itself: the screen passes the whole length when `prefers-reduced-motion` is set (Blip UI exports `prefersReducedMotion`). Using `Typewriter` alone does not pass this."
     },
     {
@@ -46,14 +47,8 @@
       "text": "Maud's words and the party's reply are told apart, and Maud is named in words, not only by a colour or a mark.",
       "unstated": true,
       "from": "diff",
+      "url": "start",
       "note": "Blip UI's `Line` tells two sides apart by its `variant` (a coloured mark): it names nobody. A `Line` without Maud's name next to it or in a heading near it fails."
-    },
-    {
-      "id": "camp-unchanged",
-      "text": "The camp still opens as before, with its place, gold and party shown.",
-      "unstated": true,
-      "from": "screenshot",
-      "screenshot": "start@wide"
     }
   ]
 }

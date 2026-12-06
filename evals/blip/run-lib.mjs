@@ -26,6 +26,7 @@ export const PLAN_SKILL = 'blip-plan';
 export const NO_CLI_REMOVES = [
   'node_modules/.bin/blip',
   'node_modules/@sebald/blip-ui/plugin',
+  'node_modules/@sebald/blip-ui/dist/cli',
 ];
 
 /** The name Blip UI's plugin goes by, its skills' prefix */

@@ -104,7 +104,7 @@ count), `quests` (quest id, `step`, `done`), `slots` (three, each `null` or
 
 | Fixture   | What it is                                                                                                                                                                                                                                                                                                 | Used by                   |
 | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `start`   | Mossy Ford, 3:25 played, 120 gold. Wren (fighter, 4) 42/50 HP 6/10 MP, Oda (mender, 4) 18/34 21/30, Pim (scout, 3) 27/38 4/12. Pack: Herb ×3, Rope, Tonic. The Lost Ferry on its second step, Wolves on its first, Herbs done. Slot 1 holds Mossy Ford, Wren, 4, 3:25, 2 November; 2 and 3 empty. No fight | all six                   |
+| `start`   | Mossy Ford, 3:25 played, 120 gold. Wren (fighter, 4) 42/50 HP 6/10 MP, Oda (mender, 4) 18/34 21/30, Pim (scout, 3) 27/38 4/12. Pack: Herb ×3, Rope, Tonic. The Lost Ferry on its second step, Wolves on its first, Herbs done. Slot 1 holds Mossy Ford, Wren, 4, 3:25, 2 November; 2 and 3 empty. No fight | all nine                  |
 | `exact`   | `start` with 25 gold, the Tonic's price                                                                                                                                                                                                                                                                    | `shop`                    |
 | `broke`   | `start` with 5 gold, less than `REST_COST` and the cheapest item                                                                                                                                                                                                                                           | `camp-rest`               |
 | `empty`   | A new game: 50 gold, the party at full HP and MP, empty pack, no quests, all three slots empty                                                                                                                                                                                                             | `shop`, `saves`, `quests` |
@@ -240,8 +240,10 @@ into the repo), `BLIP_EVAL_CLAUDE` names another executable for `claude`
   subdirectory.
 - `pnpm install` per run is offline from `pnpm-lock.yaml` (kept from the
   label's base install); `no-cli` has `node_modules/.bin/blip` and the
-  package's `plugin/` (the skills `blip init` installs) removed
-  (`NO_CLI_REMOVES`), so it keeps only the docs.
+  package's `plugin/` (the skills `blip init` installs) and `dist/cli` (the
+  command itself, which `node dist/cli/bin.js` would still run) removed
+  (`NO_CLI_REMOVES`), so it keeps only the docs. The docs still name `blip
+  validate` and `blip search` in a few places; running them finds nothing.
   Nothing in the folder resolves into this repo (checked before the agent
   starts, symlinks and the lockfile's paths).
 
@@ -469,7 +471,9 @@ with `--judge`. Options: `--judge-model` (default `claude-opus-5-5`, Q14), `--ju
 - **In the results**: `runs[].judge` (model, estimated cost, counts of `stated` and `unstated`
   statements by `pass`, `fail`, `error`, `skipped`, and each statement with its evidence), and
   `judge` at the top (prompt hash, models, total cost). Measure 3 is the share of answered stated
-  statements passed, the unstated ones as a measure of their own. `summary.md` has a "Rubric (the
+  statements passed, the unstated ones as a measure of their own, and `allPassed`: the runs whose
+  every statement, stated and unstated, passed (a run with a judge error or a skipped statement is
+  left out of it rather than counted either way). `summary.md` has a "Rubric (the
   judge)" section: counts by task, judge errors, and **every failed statement with the judge's
   evidence**, the unstated ones apart, for reading
 
