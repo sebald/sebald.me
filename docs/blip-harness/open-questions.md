@@ -305,6 +305,10 @@ untouched sibling's fault is never reported.
 
 Known cost: a moved block counts as changed. Accepted.
 
+**Since (`validate-own-lines`).** The element rule is kept for faults in the element as a
+whole. A fault pointed at an attribute, a class or a style is kept only when its own lines
+changed: an edit beside a template's colour class no longer reports it.
+
 ### Q9. Which kind do the foundation rules get?
 
 Colours through `--bui-*`, lengths in stage pixels, the spacing and text scales, motion and

@@ -6,9 +6,13 @@ import type { Context, Node } from './context.ts';
  * which of them it broke.
  */
 export interface Fault {
-  /** The element (or import, or call) the fault belongs to; changed lines inside it keep the finding */
+  /** The element (or import, or call) the fault belongs to */
   anchor: Node;
-  /** Where to point, when narrower than the anchor (an attribute, a class string) */
+  /**
+   * Where to point, when narrower than the anchor (an attribute, a class
+   * string). A fault pointed at anything but the element's opening tag is
+   * about what is written there: only a change to those lines reports it
+   */
   at?: Node;
   /** This instance's problem, specific: "A second primary Button in one Actions." */
   message: string;

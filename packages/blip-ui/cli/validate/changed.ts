@@ -169,13 +169,26 @@ export const changedLines = (
   return result;
 };
 
-/** A finding is kept when a changed line lies inside its anchor's lines */
+/**
+ * A finding is kept when a changed line lies inside its own lines (a class, a
+ * style, a prop: so a template's faults stay out of an edit beside them) or,
+ * for a fault in the element as a whole, inside its element's lines
+ */
 export const touches = (
   changed: Changed,
-  anchor: { start: number; end: number },
+  finding: {
+    line: number;
+    endLine: number;
+    anchor: { start: number; end: number };
+    scope: 'own' | 'element';
+  },
 ) => {
   if (changed === 'all') return true;
-  for (let line = anchor.start; line <= anchor.end; line++)
+  const { start, end } =
+    finding.scope === 'own'
+      ? { start: finding.line, end: finding.endLine }
+      : finding.anchor;
+  for (let line = start; line <= end; line++)
     if (changed.has(line)) return true;
   return false;
 };

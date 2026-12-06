@@ -22,8 +22,15 @@ export interface Finding {
   message: string;
   fix: string;
   ref: string;
-  /** The lines of the element it is about: a changed line inside keeps it */
+  /** The lines of the element it is about */
   anchor: { start: number; end: number };
+  /**
+   * Which lines a change must touch to report it with `--changed-since`: its
+   * own (`line`..`endLine`), for a fault in what is written there (a class, a
+   * style, a prop), or any of its element's (`anchor`), for a fault in the
+   * element as a whole (a `Dialog` without a `Title`)
+   */
+  scope: 'own' | 'element';
   fingerprint: string;
   /** How often it was reported before (from the event log) */
   attempts: number;
@@ -159,6 +166,11 @@ export const checkSource = (
         start: context.lineOf(fault.anchor.start),
         end: context.lineOf(fault.anchor.end),
       },
+      // Pointed at an attribute, a class or a style: about what is written
+      // there. Pointed at the element (its opening tag) or only anchored: about
+      // the element, which an edit anywhere inside it may have caused
+      scope:
+        fault.at && fault.at.type !== 'JSXOpeningElement' ? 'own' : 'element',
       fingerprint: createHash('sha1')
         .update(`${key}\u0000${ordinal}`)
         .digest('hex')

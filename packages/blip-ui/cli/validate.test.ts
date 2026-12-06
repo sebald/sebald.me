@@ -123,6 +123,34 @@ describe('blip validate', () => {
     );
   });
 
+  it("reports a class's fault only when its own lines change, not for an edit beside it", () => {
+    const panel = `export const Panel = () => (
+  <div className="bg-red-500 p-window">
+    <p>Hi</p>
+  </div>
+);
+`;
+    const cwd = repo({ 'panel.tsx': panel });
+    // An edit inside the div: the template's colour is not the edit's fault
+    writeFileSync(join(cwd, 'panel.tsx'), panel.replace('Hi', 'Hello'));
+    assert.deepEqual(validate(cwd, ['panel.tsx'], 'HEAD').result.findings, []);
+    // A colour written on a changed line is
+    writeFileSync(
+      join(cwd, 'panel.tsx'),
+      panel.replace('<p>Hi</p>', '<p className="text-white">Hi</p>'),
+    );
+    assert.deepEqual(
+      validate(cwd, ['panel.tsx'], 'HEAD').result.findings.map(
+        (f: { rule: string; line: number; scope: string }) => [
+          f.rule,
+          f.line,
+          f.scope,
+        ],
+      ),
+      [['F-COLOUR-1', 3, 'own']],
+    );
+  });
+
   it('reports nothing for a rule in rules.off, and logs one rules-off event', () => {
     const cwd = folder();
     writeFileSync(join(cwd, 'both.tsx'), TWO_DIALOGS);
@@ -221,6 +249,7 @@ describe('blip validate', () => {
       'message',
       'ref',
       'rule',
+      'scope',
       'severity',
     ]);
   });
