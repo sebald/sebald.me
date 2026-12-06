@@ -7,6 +7,8 @@ export interface Item {
   price: number;
   /** Half the price, rounded down */
   sellPrice: number;
+  /** The HP it gives back to one party member; without it, it can't be used at camp */
+  restores?: number;
 }
 
 const item = (
@@ -14,13 +16,21 @@ const item = (
   name: string,
   description: string,
   price: number,
-): Item => ({ id, name, description, price, sellPrice: Math.floor(price / 2) });
+  restores?: number,
+): Item => ({
+  id,
+  name,
+  description,
+  price,
+  sellPrice: Math.floor(price / 2),
+  ...(restores ? { restores } : {}),
+});
 
 export const ITEMS: Item[] = [
-  item('herb', 'Herb', 'A bitter leaf that closes small wounds.', 8),
+  item('herb', 'Herb', 'A bitter leaf that closes small wounds.', 8, 15),
   item('rope', 'Rope', 'Ten paces of hemp. Good for wells and ferries.', 12),
   item('lamp-oil', 'Lamp Oil', 'Keeps a lamp lit through the night.', 15),
-  item('tonic', 'Tonic', 'Restores a good part of one ally’s HP.', 25),
+  item('tonic', 'Tonic', 'Restores a good part of one ally’s HP.', 25, 30),
   item('leather-cap', 'Leather Cap', 'Stiff, warm and a little too small.', 60),
   item(
     'iron-sword',
@@ -35,6 +45,37 @@ export const SHOP_STOCK: string[] = ITEMS.map(({ id }) => id);
 
 /** What a night at camp costs, in gold */
 export const REST_COST = 20;
+
+/** The most letters a party member's name can have */
+export const NAME_MAX = 8;
+
+/** One thing Maud says, in order */
+export interface Talk {
+  /** Who is speaking */
+  who: string;
+  says: string[];
+  /** What the party can answer once she is done, and what she says to it */
+  replies: { label: string; answer: string }[];
+}
+
+export const MAUD_TALK: Talk = {
+  who: 'Ferrywoman Maud',
+  says: [
+    'Can’t cross, can’t fish. The flood took my ferry clean off its rope.',
+    'Last I saw, it was spinning south, towards the reeds.',
+    'If you find it, I’ll take you over for nothing. Any day you like.',
+  ],
+  replies: [
+    {
+      label: 'We’ll look for it.',
+      answer: 'Bless you. Mind the reeds: they bite back.',
+    },
+    {
+      label: 'Not today.',
+      answer: 'Suit yourselves. The river’s not going anywhere.',
+    },
+  ],
+};
 
 export const STATUSES = {
   poisoned: { label: 'Poisoned' },
@@ -243,7 +284,8 @@ export type FixtureName =
   | 'empty'
   | 'full'
   | 'fight'
-  | 'fallen';
+  | 'fallen'
+  | 'healthy';
 
 /** Whole game states by name; `?state=<name>` opens a screen on one */
 export const FIXTURES: Record<FixtureName, GameState> = {
@@ -290,5 +332,10 @@ export const FIXTURES: Record<FixtureName, GameState> = {
   fallen: {
     ...FIGHT,
     party: FIGHT.party.map(m => (m.id === 'pim' ? { ...m, hp: 0 } : m)),
+  },
+  // `start` with the whole party at full HP and MP
+  healthy: {
+    ...START,
+    party: START.party.map(m => ({ ...m, hp: m.maxHp, mp: m.maxMp })),
   },
 };

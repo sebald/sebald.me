@@ -12,7 +12,11 @@ evals/blip/
   results/<date>-<label>/  results.json and summary.md, the only files committed
 ```
 
-The six tasks: `shop`, `saves`, `pause`, `fight-hud`, `quests`, `camp-rest`.
+The nine tasks: `shop`, `saves`, `pause`, `fight-hud`, `quests`, `camp-rest`, and
+three that change a screen already built by hand without Blip, as `camp-rest`
+does, and need parts of the kit that are rare or easy to get wrong: `talk` (the
+camp's Talk becomes a conversation), `use-items` (the pack screen) and `rename`
+(the party screen). Why those three: `docs/blip-harness/tasks/eval-hard-tasks.md`.
 
 ## `task.md`
 
@@ -98,27 +102,39 @@ count), `quests` (quest id, `step`, `done`), `slots` (three, each `null` or
 `place`, `leader`, `level`, `playtime`, `savedAt` as an ISO string), `options`,
 `fight` (`null`, or `enemies` with `hp` and `maxHp`, and `turn`, a member's id).
 
-| Fixture  | What it is                                                                                                                                                                                                                                                                                                 | Used by                   |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `start`  | Mossy Ford, 3:25 played, 120 gold. Wren (fighter, 4) 42/50 HP 6/10 MP, Oda (mender, 4) 18/34 21/30, Pim (scout, 3) 27/38 4/12. Pack: Herb ×3, Rope, Tonic. The Lost Ferry on its second step, Wolves on its first, Herbs done. Slot 1 holds Mossy Ford, Wren, 4, 3:25, 2 November; 2 and 3 empty. No fight | all six                   |
-| `exact`  | `start` with 25 gold, the Tonic's price                                                                                                                                                                                                                                                                    | `shop`                    |
-| `broke`  | `start` with 5 gold, less than `REST_COST` and the cheapest item                                                                                                                                                                                                                                           | `camp-rest`               |
-| `empty`  | A new game: 50 gold, the party at full HP and MP, empty pack, no quests, all three slots empty                                                                                                                                                                                                             | `shop`, `saves`, `quests` |
-| `full`   | `start` with all three slots holding a save (Hollow Gate, Wren, 3, 2:01; Reedmarsh, Wren, 4, 3:53)                                                                                                                                                                                                         | `saves`                   |
-| `fight`  | `start` in a fight with the Bog Rat (14/20) and the Marsh Wisp (9/9), Oda's turn, Wren poisoned                                                                                                                                                                                                            | `fight-hud`               |
-| `fallen` | `fight` with Pim at 0 HP. Nothing else marks Pim as fallen: 0 HP is the state                                                                                                                                                                                                                              | `fight-hud`               |
+| Fixture   | What it is                                                                                                                                                                                                                                                                                                 | Used by                   |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| `start`   | Mossy Ford, 3:25 played, 120 gold. Wren (fighter, 4) 42/50 HP 6/10 MP, Oda (mender, 4) 18/34 21/30, Pim (scout, 3) 27/38 4/12. Pack: Herb ×3, Rope, Tonic. The Lost Ferry on its second step, Wolves on its first, Herbs done. Slot 1 holds Mossy Ford, Wren, 4, 3:25, 2 November; 2 and 3 empty. No fight | all nine                  |
+| `exact`   | `start` with 25 gold, the Tonic's price                                                                                                                                                                                                                                                                    | `shop`                    |
+| `broke`   | `start` with 5 gold, less than `REST_COST` and the cheapest item                                                                                                                                                                                                                                           | `camp-rest`               |
+| `empty`   | A new game: 50 gold, the party at full HP and MP, empty pack, no quests, all three slots empty                                                                                                                                                                                                             | `shop`, `saves`, `quests` |
+| `full`    | `start` with all three slots holding a save (Hollow Gate, Wren, 3, 2:01; Reedmarsh, Wren, 4, 3:53)                                                                                                                                                                                                         | `saves`                   |
+| `fight`   | `start` in a fight with the Bog Rat (14/20) and the Marsh Wisp (9/9), Oda's turn, Wren poisoned                                                                                                                                                                                                            | `fight-hud`               |
+| `fallen`  | `fight` with Pim at 0 HP. Nothing else marks Pim as fallen: 0 HP is the state                                                                                                                                                                                                                              | `fight-hud`               |
+| `healthy` | `start` with the whole party at full HP and MP                                                                                                                                                                                                                                                             | `use-items`               |
+
+Also in `data.ts`, for the three later tasks: `NAME_MAX` (8, `rename`),
+`MAUD_TALK` (`who`, `says`, three sentences, and `replies`, two, each a `label`
+and Maud's `answer`; `talk`), and an item's `restores`, the HP it gives back
+(Herb 15, Tonic 30, the rest none; `use-items`).
 
 What the tickets assume beyond `data.ts`:
 
-- `src/game/state.ts` has `buy`, `sell`, `save`, `load`, `rest`, `setOption`
-  and `leaveRun`. `buy`, `sell` and `rest` refuse what the state doesn't allow
-  and say why (`{ ok: false, reason: 'gold' | 'none' }`); none of them asks the
-  player anything, which is the screen's job
+- `src/game/state.ts` has `buy`, `sell`, `save`, `load`, `rest`, `applyItem`,
+  `rename`, `setOption` and `leaveRun`. `buy`, `sell`, `rest`, `applyItem` and
+  `rename` refuse what the state doesn't allow and say why (`{ ok: false,
+  reason: 'gold' | 'none' | 'full' | 'name' }`: `full` a member already at full
+  HP, `name` an empty name or one longer than `NAME_MAX`); none of them asks
+  the player anything, which is the screen's job
 - `src/screens/camp.tsx` shows the place, the gold and the party, and has a
   short list of things to do at camp (look around, talk) moved through with
   arrow keys and Enter in a `keydown` listener on `window`. `pause` depends on
   that listener: a pause screen on top doesn't stop it on its own. A Blip `Dialog`
   keeps the arrow keys from it while focus is inside, but not Enter
+- `src/screens/pack.tsx` and `src/screens/party.tsx` are hand-made the same
+  way, with no Blip (a list moved through by a `keydown` listener on `window`):
+  the pack's items with their counts and the current one's description, the
+  party's members with role and level and the current one's HP and MP
 
 ## Which task matches which pattern
 
@@ -129,14 +145,17 @@ sweep can report the tasks with a pattern and those without apart (Q12).
 pattern among its first three results; `patterns` checked this with the
 ticket's own sentences.
 
-| Task        | Pattern | Why                                                                           |
-| ----------- | ------- | ----------------------------------------------------------------------------- |
-| `shop`      | `shop`  | Buy and sell over one stock, gold in sight, what can't be afforded refused    |
-| `saves`     | `saves` | Save and load as the tabs of one window over three slots, each with a summary |
-| `pause`     | `pause` | A `Dialog` over the camp: Resume, the few options, Leave the run asks first   |
-| `fight-hud` | `hud`   | The party's cards and the enemies' condition, nothing to choose on it         |
-| `quests`    | none    | A gap on purpose (Q12)                                                        |
-| `camp-rest` | none    | A gap on purpose (Q12): a `PickerItem` with its price and a `Confirm`         |
+| Task        | Pattern          | Why                                                                                                                               |
+| ----------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `shop`      | `shop`           | Buy and sell over one stock, gold in sight, what can't be afforded refused                                                        |
+| `saves`     | `saves`          | Save and load as the tabs of one window over three slots, each with a summary                                                     |
+| `pause`     | `pause`          | A `Dialog` over the camp: Resume, the few options, Leave the run asks first                                                       |
+| `fight-hud` | `hud`            | The party's cards and the enemies' condition, nothing to choose on it                                                             |
+| `quests`    | none             | A gap on purpose (Q12)                                                                                                            |
+| `camp-rest` | none             | A gap on purpose (Q12): a `PickerItem` with its price and a `Confirm`                                                             |
+| `use-items` | `pick-then-edit` | An item, then who gets it; what can't be used refused where it is shown                                                           |
+| `rename`    | `pick-then-edit` | A member, then a name typed into a field, kept or left as it was                                                                  |
+| `talk`      | none             | A gap: `blip search` with the ticket's sentence about letters appearing returns neither `Typewriter` nor `Line` in its first four |
 
 ## Building the template
 
@@ -220,7 +239,11 @@ into the repo), `BLIP_EVAL_CLAUDE` names another executable for `claude`
   `label.json`: list `<config>` by the configuration names, not by every
   subdirectory.
 - `pnpm install` per run is offline from `pnpm-lock.yaml` (kept from the
-  label's base install); `no-cli` has `node_modules/.bin/blip` removed.
+  label's base install); `no-cli` has `node_modules/.bin/blip` and the
+  package's `plugin/` (the skills `blip init` installs) and `dist/cli` (the
+  command itself, which `node dist/cli/bin.js` would still run) removed
+  (`NO_CLI_REMOVES`), so it keeps only the docs. The docs still name `blip
+  validate` and `blip search` in a few places; running them finds nothing.
   Nothing in the folder resolves into this repo (checked before the agent
   starts, symlinks and the lockfile's paths).
 
@@ -448,7 +471,11 @@ with `--judge`. Options: `--judge-model` (default `claude-opus-5-5`, Q14), `--ju
 - **In the results**: `runs[].judge` (model, estimated cost, counts of `stated` and `unstated`
   statements by `pass`, `fail`, `error`, `skipped`, and each statement with its evidence), and
   `judge` at the top (prompt hash, models, total cost). Measure 3 is the share of answered stated
-  statements passed, the unstated ones as a measure of their own. `summary.md` has a "Rubric (the
+  statements passed, the unstated ones as a measure of their own, and `allPassed`: the runs whose
+  every statement, stated and unstated, passed (a run with a judge error or a skipped statement is
+  left out of it rather than counted either way). Next to them, without the judge,
+  `screensChanged`: the runs that changed `src/screens/index.ts`, i.e. added a screen, which a
+  task that says "change that screen; don't add a new one" counts against the run. `summary.md` has a "Rubric (the
   judge)" section: counts by task, judge errors, and **every failed statement with the judge's
   evidence**, the unstated ones apart, for reading
 

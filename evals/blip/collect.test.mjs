@@ -20,7 +20,7 @@ import { collect, write, writeupsIn } from './collect.mjs';
 const SKIPPED = ['cli/quests-4', 'cli/quests-5', 'cli/quests-6'];
 
 import { buildCache, fixtureRuns } from './fixtures/build-cache.mjs';
-import { configOrder } from './lib/aggregate.mjs';
+import { MEASURES, configOrder } from './lib/aggregate.mjs';
 import {
   analyseTranscript,
   bashWritesSource,
@@ -29,6 +29,7 @@ import {
 } from './lib/transcript.mjs';
 import {
   analyseSource,
+  analyseTree,
   checkBuild,
   collectorEnv,
   places,
@@ -721,4 +722,54 @@ process.exit(${exit});
     });
     assert.equal(validateRun(dir, join(dir, 'missing.js')).ran, false);
   });
+});
+
+it('allPassed counts a run only when every answered statement passed, and leaves out runs with an error or a skipped one', () => {
+  const measure = MEASURES.find(m => m.id === 'allPassed');
+  const counts = (pass, fail = 0, error = 0, skipped = 0) => ({
+    pass,
+    fail,
+    error,
+    skipped,
+  });
+  const run = (stated, unstated) => ({ judge: { stated, unstated } });
+  const all = run(counts(3), counts(3));
+  const oneFailed = run(counts(3), counts(2, 1));
+  const judgeError = run(counts(3), counts(2, 0, 1));
+  const skipped = run(counts(2, 0, 0, 1), counts(3));
+  assert.equal(measure.of(all) && measure.value(all), true);
+  assert.equal(measure.of(oneFailed), true);
+  assert.equal(measure.value(oneFailed), false);
+  assert.equal(measure.of(judgeError), false);
+  assert.equal(measure.of(skipped), false);
+  assert.equal(measure.of({ judge: null }), false);
+});
+
+it('screensChanged is set when a run changes the list of screens, not for a change to a screen', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'blip-screens-'));
+  const git = (...args) =>
+    execFileSync(
+      'git',
+      ['-c', 'user.email=t@example.com', '-c', 'user.name=T', ...args],
+      { cwd: dir, stdio: 'ignore' },
+    );
+  try {
+    mkdirSync(join(dir, 'src', 'screens'), { recursive: true });
+    const index = join(dir, 'src', 'screens', 'index.ts');
+    const camp = join(dir, 'src', 'screens', 'camp.tsx');
+    writeFileSync(index, "export { Camp } from './camp';\n");
+    writeFileSync(camp, 'export const Camp = () => null;\n');
+    git('init', '-q');
+    git('add', '.');
+    git('commit', '-qm', 'template');
+    writeFileSync(camp, "export const Camp = () => 'rest';\n");
+    assert.equal(analyseTree(dir, 'changed-lines').screensChanged, false);
+    writeFileSync(
+      index,
+      "export { Camp } from './camp';\nexport { Talk } from './talk';\n",
+    );
+    assert.equal(analyseTree(dir, 'changed-lines').screensChanged, true);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

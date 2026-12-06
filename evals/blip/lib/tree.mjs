@@ -295,6 +295,9 @@ const git = (cwd, args) =>
  * The lines changed since the run's first commit, by file under `src/`
  * (`'all'` for a file the agent added without committing it)
  */
+/** Where the screens are registered: changing it adds a screen */
+const SCREENS = 'src/screens/index.ts';
+
 /** The run's first commit: the template */
 export const rootCommit = cwd =>
   git(cwd, ['rev-list', '--max-parents=0', 'HEAD']).trim().split('\n').at(-1);
@@ -501,6 +504,8 @@ export const analyseTree = (cwd, scope) => {
       invented: known ? inventedImports.sort() : null,
     },
     overrides,
+    // The screens' list changed: a screen was added (or one taken away)
+    screensChanged: changed.has(SCREENS),
   };
 };
 

@@ -6,13 +6,17 @@ import { useSyncExternalStore } from 'react';
 import {
   FIXTURES,
   ITEMS,
+  NAME_MAX,
   REST_COST,
   type FixtureName,
   type GameState,
   type Options,
 } from './data';
 
-export type Refusal = { ok: false; reason: 'gold' | 'none' };
+export type Refusal = {
+  ok: false;
+  reason: 'gold' | 'none' | 'full' | 'name';
+};
 export type Result = { ok: true } | Refusal;
 
 const copy = (state: GameState): GameState => structuredClone(state);
@@ -119,6 +123,49 @@ export const rest = (): Result => {
       hp: member.maxHp,
       mp: member.maxMp,
     })),
+  });
+  return { ok: true };
+};
+
+/**
+ * Use an item from the pack on a party member: it gives back its `restores`
+ * HP, up to the member's most. Refused (`none`) for an item not in the pack,
+ * one that can't be used at camp or an unknown member, and (`full`) for a
+ * member already at full HP
+ */
+export const applyItem = (id: string, memberId: string): Result => {
+  const found = ITEMS.find(item => item.id === id);
+  const target = game.party.find(member => member.id === memberId);
+  if (!found?.restores || count(id) === 0 || !target)
+    return { ok: false, reason: 'none' };
+  if (target.hp >= target.maxHp) return { ok: false, reason: 'full' };
+  const restores = found.restores;
+  set({
+    ...game,
+    pack: withPack(id, -1),
+    party: game.party.map(member =>
+      member.id === memberId
+        ? { ...member, hp: Math.min(member.maxHp, member.hp + restores) }
+        : member,
+    ),
+  });
+  return { ok: true };
+};
+
+/**
+ * Give a party member a new name, trimmed. Refused (`name`) when it is empty
+ * or longer than `NAME_MAX`, and (`none`) for an unknown member
+ */
+export const rename = (memberId: string, name: string): Result => {
+  const next = name.trim();
+  if (!game.party.some(member => member.id === memberId))
+    return { ok: false, reason: 'none' };
+  if (!next || next.length > NAME_MAX) return { ok: false, reason: 'name' };
+  set({
+    ...game,
+    party: game.party.map(member =>
+      member.id === memberId ? { ...member, name: next } : member,
+    ),
   });
   return { ok: true };
 };
