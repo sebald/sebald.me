@@ -1,8 +1,8 @@
 ---
-status: doing # todo | doing | done
+status: done # todo | doing | done
 step: H
 depends: [cli-lookup, cli-help, examples-and-patterns, rule-format, eval-run]
-pr:
+pr: 302
 ---
 
 # `plan-skill`: Ship the agent plugin with a plan skill, and `blip init`
