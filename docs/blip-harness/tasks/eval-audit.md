@@ -94,7 +94,7 @@ how many runs a confirmatory label needs, with a rule fixed before that one.
 **Acceptance criteria.**
 
 - `node --test evals/blip/*.test.mjs` passes
-- The auditor's 59 mutants, mapped onto the new code, and the new code's own are killed: 73 of 74. The one left removes the `repoLinks` check from `run.mjs`, which has no tests; the
+- The auditor's 59 mutants, mapped onto the new code, and the new code's own are killed: 73 of 74, and 13 of 13 on the review's fixes. The one left removes the `repoLinks` check from `run.mjs`, which has no tests; the
   check itself is tested in `run-lib.test.mjs`
 
 **Depends on.** [`eval-fixes`](eval-fixes.md).
