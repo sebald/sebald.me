@@ -42,11 +42,7 @@ import {
   collectorEnv,
   places,
 } from './lib/tree.mjs';
-import {
-  ownFindings,
-  summariseFindings,
-  validateRun,
-} from './lib/validate.mjs';
+import { summariseFindings, validateRun } from './lib/validate.mjs';
 
 const FIXTURES = join(fileURLToPath(import.meta.url), '../fixtures');
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
@@ -735,7 +731,6 @@ describe('blip validate in the collector', () => {
       lengths: 3,
       motion: 1,
       parseFailed: 1,
-      inherited: 0,
     });
   });
 
@@ -798,9 +793,8 @@ process.exit(${exit});
     const measure = validateRun(dir, cli.script);
     assert.equal(measure.ran, true);
     assert.equal(measure.errors, 1);
-    // The template line's finding is the template's: re-indenting it is no change
-    assert.equal(measure.warnings, 0);
-    assert.equal(measure.inherited, 1);
+    // The CLI filters by changed lines; the collector counts what it reports
+    assert.equal(measure.warnings, 1);
     const { argv, events } = cli.call();
     assert.deepEqual(argv, [
       'validate',
@@ -1180,26 +1174,6 @@ describe("the audit's findings", () => {
       validate: { ran: false, reason: 'exit 2', errors: 0, warnings: 0 },
     });
     assert.equal(measure('clean').value(notRun), false);
-  });
-
-  it('keeps only findings on lines the run changed', () => {
-    const changed = new Map([
-      ['src/a.tsx', new Set([5])],
-      ['src/new.tsx', 'all'],
-    ]);
-    const finding = (file, line, endLine = line) => ({ file, line, endLine });
-    assert.deepEqual(
-      ownFindings(
-        [
-          finding('src/a.tsx', 2),
-          finding('src/a.tsx', 4, 6),
-          finding('src/new.tsx', 1),
-          finding('src/b.tsx', 5),
-        ],
-        changed,
-      ).map(f => `${f.file}:${f.line}`),
-      ['src/a.tsx:4', 'src/new.tsx:1'],
-    );
   });
 
   /** A run's tree: the template's `file` committed, then `after` written over it */

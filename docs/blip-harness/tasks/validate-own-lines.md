@@ -32,11 +32,12 @@ ancestors, other class strings), and /simplify turned the default around.
 - A test: an edit inside a `div` with a colour class reports nothing; a colour written on a
   changed line is reported. The existing tests (a `Dialog` without a `Title` reported for an
   edit inside it, not for one in its sibling) still hold.
+- The eval's `ownFindings` dropped (after `eval-audit` merged): the collector counts what the
+  CLI reports, so it scores what an agent is told, faults in an element as a whole included,
+  which `ownFindings` dropped. Results scored before keep their `inherited` count.
 
 **Not included.** Showing the element's other faults as "nearby, not yours": nothing asks
-for them yet. Dropping the eval's `ownFindings`: once this and `eval-audit` are both on
-`blip-harness`, the eval should read the CLI's own filter (it now keeps faults in the element
-as a whole, which `ownFindings` drops); done in this branch after `eval-audit` merges.
+for them yet.
 
 **Acceptance criteria.**
 

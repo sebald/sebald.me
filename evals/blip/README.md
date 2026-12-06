@@ -413,12 +413,12 @@ cache from the fixtures to try it by hand.
 - Rules (measure 2, `lib/validate.mjs`): `blip validate --json` over every `.ts` and `.tsx` under
   `src/`, run with the collector's own CLI (this checkout's `packages/blip-ui/dist`, which the
   collector builds first), so `no-cli` is measured the same way as the rest. Always
-  `--changed-since` the run's first commit, whatever the task's `scope` (spec 3.5). The CLI keeps
-  a finding whose element holds a changed line, so a `Meter` added inside a template `div`
-  brings the div's colours along; the collector then keeps only findings on lines the run
-  changed itself, whitespace aside (`ownFindings`; `inherited` counts the rest; a line the run
-  only deleted marks nothing, where the CLI marks the line above), so the
-  template's own faults (`camp.tsx` brings 8 colours and 9 `--px` spacings) never count. Errors and warnings, findings by rule (`summary.md` lists them per
+  `--changed-since` the run's first commit, whatever the task's `scope` (spec 3.5), and counted as
+  the CLI reports them, which is what an agent is told: a class, style or prop fault only when its
+  own lines changed, a fault in an element as a whole when a line inside it did
+  (`validate-own-lines`), so the template's own colours and spacings (`camp.tsx` brings 8 and 9)
+  don't count for an edit beside them. Results before it filtered by their own lines in the
+  collector (`ownFindings`, with `inherited` for the rest). Errors and warnings, findings by rule (`summary.md` lists them per
   configuration), invented exports (`X-IMPORT-1`), props (`X-PROP-1`) and values (`X-VALUE-1`),
   colours (`F-COLOUR-*`), lengths and spacing (`F-LENGTH-*`, `F-SPACING-*`), motion
   (`F-MOTION-*`), files that do not parse. A CLI that exits other than 0 or 1 is `ran: false`
