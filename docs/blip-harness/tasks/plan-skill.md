@@ -59,7 +59,7 @@ Filled in while the task is worked on: what changed, decisions, numbers.
   without a plugin.
 - New measures (group 6): `planLookupFirst` (a `blip search`, `docs` or `examples` call before the
   first `.tsx` write; reads of `docs/` don't count, unlike `lookupFirst`) and `planSkill` (the
-  `Skill` tool called with `blip-plan` or `blip-ui:plan`). The collector counted `blip examples`
+  `Skill` tool called with `blip-plan`, a leading `/` dropped; no configuration loads the plugin's `blip-ui:plan`). The collector counted `blip examples`
   and `blip rules` as `help`; it names them now (and `init`).
 - The skill names the commands and no rule; its command list is `blip --help`'s rows, held by a
   test. `blip init` is in `blip --help` too: the root help is 871 characters, 692 with the table's

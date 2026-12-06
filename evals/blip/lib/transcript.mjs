@@ -416,7 +416,9 @@ export const analyseTranscript = source => {
       const output = results.get(call.id)?.text ?? '';
       tsErrors += output.match(/\berror TS\d+/g)?.length ?? 0;
     } else if (call.name === 'Skill') {
-      skills.push(String(call.input.skill ?? call.input.command ?? ''));
+      skills.push(
+        String(call.input.skill ?? call.input.command ?? '').replace(/^\//, ''),
+      );
     } else if (call.name === 'WebFetch' || call.name === 'WebSearch') {
       network.push({
         tool: call.name,

@@ -112,6 +112,27 @@ describe('blip init', () => {
     assert.equal(readFileSync(path, 'utf8'), copy);
   });
 
+  it('keeps CRLF line endings, and a file without a last newline', async () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'blip-init-'));
+    writeFileSync(join(cwd, 'CLAUDE.md'), '# Ford\r\n');
+    writeFileSync(join(cwd, '.gitignore'), 'node_modules');
+    await init(cwd);
+    const files = snapshot(cwd);
+    assert.equal(
+      files['/CLAUDE.md'],
+      `# Ford\r\n\r\n${CLAUDE_MD_LINES.join('\r\n')}\r\n`,
+    );
+    assert.equal(files['/.gitignore'], 'node_modules\n\n.blip/\n');
+    assert.equal((await init(cwd, true)).out.includes('"written":[]'), true);
+  });
+
+  it('renames a CRLF skill too', () => {
+    assert.match(
+      projectSkill('---\r\nname: plan\r\n---\r\n'),
+      /^name: blip-plan\r$/m,
+    );
+  });
+
   it('exits 2 without the plugin, writing nothing', async () => {
     const cwd = mkdtempSync(join(tmpdir(), 'blip-init-'));
     const docs = join(mkdtempSync(join(tmpdir(), 'blip-init-pkg-')), 'docs');

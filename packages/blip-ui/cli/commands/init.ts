@@ -16,6 +16,9 @@ export const CLAUDE_MD_LINES = [
   "`pnpm exec blip validate <file>` checks a file against Blip's rules",
 ] as const;
 
+/** The name the project's copy of the skill goes by */
+export const PLAN_SKILL = 'blip-plan';
+
 /** The plugin's plan skill, beside the package's `docs/` */
 const pluginSkill = (docsDir: string) =>
   join(dirname(docsDir), 'plugin', 'skills', 'plan', 'SKILL.md');
@@ -28,10 +31,7 @@ const pluginSkill = (docsDir: string) =>
  * step; `blip init` after an update brings it up to date
  */
 export const projectSkill = (pluginText: string) =>
-  pluginText.replace(/^name: plan$/m, `name: ${PLAN_SKILL}`);
-
-/** The name the project's copy of the skill goes by */
-export const PLAN_SKILL = 'blip-plan';
+  pluginText.replace(/^name: plan(\r?)$/m, `name: ${PLAN_SKILL}$1`);
 
 const SKILL = `.claude/skills/${PLAN_SKILL}/SKILL.md`;
 
@@ -46,8 +46,9 @@ const appended = (text: string | null, lines: readonly string[]) => {
   const has = new Set((text ?? '').split('\n').map(key));
   const missing = lines.filter(line => !has.has(key(line)));
   if (missing.length === 0) return null;
-  const head = text ? text.replace(/\n*$/, '\n\n') : '';
-  return `${head}${missing.join('\n')}\n`;
+  const eol = text?.includes('\r\n') ? '\r\n' : '\n';
+  const head = text ? text.replace(/(\r?\n)*$/, eol + eol) : '';
+  return `${head}${missing.join(eol)}${eol}`;
 };
 
 /**
@@ -68,11 +69,15 @@ export const initCommand = (_docs: Docs, args: Args, io: Io) => {
     return 2;
   }
   const skill = projectSkill(source);
+  const copy = read(join(io.cwd, SKILL));
   const changes = [
     {
       file: SKILL,
-      does: 'the plan skill',
-      text: read(join(io.cwd, SKILL)) === skill ? null : skill,
+      does:
+        copy === null
+          ? 'the plan skill'
+          : 'the plan skill, replacing an older or edited copy',
+      text: copy === skill ? null : skill,
     },
     {
       file: 'CLAUDE.md',

@@ -639,7 +639,11 @@ const prepare = r => {
   if (CONFIGS[config].init)
     run(join(r.dir, 'node_modules', '.bin', 'blip'), ['init'], {
       cwd: r.dir,
-      env: childEnv(process.env, { repo: REPO, cwd: r.dir }),
+      // Off, so the event log holds only the run's own calls
+      env: {
+        ...childEnv(process.env, { repo: REPO, cwd: r.dir }),
+        BLIP_EVENTS: 'off',
+      },
     });
   const links = repoLinks(r.dir);
   if (links.length)
