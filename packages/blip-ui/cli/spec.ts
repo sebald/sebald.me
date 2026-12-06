@@ -37,15 +37,15 @@ export type CommandFn = (docs: Docs, args: Args, io: Io) => number;
 /** One command: how it runs, and what its help says */
 export interface Spec<F extends Flags = Flags> {
   name: string;
-  /** Its words, after `blip <name>`: `<words…>`, `[<page> | <id>]` */
+  /** Its words, after `blip <name>`: `<words…>`, `[<page> | <id>]`, none */
   words: string;
   /** What it does, one line */
   brief: string;
   /** One call that runs as written in a game's folder */
   example: string;
   /**
-   * The example reads a game's files, not only the docs: the docs build
-   * runs the others, the edge test this one, in a repository of its own
+   * The example reads or writes a game's files, not only the docs: the docs
+   * build runs the others, the edge test these, in a repository of its own
    */
   exampleReadsGame?: true;
   load: () => Promise<CommandFn>;
@@ -157,5 +157,14 @@ export const SPECS: readonly Spec[] = [
         optional: true,
       },
     },
+  }),
+  spec<Pick<Flags, 'json'>>({
+    name: 'init',
+    words: '',
+    brief: 'set a game up for coding agents',
+    example: 'blip init',
+    exampleReadsGame: true,
+    load: () => import('./commands/init.ts').then(m => m.initCommand),
+    flags: { json },
   }),
 ];

@@ -159,18 +159,18 @@ usage error, 3 when blip itself fails. Every command appends one line to `.blip/
 except when `BLIP_EVENTS=off` is set: then nothing is written. The eval's collector always sets
 it, so its own `validate` calls never mix with what the agent did.
 
-| Command                                                            | Input                                         | Output                                                                                                                                                       |
-| ------------------------------------------------------------------ | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `blip`                                                             | none                                          | The commands, and the index of pages by kind with one line each                                                                                              |
-| `blip search <words…> [--limit n]`                                 | Free text                                     | Ranked pages, exports, rules and examples: id, kind, one line, the command that opens it. Scored over titles, summaries, headings, rule text; no dependency  |
-| `blip docs <page \| export \| rule-id> [--section <name>]`         | A page id, an export name or a rule id        | The page as markdown (optionally one section: usage, props, rules, examples, input, accessibility). For a rule id: the rule, its page's reasoning, its fix   |
-| `blip examples [<page>]`, `blip examples <id>`                     | A page, or an example id                      | The list, or one example's source                                                                                                                            |
-| `blip rules [<page>] [--kind C\|P\|A\|T\|F\|X]`                    | Optional filter                               | Id, text, markers. `[open]` rules only with `--open`                                                                                                         |
-| `blip validate <files…> [--changed-since <ref>] [--compiler]`      | `.tsx` files or globs                         | Findings (2.5). `--changed-since` keeps findings on changed lines or on elements enclosing them. `--compiler` adds the `tsc` pass                            |
-| `blip review`                                                      | none (reads git and the event log)            | The reviewer's packet: `validate --compiler` over this turn's changed files, the `[review]` rules of the components used, attempts per finding, gaps drafted |
-| `blip gap new --needed <text> --used <text> --file <f> --line <n>` | What was needed, what was used instead, where | Writes `.blip/gaps/<slug>.md`, prints its path                                                                                                               |
-| `blip hook post-edit`, `blip hook stop`                            | The hook's JSON on stdin                      | The hook's reply on stdout and its exit code (2.6)                                                                                                           |
-| `blip init`                                                        | none                                          | Enables the plugin in `.claude/settings.json` (**Q6**), writes `blip.config.json` if missing, adds `.blip/` to `.gitignore`                                  |
+| Command                                                            | Input                                         | Output                                                                                                                                                            |
+| ------------------------------------------------------------------ | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `blip`                                                             | none                                          | The commands, and the index of pages by kind with one line each                                                                                                   |
+| `blip search <words…> [--limit n]`                                 | Free text                                     | Ranked pages, exports, rules and examples: id, kind, one line, the command that opens it. Scored over titles, summaries, headings, rule text; no dependency       |
+| `blip docs <page \| export \| rule-id> [--section <name>]`         | A page id, an export name or a rule id        | The page as markdown (optionally one section: usage, props, rules, examples, input, accessibility). For a rule id: the rule, its page's reasoning, its fix        |
+| `blip examples [<page>]`, `blip examples <id>`                     | A page, or an example id                      | The list, or one example's source                                                                                                                                 |
+| `blip rules [<page>] [--kind C\|P\|A\|T\|F\|X]`                    | Optional filter                               | Id, text, markers. `[open]` rules only with `--open`                                                                                                              |
+| `blip validate <files…> [--changed-since <ref>] [--compiler]`      | `.tsx` files or globs                         | Findings (2.5). `--changed-since` keeps findings on changed lines or on elements enclosing them. `--compiler` adds the `tsc` pass                                 |
+| `blip review`                                                      | none (reads git and the event log)            | The reviewer's packet: `validate --compiler` over this turn's changed files, the `[review]` rules of the components used, attempts per finding, gaps drafted      |
+| `blip gap new --needed <text> --used <text> --file <f> --line <n>` | What was needed, what was used instead, where | Writes `.blip/gaps/<slug>.md`, prints its path                                                                                                                    |
+| `blip hook post-edit`, `blip hook stop`                            | The hook's JSON on stdin                      | The hook's reply on stdout and its exit code (2.6)                                                                                                                |
+| `blip init`                                                        | none                                          | Copies the plan skill to `.claude/skills/blip-plan/` (**Q6**), adds `blip`'s lines to `CLAUDE.md`, writes `blip.config.json` if missing, `.blip/` to `.gitignore` |
 
 Day zero ships `blip`, `search` and `docs` only, over pages converted from today's MDX.
 
@@ -267,10 +267,13 @@ stop is `{"decision": "block", "reason": …}`.
 - **Gap drafts.** When Blip has nothing that fits, the agent uses the closest fit, runs
   `blip gap new`, and ends the turn. Nothing is filed anywhere.
 
-The eval loads the plugin with `--plugin-dir`, which needs no trust step and no marketplace
-file. `blip init` enables it for a project through `.claude/settings.json`, which works only
-in a folder the user has trusted and may need the decision's fallback (hook entries and two
-pointer files). **Q6**
+A project's settings can't enable a plugin inside `node_modules` (**Q6**: a relative path is
+ignored, an absolute one is stored in the user's own config for every project). So `blip init`
+copies what a configuration needs into the project, and the eval runs that, not `--plugin-dir`:
+from `plan` on the plan skill as `.claude/skills/blip-plan/SKILL.md`, which loads in headless
+runs in a folder never trusted too; the hooks and the reviewer later as the decision's fallback
+(hook entries in `.claude/settings.json`, an agent in `.claude/agents/`). `plugin/` stays the
+source those copies come from, and works as it is with `claude --plugin-dir`.
 
 ### 2.7 Config, events, gaps
 
@@ -331,9 +334,8 @@ Pushback is never task material.
 4. Starts headless Claude Code there with the task as the prompt:
    `--output-format stream-json --verbose --setting-sources project --strict-mcp-config
    --permission-mode acceptEdits --tools "Bash,Read,Write,Edit,Glob,Grep,Skill,Agent"
-   --allowedTools <the same list> --max-budget-usd <n> [--model]
-   [--plugin-dir node_modules/@sebald/blip-ui/plugin]`, stdout to `transcript.jsonl`, a
-   wall-clock limit, one run at a time unless `--parallel n`, auto memory off
+   --allowedTools <the same list> --max-budget-usd <n> [--model]`, stdout to
+   `transcript.jsonl`, a wall-clock limit, one run at a time unless `--parallel n`, auto memory off
    (`CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`), hook events in the stream (`--include-hook-events`).
    It runs locally on the logged-in Claude Code subscription: `ANTHROPIC_API_KEY` is removed
    from the child's environment. **Q13**
@@ -385,7 +387,7 @@ Switches in `run.mjs`, each adding one thing to the one before:
 | ---------- | ------------------------------------------------------------------------------- |
 | `no-cli`   | The package with its docs; `.bin/blip` removed, no line about it in `CLAUDE.md` |
 | `cli`      | `.bin/blip` and one line in `CLAUDE.md` naming it (**Q10**)                     |
-| `plan`     | The plugin with the plan skill only                                             |
+| `plan`     | `blip init`: the plan skill, the project's own (2.6)                            |
 | `hook`     | The per-edit hook                                                               |
 | `reviewer` | The Stop hook and the reviewer agent                                            |
 | `full`     | Gap drafts                                                                      |
@@ -448,7 +450,8 @@ repetitions, beside the same numbers for the configuration before it:
 3. **It does the job**: rubric statements passed, with the unstated ones on their own.
 4. **It renders**: layout escapes, cut text and axe violations, wide and phone.
 5. **It reuses**: Blip components used against components of its own and raw controls.
-6. **It looks things up**: runs with a lookup before the first `.tsx` write; `blip` calls; reads
+6. **It looks things up**: runs with a lookup before the first `.tsx` write, and with a
+   `blip search`, `docs` or `examples` call before it; runs that used the plan skill; `blip` calls; reads
    of `dist` and `docs`.
 7. **What it costs**: tokens, dollars, turns, time; the reviewer's share; the hook's time.
 8. **The harness does its part**: edits the hook ran on, findings fixed in the turn, attempts,

@@ -1,0 +1,5 @@
+{
+  "name": "blip-ui",
+  "description": "Blip UI for coding agents: look up the kit's pages, patterns and examples before writing a screen",
+  "author": { "name": "Sebastian Sebald" }
+}

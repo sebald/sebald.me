@@ -164,8 +164,10 @@ The label's base install is type-checked and built before any agent starts, and 
 label stops (exit 2) when either fails: inside this repo the template borrows types
 from the root's `node_modules`, so only a check in the cache shows what an agent gets.
 
-`run.mjs` (spec 3.3): `--label`, `--config` (`no-cli`, `cli`; `plan`, `hook`,
-`reviewer`, `full` stop with "not built yet"), `--tasks a,b` (default all),
+`run.mjs` (spec 3.3): `--label`, `--config` (`no-cli`, `cli`, `plan`; `hook`,
+`reviewer`, `full` stop with "not built yet"; `plan` runs `blip init` in each run's
+copy before its first commit, so the agent gets what a game gets: the `blip-plan` skill in
+`.claude/skills/`, `blip.config.json`, `.blip/` in `.gitignore`), `--tasks a,b` (default all),
 `--reps n` (default 1), `--model` (default `claude-sonnet-5-5`), `--budget`
 (`--max-budget-usd`, default 4), `--timeout` (minutes per run, default 30),
 `--tarball f` (else the workspace is packed), `--parallel n` (default 1),
@@ -288,7 +290,9 @@ finish), and the exit code is 3.
   entry says so (`path: "builtin"` or a `source` ending `@builtin`; kept per entry in
   `meta.init.pluginEntries`), never by its name: a user plugin named like a
   built-in one fails. A plugin that is neither built in nor `blip-ui` in a
-  configuration that has it fails. The check fails closed: an event without a
+  configuration that has it fails. `blip init`'s skill, `blip-plan`, must be
+  loaded in `plan` and absent before it, and no skill or agent of the plugin
+  (`blip-ui:…`) may load where the configuration has no plugin. The check fails closed: an event without a
   plugin list, or whose plugins carry no `path` or `source` at all, fails the run
   (and the canary) instead of assuming they are built in. Skills and agents are bare names in the event, so
   they are compared by name, at run time, with what lives in `~/.claude` (the

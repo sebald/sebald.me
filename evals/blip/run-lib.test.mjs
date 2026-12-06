@@ -72,7 +72,7 @@ test('CLAUDE.md names the command from cli on, not before', () => {
     Object.entries(CONFIGS)
       .filter(([, c]) => c.built)
       .map(([name]) => name),
-    ['no-cli', 'cli'],
+    ['no-cli', 'cli', 'plan'],
   );
 });
 
@@ -135,10 +135,34 @@ test('init check: a plugin is built in by its own entry, not by name', () => {
     checkInit(withPlugins(entry('a', 'builtin'), entry('mute', null)), ok)[0],
     /plugin "mute" is neither built in/,
   );
-  // the configuration's own plugin is allowed from `plan` on
+  // the plugin is allowed only where the configuration loads it
   const blip = withPlugins(entry('a', 'builtin'), entry('blip-ui', 'other'));
-  assert.deepEqual(checkInit(blip, { config: 'plan', user }), []);
+  assert.deepEqual(checkInit(blip, { config: 'hook', user }), []);
   assert.match(checkInit(blip, ok)[0], /plugin "blip-ui"/);
+});
+
+test("init check: blip init's skill exactly from plan on, no plugin's", () => {
+  const base = withPlugins(entry('a', 'builtin'));
+  const withSkills = (...skills) => ({ ...base, skills: ['init', ...skills] });
+  assert.deepEqual(
+    checkInit(withSkills('blip-plan'), { config: 'plan', user }),
+    [],
+  );
+  assert.match(
+    checkInit(withSkills(), { config: 'plan', user }).join(),
+    /skill "blip-plan" did not load/,
+  );
+  assert.match(
+    checkInit(withSkills('blip-plan'), { config: 'cli', user }).join(),
+    /cli does not run blip init/,
+  );
+  assert.match(
+    checkInit(withSkills('blip-plan', 'blip-ui:plan'), {
+      config: 'plan',
+      user,
+    }).join(),
+    /"blip-ui:plan" comes from the plugin/,
+  );
 });
 
 test('init check fails closed without origins or a plugin list', () => {

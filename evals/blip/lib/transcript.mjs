@@ -131,7 +131,29 @@ const PREFIX = new Set([
   'npm',
 ]);
 
-const SUBCOMMANDS = new Set(['search', 'docs', 'validate', 'index', 'help']);
+const SUBCOMMANDS = new Set([
+  'search',
+  'docs',
+  'examples',
+  'rules',
+  'validate',
+  'init',
+  'index',
+  'help',
+]);
+
+/** The calls that look something up: all but checking and setting up */
+const LOOKUPS = new Set([
+  'search',
+  'docs',
+  'examples',
+  'rules',
+  'index',
+  'help',
+]);
+
+/** The lookups the plan skill asks for before any code (spec 2.6) */
+const PLAN_LOOKUPS = new Set(['search', 'docs', 'examples']);
 
 /** The `blip` calls of a Bash command, each as its subcommand (`help` for none) */
 export const blipCalls = command => {
@@ -365,7 +387,9 @@ export const analyseTranscript = source => {
   const network = [];
   let tsErrors = 0;
   let firstLookup = -1;
+  let firstPlanLookup = -1;
   let firstTsxWrite = -1;
+  const skills = [];
 
   calls.forEach((call, index) => {
     tools[call.name] = (tools[call.name] ?? 0) + 1;
@@ -377,7 +401,9 @@ export const analyseTranscript = source => {
       const command = String(call.input.command ?? '');
       for (const sub of blipCalls(command)) {
         blip[sub] = (blip[sub] ?? 0) + 1;
-        if (sub !== 'validate') lookup = true;
+        if (LOOKUPS.has(sub)) lookup = true;
+        if (PLAN_LOOKUPS.has(sub) && firstPlanLookup < 0)
+          firstPlanLookup = index;
       }
       for (const tool of networkCalls(command)) {
         network.push({
@@ -389,6 +415,8 @@ export const analyseTranscript = source => {
       }
       const output = results.get(call.id)?.text ?? '';
       tsErrors += output.match(/\berror TS\d+/g)?.length ?? 0;
+    } else if (call.name === 'Skill') {
+      skills.push(String(call.input.skill ?? call.input.command ?? ''));
     } else if (call.name === 'WebFetch' || call.name === 'WebSearch') {
       network.push({
         tool: call.name,
@@ -407,6 +435,10 @@ export const analyseTranscript = source => {
       firstTsxWrite = index;
     }
   });
+
+  /** Whether the call at `index` came before the first `.tsx` write, null without one */
+  const beforeTsx = index =>
+    firstTsxWrite < 0 ? null : index >= 0 && index < firstTsxWrite;
 
   const main = emptyUsage();
   const subagents = emptyUsage();
@@ -447,10 +479,9 @@ export const analyseTranscript = source => {
       byCommand: sortedCounts(blip),
     },
     reads,
-    lookupBeforeFirstTsxWrite:
-      firstTsxWrite < 0
-        ? null
-        : firstLookup >= 0 && firstLookup < firstTsxWrite,
+    lookupBeforeFirstTsxWrite: beforeTsx(firstLookup),
+    planLookupBeforeFirstTsxWrite: beforeTsx(firstPlanLookup),
+    skills,
     tsErrors,
     turns: result?.num_turns ?? mainMessages,
     tokens: {

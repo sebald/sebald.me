@@ -1,5 +1,5 @@
 ---
-status: todo # todo | doing | done
+status: doing # todo | doing | done
 step: H
 depends: [cli-lookup, cli-help, examples-and-patterns, rule-format, eval-run]
 pr:
@@ -22,7 +22,9 @@ Whether it looks anything up before writing is up to it.
 
 **Acceptance criteria.**
 
-- A `plan` run's `init` event lists the plugin and its skill, and nothing else new
+- A `plan` run's `init` event lists the skill `blip init` copies (`blip-plan`), and nothing
+  else new (changed from "the plugin and its skill" by the outcome of **Q6**: the eval runs
+  what `blip init` writes, not `--plugin-dir`)
 - The outcome of the test in **Q6** is written into `open-questions.md`, and `blip init`
   does what that outcome allows
 - `blip init` run twice changes nothing the second time and keeps existing settings
@@ -39,3 +41,28 @@ or `examples` call comes before the first `.tsx` write, and whether the skill wa
 ## Notes
 
 Filled in while the task is worked on: what changed, decisions, numbers.
+
+- **Q6 ran** (outcome in `open-questions.md`): project settings can't enable a plugin in
+  `node_modules`. A relative `directory` path loads nothing; an absolute one loads only in a
+  trusted folder and is written into the user's own `known_marketplaces.json` for every project.
+  A skill in `.claude/skills/` loads in a headless run in a folder never trusted.
+- So `blip init` copies the plugin's `skills/plan/SKILL.md` to `.claude/skills/blip-plan/SKILL.md`
+  (only `name:` changes), adds the two `CLAUDE.md` lines (`CLAUDE_MD_LINES`, checked against
+  `run-lib.mjs`'s `claudeMd`), writes `blip.config.json` (`{"rules":{"off":[]}}`) if missing and
+  `.blip/` to `.gitignore` unless ignored. Only what is missing or out of date is written, so a
+  second run changes nothing, and after an update it brings the skill up to date. It doesn't
+  touch `.claude/settings.json` (nothing to add until the hooks). A copy, not a pointer: no extra
+  read for the agent.
+- The eval's `plan` runs `blip init` in each run's copy before the first commit (on the owner's
+  call, after a side agent noted that `--plugin-dir` would measure something no game gets).
+  `checkInit` wants `blip-plan` in `plan` and nowhere before it, and no `blip-ui:` skill or agent
+  without a plugin.
+- New measures (group 6): `planLookupFirst` (a `blip search`, `docs` or `examples` call before the
+  first `.tsx` write; reads of `docs/` don't count, unlike `lookupFirst`) and `planSkill` (the
+  `Skill` tool called with `blip-plan` or `blip-ui:plan`). The collector counted `blip examples`
+  and `blip rules` as `help`; it names them now (and `init`).
+- The skill names the commands and no rule; its command list is `blip --help`'s rows, held by a
+  test. `blip init` is in `blip --help` too: the root help is 871 characters, 692 with the table's
+  padding counted once (the stand-in for 250 tokens now counts a run of spaces as one, about what
+  a tokenizer does).
+- `plugin/` ships in the tarball (`files`) with `plugin.json` and the skill, no `marketplace.json`.

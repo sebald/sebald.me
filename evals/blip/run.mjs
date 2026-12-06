@@ -634,6 +634,13 @@ const prepare = r => {
   const installMs = Date.now() - started;
   if (!CONFIGS[config].cli)
     rmSync(join(r.dir, 'node_modules', '.bin', 'blip'), { force: true });
+  // What a game gets from `blip init` (the plan skill, CLAUDE.md's lines,
+  // blip.config.json, .gitignore), in the template's first commit
+  if (CONFIGS[config].init)
+    run(join(r.dir, 'node_modules', '.bin', 'blip'), ['init'], {
+      cwd: r.dir,
+      env: childEnv(process.env, { repo: REPO, cwd: r.dir }),
+    });
   const links = repoLinks(r.dir);
   if (links.length)
     throw new Error(

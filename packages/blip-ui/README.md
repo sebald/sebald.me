@@ -63,3 +63,15 @@ command takes `--json`. The exit codes are the same for every command:
 | 1    | `blip validate` found an error         |
 | 2    | A usage error, or no such page or file |
 | 3    | `blip` itself failed                   |
+
+## Coding agents
+
+`pnpm exec blip init` sets a game's project up for Claude Code: the plan skill as
+`.claude/skills/blip-plan/SKILL.md` (search, pattern, components, example, then code), the
+two lines naming `blip` in `CLAUDE.md`, `blip.config.json` and `.blip/` (the event log) in
+`.gitignore`. It writes only what is missing or out of date: run it again after updating Blip
+UI to bring the skill up to date.
+
+The skill's source is the plugin in `plugin/`, which also works as it is:
+`claude --plugin-dir node_modules/@sebald/blip-ui/plugin`. A project's settings can't enable
+a plugin inside `node_modules`, so `blip init` copies the skill instead.

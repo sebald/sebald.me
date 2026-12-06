@@ -1,3 +1,5 @@
+import { PLAN_SKILL } from '../run-lib.mjs';
+
 // Turns the runs of a label into measures per configuration and per task, and
 // lists the overrides that recur (Q11)
 
@@ -163,6 +165,22 @@ export const MEASURES = [
     share: true,
     of: run => run.transcript.lookupBeforeFirstTsxWrite !== null,
     value: run => run.transcript.lookupBeforeFirstTsxWrite === true,
+  },
+  {
+    id: 'planLookupFirst',
+    group: '6. It looks things up',
+    label: '`blip search`, `docs` or `examples` before the first `.tsx` write',
+    share: true,
+    of: run => (run.transcript.planLookupBeforeFirstTsxWrite ?? null) !== null,
+    value: run => run.transcript.planLookupBeforeFirstTsxWrite === true,
+  },
+  {
+    id: 'planSkill',
+    group: '6. It looks things up',
+    label: 'the plan skill used',
+    share: true,
+    of: run => Array.isArray(run.transcript.skills),
+    value: run => run.transcript.skills.includes(PLAN_SKILL),
   },
   {
     id: 'blipCalls',
