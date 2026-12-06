@@ -2,7 +2,7 @@
 status: done # todo | doing | done
 step: H
 depends: [eval-tasks, plan-skill]
-pr:
+pr: 306
 ---
 
 # `eval-hard-tasks`: Tasks that can tell the configurations apart
