@@ -215,8 +215,12 @@ describe('run', () => {
     assert.match(err.join('\n'), /the pipe closed/);
   });
 
-  it('prints the index for --help anywhere, as JSON with --json', async () => {
-    assert.match((await call(['search', '--help'])).out, /blip search/);
+  it("prints a command's help for <command> --help, the index for blip and --json", async () => {
+    assert.match(
+      (await call(['search', '--help'])).out,
+      /^blip search <words…>/,
+    );
+    assert.match((await call(['--help'])).out, /^Exit codes$/m);
     const index = JSON.parse((await call(['--json'])).out) as {
       commands: unknown[];
     };

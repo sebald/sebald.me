@@ -1,38 +1,20 @@
 import {
-  type CommandContext,
-  type FlagParametersForType,
+  type Command,
   buildApplication,
   buildCommand,
   buildRouteMap,
   run as runApplication,
+  text_en,
 } from '@stricli/core';
 
 import type { Docs } from './docs-dir.ts';
 import { loadDocs } from './docs-dir.ts';
-import type { Args, Io } from './io.ts';
-import { KINDS } from './rules.ts';
-
-/**
- * What every command is given: Stricli's streams, written to the caller's
- * `io`, and the loaded docs. The command sets the exit code (spec 2.4),
- * Stricli its own negative ones for a usage error
- */
-interface Context extends CommandContext {
-  readonly process: CommandContext['process'] & { exitCode?: number };
-  readonly io: Io;
-  readonly docs: Docs;
-}
-
-type Flags = Omit<Args, 'positionals'>;
+import { commandHelp, kebab, rootHelp } from './help.ts';
+import type { Io } from './io.ts';
+import { type Context, type Flags, SPECS, type Spec } from './spec.ts';
 
 /** Exit code when blip itself fails: a command threw */
 const CRASHED = 3;
-
-const json = {
-  kind: 'boolean',
-  brief: 'Answer in JSON',
-  optional: true,
-} as const;
 
 /**
  * A command of ours, loaded only when it runs: its module stays unread for
@@ -40,15 +22,11 @@ const json = {
  * number of words and checks them itself, so its messages can name what is
  * missing
  */
-const command = <F extends Flags>(
-  load: () => Promise<(docs: Docs, args: Args, io: Io) => number>,
-  brief: string,
-  flags: FlagParametersForType<F, Context>,
-) =>
-  buildCommand<F, string[], Context>({
+const command = (spec: Spec): Command<Context> =>
+  buildCommand<Flags, string[], Context>({
     loader: async () => {
-      const run = await load();
-      return function (this: Context, values, ...positionals) {
+      const run = await spec.load();
+      return function (this: Context, values, ...positionals: string[]) {
         this.process.exitCode = run(
           this.docs,
           { ...values, positionals },
@@ -57,87 +35,26 @@ const command = <F extends Flags>(
       };
     },
     parameters: {
-      flags,
+      flags: spec.flags,
       positional: {
         kind: 'array',
         parameter: { brief: 'words', placeholder: 'words', parse: String },
       },
     },
-    docs: { brief },
+    docs: { brief: spec.brief },
   });
 
 const routes = buildRouteMap({
-  routes: {
-    search: command<Pick<Flags, 'json' | 'limit'>>(
-      () => import('./commands/search.ts').then(m => m.searchCommand),
-      'find pages, rules, examples and exports',
-      {
-        json,
-        limit: {
-          kind: 'parsed',
-          parse: value => {
-            const n = Number(value);
-            if (!Number.isInteger(n) || n < 1)
-              throw new Error('takes a whole number, 1 or more');
-            return n;
-          },
-          brief: 'At most this many hits',
-          optional: true,
-        },
-      },
-    ),
-    docs: command<Pick<Flags, 'json' | 'section'>>(
-      () => import('./commands/docs.ts').then(m => m.docsCommand),
-      'print a page, one of its sections, or a rule with its fix',
-      {
-        json,
-        section: {
-          kind: 'parsed',
-          parse: String,
-          brief: 'One section, such as props',
-          optional: true,
-        },
-      },
-    ),
-    examples: command<Pick<Flags, 'json'>>(
-      () => import('./commands/examples.ts').then(m => m.examplesCommand),
-      'list examples, or print one',
-      { json },
-    ),
-    rules: command<Pick<Flags, 'json' | 'kind' | 'open'>>(
-      () => import('./commands/rules.ts').then(m => m.rulesCommand),
-      'list the rules',
-      {
-        json,
-        kind: {
-          kind: 'enum',
-          values: KINDS.map(([kind]) => kind),
-          brief: 'Only rules of this kind',
-          optional: true,
-        },
-        open: {
-          kind: 'boolean',
-          brief: 'Include the open questions',
-          optional: true,
-        },
-      },
-    ),
-    validate: command<Pick<Flags, 'json' | 'changedSince'>>(
-      () => import('./commands/validate.ts').then(m => m.validateCommand),
-      "check a game's files against the rules",
-      {
-        json,
-        changedSince: {
-          kind: 'parsed',
-          parse: String,
-          brief: 'Only findings on lines changed since this git ref',
-          optional: true,
-        },
-      },
-    ),
-  },
+  routes: Object.fromEntries(SPECS.map(spec => [spec.name, command(spec)])),
   docs: { brief: "Blip UI's docs, examples and rules" },
 });
+
+/** `--changedSince` in Stricli's messages as it is typed: `--changed-since` */
+const typed = (message: string) =>
+  message.replace(
+    /--([a-z]+[A-Z][A-Za-z]*)/g,
+    (_, name: string) => `--${kebab(name)}`,
+  );
 
 const application = buildApplication(routes, {
   name: 'blip',
@@ -145,6 +62,13 @@ const application = buildApplication(routes, {
   scanner: {
     caseStyle: 'allow-kebab-for-camel',
     allowArgumentEscapeSequence: true,
+  },
+  localization: {
+    loadText: () => ({
+      ...text_en,
+      exceptionWhileParsingArguments: (exc, ansiColor) =>
+        typed(text_en.exceptionWhileParsingArguments(exc, ansiColor)),
+    }),
   },
   determineExitCode: () => CRASHED,
 });
@@ -157,6 +81,22 @@ const lines = (write: (text: string) => void) => ({
 
 /** Runs one `blip` call and returns its exit code */
 export const run = async (argv: readonly string[], io: Io): Promise<number> => {
+  // `--json` is taken anywhere before `--`, and goes after the command for
+  // Stricli
+  const escape = argv.indexOf('--');
+  const head = escape === -1 ? argv : argv.slice(0, escape);
+  const tail = escape === -1 ? [] : argv.slice(escape);
+  const words = head.filter(arg => arg !== '--json');
+  const asJson = words.length < head.length;
+
+  // `--help` anywhere: the command's own, or the root's. Neither reads the
+  // docs, so they answer even from a broken install
+  if (words.some(arg => arg === '--help' || arg === '-h')) {
+    const spec = SPECS.find(s => s.name === words[0]);
+    io.out(spec ? commandHelp(spec, asJson) : rootHelp(asJson));
+    return 0;
+  }
+
   if (!io.docsDir) {
     io.err(
       'The docs are missing from this install: no docs/manifest.json next to the CLI.',
@@ -172,18 +112,8 @@ export const run = async (argv: readonly string[], io: Io): Promise<number> => {
     );
     return 2;
   }
-  // `--json` is taken anywhere before `--`, and goes after the command for
-  // Stricli. `blip`, `blip --json` and `--help` print the index: the docs'
-  // list of pages, which says more than a usage line
-  const escape = argv.indexOf('--');
-  const head = escape === -1 ? argv : argv.slice(0, escape);
-  const tail = escape === -1 ? [] : argv.slice(escape);
-  const words = head.filter(arg => arg !== '--json');
-  const asJson = words.length < head.length;
-  if (
-    (words.length === 0 && tail.length === 0) ||
-    words.some(arg => arg === '--help' || arg === '-h')
-  )
+  // `blip` and `blip --json` print the index: the docs' list of pages
+  if (words.length === 0 && tail.length === 0)
     return (await import('./commands/index.ts')).indexCommand(docs, asJson, io);
   const context: Context = {
     process: { stdout: lines(io.out), stderr: lines(io.err) },

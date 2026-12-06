@@ -1,0 +1,142 @@
+/**
+ * The `blip` commands, defined once: Stricli's routes (`run.ts`), the root
+ * help, each command's help and the index's list (`help.ts`) are all read
+ * from here, so they can't drift apart
+ */
+import type { CommandContext, FlagParametersForType } from '@stricli/core';
+
+import type { Docs } from './docs-dir.ts';
+import type { Args, Io } from './io.ts';
+import { KINDS } from './rules.ts';
+
+/**
+ * What every command is given: Stricli's streams, written to the caller's
+ * `io`, and the loaded docs. The command sets the exit code (spec 2.4),
+ * Stricli its own negative ones for a usage error
+ */
+export interface Context extends CommandContext {
+  readonly process: CommandContext['process'] & { exitCode?: number };
+  readonly io: Io;
+  readonly docs: Docs;
+}
+
+export type Flags = Omit<Args, 'positionals'>;
+
+export type CommandFn = (docs: Docs, args: Args, io: Io) => number;
+
+/** One command: how it runs, and what its help says */
+export interface Spec<F extends Flags = Flags> {
+  name: string;
+  /** Its words, after `blip <name>`: `<words…>`, `[<page> | <id>]` */
+  words: string;
+  /** What it does, one line */
+  brief: string;
+  /** One call that runs as written in a game's folder */
+  example: string;
+  load: () => Promise<CommandFn>;
+  flags: FlagParametersForType<F, Context>;
+}
+
+/** The exit codes, the same for every command */
+export const EXIT_CODES = [
+  [0, 'done, a search without hits too'],
+  [1, 'validate found an error'],
+  [2, 'usage error, or no such page or file'],
+  [3, 'blip itself failed'],
+] as const;
+
+const json = {
+  kind: 'boolean',
+  brief: 'Answer in JSON',
+  optional: true,
+} as const;
+
+const spec = <F extends Flags>(s: Spec<F>) => s as unknown as Spec;
+
+export const SPECS: readonly Spec[] = [
+  spec<Pick<Flags, 'json' | 'limit'>>({
+    name: 'search',
+    words: '<words…>',
+    brief: 'find pages, rules, examples, exports',
+    example: 'blip search picker focus --limit 5',
+    load: () => import('./commands/search.ts').then(m => m.searchCommand),
+    flags: {
+      json,
+      limit: {
+        kind: 'parsed',
+        parse: value => {
+          const n = Number(value);
+          if (!Number.isInteger(n) || n < 1)
+            throw new Error('takes a whole number, 1 or more');
+          return n;
+        },
+        brief: 'At most this many hits',
+        placeholder: 'n',
+        optional: true,
+      },
+    },
+  }),
+  spec<Pick<Flags, 'json' | 'section'>>({
+    name: 'docs',
+    words: '<page | export | rule-id>',
+    brief: 'print a page, one section or a rule',
+    example: 'blip docs picker --section props',
+    load: () => import('./commands/docs.ts').then(m => m.docsCommand),
+    flags: {
+      json,
+      section: {
+        kind: 'parsed',
+        parse: String,
+        brief: 'Only this section, such as props',
+        placeholder: 'name',
+        optional: true,
+      },
+    },
+  }),
+  spec<Pick<Flags, 'json'>>({
+    name: 'examples',
+    words: '[<page> | <id>]',
+    brief: 'list examples, or print one',
+    example: 'blip examples picker',
+    load: () => import('./commands/examples.ts').then(m => m.examplesCommand),
+    flags: { json },
+  }),
+  spec<Pick<Flags, 'json' | 'kind' | 'open'>>({
+    name: 'rules',
+    words: '[<page>]',
+    brief: 'list the rules',
+    example: 'blip rules picker --kind C',
+    load: () => import('./commands/rules.ts').then(m => m.rulesCommand),
+    flags: {
+      json,
+      kind: {
+        kind: 'enum',
+        values: KINDS.map(([kind]) => kind),
+        brief: 'Only rules of this kind',
+        optional: true,
+      },
+      open: {
+        kind: 'boolean',
+        brief: 'Include the open questions',
+        optional: true,
+      },
+    },
+  }),
+  spec<Pick<Flags, 'json' | 'changedSince'>>({
+    name: 'validate',
+    words: '<files | folders…>',
+    brief: 'check files against the rules',
+    example: 'blip validate src --changed-since HEAD',
+    load: () => import('./commands/validate.ts').then(m => m.validateCommand),
+    flags: {
+      json,
+      changedSince: {
+        kind: 'parsed',
+        parse: String,
+        brief: 'Only findings on lines changed since this git revision',
+        placeholder: 'rev',
+        optional: true,
+      },
+    },
+  }),
+];

@@ -52,3 +52,14 @@ The package ships its docs for agents and humans alike: `pnpm exec blip` lists
 the pages, `pnpm exec blip search <words>` finds one and
 `pnpm exec blip docs <page>` prints it as markdown (`--section props` prints only its
 props table: every prop's type, values, default and whether it is required).
+
+`pnpm exec blip --help` lists the commands and their exit codes,
+`pnpm exec blip <command> --help` a command's flags and an example. Every
+command takes `--json`. The exit codes are the same for every command:
+
+| Code | Means                                  |
+| ---- | -------------------------------------- |
+| 0    | Done, a search without hits too        |
+| 1    | `blip validate` found an error         |
+| 2    | A usage error, or no such page or file |
+| 3    | `blip` itself failed                   |
