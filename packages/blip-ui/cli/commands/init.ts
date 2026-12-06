@@ -1,0 +1,124 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+
+import { DEFAULT_CONFIG } from '../config.ts';
+import type { Docs } from '../docs-dir.ts';
+import { table } from '../help.ts';
+import type { Args, Io } from '../io.ts';
+
+/**
+ * The lines a project's `CLAUDE.md` gets, the same the eval's runs have
+ * (`evals/blip/run-lib.mjs`, `claudeMd`). Without the second one agents never
+ * found `validate`
+ */
+export const CLAUDE_MD_LINES = [
+  "Blip UI's docs, examples and rules: `pnpm exec blip`",
+  "`pnpm exec blip validate <file>` checks a file against Blip's rules",
+] as const;
+
+/** The name the project's copy of the skill goes by */
+export const PLAN_SKILL = 'blip-plan';
+
+/** The plugin's plan skill, beside the package's `docs/` */
+const pluginSkill = (docsDir: string) =>
+  join(dirname(docsDir), 'plugin', 'skills', 'plan', 'SKILL.md');
+
+/**
+ * The project's own copy of the plugin's plan skill, named `blip-plan`. A
+ * plugin in `node_modules` can't be enabled from a project's settings (Q6);
+ * a skill in `.claude/skills` loads everywhere, headless runs in a folder
+ * never trusted included. A copy, not a pointer, so the agent reads it in one
+ * step; `blip init` after an update brings it up to date
+ */
+export const projectSkill = (pluginText: string) =>
+  pluginText.replace(/^name: plan(\r?)$/m, `name: ${PLAN_SKILL}$1`);
+
+const SKILL = `.claude/skills/${PLAN_SKILL}/SKILL.md`;
+
+const read = (path: string) =>
+  existsSync(path) ? readFileSync(path, 'utf8') : null;
+
+/** A line as compared: trimmed, and `/.blip`, `.blip/` and `.blip` alike */
+const key = (line: string) => line.trim().replace(/^\/|\/$/g, '');
+
+/** `text` with the `lines` it lacks appended, null when it has them all */
+const appended = (text: string | null, lines: readonly string[]) => {
+  const has = new Set((text ?? '').split('\n').map(key));
+  const missing = lines.filter(line => !has.has(key(line)));
+  if (missing.length === 0) return null;
+  const eol = text?.includes('\r\n') ? '\r\n' : '\n';
+  const head = text ? text.replace(/(\r?\n)*$/, eol + eol) : '';
+  return `${head}${missing.join(eol)}${eol}`;
+};
+
+/**
+ * Sets a game's project up for coding agents: the plan skill, the lines in
+ * `CLAUDE.md`, `blip.config.json` and `.blip/` kept out of git. It writes
+ * only what is missing or out of date, so a second run changes nothing
+ */
+export const initCommand = (_docs: Docs, args: Args, io: Io) => {
+  if (args.positionals.length > 0) {
+    io.err('blip init takes no words: blip init');
+    return 2;
+  }
+  const source = io.docsDir && read(pluginSkill(io.docsDir));
+  if (!source) {
+    io.err(
+      'The plan skill is missing from this install: no plugin/ next to the docs.',
+    );
+    return 2;
+  }
+  const skill = projectSkill(source);
+  const copy = read(join(io.cwd, SKILL));
+  const changes = [
+    {
+      file: SKILL,
+      does:
+        copy === null
+          ? 'the plan skill'
+          : 'the plan skill, replacing an older or edited copy',
+      text: copy === skill ? null : skill,
+    },
+    {
+      file: 'CLAUDE.md',
+      does: 'the lines naming blip',
+      text: appended(read(join(io.cwd, 'CLAUDE.md')), CLAUDE_MD_LINES),
+    },
+    {
+      file: 'blip.config.json',
+      does: 'the rules turned off, none yet',
+      text: existsSync(join(io.cwd, 'blip.config.json'))
+        ? null
+        : `${JSON.stringify({ rules: DEFAULT_CONFIG.rules }, null, 2)}\n`,
+    },
+    {
+      file: '.gitignore',
+      does: ".blip/, blip's event log",
+      text: appended(read(join(io.cwd, '.gitignore')), ['.blip/']),
+    },
+  ];
+  const written = changes.filter(c => c.text !== null);
+  for (const { file, text } of written) {
+    const path = join(io.cwd, file);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, text!);
+  }
+  if (args.json)
+    io.out(
+      JSON.stringify({
+        written: written.map(c => c.file),
+        unchanged: changes.filter(c => c.text === null).map(c => c.file),
+      }),
+    );
+  else if (written.length === 0) io.out('Already set up: nothing changed.');
+  else
+    io.out(
+      [
+        'Wrote',
+        ...table(written.map(c => [c.file, c.does] as const)),
+        '',
+        'Run blip init again after updating Blip UI: it brings the skill up to date.',
+      ].join('\n'),
+    );
+  return 0;
+};

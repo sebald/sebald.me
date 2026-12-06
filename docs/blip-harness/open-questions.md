@@ -214,6 +214,28 @@ If the skill shows up, `blip init` writes those settings and the plugin ships a
 entries in `.claude/settings.json` and two pointer files (a skill and an agent in `.claude/`)
 that say "call the CLI". Either way the outcome is recorded here.
 
+**Outcome (ran, 2026-12-06, Claude Code 2.1.337, `plan-skill`).** A test project with the
+plugin in `node_modules/@sebald/blip-ui/plugin`, a `marketplace.json` beside its `plugin.json`,
+and `extraKnownMarketplaces` (a `directory` source) plus `enabledPlugins` in
+`.claude/settings.json`; one headless run each, stopped at its `init` event:
+
+| `path` in the settings                         | Folder                                 | `init` lists                    |
+| ---------------------------------------------- | -------------------------------------- | ------------------------------- |
+| `./node_modules/@sebald/blip-ui/plugin`        | trusted                                | nothing of the plugin           |
+| the same, `--setting-sources project`          | trusted                                | nothing of the plugin           |
+| the absolute path                              | trusted                                | `blip-ui`, skill `blip-ui:plan` |
+| the absolute path                              | untrusted                              | nothing of the plugin           |
+| `.claude/skills/blip-plan/SKILL.md`, no plugin | untrusted, `--setting-sources project` | skill `blip-plan`               |
+
+The absolute path also writes the marketplace into the user's own
+`~/.claude/plugins/known_marketplaces.json`, by name: from then on every project that enables
+`blip-ui@blip-ui` loads it from that first project's `node_modules`, trusted or not (it did, until
+`claude plugin marketplace remove blip-ui`). So project settings can't enable a plugin in
+`node_modules`. **`blip init` copies instead**: the plan skill to `.claude/skills/blip-plan/`,
+and later the hook entries and the reviewer agent, the decision's fallback. The eval runs what
+`blip init` writes (configuration `plan` runs it in each run's copy) rather than `--plugin-dir`,
+so it measures what a game gets. No `marketplace.json` ships.
+
 ### Q7. The global `~/.claude/CLAUDE.md` did not load with `--setting-sources project` (decision 9, "known leak")
 
 **Found (ran).** Two one-line headless runs in an empty directory, same prompt ("is there a

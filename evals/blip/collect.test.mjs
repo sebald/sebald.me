@@ -445,6 +445,37 @@ describe('the transcript', () => {
     assert.equal(done.status, 'incomplete');
   });
 
+  it("tells the plan skill's lookups from other reads, and lists the skills used", () => {
+    let n = 0;
+    const call = (name, input) =>
+      JSON.stringify({
+        type: 'assistant',
+        message: {
+          id: `m${++n}`,
+          content: [{ type: 'tool_use', id: `t${n}`, name, input }],
+        },
+        parent_tool_use_id: null,
+      });
+    const write = call('Write', { file_path: 'src/screens/shop.tsx' });
+    const read = call('Read', {
+      file_path: 'node_modules/@sebald/blip-ui/docs/pages/picker.md',
+    });
+    const skill = call('Skill', { skill: 'blip-plan' });
+    const search = call('Bash', { command: 'pnpm exec blip search shop' });
+    const rules = call('Bash', { command: 'pnpm exec blip rules picker' });
+    const readFirst = analyseTranscript(
+      [read, rules, write, search].join('\n'),
+    );
+    assert.equal(readFirst.lookupBeforeFirstTsxWrite, true);
+    assert.equal(readFirst.planLookupBeforeFirstTsxWrite, false);
+    assert.deepEqual(readFirst.blipCalls.byCommand, { rules: 1, search: 1 });
+    assert.deepEqual(readFirst.skills, []);
+    const planned = analyseTranscript([skill, search, write].join('\n'));
+    assert.equal(planned.planLookupBeforeFirstTsxWrite, true);
+    assert.deepEqual(planned.skills, ['blip-plan']);
+    assert.equal(analyseTranscript(search).planLookupBeforeFirstTsxWrite, null);
+  });
+
   it('does not count a run that ends on the usage limit', () => {
     const done = analyseTranscript(
       JSON.stringify({

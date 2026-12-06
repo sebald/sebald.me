@@ -29,7 +29,7 @@ const flagsOf = (spec: Spec) =>
 /** `blip docs <page | export | rule-id> [--section <name>]`, `--json` left out */
 export const usageOf = (spec: Spec) =>
   [
-    `blip ${spec.name} ${spec.words}`,
+    `blip ${spec.name}${spec.words ? ` ${spec.words}` : ''}`,
     ...flagsOf(spec)
       .filter(f => f.flag !== '--json')
       .map(f => `[${f.flag}]`),

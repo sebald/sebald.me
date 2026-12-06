@@ -16,7 +16,8 @@
   },
   "files": [
     "dist",
-    "docs"
+    "docs",
+    "plugin"
   ],
   "publishConfig": {
     "bin": {

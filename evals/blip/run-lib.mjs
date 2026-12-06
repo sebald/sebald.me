@@ -7,11 +7,19 @@ export const TOOLS = 'Bash,Read,Write,Edit,Glob,Grep,Skill,Agent';
 export const CONFIGS = {
   'no-cli': { built: true, cli: false, plugin: null },
   cli: { built: true, cli: true, plugin: null },
-  plan: { built: false, cli: true, plugin: 'plan' },
+  plan: { built: true, cli: true, init: true, plugin: null },
   hook: { built: false, cli: true, plugin: 'hook' },
   reviewer: { built: false, cli: true, plugin: 'reviewer' },
   full: { built: false, cli: true, plugin: 'full' },
 };
+
+// What `blip init` adds that the init event lists, from `plan` on: the plan
+// skill, the project's own (a plugin in node_modules can't be enabled from a
+// project's settings, Q6), so the eval runs what a game gets.
+export const PLAN_SKILL = 'blip-plan';
+
+/** The name Blip UI's plugin goes by, its skills' prefix */
+export const PLUGIN = 'blip-ui';
 
 // The probe asks about a line of the user's own global memory file, read at
 // run time, so it means something on any machine.
@@ -254,6 +262,20 @@ export const checkInit = (init, { config, user }) => {
     for (const name of loaded ?? [])
       if (fromUser(kind, name))
         problems.push(`${kind} "${name}" comes from ~/.claude`);
+  // `blip init`'s skill exactly where the configuration runs it, and no
+  // skill or agent of the plugin, which no configuration loads yet
+  const has = (init.skills ?? []).includes(PLAN_SKILL);
+  if (CONFIGS[config].init && !has)
+    problems.push(`skill "${PLAN_SKILL}" did not load`);
+  if (!CONFIGS[config].init && has)
+    problems.push(
+      `skill "${PLAN_SKILL}" loaded, but ${config} does not run blip init`,
+    );
+  for (const name of [...(init.skills ?? []), ...(init.agents ?? [])])
+    if (name.startsWith(`${PLUGIN}:`) && !plugin)
+      problems.push(
+        `"${name}" comes from the plugin, which ${config} does not load`,
+      );
   return problems;
 };
 

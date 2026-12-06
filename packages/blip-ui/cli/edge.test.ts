@@ -7,7 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
@@ -18,6 +18,8 @@ import { EXIT_CODES, exampleArgv, SPECS } from './spec.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'blip-edge-'));
 const docsDir = join(root, 'docs');
+// `blip init` copies the plan skill from the plugin beside the docs
+symlinkSync(join(import.meta.dirname, '..', 'plugin'), join(root, 'plugin'));
 mkdirSync(join(docsDir, 'pages'), { recursive: true });
 writeFileSync(join(docsDir, 'pages', 'dialog.md'), '# Dialog\n\nA window.\n');
 writeFileSync(
@@ -62,6 +64,7 @@ const OK: Record<string, string[]> = {
   examples: [],
   rules: [],
   validate: ['a.tsx'],
+  init: [],
 };
 
 describe('every command at its edges', () => {
@@ -71,7 +74,7 @@ describe('every command at its edges', () => {
         const { code, out, err } = await call([spec.name, '--help']);
         assert.equal(code, 0);
         assert.equal(err, '');
-        assert.ok(out.startsWith(`blip ${spec.name} `), out);
+        assert.match(out, new RegExp(`^blip ${spec.name}\\b`), out);
         for (const flag of Object.keys(spec.flags))
           assert.ok(out.includes(`--${flag}`), `--${flag}`);
         assert.ok(out.includes(spec.example));
@@ -131,12 +134,14 @@ describe('every command at its edges', () => {
     assert.equal(code, 0);
     assert.equal(out, rootHelp(false));
     for (const spec of SPECS)
-      assert.match(out, new RegExp(`blip ${spec.name} `));
+      assert.match(out, new RegExp(`blip ${spec.name}\\b`));
     for (const [code, means] of EXIT_CODES)
       assert.ok(out.includes(`${code}  ${means}`), String(code));
     // A stand-in for the 250-token budget (o200k), with no tokenizer here:
-    // English runs about 4 characters a token
-    assert.ok(out.length < 850, `${out.length} characters`);
+    // English runs about 4 characters a token, and a run of spaces (the
+    // table's padding) about one
+    const length = out.replace(/ {2,}/g, ' ').length;
+    assert.ok(length < 850, `${length} characters`);
     assert.ok(JSON.parse((await call(['--help', '--json'])).out).exitCodes);
   });
 
