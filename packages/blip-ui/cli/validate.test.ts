@@ -123,6 +123,72 @@ describe('blip validate', () => {
     );
   });
 
+  it("reports a class's fault only when its own lines change, not for an edit beside it", () => {
+    const panel = `export const Panel = () => (
+  <div className="bg-red-500 p-window">
+    <p>Hi</p>
+  </div>
+);
+`;
+    const cwd = repo({ 'panel.tsx': panel });
+    // An edit inside the div: the template's colour is not the edit's fault
+    writeFileSync(join(cwd, 'panel.tsx'), panel.replace('Hi', 'Hello'));
+    assert.deepEqual(validate(cwd, ['panel.tsx'], 'HEAD').result.findings, []);
+    // A colour written on a changed line is
+    writeFileSync(
+      join(cwd, 'panel.tsx'),
+      panel.replace('<p>Hi</p>', '<p className="text-white">Hi</p>'),
+    );
+    assert.deepEqual(
+      validate(cwd, ['panel.tsx'], 'HEAD').result.findings.map(
+        (f: { rule: string; line: number; scope: string }) => [
+          f.rule,
+          f.line,
+          f.scope,
+        ],
+      ),
+      [['F-COLOUR-1', 3, 'own']],
+    );
+  });
+
+  it("reports a class's fault that depends on more than its lines for an edit elsewhere in the element", () => {
+    const menu = `import { Button } from '@sebald/blip-ui';
+import { cn } from './cn';
+
+export const Menu = () => (
+  <div className="p-cursor">
+    <Button>Go</Button>
+    <span
+      className={cn(
+        'animate-bui-blink',
+        'motion-reduce:animate-none',
+      )}
+    />
+  </div>
+);
+`;
+    const cwd = repo({ 'menu.tsx': menu });
+    // The only control removed, the guard dropped: neither class line changes
+    writeFileSync(
+      join(cwd, 'menu.tsx'),
+      menu
+        .replace('    <Button>Go</Button>\n', '')
+        .replace("        'motion-reduce:animate-none',\n", ''),
+    );
+    assert.deepEqual(
+      validate(cwd, ['menu.tsx'], 'HEAD')
+        .result.findings.map((f: { rule: string; scope: string }) => [
+          f.rule,
+          f.scope,
+        ])
+        .sort(),
+      [
+        ['F-MOTION-5', 'element'],
+        ['F-SPACING-2', 'element'],
+      ],
+    );
+  });
+
   it('reports nothing for a rule in rules.off, and logs one rules-off event', () => {
     const cwd = folder();
     writeFileSync(join(cwd, 'both.tsx'), TWO_DIALOGS);
@@ -221,6 +287,7 @@ describe('blip validate', () => {
       'message',
       'ref',
       'rule',
+      'scope',
       'severity',
     ]);
   });

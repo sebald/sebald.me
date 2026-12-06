@@ -152,7 +152,8 @@ export const SPECS: readonly Spec[] = [
       'changed-since': {
         kind: 'parsed',
         parse: String,
-        brief: 'Only findings on lines changed since this git revision',
+        brief:
+          'Only findings touched by changes since this git revision: a class, style or prop by its own lines, an element by any line inside it',
         placeholder: 'rev',
         optional: true,
       },

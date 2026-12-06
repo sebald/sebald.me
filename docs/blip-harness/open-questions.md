@@ -305,6 +305,13 @@ untouched sibling's fault is never reported.
 
 Known cost: a moved block counts as changed. Accepted.
 
+**Since (`validate-own-lines`).** The element rule is kept for faults in the element as a
+whole, and is the default. A fault that depends only on what is written in a class, a style or
+a prop says `scope: 'own'` and is kept only when its own lines changed: an edit beside a
+template's colour class no longer reports it. A fault pointed at a class but reading more
+(nothing inside takes the cursor, a reduced-motion stop in another class string, inside the
+Stage or not) keeps the element rule.
+
 ### Q9. Which kind do the foundation rules get?
 
 Colours through `--bui-*`, lengths in stage pixels, the spacing and text scales, motion and

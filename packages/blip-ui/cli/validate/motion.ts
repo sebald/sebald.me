@@ -36,6 +36,7 @@ export const styleTransitions = (context: Context) =>
       s.literal !== 'none',
   );
 
+/** Merged across all of the owner's strings, so about the element: pointed at the first */
 export const anchorOf = (t: { string: ClassString }) => ({
   anchor: t.string.owner,
   at: t.string.node,

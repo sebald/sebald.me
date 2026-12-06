@@ -21,6 +21,7 @@ export default {
       .map(s => ({
         anchor: s.element.node,
         at: s.node,
+        scope: 'own' as const,
         message: `transition: '${s.literal}' moves every property: name what moves.`,
       })),
   ],

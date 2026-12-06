@@ -17,6 +17,7 @@ export default {
       .map(s => ({
         anchor: s.element.node,
         at: s.node,
+        scope: 'own' as const,
         message: `transition: '${s.literal}' is off the kit’s curves: var(--ease-bui-out) or var(--ease-bui-in-out).`,
       })),
   ],

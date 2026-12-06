@@ -22,8 +22,15 @@ export interface Finding {
   message: string;
   fix: string;
   ref: string;
-  /** The lines of the element it is about: a changed line inside keeps it */
+  /** The lines of the element it is about */
   anchor: { start: number; end: number };
+  /**
+   * Which lines a change must touch to report it with `--changed-since`: its
+   * own (`line`..`endLine`), for a fault in what is written there (a class, a
+   * style, a prop), or any of its element's (`anchor`), for a fault in the
+   * element as a whole (a `Dialog` without a `Title`)
+   */
+  scope: 'own' | 'element';
   fingerprint: string;
   /** How often it was reported before (from the event log) */
   attempts: number;
@@ -159,6 +166,7 @@ export const checkSource = (
         start: context.lineOf(fault.anchor.start),
         end: context.lineOf(fault.anchor.end),
       },
+      scope: fault.scope ?? 'element',
       fingerprint: createHash('sha1')
         .update(`${key}\u0000${ordinal}`)
         .digest('hex')

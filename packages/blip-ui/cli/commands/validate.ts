@@ -101,7 +101,7 @@ export const validateCommand = (docs: Docs, args: Args, io: Io) => {
       suppressed.set(rule, (suppressed.get(rule) ?? 0) + count);
     const lines: Changed = changed?.get(path) ?? 'all';
     for (const finding of result.findings)
-      if (touches(lines, finding.anchor))
+      if (touches(lines, finding))
         findings.push({
           ...finding,
           attempts: seen.get(finding.fingerprint) ?? 0,

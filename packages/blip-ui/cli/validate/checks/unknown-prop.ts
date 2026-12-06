@@ -22,6 +22,7 @@ export default {
               `${el.name} has no prop ${name}: blip docs ${entry.page ?? el.name} lists what it takes.`,
             ),
             at: attr,
+            scope: 'own',
           }));
       });
   },

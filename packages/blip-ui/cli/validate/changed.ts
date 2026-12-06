@@ -9,6 +9,8 @@ import { execFileSync } from 'node:child_process';
 import { realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
+import type { Finding } from './findings.ts';
+
 /** `all`, or the changed lines (1-based, of the file as it is now) */
 export type Changed = 'all' | Set<number>;
 
@@ -169,13 +171,21 @@ export const changedLines = (
   return result;
 };
 
-/** A finding is kept when a changed line lies inside its anchor's lines */
+/**
+ * A finding is kept when a changed line lies inside its own lines (a class, a
+ * style, a prop: so a template's faults stay out of an edit beside them) or,
+ * for a fault in the element as a whole, inside its element's lines
+ */
 export const touches = (
   changed: Changed,
-  anchor: { start: number; end: number },
+  finding: Pick<Finding, 'line' | 'endLine' | 'anchor' | 'scope'>,
 ) => {
   if (changed === 'all') return true;
-  for (let line = anchor.start; line <= anchor.end; line++)
+  const { start, end } =
+    finding.scope === 'own'
+      ? { start: finding.line, end: finding.endLine }
+      : finding.anchor;
+  for (let line = start; line <= end; line++)
     if (changed.has(line)) return true;
   return false;
 };
