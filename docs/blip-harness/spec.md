@@ -166,7 +166,7 @@ it, so its own `validate` calls never mix with what the agent did.
 | `blip docs <page \| export \| rule-id> [--section <name>]`         | A page id, an export name or a rule id        | The page as markdown (optionally one section: usage, props, rules, examples, input, accessibility). For a rule id: the rule, its page's reasoning, its fix        |
 | `blip examples [<page>]`, `blip examples <id>`                     | A page, or an example id                      | The list, or one example's source                                                                                                                                 |
 | `blip rules [<page>] [--kind C\|P\|A\|T\|F\|X]`                    | Optional filter                               | Id, text, markers. `[open]` rules only with `--open`                                                                                                              |
-| `blip validate <files…> [--changed-since <ref>] [--compiler]`      | `.tsx` files or globs                         | Findings (2.5). `--changed-since` keeps findings on changed lines or on elements enclosing them. `--compiler` adds the `tsc` pass                                 |
+| `blip validate <files…> [--changed-since <ref>] [--compiler]`      | `.tsx` files or globs                         | Findings (2.5). `--changed-since` keeps a finding by its `scope`: on its own changed lines, or in an element enclosing them. `--compiler` adds the `tsc` pass     |
 | `blip review`                                                      | none (reads git and the event log)            | The reviewer's packet: `validate --compiler` over this turn's changed files, the `[review]` rules of the components used, attempts per finding, gaps drafted      |
 | `blip gap new --needed <text> --used <text> --file <f> --line <n>` | What was needed, what was used instead, where | Writes `.blip/gaps/<slug>.md`, prints its path                                                                                                                    |
 | `blip hook post-edit`, `blip hook stop`                            | The hook's JSON on stdin                      | The hook's reply on stdout and its exit code (2.6)                                                                                                                |
@@ -186,7 +186,9 @@ src/screens/shop.tsx:42:7  error  C-BUTTON-1
 ```
 
 As JSON: `file`, `line`, `column`, `endLine`, `severity`, `rule`, `message`, `fix`, `ref`,
-`anchor` (the lines of the element it is about), `fingerprint`, `attempts`.
+`anchor` (the lines of the element it is about), `scope` (`own`: only a change to its own
+lines reports it; `element`: a change anywhere in the anchor does), `fingerprint`,
+`attempts`.
 
 The path of `C-DIALOG-1`:
 
@@ -201,7 +203,9 @@ The path of `C-DIALOG-1`:
    file is all changed). A fault in the element as a whole (a `Dialog` without a `Title`) is
    kept if a changed line lies inside its anchor element's lines; a fault in what is written
    on its own lines (a class, a style, a prop) only if one of those lines changed
-   (`validate-own-lines`). A fault in an untouched element of the same file is dropped. **Q8**
+   (`validate-own-lines`), unless the check reads more than those lines (a class whose fault
+   depends on the element's children, ancestors or other class strings), which keeps the
+   element rule. A fault in an untouched element of the same file is dropped. **Q8**
 7. **Counted**: its fingerprint (rule, file, enclosing function, tag, ordinal) is looked up in
    the event log; `attempts` is how often it was reported before.
 8. **Delivered** in the hook's reply, in the format above, and logged.

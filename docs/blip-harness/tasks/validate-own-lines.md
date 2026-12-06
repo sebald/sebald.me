@@ -17,8 +17,11 @@ now filters them out of its score, but agents and real users still get them.
 
 **Outcome.** A fault pointed at an attribute, a class string or a style (`Fault.at` other
 than the opening tag) is reported only when one of its own lines changed. A fault pointed at
-the element (the `at()` helper) or only anchored keeps the element rule. No per-check
-marking: the split follows where a check points.
+the element (the `at()` helper) or only anchored keeps the element rule. The split follows
+where a check points; a check pointed at a class whose fault depends on more than it (the
+element's children, ancestors or other class strings: `cursor-roles`, `motion-reduce-guard`,
+`stage-no-fixed`, `text-own-colour`, the transition checks) says `scope: 'element'` on its
+fault (found by the review).
 
 **Included.**
 

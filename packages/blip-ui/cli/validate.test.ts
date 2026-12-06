@@ -151,6 +151,44 @@ describe('blip validate', () => {
     );
   });
 
+  it("reports a class's fault that depends on more than its lines for an edit elsewhere in the element", () => {
+    const menu = `import { Button } from '@sebald/blip-ui';
+import { cn } from './cn';
+
+export const Menu = () => (
+  <div className="p-cursor">
+    <Button>Go</Button>
+    <span
+      className={cn(
+        'animate-bui-blink',
+        'motion-reduce:animate-none',
+      )}
+    />
+  </div>
+);
+`;
+    const cwd = repo({ 'menu.tsx': menu });
+    // The only control removed, the guard dropped: neither class line changes
+    writeFileSync(
+      join(cwd, 'menu.tsx'),
+      menu
+        .replace('    <Button>Go</Button>\n', '')
+        .replace("        'motion-reduce:animate-none',\n", ''),
+    );
+    assert.deepEqual(
+      validate(cwd, ['menu.tsx'], 'HEAD')
+        .result.findings.map((f: { rule: string; scope: string }) => [
+          f.rule,
+          f.scope,
+        ])
+        .sort(),
+      [
+        ['F-MOTION-5', 'element'],
+        ['F-SPACING-2', 'element'],
+      ],
+    );
+  });
+
   it('reports nothing for a rule in rules.off, and logs one rules-off event', () => {
     const cwd = folder();
     writeFileSync(join(cwd, 'both.tsx'), TWO_DIALOGS);

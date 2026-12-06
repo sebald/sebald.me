@@ -307,7 +307,10 @@ Known cost: a moved block counts as changed. Accepted.
 
 **Since (`validate-own-lines`).** The element rule is kept for faults in the element as a
 whole. A fault pointed at an attribute, a class or a style is kept only when its own lines
-changed: an edit beside a template's colour class no longer reports it.
+changed: an edit beside a template's colour class no longer reports it. A check pointed at a
+class whose fault depends on more than it (nothing inside takes the cursor, a missing
+reduced-motion stop in another class string, inside the Stage or not) says `scope: 'element'`
+and keeps the element rule.
 
 ### Q9. Which kind do the foundation rules get?
 

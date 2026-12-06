@@ -26,6 +26,8 @@ export default {
             `${fixed.token} inside the Stage: fixed is placed by the window, not the stage, so it escapes its scale and edges; use absolute.`,
           ),
           at: c.node,
+          // Inside the Stage or not is decided by its ancestors
+          scope: 'element',
         });
     }
     for (const s of context.styles)
@@ -33,6 +35,7 @@ export default {
         faults.push({
           anchor: s.element.node,
           at: s.node,
+          scope: 'element',
           message:
             "position: 'fixed' inside the Stage escapes its scale and edges; use absolute.",
         });

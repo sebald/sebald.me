@@ -30,6 +30,8 @@ export default {
           .map(t => ({
             anchor: c.owner,
             at: c.node,
+            // The stop may be in another class string of the same owner
+            scope: 'element',
             message: `${t.token} keeps moving under reduced motion: add motion-reduce:animate-none, or write it motion-safe:${t.token}.`,
             tag: c.element?.name ?? 'class',
           })),

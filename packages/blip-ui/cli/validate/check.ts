@@ -11,9 +11,16 @@ export interface Fault {
   /**
    * Where to point, when narrower than the anchor (an attribute, a class
    * string). A fault pointed at anything but the element's opening tag is
-   * about what is written there: only a change to those lines reports it
+   * about what is written there: only a change to those lines reports it,
+   * unless `scope` says otherwise
    */
   at?: Node;
+  /**
+   * `element` when the fault is pointed at a class or style but depends on
+   * more than what is written there (the element's children, its ancestors,
+   * its other class strings), so an edit elsewhere in the element may cause it
+   */
+  scope?: 'element';
   /** This instance's problem, specific: "A second primary Button in one Actions." */
   message: string;
   /** The rule, when the check is named by more than one */
