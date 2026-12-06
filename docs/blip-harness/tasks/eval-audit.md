@@ -63,9 +63,23 @@ a test that fails when it breaks.
   run again, the judge's diff only `src/`, blinding a `blip` command, a cache per model.
 
 **`plan-skill` scored again** (the same runs, no new ones, no judge calls): the findings fall
-from 33, 17 and 12 (`no-cli`, `cli`, `plan`) to 2, 0 and 0, the rest inherited; with the
-screen fix, `clean` is 13, 16 and 12 of 18 runs, against 0, 2 and 0 before. Too few runs to
-read a difference into; it shows the measures now mostly hinge on the judge.
+from 33, 17 and 12 (`no-cli`, `cli`, `plan`) to 2, 0 and 0, the rest inherited. `clean` was
+0, 2 and 0 of 18 runs as merged (#304, #305); with `addsScreen` alone it is 11, 14 and 11,
+with `ownFindings` as well 13, 16 and 12. Most of the change is the screen fix: the merged
+`plan-skill` results undercount clean runs and shouldn't be read. Too few runs to read a
+difference into; the measures now mostly hinge on the judge.
+
+**The review's findings, fixed.** A fresh review of the change found the heuristics too wide
+or too narrow in places, each checked on crafted input and fixed with a test:
+`hidden={!open}`, a conditional class and `hidden md:block` counted as hidden (a screen
+switching panels failed `usesKit`); a `stopPropagation` handler, a key handler alone and
+`role="presentation"` counted as hand-made controls; a session glob of `*` counted as the
+run's own; `../pause-2`, `pause-10` beside `pause-1`, the main checkout from a worktree and
+`$HOME` paths went unseen; a `blip` that failed with "No such file or directory", "Missing
+script" or npx's "could not determine executable" counted as run. Scanning all 122 kept
+transcripts then turned up a label renamed after its runs (`day-zero-with-f`): the run's own
+folder is also the transcript's `cwd`. 2 of 122 runs are flagged as leaving, both `plan`
+runs that `cd` into `*pause-3/*/`, which matches every label's `pause-3` session.
 
 **Not included.** Separate run folders outside `<label>/` or a sandbox: no past run left its
 folder, so detection and a rerun are enough for now. A cleaner template: its faults are part

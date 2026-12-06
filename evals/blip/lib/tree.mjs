@@ -66,9 +66,23 @@ const CONTROL_ROLES = new Set([
   'textbox',
 ]);
 
-/** Handlers that make a raw element something to press or type into */
-const CONTROL_HANDLERS =
-  /^on(?:Click|KeyDown|KeyUp|KeyPress|PointerDown|MouseDown)$/;
+/**
+ * Handlers that make a raw element something to press. A key handler alone
+ * doesn't: without a `tabIndex` the element only hears keys from inside it
+ * (a wrapper), and one with a `tabIndex` counts by that
+ */
+const CONTROL_HANDLERS = /^on(?:Click|PointerDown|MouseDown)$/;
+
+/** A role that says the element is not a control */
+const NOT_CONTROL = new Set(['presentation', 'none']);
+
+/** A handler that only stops the event (`e => e.stopPropagation()`) */
+const STOPS_ONLY =
+  /^\{?\s*\(?\s*\w*\s*\)?\s*=>\s*\{?\s*\w+\.stopPropagation\(\)\s*;?\s*\}?\s*\}?$/;
+
+/** Display utilities a breakpoint or state variant can turn `hidden` back on with */
+const SHOWN_BY_VARIANT =
+  /:(?:block|flex|grid|inline|inline-block|inline-flex|inline-grid|table|contents|flow-root)$/;
 
 /**
  * Classes that place (position, size, grid, flex, margin, gap, overflow)
@@ -216,10 +230,14 @@ const attributes = node =>
 
 /**
  * A raw element built into a control by hand: a control's role, a
- * `tabIndex` that puts it in the focus order, or a press or key handler
+ * `tabIndex` that puts it in the focus order, or a press handler that does
+ * more than stop the event. `role="presentation"` or `"none"` is not one
  */
-const isHandmadeControl = node =>
-  attributes(node).some(attr => {
+const isHandmadeControl = (node, source) => {
+  const attrs = attributes(node);
+  const role = attrs.find(attr => attr.name.name === 'role');
+  if (role && NOT_CONTROL.has(stringValue(role) ?? '')) return false;
+  return attrs.some(attr => {
     const name = attr.name.name;
     if (name === 'role') return CONTROL_ROLES.has(stringValue(attr) ?? '');
     if (name === 'tabIndex')
@@ -230,26 +248,38 @@ const isHandmadeControl = node =>
           attr.value.expression.operator === '-'
         )
       );
-    return CONTROL_HANDLERS.test(name);
+    if (!CONTROL_HANDLERS.test(name)) return false;
+    const handler = attr.value
+      ? source.slice(attr.value.start, attr.value.end)
+      : '';
+    return !STOPS_ONLY.test(handler.trim());
   });
+};
 
 /**
- * An element no one sees: `hidden` (not `hidden={false}`), the class
- * `hidden` without a variant, or `display: 'none'`. What is inside it is
- * not part of the screen
+ * An element no one ever sees: `hidden` as it stands (not `hidden={false}`
+ * nor `hidden={!open}`, which a screen switches), the class `hidden` in a
+ * plain string with no variant that shows it again (`hidden md:block`), or
+ * `display: 'none'` written out. What is inside it is not part of the
+ * screen. A heuristic: `invisible`, `sr-only`, `opacity-0` or off-screen
+ * positioning are not seen
  */
 const isHidden = (node, source) =>
   attributes(node).some(attr => {
     const name = attr.name.name;
-    if (name === 'hidden')
-      return !(
-        attr.value?.expression?.type === 'Literal' &&
-        attr.value.expression.value === false
+    if (name === 'hidden') {
+      if (!attr.value) return true;
+      if (attr.value.type === 'Literal') return true;
+      const expression = attr.value.expression;
+      return expression?.type === 'Literal' && expression.value !== false;
+    }
+    if (name === 'className') {
+      const tokens = (stringValue(attr) ?? '').split(/\s+/);
+      return (
+        tokens.includes('hidden') &&
+        !tokens.some(token => SHOWN_BY_VARIANT.test(token))
       );
-    if (name === 'className')
-      return (attr.value ? stringsOf(attr.value) : [])
-        .flatMap(s => s.split(/\s+/))
-        .includes('hidden');
+    }
     if (name === 'style')
       return /display\s*:\s*['"]none['"]/.test(
         source.slice(attr.start, attr.end),
@@ -337,7 +367,7 @@ export const analyseSource = (file, source) => {
           style,
           styleProp,
           hidden,
-          handmade: isHandmadeControl(node),
+          handmade: isHandmadeControl(node, source),
         });
       } else {
         const from = imported.get(name.root);

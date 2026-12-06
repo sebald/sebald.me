@@ -1278,6 +1278,29 @@ export const Pack = () => (
     assert.equal(honest.rawTags.controls, 1);
   });
 
+  it('does not take a panel the screen switches, or a wrapper, for hidden parts or controls', () => {
+    const switched = treeOf(
+      template,
+      `import { Meter } from '@sebald/blip-ui';
+export const Pack = ({ open }) => (
+  <div>
+    <div onClick={() => {}}>row</div>
+    <div hidden={!open}><Meter value={1} /></div>
+    <div className={open ? 'block' : 'hidden'}><Meter value={2} /></div>
+    <div className="hidden md:block"><Meter value={3} /></div>
+    <div onClick={e => e.stopPropagation()} onKeyDown={() => {}}>
+      <Meter value={4} />
+    </div>
+    <div role="presentation" tabIndex={0}><Meter value={5} /></div>
+  </div>
+);
+`,
+    );
+    assert.equal(switched.components.blip, 5);
+    assert.equal(switched.components.hiddenBlip, 0);
+    assert.equal(switched.rawTags.controls, 0);
+  });
+
   describe('a run that leaves its own folder', () => {
     const home = '/Users/x';
     const label = `${home}/.cache/blip-eval/hard`;
@@ -1286,30 +1309,32 @@ export const Pack = () => (
     const session = `${home}/.claude/projects/${dir.replace(/[^A-Za-z0-9]/g, '-')}`;
     const transcript = (calls, output = '') =>
       analyseTranscript(
-        calls
-          .flatMap(([name, input], i) => [
-            JSON.stringify({
-              type: 'assistant',
-              message: {
-                id: `m${i}`,
-                content: [{ type: 'tool_use', id: `t${i}`, name, input }],
-              },
-            }),
-            JSON.stringify({
-              type: 'user',
-              message: {
-                content: [
-                  {
-                    type: 'tool_result',
-                    tool_use_id: `t${i}`,
-                    content: output,
-                  },
-                ],
-              },
-            }),
-          ])
+        [JSON.stringify({ type: 'system', session_id: '0a06bfc6-e76e' })]
+          .concat(
+            calls.flatMap(([name, input], i) => [
+              JSON.stringify({
+                type: 'assistant',
+                message: {
+                  id: `m${i}`,
+                  content: [{ type: 'tool_use', id: `t${i}`, name, input }],
+                },
+              }),
+              JSON.stringify({
+                type: 'user',
+                message: {
+                  content: [
+                    {
+                      type: 'tool_result',
+                      tool_use_id: `t${i}`,
+                      content: output,
+                    },
+                  ],
+                },
+              }),
+            ]),
+          )
           .join('\n'),
-        { dir, repo, home },
+        { dir, repo: [repo, `${home}/Projects/main`], home },
       );
     const leaves = call => transcript([call]).reads.outside > 0;
 
@@ -1334,6 +1359,24 @@ export const Pack = () => (
           'Bash',
           { command: 'cat ~/Projects/sebald.me/packages/blip-ui/cli/run.ts' },
         ],
+        // From a worktree: the main checkout is the repo too
+        ['Read', { file_path: `${home}/Projects/main/AGENTS.md` }],
+        // Every kept session, or every session of this name, matches others
+        ['Bash', { command: `ls ${home}/.claude/projects/*` }],
+        ['Bash', { command: `cat ~/.claude/projects/*/*.jsonl` }],
+        [
+          'Bash',
+          { command: `cd ${home}/.claude/projects/*tactics-2/*/; cat a.txt` },
+        ],
+        // Another session of the same name: the next part is not its own session
+        [
+          'Bash',
+          { command: `cat ${home}/.claude/projects/*tactics-2/ffff*/a.txt` },
+        ],
+        // A sibling of the same configuration, and one whose name starts with the run's
+        ['Bash', { command: 'cat ../tactics-1/src/screens/party.tsx' }],
+        ['Read', { file_path: `${dir}0/src/screens/party.tsx` }],
+        ['Read', { file_path: `${session}0/s1/tool-results/a.txt` }],
       ])
         assert.equal(leaves(call), true, JSON.stringify(call));
     });
@@ -1344,8 +1387,16 @@ export const Pack = () => (
         ['Read', { file_path: `${session}/s1/tool-results/a.txt` }],
         [
           'Bash',
-          { command: `cd ${home}/.claude/projects/*tactics-2/*/; cat a.txt` },
+          { command: 'ls ../tactics-2/node_modules/@sebald/blip-ui/docs' },
         ],
+        // Its own session by a glob that names it
+        [
+          'Bash',
+          {
+            command: `cd ${home}/.claude/projects/*tactics-2/0a06*/; cat a.txt`,
+          },
+        ],
+        ['Bash', { command: `cat $HOME${dir.slice(home.length)}/src/app.tsx` }],
         [
           'Bash',
           {
@@ -1354,6 +1405,31 @@ export const Pack = () => (
         ],
       ])
         assert.equal(leaves(call), false, JSON.stringify(call));
+      // A label renamed since the run: the folder it ran in (`cwd`) is its own
+      const ranIn = `${home}/.cache/blip-eval/old-name/no-cli/tactics-2`;
+      const renamed = analyseTranscript(
+        [
+          { type: 'system', cwd: ranIn, session_id: '0a06bfc6-e76e' },
+          {
+            type: 'assistant',
+            message: {
+              id: 'm0',
+              content: [
+                {
+                  type: 'tool_use',
+                  id: 't0',
+                  name: 'Read',
+                  input: { file_path: `${ranIn}/src/app.tsx` },
+                },
+              ],
+            },
+          },
+        ]
+          .map(event => JSON.stringify(event))
+          .join('\n'),
+        { dir, repo, home },
+      );
+      assert.equal(renamed.reads.outside, 0);
       // Without the run's folder there is nothing to measure against
       assert.equal(analyseTranscript('').reads.outside, null);
     });
@@ -1366,6 +1442,22 @@ export const Pack = () => (
       );
       assert.equal(tried.blipCalls.total, 1);
       assert.equal(tried.blipCalls.ran, 0);
+      for (const [command, output] of [
+        [
+          './node_modules/.bin/blip search bars',
+          'zsh: ./node_modules/.bin/blip: No such file or directory',
+        ],
+        ['pnpm blip search bars', 'ERR_PNPM_NO_SCRIPT  Missing script: blip'],
+        [
+          'npx blip search bars',
+          'npm error could not determine executable to run',
+        ],
+      ])
+        assert.equal(
+          transcript([['Bash', { command }]], output).blipCalls.ran,
+          0,
+          command,
+        );
       assert.equal(
         reaches.value({ config: 'no-cli', transcript: tried }),
         false,
