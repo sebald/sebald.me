@@ -34,18 +34,20 @@ import { VALIDATOR, validateRun } from './lib/validate.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '../..');
 /** This checkout and, from a worktree, the main one: a run reading either reaches into the repo */
-const REPOS = (() => {
-  try {
-    const common = execFileSync(
-      'git',
-      ['rev-parse', '--path-format=absolute', '--git-common-dir'],
-      { cwd: REPO, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
-    ).trim();
-    return [...new Set([REPO, dirname(common)])];
-  } catch {
-    return [REPO];
-  }
-})();
+let repos;
+const reposOf = () =>
+  (repos ??= (() => {
+    try {
+      const common = execFileSync(
+        'git',
+        ['rev-parse', '--path-format=absolute', '--git-common-dir'],
+        { cwd: REPO, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+      ).trim();
+      return [...new Set([REPO, dirname(common)])];
+    } catch {
+      return [REPO];
+    }
+  })());
 
 export const SCHEMA = 1;
 
@@ -231,7 +233,7 @@ export const collect = ({
     }
     const transcript = analyseTranscript(readFileSync(path, 'utf8'), {
       dir,
-      repo: REPOS,
+      repo: reposOf(),
     });
     const { scope, kit, addsScreen } = rubricFor(task);
     const tree = analyseTree(dir, scope);

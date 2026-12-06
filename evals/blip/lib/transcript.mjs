@@ -3,6 +3,8 @@
 
 import { homedir } from 'node:os';
 
+import { escapeRe, globRe } from './regex.mjs';
+
 const DIST = '@sebald/blip-ui/dist';
 const DOCS = '@sebald/blip-ui/docs';
 
@@ -316,16 +318,13 @@ const NOT_FOUND =
 
 /** Where a path ends: the run's `pause-1` is not `pause-10` */
 const BOUNDARY = `(?=$|[/\\s'"\`;|&)])`;
-const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * Takes the run's own folder and its own session folder out of a call's
  * text, so a run that names its own files is not reaching out. `repo` is
  * this checkout, written in full or from `~`
  */
-const ownPaths = ({ dir, repo, home = homedir(), sessionId } = {}) => {
-  // The folder now and the one it ran in (`cwd`), if the label was renamed since
-  const dirs = [...new Set([dir ?? []].flat())];
+const ownPaths = ({ dirs, repos: checkouts, home, sessionId }) => {
   // Claude Code keeps a session in a folder named for the run's path
   const sessions = dirs.map(d => d.replace(/[^A-Za-z0-9]/g, '-'));
   const fromHome = path =>
@@ -341,17 +340,12 @@ const ownPaths = ({ dir, repo, home = homedir(), sessionId } = {}) => {
     // Its own folder from its parent: `../quests-3`
     ...dirs.map(d => `../${d.split('/').at(-1)}`),
   ];
-  const repos = [repo ?? []].flat().flatMap(fromHome);
+  const repos = checkouts
+    .flatMap(fromHome)
+    .map(path => new RegExp(escapeRe(path) + BOUNDARY));
   const ownPath = own.length
-    ? new RegExp(`(?:${own.map(escape).join('|')})${BOUNDARY}`, 'g')
+    ? new RegExp(`(?:${own.map(escapeRe).join('|')})${BOUNDARY}`, 'g')
     : null;
-  const globRe = glob =>
-    new RegExp(
-      `^${glob
-        .replace(/[.+^${}()|[\]\\]/g, '\\$&')
-        .replace(/\*/g, '.*')
-        .replace(/\?/g, '.')}$`,
-    );
   // An agent opens its own saved output by a glob (`projects/*shop-1/0a06*/`).
   // A glob on the folder matches other runs too (`*` matches all), so it is
   // its own only when the next part names its own session, by at least its
@@ -374,8 +368,7 @@ const ownPaths = ({ dir, repo, home = homedir(), sessionId } = {}) => {
       const text = ownPath ? where.replace(ownPath, '.') : where;
       return sessions.length ? ownGlob(text) : text;
     },
-    inRepo: where =>
-      repos.some(path => new RegExp(escape(path) + BOUNDARY).test(where)),
+    inRepo: where => repos.some(re => re.test(where)),
   };
 };
 
@@ -448,17 +441,21 @@ export const parseTranscript = source => {
 };
 
 /**
- * A run's transcript as its measures. `dir` is the run's folder and `repo`
- * this checkout (or several: a worktree and the main one), for `reads.outside` (`home` for paths written from `~`);
- * without `dir` that count is null
+ * A run's transcript as its measures. For `reads.outside`: `dir` is the
+ * run's folder, `repo` this checkout or several (a worktree and the main
+ * one), `home` for paths written from `~`. Without `dir` that count is null
  */
-export const analyseTranscript = (source, { dir, repo, home } = {}) => {
+export const analyseTranscript = (
+  source,
+  { dir, repo, home = homedir() } = {},
+) => {
   const { events, bad } = parseTranscript(source);
   const sessionId = events.find(event => event.session_id)?.session_id;
   const cwd = events.find(event => typeof event.cwd === 'string')?.cwd;
   const paths = ownPaths({
-    dir: dir ? [dir, cwd ?? []].flat() : null,
-    repo,
+    // The folder now and the one it ran in (`cwd`), if the label was renamed since
+    dirs: dir ? [...new Set([dir, cwd].filter(Boolean))] : [],
+    repos: [repo ?? []].flat(),
     home,
     sessionId,
   });

@@ -1,7 +1,7 @@
 // `summary.md`: the measures per configuration and per task, with the number
 // of runs behind each
 
-import { isResult, MEASURES } from './aggregate.mjs';
+import { isResult, MEASURES, timedOut as isTimedOut } from './aggregate.mjs';
 import { against, BASELINE } from './compare.mjs';
 
 const num = n =>
@@ -153,7 +153,7 @@ export const writeSummary = ({ results, comparison, writeups = [] }) => {
   out.push(`# Blip eval: ${label}`);
   out.push(
     `Collector \`${collector.version}\`, Blip CLI \`${cli.version}\`. ${runs.length} runs, ` +
-      `${runs.filter(isResult).length} results (${runs.filter(run => run.runStatus === 'timeout').length} timed out, each a failure on the clean runs). Medians, with the ` +
+      `${runs.filter(isResult).length} results (${runs.filter(isTimedOut).length} timed out, each a failure on the clean runs). Medians, with the ` +
       `lowest and highest of the repetitions in brackets; a share is runs of the runs it ` +
       `applies to. ${
         layers.includes('rendered')
@@ -315,7 +315,7 @@ export const writeSummary = ({ results, comparison, writeups = [] }) => {
 
   const over = runs.filter(run => run.transcript.overBudget);
   const incomplete = runs.filter(run => !isResult(run));
-  const timedOut = runs.filter(run => run.runStatus === 'timeout');
+  const timedOut = runs.filter(isTimedOut);
   const judgeErrors = runs.filter(run =>
     ['stated', 'unstated'].some(kind => run.judge?.[kind]?.error > 0),
   );

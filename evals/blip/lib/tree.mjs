@@ -76,9 +76,20 @@ const CONTROL_HANDLERS = /^on(?:Click|PointerDown|MouseDown)$/;
 /** A role that says the element is not a control */
 const NOT_CONTROL = new Set(['presentation', 'none']);
 
-/** A handler that only stops the event (`e => e.stopPropagation()`) */
-const STOPS_ONLY =
-  /^\{?\s*\(?\s*\w*\s*\)?\s*=>\s*\{?\s*\w+\.stopPropagation\(\)\s*;?\s*\}?\s*\}?$/;
+/** A handler that only stops the event: `e => e.stopPropagation()`, or the same in a block */
+const stopsOnly = attr => {
+  const fn = attr.value?.expression;
+  if (fn?.type !== 'ArrowFunctionExpression') return false;
+  const body =
+    fn.body.type === 'BlockStatement'
+      ? fn.body.body.length === 1 && fn.body.body[0].expression
+      : fn.body;
+  return (
+    body?.type === 'CallExpression' &&
+    body.callee.type === 'MemberExpression' &&
+    body.callee.property.name === 'stopPropagation'
+  );
+};
 
 /** Display utilities a breakpoint or state variant can turn `hidden` back on with */
 const SHOWN_BY_VARIANT =
@@ -233,7 +244,7 @@ const attributes = node =>
  * `tabIndex` that puts it in the focus order, or a press handler that does
  * more than stop the event. `role="presentation"` or `"none"` is not one
  */
-const isHandmadeControl = (node, source) => {
+const isHandmadeControl = node => {
   const attrs = attributes(node);
   const role = attrs.find(attr => attr.name.name === 'role');
   if (role && NOT_CONTROL.has(stringValue(role) ?? '')) return false;
@@ -248,11 +259,7 @@ const isHandmadeControl = (node, source) => {
           attr.value.expression.operator === '-'
         )
       );
-    if (!CONTROL_HANDLERS.test(name)) return false;
-    const handler = attr.value
-      ? source.slice(attr.value.start, attr.value.end)
-      : '';
-    return !STOPS_ONLY.test(handler.trim());
+    return CONTROL_HANDLERS.test(name) && !stopsOnly(attr);
   });
 };
 
@@ -367,7 +374,7 @@ export const analyseSource = (file, source) => {
           style,
           styleProp,
           hidden,
-          handmade: isHandmadeControl(node, source),
+          handmade: isHandmadeControl(node),
         });
       } else {
         const from = imported.get(name.root);

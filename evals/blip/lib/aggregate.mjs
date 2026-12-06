@@ -50,7 +50,7 @@ const buildChecked = run =>
   ['tsc', 'build'].every(c => run.tree[c].ran || run.tree[c].missing === true);
 
 /** The run hit the wall-clock limit: a failure of the task, not a missing result */
-const timedOut = run => run.runStatus === 'timeout';
+export const timedOut = run => run.runStatus === 'timeout';
 
 /**
  * A run that counts: it ended on its own or hit the time limit. One stopped
@@ -102,8 +102,7 @@ const DONE_RIGHT = {
 
 /** `validate` ran, or the CLI failed on the run's files (not clean then) */
 const validateTried = run =>
-  run.validate?.ran === true ||
-  (run.validate?.reason ?? '').startsWith('exit ');
+  run.validate?.ran === true || run.validate?.failed === true;
 
 /**
  * Measures of spec 3.6 that exist so far (1 to 7). `share` ones are a

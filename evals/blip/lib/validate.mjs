@@ -114,10 +114,14 @@ export const validateRun = (cwd, validator = VALIDATOR) => {
   if (result.status !== 0 && result.status !== 1)
     return {
       ran: false,
+      // It ran on the run's files and failed: not clean, not left out
+      failed: true,
       reason: `exit ${result.status}: ${(result.stderr || result.stdout).trim().split('\n')[0]}`,
     };
   const { findings, parseFailed } = JSON.parse(result.stdout);
-  const own = ownFindings(findings, changedLines(cwd, { ignoreSpace: true }));
+  const own = findings.length
+    ? ownFindings(findings, changedLines(cwd, { ignoreSpace: true }))
+    : findings;
   return summariseFindings({
     findings: own,
     parseFailed,

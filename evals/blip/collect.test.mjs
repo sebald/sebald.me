@@ -816,6 +816,7 @@ process.exit(${exit});
     const { dir } = runTree();
     assert.deepEqual(validateRun(dir, stub(2).script), {
       ran: false,
+      failed: true,
       reason: 'exit 2: blip validate needs files',
     });
     assert.equal(validateRun(dir, join(dir, 'missing.js')).ran, false);
@@ -1166,7 +1167,11 @@ describe("the audit's findings", () => {
     unbuilt.tree.build = { ran: false, ok: null, errors: null };
     assert.equal(measure('builds').of(unbuilt), false);
     const crashed = cleanRun({
-      validate: { ran: false, reason: 'exit 3: check failed on src/a.tsx' },
+      validate: {
+        ran: false,
+        failed: true,
+        reason: 'exit 3: check failed on src/a.tsx',
+      },
     });
     assert.equal(measure('clean').of(crashed), true);
     assert.equal(measure('clean').value(crashed), false);

@@ -610,10 +610,8 @@ const prepare = r => {
     env: childEnv(process.env, { repo: REPO, cwd: r.dir }),
   });
   const installMs = Date.now() - started;
-  // The install is offline and done: the packed package goes, so no run can
-  // unpack the CLI or the plugin from it (a `no-cli` run would get both)
-  // Without the CLI, nothing of the harness but the docs: the binary and the
-  // package's plugin (its skills, which `blip init` installs) both go
+  // The install is offline and done: what the configuration must not reach
+  // goes (`strippedPaths`: the packed package, and for `no-cli` the CLI and plugin)
   for (const path of strippedPaths(config))
     rmSync(join(r.dir, path), { recursive: true, force: true });
   // What a game gets from `blip init` (the plan skill, CLAUDE.md's lines,

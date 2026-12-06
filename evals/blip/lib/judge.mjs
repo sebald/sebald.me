@@ -25,6 +25,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { childEnv, excludes, parseLine } from '../run-lib.mjs';
+import { escapeRe } from './regex.mjs';
 import { screenshotFile } from './screenshots.mjs';
 import { collectorEnv } from './tree.mjs';
 
@@ -82,8 +83,6 @@ const BLIND = [
   // A comment that names the CLI would tell the judge the configuration
   /\b(?:pnpm exec |npx )?blip (?:validate|search|examples|docs|rules|init)\b/g,
 ];
-
-const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** The patterns that apply to one run: the fixed ones and its label */
 export const blindPatterns = ({ label } = {}) => [
