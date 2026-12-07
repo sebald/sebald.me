@@ -26,6 +26,7 @@ import {
   judgeRuns,
   rubricOfTask,
 } from './lib/judge.mjs';
+import { readAgreement } from './lib/labels.mjs';
 import { writeSummary } from './lib/summary.mjs';
 import { analyseTranscript } from './lib/transcript.mjs';
 import { PACKAGE, analyseTree, checkBuild, collectorEnv } from './lib/tree.mjs';
@@ -199,6 +200,8 @@ export const collect = ({
   judged = null,
   // The CLI that validates each run (measure 2); none leaves the layer out
   validator = null,
+  // The judge against the hand labels (`readAgreement`), which the decision rule needs
+  agreement = null,
 }) => {
   if (!/^[\w.-]+$/.test(label) || label.startsWith('.')) {
     throw new Error(
@@ -328,7 +331,10 @@ export const collect = ({
     };
   }
 
-  return { results, summary: writeSummary({ results, comparison, writeups }) };
+  return {
+    results,
+    summary: writeSummary({ results, comparison, writeups, agreement }),
+  };
 };
 
 /**
@@ -491,6 +497,7 @@ const main = async () => {
       validator: values['skip-validate'] ? null : VALIDATOR,
       against: values.against ? resolve(values.against) : null,
       judged,
+      agreement: readAgreement(join(HERE, 'labels', values.label)),
     });
     const dir = write(done, outRoot, date);
     console.log(

@@ -137,7 +137,12 @@ const rubricSection = results => {
   return out;
 };
 
-export const writeSummary = ({ results, comparison, writeups = [] }) => {
+export const writeSummary = ({
+  results,
+  comparison,
+  writeups = [],
+  agreement = null,
+}) => {
   const {
     label,
     collector,
@@ -175,7 +180,7 @@ export const writeSummary = ({ results, comparison, writeups = [] }) => {
 
   // The pre-registered rule, on its own label only
   if (label === RULE.label) {
-    const read = verdict(runs);
+    const read = verdict(runs, { agreement });
     out.push('## Decision');
     out.push(
       `The rule committed before this label ran (\`lib/rule.mjs\`, \`eval-power\`): \`${RULE.config}\` against \`${RULE.baseline}\` on \`${RULE.measure}\`, ${RULE.tasks.length} tasks × ${RULE.reps} repetitions; a win is the ${100 * RULE.level}% interval's lower end above 0 and a difference of at least ${pp(RULE.minDiff)}. It counts only once \`node evals/blip/labels.mjs compare\` says the judge agrees with the hand labels on at least ${100 * RULE.agreement}% of the statements.`,

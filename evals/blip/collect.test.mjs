@@ -1008,6 +1008,13 @@ describe('the decision rule (eval-power)', () => {
       task,
       yes: i < yes,
     }));
+  const agreed = {
+    compared: 50,
+    agreed: 46,
+    share: 0.92,
+    unlabelled: [],
+    unjudged: [],
+  };
   const label = (cli, base = [1, 1, 1, 1]) =>
     rule.tasks.flatMap((task, i) => [
       ...cell('no-cli', task, base[i]),
@@ -1024,25 +1031,55 @@ describe('the decision rule (eval-power)', () => {
   });
 
   it('wins on a large gain whose interval stays above 0', () => {
-    const read = verdict(label([4, 4, 5, 4]), rule, fake);
+    const read = verdict(label([4, 4, 5, 4]), {
+      agreement: agreed,
+      rule,
+      measure: fake,
+    });
     assert.equal(read.outcome, 'win');
     assert.ok(read.result.low > 0);
   });
 
   it('is no win on a gain under the threshold, or one the interval reaches 0 on', () => {
-    assert.equal(verdict(label([2, 1, 1, 1]), rule, fake).outcome, 'no win');
-    assert.equal(verdict(label([5, 1, 1, 1]), rule, fake).outcome, 'no win');
+    assert.equal(
+      verdict(label([2, 1, 1, 1]), { agreement: agreed, rule, measure: fake })
+        .outcome,
+      'no win',
+    );
+    assert.equal(
+      verdict(label([5, 1, 1, 1]), { agreement: agreed, rule, measure: fake })
+        .outcome,
+      'no win',
+    );
   });
 
   it('is not read while a run is missing or a judge error is left', () => {
     const short = label([4, 4, 5, 4]).slice(1);
     assert.match(
-      verdict(short, rule, fake).why,
+      verdict(short, { agreement: agreed, rule, measure: fake }).why,
       /runs missing: no-cli\/a \(4 of 5\)/,
     );
     const erred = label([4, 4, 5, 4]);
     erred[0].error = true;
-    assert.match(verdict(erred, rule, fake).why, /judge again\): no-cli\/a-1/);
+    assert.match(
+      verdict(erred, { agreement: agreed, rule, measure: fake }).why,
+      /judge again\): no-cli\/a-1/,
+    );
+  });
+
+  it('is not read until the judge agrees with the hand labels on enough statements', () => {
+    const runs = label([4, 4, 5, 4]);
+    const read = agreement => verdict(runs, { agreement, rule, measure: fake });
+    assert.match(read(null).why, /not checked against hand labels/);
+    assert.match(
+      read({ ...agreed, unlabelled: ['a/x'], unjudged: ['b/y (error)'] }).why,
+      /unfinished: 1 statements not labelled, 1 not judged/,
+    );
+    assert.match(
+      read({ ...agreed, agreed: 44, share: 0.88 }).why,
+      /on 88% .*under 90%/,
+    );
+    assert.equal(read({ ...agreed, agreed: 45, share: 0.9 }).outcome, 'win');
   });
 });
 

@@ -6,19 +6,14 @@
 //   node evals/blip/labels.mjs judge   [--label day-zero]   the judge answers the labelled runs,
 //                                                           kept apart in labels/<label>/judge/<task>.json
 //   node evals/blip/labels.mjs compare [--label day-zero]   agreement, once the labels are filled in
+//   node evals/blip/labels.mjs serve   [--label day-zero]   label in the browser (http://127.0.0.1:4317)
 //
 // Each label's hand labels are a folder of their own, so one label's check
 // never reads another's
 //
 // `judge` spends the Claude subscription (about 30 questions).
 
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  writeFileSync,
-} from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,7 +26,13 @@ import {
   rubricOfTask,
   srcDiff,
 } from './lib/judge.mjs';
-import { compareLabels, labelTemplate, pickRun } from './lib/labels.mjs';
+import { serveLabels } from './lib/label-server.mjs';
+import {
+  labelTemplate,
+  pickRun,
+  readAgreement,
+  readJsonFiles,
+} from './lib/labels.mjs';
 import { changedLines } from './lib/tree.mjs';
 import { isLabelName } from './run-lib.mjs';
 
@@ -44,12 +45,6 @@ const writeJson = (path, value) => {
 };
 const tilde = path => path.replace(homedir(), '~');
 
-const readdirSyncJson = dir =>
-  readdirSync(dir)
-    .filter(name => name.endsWith('.json'))
-    .sort()
-    .map(name => readJson(join(dir, name)));
-
 const main = async () => {
   const {
     positionals: [command, arg],
@@ -61,6 +56,7 @@ const main = async () => {
       cache: { type: 'string' },
       model: { type: 'string' },
       force: { type: 'boolean' },
+      port: { type: 'string', default: '4317' },
     },
   });
   const cache = values.cache ?? join(homedir(), '.cache', 'blip-eval');
@@ -68,7 +64,7 @@ const main = async () => {
     throw new Error(`--label must be letters, digits, ".", "_" and "-"`);
   const labelDir = join(cache, values.label);
   const LABELS = join(HERE, 'labels', values.label);
-  const labelFiles = () => (existsSync(LABELS) ? readdirSyncJson(LABELS) : []);
+  const labelFiles = () => readJsonFiles(LABELS);
 
   if (command === 'init') {
     const { runs } = findRuns(labelDir);
@@ -108,6 +104,28 @@ const main = async () => {
       `# ${labels.task}: ${labels.run}\n\nTicket: evals/blip/tasks/${labels.task}/task.md\nRun folder: ${tilde(run.dir)}\n`,
     );
     console.log(srcDiff(run.dir));
+    return;
+  }
+
+  if (command === 'serve') {
+    if (!labelFiles().length) throw new Error('No labels: run `init` first');
+    const { runs } = findRuns(labelDir);
+    const port = Number(values.port);
+    serveLabels({
+      dir: LABELS,
+      labelDir,
+      tasksDir: TASKS,
+      diffOf: srcDiff,
+      runDirOf: id => {
+        const run = runs.find(r => r.id === id);
+        if (!run) throw new Error(`${id} is not in ${labelDir}`);
+        return run.dir;
+      },
+      port,
+    });
+    console.log(
+      `Labelling ${values.label} at http://127.0.0.1:${port} (Ctrl-C to stop)`,
+    );
     return;
   }
 
@@ -153,11 +171,7 @@ const main = async () => {
   }
 
   if (command === 'compare') {
-    const judgeDir = join(LABELS, 'judge');
-    const result = compareLabels(
-      labelFiles(),
-      existsSync(judgeDir) ? readdirSyncJson(judgeDir) : [],
-    );
+    const result = readAgreement(LABELS);
     console.log(
       `${result.agreed} of ${result.compared} statements agree` +
         (result.share === null
@@ -176,7 +190,7 @@ const main = async () => {
   }
 
   console.error(
-    'Usage: node evals/blip/labels.mjs init|show <task>|judge|compare [--label day-zero] [--cache <dir>] [--model <m>] [--force]',
+    'Usage: node evals/blip/labels.mjs init|show <task>|serve|judge|compare [--label day-zero] [--cache <dir>] [--model <m>] [--force]',
   );
   process.exit(2);
 };
