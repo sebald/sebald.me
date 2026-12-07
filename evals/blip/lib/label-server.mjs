@@ -2,7 +2,8 @@
 // the ticket, the run's diff of `src/` and the screenshots beside each
 // statement, and pass/fail written straight back to `labels/<label>/<task>.json`.
 // Local only (127.0.0.1); it never reads or serves the `judge/` folder, so the
-// judge's answers stay unseen until `compare`.
+// judge's answers stay unseen until `compare`, and never names the run, so
+// nor does which configuration made it.
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -88,7 +89,6 @@ export const serveLabels = ({
           200,
           readJsonFiles(dir).map(file => ({
             task: file.task,
-            run: file.run,
             total: file.statements.length,
             done: file.statements.filter(s => typeof s.pass === 'boolean')
               .length,
@@ -118,25 +118,29 @@ export const serveLabels = ({
         if (!diffs.has(file.run))
           diffs.set(file.run, diffOf(runDirOf(file.run)));
         const ticket = join(tasksDir, task, 'task.md');
+        // Blind: no run name, so the labeller can't tell which configuration
+        // made it (`cli/…` or `no-cli/…`); screenshots go by task too
         return send(res, 200, {
-          ...file,
+          task,
+          statements: file.statements,
           ticket: existsSync(ticket) ? readFileSync(ticket, 'utf8') : '',
           diff: diffs.get(file.run),
         });
       }
 
-      // /shot/<config>/<run>/<name>: a screenshot the collector rendered
+      // /shot/<task>/<name>: a screenshot the collector rendered of the task's labelled run
       if (
         parts[0] === 'shot' &&
-        parts.length === 4 &&
-        parts.slice(1).every(p => SAFE.test(p))
+        parts.length === 3 &&
+        parts.slice(1).every(p => SAFE.test(p)) &&
+        existsSync(fileOf(parts[1]))
       ) {
+        const { run } = readTask(parts[1]);
         const path = join(
           labelDir,
           '.screenshots',
-          parts[1],
-          parts[2],
-          `${parts[3]}.png`,
+          ...run.split('/'),
+          `${parts[2]}.png`,
         );
         if (!existsSync(path))
           return send(res, 404, 'no screenshot', 'text/plain');

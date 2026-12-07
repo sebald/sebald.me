@@ -370,7 +370,7 @@
       };
 
       const shot = name =>
-        `/shot/${current.run.split('/').map(encodeURIComponent).join('/')}/${encodeURIComponent(name)}`;
+        `/shot/${encodeURIComponent(current.task)}/${encodeURIComponent(name)}`;
 
       const renderStatements = () => {
         const s = current.statements;
@@ -379,7 +379,7 @@
           t => t.task !== current.task && t.done < t.total,
         );
         $('statements').innerHTML = `
-          <header><h2>${esc(current.task)}</h2><p>Run ${esc(current.run)} · ${s.length - left} of ${s.length} answered</p></header>
+          <header><h2>${esc(current.task)}</h2><p>${s.length - left} of ${s.length} answered</p></header>
           <p class="hint">Read each claim literally. Does it hold for this run? Answer only from the screenshot or the diff it names. Click an answer again to clear it.</p>
           ${s
             .map(

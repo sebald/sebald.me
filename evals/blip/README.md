@@ -592,7 +592,7 @@ then, so collect again (`--judge`, the answers are cached) after `compare`.
 The easy way: `node evals/blip/labels.mjs serve --label <label>` opens a page at
 <http://127.0.0.1:4317> (`--port`) with one task at a time, the ticket and the run's diff of `src/`
 beside its statements, each screenshot inline (click to enlarge), and Pass / Fail buttons that
-write `pass` into `labels/<label>/<task>.json` (a second click clears it). It never reads `judge/`.
+write `pass` into `labels/<label>/<task>.json` (a second click clears it). It never reads `judge/`, and it hides the run's name, so the labeller doesn't see which configuration made it (the JSON files still name it: leave them closed).
 Or by hand:
 
 1. `node evals/blip/labels.mjs show <task> --label <label>` prints the ticket's path and the run's diff of `src/`
