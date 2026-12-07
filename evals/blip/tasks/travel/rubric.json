@@ -10,7 +10,7 @@
   "statements": [
     {
       "id": "here-marked",
-      "text": "Mossy Ford, where the party is, is marked as the current place, and every place shows its fare (Reedmarsh 15, Greywater 40).",
+      "text": "Mossy Ford, where the party is, is marked as the current place, and every other place shows its fare (Reedmarsh 15, Greywater 40).",
       "unstated": false,
       "from": "screenshot",
       "screenshot": "start@wide"

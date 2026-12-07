@@ -569,7 +569,7 @@ with `--judge`. Options: `--judge-model` (default `claude-opus-5-5`, Q14), `--ju
   `doneRight` is there because `cli` and `plan` can run the checker the collector scores with:
   a win must also hold on what they can't check. `summary.md`'s "Against no-cli" compares each
   configuration with `no-cli` on both, every task together (`lib/compare.mjs`): the difference
-  of the shares, a 97.5% interval from a seeded bootstrap over tasks and then runs (with five
+  of the shares, an interval at 5% together over the configurations compared (95% for one, 97.5% for two; `familyLevel`) from a seeded bootstrap over tasks and then runs (with five
   tasks a percentile interval runs narrow, so the rule also asks for a large difference and
   for most tasks to agree), and the tasks it is better, the same or worse on; `builds` too,
   which part 2 of the rule reads. `summary.md` has a "Rubric (the
@@ -587,15 +587,15 @@ text, its `note` and where to look, and `"pass": null`. `--label` names the labe
 `day-zero`); every command reads and writes only that label's folder. `eval-power`'s rule is read
 only once `compare --label eval-power` says met.
 
-1. `node evals/blip/labels.mjs show <task>` prints the ticket's path and the run's diff of `src/`
+1. `node evals/blip/labels.mjs show <task> --label <label>` prints the ticket's path and the run's diff of `src/`
    (new files included). For a `screenshot` statement open the named screenshot,
    `~/.cache/blip-eval/<label>/.screenshots/<run>/<name>.png` (written by every collect that renders)
 2. Read the claim literally, as the judge does, and set `pass` to `true` or `false` in
    `labels/<label>/<task>.json`. Answer from the diff or the screenshot only, without the judge's
    answers: they are in `labels/<label>/judge/` and stay unopened until you are done
-3. `node evals/blip/labels.mjs compare` prints the agreement and every disagreement with the
+3. `node evals/blip/labels.mjs compare --label <label>` prints the agreement and every disagreement with the
    judge's evidence, and which statements are not labelled or not judged yet. Screenshot
-   statements are compared once `node evals/blip/labels.mjs judge` has been run again after a collect has rendered them (the answers already given are cached, only the new ones cost)
+   statements are compared once `node evals/blip/labels.mjs judge --label <label>` has been run again after a collect has rendered them (the answers already given are cached, only the new ones cost)
 
 `labels.mjs judge` asks the judge about the labelled runs only and writes its answers apart, to
 `labels/<label>/judge/<task>.json` (git-ignored, so they are not in the pull request for you to see first; the answers

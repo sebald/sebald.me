@@ -444,16 +444,16 @@ export const parseList = (value, all) =>
         .filter(Boolean)
     : all;
 
+/** A label's name: letters, digits, ".", "_" and "-", no leading dot (a folder of the cache) */
+export const isLabelName = label =>
+  /^[\w.-]+$/.test(label) && !label.startsWith('.');
+
 /**
  * The order the runs start in: repetition by repetition, each task's runs of
  * every configuration side by side, the configuration that goes first turning
  * with each pair. So no configuration runs in a block of its own, at another
  * hour or on another load of the service than the others
  */
-/** A label's name: letters, digits, ".", "_" and "-", no leading dot (a folder of the cache) */
-export const isLabelName = label =>
-  /^[\w.-]+$/.test(label) && !label.startsWith('.');
-
 export const interleave = (tasks, reps, configs) =>
   Array.from({ length: reps }, (_, i) => i + 1).flatMap(rep =>
     tasks.flatMap((task, t) => {

@@ -17,7 +17,7 @@
     },
     {
       "id": "progress",
-      "text": "Each of Wren, Oda and Pim is shown with their progress towards the next level once the 24 is added (Wren 144 of 200, Oda 174 of 200), as numbers or a bar.",
+      "text": "Wren and Oda are each shown with their progress towards the next level once the 24 is added (Wren 144 of 200, Oda 174 of 200), as numbers or a bar.",
       "unstated": false,
       "from": "screenshot",
       "screenshot": "won@wide",
