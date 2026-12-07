@@ -11,10 +11,10 @@ import {
   canPlay,
   effect,
   getSettings,
+  muteKey,
   music,
   speak,
   subscribe,
-  toggleSound,
 } from './audio/engine';
 
 /**
@@ -71,7 +71,7 @@ export const useMuteKey = () =>
       if (!canPlay()) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      toggleSound();
+      muteKey(event);
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
