@@ -2,7 +2,7 @@
 status: done # todo | doing | done
 step: H # follow-up of the own-scope-2 audit
 depends: [eval-fixes]
-pr:
+pr: 314
 ---
 
 # `eval-scorer-fixes`: the scorer stops counting what the tasks ask for
