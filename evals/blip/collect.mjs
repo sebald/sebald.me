@@ -27,6 +27,7 @@ import {
   rubricOfTask,
 } from './lib/judge.mjs';
 import { readAgreement } from './lib/labels.mjs';
+import { RULE } from './lib/rule.mjs';
 import { writeSummary } from './lib/summary.mjs';
 import { analyseTranscript } from './lib/transcript.mjs';
 import { PACKAGE, analyseTree, checkBuild, collectorEnv } from './lib/tree.mjs';
@@ -509,7 +510,8 @@ const main = async () => {
       validator: values['skip-validate'] ? null : VALIDATOR,
       against: values.against ? resolve(values.against) : null,
       judged,
-      agreement: agreementOf(values.label),
+      // Only the rule's label is read against the hand labels
+      agreement: values.label === RULE.label ? agreementOf(values.label) : null,
     });
     const dir = write(done, outRoot, date);
     console.log(

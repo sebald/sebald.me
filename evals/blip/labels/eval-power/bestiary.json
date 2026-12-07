@@ -32,10 +32,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show bestiary",
-        "files": [
-          "src/screens/bestiary.tsx",
-          "src/screens/index.ts"
-        ]
+        "files": ["src/screens/bestiary.tsx", "src/screens/index.ts"]
       },
       "pass": true
     },
@@ -45,10 +42,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show bestiary",
-        "files": [
-          "src/screens/bestiary.tsx",
-          "src/screens/index.ts"
-        ]
+        "files": ["src/screens/bestiary.tsx", "src/screens/index.ts"]
       },
       "pass": true
     },

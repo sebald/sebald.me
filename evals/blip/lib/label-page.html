@@ -322,6 +322,9 @@
 
       const loadTasks = async () => {
         tasks = await (await fetch('/api/tasks')).json();
+        renderTasks();
+      };
+      const renderTasks = () => {
         $('tasks').innerHTML = tasks
           .map(
             t => `<button data-task="${esc(t.task)}" aria-current="${t.task === current?.task}">
@@ -430,9 +433,12 @@
           },
         );
         if (!res.ok) return alertError(await res.text());
+        const task = tasks.find(t => t.task === current.task);
+        task.done +=
+          (typeof value === 'boolean') - (typeof st.pass === 'boolean');
         st.pass = value;
         $('status').textContent = '';
-        await loadTasks();
+        renderTasks();
         renderStatements();
         $('statements')
           .querySelector(
@@ -448,11 +454,12 @@
       };
 
       const open = async task => {
-        current = await (
-          await fetch(`/api/task/${encodeURIComponent(task)}`)
-        ).json();
+        [current] = await Promise.all([
+          fetch(`/api/task/${encodeURIComponent(task)}`).then(r => r.json()),
+          loadTasks(),
+        ]);
         location.hash = task;
-        await loadTasks();
+        renderTasks();
         renderStatements();
         renderReading();
         $('statements').scrollTop = 0;

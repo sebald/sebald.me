@@ -21,9 +21,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show camp-bars",
-        "files": [
-          "src/screens/camp.tsx"
-        ]
+        "files": ["src/screens/camp.tsx"]
       },
       "pass": true
     },
@@ -33,9 +31,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show camp-bars",
-        "files": [
-          "src/screens/camp.tsx"
-        ]
+        "files": ["src/screens/camp.tsx"]
       },
       "pass": true
     },
@@ -46,9 +42,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show camp-bars",
-        "files": [
-          "src/screens/camp.tsx"
-        ]
+        "files": ["src/screens/camp.tsx"]
       },
       "pass": true
     },
@@ -59,9 +53,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show camp-bars",
-        "files": [
-          "src/screens/camp.tsx"
-        ]
+        "files": ["src/screens/camp.tsx"]
       },
       "pass": true
     }

@@ -12,10 +12,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show opening",
-        "files": [
-          "src/screens/index.ts",
-          "src/screens/opening.tsx"
-        ]
+        "files": ["src/screens/index.ts", "src/screens/opening.tsx"]
       },
       "pass": true
     },
@@ -36,10 +33,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show opening",
-        "files": [
-          "src/screens/index.ts",
-          "src/screens/opening.tsx"
-        ]
+        "files": ["src/screens/index.ts", "src/screens/opening.tsx"]
       },
       "pass": true
     },
@@ -49,10 +43,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show opening",
-        "files": [
-          "src/screens/index.ts",
-          "src/screens/opening.tsx"
-        ]
+        "files": ["src/screens/index.ts", "src/screens/opening.tsx"]
       },
       "pass": true
     },
@@ -72,10 +63,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show opening",
-        "files": [
-          "src/screens/index.ts",
-          "src/screens/opening.tsx"
-        ]
+        "files": ["src/screens/index.ts", "src/screens/opening.tsx"]
       },
       "pass": true
     }

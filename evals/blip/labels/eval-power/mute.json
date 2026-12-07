@@ -31,9 +31,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show mute",
-        "files": [
-          "src/screens/camp.tsx"
-        ]
+        "files": ["src/screens/camp.tsx"]
       },
       "pass": true
     },
@@ -44,9 +42,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show mute",
-        "files": [
-          "src/screens/camp.tsx"
-        ]
+        "files": ["src/screens/camp.tsx"]
       },
       "pass": true
     }

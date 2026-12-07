@@ -905,19 +905,19 @@ describe('the labels', () => {
     assert.equal(result.share, 0.9);
     assert.equal(result.meetsCriterion, true);
   });
-});
 
-it('a judge answer about another run of the task is not compared', () => {
-  const result = compareLabels(
-    [{ task: 't', run: 'cli/t-2', statements: [{ id: 'a', pass: true }] }],
-    [
-      {
-        task: 't',
-        run: 'cli/t-1',
-        statements: [{ id: 'a', verdict: 'pass', evidence: '' }],
-      },
-    ],
-  );
-  assert.equal(result.compared, 0);
-  assert.deepEqual(result.unjudged, ['t/a (no judge answer)']);
+  it('a judge answer about another run of the task is not compared', () => {
+    const result = compareLabels(
+      [{ task: 't', run: 'cli/t-2', statements: [{ id: 'a', pass: true }] }],
+      [
+        {
+          task: 't',
+          run: 'cli/t-1',
+          statements: [{ id: 'a', verdict: 'pass', evidence: '' }],
+        },
+      ],
+    );
+    assert.equal(result.compared, 0);
+    assert.deepEqual(result.unjudged, ['t/a (no judge answer)']);
+  });
 });

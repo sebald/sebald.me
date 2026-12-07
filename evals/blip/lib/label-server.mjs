@@ -18,7 +18,12 @@ const PAGE = readFileSync(
 const SAFE = /^[\w.@-]+$/;
 
 const send = (res, status, body, type = 'application/json') => {
-  res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' });
+  // A run's screenshots never change; the labels do
+  res.writeHead(status, {
+    'content-type': type,
+    'cache-control':
+      type === 'image/png' ? 'private, max-age=3600' : 'no-store',
+  });
   res.end(
     typeof body === 'string' || Buffer.isBuffer(body)
       ? body

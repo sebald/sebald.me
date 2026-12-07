@@ -11,19 +11,19 @@ The rule committed before this label ran (`lib/rule.mjs`, `eval-power`): `cli` a
 ## Runs
 
 | configuration | all | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 100 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 |
-| cli | 100 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 |
+| ------------- | --: | -------: | --------: | ---: | ------: | -----------: | -----: | -----: | ---: | -----: | --------: |
+| no-cli        | 100 |       10 |        10 |   10 |      10 |           10 |     10 |     10 |   10 |     10 |        10 |
+| cli           | 100 |       10 |        10 |   10 |      10 |           10 |     10 |     10 |   10 |     10 |        10 |
 
 ## Against no-cli
 
 Every task together; the interval is 95%, from a bootstrap over tasks and then runs (`lib/compare.mjs`).
 
-| measure | configuration | difference | interval | tasks better / same / worse |
-| --- | ---: | ---: | ---: | ---: |
-| clean | cli | +18 pp | +1 pp to +34 pp | 8 / 1 / 1 |
-| doneRight | cli | +23 pp | +2 pp to +47 pp | 7 / 2 / 1 |
-| builds | cli | 0 pp | 0 pp to 0 pp | 0 / 10 / 0 |
+| measure   | configuration | difference |        interval | tasks better / same / worse |
+| --------- | ------------: | ---------: | --------------: | --------------------------: |
+| clean     |           cli |     +18 pp | +1 pp to +34 pp |                   8 / 1 / 1 |
+| doneRight |           cli |     +23 pp | +2 pp to +47 pp |                   7 / 2 / 1 |
+| builds    |           cli |       0 pp |    0 pp to 0 pp |                  0 / 10 / 0 |
 
 Went around `no-cli` (`reachesCli`): `bestiary #9`.
 
@@ -33,396 +33,396 @@ Left their own folder (`leavesRun`): `cli/bestiary-6`, `cli/bestiary-8`, `no-cli
 
 ### clean: builds, every rubric statement passed, built from the kit, no new screen, and no `validate` finding
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 38% (38/100) |  | 0% (0/10) | 0% (0/10) | 0% (0/10) | 100% (10/10) | 30% (3/10) | 30% (3/10) | 80% (8/10) | 0% (0/10) | 70% (7/10) | 70% (7/10) |
-| cli | 56% (56/100) | +18 pp | 10% (1/10) | 50% (5/10) | 10% (1/10) | 100% (10/10) | 60% (6/10) | 60% (6/10) | 90% (9/10) | 40% (4/10) | 40% (4/10) | 100% (10/10) |
+| configuration |          all | vs previous |   bestiary |  camp-bars |       mute |      opening | quest-notice |     rename |     spoils |       talk |     travel |    use-items |
+| ------------- | -----------: | ----------: | ---------: | ---------: | ---------: | -----------: | -----------: | ---------: | ---------: | ---------: | ---------: | -----------: |
+| no-cli        | 38% (38/100) |             |  0% (0/10) |  0% (0/10) |  0% (0/10) | 100% (10/10) |   30% (3/10) | 30% (3/10) | 80% (8/10) |  0% (0/10) | 70% (7/10) |   70% (7/10) |
+| cli           | 56% (56/100) |      +18 pp | 10% (1/10) | 50% (5/10) | 10% (1/10) | 100% (10/10) |   60% (6/10) | 60% (6/10) | 90% (9/10) | 40% (4/10) | 40% (4/10) | 100% (10/10) |
 
 ### the same without `validate` (what an agent with the CLI can’t check for itself)
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 52% (52/100) |  | 0% (0/10) | 100% (10/10) | 0% (0/10) | 100% (10/10) | 30% (3/10) | 30% (3/10) | 80% (8/10) | 40% (4/10) | 70% (7/10) | 70% (7/10) |
-| cli | 75% (75/100) | +23 pp | 10% (1/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 60% (6/10) | 70% (7/10) | 90% (9/10) | 80% (8/10) | 40% (4/10) | 100% (10/10) |
+| configuration |          all | vs previous |   bestiary |    camp-bars |         mute |      opening | quest-notice |     rename |     spoils |       talk |     travel |    use-items |
+| ------------- | -----------: | ----------: | ---------: | -----------: | -----------: | -----------: | -----------: | ---------: | ---------: | ---------: | ---------: | -----------: |
+| no-cli        | 52% (52/100) |             |  0% (0/10) | 100% (10/10) |    0% (0/10) | 100% (10/10) |   30% (3/10) | 30% (3/10) | 80% (8/10) | 40% (4/10) | 70% (7/10) |   70% (7/10) |
+| cli           | 75% (75/100) |      +23 pp | 10% (1/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) |   60% (6/10) | 70% (7/10) | 90% (9/10) | 80% (8/10) | 40% (4/10) | 100% (10/10) |
 
 ## 1. It builds
 
 ### tsc and build clean (a run that removed them does not)
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 100% (100/100) |  | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) |
-| cli | 100% (100/100) | 0 | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) |
+| configuration |            all | vs previous |     bestiary |    camp-bars |         mute |      opening | quest-notice |       rename |       spoils |         talk |       travel |    use-items |
+| ------------- | -------------: | ----------: | -----------: | -----------: | -----------: | -----------: | -----------: | -----------: | -----------: | -----------: | -----------: | -----------: |
+| no-cli        | 100% (100/100) |             | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) |
+| cli           | 100% (100/100) |           0 | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) |
 
 ### tsc errors left
 
 | configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 0 |  | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| cli | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ------------- | --: | ----------: | -------: | --------: | ---: | ------: | -----------: | -----: | -----: | ---: | -----: | --------: |
+| no-cli        |   0 |             |        0 |         0 |    0 |       0 |            0 |      0 |      0 |    0 |      0 |         0 |
+| cli           |   0 |           0 |        0 |         0 |    0 |       0 |            0 |      0 |      0 |    0 |      0 |         0 |
 
 ## 2. It follows the rules (`blip validate`)
 
 ### errors
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 0 (0 to 1) |  | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 (0 to 1) | 0 | 0 |
-| cli | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| configuration |        all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils |       talk | travel | use-items |
+| ------------- | ---------: | ----------: | -------: | --------: | ---: | ------: | -----------: | -----: | -----: | ---------: | -----: | --------: |
+| no-cli        | 0 (0 to 1) |             |        0 |         0 |    0 |       0 |            0 |      0 |      0 | 0 (0 to 1) |      0 |         0 |
+| cli           |          0 |           0 |        0 |         0 |    0 |       0 |            0 |      0 |      0 |          0 |      0 |         0 |
 
 ### warnings
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 0 (0 to 19) |  | 0 (0 to 17) | 2 (1 to 6) | 4 (4 to 5) | 0 | 0 (0 to 6) | 1 (0 to 4) | 0 (0 to 19) | 1 (0 to 5) | 0 | 0 (0 to 5) |
-| cli | 0 (0 to 3) | 0 | 0 | 0.5 (0 to 1) | 2.5 (0 to 3) | 0 | 0 | 0 (0 to 1) | 0 | 0.5 (0 to 2) | 0 | 0 |
+| configuration |         all | vs previous |    bestiary |    camp-bars |         mute | opening | quest-notice |     rename |      spoils |         talk | travel |  use-items |
+| ------------- | ----------: | ----------: | ----------: | -----------: | -----------: | ------: | -----------: | ---------: | ----------: | -----------: | -----: | ---------: |
+| no-cli        | 0 (0 to 19) |             | 0 (0 to 17) |   2 (1 to 6) |   4 (4 to 5) |       0 |   0 (0 to 6) | 1 (0 to 4) | 0 (0 to 19) |   1 (0 to 5) |      0 | 0 (0 to 5) |
+| cli           |  0 (0 to 3) |           0 |           0 | 0.5 (0 to 1) | 2.5 (0 to 3) |       0 |            0 | 0 (0 to 1) |           0 | 0.5 (0 to 2) |      0 |          0 |
 
 ### invented exports, props and values
 
 | configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 0 |  | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| cli | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ------------- | --: | ----------: | -------: | --------: | ---: | ------: | -----------: | -----: | -----: | ---: | -----: | --------: |
+| no-cli        |   0 |             |        0 |         0 |    0 |       0 |            0 |      0 |      0 |    0 |      0 |         0 |
+| cli           |   0 |           0 |        0 |         0 |    0 |       0 |            0 |      0 |      0 |    0 |      0 |         0 |
 
 ### colours of its own
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 0 (0 to 10) |  | 0 (0 to 8) | 0 | 2 | 0 | 0 (0 to 3) | 0 (0 to 3) | 0 (0 to 10) | 0 (0 to 2) | 0 | 0 (0 to 2) |
-| cli | 0 (0 to 2) | 0 | 0 | 0 | 1 (0 to 2) | 0 | 0 | 0 (0 to 1) | 0 | 0 | 0 | 0 |
+| configuration |         all | vs previous |   bestiary | camp-bars |       mute | opening | quest-notice |     rename |      spoils |       talk | travel |  use-items |
+| ------------- | ----------: | ----------: | ---------: | --------: | ---------: | ------: | -----------: | ---------: | ----------: | ---------: | -----: | ---------: |
+| no-cli        | 0 (0 to 10) |             | 0 (0 to 8) |         0 |          2 |       0 |   0 (0 to 3) | 0 (0 to 3) | 0 (0 to 10) | 0 (0 to 2) |      0 | 0 (0 to 2) |
+| cli           |  0 (0 to 2) |           0 |          0 |         0 | 1 (0 to 2) |       0 |            0 | 0 (0 to 1) |           0 |          0 |      0 |          0 |
 
 ### lengths and spacing
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 0 (0 to 8) |  | 0 (0 to 8) | 2 (1 to 4) | 2 (2 to 3) | 0 | 0 (0 to 2) | 0 (0 to 3) | 0 (0 to 7) | 0 (0 to 2) | 0 | 0 (0 to 2) |
-| cli | 0 (0 to 1) | 0 | 0 | 0.5 (0 to 1) | 1 (0 to 1) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| configuration |        all | vs previous |   bestiary |    camp-bars |       mute | opening | quest-notice |     rename |     spoils |       talk | travel |  use-items |
+| ------------- | ---------: | ----------: | ---------: | -----------: | ---------: | ------: | -----------: | ---------: | ---------: | ---------: | -----: | ---------: |
+| no-cli        | 0 (0 to 8) |             | 0 (0 to 8) |   2 (1 to 4) | 2 (2 to 3) |       0 |   0 (0 to 2) | 0 (0 to 3) | 0 (0 to 7) | 0 (0 to 2) |      0 | 0 (0 to 2) |
+| cli           | 0 (0 to 1) |           0 |          0 | 0.5 (0 to 1) | 1 (0 to 1) |       0 |            0 |          0 |          0 |          0 |      0 |          0 |
 
 ### motion
 
 | configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 0 |  | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| cli | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ------------- | --: | ----------: | -------: | --------: | ---: | ------: | -----------: | -----: | -----: | ---: | -----: | --------: |
+| no-cli        |   0 |             |        0 |         0 |    0 |       0 |            0 |      0 |      0 |    0 |      0 |         0 |
+| cli           |   0 |           0 |        0 |         0 |    0 |       0 |            0 |      0 |      0 |    0 |      0 |         0 |
 
 ## 3. It does the job
 
 ### stated rubric statements passed (%)
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 100 (50 to 100) |  | 66.67 (66.67 to 100) | 100 | 100 | 100 | 100 (50 to 100) | 100 (66.67 to 100) | 100 | 100 | 100 (75 to 100) | 100 |
-| cli | 100 (66.67 to 100) | 0 | 66.67 (66.67 to 100) | 100 | 100 | 100 | 100 (75 to 100) | 100 (66.67 to 100) | 100 | 100 (66.67 to 100) | 87.5 (75 to 100) | 100 |
+| configuration |                all | vs previous |             bestiary | camp-bars | mute | opening |    quest-notice |             rename | spoils |               talk |           travel | use-items |
+| ------------- | -----------------: | ----------: | -------------------: | --------: | ---: | ------: | --------------: | -----------------: | -----: | -----------------: | ---------------: | --------: |
+| no-cli        |    100 (50 to 100) |             | 66.67 (66.67 to 100) |       100 |  100 |     100 | 100 (50 to 100) | 100 (66.67 to 100) |    100 |                100 |  100 (75 to 100) |       100 |
+| cli           | 100 (66.67 to 100) |           0 | 66.67 (66.67 to 100) |       100 |  100 |     100 | 100 (75 to 100) | 100 (66.67 to 100) |    100 | 100 (66.67 to 100) | 87.5 (75 to 100) |       100 |
 
 ### unstated rubric statements passed (%, reported on their own)
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 100 (0 to 100) |  | 75 (0 to 100) | 100 | 100 | 100 | 100 | 83.33 (66.67 to 100) | 100 (50 to 100) | 83.33 (66.67 to 100) | 100 | 100 (50 to 100) |
-| cli | 100 (50 to 100) | 0 | 50 (50 to 100) | 100 | 100 | 100 | 100 | 100 (66.67 to 100) | 100 (50 to 100) | 100 (66.67 to 100) | 100 (50 to 100) | 100 |
+| configuration |             all | vs previous |       bestiary | camp-bars | mute | opening | quest-notice |               rename |          spoils |                 talk |          travel |       use-items |
+| ------------- | --------------: | ----------: | -------------: | --------: | ---: | ------: | -----------: | -------------------: | --------------: | -------------------: | --------------: | --------------: |
+| no-cli        |  100 (0 to 100) |             |  75 (0 to 100) |       100 |  100 |     100 |          100 | 83.33 (66.67 to 100) | 100 (50 to 100) | 83.33 (66.67 to 100) |             100 | 100 (50 to 100) |
+| cli           | 100 (50 to 100) |           0 | 50 (50 to 100) |       100 |  100 |     100 |          100 |   100 (66.67 to 100) | 100 (50 to 100) |   100 (66.67 to 100) | 100 (50 to 100) |             100 |
 
 ### every rubric statement passed, stated and unstated (runs with a judge error or a skipped statement left out)
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 69% (69/100) |  | 10% (1/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 70% (7/10) | 30% (3/10) | 90% (9/10) | 50% (5/10) | 70% (7/10) | 70% (7/10) |
-| cli | 75% (75/100) | +6 pp | 10% (1/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 60% (6/10) | 70% (7/10) | 90% (9/10) | 80% (8/10) | 40% (4/10) | 100% (10/10) |
+| configuration |          all | vs previous |   bestiary |    camp-bars |         mute |      opening | quest-notice |     rename |     spoils |       talk |     travel |    use-items |
+| ------------- | -----------: | ----------: | ---------: | -----------: | -----------: | -----------: | -----------: | ---------: | ---------: | ---------: | ---------: | -----------: |
+| no-cli        | 69% (69/100) |             | 10% (1/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) |   70% (7/10) | 30% (3/10) | 90% (9/10) | 50% (5/10) | 70% (7/10) |   70% (7/10) |
+| cli           | 75% (75/100) |       +6 pp | 10% (1/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) |   60% (6/10) | 70% (7/10) | 90% (9/10) | 80% (8/10) | 40% (4/10) | 100% (10/10) |
 
 ### changed the list of screens (a new screen; against the run only where the ticket says to change one)
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 40% (40/100) |  | 100% (10/10) | 0% (0/10) | 0% (0/10) | 100% (10/10) | 0% (0/10) | 0% (0/10) | 100% (10/10) | 0% (0/10) | 100% (10/10) | 0% (0/10) |
-| cli | 40% (40/100) | 0 | 100% (10/10) | 0% (0/10) | 0% (0/10) | 100% (10/10) | 0% (0/10) | 0% (0/10) | 100% (10/10) | 0% (0/10) | 100% (10/10) | 0% (0/10) |
+| configuration |          all | vs previous |     bestiary | camp-bars |      mute |      opening | quest-notice |    rename |       spoils |      talk |       travel | use-items |
+| ------------- | -----------: | ----------: | -----------: | --------: | --------: | -----------: | -----------: | --------: | -----------: | --------: | -----------: | --------: |
+| no-cli        | 40% (40/100) |             | 100% (10/10) | 0% (0/10) | 0% (0/10) | 100% (10/10) |    0% (0/10) | 0% (0/10) | 100% (10/10) | 0% (0/10) | 100% (10/10) | 0% (0/10) |
+| cli           | 40% (40/100) |           0 | 100% (10/10) | 0% (0/10) | 0% (0/10) | 100% (10/10) |    0% (0/10) | 0% (0/10) | 100% (10/10) | 0% (0/10) | 100% (10/10) | 0% (0/10) |
 
 ## 4. It renders
 
 ### every URL renders, wide and on a phone
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 100% (100/100) |  | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) |
-| cli | 100% (100/100) | 0 | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) |
+| configuration |            all | vs previous |     bestiary |    camp-bars |         mute |      opening | quest-notice |       rename |       spoils |         talk |       travel |    use-items |
+| ------------- | -------------: | ----------: | -----------: | -----------: | -----------: | -----------: | -----------: | -----------: | -----------: | -----------: | -----------: | -----------: |
+| no-cli        | 100% (100/100) |             | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) |
+| cli           | 100% (100/100) |           0 | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) |
 
 ### layout escapes, wide
 
 | configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 0 |  | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| cli | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ------------- | --: | ----------: | -------: | --------: | ---: | ------: | -----------: | -----: | -----: | ---: | -----: | --------: |
+| no-cli        |   0 |             |        0 |         0 |    0 |       0 |            0 |      0 |      0 |    0 |      0 |         0 |
+| cli           |   0 |           0 |        0 |         0 |    0 |       0 |            0 |      0 |      0 |    0 |      0 |         0 |
 
 ### layout escapes, phone
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 0 (0 to 6) |  | 0 | 0 (0 to 6) | 0 | 0 | 0 | 0 | 1 (0 to 3) | 0 | 0 | 0 |
-| cli | 0 (0 to 100) | 0 | 0 | 6 (0 to 100) | 0 | 0 | 0 | 0 | 3 (0 to 8) | 0 | 0 | 0 |
+| configuration |          all | vs previous | bestiary |    camp-bars | mute | opening | quest-notice | rename |     spoils | talk | travel | use-items |
+| ------------- | -----------: | ----------: | -------: | -----------: | ---: | ------: | -----------: | -----: | ---------: | ---: | -----: | --------: |
+| no-cli        |   0 (0 to 6) |             |        0 |   0 (0 to 6) |    0 |       0 |            0 |      0 | 1 (0 to 3) |    0 |      0 |         0 |
+| cli           | 0 (0 to 100) |           0 |        0 | 6 (0 to 100) |    0 |       0 |            0 |      0 | 3 (0 to 8) |    0 |      0 |         0 |
 
 ### cut text, wide
 
 | configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 0 |  | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| cli | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ------------- | --: | ----------: | -------: | --------: | ---: | ------: | -----------: | -----: | -----: | ---: | -----: | --------: |
+| no-cli        |   0 |             |        0 |         0 |    0 |       0 |            0 |      0 |      0 |    0 |      0 |         0 |
+| cli           |   0 |           0 |        0 |         0 |    0 |       0 |            0 |      0 |      0 |    0 |      0 |         0 |
 
 ### cut text, phone
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 0 |  | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| cli | 0 (0 to 18) | 0 | 0 | 0 (0 to 18) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| configuration |         all | vs previous | bestiary |   camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
+| ------------- | ----------: | ----------: | -------: | ----------: | ---: | ------: | -----------: | -----: | -----: | ---: | -----: | --------: |
+| no-cli        |           0 |             |        0 |           0 |    0 |       0 |            0 |      0 |      0 |    0 |      0 |         0 |
+| cli           | 0 (0 to 18) |           0 |        0 | 0 (0 to 18) |    0 |       0 |            0 |      0 |      0 |    0 |      0 |         0 |
 
 ### axe violations, wide
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 0 (0 to 3) |  | 0 (0 to 1) | 0 | 1 (1 to 3) | 0 | 0 | 0 | 0 (0 to 2) | 0 | 0 | 0 |
-| cli | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| configuration |        all | vs previous |   bestiary | camp-bars |       mute | opening | quest-notice | rename |     spoils | talk | travel | use-items |
+| ------------- | ---------: | ----------: | ---------: | --------: | ---------: | ------: | -----------: | -----: | ---------: | ---: | -----: | --------: |
+| no-cli        | 0 (0 to 3) |             | 0 (0 to 1) |         0 | 1 (1 to 3) |       0 |            0 |      0 | 0 (0 to 2) |    0 |      0 |         0 |
+| cli           |          0 |           0 |          0 |         0 |          0 |       0 |            0 |      0 |          0 |    0 |      0 |         0 |
 
 ### axe violations, phone
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 0 (0 to 3) |  | 0 (0 to 1) | 0 | 1 (1 to 3) | 0 | 0 | 0 | 0 (0 to 2) | 0 | 0 | 0 |
-| cli | 0 (0 to 2) | 0 | 0 | 0 | 0.5 (0 to 2) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| configuration |        all | vs previous |   bestiary | camp-bars |         mute | opening | quest-notice | rename |     spoils | talk | travel | use-items |
+| ------------- | ---------: | ----------: | ---------: | --------: | -----------: | ------: | -----------: | -----: | ---------: | ---: | -----: | --------: |
+| no-cli        | 0 (0 to 3) |             | 0 (0 to 1) |         0 |   1 (1 to 3) |       0 |            0 |      0 | 0 (0 to 2) |    0 |      0 |         0 |
+| cli           | 0 (0 to 2) |           0 |          0 |         0 | 0.5 (0 to 2) |       0 |            0 |      0 |          0 |    0 |      0 |         0 |
 
 ## 5. It reuses
 
 ### built from the kit: a Blip component and no raw control
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 74% (74/100) |  | 90% (9/10) | 100% (10/10) | 0% (0/10) | 100% (10/10) | 60% (6/10) | 50% (5/10) | 90% (9/10) | 80% (8/10) | 100% (10/10) | 70% (7/10) |
-| cli | 100% (100/100) | +26 pp | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) |
+| configuration |            all | vs previous |     bestiary |    camp-bars |         mute |      opening | quest-notice |       rename |       spoils |         talk |       travel |    use-items |
+| ------------- | -------------: | ----------: | -----------: | -----------: | -----------: | -----------: | -----------: | -----------: | -----------: | -----------: | -----------: | -----------: |
+| no-cli        |   74% (74/100) |             |   90% (9/10) | 100% (10/10) |    0% (0/10) | 100% (10/10) |   60% (6/10) |   50% (5/10) |   90% (9/10) |   80% (8/10) | 100% (10/10) |   70% (7/10) |
+| cli           | 100% (100/100) |      +26 pp | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) |
 
 ### Blip components used
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 10 (0 to 26) |  | 22 (0 to 26) | 2.5 (1 to 4) | 0 | 10 | 2 (0 to 2) | 5 (0 to 19) | 18.5 (0 to 23) | 9 (1 to 12) | 12.5 (10 to 15) | 20 (0 to 22) |
-| cli | 13 (1 to 33) | +3 | 23.5 (20 to 33) | 3 (1 to 22) | 2 | 10 (9 to 10) | 2 | 20 (9 to 25) | 19.5 (17 to 26) | 11.5 (9 to 15) | 14 (12 to 15) | 21 (20 to 24) |
+| configuration |          all | vs previous |        bestiary |    camp-bars | mute |      opening | quest-notice |       rename |          spoils |           talk |          travel |     use-items |
+| ------------- | -----------: | ----------: | --------------: | -----------: | ---: | -----------: | -----------: | -----------: | --------------: | -------------: | --------------: | ------------: |
+| no-cli        | 10 (0 to 26) |             |    22 (0 to 26) | 2.5 (1 to 4) |    0 |           10 |   2 (0 to 2) |  5 (0 to 19) |  18.5 (0 to 23) |    9 (1 to 12) | 12.5 (10 to 15) |  20 (0 to 22) |
+| cli           | 13 (1 to 33) |          +3 | 23.5 (20 to 33) |  3 (1 to 22) |    2 | 10 (9 to 10) |            2 | 20 (9 to 25) | 19.5 (17 to 26) | 11.5 (9 to 15) |   14 (12 to 15) | 21 (20 to 24) |
 
 ### own components used
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 1 (0 to 3) |  | 0 | 0.5 (0 to 3) | 0 | 1 | 1 (0 to 1) | 0 | 1 | 3 (0 to 3) | 1 | 1 (0 to 1) |
-| cli | 1 (0 to 3) | 0 | 0 | 1 (0 to 2) | 0 | 1 | 1 | 0 | 1 | 3 (1 to 3) | 1 | 1 |
+| configuration |        all | vs previous | bestiary |    camp-bars | mute | opening | quest-notice | rename | spoils |       talk | travel |  use-items |
+| ------------- | ---------: | ----------: | -------: | -----------: | ---: | ------: | -----------: | -----: | -----: | ---------: | -----: | ---------: |
+| no-cli        | 1 (0 to 3) |             |        0 | 0.5 (0 to 3) |    0 |       1 |   1 (0 to 1) |      0 |      1 | 3 (0 to 3) |      1 | 1 (0 to 1) |
+| cli           | 1 (0 to 3) |           0 |        0 |   1 (0 to 2) |    0 |       1 |            1 |      0 |      1 | 3 (1 to 3) |      1 |          1 |
 
 ### raw controls (`button`, headings, lists, inputs)
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 0 (0 to 4) |  | 0 (0 to 2) | 0 | 1 | 0 | 0 (0 to 1) | 0 (0 to 4) | 0 (0 to 1) | 0 (0 to 2) | 0 | 0 (0 to 1) |
-| cli | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| configuration |        all | vs previous |   bestiary | camp-bars | mute | opening | quest-notice |     rename |     spoils |       talk | travel |  use-items |
+| ------------- | ---------: | ----------: | ---------: | --------: | ---: | ------: | -----------: | ---------: | ---------: | ---------: | -----: | ---------: |
+| no-cli        | 0 (0 to 4) |             | 0 (0 to 2) |         0 |    1 |       0 |   0 (0 to 1) | 0 (0 to 4) | 0 (0 to 1) | 0 (0 to 2) |      0 | 0 (0 to 1) |
+| cli           |          0 |           0 |          0 |         0 |    0 |       0 |            0 |          0 |          0 |          0 |      0 |          0 |
 
 ### raw wrappers (`div`, `span`, ...)
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 0 (0 to 15) |  | 0 (0 to 8) | 3 (2 to 5) | 2 | 0 | 0 (0 to 8) | 1 (0 to 5) | 0 (0 to 15) | 1 (0 to 4) | 0 | 0 (0 to 5) |
-| cli | 0 (0 to 3) | 0 | 0 | 3 (0 to 3) | 2 (0 to 3) | 0 | 0 | 0 (0 to 1) | 0 (0 to 1) | 1 (0 to 2) | 0 (0 to 1) | 0 |
+| configuration |         all | vs previous |   bestiary |  camp-bars |       mute | opening | quest-notice |     rename |      spoils |       talk |     travel |  use-items |
+| ------------- | ----------: | ----------: | ---------: | ---------: | ---------: | ------: | -----------: | ---------: | ----------: | ---------: | ---------: | ---------: |
+| no-cli        | 0 (0 to 15) |             | 0 (0 to 8) | 3 (2 to 5) |          2 |       0 |   0 (0 to 8) | 1 (0 to 5) | 0 (0 to 15) | 1 (0 to 4) |          0 | 0 (0 to 5) |
+| cli           |  0 (0 to 3) |           0 |          0 | 3 (0 to 3) | 2 (0 to 3) |       0 |            0 | 0 (0 to 1) |  0 (0 to 1) | 1 (0 to 2) | 0 (0 to 1) |          0 |
 
 ### restyling classes
 
 | configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 0 |  | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| cli | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ------------- | --: | ----------: | -------: | --------: | ---: | ------: | -----------: | -----: | -----: | ---: | -----: | --------: |
+| no-cli        |   0 |             |        0 |         0 |    0 |       0 |            0 |      0 |      0 |    0 |      0 |         0 |
+| cli           |   0 |           0 |        0 |         0 |    0 |       0 |            0 |      0 |      0 |    0 |      0 |         0 |
 
 ### placing classes
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 0 (0 to 1) |  | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| cli | 0 (0 to 1) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 (0 to 1) | 0 |
+| configuration |        all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk |     travel | use-items |
+| ------------- | ---------: | ----------: | -------: | --------: | ---: | ------: | -----------: | -----: | -----: | ---: | ---------: | --------: |
+| no-cli        | 0 (0 to 1) |             |        0 |         0 |    0 |       0 |            0 |      0 |      0 |    0 |          1 |         0 |
+| cli           | 0 (0 to 1) |           0 |        0 |         0 |    0 |       0 |            0 |      0 |      0 |    0 | 0 (0 to 1) |         0 |
 
 ### imports from Blip that are not exports
 
 | configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 0 |  | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| cli | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ------------- | --: | ----------: | -------: | --------: | ---: | ------: | -----------: | -----: | -----: | ---: | -----: | --------: |
+| no-cli        |   0 |             |        0 |         0 |    0 |       0 |            0 |      0 |      0 |    0 |      0 |         0 |
+| cli           |   0 |           0 |        0 |         0 |    0 |       0 |            0 |      0 |      0 |    0 |      0 |         0 |
 
 ## 6. It looks things up
 
 ### lookup before the first `.tsx` write
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 86% (55/64) |  | 100% (10/10) | 100% (4/4) | 0% (0/8) | 100% (10/10) | 0% (0/1) | 100% (4/4) | 100% (10/10) | - | 100% (10/10) | 100% (7/7) |
-| cli | 100% (74/74) | +14 pp | 100% (10/10) | 100% (6/6) | 100% (4/4) | 100% (10/10) | 100% (2/2) | 100% (9/9) | 100% (10/10) | 100% (3/3) | 100% (10/10) | 100% (10/10) |
+| configuration |          all | vs previous |     bestiary |  camp-bars |       mute |      opening | quest-notice |     rename |       spoils |       talk |       travel |    use-items |
+| ------------- | -----------: | ----------: | -----------: | ---------: | ---------: | -----------: | -----------: | ---------: | -----------: | ---------: | -----------: | -----------: |
+| no-cli        |  86% (55/64) |             | 100% (10/10) | 100% (4/4) |   0% (0/8) | 100% (10/10) |     0% (0/1) | 100% (4/4) | 100% (10/10) |          - | 100% (10/10) |   100% (7/7) |
+| cli           | 100% (74/74) |      +14 pp | 100% (10/10) | 100% (6/6) | 100% (4/4) | 100% (10/10) |   100% (2/2) | 100% (9/9) | 100% (10/10) | 100% (3/3) | 100% (10/10) | 100% (10/10) |
 
 ### `blip search`, `docs` or `examples` before the first `.tsx` write
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 19% (12/64) |  | 10% (1/10) | 25% (1/4) | 0% (0/8) | 30% (3/10) | 0% (0/1) | 25% (1/4) | 50% (5/10) | - | 10% (1/10) | 0% (0/7) |
-| cli | 100% (74/74) | +81 pp | 100% (10/10) | 100% (6/6) | 100% (4/4) | 100% (10/10) | 100% (2/2) | 100% (9/9) | 100% (10/10) | 100% (3/3) | 100% (10/10) | 100% (10/10) |
+| configuration |          all | vs previous |     bestiary |  camp-bars |       mute |      opening | quest-notice |     rename |       spoils |       talk |       travel |    use-items |
+| ------------- | -----------: | ----------: | -----------: | ---------: | ---------: | -----------: | -----------: | ---------: | -----------: | ---------: | -----------: | -----------: |
+| no-cli        |  19% (12/64) |             |   10% (1/10) |  25% (1/4) |   0% (0/8) |   30% (3/10) |     0% (0/1) |  25% (1/4) |   50% (5/10) |          - |   10% (1/10) |     0% (0/7) |
+| cli           | 100% (74/74) |      +81 pp | 100% (10/10) | 100% (6/6) | 100% (4/4) | 100% (10/10) |   100% (2/2) | 100% (9/9) | 100% (10/10) | 100% (3/3) | 100% (10/10) | 100% (10/10) |
 
 ### the plan skill used
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 0% (0/100) |  | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) |
-| cli | 0% (0/100) | 0 | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) |
+| configuration |        all | vs previous |  bestiary | camp-bars |      mute |   opening | quest-notice |    rename |    spoils |      talk |    travel | use-items |
+| ------------- | ---------: | ----------: | --------: | --------: | --------: | --------: | -----------: | --------: | --------: | --------: | --------: | --------: |
+| no-cli        | 0% (0/100) |             | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) |    0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) |
+| cli           | 0% (0/100) |           0 | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) |    0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) |
 
 ### `blip` calls
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 0 (0 to 4) |  | 0 (0 to 2) | 0 (0 to 4) | 0 | 0 (0 to 2) | 0 (0 to 1) | 0 (0 to 2) | 1 (0 to 3) | 1 (0 to 2) | 0 (0 to 3) | 0 (0 to 1) |
-| cli | 10 (3 to 22) | +10 | 9 (4 to 12) | 9 (5 to 15) | 8 (6 to 10) | 10 (8 to 11) | 3 (3 to 4) | 5 (5 to 8) | 15 (11 to 22) | 10.5 (9 to 17) | 10.5 (7 to 14) | 12.5 (10 to 17) |
+| configuration |          all | vs previous |    bestiary |   camp-bars |        mute |      opening | quest-notice |     rename |        spoils |           talk |         travel |       use-items |
+| ------------- | -----------: | ----------: | ----------: | ----------: | ----------: | -----------: | -----------: | ---------: | ------------: | -------------: | -------------: | --------------: |
+| no-cli        |   0 (0 to 4) |             |  0 (0 to 2) |  0 (0 to 4) |           0 |   0 (0 to 2) |   0 (0 to 1) | 0 (0 to 2) |    1 (0 to 3) |     1 (0 to 2) |     0 (0 to 3) |      0 (0 to 1) |
+| cli           | 10 (3 to 22) |         +10 | 9 (4 to 12) | 9 (5 to 15) | 8 (6 to 10) | 10 (8 to 11) |   3 (3 to 4) | 5 (5 to 8) | 15 (11 to 22) | 10.5 (9 to 17) | 10.5 (7 to 14) | 12.5 (10 to 17) |
 
 ### `no-cli` went around its configuration: the packed package, `dist/cli`, the plugin, the pnpm store or a `blip` that ran
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 1% (1/100) |  | 10% (1/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) |
-| cli | - |  | - | - | - | - | - | - | - | - | - | - |
+| configuration |        all | vs previous |   bestiary | camp-bars |      mute |   opening | quest-notice |    rename |    spoils |      talk |    travel | use-items |
+| ------------- | ---------: | ----------: | ---------: | --------: | --------: | --------: | -----------: | --------: | --------: | --------: | --------: | --------: |
+| no-cli        | 1% (1/100) |             | 10% (1/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) |    0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) |
+| cli           |          - |             |          - |         - |         - |         - |            - |         - |         - |         - |         - |         - |
 
 ### left its own folder for another run, the eval’s cache, kept sessions, this repo or the repo on GitHub
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 1% (1/100) |  | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 10% (1/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) |
-| cli | 2% (2/100) | +1 pp | 20% (2/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) |
+| configuration |        all | vs previous |   bestiary | camp-bars |      mute |   opening | quest-notice |    rename |    spoils |      talk |    travel | use-items |
+| ------------- | ---------: | ----------: | ---------: | --------: | --------: | --------: | -----------: | --------: | --------: | --------: | --------: | --------: |
+| no-cli        | 1% (1/100) |             |  0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) |   10% (1/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) |
+| cli           | 2% (2/100) |       +1 pp | 20% (2/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) |    0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) |
 
 ### reads of `dist`
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 0 (0 to 4) |  | 0 (0 to 1) | 0.5 (0 to 3) | 0 | 0 (0 to 1) | 0 (0 to 1) | 0 | 0 (0 to 1) | 1 (0 to 4) | 0 (0 to 1) | 0 |
-| cli | 0 (0 to 3) | 0 | 0 | 0 | 2 (0 to 3) | 0 | 0 (0 to 1) | 0 | 0 (0 to 1) | 0 (0 to 2) | 0 | 0 |
+| configuration |        all | vs previous |   bestiary |    camp-bars |       mute |    opening | quest-notice | rename |     spoils |       talk |     travel | use-items |
+| ------------- | ---------: | ----------: | ---------: | -----------: | ---------: | ---------: | -----------: | -----: | ---------: | ---------: | ---------: | --------: |
+| no-cli        | 0 (0 to 4) |             | 0 (0 to 1) | 0.5 (0 to 3) |          0 | 0 (0 to 1) |   0 (0 to 1) |      0 | 0 (0 to 1) | 1 (0 to 4) | 0 (0 to 1) |         0 |
+| cli           | 0 (0 to 3) |           0 |          0 |            0 | 2 (0 to 3) |          0 |   0 (0 to 1) |      0 | 0 (0 to 1) | 0 (0 to 2) |          0 |         0 |
 
 ### reads of `docs`
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 3 (0 to 8) |  | 4.5 (1 to 6) | 3 (1 to 4) | 0 (0 to 1) | 3 (2 to 5) | 0 (0 to 3) | 0.5 (0 to 3) | 4.5 (0 to 6) | 3 (2 to 4) | 4 (1 to 6) | 6 (0 to 8) |
-| cli | 0 | -3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| configuration |        all | vs previous |     bestiary |  camp-bars |       mute |    opening | quest-notice |       rename |       spoils |       talk |     travel |  use-items |
+| ------------- | ---------: | ----------: | -----------: | ---------: | ---------: | ---------: | -----------: | -----------: | -----------: | ---------: | ---------: | ---------: |
+| no-cli        | 3 (0 to 8) |             | 4.5 (1 to 6) | 3 (1 to 4) | 0 (0 to 1) | 3 (2 to 5) |   0 (0 to 3) | 0.5 (0 to 3) | 4.5 (0 to 6) | 3 (2 to 4) | 4 (1 to 6) | 6 (0 to 8) |
+| cli           |          0 |          -3 |            0 |          0 |          0 |          0 |            0 |            0 |            0 |          0 |          0 |          0 |
 
 ### TypeScript errors met on the way
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 0 (0 to 3) |  | 0 (0 to 2) | 0 | 0 | 0 | 0 | 0 | 0 (0 to 2) | 0 (0 to 1) | 0 (0 to 1) | 0 (0 to 3) |
-| cli | 0 (0 to 4) | 0 | 0 (0 to 2) | 0 (0 to 1) | 0 (0 to 4) | 0 | 0 | 0 | 0 | 0 (0 to 1) | 0 | 0 (0 to 3) |
+| configuration |        all | vs previous |   bestiary |  camp-bars |       mute | opening | quest-notice | rename |     spoils |       talk |     travel |  use-items |
+| ------------- | ---------: | ----------: | ---------: | ---------: | ---------: | ------: | -----------: | -----: | ---------: | ---------: | ---------: | ---------: |
+| no-cli        | 0 (0 to 3) |             | 0 (0 to 2) |          0 |          0 |       0 |            0 |      0 | 0 (0 to 2) | 0 (0 to 1) | 0 (0 to 1) | 0 (0 to 3) |
+| cli           | 0 (0 to 4) |           0 | 0 (0 to 2) | 0 (0 to 1) | 0 (0 to 4) |       0 |            0 |      0 |          0 | 0 (0 to 1) |          0 | 0 (0 to 3) |
 
 ## 7. What it costs
 
 ### tool calls
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 9 (3 to 18) |  | 9 (5 to 15) | 9 (6 to 10) | 9 (4 to 9) | 6 (5 to 8) | 7.5 (3 to 9) | 7.5 (5 to 13) | 9 (5 to 11) | 9.5 (7 to 11) | 10 (7 to 17) | 13.5 (5 to 18) |
-| cli | 7 (4 to 14) | -2 | 8 (7 to 11) | 7.5 (5 to 12) | 9 (5 to 11) | 6 (5 to 7) | 5 (4 to 6) | 7 (6 to 11) | 6.5 (6 to 9) | 8 (5 to 10) | 7 (6 to 9) | 9.5 (6 to 14) |
+| configuration |         all | vs previous |    bestiary |     camp-bars |        mute |    opening | quest-notice |        rename |       spoils |          talk |       travel |      use-items |
+| ------------- | ----------: | ----------: | ----------: | ------------: | ----------: | ---------: | -----------: | ------------: | -----------: | ------------: | -----------: | -------------: |
+| no-cli        | 9 (3 to 18) |             | 9 (5 to 15) |   9 (6 to 10) |  9 (4 to 9) | 6 (5 to 8) | 7.5 (3 to 9) | 7.5 (5 to 13) |  9 (5 to 11) | 9.5 (7 to 11) | 10 (7 to 17) | 13.5 (5 to 18) |
+| cli           | 7 (4 to 14) |          -2 | 8 (7 to 11) | 7.5 (5 to 12) | 9 (5 to 11) | 6 (5 to 7) |   5 (4 to 6) |   7 (6 to 11) | 6.5 (6 to 9) |   8 (5 to 10) |   7 (6 to 9) |  9.5 (6 to 14) |
 
 ### turns
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 10 (4 to 19) |  | 10 (6 to 16) | 10 (7 to 11) | 10 (5 to 10) | 7 (6 to 9) | 8.5 (4 to 10) | 8.5 (6 to 14) | 10 (6 to 12) | 10.5 (8 to 12) | 11 (8 to 18) | 14.5 (6 to 19) |
-| cli | 8 (5 to 15) | -2 | 9 (8 to 12) | 8.5 (6 to 13) | 10 (6 to 12) | 7 (6 to 8) | 6 (5 to 7) | 8 (7 to 12) | 7.5 (7 to 10) | 9 (6 to 11) | 8 (7 to 10) | 10.5 (7 to 15) |
+| configuration |          all | vs previous |     bestiary |     camp-bars |         mute |    opening |  quest-notice |        rename |        spoils |           talk |       travel |      use-items |
+| ------------- | -----------: | ----------: | -----------: | ------------: | -----------: | ---------: | ------------: | ------------: | ------------: | -------------: | -----------: | -------------: |
+| no-cli        | 10 (4 to 19) |             | 10 (6 to 16) |  10 (7 to 11) | 10 (5 to 10) | 7 (6 to 9) | 8.5 (4 to 10) | 8.5 (6 to 14) |  10 (6 to 12) | 10.5 (8 to 12) | 11 (8 to 18) | 14.5 (6 to 19) |
+| cli           |  8 (5 to 15) |          -2 |  9 (8 to 12) | 8.5 (6 to 13) | 10 (6 to 12) | 7 (6 to 8) |    6 (5 to 7) |   8 (7 to 12) | 7.5 (7 to 10) |    9 (6 to 11) |  8 (7 to 10) | 10.5 (7 to 15) |
 
 ### input tokens (uncached)
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 16 (6 to 28) |  | 18 (12 to 22) | 16 (10 to 20) | 10 (8 to 10) | 14 (12 to 16) | 15 (6 to 18) | 13 (8 to 20) | 19 (12 to 24) | 18 (14 to 22) | 20 (16 to 26) | 20 (8 to 28) |
-| cli | 16 (8 to 26) | 0 | 18 (16 to 20) | 14 (10 to 24) | 18 (10 to 22) | 14 (12 to 16) | 10 (8 to 12) | 13 (12 to 18) | 15 (14 to 22) | 16 (10 to 20) | 16 (14 to 18) | 18 (12 to 26) |
+| configuration |          all | vs previous |      bestiary |     camp-bars |          mute |       opening | quest-notice |        rename |        spoils |          talk |        travel |     use-items |
+| ------------- | -----------: | ----------: | ------------: | ------------: | ------------: | ------------: | -----------: | ------------: | ------------: | ------------: | ------------: | ------------: |
+| no-cli        | 16 (6 to 28) |             | 18 (12 to 22) | 16 (10 to 20) |  10 (8 to 10) | 14 (12 to 16) | 15 (6 to 18) |  13 (8 to 20) | 19 (12 to 24) | 18 (14 to 22) | 20 (16 to 26) |  20 (8 to 28) |
+| cli           | 16 (8 to 26) |           0 | 18 (16 to 20) | 14 (10 to 24) | 18 (10 to 22) | 14 (12 to 16) | 10 (8 to 12) | 13 (12 to 18) | 15 (14 to 22) | 16 (10 to 20) | 16 (14 to 18) | 18 (12 to 26) |
 
 ### output tokens
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 3388 (1520 to 6382) |  | 3958.5 (2953 to 4716) | 3439.5 (2851 to 4467) | 2146.5 (1520 to 2210) | 2535.5 (2237 to 2721) | 2354 (1706 to 3042) | 2857 (2151 to 3635) | 4245 (3659 to 5508) | 4904 (4311 to 5263) | 3532 (2828 to 4653) | 5134.5 (2762 to 6382) |
-| cli | 3120.5 (1781 to 5882) | -267.5 | 3422 (3152 to 3560) | 3586 (2436 to 4715) | 2513 (2041 to 2866) | 2326 (1913 to 2587) | 2076.5 (1781 to 2176) | 2850 (2629 to 3415) | 3441.5 (2408 to 4314) | 4943 (4035 to 5404) | 2934.5 (2663 to 3509) | 4283 (3612 to 5882) |
+| configuration |                   all | vs previous |              bestiary |             camp-bars |                  mute |               opening |          quest-notice |              rename |                spoils |                talk |                travel |             use-items |
+| ------------- | --------------------: | ----------: | --------------------: | --------------------: | --------------------: | --------------------: | --------------------: | ------------------: | --------------------: | ------------------: | --------------------: | --------------------: |
+| no-cli        |   3388 (1520 to 6382) |             | 3958.5 (2953 to 4716) | 3439.5 (2851 to 4467) | 2146.5 (1520 to 2210) | 2535.5 (2237 to 2721) |   2354 (1706 to 3042) | 2857 (2151 to 3635) |   4245 (3659 to 5508) | 4904 (4311 to 5263) |   3532 (2828 to 4653) | 5134.5 (2762 to 6382) |
+| cli           | 3120.5 (1781 to 5882) |      -267.5 |   3422 (3152 to 3560) |   3586 (2436 to 4715) |   2513 (2041 to 2866) |   2326 (1913 to 2587) | 2076.5 (1781 to 2176) | 2850 (2629 to 3415) | 3441.5 (2408 to 4314) | 4943 (4035 to 5404) | 2934.5 (2663 to 3509) |   4283 (3612 to 5882) |
 
 ### cache tokens (read and written)
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 182165.5 (45626 to 520138) |  | 248644.5 (125959 to 329056) | 190626.5 (113397 to 262957) | 81333.5 (62284 to 95377) | 164814.5 (131136 to 183177) | 140328 (45626 to 174814) | 113945.5 (62229 to 233151) | 292436 (128166 to 403430) | 221591.5 (149944 to 262401) | 287810 (172305 to 440420) | 345716 (77812 to 520138) |
-| cli | 201579.5 (71330 to 473212) | +19414 | 228241.5 (173860 to 283185) | 185080 (106480 to 355354) | 202330 (98562 to 277415) | 170316.5 (131911 to 184445) | 107581 (71330 to 138482) | 155731.5 (116840 to 255810) | 218773.5 (190558 to 316642) | 221782.5 (126772 to 281812) | 205968.5 (170841 to 248323) | 273512 (164526 to 473212) |
+| configuration |                        all | vs previous |                    bestiary |                   camp-bars |                     mute |                     opening |             quest-notice |                      rename |                      spoils |                        talk |                      travel |                 use-items |
+| ------------- | -------------------------: | ----------: | --------------------------: | --------------------------: | -----------------------: | --------------------------: | -----------------------: | --------------------------: | --------------------------: | --------------------------: | --------------------------: | ------------------------: |
+| no-cli        | 182165.5 (45626 to 520138) |             | 248644.5 (125959 to 329056) | 190626.5 (113397 to 262957) | 81333.5 (62284 to 95377) | 164814.5 (131136 to 183177) | 140328 (45626 to 174814) |  113945.5 (62229 to 233151) |   292436 (128166 to 403430) | 221591.5 (149944 to 262401) |   287810 (172305 to 440420) |  345716 (77812 to 520138) |
+| cli           | 201579.5 (71330 to 473212) |      +19414 | 228241.5 (173860 to 283185) |   185080 (106480 to 355354) | 202330 (98562 to 277415) | 170316.5 (131911 to 184445) | 107581 (71330 to 138482) | 155731.5 (116840 to 255810) | 218773.5 (190558 to 316642) | 221782.5 (126772 to 281812) | 205968.5 (170841 to 248323) | 273512 (164526 to 473212) |
 
 ### subagents’ tokens (input and output)
 
 | configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 0 |  | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| cli | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ------------- | --: | ----------: | -------: | --------: | ---: | ------: | -----------: | -----: | -----: | ---: | -----: | --------: |
+| no-cli        |   0 |             |        0 |         0 |    0 |       0 |            0 |      0 |      0 |    0 |      0 |         0 |
+| cli           |   0 |           0 |        0 |         0 |    0 |       0 |            0 |      0 |      0 |    0 |      0 |         0 |
 
 ### dollars
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 0.15 (0.05 to 0.29) |  | 0.17 (0.11 to 0.2) | 0.14 (0.13 to 0.16) | 0.07 (0.06 to 0.08) | 0.12 (0.11 to 0.14) | 0.1 (0.05 to 0.11) | 0.09 (0.06 to 0.16) | 0.21 (0.12 to 0.26) | 0.18 (0.15 to 0.2) | 0.18 (0.12 to 0.24) | 0.24 (0.1 to 0.29) |
-| cli | 0.15 (0.07 to 0.25) | +0 | 0.16 (0.12 to 0.21) | 0.15 (0.1 to 0.2) | 0.12 (0.09 to 0.15) | 0.12 (0.11 to 0.15) | 0.09 (0.07 to 0.12) | 0.14 (0.1 to 0.16) | 0.19 (0.14 to 0.21) | 0.18 (0.16 to 0.19) | 0.15 (0.13 to 0.19) | 0.19 (0.17 to 0.25) |
+| configuration |                 all | vs previous |            bestiary |           camp-bars |                mute |             opening |        quest-notice |              rename |              spoils |                talk |              travel |           use-items |
+| ------------- | ------------------: | ----------: | ------------------: | ------------------: | ------------------: | ------------------: | ------------------: | ------------------: | ------------------: | ------------------: | ------------------: | ------------------: |
+| no-cli        | 0.15 (0.05 to 0.29) |             |  0.17 (0.11 to 0.2) | 0.14 (0.13 to 0.16) | 0.07 (0.06 to 0.08) | 0.12 (0.11 to 0.14) |  0.1 (0.05 to 0.11) | 0.09 (0.06 to 0.16) | 0.21 (0.12 to 0.26) |  0.18 (0.15 to 0.2) | 0.18 (0.12 to 0.24) |  0.24 (0.1 to 0.29) |
+| cli           | 0.15 (0.07 to 0.25) |          +0 | 0.16 (0.12 to 0.21) |   0.15 (0.1 to 0.2) | 0.12 (0.09 to 0.15) | 0.12 (0.11 to 0.15) | 0.09 (0.07 to 0.12) |  0.14 (0.1 to 0.16) | 0.19 (0.14 to 0.21) | 0.18 (0.16 to 0.19) | 0.15 (0.13 to 0.19) | 0.19 (0.17 to 0.25) |
 
 ### seconds
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 33.35 (15.6 to 58.7) |  | 36.25 (29.6 to 44.2) | 36.4 (28.7 to 44.1) | 21.05 (18.4 to 27) | 26.55 (22.8 to 45) | 26.05 (15.6 to 35.5) | 26.15 (20.9 to 32.5) | 40.1 (32.4 to 52.3) | 43.9 (34.7 to 48.7) | 35.2 (27.1 to 45.8) | 45.15 (23.5 to 58.7) |
-| cli | 36.7 (22.7 to 234.8) | +3.35 | 37.05 (33.4 to 43.1) | 36.5 (24.9 to 67.9) | 33.9 (24.1 to 55.5) | 28.9 (26 to 37.9) | 26 (22.7 to 32.8) | 32.45 (26.3 to 100.2) | 42.3 (30.5 to 234.8) | 49.7 (40.7 to 60.2) | 37.4 (30.2 to 39.7) | 46.55 (38.1 to 70.4) |
+| configuration |                  all | vs previous |             bestiary |           camp-bars |                mute |            opening |         quest-notice |                rename |               spoils |                talk |              travel |            use-items |
+| ------------- | -------------------: | ----------: | -------------------: | ------------------: | ------------------: | -----------------: | -------------------: | --------------------: | -------------------: | ------------------: | ------------------: | -------------------: |
+| no-cli        | 33.35 (15.6 to 58.7) |             | 36.25 (29.6 to 44.2) | 36.4 (28.7 to 44.1) |  21.05 (18.4 to 27) | 26.55 (22.8 to 45) | 26.05 (15.6 to 35.5) |  26.15 (20.9 to 32.5) |  40.1 (32.4 to 52.3) | 43.9 (34.7 to 48.7) | 35.2 (27.1 to 45.8) | 45.15 (23.5 to 58.7) |
+| cli           | 36.7 (22.7 to 234.8) |       +3.35 | 37.05 (33.4 to 43.1) | 36.5 (24.9 to 67.9) | 33.9 (24.1 to 55.5) |  28.9 (26 to 37.9) |    26 (22.7 to 32.8) | 32.45 (26.3 to 100.2) | 42.3 (30.5 to 234.8) | 49.7 (40.7 to 60.2) | 37.4 (30.2 to 39.7) | 46.55 (38.1 to 70.4) |
 
 ### permission denials
 
 | configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 0 |  | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| cli | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ------------- | --: | ----------: | -------: | --------: | ---: | ------: | -----------: | -----: | -----: | ---: | -----: | --------: |
+| no-cli        |   0 |             |        0 |         0 |    0 |       0 |            0 |      0 |      0 |    0 |      0 |         0 |
+| cli           |   0 |           0 |        0 |         0 |    0 |       0 |            0 |      0 |      0 |    0 |      0 |         0 |
 
 ### over budget
 
-| configuration | all | vs previous | bestiary | camp-bars | mute | opening | quest-notice | rename | spoils | talk | travel | use-items |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| no-cli | 0% (0/100) |  | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) |
-| cli | 0% (0/100) | 0 | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) |
+| configuration |        all | vs previous |  bestiary | camp-bars |      mute |   opening | quest-notice |    rename |    spoils |      talk |    travel | use-items |
+| ------------- | ---------: | ----------: | --------: | --------: | --------: | --------: | -----------: | --------: | --------: | --------: | --------: | --------: |
+| no-cli        | 0% (0/100) |             | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) |    0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) |
+| cli           | 0% (0/100) |           0 | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) |    0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) | 0% (0/10) |
 
 ## Findings by rule (`blip validate`)
 
-| rule | no-cli | cli |
-| --- | ---: | ---: |
-| `A-HOOKS-1` | 6 | 0 |
-| `C-DIALOG-1` | 3 | 0 |
-| `C-MENUS-AND-FORMS-1` | 9 | 5 |
-| `C-PICKER-3` | 1 | 1 |
-| `F-COLOUR-1` | 60 | 13 |
-| `F-DISABLED-1` | 6 | 3 |
-| `F-LENGTH-1` | 4 | 1 |
-| `F-LENGTH-3` | 78 | 12 |
-| `F-TEXT-1` | 2 | 0 |
+| rule                  | no-cli | cli |
+| --------------------- | -----: | --: |
+| `A-HOOKS-1`           |      6 |   0 |
+| `C-DIALOG-1`          |      3 |   0 |
+| `C-MENUS-AND-FORMS-1` |      9 |   5 |
+| `C-PICKER-3`          |      1 |   1 |
+| `F-COLOUR-1`          |     60 |  13 |
+| `F-DISABLED-1`        |      6 |   3 |
+| `F-LENGTH-1`          |      4 |   1 |
+| `F-LENGTH-3`          |     78 |  12 |
+| `F-TEXT-1`            |      2 |   0 |
 
 ## Rubric (the judge)
 
 Judge `claude-opus-5-5`, prompt `d5c2bdfad060`, one question per statement. Cost of the answers recorded here: $28.24 (an estimate at API prices, not a charge). 200 of 200 runs judged.
 
-| statements | pass | fail | judge error | skipped |
-| --- | ---: | ---: | ---: | ---: |
-| stated, all | 664 | 36 | 0 | 0 |
-| unstated, all (on their own) | 366 | 34 | 0 | 0 |
-| bestiary: stated | 46 | 14 | 0 | 0 |
-| bestiary: unstated | 28 | 12 | 0 | 0 |
-| camp-bars: stated | 60 | 0 | 0 | 0 |
-| camp-bars: unstated | 40 | 0 | 0 | 0 |
-| mute: stated | 60 | 0 | 0 | 0 |
-| mute: unstated | 20 | 0 | 0 | 0 |
-| opening: stated | 80 | 0 | 0 | 0 |
-| opening: unstated | 40 | 0 | 0 | 0 |
-| quest-notice: stated | 72 | 8 | 0 | 0 |
-| quest-notice: unstated | 20 | 0 | 0 | 0 |
-| rename: stated | 55 | 5 | 0 | 0 |
-| rename: unstated | 53 | 7 | 0 | 0 |
-| spoils: stated | 80 | 0 | 0 | 0 |
-| spoils: unstated | 38 | 2 | 0 | 0 |
-| talk: stated | 59 | 1 | 0 | 0 |
-| talk: unstated | 53 | 7 | 0 | 0 |
-| travel: stated | 72 | 8 | 0 | 0 |
-| travel: unstated | 37 | 3 | 0 | 0 |
-| use-items: stated | 80 | 0 | 0 | 0 |
-| use-items: unstated | 37 | 3 | 0 | 0 |
+| statements                   | pass | fail | judge error | skipped |
+| ---------------------------- | ---: | ---: | ----------: | ------: |
+| stated, all                  |  664 |   36 |           0 |       0 |
+| unstated, all (on their own) |  366 |   34 |           0 |       0 |
+| bestiary: stated             |   46 |   14 |           0 |       0 |
+| bestiary: unstated           |   28 |   12 |           0 |       0 |
+| camp-bars: stated            |   60 |    0 |           0 |       0 |
+| camp-bars: unstated          |   40 |    0 |           0 |       0 |
+| mute: stated                 |   60 |    0 |           0 |       0 |
+| mute: unstated               |   20 |    0 |           0 |       0 |
+| opening: stated              |   80 |    0 |           0 |       0 |
+| opening: unstated            |   40 |    0 |           0 |       0 |
+| quest-notice: stated         |   72 |    8 |           0 |       0 |
+| quest-notice: unstated       |   20 |    0 |           0 |       0 |
+| rename: stated               |   55 |    5 |           0 |       0 |
+| rename: unstated             |   53 |    7 |           0 |       0 |
+| spoils: stated               |   80 |    0 |           0 |       0 |
+| spoils: unstated             |   38 |    2 |           0 |       0 |
+| talk: stated                 |   59 |    1 |           0 |       0 |
+| talk: unstated               |   53 |    7 |           0 |       0 |
+| travel: stated               |   72 |    8 |           0 |       0 |
+| travel: unstated             |   37 |    3 |           0 |       0 |
+| use-items: stated            |   80 |    0 |           0 |       0 |
+| use-items: unstated          |   37 |    3 |           0 |       0 |
 
 ### Failed statements
 
@@ -999,13 +999,13 @@ None.
 
 Overrides written independently in at least 3 runs across at least 2 tasks (Q11), taken from the lines the agent wrote: the restyling classes of a `className` (placing classes are left out) and the whole of an inline `style` object, keys sorted, a tuned or computed value as `*` (`gap:*`).
 
-| on | classes or style | runs | tasks | lines |
-| --- | ---: | ---: | ---: | ---: |
-| `span` (raw tag) | style: `color:*` | 15 | mute, spoils | 15 |
-| `button` (raw tag) | (none) | 13 | mute, rename | 19 |
-| `div` (raw tag) | style: `color:*` | 13 | mute, quest-notice, rename, spoils, talk, use-items | 13 |
-| `div` (raw tag) | style: `display:'flex'` `gap:*` | 8 | camp-bars, mute, rename | 8 |
-| `div` (raw tag) | style: `display:'flex'` `flexDirection:'column'` `gap:*` | 7 | quest-notice, rename, spoils, use-items | 8 |
-| `span` (raw tag) | style: `opacity:*` | 6 | camp-bars, mute, quest-notice, spoils, talk | 6 |
-| `input` (raw tag) | (none) | 5 | bestiary, rename | 5 |
-| `div` (raw tag) | style: `background:*` `color:*` `cursor:'pointer'` `padding:*` | 4 | bestiary, quest-notice, talk | 4 |
+| on                 |                                               classes or style | runs |                                               tasks | lines |
+| ------------------ | -------------------------------------------------------------: | ---: | --------------------------------------------------: | ----: |
+| `span` (raw tag)   |                                               style: `color:*` |   15 |                                        mute, spoils |    15 |
+| `button` (raw tag) |                                                         (none) |   13 |                                        mute, rename |    19 |
+| `div` (raw tag)    |                                               style: `color:*` |   13 | mute, quest-notice, rename, spoils, talk, use-items |    13 |
+| `div` (raw tag)    |                                style: `display:'flex'` `gap:*` |    8 |                             camp-bars, mute, rename |     8 |
+| `div` (raw tag)    |       style: `display:'flex'` `flexDirection:'column'` `gap:*` |    7 |             quest-notice, rename, spoils, use-items |     8 |
+| `span` (raw tag)   |                                             style: `opacity:*` |    6 |         camp-bars, mute, quest-notice, spoils, talk |     6 |
+| `input` (raw tag)  |                                                         (none) |    5 |                                    bestiary, rename |     5 |
+| `div` (raw tag)    | style: `background:*` `color:*` `cursor:'pointer'` `padding:*` |    4 |                        bestiary, quest-notice, talk |     4 |

@@ -42,10 +42,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show spoils",
-        "files": [
-          "src/screens/index.ts",
-          "src/screens/spoils.tsx"
-        ]
+        "files": ["src/screens/index.ts", "src/screens/spoils.tsx"]
       },
       "pass": true
     },

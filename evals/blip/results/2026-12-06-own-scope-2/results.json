@@ -7,12 +7,7 @@
   "cli": {
     "version": "0.0.0+935c4fc2039e"
   },
-  "layers": [
-    "transcript",
-    "tree",
-    "validate",
-    "rendered"
-  ],
+  "layers": ["transcript", "tree", "validate", "rendered"],
   "runs": [
     {
       "id": "cli/camp-bars-1",
@@ -20,11 +15,7 @@
       "task": "camp-bars",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Meter"
-        ]
-      ],
+      "kit": [["Meter"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -119,11 +110,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "alignItems:'center'",
-              "display:'inline-flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'center'", "display:'inline-flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 32
           },
@@ -132,10 +119,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 129
           }
@@ -263,11 +247,7 @@
       "task": "camp-bars",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Meter"
-        ]
-      ],
+      "kit": [["Meter"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -360,11 +340,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "flexDirection:'column'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 111
           },
@@ -520,11 +496,7 @@
       "task": "camp-bars",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Meter"
-        ]
-      ],
+      "kit": [["Meter"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -617,10 +589,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 117
           },
@@ -629,11 +598,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "alignItems:'center'",
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 126
           }
@@ -769,11 +734,7 @@
       "task": "camp-bars",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Meter"
-        ]
-      ],
+      "kit": [["Meter"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -868,11 +829,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "alignItems:'center'",
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 126
           }
@@ -1008,11 +965,7 @@
       "task": "camp-bars",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Meter"
-        ]
-      ],
+      "kit": [["Meter"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -1113,11 +1066,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontSize:*",
-              "fontWeight:'bold'"
-            ],
+            "style": ["color:*", "fontSize:*", "fontWeight:'bold'"],
             "file": "src/screens/camp.tsx",
             "line": 99
           },
@@ -1126,9 +1075,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*"
-            ],
+            "style": ["color:*"],
             "file": "src/screens/camp.tsx",
             "line": 103
           },
@@ -1137,11 +1084,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "alignItems:'center'",
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 129
           },
@@ -1150,11 +1093,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontStyle:'italic'",
-              "minHeight:*"
-            ],
+            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
             "file": "src/screens/camp.tsx",
             "line": 181
           }
@@ -1292,12 +1231,7 @@
       "task": "rename",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "TextField",
-          "TextInput"
-        ]
-      ],
+      "kit": [["TextField", "TextInput"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -1484,12 +1418,7 @@
       "task": "rename",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "TextField",
-          "TextInput"
-        ]
-      ],
+      "kit": [["TextField", "TextInput"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -1590,9 +1519,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*"
-            ],
+            "style": ["color:*"],
             "file": "src/screens/party.tsx",
             "line": 155
           }
@@ -1686,12 +1613,7 @@
       "task": "rename",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "TextField",
-          "TextInput"
-        ]
-      ],
+      "kit": [["TextField", "TextInput"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -1793,9 +1715,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*"
-            ],
+            "style": ["color:*"],
             "file": "src/screens/party.tsx",
             "line": 165
           }
@@ -1889,12 +1809,7 @@
       "task": "rename",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "TextField",
-          "TextInput"
-        ]
-      ],
+      "kit": [["TextField", "TextInput"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -2079,12 +1994,7 @@
       "task": "rename",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "TextField",
-          "TextInput"
-        ]
-      ],
+      "kit": [["TextField", "TextInput"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -2275,16 +2185,7 @@
       "task": "tactics",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Stepper",
-          "PickerSetting",
-          "Setting"
-        ]
-      ],
+      "kit": [["Picker"], ["Stepper", "PickerSetting", "Setting"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -2472,16 +2373,7 @@
       "task": "tactics",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Stepper",
-          "PickerSetting",
-          "Setting"
-        ]
-      ],
+      "kit": [["Picker"], ["Stepper", "PickerSetting", "Setting"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -2670,16 +2562,7 @@
       "task": "tactics",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Stepper",
-          "PickerSetting",
-          "Setting"
-        ]
-      ],
+      "kit": [["Picker"], ["Stepper", "PickerSetting", "Setting"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -2865,16 +2748,7 @@
       "task": "tactics",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Stepper",
-          "PickerSetting",
-          "Setting"
-        ]
-      ],
+      "kit": [["Picker"], ["Stepper", "PickerSetting", "Setting"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -3061,16 +2935,7 @@
       "task": "tactics",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Stepper",
-          "PickerSetting",
-          "Setting"
-        ]
-      ],
+      "kit": [["Picker"], ["Stepper", "PickerSetting", "Setting"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -3260,14 +3125,7 @@
       "task": "talk",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Typewriter"
-        ],
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Typewriter"], ["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -3369,12 +3227,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "bottom:*",
-              "left:*",
-              "position:'absolute'",
-              "right:*"
-            ],
+            "style": ["bottom:*", "left:*", "position:'absolute'", "right:*"],
             "file": "src/screens/camp.tsx",
             "line": 239
           }
@@ -3468,14 +3321,7 @@
       "task": "talk",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Typewriter"
-        ],
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Typewriter"], ["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -3659,14 +3505,7 @@
       "task": "talk",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Typewriter"
-        ],
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Typewriter"], ["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -3769,12 +3608,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "bottom:*",
-              "left:*",
-              "position:'absolute'",
-              "right:*"
-            ],
+            "style": ["bottom:*", "left:*", "position:'absolute'", "right:*"],
             "file": "src/screens/camp.tsx",
             "line": 194
           }
@@ -3870,14 +3704,7 @@
       "task": "talk",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Typewriter"
-        ],
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Typewriter"], ["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -3970,11 +3797,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "flexDirection:'column'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 199
           },
@@ -3983,10 +3806,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "fontStyle:'normal'",
-              "fontWeight:'bold'"
-            ],
+            "style": ["fontStyle:'normal'", "fontWeight:'bold'"],
             "file": "src/screens/camp.tsx",
             "line": 201
           },
@@ -4097,14 +3917,7 @@
       "task": "talk",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Typewriter"
-        ],
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Typewriter"], ["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -4206,11 +4019,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontStyle:'italic'",
-              "minHeight:*"
-            ],
+            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
             "file": "src/screens/camp.tsx",
             "line": 226
           }
@@ -4304,11 +4113,7 @@
       "task": "use-items",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -4527,11 +4332,7 @@
       "task": "use-items",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -4753,11 +4554,7 @@
       "task": "use-items",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -4980,11 +4777,7 @@
       "task": "use-items",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -5204,11 +4997,7 @@
       "task": "use-items",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -5428,11 +5217,7 @@
       "task": "camp-bars",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Meter"
-        ]
-      ],
+      "kit": [["Meter"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -5521,11 +5306,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "alignItems:'center'",
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 29
           },
@@ -5534,11 +5315,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "alignItems:'center'",
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 152
           }
@@ -5674,11 +5451,7 @@
       "task": "camp-bars",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Meter"
-        ]
-      ],
+      "kit": [["Meter"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -5769,11 +5542,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "alignItems:'center'",
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 126
           }
@@ -5929,11 +5698,7 @@
       "task": "camp-bars",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Meter"
-        ]
-      ],
+      "kit": [["Meter"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -6028,11 +5793,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontSize:*",
-              "fontWeight:'bold'"
-            ],
+            "style": ["color:*", "fontSize:*", "fontWeight:'bold'"],
             "file": "src/screens/camp.tsx",
             "line": 83
           },
@@ -6041,9 +5802,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*"
-            ],
+            "style": ["color:*"],
             "file": "src/screens/camp.tsx",
             "line": 87
           },
@@ -6052,11 +5811,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "flexDirection:'column'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 113
           },
@@ -6079,11 +5834,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontStyle:'italic'",
-              "minHeight:*"
-            ],
+            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
             "file": "src/screens/camp.tsx",
             "line": 178
           }
@@ -6213,11 +5964,7 @@
       "task": "camp-bars",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Meter"
-        ]
-      ],
+      "kit": [["Meter"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -6306,11 +6053,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "alignItems:'center'",
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 116
           }
@@ -6438,11 +6181,7 @@
       "task": "camp-bars",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Meter"
-        ]
-      ],
+      "kit": [["Meter"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -6532,11 +6271,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "alignItems:'center'",
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 116
           }
@@ -6672,12 +6407,7 @@
       "task": "rename",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "TextField",
-          "TextInput"
-        ]
-      ],
+      "kit": [["TextField", "TextInput"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -6866,12 +6596,7 @@
       "task": "rename",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "TextField",
-          "TextInput"
-        ]
-      ],
+      "kit": [["TextField", "TextInput"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -7060,12 +6785,7 @@
       "task": "rename",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "TextField",
-          "TextInput"
-        ]
-      ],
+      "kit": [["TextField", "TextInput"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -7251,12 +6971,7 @@
       "task": "rename",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "TextField",
-          "TextInput"
-        ]
-      ],
+      "kit": [["TextField", "TextInput"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -7446,12 +7161,7 @@
       "task": "rename",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "TextField",
-          "TextInput"
-        ]
-      ],
+      "kit": [["TextField", "TextInput"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -7549,9 +7259,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*"
-            ],
+            "style": ["color:*"],
             "file": "src/screens/party.tsx",
             "line": 110
           },
@@ -7560,11 +7268,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "flexDirection:'column'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
             "file": "src/screens/party.tsx",
             "line": 118
           },
@@ -7573,11 +7277,7 @@
             "kind": "raw",
             "element": "label",
             "classes": [],
-            "style": [
-              "alignItems:'center'",
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
             "file": "src/screens/party.tsx",
             "line": 125
           },
@@ -7610,9 +7310,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*"
-            ],
+            "style": ["color:*"],
             "file": "src/screens/party.tsx",
             "line": 150
           },
@@ -7621,9 +7319,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "opacity:*"
-            ],
+            "style": ["opacity:*"],
             "file": "src/screens/party.tsx",
             "line": 151
           },
@@ -7632,10 +7328,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "gap:*"],
             "file": "src/screens/party.tsx",
             "line": 154
           },
@@ -7662,9 +7355,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "opacity:*"
-            ],
+            "style": ["opacity:*"],
             "file": "src/screens/party.tsx",
             "line": 164
           },
@@ -7772,16 +7463,7 @@
       "task": "tactics",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Stepper",
-          "PickerSetting",
-          "Setting"
-        ]
-      ],
+      "kit": [["Picker"], ["Stepper", "PickerSetting", "Setting"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -7968,16 +7650,7 @@
       "task": "tactics",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Stepper",
-          "PickerSetting",
-          "Setting"
-        ]
-      ],
+      "kit": [["Picker"], ["Stepper", "PickerSetting", "Setting"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -8166,16 +7839,7 @@
       "task": "tactics",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Stepper",
-          "PickerSetting",
-          "Setting"
-        ]
-      ],
+      "kit": [["Picker"], ["Stepper", "PickerSetting", "Setting"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -8362,16 +8026,7 @@
       "task": "tactics",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Stepper",
-          "PickerSetting",
-          "Setting"
-        ]
-      ],
+      "kit": [["Picker"], ["Stepper", "PickerSetting", "Setting"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -8559,16 +8214,7 @@
       "task": "tactics",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Stepper",
-          "PickerSetting",
-          "Setting"
-        ]
-      ],
+      "kit": [["Picker"], ["Stepper", "PickerSetting", "Setting"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -8759,14 +8405,7 @@
       "task": "talk",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Typewriter"
-        ],
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Typewriter"], ["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -8874,11 +8513,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontSize:*",
-              "fontWeight:'bold'"
-            ],
+            "style": ["color:*", "fontSize:*", "fontWeight:'bold'"],
             "file": "src/screens/camp.tsx",
             "line": 185
           },
@@ -8887,9 +8522,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*"
-            ],
+            "style": ["color:*"],
             "file": "src/screens/camp.tsx",
             "line": 189
           },
@@ -8912,11 +8545,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontStyle:'italic'",
-              "minHeight:*"
-            ],
+            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
             "file": "src/screens/camp.tsx",
             "line": 253
           }
@@ -9015,14 +8644,7 @@
       "task": "talk",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Typewriter"
-        ],
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Typewriter"], ["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -9113,9 +8735,7 @@
             "kind": "blip",
             "element": "SpeechBubble",
             "classes": [],
-            "style": [
-              "cursor:'pointer'"
-            ],
+            "style": ["cursor:'pointer'"],
             "file": "src/screens/camp.tsx",
             "line": 42
           },
@@ -9124,11 +8744,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "flexDirection:'column'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 60
           },
@@ -9151,11 +8767,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "flexDirection:'column'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 109
           },
@@ -9164,10 +8776,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontWeight:'bold'"
-            ],
+            "style": ["color:*", "fontWeight:'bold'"],
             "file": "src/screens/camp.tsx",
             "line": 115
           }
@@ -9264,14 +8873,7 @@
       "task": "talk",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Typewriter"
-        ],
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Typewriter"], ["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -9364,9 +8966,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "cursor:'pointer'"
-            ],
+            "style": ["cursor:'pointer'"],
             "file": "src/screens/camp.tsx",
             "line": 37
           },
@@ -9375,10 +8975,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontWeight:'bold'"
-            ],
+            "style": ["color:*", "fontWeight:'bold'"],
             "file": "src/screens/camp.tsx",
             "line": 38
           },
@@ -9387,10 +8984,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontStyle:'italic'"
-            ],
+            "style": ["color:*", "fontStyle:'italic'"],
             "file": "src/screens/camp.tsx",
             "line": 41
           },
@@ -9399,9 +8993,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "opacity:*"
-            ],
+            "style": ["opacity:*"],
             "file": "src/screens/camp.tsx",
             "line": 44
           },
@@ -9410,10 +9002,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "flexDirection:'column'"
-            ],
+            "style": ["display:'flex'", "flexDirection:'column'"],
             "file": "src/screens/camp.tsx",
             "line": 83
           },
@@ -9436,9 +9025,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "minHeight:*"
-            ],
+            "style": ["minHeight:*"],
             "file": "src/screens/camp.tsx",
             "line": 229
           },
@@ -9447,11 +9034,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontStyle:'italic'",
-              "minHeight:*"
-            ],
+            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
             "file": "src/screens/camp.tsx",
             "line": 234
           }
@@ -9548,14 +9131,7 @@
       "task": "talk",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Typewriter"
-        ],
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Typewriter"], ["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -9737,14 +9313,7 @@
       "task": "talk",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Typewriter"
-        ],
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Typewriter"], ["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -9923,11 +9492,7 @@
       "task": "use-items",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -10015,11 +9580,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "flexDirection:'column'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
             "file": "src/screens/pack.tsx",
             "line": 145
           },
@@ -10028,9 +9589,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*"
-            ],
+            "style": ["color:*"],
             "file": "src/screens/pack.tsx",
             "line": 151
           },
@@ -10055,11 +9614,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontStyle:'italic'",
-              "minHeight:*"
-            ],
+            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
             "file": "src/screens/pack.tsx",
             "line": 183
           },
@@ -10068,10 +9623,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "minHeight:*"
-            ],
+            "style": ["color:*", "minHeight:*"],
             "file": "src/screens/pack.tsx",
             "line": 189
           }
@@ -10201,11 +9753,7 @@
       "task": "use-items",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -10293,11 +9841,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "flexDirection:'column'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
             "file": "src/screens/pack.tsx",
             "line": 151
           },
@@ -10306,9 +9850,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*"
-            ],
+            "style": ["color:*"],
             "file": "src/screens/pack.tsx",
             "line": 157
           },
@@ -10453,11 +9995,7 @@
       "task": "use-items",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -10675,11 +10213,7 @@
       "task": "use-items",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -10895,11 +10429,7 @@
       "task": "use-items",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -11122,11 +10652,7 @@
       "task": "camp-bars",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Meter"
-        ]
-      ],
+      "kit": [["Meter"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -11160,9 +10686,7 @@
         },
         "lookupBeforeFirstTsxWrite": null,
         "planLookupBeforeFirstTsxWrite": null,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 11,
         "tokens": {
@@ -11224,11 +10748,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "alignItems:'center'",
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 124
           }
@@ -11356,11 +10876,7 @@
       "task": "camp-bars",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Meter"
-        ]
-      ],
+      "kit": [["Meter"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -11395,9 +10911,7 @@
         },
         "lookupBeforeFirstTsxWrite": null,
         "planLookupBeforeFirstTsxWrite": null,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 9,
         "tokens": {
@@ -11459,10 +10973,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 124
           },
@@ -11471,10 +10982,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 125
           },
@@ -11483,10 +10991,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 133
           }
@@ -11622,11 +11127,7 @@
       "task": "camp-bars",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Meter"
-        ]
-      ],
+      "kit": [["Meter"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -11660,9 +11161,7 @@
         },
         "lookupBeforeFirstTsxWrite": null,
         "planLookupBeforeFirstTsxWrite": null,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 9,
         "tokens": {
@@ -11722,11 +11221,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "alignItems:'center'",
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 113
           }
@@ -11854,11 +11349,7 @@
       "task": "camp-bars",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Meter"
-        ]
-      ],
+      "kit": [["Meter"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -11893,9 +11384,7 @@
         },
         "lookupBeforeFirstTsxWrite": null,
         "planLookupBeforeFirstTsxWrite": null,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 8,
         "tokens": {
@@ -11956,10 +11445,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 117
           },
@@ -11968,10 +11454,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 118
           },
@@ -11980,10 +11463,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 124
           }
@@ -12119,11 +11599,7 @@
       "task": "camp-bars",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Meter"
-        ]
-      ],
+      "kit": [["Meter"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -12158,9 +11634,7 @@
         },
         "lookupBeforeFirstTsxWrite": null,
         "planLookupBeforeFirstTsxWrite": null,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 9,
         "tokens": {
@@ -12222,10 +11696,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 134
           },
@@ -12234,10 +11705,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 135
           },
@@ -12246,10 +11714,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 144
           }
@@ -12377,12 +11842,7 @@
       "task": "rename",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "TextField",
-          "TextInput"
-        ]
-      ],
+      "kit": [["TextField", "TextInput"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -12419,9 +11879,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 12,
         "tokens": {
@@ -12577,12 +12035,7 @@
       "task": "rename",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "TextField",
-          "TextInput"
-        ]
-      ],
+      "kit": [["TextField", "TextInput"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -12618,9 +12071,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 12,
         "tokens": {
@@ -12776,12 +12227,7 @@
       "task": "rename",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "TextField",
-          "TextInput"
-        ]
-      ],
+      "kit": [["TextField", "TextInput"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -12818,9 +12264,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 12,
         "tokens": {
@@ -12976,12 +12420,7 @@
       "task": "rename",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "TextField",
-          "TextInput"
-        ]
-      ],
+      "kit": [["TextField", "TextInput"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -13016,9 +12455,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 10,
         "tokens": {
@@ -13174,12 +12611,7 @@
       "task": "rename",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "TextField",
-          "TextInput"
-        ]
-      ],
+      "kit": [["TextField", "TextInput"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -13215,9 +12647,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 9,
         "tokens": {
@@ -13373,16 +12803,7 @@
       "task": "tactics",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Stepper",
-          "PickerSetting",
-          "Setting"
-        ]
-      ],
+      "kit": [["Picker"], ["Stepper", "PickerSetting", "Setting"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -13417,9 +12838,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 9,
         "tokens": {
@@ -13575,16 +12994,7 @@
       "task": "tactics",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Stepper",
-          "PickerSetting",
-          "Setting"
-        ]
-      ],
+      "kit": [["Picker"], ["Stepper", "PickerSetting", "Setting"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -13620,9 +13030,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 11,
         "tokens": {
@@ -13778,16 +13186,7 @@
       "task": "tactics",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Stepper",
-          "PickerSetting",
-          "Setting"
-        ]
-      ],
+      "kit": [["Picker"], ["Stepper", "PickerSetting", "Setting"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -13822,9 +13221,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 9,
         "tokens": {
@@ -13980,16 +13377,7 @@
       "task": "tactics",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Stepper",
-          "PickerSetting",
-          "Setting"
-        ]
-      ],
+      "kit": [["Picker"], ["Stepper", "PickerSetting", "Setting"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -14025,9 +13413,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 12,
         "tokens": {
@@ -14183,16 +13569,7 @@
       "task": "tactics",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Stepper",
-          "PickerSetting",
-          "Setting"
-        ]
-      ],
+      "kit": [["Picker"], ["Stepper", "PickerSetting", "Setting"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -14228,9 +13605,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 10,
         "tokens": {
@@ -14386,14 +13761,7 @@
       "task": "talk",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Typewriter"
-        ],
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Typewriter"], ["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -14428,9 +13796,7 @@
         },
         "lookupBeforeFirstTsxWrite": null,
         "planLookupBeforeFirstTsxWrite": null,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 1,
         "turns": 14,
         "tokens": {
@@ -14498,9 +13864,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "cursor:'pointer'"
-            ],
+            "style": ["cursor:'pointer'"],
             "file": "src/screens/camp.tsx",
             "line": 51
           },
@@ -14509,12 +13873,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "bottom:*",
-              "left:*",
-              "position:'absolute'",
-              "right:*"
-            ],
+            "style": ["bottom:*", "left:*", "position:'absolute'", "right:*"],
             "file": "src/screens/camp.tsx",
             "line": 244
           }
@@ -14610,14 +13969,7 @@
       "task": "talk",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Typewriter"
-        ],
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Typewriter"], ["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -14652,9 +14004,7 @@
         },
         "lookupBeforeFirstTsxWrite": null,
         "planLookupBeforeFirstTsxWrite": null,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 3,
         "turns": 12,
         "tokens": {
@@ -14804,14 +14154,7 @@
       "task": "talk",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Typewriter"
-        ],
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Typewriter"], ["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -14846,9 +14189,7 @@
         },
         "lookupBeforeFirstTsxWrite": null,
         "planLookupBeforeFirstTsxWrite": null,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 13,
         "tokens": {
@@ -15000,14 +14341,7 @@
       "task": "talk",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Typewriter"
-        ],
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Typewriter"], ["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -15042,9 +14376,7 @@
         },
         "lookupBeforeFirstTsxWrite": null,
         "planLookupBeforeFirstTsxWrite": null,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 12,
         "tokens": {
@@ -15194,14 +14526,7 @@
       "task": "talk",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Typewriter"
-        ],
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Typewriter"], ["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -15236,9 +14561,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 10,
         "tokens": {
@@ -15392,11 +14715,7 @@
       "task": "use-items",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -15432,9 +14751,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 2,
         "turns": 15,
         "tokens": {
@@ -15621,11 +14938,7 @@
       "task": "use-items",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -15660,9 +14973,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 13,
         "tokens": {
@@ -15847,11 +15158,7 @@
       "task": "use-items",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -15888,9 +15195,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 17,
         "tokens": {
@@ -16077,11 +15382,7 @@
       "task": "use-items",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -16117,9 +15418,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 0,
         "turns": 18,
         "tokens": {
@@ -16307,11 +15606,7 @@
       "task": "use-items",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "transcript": {
@@ -16346,9 +15641,7 @@
         },
         "lookupBeforeFirstTsxWrite": true,
         "planLookupBeforeFirstTsxWrite": true,
-        "skills": [
-          "blip-plan"
-        ],
+        "skills": ["blip-plan"],
         "tsErrors": 1,
         "turns": 14,
         "tokens": {
@@ -16530,18 +15823,8 @@
   ],
   "skipped": [],
   "aggregate": {
-    "configs": [
-      "no-cli",
-      "cli",
-      "plan"
-    ],
-    "tasks": [
-      "camp-bars",
-      "rename",
-      "tactics",
-      "talk",
-      "use-items"
-    ],
+    "configs": ["no-cli", "cli", "plan"],
+    "tasks": ["camp-bars", "rename", "tactics", "talk", "use-items"],
     "groups": {
       "no-cli": {
         "all": {
@@ -20973,9 +20256,7 @@
       "kind": "raw",
       "element": "div",
       "classes": [],
-      "style": [
-        "color:*"
-      ],
+      "style": ["color:*"],
       "runs": [
         "cli/camp-bars-5",
         "cli/rename-2",
@@ -20986,12 +20267,7 @@
         "no-cli/use-items-1",
         "no-cli/use-items-2"
       ],
-      "tasks": [
-        "camp-bars",
-        "rename",
-        "talk",
-        "use-items"
-      ],
+      "tasks": ["camp-bars", "rename", "talk", "use-items"],
       "lines": [
         "cli/camp-bars-5:src/screens/camp.tsx:103",
         "cli/rename-2:src/screens/party.tsx:155",
@@ -21009,11 +20285,7 @@
       "kind": "raw",
       "element": "div",
       "classes": [],
-      "style": [
-        "color:*",
-        "fontStyle:'italic'",
-        "minHeight:*"
-      ],
+      "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
       "runs": [
         "cli/camp-bars-5",
         "cli/talk-5",
@@ -21022,11 +20294,7 @@
         "no-cli/talk-3",
         "no-cli/use-items-1"
       ],
-      "tasks": [
-        "camp-bars",
-        "talk",
-        "use-items"
-      ],
+      "tasks": ["camp-bars", "talk", "use-items"],
       "lines": [
         "cli/camp-bars-5:src/screens/camp.tsx:181",
         "cli/talk-5:src/screens/camp.tsx:226",
@@ -21041,11 +20309,7 @@
       "kind": "raw",
       "element": "div",
       "classes": [],
-      "style": [
-        "display:'flex'",
-        "flexDirection:'column'",
-        "gap:*"
-      ],
+      "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
       "runs": [
         "cli/talk-4",
         "no-cli/rename-5",
@@ -21053,11 +20317,7 @@
         "no-cli/use-items-1",
         "no-cli/use-items-2"
       ],
-      "tasks": [
-        "rename",
-        "talk",
-        "use-items"
-      ],
+      "tasks": ["rename", "talk", "use-items"],
       "lines": [
         "cli/talk-4:src/screens/camp.tsx:199",
         "no-cli/rename-5:src/screens/party.tsx:118",
@@ -21072,20 +20332,9 @@
       "kind": "raw",
       "element": "div",
       "classes": [],
-      "style": [
-        "color:*",
-        "fontSize:*",
-        "fontWeight:'bold'"
-      ],
-      "runs": [
-        "cli/camp-bars-5",
-        "no-cli/camp-bars-3",
-        "no-cli/talk-1"
-      ],
-      "tasks": [
-        "camp-bars",
-        "talk"
-      ],
+      "style": ["color:*", "fontSize:*", "fontWeight:'bold'"],
+      "runs": ["cli/camp-bars-5", "no-cli/camp-bars-3", "no-cli/talk-1"],
+      "tasks": ["camp-bars", "talk"],
       "lines": [
         "cli/camp-bars-5:src/screens/camp.tsx:99",
         "no-cli/camp-bars-3:src/screens/camp.tsx:83",
