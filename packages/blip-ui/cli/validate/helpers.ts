@@ -30,12 +30,36 @@ export const inside = (_context: Context, el: Element, ...names: string[]) =>
 
 /**
  * The elements inside `container` that are its own: none of the same name
- * (a nested Window, Tabs) lies between, which then checks its own
+ * (a nested Window, Tabs) or of the names in `bounds` (a `PickerWindow` in a
+ * `Window`) lies between, which then checks its own
  */
-export const owned = (context: Context, container: Element) =>
+export const owned = (
+  context: Context,
+  container: Element,
+  ...bounds: string[]
+) =>
   context
     .descendants(container)
-    .filter(el => nearest(el, container.name) === container);
+    .filter(el => nearest(el, container.name, ...bounds) === container);
+
+/**
+ * Whether `a` and `b` never render together: they lie on the two branches of
+ * one `cond ? a : b`
+ */
+export const exclusive = (context: Context, a: Element, b: Element) => {
+  const within = (el: Element, node: Node) =>
+    el.node.start >= node.start && el.node.end <= node.end;
+  let found = false;
+  walk(context.program, node => {
+    if (found) return false;
+    if (node.type !== 'ConditionalExpression') return;
+    const yes = node.consequent as Node;
+    const no = node.alternate as Node;
+    found =
+      (within(a, yes) && within(b, no)) || (within(a, no) && within(b, yes));
+  });
+  return found;
+};
 
 /** The Blip controls: what takes the cursor, a click or a key */
 export const CONTROLS = new Set([

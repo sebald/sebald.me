@@ -10,38 +10,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { parseExports } from '../build/exports.ts';
-import type { Manifest } from '../build/manifest.ts';
-import { loadSidecars } from '../build/sidecars.ts';
 import { CHECKS } from './checks/index.ts';
 import { checkSource } from './findings.ts';
+import { MANIFEST, RULES } from './test-context.ts';
 
-const ROOT = join(import.meta.dirname, '..', '..');
 const FIXTURES = join(import.meta.dirname, 'fixtures');
-
-export const RULES = loadSidecars(join(ROOT, 'src')).flatMap(s => s.rules);
-
-const props = JSON.parse(
-  readFileSync(join(ROOT, 'cli', 'build', 'props.snapshot.json'), 'utf8'),
-) as Record<string, { htmlProps: string | null; props: [] }>;
-
-export const MANIFEST: Manifest = {
-  version: '0.0.0',
-  pages: [],
-  examples: [],
-  exports: Object.fromEntries(
-    parseExports(readFileSync(join(ROOT, 'src', 'index.ts'), 'utf8')).map(
-      entry => [
-        entry.name,
-        {
-          page: null,
-          kind: entry.kind,
-          ...props[entry.name],
-        },
-      ],
-    ),
-  ),
-};
 
 const expected = (source: string) =>
   [...source.matchAll(/\/\/ expect: ([A-Z]+-[A-Z0-9-]+-\d+) @ (\d+)/g)]
