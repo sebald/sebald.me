@@ -48,7 +48,7 @@ const unchecked = (agreement, rule) => {
   ].filter(Boolean);
   if (left.length) return `the judge's check is unfinished: ${left.join(', ')}`;
   return agreement.share < rule.agreement
-    ? `the judge agrees with the hand labels on ${Math.round(100 * agreement.share)}% of the statements, under ${100 * rule.agreement}%`
+    ? `the judge agrees with the hand labels on ${Math.floor(100 * agreement.share)}% of the statements, under ${100 * rule.agreement}%`
     : null;
 };
 

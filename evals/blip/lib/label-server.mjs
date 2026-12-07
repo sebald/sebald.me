@@ -25,10 +25,18 @@ const send = (res, status, body, type = 'application/json') => {
   );
 };
 
+const MAX_BODY = 4096;
+
 const readBody = req =>
   new Promise((done, fail) => {
     let body = '';
-    req.on('data', chunk => (body += chunk));
+    req.on('data', chunk => {
+      body += chunk;
+      if (body.length > MAX_BODY) {
+        req.destroy();
+        fail(new Error('body too large'));
+      }
+    });
     req.on('end', () => done(body));
     req.on('error', fail);
   });
@@ -52,11 +60,25 @@ export const serveLabels = ({
 
   const server = createServer(async (req, res) => {
     try {
+      // Only this page: another site open in the browser can't read the
+      // labels through a rebound name, nor write them with a simple request
+      const own = [`127.0.0.1:${port}`, `localhost:${port}`];
+      if (!own.includes(req.headers.host ?? ''))
+        return send(res, 403, { error: 'wrong host' });
+      if (
+        req.method === 'POST' &&
+        (!req.headers['content-type']?.startsWith('application/json') ||
+          (req.headers.origin &&
+            !own.some(host => req.headers.origin === `http://${host}`)))
+      )
+        return send(res, 403, { error: 'not from this page' });
       const url = new URL(req.url, 'http://localhost');
       const parts = url.pathname
         .split('/')
         .filter(Boolean)
         .map(decodeURIComponent);
+      if (parts.some(part => part === '.' || part === '..'))
+        return send(res, 404, { error: 'not found' });
       if (parts.length === 0)
         return send(res, 200, PAGE, 'text/html; charset=utf-8');
 

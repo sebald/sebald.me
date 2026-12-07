@@ -72,7 +72,10 @@ export const compareLabels = (labelFiles, judgeFiles) => {
   const unlabelled = [];
   const unjudged = [];
   for (const labels of labelFiles) {
-    const judge = judgeFiles.find(j => j.task === labels.task);
+    // Only answers about the labelled run: a re-pick leaves the old ones behind
+    const judge = judgeFiles.find(
+      j => j.task === labels.task && j.run === labels.run,
+    );
     for (const statement of labels.statements) {
       const key = `${labels.task}/${statement.id}`;
       if (typeof statement.pass !== 'boolean') {

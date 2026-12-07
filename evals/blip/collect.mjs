@@ -437,6 +437,18 @@ export const judgeLabel = async ({
   });
 };
 
+/** The hand labels' agreement; a label file that doesn't parse leaves the rule not read, not the collect failed */
+const agreementOf = label => {
+  try {
+    return readAgreement(join(HERE, 'labels', label));
+  } catch (error) {
+    console.error(
+      `Hand labels not read (${error instanceof Error ? error.message : error}): the Decision stays not read`,
+    );
+    return null;
+  }
+};
+
 const main = async () => {
   const { values } = parseArgs({
     options: {
@@ -497,7 +509,7 @@ const main = async () => {
       validator: values['skip-validate'] ? null : VALIDATOR,
       against: values.against ? resolve(values.against) : null,
       judged,
-      agreement: readAgreement(join(HERE, 'labels', values.label)),
+      agreement: agreementOf(values.label),
     });
     const dir = write(done, outRoot, date);
     console.log(

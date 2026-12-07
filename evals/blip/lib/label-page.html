@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Hand labels</title>
     <style>
       :root {
@@ -122,6 +123,18 @@
       .card .look a {
         color: var(--focus);
         margin-right: 0.6rem;
+      }
+      .card .shot {
+        display: block;
+        padding: 0;
+        border: 0;
+        background: none;
+        width: 100%;
+        cursor: zoom-in;
+      }
+      .card .shot:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
       }
       .card img {
         display: block;
@@ -283,6 +296,18 @@
       </section>
     </main>
     <dialog id="zoom"></dialog>
+    <p
+      id="status"
+      role="status"
+      aria-live="polite"
+      style="
+        position: fixed;
+        bottom: 1rem;
+        right: 1rem;
+        margin: 0;
+        color: var(--fail);
+      "
+    ></p>
     <script>
       const $ = id => document.getElementById(id);
       const esc = s =>
@@ -364,7 +389,7 @@
               ${st.note ? `<p class="note">${code(st.note)}</p>` : ''}
               ${
                 st.look?.screenshot
-                  ? `<img src="${shot(st.look.screenshot)}" alt="Screenshot ${esc(st.look.screenshot)}" data-zoom />`
+                  ? `<button class="shot" data-zoom aria-label="Enlarge screenshot ${esc(st.look.screenshot)}"><img src="${shot(st.look.screenshot)}" alt="Screenshot ${esc(st.look.screenshot)}" /></button>`
                   : `<p class="look">Look at: ${(st.look?.files ?? []).map(f => `<a href="#file-${esc(f)}" data-file="${esc(f)}">${esc(f)}</a>`).join('') || 'the diff'}</p>`
               }
               <div class="answer" role="group" aria-label="Answer">
@@ -406,8 +431,14 @@
         );
         if (!res.ok) return alertError(await res.text());
         st.pass = value;
+        $('status').textContent = '';
         await loadTasks();
         renderStatements();
+        $('statements')
+          .querySelector(
+            `.answer button[data-id="${CSS.escape(id)}"][data-pass="${pass}"]`,
+          )
+          ?.focus();
       };
       const alertError = text => {
         $('statements').insertAdjacentHTML(
