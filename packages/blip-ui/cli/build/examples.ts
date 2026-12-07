@@ -5,7 +5,8 @@
  * consumer code. A story that renders one is how a `<Canvas>` finds its
  * source.
  */
-import { posix } from 'node:path';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, posix } from 'node:path';
 
 export interface ExampleFile {
   /** `dialog/options`: the page and the file's name */
@@ -127,3 +128,32 @@ export const exampleOfStory = (
   }
   return null;
 };
+
+/**
+ * Every example under `src`, as `blip examples` serves it: its imports
+ * rewritten to `packageName`, sorted by id
+ */
+export const collectExamples = (
+  src: string,
+  exported: Set<string>,
+  packageName: string,
+): ExampleFile[] =>
+  readdirSync(src, { recursive: true, encoding: 'utf8' })
+    .map(file => file.split('\\').join('/'))
+    .flatMap(path => {
+      const at = exampleAt(path);
+      if (!at) return [];
+      const source = readFileSync(join(src, path), 'utf8');
+      return [
+        {
+          id: `${at.page}/${at.name}`,
+          page: at.page,
+          path,
+          file: `examples/${at.page}/${at.name}.tsx`,
+          title: humanize(at.name),
+          summary: summaryOfExample(source),
+          source: rewriteImports(source, path, exported, packageName),
+        },
+      ];
+    })
+    .sort((a, b) => a.id.localeCompare(b.id));

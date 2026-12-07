@@ -13,14 +13,7 @@ import {
 import { basename, dirname, join, posix } from 'node:path';
 
 import { mdxToMarkdown, summaryOf, titleOf } from './convert.ts';
-import {
-  type ExampleFile,
-  exampleAt,
-  exampleOfStory,
-  humanize,
-  rewriteImports,
-  summaryOfExample,
-} from './examples.ts';
+import { collectExamples, exampleOfStory } from './examples.ts';
 import { type Rule, sortRules } from '../rules.ts';
 import { compoundParts, parseExports } from './exports.ts';
 import { checkSidecars } from './sidecar.ts';
@@ -81,28 +74,7 @@ const indexSource = readFileSync(join(src, 'index.ts'), 'utf8');
 const exported = new Set(parseExports(indexSource).map(entry => entry.name));
 
 // Examples: `examples/*.tsx` next to a page, imports rewritten for a consumer
-const exampleFiles: ExampleFile[] = readdirSync(src, {
-  recursive: true,
-  encoding: 'utf8',
-})
-  .map(file => file.split('\\').join('/'))
-  .flatMap(path => {
-    const at = exampleAt(path);
-    if (!at) return [];
-    const source = readFileSync(join(src, path), 'utf8');
-    return [
-      {
-        id: `${at.page}/${at.name}`,
-        page: at.page,
-        path,
-        file: `examples/${at.page}/${at.name}.tsx`,
-        title: humanize(at.name),
-        summary: summaryOfExample(source),
-        source: rewriteImports(source, path, exported, PACKAGE_NAME),
-      },
-    ];
-  })
-  .sort((a, b) => a.id.localeCompare(b.id));
+const exampleFiles = collectExamples(src, exported, PACKAGE_NAME);
 
 const unknownPage = exampleFiles.find(example => !ids.includes(example.page));
 if (unknownPage) {

@@ -1,9 +1,9 @@
 import type { Check, Fault } from '../check.ts';
 import type { Element } from '../context.ts';
-import { at, blip, exclusive, owned } from '../helpers.ts';
+import { at, blip, exclusive, owned, WINDOWS } from '../helpers.ts';
 
-/** The windows: a `PickerWindow` stacked over a menu is a window of its own */
-const WINDOWS = ['Window', 'PickerWindow'];
+/** What makes a window a form */
+const FORM_PARTS = ['Form', 'TextField', 'Stepper'];
 
 /** C-WINDOW-1: a window that is a menu and a form at once, or two menus */
 export default {
@@ -18,12 +18,7 @@ export default {
       const pickers = own.filter(el => el.name === 'Picker');
       const form = own.find(
         el =>
-          ['Form', 'TextField', 'Stepper'].includes(el.name) &&
-          pickers.some(picker => together(picker, el)),
-      );
-      const shown = Math.max(
-        0,
-        ...pickers.map(p => pickers.filter(q => together(p, q)).length),
+          FORM_PARTS.includes(el.name) && pickers.some(p => together(p, el)),
       );
       if (form)
         return [
@@ -32,11 +27,14 @@ export default {
             `This ${win.name} holds a Picker and a ${form.name}: a window is a menu or a form, never both; open the form in a window of its own.`,
           ),
         ];
-      if (shown > 1)
+      const two = pickers.some((p, i) =>
+        pickers.slice(i + 1).some(q => together(p, q)),
+      );
+      if (two)
         return [
           at(
             win,
-            `This ${win.name} holds ${shown} Pickers: a menu window has one; split it, or make the others PickerGroups.`,
+            `This ${win.name} holds more than one Picker: a menu window has one; split it, or make the others PickerGroups.`,
           ),
         ];
       return [];

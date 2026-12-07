@@ -334,3 +334,9 @@
 {"ts":"2026-12-05T12:38:01.669Z","event":"finding","fingerprint":"bed279e107a6","rule":"F-LENGTH-3","file":"packages/pushback/src/ui/title.tsx","attempts":3}
 {"ts":"2026-12-05T12:38:01.669Z","event":"finding","fingerprint":"9ac539b0063b","rule":"F-TEXT-1","file":"packages/pushback/src/ui/title.tsx","attempts":3}
 {"ts":"2026-12-05T12:38:01.669Z","event":"validate","files":71,"findings":83,"errors":0,"changedSince":null,"ms":93}
+{"ts":"2026-12-07T05:42:05.593Z","event":"finding","fingerprint":"4b9cca7a33eb","rule":"C-WINDOW-1","file":"../../../../../../../private/tmp/claude-501/-Users-sebastian-Projects-sebald-me/89a02a5f-fc50-4821-952b-c628378c59f7/scratchpad/t.tsx","attempts":0}
+{"ts":"2026-12-07T05:42:05.593Z","event":"finding","fingerprint":"5b0efbf1e1d7","rule":"C-WINDOW-6","file":"../../../../../../../private/tmp/claude-501/-Users-sebastian-Projects-sebald-me/89a02a5f-fc50-4821-952b-c628378c59f7/scratchpad/t.tsx","attempts":0}
+{"ts":"2026-12-07T05:42:05.593Z","event":"finding","fingerprint":"b069989430a4","rule":"C-WINDOW-1","file":"../../../../../../../private/tmp/claude-501/-Users-sebastian-Projects-sebald-me/89a02a5f-fc50-4821-952b-c628378c59f7/scratchpad/t.tsx","attempts":0}
+{"ts":"2026-12-07T05:42:05.593Z","event":"finding","fingerprint":"72b455a01ae1","rule":"C-WINDOW-6","file":"../../../../../../../private/tmp/claude-501/-Users-sebastian-Projects-sebald-me/89a02a5f-fc50-4821-952b-c628378c59f7/scratchpad/t.tsx","attempts":0}
+{"ts":"2026-12-07T05:42:05.593Z","event":"finding","fingerprint":"f757bffd783e","rule":"C-WINDOW-1","file":"../../../../../../../private/tmp/claude-501/-Users-sebastian-Projects-sebald-me/89a02a5f-fc50-4821-952b-c628378c59f7/scratchpad/t.tsx","attempts":0}
+{"ts":"2026-12-07T05:42:05.593Z","event":"validate","files":1,"findings":5,"errors":0,"changedSince":null,"ms":18}

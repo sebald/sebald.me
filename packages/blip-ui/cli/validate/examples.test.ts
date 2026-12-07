@@ -10,16 +10,13 @@
  * shrinks.
  */
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { exampleAt, rewriteImports } from '../build/examples.ts';
-import { parseExports } from '../build/exports.ts';
+import { collectExamples } from '../build/examples.ts';
+import { PACKAGE } from './context.ts';
 import { checkSource, formatFinding } from './findings.ts';
-import { MANIFEST, RULES, ROOT } from './test-context.ts';
-
-const SRC = join(ROOT, 'src');
+import { EXPORTED, MANIFEST, RULES, ROOT } from './test-context.ts';
 
 const KNOWN: Record<string, string[]> = {
   'components/bitmap-text/examples/result.tsx': ['F-LENGTH-3'],
@@ -38,28 +35,20 @@ const KNOWN: Record<string, string[]> = {
   'components/stamp/examples/on-a-face.tsx': ['F-LENGTH-3', 'F-LENGTH-3'],
   'components/text/examples/screen-heading.tsx': ['F-LENGTH-3'],
 };
-const exported = new Set(
-  parseExports(readFileSync(join(SRC, 'index.ts'), 'utf8')).map(e => e.name),
-);
-const examples = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
-  .map(file => file.split('\\').join('/'))
-  .filter(path => exampleAt(path))
-  .sort();
+const examples = collectExamples(join(ROOT, 'src'), EXPORTED, PACKAGE);
+const paths = examples.map(example => example.path);
 
 describe('examples pass blip validate', () => {
   it('finds the examples, and every one KNOWN names', () => {
     assert.ok(examples.length > 0);
-    for (const path of Object.keys(KNOWN)) assert.ok(examples.includes(path));
+    assert.deepEqual(
+      Object.keys(KNOWN).filter(path => !paths.includes(path)),
+      [],
+    );
   });
 
-  for (const path of examples)
+  for (const { path, source } of examples)
     it(path, () => {
-      const source = rewriteImports(
-        readFileSync(join(SRC, path), 'utf8'),
-        path,
-        exported,
-        '@sebald/blip-ui',
-      );
       const result = checkSource(path, source, {
         rules: RULES,
         manifest: MANIFEST,
@@ -70,9 +59,7 @@ describe('examples pass blip validate', () => {
       assert.deepEqual(
         rules,
         known,
-        rules.length > known.length
-          ? result.findings.map(formatFinding).join('\n')
-          : `${path}: fewer findings than KNOWN lists; take them off it`,
+        `${path}: found ${JSON.stringify(rules)}, KNOWN lists ${JSON.stringify(known)}\n${result.findings.map(formatFinding).join('\n')}`,
       );
     });
 });
