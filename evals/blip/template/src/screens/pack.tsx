@@ -19,10 +19,13 @@ export const Pack = () => {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!entries.length) return;
-      if (e.key === 'ArrowDown') setAt(a => (Math.min(a, entries.length - 1) + 1) % entries.length);
+      if (e.key === 'ArrowDown')
+        setAt(a => (Math.min(a, entries.length - 1) + 1) % entries.length);
       else if (e.key === 'ArrowUp')
         setAt(
-          a => (Math.min(a, entries.length - 1) + entries.length - 1) % entries.length,
+          a =>
+            (Math.min(a, entries.length - 1) + entries.length - 1) %
+            entries.length,
         );
     };
     window.addEventListener('keydown', onKey);

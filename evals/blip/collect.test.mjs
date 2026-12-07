@@ -1280,6 +1280,40 @@ export const Pack = ({ open }) => (
     assert.equal(switched.rawTags.controls, 0);
   });
 
+  it('takes a tap on a dialogue line for the line, not for a control', () => {
+    // C-TYPEWRITER-2 asks for a press or a tap to skip; the kit has no part for the tap
+    const tapped = treeOf(
+      template,
+      `import { Line, Text, Typewriter, Window } from '@sebald/blip-ui';
+export const Pack = ({ next }) => (
+  <div>
+    <div onClick={() => {}}>row</div>
+    <div onClick={next}>
+      <Line><Typewriter typed={1}>Hi</Typewriter></Line>
+    </div>
+    <div onClick={next}><Window>{null}</Window></div>
+  </div>
+);
+`,
+    );
+    assert.equal(tapped.rawTags.controls, 0);
+    // Around anything else, or with a role or a tabIndex, it is still a control
+    const rows = treeOf(
+      template,
+      `import { Line, Text } from '@sebald/blip-ui';
+export const Pack = ({ next }) => (
+  <div>
+    <div onClick={() => {}}>row</div>
+    <div onClick={next}><Text>Ana</Text></div>
+    <div onClick={next}><Line>{null}</Line>Ana</div>
+    <div role="button" onClick={next}><Line>{null}</Line></div>
+  </div>
+);
+`,
+    );
+    assert.equal(rows.rawTags.controls, 3);
+  });
+
   describe('a run that leaves its own folder', () => {
     const home = '/Users/x';
     const label = `${home}/.cache/blip-eval/hard`;

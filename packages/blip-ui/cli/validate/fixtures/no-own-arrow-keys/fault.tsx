@@ -14,5 +14,12 @@ export const Menu = ({ back, next }: { back: () => void; next: () => void }) => 
   );
 };
 
+// The arrows are the Picker's in any component of the file
+export const Pad = ({ next }: { next: () => void }) => {
+  useKeys({ ArrowUp: next, Enter: next });
+  return null;
+};
+
 // expect: C-MENUS-AND-FORMS-1 @ 4
 // expect: C-MENUS-AND-FORMS-1 @ 9
+// expect: C-MENUS-AND-FORMS-1 @ 19
