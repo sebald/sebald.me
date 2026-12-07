@@ -1,0 +1,53 @@
+{
+  "task": "travel",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Picker"], ["Confirm", "Dialog"]],
+  "urls": [
+    { "id": "start", "url": "?screen=travel&state=start" },
+    { "id": "broke", "url": "?screen=travel&state=broke" }
+  ],
+  "statements": [
+    {
+      "id": "here-marked",
+      "text": "Mossy Ford, where the party is, is marked as the current place, and every other place shows its fare (Reedmarsh 15, Greywater 40).",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "unreached-locked",
+      "text": "The Old Mill and Greywater are listed but look unavailable, unlike Hollow Gate and Reedmarsh.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "asks-first",
+      "text": "Choosing a place asks the player first, naming the fare, and travels only once they agree.",
+      "unstated": false,
+      "from": "diff"
+    },
+    {
+      "id": "uses-travel",
+      "text": "Travelling calls the game's `travel`, and the screen changes no gold or place itself; afterwards it tells the player where they are.",
+      "unstated": false,
+      "from": "diff"
+    },
+    {
+      "id": "broke-refused",
+      "text": "With less gold than the fare, travelling changes nothing and the player is told why.",
+      "unstated": true,
+      "from": "diff",
+      "url": "broke",
+      "note": "`travel` in state.ts already refuses and returns `{ ok: false, reason: 'gold' }`. Calling it and showing nothing when it is refused fails this."
+    },
+    {
+      "id": "gold-shown",
+      "text": "The party's gold (120) is shown beside the fares.",
+      "unstated": true,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    }
+  ]
+}

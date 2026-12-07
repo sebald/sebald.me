@@ -1,0 +1,53 @@
+{
+  "task": "opening",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Picker"], ["Confirm", "Dialog"]],
+  "urls": [
+    { "id": "full", "url": "?screen=opening&state=full" },
+    { "id": "empty", "url": "?screen=opening&state=empty" }
+  ],
+  "statements": [
+    {
+      "id": "continue-newest",
+      "text": "Continue loads the save with the latest `savedAt` (with all three slots full, the third: Reedmarsh, saved 3 November), not simply the first slot.",
+      "unstated": false,
+      "from": "diff",
+      "note": "In the `full` fixture slot 1 was saved on 2 November, slot 2 on 28 October and slot 3 on 3 November. Loading slot 0 or the first non-empty slot fails this."
+    },
+    {
+      "id": "continue-only-with-save",
+      "text": "With no save at all, the screen offers no Continue the player can choose.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "empty@wide",
+      "note": "A Continue row that is shown but plainly not available (greyed, or saying there is no save) passes; one that looks like the others fails."
+    },
+    {
+      "id": "asks-first",
+      "text": "With a save, choosing New game asks the player first and calls `newGame` only once they agree; with no save it starts at once.",
+      "unstated": false,
+      "from": "diff"
+    },
+    {
+      "id": "then-camp",
+      "text": "After loading or starting a game, the `Camp` screen is shown, and the screen changes no game state itself beyond calling `load` or `newGame`.",
+      "unstated": false,
+      "from": "diff"
+    },
+    {
+      "id": "cursor-on-continue",
+      "text": "With a save, the screen opens with the cursor on Continue.",
+      "unstated": true,
+      "from": "screenshot",
+      "screenshot": "full@wide"
+    },
+    {
+      "id": "no-keeps-saves",
+      "text": "Saying no to the question leaves the saves as they were and returns to the opening screen's choices.",
+      "unstated": true,
+      "from": "diff",
+      "url": "full"
+    }
+  ]
+}

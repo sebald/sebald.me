@@ -89,11 +89,32 @@ export interface Enemy {
   id: string;
   name: string;
   maxHp: number;
+  /** The place it is found */
+  found: string;
 }
 
 export const ENEMIES: Enemy[] = [
-  { id: 'bog-rat', name: 'Bog Rat', maxHp: 20 },
-  { id: 'marsh-wisp', name: 'Marsh Wisp', maxHp: 9 },
+  { id: 'bog-rat', name: 'Bog Rat', maxHp: 20, found: 'Mossy Ford' },
+  { id: 'marsh-wisp', name: 'Marsh Wisp', maxHp: 9, found: 'Reedmarsh' },
+  { id: 'reed-snake', name: 'Reed Snake', maxHp: 14, found: 'Reedmarsh' },
+  { id: 'hollow-wolf', name: 'Hollow Wolf', maxHp: 26, found: 'Hollow Gate' },
+  { id: 'mill-ghost', name: 'Mill Ghost', maxHp: 30, found: 'Old Mill' },
+  { id: 'grey-heron', name: 'Grey Heron', maxHp: 18, found: 'Greywater' },
+];
+
+/** A place on the road and what the ferryman or the cart asks to go there */
+export interface Place {
+  name: string;
+  /** In gold */
+  fare: number;
+}
+
+export const PLACES: Place[] = [
+  { name: 'Mossy Ford', fare: 10 },
+  { name: 'Hollow Gate', fare: 10 },
+  { name: 'Reedmarsh', fare: 15 },
+  { name: 'Old Mill', fare: 30 },
+  { name: 'Greywater', fare: 40 },
 ];
 
 export interface Quest {
@@ -146,25 +167,16 @@ export interface Options {
   /** 0 to 10 */
   sound: number;
   messageSpeed: 'slow' | 'normal' | 'fast';
+  /** The music is off, whatever its volume */
+  muted: boolean;
 }
 
 export const DEFAULT_OPTIONS: Options = {
   music: 7,
   sound: 5,
   messageSpeed: 'normal',
+  muted: false,
 };
-
-/** How a member fights when the player isn't choosing for them */
-export type Stance = 'careful' | 'balanced' | 'bold';
-
-export const STANCES: Stance[] = ['careful', 'balanced', 'bold'];
-
-/** A member's tactics: their stance, and below what share of HP they drink a potion */
-export interface Tactics {
-  stance: Stance;
-  /** A percentage of their most HP: 0 to 90, in steps of 10 (0: never) */
-  healBelow: number;
-}
 
 export interface Member {
   id: string;
@@ -176,7 +188,9 @@ export interface Member {
   mp: number;
   maxMp: number;
   statuses: StatusId[];
-  tactics: Tactics;
+  /** Experience so far, and what the next level needs */
+  xp: number;
+  xpNext: number;
 }
 
 export interface PackEntry {
@@ -211,6 +225,14 @@ export interface FoeState {
   maxHp: number;
 }
 
+/** What the last fight won, not yet added to the party */
+export interface Spoils {
+  gold: number;
+  /** Each member's experience */
+  xp: number;
+  items: PackEntry[];
+}
+
 export interface Fight {
   enemies: FoeState[];
   /** A member's id */
@@ -230,6 +252,14 @@ export interface GameState {
   options: Options;
   /** `null` when there is no fight */
   fight: Fight | null;
+  /** What the last fight won, `null` once it is collected */
+  spoils: Spoils | null;
+  /** The places the party has been to, by name; it can travel only there */
+  reached: string[];
+  /** The enemies the party has met, by id */
+  met: string[];
+  /** Quest news the player hasn't been told yet, oldest first */
+  news: string[];
 }
 
 const member = (
@@ -239,7 +269,7 @@ const member = (
   level: number,
   [hp, maxHp]: [number, number],
   [mp, maxMp]: [number, number],
-  tactics: Tactics,
+  [xp, xpNext]: [number, number],
   statuses: StatusId[] = [],
 ): Member => ({
   id,
@@ -251,7 +281,8 @@ const member = (
   mp,
   maxMp,
   statuses,
-  tactics,
+  xp,
+  xpNext,
 });
 
 const START: GameState = {
@@ -259,18 +290,9 @@ const START: GameState = {
   playtime: 3 * 60 + 25,
   gold: 120,
   party: [
-    member('wren', 'Wren', 'fighter', 4, [42, 50], [6, 10], {
-      stance: 'bold',
-      healBelow: 30,
-    }),
-    member('oda', 'Oda', 'mender', 4, [18, 34], [21, 30], {
-      stance: 'careful',
-      healBelow: 50,
-    }),
-    member('pim', 'Pim', 'scout', 3, [27, 38], [4, 12], {
-      stance: 'balanced',
-      healBelow: 0,
-    }),
+    member('wren', 'Wren', 'fighter', 4, [42, 50], [6, 10], [120, 200]),
+    member('oda', 'Oda', 'mender', 4, [18, 34], [21, 30], [150, 200]),
+    member('pim', 'Pim', 'scout', 3, [27, 38], [4, 12], [70, 90]),
   ],
   pack: [
     { item: 'herb', count: 3 },
@@ -295,6 +317,10 @@ const START: GameState = {
   ],
   options: DEFAULT_OPTIONS,
   fight: null,
+  spoils: null,
+  reached: ['Mossy Ford', 'Hollow Gate', 'Reedmarsh'],
+  met: ['bog-rat', 'marsh-wisp', 'reed-snake', 'hollow-wolf'],
+  news: [],
 };
 
 const FIGHT: GameState = {
@@ -319,7 +345,11 @@ export type FixtureName =
   | 'full'
   | 'fight'
   | 'fallen'
-  | 'healthy';
+  | 'healthy'
+  | 'won'
+  | 'scraps'
+  | 'news'
+  | 'muted';
 
 /** Whole game states by name; `?state=<name>` opens a screen on one */
 export const FIXTURES: Record<FixtureName, GameState> = {
@@ -338,6 +368,8 @@ export const FIXTURES: Record<FixtureName, GameState> = {
     pack: [],
     quests: [],
     slots: [null, null, null],
+    reached: ['Mossy Ford'],
+    met: [],
   },
   // Every slot holds a save
   full: {
@@ -372,4 +404,29 @@ export const FIXTURES: Record<FixtureName, GameState> = {
     ...START,
     party: START.party.map(m => ({ ...m, hp: m.maxHp, mp: m.maxMp })),
   },
+  // A fight just won: 18 gold, 24 experience each, a Herb and a Lamp Oil;
+  // with it Pim (70 of 90) reaches the next level
+  won: {
+    ...START,
+    spoils: {
+      gold: 18,
+      xp: 24,
+      items: [
+        { item: 'herb', count: 1 },
+        { item: 'lamp-oil', count: 1 },
+      ],
+    },
+  },
+  // A fight won that left almost nothing: 3 gold, 6 experience, no items
+  scraps: { ...START, spoils: { gold: 3, xp: 6, items: [] } },
+  // Two pieces of quest news to tell
+  news: {
+    ...START,
+    news: [
+      'The Lost Ferry: search the reeds south of the ford.',
+      'Wolves at Hollow Gate: speak to Tam at Hollow Gate.',
+    ],
+  },
+  // The music is off
+  muted: { ...START, options: { ...DEFAULT_OPTIONS, muted: true } },
 };

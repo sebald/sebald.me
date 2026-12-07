@@ -38,12 +38,14 @@ import {
   isUsageLimit,
   outcome,
   parseLine,
+  interleave,
   parseList,
   runName,
   settingsJson,
   strippedPaths,
   summariseInit,
   summariseResult,
+  isLabelName,
 } from './run-lib.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -65,10 +67,11 @@ const GIT_ENV = {
   GIT_COMMITTER_EMAIL: 'blip-eval@example.invalid',
 };
 
-const USAGE = `Usage: node evals/blip/run.mjs --label <l> --config <c> [options]
+const USAGE = `Usage: node evals/blip/run.mjs --label <l> --config <c>[,<c>] [options]
 
   --label <l>        Names the label's folder under ${CACHE}
-  --config <c>       ${Object.keys(CONFIGS).join(' | ')}
+  --config <c>       ${Object.keys(CONFIGS).join(' | ')}; several, comma-separated,
+                     run interleaved (each task's runs side by side)
   --tasks a,b        Default: every folder in evals/blip/tasks
   --reps <n>         Repetitions per task (default 1)
   --model <m>        Default claude-sonnet-5-5
@@ -114,16 +117,17 @@ if (opts.help) {
   console.log(USAGE);
   process.exit(0);
 }
-if (!opts.label || !/^[\w.-]+$/.test(opts.label) || opts.label.startsWith('.'))
+if (!opts.label || !isLabelName(opts.label))
   fail(
     `--label is required (letters, digits, "_", "-", "."; no leading dot)\n\n${USAGE}`,
   );
-if (!opts.config || !Object.hasOwn(CONFIGS, opts.config))
+const configs = [...new Set(parseList(opts.config, []))];
+if (!configs.length || !configs.every(c => Object.hasOwn(CONFIGS, c)))
   fail(
-    `--config is required, one of ${Object.keys(CONFIGS).join(', ')}\n\n${USAGE}`,
+    `--config is required, one or more of ${Object.keys(CONFIGS).join(', ')}\n\n${USAGE}`,
   );
-if (!CONFIGS[opts.config].built)
-  fail(`Configuration "${opts.config}" is not built yet.`);
+for (const c of configs)
+  if (!CONFIGS[c].built) fail(`Configuration "${c}" is not built yet.`);
 for (const key of ['reps', 'budget', 'timeout', 'parallel']) {
   const n = Number(opts[key]);
   if (
@@ -151,9 +155,7 @@ const reps = Number(opts.reps);
 const budget = Number(opts.budget);
 const timeoutMs = Number(opts.timeout) * 60_000;
 const parallel = Number(opts.parallel);
-const config = opts.config;
 const labelDir = join(CACHE, opts.label);
-const configDir = join(labelDir, config);
 const baseDir = join(labelDir, '.base');
 const tmpDir = join(labelDir, '.tmp');
 const canaryDir = join(labelDir, '.canary');
@@ -187,23 +189,20 @@ const claudeVersion = (() => {
 })();
 
 // What is in the cache already
-const runs = tasks.flatMap(task =>
-  Array.from({ length: reps }, (_, i) => {
-    const rep = i + 1;
-    const dir = join(configDir, runName(task, rep));
-    const meta = readJson(join(dir, 'meta.json'));
-    const state = existsSync(dir)
-      ? isDone(meta, { retryFailed: opts['retry-failed'] })
-        ? 'skip'
-        : meta?.stoppedBy === 'usage-limit'
-          ? 'redo (usage limit)'
-          : meta
-            ? 'redo (failed)'
-            : 'redo (unfinished)'
-      : 'new';
-    return { task, rep, dir, state };
-  }),
-);
+const runs = interleave(tasks, reps, configs).map(({ task, rep, config }) => {
+  const dir = join(labelDir, config, runName(task, rep));
+  const meta = readJson(join(dir, 'meta.json'));
+  const state = existsSync(dir)
+    ? isDone(meta, { retryFailed: opts['retry-failed'] })
+      ? 'skip'
+      : meta?.stoppedBy === 'usage-limit'
+        ? 'redo (usage limit)'
+        : meta
+          ? 'redo (failed)'
+          : 'redo (unfinished)'
+    : 'new';
+  return { task, rep, config, dir, state };
+});
 const pending = runs.filter(r => r.state !== 'skip');
 const label = readJson(labelFile);
 
@@ -211,7 +210,7 @@ const args = () => claudeArgs({ model: opts.model, budget, plugins: [] });
 
 if (opts.dry) {
   console.log(
-    `label ${opts.label}, config ${config}, model ${opts.model}, budget $${budget}, limit ${opts.timeout} min, parallel ${parallel}`,
+    `label ${opts.label}, config ${configs.join(', ')}, model ${opts.model}, budget $${budget}, limit ${opts.timeout} min, parallel ${parallel}`,
   );
   console.log(`cache ${labelDir}`);
   console.log(`claude ${claudeVersion}`);
@@ -538,10 +537,12 @@ const canary = async record => {
     );
   const baseline = baselineOf(init);
   // Whatever the canary loaded must not come from ~/.claude
-  const tainted = checkInit(init, {
-    config,
-    user: userNames(),
-  }).filter(p =>
+  // (held to every configuration of the label)
+  const tainted = [
+    ...new Set(
+      configs.flatMap(config => checkInit(init, { config, user: userNames() })),
+    ),
+  ].filter(p =>
     /~\/\.claude|MCP|apiKeySource|plugin list|no plugin carries|neither built in/.test(
       p,
     ),
@@ -594,7 +595,7 @@ const prepare = r => {
   mkdirSync(dirname(r.dir), { recursive: true });
   copyTree(baseDir, r.dir);
   cpSync(join(baseDir, 'blip-ui.tgz'), join(r.dir, 'blip-ui.tgz'));
-  writeFileSync(join(r.dir, 'CLAUDE.md'), claudeMd(config));
+  writeFileSync(join(r.dir, 'CLAUDE.md'), claudeMd(r.config));
   mkdirSync(join(r.dir, '.claude'), { recursive: true });
   writeFileSync(
     join(r.dir, '.claude', 'settings.json'),
@@ -612,11 +613,11 @@ const prepare = r => {
   const installMs = Date.now() - started;
   // The install is offline and done: what the configuration must not reach
   // goes (`strippedPaths`: the packed package, and for `no-cli` the CLI and plugin)
-  for (const path of strippedPaths(config))
+  for (const path of strippedPaths(r.config))
     rmSync(join(r.dir, path), { recursive: true, force: true });
   // What a game gets from `blip init` (the plan skill, CLAUDE.md's lines,
   // blip.config.json, .gitignore), in the template's first commit
-  if (CONFIGS[config].init)
+  if (CONFIGS[r.config].init)
     run(join(r.dir, 'node_modules', '.bin', 'blip'), ['init'], {
       cwd: r.dir,
       // Off, so the event log holds only the run's own calls
@@ -647,7 +648,7 @@ const execute = async (r, record, state) => {
   const startedAt = new Date();
   const meta = {
     label: opts.label,
-    config,
+    config: r.config,
     task: r.task,
     rep: r.rep,
     model: opts.model,
@@ -692,7 +693,10 @@ const execute = async (r, record, state) => {
     return meta;
   };
   mkdirSync(tmpDir, { recursive: true });
-  const transcript = join(tmpDir, `${config}-${runName(r.task, r.rep)}.jsonl`);
+  const transcript = join(
+    tmpDir,
+    `${r.config}-${runName(r.task, r.rep)}.jsonl`,
+  );
 
   try {
     Object.assign(
@@ -722,7 +726,7 @@ const execute = async (r, record, state) => {
         init = summariseInit(e);
         meta.init = init;
         meta.initProblems = checkInit(init, {
-          config,
+          config: r.config,
           user: state.user,
         });
         if (meta.initProblems.length) return 'kill';
@@ -765,7 +769,7 @@ try {
 }
 if (!pending.length) {
   console.log(
-    'Every run of this label and configuration is already done. Nothing to do.',
+    'Every run of this label and its configurations is already done. Nothing to do.',
   );
   process.exit(0);
 }
@@ -779,12 +783,12 @@ const worker = async () => {
   while (!stopped && next < pending.length) {
     const r = pending[next++];
     console.log(
-      `start  ${config}/${runName(r.task, r.rep)}${r.state === 'new' ? '' : `  (${r.state})`}`,
+      `start  ${r.config}/${runName(r.task, r.rep)}${r.state === 'new' ? '' : `  (${r.state})`}`,
     );
     const meta = await execute(r, record, state);
     outcomes.push({ r, meta });
     console.log(
-      `${meta.status.padEnd(6)} ${config}/${runName(r.task, r.rep)}  ${(meta.durationMs / 1000).toFixed(0)} s` +
+      `${meta.status.padEnd(6)} ${r.config}/${runName(r.task, r.rep)}  ${(meta.durationMs / 1000).toFixed(0)} s` +
         (meta.result?.costUsd != null
           ? `, est. $${meta.result.costUsd.toFixed(2)}`
           : '') +
@@ -803,6 +807,6 @@ await Promise.all(Array.from({ length: parallel }, worker));
 
 const count = s => outcomes.filter(o => o.meta.status === s).length;
 console.log(
-  `\n${outcomes.length} run(s): ${count('done')} done, ${count('timeout')} timeout, ${count('failed')} failed, ${count('stopped')} stopped. Runs are in ${configDir}`,
+  `\n${outcomes.length} run(s): ${count('done')} done, ${count('timeout')} timeout, ${count('failed')} failed, ${count('stopped')} stopped. Runs are in ${labelDir}`,
 );
 process.exit(stopped ? 3 : count('failed') ? 1 : 0);

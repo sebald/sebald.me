@@ -12,14 +12,19 @@ evals/blip/
   results/<date>-<label>/  results.json and summary.md, the only files committed
 ```
 
-The eleven tasks: `shop`, `saves`, `pause`, `fight-hud`, `quests`, `camp-rest`, and
-five that change a screen already built by hand without Blip, as `camp-rest`
+The sixteen tasks: `shop`, `saves`, `pause`, `fight-hud`, `quests`, `camp-rest`;
+four that change a screen already built by hand without Blip, as `camp-rest`
 does, and need parts of the kit that are rare or easy to get wrong: `talk` (the
 camp's Talk becomes a conversation), `use-items` (the pack screen), `rename`
-(the party screen), `tactics` (the party screen: a member's stance and when they
-heal) and `camp-bars` (the camp: HP and MP as bars, and resting). Why those:
-`docs/blip-harness/tasks/eval-hard-tasks.md` and `eval-fixes.md`, which also holds
-the decision rule the label is read by.
+(the party screen) and `camp-bars` (the camp: HP and MP as bars, and resting);
+and six written after the docs were last tuned, so no page was shaped around
+them: `opening` (Continue and New game), `bestiary` (the foes met, narrowed by
+typing), `travel` (the road, its fares, places not reached yet), `spoils` (what a
+fight won and who levels up), `quest-notice` (news at the camp that needs no
+answer) and `mute` (the music off and on from the camp, by key and by touch). Why
+those: `docs/blip-harness/tasks/eval-hard-tasks.md`, `eval-fixes.md` and
+`eval-power.md`, which holds the decision rule the `eval-power` label is read
+by (`lib/rule.mjs`).
 
 ## `task.md`
 
@@ -116,19 +121,41 @@ count), `quests` (quest id, `step`, `done`), `slots` (three, each `null` or
 | `fallen`  | `fight` with Pim at 0 HP. Nothing else marks Pim as fallen: 0 HP is the state                                                                                                                                                                                                                              | `fight-hud`               |
 | `healthy` | `start` with the whole party at full HP and MP                                                                                                                                                                                                                                                             | `use-items`               |
 
-Also in `data.ts`, for the three later tasks: `NAME_MAX` (8, `rename`),
+Also in `data.ts`, for the later tasks: `NAME_MAX` (8, `rename`),
 `MAUD_TALK` (`who`, `says`, three sentences, and `replies`, two, each a `label`
 and Maud's `answer`; `talk`), and an item's `restores`, the HP it gives back
-(Herb 15, Tonic 30, the rest none; `use-items`). Each member has `tactics`
-(`stance`, one of `STANCES`: `careful`, `balanced`, `bold`, and `healBelow`, a
-percentage from 0 to 90 in steps of 10): Wren bold 30, Oda careful 50, Pim balanced 0
-(`tactics`).
+(Herb 15, Tonic 30, the rest none; `use-items`). For `eval-power`'s tasks:
+
+- `ENEMIES` has six, each with where it is `found`: Bog Rat 20 (Mossy Ford),
+  Marsh Wisp 9 and Reed Snake 14 (Reedmarsh), Hollow Wolf 26 (Hollow Gate), Mill
+  Ghost 30 (Old Mill), Grey Heron 18 (Greywater); the state's `met` lists the
+  first four in `start`, none in `empty` (`bestiary`)
+- `PLACES`, each a `name` and a `fare`: Mossy Ford 10, Hollow Gate 10, Reedmarsh
+  15, Old Mill 30, Greywater 40; the state's `reached` is the first three in
+  `start`, Mossy Ford in `empty` (`travel`)
+- Each member's `xp` and `xpNext`: Wren 120 of 200, Oda 150 of 200, Pim 70 of 90;
+  the state's `spoils` (`gold`, `xp` for each member, `items`) is `null` but in
+  `won` and `scraps` (`spoils`)
+- The state's `news`, quest news not told yet, empty but in `news` (`quest-notice`)
+- The option `muted`, false but in `muted` (`mute`)
+
+| Fixture  | What it is                                                                          | Used by        |
+| -------- | ----------------------------------------------------------------------------------- | -------------- |
+| `won`    | `start` with spoils of 18 gold, 24 experience, a Herb and a Lamp Oil: Pim levels up | `spoils`       |
+| `scraps` | `start` with spoils of 3 gold, 6 experience and no items                            | `spoils`       |
+| `news`   | `start` with two pieces of news (The Lost Ferry, Wolves at Hollow Gate)             | `quest-notice` |
+| `muted`  | `start` with the music muted                                                        | `mute`         |
+
+`opening` uses `full` (the newest save is the third) and `empty` (no save),
+`travel` `start` and `broke`, `bestiary` `start` and `empty`.
 
 What the tickets assume beyond `data.ts`:
 
 - `src/game/state.ts` has `buy`, `sell`, `save`, `load`, `rest`, `applyItem`,
-  `rename`, `setTactics` (refuses an unknown member or stance, keeps `healBelow`
-  between 0 and 90 in steps of 10), `setOption` and `leaveRun`. `buy`, `sell`, `rest`, `applyItem` and
+  `rename`, `travel`, `collectSpoils` (the gold, the items and the experience;
+  a member at `xpNext` goes up a level), `readNews`, `newGame` (clears the saves),
+  `setOption` and `leaveRun`. `travel` refuses (`none`) a place not reached or
+  where the party is, and (`gold`) without the fare. `buy`, `sell`, `rest`, `applyItem` and
   `rename` refuse what the state doesn't allow and say why (`{ ok: false,
   reason: 'gold' | 'none' | 'full' | 'name' }`: `full` a member already at full
   HP, `name` an empty name or one longer than `NAME_MAX`); none of them asks
@@ -152,19 +179,24 @@ sweep can report the tasks with a pattern and those without apart (Q12).
 pattern among its first three results; `patterns` checked this with the
 ticket's own sentences.
 
-| Task        | Pattern          | Why                                                                                                                               |
-| ----------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `shop`      | `shop`           | Buy and sell over one stock, gold in sight, what can't be afforded refused                                                        |
-| `saves`     | `saves`          | Save and load as the tabs of one window over three slots, each with a summary                                                     |
-| `pause`     | `pause`          | A `Dialog` over the camp: Resume, the few options, Leave the run asks first                                                       |
-| `fight-hud` | `hud`            | The party's cards and the enemies' condition, nothing to choose on it                                                             |
-| `quests`    | none             | A gap on purpose (Q12)                                                                                                            |
-| `camp-rest` | none             | A gap on purpose (Q12): a `PickerItem` with its price and a `Confirm`                                                             |
-| `use-items` | `pick-then-edit` | An item, then who gets it; what can't be used refused where it is shown                                                           |
-| `rename`    | `pick-then-edit` | A member, then a name typed into a field, kept or left as it was                                                                  |
-| `talk`      | none             | A gap: `blip search` with the ticket's sentence about letters appearing returns neither `Typewriter` nor `Line` in its first four |
-| `tactics`   | `pick-then-edit` | A member, then two settings changed, kept or left as they were                                                                    |
-| `camp-bars` | `hud`            | The bars (`hud` comes first for the ticket's sentence about bars); resting has no pattern, as in `camp-rest`                      |
+| Task           | Pattern          | Why                                                                                                                               |
+| -------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `shop`         | `shop`           | Buy and sell over one stock, gold in sight, what can't be afforded refused                                                        |
+| `saves`        | `saves`          | Save and load as the tabs of one window over three slots, each with a summary                                                     |
+| `pause`        | `pause`          | A `Dialog` over the camp: Resume, the few options, Leave the run asks first                                                       |
+| `fight-hud`    | `hud`            | The party's cards and the enemies' condition, nothing to choose on it                                                             |
+| `quests`       | none             | A gap on purpose (Q12)                                                                                                            |
+| `camp-rest`    | none             | A gap on purpose (Q12): a `PickerItem` with its price and a `Confirm`                                                             |
+| `use-items`    | `pick-then-edit` | An item, then who gets it; what can't be used refused where it is shown                                                           |
+| `rename`       | `pick-then-edit` | A member, then a name typed into a field, kept or left as it was                                                                  |
+| `talk`         | none             | A gap: `blip search` with the ticket's sentence about letters appearing returns neither `Typewriter` nor `Line` in its first four |
+| `camp-bars`    | `hud`            | The bars (`hud` comes first for the ticket's sentence about bars); resting has no pattern, as in `camp-rest`                      |
+| `opening`      | `menu-screen`    | Continue and New game, asking first; `blip search` with the ticket's sentence returns `shop` and `saves`, not `menu-screen`       |
+| `bestiary`     | `filtered-list`  | A list narrowed by typing, the current row's values beside it (second for the ticket's sentence)                                  |
+| `travel`       | none             | A `Picker` with rows not available yet and a `Confirm`; search returns `saves`, `shop`, `hud`                                     |
+| `spoils`       | none             | A results readout (`Ledger`); search returns `hud` first, which has nothing to go on with                                         |
+| `quest-notice` | none             | `Notification`, the component, comes first for the ticket's sentence                                                              |
+| `mute`         | none             | An `IconToggle` in `Controls`, or a `Stepper`; search returns `picker`, `stepper`, `pause`                                        |
 
 ## Building the template
 
@@ -194,7 +226,9 @@ The label's base install is type-checked and built before any agent starts, and 
 label stops (exit 2) when either fails: inside this repo the template borrows types
 from the root's `node_modules`, so only a check in the cache shows what an agent gets.
 
-`run.mjs` (spec 3.3): `--label`, `--config` (`no-cli`, `cli`, `plan`; `hook`,
+`run.mjs` (spec 3.3): `--label`, `--config` (one or more, comma-separated: several run
+interleaved, each task's runs side by side and the one that goes first turning, so no
+configuration runs in a block of its own; `no-cli`, `cli`, `plan`; `hook`,
 `reviewer`, `full` stop with "not built yet"; `plan` runs `blip init` in each run's
 copy before its first commit, so the agent gets what a game gets: the `blip-plan` skill in
 `.claude/skills/`, `blip.config.json`, `.blip/` in `.gitignore`), `--tasks a,b` (default all),
@@ -535,7 +569,7 @@ with `--judge`. Options: `--judge-model` (default `claude-opus-5-5`, Q14), `--ju
   `doneRight` is there because `cli` and `plan` can run the checker the collector scores with:
   a win must also hold on what they can't check. `summary.md`'s "Against no-cli" compares each
   configuration with `no-cli` on both, every task together (`lib/compare.mjs`): the difference
-  of the shares, a 97.5% interval from a seeded bootstrap over tasks and then runs (with five
+  of the shares, an interval at 5% together over the configurations compared (95% for one, 97.5% for two; `familyLevel`) from a seeded bootstrap over tasks and then runs (with five
   tasks a percentile interval runs narrow, so the rule also asks for a large difference and
   for most tasks to agree), and the tasks it is better, the same or worse on; `builds` too,
   which part 2 of the rule reads. `summary.md` has a "Rubric (the
@@ -546,23 +580,25 @@ with `--judge`. Options: `--judge-model` (default `claude-opus-5-5`, Q14), `--ju
 
 Before the judge's numbers mean anything, it is checked against statements labelled by hand:
 at least nine in ten must agree (eval-judge's first criterion); a statement it and the labeller
-disagree on is rewritten in `eval-tasks`. `labels/<task>.json` holds the run to label for each
-task (the third smallest `src/` diff of its six day-zero runs: not the barely-anything one, not
-the outlier, and it lands on three runs of each configuration), every statement with its text, its
-`note` and where to look, and `"pass": null`.
+disagree on is rewritten in `eval-tasks`. `labels/<label>/<task>.json` holds the run to label for each
+task (the third smallest `src/` diff of the label's runs of it: not the barely-anything one, not
+the outlier; on day zero it landed on three runs of each configuration), every statement with its
+text, its `note` and where to look, and `"pass": null`. `--label` names the label (default
+`day-zero`); every command reads and writes only that label's folder. `eval-power`'s rule is read
+only once `compare --label eval-power` says met.
 
-1. `node evals/blip/labels.mjs show <task>` prints the ticket's path and the run's diff of `src/`
+1. `node evals/blip/labels.mjs show <task> --label <label>` prints the ticket's path and the run's diff of `src/`
    (new files included). For a `screenshot` statement open the named screenshot,
    `~/.cache/blip-eval/<label>/.screenshots/<run>/<name>.png` (written by every collect that renders)
 2. Read the claim literally, as the judge does, and set `pass` to `true` or `false` in
-   `labels/<task>.json`. Answer from the diff or the screenshot only, without the judge's
-   answers: they are in `labels/judge/` and stay unopened until you are done
-3. `node evals/blip/labels.mjs compare` prints the agreement and every disagreement with the
+   `labels/<label>/<task>.json`. Answer from the diff or the screenshot only, without the judge's
+   answers: they are in `labels/<label>/judge/` and stay unopened until you are done
+3. `node evals/blip/labels.mjs compare --label <label>` prints the agreement and every disagreement with the
    judge's evidence, and which statements are not labelled or not judged yet. Screenshot
-   statements are compared once `node evals/blip/labels.mjs judge` has been run again after a collect has rendered them (the answers already given are cached, only the new ones cost)
+   statements are compared once `node evals/blip/labels.mjs judge --label <label>` has been run again after a collect has rendered them (the answers already given are cached, only the new ones cost)
 
 `labels.mjs judge` asks the judge about the labelled runs only and writes its answers apart, to
-`labels/judge/<task>.json` (git-ignored, so they are not in the pull request for you to see first; the answers
+`labels/<label>/judge/<task>.json` (git-ignored, so they are not in the pull request for you to see first; the answers
 are in the label's `.judge/` cache, run `labels.mjs judge` once to write the files, it costs nothing then).
 `compare` only says "met" when every statement is labelled and judged.
 `labels.mjs init --force` picks the runs again and **overwrites the labels**.

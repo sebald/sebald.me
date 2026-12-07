@@ -7,12 +7,11 @@ import {
   FIXTURES,
   ITEMS,
   NAME_MAX,
+  PLACES,
   REST_COST,
-  STANCES,
   type FixtureName,
   type GameState,
   type Options,
-  type Tactics,
 } from './data';
 
 export type Refusal = {
@@ -51,11 +50,16 @@ export const openFixture = (name: FixtureName) => set(copy(FIXTURES[name]));
 const count = (id: string) =>
   game.pack.find(entry => entry.item === id)?.count ?? 0;
 
-const withPack = (id: string, change: number): GameState['pack'] => {
-  const next = count(id) + change;
-  const held = game.pack.some(entry => entry.item === id);
+/** The pack (the game's, or the one given) with `change` more of an item */
+const withPack = (
+  id: string,
+  change: number,
+  from: GameState['pack'] = game.pack,
+): GameState['pack'] => {
+  const held = from.find(entry => entry.item === id);
+  const next = (held?.count ?? 0) + change;
   // Entries keep their place in the pack
-  const pack = game.pack.map(entry =>
+  const pack = from.map(entry =>
     entry.item === id ? { ...entry, count: next } : entry,
   );
   if (held) return pack.filter(entry => entry.count > 0);
@@ -173,31 +177,56 @@ export const rename = (memberId: string, name: string): Result => {
 };
 
 /**
- * Set a party member's tactics. `healBelow` is kept between 0 and 90 and
- * rounded to a step of 10. Refused (`none`) for an unknown member or stance,
- * or a share that isn't a number
+ * Travel to a place the party has been to, for its fare. Refused (`none`) for
+ * a place unknown, not reached yet or where the party already is, and
+ * (`gold`) without the fare
  */
-export const setTactics = (memberId: string, tactics: Tactics): Result => {
-  if (
-    !game.party.some(member => member.id === memberId) ||
-    !STANCES.includes(tactics.stance) ||
-    !Number.isFinite(tactics.healBelow)
-  )
+export const travel = (place: string): Result => {
+  const found = PLACES.find(p => p.name === place);
+  if (!found || !game.reached.includes(place) || game.place === place)
     return { ok: false, reason: 'none' };
-  const healBelow = Math.min(
-    90,
-    Math.max(0, Math.round(tactics.healBelow / 10) * 10),
-  );
+  if (game.gold < found.fare) return { ok: false, reason: 'gold' };
+  set({ ...game, place, gold: game.gold - found.fare });
+  return { ok: true };
+};
+
+/**
+ * Add the last fight's spoils to the party: the gold, the items into the
+ * pack, the experience to every member. A member whose experience reaches
+ * `xpNext` goes up a level (what is over carries on, the next level needs
+ * half as much again). Refused (`none`) when there is nothing to collect
+ */
+export const collectSpoils = (): Result => {
+  const spoils = game.spoils;
+  if (!spoils) return { ok: false, reason: 'none' };
   set({
     ...game,
-    party: game.party.map(member =>
-      member.id === memberId
-        ? { ...member, tactics: { stance: tactics.stance, healBelow } }
-        : member,
+    gold: game.gold + spoils.gold,
+    pack: spoils.items.reduce(
+      (pack, { item, count }) => withPack(item, count, pack),
+      game.pack,
     ),
+    spoils: null,
+    party: game.party.map(member => {
+      const xp = member.xp + spoils.xp;
+      return xp >= member.xpNext
+        ? {
+            ...member,
+            level: member.level + 1,
+            xp: xp - member.xpNext,
+            xpNext: Math.round(member.xpNext * 1.5),
+          }
+        : { ...member, xp };
+    }),
   });
   return { ok: true };
 };
+
+/** The news has been told: it is cleared */
+export const readNews = () => set({ ...game, news: [] });
+
+/** Start over: a new game, with every save slot cleared */
+export const newGame = () => set(copy(FIXTURES.empty));
 
 /** Change one option; the volumes stay between 0 and 10 */
 export const setOption = <K extends keyof Options>(
@@ -210,4 +239,4 @@ export const setOption = <K extends keyof Options>(
 };
 
 /** End the run: back to a new game */
-export const leaveRun = () => set(copy(FIXTURES.empty));
+export const leaveRun = newGame;

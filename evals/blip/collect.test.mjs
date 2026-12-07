@@ -28,6 +28,7 @@ import {
   isResult,
 } from './lib/aggregate.mjs';
 import { against } from './lib/compare.mjs';
+import { RULE, verdict } from './lib/rule.mjs';
 import { writeSummary } from './lib/summary.mjs';
 import {
   analyseTranscript,
@@ -988,6 +989,60 @@ describe("the decision rule's measures", () => {
     );
     assert.equal(done.reads.packed, 4);
     assert.equal(done.reads.docs, 2);
+  });
+});
+
+describe('the decision rule (eval-power)', () => {
+  const fake = {
+    id: 'yes',
+    share: true,
+    of: run => !run.error,
+    value: run => run.yes,
+  };
+  const rule = { ...RULE, tasks: ['a', 'b', 'c', 'd'], reps: 5 };
+  const cell = (config, task, yes) =>
+    Array.from({ length: 5 }, (_, i) => ({
+      id: `${config}/${task}-${i + 1}`,
+      status: 'complete',
+      config,
+      task,
+      yes: i < yes,
+    }));
+  const label = (cli, base = [1, 1, 1, 1]) =>
+    rule.tasks.flatMap((task, i) => [
+      ...cell('no-cli', task, base[i]),
+      ...cell('cli', task, cli[i]),
+    ]);
+
+  it('is committed: doneRight, cli against no-cli, ten tasks of ten', () => {
+    assert.equal(RULE.measure, 'doneRight');
+    assert.deepEqual([RULE.config, RULE.baseline], ['cli', 'no-cli']);
+    assert.equal(RULE.tasks.length, 10);
+    assert.equal(RULE.reps, 10);
+    for (const task of RULE.tasks)
+      assert.ok(existsSync(join(FIXTURES, '../tasks', task, 'task.md')), task);
+  });
+
+  it('wins on a large gain whose interval stays above 0', () => {
+    const read = verdict(label([4, 4, 5, 4]), rule, fake);
+    assert.equal(read.outcome, 'win');
+    assert.ok(read.result.low > 0);
+  });
+
+  it('is no win on a gain under the threshold, or one the interval reaches 0 on', () => {
+    assert.equal(verdict(label([2, 1, 1, 1]), rule, fake).outcome, 'no win');
+    assert.equal(verdict(label([5, 1, 1, 1]), rule, fake).outcome, 'no win');
+  });
+
+  it('is not read while a run is missing or a judge error is left', () => {
+    const short = label([4, 4, 5, 4]).slice(1);
+    assert.match(
+      verdict(short, rule, fake).why,
+      /runs missing: no-cli\/a \(4 of 5\)/,
+    );
+    const erred = label([4, 4, 5, 4]);
+    erred[0].error = true;
+    assert.match(verdict(erred, rule, fake).why, /judge again\): no-cli\/a-1/);
   });
 });
 
