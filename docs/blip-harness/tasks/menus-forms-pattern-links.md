@@ -12,8 +12,8 @@ pr: 313
 `blip docs menus-and-forms`, whose "Screens in steps" named "Pick, then edit" without its
 page and offered "two steps, or two windows side by side" for a list and one item's values.
 The 7 `cli` runs without it built exactly that (3 split, 3 in two steps, 1 `Dialog`); the 3
-with it opened `pick-then-edit` by chance. Not caused by the false C-WINDOW-1: none of the 7
-saw it.
+with it opened `pick-then-edit` by chance. Not caused by the false C-WINDOW-1: in their transcripts none of
+the 7 got it from `blip validate` (counted, not inferred).
 
 **Outcome.** Each pattern in "Screens in steps" links to its page (`blip docs <id>` in the
 CLI), and pick then edit says the form window stacks over the menu as a `PickerWindow`.
