@@ -3,14 +3,14 @@
 // label only, so what decides can't be picked once the numbers are in.
 
 import { isResult, MEASURES } from './aggregate.mjs';
-import { against } from './compare.mjs';
+import { against, BASELINE } from './compare.mjs';
 
 export const RULE = {
   /** The one label the rule is read on */
   label: 'eval-power',
   /** The one measure that decides; every other one is for reading */
   measure: 'doneRight',
-  baseline: 'no-cli',
+  baseline: BASELINE,
   config: 'cli',
   tasks: [
     'bestiary',
@@ -39,12 +39,12 @@ export const RULE = {
  * lower end above 0 and a difference of at least `minDiff`; the judge's
  * agreement is checked by hand before it counts (`labels.mjs compare`)
  */
-export const verdict = (runs, rule = RULE) => {
-  // A measure by its id, or (the tests) the measure itself
-  const measure =
-    typeof rule.measure === 'string'
-      ? MEASURES.find(m => m.id === rule.measure)
-      : rule.measure;
+export const verdict = (
+  runs,
+  rule = RULE,
+  measure = MEASURES.find(m => m.id === rule.measure),
+) => {
+  if (!measure) throw new Error(`No measure "${rule.measure}"`);
   const missing = [];
   const unread = [];
   for (const config of [rule.baseline, rule.config])
@@ -56,16 +56,11 @@ export const verdict = (runs, rule = RULE) => {
         missing.push(`${config}/${task} (${cell.length} of ${rule.reps})`);
       unread.push(...cell.filter(r => !measure.of(r)).map(r => r.id));
     }
-  if (missing.length || unread.length)
-    return {
-      outcome: 'not read',
-      why: [
-        ...(missing.length ? [`runs missing: ${missing.join(', ')}`] : []),
-        ...(unread.length
-          ? [`not judged (judge again): ${unread.join(', ')}`]
-          : []),
-      ].join('; '),
-    };
+  const why = [
+    missing.length && `runs missing: ${missing.join(', ')}`,
+    unread.length && `not judged (judge again): ${unread.join(', ')}`,
+  ].filter(Boolean);
+  if (why.length) return { outcome: 'not read', why: why.join('; ') };
   const result = against(
     runs.filter(r => isResult(r) && rule.tasks.includes(r.task)),
     measure,

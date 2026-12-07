@@ -33,6 +33,7 @@ import {
 } from './lib/judge.mjs';
 import { compareLabels, labelTemplate, pickRun } from './lib/labels.mjs';
 import { changedLines } from './lib/tree.mjs';
+import { isLabelName } from './run-lib.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TASKS = join(HERE, 'tasks');
@@ -63,9 +64,9 @@ const main = async () => {
     },
   });
   const cache = values.cache ?? join(homedir(), '.cache', 'blip-eval');
-  const labelDir = join(cache, values.label);
-  if (!/^[\w.-]+$/.test(values.label) || values.label.startsWith('.'))
+  if (!isLabelName(values.label))
     throw new Error(`--label must be letters, digits, ".", "_" and "-"`);
+  const labelDir = join(cache, values.label);
   const LABELS = join(HERE, 'labels', values.label);
   const labelFiles = () => (existsSync(LABELS) ? readdirSyncJson(LABELS) : []);
 

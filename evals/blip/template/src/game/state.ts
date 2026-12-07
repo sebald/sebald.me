@@ -239,4 +239,4 @@ export const setOption = <K extends keyof Options>(
 };
 
 /** End the run: back to a new game */
-export const leaveRun = () => set(copy(FIXTURES.empty));
+export const leaveRun = newGame;

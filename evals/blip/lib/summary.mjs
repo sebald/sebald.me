@@ -2,7 +2,7 @@
 // of runs behind each
 
 import { isResult, MEASURES, timedOut as isTimedOut } from './aggregate.mjs';
-import { against, BASELINE } from './compare.mjs';
+import { against, BASELINE, familyLevel } from './compare.mjs';
 import { RULE, verdict } from './rule.mjs';
 
 const num = n =>
@@ -202,9 +202,8 @@ export const writeSummary = ({ results, comparison, writeups = [] }) => {
   // The decision rule's numbers: each configuration against the baseline on
   // the measures the rule reads, every task together
   const done = runs.filter(isResult);
-  // 5% together over the configurations read against it
   const others = configs.filter(config => config !== BASELINE);
-  const level = 1 - 0.05 / Math.max(1, others.length);
+  const level = familyLevel(others.length);
   const compared = MEASURES.filter(m => m.decision).flatMap(measure =>
     others
       .map(config => against(done, measure, { config, level }))

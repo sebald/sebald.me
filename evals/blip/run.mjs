@@ -45,6 +45,7 @@ import {
   strippedPaths,
   summariseInit,
   summariseResult,
+  isLabelName,
 } from './run-lib.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -116,7 +117,7 @@ if (opts.help) {
   console.log(USAGE);
   process.exit(0);
 }
-if (!opts.label || !/^[\w.-]+$/.test(opts.label) || opts.label.startsWith('.'))
+if (!opts.label || !isLabelName(opts.label))
   fail(
     `--label is required (letters, digits, "_", "-", "."; no leading dot)\n\n${USAGE}`,
   );
@@ -536,12 +537,12 @@ const canary = async record => {
     );
   const baseline = baselineOf(init);
   // Whatever the canary loaded must not come from ~/.claude
-  // (the canary loads no plugin and no skill of its own, so any configuration
-  // of the label reads it the same)
-  const tainted = checkInit(init, {
-    config: configs[0],
-    user: userNames(),
-  }).filter(p =>
+  // (held to every configuration of the label)
+  const tainted = [
+    ...new Set(
+      configs.flatMap(config => checkInit(init, { config, user: userNames() })),
+    ),
+  ].filter(p =>
     /~\/\.claude|MCP|apiKeySource|plugin list|no plugin carries|neither built in/.test(
       p,
     ),

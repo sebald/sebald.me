@@ -29,6 +29,12 @@ const share = cells => {
 export const BASELINE = 'no-cli';
 
 /**
+ * The interval level that keeps `comparisons` intervals at a 5% error
+ * together (Bonferroni): 0.95 for one, 0.975 for two
+ */
+export const familyLevel = comparisons => 1 - 0.05 / Math.max(1, comparisons);
+
+/**
  * `runs` are complete runs; `measure` one of MEASURES with `share: true`.
  * Only tasks both configurations have answers for count. Null when there is
  * no such task. `level` is the interval's coverage (0.975: two comparisons

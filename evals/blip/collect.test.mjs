@@ -999,7 +999,7 @@ describe('the decision rule (eval-power)', () => {
     of: run => !run.error,
     value: run => run.yes,
   };
-  const rule = { ...RULE, measure: fake, tasks: ['a', 'b', 'c', 'd'], reps: 5 };
+  const rule = { ...RULE, tasks: ['a', 'b', 'c', 'd'], reps: 5 };
   const cell = (config, task, yes) =>
     Array.from({ length: 5 }, (_, i) => ({
       id: `${config}/${task}-${i + 1}`,
@@ -1024,25 +1024,25 @@ describe('the decision rule (eval-power)', () => {
   });
 
   it('wins on a large gain whose interval stays above 0', () => {
-    const read = verdict(label([4, 4, 5, 4]), rule);
+    const read = verdict(label([4, 4, 5, 4]), rule, fake);
     assert.equal(read.outcome, 'win');
     assert.ok(read.result.low > 0);
   });
 
   it('is no win on a gain under the threshold, or one the interval reaches 0 on', () => {
-    assert.equal(verdict(label([2, 1, 1, 1]), rule).outcome, 'no win');
-    assert.equal(verdict(label([5, 1, 1, 1]), rule).outcome, 'no win');
+    assert.equal(verdict(label([2, 1, 1, 1]), rule, fake).outcome, 'no win');
+    assert.equal(verdict(label([5, 1, 1, 1]), rule, fake).outcome, 'no win');
   });
 
   it('is not read while a run is missing or a judge error is left', () => {
     const short = label([4, 4, 5, 4]).slice(1);
     assert.match(
-      verdict(short, rule).why,
+      verdict(short, rule, fake).why,
       /runs missing: no-cli\/a \(4 of 5\)/,
     );
     const erred = label([4, 4, 5, 4]);
     erred[0].error = true;
-    assert.match(verdict(erred, rule).why, /judge again\): no-cli\/a-1/);
+    assert.match(verdict(erred, rule, fake).why, /judge again\): no-cli\/a-1/);
   });
 });
 

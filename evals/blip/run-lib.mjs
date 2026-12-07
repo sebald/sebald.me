@@ -450,6 +450,10 @@ export const parseList = (value, all) =>
  * with each pair. So no configuration runs in a block of its own, at another
  * hour or on another load of the service than the others
  */
+/** A label's name: letters, digits, ".", "_" and "-", no leading dot (a folder of the cache) */
+export const isLabelName = label =>
+  /^[\w.-]+$/.test(label) && !label.startsWith('.');
+
 export const interleave = (tasks, reps, configs) =>
   Array.from({ length: reps }, (_, i) => i + 1).flatMap(rep =>
     tasks.flatMap((task, t) => {

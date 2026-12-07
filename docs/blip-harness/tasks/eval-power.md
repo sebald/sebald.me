@@ -2,7 +2,7 @@
 status: done # todo | doing | done
 step: H # follow-up of the own-scope-2 audit
 depends: [eval-scorer-fixes]
-pr:
+pr: 315
 ---
 
 # `eval-power`: a label large enough to decide, read by one measure fixed first
@@ -36,6 +36,9 @@ at the ceiling on every measure. `camp-bars` sat at the floor on every validator
   (`labels/<label>/`), day zero's moved to `labels/day-zero/`
 - **Interleaved**: `run.mjs --config no-cli,cli` starts each task's runs of both side by side,
   the one that goes first turning, so neither runs in a block of its own
+- **The "Against no-cli" table** of every label now reads its intervals at 5% together over
+  the configurations compared (`familyLevel` in `lib/compare.mjs`): 95% for one, 97.5% for two
+  as before
 
 **Decision rule, fixed before the run.** Label `eval-power`, one tarball of Blip UI packed from
 `blip-harness` once this is merged, `claude-sonnet-5-5`:
