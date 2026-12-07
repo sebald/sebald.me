@@ -3,6 +3,7 @@
 
 import { isResult, MEASURES, timedOut as isTimedOut } from './aggregate.mjs';
 import { against, BASELINE } from './compare.mjs';
+import { RULE, verdict } from './rule.mjs';
 
 const num = n =>
   Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2)));
@@ -172,6 +173,20 @@ export const writeSummary = ({ results, comparison, writeups = [] }) => {
       `Write-ups: ${writeups.map(name => `[\`${name}\`](${encodeURI(name)})`).join(', ')}.`,
     );
 
+  // The pre-registered rule, on its own label only
+  if (label === RULE.label) {
+    const read = verdict(runs);
+    out.push('## Decision');
+    out.push(
+      `The rule committed before this label ran (\`lib/rule.mjs\`, \`eval-power\`): \`${RULE.config}\` against \`${RULE.baseline}\` on \`${RULE.measure}\`, ${RULE.tasks.length} tasks × ${RULE.reps} repetitions; a win is the ${100 * RULE.level}% interval's lower end above 0 and a difference of at least ${pp(RULE.minDiff)}. It counts only once \`node evals/blip/labels.mjs compare\` says the judge agrees with the hand labels on at least ${100 * RULE.agreement}% of the statements.`,
+    );
+    out.push(
+      read.outcome === 'not read'
+        ? `**Not read yet**: ${read.why}.`
+        : `**${read.outcome === 'win' ? 'Win' : 'No win'}**: ${pp(read.result.diff)}, interval ${pp(read.result.low)} to ${pp(read.result.high)}, tasks better / same / worse ${read.result.better} / ${read.result.same} / ${read.result.worse}.`,
+    );
+  }
+
   out.push('## Runs');
   out.push(
     table(
@@ -187,10 +202,12 @@ export const writeSummary = ({ results, comparison, writeups = [] }) => {
   // The decision rule's numbers: each configuration against the baseline on
   // the measures the rule reads, every task together
   const done = runs.filter(isResult);
+  // 5% together over the configurations read against it
+  const others = configs.filter(config => config !== BASELINE);
+  const level = 1 - 0.05 / Math.max(1, others.length);
   const compared = MEASURES.filter(m => m.decision).flatMap(measure =>
-    configs
-      .filter(config => config !== BASELINE)
-      .map(config => against(done, measure, { config }))
+    others
+      .map(config => against(done, measure, { config, level }))
       .filter(Boolean),
   );
   if (configs.includes(BASELINE) && compared.length > 0) {

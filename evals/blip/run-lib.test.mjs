@@ -21,6 +21,7 @@ import {
   childEnv,
   claudeArgs,
   claudeMd,
+  interleave,
   isDone,
   isUsageLimit,
   judgeBaseline,
@@ -481,4 +482,25 @@ test('finds a link or a path into the repo in a run folder', () => {
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("interleave puts each task's runs of every configuration side by side, the first turning", () => {
+  const order = interleave(['a', 'b'], 2, ['no-cli', 'cli']).map(
+    r => `${r.config}/${r.task}-${r.rep}`,
+  );
+  assert.deepEqual(order, [
+    'no-cli/a-1',
+    'cli/a-1',
+    'cli/b-1',
+    'no-cli/b-1',
+    'cli/a-2',
+    'no-cli/a-2',
+    'no-cli/b-2',
+    'cli/b-2',
+  ]);
+  // Every configuration goes first equally often
+  const first = interleave(['a', 'b', 'c', 'd'], 5, ['no-cli', 'cli']).filter(
+    (_, i) => i % 2 === 0,
+  );
+  assert.equal(first.filter(r => r.config === 'cli').length, 10);
 });

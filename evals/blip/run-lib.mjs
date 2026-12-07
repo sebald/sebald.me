@@ -443,3 +443,19 @@ export const parseList = (value, all) =>
         .map(s => s.trim())
         .filter(Boolean)
     : all;
+
+/**
+ * The order the runs start in: repetition by repetition, each task's runs of
+ * every configuration side by side, the configuration that goes first turning
+ * with each pair. So no configuration runs in a block of its own, at another
+ * hour or on another load of the service than the others
+ */
+export const interleave = (tasks, reps, configs) =>
+  Array.from({ length: reps }, (_, i) => i + 1).flatMap(rep =>
+    tasks.flatMap((task, t) => {
+      const turn = (rep - 1 + t) % configs.length;
+      return [...configs.slice(turn), ...configs.slice(0, turn)].map(
+        config => ({ task, rep, config }),
+      );
+    }),
+  );

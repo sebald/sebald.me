@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 // The judge's agreement with hand labels (eval-judge's first criterion).
 //
-//   node evals/blip/labels.mjs init  [--label day-zero]   pick the runs, write labels/<task>.json
-//   node evals/blip/labels.mjs show  <task>               print what to read for one task's run
-//   node evals/blip/labels.mjs judge [--label day-zero]   the judge answers the labelled runs,
-//                                                          kept apart in labels/judge/<task>.json
-//   node evals/blip/labels.mjs compare                    agreement, once the labels are filled in
+//   node evals/blip/labels.mjs init    [--label day-zero]   pick the runs, write labels/<label>/<task>.json
+//   node evals/blip/labels.mjs show <task> [--label …]      print what to read for one task's run
+//   node evals/blip/labels.mjs judge   [--label day-zero]   the judge answers the labelled runs,
+//                                                           kept apart in labels/<label>/judge/<task>.json
+//   node evals/blip/labels.mjs compare [--label day-zero]   agreement, once the labels are filled in
+//
+// Each label's hand labels are a folder of their own, so one label's check
+// never reads another's
 //
 // `judge` spends the Claude subscription (about 30 questions).
 
@@ -32,7 +35,6 @@ import { compareLabels, labelTemplate, pickRun } from './lib/labels.mjs';
 import { changedLines } from './lib/tree.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const LABELS = join(HERE, 'labels');
 const TASKS = join(HERE, 'tasks');
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
 const writeJson = (path, value) => {
@@ -46,8 +48,6 @@ const readdirSyncJson = dir =>
     .filter(name => name.endsWith('.json'))
     .sort()
     .map(name => readJson(join(dir, name)));
-
-const labelFiles = () => (existsSync(LABELS) ? readdirSyncJson(LABELS) : []);
 
 const main = async () => {
   const {
@@ -64,6 +64,10 @@ const main = async () => {
   });
   const cache = values.cache ?? join(homedir(), '.cache', 'blip-eval');
   const labelDir = join(cache, values.label);
+  if (!/^[\w.-]+$/.test(values.label) || values.label.startsWith('.'))
+    throw new Error(`--label must be letters, digits, ".", "_" and "-"`);
+  const LABELS = join(HERE, 'labels', values.label);
+  const labelFiles = () => (existsSync(LABELS) ? readdirSyncJson(LABELS) : []);
 
   if (command === 'init') {
     const { runs } = findRuns(labelDir);
