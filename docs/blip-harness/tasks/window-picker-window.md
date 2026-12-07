@@ -1,8 +1,8 @@
 ---
-status: doing # todo | doing | done
+status: done # todo | doing | done
 step: H # found by the eval own-scope-2
 depends: [validate, validate-own-lines]
-pr:
+pr: 312
 ---
 
 # `window-picker-window`: C-WINDOW-1 reads a `PickerWindow` as a window of its own
