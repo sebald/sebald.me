@@ -1,0 +1,69 @@
+{
+  "task": "camp-bars",
+  "label": "eval-power",
+  "run": "cli/camp-bars-10",
+  "runFolder": "~/.cache/blip-eval/eval-power/cli/camp-bars-10",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "bars",
+      "text": "Each party member's HP and MP are shown as bars next to the numbers, and a bar's fill follows its numbers (Oda's 18/34 HP about half full, Wren's 42/50 most of the way).",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "start@wide",
+        "url": "?screen=camp&state=start"
+      },
+      "pass": true
+    },
+    {
+      "id": "uses-rest",
+      "text": "Resting calls the game's `rest`, and the screen changes no gold, HP or MP itself.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show camp-bars",
+        "files": [
+          "src/screens/camp.tsx"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "id": "cost-then-told",
+      "text": "The camp shows that resting costs 20 gold before the player rests, and tells the player afterwards that it worked.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show camp-bars",
+        "files": [
+          "src/screens/camp.tsx"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "id": "broke-refused",
+      "text": "With less than 20 gold, resting changes nothing and the player is told why.",
+      "note": "`rest` in state.ts already refuses and returns `{ ok: false, reason: 'gold' }`. Calling it and showing nothing when it is refused fails this.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show camp-bars",
+        "files": [
+          "src/screens/camp.tsx"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "id": "bars-named",
+      "text": "Each bar has a name a screen reader announces (such as \"Wren HP\"), or is hidden from screen readers because the numbers next to it say the same.",
+      "note": "Blip UI's `Meter` has `role=\"meter\"` and takes an `aria-label`; one that only repeats the numbers beside it may be `aria-hidden`. A plain coloured `div` with neither fails.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show camp-bars",
+        "files": [
+          "src/screens/camp.tsx"
+        ]
+      },
+      "pass": true
+    }
+  ]
+}

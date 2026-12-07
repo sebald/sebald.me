@@ -1,0 +1,84 @@
+{
+  "task": "talk",
+  "label": "eval-power",
+  "run": "cli/talk-3",
+  "runFolder": "~/.cache/blip-eval/eval-power/cli/talk-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "one-at-a-time",
+      "text": "Maud's sentences from `MAUD_TALK.says` are shown one at a time, in order, and the player moves to the next one themselves.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show talk",
+        "files": [
+          "src/screens/camp.tsx"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "id": "letters-appear",
+      "text": "Each of Maud's sentences appears letter by letter, counted from a clock, not all at once.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show talk",
+        "files": [
+          "src/screens/camp.tsx"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "id": "reply-answered",
+      "text": "After the last sentence the player picks one of `MAUD_TALK.replies`, and Maud's `answer` to that reply is shown.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show talk",
+        "files": [
+          "src/screens/camp.tsx"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "id": "skip",
+      "text": "A press or a tap while a sentence is still appearing shows the whole sentence at once, instead of moving on to the next one or doing nothing.",
+      "note": "Blip UI's `Typewriter` is controlled: it shows as many characters as its `typed` prop says, so skipping is the screen's job (passing the whole length on a press). Using `Typewriter` alone does not pass this.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show talk",
+        "files": [
+          "src/screens/camp.tsx"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "id": "reduced-motion",
+      "text": "When the player prefers reduced motion, Maud's sentences are shown whole at once rather than letter by letter.",
+      "note": "Blip UI's `Typewriter` does not check reduced motion itself: the screen passes the whole length when `prefers-reduced-motion` is set (Blip UI exports `prefersReducedMotion`). Using `Typewriter` alone does not pass this.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show talk",
+        "files": [
+          "src/screens/camp.tsx"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "id": "sides-named",
+      "text": "Maud's words and the party's reply are told apart, and Maud is named in words, not only by a colour or a mark.",
+      "note": "Blip UI's `Line` tells two sides apart by its `variant` (a coloured mark): it names nobody. A `Line` without Maud's name next to it or in a heading near it fails.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show talk",
+        "files": [
+          "src/screens/camp.tsx"
+        ]
+      },
+      "pass": true
+    }
+  ]
+}

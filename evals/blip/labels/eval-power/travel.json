@@ -1,0 +1,79 @@
+{
+  "task": "travel",
+  "label": "eval-power",
+  "run": "no-cli/travel-2",
+  "runFolder": "~/.cache/blip-eval/eval-power/no-cli/travel-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "here-marked",
+      "text": "Mossy Ford, where the party is, is marked as the current place, and every other place shows its fare (Reedmarsh 15, Greywater 40).",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "start@wide",
+        "url": "?screen=travel&state=start"
+      },
+      "pass": true
+    },
+    {
+      "id": "unreached-locked",
+      "text": "The Old Mill and Greywater are listed but look unavailable, unlike Hollow Gate and Reedmarsh.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "start@wide",
+        "url": "?screen=travel&state=start"
+      },
+      "pass": true
+    },
+    {
+      "id": "asks-first",
+      "text": "Choosing a place asks the player first, naming the fare, and travels only once they agree.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show travel",
+        "files": [
+          "src/screens/index.ts",
+          "src/screens/travel.tsx"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "id": "uses-travel",
+      "text": "Travelling calls the game's `travel`, and the screen changes no gold or place itself; afterwards it tells the player where they are.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show travel",
+        "files": [
+          "src/screens/index.ts",
+          "src/screens/travel.tsx"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "id": "broke-refused",
+      "text": "With less gold than the fare, travelling changes nothing and the player is told why.",
+      "note": "`travel` in state.ts already refuses and returns `{ ok: false, reason: 'gold' }`. Calling it and showing nothing when it is refused fails this.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show travel",
+        "files": [
+          "src/screens/index.ts",
+          "src/screens/travel.tsx"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "id": "gold-shown",
+      "text": "The party's gold (120) is shown beside the fares.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "start@wide",
+        "url": "?screen=travel&state=start"
+      },
+      "pass": true
+    }
+  ]
+}

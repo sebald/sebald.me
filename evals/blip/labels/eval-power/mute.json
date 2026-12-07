@@ -1,0 +1,54 @@
+{
+  "task": "mute",
+  "label": "eval-power",
+  "run": "cli/mute-9",
+  "runFolder": "~/.cache/blip-eval/eval-power/cli/mute-9",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "off-shown",
+      "text": "With the music off, the camp shows that it is off.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "muted@wide",
+        "url": "?screen=camp&state=muted"
+      },
+      "pass": true
+    },
+    {
+      "id": "tap-on-phone",
+      "text": "On a phone, the camp has something to tap that turns the music off or on.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "start@phone",
+        "url": "?screen=camp&state=start"
+      },
+      "pass": true
+    },
+    {
+      "id": "key-and-tap",
+      "text": "The M key and the tap both call `setOption('muted', …)` with the opposite of the current value, and the screen keeps no muted state of its own.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show mute",
+        "files": [
+          "src/screens/camp.tsx"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "id": "named",
+      "text": "What the player taps has a name a screen reader announces (such as \"Music\") and says whether it is on or off (pressed or not), not only an icon.",
+      "note": "Blip UI's `IconToggle` takes a label and sets `aria-pressed`; a `Stepper` or `PickerSetting` names its setting and says its value. An icon-only `button` or `div` without either fails.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show mute",
+        "files": [
+          "src/screens/camp.tsx"
+        ]
+      },
+      "pass": true
+    }
+  ]
+}

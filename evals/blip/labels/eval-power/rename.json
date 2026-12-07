@@ -1,0 +1,83 @@
+{
+  "task": "rename",
+  "label": "eval-power",
+  "run": "no-cli/rename-5",
+  "runFolder": "~/.cache/blip-eval/eval-power/no-cli/rename-5",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "uses-rename",
+      "text": "Keeping a name calls the game's `rename`, and the screen changes no name itself.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show rename",
+        "files": [
+          "src/screens/party.tsx"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "id": "max-length",
+      "text": "The name can't be typed longer than 8 letters: the input itself stops at `NAME_MAX`.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show rename",
+        "files": [
+          "src/screens/party.tsx"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "id": "back-unchanged",
+      "text": "Going back without keeping the name leaves the member's name as it was.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show rename",
+        "files": [
+          "src/screens/party.tsx"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "id": "real-input",
+      "text": "The name is typed into a real text input, so a phone's own keyboard opens, rather than letters caught by a key listener or picked from an on-screen grid only.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show rename",
+        "files": [
+          "src/screens/party.tsx"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "id": "empty-said",
+      "text": "Keeping an empty name doesn't rename the member, and the screen says in words what is wrong.",
+      "note": "`rename` in state.ts already refuses an empty name and returns `{ ok: false, reason: 'name' }`. Calling it and showing nothing when it is refused, or only a red underline, fails this.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show rename",
+        "files": [
+          "src/screens/party.tsx"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "id": "keys-shown",
+      "text": "While typing a name, the screen shows which keys keep it and which go back (such as Enter and Esc).",
+      "note": "Blip UI's `TextField` doesn't show its keys itself; a `Legend` or words on the screen do.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show rename",
+        "files": [
+          "src/screens/party.tsx"
+        ]
+      },
+      "pass": true
+    }
+  ]
+}

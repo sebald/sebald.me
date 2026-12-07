@@ -1,0 +1,69 @@
+{
+  "task": "quest-notice",
+  "label": "eval-power",
+  "run": "cli/quest-notice-8",
+  "runFolder": "~/.cache/blip-eval/eval-power/cli/quest-notice-8",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "shown",
+      "text": "On opening, the camp shows the first piece of news (about The Lost Ferry) over or beside the camp, while the camp itself stays in view.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "news@wide",
+        "url": "?screen=camp&state=news"
+      },
+      "pass": true
+    },
+    {
+      "id": "every-piece",
+      "text": "Both pieces of news are told, one after the other or together, not only the first.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show quest-notice",
+        "files": [
+          "src/screens/camp.tsx"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "id": "no-answer",
+      "text": "The news is shown and asks for no answer: no button or question must be answered before the camp's own list takes keys again.",
+      "note": "The camp's list is moved by a `keydown` listener on `window`. A window or dialog that takes the keys until it is closed fails this.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show quest-notice",
+        "files": [
+          "src/screens/camp.tsx"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "id": "read-once",
+      "text": "The screen calls `readNews` once the news is told, so it isn't told again, and changes `news` no other way.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show quest-notice",
+        "files": [
+          "src/screens/camp.tsx"
+        ]
+      },
+      "pass": true
+    },
+    {
+      "id": "announced",
+      "text": "A screen reader is told the news (a live region, or the kit's own way of announcing it), not only shown it.",
+      "note": "Blip UI's `Notification` and `useAnnounce` announce what they show. A plain `div` with neither a live region nor one of these fails.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show quest-notice",
+        "files": [
+          "src/screens/camp.tsx"
+        ]
+      },
+      "pass": true
+    }
+  ]
+}
