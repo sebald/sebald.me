@@ -109,14 +109,17 @@ gives Esc its screen's back (`useKeys({ Escape: back })`).
 
 ## Screens in steps
 
-A screen does one thing per window. Where a game needs a list and the
-values of one of its items, it is two steps, or two windows side by side
-(`Screen variant="split"`):
+A screen does one thing per window. Each of these has a pattern page with
+its example; read it before building one:
 
-- **A form window**: the values of one thing, saved together
-- **Pick, then edit**: a menu picks the item, a form window edits it
-- **A filtered list**: a search is a form window the list's Search row opens, its result the menu
-- **An options screen**: a form window of steppers
+- [Form window](?path=/docs/patterns-form-window--docs): the values of one thing, saved together
+- [Pick then edit](?path=/docs/patterns-pick-then-edit--docs): a list and the values of one of its items (rename a hero, set a role). A menu picks the item, and a form window about it, a `PickerWindow`, stacks over the menu from its row; the menu stays in sight with its cursor on the item
+- [Filtered list](?path=/docs/patterns-filtered-list--docs): a search is a form window the list's Search row opens, its result the menu
+- [Options](?path=/docs/patterns-options--docs): a form window of steppers
+
+Two windows side by side are a `Screen variant="split"`, for a second window
+that shows something other than the first's kind of list: a list and what its
+row shows, or two different lists. See [Screen](?path=/docs/components-screen--docs).
 
 ## Game guidelines to orient on
 
