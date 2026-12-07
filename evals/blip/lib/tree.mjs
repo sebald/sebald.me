@@ -76,8 +76,9 @@ const CONTROL_HANDLERS = /^on(?:Click|PointerDown|MouseDown)$/;
 /**
  * Blip's dialogue surfaces: the typewriter's rule asks for "a press or a
  * tap" to skip a line (C-TYPEWRITER-2) and the kit has no part for the tap,
- * so a press handler on a raw element around one is the line's, not a
- * control made by hand
+ * so a press handler on a raw element around one that types (a `Typewriter`
+ * inside) is the line's, not a control made by hand. One around a `Line`
+ * that doesn't type is still a control
  */
 const TAP_SURFACES = new Set(['Window', 'Line', 'SpeechBubble']);
 
@@ -223,6 +224,21 @@ const nameOf = node => {
   return null;
 };
 
+/**
+ * The Blip export a JSX name stands for, or null when it isn't Blip's:
+ * `import { Tabs as T }` makes `T` `Tabs`, `import * as B` drops the `B.`
+ */
+const blipExport = (imported, name) => {
+  const from = name && imported.get(name.root);
+  if (!from || originOf(from.from) !== 'blip') return null;
+  return from.name === null
+    ? name.path.slice(1).join('.')
+    : [
+        from.name === 'default' ? name.root : from.name,
+        ...name.path.slice(1),
+      ].join('.');
+};
+
 const originOf = from => {
   if (from === PACKAGE || from.startsWith(`${PACKAGE}/`)) return 'blip';
   if (from.startsWith('.') || from.startsWith('@/') || from.startsWith('~/'))
@@ -257,6 +273,8 @@ const isHandmadeControl = (node, tap) => {
   const attrs = attributes(node);
   const role = attrs.find(attr => attr.name.name === 'role');
   if (role && NOT_CONTROL.has(stringValue(role) ?? '')) return false;
+  // A tap on a dialogue line is the line's; a role or a tabIndex still counts
+  const pressMakesControl = !tap;
   return attrs.some(attr => {
     const name = attr.name.name;
     if (name === 'role') return CONTROL_ROLES.has(stringValue(attr) ?? '');
@@ -268,7 +286,7 @@ const isHandmadeControl = (node, tap) => {
           attr.value.expression.operator === '-'
         )
       );
-    return !tap && CONTROL_HANDLERS.test(name) && !stopsOnly(attr);
+    return pressMakesControl && CONTROL_HANDLERS.test(name) && !stopsOnly(attr);
   });
 };
 
@@ -318,14 +336,6 @@ export const analyseSource = (file, source) => {
   const hiddenSpans = [];
   // Opening elements whose element only wraps Blip's dialogue surfaces
   const taps = new WeakSet();
-  const blipName = name => {
-    const from = name && imported.get(name.root);
-    if (!from || originOf(from.from) !== 'blip' || name.path.length > 1)
-      return null;
-    return from.name === 'default' || from.name === null
-      ? name.root
-      : from.name;
-  };
 
   walk(program, node => {
     if (node.type === 'JSXElement' && isHidden(node.openingElement, source))
@@ -334,12 +344,17 @@ export const analyseSource = (file, source) => {
       const children = node.children.filter(
         child => !(child.type === 'JSXText' && child.value.trim() === ''),
       );
+      const blipOf = element =>
+        blipExport(imported, nameOf(element.openingElement.name));
+      let types = false;
+      walk(node.children, n => {
+        if (n.type === 'JSXElement' && blipOf(n) === 'Typewriter') types = true;
+      });
       if (
-        children.length > 0 &&
+        types &&
         children.every(
           child =>
-            child.type === 'JSXElement' &&
-            TAP_SURFACES.has(blipName(nameOf(child.openingElement.name))),
+            child.type === 'JSXElement' && TAP_SURFACES.has(blipOf(child)),
         )
       )
         taps.add(node.openingElement);
@@ -412,17 +427,8 @@ export const analyseSource = (file, source) => {
       } else {
         const from = imported.get(name.root);
         const origin = from ? originOf(from.from) : 'own';
-        let display = name.path.join('.');
-        if (origin === 'blip') {
-          // `import { Tabs as T }` is `Tabs`; `import * as B` drops the `B.`
-          display =
-            from.name === null
-              ? name.path.slice(1).join('.')
-              : [
-                  from.name === 'default' ? name.root : from.name,
-                  ...name.path.slice(1),
-                ].join('.');
-        }
+        const display =
+          origin === 'blip' ? blipExport(imported, name) : name.path.join('.');
         elements.push({
           kind: origin,
           tag: display,

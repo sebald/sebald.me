@@ -1291,7 +1291,9 @@ export const Pack = ({ next }) => (
     <div onClick={next}>
       <Line><Typewriter typed={1}>Hi</Typewriter></Line>
     </div>
-    <div onClick={next}><Window>{null}</Window></div>
+    <div onClick={next}>
+      <Window><Line><Typewriter typed={1}>Hi</Typewriter></Line></Window>
+    </div>
   </div>
 );
 `,
@@ -1300,18 +1302,21 @@ export const Pack = ({ next }) => (
     // Around anything else, or with a role or a tabIndex, it is still a control
     const rows = treeOf(
       template,
-      `import { Line, Text } from '@sebald/blip-ui';
+      `import { Line, Text, Typewriter } from '@sebald/blip-ui';
 export const Pack = ({ next }) => (
   <div>
     <div onClick={() => {}}>row</div>
     <div onClick={next}><Text>Ana</Text></div>
-    <div onClick={next}><Line>{null}</Line>Ana</div>
-    <div role="button" onClick={next}><Line>{null}</Line></div>
+    <div onClick={next}><Line>Buy</Line></div>
+    <div onClick={next}><Line><Typewriter typed={1}>Hi</Typewriter></Line>Ana</div>
+    <div role="button" onClick={next}><Line><Typewriter typed={1}>Hi</Typewriter></Line></div>
+    <div tabIndex={0} onClick={next}><Line><Typewriter typed={1}>Hi</Typewriter></Line></div>
   </div>
 );
 `,
     );
-    assert.equal(rows.rawTags.controls, 3);
+    // A Line that doesn't type is a button's face, not a line to skip
+    assert.equal(rows.rawTags.controls, 5);
   });
 
   describe('a run that leaves its own folder', () => {

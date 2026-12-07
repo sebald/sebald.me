@@ -435,7 +435,9 @@ cache from the fixtures to try it by hand.
   lines whatever the scope, so a file the agent never touched can't make one
 
 `results.json` records the collector's commit, the last that changed it or the validator it builds
-(Blip UI's `cli` and the rules in its `src`; `+dirty` with uncommitted edits to them) and the
+(Blip UI's `cli` and its `src`, broad on purpose: the checks read the rules, the foundations
+and the manifest, and a needless refusal costs only a free re-collect; `+dirty` with
+uncommitted edits to them) and the
 CLI's version. `--against` puts another label's overall numbers beside this one in `summary.md`
 only when both match; otherwise it says which differs and to collect again. Every process the
 collector starts has `BLIP_EVENTS=off`; the collector never reads or writes `.blip/`.
@@ -516,9 +518,10 @@ with `--judge`. Options: `--judge-model` (default `claude-opus-5-5`, Q14), `--ju
 - **Clean runs** (group 0, what the decision rule reads): `usesKit` (the changed lines have no
   raw control, a `div` with a control's `role`, a `tabIndex` or a press handler that does more
   than stop the event included (`role="presentation"` and a key handler alone are not; nor is
-  a press handler on an element that only wraps a `Window`, `Line` or `SpeechBubble`: the
-  typewriter's rule asks for "a press or a tap" to skip a line, C-TYPEWRITER-2, and the kit
-  has no part for the tap), and
+  a press handler on an element that only wraps a `Window`, `Line` or `SpeechBubble` with a
+  `Typewriter` inside: the typewriter's rule asks for "a press or a tap" to skip a line,
+  C-TYPEWRITER-2, and the kit has no part for the tap; what the handler does isn't read, so a
+  button dressed as a typing line would pass), and
   the components the task needs, none of them inside an element that is always hidden
   (`hidden` as it stands, the class `hidden` in a plain string without a variant showing it
   again, `display: 'none'`; a `hidden={!open}` or a conditional class is a screen switching

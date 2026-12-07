@@ -19,7 +19,7 @@ export const Menu = ({ back }: { back: () => void }) => {
   );
 };
 
-// A dialogue line's press to skip (C-TYPEWRITER-2), in a component of its own
+// A typing line's press to skip (C-TYPEWRITER-2), in a component without the menu
 export const Spoken = ({ next }: { next: () => void }) => {
   useKeys({ Enter: next, ' ': next });
   return (

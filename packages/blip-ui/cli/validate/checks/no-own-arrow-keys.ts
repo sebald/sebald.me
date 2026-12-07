@@ -28,20 +28,26 @@ const componentOf = (context: Context, node: Node) => {
 };
 
 /**
- * C-MENUS-AND-FORMS-1: key handling of the game's own for the arrows in a
- * file with a `Picker` or a `Form`, and for Enter or Space in the component
- * that renders one. Another component's Enter (a dialogue line's press,
- * C-TYPEWRITER-2) is not the menu's
+ * C-MENUS-AND-FORMS-1: key handling of the game's own for the arrows, Enter
+ * or Space in a file with a `Picker` or a `Form`. Enter and Space are a
+ * typing line's to skip (C-TYPEWRITER-2) in a component that renders a
+ * `Typewriter` and no `Picker` or `Form`
  */
 export default {
   name: 'no-own-arrow-keys',
   run: context => {
-    const owners = blip(context, 'Picker', 'Form');
-    if (owners.length === 0) return [];
-    const components = new Set(owners.map(el => componentOf(context, el.node)));
+    if (blip(context, 'Picker', 'Form').length === 0) return [];
+    const holding = (names: string[]) =>
+      new Set(blip(context, ...names).map(el => componentOf(context, el.node)));
+    const menus = holding(['Picker', 'Form']);
+    const lines = holding(['Typewriter']);
     return keyHandlers(context).flatMap(({ anchor, keys }) => {
-      const sameComponent = components.has(componentOf(context, anchor));
-      const owned = [...ARROWS, ...(sameComponent ? PRESS : [])].filter(key =>
+      const component = componentOf(context, anchor);
+      const skipsLine =
+        component !== undefined &&
+        lines.has(component) &&
+        !menus.has(component);
+      const owned = ARROWS.concat(skipsLine ? [] : PRESS).filter(key =>
         keys.has(key),
       );
       return owned.length > 0

@@ -34,10 +34,12 @@ next label, scored by these rules from the start, counts.
 **Outcome.**
 
 - `lib/tree.mjs`: a press handler on a raw element whose children are only Blip `Window`,
-  `Line` or `SpeechBubble` is a wrapper, not a control; a role or a `tabIndex` still makes it
-  one, and so does any other child (a test for both)
-- `no-own-arrow-keys`: the arrows in any component of a file with a `Picker` or `Form`, Enter
-  and Space only in the component that renders one (fixtures)
+  `Line` or `SpeechBubble` with a `Typewriter` inside is a wrapper, not a control; a role, a
+  `tabIndex`, any other child or a `Line` that doesn't type still makes it one (tests)
+- `no-own-arrow-keys`: the arrows anywhere in a file with a `Picker` or `Form`; Enter and Space
+  too, except in a component that renders a `Typewriter` and no `Picker` or `Form` (fixtures,
+  a screen's Enter around its menu component included)
+- Both by names, not by what the handler does: `typewriter-skip` gives the kit the part
 - `template/.prettierrc.json` in the template's style, `pack.tsx` formatted to it
   (`prettier --check` passes on `src`)
 - `collectorVersion()` also follows `packages/blip-ui/cli` and `packages/blip-ui/src`
