@@ -26,7 +26,7 @@ at the ceiling on every measure. `camp-bars` sat at the floor on every validator
   quest news and a muted music; `travel`, `collectSpoils`, `readNews` and `newGame`. `tactics`
   and `setTactics` go
 - **The rule in code** (`evals/blip/lib/rule.mjs`), read by `summary.md` for the `eval-power`
-  label only: `cli` against `no-cli` on `doneRight`, every task × 5 repetitions, a win is the
+  label only: `cli` against `no-cli` on `doneRight`, every task × 10 repetitions, a win is the
   95% interval's lower end above 0 and a difference of at least +15 pp. `clean` and the
   validator's counts are reported and decide nothing. `camp-bars` stays: its floor was the
   validator's, which no longer decides
@@ -45,18 +45,18 @@ at the ceiling on every measure. `camp-bars` sat at the floor on every validator
 
 ```bash
 pnpm eval:blip --label eval-power --config no-cli,cli \
-  --tasks bestiary,camp-bars,mute,opening,quest-notice,rename,spoils,talk,travel,use-items --reps 5
+  --tasks bestiary,camp-bars,mute,opening,quest-notice,rename,spoils,talk,travel,use-items --reps 10
 node evals/blip/collect.mjs --label eval-power --judge
 node evals/blip/labels.mjs init --label eval-power   # then I label, then:
 node evals/blip/labels.mjs judge --label eval-power && node evals/blip/labels.mjs compare --label eval-power
 ```
 
-100 runs (about $15) and judging (about $18). Before reading:
+200 runs (about $30) and judging (about $36). Before reading:
 
 - Every `no-cli` run with `reachesCli` is listed and run again; more than two and the label is
   void until the leak is closed
 - A run with a judge error is judged again (`summary.md`'s Decision says "not read" until none
-  is left and every cell has its 5 runs)
+  is left and every cell has its 10 runs)
 - The judge's agreement is at least 90%. Below that, the statements it and I disagree on are
   rewritten and judged again, and the label is read only after
 
@@ -67,15 +67,15 @@ CLI; the docs are what ships.
 **What the rule can see** (`compare.mjs` simulated, `no-cli` at 20 to 60% `doneRight` per task,
 300 labels each):
 
-| True gain | 10 tasks × 5 (this label) | 10 tasks × 10 |
-| --------- | ------------------------: | ------------: |
-| 0 pp      |                        0% |            1% |
-| 15 pp     |                       15% |           34% |
-| 20 pp     |                       27% |           53% |
-| 30 pp     |                       68% |           94% |
+| True gain | 10 tasks × 5 | 10 tasks × 10 (this label) |
+| --------- | -----------: | -------------------------: |
+| 0 pp      |           0% |                         1% |
+| 15 pp     |          15% |                        34% |
+| 20 pp     |          27% |                        53% |
+| 30 pp     |          68% |                        94% |
 
-It almost never passes by chance, and finds a large gain more often than not, a gain of 20 pp
-only one time in four. The +15 pp floor never binds here; the interval does.
+It almost never passes by chance. Five repetitions would find a gain of 20 pp only one time in
+four, so the label runs ten: 20 pp about one time in two, 30 pp nearly always. The +15 pp floor never binds here; the interval does.
 
 **Not evidence.** `own-scope-2`, re-scored or not, decides nothing; only this label does.
 

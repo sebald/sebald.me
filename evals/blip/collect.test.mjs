@@ -1014,11 +1014,11 @@ describe('the decision rule (eval-power)', () => {
       ...cell('cli', task, cli[i]),
     ]);
 
-  it('is committed: doneRight, cli against no-cli, ten tasks of five', () => {
+  it('is committed: doneRight, cli against no-cli, ten tasks of ten', () => {
     assert.equal(RULE.measure, 'doneRight');
     assert.deepEqual([RULE.config, RULE.baseline], ['cli', 'no-cli']);
     assert.equal(RULE.tasks.length, 10);
-    assert.equal(RULE.reps, 5);
+    assert.equal(RULE.reps, 10);
     for (const task of RULE.tasks)
       assert.ok(existsSync(join(FIXTURES, '../tasks', task, 'task.md')), task);
   });

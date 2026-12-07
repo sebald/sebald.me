@@ -24,7 +24,7 @@ export const RULE = {
     'travel',
     'use-items',
   ],
-  reps: 5,
+  reps: 10,
   /** One comparison: a two-sided 95% interval */
   level: 0.95,
   /** The smallest gain worth the CLI, as a share */
