@@ -30,12 +30,48 @@ export const inside = (_context: Context, el: Element, ...names: string[]) =>
 
 /**
  * The elements inside `container` that are its own: none of the same name
- * (a nested Window, Tabs) lies between, which then checks its own
+ * (a nested Window, Tabs) or of the names in `bounds` (a `PickerWindow` in a
+ * `Window`) lies between, which then checks its own
  */
-export const owned = (context: Context, container: Element) =>
+export const owned = (
+  context: Context,
+  container: Element,
+  ...bounds: string[]
+) =>
   context
     .descendants(container)
-    .filter(el => nearest(el, container.name) === container);
+    .filter(el => nearest(el, container.name, ...bounds) === container);
+
+/** The windows: a `PickerWindow` stacked over a menu is a window of its own */
+export const WINDOWS = ['Window', 'PickerWindow'];
+
+/** Each `cond ? a : b` of a file as its two branches, walked once per file */
+const conditionals = new WeakMap<Node, [Node, Node][]>();
+const branchesOf = (context: Context) => {
+  let list = conditionals.get(context.program);
+  if (!list) {
+    const found: [Node, Node][] = [];
+    walk(context.program, node => {
+      if (node.type === 'ConditionalExpression')
+        found.push([node.consequent as Node, node.alternate as Node]);
+    });
+    conditionals.set(context.program, (list = found));
+  }
+  return list;
+};
+
+const within = (el: Element, node: Node) =>
+  el.node.start >= node.start && el.node.end <= node.end;
+
+/**
+ * Whether `a` and `b` never render together: they lie on the two branches of
+ * one `cond ? a : b`
+ */
+export const exclusive = (context: Context, a: Element, b: Element) =>
+  branchesOf(context).some(
+    ([yes, no]) =>
+      (within(a, yes) && within(b, no)) || (within(a, no) && within(b, yes)),
+  );
 
 /** The Blip controls: what takes the cursor, a click or a key */
 export const CONTROLS = new Set([
