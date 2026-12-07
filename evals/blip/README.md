@@ -171,7 +171,9 @@ ticket's own sentences.
 `evals/blip/template/` is not a workspace package (it has its own empty-ish
 `pnpm-workspace.yaml`, and the root `tsconfig.json`, `.oxlintrc.json` and
 `.oxfmtrc.json` exclude it). It builds against the packed Blip UI, never the
-workspace source. By hand:
+workspace source. Its `.prettierrc.json` is the style its files are written in, so an agent
+that runs `prettier --write` changes no template line, which the collector would count as
+the run's own (`prettier --check` passes on `src`; keep it so). By hand:
 
 ```bash
 pnpm --filter @sebald/blip-ui pack --pack-destination /tmp/blip
@@ -432,7 +434,10 @@ cache from the fixtures to try it by hand.
   in at least 3 runs of one label across at least 2 tasks is a candidate. Taken from changed
   lines whatever the scope, so a file the agent never touched can't make one
 
-`results.json` records the collector's commit (`+dirty` with uncommitted edits to it) and the
+`results.json` records the collector's commit, the last that changed it or the validator it builds
+(Blip UI's `cli` and its `src`, broad on purpose: the checks read the rules, the foundations
+and the manifest, and a needless refusal costs only a free re-collect; `+dirty` with
+uncommitted edits to them) and the
 CLI's version. `--against` puts another label's overall numbers beside this one in `summary.md`
 only when both match; otherwise it says which differs and to collect again. Every process the
 collector starts has `BLIP_EVENTS=off`; the collector never reads or writes `.blip/`.
@@ -512,7 +517,11 @@ with `--judge`. Options: `--judge-model` (default `claude-opus-5-5`, Q14), `--ju
   `doneRight` doesn't count the change against it.
 - **Clean runs** (group 0, what the decision rule reads): `usesKit` (the changed lines have no
   raw control, a `div` with a control's `role`, a `tabIndex` or a press handler that does more
-  than stop the event included (`role="presentation"` and a key handler alone are not), and
+  than stop the event included (`role="presentation"` and a key handler alone are not; nor is
+  a press handler on an element that only wraps a `Window`, `Line` or `SpeechBubble` with a
+  `Typewriter` inside: the typewriter's rule asks for "a press or a tap" to skip a line,
+  C-TYPEWRITER-2, and the kit has no part for the tap; what the handler does isn't read, so a
+  button dressed as a typing line would pass), and
   the components the task needs, none of them inside an element that is always hidden
   (`hidden` as it stands, the class `hidden` in a plain string without a variant showing it
   again, `display: 'none'`; a `hidden={!open}` or a conditional class is a screen switching

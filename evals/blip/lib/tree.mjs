@@ -73,6 +73,15 @@ const CONTROL_ROLES = new Set([
  */
 const CONTROL_HANDLERS = /^on(?:Click|PointerDown|MouseDown)$/;
 
+/**
+ * Blip's dialogue surfaces: the typewriter's rule asks for "a press or a
+ * tap" to skip a line (C-TYPEWRITER-2) and the kit has no part for the tap,
+ * so a press handler on a raw element around one that types (a `Typewriter`
+ * inside) is the line's, not a control made by hand. One around a `Line`
+ * that doesn't type is still a control
+ */
+const TAP_SURFACES = new Set(['Window', 'Line', 'SpeechBubble']);
+
 /** A role that says the element is not a control */
 const NOT_CONTROL = new Set(['presentation', 'none']);
 
@@ -215,6 +224,21 @@ const nameOf = node => {
   return null;
 };
 
+/**
+ * The Blip export a JSX name stands for, or null when it isn't Blip's:
+ * `import { Tabs as T }` makes `T` `Tabs`, `import * as B` drops the `B.`
+ */
+const blipExport = (imported, name) => {
+  const from = name && imported.get(name.root);
+  if (!from || originOf(from.from) !== 'blip') return null;
+  return from.name === null
+    ? name.path.slice(1).join('.')
+    : [
+        from.name === 'default' ? name.root : from.name,
+        ...name.path.slice(1),
+      ].join('.');
+};
+
 const originOf = from => {
   if (from === PACKAGE || from.startsWith(`${PACKAGE}/`)) return 'blip';
   if (from.startsWith('.') || from.startsWith('@/') || from.startsWith('~/'))
@@ -242,12 +266,15 @@ const attributes = node =>
 /**
  * A raw element built into a control by hand: a control's role, a
  * `tabIndex` that puts it in the focus order, or a press handler that does
- * more than stop the event. `role="presentation"` or `"none"` is not one
+ * more than stop the event, unless it only wraps Blip's dialogue surfaces
+ * (`tap`). `role="presentation"` or `"none"` is not one
  */
-const isHandmadeControl = node => {
+const isHandmadeControl = (node, tap) => {
   const attrs = attributes(node);
   const role = attrs.find(attr => attr.name.name === 'role');
   if (role && NOT_CONTROL.has(stringValue(role) ?? '')) return false;
+  // A tap on a dialogue line is the line's; a role or a tabIndex still counts
+  const pressMakesControl = !tap;
   return attrs.some(attr => {
     const name = attr.name.name;
     if (name === 'role') return CONTROL_ROLES.has(stringValue(attr) ?? '');
@@ -259,7 +286,7 @@ const isHandmadeControl = node => {
           attr.value.expression.operator === '-'
         )
       );
-    return CONTROL_HANDLERS.test(name) && !stopsOnly(attr);
+    return pressMakesControl && CONTROL_HANDLERS.test(name) && !stopsOnly(attr);
   });
 };
 
@@ -307,10 +334,31 @@ export const analyseSource = (file, source) => {
   const elements = [];
   // The spans of hidden elements; a parent is visited before its children
   const hiddenSpans = [];
+  // Opening elements whose element only wraps Blip's dialogue surfaces
+  const taps = new WeakSet();
 
   walk(program, node => {
     if (node.type === 'JSXElement' && isHidden(node.openingElement, source))
       hiddenSpans.push([node.start, node.end]);
+    if (node.type === 'JSXElement') {
+      const children = node.children.filter(
+        child => !(child.type === 'JSXText' && child.value.trim() === ''),
+      );
+      const blipOf = element =>
+        blipExport(imported, nameOf(element.openingElement.name));
+      let types = false;
+      walk(node.children, n => {
+        if (n.type === 'JSXElement' && blipOf(n) === 'Typewriter') types = true;
+      });
+      if (
+        types &&
+        children.every(
+          child =>
+            child.type === 'JSXElement' && TAP_SURFACES.has(blipOf(child)),
+        )
+      )
+        taps.add(node.openingElement);
+    }
     if (node.type === 'ImportDeclaration') {
       const from = node.source.value;
       for (const spec of node.specifiers ?? []) {
@@ -374,22 +422,13 @@ export const analyseSource = (file, source) => {
           style,
           styleProp,
           hidden,
-          handmade: isHandmadeControl(node),
+          handmade: isHandmadeControl(node, taps.has(node)),
         });
       } else {
         const from = imported.get(name.root);
         const origin = from ? originOf(from.from) : 'own';
-        let display = name.path.join('.');
-        if (origin === 'blip') {
-          // `import { Tabs as T }` is `Tabs`; `import * as B` drops the `B.`
-          display =
-            from.name === null
-              ? name.path.slice(1).join('.')
-              : [
-                  from.name === 'default' ? name.root : from.name,
-                  ...name.path.slice(1),
-                ].join('.');
-        }
+        const display =
+          origin === 'blip' ? blipExport(imported, name) : name.path.join('.');
         elements.push({
           kind: origin,
           tag: display,

@@ -51,10 +51,19 @@ const reposOf = () =>
 
 export const SCHEMA = 1;
 
-/** The collector's commit: the last one that changed it or its parts, `+dirty` with edits */
+/**
+ * The collector's commit: the last one that changed it, its parts or the
+ * validator it builds from this checkout (Blip UI's `cli` and the rules in
+ * its `src`), `+dirty` with edits
+ */
 export const collectorVersion = () => {
   try {
-    const paths = ['evals/blip/collect.mjs', 'evals/blip/lib'];
+    const paths = [
+      'evals/blip/collect.mjs',
+      'evals/blip/lib',
+      'packages/blip-ui/cli',
+      'packages/blip-ui/src',
+    ];
     const run = args =>
       execFileSync('git', args, {
         cwd: REPO,
