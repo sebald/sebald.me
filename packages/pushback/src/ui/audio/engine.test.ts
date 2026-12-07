@@ -13,8 +13,10 @@ const node = (): any =>
   });
 
 let made = 0;
+/** The state a new context starts in */
+let startState = 'running';
 class FakeContext {
-  state = 'running';
+  state = startState;
   sampleRate = 44100;
   currentTime = 0;
   destination = node();
@@ -53,6 +55,7 @@ const stored = () => JSON.parse(store.get(SOUND_KEY) ?? 'null');
 /** A fresh page: the engine's state is per module, so load it anew */
 const load = async () => {
   made = 0;
+  startState = 'running';
   store.clear();
   for (const k of Object.keys(listeners)) delete listeners[k];
   return import(`./engine.ts?${Math.random()}`) as Promise<
@@ -94,3 +97,14 @@ for (const order of ['arm-first', 'key-first'] as const) {
     assert.deepEqual(stored(), { music: false, effects: false });
   });
 }
+
+test('M while a context exists but is not running starts it, not mutes it', async () => {
+  const engine = await load();
+  store.set(SOUND_KEY, JSON.stringify({ music: true, effects: false }));
+  startState = 'suspended';
+  engine.arm();
+  listeners.pointerdown![0]!({ type: 'pointerdown' } as unknown as Event);
+  assert.equal(made, 1, 'a tap made the context, which did not run');
+  engine.muteKey({ key: 'm' } as unknown as Event);
+  assert.deepEqual(engine.getSettings(), { music: true, effects: false });
+});

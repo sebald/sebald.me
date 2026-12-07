@@ -206,14 +206,16 @@ export const unlock = (by?: Event) => {
 
 /**
  * The M key. Sound switched on that the player has not heard yet (the
- * context is made by this very key, or not at all) only starts: they
+ * context is made by this very key, not at all, or isn't running, as when
+ * it was made in a hidden tab or the browser suspended it) only starts: they
  * pressed M to get sound, not to take it away. Else it mutes or unmutes.
  * Judged from the context, not from who heard the key first, so the order
  * of the listeners does not matter.
  */
 export const muteKey = (event: Event) => {
   const { music, effects } = getSettings();
-  const heard = graph !== null && madeBy !== event;
+  const heard =
+    graph !== null && madeBy !== event && graph.ctx.state === 'running';
   if ((music || effects) && !heard) unlock(event);
   else toggleSound();
 };
