@@ -67,7 +67,11 @@ const main = async () => {
   const LABELS = join(HERE, 'labels', values.label);
   const labelFiles = () => readJsonFiles(LABELS);
   const model = values.model ?? DEFAULT_MODEL;
-  /** Today's judge of a task, which `judge` stamps on its answers and `compare` asks for */
+  /**
+   * Today's judge of a task, which `judge` stamps on its answers and `compare` asks for.
+   * The requested model, not the reply's (`record.model`): the collect stamps from its
+   * `--judge-model` the same way, so both sides match
+   */
   const stampOf = task => judgeStamp({ model, ...rubricOfTask(TASKS, task) });
 
   if (command === 'init') {

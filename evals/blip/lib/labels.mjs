@@ -65,9 +65,12 @@ export const labelTemplate = ({ rubric, label, run, runDir, files }) => ({
 /**
  * Agreement of the judge with the labels. Only statements the person
  * answered (`pass` true or false) and the judge answered (pass or fail) are
- * compared; the others are counted apart
+ * compared; the others are counted apart. `stampOf(task)` is today's judge
+ * (`judgeStamp`), required, so no caller counts another judge's answers
  */
-export const compareLabels = (labelFiles, judgeFiles, stampOf = null) => {
+export const compareLabels = (labelFiles, judgeFiles, stampOf) => {
+  if (typeof stampOf !== 'function')
+    throw new TypeError("compareLabels needs stampOf, today's judge");
   const rows = [];
   const unlabelled = [];
   const unjudged = [];
@@ -77,7 +80,7 @@ export const compareLabels = (labelFiles, judgeFiles, stampOf = null) => {
       j => j.task === labels.task && j.run === labels.run,
     );
     // Only answers from today's judge (`judgeStamp`): another's agreement says nothing about it
-    const stale = judge && stampOf && judge.stamp !== stampOf(labels.task);
+    const stale = judge && judge.stamp !== stampOf(labels.task);
     for (const statement of labels.statements) {
       const key = `${labels.task}/${statement.id}`;
       if (typeof statement.pass !== 'boolean') {
