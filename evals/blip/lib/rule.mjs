@@ -34,15 +34,37 @@ export const RULE = {
 };
 
 /**
+ * Why the judge's agreement with the hand labels (`compareLabels`, null
+ * when there are none) doesn't let the rule be read yet, or null when it does
+ */
+const unchecked = (agreement, rule) => {
+  if (!agreement?.compared)
+    return 'the judge is not checked against hand labels yet (`labels.mjs compare`)';
+  const left = [
+    agreement.unlabelled.length &&
+      `${agreement.unlabelled.length} statements not labelled`,
+    agreement.unjudged.length &&
+      `${agreement.unjudged.length} not judged (\`labels.mjs judge\`)`,
+  ].filter(Boolean);
+  if (left.length) return `the judge's check is unfinished: ${left.join(', ')}`;
+  return agreement.share < rule.agreement
+    ? `the judge agrees with the hand labels on ${Math.floor(100 * agreement.share)}% of the statements, under ${100 * rule.agreement}%`
+    : null;
+};
+
+/**
  * The rule read on a label's complete runs: `win`, `no win`, or `not read`
- * with why (a run missing, a judge error left). A win needs the interval's
- * lower end above 0 and a difference of at least `minDiff`; the judge's
- * agreement is checked by hand before it counts (`labels.mjs compare`)
+ * with why (a run missing, a judge error left, the judge not yet checked
+ * against the hand labels or agreeing with them too rarely). A win needs the
+ * interval's lower end above 0 and a difference of at least `minDiff`
  */
 export const verdict = (
   runs,
-  rule = RULE,
-  measure = MEASURES.find(m => m.id === rule.measure),
+  {
+    agreement = null,
+    rule = RULE,
+    measure = MEASURES.find(m => m.id === rule.measure),
+  } = {},
 ) => {
   if (!measure) throw new Error(`No measure "${rule.measure}"`);
   const missing = [];
@@ -59,6 +81,7 @@ export const verdict = (
   const why = [
     missing.length && `runs missing: ${missing.join(', ')}`,
     unread.length && `not judged (judge again): ${unread.join(', ')}`,
+    unchecked(agreement, rule),
   ].filter(Boolean);
   if (why.length) return { outcome: 'not read', why: why.join('; ') };
   const result = against(

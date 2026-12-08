@@ -1,6 +1,19 @@
 // Hand labels for the judge's agreement check (eval-judge's first criterion):
 // which run of each task to label, the template the user fills in, and the
-// comparison with what the judge said. Pure, the CLI is `evals/blip/labels.mjs`.
+// comparison with what the judge said. Pure but for `readAgreement`, the CLI
+// is `evals/blip/labels.mjs`.
+
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+/** The JSON files of a folder, by name; none when it doesn't exist */
+export const readJsonFiles = dir =>
+  existsSync(dir)
+    ? readdirSync(dir)
+        .filter(name => name.endsWith('.json'))
+        .sort()
+        .map(name => JSON.parse(readFileSync(join(dir, name), 'utf8')))
+    : [];
 
 /**
  * The run to label for a task: of its runs (both configurations, every
@@ -59,7 +72,10 @@ export const compareLabels = (labelFiles, judgeFiles) => {
   const unlabelled = [];
   const unjudged = [];
   for (const labels of labelFiles) {
-    const judge = judgeFiles.find(j => j.task === labels.task);
+    // Only answers about the labelled run: a re-pick leaves the old ones behind
+    const judge = judgeFiles.find(
+      j => j.task === labels.task && j.run === labels.run,
+    );
     for (const statement of labels.statements) {
       const key = `${labels.task}/${statement.id}`;
       if (typeof statement.pass !== 'boolean') {
@@ -100,3 +116,11 @@ export const compareLabels = (labelFiles, judgeFiles) => {
     unjudged,
   };
 };
+
+/**
+ * A label's hand labels (`labels/<label>/`) against the judge's answers
+ * on them (`labels/<label>/judge/`): what `labels.mjs compare` prints and
+ * the decision rule reads
+ */
+export const readAgreement = dir =>
+  compareLabels(readJsonFiles(dir), readJsonFiles(join(dir, 'judge')));

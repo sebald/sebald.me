@@ -26,6 +26,8 @@ import {
   judgeRuns,
   rubricOfTask,
 } from './lib/judge.mjs';
+import { readAgreement } from './lib/labels.mjs';
+import { RULE } from './lib/rule.mjs';
 import { writeSummary } from './lib/summary.mjs';
 import { analyseTranscript } from './lib/transcript.mjs';
 import { PACKAGE, analyseTree, checkBuild, collectorEnv } from './lib/tree.mjs';
@@ -199,6 +201,8 @@ export const collect = ({
   judged = null,
   // The CLI that validates each run (measure 2); none leaves the layer out
   validator = null,
+  // The judge against the hand labels (`readAgreement`), which the decision rule needs
+  agreement = null,
 }) => {
   if (!/^[\w.-]+$/.test(label) || label.startsWith('.')) {
     throw new Error(
@@ -328,7 +332,10 @@ export const collect = ({
     };
   }
 
-  return { results, summary: writeSummary({ results, comparison, writeups }) };
+  return {
+    results,
+    summary: writeSummary({ results, comparison, writeups, agreement }),
+  };
 };
 
 /**
@@ -431,6 +438,18 @@ export const judgeLabel = async ({
   });
 };
 
+/** The hand labels' agreement; a label file that doesn't parse leaves the rule not read, not the collect failed */
+const agreementOf = label => {
+  try {
+    return readAgreement(join(HERE, 'labels', label));
+  } catch (error) {
+    console.error(
+      `Hand labels not read (${error instanceof Error ? error.message : error}): the Decision stays not read`,
+    );
+    return null;
+  }
+};
+
 const main = async () => {
   const { values } = parseArgs({
     options: {
@@ -491,6 +510,8 @@ const main = async () => {
       validator: values['skip-validate'] ? null : VALIDATOR,
       against: values.against ? resolve(values.against) : null,
       judged,
+      // Only the rule's label is read against the hand labels
+      agreement: values.label === RULE.label ? agreementOf(values.label) : null,
     });
     const dir = write(done, outRoot, date);
     console.log(

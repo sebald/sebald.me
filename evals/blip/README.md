@@ -585,7 +585,15 @@ task (the third smallest `src/` diff of the label's runs of it: not the barely-a
 the outlier; on day zero it landed on three runs of each configuration), every statement with its
 text, its `note` and where to look, and `"pass": null`. `--label` names the label (default
 `day-zero`); every command reads and writes only that label's folder. `eval-power`'s rule is read
-only once `compare --label eval-power` says met.
+only once `compare --label eval-power` says met: `summary.md`'s Decision reads the hand labels and
+the judge's answers on them (`labels/<label>/judge/`) at collect time and says "Not read yet" until
+then, so collect again (`--judge`, the answers are cached) after `compare`.
+
+The easy way: `node evals/blip/labels.mjs serve --label <label>` opens a page at
+<http://127.0.0.1:4317> (`--port`) with one task at a time, the ticket and the run's diff of `src/`
+beside its statements, each screenshot inline (click to enlarge), and Pass / Fail buttons that
+write `pass` into `labels/<label>/<task>.json` (a second click clears it). It never reads `judge/`, and it hides the run's name, so the labeller doesn't see which configuration made it (the JSON files still name it: leave them closed).
+Or by hand:
 
 1. `node evals/blip/labels.mjs show <task> --label <label>` prints the ticket's path and the run's diff of `src/`
    (new files included). For a `screenshot` statement open the named screenshot,

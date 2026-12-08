@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hand labels</title>
+    <style>
+      :root {
+        --ink: oklch(0.25 0.01 250);
+        --muted: oklch(0.5 0.01 250);
+        --line: oklch(0.9 0.005 250);
+        --bg: oklch(0.985 0.002 250);
+        --panel: white;
+        --pass: oklch(0.55 0.13 150);
+        --fail: oklch(0.55 0.17 25);
+        --focus: oklch(0.55 0.15 260);
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        display: grid;
+        grid-template-columns: 13rem 1fr;
+        height: 100vh;
+      }
+      nav {
+        border-right: 1px solid var(--line);
+        overflow: auto;
+        padding: 1rem 0;
+        background: var(--panel);
+      }
+      nav h1 {
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin: 0 1rem 0.75rem;
+        font-weight: 600;
+      }
+      nav button {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+        border: 0;
+        background: none;
+        padding: 0.45rem 1rem;
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        text-align: left;
+      }
+      nav button:hover {
+        background: var(--bg);
+      }
+      nav button[aria-current='true'] {
+        background: oklch(0.95 0.03 260);
+        font-weight: 600;
+      }
+      nav .count {
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      nav .count.done {
+        color: var(--pass);
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(24rem, 1fr) minmax(28rem, 1.2fr);
+        min-height: 0;
+      }
+      .col {
+        overflow: auto;
+        padding: 1.25rem 1.5rem 4rem;
+      }
+      .col + .col {
+        border-left: 1px solid var(--line);
+        background: var(--panel);
+      }
+      header h2 {
+        margin: 0;
+        font-size: 1.25rem;
+      }
+      header p {
+        margin: 0.25rem 0 1rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .hint {
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin: 0 0 1rem;
+        max-width: 65ch;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 0.9rem;
+      }
+      .card.answered {
+        border-color: oklch(0.85 0.03 260);
+      }
+      .card .text {
+        font-size: 1.02rem;
+        margin: 0 0 0.5rem;
+        max-width: 65ch;
+      }
+      .card .note {
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin: 0 0 0.6rem;
+        max-width: 65ch;
+      }
+      .card .look {
+        font-size: 0.85rem;
+        margin: 0 0 0.75rem;
+      }
+      .card .look a {
+        color: var(--focus);
+        margin-right: 0.6rem;
+      }
+      .card .shot {
+        display: block;
+        padding: 0;
+        border: 0;
+        background: none;
+        width: 100%;
+        cursor: zoom-in;
+      }
+      .card .shot:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+      .card img {
+        display: block;
+        max-width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        margin: 0 0 0.75rem;
+        cursor: zoom-in;
+        image-rendering: pixelated;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 0.75rem;
+        padding: 0 0.4rem;
+        border-radius: 4px;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        color: var(--muted);
+        margin-left: 0.3rem;
+      }
+      .answer {
+        display: flex;
+        gap: 0.5rem;
+      }
+      .answer button {
+        flex: 1;
+        font: inherit;
+        font-weight: 600;
+        padding: 0.5rem;
+        border-radius: 6px;
+        cursor: pointer;
+        border: 1px solid var(--line);
+        background: white;
+        color: var(--ink);
+      }
+      .answer button:focus-visible,
+      nav button:focus-visible,
+      .tabs button:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+      .answer button.pass[aria-pressed='true'] {
+        background: var(--pass);
+        border-color: var(--pass);
+        color: white;
+      }
+      .answer button.fail[aria-pressed='true'] {
+        background: var(--fail);
+        border-color: var(--fail);
+        color: white;
+      }
+      .tabs {
+        display: flex;
+        gap: 0.25rem;
+        margin-bottom: 0.75rem;
+        position: sticky;
+        top: -1.25rem;
+        background: var(--panel);
+        padding: 0.5rem 0;
+      }
+      .tabs button {
+        font: inherit;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        border-radius: 6px;
+        padding: 0.25rem 0.75rem;
+        cursor: pointer;
+      }
+      .tabs button[aria-selected='true'] {
+        background: var(--ink);
+        color: white;
+        border-color: var(--ink);
+      }
+      pre {
+        margin: 0;
+        font:
+          12.5px/1.45 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .ticket {
+        font: inherit;
+        white-space: pre-wrap;
+        max-width: 75ch;
+      }
+      .diff .file {
+        font-weight: 700;
+        background: oklch(0.94 0.01 250);
+        padding: 0.3rem 0.5rem;
+        margin-top: 1rem;
+        border-radius: 4px;
+        scroll-margin-top: 3rem;
+      }
+      .diff .add {
+        background: oklch(0.96 0.05 150);
+      }
+      .diff .del {
+        background: oklch(0.96 0.04 25);
+      }
+      .diff .hunk {
+        color: var(--focus);
+      }
+      .diff .meta {
+        color: var(--muted);
+      }
+      .done-bar {
+        position: sticky;
+        bottom: 0;
+        padding: 0.75rem 0;
+        background: linear-gradient(transparent, var(--bg) 30%);
+      }
+      .done-bar button {
+        font: inherit;
+        font-weight: 600;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        border: 0;
+        background: var(--ink);
+        color: white;
+        cursor: pointer;
+      }
+      dialog {
+        border: 0;
+        padding: 0;
+        background: transparent;
+        max-width: 95vw;
+        max-height: 95vh;
+      }
+      dialog img {
+        max-width: 95vw;
+        max-height: 95vh;
+        image-rendering: pixelated;
+      }
+      dialog::backdrop {
+        background: oklch(0 0 0 / 0.7);
+      }
+    </style>
+  </head>
+  <body>
+    <nav aria-label="Tasks">
+      <h1>Tasks</h1>
+      <div id="tasks"></div>
+    </nav>
+    <main>
+      <section class="col" id="statements" aria-label="Statements"></section>
+      <section class="col" aria-label="What to read">
+        <div class="tabs" role="tablist">
+          <button role="tab" id="tab-diff" aria-selected="true">
+            Diff of src/
+          </button>
+          <button role="tab" id="tab-ticket" aria-selected="false">
+            Ticket
+          </button>
+        </div>
+        <div id="reading"></div>
+      </section>
+    </main>
+    <dialog id="zoom"></dialog>
+    <p
+      id="status"
+      role="status"
+      aria-live="polite"
+      style="
+        position: fixed;
+        bottom: 1rem;
+        right: 1rem;
+        margin: 0;
+        color: var(--fail);
+      "
+    ></p>
+    <script>
+      const $ = id => document.getElementById(id);
+      const esc = s =>
+        String(s).replace(
+          /[&<>"]/g,
+          c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
+        );
+      const code = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+      let tasks = [];
+      let current = null;
+      let view = 'diff';
+
+      const loadTasks = async () => {
+        tasks = await (await fetch('/api/tasks')).json();
+        renderTasks();
+      };
+      const renderTasks = () => {
+        $('tasks').innerHTML = tasks
+          .map(
+            t => `<button data-task="${esc(t.task)}" aria-current="${t.task === current?.task}">
+              <span>${esc(t.task)}</span>
+              <span class="count ${t.done === t.total ? 'done' : ''}">${t.done}/${t.total}</span></button>`,
+          )
+          .join('');
+        for (const b of $('tasks').querySelectorAll('button'))
+          b.onclick = () => open(b.dataset.task);
+      };
+
+      const renderDiff = diff => {
+        let html = '';
+        for (const line of diff.split('\n')) {
+          if (line.startsWith('diff --git')) {
+            const file = line.split(' b/').at(-1);
+            html += `<div class="file" id="file-${esc(file)}">${esc(file)}</div>`;
+          } else if (/^(index |--- |\+\+\+ |new file|deleted file)/.test(line))
+            html += `<div class="meta">${esc(line)}</div>`;
+          else if (line.startsWith('@@'))
+            html += `<div class="hunk">${esc(line)}</div>`;
+          else if (line.startsWith('+'))
+            html += `<div class="add">${esc(line)}</div>`;
+          else if (line.startsWith('-'))
+            html += `<div class="del">${esc(line)}</div>`;
+          else html += `<div>${esc(line) || '&nbsp;'}</div>`;
+        }
+        return `<pre class="diff">${html}</pre>`;
+      };
+
+      const renderReading = () => {
+        $('tab-diff').setAttribute('aria-selected', view === 'diff');
+        $('tab-ticket').setAttribute('aria-selected', view === 'ticket');
+        $('reading').innerHTML =
+          view === 'diff'
+            ? renderDiff(current.diff || '(no change in src/)')
+            : `<pre class="ticket">${esc(current.ticket)}</pre>`;
+      };
+      $('tab-diff').onclick = () => {
+        view = 'diff';
+        renderReading();
+      };
+      $('tab-ticket').onclick = () => {
+        view = 'ticket';
+        renderReading();
+      };
+
+      const shot = name =>
+        `/shot/${encodeURIComponent(current.task)}/${encodeURIComponent(name)}`;
+
+      const renderStatements = () => {
+        const s = current.statements;
+        const left = s.filter(x => typeof x.pass !== 'boolean').length;
+        const next = tasks.find(
+          t => t.task !== current.task && t.done < t.total,
+        );
+        $('statements').innerHTML = `
+          <header><h2>${esc(current.task)}</h2><p>${s.length - left} of ${s.length} answered</p></header>
+          <p class="hint">Read each claim literally. Does it hold for this run? Answer only from the screenshot or the diff it names. Click an answer again to clear it.</p>
+          ${s
+            .map(
+              st => `
+            <article class="card ${typeof st.pass === 'boolean' ? 'answered' : ''}">
+              <p class="text">${code(st.text)}<span class="tag">${esc(st.from)}</span></p>
+              ${st.note ? `<p class="note">${code(st.note)}</p>` : ''}
+              ${
+                st.look?.screenshot
+                  ? `<button class="shot" data-zoom aria-label="Enlarge screenshot ${esc(st.look.screenshot)}"><img src="${shot(st.look.screenshot)}" alt="Screenshot ${esc(st.look.screenshot)}" /></button>`
+                  : `<p class="look">Look at: ${(st.look?.files ?? []).map(f => `<a href="#file-${esc(f)}" data-file="${esc(f)}">${esc(f)}</a>`).join('') || 'the diff'}</p>`
+              }
+              <div class="answer" role="group" aria-label="Answer">
+                <button class="pass" data-id="${esc(st.id)}" data-pass="true" aria-pressed="${st.pass === true}">Pass</button>
+                <button class="fail" data-id="${esc(st.id)}" data-pass="false" aria-pressed="${st.pass === false}">Fail</button>
+              </div>
+            </article>`,
+            )
+            .join('')}
+          ${left === 0 ? `<div class="done-bar">${next ? `<button id="next">Next: ${esc(next.task)} →</button>` : '<strong>All tasks labelled. Tell Claude you are done.</strong>'}</div>` : ''}`;
+        for (const b of $('statements').querySelectorAll('.answer button'))
+          b.onclick = () => answer(b.dataset.id, b.dataset.pass === 'true');
+        for (const a of $('statements').querySelectorAll('[data-file]'))
+          a.onclick = e => {
+            e.preventDefault();
+            view = 'diff';
+            renderReading();
+            document.getElementById(`file-${a.dataset.file}`)?.scrollIntoView();
+          };
+        for (const img of $('statements').querySelectorAll('[data-zoom]'))
+          img.onclick = () => {
+            $('zoom').replaceChildren(img.cloneNode());
+            $('zoom').showModal();
+          };
+        if ($('next')) $('next').onclick = () => open(next.task);
+      };
+      $('zoom').onclick = () => $('zoom').close();
+
+      const answer = async (id, pass) => {
+        const st = current.statements.find(s => s.id === id);
+        const value = st.pass === pass ? null : pass;
+        const res = await fetch(
+          `/api/task/${encodeURIComponent(current.task)}`,
+          {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ id, pass: value }),
+          },
+        );
+        if (!res.ok) return alertError(await res.text());
+        const task = tasks.find(t => t.task === current.task);
+        task.done +=
+          (typeof value === 'boolean') - (typeof st.pass === 'boolean');
+        st.pass = value;
+        $('status').textContent = '';
+        renderTasks();
+        renderStatements();
+        $('statements')
+          .querySelector(
+            `.answer button[data-id="${CSS.escape(id)}"][data-pass="${pass}"]`,
+          )
+          ?.focus();
+      };
+      const alertError = text => {
+        $('statements').insertAdjacentHTML(
+          'afterbegin',
+          `<p style="color:var(--fail)">Not saved: ${esc(text)}</p>`,
+        );
+      };
+
+      const open = async task => {
+        [current] = await Promise.all([
+          fetch(`/api/task/${encodeURIComponent(task)}`).then(r => r.json()),
+          loadTasks(),
+        ]);
+        location.hash = task;
+        renderTasks();
+        renderStatements();
+        renderReading();
+        $('statements').scrollTop = 0;
+      };
+
+      loadTasks().then(() => {
+        const start =
+          decodeURIComponent(location.hash.slice(1)) ||
+          tasks.find(t => t.done < t.total)?.task ||
+          tasks[0]?.task;
+        if (start) open(start);
+      });
+    </script>
+  </body>
+</html>

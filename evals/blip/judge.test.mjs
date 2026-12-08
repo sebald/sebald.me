@@ -841,6 +841,7 @@ describe('the labels', () => {
   const judge = [
     {
       task: 't',
+      run: 'cli/t-1',
       statements: [
         { id: 'a', verdict: 'pass', evidence: '1' },
         { id: 'b', verdict: 'pass', evidence: '2' },
@@ -877,7 +878,11 @@ describe('the labels', () => {
       },
     ];
     const j = [
-      { task: 't', statements: [{ id: 'a', verdict: 'pass', evidence: '' }] },
+      {
+        task: 't',
+        run: 'r',
+        statements: [{ id: 'a', verdict: 'pass', evidence: '' }],
+      },
     ];
     assert.equal(compareLabels(all, j).share, 1);
     assert.equal(compareLabels(all, j).meetsCriterion, false);
@@ -895,9 +900,24 @@ describe('the labels', () => {
     }));
     const result = compareLabels(
       [{ task: 't', run: 'r', statements: many }],
-      [{ task: 't', statements: verdicts }],
+      [{ task: 't', run: 'r', statements: verdicts }],
     );
     assert.equal(result.share, 0.9);
     assert.equal(result.meetsCriterion, true);
+  });
+
+  it('a judge answer about another run of the task is not compared', () => {
+    const result = compareLabels(
+      [{ task: 't', run: 'cli/t-2', statements: [{ id: 'a', pass: true }] }],
+      [
+        {
+          task: 't',
+          run: 'cli/t-1',
+          statements: [{ id: 'a', verdict: 'pass', evidence: '' }],
+        },
+      ],
+    );
+    assert.equal(result.compared, 0);
+    assert.deepEqual(result.unjudged, ['t/a (no judge answer)']);
   });
 });
