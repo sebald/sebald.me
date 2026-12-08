@@ -28,6 +28,7 @@ import {
   judgeArgs,
   judgeRun,
   judgeRuns,
+  judgeStamp,
   judgeStatement,
   loadPrompt,
   rubricOfTask,
@@ -817,6 +818,8 @@ describe('the diff and what the judge may see', () => {
 });
 
 describe('the labels', () => {
+  // Answers written before the stamp: compared as today's judge's
+  const unstamped = () => undefined;
   it('picks the third smallest diff of six', () => {
     const sizes = [5, 1, 9, 3, 4, 2].map((chars, i) => ({
       id: `r${i}`,
@@ -853,7 +856,7 @@ describe('the labels', () => {
   ];
 
   it('counts agreement on what both answered, and lists the rest apart', () => {
-    const result = compareLabels(labels, judge);
+    const result = compareLabels(labels, judge, unstamped);
     assert.equal(result.compared, 3);
     assert.equal(result.agreed, 2);
     assert.equal(result.meetsCriterion, false);
@@ -866,7 +869,7 @@ describe('the labels', () => {
   });
 
   it('does not meet the criterion while statements are unlabelled or unjudged', () => {
-    assert.equal(compareLabels(labels, judge).meetsCriterion, false);
+    assert.equal(compareLabels(labels, judge, unstamped).meetsCriterion, false);
     const all = [
       {
         task: 't',
@@ -884,8 +887,8 @@ describe('the labels', () => {
         statements: [{ id: 'a', verdict: 'pass', evidence: '' }],
       },
     ];
-    assert.equal(compareLabels(all, j).share, 1);
-    assert.equal(compareLabels(all, j).meetsCriterion, false);
+    assert.equal(compareLabels(all, j, unstamped).share, 1);
+    assert.equal(compareLabels(all, j, unstamped).meetsCriterion, false);
   });
 
   it('meets the criterion at nine in ten', () => {
@@ -901,6 +904,7 @@ describe('the labels', () => {
     const result = compareLabels(
       [{ task: 't', run: 'r', statements: many }],
       [{ task: 't', run: 'r', statements: verdicts }],
+      unstamped,
     );
     assert.equal(result.share, 0.9);
     assert.equal(result.meetsCriterion, true);
@@ -916,8 +920,55 @@ describe('the labels', () => {
           statements: [{ id: 'a', verdict: 'pass', evidence: '' }],
         },
       ],
+      unstamped,
     );
     assert.equal(result.compared, 0);
     assert.deepEqual(result.unjudged, ['t/a (no judge answer)']);
+  });
+
+  it("is not read without today's judge", () => {
+    assert.throws(() => compareLabels([], []), TypeError);
+  });
+
+  it('an answer from another judge is not compared', () => {
+    const labels = [
+      { task: 't', run: 'r', statements: [{ id: 'a', pass: true }] },
+    ];
+    const answer = stamp => [
+      {
+        task: 't',
+        run: 'r',
+        ...(stamp ? { stamp } : {}),
+        statements: [{ id: 'a', verdict: 'pass', evidence: '' }],
+      },
+    ];
+    const today = () => 'today';
+    assert.equal(compareLabels(labels, answer('today'), today).agreed, 1);
+    for (const old of [answer('yesterday'), answer(null)]) {
+      const result = compareLabels(labels, old, today);
+      assert.equal(result.compared, 0);
+      assert.deepEqual(result.unjudged, [
+        't/a (judged by another judge: judge again)',
+      ]);
+      assert.equal(result.meetsCriterion, false);
+    }
+  });
+
+  it('the judge is another one when its prompt, model, rubric or ticket changes', () => {
+    const base = {
+      model: 'm',
+      rubric: { statements: [] },
+      ticket: 'x',
+      prompt,
+    };
+    const stamp = judgeStamp(base);
+    assert.equal(judgeStamp({ ...base }), stamp);
+    for (const change of [
+      { model: 'n' },
+      { rubric: { statements: [{ id: 'a' }] } },
+      { ticket: 'y' },
+      { prompt: { ...prompt, hash: 'other' } },
+    ])
+      assert.notEqual(judgeStamp({ ...base, ...change }), stamp);
   });
 });

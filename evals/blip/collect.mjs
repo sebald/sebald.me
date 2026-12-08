@@ -25,6 +25,7 @@ import {
   judgeInfo,
   judgeRuns,
   rubricOfTask,
+  stampOfTask,
 } from './lib/judge.mjs';
 import { readAgreement } from './lib/labels.mjs';
 import { RULE } from './lib/rule.mjs';
@@ -438,10 +439,17 @@ export const judgeLabel = async ({
   });
 };
 
-/** The hand labels' agreement; a label file that doesn't parse leaves the rule not read, not the collect failed */
-const agreementOf = label => {
+/**
+ * The hand labels' agreement with the judge that answered this collect
+ * (`model`); a label file that doesn't parse leaves the rule not read, not
+ * the collect failed
+ */
+const agreementOf = (label, model) => {
   try {
-    return readAgreement(join(HERE, 'labels', label));
+    return readAgreement(
+      join(HERE, 'labels', label),
+      stampOfTask(join(HERE, 'tasks'), model),
+    );
   } catch (error) {
     console.error(
       `Hand labels not read (${error instanceof Error ? error.message : error}): the Decision stays not read`,
@@ -490,11 +498,12 @@ const main = async () => {
     const rendered = render
       ? await renderRuns({ label: values.label, cache })
       : null;
+    const judgeModel = values['judge-model'] ?? DEFAULT_MODEL;
     const judged = values.judge
       ? await judgeLabel({
           label: values.label,
           cache,
-          model: values['judge-model'] ?? DEFAULT_MODEL,
+          model: judgeModel,
           parallel: Number(values['judge-parallel'] ?? 2),
           maxCostUsd: Number(values['judge-max-usd'] ?? 15),
           log: line => console.error(line),
@@ -511,7 +520,10 @@ const main = async () => {
       against: values.against ? resolve(values.against) : null,
       judged,
       // Only the rule's label is read against the hand labels
-      agreement: values.label === RULE.label ? agreementOf(values.label) : null,
+      agreement:
+        values.label === RULE.label
+          ? agreementOf(values.label, judgeModel)
+          : null,
     });
     const dir = write(done, outRoot, date);
     console.log(

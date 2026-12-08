@@ -631,8 +631,32 @@ export const judgeInfo = (judged, prompt = loadPrompt()) => {
   };
 };
 
+/**
+ * Which judge answers a task: its prompt, model, rubric and ticket. An
+ * answer stamped otherwise came from another judge, and its agreement with
+ * the hand labels says nothing about this one
+ */
+export const judgeStamp = ({ model, rubric, ticket, prompt = loadPrompt() }) =>
+  sha(JSON.stringify([prompt.hash, model, rubric, ticket])).slice(0, 16);
+
 /** The task's rubric and ticket, from this repo */
 export const rubricOfTask = (tasksDir, task) => ({
   rubric: readJson(join(tasksDir, task, 'rubric.json')),
   ticket: readFileSync(join(tasksDir, task, 'task.md'), 'utf8'),
 });
+
+/**
+ * Today's judge of each task, for `model`: what `labels.mjs judge` stamps
+ * and both `compare` and the collect's Decision ask for. The requested
+ * model, not a reply's `record.model`, on every side, so they match
+ */
+export const stampOfTask = (tasksDir, model) => {
+  const prompt = loadPrompt();
+  const stamps = {};
+  return task =>
+    (stamps[task] ??= judgeStamp({
+      model,
+      prompt,
+      ...rubricOfTask(tasksDir, task),
+    }));
+};
