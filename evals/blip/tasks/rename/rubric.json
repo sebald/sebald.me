@@ -24,6 +24,7 @@
     {
       "id": "back-unchanged",
       "text": "Going back without keeping the name leaves the member's name as it was.",
+      "note": "Blip UI's `Button` renders `type=\"button\"` unless it is given another `type`, so a Back `Button` inside a `Form` does not submit it; only one with `type=\"submit\"` does.",
       "unstated": false,
       "from": "diff"
     },
