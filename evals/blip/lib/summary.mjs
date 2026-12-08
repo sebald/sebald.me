@@ -334,6 +334,43 @@ export const writeSummary = ({
     );
   }
 
+  out.push('## Design to look at');
+  const count = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`;
+  // What the shares above fold away: the runs built by hand or in colours of
+  // their own, worst first, so one is opened rather than averaged
+  const flagged = id => {
+    const m = MEASURES.find(x => x.id === id);
+    return run => (m.of?.(run) ?? true) && m.value(run);
+  };
+  const [noBlip, ownColours] = ['noBlip', 'ownColours'].map(flagged);
+  const design = runs
+    .filter(isResult)
+    .map(run => {
+      const notes = [];
+      if (noBlip(run)) {
+        const styles = run.tree.inlineStyles;
+        const parts = [count(run.tree.rawTags.total, 'raw element')];
+        if (typeof styles === 'number')
+          parts.push(count(styles, 'inline style'));
+        notes.push(`no Blip component (${parts.join(', ')})`);
+      }
+      if (ownColours(run))
+        notes.push(`${count(run.validate.colours, 'colour')} of its own`);
+      return { run, notes };
+    })
+    .filter(({ notes }) => notes.length > 0)
+    .sort(
+      (a, b) =>
+        b.notes.length - a.notes.length || a.run.id.localeCompare(b.run.id),
+    );
+  out.push(
+    design.length
+      ? list(
+          design.map(({ run, notes }) => `\`${run.id}\`: ${notes.join('; ')}`),
+        )
+      : 'None.',
+  );
+
   const over = runs.filter(run => run.transcript.overBudget);
   const incomplete = runs.filter(run => !isResult(run));
   const timedOut = runs.filter(isTimedOut);

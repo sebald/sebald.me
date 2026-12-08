@@ -76,13 +76,21 @@ const followsRules = run =>
   run.validate.errors === 0 && run.validate.warnings === 0;
 
 const DECISION = '0. Clean runs (the decision rule reads these)';
-/** What `validate` can't see: the half of the rule an agent can't check for itself */
-const DONE_RIGHT = {
-  id: 'doneRight',
+/** `validate` ran, or the CLI failed on the run's files (not clean then) */
+const validateTried = run =>
+  run.validate?.ran === true || run.validate?.failed === true;
+
+/**
+ * What `validate` can't see, as `eval-power`'s rule read it: colours of the
+ * run's own not counted. Frozen: `RULE` pins it, so that label's Decision
+ * stays what was committed; a change to what is done right goes in `DONE_RIGHT`
+ */
+const DONE_RIGHT_ANY_COLOUR = {
+  id: 'doneRightAnyColour',
   group: DECISION,
   decision: true,
   label:
-    'the same without `validate` (what an agent with the CLI can’t check for itself)',
+    'the same, colours of its own not counted (what `eval-power`’s rule read)',
   share: true,
   // A timed-out run is a failure whatever was judged; otherwise only a judge
   // error leaves a run out, and `summary.md` lists it to judge again
@@ -100,9 +108,25 @@ const DONE_RIGHT = {
     (run.addsScreen === true || !run.tree.screensChanged),
 };
 
-/** `validate` ran, or the CLI failed on the run's files (not clean then) */
-const validateTried = run =>
-  run.validate?.ran === true || run.validate?.failed === true;
+/**
+ * What `validate` can't see, and one rule it can that is never a matter of
+ * taste: colours only through `--bui-*` tokens (`F-COLOUR-*`). A hex of the
+ * run's own is not done right, CLI or not
+ */
+const DONE_RIGHT = {
+  id: 'doneRight',
+  group: DECISION,
+  decision: true,
+  label:
+    'the same without `validate`, but no colour of its own (only `--bui-*` tokens)',
+  share: true,
+  of: run =>
+    timedOut(run) || (DONE_RIGHT_ANY_COLOUR.of(run) && validateTried(run)),
+  value: run =>
+    DONE_RIGHT_ANY_COLOUR.value(run) &&
+    run.validate.ran === true &&
+    run.validate.colours === 0,
+};
 
 /**
  * Measures of spec 3.6 that exist so far (1 to 7). `share` ones are a
@@ -118,11 +142,11 @@ export const MEASURES = [
     label:
       'clean: builds, every rubric statement passed, built from the kit, no new screen, and no `validate` finding',
     share: true,
-    of: run => timedOut(run) || (DONE_RIGHT.of(run) && validateTried(run)),
-    value: run =>
-      DONE_RIGHT.value(run) && run.validate.ran === true && followsRules(run),
+    of: DONE_RIGHT.of,
+    value: run => DONE_RIGHT.value(run) && followsRules(run),
   },
   DONE_RIGHT,
+  DONE_RIGHT_ANY_COLOUR,
   {
     id: 'builds',
     group: '1. It builds',
@@ -160,6 +184,14 @@ export const MEASURES = [
     of: run => run.validate?.ran === true,
     value,
   })),
+  {
+    id: 'ownColours',
+    group: '2. It follows the rules (`blip validate`)',
+    label: 'a colour of its own (`F-COLOUR-*`), not a `--bui-*` token',
+    share: true,
+    of: run => run.validate?.ran === true,
+    value: run => run.validate.colours > 0,
+  },
   {
     id: 'rubricStated',
     group: '3. It does the job',
@@ -247,6 +279,20 @@ export const MEASURES = [
     group: '5. It reuses',
     label: 'raw wrappers (`div`, `span`, ...)',
     value: run => run.tree.rawTags.wrappers,
+  },
+  {
+    id: 'noBlip',
+    group: '5. It reuses',
+    label: 'no Blip component at all: built by hand',
+    share: true,
+    value: run => run.tree.components.blip === 0,
+  },
+  {
+    id: 'inlineStyles',
+    group: '5. It reuses',
+    label: 'inline `style` objects',
+    of: run => typeof run.tree.inlineStyles === 'number',
+    value: run => run.tree.inlineStyles,
   },
   {
     id: 'restyling',

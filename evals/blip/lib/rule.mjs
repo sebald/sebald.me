@@ -8,8 +8,12 @@ import { against, BASELINE } from './compare.mjs';
 export const RULE = {
   /** The one label the rule is read on */
   label: 'eval-power',
-  /** The one measure that decides; every other one is for reading */
-  measure: 'doneRight',
+  /**
+   * The one measure that decides; every other one is for reading. `doneRight`
+   * as it was when the rule was committed: colours of the run's own came to
+   * count in `doneRight` only after
+   */
+  measure: 'doneRightAnyColour',
   baseline: BASELINE,
   config: 'cli',
   tasks: [

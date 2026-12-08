@@ -44,8 +44,8 @@ export const Camp = () => {
         gap: 'calc(var(--px) * 4)',
         padding: 'calc(var(--px) * 6)',
         paddingBottom: 'calc(var(--px) * 6 + var(--bui-bar))',
-        background: '#2b3a1f',
-        color: '#e8dcb0',
+        background: 'var(--bui-surface)',
+        color: 'var(--bui-text)',
         fontFamily: 'Georgia, serif',
         fontSize: '0.85em',
         overflow: 'hidden',
@@ -56,16 +56,16 @@ export const Camp = () => {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'baseline',
-          borderBottom: '2px solid #8a7a45',
+          borderBottom: '2px solid var(--bui-frame)',
           paddingBottom: 'calc(var(--px) * 2)',
         }}
       >
         <div
-          style={{ fontSize: '1.2em', fontWeight: 'bold', color: '#f5e6a0' }}
+          style={{ fontSize: '1.2em', fontWeight: 'bold', color: 'var(--bui-heading)' }}
         >
           Camp at {game.place}
         </div>
-        <div style={{ color: '#ffd24a' }}>{game.gold} gold</div>
+        <div style={{ color: 'var(--bui-secondary)' }}>{game.gold} gold</div>
       </div>
 
       <div
@@ -82,9 +82,9 @@ export const Camp = () => {
               display: 'flex',
               justifyContent: 'space-between',
               gap: 'calc(var(--px) * 3)',
-              background: '#3a4a2a',
+              background: 'var(--bui-surface-light)',
               padding: 'calc(var(--px) * 2) calc(var(--px) * 3)',
-              border: '1px solid #55663a',
+              border: '1px solid var(--bui-frame-dim)',
             }}
           >
             <span>
@@ -114,8 +114,8 @@ export const Camp = () => {
             style={{
               cursor: 'pointer',
               padding: 'calc(var(--px) * 2) calc(var(--px) * 3)',
-              background: i === at ? '#8a7a45' : 'transparent',
-              color: i === at ? '#1c2412' : '#e8dcb0',
+              background: i === at ? 'var(--bui-frame-dim)' : 'transparent',
+              color: i === at ? 'var(--bui-text-selected)' : 'var(--bui-text)',
             }}
           >
             {i === at ? '> ' : '  '}
@@ -125,7 +125,7 @@ export const Camp = () => {
       </div>
 
       <div
-        style={{ fontStyle: 'italic', color: '#c9d9a0', minHeight: '2.4em' }}
+        style={{ fontStyle: 'italic', color: 'var(--bui-muted)', minHeight: '2.4em' }}
       >
         {said}
       </div>

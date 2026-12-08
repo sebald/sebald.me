@@ -294,6 +294,34 @@ describe('the collector on the fixtures', () => {
     );
     assert.match(summary, /`cli\/pause-4`: not a result .*run it again/);
     assert.match(summary, /`cli\/pause-5`: a judge error.*judge it again/);
+    // Built by hand and in a colour of its own first, by name
+    const design = structuredClone(runs);
+    // Built by hand in a colour of its own, and only a colour of its own
+    design[4].tree.components.blip = 0;
+    design[4].tree.rawTags.total = 3;
+    design[4].tree.inlineStyles = 1;
+    design[4].validate = summariseFindings({
+      findings: [{ rule: 'F-COLOUR-1', severity: 'warning' }],
+      parseFailed: [],
+    });
+    design[5].validate = summariseFindings({
+      findings: ['F-COLOUR-1', 'F-COLOUR-1'].map(rule => ({
+        rule,
+        severity: 'warning',
+      })),
+      parseFailed: [],
+    });
+    const designed = writeSummary({
+      results: { ...results, runs: design, aggregate: aggregate(design) },
+      comparison: null,
+    });
+    const listed = designed.split('## Design to look at')[1].split('## ')[0];
+    assert.deepEqual(listed.trim().split('\n'), [
+      `- \`${design[4].id}\`: no Blip component (3 raw elements, 1 inline style); 1 colour of its own`,
+      `- \`${design[5].id}\`: 2 colours of its own`,
+    ]);
+    assert.match(designed, /### a colour of its own/);
+    assert.match(designed, /### no Blip component at all/);
   });
 
   it('records the collector and the CLI version', () => {
@@ -876,7 +904,7 @@ describe("the decision rule's measures", () => {
     const base = {
       config: 'cli',
       judge: { stated: counts(3), unstated: counts(2) },
-      validate: { ran: true, errors: 0, warnings: 0 },
+      validate: { ran: true, errors: 0, warnings: 0, colours: 0 },
       tree: {
         tsc: { ran: true, ok: true },
         build: { ran: true, ok: true },
@@ -921,6 +949,14 @@ describe("the decision rule's measures", () => {
     assert.equal(doneRight.value(run(warns)), true);
     for (const change of Object.values(wrong))
       assert.equal(doneRight.value(run(change)), false);
+    // But a colour of its own does, and what `eval-power` read lets it pass
+    const hex = b => ({ validate: { ...b.validate, warnings: 1, colours: 1 } });
+    assert.equal(doneRight.value(run(hex)), false);
+    assert.equal(measure('doneRightAnyColour').value(run(hex)), true);
+    assert.equal(
+      doneRight.of(run(() => ({ validate: { ran: false } }))),
+      false,
+    );
   });
 
   it("asks for the task's own components when the rubric names them", () => {
@@ -1024,8 +1060,8 @@ describe('the decision rule (eval-power)', () => {
       ...cell('cli', task, cli[i]),
     ]);
 
-  it('is committed: doneRight, cli against no-cli, ten tasks of ten', () => {
-    assert.equal(RULE.measure, 'doneRight');
+  it('is committed: doneRight as it was, cli against no-cli, ten tasks of ten', () => {
+    assert.equal(RULE.measure, 'doneRightAnyColour');
     assert.deepEqual([RULE.config, RULE.baseline], ['cli', 'no-cli']);
     assert.equal(RULE.tasks.length, 10);
     assert.equal(RULE.reps, 10);
