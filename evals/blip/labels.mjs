@@ -23,8 +23,8 @@ import { findRuns } from './collect.mjs';
 import {
   DEFAULT_MODEL,
   judgeRuns,
-  judgeStamp,
   rubricOfTask,
+  stampOfTask,
   srcDiff,
 } from './lib/judge.mjs';
 import { serveLabels } from './lib/label-server.mjs';
@@ -67,12 +67,7 @@ const main = async () => {
   const LABELS = join(HERE, 'labels', values.label);
   const labelFiles = () => readJsonFiles(LABELS);
   const model = values.model ?? DEFAULT_MODEL;
-  /**
-   * Today's judge of a task, which `judge` stamps on its answers and `compare` asks for.
-   * The requested model, not the reply's (`record.model`): the collect stamps from its
-   * `--judge-model` the same way, so both sides match
-   */
-  const stampOf = task => judgeStamp({ model, ...rubricOfTask(TASKS, task) });
+  const stampOf = stampOfTask(TASKS, model);
 
   if (command === 'init') {
     const { runs } = findRuns(labelDir);

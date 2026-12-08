@@ -24,8 +24,8 @@ import {
   DEFAULT_MODEL,
   judgeInfo,
   judgeRuns,
-  judgeStamp,
   rubricOfTask,
+  stampOfTask,
 } from './lib/judge.mjs';
 import { readAgreement } from './lib/labels.mjs';
 import { RULE } from './lib/rule.mjs';
@@ -446,8 +446,9 @@ export const judgeLabel = async ({
  */
 const agreementOf = (label, model) => {
   try {
-    return readAgreement(join(HERE, 'labels', label), task =>
-      judgeStamp({ model, ...rubricOfTask(join(HERE, 'tasks'), task) }),
+    return readAgreement(
+      join(HERE, 'labels', label),
+      stampOfTask(join(HERE, 'tasks'), model),
     );
   } catch (error) {
     console.error(
