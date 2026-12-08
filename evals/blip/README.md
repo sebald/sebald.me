@@ -563,7 +563,11 @@ with `--judge`. Options: `--judge-model` (default `claude-opus-5-5`, Q14), `--ju
   of the rubric's `kit`,
   such as `[["Meter"]]` for `camp-bars`, never named in the ticket; a task without `kit`
   asks for any Blip component), `doneRight` (builds, every statement passed, `usesKit`,
-  no new screen) and `clean` (`doneRight` and no `validate` finding, warnings included). A
+  no new screen, and no colour of its own: `validate`'s `F-COLOUR-*`, a hex or named colour
+  instead of a `--bui-*` token, the one `validate` rule it reads, since a colour of the run's own
+  is never a matter of taste) and `clean` (`doneRight` and no `validate` finding, warnings
+  included). `doneRightAnyColour` is `doneRight` without the colours, what `eval-power`'s rule
+  read and still reads, so its Decision stays what was committed. A
   timed-out run, one that removed `tsc` or `vite`, and (for `clean`) one `validate` fails on
   count as not clean; only a judge error leaves a run out, listed under "Runs to look at".
   `doneRight` is there because `cli` and `plan` can run the checker the collector scores with:

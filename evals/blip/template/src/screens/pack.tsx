@@ -42,8 +42,8 @@ export const Pack = () => {
         gap: 'calc(var(--px) * 4)',
         padding: 'calc(var(--px) * 6)',
         paddingBottom: 'calc(var(--px) * 6 + var(--bui-bar))',
-        background: '#2b3a1f',
-        color: '#e8dcb0',
+        background: 'var(--bui-surface)',
+        color: 'var(--bui-text)',
         fontFamily: 'Georgia, serif',
         fontSize: '0.85em',
         overflow: 'hidden',
@@ -53,8 +53,8 @@ export const Pack = () => {
         style={{
           fontSize: '1.2em',
           fontWeight: 'bold',
-          color: '#f5e6a0',
-          borderBottom: '2px solid #8a7a45',
+          color: 'var(--bui-heading)',
+          borderBottom: '2px solid var(--bui-frame)',
           paddingBottom: 'calc(var(--px) * 2)',
         }}
       >
@@ -77,8 +77,8 @@ export const Pack = () => {
               justifyContent: 'space-between',
               cursor: 'pointer',
               padding: 'calc(var(--px) * 2) calc(var(--px) * 3)',
-              background: i === at ? '#8a7a45' : 'transparent',
-              color: i === at ? '#1c2412' : '#e8dcb0',
+              background: i === at ? 'var(--bui-surface-light)' : 'transparent',
+              color: i === at ? 'var(--bui-text-selected)' : 'var(--bui-text)',
             }}
           >
             <span>
@@ -91,7 +91,7 @@ export const Pack = () => {
       </div>
 
       <div
-        style={{ fontStyle: 'italic', color: '#c9d9a0', minHeight: '2.4em' }}
+        style={{ fontStyle: 'italic', color: 'var(--bui-muted)', minHeight: '2.4em' }}
       >
         {current?.item?.description}
       </div>
