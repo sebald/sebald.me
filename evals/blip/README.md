@@ -609,4 +609,8 @@ Or by hand:
 `labels/<label>/judge/<task>.json` (git-ignored, so they are not in the pull request for you to see first; the answers
 are in the label's `.judge/` cache, run `labels.mjs judge` once to write the files, it costs nothing then).
 `compare` only says "met" when every statement is labelled and judged.
+Each answer file carries the judge's `stamp` (`judgeStamp`: the prompt `judge.md`, the model, the
+task's rubric and ticket). `compare` and the collect's Decision count an answer from another judge,
+or one with no stamp, as not judged, so a changed prompt, model or rubric leaves the rule not read
+until `labels.mjs judge` (the new judge, which costs) and `compare` have run again.
 `labels.mjs init --force` picks the runs again and **overwrites the labels**.

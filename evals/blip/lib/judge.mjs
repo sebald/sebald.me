@@ -631,6 +631,14 @@ export const judgeInfo = (judged, prompt = loadPrompt()) => {
   };
 };
 
+/**
+ * Which judge answers a task: its prompt, model, rubric and ticket. An
+ * answer stamped otherwise came from another judge, and its agreement with
+ * the hand labels says nothing about this one
+ */
+export const judgeStamp = ({ model, rubric, ticket, prompt = loadPrompt() }) =>
+  sha(JSON.stringify([prompt.hash, model, rubric, ticket])).slice(0, 16);
+
 /** The task's rubric and ticket, from this repo */
 export const rubricOfTask = (tasksDir, task) => ({
   rubric: readJson(join(tasksDir, task, 'rubric.json')),

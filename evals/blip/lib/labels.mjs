@@ -67,7 +67,7 @@ export const labelTemplate = ({ rubric, label, run, runDir, files }) => ({
  * answered (`pass` true or false) and the judge answered (pass or fail) are
  * compared; the others are counted apart
  */
-export const compareLabels = (labelFiles, judgeFiles) => {
+export const compareLabels = (labelFiles, judgeFiles, stampOf = null) => {
   const rows = [];
   const unlabelled = [];
   const unjudged = [];
@@ -76,10 +76,16 @@ export const compareLabels = (labelFiles, judgeFiles) => {
     const judge = judgeFiles.find(
       j => j.task === labels.task && j.run === labels.run,
     );
+    // Only answers from today's judge (`judgeStamp`): another's agreement says nothing about it
+    const stale = judge && stampOf && judge.stamp !== stampOf(labels.task);
     for (const statement of labels.statements) {
       const key = `${labels.task}/${statement.id}`;
       if (typeof statement.pass !== 'boolean') {
         unlabelled.push(key);
+        continue;
+      }
+      if (stale) {
+        unjudged.push(`${key} (judged by another judge: judge again)`);
         continue;
       }
       const answer = judge?.statements.find(s => s.id === statement.id);
@@ -122,5 +128,5 @@ export const compareLabels = (labelFiles, judgeFiles) => {
  * on them (`labels/<label>/judge/`): what `labels.mjs compare` prints and
  * the decision rule reads
  */
-export const readAgreement = dir =>
-  compareLabels(readJsonFiles(dir), readJsonFiles(join(dir, 'judge')));
+export const readAgreement = (dir, stampOf) =>
+  compareLabels(readJsonFiles(dir), readJsonFiles(join(dir, 'judge')), stampOf);

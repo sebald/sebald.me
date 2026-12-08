@@ -23,6 +23,7 @@ import { findRuns } from './collect.mjs';
 import {
   DEFAULT_MODEL,
   judgeRuns,
+  judgeStamp,
   rubricOfTask,
   srcDiff,
 } from './lib/judge.mjs';
@@ -65,6 +66,9 @@ const main = async () => {
   const labelDir = join(cache, values.label);
   const LABELS = join(HERE, 'labels', values.label);
   const labelFiles = () => readJsonFiles(LABELS);
+  const model = values.model ?? DEFAULT_MODEL;
+  /** Today's judge of a task, which `judge` stamps on its answers and `compare` asks for */
+  const stampOf = task => judgeStamp({ model, ...rubricOfTask(TASKS, task) });
 
   if (command === 'init') {
     const { runs } = findRuns(labelDir);
@@ -138,7 +142,6 @@ const main = async () => {
       if (!run) throw new Error(`${f.run} is not in ${labelDir}`);
       return run;
     });
-    const model = values.model ?? DEFAULT_MODEL;
     const judged = await judgeRuns({
       runs: picked,
       label: values.label,
@@ -161,6 +164,7 @@ const main = async () => {
         task: file.task,
         run: file.run,
         model: record.model,
+        stamp: stampOf(file.task),
         statements: record.statements,
       });
     }
@@ -171,7 +175,7 @@ const main = async () => {
   }
 
   if (command === 'compare') {
-    const result = readAgreement(LABELS);
+    const result = readAgreement(LABELS, stampOf);
     console.log(
       `${result.agreed} of ${result.compared} statements agree` +
         (result.share === null
