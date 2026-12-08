@@ -334,6 +334,35 @@ export const writeSummary = ({
     );
   }
 
+  out.push('## Design to look at');
+  const count = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`;
+  // What the shares above fold away: the runs built by hand or in colours of
+  // their own, worst first, so one is opened rather than averaged
+  const design = runs
+    .filter(isResult)
+    .map(run => {
+      const notes = [];
+      if (run.tree.components.blip === 0)
+        notes.push(
+          `no Blip component (${count(run.tree.rawTags.total, 'raw element')}, ${count(run.tree.inlineStyles ?? 0, 'inline style')})`,
+        );
+      if (run.validate?.ran && run.validate.colours > 0)
+        notes.push(`${count(run.validate.colours, 'colour')} of its own`);
+      return { run, notes };
+    })
+    .filter(({ notes }) => notes.length > 0)
+    .sort(
+      (a, b) =>
+        b.notes.length - a.notes.length || (a.run.id < b.run.id ? -1 : 1),
+    );
+  out.push(
+    design.length
+      ? list(
+          design.map(({ run, notes }) => `\`${run.id}\`: ${notes.join('; ')}`),
+        )
+      : 'None.',
+  );
+
   const over = runs.filter(run => run.transcript.overBudget);
   const incomplete = runs.filter(run => !isResult(run));
   const timedOut = runs.filter(isTimedOut);

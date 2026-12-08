@@ -575,6 +575,11 @@ with `--judge`. Options: `--judge-model` (default `claude-opus-5-5`, Q14), `--ju
   which part 2 of the rule reads. `summary.md` has a "Rubric (the
   judge)" section: counts by task, judge errors, and **every failed statement with the judge's
   evidence**, the unstated ones apart, for reading
+- **Design to look at** (`summary.md`, after the network use): the runs built without a single
+  Blip component and the runs with a colour of their own (`validate`'s `F-COLOUR-*`, a hex or
+  named colour instead of a `--bui-*` token), worst first, each with its counts, so a run built
+  by hand is opened rather than averaged away in a median. The same as shares: `ownColours`
+  (group 2) and `noBlip` (group 5), next to `inlineStyles` (the `style={{…}}` objects written)
 
 ### Hand labels: does the judge agree with me?
 

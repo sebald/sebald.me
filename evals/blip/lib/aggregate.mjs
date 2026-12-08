@@ -161,6 +161,14 @@ export const MEASURES = [
     value,
   })),
   {
+    id: 'ownColours',
+    group: '2. It follows the rules (`blip validate`)',
+    label: 'a colour of its own (`F-COLOUR-*`), not a `--bui-*` token',
+    share: true,
+    of: run => run.validate?.ran === true,
+    value: run => run.validate.colours > 0,
+  },
+  {
     id: 'rubricStated',
     group: '3. It does the job',
     label: 'stated rubric statements passed (%)',
@@ -247,6 +255,20 @@ export const MEASURES = [
     group: '5. It reuses',
     label: 'raw wrappers (`div`, `span`, ...)',
     value: run => run.tree.rawTags.wrappers,
+  },
+  {
+    id: 'noBlip',
+    group: '5. It reuses',
+    label: 'no Blip component at all: built by hand',
+    share: true,
+    value: run => run.tree.components.blip === 0,
+  },
+  {
+    id: 'inlineStyles',
+    group: '5. It reuses',
+    label: 'inline `style` objects',
+    of: run => typeof run.tree.inlineStyles === 'number',
+    value: run => run.tree.inlineStyles,
   },
   {
     id: 'restyling',

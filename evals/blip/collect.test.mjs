@@ -294,6 +294,34 @@ describe('the collector on the fixtures', () => {
     );
     assert.match(summary, /`cli\/pause-4`: not a result .*run it again/);
     assert.match(summary, /`cli\/pause-5`: a judge error.*judge it again/);
+    // The worst first, and a run that is not a result left out
+    const design = structuredClone(runs);
+    // Built by hand in a colour of its own, and only a colour of its own
+    design[4].tree.components.blip = 0;
+    design[4].tree.inlineStyles = 1;
+    design[4].validate = summariseFindings({
+      findings: [{ rule: 'F-COLOUR-1', severity: 'warning' }],
+      parseFailed: [],
+    });
+    design[5].validate = summariseFindings({
+      findings: ['F-COLOUR-1', 'F-COLOUR-1'].map(rule => ({
+        rule,
+        severity: 'warning',
+      })),
+      parseFailed: [],
+    });
+    const designed = writeSummary({
+      results: { ...results, runs: design, aggregate: aggregate(design) },
+      comparison: null,
+    });
+    const listed = designed.split('## Design to look at')[1].split('## ')[0];
+    const raw = design[4].tree.rawTags.total;
+    assert.deepEqual(listed.trim().split('\n'), [
+      `- \`${design[4].id}\`: no Blip component (${raw} raw element${raw === 1 ? '' : 's'}, 1 inline style); 1 colour of its own`,
+      `- \`${design[5].id}\`: 2 colours of its own`,
+    ]);
+    assert.match(designed, /### a colour of its own/);
+    assert.match(designed, /### no Blip component at all/);
   });
 
   it('records the collector and the CLI version', () => {
