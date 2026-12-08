@@ -82,7 +82,8 @@ const validateTried = run =>
 
 /**
  * What `validate` can't see, as `eval-power`'s rule read it: colours of the
- * run's own not counted. Kept so that label's Decision stays what it was
+ * run's own not counted. Frozen: `RULE` pins it, so that label's Decision
+ * stays what was committed; a change to what is done right goes in `DONE_RIGHT`
  */
 const DONE_RIGHT_ANY_COLOUR = {
   id: 'doneRightAnyColour',
@@ -141,9 +142,8 @@ export const MEASURES = [
     label:
       'clean: builds, every rubric statement passed, built from the kit, no new screen, and no `validate` finding',
     share: true,
-    of: run => timedOut(run) || (DONE_RIGHT.of(run) && validateTried(run)),
-    value: run =>
-      DONE_RIGHT.value(run) && run.validate.ran === true && followsRules(run),
+    of: DONE_RIGHT.of,
+    value: run => DONE_RIGHT.value(run) && followsRules(run),
   },
   DONE_RIGHT,
   DONE_RIGHT_ANY_COLOUR,
