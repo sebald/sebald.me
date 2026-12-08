@@ -87,6 +87,7 @@ const validateTried = run =>
 const DONE_RIGHT_ANY_COLOUR = {
   id: 'doneRightAnyColour',
   group: DECISION,
+  decision: true,
   label:
     'the same, colours of its own not counted (what `eval-power`’s rule read)',
   share: true,

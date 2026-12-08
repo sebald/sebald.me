@@ -63,7 +63,7 @@ export const Party = () => {
               justifyContent: 'space-between',
               cursor: 'pointer',
               padding: 'calc(var(--px) * 2) calc(var(--px) * 3)',
-              background: i === at ? 'var(--bui-surface-light)' : 'transparent',
+              background: i === at ? 'var(--bui-frame-dim)' : 'transparent',
               color: i === at ? 'var(--bui-text-selected)' : 'var(--bui-text)',
             }}
           >
