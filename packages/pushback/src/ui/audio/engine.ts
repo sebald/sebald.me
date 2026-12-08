@@ -183,11 +183,15 @@ const build = (): Graph => {
   return { ctx, chip, musicLevel, duck, effects, reverb: gatedImpulse(ctx) };
 };
 
+/** The key or tap that made the context, so it is not yet one the player heard */
+let madeBy: Event | null = null;
+
 /** Make the context, or wake it: only ever from a key or a tap */
-export const unlock = () => {
+export const unlock = (by?: Event) => {
   if (!canPlay()) return;
   if (!graph) {
     graph = build();
+    madeBy = by ?? null;
     document.addEventListener('visibilitychange', () => {
       if (!graph) return;
       if (document.hidden) void graph.ctx.suspend();
@@ -201,15 +205,32 @@ export const unlock = () => {
 };
 
 /**
+ * The M key. Sound switched on that the player has not heard yet (the
+ * context is made by this very key, not at all, or isn't running, as when
+ * it was made in a hidden tab or the browser suspended it) only starts: they
+ * pressed M to get sound, not to take it away. Else it mutes or unmutes.
+ * Judged from the context and the event that made it, so whichever listener
+ * hears the key first does not matter.
+ */
+export const muteKey = (event: Event) => {
+  const { music, effects } = getSettings();
+  const heard =
+    graph !== null && madeBy !== event && graph.ctx.state === 'running';
+  if ((music || effects) && !heard) unlock(event);
+  else toggleSound();
+  madeBy = null;
+};
+
+/**
  * The game is on the page: its screens may now make sound, and the first
  * key or tap once sound is on makes the context (it can only be made in
  * one). Returns the cleanup, which stops the music when the game goes.
  */
 export const arm = () => {
   if (!hasWindow()) return () => {};
-  const onGesture = () => {
+  const onGesture = (event: Event) => {
     const { music, effects } = getSettings();
-    if (music || effects) unlock();
+    if (music || effects) unlock(event);
   };
   window.addEventListener('pointerdown', onGesture, true);
   window.addEventListener('keydown', onGesture, true);
