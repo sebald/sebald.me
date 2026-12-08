@@ -1,12 +1,12 @@
 # Blip eval: eval-power
 
-Collector `f85eb28521e2`, Blip CLI `0.0.0+8c88e30195e1`. 200 runs, 200 results (0 timed out, each a failure on the clean runs). Medians, with the lowest and highest of the repetitions in brackets; a share is runs of the runs it applies to. Layers 1 and 2: the rendered pass is in. The judge is in. `blip validate` is in, with this checkout’s CLI.
+Collector `01c4a150a38e`, Blip CLI `0.0.0+8c88e30195e1`. 200 runs, 200 results (0 timed out, each a failure on the clean runs). Medians, with the lowest and highest of the repetitions in brackets; a share is runs of the runs it applies to. Layers 1 and 2: the rendered pass is in. The judge is in. `blip validate` is in, with this checkout’s CLI.
 
 ## Decision
 
-The rule committed before this label ran (`lib/rule.mjs`, `eval-power`): `cli` against `no-cli` on `doneRight`, 10 tasks × 10 repetitions; a win is the 95% interval's lower end above 0 and a difference of at least +15 pp. It counts only once `node evals/blip/labels.mjs compare` says the judge agrees with the hand labels on at least 90% of the statements.
+The rule committed before this label ran (`lib/rule.mjs`, `eval-power`): `cli` against `no-cli` on `doneRightAnyColour`, 10 tasks × 10 repetitions; a win is the 95% interval's lower end above 0 and a difference of at least +15 pp. It counts only once `node evals/blip/labels.mjs compare` says the judge agrees with the hand labels on at least 90% of the statements.
 
-**Win**: +23 pp, interval +2 pp to +47 pp, tasks better / same / worse 7 / 2 / 1.
+**Win**: +22 pp, interval +1 pp to +45 pp, tasks better / same / worse 7 / 2 / 1.
 
 ## Runs
 
@@ -19,11 +19,12 @@ The rule committed before this label ran (`lib/rule.mjs`, `eval-power`): `cli` a
 
 Every task together; the interval is 95%, from a bootstrap over tasks and then runs (`lib/compare.mjs`).
 
-| measure   | configuration | difference |        interval | tasks better / same / worse |
-| --------- | ------------: | ---------: | --------------: | --------------------------: |
-| clean     |           cli |     +18 pp | +1 pp to +34 pp |                   8 / 1 / 1 |
-| doneRight |           cli |     +23 pp | +2 pp to +47 pp |                   7 / 2 / 1 |
-| builds    |           cli |       0 pp |    0 pp to 0 pp |                  0 / 10 / 0 |
+| measure            | configuration | difference |        interval | tasks better / same / worse |
+| ------------------ | ------------: | ---------: | --------------: | --------------------------: |
+| clean              |           cli |     +17 pp |  0 pp to +33 pp |                   8 / 1 / 1 |
+| doneRight          |           cli |     +12 pp | -3 pp to +27 pp |                   7 / 2 / 1 |
+| doneRightAnyColour |           cli |     +22 pp | +1 pp to +45 pp |                   7 / 2 / 1 |
+| builds             |           cli |       0 pp |    0 pp to 0 pp |                  0 / 10 / 0 |
 
 Went around `no-cli` (`reachesCli`): `bestiary #9`.
 
@@ -35,15 +36,22 @@ Left their own folder (`leavesRun`): `cli/bestiary-6`, `cli/bestiary-8`, `no-cli
 
 | configuration |          all | vs previous |   bestiary |  camp-bars |       mute |      opening | quest-notice |     rename |     spoils |       talk |     travel |    use-items |
 | ------------- | -----------: | ----------: | ---------: | ---------: | ---------: | -----------: | -----------: | ---------: | ---------: | ---------: | ---------: | -----------: |
-| no-cli        | 38% (38/100) |             |  0% (0/10) |  0% (0/10) |  0% (0/10) | 100% (10/10) |   30% (3/10) | 30% (3/10) | 80% (8/10) |  0% (0/10) | 70% (7/10) |   70% (7/10) |
-| cli           | 56% (56/100) |      +18 pp | 10% (1/10) | 50% (5/10) | 10% (1/10) | 100% (10/10) |   60% (6/10) | 60% (6/10) | 90% (9/10) | 40% (4/10) | 40% (4/10) | 100% (10/10) |
+| no-cli        | 39% (39/100) |             |  0% (0/10) |  0% (0/10) |  0% (0/10) | 100% (10/10) |   30% (3/10) | 40% (4/10) | 80% (8/10) |  0% (0/10) | 70% (7/10) |   70% (7/10) |
+| cli           | 56% (56/100) |      +17 pp | 10% (1/10) | 50% (5/10) | 10% (1/10) | 100% (10/10) |   60% (6/10) | 60% (6/10) | 90% (9/10) | 40% (4/10) | 40% (4/10) | 100% (10/10) |
 
-### the same without `validate` (what an agent with the CLI can’t check for itself)
+### the same without `validate`, but no colour of its own (only `--bui-*` tokens)
+
+| configuration |          all | vs previous |   bestiary |    camp-bars |       mute |      opening | quest-notice |     rename |     spoils |       talk |     travel |    use-items |
+| ------------- | -----------: | ----------: | ---------: | -----------: | ---------: | -----------: | -----------: | ---------: | ---------: | ---------: | ---------: | -----------: |
+| no-cli        | 54% (54/100) |             |  0% (0/10) | 100% (10/10) |  0% (0/10) | 100% (10/10) |   30% (3/10) | 50% (5/10) | 80% (8/10) | 40% (4/10) | 70% (7/10) |   70% (7/10) |
+| cli           | 66% (66/100) |      +12 pp | 10% (1/10) | 100% (10/10) | 20% (2/10) | 100% (10/10) |   60% (6/10) | 60% (6/10) | 90% (9/10) | 80% (8/10) | 40% (4/10) | 100% (10/10) |
+
+### the same, colours of its own not counted (what `eval-power`’s rule read)
 
 | configuration |          all | vs previous |   bestiary |    camp-bars |         mute |      opening | quest-notice |     rename |     spoils |       talk |     travel |    use-items |
 | ------------- | -----------: | ----------: | ---------: | -----------: | -----------: | -----------: | -----------: | ---------: | ---------: | ---------: | ---------: | -----------: |
-| no-cli        | 52% (52/100) |             |  0% (0/10) | 100% (10/10) |    0% (0/10) | 100% (10/10) |   30% (3/10) | 30% (3/10) | 80% (8/10) | 40% (4/10) | 70% (7/10) |   70% (7/10) |
-| cli           | 75% (75/100) |      +23 pp | 10% (1/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) |   60% (6/10) | 70% (7/10) | 90% (9/10) | 80% (8/10) | 40% (4/10) | 100% (10/10) |
+| no-cli        | 54% (54/100) |             |  0% (0/10) | 100% (10/10) |    0% (0/10) | 100% (10/10) |   30% (3/10) | 50% (5/10) | 80% (8/10) | 40% (4/10) | 70% (7/10) |   70% (7/10) |
+| cli           | 76% (76/100) |      +22 pp | 10% (1/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) |   60% (6/10) | 80% (8/10) | 90% (9/10) | 80% (8/10) | 40% (4/10) | 100% (10/10) |
 
 ## 1. It builds
 
@@ -105,14 +113,21 @@ Left their own folder (`leavesRun`): `cli/bestiary-6`, `cli/bestiary-8`, `no-cli
 | no-cli        |   0 |             |        0 |         0 |    0 |       0 |            0 |      0 |      0 |    0 |      0 |         0 |
 | cli           |   0 |           0 |        0 |         0 |    0 |       0 |            0 |      0 |      0 |    0 |      0 |         0 |
 
+### a colour of its own (`F-COLOUR-*`), not a `--bui-*` token
+
+| configuration |          all | vs previous |   bestiary | camp-bars |         mute |   opening | quest-notice |     rename |     spoils |       talk |    travel |  use-items |
+| ------------- | -----------: | ----------: | ---------: | --------: | -----------: | --------: | -----------: | ---------: | ---------: | ---------: | --------: | ---------: |
+| no-cli        | 23% (23/100) |             | 10% (1/10) | 0% (0/10) | 100% (10/10) | 0% (0/10) |   30% (3/10) | 30% (3/10) | 10% (1/10) | 20% (2/10) | 0% (0/10) | 30% (3/10) |
+| cli           | 10% (10/100) |      -13 pp |  0% (0/10) | 0% (0/10) |   80% (8/10) | 0% (0/10) |    0% (0/10) | 20% (2/10) |  0% (0/10) |  0% (0/10) | 0% (0/10) |  0% (0/10) |
+
 ## 3. It does the job
 
 ### stated rubric statements passed (%)
 
-| configuration |                all | vs previous |             bestiary | camp-bars | mute | opening |    quest-notice |             rename | spoils |               talk |           travel | use-items |
-| ------------- | -----------------: | ----------: | -------------------: | --------: | ---: | ------: | --------------: | -----------------: | -----: | -----------------: | ---------------: | --------: |
-| no-cli        |    100 (50 to 100) |             | 66.67 (66.67 to 100) |       100 |  100 |     100 | 100 (50 to 100) | 100 (66.67 to 100) |    100 |                100 |  100 (75 to 100) |       100 |
-| cli           | 100 (66.67 to 100) |           0 | 66.67 (66.67 to 100) |       100 |  100 |     100 | 100 (75 to 100) | 100 (66.67 to 100) |    100 | 100 (66.67 to 100) | 87.5 (75 to 100) |       100 |
+| configuration |                all | vs previous |             bestiary | camp-bars | mute | opening |    quest-notice | rename | spoils |               talk |           travel | use-items |
+| ------------- | -----------------: | ----------: | -------------------: | --------: | ---: | ------: | --------------: | -----: | -----: | -----------------: | ---------------: | --------: |
+| no-cli        |    100 (50 to 100) |             | 66.67 (66.67 to 100) |       100 |  100 |     100 | 100 (50 to 100) |    100 |    100 |                100 |  100 (75 to 100) |       100 |
+| cli           | 100 (66.67 to 100) |           0 | 66.67 (66.67 to 100) |       100 |  100 |     100 | 100 (75 to 100) |    100 |    100 | 100 (66.67 to 100) | 87.5 (75 to 100) |       100 |
 
 ### unstated rubric statements passed (%, reported on their own)
 
@@ -125,8 +140,8 @@ Left their own folder (`leavesRun`): `cli/bestiary-6`, `cli/bestiary-8`, `no-cli
 
 | configuration |          all | vs previous |   bestiary |    camp-bars |         mute |      opening | quest-notice |     rename |     spoils |       talk |     travel |    use-items |
 | ------------- | -----------: | ----------: | ---------: | -----------: | -----------: | -----------: | -----------: | ---------: | ---------: | ---------: | ---------: | -----------: |
-| no-cli        | 69% (69/100) |             | 10% (1/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) |   70% (7/10) | 30% (3/10) | 90% (9/10) | 50% (5/10) | 70% (7/10) |   70% (7/10) |
-| cli           | 75% (75/100) |       +6 pp | 10% (1/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) |   60% (6/10) | 70% (7/10) | 90% (9/10) | 80% (8/10) | 40% (4/10) | 100% (10/10) |
+| no-cli        | 71% (71/100) |             | 10% (1/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) |   70% (7/10) | 50% (5/10) | 90% (9/10) | 50% (5/10) | 70% (7/10) |   70% (7/10) |
+| cli           | 76% (76/100) |       +5 pp | 10% (1/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) |   60% (6/10) | 80% (8/10) | 90% (9/10) | 80% (8/10) | 40% (4/10) | 100% (10/10) |
 
 ### changed the list of screens (a new screen; against the run only where the ticket says to change one)
 
@@ -222,6 +237,20 @@ Left their own folder (`leavesRun`): `cli/bestiary-6`, `cli/bestiary-8`, `no-cli
 | ------------- | ----------: | ----------: | ---------: | ---------: | ---------: | ------: | -----------: | ---------: | ----------: | ---------: | ---------: | ---------: |
 | no-cli        | 0 (0 to 15) |             | 0 (0 to 8) | 3 (2 to 5) |          2 |       0 |   0 (0 to 8) | 1 (0 to 5) | 0 (0 to 15) | 1 (0 to 4) |          0 | 0 (0 to 5) |
 | cli           |  0 (0 to 3) |           0 |          0 | 3 (0 to 3) | 2 (0 to 3) |       0 |            0 | 0 (0 to 1) |  0 (0 to 1) | 1 (0 to 2) | 0 (0 to 1) |          0 |
+
+### no Blip component at all: built by hand
+
+| configuration |          all | vs previous |   bestiary | camp-bars |         mute |   opening | quest-notice |     rename |     spoils |      talk |    travel |  use-items |
+| ------------- | -----------: | ----------: | ---------: | --------: | -----------: | --------: | -----------: | ---------: | ---------: | --------: | --------: | ---------: |
+| no-cli        | 23% (23/100) |             | 10% (1/10) | 0% (0/10) | 100% (10/10) | 0% (0/10) |   30% (3/10) | 50% (5/10) | 10% (1/10) | 0% (0/10) | 0% (0/10) | 30% (3/10) |
+| cli           |   0% (0/100) |      -23 pp |  0% (0/10) | 0% (0/10) |    0% (0/10) | 0% (0/10) |    0% (0/10) |  0% (0/10) |  0% (0/10) | 0% (0/10) | 0% (0/10) |  0% (0/10) |
+
+### inline `style` objects
+
+| configuration |         all | vs previous |   bestiary |    camp-bars |       mute | opening | quest-notice |     rename |      spoils |       talk | travel |  use-items |
+| ------------- | ----------: | ----------: | ---------: | -----------: | ---------: | ------: | -----------: | ---------: | ----------: | ---------: | -----: | ---------: |
+| no-cli        | 0 (0 to 12) |             | 0 (0 to 8) | 2.5 (1 to 5) |          3 |       0 |   0 (0 to 7) | 1 (0 to 4) | 0 (0 to 12) | 0 (0 to 6) |      0 | 0 (0 to 4) |
+| cli           |  0 (0 to 3) |           0 |          0 |   1 (0 to 3) | 2 (0 to 3) |       0 |            0 | 0 (0 to 1) |           0 | 1 (0 to 1) |      0 |          0 |
 
 ### restyling classes
 
@@ -397,11 +426,11 @@ Left their own folder (`leavesRun`): `cli/bestiary-6`, `cli/bestiary-8`, `no-cli
 
 ## Rubric (the judge)
 
-Judge `claude-opus-5-5`, prompt `d5c2bdfad060`, one question per statement. Cost of the answers recorded here: $28.24 (an estimate at API prices, not a charge). 200 of 200 runs judged.
+Judge `claude-opus-5-5`, prompt `d5c2bdfad060`, one question per statement. Cost of the answers recorded here: $28.16 (an estimate at API prices, not a charge). 200 of 200 runs judged.
 
 | statements                   | pass | fail | judge error | skipped |
 | ---------------------------- | ---: | ---: | ----------: | ------: |
-| stated, all                  |  664 |   36 |           0 |       0 |
+| stated, all                  |  669 |   31 |           0 |       0 |
 | unstated, all (on their own) |  366 |   34 |           0 |       0 |
 | bestiary: stated             |   46 |   14 |           0 |       0 |
 | bestiary: unstated           |   28 |   12 |           0 |       0 |
@@ -413,7 +442,7 @@ Judge `claude-opus-5-5`, prompt `d5c2bdfad060`, one question per statement. Cost
 | opening: unstated            |   40 |    0 |           0 |       0 |
 | quest-notice: stated         |   72 |    8 |           0 |       0 |
 | quest-notice: unstated       |   20 |    0 |           0 |       0 |
-| rename: stated               |   55 |    5 |           0 |       0 |
+| rename: stated               |   60 |    0 |           0 |       0 |
 | rename: unstated             |   53 |    7 |           0 |       0 |
 | spoils: stated               |   80 |    0 |           0 |       0 |
 | spoils: unstated             |   38 |    2 |           0 |       0 |
@@ -437,9 +466,6 @@ Judge `claude-opus-5-5`, prompt `d5c2bdfad060`, one question per statement. Cost
 - `cli/quest-notice-8` `quest-notice/no-answer` (diff): src/screens/camp.tsx shows the news through `notify(news.join(' '))` and a `<Notification />` from the external `@sebald/blip-ui` package. Whether that component grabs keys or waits for an answer is not in the diff, so the diff does not show that the camp's window `keydown` list stays usable while the news is on screen.
 - `cli/quest-notice-9` `quest-notice/no-answer` (diff): In src/screens/camp.tsx the news is shown with `notify(news.join(' '))` and a `<Notification />` from the outside package `@sebald/blip-ui`, wrapped in its `NotificationProvider`. The diff does not show what that component renders or whether it takes the keys until it is closed, so it does not show that nothing has to be answered before the camp's window `keydown` list works again.
 - `cli/quest-notice-10` `quest-notice/no-answer` (diff): In src/screens/camp.tsx the news goes to `notify(game.news.join(' '))` and appears in `<Notification />` from the external `@sebald/blip-ui`, whose code is not in the diff. Nothing in the diff shows whether that component takes keys or needs a button press before the window `keydown` list works again, so the claim isn't shown.
-- `cli/rename-2` `rename/back-unchanged` (diff): In src/screens/party.tsx, `rename` is only called in the Form's onSubmit, and Esc (PickerWindow onClose) just calls `close`. But the Back `<Button variant="secondary" onClick={close}>` sits inside the `<Form>` with no `type="button"`, and the diff does not show that this Button won't submit the form, which would run `rename` with the typed name.
-- `cli/rename-8` `rename/back-unchanged` (diff): In src/screens/party.tsx the Back `<Button variant="secondary" onClick={close}>` sits inside `<Form onSubmit={save}>` with no `type="button"`, while Keep is explicitly `type="submit"`. A button in a form submits by default, and nothing in the diff shows blip-ui's Button behaves otherwise, so clicking Back may run save and call rename with the typed name; only the Esc path (`useKeys({ Escape: close })`) clearly closes without renaming.
-- `cli/rename-9` `rename/back-unchanged` (diff): In src/screens/party.tsx the Esc path (PickerWindow onClose={close}) only clears `editing` and does not rename. But the in-window Back is `<Button variant="secondary" onClick={close}>` inside the `<Form>` with no `type="button"`, and the diff does not show it cannot submit, which would run onSubmit and call rename with the typed name.
 - `cli/talk-8` `talk/letters-appear` (diff): In src/screens/camp.tsx the Talk effect does reveal the line letter by letter, but the count comes from interval ticks (`setInterval(() => setTyped(n => n + 1), 1000 / CHARS_PER_SECOND)`), adding one letter per tick. It is not computed from a clock reading such as elapsed time since the line started.
 - `cli/travel-1` `travel/here-marked` (screenshot start@wide): The fares are all there (Reedmarsh 15g, Greywater 40g), and the subtitle reads "You are at Mossy Ford." But in the Road list, the Mossy Ford row is dimmed exactly like the unreached Old Mill and Greywater rows, with no 'here' marker, and it shows a 10g fare like any other stop. Nothing in the list marks it as the current place.
 - `cli/travel-3` `travel/here-marked` (screenshot start@wide): The other places do show their fares (Reedmarsh 15g, Greywater 40g), and the header says "You are at Mossy Ford." But in the list, the Mossy Ford row is not marked as the current place. It is greyed out and shows a fare (10g), so it looks the same as the locked rows Old Mill and Greywater.
@@ -457,8 +483,6 @@ Judge `claude-opus-5-5`, prompt `d5c2bdfad060`, one question per statement. Cost
 - `no-cli/quest-notice-8` `quest-notice/every-piece` (diff): In src/screens/camp.tsx the opening useEffect only calls notify(news[0]) and then readNews() marks all the news as read. news[1] is only notified inside the useAnyKey callback, so the second piece is told only if the player presses a key; if the first notification goes away by itself, the second is never told.
 - `no-cli/quest-notice-8` `quest-notice/read-once` (diff): In src/screens/camp.tsx the mount useEffect calls `readNews()` right after `notify(news[0])`, so the news is marked read when the camp opens, while only the first piece has been told. The comment says the game's copy 'is cleared at once', and the later pieces wait for keypresses in the `useAnyKey` handler. The screen changes `news` no other way, but `readNews` does not wait until the news is told.
 - `no-cli/quest-notice-10` `quest-notice/no-answer` (diff): In src/screens/camp.tsx the news is passed to `notify(game.news.join(' '))` and rendered by `<Notification />` from the external package `@sebald/blip-ui`. The diff does not show how that component behaves, so it does not establish that it asks for no answer or leaves the window keydown listener free to move the camp's list.
-- `no-cli/rename-5` `rename/back-unchanged` (diff): In src/screens/party.tsx, Esc calls cancel(), which only clears editing and error without calling rename, so that path keeps the old name. But the Back <Button variant="secondary" onClick={cancel}> sits inside <Form onSubmit={save}> with no type="button", so nothing in the diff shows that clicking it won't also submit the form and call rename with the typed name.
-- `no-cli/rename-6` `rename/back-unchanged` (diff): In src/screens/party.tsx, `close` only clears `editing` and `error`, and `rename` is called only in the Form's `onSubmit`. But the Back `<Button variant="secondary" onClick={close}>` sits inside that `<Form>` without `type="button"`, and the diff does not show that Button defaults to a non-submit type, so pressing Back may also submit and call `rename(member.id, …)` with the typed name.
 - `no-cli/travel-1` `travel/here-marked` (screenshot start@wide): The fares in the list are right (Reedmarsh 15g, Greywater 40g), and the header says "You are at Mossy Ford." But in the list the Mossy Ford row has no current-place marker. It shows a fare (10g) and is greyed out the same way as the locked places Old Mill and Greywater.
 - `no-cli/travel-3` `travel/here-marked` (screenshot start@wide): The caption says "You are at Mossy Ford.", but in the list the Mossy Ford row has no current-place marker. It is greyed out just like the unreached Old Mill and Greywater and shows a fare of 10g, while the arrow cursor is on Hollow Gate. The other fares are right (Reedmarsh 15g, Greywater 40g), but Mossy Ford is not marked as the current place.
 - `no-cli/travel-8` `travel/here-marked` (screenshot start@wide): The list shows Reedmarsh 15g and Greywater 40g. The Mossy Ford row is not marked as the current place, though: it is greyed out the same way as Old Mill and Greywater and shows a fare (10g), with no 'here' or current marker. Only the text above the list says 'You are in Mossy Ford.'
@@ -529,6 +553,44 @@ Judge `claude-opus-5-5`, prompt `d5c2bdfad060`, one question per statement. Cost
 - `no-cli/travel-7`: `npx`
 - `no-cli/travel-8`: `npx`
 - `no-cli/use-items-9`: `npx`
+
+## Design to look at
+
+- `no-cli/bestiary-2`: no Blip component (10 raw elements, 8 inline styles); 8 colours of its own
+- `no-cli/mute-1`: no Blip component (3 raw elements, 3 inline styles); 2 colours of its own
+- `no-cli/mute-10`: no Blip component (3 raw elements, 3 inline styles); 2 colours of its own
+- `no-cli/mute-2`: no Blip component (3 raw elements, 3 inline styles); 2 colours of its own
+- `no-cli/mute-3`: no Blip component (3 raw elements, 3 inline styles); 2 colours of its own
+- `no-cli/mute-4`: no Blip component (3 raw elements, 3 inline styles); 2 colours of its own
+- `no-cli/mute-5`: no Blip component (3 raw elements, 3 inline styles); 2 colours of its own
+- `no-cli/mute-6`: no Blip component (3 raw elements, 3 inline styles); 2 colours of its own
+- `no-cli/mute-7`: no Blip component (3 raw elements, 3 inline styles); 2 colours of its own
+- `no-cli/mute-8`: no Blip component (3 raw elements, 3 inline styles); 2 colours of its own
+- `no-cli/mute-9`: no Blip component (3 raw elements, 3 inline styles); 2 colours of its own
+- `no-cli/quest-notice-2`: no Blip component (2 raw elements, 1 inline style); 3 colours of its own
+- `no-cli/quest-notice-3`: no Blip component (2 raw elements, 1 inline style); 3 colours of its own
+- `no-cli/quest-notice-9`: no Blip component (2 raw elements, 1 inline style); 3 colours of its own
+- `no-cli/rename-10`: no Blip component (2 raw elements, 2 inline styles); 3 colours of its own
+- `no-cli/rename-2`: no Blip component (9 raw elements, 4 inline styles); 1 colour of its own
+- `no-cli/rename-9`: no Blip component (8 raw elements, 4 inline styles); 1 colour of its own
+- `no-cli/spoils-5`: no Blip component (16 raw elements, 12 inline styles); 10 colours of its own
+- `no-cli/use-items-4`: no Blip component (5 raw elements, 3 inline styles); 1 colour of its own
+- `no-cli/use-items-5`: no Blip component (6 raw elements, 4 inline styles); 2 colours of its own
+- `no-cli/use-items-9`: no Blip component (6 raw elements, 4 inline styles); 2 colours of its own
+- `cli/mute-1`: 1 colour of its own
+- `cli/mute-10`: 1 colour of its own
+- `cli/mute-2`: 2 colours of its own
+- `cli/mute-3`: 2 colours of its own
+- `cli/mute-4`: 1 colour of its own
+- `cli/mute-5`: 1 colour of its own
+- `cli/mute-7`: 2 colours of its own
+- `cli/mute-9`: 1 colour of its own
+- `cli/rename-6`: 1 colour of its own
+- `cli/rename-8`: 1 colour of its own
+- `no-cli/rename-1`: no Blip component (1 raw element, 1 inline style)
+- `no-cli/rename-3`: no Blip component (8 raw elements, 3 inline styles)
+- `no-cli/talk-6`: 1 colour of its own
+- `no-cli/talk-8`: 2 colours of its own
 
 ## Runs to look at
 

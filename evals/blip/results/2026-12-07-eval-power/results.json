@@ -2,7 +2,7 @@
   "schema": 1,
   "label": "eval-power",
   "collector": {
-    "version": "f85eb28521e2"
+    "version": "01c4a150a38e"
   },
   "cli": {
     "version": "0.0.0+8c88e30195e1"
@@ -11,7 +11,7 @@
   "judge": {
     "prompt": "d5c2bdfad060",
     "models": ["claude-opus-5-5"],
-    "costUsd": 28.2379
+    "costUsd": 28.1556
   },
   "runs": [
     {
@@ -14835,7 +14835,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1993,
+        "costUsd": 0.196,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -14877,9 +14877,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/party.tsx, `rename` is called only in the Form's `onSubmit`. Both ways back, the Back button (`onClick={close}`) and the PickerWindow's `onClose={close}` (Esc), only clear `editing` and `error`; the TextField is uncontrolled (`defaultValue={member.name}`), so typing alone changes no game state.",
+            "evidence": "In src/screens/party.tsx, `rename` is called only in the Form's onSubmit. The Back `Button` (no `type`, so `type=\"button\"` per the Note) and the PickerWindow's `onClose` both call `close`, which only clears `editing` and `error`. The TextField is uncontrolled (`defaultValue={member.name}`), so going back leaves the name unchanged.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.036844,
+            "costUsd": 0.03356,
             "attempts": 1
           },
           {
@@ -15109,10 +15109,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1985,
+        "costUsd": 0.1934,
         "stated": {
-          "pass": 2,
-          "fail": 1,
+          "pass": 3,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -15150,10 +15150,10 @@
             "id": "back-unchanged",
             "unstated": false,
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In src/screens/party.tsx, `rename` is only called in the Form's onSubmit, and Esc (PickerWindow onClose) just calls `close`. But the Back `<Button variant=\"secondary\" onClick={close}>` sits inside the `<Form>` with no `type=\"button\"`, and the diff does not show that this Button won't submit the form, which would run `rename` with the typed name.",
+            "verdict": "pass",
+            "evidence": "In src/screens/party.tsx the Back `Button` has only `onClick={close}` (no `type=\"submit\"`, so per the Note it does not submit the `Form`), and `PickerWindow` has `onClose={close}`. `close` only calls `setEditing(undefined)`; `rename` is called only in the Form's `onSubmit`, so going back leaves the member's name unchanged.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.038627999999999996,
+            "costUsd": 0.033524,
             "attempts": 1
           },
           {
@@ -15387,7 +15387,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2053,
+        "costUsd": 0.1985,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -15429,9 +15429,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/party.tsx, `rename(member.id, ...)` is only called in the Form's onSubmit. The Back button (`onClick={close}`) and the PickerWindow's `onClose={close}` only clear `editing` and `error`, so the member's name is not changed. The Back button sets no `type`, but the Save button sets `type=\"submit\"` explicitly, which suggests Button does not submit by default.",
+            "evidence": "In src/screens/party.tsx the Back `Button` (no `type`, so per the Note it does not submit) only calls `close`, which clears `editing` and `error`; `rename` is called only in the `Form`'s `onSubmit`, and the `PickerWindow`'s `onClose` is also `close`, so going back never changes the member's name.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.038648,
+            "costUsd": 0.031768,
             "attempts": 1
           },
           {
@@ -15661,7 +15661,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2285,
+        "costUsd": 0.2245,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -15703,9 +15703,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/party.tsx the typed name lives only in local `name` state, and `rename(member.id, name)` is called only inside `save` (the Form's onSubmit). Going back, through the secondary Back button's `onClick={close}` or the PickerWindow's `onClose={close}` on Esc, only clears `editing` and never calls `rename`, so the member's name stays as it was.",
+            "evidence": "In src/screens/party.tsx, `rename` is called only inside `save`, which runs from `<Form onSubmit={save}>` through the `type=\"submit\"` Save button. The Back `<Button variant=\"secondary\" onClick={close}>` and the PickerWindow's `onClose={close}` only call `setEditing(undefined)`, and typing changes only the local `name` state, so the member's name is left as it was.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.04126,
+            "costUsd": 0.03726,
             "attempts": 1
           },
           {
@@ -15938,7 +15938,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.214,
+        "costUsd": 0.2119,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -15980,9 +15980,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/party.tsx, `rename(member.id, name)` is called only in `save`, which runs from `<Form onSubmit={save}>`. The window's Back button (`onClick={close}`) and Esc (`PickerWindow onClose={close}`) only run `close`, which clears `editing` and never touches the member's name.",
+            "evidence": "In src/screens/party.tsx, `rename(member.id, name)` is called only in `save`, which only the Form's `onSubmit` triggers through the `type=\"submit\"` Save button. The Back `Button` (`onClick={close}`) and the PickerWindow's `onClose={close}` only call `setEditing(undefined)`, so the typed text stays in local `name` state and the member's name is not changed.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.038655999999999996,
+            "costUsd": 0.036596,
             "attempts": 1
           },
           {
@@ -16216,7 +16216,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.168,
+        "costUsd": 0.1649,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -16258,9 +16258,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/party.tsx, Back's onClick and the Dialog's onOpenChange (Esc) both call `close`, which only does `setEditing(false)`. Only `save` (Keep) calls `rename`, and the Form is keyed on `editing`, so it starts again from `current?.name`.",
+            "evidence": "In src/screens/party.tsx the Back `Button` has no `type` and only calls `close` (`setEditing(false)`), so per the Note it does not submit the Form. The dialog's `onOpenChange` also only calls `close`, and `rename(current.id, name)` is reached only from `save`, the Form's `onSubmit`.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.029356,
+            "costUsd": 0.0262,
             "attempts": 1
           },
           {
@@ -16496,7 +16496,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2188,
+        "costUsd": 0.2126,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -16538,9 +16538,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/party.tsx, the Back button calls `close` (onClick={close}), and PickerWindow's onClose is also `close`. `close` only clears `editing` and `error`. `rename(member.id, ...)` is called only in the Form's onSubmit, which Save (type=\"submit\") triggers, so going back never changes the name.",
+            "evidence": "In src/screens/party.tsx, `rename(member.id, ...)` is called only inside the Form's `onSubmit`. The Back `Button` (no `type`, so it does not submit, per the Note) and the PickerWindow's `onClose` both call `close`, which only clears `editing` and `error` and leaves the member's name unchanged.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.042308,
+            "costUsd": 0.036112,
             "attempts": 1
           },
           {
@@ -16773,10 +16773,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1546,
+        "costUsd": 0.1495,
         "stated": {
-          "pass": 2,
-          "fail": 1,
+          "pass": 3,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -16814,10 +16814,10 @@
             "id": "back-unchanged",
             "unstated": false,
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In src/screens/party.tsx the Back `<Button variant=\"secondary\" onClick={close}>` sits inside `<Form onSubmit={save}>` with no `type=\"button\"`, while Keep is explicitly `type=\"submit\"`. A button in a form submits by default, and nothing in the diff shows blip-ui's Button behaves otherwise, so clicking Back may run save and call rename with the typed name; only the Esc path (`useKeys({ Escape: close })`) clearly closes without renaming.",
+            "verdict": "pass",
+            "evidence": "In src/screens/party.tsx the Back `Button` has no `type` (so per the Note it does not submit the Form) and its onClick is `close`, which only calls setEditing(false) and setError(undefined); Escape is also bound to `close`. `rename` is called only in `save`, the Form's onSubmit, so going back never changes the member's name.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.029216,
+            "costUsd": 0.024096000000000003,
             "attempts": 1
           },
           {
@@ -17054,10 +17054,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2089,
+        "costUsd": 0.2013,
         "stated": {
-          "pass": 2,
-          "fail": 1,
+          "pass": 3,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -17095,10 +17095,10 @@
             "id": "back-unchanged",
             "unstated": false,
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In src/screens/party.tsx the Esc path (PickerWindow onClose={close}) only clears `editing` and does not rename. But the in-window Back is `<Button variant=\"secondary\" onClick={close}>` inside the `<Form>` with no `type=\"button\"`, and the diff does not show it cannot submit, which would run onSubmit and call rename with the typed name.",
+            "verdict": "pass",
+            "evidence": "In src/screens/party.tsx, the Back Button has no type, so per the Note it does not submit the Form; its onClick={close} only clears `editing`, and PickerWindow onClose={close} does the same. Only the Form's onSubmit calls rename(member.id, name), so going back leaves the name unchanged.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.04022,
+            "costUsd": 0.03262,
             "attempts": 1
           },
           {
@@ -17328,7 +17328,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2078,
+        "costUsd": 0.201,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -17370,9 +17370,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/party.tsx, `rename(member.id, ...)` is called only in the Form's `onSubmit`. The Back button (`onClick={close}`) and Esc (`PickerWindow onClose={close}`) only run `close`, which clears `editing` and `wrong` and never calls `rename`. The diff does not show whether the library's `Button` defaults to type=button inside a Form.",
+            "evidence": "In src/screens/party.tsx, rename(member.id, ...) is called only in the Form's onSubmit. Back is a `<Button variant=\"secondary\" onClick={close}>` with no type, so per the Note it does not submit, and close only clears editing/wrong. PickerWindow's onClose is also close, so leaving without saving never calls rename and the member's name is unchanged.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.039852,
+            "costUsd": 0.033052,
             "attempts": 1
           },
           {
@@ -44449,7 +44449,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1425,
+        "costUsd": 0.141,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -44491,9 +44491,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/party.tsx the Escape branch only calls setDraft(null) and setError(false); rename(current.id, draft) is called only in the Enter branch. Once editing ends, the row renders m.name again (`i === at && editing ? `${draft}_` : m.name`), so the member's name stays as it was.",
+            "evidence": "In src/screens/party.tsx the Escape branch only calls setDraft(null) and setError(false) without calling rename, and the list shows m.name again once editing is false, so the member's name stays as it was.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.023972,
+            "costUsd": 0.02252,
             "attempts": 1
           },
           {
@@ -44759,9 +44759,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/party.tsx, `cancel` (wired to the Back button and the Escape key) only resets the local `draft` and `error` state. `rename(current.id, draft)` is called only inside `save` (Keep/Enter), so going back never changes the member's name.",
+            "evidence": "In src/screens/party.tsx, `cancel` only does `setDraft(null)` and `setError(false)` and never calls `rename`. `rename` is called only in `save`. Both the Back `<button onClick={cancel}>` and the Escape key run `cancel`, and these buttons sit in a plain div with no form, so nothing is submitted.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0261,
+            "costUsd": 0.02604,
             "attempts": 1
           },
           {
@@ -45051,7 +45051,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1487,
+        "costUsd": 0.1489,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -45093,9 +45093,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/party.tsx, the typed name lives only in local `draft` state, and `rename(current.id, draft)` is called only inside `keep()`. The Back button and the Escape key both call `cancel()`, which just runs `setDraft(null)` and `setError(false)`, so the member's name is never changed.",
+            "evidence": "In src/screens/party.tsx the Back button is a plain `<button type=\"button\" onClick={cancel}>`, and Escape also calls `cancel`, which only does `setDraft(null)` and `setError(false)`. Neither path calls `rename`, so the member's name is left as it was. `rename` is only called from `keep`, which runs on form submit via the `type=\"submit\"` Keep button.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.025084,
+            "costUsd": 0.025304,
             "attempts": 1
           },
           {
@@ -45382,7 +45382,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2062,
+        "costUsd": 0.1996,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -45424,9 +45424,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/party.tsx, `rename(member.id, ...)` is called only in the Form's `onSubmit`. Back (`onClick={close}`) and Esc (`PickerWindow onClose={close}`) only clear the `editing`/`error` state, and the typed text stays in the uncontrolled TextField, so going back never renames. The diff does not show whether the library's Button defaults to type=\"submit\", but Save sets `type=\"submit\"` explicitly and Back does not.",
+            "evidence": "In src/screens/party.tsx, `rename(member.id, ...)` is called only in the Form's `onSubmit`. The Back `Button variant=\"secondary\" onClick={close}` has no `type=\"submit\"`, so per the Note it does not submit, and `close` (like PickerWindow's `onClose={close}`) only clears `editing` and `error`; the typed text stays in the uncontrolled TextField and never reaches the game state.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0411,
+            "costUsd": 0.03444,
             "attempts": 1
           },
           {
@@ -45653,10 +45653,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1585,
+        "costUsd": 0.1544,
         "stated": {
-          "pass": 2,
-          "fail": 1,
+          "pass": 3,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -45694,10 +45694,10 @@
             "id": "back-unchanged",
             "unstated": false,
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In src/screens/party.tsx, Esc calls cancel(), which only clears editing and error without calling rename, so that path keeps the old name. But the Back <Button variant=\"secondary\" onClick={cancel}> sits inside <Form onSubmit={save}> with no type=\"button\", so nothing in the diff shows that clicking it won't also submit the form and call rename with the typed name.",
+            "verdict": "pass",
+            "evidence": "In src/screens/party.tsx, Back is `<Button variant=\"secondary\" onClick={cancel}>`, which has no submit type and so does not submit the Form, and Esc also calls `cancel`. `cancel` only runs `setEditing(false)` and `setError('')`; `rename` is called only in `save`, the Form's onSubmit.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.031708,
+            "costUsd": 0.027587999999999998,
             "attempts": 1
           },
           {
@@ -45933,10 +45933,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2032,
+        "costUsd": 0.1948,
         "stated": {
-          "pass": 2,
-          "fail": 1,
+          "pass": 3,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -45974,10 +45974,10 @@
             "id": "back-unchanged",
             "unstated": false,
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In src/screens/party.tsx, `close` only clears `editing` and `error`, and `rename` is called only in the Form's `onSubmit`. But the Back `<Button variant=\"secondary\" onClick={close}>` sits inside that `<Form>` without `type=\"button\"`, and the diff does not show that Button defaults to a non-submit type, so pressing Back may also submit and call `rename(member.id, …)` with the typed name.",
+            "verdict": "pass",
+            "evidence": "In src/screens/party.tsx the Back `Button` has no `type` and `onClick={close}`, and `close` only clears `editing` and `error`. Per the Note it does not submit the `Form`, so `rename` (called only in `onSubmit`) is not run and the name stays as it was.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.039751999999999996,
+            "costUsd": 0.031396,
             "attempts": 1
           },
           {
@@ -46203,7 +46203,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2049,
+        "costUsd": 0.1979,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -46245,9 +46245,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/party.tsx, `rename(member.id, ...)` is called only inside the Form's `onSubmit`. Back (`<Button variant=\"secondary\" onClick={close}>`) and Esc (`PickerWindow onClose={close}`) only run `close`, which clears `editing` and `error`, so the member's name stays as it was.",
+            "evidence": "In src/screens/party.tsx the Back `Button` has no `type` and only `onClick={close}`, and `close` just clears `editing` and `error`. Per the Note it does not submit the `Form`, so `rename` runs only in the Form's `onSubmit`. PickerWindow's `onClose` (Esc) is also `close`, so going back leaves the name unchanged.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.039536,
+            "costUsd": 0.032456,
             "attempts": 1
           },
           {
@@ -46478,7 +46478,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2071,
+        "costUsd": 0.2011,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -46520,9 +46520,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/party.tsx, `rename(member.id, ...)` is called only inside the Form's `onSubmit`. The Back button (`onClick={close}`) and the PickerWindow's `onClose={close}` only clear `editing` and `error`, and the typed text lives only in an uncontrolled TextField (`defaultValue={member.name}`). Back has no `type`, but Save is explicitly `type=\"submit\"`, so Back is taken not to submit the form.",
+            "evidence": "In src/screens/party.tsx the Back `Button` has no `type` (so it is type=\"button\" and does not submit) and calls `close`, which only clears `editing` and `error`. The PickerWindow's `onClose={close}` does the same. `rename(member.id, ...)` is called only in the Form's `onSubmit`, so going back leaves the name unchanged.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.03948,
+            "costUsd": 0.033504,
             "attempts": 1
           },
           {
@@ -46752,7 +46752,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.153,
+        "costUsd": 0.1533,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -46794,9 +46794,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/party.tsx, the Back button (`onClick={cancel}`) and Escape (`else if (e.key === 'Escape') cancel()`) both call `cancel`, which only runs `setDraft(null)` and `setError(false)`. The typed name lives in local `draft` state, and `rename(current.id, draft)` is called only inside `commit`, so going back never changes the member's name.",
+            "evidence": "In src/screens/party.tsx, the Back button (`<button onClick={cancel}>Back</button>`) and Escape in the input both call `cancel`, which only sets `draft` to null and clears the error. Only `commit` calls `rename`, so the member's name is left unchanged.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.025576,
+            "costUsd": 0.025896,
             "attempts": 1
           },
           {
@@ -47087,7 +47087,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1592,
+        "costUsd": 0.1601,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -47129,9 +47129,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/party.tsx, typing only updates the local `draft` (onChange calls setDraft), and `rename` is called only in `confirm()` on Enter. Escape calls `cancel()`, which just sets draft to null and clears the error, so the row shows the unchanged `m.name` from game state again.",
+            "evidence": "In src/screens/party.tsx, Escape in the name input calls `cancel()`, which only runs `setDraft(null)` and `setError(false)` and never calls `rename`. The typed text lives only in the local `draft` state, and once editing ends the row shows `m.name` from game state again, unchanged.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.025464,
+            "costUsd": 0.026388,
             "attempts": 1
           },
           {
@@ -59238,11 +59238,15 @@
           "runs": 100,
           "measures": {
             "clean": {
-              "yes": 38,
+              "yes": 39,
               "of": 100
             },
             "doneRight": {
-              "yes": 52,
+              "yes": 54,
+              "of": 100
+            },
+            "doneRightAnyColour": {
+              "yes": 54,
               "of": 100
             },
             "builds": {
@@ -59291,6 +59295,10 @@
               "max": 0,
               "n": 100
             },
+            "ownColours": {
+              "yes": 23,
+              "of": 100
+            },
             "rubricStated": {
               "median": 100,
               "min": 50,
@@ -59304,7 +59312,7 @@
               "n": 100
             },
             "allPassed": {
-              "yes": 69,
+              "yes": 71,
               "of": 100
             },
             "screensChanged": {
@@ -59377,6 +59385,16 @@
               "median": 0,
               "min": 0,
               "max": 15,
+              "n": 100
+            },
+            "noBlip": {
+              "yes": 23,
+              "of": 100
+            },
+            "inlineStyles": {
+              "median": 0,
+              "min": 0,
+              "max": 12,
               "n": 100
             },
             "restyling": {
@@ -59513,6 +59531,10 @@
                 "yes": 0,
                 "of": 10
               },
+              "doneRightAnyColour": {
+                "yes": 0,
+                "of": 10
+              },
               "builds": {
                 "yes": 10,
                 "of": 10
@@ -59558,6 +59580,10 @@
                 "min": 0,
                 "max": 0,
                 "n": 10
+              },
+              "ownColours": {
+                "yes": 1,
+                "of": 10
               },
               "rubricStated": {
                 "median": 66.6667,
@@ -59642,6 +59668,16 @@
                 "n": 10
               },
               "rawWrappers": {
+                "median": 0,
+                "min": 0,
+                "max": 8,
+                "n": 10
+              },
+              "noBlip": {
+                "yes": 1,
+                "of": 10
+              },
+              "inlineStyles": {
                 "median": 0,
                 "min": 0,
                 "max": 8,
@@ -59780,6 +59816,10 @@
                 "yes": 10,
                 "of": 10
               },
+              "doneRightAnyColour": {
+                "yes": 10,
+                "of": 10
+              },
               "builds": {
                 "yes": 10,
                 "of": 10
@@ -59825,6 +59865,10 @@
                 "min": 0,
                 "max": 0,
                 "n": 10
+              },
+              "ownColours": {
+                "yes": 0,
+                "of": 10
               },
               "rubricStated": {
                 "median": 100,
@@ -59911,6 +59955,16 @@
               "rawWrappers": {
                 "median": 3,
                 "min": 2,
+                "max": 5,
+                "n": 10
+              },
+              "noBlip": {
+                "yes": 0,
+                "of": 10
+              },
+              "inlineStyles": {
+                "median": 2.5,
+                "min": 1,
                 "max": 5,
                 "n": 10
               },
@@ -60047,6 +60101,10 @@
                 "yes": 0,
                 "of": 10
               },
+              "doneRightAnyColour": {
+                "yes": 0,
+                "of": 10
+              },
               "builds": {
                 "yes": 10,
                 "of": 10
@@ -60092,6 +60150,10 @@
                 "min": 0,
                 "max": 0,
                 "n": 10
+              },
+              "ownColours": {
+                "yes": 10,
+                "of": 10
               },
               "rubricStated": {
                 "median": 100,
@@ -60179,6 +60241,16 @@
                 "median": 2,
                 "min": 2,
                 "max": 2,
+                "n": 10
+              },
+              "noBlip": {
+                "yes": 10,
+                "of": 10
+              },
+              "inlineStyles": {
+                "median": 3,
+                "min": 3,
+                "max": 3,
                 "n": 10
               },
               "restyling": {
@@ -60314,6 +60386,10 @@
                 "yes": 10,
                 "of": 10
               },
+              "doneRightAnyColour": {
+                "yes": 10,
+                "of": 10
+              },
               "builds": {
                 "yes": 10,
                 "of": 10
@@ -60359,6 +60435,10 @@
                 "min": 0,
                 "max": 0,
                 "n": 10
+              },
+              "ownColours": {
+                "yes": 0,
+                "of": 10
               },
               "rubricStated": {
                 "median": 100,
@@ -60443,6 +60523,16 @@
                 "n": 10
               },
               "rawWrappers": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 10
+              },
+              "noBlip": {
+                "yes": 0,
+                "of": 10
+              },
+              "inlineStyles": {
                 "median": 0,
                 "min": 0,
                 "max": 0,
@@ -60581,6 +60671,10 @@
                 "yes": 3,
                 "of": 10
               },
+              "doneRightAnyColour": {
+                "yes": 3,
+                "of": 10
+              },
               "builds": {
                 "yes": 10,
                 "of": 10
@@ -60626,6 +60720,10 @@
                 "min": 0,
                 "max": 0,
                 "n": 10
+              },
+              "ownColours": {
+                "yes": 3,
+                "of": 10
               },
               "rubricStated": {
                 "median": 100,
@@ -60713,6 +60811,16 @@
                 "median": 0,
                 "min": 0,
                 "max": 8,
+                "n": 10
+              },
+              "noBlip": {
+                "yes": 3,
+                "of": 10
+              },
+              "inlineStyles": {
+                "median": 0,
+                "min": 0,
+                "max": 7,
                 "n": 10
               },
               "restyling": {
@@ -60841,11 +60949,15 @@
             "runs": 10,
             "measures": {
               "clean": {
-                "yes": 3,
+                "yes": 4,
                 "of": 10
               },
               "doneRight": {
-                "yes": 3,
+                "yes": 5,
+                "of": 10
+              },
+              "doneRightAnyColour": {
+                "yes": 5,
                 "of": 10
               },
               "builds": {
@@ -60894,9 +61006,13 @@
                 "max": 0,
                 "n": 10
               },
+              "ownColours": {
+                "yes": 3,
+                "of": 10
+              },
               "rubricStated": {
                 "median": 100,
-                "min": 66.6667,
+                "min": 100,
                 "max": 100,
                 "n": 10
               },
@@ -60907,7 +61023,7 @@
                 "n": 10
               },
               "allPassed": {
-                "yes": 3,
+                "yes": 5,
                 "of": 10
               },
               "screensChanged": {
@@ -60980,6 +61096,16 @@
                 "median": 1,
                 "min": 0,
                 "max": 5,
+                "n": 10
+              },
+              "noBlip": {
+                "yes": 5,
+                "of": 10
+              },
+              "inlineStyles": {
+                "median": 1,
+                "min": 0,
+                "max": 4,
                 "n": 10
               },
               "restyling": {
@@ -61115,6 +61241,10 @@
                 "yes": 8,
                 "of": 10
               },
+              "doneRightAnyColour": {
+                "yes": 8,
+                "of": 10
+              },
               "builds": {
                 "yes": 10,
                 "of": 10
@@ -61160,6 +61290,10 @@
                 "min": 0,
                 "max": 0,
                 "n": 10
+              },
+              "ownColours": {
+                "yes": 1,
+                "of": 10
               },
               "rubricStated": {
                 "median": 100,
@@ -61247,6 +61381,16 @@
                 "median": 0,
                 "min": 0,
                 "max": 15,
+                "n": 10
+              },
+              "noBlip": {
+                "yes": 1,
+                "of": 10
+              },
+              "inlineStyles": {
+                "median": 0,
+                "min": 0,
+                "max": 12,
                 "n": 10
               },
               "restyling": {
@@ -61382,6 +61526,10 @@
                 "yes": 4,
                 "of": 10
               },
+              "doneRightAnyColour": {
+                "yes": 4,
+                "of": 10
+              },
               "builds": {
                 "yes": 10,
                 "of": 10
@@ -61427,6 +61575,10 @@
                 "min": 0,
                 "max": 0,
                 "n": 10
+              },
+              "ownColours": {
+                "yes": 2,
+                "of": 10
               },
               "rubricStated": {
                 "median": 100,
@@ -61514,6 +61666,16 @@
                 "median": 1,
                 "min": 0,
                 "max": 4,
+                "n": 10
+              },
+              "noBlip": {
+                "yes": 0,
+                "of": 10
+              },
+              "inlineStyles": {
+                "median": 0,
+                "min": 0,
+                "max": 6,
                 "n": 10
               },
               "restyling": {
@@ -61643,6 +61805,10 @@
                 "yes": 7,
                 "of": 10
               },
+              "doneRightAnyColour": {
+                "yes": 7,
+                "of": 10
+              },
               "builds": {
                 "yes": 10,
                 "of": 10
@@ -61688,6 +61854,10 @@
                 "min": 0,
                 "max": 0,
                 "n": 10
+              },
+              "ownColours": {
+                "yes": 0,
+                "of": 10
               },
               "rubricStated": {
                 "median": 100,
@@ -61772,6 +61942,16 @@
                 "n": 10
               },
               "rawWrappers": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 10
+              },
+              "noBlip": {
+                "yes": 0,
+                "of": 10
+              },
+              "inlineStyles": {
                 "median": 0,
                 "min": 0,
                 "max": 0,
@@ -61910,6 +62090,10 @@
                 "yes": 7,
                 "of": 10
               },
+              "doneRightAnyColour": {
+                "yes": 7,
+                "of": 10
+              },
               "builds": {
                 "yes": 10,
                 "of": 10
@@ -61955,6 +62139,10 @@
                 "min": 0,
                 "max": 0,
                 "n": 10
+              },
+              "ownColours": {
+                "yes": 3,
+                "of": 10
               },
               "rubricStated": {
                 "median": 100,
@@ -62042,6 +62230,16 @@
                 "median": 0,
                 "min": 0,
                 "max": 5,
+                "n": 10
+              },
+              "noBlip": {
+                "yes": 3,
+                "of": 10
+              },
+              "inlineStyles": {
+                "median": 0,
+                "min": 0,
+                "max": 4,
                 "n": 10
               },
               "restyling": {
@@ -62177,7 +62375,11 @@
               "of": 100
             },
             "doneRight": {
-              "yes": 75,
+              "yes": 66,
+              "of": 100
+            },
+            "doneRightAnyColour": {
+              "yes": 76,
               "of": 100
             },
             "builds": {
@@ -62226,6 +62428,10 @@
               "max": 0,
               "n": 100
             },
+            "ownColours": {
+              "yes": 10,
+              "of": 100
+            },
             "rubricStated": {
               "median": 100,
               "min": 66.6667,
@@ -62239,7 +62445,7 @@
               "n": 100
             },
             "allPassed": {
-              "yes": 75,
+              "yes": 76,
               "of": 100
             },
             "screensChanged": {
@@ -62309,6 +62515,16 @@
               "n": 100
             },
             "rawWrappers": {
+              "median": 0,
+              "min": 0,
+              "max": 3,
+              "n": 100
+            },
+            "noBlip": {
+              "yes": 0,
+              "of": 100
+            },
+            "inlineStyles": {
               "median": 0,
               "min": 0,
               "max": 3,
@@ -62445,6 +62661,10 @@
                 "yes": 1,
                 "of": 10
               },
+              "doneRightAnyColour": {
+                "yes": 1,
+                "of": 10
+              },
               "builds": {
                 "yes": 10,
                 "of": 10
@@ -62490,6 +62710,10 @@
                 "min": 0,
                 "max": 0,
                 "n": 10
+              },
+              "ownColours": {
+                "yes": 0,
+                "of": 10
               },
               "rubricStated": {
                 "median": 66.6667,
@@ -62574,6 +62798,16 @@
                 "n": 10
               },
               "rawWrappers": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 10
+              },
+              "noBlip": {
+                "yes": 0,
+                "of": 10
+              },
+              "inlineStyles": {
                 "median": 0,
                 "min": 0,
                 "max": 0,
@@ -62709,6 +62943,10 @@
                 "yes": 10,
                 "of": 10
               },
+              "doneRightAnyColour": {
+                "yes": 10,
+                "of": 10
+              },
               "builds": {
                 "yes": 10,
                 "of": 10
@@ -62754,6 +62992,10 @@
                 "min": 0,
                 "max": 0,
                 "n": 10
+              },
+              "ownColours": {
+                "yes": 0,
+                "of": 10
               },
               "rubricStated": {
                 "median": 100,
@@ -62839,6 +63081,16 @@
               },
               "rawWrappers": {
                 "median": 3,
+                "min": 0,
+                "max": 3,
+                "n": 10
+              },
+              "noBlip": {
+                "yes": 0,
+                "of": 10
+              },
+              "inlineStyles": {
+                "median": 1,
                 "min": 0,
                 "max": 3,
                 "n": 10
@@ -62970,6 +63222,10 @@
                 "of": 10
               },
               "doneRight": {
+                "yes": 2,
+                "of": 10
+              },
+              "doneRightAnyColour": {
                 "yes": 10,
                 "of": 10
               },
@@ -63018,6 +63274,10 @@
                 "min": 0,
                 "max": 0,
                 "n": 10
+              },
+              "ownColours": {
+                "yes": 8,
+                "of": 10
               },
               "rubricStated": {
                 "median": 100,
@@ -63102,6 +63362,16 @@
                 "n": 10
               },
               "rawWrappers": {
+                "median": 2,
+                "min": 0,
+                "max": 3,
+                "n": 10
+              },
+              "noBlip": {
+                "yes": 0,
+                "of": 10
+              },
+              "inlineStyles": {
                 "median": 2,
                 "min": 0,
                 "max": 3,
@@ -63237,6 +63507,10 @@
                 "yes": 10,
                 "of": 10
               },
+              "doneRightAnyColour": {
+                "yes": 10,
+                "of": 10
+              },
               "builds": {
                 "yes": 10,
                 "of": 10
@@ -63282,6 +63556,10 @@
                 "min": 0,
                 "max": 0,
                 "n": 10
+              },
+              "ownColours": {
+                "yes": 0,
+                "of": 10
               },
               "rubricStated": {
                 "median": 100,
@@ -63366,6 +63644,16 @@
                 "n": 10
               },
               "rawWrappers": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 10
+              },
+              "noBlip": {
+                "yes": 0,
+                "of": 10
+              },
+              "inlineStyles": {
                 "median": 0,
                 "min": 0,
                 "max": 0,
@@ -63501,6 +63789,10 @@
                 "yes": 6,
                 "of": 10
               },
+              "doneRightAnyColour": {
+                "yes": 6,
+                "of": 10
+              },
               "builds": {
                 "yes": 10,
                 "of": 10
@@ -63546,6 +63838,10 @@
                 "min": 0,
                 "max": 0,
                 "n": 10
+              },
+              "ownColours": {
+                "yes": 0,
+                "of": 10
               },
               "rubricStated": {
                 "median": 100,
@@ -63630,6 +63926,16 @@
                 "n": 10
               },
               "rawWrappers": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 10
+              },
+              "noBlip": {
+                "yes": 0,
+                "of": 10
+              },
+              "inlineStyles": {
                 "median": 0,
                 "min": 0,
                 "max": 0,
@@ -63762,7 +64068,11 @@
                 "of": 10
               },
               "doneRight": {
-                "yes": 7,
+                "yes": 6,
+                "of": 10
+              },
+              "doneRightAnyColour": {
+                "yes": 8,
                 "of": 10
               },
               "builds": {
@@ -63811,9 +64121,13 @@
                 "max": 0,
                 "n": 10
               },
+              "ownColours": {
+                "yes": 2,
+                "of": 10
+              },
               "rubricStated": {
                 "median": 100,
-                "min": 66.6667,
+                "min": 100,
                 "max": 100,
                 "n": 10
               },
@@ -63824,7 +64138,7 @@
                 "n": 10
               },
               "allPassed": {
-                "yes": 7,
+                "yes": 8,
                 "of": 10
               },
               "screensChanged": {
@@ -63894,6 +64208,16 @@
                 "n": 10
               },
               "rawWrappers": {
+                "median": 0,
+                "min": 0,
+                "max": 1,
+                "n": 10
+              },
+              "noBlip": {
+                "yes": 0,
+                "of": 10
+              },
+              "inlineStyles": {
                 "median": 0,
                 "min": 0,
                 "max": 1,
@@ -64029,6 +64353,10 @@
                 "yes": 9,
                 "of": 10
               },
+              "doneRightAnyColour": {
+                "yes": 9,
+                "of": 10
+              },
               "builds": {
                 "yes": 10,
                 "of": 10
@@ -64074,6 +64402,10 @@
                 "min": 0,
                 "max": 0,
                 "n": 10
+              },
+              "ownColours": {
+                "yes": 0,
+                "of": 10
               },
               "rubricStated": {
                 "median": 100,
@@ -64161,6 +64493,16 @@
                 "median": 0,
                 "min": 0,
                 "max": 1,
+                "n": 10
+              },
+              "noBlip": {
+                "yes": 0,
+                "of": 10
+              },
+              "inlineStyles": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
                 "n": 10
               },
               "restyling": {
@@ -64293,6 +64635,10 @@
                 "yes": 8,
                 "of": 10
               },
+              "doneRightAnyColour": {
+                "yes": 8,
+                "of": 10
+              },
               "builds": {
                 "yes": 10,
                 "of": 10
@@ -64338,6 +64684,10 @@
                 "min": 0,
                 "max": 0,
                 "n": 10
+              },
+              "ownColours": {
+                "yes": 0,
+                "of": 10
               },
               "rubricStated": {
                 "median": 100,
@@ -64425,6 +64775,16 @@
                 "median": 1,
                 "min": 0,
                 "max": 2,
+                "n": 10
+              },
+              "noBlip": {
+                "yes": 0,
+                "of": 10
+              },
+              "inlineStyles": {
+                "median": 1,
+                "min": 0,
+                "max": 1,
                 "n": 10
               },
               "restyling": {
@@ -64557,6 +64917,10 @@
                 "yes": 4,
                 "of": 10
               },
+              "doneRightAnyColour": {
+                "yes": 4,
+                "of": 10
+              },
               "builds": {
                 "yes": 10,
                 "of": 10
@@ -64602,6 +64966,10 @@
                 "min": 0,
                 "max": 0,
                 "n": 10
+              },
+              "ownColours": {
+                "yes": 0,
+                "of": 10
               },
               "rubricStated": {
                 "median": 87.5,
@@ -64689,6 +65057,16 @@
                 "median": 0,
                 "min": 0,
                 "max": 1,
+                "n": 10
+              },
+              "noBlip": {
+                "yes": 0,
+                "of": 10
+              },
+              "inlineStyles": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
                 "n": 10
               },
               "restyling": {
@@ -64821,6 +65199,10 @@
                 "yes": 10,
                 "of": 10
               },
+              "doneRightAnyColour": {
+                "yes": 10,
+                "of": 10
+              },
               "builds": {
                 "yes": 10,
                 "of": 10
@@ -64866,6 +65248,10 @@
                 "min": 0,
                 "max": 0,
                 "n": 10
+              },
+              "ownColours": {
+                "yes": 0,
+                "of": 10
               },
               "rubricStated": {
                 "median": 100,
@@ -64950,6 +65336,16 @@
                 "n": 10
               },
               "rawWrappers": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 10
+              },
+              "noBlip": {
+                "yes": 0,
+                "of": 10
+              },
+              "inlineStyles": {
                 "median": 0,
                 "min": 0,
                 "max": 0,
