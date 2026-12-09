@@ -10,10 +10,17 @@ const LINE = "Let's take this offline and circle back next sprint.";
 const meta = {
   title: 'Components/Typewriter',
   component: Typewriter,
-  args: { children: LINE, typed: 20, sound: false },
+  args: { children: LINE, rate: 30, skipped: false, sound: false },
   argTypes: {
     children: { control: 'text' },
-    typed: { control: { type: 'range', min: 0, max: LINE.length, step: 1 } },
+    rate: {
+      control: { type: 'range', min: 5, max: 60, step: 5 },
+      table: { defaultValue: { summary: '30' } },
+    },
+    skipped: {
+      control: 'boolean',
+      table: { defaultValue: { summary: 'false' } },
+    },
     sound: {
       control: 'boolean',
       table: { defaultValue: { summary: 'false' } },
@@ -31,7 +38,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** How much is typed, through the controls */
+/** Typing on its own at `rate`; under reduced motion, the whole line at once */
 export const Default: Story = {};
 
 const POINTS = [
@@ -62,7 +69,7 @@ export const Overview: Story = {
   ),
 };
 
-/** Typing in a dialogue line, 30 characters a second, then again */
+/** Dialogue typing on its own: a press skips, the next moves on */
 export const Running: Story = {
   tags: ['no-vrt'],
   parameters: { controls: { disable: true } },
