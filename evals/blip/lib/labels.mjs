@@ -177,41 +177,45 @@ const byKeyAndRun = (a, b) =>
 
 /**
  * What the skeptic asks about: each statement of `highPasses`, on one run
- * per configuration. Returns `[{ key, id, run }]`, by key and run
+ * per configuration, none `taken` (`key|run` of the random spots: labelled
+ * blind already, a doubt there would only cost). Returns `[{ key, id, run }]`,
+ * by key and run
  */
-export const pickDoubts = (runs, fails, options) => {
+export const pickDoubts = (
+  runs,
+  fails,
+  { taken = new Set(), ...options } = {},
+) => {
   const seen = new Set();
   return highPasses(runs, fails, options)
     .filter(
       p =>
-        !seen.has(`${p.key}|${p.config}`) && seen.add(`${p.key}|${p.config}`),
+        !taken.has(`${p.key}|${p.run}`) &&
+        !seen.has(`${p.key}|${p.config}`) &&
+        seen.add(`${p.key}|${p.config}`),
     )
     .map(({ key, id, run }) => ({ key, id, run }))
     .sort(byKeyAndRun);
 };
 
 /**
- * Random spots: `count` statements of `highPasses`, one run each, none of
- * them `taken` (`key|run` of the spots already written), so each round
- * picks the next ones. Blind, unlike the skeptic's doubts, so their share of
- * wrong passes says how often the judge passes wrongly, including where it
- * and the skeptic, the same model, don't know the kit alike
+ * Random spots: the first `count` passes of `highPasses` by their hash that
+ * are not `taken` (`key|run` of the random spots already written), so each
+ * round picks the next ones. Every pass is as likely as every other, so a
+ * statement with more passing runs is picked more often: their share of
+ * wrong passes is the share of the judge's passes that are wrong, including
+ * where it and the skeptic, the same model, don't know the kit alike
  */
 export const pickRandomSpots = (
   runs,
   fails,
   { count = 6, taken = new Set(), ...options },
-) => {
-  const keys = new Set();
-  const picks = [];
-  for (const p of highPasses(runs, fails, options)) {
-    if (picks.length >= count) break;
-    if (keys.has(p.key) || taken.has(`${p.key}|${p.run}`)) continue;
-    keys.add(p.key);
-    picks.push({ key: p.key, id: p.id, run: p.run });
-  }
-  return picks.sort(byKeyAndRun);
-};
+) =>
+  highPasses(runs, fails, options)
+    .filter(p => !taken.has(`${p.key}|${p.run}`))
+    .slice(0, count)
+    .map(({ key, id, run }) => ({ key, id, run }))
+    .sort(byKeyAndRun);
 
 /**
  * A spot label's name, `<task>.<statement>.<hash of the run>`: neither the
@@ -256,7 +260,7 @@ export const spotTemplate = ({
  * in `runs` (the label's latest results), the skeptic's doubts and the
  * random spots apart. Both apart from `compareLabels`: the doubts are
  * picked where the judge may be wrong, so only the random ones are a sample
- * of its passes
+ * of its passes. A doubted spot a random pick landed on counts in both
  */
 export const compareSpots = (spotFiles, runs) => {
   const tally = () => ({ compared: 0, agreed: 0, wrong: [] });
@@ -280,19 +284,24 @@ export const compareSpots = (spotFiles, runs) => {
       out.unjudged.push(spot.name);
       continue;
     }
-    const kind = out[spot.random ? 'random' : 'doubted'];
     const judge = answer.verdict === 'pass';
-    kind.compared++;
-    if (statement.pass === judge) kind.agreed++;
-    else
-      kind.wrong.push({
-        key,
-        name: spot.name,
-        mine: statement.pass,
-        judge,
-        evidence: answer.evidence,
-        doubt: statement.doubt,
-      });
+    const kinds = [
+      ...(statement.doubt || !spot.random ? [out.doubted] : []),
+      ...(spot.random ? [out.random] : []),
+    ];
+    for (const kind of kinds) {
+      kind.compared++;
+      if (statement.pass === judge) kind.agreed++;
+      else
+        kind.wrong.push({
+          key,
+          name: spot.name,
+          mine: statement.pass,
+          judge,
+          evidence: answer.evidence,
+          doubt: statement.doubt,
+        });
+    }
   }
   return out;
 };

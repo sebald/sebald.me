@@ -658,13 +658,19 @@ doubt under the claim: check it, don't take it.
 **A quiet skeptic is no proof.** It is the same model as the judge: it catches a lenient reading,
 not what neither knows (how a part of the kit behaves, like the Back `Button` that doesn't submit
 its `Form`), and its doubts say that wrong passes exist, not how often. So each round also
-`node evals/blip/labels.mjs spot --label <label>` (free): `--count` (default 6) random spots of
-the same statements, one run each, without a doubt (`"random": true`), labelled cold. The order is
-a hash of statement and run, so the same results pick the same spots, and spots already written
-are skipped, so each round picks the next ones (`pickRandomSpots`).
+`node evals/blip/labels.mjs spot --label <label>` (free): `--count` (default 6) spots of the
+passes of the same statements, without a doubt (`"random": true`), labelled cold. Every pass is as
+likely as every other (a statement passed in more runs comes up more often), so the estimate is of
+the judge's passes, not of its statements. The order is a fixed hash of statement and run, not a
+die: the same results pick the same spots, and random spots already written are skipped, so each
+round picks the next ones (`pickRandomSpots`). A pick on a pass the skeptic doubted joins the
+sample with its spot (`"random": true` added), so the sample doesn't leave out what the skeptic
+caught; that one was labelled with the doubt in view. The skeptic in turn skips the passes a random
+spot took.
 
 `compare` prints both kinds apart from the agreement and from each other: the skeptic's doubts (picked
-where the judge may be wrong, no sample) and the random spots (a sample of what the judge passes
-almost always: their share of wrong passes is how often it passes wrongly), each with how many you
+where the judge may be wrong, no sample) and the random spots (a sample of the passes of what the
+judge passes almost always: their share of wrong passes is how often it passes wrongly; a doubted
+spot the sample landed on counts in both), each with how many you
 agree with the judge's answer in the latest results on, and every wrong pass with the judge's
 evidence (and the doubt). A wrong pass is fixed like a wrong fail: a `note`, or a sharper statement.

@@ -1147,14 +1147,21 @@ describe('the skeptic and spot labels', () => {
       run,
       statements: [{ id, pass, doubt: 'd' }],
     });
+    const random = (name, run, id, pass) => ({
+      name,
+      task: 't',
+      run,
+      random: true,
+      statements: [{ id, pass }],
+    });
     const result = compareSpots(
       [
         spot('t.easy.1', 'cli/t-2', 'easy', true),
         spot('t.easy.2', 'no-cli/t-2', 'easy', false),
         spot('t.easy.3', 'cli/t-3', 'easy', null),
         spot('t.gone.1', 'cli/t-3', 'gone', true),
-        { ...spot('t.easy.4', 'no-cli/t-3', 'easy', false), random: true },
-        { ...spot('t.easy.5', 'cli/t-3', 'easy', true), random: true },
+        random('t.easy.4', 'no-cli/t-3', 'easy', false),
+        random('t.easy.5', 'cli/t-3', 'easy', true),
       ],
       runs,
     );
@@ -1174,7 +1181,35 @@ describe('the skeptic and spot labels', () => {
     assert.deepEqual(result.unjudged, ['t.gone.1']);
   });
 
-  it('random spots: one run per statement, never the labelled run nor a spot already taken, the next ones each round', () => {
+  it('the skeptic skips a pass a random spot took, and asks about another run', () => {
+    const all = pickDoubts(runs, failsByStatement(runs), {});
+    const taken = new Set(all.map(p => `${p.key}|${p.run}`));
+    const next = pickDoubts(runs, failsByStatement(runs), { taken });
+    assert.equal(next.length, all.length);
+    assert.ok(next.every(p => !taken.has(`${p.key}|${p.run}`)));
+  });
+
+  it('a doubted spot a random pick landed on counts in both', () => {
+    const result = compareSpots(
+      [
+        {
+          name: 't.easy.1',
+          task: 't',
+          run: 'cli/t-2',
+          random: true,
+          statements: [{ id: 'easy', pass: false, doubt: 'd' }],
+        },
+      ],
+      runs,
+    );
+    assert.deepEqual([result.doubted.compared, result.random.compared], [1, 1]);
+    assert.deepEqual(
+      [result.doubted.wrong.length, result.random.wrong.length],
+      [1, 1],
+    );
+  });
+
+  it('random spots: every pass alike, never the labelled run nor a spot already taken, the next ones each round', () => {
     const many = ['a', 'b', 'c', 'd'].flatMap(s =>
       ['cli/t-1', 'cli/t-2', 'no-cli/t-1', 'no-cli/t-2'].map(id =>
         runOf(id, { [s]: 'pass' }),
@@ -1191,8 +1226,15 @@ describe('the skeptic and spot labels', () => {
     const labelled = { t: 'cli/t-1' };
     const first = pickRandomSpots(merged, fails, { labelled, count: 2 });
     assert.equal(first.length, 2);
-    assert.equal(new Set(first.map(p => p.key)).size, 2);
     assert.ok(first.every(p => p.run !== 'cli/t-1'));
+    // 4 statements on 3 runs (not the labelled one): 12 passes, all of them
+    const every = pickRandomSpots(merged, fails, { labelled, count: 20 });
+    assert.equal(every.length, 12);
+    assert.equal(
+      new Set(every.map(p => `${p.key}|${p.run}`)).size,
+      12,
+      'each pass once',
+    );
     assert.deepEqual(
       pickRandomSpots(merged, fails, { labelled, count: 2 }),
       first,

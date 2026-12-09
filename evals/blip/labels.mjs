@@ -119,11 +119,20 @@ const main = async () => {
     if (!run) throw new Error(`${id} is not in ${labelDir}`);
     return run;
   };
+  // `key|run` of the random spots written: the skeptic doesn't ask about
+  // them, `spot` doesn't pick them again
+  const randomTaken = () =>
+    new Set(
+      readJsonFiles(SPOTS)
+        .filter(f => f.random)
+        .map(f => `${f.task}/${f.statements[0].id}|${f.run}`),
+    );
+  const spotPath = (key, runId) => join(SPOTS, `${spotName(key, runId)}.json`);
   // A spot already written keeps its label: false when it exists
   const changed = new Map();
   const writeSpot = ({ run, key, id, doubt }) => {
     const name = spotName(key, run.id);
-    const path = join(SPOTS, `${name}.json`);
+    const path = spotPath(key, run.id);
     if (existsSync(path)) return false;
     if (!changed.has(run.id))
       changed.set(run.id, [...changedLines(run.dir).keys()].sort());
@@ -260,7 +269,7 @@ const main = async () => {
         `--max-usd must be a number of dollars, not ${values['max-usd']}`,
       );
     const { latest, runs, fails, labelled, onDisk } = highPassInput();
-    const picks = pickDoubts(runs, fails, { labelled });
+    const picks = pickDoubts(runs, fails, { labelled, taken: randomTaken() });
     const statements = new Set(picks.map(p => p.key)).size;
     console.log(
       `${picks.length} questions: ${statements} statements the judge passes in at least 90% of the runs of ${relative(HERE, latest)}, one run per configuration`,
@@ -339,18 +348,32 @@ const main = async () => {
     if (!Number.isInteger(count) || count < 1)
       throw new Error(`--count must be a whole number, not ${values.count}`);
     const { latest, runs, fails, labelled, onDisk } = highPassInput();
-    const taken = new Set(
-      readJsonFiles(SPOTS).map(f => `${f.task}/${f.statements[0].id}|${f.run}`),
-    );
-    const picks = pickRandomSpots(runs, fails, { labelled, taken, count });
-    for (const pick of picks)
-      writeSpot({
-        run: runOnDisk(onDisk, pick.run),
-        key: pick.key,
-        id: pick.id,
-      });
+    const picks = pickRandomSpots(runs, fails, {
+      labelled,
+      taken: randomTaken(),
+      count,
+    });
+    let written = 0;
+    let doubted = 0;
+    for (const pick of picks) {
+      const run = runOnDisk(onDisk, pick.run);
+      if (writeSpot({ run, key: pick.key, id: pick.id })) {
+        written++;
+        continue;
+      }
+      // The skeptic's spot of the same pass: it joins the sample too, else
+      // the sample would leave out every pass the skeptic doubted
+      const path = spotPath(pick.key, run.id);
+      writeJson(path, { ...readJson(path), random: true });
+      doubted++;
+    }
     console.log(
-      `${picks.length} random spot labels in ${relative(HERE, SPOTS)}/, of the statements the judge passes in at least 90% of the runs of ${relative(HERE, latest)} (label them with \`serve --spot\`)`,
+      `${written} new random spot labels in ${relative(HERE, SPOTS)}/` +
+        (doubted ? `, ${doubted} of the skeptic's joined the sample` : '') +
+        `, of the passes of statements the judge passes in at least 90% of the runs of ${relative(HERE, latest)} (label them with \`serve --spot\`)` +
+        (picks.length < count
+          ? `. Only ${picks.length} of --count ${count} left to pick`
+          : ''),
     );
     return;
   }
