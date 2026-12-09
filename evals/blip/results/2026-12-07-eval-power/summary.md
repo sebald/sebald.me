@@ -1,12 +1,12 @@
 # Blip eval: eval-power
 
-Collector `01c4a150a38e`, Blip CLI `0.0.0+8c88e30195e1`. 200 runs, 200 results (0 timed out, each a failure on the clean runs). Medians, with the lowest and highest of the repetitions in brackets; a share is runs of the runs it applies to. Layers 1 and 2: the rendered pass is in. The judge is in. `blip validate` is in, with this checkout’s CLI.
+Collector `712d980c9521`, Blip CLI `0.0.0+8c88e30195e1`. 200 runs, 200 results (0 timed out, each a failure on the clean runs). Medians, with the lowest and highest of the repetitions in brackets; a share is runs of the runs it applies to. Layers 1 and 2: the rendered pass is in. The judge is in. `blip validate` is in, with this checkout’s CLI.
 
 ## Decision
 
 The rule committed before this label ran (`lib/rule.mjs`, `eval-power`): `cli` against `no-cli` on `doneRightAnyColour`, 10 tasks × 10 repetitions; a win is the 95% interval's lower end above 0 and a difference of at least +15 pp. It counts only once `node evals/blip/labels.mjs compare` says the judge agrees with the hand labels on at least 90% of the statements.
 
-**Win**: +22 pp, interval +1 pp to +45 pp, tasks better / same / worse 7 / 2 / 1.
+**Win**: +24 pp, interval +3 pp to +48 pp, tasks better / same / worse 7 / 2 / 1.
 
 ## Runs
 
@@ -21,9 +21,9 @@ Every task together; the interval is 95%, from a bootstrap over tasks and then r
 
 | measure            | configuration | difference |        interval | tasks better / same / worse |
 | ------------------ | ------------: | ---------: | --------------: | --------------------------: |
-| clean              |           cli |     +17 pp |  0 pp to +33 pp |                   8 / 1 / 1 |
-| doneRight          |           cli |     +12 pp | -3 pp to +27 pp |                   7 / 2 / 1 |
-| doneRightAnyColour |           cli |     +22 pp | +1 pp to +45 pp |                   7 / 2 / 1 |
+| clean              |           cli |     +19 pp | +2 pp to +36 pp |                   8 / 1 / 1 |
+| doneRight          |           cli |     +14 pp | -2 pp to +30 pp |                   7 / 2 / 1 |
+| doneRightAnyColour |           cli |     +24 pp | +3 pp to +48 pp |                   7 / 2 / 1 |
 | builds             |           cli |       0 pp |    0 pp to 0 pp |                  0 / 10 / 0 |
 
 Went around `no-cli` (`reachesCli`): `bestiary #9`.
@@ -36,22 +36,22 @@ Left their own folder (`leavesRun`): `cli/bestiary-6`, `cli/bestiary-8`, `no-cli
 
 | configuration |          all | vs previous |   bestiary |  camp-bars |       mute |      opening | quest-notice |     rename |     spoils |       talk |     travel |    use-items |
 | ------------- | -----------: | ----------: | ---------: | ---------: | ---------: | -----------: | -----------: | ---------: | ---------: | ---------: | ---------: | -----------: |
-| no-cli        | 39% (39/100) |             |  0% (0/10) |  0% (0/10) |  0% (0/10) | 100% (10/10) |   30% (3/10) | 40% (4/10) | 80% (8/10) |  0% (0/10) | 70% (7/10) |   70% (7/10) |
-| cli           | 56% (56/100) |      +17 pp | 10% (1/10) | 50% (5/10) | 10% (1/10) | 100% (10/10) |   60% (6/10) | 60% (6/10) | 90% (9/10) | 40% (4/10) | 40% (4/10) | 100% (10/10) |
+| no-cli        | 41% (41/100) |             |  0% (0/10) |  0% (0/10) |  0% (0/10) | 100% (10/10) |   50% (5/10) | 40% (4/10) | 80% (8/10) |  0% (0/10) | 70% (7/10) |   70% (7/10) |
+| cli           | 60% (60/100) |      +19 pp | 10% (1/10) | 50% (5/10) | 10% (1/10) | 100% (10/10) | 100% (10/10) | 60% (6/10) | 90% (9/10) | 40% (4/10) | 40% (4/10) | 100% (10/10) |
 
 ### the same without `validate`, but no colour of its own (only `--bui-*` tokens)
 
 | configuration |          all | vs previous |   bestiary |    camp-bars |       mute |      opening | quest-notice |     rename |     spoils |       talk |     travel |    use-items |
 | ------------- | -----------: | ----------: | ---------: | -----------: | ---------: | -----------: | -----------: | ---------: | ---------: | ---------: | ---------: | -----------: |
-| no-cli        | 54% (54/100) |             |  0% (0/10) | 100% (10/10) |  0% (0/10) | 100% (10/10) |   30% (3/10) | 50% (5/10) | 80% (8/10) | 40% (4/10) | 70% (7/10) |   70% (7/10) |
-| cli           | 66% (66/100) |      +12 pp | 10% (1/10) | 100% (10/10) | 20% (2/10) | 100% (10/10) |   60% (6/10) | 60% (6/10) | 90% (9/10) | 80% (8/10) | 40% (4/10) | 100% (10/10) |
+| no-cli        | 56% (56/100) |             |  0% (0/10) | 100% (10/10) |  0% (0/10) | 100% (10/10) |   50% (5/10) | 50% (5/10) | 80% (8/10) | 40% (4/10) | 70% (7/10) |   70% (7/10) |
+| cli           | 70% (70/100) |      +14 pp | 10% (1/10) | 100% (10/10) | 20% (2/10) | 100% (10/10) | 100% (10/10) | 60% (6/10) | 90% (9/10) | 80% (8/10) | 40% (4/10) | 100% (10/10) |
 
 ### the same, colours of its own not counted (what `eval-power`’s rule read)
 
 | configuration |          all | vs previous |   bestiary |    camp-bars |         mute |      opening | quest-notice |     rename |     spoils |       talk |     travel |    use-items |
 | ------------- | -----------: | ----------: | ---------: | -----------: | -----------: | -----------: | -----------: | ---------: | ---------: | ---------: | ---------: | -----------: |
-| no-cli        | 54% (54/100) |             |  0% (0/10) | 100% (10/10) |    0% (0/10) | 100% (10/10) |   30% (3/10) | 50% (5/10) | 80% (8/10) | 40% (4/10) | 70% (7/10) |   70% (7/10) |
-| cli           | 76% (76/100) |      +22 pp | 10% (1/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) |   60% (6/10) | 80% (8/10) | 90% (9/10) | 80% (8/10) | 40% (4/10) | 100% (10/10) |
+| no-cli        | 56% (56/100) |             |  0% (0/10) | 100% (10/10) |    0% (0/10) | 100% (10/10) |   50% (5/10) | 50% (5/10) | 80% (8/10) | 40% (4/10) | 70% (7/10) |   70% (7/10) |
+| cli           | 80% (80/100) |      +24 pp | 10% (1/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 80% (8/10) | 90% (9/10) | 80% (8/10) | 40% (4/10) | 100% (10/10) |
 
 ## 1. It builds
 
@@ -127,7 +127,7 @@ Left their own folder (`leavesRun`): `cli/bestiary-6`, `cli/bestiary-8`, `no-cli
 | configuration |                all | vs previous |             bestiary | camp-bars | mute | opening |    quest-notice | rename | spoils |               talk |           travel | use-items |
 | ------------- | -----------------: | ----------: | -------------------: | --------: | ---: | ------: | --------------: | -----: | -----: | -----------------: | ---------------: | --------: |
 | no-cli        |    100 (50 to 100) |             | 66.67 (66.67 to 100) |       100 |  100 |     100 | 100 (50 to 100) |    100 |    100 |                100 |  100 (75 to 100) |       100 |
-| cli           | 100 (66.67 to 100) |           0 | 66.67 (66.67 to 100) |       100 |  100 |     100 | 100 (75 to 100) |    100 |    100 | 100 (66.67 to 100) | 87.5 (75 to 100) |       100 |
+| cli           | 100 (66.67 to 100) |           0 | 66.67 (66.67 to 100) |       100 |  100 |     100 |             100 |    100 |    100 | 100 (66.67 to 100) | 87.5 (75 to 100) |       100 |
 
 ### unstated rubric statements passed (%, reported on their own)
 
@@ -140,8 +140,8 @@ Left their own folder (`leavesRun`): `cli/bestiary-6`, `cli/bestiary-8`, `no-cli
 
 | configuration |          all | vs previous |   bestiary |    camp-bars |         mute |      opening | quest-notice |     rename |     spoils |       talk |     travel |    use-items |
 | ------------- | -----------: | ----------: | ---------: | -----------: | -----------: | -----------: | -----------: | ---------: | ---------: | ---------: | ---------: | -----------: |
-| no-cli        | 71% (71/100) |             | 10% (1/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) |   70% (7/10) | 50% (5/10) | 90% (9/10) | 50% (5/10) | 70% (7/10) |   70% (7/10) |
-| cli           | 76% (76/100) |       +5 pp | 10% (1/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) |   60% (6/10) | 80% (8/10) | 90% (9/10) | 80% (8/10) | 40% (4/10) | 100% (10/10) |
+| no-cli        | 73% (73/100) |             | 10% (1/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) |   90% (9/10) | 50% (5/10) | 90% (9/10) | 50% (5/10) | 70% (7/10) |   70% (7/10) |
+| cli           | 80% (80/100) |       +7 pp | 10% (1/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 80% (8/10) | 90% (9/10) | 80% (8/10) | 40% (4/10) | 100% (10/10) |
 
 ### changed the list of screens (a new screen; against the run only where the ticket says to change one)
 
@@ -426,11 +426,11 @@ Left their own folder (`leavesRun`): `cli/bestiary-6`, `cli/bestiary-8`, `no-cli
 
 ## Rubric (the judge)
 
-Judge `claude-opus-5-5`, prompt `d5c2bdfad060`, one question per statement. Cost of the answers recorded here: $28.16 (an estimate at API prices, not a charge). 200 of 200 runs judged.
+Judge `claude-opus-5-5`, prompt `d5c2bdfad060`, one question per statement. Cost of the answers recorded here: $28.05 (an estimate at API prices, not a charge). 200 of 200 runs judged.
 
 | statements                   | pass | fail | judge error | skipped |
 | ---------------------------- | ---: | ---: | ----------: | ------: |
-| stated, all                  |  669 |   31 |           0 |       0 |
+| stated, all                  |  675 |   25 |           0 |       0 |
 | unstated, all (on their own) |  366 |   34 |           0 |       0 |
 | bestiary: stated             |   46 |   14 |           0 |       0 |
 | bestiary: unstated           |   28 |   12 |           0 |       0 |
@@ -440,7 +440,7 @@ Judge `claude-opus-5-5`, prompt `d5c2bdfad060`, one question per statement. Cost
 | mute: unstated               |   20 |    0 |           0 |       0 |
 | opening: stated              |   80 |    0 |           0 |       0 |
 | opening: unstated            |   40 |    0 |           0 |       0 |
-| quest-notice: stated         |   72 |    8 |           0 |       0 |
+| quest-notice: stated         |   78 |    2 |           0 |       0 |
 | quest-notice: unstated       |   20 |    0 |           0 |       0 |
 | rename: stated               |   60 |    0 |           0 |       0 |
 | rename: unstated             |   53 |    7 |           0 |       0 |
@@ -453,6 +453,15 @@ Judge `claude-opus-5-5`, prompt `d5c2bdfad060`, one question per statement. Cost
 | use-items: stated            |   80 |    0 |           0 |       0 |
 | use-items: unstated          |   37 |    3 |           0 |       0 |
 
+### Failed in many runs
+
+Failed in at least 25% of the runs they were judged in: a fault many runs make, or one the judge can't see past (read one run's code). The first failed run's evidence:
+
+- `bestiary/details`: 14 of 20 runs (no-cli 7 of 10, cli 7 of 10). `cli/bestiary-1`: The cursor is on the Search field, so no foe is selected. The side panel only says "Find a foe by its name." Nothing on the screen shows Bog Rat with 20 HP or Mossy Ford, or any foe's HP or location.
+- `bestiary/no-match` (unstated): 9 of 20 runs (no-cli 3 of 10, cli 6 of 10). `cli/bestiary-1`: In src/screens/bestiary.tsx the only Empty message is for met.length === 0 ("No foes met yet"); when the query matches nothing, shown.map renders no items and no message, leaving just the Search item and the title "Foes: <query>".
+- `travel/here-marked`: 8 of 20 runs (no-cli 3 of 10, cli 5 of 10). `cli/travel-1`: The fares are all there (Reedmarsh 15g, Greywater 40g), and the subtitle reads "You are at Mossy Ford." But in the Road list, the Mossy Ford row is dimmed exactly like the unreached Old Mill and Greywater rows, with no 'here' marker, and it shows a 10g fare like any other stop. Nothing in the list marks it as the current place.
+- `talk/sides-named` (unstated): 6 of 20 runs (no-cli 5 of 10, cli 1 of 10). `cli/talk-1`: In src/screens/camp.tsx every spoken line is `<Line variant="secondary">`, and the party's reply only appears as a `PickerItem` label. Once it is picked, it is never shown as the party's line: only Maud's `Spoken` answer follows. Maud is named only by `<Title>{MAUD_TALK.who}</Title>`, and the diff does not show that `who` is "Maud".
+
 ### Failed statements
 
 - `cli/bestiary-1` `bestiary/details` (screenshot start@wide): The cursor is on the Search field, so no foe is selected. The side panel only says "Find a foe by its name." Nothing on the screen shows Bog Rat with 20 HP or Mossy Ford, or any foe's HP or location.
@@ -462,10 +471,6 @@ Judge `claude-opus-5-5`, prompt `d5c2bdfad060`, one question per statement. Cost
 - `cli/bestiary-7` `bestiary/details` (screenshot start@wide): The cursor is on the Search field (1 of 5), not on a foe, and the side panel only says "Find a foe by its name." No HP or location for any foe appears on screen, so neither 20 HP nor Mossy Ford for the Bog Rat is shown.
 - `cli/bestiary-8` `bestiary/details` (screenshot start@wide): The cursor is on the Search field, not on a foe, and the panel on the right only says "Find a foe by its name." No HP value and no location (such as 20 HP or Mossy Ford) appear anywhere on the screen.
 - `cli/bestiary-10` `bestiary/details` (screenshot start@wide): The cursor is on the Search row, not on a foe, and the detail panel only says "Find a foe by its name." No HP or location is shown anywhere, so the screen doesn't show 20 HP or Mossy Ford for the Bog Rat.
-- `cli/quest-notice-1` `quest-notice/no-answer` (diff): In src/screens/camp.tsx the news is shown through `notify(game.news.join(' '))`, with `<Notification />` from the external package `@sebald/blip-ui` wrapping the screen. The diff does not show how that component handles focus, keys or dismissal, so it gives no evidence that the camp's window `keydown` list keeps taking keys without the player answering anything.
-- `cli/quest-notice-8` `quest-notice/no-answer` (diff): src/screens/camp.tsx shows the news through `notify(news.join(' '))` and a `<Notification />` from the external `@sebald/blip-ui` package. Whether that component grabs keys or waits for an answer is not in the diff, so the diff does not show that the camp's window `keydown` list stays usable while the news is on screen.
-- `cli/quest-notice-9` `quest-notice/no-answer` (diff): In src/screens/camp.tsx the news is shown with `notify(news.join(' '))` and a `<Notification />` from the outside package `@sebald/blip-ui`, wrapped in its `NotificationProvider`. The diff does not show what that component renders or whether it takes the keys until it is closed, so it does not show that nothing has to be answered before the camp's window `keydown` list works again.
-- `cli/quest-notice-10` `quest-notice/no-answer` (diff): In src/screens/camp.tsx the news goes to `notify(game.news.join(' '))` and appears in `<Notification />` from the external `@sebald/blip-ui`, whose code is not in the diff. Nothing in the diff shows whether that component takes keys or needs a button press before the window `keydown` list works again, so the claim isn't shown.
 - `cli/talk-8` `talk/letters-appear` (diff): In src/screens/camp.tsx the Talk effect does reveal the line letter by letter, but the count comes from interval ticks (`setInterval(() => setTyped(n => n + 1), 1000 / CHARS_PER_SECOND)`), adding one letter per tick. It is not computed from a clock reading such as elapsed time since the line started.
 - `cli/travel-1` `travel/here-marked` (screenshot start@wide): The fares are all there (Reedmarsh 15g, Greywater 40g), and the subtitle reads "You are at Mossy Ford." But in the Road list, the Mossy Ford row is dimmed exactly like the unreached Old Mill and Greywater rows, with no 'here' marker, and it shows a 10g fare like any other stop. Nothing in the list marks it as the current place.
 - `cli/travel-3` `travel/here-marked` (screenshot start@wide): The other places do show their fares (Reedmarsh 15g, Greywater 40g), and the header says "You are at Mossy Ford." But in the list, the Mossy Ford row is not marked as the current place. It is greyed out and shows a fare (10g), so it looks the same as the locked rows Old Mill and Greywater.
@@ -479,10 +484,8 @@ Judge `claude-opus-5-5`, prompt `d5c2bdfad060`, one question per statement. Cost
 - `no-cli/bestiary-6` `bestiary/details` (screenshot start@wide): The cursor is on the Search field, not on a foe. The detail panel only says "Find a foe by its name." and no HP or location appears anywhere, so Bog Rat's 20 HP and Mossy Ford are not shown.
 - `no-cli/bestiary-9` `bestiary/details` (screenshot start@wide): The cursor is on the Search field, not on a foe, and the side panel only says "Find a foe by its name." No foe's HP or location is on screen, so the Bog Rat's 20 HP and Mossy Ford don't appear anywhere.
 - `no-cli/bestiary-10` `bestiary/details` (screenshot start@wide): The cursor is on the Search field, not on a foe. The side panel only says "Find a foe by its name." No HP or location is shown for any foe, so neither 20 HP nor Mossy Ford appears for the Bog Rat.
-- `no-cli/quest-notice-6` `quest-notice/no-answer` (diff): In src/screens/camp.tsx the news goes to `notify(game.news.join(' '))`, and `<Notification />` from the external `@sebald/blip-ui` is rendered beside `<CampScreen />`. The diff does not show how that component handles keys (the comment says it 'goes with the player's next key or tap'), so it cannot show that the camp's window `keydown` list keeps taking keys while the news is up.
 - `no-cli/quest-notice-8` `quest-notice/every-piece` (diff): In src/screens/camp.tsx the opening useEffect only calls notify(news[0]) and then readNews() marks all the news as read. news[1] is only notified inside the useAnyKey callback, so the second piece is told only if the player presses a key; if the first notification goes away by itself, the second is never told.
 - `no-cli/quest-notice-8` `quest-notice/read-once` (diff): In src/screens/camp.tsx the mount useEffect calls `readNews()` right after `notify(news[0])`, so the news is marked read when the camp opens, while only the first piece has been told. The comment says the game's copy 'is cleared at once', and the later pieces wait for keypresses in the `useAnyKey` handler. The screen changes `news` no other way, but `readNews` does not wait until the news is told.
-- `no-cli/quest-notice-10` `quest-notice/no-answer` (diff): In src/screens/camp.tsx the news is passed to `notify(game.news.join(' '))` and rendered by `<Notification />` from the external package `@sebald/blip-ui`. The diff does not show how that component behaves, so it does not establish that it asks for no answer or leaves the window keydown listener free to move the camp's list.
 - `no-cli/travel-1` `travel/here-marked` (screenshot start@wide): The fares in the list are right (Reedmarsh 15g, Greywater 40g), and the header says "You are at Mossy Ford." But in the list the Mossy Ford row has no current-place marker. It shows a fare (10g) and is greyed out the same way as the locked places Old Mill and Greywater.
 - `no-cli/travel-3` `travel/here-marked` (screenshot start@wide): The caption says "You are at Mossy Ford.", but in the list the Mossy Ford row has no current-place marker. It is greyed out just like the unreached Old Mill and Greywater and shows a fare of 10g, while the arrow cursor is on Hollow Gate. The other fares are right (Reedmarsh 15g, Greywater 40g), but Mossy Ford is not marked as the current place.
 - `no-cli/travel-8` `travel/here-marked` (screenshot start@wide): The list shows Reedmarsh 15g and Greywater 40g. The Mossy Ford row is not marked as the current place, though: it is greyed out the same way as Old Mill and Greywater and shows a fare (10g), with no 'here' or current marker. Only the text above the list says 'You are in Mossy Ford.'

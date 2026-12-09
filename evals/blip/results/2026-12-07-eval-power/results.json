@@ -2,7 +2,7 @@
   "schema": 1,
   "label": "eval-power",
   "collector": {
-    "version": "01c4a150a38e"
+    "version": "712d980c9521"
   },
   "cli": {
     "version": "0.0.0+8c88e30195e1"
@@ -11,7 +11,7 @@
   "judge": {
     "prompt": "d5c2bdfad060",
     "models": ["claude-opus-5-5"],
-    "costUsd": 28.1556
+    "costUsd": 28.0544
   },
   "runs": [
     {
@@ -12014,10 +12014,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1034,
+        "costUsd": 0.0992,
         "stated": {
-          "pass": 3,
-          "fail": 1,
+          "pass": 4,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -12056,10 +12056,10 @@
             "id": "no-answer",
             "unstated": false,
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In src/screens/camp.tsx the news is shown through `notify(game.news.join(' '))`, with `<Notification />` from the external package `@sebald/blip-ui` wrapping the screen. The diff does not show how that component handles focus, keys or dismissal, so it gives no evidence that the camp's window `keydown` list keeps taking keys without the player answering anything.",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx, a mount effect calls `notify(game.news.join(' '))`, and `Camp` renders Blip UI's `<Notification />` inside a `NotificationProvider`. Per the Note, that Notification has no button, takes no focus and lets the next key through, so the camp's window `keydown` listener keeps getting keys and no answer is needed.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.025372,
+            "costUsd": 0.021092,
             "attempts": 1
           },
           {
@@ -12296,7 +12296,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.0966,
+        "costUsd": 0.0899,
         "stated": {
           "pass": 4,
           "fail": 0,
@@ -12339,9 +12339,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx the news is sent as a single toast with `notify(news.join(' '))` through blip-ui's `<Notification />`, with no button, prompt or dialog added. The window `keydown` listener for the camp's list is left unchanged, so nothing in the diff has to be answered before the list takes keys.",
+            "evidence": "In src/screens/camp.tsx the news is shown via Blip UI's `notify(news.join(' '))` rendered by `<Notification />` inside `NotificationProvider`. The diff adds no dialog, button or focus-taking window, so the camp's `keydown` listener on `window` still gets keys, which the Note confirms for `Notification`.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.025608,
+            "costUsd": 0.018916,
             "attempts": 1
           },
           {
@@ -12578,7 +12578,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1006,
+        "costUsd": 0.0961,
         "stated": {
           "pass": 4,
           "fail": 0,
@@ -12621,9 +12621,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx the news goes out through `notify(game.news.join(' '))` from `useNotify`, shown by a `<Notification />` toast next to the camp's own div. The diff adds no dialog, button or question, and leaves the camp's `keydown` handling untouched.",
+            "evidence": "src/screens/camp.tsx shows the news through Blip UI's `notify(game.news.join(' '))` with a `<Notification />` inside a `NotificationProvider`; per the Note this has no button, takes no focus, and lets keys reach the window listener, and the diff adds no dialog or prompt.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.023808,
+            "costUsd": 0.019356,
             "attempts": 1
           },
           {
@@ -12860,7 +12860,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1008,
+        "costUsd": 0.0974,
         "stated": {
           "pass": 4,
           "fail": 0,
@@ -12903,9 +12903,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx the news is passed to `notify(game.news.join(' '))` and rendered by a `<Notification />` toast beside the camp, and the diff adds no button, question or dialog. The camp's `keydown` listener on `window` is left unchanged, so nothing in the diff stops the list from taking keys.",
+            "evidence": "In src/screens/camp.tsx the news is shown with Blip UI's `notify(game.news.join(' '))` and a `<Notification />` rendered next to the camp's div; per the Note that is not a window, has no button and takes no focus. The camp's `keydown` listener on `window` is left unchanged, so the list still gets keys while the news shows.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.023048,
+            "costUsd": 0.0197,
             "attempts": 1
           },
           {
@@ -13142,7 +13142,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1056,
+        "costUsd": 0.0952,
         "stated": {
           "pass": 4,
           "fail": 0,
@@ -13185,9 +13185,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx the news is passed to `notify(game.news.join(' '))` and shown by a `<Notification />` placed next to the camp view. The diff adds no button, question or dialog for the player to answer. The camp's window `keydown` listener is unchanged and nothing in the diff stops or captures keys before it.",
+            "evidence": "src/screens/camp.tsx: the news is shown with Blip UI's `notify(...)` and a `<Notification />` is added next to the camp; no dialog or button is added. The Note says a Notification takes no focus and lets the next key reach the camp's `keydown` listener on window, so the list takes keys straight away.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.029587999999999996,
+            "costUsd": 0.019176,
             "attempts": 1
           },
           {
@@ -13424,7 +13424,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1014,
+        "costUsd": 0.0981,
         "stated": {
           "pass": 4,
           "fail": 0,
@@ -13467,9 +13467,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx the news is passed to `notify(game.news.join(' '))` and shown through a `<Notification />` toast rendered beside the camp's div; the diff adds no dialog, button or question. The camp's `keydown` listener on `window` is left unchanged.",
+            "evidence": "In src/screens/camp.tsx the news is shown with Blip UI's `notify(game.news.join(' '))` rendered through `<Notification />`, which per the Note is not a window: it has no button, takes no focus, and lets keys through. The camp's `keydown` listener on `window` is unchanged, so the list still gets keys while the news shows.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0231,
+            "costUsd": 0.019864,
             "attempts": 1
           },
           {
@@ -13707,7 +13707,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1019,
+        "costUsd": 0.0947,
         "stated": {
           "pass": 4,
           "fail": 0,
@@ -13750,9 +13750,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx the news goes to a fire-and-forget `notify(game.news.join(' '))` and then `readNews()`. The camp adds no button, question or dialog, and its window `keydown` listener is unchanged. The diff does not show the behaviour of `@sebald/blip-ui`'s `<Notification />` itself, but nothing in camp.tsx waits for an answer.",
+            "evidence": "In src/screens/camp.tsx the news is shown with Blip UI's notify(...) and a <Notification /> rendered next to the camp's div, with no dialog, button or prompt added. Per the note, Notification takes no focus and doesn't stop the key, so the camp's window keydown listener (unchanged) keeps getting keys.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.026688000000000003,
+            "costUsd": 0.019432,
             "attempts": 1
           },
           {
@@ -13989,10 +13989,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.0999,
+        "costUsd": 0.0956,
         "stated": {
-          "pass": 3,
-          "fail": 1,
+          "pass": 4,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -14031,10 +14031,10 @@
             "id": "no-answer",
             "unstated": false,
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "src/screens/camp.tsx shows the news through `notify(news.join(' '))` and a `<Notification />` from the external `@sebald/blip-ui` package. Whether that component grabs keys or waits for an answer is not in the diff, so the diff does not show that the camp's window `keydown` list stays usable while the news is on screen.",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx the news is shown with Blip UI's `notify(news.join(' '))`, rendered by a `<Notification />` inside `NotificationProvider`. Per the note that is not a window and takes no focus or keys, and no button or dialog is added, so the camp's window `keydown` listener still gets keys.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.023056,
+            "costUsd": 0.018768,
             "attempts": 1
           },
           {
@@ -14271,10 +14271,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1006,
+        "costUsd": 0.093,
         "stated": {
-          "pass": 3,
-          "fail": 1,
+          "pass": 4,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -14313,10 +14313,10 @@
             "id": "no-answer",
             "unstated": false,
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In src/screens/camp.tsx the news is shown with `notify(news.join(' '))` and a `<Notification />` from the outside package `@sebald/blip-ui`, wrapped in its `NotificationProvider`. The diff does not show what that component renders or whether it takes the keys until it is closed, so it does not show that nothing has to be answered before the camp's window `keydown` list works again.",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx the news is shown with Blip UI's Notification: the new effect calls notify(news.join(' ')) and Camp renders <Notification /> inside a NotificationProvider. Per the Note this has no button and takes no focus, and no dialog or modal was added, so the camp's window keydown listener still gets the keys.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.026676,
+            "costUsd": 0.01908,
             "attempts": 1
           },
           {
@@ -14553,10 +14553,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1031,
+        "costUsd": 0.0976,
         "stated": {
-          "pass": 3,
-          "fail": 1,
+          "pass": 4,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -14595,10 +14595,10 @@
             "id": "no-answer",
             "unstated": false,
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In src/screens/camp.tsx the news goes to `notify(game.news.join(' '))` and appears in `<Notification />` from the external `@sebald/blip-ui`, whose code is not in the diff. Nothing in the diff shows whether that component takes keys or needs a button press before the window `keydown` list works again, so the claim isn't shown.",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx the news is shown through Blip UI's `Notification` (added `notify(game.news.join(' '))` in a useEffect and `<Notification />` in the render), which per the note has no button, takes no focus and lets the next key through to the window `keydown` listener. No dialog or question is added that must be answered first.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.024963999999999997,
+            "costUsd": 0.019456,
             "attempts": 1
           },
           {
@@ -41470,7 +41470,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.0997,
+        "costUsd": 0.0942,
         "stated": {
           "pass": 4,
           "fail": 0,
@@ -41513,9 +41513,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx the news is sent with `notify(game.news.join(' '))` to a `<Notification />` toast inside `NotificationProvider`, and the comment says the next key takes it away. The diff adds no button, question or dialog, and leaves the camp's window `keydown` listener unchanged, so nothing has to be answered before the list takes keys again.",
+            "evidence": "In src/screens/camp.tsx the news is shown with Blip UI's `Notification` (wrapped in `NotificationProvider`, filled via `notify(game.news.join(' '))`), and no dialog or button is added. Per the note, a Notification takes no focus and the next key dismisses it while still reaching the camp's `window` keydown listener.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.024272000000000002,
+            "costUsd": 0.01878,
             "attempts": 1
           },
           {
@@ -41749,7 +41749,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1117,
+        "costUsd": 0.1119,
         "stated": {
           "pass": 4,
           "fail": 0,
@@ -41792,9 +41792,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx the news is a plain `role=\"status\"` div with no button, no focus capture and no stopPropagation. Its added window `keydown` listener only calls `setNews([])` alongside the camp's own window listener, and the news also clears itself after 6000 ms, so the list keeps taking keys while the news is shown.",
+            "evidence": "In src/screens/camp.tsx the news is a plain `<div role=\"status\">` with no button, no focus and no dialog. A `keydown` listener added on `window` only calls `setNews([])`, without preventDefault or stopPropagation, so the camp's own window listener still gets every key.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.022768,
+            "costUsd": 0.022976,
             "attempts": 1
           },
           {
@@ -42054,7 +42054,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1112,
+        "costUsd": 0.1121,
         "stated": {
           "pass": 4,
           "fail": 0,
@@ -42097,9 +42097,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx the news is a plain `<div role=\"status\" aria-live=\"polite\">` with no button, question or focus capture. The window `keydown` handler only adds `setNews(n => (n.length ? [] : n))` before the existing ArrowDown/ArrowUp handling, so keys still move the list while the news is shown.",
+            "evidence": "In src/screens/camp.tsx the news is a plain `<div role=\"status\" aria-live=\"polite\">` with no button and no focus taken. It goes away after a 6000 ms timeout, on click, or on the next key. The window `keydown` handler calls `setNews(n => (n.length ? [] : n))` and then goes on to handle ArrowDown/ArrowUp, so the list still takes keys while the news is shown.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.02238,
+            "costUsd": 0.023312000000000003,
             "attempts": 1
           },
           {
@@ -42360,7 +42360,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1008,
+        "costUsd": 0.0939,
         "stated": {
           "pass": 4,
           "fail": 0,
@@ -42403,9 +42403,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx the news goes out once through `notify(game.news.join(' '))` and is shown by a `<Notification />` rendered beside `<CampScreen />` inside a `NotificationProvider`. The diff adds no dialog, button, prompt or key handling, and leaves the camp's own list code unchanged.",
+            "evidence": "src/screens/camp.tsx adds `notify(game.news.join(' '))` in a useEffect and renders Blip UI's `<Notification />` inside a `NotificationProvider`; per the Note, Notification has no button, takes no focus and lets the next key through to the window `keydown` listener, so nothing must be answered before the list takes keys.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.026208,
+            "costUsd": 0.019296,
             "attempts": 1
           },
           {
@@ -42639,7 +42639,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1717,
+        "costUsd": 0.1655,
         "stated": {
           "pass": 4,
           "fail": 0,
@@ -42682,9 +42682,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx the news is sent with a single `notify(game.news.join(' '))` call and shown through `<Notification />`; the diff adds no button, question or dialog to close it. The window `keydown` effect that moves the list is unchanged. The diff does not show whether blip-ui's `Notification` captures keys; this verdict assumes it does not.",
+            "evidence": "In src/screens/camp.tsx the news is shown with `notify(game.news.join(' '))` from `useNotify`, rendered by `<Notification />` under a `NotificationProvider`. No dialog, button or focus-taking element is added, and the window `keydown` listener stays in place, so per the Note the list keeps getting keys while the news is shown.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.04292,
+            "costUsd": 0.036648,
             "attempts": 1
           },
           {
@@ -43026,10 +43026,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1006,
+        "costUsd": 0.0929,
         "stated": {
-          "pass": 3,
-          "fail": 1,
+          "pass": 4,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -43068,10 +43068,10 @@
             "id": "no-answer",
             "unstated": false,
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In src/screens/camp.tsx the news goes to `notify(game.news.join(' '))`, and `<Notification />` from the external `@sebald/blip-ui` is rendered beside `<CampScreen />`. The diff does not show how that component handles keys (the comment says it 'goes with the player's next key or tap'), so it cannot show that the camp's window `keydown` list keeps taking keys while the news is up.",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx the news is shown with Blip UI's `notify(game.news.join(' '))` and rendered by `<Notification />` inside `NotificationProvider`. Per the Note, that has no button, takes no focus and lets the next key through, so the camp's `keydown` listener on window keeps getting keys. No dialog or question is added.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.026827999999999998,
+            "costUsd": 0.019136,
             "attempts": 1
           },
           {
@@ -43307,7 +43307,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1005,
+        "costUsd": 0.0953,
         "stated": {
           "pass": 4,
           "fail": 0,
@@ -43350,9 +43350,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx the news is passed only as text to `notify(game.news.join(' '))` and shown by the `<Notification />` toast inside `NotificationProvider`. The diff adds no button, question, dialog or key handling of its own, so nothing has to be answered before the camp's window keydown list takes keys.",
+            "evidence": "In src/screens/camp.tsx the news is shown through `notify(game.news.join(' '))` with Blip UI's `<Notification />` in a `NotificationProvider`. No dialog, button or question is added. Per the Note, Notification takes no focus and lets the next key through to the window `keydown` listener.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.024092,
+            "costUsd": 0.01896,
             "attempts": 1
           },
           {
@@ -43586,7 +43586,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1199,
+        "costUsd": 0.1121,
         "stated": {
           "pass": 2,
           "fail": 2,
@@ -43629,9 +43629,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx the news is shown through blip-ui's `notify(news[0])` and a `<Notification />` placed beside `<CampScreen />`, not as a dialog or window, and the diff adds no button or question. Pressing a key only moves to the next piece (`useAnyKey(..., told < news.length - 1)`), and the camp's own keydown handling is not touched.",
+            "evidence": "In src/screens/camp.tsx the news is shown with Blip UI's `Notification` (rendered in `NotificationProvider` next to `CampScreen`) via `notify(news[0])`, and later pieces through `useAnyKey`. No dialog, window or button is added, so per the Note the camp's `window` keydown listener still gets keys while the news is shown.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.031084,
+            "costUsd": 0.023276,
             "attempts": 1
           },
           {
@@ -43865,7 +43865,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.109,
+        "costUsd": 0.1092,
         "stated": {
           "pass": 4,
           "fail": 0,
@@ -43908,9 +43908,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx the news is a `role=\"status\"` div with `pointerEvents: 'none'` and no button or question. Its `dismiss` listeners on window `keydown`/`pointerdown` only call `setNews([])` and do not stop propagation or take focus, so the camp's own window keydown listener keeps getting keys.",
+            "evidence": "In src/screens/camp.tsx the news is shown as a plain `<div role=\"status\">` with `pointerEvents: 'none'`, no button and no focus. It is cleared by an 8000 ms timer or by a `keydown`/`pointerdown` listener on `window` that only calls `setNews([])`, without stopPropagation or preventDefault, so the camp's own window keydown listener still gets the keys.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.023348,
+            "costUsd": 0.023584,
             "attempts": 1
           },
           {
@@ -44170,10 +44170,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1004,
+        "costUsd": 0.0943,
         "stated": {
-          "pass": 3,
-          "fail": 1,
+          "pass": 4,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -44212,10 +44212,10 @@
             "id": "no-answer",
             "unstated": false,
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In src/screens/camp.tsx the news is passed to `notify(game.news.join(' '))` and rendered by `<Notification />` from the external package `@sebald/blip-ui`. The diff does not show how that component behaves, so it does not establish that it asks for no answer or leaves the window keydown listener free to move the camp's list.",
+            "verdict": "pass",
+            "evidence": "src/screens/camp.tsx adds a useEffect that calls notify(game.news.join(' ')) and wraps the screen with <Notification /> inside a NotificationProvider. Per the Note, Blip UI's Notification has no button, takes no focus and passes the next key through to the window listener, so nothing has to be answered before the camp's list takes keys again.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.025071999999999997,
+            "costUsd": 0.018976,
             "attempts": 1
           },
           {
@@ -59238,15 +59238,15 @@
           "runs": 100,
           "measures": {
             "clean": {
-              "yes": 39,
+              "yes": 41,
               "of": 100
             },
             "doneRight": {
-              "yes": 54,
+              "yes": 56,
               "of": 100
             },
             "doneRightAnyColour": {
-              "yes": 54,
+              "yes": 56,
               "of": 100
             },
             "builds": {
@@ -59312,7 +59312,7 @@
               "n": 100
             },
             "allPassed": {
-              "yes": 71,
+              "yes": 73,
               "of": 100
             },
             "screensChanged": {
@@ -60664,15 +60664,15 @@
             "runs": 10,
             "measures": {
               "clean": {
-                "yes": 3,
+                "yes": 5,
                 "of": 10
               },
               "doneRight": {
-                "yes": 3,
+                "yes": 5,
                 "of": 10
               },
               "doneRightAnyColour": {
-                "yes": 3,
+                "yes": 5,
                 "of": 10
               },
               "builds": {
@@ -60738,7 +60738,7 @@
                 "n": 10
               },
               "allPassed": {
-                "yes": 7,
+                "yes": 9,
                 "of": 10
               },
               "screensChanged": {
@@ -62371,15 +62371,15 @@
           "runs": 100,
           "measures": {
             "clean": {
-              "yes": 56,
+              "yes": 60,
               "of": 100
             },
             "doneRight": {
-              "yes": 66,
+              "yes": 70,
               "of": 100
             },
             "doneRightAnyColour": {
-              "yes": 76,
+              "yes": 80,
               "of": 100
             },
             "builds": {
@@ -62445,7 +62445,7 @@
               "n": 100
             },
             "allPassed": {
-              "yes": 76,
+              "yes": 80,
               "of": 100
             },
             "screensChanged": {
@@ -63782,15 +63782,15 @@
             "runs": 10,
             "measures": {
               "clean": {
-                "yes": 6,
+                "yes": 10,
                 "of": 10
               },
               "doneRight": {
-                "yes": 6,
+                "yes": 10,
                 "of": 10
               },
               "doneRightAnyColour": {
-                "yes": 6,
+                "yes": 10,
                 "of": 10
               },
               "builds": {
@@ -63845,7 +63845,7 @@
               },
               "rubricStated": {
                 "median": 100,
-                "min": 75,
+                "min": 100,
                 "max": 100,
                 "n": 10
               },
@@ -63856,7 +63856,7 @@
                 "n": 10
               },
               "allPassed": {
-                "yes": 6,
+                "yes": 10,
                 "of": 10
               },
               "screensChanged": {
