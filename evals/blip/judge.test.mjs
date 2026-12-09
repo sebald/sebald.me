@@ -1181,69 +1181,63 @@ describe('the skeptic and spot labels', () => {
     assert.deepEqual(result.unjudged, ['t.gone.1']);
   });
 
-  it('the skeptic skips a pass a random spot took, and asks about another run', () => {
-    const all = pickDoubts(runs, failsByStatement(runs), {});
-    const taken = new Set(all.map(p => `${p.key}|${p.run}`));
-    const next = pickDoubts(runs, failsByStatement(runs), { taken });
-    assert.equal(next.length, all.length);
-    assert.ok(next.every(p => !taken.has(`${p.key}|${p.run}`)));
-  });
-
-  it('a doubted spot a random pick landed on counts in both', () => {
-    const result = compareSpots(
-      [
-        {
-          name: 't.easy.1',
-          task: 't',
-          run: 'cli/t-2',
-          random: true,
-          statements: [{ id: 'easy', pass: false, doubt: 'd' }],
-        },
-      ],
-      runs,
+  it('random spots: every pass alike, never the labelled run nor a random spot already written, the next ones each round', () => {
+    const all = { a: 'pass', b: 'pass', c: 'pass', d: 'pass' };
+    const four = ['cli/t-1', 'cli/t-2', 'no-cli/t-1', 'no-cli/t-2'].map(id =>
+      runOf(id, all),
     );
-    assert.deepEqual([result.doubted.compared, result.random.compared], [1, 1]);
-    assert.deepEqual(
-      [result.doubted.wrong.length, result.random.wrong.length],
-      [1, 1],
-    );
-  });
-
-  it('random spots: every pass alike, never the labelled run nor a spot already taken, the next ones each round', () => {
-    const many = ['a', 'b', 'c', 'd'].flatMap(s =>
-      ['cli/t-1', 'cli/t-2', 'no-cli/t-1', 'no-cli/t-2'].map(id =>
-        runOf(id, { [s]: 'pass' }),
-      ),
-    );
-    // One run per (run id, statement) above; merge them into four runs
-    const merged = Object.values(Object.groupBy(many, run => run.id)).map(
-      group => ({
-        ...group[0],
-        judge: { statements: group.flatMap(r => r.judge.statements) },
-      }),
-    );
-    const fails = failsByStatement(merged);
+    const fails = failsByStatement(four);
     const labelled = { t: 'cli/t-1' };
-    const first = pickRandomSpots(merged, fails, { labelled, count: 2 });
+    const first = pickRandomSpots(four, fails, { labelled, count: 2 });
     assert.equal(first.length, 2);
     assert.ok(first.every(p => p.run !== 'cli/t-1'));
     // 4 statements on 3 runs (not the labelled one): 12 passes, all of them
-    const every = pickRandomSpots(merged, fails, { labelled, count: 20 });
-    assert.equal(every.length, 12);
+    const every = pickRandomSpots(four, fails, { labelled, count: 20 });
     assert.equal(
       new Set(every.map(p => `${p.key}|${p.run}`)).size,
       12,
       'each pass once',
     );
     assert.deepEqual(
-      pickRandomSpots(merged, fails, { labelled, count: 2 }),
+      pickRandomSpots(four, fails, { labelled, count: 2 }),
       first,
       'the same results pick the same spots',
     );
-    const taken = new Set(first.map(p => `${p.key}|${p.run}`));
-    const next = pickRandomSpots(merged, fails, { labelled, taken, count: 4 });
+    const spotOf = (p, random) => ({
+      task: 't',
+      run: p.run,
+      statements: [{ id: p.id }],
+      ...(random ? { random } : {}),
+    });
+    const next = pickRandomSpots(four, fails, {
+      labelled,
+      spots: first.map(p => spotOf(p, true)),
+      count: 4,
+    });
     assert.equal(next.length, 4);
-    assert.ok(next.every(p => !taken.has(`${p.key}|${p.run}`)));
+    assert.ok(
+      next.every(p => !first.some(f => f.key === p.key && f.run === p.run)),
+    );
+    assert.deepEqual(
+      pickRandomSpots(four, fails, {
+        labelled,
+        spots: first.map(p => spotOf(p, false)),
+        count: 2,
+      }),
+      first,
+      "the skeptic's spot of a pass leaves it in the sample",
+    );
+  });
+
+  it('a random spot of a pass the skeptic doubted is a file of its own', () => {
+    assert.notEqual(
+      spotName('t/easy', 'cli/t-2', { random: true }),
+      spotName('t/easy', 'cli/t-2'),
+    );
+    assert.doesNotMatch(
+      spotName('t/easy', 'cli/t-2', { random: true }),
+      /cli|random/,
+    );
   });
 
   it('a random spot has no doubt and says it is random', () => {

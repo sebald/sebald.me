@@ -177,31 +177,20 @@ const byKeyAndRun = (a, b) =>
 
 /**
  * What the skeptic asks about: each statement of `highPasses`, on one run
- * per configuration, none `taken` (`key|run` of the random spots: labelled
- * blind already, a doubt there would only cost). Returns `[{ key, id, run }]`,
- * by key and run
+ * per configuration. Returns `[{ key, id, run }]`, by key and run
  */
-export const pickDoubts = (
-  runs,
-  fails,
-  { taken = new Set(), ...options } = {},
-) => {
-  const seen = new Set();
-  return highPasses(runs, fails, options)
-    .filter(
-      p =>
-        !taken.has(`${p.key}|${p.run}`) &&
-        !seen.has(`${p.key}|${p.config}`) &&
-        seen.add(`${p.key}|${p.config}`),
-    )
-    .map(({ key, id, run }) => ({ key, id, run }))
-    .sort(byKeyAndRun);
+export const pickDoubts = (runs, fails, options = {}) => {
+  const first = new Map();
+  for (const p of highPasses(runs, fails, options))
+    if (!first.has(`${p.key}|${p.config}`))
+      first.set(`${p.key}|${p.config}`, { key: p.key, id: p.id, run: p.run });
+  return [...first.values()].sort(byKeyAndRun);
 };
 
 /**
  * Random spots: the first `count` passes of `highPasses` by their hash that
- * are not `taken` (`key|run` of the random spots already written), so each
- * round picks the next ones. Every pass is as likely as every other, so a
+ * no random spot in `spots` (the spot files written) has, so each round
+ * picks the next ones. Every pass is as likely as every other, so a
  * statement with more passing runs is picked more often: their share of
  * wrong passes is the share of the judge's passes that are wrong, including
  * where it and the skeptic, the same model, don't know the kit alike
@@ -209,49 +198,44 @@ export const pickDoubts = (
 export const pickRandomSpots = (
   runs,
   fails,
-  { count = 6, taken = new Set(), ...options },
-) =>
-  highPasses(runs, fails, options)
+  { count = 6, spots = [], ...options } = {},
+) => {
+  const taken = new Set(
+    spots
+      .filter(f => f.random)
+      .map(f => `${f.task}/${f.statements[0].id}|${f.run}`),
+  );
+  return highPasses(runs, fails, options)
     .filter(p => !taken.has(`${p.key}|${p.run}`))
     .slice(0, count)
     .map(({ key, id, run }) => ({ key, id, run }))
     .sort(byKeyAndRun);
+};
 
 /**
- * A spot label's name, `<task>.<statement>.<hash of the run>`: neither the
- * run's id nor a count, whose order would follow the configurations
+ * A spot label's name, `<task>.<statement>.<hash>`: a hash of the run, and
+ * of the kind for a random spot, so a random spot of a pass the skeptic
+ * doubted is a file of its own, labelled cold. Neither the run's id nor a
+ * count, whose order would follow the configurations
  */
-export const spotName = (key, runId) =>
-  `${key.replace('/', '.')}.${hash(runId).slice(0, 6)}`;
+export const spotName = (key, runId, { random = false } = {}) =>
+  `${key.replace('/', '.')}.${hash(random ? `random|${runId}` : runId).slice(0, 6)}`;
 
 /**
  * A spot label: one statement on one run that the judge passed, for a
  * person to answer like a hand label. With `doubt`, the skeptic's; without
  * one, a random spot (`random: true`). `name` is its file's (`spotName`)
  */
-export const spotTemplate = ({
-  name,
-  rubric,
-  label,
-  run,
-  runDir,
-  files,
-  statementId,
-  doubt,
-}) => {
-  const template = labelTemplate({ rubric, label, run, runDir, files });
+export const spotTemplate = ({ name, statementId, doubt, ...rest }) => {
+  const template = labelTemplate(rest);
+  const statement = template.statements.find(s => s.id === statementId);
+  if (!doubt)
+    return { name, random: true, ...template, statements: [statement] };
   return {
     name,
-    ...(doubt ? {} : { random: true }),
     ...template,
-    ...(doubt
-      ? {
-          how: `${template.how} \`doubt\` is what a second, sceptical reading of the judge claimed; check it, don't take it.`,
-        }
-      : {}),
-    statements: template.statements
-      .filter(s => s.id === statementId)
-      .map(s => (doubt ? { ...s, doubt } : s)),
+    how: `${template.how} \`doubt\` is what a second, sceptical reading of the judge claimed; check it, don't take it.`,
+    statements: [{ ...statement, doubt }],
   };
 };
 
@@ -260,7 +244,7 @@ export const spotTemplate = ({
  * in `runs` (the label's latest results), the skeptic's doubts and the
  * random spots apart. Both apart from `compareLabels`: the doubts are
  * picked where the judge may be wrong, so only the random ones are a sample
- * of its passes. A doubted spot a random pick landed on counts in both
+ * of its passes
  */
 export const compareSpots = (spotFiles, runs) => {
   const tally = () => ({ compared: 0, agreed: 0, wrong: [] });
@@ -285,23 +269,18 @@ export const compareSpots = (spotFiles, runs) => {
       continue;
     }
     const judge = answer.verdict === 'pass';
-    const kinds = [
-      ...(statement.doubt || !spot.random ? [out.doubted] : []),
-      ...(spot.random ? [out.random] : []),
-    ];
-    for (const kind of kinds) {
-      kind.compared++;
-      if (statement.pass === judge) kind.agreed++;
-      else
-        kind.wrong.push({
-          key,
-          name: spot.name,
-          mine: statement.pass,
-          judge,
-          evidence: answer.evidence,
-          doubt: statement.doubt,
-        });
-    }
+    const kind = out[spot.random ? 'random' : 'doubted'];
+    kind.compared++;
+    if (statement.pass === judge) kind.agreed++;
+    else
+      kind.wrong.push({
+        key,
+        name: spot.name,
+        mine: statement.pass,
+        judge,
+        evidence: answer.evidence,
+        doubt: statement.doubt,
+      });
   }
   return out;
 };

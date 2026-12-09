@@ -119,23 +119,18 @@ const main = async () => {
     if (!run) throw new Error(`${id} is not in ${labelDir}`);
     return run;
   };
-  // `key|run` of the random spots written: the skeptic doesn't ask about
-  // them, `spot` doesn't pick them again
-  const randomTaken = () =>
-    new Set(
-      readJsonFiles(SPOTS)
-        .filter(f => f.random)
-        .map(f => `${f.task}/${f.statements[0].id}|${f.run}`),
-    );
-  const spotPath = (key, runId) => join(SPOTS, `${spotName(key, runId)}.json`);
-  // A spot already written keeps its label: false when it exists
+  // The files a run changed, once per run
   const changed = new Map();
-  const writeSpot = ({ run, key, id, doubt }) => {
-    const name = spotName(key, run.id);
-    const path = spotPath(key, run.id);
-    if (existsSync(path)) return false;
+  const changedFiles = run => {
     if (!changed.has(run.id))
       changed.set(run.id, [...changedLines(run.dir).keys()].sort());
+    return changed.get(run.id);
+  };
+  // A spot already written keeps its label: false when it exists
+  const writeSpot = ({ run, key, id, doubt }) => {
+    const name = spotName(key, run.id, { random: !doubt });
+    const path = join(SPOTS, `${name}.json`);
+    if (existsSync(path)) return false;
     writeJson(
       path,
       spotTemplate({
@@ -144,7 +139,7 @@ const main = async () => {
         label: values.label,
         run: run.id,
         runDir: tilde(run.dir),
-        files: changed.get(run.id),
+        files: changedFiles(run),
         statementId: id,
         doubt,
       }),
@@ -164,8 +159,8 @@ const main = async () => {
         mine.map(run => ({ id: run.id, chars: srcDiff(run.dir).length })),
       );
       const run = mine.find(r => r.id === runId);
-      const { rubric } = rubricOfTask(TASKS, task);
-      const files = [...changedLines(run.dir).keys()].sort();
+      const { rubric } = rubricFor(task);
+      const files = changedFiles(run);
       writeJson(
         path,
         labelTemplate({
@@ -233,7 +228,7 @@ const main = async () => {
     const judged = await judgeRuns({
       runs: picked,
       label: values.label,
-      rubricOf: task => rubricOfTask(TASKS, task),
+      rubricOf: rubricFor,
       labelDir,
       judgeDir: join(labelDir, '.judge'),
       parallel: 2,
@@ -269,7 +264,7 @@ const main = async () => {
         `--max-usd must be a number of dollars, not ${values['max-usd']}`,
       );
     const { latest, runs, fails, labelled, onDisk } = highPassInput();
-    const picks = pickDoubts(runs, fails, { labelled, taken: randomTaken() });
+    const picks = pickDoubts(runs, fails, { labelled });
     const statements = new Set(picks.map(p => p.key)).size;
     console.log(
       `${picks.length} questions: ${statements} statements the judge passes in at least 90% of the runs of ${relative(HERE, latest)}, one run per configuration`,
@@ -350,26 +345,18 @@ const main = async () => {
     const { latest, runs, fails, labelled, onDisk } = highPassInput();
     const picks = pickRandomSpots(runs, fails, {
       labelled,
-      taken: randomTaken(),
+      spots: readJsonFiles(SPOTS),
       count,
     });
-    let written = 0;
-    let doubted = 0;
-    for (const pick of picks) {
-      const run = runOnDisk(onDisk, pick.run);
-      if (writeSpot({ run, key: pick.key, id: pick.id })) {
-        written++;
-        continue;
-      }
-      // The skeptic's spot of the same pass: it joins the sample too, else
-      // the sample would leave out every pass the skeptic doubted
-      const path = spotPath(pick.key, run.id);
-      writeJson(path, { ...readJson(path), random: true });
-      doubted++;
-    }
+    const written = picks.filter(pick =>
+      writeSpot({
+        run: runOnDisk(onDisk, pick.run),
+        key: pick.key,
+        id: pick.id,
+      }),
+    ).length;
     console.log(
       `${written} new random spot labels in ${relative(HERE, SPOTS)}/` +
-        (doubted ? `, ${doubted} of the skeptic's joined the sample` : '') +
         `, of the passes of statements the judge passes in at least 90% of the runs of ${relative(HERE, latest)} (label them with \`serve --spot\`)` +
         (picks.length < count
           ? `. Only ${picks.length} of --count ${count} left to pick`

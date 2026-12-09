@@ -663,14 +663,13 @@ passes of the same statements, without a doubt (`"random": true`), labelled cold
 likely as every other (a statement passed in more runs comes up more often), so the estimate is of
 the judge's passes, not of its statements. The order is a fixed hash of statement and run, not a
 die: the same results pick the same spots, and random spots already written are skipped, so each
-round picks the next ones (`pickRandomSpots`). A pick on a pass the skeptic doubted joins the
-sample with its spot (`"random": true` added), so the sample doesn't leave out what the skeptic
-caught; that one was labelled with the doubt in view. The skeptic in turn skips the passes a random
-spot took.
+round picks the next ones (`pickRandomSpots`). A pick on a pass the skeptic doubted is a spot of
+its own, labelled cold beside the doubted one (the name hashes the kind too), so the sample leaves
+out nothing the skeptic caught and no label in it saw a doubt.
 
 `compare` prints both kinds apart from the agreement and from each other: the skeptic's doubts (picked
 where the judge may be wrong, no sample) and the random spots (a sample of the passes of what the
-judge passes almost always: their share of wrong passes is how often it passes wrongly; a doubted
-spot the sample landed on counts in both), each with how many you
+judge passes almost always: their share of wrong passes is how often it passes wrongly), each with
+how many you
 agree with the judge's answer in the latest results on, and every wrong pass with the judge's
 evidence (and the doubt). A wrong pass is fixed like a wrong fail: a `note`, or a sharper statement.
