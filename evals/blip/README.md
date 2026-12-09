@@ -635,3 +635,25 @@ ticket change only for the statements whose question changed, the rest come from
 `judge` and `compare` take the same `--model`, and the collect's `--judge-model` must be that model
 too, or every answer counts as another judge's.
 `labels.mjs init --force` picks the runs again and **overwrites the labels**.
+
+#### The judge's wrong passes: the skeptic and spot labels
+
+A blind spot fails a statement in many runs and shows up under a disagreement; a wrong pass
+doesn't, and fixing only wrong fails moves every grade one way. The labels see one run per task,
+and the judge passes most statements in nearly every run, so a list of those says nothing.
+`node evals/blip/labels.mjs skeptic --label <label>` asks again about each statement the judge
+passes in at least 90% of the runs of the label's latest `results/<date>-<label>/`, on one run per
+configuration where it passed (never the hand-labelled run; which one is fixed by the statement and
+the run, `pickDoubts`), with another prompt, `skeptic.md`: the claim was passed, name the fault the
+first reading missed, the file and lines or the place on the screen, or pass it. Its own file, so
+`judge.md`'s hash and every stamp stay. **It spends the subscription** (on `eval-power` 45
+statements, 90 questions, a few dollars; `--max-usd`, default 4, stops it); `--dry` counts the
+questions and asks nothing. Answers are cached in the label's `.skeptic/`.
+
+Each doubt (the skeptic's fail) becomes a spot label, `labels/<label>/spot/<task>.<statement>.<n>.json`:
+the one statement on that run, with the doubt beside it, `"pass": null`. A spot written before
+keeps its label. `labels.mjs serve --spot --label <label>` shows them like the hand labels, the
+doubt under the claim: check it, don't take it. `compare` then prints, apart from the agreement
+(spots are picked where the judge may be wrong, so they are no sample), how many spots you agree
+with the judge's answer in the latest results on, and each wrong pass with the judge's evidence and
+the doubt. A wrong pass is fixed like a wrong fail: a `note`, or a sharper statement.

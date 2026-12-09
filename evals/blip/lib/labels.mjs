@@ -3,6 +3,7 @@
 // comparison with what the judge said. Pure but for `readAgreement`, the CLI
 // is `evals/blip/labels.mjs`.
 
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -133,3 +134,114 @@ export const compareLabels = (labelFiles, judgeFiles, stampOf) => {
  */
 export const readAgreement = (dir, stampOf) =>
   compareLabels(readJsonFiles(dir), readJsonFiles(join(dir, 'judge')), stampOf);
+
+/** A statement's share of passes among the runs the judge answered */
+const passShare = ({ judged, failed }) => (judged - failed) / judged;
+
+/**
+ * What the skeptic asks about: each statement the judge passes in at least
+ * `minPass` of the runs it answered (`failsByStatement`), on one run per
+ * configuration where the judge passed it, never the hand-labelled run of
+ * its task (`labelled`: `{ [task]: runId }`). Which run is fixed by the
+ * statement's key and the run's id, so the same results give the same
+ * picks and a new statement leaves the others' alone.
+ * Returns `[{ key, task, id, share, run }]`, by key and run
+ */
+export const pickDoubts = (runs, fails, { labelled = {}, minPass = 0.9 }) => {
+  const order = (key, id) =>
+    createHash('sha256').update(`${key}|${id}`).digest('hex');
+  const picks = [];
+  for (const entry of fails) {
+    const share = passShare(entry);
+    if (share < minPass) continue;
+    const [task, id] = entry.key.split('/');
+    const passed = runs.filter(
+      run =>
+        run.task === task &&
+        run.id !== labelled[task] &&
+        run.judge?.statements?.some(
+          s => s.key === entry.key && s.verdict === 'pass',
+        ),
+    );
+    for (const config of [...new Set(passed.map(run => run.config))].sort()) {
+      const [run] = passed
+        .filter(r => r.config === config)
+        .sort((a, b) =>
+          order(entry.key, a.id) < order(entry.key, b.id) ? -1 : 1,
+        );
+      picks.push({ key: entry.key, task, id, share, run: run.id });
+    }
+  }
+  return picks.sort((a, b) =>
+    a.key === b.key ? (a.run < b.run ? -1 : 1) : a.key < b.key ? -1 : 1,
+  );
+};
+
+/**
+ * A spot label: one statement on one run that the judge passed and the
+ * skeptic doubted, for a person to answer like a hand label. `name` is its
+ * file's (`<task>.<statement>.<n>`), never the run's, which would name the
+ * configuration
+ */
+export const spotTemplate = ({
+  name,
+  rubric,
+  label,
+  run,
+  runDir,
+  files,
+  statementId,
+  doubt,
+}) => {
+  const template = labelTemplate({ rubric, label, run, runDir, files });
+  return {
+    name,
+    ...template,
+    how: `${template.how} \`doubt\` is what a second, sceptical reading of the judge claimed; check it, don't take it.`,
+    statements: template.statements
+      .filter(s => s.id === statementId)
+      .map(s => ({ ...s, doubt })),
+  };
+};
+
+/**
+ * Spot labels against what the judge says about the same run and statement
+ * in `runs` (the label's latest results). Kept apart from `compareLabels`:
+ * spots are picked where the judge may be wrong, so they are no sample
+ */
+export const compareSpots = (spotFiles, runs) => {
+  const rows = [];
+  const unlabelled = [];
+  const unjudged = [];
+  for (const spot of spotFiles) {
+    const [statement] = spot.statements;
+    const key = `${spot.task}/${statement.id}`;
+    if (typeof statement.pass !== 'boolean') {
+      unlabelled.push(spot.name);
+      continue;
+    }
+    const answer = runs
+      .find(run => run.id === spot.run)
+      ?.judge?.statements?.find(s => s.key === key);
+    if (answer?.verdict !== 'pass' && answer?.verdict !== 'fail') {
+      unjudged.push(spot.name);
+      continue;
+    }
+    rows.push({
+      key,
+      name: spot.name,
+      mine: statement.pass,
+      judge: answer.verdict === 'pass',
+      evidence: answer.evidence,
+      doubt: statement.doubt,
+    });
+  }
+  const wrong = rows.filter(row => row.mine !== row.judge);
+  return {
+    compared: rows.length,
+    agreed: rows.length - wrong.length,
+    wrong,
+    unlabelled,
+    unjudged,
+  };
+};

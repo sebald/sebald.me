@@ -390,6 +390,7 @@
             <article class="card ${typeof st.pass === 'boolean' ? 'answered' : ''}">
               <p class="text">${code(st.text)}<span class="tag">${esc(st.from)}</span></p>
               ${st.note ? `<p class="note">${code(st.note)}</p>` : ''}
+              ${st.doubt ? `<p class="note">Doubt (a sceptical second reading; check it, don't take it): ${code(st.doubt)}</p>` : ''}
               ${
                 st.look?.screenshot
                   ? `<button class="shot" data-zoom aria-label="Enlarge screenshot ${esc(st.look.screenshot)}"><img src="${shot(st.look.screenshot)}" alt="Screenshot ${esc(st.look.screenshot)}" /></button>`
