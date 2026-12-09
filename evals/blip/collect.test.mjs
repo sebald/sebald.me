@@ -1690,6 +1690,17 @@ describe('how often the judge fails a statement', () => {
       ],
     );
     assert.deepEqual(fails[0].evidence, { run: 'cli/rename-1', text: 'cli 1' });
+    // By the share failed, not the count, then by key
+    assert.deepEqual(
+      failsByStatement([
+        answer('cli', 1, 'fail', 'rename/b'),
+        answer('cli', 2, 'fail', 'rename/b'),
+        answer('cli', 3, 'pass', 'rename/b'),
+        answer('cli', 1, 'fail', 'rename/c'),
+        answer('cli', 1, 'fail', 'rename/a'),
+      ]).map(f => f.key),
+      ['rename/a', 'rename/c', 'rename/b'],
+    );
     assert.equal(
       reachLine(fails[0]),
       '2 of 3 runs (no-cli 1 of 1, cli 1 of 2)',

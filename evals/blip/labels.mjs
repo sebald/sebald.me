@@ -13,13 +13,7 @@
 //
 // `judge` spends the Claude subscription (about 30 questions).
 
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  writeFileSync,
-} from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,6 +31,7 @@ import {
 import { serveLabels } from './lib/label-server.mjs';
 import {
   labelTemplate,
+  latestResults,
   pickRun,
   readAgreement,
   readJsonFiles,
@@ -191,16 +186,14 @@ const main = async () => {
     // The label's latest results: how many runs the judge fails each
     // disagreement's statement in, since a blind spot repeats there
     const RESULTS = join(HERE, 'results');
-    const latest = existsSync(RESULTS)
-      ? readdirSync(RESULTS)
-          .filter(dir => dir.endsWith(`-${values.label}`))
-          .filter(dir => existsSync(join(RESULTS, dir, 'results.json')))
-          .sort()
-          .at(-1)
-      : undefined;
+    const latest = latestResults(RESULTS, values.label);
     const fails = latest
       ? failsByStatement(readJson(join(RESULTS, latest, 'results.json')).runs)
       : [];
+    if (result.disagreements.length && !latest)
+      console.log(
+        `\nNo results/<date>-${values.label}/ to count each disagreement's failed runs in: collect first`,
+      );
     for (const d of result.disagreements) {
       const reach = fails.find(f => f.key === d.key);
       console.log(

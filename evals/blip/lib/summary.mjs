@@ -132,7 +132,7 @@ const rubricSection = results => {
   out.push('### Failed in many runs');
   out.push(
     often.length
-      ? `Failed in at least ${Math.round(OFTEN * 100)}% of the runs of their task: a fault many runs make, or one the judge can't see past (read one run's code). The first failed run's evidence:\n\n` +
+      ? `Failed in at least ${Math.round(OFTEN * 100)}% of the runs they were judged in: a fault many runs make, or one the judge can't see past (read one run's code). The first failed run's evidence:\n\n` +
           list(
             often.map(
               s =>

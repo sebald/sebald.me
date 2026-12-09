@@ -133,3 +133,19 @@ export const compareLabels = (labelFiles, judgeFiles, stampOf) => {
  */
 export const readAgreement = (dir, stampOf) =>
   compareLabels(readJsonFiles(dir), readJsonFiles(join(dir, 'judge')), stampOf);
+
+/**
+ * A label's latest `results/<date>-<label>/` with a `results.json`, by name
+ * (the date first sorts them), the whole name matched so `power` is not
+ * `eval-power`; undefined without one
+ */
+export const latestResults = (resultsDir, label) =>
+  existsSync(resultsDir)
+    ? readdirSync(resultsDir)
+        .filter(
+          dir => /^\d{4}-\d{2}-\d{2}-/.test(dir) && dir.slice(11) === label,
+        )
+        .filter(dir => existsSync(join(resultsDir, dir, 'results.json')))
+        .sort()
+        .at(-1)
+    : undefined;

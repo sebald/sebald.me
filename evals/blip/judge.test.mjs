@@ -35,7 +35,7 @@ import {
   srcDiff,
   validateAnswer,
 } from './lib/judge.mjs';
-import { compareLabels, pickRun } from './lib/labels.mjs';
+import { compareLabels, latestResults, pickRun } from './lib/labels.mjs';
 import { screenshotFile, screenshotsDir } from './lib/screenshots.mjs';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
@@ -826,6 +826,32 @@ describe('the labels', () => {
       chars,
     }));
     assert.equal(pickRun(sizes), 'r3');
+  });
+
+  it("finds the label's latest results, by its whole name", () => {
+    const dir = mkdtempSync(join(tmpdir(), 'blip-results-'));
+    try {
+      for (const name of [
+        '2026-12-01-power',
+        '2026-12-03-power',
+        '2026-12-05-eval-power',
+        '2026-12-06-power',
+      ])
+        mkdirSync(join(dir, name));
+      for (const name of [
+        '2026-12-01-power',
+        '2026-12-03-power',
+        '2026-12-05-eval-power',
+      ])
+        writeFileSync(join(dir, name, 'results.json'), '{}');
+      // The newest has no results.json yet; eval-power is another label
+      assert.equal(latestResults(dir, 'power'), '2026-12-03-power');
+      assert.equal(latestResults(dir, 'eval-power'), '2026-12-05-eval-power');
+      assert.equal(latestResults(dir, 'scope'), undefined);
+      assert.equal(latestResults(join(dir, 'none'), 'power'), undefined);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   const labels = [
