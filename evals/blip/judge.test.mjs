@@ -45,6 +45,7 @@ import {
   pickRun,
   spotName,
   spotTemplate,
+  wrongRateBound,
 } from './lib/labels.mjs';
 import { screenshotFile, screenshotsDir } from './lib/screenshots.mjs';
 
@@ -1238,6 +1239,16 @@ describe('the skeptic and spot labels', () => {
       spotName('t/easy', 'cli/t-2', { random: true }),
       /cli|random/,
     );
+  });
+
+  it('a clean round proves little: how often the passes could still be wrong', () => {
+    const pct = (k, n) => Math.round(1000 * wrongRateBound(k, n)) / 10;
+    assert.equal(pct(0, 6), 39.3);
+    assert.equal(pct(0, 18), 15.3);
+    assert.equal(pct(0, 60), 4.9);
+    assert.equal(pct(1, 20), 21.6);
+    assert.equal(wrongRateBound(0, 0), 1);
+    assert.equal(wrongRateBound(3, 3), 1);
   });
 
   it('a random spot has no doubt and says it is random', () => {

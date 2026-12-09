@@ -284,3 +284,31 @@ export const compareSpots = (spotFiles, runs) => {
   }
   return out;
 };
+
+/**
+ * How often the judge's passes could still be wrong, `wrong` of `n` random
+ * spots found wrong: the one-sided upper bound at `confidence` (exact,
+ * Clopper-Pearson). 0 of 6 is still up to 39%, 0 of 60 up to 5%: a clean
+ * round proves little, the count across rounds is what counts
+ */
+export const wrongRateBound = (wrong, n, confidence = 0.95) => {
+  if (wrong >= n) return 1;
+  // P(at most `wrong` of `n` | rate p), falling as p grows
+  const atMost = p => {
+    let term = (1 - p) ** n;
+    let sum = term;
+    for (let i = 0; i < wrong; i++) {
+      term *= ((n - i) / (i + 1)) * (p / (1 - p));
+      sum += term;
+    }
+    return sum;
+  };
+  let low = 0;
+  let high = 1;
+  for (let step = 0; step < 60; step++) {
+    const mid = (low + high) / 2;
+    if (atMost(mid) > 1 - confidence) low = mid;
+    else high = mid;
+  }
+  return high;
+};

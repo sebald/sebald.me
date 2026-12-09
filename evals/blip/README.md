@@ -673,3 +673,8 @@ judge passes almost always: their share of wrong passes is how often it passes w
 how many you
 agree with the judge's answer in the latest results on, and every wrong pass with the judge's
 evidence (and the doubt). A wrong pass is fixed like a wrong fail: a `note`, or a sharper statement.
+
+**A clean round proves little.** Next to the random spots `compare` prints how often the judge's
+passes could still be wrong (the one-sided 95% upper bound, exact, `wrongRateBound`): 0 wrong of 6
+is still up to 39%, of 18 up to 15%, of 60 up to 5%. The spot files stay, so `compare` counts every
+round so far: keep adding rounds, and trust the passes only once that bound is low enough.

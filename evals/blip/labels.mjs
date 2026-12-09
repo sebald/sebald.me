@@ -49,6 +49,7 @@ import {
   readJsonFiles,
   spotName,
   spotTemplate,
+  wrongRateBound,
 } from './lib/labels.mjs';
 import { changedLines } from './lib/tree.mjs';
 import { isLabelName } from './run-lib.mjs';
@@ -402,7 +403,7 @@ const main = async () => {
       // picked where the judge may be wrong, only the random spots are a
       // sample of its passes
       const spot = compareSpots(spots, runs);
-      const lines = [
+      const kinds = [
         [
           spot.doubted,
           'Spots the skeptic doubted (not in the agreement, no sample): you agree with the judge on',
@@ -410,11 +411,18 @@ const main = async () => {
         [
           spot.random,
           'Random spots (a sample of what the judge passes almost always; a quiet skeptic is no proof): you agree with the judge on',
+          true,
         ],
       ];
-      for (const [kind, title] of lines) {
+      for (const [kind, title, bound] of kinds) {
         if (!kind.compared) continue;
-        console.log(`\n${title} ${kind.agreed} of ${kind.compared}`);
+        const wrong = kind.compared - kind.agreed;
+        console.log(
+          `\n${title} ${kind.agreed} of ${kind.compared}` +
+            (bound
+              ? `. ${wrong} wrong of ${kind.compared}: its passes could still be wrong up to ${Math.round(100 * wrongRateBound(wrong, kind.compared))}% of the time (95%). The count across rounds is what counts: keep labelling`
+              : ''),
+        );
         for (const w of kind.wrong)
           console.log(
             `\n${w.key} (spot ${w.name}): you ${w.mine ? 'pass' : 'fail'}, judge ${w.judge ? 'pass' : 'fail'}\n  judge: ${w.evidence}` +
