@@ -579,7 +579,10 @@ with `--judge`. Options: `--judge-model` (default `claude-opus-5-5`, Q14), `--ju
   for most tasks to agree), and the tasks it is better, the same or worse on; `builds` too,
   which part 2 of the rule reads. `summary.md` has a "Rubric (the
   judge)" section: counts by task, judge errors, and **every failed statement with the judge's
-  evidence**, the unstated ones apart, for reading
+  evidence**, the unstated ones apart, for reading; first those **failed in many runs** (at
+  least a quarter of the runs it was judged in, and twice), with the count per configuration and the first
+  failed run's evidence: a fault many runs make or the judge's blind spot, the place to look
+  before anyone labels a run
 - **Design to look at** (`summary.md`, after the network use): the runs built without a single
   Blip component and the runs `validate` ran on with a colour of their own (`validate`'s `F-COLOUR-*`, a hex or
   named colour instead of a `--bui-*` token), worst first, each with its counts, so a run built
@@ -612,7 +615,12 @@ Or by hand:
    `labels/<label>/<task>.json`. Answer from the diff or the screenshot only, without the judge's
    answers: they are in `labels/<label>/judge/` and stay unopened until you are done
 3. `node evals/blip/labels.mjs compare --label <label>` prints the agreement and every disagreement with the
-   judge's evidence, and which statements are not labelled or not judged yet. Screenshot
+   judge's evidence, and which statements are not labelled or not judged yet. Under each
+   disagreement, how many runs of the label's latest `results/<date>-<label>/` the judge fails that statement in,
+   per configuration (`failsByStatement`): a blind spot of the judge (what the diff can't show of
+   the kit) fails it in every run it comes up in, while the labels see one run per task, so one
+   disagreement can stand for many wrong answers. Read one of those runs before trusting the
+   agreement; a statement's `note` tells the judge what it can't see. Screenshot
    statements are compared once `node evals/blip/labels.mjs judge --label <label>` has been run again after a collect has rendered them (the answers already given are cached, only the new ones cost)
 
 `labels.mjs judge` asks the judge about the labelled runs only and writes its answers apart, to

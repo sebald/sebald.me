@@ -15,11 +15,12 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-import { findRuns } from './collect.mjs';
+import { findRuns, latestResults } from './collect.mjs';
+import { failsByStatement, reachLine } from './lib/aggregate.mjs';
 import {
   DEFAULT_MODEL,
   judgeRuns,
@@ -181,10 +182,27 @@ const main = async () => {
           ? ''
           : ` (${Math.round(100 * result.share)}%, the criterion is 90% of all statements, all labelled and judged): ${result.meetsCriterion ? 'met' : 'NOT met'}`),
     );
-    for (const d of result.disagreements)
+    // The label's latest results: how many runs the judge fails each
+    // disagreement's statement in, since a blind spot repeats there
+    const latest = result.disagreements.length
+      ? latestResults(values.label)
+      : undefined;
+    const fails = latest
+      ? failsByStatement(readJson(join(latest, 'results.json')).runs)
+      : [];
+    if (result.disagreements.length && !latest)
       console.log(
-        `\n${d.key} (${d.run}): you ${d.mine ? 'pass' : 'fail'}, judge ${d.judge ? 'pass' : 'fail'}\n  ${d.evidence}`,
+        `\nNo results/<date>-${values.label}/ to count each disagreement's failed runs in: collect first`,
       );
+    for (const d of result.disagreements) {
+      const reach = fails.find(f => f.key === d.key);
+      console.log(
+        `\n${d.key} (${d.run}): you ${d.mine ? 'pass' : 'fail'}, judge ${d.judge ? 'pass' : 'fail'}\n  ${d.evidence}` +
+          (reach
+            ? `\n  In ${relative(HERE, latest)} the judge fails it in ${reachLine(reach)}`
+            : ''),
+      );
+    }
     if (result.unlabelled.length)
       console.log(`\nNot labelled yet: ${result.unlabelled.join(', ')}`);
     if (result.unjudged.length)

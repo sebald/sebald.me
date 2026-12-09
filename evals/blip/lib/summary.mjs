@@ -1,7 +1,13 @@
 // `summary.md`: the measures per configuration and per task, with the number
 // of runs behind each
 
-import { isResult, MEASURES, timedOut as isTimedOut } from './aggregate.mjs';
+import {
+  failsByStatement,
+  isResult,
+  MEASURES,
+  reachLine,
+  timedOut as isTimedOut,
+} from './aggregate.mjs';
 import { against, BASELINE, familyLevel } from './compare.mjs';
 import { RULE, verdict } from './rule.mjs';
 
@@ -49,6 +55,13 @@ const list = items => items.map(item => `- ${item}`).join('\n');
 const oneLine = text => String(text).replace(/\s+/g, ' ').trim();
 
 const VERDICTS = ['pass', 'fail', 'error', 'skipped'];
+
+/**
+ * Failed in many runs: in a quarter of the runs it was judged in or more,
+ * and at least twice
+ */
+const OFTEN = 0.25;
+const failedOften = s => s.failed >= 2 && s.failed / s.judged >= OFTEN;
 
 const sumOf = (runs, kind) => {
   const sum = { pass: 0, fail: 0, error: 0, skipped: 0 };
@@ -115,6 +128,21 @@ const rubricSection = results => {
       ),
     );
   }
+  // A statement failed in many runs is a common fault or the judge's blind
+  // spot; the hand labels see it once, so each is read here before the rest
+  const often = failsByStatement(judged).filter(failedOften);
+  out.push('### Failed in many runs');
+  out.push(
+    often.length
+      ? `Failed in at least ${Math.round(OFTEN * 100)}% of the runs they were judged in: a fault many runs make, or one the judge can't see past (read one run's code). The first failed run's evidence:\n\n` +
+          list(
+            often.map(
+              s =>
+                `\`${s.key}\`${s.unstated ? ' (unstated)' : ''}: ${reachLine(s)}. \`${s.evidence.run}\`: ${oneLine(s.evidence.text)}`,
+            ),
+          )
+      : 'None.',
+  );
   for (const [unstated, heading] of [
     [false, 'Failed statements'],
     [true, 'Failed unstated statements'],
