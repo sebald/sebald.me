@@ -546,3 +546,47 @@ export const candidates = (runs, { minRuns = 3, minTasks = 2 } = {}) => {
     }))
     .sort((a, b) => b.runs.length - a.runs.length || (a.key < b.key ? -1 : 1));
 };
+
+/**
+ * How often the judge failed each statement, over the runs of its task, in
+ * all and per configuration, most failed first. A judge's blind spot (what
+ * the diff can't show of the kit) fails a statement in every run it comes
+ * up in, while the hand labels see it once: the reach of a disagreement,
+ * and where to look before anyone labelled a run
+ */
+export const failsByStatement = runs => {
+  const byKey = new Map();
+  for (const run of runs)
+    for (const statement of run.judge?.statements ?? []) {
+      if (statement.verdict !== 'pass' && statement.verdict !== 'fail')
+        continue;
+      const entry = byKey.get(statement.key) ?? {
+        key: statement.key,
+        unstated: statement.unstated,
+        judged: 0,
+        failed: 0,
+        configs: {},
+        evidence: null,
+      };
+      byKey.set(statement.key, entry);
+      const config = (entry.configs[run.config] ??= { judged: 0, failed: 0 });
+      entry.judged++;
+      config.judged++;
+      if (statement.verdict === 'fail') {
+        entry.failed++;
+        config.failed++;
+        entry.evidence ??= { run: run.id, text: statement.evidence };
+      }
+    }
+  return [...byKey.values()].sort(
+    (a, b) =>
+      b.failed / b.judged - a.failed / a.judged ||
+      (a.key < b.key ? -1 : a.key > b.key ? 1 : 0),
+  );
+};
+
+/** "6 of 20 runs (no-cli 2 of 10, cli 4 of 10)" */
+export const reachLine = ({ failed, judged, configs }) =>
+  `${failed} of ${judged} runs (${configOrder(Object.keys(configs))
+    .map(c => `${c} ${configs[c].failed} of ${configs[c].judged}`)
+    .join(', ')})`;

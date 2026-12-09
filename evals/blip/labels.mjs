@@ -13,13 +13,20 @@
 //
 // `judge` spends the Claude subscription (about 30 questions).
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import { findRuns } from './collect.mjs';
+import { failsByStatement, reachLine } from './lib/aggregate.mjs';
 import {
   DEFAULT_MODEL,
   judgeRuns,
@@ -181,10 +188,28 @@ const main = async () => {
           ? ''
           : ` (${Math.round(100 * result.share)}%, the criterion is 90% of all statements, all labelled and judged): ${result.meetsCriterion ? 'met' : 'NOT met'}`),
     );
-    for (const d of result.disagreements)
+    // The label's latest results: how many runs the judge fails each
+    // disagreement's statement in, since a blind spot repeats there
+    const RESULTS = join(HERE, 'results');
+    const latest = existsSync(RESULTS)
+      ? readdirSync(RESULTS)
+          .filter(dir => dir.endsWith(`-${values.label}`))
+          .filter(dir => existsSync(join(RESULTS, dir, 'results.json')))
+          .sort()
+          .at(-1)
+      : undefined;
+    const fails = latest
+      ? failsByStatement(readJson(join(RESULTS, latest, 'results.json')).runs)
+      : [];
+    for (const d of result.disagreements) {
+      const reach = fails.find(f => f.key === d.key);
       console.log(
-        `\n${d.key} (${d.run}): you ${d.mine ? 'pass' : 'fail'}, judge ${d.judge ? 'pass' : 'fail'}\n  ${d.evidence}`,
+        `\n${d.key} (${d.run}): you ${d.mine ? 'pass' : 'fail'}, judge ${d.judge ? 'pass' : 'fail'}\n  ${d.evidence}` +
+          (reach
+            ? `\n  In results/${latest} the judge fails it in ${reachLine(reach)}`
+            : ''),
       );
+    }
     if (result.unlabelled.length)
       console.log(`\nNot labelled yet: ${result.unlabelled.join(', ')}`);
     if (result.unjudged.length)
