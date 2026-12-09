@@ -6,6 +6,7 @@ import {
   useEffectEvent,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react';
 
 import { prefersReducedMotion } from '../../hooks/use-clock';
@@ -80,6 +81,13 @@ const Shown = ({
   );
 };
 
+const onMotionChange = (change: () => void) => {
+  if (typeof matchMedia === 'undefined') return () => {};
+  const query = matchMedia('(prefers-reduced-motion: reduce)');
+  query.addEventListener('change', change);
+  return () => query.removeEventListener('change', change);
+};
+
 /** Types its line on its own clock, one character a step, and stops */
 const Typing = ({
   rate = 30,
@@ -88,7 +96,13 @@ const Typing = ({
   ...props
 }: Omit<TypewriterProps, 'typed'>) => {
   const length = props.children.length;
-  const instant = skipped || prefersReducedMotion();
+  // False on the server, so a page rendered there hydrates without a mismatch
+  const reduced = useSyncExternalStore(
+    onMotionChange,
+    prefersReducedMotion,
+    () => false,
+  );
+  const instant = skipped || reduced;
   const [count, setCount] = useState(0);
   const said = useRef(false);
   const done = useEffectEvent(() => {
@@ -97,10 +111,16 @@ const Typing = ({
     onDone?.();
   });
   useEffect(() => {
-    if (instant) return done();
-    const tick = 1000 / rate;
-    const start = performance.now();
+    // Out once stays out: a later rate or skip types nothing again
+    if (said.current) return;
     let frame = 0;
+    if (instant) {
+      frame = requestAnimationFrame(() => setCount(length));
+      done();
+      return () => cancelAnimationFrame(frame);
+    }
+    const tick = 1000 / Math.max(1, rate);
+    const start = performance.now();
     const loop = (now: number) => {
       const typed = Math.min(length, Math.floor((now - start) / tick));
       setCount(typed);

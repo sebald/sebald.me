@@ -28,6 +28,8 @@ test('it types letter by letter, about 30 a second, not all at once', async ({
   page,
 }) => {
   const typed = await open(page, 'no-preference');
+  // Timed from the first letter, not from a story that may mount late
+  await expect.poll(async () => (await typed()).length).toBeGreaterThan(0);
   await page.waitForTimeout(400);
   const early = (await typed()).length;
   expect(early).toBeGreaterThan(3);
@@ -43,6 +45,10 @@ test('a press shows the whole line, the next press moves on', async ({
   expect(await typed()).not.toBe(FIRST);
   await page.keyboard.press('Enter');
   await expect.poll(typed).toBe(FIRST);
+  // onDone lands in the effects after that render: a frame later
+  await page.evaluate(
+    () => new Promise(done => requestAnimationFrame(() => done(null))),
+  );
   await page.keyboard.press('Enter');
   await expect.poll(async () => SECOND.startsWith(await typed())).toBe(true);
   expect(await typed()).not.toBe(SECOND);
