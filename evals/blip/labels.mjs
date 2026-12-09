@@ -49,7 +49,7 @@ import {
   readJsonFiles,
   spotName,
   spotTemplate,
-  wrongRateBound,
+  wrongRatePercent,
 } from './lib/labels.mjs';
 import { changedLines } from './lib/tree.mjs';
 import { isLabelName } from './run-lib.mjs';
@@ -411,21 +411,15 @@ const main = async () => {
         [
           spot.random,
           'Random spots (a sample of what the judge passes almost always; a quiet skeptic is no proof): you agree with the judge on',
-          true,
         ],
       ];
-      for (const [kind, title, bound] of kinds) {
+      for (const [kind, title] of kinds) {
         if (!kind.compared) continue;
-        const wrong = kind.compared - kind.agreed;
-        // Rounded up, one decimal below 10%: never a 0% that reads as proof
-        const most = 100 * wrongRateBound(wrong, kind.compared);
-        const shown = most < 10 ? Math.ceil(most * 10) / 10 : Math.ceil(most);
-        console.log(
-          `\n${title} ${kind.agreed} of ${kind.compared}` +
-            (bound
-              ? `. ${wrong} wrong of ${kind.compared}: at 95% confidence (one-sided), the judge's passes of these statements are wrong at most ${shown}% of the time. One clean round proves little: keep labelling, compare counts every round`
-              : ''),
-        );
+        console.log(`\n${title} ${kind.agreed} of ${kind.compared}`);
+        if (kind === spot.random)
+          console.log(
+            `${kind.wrong.length} wrong of ${kind.compared}: at 95% confidence (one-sided), the judge's passes of these statements are wrong at most ${wrongRatePercent(kind.wrong.length, kind.compared)}% of the time. One clean round proves little: keep labelling, compare counts every round`,
+          );
         for (const w of kind.wrong)
           console.log(
             `\n${w.key} (spot ${w.name}): you ${w.mine ? 'pass' : 'fail'}, judge ${w.judge ? 'pass' : 'fail'}\n  judge: ${w.evidence}` +

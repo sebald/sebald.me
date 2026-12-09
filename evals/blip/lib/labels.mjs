@@ -287,11 +287,11 @@ export const compareSpots = (spotFiles, runs) => {
 
 /**
  * How often the judge's passes could still be wrong, `wrong` of `n` random
- * spots found wrong: the one-sided upper bound at `confidence` (exact,
+ * spots found wrong: the one-sided 95% upper bound (exact,
  * Clopper-Pearson). 0 of 6 is still up to 39%, 0 of 60 up to 5%: a clean
  * round proves little, the count across rounds is what counts
  */
-export const wrongRateBound = (wrong, n, confidence = 0.95) => {
+export const wrongRateBound = (wrong, n) => {
   if (wrong >= n) return 1;
   // P(at most `wrong` of `n` | rate p), falling as p grows. `(1 - p) ** n`
   // underflows past n of about 1000 at a high rate: far more spots than
@@ -309,8 +309,17 @@ export const wrongRateBound = (wrong, n, confidence = 0.95) => {
   let high = 1;
   for (let step = 0; step < 60; step++) {
     const mid = (low + high) / 2;
-    if (atMost(mid) > 1 - confidence) low = mid;
+    if (atMost(mid) > 0.05) low = mid;
     else high = mid;
   }
   return high;
+};
+
+/**
+ * `wrongRateBound` as the percent `compare` shows: rounded up, one decimal
+ * below 10%, never a 0% that reads as proof
+ */
+export const wrongRatePercent = (wrong, n) => {
+  const most = 100 * wrongRateBound(wrong, n);
+  return most < 10 ? Math.ceil(most * 10) / 10 : Math.ceil(most);
 };

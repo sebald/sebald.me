@@ -676,6 +676,7 @@ evidence (and the doubt). A wrong pass is fixed like a wrong fail: a `note`, or 
 
 **A clean round proves little.** Next to the random spots `compare` prints how often the judge's
 passes of the statements it passes almost always could still be wrong (the one-sided 95% upper
-bound, exact, `wrongRateBound`, rounded up): 0 wrong of 6 is still up to 39%, of 18 up to 15%, of
-60 up to 5%. The spot files stay and no round picks a pass again, so `compare` counts every round
-so far: keep adding rounds, and trust the passes only once that bound is low enough.
+bound, exact, rounded up, `wrongRatePercent`): 0 wrong of 6 is still up to 40%, and it takes about
+60 clean spots to get below 5%. The spot files stay and no round picks a pass again, so `compare`
+counts every round so far: keep adding rounds, and trust the passes only once that bound is low
+enough.

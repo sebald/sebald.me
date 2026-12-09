@@ -46,6 +46,7 @@ import {
   spotName,
   spotTemplate,
   wrongRateBound,
+  wrongRatePercent,
 } from './lib/labels.mjs';
 import { screenshotFile, screenshotsDir } from './lib/screenshots.mjs';
 
@@ -1242,11 +1243,12 @@ describe('the skeptic and spot labels', () => {
   });
 
   it('a clean round proves little: how often the passes could still be wrong', () => {
-    const pct = (k, n) => Math.round(1000 * wrongRateBound(k, n)) / 10;
-    assert.equal(pct(0, 6), 39.3);
-    assert.equal(pct(0, 18), 15.3);
-    assert.equal(pct(0, 60), 4.9);
-    assert.equal(pct(1, 20), 21.6);
+    // Exact bounds 39.3, 15.3, 4.87 and 21.6%, shown rounded up (one decimal below 10%)
+    assert.equal(wrongRatePercent(0, 6), 40);
+    assert.equal(wrongRatePercent(0, 18), 16);
+    assert.equal(wrongRatePercent(0, 60), 4.9);
+    assert.equal(wrongRatePercent(1, 20), 22);
+    assert.equal(wrongRatePercent(0, 600), 0.5, 'never 0% below 1%');
     assert.equal(wrongRateBound(0, 0), 1);
     assert.equal(wrongRateBound(3, 3), 1);
   });
