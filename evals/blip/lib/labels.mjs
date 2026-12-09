@@ -135,8 +135,7 @@ export const compareLabels = (labelFiles, judgeFiles, stampOf) => {
 export const readAgreement = (dir, stampOf) =>
   compareLabels(readJsonFiles(dir), readJsonFiles(join(dir, 'judge')), stampOf);
 
-/** A statement's share of passes among the runs the judge answered */
-const passShare = ({ judged, failed }) => (judged - failed) / judged;
+const hash = text => createHash('sha256').update(text).digest('hex');
 
 /**
  * What the skeptic asks about: each statement the judge passes in at least
@@ -145,44 +144,44 @@ const passShare = ({ judged, failed }) => (judged - failed) / judged;
  * its task (`labelled`: `{ [task]: runId }`). Which run is fixed by the
  * statement's key and the run's id, so the same results give the same
  * picks and a new statement leaves the others' alone.
- * Returns `[{ key, task, id, share, run }]`, by key and run
+ * Returns `[{ key, id, run }]`, by key and run
  */
 export const pickDoubts = (runs, fails, { labelled = {}, minPass = 0.9 }) => {
-  const order = (key, id) =>
-    createHash('sha256').update(`${key}|${id}`).digest('hex');
   const picks = [];
   for (const entry of fails) {
-    const share = passShare(entry);
-    // Not `<`: a statement never answered has no share (NaN)
-    if (!(share >= minPass)) continue;
-    const [task, id] = entry.key.split('/');
+    const { key, judged, failed } = entry;
+    if (judged === 0 || (judged - failed) / judged < minPass) continue;
+    const [task, id] = key.split('/');
     const passed = runs.filter(
       run =>
         run.task === task &&
         run.id !== labelled[task] &&
-        run.judge?.statements?.some(
-          s => s.key === entry.key && s.verdict === 'pass',
-        ),
+        run.judge?.statements?.some(s => s.key === key && s.verdict === 'pass'),
     );
     for (const config of [...new Set(passed.map(run => run.config))].sort()) {
-      const [run] = passed
+      const [{ run }] = passed
         .filter(r => r.config === config)
-        .sort((a, b) =>
-          order(entry.key, a.id) < order(entry.key, b.id) ? -1 : 1,
-        );
-      picks.push({ key: entry.key, task, id, share, run: run.id });
+        .map(r => ({ run: r.id, order: hash(`${key}|${r.id}`) }))
+        .sort((a, b) => (a.order < b.order ? -1 : 1));
+      picks.push({ key, id, run });
     }
   }
   return picks.sort((a, b) =>
-    a.key === b.key ? (a.run < b.run ? -1 : 1) : a.key < b.key ? -1 : 1,
+    `${a.key}|${a.run}`.localeCompare(`${b.key}|${b.run}`),
   );
 };
 
 /**
+ * A spot label's name, `<task>.<statement>.<hash of the run>`: neither the
+ * run's id nor a count, whose order would follow the configurations
+ */
+export const spotName = (key, runId) =>
+  `${key.replace('/', '.')}.${hash(runId).slice(0, 6)}`;
+
+/**
  * A spot label: one statement on one run that the judge passed and the
  * skeptic doubted, for a person to answer like a hand label. `name` is its
- * file's (`<task>.<statement>.<hash of the run>`), never the run's, which
- * would name the configuration
+ * file's (`spotName`)
  */
 export const spotTemplate = ({
   name,

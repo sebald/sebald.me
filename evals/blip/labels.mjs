@@ -19,7 +19,6 @@
 // (about two questions per statement the judge passes almost always; `--dry`
 // counts them and asks nothing).
 
-import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -31,6 +30,7 @@ import { failsByStatement, reachLine } from './lib/aggregate.mjs';
 import {
   DEFAULT_MODEL,
   judgeRuns,
+  JudgeStopped,
   loadPrompt,
   rubricOfTask,
   stampOfTask,
@@ -44,6 +44,7 @@ import {
   pickRun,
   readAgreement,
   readJsonFiles,
+  spotName,
   spotTemplate,
 } from './lib/labels.mjs';
 import { changedLines } from './lib/tree.mjs';
@@ -202,6 +203,11 @@ const main = async () => {
   }
 
   if (command === 'skeptic') {
+    const maxUsd = Number(values['max-usd']);
+    if (!Number.isFinite(maxUsd) || maxUsd < 0)
+      throw new Error(
+        `--max-usd must be a number of dollars, not ${values['max-usd']}`,
+      );
     const { latest, runs } = latestRuns();
     if (!latest)
       throw new Error(
@@ -213,26 +219,23 @@ const main = async () => {
     console.log(
       `${picks.length} questions: ${statements} statements the judge passes in at least 90% of the runs of ${relative(HERE, latest)}, one run per configuration`,
     );
-    const maxUsd = Number(values['max-usd']);
-    if (!Number.isFinite(maxUsd) || maxUsd < 0)
-      throw new Error(
-        `--max-usd must be a number of dollars, not ${values['max-usd']}`,
-      );
     // Every picked run must be on disk before anything is asked
-    const { runs: found } = findRuns(labelDir);
+    const found = new Map(findRuns(labelDir).runs.map(run => [run.id, run]));
     const byRun = new Map();
     for (const pick of picks) {
-      const run = found.find(r => r.id === pick.run);
+      const run = found.get(pick.run);
       if (!run) throw new Error(`${pick.run} is not in ${labelDir}`);
       byRun.set(run, [...(byRun.get(run) ?? []), pick.id]);
     }
     if (values.dry) return;
+    const rubrics = {};
+    const rubricFor = task => (rubrics[task] ??= rubricOfTask(TASKS, task));
     let spent = 0;
     const judged = await judgeRuns({
       runs: [...byRun.keys()],
       label: values.label,
       rubricOf: (task, run) => {
-        const { rubric, ticket } = rubricOfTask(TASKS, task);
+        const { rubric, ticket } = rubricFor(task);
         const only = byRun.get(run);
         return {
           ticket,
@@ -255,34 +258,34 @@ const main = async () => {
         );
       },
     }).catch(error => {
-      throw error.message.startsWith('Judge stopped')
+      throw error instanceof JudgeStopped
         ? new Error(
-            `The skeptic stopped at --max-usd ${maxUsd} (about $${spent.toFixed(2)} asked). Its answers so far are cached: run it again with a higher --max-usd to go on`,
+            `The skeptic stopped at --max-usd ${maxUsd} (about $${error.spent.toFixed(2)} asked). Its answers so far are cached: run it again with a higher --max-usd to go on`,
           )
         : error;
     });
-    // A spot is named by a hash of its run, not a count, so neither its
-    // name nor their order tells the configuration; one already written
-    // keeps its label
+    // A spot already written keeps its label
     const tally = { fail: 0, error: 0, skipped: 0 };
     let written = 0;
     for (const run of byRun.keys()) {
+      let files;
       for (const answer of judged[run.id].statements) {
         if (answer.verdict in tally) tally[answer.verdict]++;
         if (answer.verdict !== 'fail') continue;
         console.log(`\n${answer.key} (${run.id}): ${answer.evidence}`);
-        const name = `${run.task}.${answer.id}.${createHash('sha256').update(run.id).digest('hex').slice(0, 6)}`;
+        const name = spotName(answer.key, run.id);
         const path = join(SPOTS, `${name}.json`);
         if (existsSync(path)) continue;
+        files ??= [...changedLines(run.dir).keys()].sort();
         writeJson(
           path,
           spotTemplate({
             name,
-            rubric: rubricOfTask(TASKS, run.task).rubric,
+            rubric: rubricFor(run.task).rubric,
             label: values.label,
             run: run.id,
             runDir: tilde(run.dir),
-            files: [...changedLines(run.dir).keys()].sort(),
+            files,
             statementId: answer.id,
             doubt: answer.evidence,
           }),
@@ -315,9 +318,9 @@ const main = async () => {
     const { latest, runs } =
       result.disagreements.length || spots.length ? latestRuns() : {};
     const fails = latest ? failsByStatement(runs) : [];
-    if (result.disagreements.length && !latest)
+    if ((result.disagreements.length || spots.length) && !latest)
       console.log(
-        `\nNo results/<date>-${values.label}/ to count each disagreement's failed runs in: collect first`,
+        `\nNo results/<date>-${values.label}/ to count each disagreement's failed runs in, or to compare the spot labels with: collect first`,
       );
     for (const d of result.disagreements) {
       const reach = fails.find(f => f.key === d.key);
@@ -332,10 +335,6 @@ const main = async () => {
       console.log(`\nNot labelled yet: ${result.unlabelled.join(', ')}`);
     if (result.unjudged.length)
       console.log(`\nLabelled but not judged: ${result.unjudged.join(', ')}`);
-    if (spots.length && !latest)
-      console.log(
-        `\nNo results/<date>-${values.label}/ to compare the spot labels with: collect first`,
-      );
     if (spots.length && latest) {
       // Apart from the agreement: picked where the judge may be wrong
       const spot = compareSpots(spots, runs);

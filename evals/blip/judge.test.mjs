@@ -29,6 +29,7 @@ import {
   judgeArgs,
   judgeRun,
   judgeRuns,
+  JudgeStopped,
   judgeStamp,
   judgeStatement,
   loadPrompt,
@@ -41,6 +42,7 @@ import {
   compareSpots,
   pickDoubts,
   pickRun,
+  spotName,
   spotTemplate,
 } from './lib/labels.mjs';
 import { screenshotFile, screenshotsDir } from './lib/screenshots.mjs';
@@ -728,7 +730,10 @@ describe('the diff and what the judge may see', () => {
         maxCostUsd: 0.005,
         askFn: async () => answer(),
       }),
-      /Judge stopped/,
+      error =>
+        error instanceof JudgeStopped &&
+        /Judge stopped/.test(error.message) &&
+        error.spent > 0.005,
     );
   });
 
@@ -1098,6 +1103,14 @@ describe('the skeptic and spot labels', () => {
       picks.map(p => p.run.split('/')[0]),
       ['cli'],
     );
+  });
+
+  it("a spot's name is its statement and a hash of its run, the same every time, and names no configuration", () => {
+    const one = spotName('t/easy', 'cli/t-2');
+    assert.match(one, /^t\.easy\.[0-9a-f]{6}$/);
+    assert.equal(spotName('t/easy', 'cli/t-2'), one);
+    assert.notEqual(spotName('t/easy', 'no-cli/t-2'), one);
+    assert.doesNotMatch(one, /cli/);
   });
 
   it('a spot label holds the one statement, its doubt, and a name that is not the run', () => {

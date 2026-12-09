@@ -615,12 +615,20 @@ export const judgeRuns = async ({
     }
   };
   await Promise.all(Array.from({ length: Math.max(1, parallel) }, worker));
-  if (stopped)
-    throw new Error(
-      `Judge stopped: the estimate passed $${maxCostUsd} (spent about $${spent.toFixed(2)}). Answers so far are cached; run again to continue.`,
-    );
+  if (stopped) throw new JudgeStopped({ maxCostUsd, spent });
   return out;
 };
+
+/** `judgeRuns` passed `maxCostUsd`; what it answered is cached */
+export class JudgeStopped extends Error {
+  constructor({ maxCostUsd, spent }) {
+    super(
+      `Judge stopped: the estimate passed $${maxCostUsd} (spent about $${spent.toFixed(2)}). Answers so far are cached; run again to continue.`,
+    );
+    this.maxCostUsd = maxCostUsd;
+    this.spent = spent;
+  }
+}
 
 export const judgeInfo = (judged, prompt = loadPrompt()) => {
   const records = Object.values(judged);
