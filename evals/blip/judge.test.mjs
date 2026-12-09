@@ -41,6 +41,7 @@ import {
   compareLabels,
   compareSpots,
   pickDoubts,
+  pickRandomSpots,
   pickRun,
   spotName,
   spotTemplate,
@@ -1152,16 +1153,73 @@ describe('the skeptic and spot labels', () => {
         spot('t.easy.2', 'no-cli/t-2', 'easy', false),
         spot('t.easy.3', 'cli/t-3', 'easy', null),
         spot('t.gone.1', 'cli/t-3', 'gone', true),
+        { ...spot('t.easy.4', 'no-cli/t-3', 'easy', false), random: true },
+        { ...spot('t.easy.5', 'cli/t-3', 'easy', true), random: true },
       ],
       runs,
     );
-    assert.equal(result.compared, 2);
-    assert.equal(result.agreed, 1);
+    assert.equal(result.doubted.compared, 2);
+    assert.equal(result.doubted.agreed, 1);
     assert.deepEqual(
-      result.wrong.map(w => [w.name, w.mine, w.judge]),
+      result.doubted.wrong.map(w => [w.name, w.mine, w.judge]),
       [['t.easy.2', false, true]],
+    );
+    assert.equal(result.random.compared, 2);
+    assert.equal(result.random.agreed, 1);
+    assert.deepEqual(
+      result.random.wrong.map(w => w.name),
+      ['t.easy.4'],
     );
     assert.deepEqual(result.unlabelled, ['t.easy.3']);
     assert.deepEqual(result.unjudged, ['t.gone.1']);
+  });
+
+  it('random spots: one run per statement, never the labelled run nor a spot already taken, the next ones each round', () => {
+    const many = ['a', 'b', 'c', 'd'].flatMap(s =>
+      ['cli/t-1', 'cli/t-2', 'no-cli/t-1', 'no-cli/t-2'].map(id =>
+        runOf(id, { [s]: 'pass' }),
+      ),
+    );
+    // One run per (run id, statement) above; merge them into four runs
+    const merged = Object.values(Object.groupBy(many, run => run.id)).map(
+      group => ({
+        ...group[0],
+        judge: { statements: group.flatMap(r => r.judge.statements) },
+      }),
+    );
+    const fails = failsByStatement(merged);
+    const labelled = { t: 'cli/t-1' };
+    const first = pickRandomSpots(merged, fails, { labelled, count: 2 });
+    assert.equal(first.length, 2);
+    assert.equal(new Set(first.map(p => p.key)).size, 2);
+    assert.ok(first.every(p => p.run !== 'cli/t-1'));
+    assert.deepEqual(
+      pickRandomSpots(merged, fails, { labelled, count: 2 }),
+      first,
+      'the same results pick the same spots',
+    );
+    const taken = new Set(first.map(p => `${p.key}|${p.run}`));
+    const next = pickRandomSpots(merged, fails, { labelled, taken, count: 4 });
+    assert.equal(next.length, 4);
+    assert.ok(next.every(p => !taken.has(`${p.key}|${p.run}`)));
+  });
+
+  it('a random spot has no doubt and says it is random', () => {
+    const spot = spotTemplate({
+      name: 't.a.abc123',
+      rubric: {
+        task: 't',
+        urls: [],
+        statements: [{ id: 'a', text: 'A.', from: 'diff' }],
+      },
+      label: 'fx',
+      run: 'cli/t-2',
+      runDir: '~/x',
+      files: [],
+      statementId: 'a',
+    });
+    assert.equal(spot.random, true);
+    assert.equal('doubt' in spot.statements[0], false);
+    assert.doesNotMatch(spot.how, /doubt/);
   });
 });

@@ -138,37 +138,79 @@ export const readAgreement = (dir, stampOf) =>
 const hash = text => createHash('sha256').update(text).digest('hex');
 
 /**
- * What the skeptic asks about: each statement the judge passes in at least
- * `minPass` of the runs it answered (`failsByStatement`), on one run per
- * configuration where the judge passed it, never the hand-labelled run of
- * its task (`labelled`: `{ [task]: runId }`). Which run is fixed by the
- * statement's key and the run's id, so the same results give the same
- * picks and a new statement leaves the others' alone.
- * Returns `[{ key, id, run }]`, by key and run
+ * The runs where the judge passed a statement it passes in at least
+ * `minPass` of the runs it answered (`failsByStatement`), never the
+ * hand-labelled run of its task (`labelled`: `{ [task]: runId }`). Each
+ * with `order`, a hash of the statement's key and the run's id: picking by
+ * it gives the same picks from the same results, and a new statement or run
+ * leaves the others' alone. `[{ key, id, run, config, order }]`
  */
-export const pickDoubts = (runs, fails, { labelled = {}, minPass = 0.9 }) => {
+const highPasses = (runs, fails, { labelled = {}, minPass = 0.9 }) =>
+  fails
+    .filter(
+      ({ judged, failed }) =>
+        judged > 0 && (judged - failed) / judged >= minPass,
+    )
+    .flatMap(({ key }) => {
+      const [task, id] = key.split('/');
+      return runs
+        .filter(
+          run =>
+            run.task === task &&
+            run.id !== labelled[task] &&
+            run.judge?.statements?.some(
+              s => s.key === key && s.verdict === 'pass',
+            ),
+        )
+        .map(run => ({
+          key,
+          id,
+          run: run.id,
+          config: run.config,
+          order: hash(`${key}|${run.id}`),
+        }));
+    })
+    .sort((a, b) => (a.order < b.order ? -1 : 1));
+
+const byKeyAndRun = (a, b) =>
+  `${a.key}|${a.run}`.localeCompare(`${b.key}|${b.run}`);
+
+/**
+ * What the skeptic asks about: each statement of `highPasses`, on one run
+ * per configuration. Returns `[{ key, id, run }]`, by key and run
+ */
+export const pickDoubts = (runs, fails, options) => {
+  const seen = new Set();
+  return highPasses(runs, fails, options)
+    .filter(
+      p =>
+        !seen.has(`${p.key}|${p.config}`) && seen.add(`${p.key}|${p.config}`),
+    )
+    .map(({ key, id, run }) => ({ key, id, run }))
+    .sort(byKeyAndRun);
+};
+
+/**
+ * Random spots: `count` statements of `highPasses`, one run each, none of
+ * them `taken` (`key|run` of the spots already written), so each round
+ * picks the next ones. Blind, unlike the skeptic's doubts, so their share of
+ * wrong passes says how often the judge passes wrongly, including where it
+ * and the skeptic, the same model, don't know the kit alike
+ */
+export const pickRandomSpots = (
+  runs,
+  fails,
+  { count = 6, taken = new Set(), ...options },
+) => {
+  const keys = new Set();
   const picks = [];
-  for (const entry of fails) {
-    const { key, judged, failed } = entry;
-    if (judged === 0 || (judged - failed) / judged < minPass) continue;
-    const [task, id] = key.split('/');
-    const passed = runs.filter(
-      run =>
-        run.task === task &&
-        run.id !== labelled[task] &&
-        run.judge?.statements?.some(s => s.key === key && s.verdict === 'pass'),
-    );
-    for (const config of [...new Set(passed.map(run => run.config))].sort()) {
-      const [{ run }] = passed
-        .filter(r => r.config === config)
-        .map(r => ({ run: r.id, order: hash(`${key}|${r.id}`) }))
-        .sort((a, b) => (a.order < b.order ? -1 : 1));
-      picks.push({ key, id, run });
-    }
+  for (const p of highPasses(runs, fails, options)) {
+    if (picks.length >= count) break;
+    if (keys.has(p.key) || taken.has(`${p.key}|${p.run}`)) continue;
+    keys.add(p.key);
+    picks.push({ key: p.key, id: p.id, run: p.run });
   }
-  return picks.sort((a, b) =>
-    `${a.key}|${a.run}`.localeCompare(`${b.key}|${b.run}`),
-  );
+  return picks.sort(byKeyAndRun);
 };
 
 /**
@@ -179,9 +221,9 @@ export const spotName = (key, runId) =>
   `${key.replace('/', '.')}.${hash(runId).slice(0, 6)}`;
 
 /**
- * A spot label: one statement on one run that the judge passed and the
- * skeptic doubted, for a person to answer like a hand label. `name` is its
- * file's (`spotName`)
+ * A spot label: one statement on one run that the judge passed, for a
+ * person to answer like a hand label. With `doubt`, the skeptic's; without
+ * one, a random spot (`random: true`). `name` is its file's (`spotName`)
  */
 export const spotTemplate = ({
   name,
@@ -196,52 +238,61 @@ export const spotTemplate = ({
   const template = labelTemplate({ rubric, label, run, runDir, files });
   return {
     name,
+    ...(doubt ? {} : { random: true }),
     ...template,
-    how: `${template.how} \`doubt\` is what a second, sceptical reading of the judge claimed; check it, don't take it.`,
+    ...(doubt
+      ? {
+          how: `${template.how} \`doubt\` is what a second, sceptical reading of the judge claimed; check it, don't take it.`,
+        }
+      : {}),
     statements: template.statements
       .filter(s => s.id === statementId)
-      .map(s => ({ ...s, doubt })),
+      .map(s => (doubt ? { ...s, doubt } : s)),
   };
 };
 
 /**
  * Spot labels against what the judge says about the same run and statement
- * in `runs` (the label's latest results). Kept apart from `compareLabels`:
- * spots are picked where the judge may be wrong, so they are no sample
+ * in `runs` (the label's latest results), the skeptic's doubts and the
+ * random spots apart. Both apart from `compareLabels`: the doubts are
+ * picked where the judge may be wrong, so only the random ones are a sample
+ * of its passes
  */
 export const compareSpots = (spotFiles, runs) => {
-  const rows = [];
-  const unlabelled = [];
-  const unjudged = [];
+  const tally = () => ({ compared: 0, agreed: 0, wrong: [] });
+  const out = {
+    doubted: tally(),
+    random: tally(),
+    unlabelled: [],
+    unjudged: [],
+  };
   for (const spot of spotFiles) {
     const [statement] = spot.statements;
     const key = `${spot.task}/${statement.id}`;
     if (typeof statement.pass !== 'boolean') {
-      unlabelled.push(spot.name);
+      out.unlabelled.push(spot.name);
       continue;
     }
     const answer = runs
       .find(run => run.id === spot.run)
       ?.judge?.statements?.find(s => s.key === key);
     if (answer?.verdict !== 'pass' && answer?.verdict !== 'fail') {
-      unjudged.push(spot.name);
+      out.unjudged.push(spot.name);
       continue;
     }
-    rows.push({
-      key,
-      name: spot.name,
-      mine: statement.pass,
-      judge: answer.verdict === 'pass',
-      evidence: answer.evidence,
-      doubt: statement.doubt,
-    });
+    const kind = out[spot.random ? 'random' : 'doubted'];
+    const judge = answer.verdict === 'pass';
+    kind.compared++;
+    if (statement.pass === judge) kind.agreed++;
+    else
+      kind.wrong.push({
+        key,
+        name: spot.name,
+        mine: statement.pass,
+        judge,
+        evidence: answer.evidence,
+        doubt: statement.doubt,
+      });
   }
-  const wrong = rows.filter(row => row.mine !== row.judge);
-  return {
-    compared: rows.length,
-    agreed: rows.length - wrong.length,
-    wrong,
-    unlabelled,
-    unjudged,
-  };
+  return out;
 };

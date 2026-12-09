@@ -653,7 +653,18 @@ questions and asks nothing. Answers are cached in the label's `.skeptic/`.
 Each doubt (the skeptic's fail) becomes a spot label, `labels/<label>/spot/<task>.<statement>.<hash>.json` (a hash of the run, so the name tells nothing of its configuration):
 the one statement on that run, with the doubt beside it, `"pass": null`. A spot written before
 keeps its label. `labels.mjs serve --spot --label <label>` shows them like the hand labels, the
-doubt under the claim: check it, don't take it. `compare` then prints, apart from the agreement
-(spots are picked where the judge may be wrong, so they are no sample), how many spots you agree
-with the judge's answer in the latest results on, and each wrong pass with the judge's evidence and
-the doubt. A wrong pass is fixed like a wrong fail: a `note`, or a sharper statement.
+doubt under the claim: check it, don't take it.
+
+**A quiet skeptic is no proof.** It is the same model as the judge: it catches a lenient reading,
+not what neither knows (how a part of the kit behaves, like the Back `Button` that doesn't submit
+its `Form`), and its doubts say that wrong passes exist, not how often. So each round also
+`node evals/blip/labels.mjs spot --label <label>` (free): `--count` (default 6) random spots of
+the same statements, one run each, without a doubt (`"random": true`), labelled cold. The order is
+a hash of statement and run, so the same results pick the same spots, and spots already written
+are skipped, so each round picks the next ones (`pickRandomSpots`).
+
+`compare` prints both kinds apart from the agreement and from each other: the skeptic's doubts (picked
+where the judge may be wrong, no sample) and the random spots (a sample of what the judge passes
+almost always: their share of wrong passes is how often it passes wrongly), each with how many you
+agree with the judge's answer in the latest results on, and every wrong pass with the judge's
+evidence (and the doubt). A wrong pass is fixed like a wrong fail: a `note`, or a sharper statement.
