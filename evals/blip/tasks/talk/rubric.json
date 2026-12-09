@@ -18,7 +18,7 @@
     {
       "id": "letters-appear",
       "text": "Each of Maud's sentences appears letter by letter, counted from a clock, not all at once.",
-      "note": "Blip UI's `useClock` gives milliseconds since mount (in whole `tick` steps), not a count of steps. Passing it, or a multiple of it, as `Typewriter`'s `typed` types about a character a millisecond or faster, so the sentence is out in well under a second: that is all at once, and fails. Characters counted from the time at a readable rate (the steps, `clock / tick`, or the time × characters per millisecond) pass.",
+      "note": "Blip UI's `useClock` gives milliseconds since mount (in whole `tick` steps), not a count of steps. Passing the raw clock, or a whole multiple of it, as `Typewriter`'s `typed` types a character a millisecond or faster, so the sentence is out in well under a second: that is all at once, and fails. A count at a readable rate, about 10 to 60 characters a second, passes, whether it comes from the clock (`Math.floor(clock / tick)` with a `tick` of about 15 to 100 ms, or `clock * 30 / 1000`) or from a timer that adds one a step (`setInterval`). Over about 100 a second fails.",
       "unstated": false,
       "from": "diff"
     },
