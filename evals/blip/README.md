@@ -685,5 +685,5 @@ sessions.
 **Play only to break a tie.** A spot is labelled from what `look` names, like the judge. Where the
 code can't settle it, open the run's built app and try the claim; the label then says what the game
 did, and the file gets `"played": true` by hand (`compare` doesn't read it): a disagreement there
-may be what the diff couldn't show, not the judge's error. Some claims can't be played (a sentence typed too fast to skip): those stay with the
-code.
+may be what the diff couldn't show, not the judge's error. Some runs can't be played on a claim
+(a skip, when the run types a sentence faster than anyone can press): those stay with the code.
