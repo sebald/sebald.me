@@ -153,7 +153,8 @@ export const pickDoubts = (runs, fails, { labelled = {}, minPass = 0.9 }) => {
   const picks = [];
   for (const entry of fails) {
     const share = passShare(entry);
-    if (share < minPass) continue;
+    // Not `<`: a statement never answered has no share (NaN)
+    if (!(share >= minPass)) continue;
     const [task, id] = entry.key.split('/');
     const passed = runs.filter(
       run =>
@@ -180,8 +181,8 @@ export const pickDoubts = (runs, fails, { labelled = {}, minPass = 0.9 }) => {
 /**
  * A spot label: one statement on one run that the judge passed and the
  * skeptic doubted, for a person to answer like a hand label. `name` is its
- * file's (`<task>.<statement>.<n>`), never the run's, which would name the
- * configuration
+ * file's (`<task>.<statement>.<hash of the run>`), never the run's, which
+ * would name the configuration
  */
 export const spotTemplate = ({
   name,

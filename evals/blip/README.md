@@ -650,7 +650,7 @@ first reading missed, the file and lines or the place on the screen, or pass it.
 statements, 90 questions, a few dollars; `--max-usd`, default 4, stops it); `--dry` counts the
 questions and asks nothing. Answers are cached in the label's `.skeptic/`.
 
-Each doubt (the skeptic's fail) becomes a spot label, `labels/<label>/spot/<task>.<statement>.<n>.json`:
+Each doubt (the skeptic's fail) becomes a spot label, `labels/<label>/spot/<task>.<statement>.<hash>.json` (a hash of the run, so the name tells nothing of its configuration):
 the one statement on that run, with the doubt beside it, `"pass": null`. A spot written before
 keeps its label. `labels.mjs serve --spot --label <label>` shows them like the hand labels, the
 doubt under the claim: check it, don't take it. `compare` then prints, apart from the agreement

@@ -19,6 +19,7 @@
 // (about two questions per statement the judge passes almost always; `--dry`
 // counts them and asks nothing).
 
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -212,7 +213,12 @@ const main = async () => {
     console.log(
       `${picks.length} questions: ${statements} statements the judge passes in at least 90% of the runs of ${relative(HERE, latest)}, one run per configuration`,
     );
-    if (values.dry) return;
+    const maxUsd = Number(values['max-usd']);
+    if (!Number.isFinite(maxUsd) || maxUsd < 0)
+      throw new Error(
+        `--max-usd must be a number of dollars, not ${values['max-usd']}`,
+      );
+    // Every picked run must be on disk before anything is asked
     const { runs: found } = findRuns(labelDir);
     const byRun = new Map();
     for (const pick of picks) {
@@ -220,6 +226,7 @@ const main = async () => {
       if (!run) throw new Error(`${pick.run} is not in ${labelDir}`);
       byRun.set(run, [...(byRun.get(run) ?? []), pick.id]);
     }
+    if (values.dry) return;
     let spent = 0;
     const judged = await judgeRuns({
       runs: [...byRun.keys()],
@@ -239,7 +246,7 @@ const main = async () => {
       judgeDir: join(labelDir, '.skeptic'),
       prompt: loadPrompt(join(HERE, 'skeptic.md')),
       parallel: 2,
-      maxCostUsd: Number(values['max-usd']),
+      maxCostUsd: maxUsd,
       askOptions: { model },
       onAnswer: ({ run, record, cached }) => {
         if (!cached) spent += record.costUsd ?? 0;
@@ -247,25 +254,28 @@ const main = async () => {
           `${run.id} ${record.key}: ${record.verdict}${cached ? ' (cached)' : ` ($${(record.costUsd ?? 0).toFixed(3)})`}`,
         );
       },
+    }).catch(error => {
+      throw error.message.startsWith('Judge stopped')
+        ? new Error(
+            `The skeptic stopped at --max-usd ${maxUsd} (about $${spent.toFixed(2)} asked). Its answers so far are cached: run it again with a higher --max-usd to go on`,
+          )
+        : error;
     });
-    // A spot already written for this run and statement keeps its label
-    const spots = readJsonFiles(SPOTS);
-    const asked = new Set(spots.map(f => `${f.run}|${f.statements[0].id}`));
-    const taken = new Set(spots.map(f => f.name));
-    let doubts = 0;
+    // A spot is named by a hash of its run, not a count, so neither its
+    // name nor their order tells the configuration; one already written
+    // keeps its label
+    const tally = { fail: 0, error: 0, skipped: 0 };
     let written = 0;
     for (const run of byRun.keys()) {
       for (const answer of judged[run.id].statements) {
+        if (answer.verdict in tally) tally[answer.verdict]++;
         if (answer.verdict !== 'fail') continue;
-        doubts++;
         console.log(`\n${answer.key} (${run.id}): ${answer.evidence}`);
-        if (asked.has(`${run.id}|${answer.id}`)) continue;
-        let n = 1;
-        while (taken.has(`${run.task}.${answer.id}.${n}`)) n++;
-        const name = `${run.task}.${answer.id}.${n}`;
-        taken.add(name);
+        const name = `${run.task}.${answer.id}.${createHash('sha256').update(run.id).digest('hex').slice(0, 6)}`;
+        const path = join(SPOTS, `${name}.json`);
+        if (existsSync(path)) continue;
         writeJson(
-          join(SPOTS, `${name}.json`),
+          path,
           spotTemplate({
             name,
             rubric: rubricOfTask(TASKS, run.task).rubric,
@@ -281,8 +291,12 @@ const main = async () => {
       }
     }
     console.log(
-      `\nThe skeptic doubts ${doubts} of ${picks.length} judge passes, about $${spent.toFixed(2)} asked; ${written} new spot labels in ${relative(HERE, SPOTS)}/ (label them with \`serve --spot\`)`,
+      `\nThe skeptic doubts ${tally.fail} of ${picks.length} judge passes, about $${spent.toFixed(2)} asked; ${written} new spot labels in ${relative(HERE, SPOTS)}/ (label them with \`serve --spot\`). A doubt is no wrong pass until a spot label says so`,
     );
+    if (tally.error || tally.skipped)
+      console.log(
+        `${tally.error} not answered (an error is not cached: run again to ask them), ${tally.skipped} skipped (no screenshot)`,
+      );
     return;
   }
 
@@ -318,6 +332,10 @@ const main = async () => {
       console.log(`\nNot labelled yet: ${result.unlabelled.join(', ')}`);
     if (result.unjudged.length)
       console.log(`\nLabelled but not judged: ${result.unjudged.join(', ')}`);
+    if (spots.length && !latest)
+      console.log(
+        `\nNo results/<date>-${values.label}/ to compare the spot labels with: collect first`,
+      );
     if (spots.length && latest) {
       // Apart from the agreement: picked where the judge may be wrong
       const spot = compareSpots(spots, runs);
