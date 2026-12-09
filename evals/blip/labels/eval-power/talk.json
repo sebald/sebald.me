@@ -23,7 +23,7 @@
         "diff": "node evals/blip/labels.mjs show talk",
         "files": ["src/screens/camp.tsx"]
       },
-      "pass": true
+      "pass": false
     },
     {
       "id": "reply-answered",
