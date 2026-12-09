@@ -12,11 +12,12 @@ dialogue does. Use it for a line someone says: the opponent's phrase, the
 player's reply. It is controlled: you own the clock and pass how many
 characters are `typed`. Its `children` are the whole line, a string, and
 `typed` the characters shown, counted from a clock of yours. The kit's
-`useClock` gives milliseconds, not steps, so `typed` is the clock times your
-rate: `Math.floor(clock / 1000 * 30)` for 30 characters a second, with a
-short tick (`useClock(true, 33)`) to type them one by one; the default 125 ms
-steps type three or four at a time. Passing the clock itself would type a
-character every millisecond. The line goes in a `Window`'s
+`useClock` gives milliseconds, not a count (Hooks), so make its tick the time
+per character and count the steps: for 30 characters a second,
+`useClock(typing, 1000 / 30)` and `typed = Math.round(clock / (1000 / 30))`.
+Stopped, the clock rests at zero, so once the line is out or skipped, stop it
+and pass the whole length. Passing the clock itself would type a character
+every millisecond. The line goes in a `Window`'s
 `Content` as a `Line`'s words do, or in a `SpeechBubble` over a scene.
 
 <Canvas of={TypewriterStories.Default} />
