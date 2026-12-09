@@ -28,15 +28,15 @@ which would hear the keys of a screen under a dialog.
 
 ## Time, scale, sound
 
-| Hook                                     | Does                                                                                                                                                     |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `useClock(running, tick)`                | Ticks since mount, one every `tick` ms (`TICK_MS`, 125, by default), for a piece that animates on its own; stopped, it rests at zero                     |
-| `usePixels()`                            | The stage around a piece: `scale`, `tall`, `rows`, `crop`, `crisp`, `backing`, `turn` and `small` (`useScale` gives the scale alone)                     |
-| `useScroll(ref, key)`                    | `{ top, height, view }` of a scrolling list: how far it is scrolled, how tall it is, how much shows (`overflows(scroll)` says it does not fit)           |
-| `useFeedback()`                          | Play a UI sound by what happened: `move`, `confirm`, `back`, `bump`, `tick`, `ping` and `type` (with the text a step typed); the game decides what plays |
-| `useAnnounce()`                          | Say something to a screen reader, politely: a line, a description, a result. Every stage holds one live region for it                                    |
-| `useTimeReadout({ locale?, timeZone? })` | Play time and a save's date as a player reads them; see Time readouts below                                                                              |
-| `useFullscreen()`                        | Whether the game is fullscreen; `toggleFullscreen()` and `canFullscreen()` go with it                                                                    |
+| Hook                                     | Does                                                                                                                                                                                                                   |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useClock(running, tick)`                | Milliseconds since mount in whole `tick` steps (`TICK_MS`, 125, by default: 0, 125, 250, …), for a piece that animates on its own; time, not a count (steps are `Math.floor(clock / tick)`); stopped, it rests at zero |
+| `usePixels()`                            | The stage around a piece: `scale`, `tall`, `rows`, `crop`, `crisp`, `backing`, `turn` and `small` (`useScale` gives the scale alone)                                                                                   |
+| `useScroll(ref, key)`                    | `{ top, height, view }` of a scrolling list: how far it is scrolled, how tall it is, how much shows (`overflows(scroll)` says it does not fit)                                                                         |
+| `useFeedback()`                          | Play a UI sound by what happened: `move`, `confirm`, `back`, `bump`, `tick`, `ping` and `type` (with the text a step typed); the game decides what plays                                                               |
+| `useAnnounce()`                          | Say something to a screen reader, politely: a line, a description, a result. Every stage holds one live region for it                                                                                                  |
+| `useTimeReadout({ locale?, timeZone? })` | Play time and a save's date as a player reads them; see Time readouts below                                                                                                                                            |
+| `useFullscreen()`                        | Whether the game is fullscreen; `toggleFullscreen()` and `canFullscreen()` go with it                                                                                                                                  |
 
 A game decides what plays through `useFeedback()`: it wraps the stage in
 `<FeedbackProvider play={play}>`, and `play(event, text?)` plays the sound

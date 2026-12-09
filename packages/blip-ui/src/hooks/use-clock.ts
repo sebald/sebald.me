@@ -11,9 +11,11 @@ export const prefersReducedMotion = () =>
   matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
- * A clock in `tick` steps since mount (125 ms by default), for a piece that animates on its
- * own (a character breathing, the ghost hovering). Stopped, it stays at
- * zero, which is every animation's resting frame.
+ * Milliseconds since mount, moving in whole `tick` steps (0, 125, 250, … by
+ * default), for a piece that animates on its own (a character breathing, the
+ * ghost hovering). It is time, not a count: the steps so far are
+ * `Math.floor(clock / tick)`. Stopped, it stays at zero, which is every
+ * animation's resting frame.
  */
 export const useClock = (running = true, tick = TICK_MS): number => {
   const [elapsed, setElapsed] = useState(0);
