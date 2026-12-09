@@ -7,12 +7,17 @@ import * as TypewriterStories from './typewriter.stories';
 
 # Typewriter
 
-A line typing itself out, a few characters a step, the way a game's
+A line typing itself out, a few characters at a time, the way a game's
 dialogue does. Use it for a line someone says: the opponent's phrase, the
 player's reply. It is controlled: you own the clock and pass how many
 characters are `typed`. Its `children` are the whole line, a string, and
-`typed` the characters shown, counted from a clock of yours (the kit's
-`useClock` steps every 125 ms by default). The line goes in a `Window`'s
+`typed` the characters shown, counted from a clock of yours. The kit's
+`useClock` gives milliseconds, not a count (Hooks), so make its tick the time
+per character and count the steps: for 30 characters a second,
+`useClock(typing, 1000 / 30)` and `typed = Math.round(clock / (1000 / 30))`.
+Stopped, the clock rests at zero, so once the line is out or skipped, stop it
+and pass the whole length. Passing the clock itself would type a character
+every millisecond. The line goes in a `Window`'s
 `Content` as a `Line`'s words do, or in a `SpeechBubble` over a scene.
 
 <Canvas of={TypewriterStories.Default} />
