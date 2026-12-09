@@ -18,7 +18,7 @@ import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { collect, write } from './collect.mjs';
+import { collect, latestResults, write } from './collect.mjs';
 import { buildCache } from './fixtures/build-cache.mjs';
 import {
   blind,
@@ -35,7 +35,7 @@ import {
   srcDiff,
   validateAnswer,
 } from './lib/judge.mjs';
-import { compareLabels, latestResults, pickRun } from './lib/labels.mjs';
+import { compareLabels, pickRun } from './lib/labels.mjs';
 import { screenshotFile, screenshotsDir } from './lib/screenshots.mjs';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
@@ -831,24 +831,23 @@ describe('the labels', () => {
   it("finds the label's latest results, by its whole name", () => {
     const dir = mkdtempSync(join(tmpdir(), 'blip-results-'));
     try {
-      for (const name of [
-        '2026-12-01-power',
-        '2026-12-03-power',
-        '2026-12-05-eval-power',
-        '2026-12-06-power',
-      ])
+      // The newest power has no results.json yet; eval-power is another label
+      for (const [name, done] of [
+        ['2026-12-01-power', true],
+        ['2026-12-03-power', true],
+        ['2026-12-05-eval-power', true],
+        ['2026-12-06-power', false],
+      ]) {
         mkdirSync(join(dir, name));
-      for (const name of [
-        '2026-12-01-power',
-        '2026-12-03-power',
-        '2026-12-05-eval-power',
-      ])
-        writeFileSync(join(dir, name, 'results.json'), '{}');
-      // The newest has no results.json yet; eval-power is another label
-      assert.equal(latestResults(dir, 'power'), '2026-12-03-power');
-      assert.equal(latestResults(dir, 'eval-power'), '2026-12-05-eval-power');
-      assert.equal(latestResults(dir, 'scope'), undefined);
-      assert.equal(latestResults(join(dir, 'none'), 'power'), undefined);
+        if (done) writeFileSync(join(dir, name, 'results.json'), '{}');
+      }
+      assert.equal(latestResults('power', dir), join(dir, '2026-12-03-power'));
+      assert.equal(
+        latestResults('eval-power', dir),
+        join(dir, '2026-12-05-eval-power'),
+      );
+      assert.equal(latestResults('scope', dir), undefined);
+      assert.equal(latestResults('power', join(dir, 'none')), undefined);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

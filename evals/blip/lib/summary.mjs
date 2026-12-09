@@ -56,8 +56,12 @@ const oneLine = text => String(text).replace(/\s+/g, ' ').trim();
 
 const VERDICTS = ['pass', 'fail', 'error', 'skipped'];
 
-/** A statement failed in this share of its task's runs or more is listed apart */
+/**
+ * Failed in many runs: in a quarter of the runs it was judged in or more,
+ * and at least twice
+ */
 const OFTEN = 0.25;
+const failedOften = s => s.failed >= 2 && s.failed / s.judged >= OFTEN;
 
 const sumOf = (runs, kind) => {
   const sum = { pass: 0, fail: 0, error: 0, skipped: 0 };
@@ -126,9 +130,7 @@ const rubricSection = results => {
   }
   // A statement failed in many runs is a common fault or the judge's blind
   // spot; the hand labels see it once, so each is read here before the rest
-  const often = failsByStatement(judged).filter(
-    s => s.failed >= 2 && s.failed / s.judged >= OFTEN,
-  );
+  const often = failsByStatement(judged).filter(failedOften);
   out.push('### Failed in many runs');
   out.push(
     often.length

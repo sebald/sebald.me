@@ -15,11 +15,11 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-import { findRuns } from './collect.mjs';
+import { findRuns, latestResults } from './collect.mjs';
 import { failsByStatement, reachLine } from './lib/aggregate.mjs';
 import {
   DEFAULT_MODEL,
@@ -31,7 +31,6 @@ import {
 import { serveLabels } from './lib/label-server.mjs';
 import {
   labelTemplate,
-  latestResults,
   pickRun,
   readAgreement,
   readJsonFiles,
@@ -185,10 +184,11 @@ const main = async () => {
     );
     // The label's latest results: how many runs the judge fails each
     // disagreement's statement in, since a blind spot repeats there
-    const RESULTS = join(HERE, 'results');
-    const latest = latestResults(RESULTS, values.label);
+    const latest = result.disagreements.length
+      ? latestResults(values.label)
+      : undefined;
     const fails = latest
-      ? failsByStatement(readJson(join(RESULTS, latest, 'results.json')).runs)
+      ? failsByStatement(readJson(join(latest, 'results.json')).runs)
       : [];
     if (result.disagreements.length && !latest)
       console.log(
@@ -199,7 +199,7 @@ const main = async () => {
       console.log(
         `\n${d.key} (${d.run}): you ${d.mine ? 'pass' : 'fail'}, judge ${d.judge ? 'pass' : 'fail'}\n  ${d.evidence}` +
           (reach
-            ? `\n  In results/${latest} the judge fails it in ${reachLine(reach)}`
+            ? `\n  In ${relative(HERE, latest)} the judge fails it in ${reachLine(reach)}`
             : ''),
       );
     }

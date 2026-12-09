@@ -325,7 +325,7 @@ describe('the collector on the fixtures', () => {
     assert.match(designed, /### a colour of its own/);
     assert.match(designed, /### no Blip component at all/);
     // The judge's answers: `pause/menu` failed in every cli run, `pause/esc` once
-    const answered = structuredClone(runs).map(run => ({
+    const answered = runs.map(run => ({
       ...run,
       judge: {
         ...run.judge,
