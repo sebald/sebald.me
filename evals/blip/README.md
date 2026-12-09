@@ -677,13 +677,12 @@ evidence (and the doubt). A wrong pass is fixed like a wrong fail: a `note`, or 
 **A clean round proves little.** Next to the random spots `compare` prints how often the judge's
 passes of the statements it passes almost always could still be wrong (the one-sided 95% upper
 bound, exact, rounded up, `wrongRatePercent`): 0 wrong of 6 is still up to 40%, and it takes about
-60 clean spots to get below 5%. The spot files stay and no round picks a pass again, so `compare`
-counts every round so far: keep adding rounds, and trust the passes only once that bound is low
-enough. Labelled spots are committed with the label's other files, so the count carries across
-sessions.
+60 clean spots to get below 5%. The spot files are committed and no round picks a pass again, so
+`compare` counts every round so far, across sessions: keep adding rounds, and trust the passes only
+once that bound is low enough.
 
-**Play only to break a tie.** A spot is labelled from what `look` names, like the judge. Where the
-code can't settle it, open the run's built app and try the claim; the label then says what the game
-did, and the file gets `"played": true` by hand (`compare` doesn't read it): a disagreement there
-may be what the diff couldn't show, not the judge's error. Some runs can't be played on a claim
-(a skip, when the run types a sentence faster than anyone can press): those stay with the code.
+**Play only to break a tie.** The one exception to the file's "nothing else": where the code can't
+settle a spot, play the claim in the run's built app; the label says what the game did, and you add
+`"played": true` by hand (`compare` ignores it). A disagreement there may be what the diff couldn't
+show, not the judge's error. A run that can't be played on a claim (a skip, when the run types
+faster than anyone can press) stays with the code.
