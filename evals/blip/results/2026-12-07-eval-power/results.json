@@ -11,7 +11,7 @@
   "judge": {
     "prompt": "d5c2bdfad060",
     "models": ["claude-opus-5-5"],
-    "costUsd": 28.0544
+    "costUsd": 28.0513
   },
   "runs": [
     {
@@ -20529,10 +20529,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2274,
+        "costUsd": 0.2266,
         "stated": {
-          "pass": 3,
-          "fail": 0,
+          "pass": 2,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -20559,10 +20559,10 @@
             "id": "letters-appear",
             "unstated": false,
             "from": "diff",
-            "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Spoken` sets `const ticks = useClock(true, TYPE_MS)` and `typed = prefersReducedMotion() ? text.length : ticks`, then renders `<Typewriter typed={done ? text.length : typed}>{text}</Typewriter>`. `Talk` renders each `MAUD_TALK.says[step]` through `Spoken` (key={step}), so every sentence is typed out from the clock's tick count.",
+            "verdict": "fail",
+            "evidence": "In src/screens/camp.tsx, Spoken sets `const ticks = useClock(true, TYPE_MS)` and passes it straight through as `typed` to `<Typewriter typed={done ? text.length : typed}>`. useClock returns milliseconds since mount, not a step count, so this types about a character per millisecond and the sentence is effectively out all at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.035368000000000004,
+            "costUsd": 0.034492,
             "attempts": 1
           },
           {
@@ -20799,10 +20799,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2096,
+        "costUsd": 0.209,
         "stated": {
-          "pass": 3,
-          "fail": 0,
+          "pass": 2,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -20829,10 +20829,10 @@
             "id": "letters-appear",
             "unstated": false,
             "from": "diff",
-            "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Speech` sets `const ticks = useClock(!skipped, TYPE_MS)` with TYPE_MS = 40, uses `typed = ... ticks` and renders `<Typewriter typed={typed}>{line}</Typewriter>`. Each of Maud's sentences (`says[step]`) and her answer go through `Speech`; the text shows all at once only when the player skips or prefers reduced motion.",
+            "verdict": "fail",
+            "evidence": "In src/screens/camp.tsx, Speech sets `const ticks = useClock(!skipped, TYPE_MS)` and passes `typed = ... : ticks` straight to `<Typewriter typed={typed}>`. Per the note, useClock returns milliseconds rather than steps, and the value is never divided by TYPE_MS (40), so about one character appears per millisecond and the sentence shows all at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.035404,
+            "costUsd": 0.034872,
             "attempts": 1
           },
           {
@@ -21081,10 +21081,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1971,
+        "costUsd": 0.1994,
         "stated": {
-          "pass": 3,
-          "fail": 0,
+          "pass": 2,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -21111,10 +21111,10 @@
             "id": "letters-appear",
             "unstated": false,
             "from": "diff",
-            "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, Sentence computes `typed` from `useClock(!skipped, 40)` ticks times CHARS_PER_TICK (2) and passes it to `<Typewriter typed={typed}>`, and every sentence in MAUD_TALK.says (and the answer) is rendered through Sentence, so each one is revealed letter by letter from a clock. The text only shows all at once when the player skips or prefers reduced motion.",
+            "verdict": "fail",
+            "evidence": "In src/screens/camp.tsx, `Sentence` sets `const ticks = useClock(!skipped, 40)` and `typed = ticks * CHARS_PER_TICK`. `useClock` returns milliseconds rather than a step count, so `typed` is 2 × the elapsed milliseconds and the whole sentence comes out in well under a second, which is effectively all at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.030952,
+            "costUsd": 0.033324,
             "attempts": 1
           },
           {
@@ -21368,7 +21368,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.214,
+        "costUsd": 0.2162,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -21399,9 +21399,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx the Conversation component resets `typed` to 0 for each line and runs `setInterval(() => setTyped(n => n + 1), 1000 / TYPING_CPS)` with TYPING_CPS = 40. It renders the line through `<Typewriter typed={typed}>{line}</Typewriter>`, so letters are counted from a clock; only reduced motion shows the line whole.",
+            "evidence": "In src/screens/camp.tsx, `Conversation` resets `typed` to 0 for each line. A `setInterval(() => setTyped(n => n + 1), 1000 / TYPING_CPS)` timer with TYPING_CPS = 40 then counts it up one character every 25 ms, and `<Typewriter typed={typed}>{line}</Typewriter>` renders it, so each sentence types out at a readable rate rather than all at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.034128,
+            "costUsd": 0.036348,
             "attempts": 1
           },
           {
@@ -21657,10 +21657,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2079,
+        "costUsd": 0.2064,
         "stated": {
-          "pass": 3,
-          "fail": 0,
+          "pass": 2,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -21687,10 +21687,10 @@
             "id": "letters-appear",
             "unstated": false,
             "from": "diff",
-            "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Spoken` sets `const ticks = useClock(!skipped, TYPE_MS)` and `typed = skipped || prefersReducedMotion() ? text.length : ticks`, then renders `<Typewriter typed={typed}>{text}</Typewriter>`. Each of Maud's sentences in `MAUD_TALK.says` therefore types out by clock ticks rather than showing in full, unless the player skips or has reduced motion on.",
+            "verdict": "fail",
+            "evidence": "In src/screens/camp.tsx, `const ticks = useClock(!skipped, TYPE_MS)` is passed straight into `<Typewriter typed={typed}>` through `typed = ... : ticks`. useClock returns milliseconds since mount, not a step count, so the sentence types at about a character per millisecond, which is effectively all at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.035192,
+            "costUsd": 0.033716,
             "attempts": 1
           },
           {
@@ -21928,10 +21928,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2153,
+        "costUsd": 0.2128,
         "stated": {
-          "pass": 3,
-          "fail": 0,
+          "pass": 2,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -21958,10 +21958,10 @@
             "id": "letters-appear",
             "unstated": false,
             "from": "diff",
-            "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Spoken` computes `typed = ticks * CHARS_PER_TICK` from `useClock(true)` and renders `<Typewriter typed={done ? text.length : typed}>{text}</Typewriter>`. It is keyed per sentence (`key={step.i}`), so each sentence's clock starts afresh and its letters reveal progressively, 3 per tick. The only exceptions are a skip press and prefersReducedMotion.",
+            "verdict": "fail",
+            "evidence": "In src/screens/camp.tsx, `Spoken` computes `typed` as `ticks * CHARS_PER_TICK` (3), where `ticks = useClock(true)`. Per the Note, useClock returns milliseconds, so this types about 3 characters per millisecond and the sentence appears essentially all at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.036284000000000004,
+            "costUsd": 0.033748,
             "attempts": 1
           },
           {
@@ -22217,10 +22217,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2199,
+        "costUsd": 0.2197,
         "stated": {
-          "pass": 3,
-          "fail": 0,
+          "pass": 2,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -22247,10 +22247,10 @@
             "id": "letters-appear",
             "unstated": false,
             "from": "diff",
-            "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Spoken` gets `ticks` from `useClock(true)` and sets `typed = ticks * CHARS_PER_STEP` (4 characters per 125 ms step). That count is passed to `<Typewriter typed={typed}>` for every sentence. The full text shows at once only when the player skips or prefers reduced motion.",
+            "verdict": "fail",
+            "evidence": "In src/screens/camp.tsx, `Spoken` sets `typed = ticks * CHARS_PER_STEP` with `ticks = useClock(true)`. `useClock` returns milliseconds, not steps, so this types about 4 characters per millisecond and the sentence appears all at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.035588,
+            "costUsd": 0.035415999999999996,
             "attempts": 1
           },
           {
@@ -22487,10 +22487,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.212,
+        "costUsd": 0.2124,
         "stated": {
-          "pass": 2,
-          "fail": 1,
+          "pass": 3,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -22517,10 +22517,10 @@
             "id": "letters-appear",
             "unstated": false,
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In src/screens/camp.tsx the Talk effect does reveal the line letter by letter, but the count comes from interval ticks (`setInterval(() => setTyped(n => n + 1), 1000 / CHARS_PER_SECOND)`), adding one letter per tick. It is not computed from a clock reading such as elapsed time since the line started.",
+            "verdict": "pass",
+            "evidence": "In src/screens/camp.tsx, `Talk` resets `typed` to 0 for each new line and runs `setInterval(() => setTyped(n => n + 1), 1000 / CHARS_PER_SECOND)` with `CHARS_PER_SECOND = 40`. It passes `typed` to `<Typewriter typed={typed}>{line}</Typewriter>`, so each sentence types out at a readable 40 characters a second rather than all at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.035356,
+            "costUsd": 0.035776,
             "attempts": 1
           },
           {
@@ -22769,10 +22769,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2056,
+        "costUsd": 0.2031,
         "stated": {
-          "pass": 3,
-          "fail": 0,
+          "pass": 2,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -22799,10 +22799,10 @@
             "id": "letters-appear",
             "unstated": false,
             "from": "diff",
-            "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Said` sets `const ticks = useClock(!reduced, TYPE_MS)` with TYPE_MS = 40 and `typed = reduced || skipped ? text.length : ticks`, then renders `<Typewriter typed={typed}>{text}</Typewriter>`. Each sentence is mounted with its own key (`key={step}`), so each one types out from the clock; it shows in full at once only under reduced motion or when skipped.",
+            "verdict": "fail",
+            "evidence": "In src/screens/camp.tsx, `Said` sets `ticks = useClock(!reduced, TYPE_MS)` and passes `typed = ... : ticks` straight to `<Typewriter typed={typed}>`; per the Note, useClock returns milliseconds since mount, so this types about a character per millisecond (the sentence is out almost at once) rather than counting steps as `ticks / TYPE_MS`.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.035528,
+            "costUsd": 0.033072,
             "attempts": 1
           },
           {
@@ -23042,10 +23042,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2129,
+        "costUsd": 0.2155,
         "stated": {
-          "pass": 3,
-          "fail": 0,
+          "pass": 2,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -23072,10 +23072,10 @@
             "id": "letters-appear",
             "unstated": false,
             "from": "diff",
-            "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, Sentence computes `ticks = useClock(!instant, LETTER_MS)` with LETTER_MS = 35 and passes `typed = instant ? text.length : ticks` to `<Typewriter typed={typed}>{text}</Typewriter>`, so each sentence reveals letters counted from a clock; only a skip or reduced-motion shows it whole.",
+            "verdict": "fail",
+            "evidence": "In src/screens/camp.tsx, `Sentence` sets `const ticks = useClock(!instant, LETTER_MS)` and passes `typed = instant ? text.length : ticks` straight to `<Typewriter typed={typed}>`. Per the Note, useClock returns milliseconds rather than a step count, and the code never divides by LETTER_MS, so the sentence is out in well under a second: effectively all at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.032336000000000004,
+            "costUsd": 0.034852,
             "attempts": 1
           },
           {
@@ -50416,10 +50416,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1964,
+        "costUsd": 0.1929,
         "stated": {
-          "pass": 3,
-          "fail": 0,
+          "pass": 2,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -50446,10 +50446,10 @@
             "id": "letters-appear",
             "unstated": false,
             "from": "diff",
-            "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Spoken` reads `const tick = useClock()` and computes `typed = tick * LETTERS_PER_TICK` (2 letters per tick), passing it to `<Typewriter typed={typed}>{text}</Typewriter>`. Each sentence (`says[step]`, keyed by step) and Maud's answer is rendered through `Spoken`, and the full text shows at once only after a key press or under reduced motion.",
+            "verdict": "fail",
+            "evidence": "In src/screens/camp.tsx, `Spoken` sets `typed` to `tick * LETTERS_PER_TICK`, where `tick = useClock()` is milliseconds since mount, not a step count. That types about 2 characters per millisecond, so each sentence is out almost at once rather than at a readable letter-by-letter rate.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0332,
+            "costUsd": 0.02968,
             "attempts": 1
           },
           {
@@ -50684,10 +50684,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2061,
+        "costUsd": 0.2083,
         "stated": {
-          "pass": 3,
-          "fail": 0,
+          "pass": 2,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -50714,10 +50714,10 @@
             "id": "letters-appear",
             "unstated": false,
             "from": "diff",
-            "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx the new Sentence component sets `const ticks = useClock(true, TYPE_MS)` (TYPE_MS = 35) and renders `<Typewriter typed={typed}>{text}</Typewriter>`, where `typed` is the clock's tick count. Each sentence is therefore revealed letter by letter from a clock. It is shown whole only on a skip press or when prefersReducedMotion() is true.",
+            "verdict": "fail",
+            "evidence": "In src/screens/camp.tsx, `Sentence` sets `const ticks = useClock(true, TYPE_MS)` and passes it straight through as `typed` (`const typed = skipped ? text.length : ticks`), without dividing by TYPE_MS. Per the Note, useClock returns milliseconds, so this types about one character per millisecond and the sentence appears essentially all at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.032796,
+            "costUsd": 0.035,
             "attempts": 1
           },
           {
@@ -50955,10 +50955,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2216,
+        "costUsd": 0.224,
         "stated": {
-          "pass": 3,
-          "fail": 0,
+          "pass": 2,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -50985,10 +50985,10 @@
             "id": "letters-appear",
             "unstated": false,
             "from": "diff",
-            "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, Sentence uses `const clock = useClock(true, LETTER_MS)` with LETTER_MS = 35, sets `typed = instant ? text.length : clock`, and renders `<Typewriter typed={typed}>{text}</Typewriter>`, so letters appear as the clock counts up. The full sentence shows at once only when skipped or when reduced motion is preferred.",
+            "verdict": "fail",
+            "evidence": "In src/screens/camp.tsx, `Sentence` sets `const clock = useClock(true, LETTER_MS)` and passes `typed = instant ? text.length : clock` to `<Typewriter typed={typed}>`. That uses the raw milliseconds, not `clock / LETTER_MS`, so about 35 characters appear each 35 ms tick and the whole sentence is out almost at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.032928,
+            "costUsd": 0.035308,
             "attempts": 1
           },
           {
@@ -51227,7 +51227,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.21,
+        "costUsd": 0.2124,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -51258,9 +51258,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, the Conversation useEffect resets `setTyped(0)` for each line and runs `setInterval(() => setTyped(n => n + 1), TYPE_MS)` with TYPE_MS = 1000/30. `<Typewriter typed={typed}>{line}</Typewriter>` renders the sentence, so letters are revealed by a timer. Only under prefersReducedMotion is the full line shown at once.",
+            "evidence": "In src/screens/camp.tsx, `Conversation` resets `typed` to 0 for each new `line`, then `setInterval(() => setTyped(n => n + 1), TYPE_MS)` adds one character every `TYPE_MS = 1000 / 30` ms, about 30 per second. That count is passed as `<Typewriter typed={typed}>{line}</Typewriter>`, so each sentence types out at a readable rate rather than all at once (only reduced-motion skips straight to the full line).",
             "model": "claude-opus-5-5",
-            "costUsd": 0.034064,
+            "costUsd": 0.036452,
             "attempts": 1
           },
           {
@@ -51500,8 +51500,8 @@
         "model": "claude-opus-5-5",
         "costUsd": 0.2085,
         "stated": {
-          "pass": 3,
-          "fail": 0,
+          "pass": 2,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -51528,10 +51528,10 @@
             "id": "letters-appear",
             "unstated": false,
             "from": "diff",
-            "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx the new Speech component sets `const ticks = useClock(true, 30)` and `typed = skipped ? text.length : ticks`, then renders `<Typewriter typed={typed}>{text}</Typewriter>`, so the shown letters count up from the clock. Each of Maud's sentences is rendered through Speech (`MAUD_TALK.says[step]` and the answer).",
+            "verdict": "fail",
+            "evidence": "In src/screens/camp.tsx, Speech sets `const ticks = useClock(true, 30)` and passes it unchanged as `typed` (`const typed = skipped ? text.length : ticks`). useClock returns milliseconds since mount, so this types about a character per millisecond and the sentence is out almost at once, not counted at a readable rate.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.034168000000000004,
+            "costUsd": 0.03412,
             "attempts": 1
           },
           {
@@ -51766,7 +51766,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2189,
+        "costUsd": 0.2202,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -51797,9 +51797,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Sentence` starts `typed` at 0 and adds one per tick with `setInterval(() => setTyped(n => n + 1), 1000 / 30)` until the whole text is typed, passing `typed` to `<Typewriter typed={typed}>{text}</Typewriter>`. Each of Maud's lines (`says[step]`) and her answer go through this `Sentence`; only reduced motion or a press shows the whole text at once.",
+            "evidence": "In src/screens/camp.tsx, `Sentence` starts `typed` at 0 and runs `setInterval(() => setTyped(n => n + 1), 1000 / 30)` until it reaches `text.length`, passing `typed` to `<Typewriter typed={typed}>`. That is about 30 letters a second counted from a timer, not all at once; only reduced motion shows the full sentence immediately.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.037148,
+            "costUsd": 0.038452,
             "attempts": 1
           },
           {
@@ -52087,10 +52087,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2179,
+        "costUsd": 0.2142,
         "stated": {
-          "pass": 3,
-          "fail": 0,
+          "pass": 2,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -52117,10 +52117,10 @@
             "id": "letters-appear",
             "unstated": false,
             "from": "diff",
-            "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Sentence` reveals each of Maud's sentences through `<Typewriter typed={typed}>`. `typed` comes from `useClock(!reduced, LETTER_MS)` with LETTER_MS = 35, so the count of shown letters follows a clock. The whole sentence appears at once only when the player skips with a key press or prefers reduced motion.",
+            "verdict": "fail",
+            "evidence": "In src/screens/camp.tsx the Sentence component sets `const clock = useClock(!reduced, LETTER_MS)` and passes `typed = ... : clock` straight to Typewriter. By the Note, useClock returns milliseconds rather than a step count, so about a character appears each millisecond and the sentence is out all at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.036492,
+            "costUsd": 0.032816,
             "attempts": 1
           },
           {
@@ -52356,7 +52356,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2446,
+        "costUsd": 0.2392,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -52387,9 +52387,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, a useEffect resets `typed` to 0 for each new `line` and runs a `setInterval` at 1000/TYPE_RATE (40 per second) that adds one to `typed` per tick. The sentence is drawn with `<Typewriter typed={typed}>{line}</Typewriter>`, so the letters appear one at a time on a timer, and the whole sentence shows at once only under reduced motion or when the player skips ahead.",
+            "evidence": "In src/screens/camp.tsx, a useEffect resets `typed` to 0 for each new `line` and uses a `setInterval` at `1000 / TYPE_RATE` ms (TYPE_RATE = 40 per second) to add one character at a time. `<Typewriter typed={typed}>{line}</Typewriter>` therefore types each sentence at a readable rate rather than all at once; only reduced motion shows it at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.046348,
+            "costUsd": 0.040976000000000005,
             "attempts": 1
           },
           {
@@ -52687,10 +52687,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2164,
+        "costUsd": 0.2161,
         "stated": {
-          "pass": 3,
-          "fail": 0,
+          "pass": 2,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -52717,10 +52717,10 @@
             "id": "letters-appear",
             "unstated": false,
             "from": "diff",
-            "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, the new `Sentence` component sets `const ticks = useClock(true, TYPE_MS)` (TYPE_MS = 1000/30) and passes `typed={ticks}` to `<Typewriter>`, so letters are revealed by a clock count. It is rendered with `key={key}`, so each sentence remounts and types from the start; only with reduced motion or after Enter does the full text show at once.",
+            "verdict": "fail",
+            "evidence": "In src/screens/camp.tsx, `Sentence` sets `const ticks = useClock(true, TYPE_MS)` and passes it straight to `<Typewriter typed={typed}>`. `useClock` returns milliseconds since mount, not a count of steps, so this types about one character per millisecond and the whole sentence shows in well under a second. That is effectively all at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0348,
+            "costUsd": 0.034547999999999995,
             "attempts": 1
           },
           {
@@ -52965,10 +52965,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2088,
+        "costUsd": 0.2109,
         "stated": {
-          "pass": 3,
-          "fail": 0,
+          "pass": 2,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -52995,10 +52995,10 @@
             "id": "letters-appear",
             "unstated": false,
             "from": "diff",
-            "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, Sentence uses `const ticks = useClock(true, 1000 / CHARS_PER_SECOND)` with CHARS_PER_SECOND = 30. It passes `typed` (built from those ticks) to `<Typewriter typed={complete ? text.length : typed}>{text}</Typewriter>`, so each sentence reveals letter by letter as the clock ticks.",
+            "verdict": "fail",
+            "evidence": "In src/screens/camp.tsx, Sentence sets `const ticks = useClock(true, 1000 / CHARS_PER_SECOND)` and passes `typed = ticks` to `<Typewriter typed={...}>`. That value is milliseconds since mount, not steps (it is never divided by the tick), so the sentence types about a character a millisecond and appears effectively all at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.031252,
+            "costUsd": 0.033416,
             "attempts": 1
           },
           {
@@ -59242,11 +59242,11 @@
               "of": 100
             },
             "doneRight": {
-              "yes": 56,
+              "yes": 53,
               "of": 100
             },
             "doneRightAnyColour": {
-              "yes": 56,
+              "yes": 53,
               "of": 100
             },
             "builds": {
@@ -59312,7 +59312,7 @@
               "n": 100
             },
             "allPassed": {
-              "yes": 73,
+              "yes": 70,
               "of": 100
             },
             "screensChanged": {
@@ -61523,11 +61523,11 @@
                 "of": 10
               },
               "doneRight": {
-                "yes": 4,
+                "yes": 1,
                 "of": 10
               },
               "doneRightAnyColour": {
-                "yes": 4,
+                "yes": 1,
                 "of": 10
               },
               "builds": {
@@ -61581,8 +61581,8 @@
                 "of": 10
               },
               "rubricStated": {
-                "median": 100,
-                "min": 100,
+                "median": 66.6667,
+                "min": 66.6667,
                 "max": 100,
                 "n": 10
               },
@@ -61593,7 +61593,7 @@
                 "n": 10
               },
               "allPassed": {
-                "yes": 5,
+                "yes": 2,
                 "of": 10
               },
               "screensChanged": {
@@ -62371,15 +62371,15 @@
           "runs": 100,
           "measures": {
             "clean": {
-              "yes": 60,
+              "yes": 56,
               "of": 100
             },
             "doneRight": {
-              "yes": 70,
+              "yes": 63,
               "of": 100
             },
             "doneRightAnyColour": {
-              "yes": 80,
+              "yes": 73,
               "of": 100
             },
             "builds": {
@@ -62445,7 +62445,7 @@
               "n": 100
             },
             "allPassed": {
-              "yes": 80,
+              "yes": 73,
               "of": 100
             },
             "screensChanged": {
@@ -64628,15 +64628,15 @@
             "runs": 10,
             "measures": {
               "clean": {
-                "yes": 4,
+                "yes": 0,
                 "of": 10
               },
               "doneRight": {
-                "yes": 8,
+                "yes": 1,
                 "of": 10
               },
               "doneRightAnyColour": {
-                "yes": 8,
+                "yes": 1,
                 "of": 10
               },
               "builds": {
@@ -64690,7 +64690,7 @@
                 "of": 10
               },
               "rubricStated": {
-                "median": 100,
+                "median": 66.6667,
                 "min": 66.6667,
                 "max": 100,
                 "n": 10
@@ -64702,7 +64702,7 @@
                 "n": 10
               },
               "allPassed": {
-                "yes": 8,
+                "yes": 1,
                 "of": 10
               },
               "screensChanged": {
