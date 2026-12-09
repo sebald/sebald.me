@@ -570,7 +570,8 @@ export const summariseStatements = (statements, model) => {
 
 /**
  * Judges runs, `parallel` at a time, and returns `{ [run.id]: record }`.
- * `rubricOf(task)` gives `{ rubric, ticket }`. Stops asking when the estimate
+ * `rubricOf(task, run)` gives `{ rubric, ticket }` (the run, to ask only some
+ * statements of it). Stops asking when the estimate
  * of what was spent passes `maxCostUsd`.
  */
 export const judgeRuns = async ({
@@ -593,7 +594,7 @@ export const judgeRuns = async ({
   const worker = async () => {
     for (let run = queue.shift(); run; run = queue.shift()) {
       if (stopped) return;
-      const { rubric, ticket } = rubricOf(run.task);
+      const { rubric, ticket } = rubricOf(run.task, run);
       out[run.id] = await judgeRun({
         run,
         label,
@@ -614,12 +615,20 @@ export const judgeRuns = async ({
     }
   };
   await Promise.all(Array.from({ length: Math.max(1, parallel) }, worker));
-  if (stopped)
-    throw new Error(
-      `Judge stopped: the estimate passed $${maxCostUsd} (spent about $${spent.toFixed(2)}). Answers so far are cached; run again to continue.`,
-    );
+  if (stopped) throw new JudgeStopped({ maxCostUsd, spent });
   return out;
 };
+
+/** `judgeRuns` passed `maxCostUsd`; what it answered is cached */
+export class JudgeStopped extends Error {
+  constructor({ maxCostUsd, spent }) {
+    super(
+      `Judge stopped: the estimate passed $${maxCostUsd} (spent about $${spent.toFixed(2)}). Answers so far are cached; run again to continue.`,
+    );
+    this.maxCostUsd = maxCostUsd;
+    this.spent = spent;
+  }
+}
 
 export const judgeInfo = (judged, prompt = loadPrompt()) => {
   const records = Object.values(judged);

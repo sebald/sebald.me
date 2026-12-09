@@ -25,7 +25,9 @@ import {
   aggregate,
   candidates,
   configOrder,
+  failsByStatement,
   isResult,
+  reachLine,
 } from './lib/aggregate.mjs';
 import { against } from './lib/compare.mjs';
 import { RULE, verdict } from './lib/rule.mjs';
@@ -322,6 +324,49 @@ describe('the collector on the fixtures', () => {
     ]);
     assert.match(designed, /### a colour of its own/);
     assert.match(designed, /### no Blip component at all/);
+    // The judge's answers: `pause/menu` failed in every cli run, `pause/esc` once
+    const answered = runs.map(run => ({
+      ...run,
+      judge: {
+        ...run.judge,
+        statements: [
+          {
+            key: 'pause/menu',
+            unstated: false,
+            from: 'diff',
+            verdict: run.config === 'cli' ? 'fail' : 'pass',
+            evidence: `menu in ${run.id}`,
+          },
+          {
+            key: 'pause/esc',
+            unstated: true,
+            from: 'diff',
+            verdict: run.id === 'no-cli/pause-1' ? 'fail' : 'pass',
+            evidence: 'esc',
+          },
+        ],
+      },
+    }));
+    const cli = answered.filter(run => run.config === 'cli').length;
+    const often = writeSummary({
+      results: {
+        ...results,
+        judge: { models: ['m'], prompt: 'p', costUsd: 0 },
+        runs: answered,
+        aggregate: aggregate(answered),
+      },
+      comparison: null,
+    })
+      .split('### Failed in many runs')[1]
+      .split('### ')[0];
+    assert.match(
+      often,
+      new RegExp(
+        `^- \`pause/menu\`: ${cli} of ${answered.length} runs \\(no-cli 0 of ${answered.length - cli}, cli ${cli} of ${cli}\\)\\. \`cli/pause-1\`: menu in cli/pause-1$`,
+        'm',
+      ),
+    );
+    assert.doesNotMatch(often, /pause\/esc/);
   });
 
   it('records the collector and the CLI version', () => {
@@ -1613,5 +1658,52 @@ export const Pack = ({ next }) => (
         true,
       );
     });
+  });
+});
+
+describe('how often the judge fails a statement', () => {
+  const answer = (config, rep, verdict, key = 'rename/back') => ({
+    id: `${config}/rename-${rep}`,
+    config,
+    judge: {
+      statements: [
+        { key, unstated: false, verdict, evidence: `${config} ${rep}` },
+      ],
+    },
+  });
+
+  it('counts per configuration, most failed first, judge errors and unjudged runs left out', () => {
+    const fails = failsByStatement([
+      answer('cli', 1, 'fail'),
+      answer('cli', 2, 'pass'),
+      answer('no-cli', 1, 'fail'),
+      answer('no-cli', 2, 'error'),
+      answer('no-cli', 3, 'skipped'),
+      answer('cli', 3, 'pass', 'rename/input'),
+      { id: 'cli/rename-4', config: 'cli', judge: null },
+    ]);
+    assert.deepEqual(
+      fails.map(f => [f.key, f.failed, f.judged]),
+      [
+        ['rename/back', 2, 3],
+        ['rename/input', 0, 1],
+      ],
+    );
+    assert.deepEqual(fails[0].evidence, { run: 'cli/rename-1', text: 'cli 1' });
+    // By the share failed, not the count, then by key
+    assert.deepEqual(
+      failsByStatement([
+        answer('cli', 1, 'fail', 'rename/b'),
+        answer('cli', 2, 'fail', 'rename/b'),
+        answer('cli', 3, 'pass', 'rename/b'),
+        answer('cli', 1, 'fail', 'rename/c'),
+        answer('cli', 1, 'fail', 'rename/a'),
+      ]).map(f => f.key),
+      ['rename/a', 'rename/c', 'rename/b'],
+    );
+    assert.equal(
+      reachLine(fails[0]),
+      '2 of 3 runs (no-cli 1 of 1, cli 1 of 2)',
+    );
   });
 });

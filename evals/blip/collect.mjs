@@ -344,8 +344,33 @@ export const collect = ({
  * The collector writes only `results.json` and `summary.md`, so these survive
  * a new collect, and `summary.md` links to them
  */
+/** Where results are written unless `--out` says otherwise */
+export const RESULTS_ROOT = join(HERE, 'results');
+
+/** A collect's folder: `<date>-<label>`, so the folders sort by date */
+const resultsDir = (outRoot, date, label) => join(outRoot, `${date}-${label}`);
+
+/**
+ * A label's latest results folder with a `results.json`, its whole name
+ * matched (`power` is not `eval-power`); undefined without one
+ */
+export const latestResults = (label, outRoot = RESULTS_ROOT) => {
+  const named = /^(\d{4}-\d{2}-\d{2})-(.+)$/;
+  return existsSync(outRoot)
+    ? readdirSync(outRoot)
+        .filter(
+          dir =>
+            named.exec(dir)?.[2] === label &&
+            existsSync(join(outRoot, dir, 'results.json')),
+        )
+        .sort()
+        .map(dir => join(outRoot, dir))
+        .at(-1)
+    : undefined;
+};
+
 export const writeupsIn = (outRoot, date, label) => {
-  const dir = join(outRoot, `${date}-${label}`);
+  const dir = resultsDir(outRoot, date, label);
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter(name => name.endsWith('.md') && name !== 'summary.md')
@@ -353,7 +378,7 @@ export const writeupsIn = (outRoot, date, label) => {
 };
 
 export const write = ({ results, summary }, outRoot, date) => {
-  const dir = join(outRoot, `${date}-${results.label}`);
+  const dir = resultsDir(outRoot, date, results.label);
   mkdirSync(dir, { recursive: true });
   writeFileSync(
     join(dir, 'results.json'),
@@ -484,7 +509,7 @@ const main = async () => {
   }
   try {
     const date = values.date ?? new Date().toISOString().slice(0, 10);
-    const outRoot = values.out ? resolve(values.out) : join(HERE, 'results');
+    const outRoot = values.out ? resolve(values.out) : RESULTS_ROOT;
     const cache = values.cache ?? join(homedir(), '.cache', 'blip-eval');
     const render = !values['skip-build'] && !values['skip-render'];
     // The collector's own CLI, built from this checkout, validates every run

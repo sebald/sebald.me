@@ -25,7 +25,7 @@
       "text": "The news is shown and asks for no answer: no button or question must be answered before the camp's own list takes keys again.",
       "unstated": false,
       "from": "diff",
-      "note": "The camp's list is moved by a `keydown` listener on `window`. A window or dialog that takes the keys until it is closed fails this."
+      "note": "The camp's list is moved by a `keydown` listener on `window`. A window or dialog that takes the keys until it is closed fails this. Blip UI's `Notification` is not a window: it has no button and takes no focus, and the next key dismisses it without stopping it, so a listener on `window` still gets that key."
     },
     {
       "id": "read-once",
