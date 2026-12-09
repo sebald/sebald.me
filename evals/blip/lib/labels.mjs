@@ -293,7 +293,9 @@ export const compareSpots = (spotFiles, runs) => {
  */
 export const wrongRateBound = (wrong, n, confidence = 0.95) => {
   if (wrong >= n) return 1;
-  // P(at most `wrong` of `n` | rate p), falling as p grows
+  // P(at most `wrong` of `n` | rate p), falling as p grows. `(1 - p) ** n`
+  // underflows past n of about 1000 at a high rate: far more spots than
+  // anyone labels
   const atMost = p => {
     let term = (1 - p) ** n;
     let sum = term;
