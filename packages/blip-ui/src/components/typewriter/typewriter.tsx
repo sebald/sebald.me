@@ -32,9 +32,8 @@ export interface TypewriterProps extends Omit<
   /** Called once when the whole line is out: typed, skipped or at once */
   onDone?: () => void;
   /**
-   * How many of its characters are typed so far, clamped to the line, only
-   * when a clock of yours also decides when the line is over: `rate`,
-   * `skipped` and `onDone` are then unused, and reduced motion is yours too
+   * How many characters are typed, clamped to the line, from a clock of
+   * yours: `rate`, `skipped` and `onDone` are then unused
    */
   typed?: number;
   /**
@@ -44,9 +43,8 @@ export interface TypewriterProps extends Omit<
   sound?: boolean;
 }
 
-type ShownProps = Omit<TypewriterProps, 'rate' | 'skipped' | 'onDone'> & {
-  typed: number;
-};
+/** What both modes pass on to the line */
+type LineProps = Omit<TypewriterProps, 'rate' | 'skipped' | 'onDone' | 'typed'>;
 
 /** The line so far, the rest holding its room unseen */
 const Shown = ({
@@ -55,7 +53,7 @@ const Shown = ({
   sound = false,
   className,
   ...props
-}: ShownProps) => {
+}: LineProps & { typed: number }) => {
   const play = useFeedback();
   const shown = Math.max(0, Math.min(children.length, Math.floor(typed)));
   // What was typed before this render: a new line starts from nothing,
@@ -94,7 +92,7 @@ const Typing = ({
   skipped = false,
   onDone,
   ...props
-}: Omit<TypewriterProps, 'typed'>) => {
+}: LineProps & Pick<TypewriterProps, 'rate' | 'skipped' | 'onDone'>) => {
   const length = props.children.length;
   // False on the server, so a page rendered there hydrates without a mismatch
   const reduced = useSyncExternalStore(
@@ -141,10 +139,21 @@ const Typing = ({
  * under reduced motion. Pass `typed` instead only when a clock of yours
  * also decides when the line is over.
  */
-export const Typewriter = ({ typed, ...props }: TypewriterProps) => {
-  if (typed !== undefined) {
-    const { rate: _rate, skipped: _skipped, onDone: _onDone, ...shown } = props;
-    return <Shown typed={typed} {...shown} />;
-  }
-  return <Typing key={props.children} {...props} />;
-};
+export const Typewriter = ({
+  typed,
+  rate,
+  skipped,
+  onDone,
+  ...line
+}: TypewriterProps) =>
+  typed === undefined ? (
+    <Typing
+      key={line.children}
+      rate={rate}
+      skipped={skipped}
+      onDone={onDone}
+      {...line}
+    />
+  ) : (
+    <Shown typed={typed} {...line} />
+  );

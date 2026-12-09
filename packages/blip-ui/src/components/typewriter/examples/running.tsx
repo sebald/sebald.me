@@ -16,21 +16,19 @@ const LINES = [
  */
 export function Running() {
   const [at, setAt] = useState(0);
-  const [skipped, setSkipped] = useState(false);
-  const [done, setDone] = useState(false);
+  const [phase, setPhase] = useState<'typing' | 'skipped' | 'done'>('typing');
   useAnyKey(() => {
-    if (!done) return setSkipped(true);
+    if (phase !== 'done') return setPhase('skipped');
     setAt(n => (n + 1) % LINES.length);
-    setSkipped(false);
-    setDone(false);
+    setPhase('typing');
   });
   return (
     <Window>
       <Line variant="secondary">
         <Typewriter
           rate={30}
-          skipped={skipped}
-          onDone={() => setDone(true)}
+          skipped={phase !== 'typing'}
+          onDone={() => setPhase('done')}
           sound
         >
           {LINES[at]}
