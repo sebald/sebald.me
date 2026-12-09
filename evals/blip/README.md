@@ -679,4 +679,11 @@ passes of the statements it passes almost always could still be wrong (the one-s
 bound, exact, rounded up, `wrongRatePercent`): 0 wrong of 6 is still up to 40%, and it takes about
 60 clean spots to get below 5%. The spot files stay and no round picks a pass again, so `compare`
 counts every round so far: keep adding rounds, and trust the passes only once that bound is low
-enough.
+enough. Labelled spots are committed with the label's other files, so the count carries across
+sessions.
+
+**Play only to break a tie.** A spot is labelled from what `look` names, like the judge. Where the
+code can't settle it, open the run's built app and try the claim; the label then says what the game
+did, and the file gets `"played": true` by hand (`compare` doesn't read it): a disagreement there
+may be what the diff couldn't show, not the judge's error. Some claims can't be played (a sentence typed too fast to skip): those stay with the
+code.
