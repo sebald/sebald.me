@@ -635,3 +635,48 @@ ticket change only for the statements whose question changed, the rest come from
 `judge` and `compare` take the same `--model`, and the collect's `--judge-model` must be that model
 too, or every answer counts as another judge's.
 `labels.mjs init --force` picks the runs again and **overwrites the labels**.
+
+#### The judge's wrong passes: the skeptic and spot labels
+
+A blind spot fails a statement in many runs and shows up under a disagreement; a wrong pass
+doesn't, and fixing only wrong fails moves every grade one way. The labels see one run per task,
+and the judge passes most statements in nearly every run, so a list of those says nothing.
+`node evals/blip/labels.mjs skeptic --label <label>` asks again about each statement the judge
+passes in at least 90% of the runs of the label's latest `results/<date>-<label>/`, on one run per
+configuration where it passed (never the hand-labelled run; which one is fixed by the statement and
+the run, `pickDoubts`), with another prompt, `skeptic.md`: the claim was passed, name the fault the
+first reading missed, the file and lines or the place on the screen, or pass it. Its own file, so
+`judge.md`'s hash and every stamp stay. **It spends the subscription** (on `eval-power` 45
+statements, 90 questions, a few dollars; `--max-usd`, default 4, stops it); `--dry` counts the
+questions and asks nothing. Answers are cached in the label's `.skeptic/`.
+
+Each doubt (the skeptic's fail) becomes a spot label, `labels/<label>/spot/<task>.<statement>.<hash>.json` (a hash of the run, so the name tells nothing of its configuration):
+the one statement on that run, with the doubt beside it, `"pass": null`. A spot written before
+keeps its label. `labels.mjs serve --spot --label <label>` shows them like the hand labels, the
+doubt under the claim: check it, don't take it.
+
+**A quiet skeptic is no proof.** It is the same model as the judge: it catches a lenient reading,
+not what neither knows (how a part of the kit behaves, like the Back `Button` that doesn't submit
+its `Form`), and its doubts say that wrong passes exist, not how often. So each round also
+`node evals/blip/labels.mjs spot --label <label>` (free): `--count` (default 6) spots of the
+passes of the same statements, without a doubt (`"random": true`), labelled cold. Every pass is as
+likely as every other (a statement passed in more runs comes up more often), so the estimate is of
+the judge's passes, not of its statements. The order is a fixed hash of statement and run, not a
+die: the same results pick the same spots, and random spots already written are skipped, so each
+round picks the next ones (`pickRandomSpots`). A pick on a pass the skeptic doubted is a spot of
+its own, labelled cold beside the doubted one (the name hashes the kind too), so the sample leaves
+out nothing the skeptic caught and no label in it saw a doubt.
+
+`compare` prints both kinds apart from the agreement and from each other: the skeptic's doubts (picked
+where the judge may be wrong, no sample) and the random spots (a sample of the passes of what the
+judge passes almost always: their share of wrong passes is how often it passes wrongly), each with
+how many you
+agree with the judge's answer in the latest results on, and every wrong pass with the judge's
+evidence (and the doubt). A wrong pass is fixed like a wrong fail: a `note`, or a sharper statement.
+
+**A clean round proves little.** Next to the random spots `compare` prints how often the judge's
+passes of the statements it passes almost always could still be wrong (the one-sided 95% upper
+bound, exact, rounded up, `wrongRatePercent`): 0 wrong of 6 is still up to 40%, and it takes about
+60 clean spots to get below 5%. The spot files stay and no round picks a pass again, so `compare`
+counts every round so far: keep adding rounds, and trust the passes only once that bound is low
+enough.

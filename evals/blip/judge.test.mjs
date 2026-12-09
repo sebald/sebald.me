@@ -20,6 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 import { collect, latestResults, write } from './collect.mjs';
 import { buildCache } from './fixtures/build-cache.mjs';
+import { failsByStatement } from './lib/aggregate.mjs';
 import {
   blind,
   ask,
@@ -28,6 +29,7 @@ import {
   judgeArgs,
   judgeRun,
   judgeRuns,
+  JudgeStopped,
   judgeStamp,
   judgeStatement,
   loadPrompt,
@@ -35,7 +37,17 @@ import {
   srcDiff,
   validateAnswer,
 } from './lib/judge.mjs';
-import { compareLabels, pickRun } from './lib/labels.mjs';
+import {
+  compareLabels,
+  compareSpots,
+  pickDoubts,
+  pickRandomSpots,
+  pickRun,
+  spotName,
+  spotTemplate,
+  wrongRateBound,
+  wrongRatePercent,
+} from './lib/labels.mjs';
 import { screenshotFile, screenshotsDir } from './lib/screenshots.mjs';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
@@ -63,6 +75,20 @@ describe('the prompt', () => {
     const all = JSON.stringify(prompt);
     for (const pattern of blindPatterns({ label: 'day-zero' }))
       assert.ok(!pattern.test(all), `judge.md matches ${pattern}`);
+  });
+
+  it("the skeptic's has the judge's sections and slots, names nothing it must not, and is another prompt", () => {
+    const skeptic = loadPrompt(join(HERE, 'skeptic.md'));
+    const slots = text => (text.match(/\{\{\w+\}\}/g) ?? []).sort();
+    for (const section of [
+      'Question from the diff',
+      'Question from a screenshot',
+    ])
+      assert.deepEqual(slots(skeptic[section]), slots(prompt[section]));
+    const all = JSON.stringify(skeptic);
+    for (const pattern of blindPatterns({ label: 'day-zero' }))
+      assert.ok(!pattern.test(all), `skeptic.md matches ${pattern}`);
+    assert.notEqual(skeptic.hash, prompt.hash);
   });
 
   it("names only the kit's own components in a rubric's `kit`, and none in its ticket", () => {
@@ -707,8 +733,34 @@ describe('the diff and what the judge may see', () => {
         maxCostUsd: 0.005,
         askFn: async () => answer(),
       }),
-      /Judge stopped/,
+      error =>
+        error instanceof JudgeStopped &&
+        /Judge stopped/.test(error.message) &&
+        error.spent > 0.005,
     );
+  });
+
+  it('asks each run only what `rubricOf` gives for it', async () => {
+    const asked = [];
+    const out = await judgeRuns({
+      runs: [runOf('cli/shop-1'), runOf('cli/shop-2')],
+      label: 'fx',
+      rubricOf: (_task, run) => ({
+        ticket: '# T',
+        rubric: {
+          ...rubric,
+          statements: rubric.statements.filter(
+            s => s.from === 'diff' && run.id === 'cli/shop-1',
+          ),
+        },
+      }),
+      labelDir: cache,
+      judgeDir: join(dir, 'judge-only'),
+      askFn: async question => (asked.push(question.user), answer()),
+    });
+    assert.equal(asked.length, out['cli/shop-1'].statements.length);
+    assert.ok(asked.length > 0);
+    assert.equal(out['cli/shop-2'].statements.length, 0);
   });
 
   describe('in the collector', () => {
@@ -995,5 +1047,228 @@ describe('the labels', () => {
       { prompt: { ...prompt, hash: 'other' } },
     ])
       assert.notEqual(judgeStamp({ ...base, ...change }), stamp);
+  });
+});
+
+describe('the skeptic and spot labels', () => {
+  const runOf = (id, verdicts) => ({
+    id,
+    config: id.split('/')[0],
+    task: 't',
+    judge: {
+      statements: Object.entries(verdicts).map(([s, verdict]) => ({
+        key: `t/${s}`,
+        id: s,
+        verdict,
+        evidence: `${id} ${s}`,
+      })),
+    },
+  });
+  // `easy` passes everywhere, `hard` fails in 3 of 6, `most` in 1 of 10
+  const runs = [
+    runOf('cli/t-1', { easy: 'pass', hard: 'fail' }),
+    runOf('cli/t-2', { easy: 'pass', hard: 'fail' }),
+    runOf('cli/t-3', { easy: 'pass', hard: 'pass' }),
+    runOf('no-cli/t-1', { easy: 'pass', hard: 'fail' }),
+    runOf('no-cli/t-2', { easy: 'pass', hard: 'pass' }),
+    runOf('no-cli/t-3', { easy: 'pass', hard: 'pass' }),
+  ];
+
+  it('asks about what the judge passes in nine of ten runs, on one passed run per configuration, never the labelled one', () => {
+    const picks = pickDoubts(runs, failsByStatement(runs), {
+      labelled: { t: 'cli/t-1' },
+    });
+    assert.deepEqual(
+      picks.map(p => p.key),
+      ['t/easy', 't/easy'],
+    );
+    assert.deepEqual(picks.map(p => p.run.split('/')[0]).sort(), [
+      'cli',
+      'no-cli',
+    ]);
+    assert.ok(picks.every(p => p.run !== 'cli/t-1' && p.id === 'easy'));
+    assert.deepEqual(
+      pickDoubts(runs, failsByStatement(runs), { labelled: { t: 'cli/t-1' } }),
+      picks,
+      'the same results pick the same runs',
+    );
+  });
+
+  it('skips a run where the judge failed the statement', () => {
+    const most = [
+      ...Array.from({ length: 9 }, (_, i) =>
+        runOf(`cli/t-${i + 1}`, { most: 'pass' }),
+      ),
+      runOf('no-cli/t-1', { most: 'fail' }),
+    ];
+    const picks = pickDoubts(most, failsByStatement(most), {});
+    assert.deepEqual(
+      picks.map(p => p.run.split('/')[0]),
+      ['cli'],
+    );
+  });
+
+  it("a spot's name is its statement and a hash of its run, the same every time, and names no configuration", () => {
+    const one = spotName('t/easy', 'cli/t-2');
+    assert.match(one, /^t\.easy\.[0-9a-f]{6}$/);
+    assert.equal(spotName('t/easy', 'cli/t-2'), one);
+    assert.notEqual(spotName('t/easy', 'no-cli/t-2'), one);
+    assert.doesNotMatch(one, /cli/);
+  });
+
+  it('a spot label holds the one statement, its doubt, and a name that is not the run', () => {
+    const rubric = {
+      task: 't',
+      urls: [],
+      statements: [
+        { id: 'a', text: 'A.', from: 'diff' },
+        { id: 'b', text: 'B.', from: 'diff' },
+      ],
+    };
+    const spot = spotTemplate({
+      name: 't.b.1',
+      rubric,
+      label: 'fx',
+      run: 'cli/t-2',
+      runDir: '~/x',
+      files: [],
+      statementId: 'b',
+      doubt: 'src/x.ts:4 skips it',
+    });
+    assert.equal(spot.name, 't.b.1');
+    assert.deepEqual(
+      spot.statements.map(s => [s.id, s.doubt, s.pass]),
+      [['b', 'src/x.ts:4 skips it', null]],
+    );
+  });
+
+  it("compares spots with the judge's latest answer, apart from the agreement", () => {
+    const spot = (name, run, id, pass) => ({
+      name,
+      task: 't',
+      run,
+      statements: [{ id, pass, doubt: 'd' }],
+    });
+    const random = (name, run, id, pass) => ({
+      name,
+      task: 't',
+      run,
+      random: true,
+      statements: [{ id, pass }],
+    });
+    const result = compareSpots(
+      [
+        spot('t.easy.1', 'cli/t-2', 'easy', true),
+        spot('t.easy.2', 'no-cli/t-2', 'easy', false),
+        spot('t.easy.3', 'cli/t-3', 'easy', null),
+        spot('t.gone.1', 'cli/t-3', 'gone', true),
+        random('t.easy.4', 'no-cli/t-3', 'easy', false),
+        random('t.easy.5', 'cli/t-3', 'easy', true),
+      ],
+      runs,
+    );
+    assert.equal(result.doubted.compared, 2);
+    assert.equal(result.doubted.agreed, 1);
+    assert.deepEqual(
+      result.doubted.wrong.map(w => [w.name, w.mine, w.judge]),
+      [['t.easy.2', false, true]],
+    );
+    assert.equal(result.random.compared, 2);
+    assert.equal(result.random.agreed, 1);
+    assert.deepEqual(
+      result.random.wrong.map(w => w.name),
+      ['t.easy.4'],
+    );
+    assert.deepEqual(result.unlabelled, ['t.easy.3']);
+    assert.deepEqual(result.unjudged, ['t.gone.1']);
+  });
+
+  it('random spots: every pass alike, never the labelled run nor a random spot already written, the next ones each round', () => {
+    const all = { a: 'pass', b: 'pass', c: 'pass', d: 'pass' };
+    const four = ['cli/t-1', 'cli/t-2', 'no-cli/t-1', 'no-cli/t-2'].map(id =>
+      runOf(id, all),
+    );
+    const fails = failsByStatement(four);
+    const labelled = { t: 'cli/t-1' };
+    const first = pickRandomSpots(four, fails, { labelled, count: 2 });
+    assert.equal(first.length, 2);
+    assert.ok(first.every(p => p.run !== 'cli/t-1'));
+    // 4 statements on 3 runs (not the labelled one): 12 passes, all of them
+    const every = pickRandomSpots(four, fails, { labelled, count: 20 });
+    assert.equal(
+      new Set(every.map(p => `${p.key}|${p.run}`)).size,
+      12,
+      'each pass once',
+    );
+    assert.deepEqual(
+      pickRandomSpots(four, fails, { labelled, count: 2 }),
+      first,
+      'the same results pick the same spots',
+    );
+    const spotOf = (p, random) => ({
+      task: 't',
+      run: p.run,
+      statements: [{ id: p.id }],
+      ...(random ? { random } : {}),
+    });
+    const next = pickRandomSpots(four, fails, {
+      labelled,
+      spots: first.map(p => spotOf(p, true)),
+      count: 4,
+    });
+    assert.equal(next.length, 4);
+    assert.ok(
+      next.every(p => !first.some(f => f.key === p.key && f.run === p.run)),
+    );
+    assert.deepEqual(
+      pickRandomSpots(four, fails, {
+        labelled,
+        spots: first.map(p => spotOf(p, false)),
+        count: 2,
+      }),
+      first,
+      "the skeptic's spot of a pass leaves it in the sample",
+    );
+  });
+
+  it('a random spot of a pass the skeptic doubted is a file of its own', () => {
+    assert.notEqual(
+      spotName('t/easy', 'cli/t-2', { random: true }),
+      spotName('t/easy', 'cli/t-2'),
+    );
+    assert.doesNotMatch(
+      spotName('t/easy', 'cli/t-2', { random: true }),
+      /cli|random/,
+    );
+  });
+
+  it('a clean round proves little: how often the passes could still be wrong', () => {
+    // Exact bounds 39.3, 15.3, 4.87 and 21.6%, shown rounded up (one decimal below 10%)
+    assert.equal(wrongRatePercent(0, 6), 40);
+    assert.equal(wrongRatePercent(0, 18), 16);
+    assert.equal(wrongRatePercent(0, 60), 4.9);
+    assert.equal(wrongRatePercent(1, 20), 22);
+    assert.equal(wrongRatePercent(0, 600), 0.5, 'never 0% below 1%');
+    assert.equal(wrongRateBound(0, 0), 1);
+    assert.equal(wrongRateBound(3, 3), 1);
+  });
+
+  it('a random spot has no doubt and says it is random', () => {
+    const spot = spotTemplate({
+      name: 't.a.abc123',
+      rubric: {
+        task: 't',
+        urls: [],
+        statements: [{ id: 'a', text: 'A.', from: 'diff' }],
+      },
+      label: 'fx',
+      run: 'cli/t-2',
+      runDir: '~/x',
+      files: [],
+      statementId: 'a',
+    });
+    assert.equal(spot.random, true);
+    assert.equal('doubt' in spot.statements[0], false);
+    assert.doesNotMatch(spot.how, /doubt/);
   });
 });

@@ -7,11 +7,19 @@
 //                                                           kept apart in labels/<label>/judge/<task>.json
 //   node evals/blip/labels.mjs compare [--label day-zero]   agreement, once the labels are filled in
 //   node evals/blip/labels.mjs serve   [--label day-zero]   label in the browser (http://127.0.0.1:4317)
+//   node evals/blip/labels.mjs skeptic [--label …] [--dry]  a sceptical second reading of what the judge
+//                                                           passes almost always; its doubts become spot
+//                                                           labels in labels/<label>/spot/
+//   node evals/blip/labels.mjs spot    [--label …] [--count 6]  random spot labels of what the judge passes
+//                                                           almost always: how often it passes wrongly
+//   node evals/blip/labels.mjs serve --spot [--label …]     label the spots in the browser
 //
 // Each label's hand labels are a folder of their own, so one label's check
 // never reads another's
 //
-// `judge` spends the Claude subscription (about 30 questions).
+// `judge` spends the Claude subscription (about 30 questions), `skeptic` too
+// (about two questions per statement the judge passes almost always; `--dry`
+// counts them and asks nothing).
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -24,16 +32,24 @@ import { failsByStatement, reachLine } from './lib/aggregate.mjs';
 import {
   DEFAULT_MODEL,
   judgeRuns,
+  JudgeStopped,
+  loadPrompt,
   rubricOfTask,
   stampOfTask,
   srcDiff,
 } from './lib/judge.mjs';
 import { serveLabels } from './lib/label-server.mjs';
 import {
+  compareSpots,
   labelTemplate,
+  pickDoubts,
+  pickRandomSpots,
   pickRun,
   readAgreement,
   readJsonFiles,
+  spotName,
+  spotTemplate,
+  wrongRatePercent,
 } from './lib/labels.mjs';
 import { changedLines } from './lib/tree.mjs';
 import { isLabelName } from './run-lib.mjs';
@@ -58,6 +74,10 @@ const main = async () => {
       cache: { type: 'string' },
       model: { type: 'string' },
       force: { type: 'boolean' },
+      spot: { type: 'boolean' },
+      dry: { type: 'boolean' },
+      'max-usd': { type: 'string', default: '4' },
+      count: { type: 'string', default: '6' },
       port: { type: 'string', default: '4317' },
     },
   });
@@ -66,9 +86,67 @@ const main = async () => {
     throw new Error(`--label must be letters, digits, ".", "_" and "-"`);
   const labelDir = join(cache, values.label);
   const LABELS = join(HERE, 'labels', values.label);
+  const SPOTS = join(LABELS, 'spot');
   const labelFiles = () => readJsonFiles(LABELS);
+  const latestRuns = () => {
+    const latest = latestResults(values.label);
+    return latest
+      ? { latest, runs: readJson(join(latest, 'results.json')).runs }
+      : {};
+  };
   const model = values.model ?? DEFAULT_MODEL;
   const stampOf = stampOfTask(TASKS, model);
+  const rubrics = {};
+  const rubricFor = task => (rubrics[task] ??= rubricOfTask(TASKS, task));
+  // The latest results, what the judge passes almost always in them, the
+  // hand-labelled run of each task, and the label's runs on disk: what
+  // `skeptic` and `spot` pick from
+  const highPassInput = () => {
+    const { latest, runs } = latestRuns();
+    if (!latest)
+      throw new Error(
+        `No results/<date>-${values.label}/ to find what the judge passes in: collect first`,
+      );
+    return {
+      latest,
+      runs,
+      fails: failsByStatement(runs),
+      labelled: Object.fromEntries(labelFiles().map(f => [f.task, f.run])),
+      onDisk: new Map(findRuns(labelDir).runs.map(run => [run.id, run])),
+    };
+  };
+  const runOnDisk = (onDisk, id) => {
+    const run = onDisk.get(id);
+    if (!run) throw new Error(`${id} is not in ${labelDir}`);
+    return run;
+  };
+  // The files a run changed, once per run
+  const changed = new Map();
+  const changedFiles = run => {
+    if (!changed.has(run.id))
+      changed.set(run.id, [...changedLines(run.dir).keys()].sort());
+    return changed.get(run.id);
+  };
+  // A spot already written keeps its label: false when it exists
+  const writeSpot = ({ run, key, id, doubt }) => {
+    const name = spotName(key, run.id, { random: !doubt });
+    const path = join(SPOTS, `${name}.json`);
+    if (existsSync(path)) return false;
+    writeJson(
+      path,
+      spotTemplate({
+        name,
+        rubric: rubricFor(run.task).rubric,
+        label: values.label,
+        run: run.id,
+        runDir: tilde(run.dir),
+        files: changedFiles(run),
+        statementId: id,
+        doubt,
+      }),
+    );
+    return true;
+  };
 
   if (command === 'init') {
     const { runs } = findRuns(labelDir);
@@ -82,8 +160,8 @@ const main = async () => {
         mine.map(run => ({ id: run.id, chars: srcDiff(run.dir).length })),
       );
       const run = mine.find(r => r.id === runId);
-      const { rubric } = rubricOfTask(TASKS, task);
-      const files = [...changedLines(run.dir).keys()].sort();
+      const { rubric } = rubricFor(task);
+      const files = changedFiles(run);
       writeJson(
         path,
         labelTemplate({
@@ -112,11 +190,17 @@ const main = async () => {
   }
 
   if (command === 'serve') {
-    if (!labelFiles().length) throw new Error('No labels: run `init` first');
+    const dir = values.spot ? SPOTS : LABELS;
+    if (!readJsonFiles(dir).length)
+      throw new Error(
+        values.spot
+          ? 'No spot labels: run `skeptic` first'
+          : 'No labels: run `init` first',
+      );
     const { runs } = findRuns(labelDir);
     const port = Number(values.port);
     serveLabels({
-      dir: LABELS,
+      dir,
       labelDir,
       tasksDir: TASKS,
       diffOf: srcDiff,
@@ -128,7 +212,7 @@ const main = async () => {
       port,
     });
     console.log(
-      `Labelling ${values.label} at http://127.0.0.1:${port} (Ctrl-C to stop)`,
+      `Labelling ${values.label}${values.spot ? "'s spots" : ''} at http://127.0.0.1:${port} (Ctrl-C to stop)`,
     );
     return;
   }
@@ -145,7 +229,7 @@ const main = async () => {
     const judged = await judgeRuns({
       runs: picked,
       label: values.label,
-      rubricOf: task => rubricOfTask(TASKS, task),
+      rubricOf: rubricFor,
       labelDir,
       judgeDir: join(labelDir, '.judge'),
       parallel: 2,
@@ -174,6 +258,114 @@ const main = async () => {
     return;
   }
 
+  if (command === 'skeptic') {
+    const maxUsd = Number(values['max-usd']);
+    if (!Number.isFinite(maxUsd) || maxUsd < 0)
+      throw new Error(
+        `--max-usd must be a number of dollars, not ${values['max-usd']}`,
+      );
+    const { latest, runs, fails, labelled, onDisk } = highPassInput();
+    const picks = pickDoubts(runs, fails, { labelled });
+    const statements = new Set(picks.map(p => p.key)).size;
+    console.log(
+      `${picks.length} questions: ${statements} statements the judge passes in at least 90% of the runs of ${relative(HERE, latest)}, one run per configuration`,
+    );
+    // Every picked run must be on disk before anything is asked
+    const byRun = new Map();
+    for (const pick of picks) {
+      const run = runOnDisk(onDisk, pick.run);
+      byRun.set(run, [...(byRun.get(run) ?? []), pick.id]);
+    }
+    if (values.dry) return;
+    let spent = 0;
+    const judged = await judgeRuns({
+      runs: [...byRun.keys()],
+      label: values.label,
+      rubricOf: (task, run) => {
+        const { rubric, ticket } = rubricFor(task);
+        const only = byRun.get(run);
+        return {
+          ticket,
+          rubric: {
+            ...rubric,
+            statements: rubric.statements.filter(s => only.includes(s.id)),
+          },
+        };
+      },
+      labelDir,
+      judgeDir: join(labelDir, '.skeptic'),
+      prompt: loadPrompt(join(HERE, 'skeptic.md')),
+      parallel: 2,
+      maxCostUsd: maxUsd,
+      askOptions: { model },
+      onAnswer: ({ run, record, cached }) => {
+        if (!cached) spent += record.costUsd ?? 0;
+        console.error(
+          `${run.id} ${record.key}: ${record.verdict}${cached ? ' (cached)' : ` ($${(record.costUsd ?? 0).toFixed(3)})`}`,
+        );
+      },
+    }).catch(error => {
+      throw error instanceof JudgeStopped
+        ? new Error(
+            `The skeptic stopped at --max-usd ${maxUsd} (about $${error.spent.toFixed(2)} asked). Its answers so far are cached: run it again with a higher --max-usd to go on`,
+          )
+        : error;
+    });
+    const tally = { fail: 0, error: 0, skipped: 0 };
+    let written = 0;
+    for (const run of byRun.keys()) {
+      for (const answer of judged[run.id].statements) {
+        if (answer.verdict in tally) tally[answer.verdict]++;
+        if (answer.verdict !== 'fail') continue;
+        console.log(`\n${answer.key} (${run.id}): ${answer.evidence}`);
+        if (
+          writeSpot({
+            run,
+            key: answer.key,
+            id: answer.id,
+            doubt: answer.evidence,
+          })
+        )
+          written++;
+      }
+    }
+    console.log(
+      `\nThe skeptic doubts ${tally.fail} of ${picks.length} judge passes, about $${spent.toFixed(2)} asked; ${written} new spot labels in ${relative(HERE, SPOTS)}/ (label them with \`serve --spot\`). A doubt is no wrong pass until a spot label says so`,
+    );
+    if (tally.error || tally.skipped)
+      console.log(
+        `${tally.error} not answered (an error is not cached: run again to ask them), ${tally.skipped} skipped (no screenshot)`,
+      );
+    return;
+  }
+
+  if (command === 'spot') {
+    const count = Number(values.count);
+    if (!Number.isInteger(count) || count < 1)
+      throw new Error(`--count must be a whole number, not ${values.count}`);
+    const { latest, runs, fails, labelled, onDisk } = highPassInput();
+    const picks = pickRandomSpots(runs, fails, {
+      labelled,
+      spots: readJsonFiles(SPOTS),
+      count,
+    });
+    const written = picks.filter(pick =>
+      writeSpot({
+        run: runOnDisk(onDisk, pick.run),
+        key: pick.key,
+        id: pick.id,
+      }),
+    ).length;
+    console.log(
+      `${written} new random spot labels in ${relative(HERE, SPOTS)}/` +
+        `, of the passes of statements the judge passes in at least 90% of the runs of ${relative(HERE, latest)} (label them with \`serve --spot\`)` +
+        (picks.length < count
+          ? `. Only ${picks.length} of --count ${count} left to pick`
+          : ''),
+    );
+    return;
+  }
+
   if (command === 'compare') {
     const result = readAgreement(LABELS, stampOf);
     console.log(
@@ -183,16 +375,15 @@ const main = async () => {
           : ` (${Math.round(100 * result.share)}%, the criterion is 90% of all statements, all labelled and judged): ${result.meetsCriterion ? 'met' : 'NOT met'}`),
     );
     // The label's latest results: how many runs the judge fails each
-    // disagreement's statement in, since a blind spot repeats there
-    const latest = result.disagreements.length
-      ? latestResults(values.label)
-      : undefined;
-    const fails = latest
-      ? failsByStatement(readJson(join(latest, 'results.json')).runs)
-      : [];
-    if (result.disagreements.length && !latest)
+    // disagreement's statement in, since a blind spot repeats there, and
+    // what it says on the spots
+    const spots = readJsonFiles(SPOTS);
+    const { latest, runs } =
+      result.disagreements.length || spots.length ? latestRuns() : {};
+    const fails = latest ? failsByStatement(runs) : [];
+    if ((result.disagreements.length || spots.length) && !latest)
       console.log(
-        `\nNo results/<date>-${values.label}/ to count each disagreement's failed runs in: collect first`,
+        `\nNo results/<date>-${values.label}/ to count each disagreement's failed runs in, or to compare the spot labels with: collect first`,
       );
     for (const d of result.disagreements) {
       const reach = fails.find(f => f.key === d.key);
@@ -207,11 +398,46 @@ const main = async () => {
       console.log(`\nNot labelled yet: ${result.unlabelled.join(', ')}`);
     if (result.unjudged.length)
       console.log(`\nLabelled but not judged: ${result.unjudged.join(', ')}`);
+    if (spots.length && latest) {
+      // Apart from the agreement, and from each other: the doubts are
+      // picked where the judge may be wrong, only the random spots are a
+      // sample of its passes
+      const spot = compareSpots(spots, runs);
+      const kinds = [
+        [
+          spot.doubted,
+          'Spots the skeptic doubted (not in the agreement, no sample): you agree with the judge on',
+        ],
+        [
+          spot.random,
+          'Random spots (a sample of what the judge passes almost always; a quiet skeptic is no proof): you agree with the judge on',
+        ],
+      ];
+      for (const [kind, title] of kinds) {
+        if (!kind.compared) continue;
+        console.log(`\n${title} ${kind.agreed} of ${kind.compared}`);
+        if (kind === spot.random)
+          console.log(
+            `${kind.wrong.length} wrong of ${kind.compared}: at 95% confidence (one-sided), the judge's passes of these statements are wrong at most ${wrongRatePercent(kind.wrong.length, kind.compared)}% of the time. One clean round proves little: keep labelling, compare counts every round`,
+          );
+        for (const w of kind.wrong)
+          console.log(
+            `\n${w.key} (spot ${w.name}): you ${w.mine ? 'pass' : 'fail'}, judge ${w.judge ? 'pass' : 'fail'}\n  judge: ${w.evidence}` +
+              (w.doubt ? `\n  doubt: ${w.doubt}` : ''),
+          );
+      }
+      if (spot.unlabelled.length)
+        console.log(`\nSpots not labelled yet: ${spot.unlabelled.join(', ')}`);
+      if (spot.unjudged.length)
+        console.log(
+          `\nSpots the judge has no answer for in ${relative(HERE, latest)}: ${spot.unjudged.join(', ')}`,
+        );
+    }
     return;
   }
 
   console.error(
-    'Usage: node evals/blip/labels.mjs init|show <task>|serve|judge|compare [--label day-zero] [--cache <dir>] [--model <m>] [--force]',
+    'Usage: node evals/blip/labels.mjs init|show <task>|serve [--spot]|judge|skeptic [--dry] [--max-usd 4]|spot [--count 6]|compare [--label day-zero] [--cache <dir>] [--model <m>] [--force]',
   );
   process.exit(2);
 };

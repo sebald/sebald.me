@@ -93,7 +93,8 @@ export const serveLabels = ({
           res,
           200,
           readJsonFiles(dir).map(file => ({
-            task: file.task,
+            // A spot label goes by its own name (`labels.mjs serve --spot`)
+            task: file.name ?? file.task,
             total: file.statements.length,
             done: file.statements.filter(s => typeof s.pass === 'boolean')
               .length,
@@ -122,7 +123,7 @@ export const serveLabels = ({
         const file = readTask(task);
         if (!diffs.has(file.run))
           diffs.set(file.run, diffOf(runDirOf(file.run)));
-        const ticket = join(tasksDir, task, 'task.md');
+        const ticket = join(tasksDir, file.task, 'task.md');
         // Blind: no run name, so the labeller can't tell which configuration
         // made it (`cli/…` or `no-cli/…`); screenshots go by task too
         return send(res, 200, {
