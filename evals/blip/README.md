@@ -677,6 +677,12 @@ evidence (and the doubt). A wrong pass is fixed like a wrong fail: a `note`, or 
 **A clean round proves little.** Next to the random spots `compare` prints how often the judge's
 passes of the statements it passes almost always could still be wrong (the one-sided 95% upper
 bound, exact, rounded up, `wrongRatePercent`): 0 wrong of 6 is still up to 40%, and it takes about
-60 clean spots to get below 5%. The spot files stay and no round picks a pass again, so `compare`
-counts every round so far: keep adding rounds, and trust the passes only once that bound is low
-enough.
+60 clean spots to get below 5%. The spot files are committed and no round picks a pass again, so
+`compare` counts every round so far, across sessions: keep adding rounds, and trust the passes only
+once that bound is low enough.
+
+**Play only to break a tie.** The one exception to the file's "nothing else": where the code can't
+settle a spot, play the claim in the run's built app; the label says what the game did, and you add
+`"played": true` by hand (`compare` ignores it). A disagreement there may be what the diff couldn't
+show, not the judge's error. A run that can't be played on a claim (a skip, when the run types
+faster than anyone can press) stays with the code.

@@ -1,0 +1,22 @@
+{
+  "name": "quest-notice.read-once.4ae03d",
+  "random": true,
+  "task": "quest-notice",
+  "label": "eval-power",
+  "run": "no-cli/quest-notice-2",
+  "runFolder": "~/.cache/blip-eval/eval-power/no-cli/quest-notice-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "read-once",
+      "text": "The screen calls `readNews` once the news is told, so it isn't told again, and changes `news` no other way.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show quest-notice",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true,
+      "played": true
+    }
+  ]
+}
