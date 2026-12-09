@@ -1,13 +1,13 @@
 page: typewriter
 rules:
   - id: C-TYPEWRITER-1
-    text: Count typed from the same clock that decides when the line is done.
+    text: Let the Typewriter keep its own time at `rate`; pass `typed` only when a clock of yours also decides when the line is over.
     markers: [review]
   - id: C-TYPEWRITER-2
-    text: Let a press or a tap skip the typing by passing the whole line.
+    text: Let a press or a tap skip the typing by setting `skipped`, and move on only after `onDone`.
     markers: [review]
   - id: C-TYPEWRITER-3
-    text: Pass the whole line under reduced motion.
+    text: With `typed`, pass the whole line under reduced motion; on its own clock the Typewriter does.
     markers: [review]
   - id: C-TYPEWRITER-4
     text: Use no Typewriter for menus or for text the player has to act on; show them at once.

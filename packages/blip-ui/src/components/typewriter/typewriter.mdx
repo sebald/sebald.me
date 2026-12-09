@@ -9,16 +9,21 @@ import * as TypewriterStories from './typewriter.stories';
 
 A line typing itself out, a few characters at a time, the way a game's
 dialogue does. Use it for a line someone says: the opponent's phrase, the
-player's reply. It is controlled: you own the clock and pass how many
-characters are `typed`. Its `children` are the whole line, a string, and
-`typed` the characters shown, counted from a clock of yours. The kit's
-`useClock` gives milliseconds, not a count (Hooks), so make its tick the time
-per character and count the steps: for 30 characters a second,
-`useClock(typing, 1000 / 30)` and `typed = Math.round(clock / (1000 / 30))`.
-Stopped, the clock rests at zero, so once the line is out or skipped, stop it
-and pass the whole length. Passing the clock itself would type a character
-every millisecond. The line goes in a `Window`'s
-`Content` as a `Line`'s words do, or in a `SpeechBubble` over a scene.
+player's reply. Its `children` are the whole line, a string. It keeps its
+own time, `rate` characters a second (30), and starts again from nothing
+for each new line; give it a `key` to type the same line again. Set
+`skipped` when a press or a tap skips the typing, and it shows the whole
+line; `onDone` says once when the line is out, typed or skipped, which is
+when a press should move on. Under reduced motion the whole line shows at
+once. The line goes in a `Window`'s `Content` as a `Line`'s words do, or in
+a `SpeechBubble` over a scene.
+
+Pass `typed`, how many characters are shown, only when a clock of yours
+also decides when the line is over (a duel whose moves wait for the line).
+Then the clock, skipping and reduced motion are all yours. The kit's
+`useClock` gives milliseconds, not a count (Hooks): for 30 characters a
+second, `useClock(typing, 1000 / 30)` and
+`typed = Math.round(clock / (1000 / 30))`.
 
 <Canvas of={TypewriterStories.Default} />
 <Controls of={TypewriterStories.Default} />
@@ -33,10 +38,11 @@ every millisecond. The line goes in a `Window`'s
 
 ## Usage
 
-A second clock drifts from the first, and the kit cannot know yours: only
-your clock knows when a line is over, which is why skipping and reduced
-motion are yours to pass in. Text the player has to act on is not
-dialogue, so it has no use for typing.
+The skip key is the game's, so the Typewriter listens for none: the
+screen sets `skipped` from its own press (`useAnyKey`, `useKeys`). A
+second clock drifts from the first, so where your clock already times the
+scene, pass `typed` from it rather than run two. Text the player has to act
+on is not dialogue, so it has no use for typing.
 
 <Rules for="typewriter" />
 
@@ -45,9 +51,10 @@ dialogue, so it has no use for typing.
 ## Sound
 
 With `sound`, the typewriter plays `type` through `useFeedback()` each
-time `typed` grows, with the text that step added, so the game can pitch
-a voice by the letter. One sound a step, not a character: the clock's
-step sets the rate. A line rendered a second time unseen to measure it
+time the line grows, with the text that step added, so the game can pitch
+a voice by the letter. On its own clock that is one character a step;
+with `typed`, one sound a step of yours, not a character. A skip plays the
+rest as one step. A line rendered a second time unseen to measure it
 would play every sound twice.
 
 ## Accessibility

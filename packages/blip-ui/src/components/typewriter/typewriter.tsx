@@ -1,7 +1,14 @@
 'use client';
 
-import { type HTMLAttributes, useEffect, useRef } from 'react';
+import {
+  type HTMLAttributes,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from 'react';
 
+import { prefersReducedMotion } from '../../hooks/use-clock';
 import { useFeedback } from '../../providers/feedback';
 import { typewriter } from './typewriter.styles';
 
@@ -11,8 +18,24 @@ export interface TypewriterProps extends Omit<
 > {
   /** The whole line */
   children: string;
-  /** How many of its characters are typed so far, clamped to the line */
-  typed: number;
+  /**
+   * Characters a second, on its own clock
+   * @default 30
+   */
+  rate?: number;
+  /**
+   * Show the whole line now: set it when a press or a tap skips the typing
+   * @default false
+   */
+  skipped?: boolean;
+  /** Called once when the whole line is out: typed, skipped or at once */
+  onDone?: () => void;
+  /**
+   * How many of its characters are typed so far, clamped to the line, only
+   * when a clock of yours also decides when the line is over: `rate`,
+   * `skipped` and `onDone` are then unused, and reduced motion is yours too
+   */
+  typed?: number;
   /**
    * Play `type` through `useFeedback()` with the text each step adds
    * @default false
@@ -20,19 +43,18 @@ export interface TypewriterProps extends Omit<
   sound?: boolean;
 }
 
-/**
- * A line typing itself out, the way a game's dialogue does. The rest of
- * the line holds its room, unseen, so the text never rewraps or grows its
- * box as it types. It is controlled: you own the clock, pass how much is
- * `typed`, and pass the whole line under reduced motion.
- */
-export const Typewriter = ({
+type ShownProps = Omit<TypewriterProps, 'rate' | 'skipped' | 'onDone'> & {
+  typed: number;
+};
+
+/** The line so far, the rest holding its room unseen */
+const Shown = ({
   children,
   typed,
   sound = false,
   className,
   ...props
-}: TypewriterProps) => {
+}: ShownProps) => {
   const play = useFeedback();
   const shown = Math.max(0, Math.min(children.length, Math.floor(typed)));
   // What was typed before this render: a new line starts from nothing,
@@ -56,4 +78,53 @@ export const Typewriter = ({
       )}
     </span>
   );
+};
+
+/** Types its line on its own clock, one character a step, and stops */
+const Typing = ({
+  rate = 30,
+  skipped = false,
+  onDone,
+  ...props
+}: Omit<TypewriterProps, 'typed'>) => {
+  const length = props.children.length;
+  const instant = skipped || prefersReducedMotion();
+  const [count, setCount] = useState(0);
+  const said = useRef(false);
+  const done = useEffectEvent(() => {
+    if (said.current) return;
+    said.current = true;
+    onDone?.();
+  });
+  useEffect(() => {
+    if (instant) return done();
+    const tick = 1000 / rate;
+    const start = performance.now();
+    let frame = 0;
+    const loop = (now: number) => {
+      const typed = Math.min(length, Math.floor((now - start) / tick));
+      setCount(typed);
+      if (typed === length) return done();
+      frame = requestAnimationFrame(loop);
+    };
+    frame = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(frame);
+  }, [instant, rate, length]);
+  return <Shown {...props} typed={instant ? length : count} />;
+};
+
+/**
+ * A line typing itself out, the way a game's dialogue does. The rest of
+ * the line holds its room, unseen, so the text never rewraps or grows its
+ * box as it types. It keeps its own time at `rate`, starts again from
+ * nothing for each new line, and shows the whole line when `skipped` or
+ * under reduced motion. Pass `typed` instead only when a clock of yours
+ * also decides when the line is over.
+ */
+export const Typewriter = ({ typed, ...props }: TypewriterProps) => {
+  if (typed !== undefined) {
+    const { rate: _rate, skipped: _skipped, onDone: _onDone, ...shown } = props;
+    return <Shown typed={typed} {...shown} />;
+  }
+  return <Typing key={props.children} {...props} />;
 };
