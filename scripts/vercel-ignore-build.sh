@@ -4,7 +4,9 @@
 # site renders: Blip UI's stories, docs, tests and baselines, the harness's
 # docs, the evals, CI and scripts never reach a page. `main` always builds,
 # and so does a push whose base can't be found (better a build too many).
-# A branch's first push is compared with where it split off.
+# A branch's first push is compared with where it split off. Only `main`
+# deploys for now (vercel.json `git.deploymentEnabled`), so this decides
+# only for a branch turned back on there.
 set -u
 
 [ "${VERCEL_GIT_COMMIT_REF:-}" = main ] && exit 1

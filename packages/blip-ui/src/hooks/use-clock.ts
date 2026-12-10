@@ -5,11 +5,6 @@ import { useEffect, useState } from 'react';
 /** One step of the clock, 8 frames a second (`--bui-tick`) */
 export const TICK_MS = 125;
 
-/** The visitor asked the OS for less motion: nothing blinks or slides */
-export const prefersReducedMotion = () =>
-  typeof matchMedia !== 'undefined' &&
-  matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 /**
  * Milliseconds since mount, moving in whole `tick` steps (0, 125, 250, … by
  * default), for a piece that animates on its own (a character breathing, the

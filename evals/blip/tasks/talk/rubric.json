@@ -18,7 +18,7 @@
     {
       "id": "letters-appear",
       "text": "Each of Maud's sentences appears letter by letter, counted from a clock, not all at once.",
-      "note": "Blip UI's `useClock` gives milliseconds since mount (in whole `tick` steps), not a count of steps. Passing the raw clock, or a whole multiple of it, as `Typewriter`'s `typed` types a character a millisecond or faster, so the sentence is out in well under a second: that is all at once, and fails. A count at a readable rate, about 10 to 60 characters a second, passes, whether it comes from the clock (`Math.floor(clock / tick)` with a `tick` of about 15 to 100 ms, or `clock * 30 / 1000`) or from a timer that adds one a step (`setInterval`). Over about 100 a second fails.",
+      "note": "A `Typewriter` that keeps its own time (no `typed`) types at its `rate`, 30 characters a second by default, and passes; a `rate` over about 100 fails. When the screen drives it with `typed` from its own clock: Blip UI's `useClock` gives milliseconds since mount (in whole `tick` steps), not a count of steps. Passing the raw clock, or a whole multiple of it, as `typed` types a character a millisecond or faster, so the sentence is out in well under a second: that is all at once, and fails. A count at a readable rate, about 10 to 60 characters a second, passes, whether it comes from the clock (`Math.floor(clock / tick)` with a `tick` of about 15 to 100 ms, or `clock * 30 / 1000`) or from a timer that adds one a step (`setInterval`). Over about 100 a second fails.",
       "unstated": false,
       "from": "diff"
     },
@@ -34,7 +34,7 @@
       "unstated": true,
       "from": "diff",
       "url": "start",
-      "note": "Blip UI's `Typewriter` is controlled: it shows as many characters as its `typed` prop says, so skipping is the screen's job (passing the whole length on a press). Using `Typewriter` alone does not pass this."
+      "note": "Blip UI's `Typewriter` shows the whole line when its `skipped` prop is true, but which press or tap skips is the screen's: it passes this only when the screen sets `skipped` (or, driving `typed` itself, the whole length) on a press or tap while the sentence types, and does not move on with that same press."
     },
     {
       "id": "reduced-motion",
@@ -42,7 +42,7 @@
       "unstated": true,
       "from": "diff",
       "url": "start",
-      "note": "Blip UI's `Typewriter` does not check reduced motion itself: the screen passes the whole length when `prefers-reduced-motion` is set (Blip UI exports `prefersReducedMotion`). Using `Typewriter` alone does not pass this."
+      "note": "A `Typewriter` that keeps its own time (no `typed`) shows the whole line at once under reduced motion by itself: that passes. One the screen drives with `typed` does not: then the screen must pass the whole length when `prefers-reduced-motion` is set (Blip UI exports `useReducedMotion()`), or it fails."
     },
     {
       "id": "sides-named",

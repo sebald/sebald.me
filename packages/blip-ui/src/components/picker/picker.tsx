@@ -246,7 +246,7 @@ const Position = ({
 export interface PickerProps {
   /** Its items: `PickerItem`s and `PickerSetting`s, in `PickerGroup`s where they belong together */
   children: ReactNode;
-  /** The item the cursor is on at first, by id; by default the first enabled entry (in `columns`, the first enabled row with values) */
+  /** The item the cursor is on at first, by id; by default the first enabled entry, never a row in a pinned group (in `columns`, the first enabled row with values) */
   initial?: string;
   /**
    * Keyboard handling on. With several on one layer the keys go to the
@@ -359,16 +359,14 @@ export const Picker = ({
     ) ?? []),
   ];
   const order = () => rows().map(row => row.dataset.id!);
-  // What the position counts: in columns the entries, the rows with a
-  // value under them, not the rows that act on the list (a filter, a
-  // Search, Back); without columns every row
+  // In columns an entry is a row with a value under it, not a row that acts
+  // on the list (a filter, a Search, Back); without columns every row is
+  const hasValues = (row: HTMLElement) =>
+    !hasColumns || row.querySelector('[data-slot=picker-item-value]') !== null;
+  // What the position counts
   const counted = () =>
     rows()
-      .filter(
-        row =>
-          !hasColumns ||
-          row.querySelector('[data-slot=picker-item-value]') !== null,
-      )
+      .filter(hasValues)
       .map(row => row.dataset.id!);
 
   // A menu has a name: its window's title, or its label where nothing
@@ -473,14 +471,12 @@ export const Picker = ({
   useLayoutEffect(() => {
     const ids = order();
     if (current !== undefined && ids.includes(current)) return;
-    // An entry before a row that acts on the list (a Search over them),
-    // as the position counts them
+    // The first entry, never a row in a pinned group (a Search, Back)
     const enabled = (id: string) => !entries.get(id)?.disabled;
     const entryIds = rows()
       .filter(
         row =>
-          !hasColumns ||
-          row.querySelector('[data-slot=picker-item-value]') !== null,
+          hasValues(row) && !row.closest('[data-slot=picker-group][data-pin]'),
       )
       .map(row => row.dataset.id!);
     const first = entryIds.find(enabled) ?? ids.find(enabled) ?? ids[0];

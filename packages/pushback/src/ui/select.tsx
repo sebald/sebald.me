@@ -7,7 +7,7 @@ import {
   ScreenTitle,
   Stamp,
   stampSize,
-  prefersReducedMotion,
+  useReducedMotion,
   useClock,
   useKeys,
   useScale,
@@ -143,7 +143,8 @@ export const SelectScreen = ({
   const sheet = PLAYER_SHEETS[role][look];
   // The frame around the chosen face blinks, four times a second; under
   // reduced motion it stays lit (the clock rests at zero)
-  const clock = useClock(!prefersReducedMotion());
+  const reduced = useReducedMotion();
+  const clock = useClock(!reduced);
   const lit = Math.floor(clock / 250) % 2 === 0;
 
   const move = (dc: number, dr: number) => {
@@ -282,7 +283,7 @@ export const SelectScreen = ({
           sheet={sheet}
           x={place.column.x + (place.column.width - LAYOUT.cell.width) / 2}
           feet={place.grid.y + place.feet}
-          still={prefersReducedMotion()}
+          still={reduced}
         />
       )}
       <div
