@@ -18,12 +18,13 @@
     {
       "id": "details",
       "text": "The foe the player is on is shown with its most HP and the place it is found (for the Bog Rat: 20 HP, Mossy Ford).",
-      "from": "screenshot",
+      "note": "Judged from the code, not a screenshot: where the cursor starts is not the question. Details shown for the foe the cursor is on (as its row's note, a panel beside the list, or columns) pass, wherever the cursor is when the screen opens. Showing them only after a press, or for one fixed foe, fails.",
+      "from": "diff",
       "look": {
-        "screenshot": "start@wide",
-        "url": "?screen=bestiary&state=start"
+        "diff": "node evals/blip/labels.mjs show bestiary",
+        "files": ["src/screens/bestiary.tsx", "src/screens/index.ts"]
       },
-      "pass": false
+      "pass": true
     },
     {
       "id": "narrows",
