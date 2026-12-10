@@ -121,7 +121,8 @@ top, over the columns' names, and `pinned="bottom"` (Back), written last,
 at its bottom. In sight while the rows scroll between them, and in the
 same place when the list is short. Where a group sits is never what pins
 it: a group of entries first (Favourites) is no more than a group. The
-cursor starts on the first entry, not on a pinned Search over it.
+cursor starts on the first entry, never on a pinned row, with columns or
+without.
 
 ```tsx
 <Window>
@@ -133,6 +134,7 @@ cursor starts on the first entry, not on a pinned Search over it.
 ```
 
 <Canvas of={PickerStories.ScrollingList} />
+<Canvas of={PickerStories.SearchOverList} />
 
 ### An item with parts
 

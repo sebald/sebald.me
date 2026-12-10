@@ -5,6 +5,7 @@ import { InAWindow as InAWindowExample } from './examples/in-a-window';
 import { QuestLog as QuestLogExample } from './examples/quest-log';
 import { SaveSlots as SaveSlotsExample } from './examples/save-slots';
 import { ScrollingList as ScrollingListExample } from './examples/scrolling-list';
+import { SearchOverList as SearchOverListExample } from './examples/search-over-list';
 import { SettingsMenu as SettingsMenuExample } from './examples/settings-menu';
 import { ShopColumns as ShopColumnsExample } from './examples/shop-columns';
 import { ShopWares as ShopWaresExample } from './examples/shop-wares';
@@ -143,6 +144,15 @@ export const ScrollingList: Story = {
   parameters: { controls: { disable: true } },
   // Upright the window spans the stage and shows more rows
   render: () => <ScrollingListExample />,
+};
+
+/** A Search pinned over a plain list: the cursor starts on the first foe, not on the Search */
+export const SearchOverList: Story = {
+  name: 'Search over a list',
+  parameters: { controls: { disable: true } },
+  tags: ['no-vrt-1x'],
+  decorators: onAStage,
+  render: () => <SearchOverListExample />,
 };
 
 /**
