@@ -1,6 +1,6 @@
 'use client';
 
-import { usePixels } from '@sebald/blip-ui';
+import { prefersReducedMotion, usePixels } from '@sebald/blip-ui';
 import NextImage from 'next/image';
 import type { CSSProperties, PropsWithChildren, ReactNode } from 'react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -27,7 +27,7 @@ const sceneLoop = (scene: SceneId, crisp: boolean) => {
  * `Room` will show at these pixels, or its poster under reduced motion
  */
 export const preloadRoom = (scene: SceneId, crisp: boolean) => {
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = prefersReducedMotion();
   const { assets, loop } = sceneLoop(scene, crisp);
   loadImage((still ? assets.poster : loop).src).catch(() => {});
 };

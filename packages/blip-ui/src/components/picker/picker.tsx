@@ -359,16 +359,14 @@ export const Picker = ({
     ) ?? []),
   ];
   const order = () => rows().map(row => row.dataset.id!);
-  // What the position counts: in columns the entries, the rows with a
-  // value under them, not the rows that act on the list (a filter, a
-  // Search, Back); without columns every row
+  // In columns an entry is a row with a value under it, not a row that acts
+  // on the list (a filter, a Search, Back); without columns every row is
+  const hasValues = (row: HTMLElement) =>
+    !hasColumns || row.querySelector('[data-slot=picker-item-value]') !== null;
+  // What the position counts
   const counted = () =>
     rows()
-      .filter(
-        row =>
-          !hasColumns ||
-          row.querySelector('[data-slot=picker-item-value]') !== null,
-      )
+      .filter(hasValues)
       .map(row => row.dataset.id!);
 
   // A menu has a name: its window's title, or its label where nothing
@@ -473,16 +471,12 @@ export const Picker = ({
   useLayoutEffect(() => {
     const ids = order();
     if (current !== undefined && ids.includes(current)) return;
-    // An entry before a row that acts on the list: never one in a pinned
-    // group (a Search over them, Back), and in columns only a row that
-    // writes its values, as the position counts them
+    // The first entry, never a row in a pinned group (a Search, Back)
     const enabled = (id: string) => !entries.get(id)?.disabled;
     const entryIds = rows()
       .filter(
         row =>
-          !row.closest('[data-slot=picker-group][data-pin]') &&
-          (!hasColumns ||
-            row.querySelector('[data-slot=picker-item-value]') !== null),
+          hasValues(row) && !row.closest('[data-slot=picker-group][data-pin]'),
       )
       .map(row => row.dataset.id!);
     const first = entryIds.find(enabled) ?? ids.find(enabled) ?? ids[0];

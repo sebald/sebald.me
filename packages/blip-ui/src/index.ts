@@ -70,12 +70,11 @@ export {
   toggleFullscreen,
   useFullscreen,
 } from './hooks/fullscreen';
+export { TICK_MS, useClock } from './hooks/use-clock';
 export {
-  TICK_MS,
   prefersReducedMotion,
-  useClock,
   useReducedMotion,
-} from './hooks/use-clock';
+} from './hooks/use-reduced-motion';
 export { type InputKind, useInputKind } from './hooks/use-input-kind';
 export {
   KeyLayerContext,

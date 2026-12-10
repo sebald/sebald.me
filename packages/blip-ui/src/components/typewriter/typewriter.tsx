@@ -8,7 +8,7 @@ import {
   useState,
 } from 'react';
 
-import { useReducedMotion } from '../../hooks/use-clock';
+import { useReducedMotion } from '../../hooks/use-reduced-motion';
 import { useFeedback } from '../../providers/feedback';
 import { typewriter } from './typewriter.styles';
 
