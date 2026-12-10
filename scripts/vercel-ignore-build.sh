@@ -4,20 +4,33 @@
 # site renders: Blip UI's stories, docs, tests and baselines, the harness's
 # docs, the evals, CI and scripts never reach a page. `main` always builds,
 # and so does a push whose base can't be found (better a build too many).
+# A branch's first push is compared with where it split off.
 set -u
 
 [ "${VERCEL_GIT_COMMIT_REF:-}" = main ] && exit 1
 
-# The last commit Vercel deployed on this branch. None (a branch's first
-# push, a force push) or one the clone can't reach: build, since the tip's
-# own diff says nothing about the commits pushed with it
+head="${VERCEL_GIT_COMMIT_SHA:-HEAD}"
+
+# The last commit Vercel deployed on this branch. One the clone can't reach:
+# fetch more of the branch, and build if it's still missing
 base="${VERCEL_GIT_PREVIOUS_SHA:-}"
-[ -z "$base" ] && exit 1
-if ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+if [ -n "$base" ] && ! git cat-file -e "$base^{commit}" 2>/dev/null; then
   git fetch -q --depth=100 origin "${VERCEL_GIT_COMMIT_REF:-HEAD}" 2>/dev/null
   git cat-file -e "$base^{commit}" 2>/dev/null || exit 1
 fi
-head="${VERCEL_GIT_COMMIT_SHA:-HEAD}"
+
+# None (a branch's first push, or after a force push): compare with where
+# it split off `blip-harness` or `main`, whichever is later; neither: build
+if [ -z "$base" ]; then
+  git fetch -q --filter=blob:none --depth=100 origin "${VERCEL_GIT_COMMIT_REF:-HEAD}" 2>/dev/null
+  for parent in main blip-harness; do
+    # One fetch each, so a parent that is gone doesn't fail the other
+    git fetch -q --filter=blob:none --depth=100 origin "+refs/heads/$parent:refs/ignore-build/$parent" 2>/dev/null
+    fork=$(git merge-base "$head" "refs/ignore-build/$parent" 2>/dev/null) || continue
+    if [ -z "$base" ] || git merge-base --is-ancestor "$base" "$fork"; then base=$fork; fi
+  done
+  [ -z "$base" ] && exit 1
+fi
 
 # This script decides for its own change too
 git diff --quiet "$base" "$head" -- scripts/vercel-ignore-build.sh || exit 1
