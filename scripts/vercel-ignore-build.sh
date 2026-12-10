@@ -4,20 +4,38 @@
 # site renders: Blip UI's stories, docs, tests and baselines, the harness's
 # docs, the evals, CI and scripts never reach a page. `main` always builds,
 # and so does a push whose base can't be found (better a build too many).
+# A branch's first push is compared with where it split off.
 set -u
 
 [ "${VERCEL_GIT_COMMIT_REF:-}" = main ] && exit 1
 
-# The last commit Vercel deployed on this branch. None (a branch's first
-# push, a force push) or one the clone can't reach: build, since the tip's
-# own diff says nothing about the commits pushed with it
+head="${VERCEL_GIT_COMMIT_SHA:-HEAD}"
+
+# The last commit Vercel deployed on this branch. One the clone can't reach:
+# fetch more of the branch, and build if it's still missing
 base="${VERCEL_GIT_PREVIOUS_SHA:-}"
-[ -z "$base" ] && exit 1
-if ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+if [ -n "$base" ] && ! git cat-file -e "$base^{commit}" 2>/dev/null; then
   git fetch -q --depth=100 origin "${VERCEL_GIT_COMMIT_REF:-HEAD}" 2>/dev/null
   git cat-file -e "$base^{commit}" 2>/dev/null || exit 1
 fi
-head="${VERCEL_GIT_COMMIT_SHA:-HEAD}"
+
+# None (a branch's first push, or after a force push): the branch's commits
+# are what it adds to the branch it came from, `blip-harness` or `main`,
+# whichever it split from last. Neither found in the clone's history: build
+if [ -z "$base" ]; then
+  # The clone is shallow and may hold only this branch: deepen it, and fetch
+  # the two parents under refs of our own
+  git fetch -q --depth=100 origin "${VERCEL_GIT_COMMIT_REF:-HEAD}" \
+    "+refs/heads/main:refs/ignore-build/main" \
+    "+refs/heads/blip-harness:refs/ignore-build/blip-harness" 2>/dev/null
+  best=""
+  for parent in main blip-harness; do
+    fork=$(git merge-base "$head" "refs/ignore-build/$parent" 2>/dev/null) || continue
+    ahead=$(git rev-list --count "$fork..$head")
+    if [ -z "$best" ] || [ "$ahead" -lt "$best" ]; then best=$ahead; base=$fork; fi
+  done
+  [ -z "$base" ] && exit 1
+fi
 
 # This script decides for its own change too
 git diff --quiet "$base" "$head" -- scripts/vercel-ignore-build.sh || exit 1
