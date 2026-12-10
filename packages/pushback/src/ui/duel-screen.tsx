@@ -19,7 +19,7 @@ import {
   Timer,
   Typewriter,
   Window,
-  prefersReducedMotion,
+  useReducedMotion,
   useAnnounce,
   useAnyKey,
   useKeys,
@@ -261,7 +261,7 @@ export const DuelScreen = ({
     since: number;
     leaving: boolean;
   } | null>(null);
-  const reduced = prefersReducedMotion();
+  const reduced = useReducedMotion();
   // The ceiling rows a short window crops: the HUD and the names move down.
   // Held upright the room and the window sit centred instead (`tallLift`).
   const { crop, tall, rows, scale: shownScale } = useScale();

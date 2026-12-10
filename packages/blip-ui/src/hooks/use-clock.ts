@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
 /** One step of the clock, 8 frames a second (`--bui-tick`) */
 export const TICK_MS = 125;
@@ -9,6 +9,22 @@ export const TICK_MS = 125;
 export const prefersReducedMotion = () =>
   typeof matchMedia !== 'undefined' &&
   matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const onMotionChange = (change: () => void) => {
+  if (typeof matchMedia === 'undefined') return () => {};
+  const query = matchMedia('(prefers-reduced-motion: reduce)');
+  query.addEventListener('change', change);
+  return () => query.removeEventListener('change', change);
+};
+
+/**
+ * `prefersReducedMotion()` for a render: false on the server, so a page
+ * rendered there hydrates without a mismatch, and it follows the setting
+ * when the player changes it. Call `prefersReducedMotion()` only outside
+ * a render (in a handler or an effect)
+ */
+export const useReducedMotion = (): boolean =>
+  useSyncExternalStore(onMotionChange, prefersReducedMotion, () => false);
 
 /**
  * Milliseconds since mount, moving in whole `tick` steps (0, 125, 250, … by

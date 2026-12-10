@@ -6,10 +6,9 @@ import {
   useEffectEvent,
   useRef,
   useState,
-  useSyncExternalStore,
 } from 'react';
 
-import { prefersReducedMotion } from '../../hooks/use-clock';
+import { useReducedMotion } from '../../hooks/use-clock';
 import { useFeedback } from '../../providers/feedback';
 import { typewriter } from './typewriter.styles';
 
@@ -79,13 +78,6 @@ const Shown = ({
   );
 };
 
-const onMotionChange = (change: () => void) => {
-  if (typeof matchMedia === 'undefined') return () => {};
-  const query = matchMedia('(prefers-reduced-motion: reduce)');
-  query.addEventListener('change', change);
-  return () => query.removeEventListener('change', change);
-};
-
 /** Types its line on its own clock, one character a step, and stops */
 const Typing = ({
   rate = 30,
@@ -94,12 +86,7 @@ const Typing = ({
   ...props
 }: LineProps & Pick<TypewriterProps, 'rate' | 'skipped' | 'onDone'>) => {
   const length = props.children.length;
-  // False on the server, so a page rendered there hydrates without a mismatch
-  const reduced = useSyncExternalStore(
-    onMotionChange,
-    prefersReducedMotion,
-    () => false,
-  );
+  const reduced = useReducedMotion();
   const instant = skipped || reduced;
   const [count, setCount] = useState(0);
   const said = useRef(false);
