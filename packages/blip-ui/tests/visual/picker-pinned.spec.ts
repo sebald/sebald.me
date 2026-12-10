@@ -27,5 +27,6 @@ test('with columns it still starts on the first entry', async ({ page }) => {
   await page.goto(
     '/iframe.html?id=patterns-filtered-list--browse-wares&viewMode=story&globals=scale:3;layout:wide',
   );
-  await expect(page.locator(cursor)).not.toHaveAttribute('data-id', 'search');
+  // The first ware, past the Search over the columns' names
+  await expect(page.locator(cursor)).toHaveAttribute('data-id', 'tonic');
 });
