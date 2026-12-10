@@ -6,7 +6,6 @@
 # and so does a push whose base can't be found (better a build too many).
 # A branch's first push is compared with where it split off.
 set -u
-since=""
 
 [ "${VERCEL_GIT_COMMIT_REF:-}" = main ] && exit 1
 
@@ -20,26 +19,17 @@ if [ -n "$base" ] && ! git cat-file -e "$base^{commit}" 2>/dev/null; then
   git cat-file -e "$base^{commit}" 2>/dev/null || exit 1
 fi
 
-# None (a branch's first push, or after a force push): the branch's commits
-# are what it adds to the branch it came from, `blip-harness` or `main`,
-# whichever it split from last. Neither found in the clone's history: build
+# None (a branch's first push, or after a force push): compare with where
+# it split off `blip-harness` or `main`, whichever is later; neither: build
 if [ -z "$base" ]; then
-  # The clone is shallow and may hold only this branch: deepen it, and fetch
-  # each parent under a ref of our own, one at a time, so a parent that is
-  # gone (`blip-harness`, once merged) doesn't take the other with it. Trees
-  # are enough for the diff, so no file contents
   git fetch -q --filter=blob:none --depth=100 origin "${VERCEL_GIT_COMMIT_REF:-HEAD}" 2>/dev/null
   for parent in main blip-harness; do
+    # One fetch each, so a parent that is gone doesn't fail the other
     git fetch -q --filter=blob:none --depth=100 origin "+refs/heads/$parent:refs/ignore-build/$parent" 2>/dev/null
-  done
-  best=""
-  for parent in main blip-harness; do
     fork=$(git merge-base "$head" "refs/ignore-build/$parent" 2>/dev/null) || continue
-    ahead=$(git rev-list --count "$fork..$head")
-    if [ -z "$best" ] || [ "$ahead" -lt "$best" ]; then best=$ahead; base=$fork; fi
+    if [ -z "$base" ] || git merge-base --is-ancestor "$base" "$fork"; then base=$fork; fi
   done
   [ -z "$base" ] && exit 1
-  since="where it split off, ${base:0:8}"
 fi
 
 # This script decides for its own change too
@@ -68,8 +58,8 @@ if git diff --quiet "$base" "$head" -- . \
   ':(exclude)packages/**/*.test.tsx' \
   ':(exclude)packages/**/*.blip-rules.yaml' \
   ':(exclude)packages/**/examples/**'; then
-  echo "Nothing the site renders changed since ${since:-${base:0:8}}: skipped"
+  echo "Nothing the site renders changed since ${base:0:8}: skipped"
   exit 0
 fi
-echo "The site changed since ${since:-${base:0:8}}: building"
+echo "The site changed since ${base:0:8}: building"
 exit 1
