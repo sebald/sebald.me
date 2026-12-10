@@ -4,27 +4,12 @@
 # site renders: Blip UI's stories, docs, tests and baselines, the harness's
 # docs, the evals, CI and scripts never reach a page. `main` always builds,
 # and so does a push whose base can't be found (better a build too many).
-# A branch's first push is compared with where it split off.
-# Other branches build only when a commit asks with `[preview]`, see below.
+# A branch's first push is compared with where it split off. Only `main`
+# deploys for now (vercel.json `git.deploymentEnabled`), so this decides
+# only for a branch turned back on there.
 set -u
 
 [ "${VERCEL_GIT_COMMIT_REF:-}" = main ] && exit 1
-
-# Previews only where they are looked at: `blip-harness` after a merge and
-# Renovate's bumps, whose build is the check that they still build. Any
-# other branch only when a commit asks for one with `[preview]`
-case "${VERCEL_GIT_COMMIT_REF:-}" in
-  blip-harness | renovate/*) ;;
-  *)
-    case "${VERCEL_GIT_COMMIT_MESSAGE:-}" in
-      *"[preview]"*) exit 1 ;;
-      *)
-        echo "A feature branch: skipped (put [preview] in a commit's message for one)"
-        exit 0
-        ;;
-    esac
-    ;;
-esac
 
 head="${VERCEL_GIT_COMMIT_SHA:-HEAD}"
 
