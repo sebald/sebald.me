@@ -18,6 +18,8 @@ import { fileURLToPath } from 'node:url';
 
 import { collect, write, writeupsIn } from './collect.mjs';
 const SKIPPED = ['cli/quests-4', 'cli/quests-5', 'cli/quests-6'];
+/** A summary with its tables' padding taken out, to match a row by its cells */
+const unpad = text => text.replace(/ {2,}/g, ' ');
 
 import { buildCache, fixtureRuns } from './fixtures/build-cache.mjs';
 import {
@@ -208,7 +210,9 @@ describe('the collector on the fixtures', () => {
     // A build that was not run is not a share of zero
     assert.equal(groups.cli.all.measures.builds, null);
 
-    const { summary } = first;
+    // Laid out as oxfmt writes it, so a collect needs no format pass
+    assert.match(first.summary, /\n\| cli {11}\| {2}10 \| {9}1 \|/);
+    const summary = unpad(first.summary);
     assert.match(
       summary,
       /## Runs\s+\| configuration \| all \| camp-rest \| fight-hud \| pause \| quests \| saves \| shop \|/,
@@ -281,7 +285,7 @@ describe('the collector on the fixtures', () => {
       aggregate: aggregate(runs),
       candidates: candidates(runs),
     };
-    const summary = writeSummary({ results, comparison: null });
+    const summary = unpad(writeSummary({ results, comparison: null }));
     const clean = MEASURES.find(m => m.id === 'clean');
     const counted = against(runs.filter(isResult), clean, { config: 'cli' });
     const all = against(runs, clean, { config: 'cli' });
@@ -451,7 +455,7 @@ describe('the collector on the fixtures', () => {
       1,
     );
     assert.match(
-      first.summary,
+      unpad(first.summary),
       /\| `div` \(raw tag\) \| style: `display:'flex'` `gap:\*` `inset:0` `position:'absolute'` \| 3 \| pause, shop \| 3 \|/,
     );
   });
@@ -461,7 +465,7 @@ describe('the collector on the fixtures', () => {
     const same = collect({ ...options(), against: base });
     assert.match(same.summary, /## Against fx\n/);
     assert.doesNotMatch(same.summary, /Not compared/);
-    assert.match(same.summary, /\| output tokens \| cli \|/);
+    assert.match(unpad(same.summary), /\| output tokens \| cli \|/);
 
     const other = collect({ ...options(), version: 'other', against: base });
     assert.match(
@@ -470,7 +474,7 @@ describe('the collector on the fixtures', () => {
     );
     assert.match(other.summary, /Collect `fx` again/);
     assert.doesNotMatch(
-      other.summary,
+      unpad(other.summary),
       /\| output tokens \| cli \|[^\n]*\| [^\n]*\| [^\n]*\|\n/,
     );
 

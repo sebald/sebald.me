@@ -43,12 +43,29 @@ const delta = (measure, now, before) => {
   return diff > 0 ? `+${num(diff)}` : num(diff);
 };
 
-const table = (header, rows) =>
-  [
-    `| ${header.join(' | ')} |`,
-    `| ${header.map((_, i) => (i === 0 ? '---' : '---:')).join(' | ')} |`,
-    ...rows.map(row => `| ${row.join(' | ')} |`),
+/**
+ * A Markdown table laid out as oxfmt writes it (columns padded, the first to
+ * the left, the rest to the right), so a collect needs no format pass after
+ */
+const table = (header, rows) => {
+  const lines = [header, ...rows].map(row => row.map(String));
+  const length = text => [...text].length;
+  const widths = header.map((_, i) =>
+    Math.max(3, ...lines.map(row => length(row[i] ?? ''))),
+  );
+  const pad = (text = '', i) => {
+    const space = ' '.repeat(widths[i] - length(text));
+    return i === 0 ? text + space : space + text;
+  };
+  const line = cells => `| ${cells.join(' | ')} |`;
+  return [
+    line(lines[0].map(pad)),
+    line(
+      widths.map((w, i) => (i === 0 ? '-'.repeat(w) : `${'-'.repeat(w - 1)}:`)),
+    ),
+    ...lines.slice(1).map(row => line(header.map((_, i) => pad(row[i], i)))),
   ].join('\n');
+};
 
 const list = items => items.map(item => `- ${item}`).join('\n');
 

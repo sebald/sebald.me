@@ -377,12 +377,18 @@ export const writeupsIn = (outRoot, date, label) => {
     .sort();
 };
 
+/** Costs to a hundredth of a cent, so a re-judge's diff shows its answers, not float noise */
+const roundCosts = (key, value) =>
+  key === 'costUsd' && typeof value === 'number'
+    ? Number(value.toFixed(4))
+    : value;
+
 export const write = ({ results, summary }, outRoot, date) => {
   const dir = resultsDir(outRoot, date, results.label);
   mkdirSync(dir, { recursive: true });
   writeFileSync(
     join(dir, 'results.json'),
-    `${JSON.stringify(results, null, 2)}\n`,
+    `${JSON.stringify(results, roundCosts, 2)}\n`,
   );
   writeFileSync(join(dir, 'summary.md'), summary);
   return dir;
