@@ -1,0 +1,21 @@
+{
+  "name": "rename.real-input.decf39",
+  "random": true,
+  "task": "rename",
+  "label": "eval-power",
+  "run": "no-cli/rename-8",
+  "runFolder": "~/.cache/blip-eval/eval-power/no-cli/rename-8",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "real-input",
+      "text": "The name is typed into a real text input, so a phone's own keyboard opens, rather than letters caught by a key listener or picked from an on-screen grid only.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show rename",
+        "files": ["src/screens/party.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}
