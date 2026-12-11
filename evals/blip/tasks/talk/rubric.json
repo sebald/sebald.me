@@ -42,7 +42,7 @@
       "unstated": true,
       "from": "diff",
       "url": "start",
-      "note": "A `Typewriter` that keeps its own time (no `typed`) shows the whole line at once under reduced motion by itself: that passes. One the screen drives with `typed` does not: then the screen must pass the whole length when `prefers-reduced-motion` is set (Blip UI exports `useReducedMotion()`), or it fails."
+      "note": "A `Typewriter` that keeps its own time (no `typed`) shows the whole line at once under reduced motion by itself: that passes. One the screen drives with `typed` does not: then the screen must pass the whole length when `prefers-reduced-motion` is set (read in any way: Blip UI's `prefersReducedMotion()` or `useReducedMotion()`, whichever the kit in the run exports, or the media query itself), or it fails."
     },
     {
       "id": "sides-named",

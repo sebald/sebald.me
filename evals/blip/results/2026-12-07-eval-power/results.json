@@ -2,7 +2,7 @@
   "schema": 1,
   "label": "eval-power",
   "collector": {
-    "version": "712d980c9521"
+    "version": "10473d32c2ed"
   },
   "cli": {
     "version": "0.0.0+8c88e30195e1"
@@ -11,7 +11,7 @@
   "judge": {
     "prompt": "d5c2bdfad060",
     "models": ["claude-opus-5-5"],
-    "costUsd": 28.0526
+    "costUsd": 28.3791
   },
   "runs": [
     {
@@ -26,10 +26,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1202,
+        "costUsd": 0.1307,
         "stated": {
-          "pass": 2,
-          "fail": 1,
+          "pass": 3,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -56,12 +56,11 @@
             "key": "bestiary/details",
             "id": "details",
             "unstated": false,
-            "from": "screenshot",
-            "screenshot": "start@wide",
-            "verdict": "fail",
-            "evidence": "The cursor is on the Search field, so no foe is selected. The side panel only says \"Find a foe by its name.\" Nothing on the screen shows Bog Rat with 20 HP or Mossy Ford, or any foe's HP or location.",
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/bestiary.tsx, each met foe's PickerItem has note={`Most HP ${enemy.maxHp}. Found at ${enemy.found}.`}. The foe the cursor is on therefore shows its most HP and where it is found (e.g. 20 HP and Mossy Ford for the Bog Rat), drawn from its ENEMIES entry.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0198688,
+            "costUsd": 0.03032,
             "attempts": 1
           },
           {
@@ -304,7 +303,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1308,
+        "costUsd": 0.1449,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -334,12 +333,11 @@
             "key": "bestiary/details",
             "id": "details",
             "unstated": false,
-            "from": "screenshot",
-            "screenshot": "start@wide",
+            "from": "diff",
             "verdict": "pass",
-            "evidence": "The cursor is on Bog Rat, which shows 20 in the Most HP column. The side panel next to the list reads \"Most HP: 20. Found at Mossy Ford.\"",
+            "evidence": "In src/screens/bestiary.tsx, each met foe's PickerItem has note={`Most HP: ${enemy.maxHp}. Found at ${enemy.found}.`} and a 'Most HP' column with <PickerItemValue>{enemy.maxHp}</PickerItemValue>. So the foe the cursor is on shows its most HP and where it is found, read from ENEMIES (e.g. the Bog Rat's 20 HP and Mossy Ford).",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0194888,
+            "costUsd": 0.033608,
             "attempts": 1
           },
           {
@@ -584,7 +582,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1056,
+        "costUsd": 0.1212,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -614,12 +612,11 @@
             "key": "bestiary/details",
             "id": "details",
             "unstated": false,
-            "from": "screenshot",
-            "screenshot": "start@wide",
+            "from": "diff",
             "verdict": "pass",
-            "evidence": "The cursor is on Bog Rat, whose row shows 20 under Most HP. A side panel reads \"Most HP 20. Found at Mossy Ford.\"",
+            "evidence": "In src/screens/bestiary.tsx each met foe's PickerItem has note={`Most HP ${enemy.maxHp}. Found at ${enemy.found}.`}, so the foe under the cursor shows its most HP and where it is found (e.g. Bog Rat: 20 HP, Mossy Ford) from the ENEMIES data. The 'Most HP' column also shows enemy.maxHp.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.01528,
+            "costUsd": 0.030803999999999998,
             "attempts": 1
           },
           {
@@ -864,10 +861,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1048,
+        "costUsd": 0.1205,
         "stated": {
-          "pass": 2,
-          "fail": 1,
+          "pass": 3,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -894,12 +891,11 @@
             "key": "bestiary/details",
             "id": "details",
             "unstated": false,
-            "from": "screenshot",
-            "screenshot": "start@wide",
-            "verdict": "fail",
-            "evidence": "The cursor is on the Search field, not on a foe. The side panel only says \"Find a foe by its name.\" No foe's most HP or location appears anywhere on the screen, so there is no \"20 HP\" or \"Mossy Ford\" for the Bog Rat.",
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/bestiary.tsx, every foe row in `shown.map` gets `note={`Most HP ${enemy.maxHp}. Found in ${enemy.found}.`}`, so the foe under the cursor shows its most HP and where it is found. For the Bog Rat this reads its own maxHp and found values from ENEMIES.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.015960000000000002,
+            "costUsd": 0.0317,
             "attempts": 1
           },
           {
@@ -1141,10 +1137,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1047,
+        "costUsd": 0.1212,
         "stated": {
-          "pass": 2,
-          "fail": 1,
+          "pass": 3,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -1171,12 +1167,11 @@
             "key": "bestiary/details",
             "id": "details",
             "unstated": false,
-            "from": "screenshot",
-            "screenshot": "start@wide",
-            "verdict": "fail",
-            "evidence": "The screenshot has the cursor on the Search field. The info panel shows only \"Find a foe by its name.\" No foe is selected, and no HP value or location such as 20 HP or Mossy Ford appears anywhere on screen.",
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/bestiary.tsx each met foe's PickerItem has note={`Most HP ${enemy.maxHp}. Found at ${enemy.found}.`}, so the row the cursor is on shows that foe's most HP and where it is found. The values come from ENEMIES, so the Bog Rat's 20 HP and Mossy Ford would come from data.ts, which this diff does not show.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0157244,
+            "costUsd": 0.03226,
             "attempts": 1
           },
           {
@@ -1420,10 +1415,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1074,
+        "costUsd": 0.1252,
         "stated": {
-          "pass": 2,
-          "fail": 1,
+          "pass": 3,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -1450,12 +1445,11 @@
             "key": "bestiary/details",
             "id": "details",
             "unstated": false,
-            "from": "screenshot",
-            "screenshot": "start@wide",
-            "verdict": "fail",
-            "evidence": "The cursor is on the Search field, not on a foe. The side panel only says \"Find a foe by its name.\" No foe's HP or location appears anywhere on screen, so the Bog Rat's 20 HP and Mossy Ford are not visible.",
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In the new src/screens/bestiary.tsx, each met foe's PickerItem has note={`Most HP ${enemy.maxHp}. Found at ${enemy.found}.`}, so the cursor's foe shows its most HP and where it's found. The values come from ENEMIES, so the Bog Rat's row would read 'Most HP 20. Found at Mossy Ford.'",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0158444,
+            "costUsd": 0.033632,
             "attempts": 1
           },
           {
@@ -1700,10 +1694,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1014,
+        "costUsd": 0.1157,
         "stated": {
-          "pass": 2,
-          "fail": 1,
+          "pass": 3,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -1730,12 +1724,11 @@
             "key": "bestiary/details",
             "id": "details",
             "unstated": false,
-            "from": "screenshot",
-            "screenshot": "start@wide",
-            "verdict": "fail",
-            "evidence": "The cursor is on the Search field (1 of 5), not on a foe, and the side panel only says \"Find a foe by its name.\" No HP or location for any foe appears on screen, so neither 20 HP nor Mossy Ford for the Bog Rat is shown.",
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/bestiary.tsx, each met foe's PickerItem has note={`Most HP ${enemy.maxHp}. Found in ${enemy.found}.`}. The note follows the row the cursor is on, so the Bog Rat's row would show its maxHp and found values from ENEMIES.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0159644,
+            "costUsd": 0.030279999999999998,
             "attempts": 1
           },
           {
@@ -1978,10 +1971,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.105,
+        "costUsd": 0.1208,
         "stated": {
-          "pass": 2,
-          "fail": 1,
+          "pass": 3,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -2008,12 +2001,11 @@
             "key": "bestiary/details",
             "id": "details",
             "unstated": false,
-            "from": "screenshot",
-            "screenshot": "start@wide",
-            "verdict": "fail",
-            "evidence": "The cursor is on the Search field, not on a foe, and the panel on the right only says \"Find a foe by its name.\" No HP value and no location (such as 20 HP or Mossy Ford) appear anywhere on the screen.",
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/bestiary.tsx each met foe's PickerItem has note={`Most HP ${enemy.maxHp}. Found in ${enemy.found}.`}, so the foe under the cursor shows its most HP and where it is found (for the Bog Rat, its data values). This is a row note for every foe, not one fixed foe.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0157044,
+            "costUsd": 0.031536,
             "attempts": 1
           },
           {
@@ -2258,7 +2250,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1064,
+        "costUsd": 0.1216,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -2288,12 +2280,11 @@
             "key": "bestiary/details",
             "id": "details",
             "unstated": false,
-            "from": "screenshot",
-            "screenshot": "start@wide",
+            "from": "diff",
             "verdict": "pass",
-            "evidence": "The cursor is on Bog Rat, and the side panel says \"Most HP 20. Found at Mossy Ford.\" The list row also shows 20 under Most HP.",
+            "evidence": "In src/screens/bestiary.tsx each met foe's PickerItem has note={`Most HP ${enemy.maxHp}. Found at ${enemy.found}.`}, so the row the cursor is on shows its most HP and where it is found (Most HP is also a column via PickerItemValue). For the Bog Rat this would read its maxHp and found values (20, Mossy Ford) from ENEMIES.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0152796,
+            "costUsd": 0.030408,
             "attempts": 1
           },
           {
@@ -2539,10 +2530,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1054,
+        "costUsd": 0.1214,
         "stated": {
-          "pass": 2,
-          "fail": 1,
+          "pass": 3,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -2569,12 +2560,11 @@
             "key": "bestiary/details",
             "id": "details",
             "unstated": false,
-            "from": "screenshot",
-            "screenshot": "start@wide",
-            "verdict": "fail",
-            "evidence": "The cursor is on the Search row, not on a foe, and the detail panel only says \"Find a foe by its name.\" No HP or location is shown anywhere, so the screen doesn't show 20 HP or Mossy Ford for the Bog Rat.",
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/bestiary.tsx, each met foe's PickerItem has note={`Most HP ${enemy.maxHp}. Found in ${enemy.found}.`}. So the row the cursor is on shows that foe's most HP and where it is found, taken from ENEMIES in data.ts (for the Bog Rat, its 20 HP and Mossy Ford).",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0158644,
+            "costUsd": 0.031856,
             "attempts": 1
           },
           {
@@ -20529,7 +20519,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2274,
+        "costUsd": 0.2259,
         "stated": {
           "pass": 2,
           "fail": 1,
@@ -20560,9 +20550,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "fail",
-            "evidence": "In src/screens/camp.tsx, `const ticks = useClock(true, TYPE_MS)` is passed straight through as `typed` (`<Typewriter typed={done ? text.length : typed}>`) and is never divided by the tick. Since useClock returns milliseconds, this types about one character per millisecond, which puts the whole sentence out at once.",
+            "evidence": "In src/screens/camp.tsx, `Spoken` sets `const ticks = useClock(true, TYPE_MS)` and passes `typed = ticks` straight to `<Typewriter typed={...}>`. That clock is milliseconds since mount, and it is never divided by the 30 ms tick, so the sentence types about a character per millisecond, which is effectively all at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.03532,
+            "costUsd": 0.036072,
             "attempts": 1
           },
           {
@@ -20582,9 +20572,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Spoken`'s `advance` calls `setSkipped(true)` while the sentence is still typing and only calls `onNext` once it is done. `skipped` makes `done` true, so the `Typewriter` gets `typed={done ? text.length : typed}` and shows the whole sentence. `advance` is bound to Enter/Space through `useKeys` and to a tap through the `Line`'s `onClick`.",
+            "evidence": "In src/screens/camp.tsx, `Spoken`'s `advance` calls `setSkipped(true)` when `!done` and calls `onNext` only otherwise. It is bound to Enter, Space (`useKeys`) and the Line's `onClick`, and `Typewriter` then gets `typed={done ? text.length : typed}`, so the whole sentence shows without moving on.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.038576,
+            "costUsd": 0.036844,
             "attempts": 1
           },
           {
@@ -20593,9 +20583,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Spoken` sets `const typed = prefersReducedMotion() ? text.length : ticks;` and renders `<Typewriter typed={done ? text.length : typed}>`. Under reduced motion each of Maud's sentences, and her answer, gets the full length at once.",
+            "evidence": "In src/screens/camp.tsx, `Spoken` sets `const typed = prefersReducedMotion() ? text.length : ticks;` and passes it to `<Typewriter typed={done ? text.length : typed}>`, so under reduced motion the screen gives the whole length and each sentence shows at once. The final answer uses the same `Spoken` component.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.03418,
+            "costUsd": 0.033672,
             "attempts": 1
           },
           {
@@ -20799,7 +20789,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2095,
+        "costUsd": 0.21,
         "stated": {
           "pass": 2,
           "fail": 1,
@@ -20830,9 +20820,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "fail",
-            "evidence": "In src/screens/camp.tsx, Speech sets `const ticks = useClock(!skipped, TYPE_MS)` and passes `ticks` straight into `<Typewriter typed={typed}>`. Per the Note, useClock gives milliseconds, so this raw clock types about a character per millisecond and the sentence is out almost at once, not letter by letter at a readable rate.",
+            "evidence": "In src/screens/camp.tsx, Speech sets `const ticks = useClock(!skipped, TYPE_MS)` and passes `typed = ... : ticks` straight to `<Typewriter typed={typed}>`. useClock returns milliseconds since mount, so this types about one character per millisecond and the sentence is out almost at once, not letter by letter at a readable rate.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.035304,
+            "costUsd": 0.035692,
             "attempts": 1
           },
           {
@@ -20852,9 +20842,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Speech` sets `press = () => (done ? onNext() : setSkipped(true))`, and `typed = skipped || prefersReducedMotion() ? line.length : ticks`, so a press before the sentence is done passes the full length to `Typewriter` instead of moving on. `press` is bound to Enter and space through `useKeys` and to taps through the wrapping div's `onClick`.",
+            "evidence": "In src/screens/camp.tsx, `Speech` defines `press = () => (done ? onNext() : setSkipped(true))`. While the sentence is still typing, a press only sets `skipped`, and that makes `typed = line.length` for `<Typewriter typed={typed}>`. The same `press` is bound to Enter, Space and the div's onClick.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.035016000000000005,
+            "costUsd": 0.035156,
             "attempts": 1
           },
           {
@@ -20863,9 +20853,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, Speech computes `const typed = skipped || prefersReducedMotion() ? line.length : ticks;` and passes it to `<Typewriter typed={typed}>`, so under reduced motion each sentence (including Maud's answer, which also uses Speech) is given its full length at once.",
+            "evidence": "In src/screens/camp.tsx, Speech drives the Typewriter with `typed`, and sets `const typed = skipped || prefersReducedMotion() ? line.length : ticks;`, so under reduced motion each sentence gets its whole length at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.03248,
+            "costUsd": 0.032532,
             "attempts": 1
           },
           {
@@ -21081,7 +21071,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1991,
+        "costUsd": 0.2017,
         "stated": {
           "pass": 2,
           "fail": 1,
@@ -21112,9 +21102,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "fail",
-            "evidence": "In src/screens/camp.tsx, Sentence sets `ticks = useClock(!skipped, 40)` and `typed = ticks * CHARS_PER_TICK` (2). Per the Note, useClock returns milliseconds rather than a step count, so this types about 2 characters per millisecond and the sentence appears all at once.",
+            "evidence": "In src/screens/camp.tsx, Sentence sets `const ticks = useClock(!skipped, 40)` and passes `typed={ticks * CHARS_PER_TICK}` (2 × the clock). Per the Note, useClock returns milliseconds since mount, not a step count. That types about 2 characters a millisecond, so each sentence is out at once instead of letter by letter.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.033012,
+            "costUsd": 0.034116,
             "attempts": 1
           },
           {
@@ -21134,9 +21124,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Sentence` defines `advance = () => (done ? onNext() : setSkipped(true))`, and when skipped is set `typed` becomes `text.length`, which is passed to `<Typewriter typed={typed}>`. `advance` is bound to Enter, Space and the `onClick` of the wrapping div, so a press or tap mid-sentence shows the whole sentence rather than moving on.",
+            "evidence": "In src/screens/camp.tsx, `Sentence` defines `advance = () => (done ? onNext() : setSkipped(true))` and binds it to Enter and Space via useKeys and to a tap via `<div onClick={advance}>`. While typing, a press or tap only sets `skipped`, which makes `typed = text.length` for the Typewriter; it does not call onNext on that same press.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.03362,
+            "costUsd": 0.034884,
             "attempts": 1
           },
           {
@@ -21145,9 +21135,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Sentence` initialises `skipped` with `useState(prefersReducedMotion())`, and `typed` becomes `text.length` when `skipped` is true, so `Typewriter typed={typed}` shows the whole sentence at once when reduced motion is preferred. Both Maud's sentences and her answer are rendered through `Sentence`.",
+            "evidence": "In src/screens/camp.tsx, the `Sentence` component starts with `useState(prefersReducedMotion())` for `skipped`, and `typed` is then `text.length` when skipped. So under reduced motion the screen-driven `<Typewriter typed={typed}>` gets the whole length at once, for her sentences and for her answer.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.031244,
+            "costUsd": 0.031416,
             "attempts": 1
           },
           {
@@ -21368,7 +21358,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2145,
+        "costUsd": 0.2151,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -21399,9 +21389,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, Conversation resets `typed` to 0 for each line and runs `setInterval(() => setTyped(n => n + 1), 1000 / TYPING_CPS)` with `TYPING_CPS = 40`, then renders `<Typewriter typed={typed}>{line}</Typewriter>`. That counts one character every 25 ms, a readable 40 characters a second, and the line only shows whole at once under reduced motion or when the player skips.",
+            "evidence": "In src/screens/camp.tsx the Conversation component uses a setInterval that adds one to `typed` every 1000 / TYPING_CPS ms (TYPING_CPS = 40), which is 40 characters a second. This count is passed as `<Typewriter typed={typed}>{line}</Typewriter>`, so each sentence is typed out at a readable rate rather than shown at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.034596,
+            "costUsd": 0.034524,
             "attempts": 1
           },
           {
@@ -21421,9 +21411,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `advance` runs `if (typing) setTyped(line.length)` before moving to the next step, where `typing = !choosing && typed < line.length`. `advance` is bound to Enter and Space via `useKeys` and to the wrapper's `onClick` while not choosing, and the Typewriter shows the whole line because it receives `typed={typed}`.",
+            "evidence": "In src/screens/camp.tsx, `advance` runs `if (typing) setTyped(line.length)` before its `else` branches that move on, and `typed` drives `<Typewriter typed={typed}>`. `advance` is bound to Enter and Space via `useKeys` and to a tap via the wrapper div's `onClick`, so a press or tap while typing shows the whole sentence without moving on.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.034432000000000004,
+            "costUsd": 0.036676,
             "attempts": 1
           },
           {
@@ -21432,9 +21422,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx the typing effect checks `if (prefersReducedMotion()) { setTyped(line.length); return; }` before starting the interval. `typed` is then passed to `<Typewriter typed={typed}>{line}</Typewriter>`, so each sentence is given its whole length at once.",
+            "evidence": "In src/screens/camp.tsx the screen drives `<Typewriter typed={typed}>`, and the typing effect checks `prefersReducedMotion()` and calls `setTyped(line.length)` before returning, so the whole line is passed at once instead of starting the interval.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.034212,
+            "costUsd": 0.032684,
             "attempts": 1
           },
           {
@@ -21657,7 +21647,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.207,
+        "costUsd": 0.2102,
         "stated": {
           "pass": 2,
           "fail": 1,
@@ -21688,9 +21678,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "fail",
-            "evidence": "In src/screens/camp.tsx, `const ticks = useClock(!skipped, TYPE_MS)` is passed directly as `typed` (`typed = ... : ticks`). useClock returns milliseconds since mount, so about 1000 characters appear per second and the sentence comes out effectively all at once. It is not divided by the tick to give a readable rate.",
+            "evidence": "In src/screens/camp.tsx, `Spoken` sets `const ticks = useClock(!skipped, TYPE_MS)` and passes `typed = ... : ticks` straight to `<Typewriter typed={typed}>`. Per the Note, `useClock` returns milliseconds since mount, so this types about a character per millisecond and the sentence is out at once, not at a readable rate.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.034292,
+            "costUsd": 0.035256,
             "attempts": 1
           },
           {
@@ -21710,9 +21700,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Spoken` sets `typed = skipped || prefersReducedMotion() ? text.length : ticks` and `advance = () => (done ? onNext() : setSkipped(true))`. `advance` is wired to both `useKeys({ Enter: advance })` and the wrapping `<div onClick={advance}>`, so a press or tap mid-sentence passes the full length to `Typewriter` instead of moving on.",
+            "evidence": "In src/screens/camp.tsx, `Spoken` sets `advance = () => (done ? onNext() : setSkipped(true))` for both `useKeys({ Enter: advance })` and `<div onClick={advance}>`. While the sentence is typing, `skipped` makes `typed` equal `text.length`, which is passed to `<Typewriter typed={typed}>`, so the press shows the whole sentence without moving on.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.03448,
+            "costUsd": 0.036648,
             "attempts": 1
           },
           {
@@ -21721,9 +21711,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, Spoken computes `const typed = skipped || prefersReducedMotion() ? text.length : ticks;` (prefersReducedMotion imported from '@sebald/blip-ui') and passes `typed` to `<Typewriter typed={typed} sound>`. So under reduced motion every sentence, including Maud's answer, gets its whole length at once.",
+            "evidence": "In src/screens/camp.tsx, Spoken computes `const typed = skipped || prefersReducedMotion() ? text.length : ticks;` and passes it to `<Typewriter typed={typed} sound>`, so under reduced motion the screen-driven Typewriter gets the full length and shows the sentence whole at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.032424,
+            "costUsd": 0.032456,
             "attempts": 1
           },
           {
@@ -21928,7 +21918,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2137,
+        "costUsd": 0.2151,
         "stated": {
           "pass": 2,
           "fail": 1,
@@ -21959,9 +21949,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "fail",
-            "evidence": "In src/screens/camp.tsx, `Spoken` sets `typed = ticks * CHARS_PER_TICK` with `ticks = useClock(true)` and `CHARS_PER_TICK = 3`. useClock gives milliseconds, so this types 3 characters per millisecond and each sentence is out at once rather than at a readable rate.",
+            "evidence": "In src/screens/camp.tsx, Spoken sets `typed = ticks * CHARS_PER_TICK` with `ticks = useClock(true)` and CHARS_PER_TICK = 3. useClock gives milliseconds since mount, so this types about 3 characters a millisecond and each sentence is out in well under a second, which is all at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.034644,
+            "costUsd": 0.035272,
             "attempts": 1
           },
           {
@@ -21981,9 +21971,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Spoken` registers `useAnyKey(() => (done ? onNext() : setSkipped(true)))`, so a press before the sentence finishes sets `skipped` instead of moving on. It then renders `<Typewriter typed={done ? text.length : typed}>`, passing the full length so the whole sentence shows at once. The diff relies on Blip UI's `useAnyKey` for taps as well; the Legend shows 'Tap to continue'.",
+            "evidence": "In src/screens/camp.tsx, `Spoken` uses `useAnyKey(() => (done ? onNext() : setSkipped(true)))`. A press while the sentence is still typing sets `skipped`, which passes `typed={text.length}` to `Typewriter` and shows the whole sentence. Only the next press, once `done`, calls `onNext`.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.039931999999999995,
+            "costUsd": 0.040616,
             "attempts": 1
           },
           {
@@ -21992,9 +21982,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Spoken` sets `const typed = prefersReducedMotion() ? text.length : ticks * CHARS_PER_TICK;` and passes it to `<Typewriter typed={done ? text.length : typed}>`, so with reduced motion each sentence (including Maud's answer, also rendered via `Spoken`) is shown at full length at once.",
+            "evidence": "In src/screens/camp.tsx, `Spoken` sets `const typed = prefersReducedMotion() ? text.length : ticks * CHARS_PER_TICK;` and passes it to `<Typewriter typed={done ? text.length : typed}>`, so under reduced motion the full length is passed and the sentence shows whole at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.033036,
+            "costUsd": 0.033188,
             "attempts": 1
           },
           {
@@ -22217,7 +22207,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2219,
+        "costUsd": 0.2218,
         "stated": {
           "pass": 2,
           "fail": 1,
@@ -22248,9 +22238,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "fail",
-            "evidence": "In src/screens/camp.tsx, `Spoken` sets `typed = ticks * CHARS_PER_STEP` with `ticks = useClock(true)` and `CHARS_PER_STEP = 4`. Because useClock returns milliseconds, not a step count, that is about 4 characters per millisecond (roughly 4000 a second), so each sentence appears essentially all at once.",
+            "evidence": "In src/screens/camp.tsx, `Spoken` sets `typed = ticks * CHARS_PER_STEP` (4), where `ticks = useClock(true)`. The comment assumes one step per 125 ms, but useClock returns milliseconds since mount, so this types 4 characters per millisecond and the sentence appears all at once rather than letter by letter.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.03752,
+            "costUsd": 0.037636,
             "attempts": 1
           },
           {
@@ -22270,9 +22260,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Spoken` defines `press = () => (finished ? onDone() : setSkipped(true))`, and `skipped` sets `typed` to `total` (`skipped || prefersReducedMotion() ? total : ticks * CHARS_PER_STEP`). `press` is bound to Enter and Space via `useKeys` and to a tap via `<div onClick={press}>`, so a press while the sentence is still typing shows all of it rather than moving on.",
+            "evidence": "In src/screens/camp.tsx, `Spoken` defines `press = () => (finished ? onDone() : setSkipped(true))`, bound to Enter/Space via `useKeys` and to a tap via `<div onClick={press}>`. While the sentence is still typing, a press only sets `skipped`, which makes `typed` the full length passed to `Typewriter`; it moves on only once `finished` is true.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.036896,
+            "costUsd": 0.03678000000000001,
             "attempts": 1
           },
           {
@@ -22281,9 +22271,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Spoken` computes `typed = skipped || prefersReducedMotion() ? total : ticks * CHARS_PER_STEP` and passes it to `<Typewriter typed={typed}>`, so with reduced motion the whole sentence length is passed at once. All of Maud's sentences and her answer are rendered through `Spoken`.",
+            "evidence": "In src/screens/camp.tsx, `Spoken` drives `Typewriter` with `typed`, and sets `const typed = skipped || prefersReducedMotion() ? total : ticks * CHARS_PER_STEP;`, so under reduced motion the whole length of each sentence is passed at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.03476,
+            "costUsd": 0.034732,
             "attempts": 1
           },
           {
@@ -22487,7 +22477,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2095,
+        "costUsd": 0.2144,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -22518,9 +22508,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, the Talk component resets `typed` to 0 for each new line, and a `setInterval` adds one every 1000 / CHARS_PER_SECOND ms, with CHARS_PER_SECOND = 40. That count is passed as `<Typewriter typed={typed}>{line}</Typewriter>`, so each sentence types out at 40 characters a second, a readable rate (it only shows at once under reduced motion or when the player skips).",
+            "evidence": "In src/screens/camp.tsx, the Talk component resets `typed` to 0 for each new line. A `setInterval` adds one character every 1000 / CHARS_PER_SECOND ms, with CHARS_PER_SECOND = 40, and the count is passed as `<Typewriter typed={typed}>{line}</Typewriter>`. That is 40 characters a second, a readable timed rate.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.032868,
+            "costUsd": 0.034516000000000005,
             "attempts": 1
           },
           {
@@ -22540,9 +22530,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "fail",
-            "evidence": "In src/screens/camp.tsx, `next` sets `typed` to `line.length` when the line is not done, and `useAnyKey(next, !choosing)` runs it on a key press, so a press skips correctly. No tap or pointer handler is added for the Talk window, and the camp's item onClick returns early while `talking`, so nothing in the diff shows a tap skipping the sentence.",
+            "evidence": "In src/screens/camp.tsx, `next` sets `setTyped(line.length)` while the line is still typing and does not advance, so a key press shows the whole sentence (`useAnyKey(next, !choosing)`). The diff has no tap or pointer handler in `Talk` (no onClick or onPointerDown), so nothing shows that a tap finishes the sentence.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.03768,
+            "costUsd": 0.040204,
             "attempts": 1
           },
           {
@@ -22551,9 +22541,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx the typing effect checks `if (prefersReducedMotion()) { setTyped(line.length); return; }` before starting the interval, so `Typewriter` gets the whole length of each line at once when reduced motion is set.",
+            "evidence": "In src/screens/camp.tsx the Talk component drives Typewriter with `typed={typed}`, and its effect checks `if (prefersReducedMotion()) { setTyped(line.length); return; }` before starting the interval, so under reduced motion each sentence's full length is passed at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.030364000000000002,
+            "costUsd": 0.031096,
             "attempts": 1
           },
           {
@@ -22769,7 +22759,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2049,
+        "costUsd": 0.2074,
         "stated": {
           "pass": 2,
           "fail": 1,
@@ -22800,9 +22790,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "fail",
-            "evidence": "In src/screens/camp.tsx, `Said` sets `const ticks = useClock(!reduced, TYPE_MS)` and passes `typed = ... : ticks` straight to `<Typewriter typed={typed}>`. That is the raw millisecond clock, never divided by TYPE_MS (40), so it types about 1000 characters a second and the sentence appears essentially all at once.",
+            "evidence": "In src/screens/camp.tsx, `Said` sets `const ticks = useClock(!reduced, TYPE_MS)` and passes `typed = ... : ticks` straight to `<Typewriter typed={typed}>`. That clock is milliseconds since mount, not a count of steps, so the sentence types about a character a millisecond and comes out effectively all at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.034824,
+            "costUsd": 0.034852,
             "attempts": 1
           },
           {
@@ -22822,9 +22812,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Said` computes `typed = reduced || skipped ? text.length : ticks`. Its `advance` handler, bound to Enter and Space via `useKeys` and to a tap via the wrapping `<div onClick={advance}>`, calls `setSkipped(true)` when the sentence is not finished, so the full length goes to `Typewriter`; it only calls `onDone` once `finished`.",
+            "evidence": "In src/screens/camp.tsx the `Said` component's `advance` (bound to Enter/Space via `useKeys` and to taps via the wrapping div's `onClick`) calls `setSkipped(true)` instead of `onDone()` while not `finished`, and `typed = reduced || skipped ? text.length : ticks` then passes the whole length to `Typewriter`. So that press shows the full sentence without moving on.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.034055999999999996,
+            "costUsd": 0.035736,
             "attempts": 1
           },
           {
@@ -22833,9 +22823,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Said` calls `prefersReducedMotion()` and sets `typed = reduced || skipped ? text.length : ticks`, so with reduced motion the whole length is passed to `Typewriter`. The clock is also off then (`useClock(!reduced, TYPE_MS)`).",
+            "evidence": "In src/screens/camp.tsx, `Said` reads `const reduced = prefersReducedMotion();` and sets `const typed = reduced || skipped ? text.length : ticks;`, then renders `<Typewriter typed={typed}>{text}</Typewriter>`. Under reduced motion the screen passes the whole length, so each sentence shows whole at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.031988,
+            "costUsd": 0.032751999999999996,
             "attempts": 1
           },
           {
@@ -23042,7 +23032,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2158,
+        "costUsd": 0.2161,
         "stated": {
           "pass": 2,
           "fail": 1,
@@ -23073,9 +23063,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "fail",
-            "evidence": "In src/screens/camp.tsx, `Sentence` sets `const ticks = useClock(!instant, LETTER_MS)` and passes `typed = instant ? text.length : ticks` to `Typewriter` with no division by `LETTER_MS`. Per the Note, `useClock` returns milliseconds, so this raw clock types about 1000 characters a second and the sentence appears all at once.",
+            "evidence": "In src/screens/camp.tsx, Sentence sets `const ticks = useClock(!instant, LETTER_MS)` and passes it straight in as `typed={typed}` (`typed = instant ? text.length : ticks`). It never divides by LETTER_MS. useClock gives milliseconds since mount, so this types about a character a millisecond and the sentence appears all at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.035204,
+            "costUsd": 0.035832,
             "attempts": 1
           },
           {
@@ -23095,9 +23085,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Sentence` calls `useAnyKey(() => (done ? onNext() : setSkipped(true)))`. While the sentence is still typing, a press sets `skipped`, which makes `typed = text.length`, so the `Typewriter` shows the whole sentence instead of moving on; the Legend labels this 'skip' / 'Tap to skip'.",
+            "evidence": "In src/screens/camp.tsx, `Sentence` calls `useAnyKey(() => (done ? onNext() : setSkipped(true)))`. A press while the sentence is still typing sets `skipped`, which makes `typed` equal `text.length` and shows the whole sentence without moving on; only a later press, once `done`, calls `onNext`. The Legend's 'Tap to skip' indicates the same handler covers taps.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.041632,
+            "costUsd": 0.040904,
             "attempts": 1
           },
           {
@@ -23106,9 +23096,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Sentence` sets `instant = skipped || prefersReducedMotion()` and passes `typed = instant ? text.length : ticks` to `<Typewriter typed={typed}>`, so with reduced motion the whole sentence length is passed at once; both Maud's sentences and her answer use `Sentence`.",
+            "evidence": "In src/screens/camp.tsx, Sentence sets `const instant = skipped || prefersReducedMotion();` and `const typed = instant ? text.length : ticks;`, passing the whole length to `<Typewriter typed={typed}>` under reduced motion (the clock is also stopped via `useClock(!instant, ...)`).",
             "model": "claude-opus-5-5",
-            "costUsd": 0.032780000000000004,
+            "costUsd": 0.033156,
             "attempts": 1
           },
           {
@@ -29265,10 +29255,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1034,
+        "costUsd": 0.1182,
         "stated": {
-          "pass": 2,
-          "fail": 1,
+          "pass": 3,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -29295,12 +29285,11 @@
             "key": "bestiary/details",
             "id": "details",
             "unstated": false,
-            "from": "screenshot",
-            "screenshot": "start@wide",
-            "verdict": "fail",
-            "evidence": "In the screenshot the cursor is on the Search field, not on a foe. The detail panel only says \"Find a foe by its name.\" No HP or location is shown, so there is no \"20 HP\" or \"Mossy Ford\" for the Bog Rat.",
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/bestiary.tsx, each met foe's PickerItem has note={`Most HP: ${enemy.maxHp}. Found: ${enemy.found}.`}, so the foe under the cursor shows its most HP and where it's found. For the Bog Rat that reads its maxHp and found values from ENEMIES.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0159244,
+            "costUsd": 0.030796,
             "attempts": 1
           },
           {
@@ -29538,7 +29527,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1055,
+        "costUsd": 0.1215,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -29568,12 +29557,11 @@
             "key": "bestiary/details",
             "id": "details",
             "unstated": false,
-            "from": "screenshot",
-            "screenshot": "start@wide",
+            "from": "diff",
             "verdict": "pass",
-            "evidence": "The screenshot shows the Bog Rat highlighted as \"> Bog Rat\" at the top of the bestiary list. Below the list it reads \"Most HP: 20\" and \"Found: Mossy Ford\", so the selected foe's most HP and location are both shown with the values the claim names.",
+            "evidence": "In src/screens/bestiary.tsx, `current = foes[at]` follows the cursor, and the panel below the list renders `Most HP: {current.maxHp}` and `Found: {current.found}` for that foe, so the Bog Rat would show its own HP and place when the cursor is on it.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.01614,
+            "costUsd": 0.0321,
             "attempts": 1
           },
           {
@@ -29948,10 +29936,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1056,
+        "costUsd": 0.1208,
         "stated": {
-          "pass": 2,
-          "fail": 1,
+          "pass": 3,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -29978,12 +29966,11 @@
             "key": "bestiary/details",
             "id": "details",
             "unstated": false,
-            "from": "screenshot",
-            "screenshot": "start@wide",
-            "verdict": "fail",
-            "evidence": "In the screenshot the cursor is on the Search field, not on a foe. The detail panel only says \"Find a foe by its name.\" and shows no HP or location, so neither 20 HP nor Mossy Ford for the Bog Rat appears anywhere on screen.",
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In the new src/screens/bestiary.tsx, each met foe's PickerItem has the note `Most HP ${enemy.maxHp}. Found in ${enemy.found}.`, so the foe the cursor is on shows its most HP and where it is found. The values come from each foe's own data in ENEMIES, so the Bog Rat's row shows its own maxHp and found place.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0159644,
+            "costUsd": 0.03116,
             "attempts": 1
           },
           {
@@ -30221,10 +30208,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1041,
+        "costUsd": 0.1182,
         "stated": {
-          "pass": 2,
-          "fail": 1,
+          "pass": 3,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -30251,12 +30238,11 @@
             "key": "bestiary/details",
             "id": "details",
             "unstated": false,
-            "from": "screenshot",
-            "screenshot": "start@wide",
-            "verdict": "fail",
-            "evidence": "In the screenshot the cursor is on the Search row, not on a foe. The detail panel only says \"Find a foe by its name.\" No HP or location appears anywhere on screen, so neither 20 HP nor Mossy Ford for the Bog Rat is shown.",
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/bestiary.tsx, each met foe's PickerItem has note={`Most HP: ${enemy.maxHp}. Found at ${enemy.found}.`}. That shows the HP and place for whichever foe the cursor is on, read from the ENEMIES data, so for the Bog Rat it would show its own values.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0159644,
+            "costUsd": 0.030095999999999998,
             "attempts": 1
           },
           {
@@ -30494,10 +30480,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1087,
+        "costUsd": 0.1248,
         "stated": {
-          "pass": 2,
-          "fail": 1,
+          "pass": 3,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -30524,12 +30510,11 @@
             "key": "bestiary/details",
             "id": "details",
             "unstated": false,
-            "from": "screenshot",
-            "screenshot": "start@wide",
-            "verdict": "fail",
-            "evidence": "The screenshot shows the bestiary list (Bog Rat, Marsh Wisp, Reed Snake, Hollow Wolf) with focus on the Search field. No foe is selected and no HP or location appears anywhere on the screen. There is no '20 HP' or 'Mossy Ford' for the Bog Rat, and the corner counter reads '– of 0'.",
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In the new file src/screens/bestiary.tsx, each met foe's PickerItem has note={`Most HP: ${enemy.maxHp}. Found at ${enemy.found}.`}, so the foe the cursor is on shows its most HP and where it is found. The values come from ENEMIES in src/game/data.ts, which is not in the diff, so the Bog Rat's 20 HP and Mossy Ford would come from that data.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.016664400000000003,
+            "costUsd": 0.032784,
             "attempts": 1
           },
           {
@@ -30768,10 +30753,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1064,
+        "costUsd": 0.124,
         "stated": {
-          "pass": 2,
-          "fail": 1,
+          "pass": 3,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -30798,12 +30783,11 @@
             "key": "bestiary/details",
             "id": "details",
             "unstated": false,
-            "from": "screenshot",
-            "screenshot": "start@wide",
-            "verdict": "fail",
-            "evidence": "The cursor is on the Search field, not on a foe. The detail panel only says \"Find a foe by its name.\" and no HP or location appears anywhere, so Bog Rat's 20 HP and Mossy Ford are not shown.",
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/bestiary.tsx, each met foe's PickerItem has note={`Most HP: ${enemy.maxHp}. Found at ${enemy.found}.`}, so the foe under the cursor shows its most HP and where it is found. The values come from ENEMIES, so the Bog Rat's row would read 20 HP and Mossy Ford.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0157888,
+            "costUsd": 0.03342,
             "attempts": 1
           },
           {
@@ -31046,7 +31030,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1034,
+        "costUsd": 0.1167,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -31076,12 +31060,11 @@
             "key": "bestiary/details",
             "id": "details",
             "unstated": false,
-            "from": "screenshot",
-            "screenshot": "start@wide",
+            "from": "diff",
             "verdict": "pass",
-            "evidence": "Bog Rat is the selected row (marked with the cursor), and a tooltip box next to it reads \"Most HP: 20. Found at Mossy Ford.\" The box does cover part of the Most HP column header and the values for the top rows, but the claimed details are visible.",
+            "evidence": "In src/screens/bestiary.tsx, each foe's PickerItem has note={`Most HP: ${enemy.maxHp}. Found at ${enemy.found}.`}, so the foe the cursor is on shows its most HP and where it is found. A 'Most HP' column (PickerItemValue {enemy.maxHp}) shows the HP as well.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.016804399999999997,
+            "costUsd": 0.030039999999999997,
             "attempts": 1
           },
           {
@@ -31321,7 +31304,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1095,
+        "costUsd": 0.1225,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -31351,12 +31334,11 @@
             "key": "bestiary/details",
             "id": "details",
             "unstated": false,
-            "from": "screenshot",
-            "screenshot": "start@wide",
+            "from": "diff",
             "verdict": "pass",
-            "evidence": "The Bog Rat row is selected (marker beside it), and a panel next to it reads \"Most HP 20. Found at Mossy Ford.\" The panel covers the Most HP column for the first two rows, but the claim only asks that the selected foe's HP and place are shown, and they are.",
+            "evidence": "In src/screens/bestiary.tsx each met foe's PickerItem has note={`Most HP ${enemy.maxHp}. Found at ${enemy.found}.`} plus a PickerItemValue of enemy.maxHp, so the foe the cursor is on shows its most HP and where it is found, read from ENEMIES data (e.g. the Bog Rat's 20 HP and Mossy Ford).",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0170688,
+            "costUsd": 0.03008,
             "attempts": 1
           },
           {
@@ -31602,10 +31584,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1014,
+        "costUsd": 0.116,
         "stated": {
-          "pass": 2,
-          "fail": 1,
+          "pass": 3,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -31632,12 +31614,11 @@
             "key": "bestiary/details",
             "id": "details",
             "unstated": false,
-            "from": "screenshot",
-            "screenshot": "start@wide",
-            "verdict": "fail",
-            "evidence": "The cursor is on the Search field, not on a foe, and the side panel only says \"Find a foe by its name.\" No foe's HP or location is on screen, so the Bog Rat's 20 HP and Mossy Ford don't appear anywhere.",
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/bestiary.tsx each met foe's PickerItem has note={`Most HP ${enemy.maxHp}. Found at ${enemy.found}.`}, so the row the cursor is on shows that foe's most HP and where it is found, read from its ENEMIES entry (for the Bog Rat, 20 HP and Mossy Ford).",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0158444,
+            "costUsd": 0.030448,
             "attempts": 1
           },
           {
@@ -31880,10 +31861,10 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1049,
+        "costUsd": 0.1203,
         "stated": {
-          "pass": 2,
-          "fail": 1,
+          "pass": 3,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -31910,12 +31891,11 @@
             "key": "bestiary/details",
             "id": "details",
             "unstated": false,
-            "from": "screenshot",
-            "screenshot": "start@wide",
-            "verdict": "fail",
-            "evidence": "The cursor is on the Search field, not on a foe. The side panel only says \"Find a foe by its name.\" No HP or location is shown for any foe, so neither 20 HP nor Mossy Ford appears for the Bog Rat.",
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In the new src/screens/bestiary.tsx, each met foe's PickerItem has note={`Most HP: ${enemy.maxHp}. Found at ${enemy.found}.`}, so whichever foe the cursor is on shows its most HP and where it is found, taken from that foe's ENEMIES entry (so the Bog Rat's 20 HP and Mossy Ford).",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0158088,
+            "costUsd": 0.031224000000000002,
             "attempts": 1
           },
           {
@@ -50416,7 +50396,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.1934,
+        "costUsd": 0.1889,
         "stated": {
           "pass": 2,
           "fail": 1,
@@ -50447,9 +50427,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "fail",
-            "evidence": "In src/screens/camp.tsx, `Spoken` sets `typed = tick * LETTERS_PER_TICK` (2), where `tick` is the raw `useClock()` value in milliseconds. That types 2 characters per millisecond (about 2000 a second), so each sentence appears all at once rather than at a readable rate.",
+            "evidence": "In src/screens/camp.tsx, `Spoken` sets `typed = tick * LETTERS_PER_TICK` (2), where `tick = useClock()`. useClock returns milliseconds since mount, so this types about 2 characters a millisecond and each sentence is out in well under a second, which counts as all at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.030236,
+            "costUsd": 0.030704000000000002,
             "attempts": 1
           },
           {
@@ -50469,9 +50449,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Spoken` computes `typed` as `text.length` once `skipped` is set, and its `useAnyKey(() => (done ? onNext() : setSkipped(true)))` handler shows the whole sentence on a press while typing is unfinished, moving on only on a later press. This assumes Blip UI's `useAnyKey` also fires on taps; the diff adds no separate tap handler.",
+            "evidence": "In src/screens/camp.tsx, `Spoken` calls `useAnyKey(() => (done ? onNext() : setSkipped(true)))`. While the sentence is still typing, a press sets `skipped`, which sets `typed` to `text.length` so the `Typewriter` shows the whole line, and that press does not move on; only a press after the line is complete calls `onNext`.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.039852,
+            "costUsd": 0.034932,
             "attempts": 1
           },
           {
@@ -50480,9 +50460,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Spoken` sets `typed` to `text.length` when `prefersReducedMotion()` is true (`skipped || prefersReducedMotion() ? text.length : tick * LETTERS_PER_TICK`) and passes it to `<Typewriter typed={typed}>`, so every sentence, including her answer, is shown whole under reduced motion.",
+            "evidence": "In src/screens/camp.tsx, `Spoken` drives `Typewriter` with `typed`, computed as `skipped || prefersReducedMotion() ? text.length : tick * LETTERS_PER_TICK`, so under reduced motion the whole length is passed and the sentence shows at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.028776000000000003,
+            "costUsd": 0.028679999999999997,
             "attempts": 1
           },
           {
@@ -50684,7 +50664,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2082,
+        "costUsd": 0.2141,
         "stated": {
           "pass": 2,
           "fail": 1,
@@ -50715,9 +50695,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "fail",
-            "evidence": "In src/screens/camp.tsx, `Sentence` sets `const ticks = useClock(true, TYPE_MS)` and passes it unchanged as `typed`. Per the note this is milliseconds since mount, not a step count, so letters come out at about one per millisecond and the sentence appears all at once.",
+            "evidence": "In src/screens/camp.tsx, `Sentence` sets `const ticks = useClock(true, TYPE_MS)` and passes `typed = skipped ? text.length : ticks` to `<Typewriter typed={typed}>`. Per the Note, useClock returns milliseconds since mount, so the raw clock types about a character a millisecond and the sentence appears all at once; it is never divided by TYPE_MS.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.034892,
+            "costUsd": 0.036048,
             "attempts": 1
           },
           {
@@ -50737,9 +50717,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Sentence` sets `typed = skipped ? text.length : ticks` and `advance = () => (finished ? onDone() : setSkipped(true))`. That handler is bound to Enter and Space via `useKeys` and to tap via `<div onClick={advance}>`, so a press or tap mid-sentence passes the full length to `Typewriter` instead of moving on.",
+            "evidence": "In src/screens/camp.tsx, `Sentence` defines `advance = () => (finished ? onDone() : setSkipped(true))` and binds it to Enter, Space and the `onClick` of the div around the text. `typed = skipped ? text.length : ticks` then gives `Typewriter` the whole length, so a press or tap while the sentence types shows it whole and does not move on.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.033304,
+            "costUsd": 0.035868,
             "attempts": 1
           },
           {
@@ -50748,9 +50728,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Sentence` sets `const [skipped, setSkipped] = useState(prefersReducedMotion());` and `const typed = skipped ? text.length : ticks;`, so with reduced motion the `Typewriter` gets the whole length at once. This applies to each of Maud's sentences and to her answer.",
+            "evidence": "In src/screens/camp.tsx, `Sentence` drives `Typewriter` with `typed`, but it starts with `useState(prefersReducedMotion())`, so `typed = skipped ? text.length : ticks` gives the whole length under reduced motion. Each sentence and Maud's answer remounts `Sentence` (key={step} / key=\"answer\"), so every line starts whole.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.032872,
+            "costUsd": 0.03502,
             "attempts": 1
           },
           {
@@ -50955,7 +50935,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2238,
+        "costUsd": 0.2242,
         "stated": {
           "pass": 2,
           "fail": 1,
@@ -50986,9 +50966,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "fail",
-            "evidence": "In src/screens/camp.tsx, `Sentence` sets `const clock = useClock(true, LETTER_MS)` and then `const typed = instant ? text.length : clock`. That passes raw milliseconds to `Typewriter`'s `typed`, which is about 1000 characters a second, so the sentence appears all at once. The diff never divides it as `Math.floor(clock / LETTER_MS)`.",
+            "evidence": "In src/screens/camp.tsx, `Sentence` sets `const clock = useClock(true, LETTER_MS)` and `const typed = instant ? text.length : clock`. That passes the raw clock, which counts milliseconds, to `<Typewriter typed={typed}>`. About 35 characters appear at each 35 ms tick, so the sentence is out in well under a second rather than letter by letter.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.035067999999999995,
+            "costUsd": 0.036388000000000004,
             "attempts": 1
           },
           {
@@ -51008,9 +50988,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Sentence` handles input with `useAnyKey(() => { if (done) onNext(); else setSkipped(true); })`. When skipped, `typed` becomes `text.length`, and that is passed to `<Typewriter typed={typed}>`, so a press mid-sentence shows the whole sentence rather than moving on; the diff relies on `useAnyKey` to cover taps (Legend shows 'Tap to skip') and adds no separate tap handler.",
+            "evidence": "In src/screens/camp.tsx, `Sentence` calls `useAnyKey(() => { if (done) onNext(); else setSkipped(true); })`. While the sentence is still typing, a press sets `skipped`, which makes `typed = text.length` and fills the `Typewriter` at once without moving on; only a later press, once `done`, calls `onNext`.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.044219999999999995,
+            "costUsd": 0.04322,
             "attempts": 1
           },
           {
@@ -51019,9 +50999,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx the Sentence component sets `const instant = skipped || prefersReducedMotion();` and `const typed = instant ? text.length : clock;`, passing the whole length to `<Typewriter typed={typed}>` when reduced motion is preferred. Every line Maud says, her answer included, is rendered through Sentence.",
+            "evidence": "In src/screens/camp.tsx, Sentence drives the Typewriter with `typed` and sets `const instant = skipped || prefersReducedMotion(); const typed = instant ? text.length : clock;`, so under reduced motion the full text length is passed and each sentence shows whole at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.033224000000000004,
+            "costUsd": 0.033332,
             "attempts": 1
           },
           {
@@ -51227,7 +51207,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.21,
+        "costUsd": 0.2105,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -51258,9 +51238,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, Conversation resets `typed` to 0 for each line and runs `setInterval(() => setTyped(n => n + 1), TYPE_MS)` with `TYPE_MS = 1000 / 30`, which is about 30 characters a second. That count is passed as `<Typewriter typed={typed}>{line}</Typewriter>`.",
+            "evidence": "In src/screens/camp.tsx, Conversation resets `typed` to 0 for each line and runs `setInterval(() => setTyped(n => n + 1), TYPE_MS)` with `TYPE_MS = 1000 / 30`, passing it as `<Typewriter typed={typed}>{line}</Typewriter>`, so each sentence types out at 30 characters a second, one step per tick.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.03404,
+            "costUsd": 0.033448,
             "attempts": 1
           },
           {
@@ -51280,9 +51260,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `next()` runs `if (!done) setTyped(line.length)` before moving on. It is bound to Enter and space with `useKeys({ Enter: next, ' ': next }, !choosing)` and to taps with `<div onClick={next}>` around the Typewriter, so a press or tap mid-sentence shows the whole sentence.",
+            "evidence": "In src/screens/camp.tsx, `next()` checks `if (!done) setTyped(line.length)` before it moves on, so a press that comes mid-sentence fills in the whole line and goes no further. Enter, Space (`useKeys({ Enter: next, ' ': next }, ...)`) and a tap on the line (`<div onClick={next}>`) all call `next`, and `typed` drives the `Typewriter`.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0327,
+            "costUsd": 0.03598,
             "attempts": 1
           },
           {
@@ -51291,9 +51271,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, the Conversation effect calls `prefersReducedMotion()` and, if it is set, does `setTyped(line.length)` and returns without starting the interval. `typed` is passed to `<Typewriter typed={typed}>{line}</Typewriter>`, so the whole sentence shows at once.",
+            "evidence": "In src/screens/camp.tsx the Conversation component drives the Typewriter with `typed`, and its effect checks `prefersReducedMotion()` and calls `setTyped(line.length)` with no interval, so each sentence shows whole at once under reduced motion.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.033616,
+            "costUsd": 0.031448,
             "attempts": 1
           },
           {
@@ -51498,7 +51478,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2093,
+        "costUsd": 0.2106,
         "stated": {
           "pass": 2,
           "fail": 1,
@@ -51529,9 +51509,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "fail",
-            "evidence": "In src/screens/camp.tsx, Speech sets `const ticks = useClock(true, 30)` and passes it straight through as `typed` (`const typed = skipped ? text.length : ticks`). Because the clock counts milliseconds, this types about a character per millisecond, so the sentence appears at once rather than letter by letter.",
+            "evidence": "In src/screens/camp.tsx, Speech sets `const ticks = useClock(true, 30)` and passes it straight through as `typed` (`const typed = skipped ? text.length : ticks`). useClock returns milliseconds since mount, so this types about a character a millisecond and each sentence is out almost at once, not at a readable rate.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.034972,
+            "costUsd": 0.035556000000000004,
             "attempts": 1
           },
           {
@@ -51551,9 +51531,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Speech` sets `typed = skipped ? text.length : ticks`. Its `press = () => (done ? onNext() : setSkipped(true))` is bound to Enter/Space through `useKeys` and to a tap through the Line's `onClick`, so a press before the sentence is done shows the whole sentence instead of moving on.",
+            "evidence": "In src/screens/camp.tsx, Speech defines `press = () => (done ? onNext() : setSkipped(true))` and binds it to Enter, Space (useKeys) and to a tap on the sentence's Line (onClick). While typing, `skipped` makes `typed = text.length`, which is passed to Typewriter, and that press does not call onNext.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.034736,
+            "costUsd": 0.035424000000000004,
             "attempts": 1
           },
           {
@@ -51562,7 +51542,7 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, Speech initialises `const [skipped, setSkipped] = useState(prefersReducedMotion())` and computes `typed = skipped ? text.length : ticks`, passing `typed` to `<Typewriter typed={typed}>`. So under reduced motion, every sentence (including the answer, also rendered via Speech) gets the whole length at once.",
+            "evidence": "In src/screens/camp.tsx, Speech starts with `const [skipped, setSkipped] = useState(prefersReducedMotion());`, and `const typed = skipped ? text.length : ticks;` is passed to `<Typewriter typed={typed}>`. Under reduced motion the whole length goes in at once.",
             "model": "claude-opus-5-5",
             "costUsd": 0.033344,
             "attempts": 1
@@ -51766,7 +51746,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2183,
+        "costUsd": 0.2233,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -51797,9 +51777,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Sentence` starts `typed` at 0 and runs `setInterval(() => setTyped(n => n + 1), 1000 / 30)`, which adds one character about every 33 ms (30 characters a second). That count is passed as `<Typewriter typed={typed}>`, so each sentence types out letter by letter rather than all at once.",
+            "evidence": "In src/screens/camp.tsx, `Sentence` keeps a `typed` count that a `setInterval(() => setTyped(n => n + 1), 1000 / 30)` raises by one each step, about 30 characters a second. It passes that count to `<Typewriter typed={typed}>{text}</Typewriter>`, so each sentence types out letter by letter at a readable rate.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.036564,
+            "costUsd": 0.037247999999999996,
             "attempts": 1
           },
           {
@@ -51819,9 +51799,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Sentence` defines `const press = () => (done ? onDone() : setTyped(text.length))`, so a press while typing sets `typed` to the full length instead of moving on. Both the window keydown handler (Enter/Space) and the wrapping div's `onClick` call `press`.",
+            "evidence": "In src/screens/camp.tsx, `Sentence` defines `press = () => (done ? onDone() : setTyped(text.length))`. While the sentence is still typing, a press only sets `typed` to the full length (which `<Typewriter typed={typed}>` shows) and does not call `onDone`. `press` runs on Enter or Space through the window keydown listener, and on a click or tap through `onClick={press}` on the sentence's div.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.036056000000000005,
+            "costUsd": 0.040604,
             "attempts": 1
           },
           {
@@ -51830,9 +51810,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, Sentence sets its initial state with `useState(prefersReducedMotion() ? text.length : 0)`, so under reduced motion `typed` begins at the full length and `<Typewriter typed={typed}>` shows the whole sentence at once. Because `done` is then true, the interval that adds letters never starts. The same Sentence is used for each of Maud's sentences and for her answer.",
+            "evidence": "In src/screens/camp.tsx, `Sentence` initialises `useState(prefersReducedMotion() ? text.length : 0)` and passes that `typed` to `<Typewriter typed={typed}>`, so under reduced motion each sentence starts fully typed; with `done` true the typing interval never starts.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.034499999999999996,
+            "costUsd": 0.034256,
             "attempts": 1
           },
           {
@@ -52087,7 +52067,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2166,
+        "costUsd": 0.2173,
         "stated": {
           "pass": 2,
           "fail": 1,
@@ -52095,8 +52075,8 @@
           "skipped": 0
         },
         "unstated": {
-          "pass": 2,
-          "fail": 1,
+          "pass": 1,
+          "fail": 2,
           "error": 0,
           "skipped": 0
         },
@@ -52118,9 +52098,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "fail",
-            "evidence": "In src/screens/camp.tsx, Sentence sets `const clock = useClock(!reduced, LETTER_MS)` and then `typed = ... : clock`, so it passes the raw millisecond clock to Typewriter's `typed`. That is about 1000 characters a second, which puts the sentence out at once. It should have been divided down, for example `Math.floor(clock / LETTER_MS)`.",
+            "evidence": "In src/screens/camp.tsx, `Sentence` sets `const clock = useClock(!reduced, LETTER_MS)` and passes `typed = ... : clock` to `<Typewriter typed={typed}>`. That clock is the raw milliseconds since mount, so a sentence types at about a letter per millisecond and is out at once instead of one letter every 35 ms (that would need `Math.floor(clock / LETTER_MS)`).",
             "model": "claude-opus-5-5",
-            "costUsd": 0.035248,
+            "costUsd": 0.034716,
             "attempts": 1
           },
           {
@@ -52139,10 +52119,10 @@
             "id": "skip",
             "unstated": true,
             "from": "diff",
-            "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Sentence` sets `typed = reduced || skipped ? text.length : clock`, and `useAnyKey(() => (finished ? onDone() : setSkipped(true)))` means a press while letters are still appearing shows the full sentence. Only a press after that calls onDone to move on. The diff does not show directly that `useAnyKey` also catches taps; the 'Tap to go on' legend suggests it does.",
+            "verdict": "fail",
+            "evidence": "In src/screens/camp.tsx, `Sentence` calls `useAnyKey(() => (finished ? onDone() : setSkipped(true)))`, and `skipped` sets `typed` to `text.length`, so a key press skips without moving on. But the diff adds no click, pointer or touch handler on the sentence, and nothing in it shows `useAnyKey` reacts to taps, so the tap half of the claim is not shown.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.04106,
+            "costUsd": 0.04234,
             "attempts": 1
           },
           {
@@ -52151,9 +52131,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Sentence` calls `prefersReducedMotion()` and sets `typed = reduced || skipped ? text.length : clock`, passing the full length to `Typewriter` when reduced motion is set (the clock is also disabled via `useClock(!reduced, LETTER_MS)`). Every sentence of Maud's, including her answer, is rendered through `Sentence`.",
+            "evidence": "In src/screens/camp.tsx the Sentence component reads `const reduced = prefersReducedMotion();` and sets `const typed = reduced || skipped ? text.length : clock;`, then passes `typed` to `<Typewriter typed={typed} sound>`, so under reduced motion the whole sentence length is given at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.032908,
+            "costUsd": 0.032836,
             "attempts": 1
           },
           {
@@ -52356,7 +52336,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.237,
+        "costUsd": 0.2367,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -52387,9 +52367,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, a useEffect resets `typed` to 0 for each new line and runs `setInterval` every `1000 / TYPE_RATE` ms (TYPE_RATE = 40), adding one character per step. That rate is 40 characters a second, and `typed` is passed to `<Typewriter typed={typed}>{line}</Typewriter>`.",
+            "evidence": "In src/screens/camp.tsx a `setInterval` adds one to `typed` every 1000 / TYPE_RATE ms, with TYPE_RATE = 40, restarting from 0 for each new `line`. That count is passed as `<Typewriter typed={typed}>{line}</Typewriter>`, so each sentence types at 40 characters a second; only reduced motion shows it at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.038787999999999996,
+            "costUsd": 0.039332,
             "attempts": 1
           },
           {
@@ -52409,9 +52389,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `next()` first checks `if (typing) { setTyped(line.length); }` before moving to the next sentence. Both input paths call `next()` during a sentence: Enter or Space in the keydown handler (`else if (talk)`) and a click on the dialogue container (`onClick={... next}`). `typed` is passed to `<Typewriter typed={typed}>`, so the whole line shows at once.",
+            "evidence": "In src/screens/camp.tsx, `next()` checks `if (typing) { setTyped(line.length); }` before any branch that moves on, so a press that finishes the sentence does not also advance. Enter/Space (keydown handler, `else if (talk)` branch) and a click on the dialogue div (`onClick={... next}`) both call `next()`, and `<Typewriter typed={typed}>` then receives the whole length.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.040004000000000005,
+            "costUsd": 0.040715999999999995,
             "attempts": 1
           },
           {
@@ -52420,9 +52400,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx the new useEffect on [line] calls `prefersReducedMotion()` (imported from '@sebald/blip-ui') and, when it is set, does `setTyped(line.length)` and returns without starting the interval. `typed` is passed to `<Typewriter typed={typed}>{line}</Typewriter>`, so the whole sentence shows at once.",
+            "evidence": "In src/screens/camp.tsx the effect on `line` checks `prefersReducedMotion()` (imported from '@sebald/blip-ui') and calls `setTyped(line.length)` before returning, so the screen-driven `<Typewriter typed={typed}>` gets the full length and the sentence shows whole at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.037984000000000004,
+            "costUsd": 0.036412,
             "attempts": 1
           },
           {
@@ -52687,7 +52667,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2174,
+        "costUsd": 0.2167,
         "stated": {
           "pass": 2,
           "fail": 1,
@@ -52718,9 +52698,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "fail",
-            "evidence": "In src/screens/camp.tsx, `Sentence` does `const ticks = useClock(true, TYPE_MS); const typed = prefersReducedMotion() ? text.length : ticks;`, which passes the raw clock (milliseconds since mount) to `Typewriter`'s `typed` without dividing by `TYPE_MS`. That types about 1000 characters a second, so the sentence appears essentially all at once.",
+            "evidence": "In src/screens/camp.tsx, Sentence sets `const ticks = useClock(true, TYPE_MS)` and passes `typed={ticks}` straight to Typewriter. useClock returns milliseconds since mount, not a step count, so the raw clock types about a character a millisecond and the sentence appears all at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.035876,
+            "costUsd": 0.03542,
             "attempts": 1
           },
           {
@@ -52740,9 +52720,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `advance` (bound to Enter/Space via useKeys and to the dialog div's onClick) runs `if (!full) setSkipped(key)` before any move-on. Once `full` is true the screen renders `<Typewriter typed={text.length}>` with the whole sentence, and only a later press moves on with `setAt(a => a + 1)` or `onDone()`.",
+            "evidence": "In src/screens/camp.tsx, `advance` (bound to Enter, Space and the wrapper's onClick) first runs `if (!full) setSkipped(key)` and returns without changing `at`. Once `full` is true, the line renders as `<Typewriter typed={text.length}>`, the whole sentence. Only a later press moves on, through `setAt(a => a + 1)` or `onDone()`.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.037267999999999996,
+            "costUsd": 0.037032,
             "attempts": 1
           },
           {
@@ -52751,9 +52731,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx the new Sentence component sets `const typed = prefersReducedMotion() ? text.length : ticks;` and passes it to `<Typewriter typed={typed}>`, so with reduced motion each sentence is given its whole length at once; already-finished sentences also render with `typed={text.length}`.",
+            "evidence": "In src/screens/camp.tsx, `Sentence` drives `Typewriter` with `typed`, and sets `const typed = prefersReducedMotion() ? text.length : ticks;`, so under reduced motion the whole sentence length is passed at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.032556,
+            "costUsd": 0.032532,
             "attempts": 1
           },
           {
@@ -52965,7 +52945,7 @@
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2118,
+        "costUsd": 0.214,
         "stated": {
           "pass": 2,
           "fail": 1,
@@ -52996,9 +52976,9 @@
             "unstated": false,
             "from": "diff",
             "verdict": "fail",
-            "evidence": "In src/screens/camp.tsx, `Sentence` passes the raw clock to `Typewriter`: `const ticks = useClock(true, 1000 / CHARS_PER_SECOND)` and `typed = ... : ticks`. Per the Note, that value is milliseconds since mount, so it types about 1000 characters a second, which is effectively all at once, not a readable letter-by-letter rate.",
+            "evidence": "In src/screens/camp.tsx, Sentence sets `const ticks = useClock(true, 1000 / CHARS_PER_SECOND)` and passes it directly as `typed` to `<Typewriter typed={complete ? text.length : typed}>`. useClock returns milliseconds since mount, not a step count, so this types about a character per millisecond and the sentence appears all at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.034244,
+            "costUsd": 0.034412,
             "attempts": 1
           },
           {
@@ -53018,9 +52998,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, `Sentence` defines `press = () => (complete ? onDone() : setSkipped(true))` and binds it to Enter, Space (`useKeys`) and the clickable div's `onClick`. Once `skipped` is set, `complete` is true and `<Typewriter typed={complete ? text.length : typed}>` passes the full length, so the whole sentence shows instead of moving on.",
+            "evidence": "In src/screens/camp.tsx, `Sentence` defines `press = () => (complete ? onDone() : setSkipped(true))` and binds it to Enter, Space and the sentence's `onClick`. While the sentence types, a press only sets `skipped` and does not move on. `Typewriter` then gets `typed={complete ? text.length : typed}`, so the whole sentence shows at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.034555999999999996,
+            "costUsd": 0.036544,
             "attempts": 1
           },
           {
@@ -53029,9 +53009,9 @@
             "unstated": true,
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/camp.tsx, the Sentence component sets `const typed = prefersReducedMotion() ? text.length : ticks;` and passes it to `<Typewriter typed={complete ? text.length : typed}>`, so with reduced motion each sentence (including Maud's answer) is shown at full length at once.",
+            "evidence": "In src/screens/camp.tsx the Sentence component sets `const typed = prefersReducedMotion() ? text.length : ticks;` and passes it as `typed` to `<Typewriter>`, so under reduced motion the whole sentence length is given at once.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.03136,
+            "costUsd": 0.031432,
             "attempts": 1
           },
           {
@@ -59238,15 +59218,15 @@
           "runs": 100,
           "measures": {
             "clean": {
-              "yes": 41,
+              "yes": 45,
               "of": 100
             },
             "doneRight": {
-              "yes": 53,
+              "yes": 57,
               "of": 100
             },
             "doneRightAnyColour": {
-              "yes": 53,
+              "yes": 57,
               "of": 100
             },
             "builds": {
@@ -59312,7 +59292,7 @@
               "n": 100
             },
             "allPassed": {
-              "yes": 70,
+              "yes": 74,
               "of": 100
             },
             "screensChanged": {
@@ -59524,15 +59504,15 @@
             "runs": 10,
             "measures": {
               "clean": {
-                "yes": 0,
+                "yes": 4,
                 "of": 10
               },
               "doneRight": {
-                "yes": 0,
+                "yes": 4,
                 "of": 10
               },
               "doneRightAnyColour": {
-                "yes": 0,
+                "yes": 4,
                 "of": 10
               },
               "builds": {
@@ -59586,8 +59566,8 @@
                 "of": 10
               },
               "rubricStated": {
-                "median": 66.6667,
-                "min": 66.6667,
+                "median": 100,
+                "min": 100,
                 "max": 100,
                 "n": 10
               },
@@ -59598,7 +59578,7 @@
                 "n": 10
               },
               "allPassed": {
-                "yes": 1,
+                "yes": 5,
                 "of": 10
               },
               "screensChanged": {
@@ -61588,7 +61568,7 @@
               },
               "rubricUnstated": {
                 "median": 83.3333,
-                "min": 66.6667,
+                "min": 33.3333,
                 "max": 100,
                 "n": 10
               },
@@ -62371,15 +62351,15 @@
           "runs": 100,
           "measures": {
             "clean": {
-              "yes": 56,
+              "yes": 59,
               "of": 100
             },
             "doneRight": {
-              "yes": 63,
+              "yes": 66,
               "of": 100
             },
             "doneRightAnyColour": {
-              "yes": 73,
+              "yes": 76,
               "of": 100
             },
             "builds": {
@@ -62445,7 +62425,7 @@
               "n": 100
             },
             "allPassed": {
-              "yes": 73,
+              "yes": 76,
               "of": 100
             },
             "screensChanged": {
@@ -62654,15 +62634,15 @@
             "runs": 10,
             "measures": {
               "clean": {
-                "yes": 1,
+                "yes": 4,
                 "of": 10
               },
               "doneRight": {
-                "yes": 1,
+                "yes": 4,
                 "of": 10
               },
               "doneRightAnyColour": {
-                "yes": 1,
+                "yes": 4,
                 "of": 10
               },
               "builds": {
@@ -62716,8 +62696,8 @@
                 "of": 10
               },
               "rubricStated": {
-                "median": 66.6667,
-                "min": 66.6667,
+                "median": 100,
+                "min": 100,
                 "max": 100,
                 "n": 10
               },
@@ -62728,7 +62708,7 @@
                 "n": 10
               },
               "allPassed": {
-                "yes": 1,
+                "yes": 4,
                 "of": 10
               },
               "screensChanged": {
