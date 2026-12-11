@@ -45,7 +45,8 @@ const delta = (measure, now, before) => {
 
 /**
  * A Markdown table laid out as oxfmt writes it (columns padded, the first to
- * the left, the rest to the right), so a collect needs no format pass after
+ * the left, the rest to the right), so a collect needs no format pass after.
+ * Widths count code points: a wide character (an emoji, CJK) would pad short
  */
 const table = (header, rows) => {
   const lines = [header, ...rows].map(row => row.map(String));
