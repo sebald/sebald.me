@@ -49,23 +49,23 @@ const delta = (measure, now, before) => {
  * Widths count code points: a wide character (an emoji, CJK) would pad short
  */
 const table = (header, rows) => {
-  const lines = [header, ...rows].map(row => row.map(String));
+  const cells = [header, ...rows].map(row =>
+    header.map((_, i) => String(row[i] ?? '')),
+  );
   const length = text => [...text].length;
   const widths = header.map((_, i) =>
-    Math.max(3, ...lines.map(row => length(row[i] ?? ''))),
+    Math.max(3, ...cells.map(row => length(row[i]))),
   );
-  const pad = (text = '', i) => {
+  const pad = (text, i) => {
     const space = ' '.repeat(widths[i] - length(text));
     return i === 0 ? text + space : space + text;
   };
-  const line = cells => `| ${cells.join(' | ')} |`;
-  return [
-    line(lines[0].map(pad)),
-    line(
-      widths.map((w, i) => (i === 0 ? '-'.repeat(w) : `${'-'.repeat(w - 1)}:`)),
-    ),
-    ...lines.slice(1).map(row => line(header.map((_, i) => pad(row[i], i)))),
-  ].join('\n');
+  const line = row => `| ${row.join(' | ')} |`;
+  const [head, ...body] = cells.map(row => line(row.map(pad)));
+  const rule = widths.map((w, i) =>
+    i === 0 ? '-'.repeat(w) : `${'-'.repeat(w - 1)}:`,
+  );
+  return [head, line(rule), ...body].join('\n');
 };
 
 const list = items => items.map(item => `- ${item}`).join('\n');

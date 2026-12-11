@@ -530,6 +530,8 @@ export const judgeRun = async ({
     const record = {
       ...base,
       ...answer,
+      // To a hundredth of a cent, cached answers too: the CLI's total is a float
+      costUsd: Number((answer.costUsd ?? 0).toFixed(4)),
       evidence: String(answer.evidence)
         .replaceAll(homedir(), '~')
         .replaceAll(tmpdir(), '<tmp>'),
