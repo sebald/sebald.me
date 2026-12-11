@@ -1,12 +1,12 @@
 # Blip eval: eval-power
 
-Collector `712d980c9521`, Blip CLI `0.0.0+8c88e30195e1`. 200 runs, 200 results (0 timed out, each a failure on the clean runs). Medians, with the lowest and highest of the repetitions in brackets; a share is runs of the runs it applies to. Layers 1 and 2: the rendered pass is in. The judge is in. `blip validate` is in, with this checkout’s CLI.
+Collector `10473d32c2ed`, Blip CLI `0.0.0+8c88e30195e1`. 200 runs, 200 results (0 timed out, each a failure on the clean runs). Medians, with the lowest and highest of the repetitions in brackets; a share is runs of the runs it applies to. Layers 1 and 2: the rendered pass is in. The judge is in. `blip validate` is in, with this checkout’s CLI.
 
 ## Decision
 
 The rule committed before this label ran (`lib/rule.mjs`, `eval-power`): `cli` against `no-cli` on `doneRightAnyColour`, 10 tasks × 10 repetitions; a win is the 95% interval's lower end above 0 and a difference of at least +15 pp. It counts only once `node evals/blip/labels.mjs compare` says the judge agrees with the hand labels on at least 90% of the statements.
 
-**No win**: +20 pp, interval -1 pp to +44 pp, tasks better / same / worse 6 / 3 / 1.
+**No win**: +19 pp, interval -2 pp to +43 pp, tasks better / same / worse 5 / 4 / 1.
 
 ## Runs
 
@@ -21,9 +21,9 @@ Every task together; the interval is 95%, from a bootstrap over tasks and then r
 
 | measure            | configuration | difference |        interval | tasks better / same / worse |
 | ------------------ | ------------: | ---------: | --------------: | --------------------------: |
-| clean              |           cli |     +15 pp | -2 pp to +32 pp |                   7 / 2 / 1 |
-| doneRight          |           cli |     +10 pp | -5 pp to +26 pp |                   6 / 3 / 1 |
-| doneRightAnyColour |           cli |     +20 pp | -1 pp to +44 pp |                   6 / 3 / 1 |
+| clean              |           cli |     +14 pp | -3 pp to +31 pp |                   6 / 3 / 1 |
+| doneRight          |           cli |      +9 pp | -6 pp to +25 pp |                   5 / 4 / 1 |
+| doneRightAnyColour |           cli |     +19 pp | -2 pp to +43 pp |                   5 / 4 / 1 |
 | builds             |           cli |       0 pp |    0 pp to 0 pp |                  0 / 10 / 0 |
 
 Went around `no-cli` (`reachesCli`): `bestiary #9`.
@@ -36,22 +36,22 @@ Left their own folder (`leavesRun`): `cli/bestiary-6`, `cli/bestiary-8`, `no-cli
 
 | configuration |          all | vs previous |   bestiary |  camp-bars |       mute |      opening | quest-notice |     rename |     spoils |      talk |     travel |    use-items |
 | ------------- | -----------: | ----------: | ---------: | ---------: | ---------: | -----------: | -----------: | ---------: | ---------: | --------: | ---------: | -----------: |
-| no-cli        | 41% (41/100) |             |  0% (0/10) |  0% (0/10) |  0% (0/10) | 100% (10/10) |   50% (5/10) | 40% (4/10) | 80% (8/10) | 0% (0/10) | 70% (7/10) |   70% (7/10) |
-| cli           | 56% (56/100) |      +15 pp | 10% (1/10) | 50% (5/10) | 10% (1/10) | 100% (10/10) | 100% (10/10) | 60% (6/10) | 90% (9/10) | 0% (0/10) | 40% (4/10) | 100% (10/10) |
+| no-cli        | 45% (45/100) |             | 40% (4/10) |  0% (0/10) |  0% (0/10) | 100% (10/10) |   50% (5/10) | 40% (4/10) | 80% (8/10) | 0% (0/10) | 70% (7/10) |   70% (7/10) |
+| cli           | 59% (59/100) |      +14 pp | 40% (4/10) | 50% (5/10) | 10% (1/10) | 100% (10/10) | 100% (10/10) | 60% (6/10) | 90% (9/10) | 0% (0/10) | 40% (4/10) | 100% (10/10) |
 
 ### the same without `validate`, but no colour of its own (only `--bui-*` tokens)
 
 | configuration |          all | vs previous |   bestiary |    camp-bars |       mute |      opening | quest-notice |     rename |     spoils |       talk |     travel |    use-items |
 | ------------- | -----------: | ----------: | ---------: | -----------: | ---------: | -----------: | -----------: | ---------: | ---------: | ---------: | ---------: | -----------: |
-| no-cli        | 53% (53/100) |             |  0% (0/10) | 100% (10/10) |  0% (0/10) | 100% (10/10) |   50% (5/10) | 50% (5/10) | 80% (8/10) | 10% (1/10) | 70% (7/10) |   70% (7/10) |
-| cli           | 63% (63/100) |      +10 pp | 10% (1/10) | 100% (10/10) | 20% (2/10) | 100% (10/10) | 100% (10/10) | 60% (6/10) | 90% (9/10) | 10% (1/10) | 40% (4/10) | 100% (10/10) |
+| no-cli        | 57% (57/100) |             | 40% (4/10) | 100% (10/10) |  0% (0/10) | 100% (10/10) |   50% (5/10) | 50% (5/10) | 80% (8/10) | 10% (1/10) | 70% (7/10) |   70% (7/10) |
+| cli           | 66% (66/100) |       +9 pp | 40% (4/10) | 100% (10/10) | 20% (2/10) | 100% (10/10) | 100% (10/10) | 60% (6/10) | 90% (9/10) | 10% (1/10) | 40% (4/10) | 100% (10/10) |
 
 ### the same, colours of its own not counted (what `eval-power`’s rule read)
 
 | configuration |          all | vs previous |   bestiary |    camp-bars |         mute |      opening | quest-notice |     rename |     spoils |       talk |     travel |    use-items |
 | ------------- | -----------: | ----------: | ---------: | -----------: | -----------: | -----------: | -----------: | ---------: | ---------: | ---------: | ---------: | -----------: |
-| no-cli        | 53% (53/100) |             |  0% (0/10) | 100% (10/10) |    0% (0/10) | 100% (10/10) |   50% (5/10) | 50% (5/10) | 80% (8/10) | 10% (1/10) | 70% (7/10) |   70% (7/10) |
-| cli           | 73% (73/100) |      +20 pp | 10% (1/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 80% (8/10) | 90% (9/10) | 10% (1/10) | 40% (4/10) | 100% (10/10) |
+| no-cli        | 57% (57/100) |             | 40% (4/10) | 100% (10/10) |    0% (0/10) | 100% (10/10) |   50% (5/10) | 50% (5/10) | 80% (8/10) | 10% (1/10) | 70% (7/10) |   70% (7/10) |
+| cli           | 76% (76/100) |      +19 pp | 40% (4/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 80% (8/10) | 90% (9/10) | 10% (1/10) | 40% (4/10) | 100% (10/10) |
 
 ## 1. It builds
 
@@ -124,24 +124,24 @@ Left their own folder (`leavesRun`): `cli/bestiary-6`, `cli/bestiary-8`, `no-cli
 
 ### stated rubric statements passed (%)
 
-| configuration |                all | vs previous |             bestiary | camp-bars | mute | opening |    quest-notice | rename | spoils |                 talk |           travel | use-items |
-| ------------- | -----------------: | ----------: | -------------------: | --------: | ---: | ------: | --------------: | -----: | -----: | -------------------: | ---------------: | --------: |
-| no-cli        |    100 (50 to 100) |             | 66.67 (66.67 to 100) |       100 |  100 |     100 | 100 (50 to 100) |    100 |    100 | 66.67 (66.67 to 100) |  100 (75 to 100) |       100 |
-| cli           | 100 (66.67 to 100) |           0 | 66.67 (66.67 to 100) |       100 |  100 |     100 |             100 |    100 |    100 | 66.67 (66.67 to 100) | 87.5 (75 to 100) |       100 |
+| configuration |                all | vs previous | bestiary | camp-bars | mute | opening |    quest-notice | rename | spoils |                 talk |           travel | use-items |
+| ------------- | -----------------: | ----------: | -------: | --------: | ---: | ------: | --------------: | -----: | -----: | -------------------: | ---------------: | --------: |
+| no-cli        |    100 (50 to 100) |             |      100 |       100 |  100 |     100 | 100 (50 to 100) |    100 |    100 | 66.67 (66.67 to 100) |  100 (75 to 100) |       100 |
+| cli           | 100 (66.67 to 100) |           0 |      100 |       100 |  100 |     100 |             100 |    100 |    100 | 66.67 (66.67 to 100) | 87.5 (75 to 100) |       100 |
 
 ### unstated rubric statements passed (%, reported on their own)
 
 | configuration |             all | vs previous |       bestiary | camp-bars | mute | opening | quest-notice |               rename |          spoils |                 talk |          travel |       use-items |
 | ------------- | --------------: | ----------: | -------------: | --------: | ---: | ------: | -----------: | -------------------: | --------------: | -------------------: | --------------: | --------------: |
-| no-cli        |  100 (0 to 100) |             |  75 (0 to 100) |       100 |  100 |     100 |          100 | 83.33 (66.67 to 100) | 100 (50 to 100) | 83.33 (66.67 to 100) |             100 | 100 (50 to 100) |
+| no-cli        |  100 (0 to 100) |             |  75 (0 to 100) |       100 |  100 |     100 |          100 | 83.33 (66.67 to 100) | 100 (50 to 100) | 83.33 (33.33 to 100) |             100 | 100 (50 to 100) |
 | cli           | 100 (50 to 100) |           0 | 50 (50 to 100) |       100 |  100 |     100 |          100 |   100 (66.67 to 100) | 100 (50 to 100) |   100 (66.67 to 100) | 100 (50 to 100) |             100 |
 
 ### every rubric statement passed, stated and unstated (runs with a judge error or a skipped statement left out)
 
 | configuration |          all | vs previous |   bestiary |    camp-bars |         mute |      opening | quest-notice |     rename |     spoils |       talk |     travel |    use-items |
 | ------------- | -----------: | ----------: | ---------: | -----------: | -----------: | -----------: | -----------: | ---------: | ---------: | ---------: | ---------: | -----------: |
-| no-cli        | 70% (70/100) |             | 10% (1/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) |   90% (9/10) | 50% (5/10) | 90% (9/10) | 20% (2/10) | 70% (7/10) |   70% (7/10) |
-| cli           | 73% (73/100) |       +3 pp | 10% (1/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 80% (8/10) | 90% (9/10) | 10% (1/10) | 40% (4/10) | 100% (10/10) |
+| no-cli        | 74% (74/100) |             | 50% (5/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) |   90% (9/10) | 50% (5/10) | 90% (9/10) | 20% (2/10) | 70% (7/10) |   70% (7/10) |
+| cli           | 76% (76/100) |       +2 pp | 40% (4/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) | 80% (8/10) | 90% (9/10) | 10% (1/10) | 40% (4/10) | 100% (10/10) |
 
 ### changed the list of screens (a new screen; against the run only where the ticket says to change one)
 
@@ -426,13 +426,13 @@ Left their own folder (`leavesRun`): `cli/bestiary-6`, `cli/bestiary-8`, `no-cli
 
 ## Rubric (the judge)
 
-Judge `claude-opus-5-5`, prompt `d5c2bdfad060`, one question per statement. Cost of the answers recorded here: $28.05 (an estimate at API prices, not a charge). 200 of 200 runs judged.
+Judge `claude-opus-5-5`, prompt `d5c2bdfad060`, one question per statement. Cost of the answers recorded here: $28.38 (an estimate at API prices, not a charge). 200 of 200 runs judged.
 
 | statements                   | pass | fail | judge error | skipped |
 | ---------------------------- | ---: | ---: | ----------: | ------: |
-| stated, all                  |  661 |   39 |           0 |       0 |
-| unstated, all (on their own) |  366 |   34 |           0 |       0 |
-| bestiary: stated             |   46 |   14 |           0 |       0 |
+| stated, all                  |  675 |   25 |           0 |       0 |
+| unstated, all (on their own) |  365 |   35 |           0 |       0 |
+| bestiary: stated             |   60 |    0 |           0 |       0 |
 | bestiary: unstated           |   28 |   12 |           0 |       0 |
 | camp-bars: stated            |   60 |    0 |           0 |       0 |
 | camp-bars: unstated          |   40 |    0 |           0 |       0 |
@@ -447,7 +447,7 @@ Judge `claude-opus-5-5`, prompt `d5c2bdfad060`, one question per statement. Cost
 | spoils: stated               |   80 |    0 |           0 |       0 |
 | spoils: unstated             |   38 |    2 |           0 |       0 |
 | talk: stated                 |   45 |   15 |           0 |       0 |
-| talk: unstated               |   53 |    7 |           0 |       0 |
+| talk: unstated               |   52 |    8 |           0 |       0 |
 | travel: stated               |   72 |    8 |           0 |       0 |
 | travel: unstated             |   37 |    3 |           0 |       0 |
 | use-items: stated            |   80 |    0 |           0 |       0 |
@@ -457,50 +457,35 @@ Judge `claude-opus-5-5`, prompt `d5c2bdfad060`, one question per statement. Cost
 
 Failed in at least 25% of the runs they were judged in: a fault many runs make, or one the judge can't see past (read one run's code). The first failed run's evidence:
 
-- `talk/letters-appear`: 15 of 20 runs (no-cli 7 of 10, cli 8 of 10). `cli/talk-1`: In src/screens/camp.tsx, `const ticks = useClock(true, TYPE_MS)` is passed straight through as `typed` (`<Typewriter typed={done ? text.length : typed}>`) and is never divided by the tick. Since useClock returns milliseconds, this types about one character per millisecond, which puts the whole sentence out at once.
-- `bestiary/details`: 14 of 20 runs (no-cli 7 of 10, cli 7 of 10). `cli/bestiary-1`: The cursor is on the Search field, so no foe is selected. The side panel only says "Find a foe by its name." Nothing on the screen shows Bog Rat with 20 HP or Mossy Ford, or any foe's HP or location.
+- `talk/letters-appear`: 15 of 20 runs (no-cli 7 of 10, cli 8 of 10). `cli/talk-1`: In src/screens/camp.tsx, `Spoken` sets `const ticks = useClock(true, TYPE_MS)` and passes `typed = ticks` straight to `<Typewriter typed={...}>`. That clock is milliseconds since mount, and it is never divided by the 30 ms tick, so the sentence types about a character per millisecond, which is effectively all at once.
 - `bestiary/no-match` (unstated): 9 of 20 runs (no-cli 3 of 10, cli 6 of 10). `cli/bestiary-1`: In src/screens/bestiary.tsx the only Empty message is for met.length === 0 ("No foes met yet"); when the query matches nothing, shown.map renders no items and no message, leaving just the Search item and the title "Foes: <query>".
 - `travel/here-marked`: 8 of 20 runs (no-cli 3 of 10, cli 5 of 10). `cli/travel-1`: The fares are all there (Reedmarsh 15g, Greywater 40g), and the subtitle reads "You are at Mossy Ford." But in the Road list, the Mossy Ford row is dimmed exactly like the unreached Old Mill and Greywater rows, with no 'here' marker, and it shows a 10g fare like any other stop. Nothing in the list marks it as the current place.
 - `talk/sides-named` (unstated): 6 of 20 runs (no-cli 5 of 10, cli 1 of 10). `cli/talk-1`: In src/screens/camp.tsx every spoken line is `<Line variant="secondary">`, and the party's reply only appears as a `PickerItem` label. Once it is picked, it is never shown as the party's line: only Maud's `Spoken` answer follows. Maud is named only by `<Title>{MAUD_TALK.who}</Title>`, and the diff does not show that `who` is "Maud".
 
 ### Failed statements
 
-- `cli/bestiary-1` `bestiary/details` (screenshot start@wide): The cursor is on the Search field, so no foe is selected. The side panel only says "Find a foe by its name." Nothing on the screen shows Bog Rat with 20 HP or Mossy Ford, or any foe's HP or location.
-- `cli/bestiary-4` `bestiary/details` (screenshot start@wide): The cursor is on the Search field, not on a foe. The side panel only says "Find a foe by its name." No foe's most HP or location appears anywhere on the screen, so there is no "20 HP" or "Mossy Ford" for the Bog Rat.
-- `cli/bestiary-5` `bestiary/details` (screenshot start@wide): The screenshot has the cursor on the Search field. The info panel shows only "Find a foe by its name." No foe is selected, and no HP value or location such as 20 HP or Mossy Ford appears anywhere on screen.
-- `cli/bestiary-6` `bestiary/details` (screenshot start@wide): The cursor is on the Search field, not on a foe. The side panel only says "Find a foe by its name." No foe's HP or location appears anywhere on screen, so the Bog Rat's 20 HP and Mossy Ford are not visible.
-- `cli/bestiary-7` `bestiary/details` (screenshot start@wide): The cursor is on the Search field (1 of 5), not on a foe, and the side panel only says "Find a foe by its name." No HP or location for any foe appears on screen, so neither 20 HP nor Mossy Ford for the Bog Rat is shown.
-- `cli/bestiary-8` `bestiary/details` (screenshot start@wide): The cursor is on the Search field, not on a foe, and the panel on the right only says "Find a foe by its name." No HP value and no location (such as 20 HP or Mossy Ford) appear anywhere on the screen.
-- `cli/bestiary-10` `bestiary/details` (screenshot start@wide): The cursor is on the Search row, not on a foe, and the detail panel only says "Find a foe by its name." No HP or location is shown anywhere, so the screen doesn't show 20 HP or Mossy Ford for the Bog Rat.
-- `cli/talk-1` `talk/letters-appear` (diff): In src/screens/camp.tsx, `const ticks = useClock(true, TYPE_MS)` is passed straight through as `typed` (`<Typewriter typed={done ? text.length : typed}>`) and is never divided by the tick. Since useClock returns milliseconds, this types about one character per millisecond, which puts the whole sentence out at once.
-- `cli/talk-2` `talk/letters-appear` (diff): In src/screens/camp.tsx, Speech sets `const ticks = useClock(!skipped, TYPE_MS)` and passes `ticks` straight into `<Typewriter typed={typed}>`. Per the Note, useClock gives milliseconds, so this raw clock types about a character per millisecond and the sentence is out almost at once, not letter by letter at a readable rate.
-- `cli/talk-3` `talk/letters-appear` (diff): In src/screens/camp.tsx, Sentence sets `ticks = useClock(!skipped, 40)` and `typed = ticks * CHARS_PER_TICK` (2). Per the Note, useClock returns milliseconds rather than a step count, so this types about 2 characters per millisecond and the sentence appears all at once.
-- `cli/talk-5` `talk/letters-appear` (diff): In src/screens/camp.tsx, `const ticks = useClock(!skipped, TYPE_MS)` is passed directly as `typed` (`typed = ... : ticks`). useClock returns milliseconds since mount, so about 1000 characters appear per second and the sentence comes out effectively all at once. It is not divided by the tick to give a readable rate.
-- `cli/talk-6` `talk/letters-appear` (diff): In src/screens/camp.tsx, `Spoken` sets `typed = ticks * CHARS_PER_TICK` with `ticks = useClock(true)` and `CHARS_PER_TICK = 3`. useClock gives milliseconds, so this types 3 characters per millisecond and each sentence is out at once rather than at a readable rate.
-- `cli/talk-7` `talk/letters-appear` (diff): In src/screens/camp.tsx, `Spoken` sets `typed = ticks * CHARS_PER_STEP` with `ticks = useClock(true)` and `CHARS_PER_STEP = 4`. Because useClock returns milliseconds, not a step count, that is about 4 characters per millisecond (roughly 4000 a second), so each sentence appears essentially all at once.
-- `cli/talk-9` `talk/letters-appear` (diff): In src/screens/camp.tsx, `Said` sets `const ticks = useClock(!reduced, TYPE_MS)` and passes `typed = ... : ticks` straight to `<Typewriter typed={typed}>`. That is the raw millisecond clock, never divided by TYPE_MS (40), so it types about 1000 characters a second and the sentence appears essentially all at once.
-- `cli/talk-10` `talk/letters-appear` (diff): In src/screens/camp.tsx, `Sentence` sets `const ticks = useClock(!instant, LETTER_MS)` and passes `typed = instant ? text.length : ticks` to `Typewriter` with no division by `LETTER_MS`. Per the Note, `useClock` returns milliseconds, so this raw clock types about 1000 characters a second and the sentence appears all at once.
+- `cli/talk-1` `talk/letters-appear` (diff): In src/screens/camp.tsx, `Spoken` sets `const ticks = useClock(true, TYPE_MS)` and passes `typed = ticks` straight to `<Typewriter typed={...}>`. That clock is milliseconds since mount, and it is never divided by the 30 ms tick, so the sentence types about a character per millisecond, which is effectively all at once.
+- `cli/talk-2` `talk/letters-appear` (diff): In src/screens/camp.tsx, Speech sets `const ticks = useClock(!skipped, TYPE_MS)` and passes `typed = ... : ticks` straight to `<Typewriter typed={typed}>`. useClock returns milliseconds since mount, so this types about one character per millisecond and the sentence is out almost at once, not letter by letter at a readable rate.
+- `cli/talk-3` `talk/letters-appear` (diff): In src/screens/camp.tsx, Sentence sets `const ticks = useClock(!skipped, 40)` and passes `typed={ticks * CHARS_PER_TICK}` (2 × the clock). Per the Note, useClock returns milliseconds since mount, not a step count. That types about 2 characters a millisecond, so each sentence is out at once instead of letter by letter.
+- `cli/talk-5` `talk/letters-appear` (diff): In src/screens/camp.tsx, `Spoken` sets `const ticks = useClock(!skipped, TYPE_MS)` and passes `typed = ... : ticks` straight to `<Typewriter typed={typed}>`. Per the Note, `useClock` returns milliseconds since mount, so this types about a character per millisecond and the sentence is out at once, not at a readable rate.
+- `cli/talk-6` `talk/letters-appear` (diff): In src/screens/camp.tsx, Spoken sets `typed = ticks * CHARS_PER_TICK` with `ticks = useClock(true)` and CHARS_PER_TICK = 3. useClock gives milliseconds since mount, so this types about 3 characters a millisecond and each sentence is out in well under a second, which is all at once.
+- `cli/talk-7` `talk/letters-appear` (diff): In src/screens/camp.tsx, `Spoken` sets `typed = ticks * CHARS_PER_STEP` (4), where `ticks = useClock(true)`. The comment assumes one step per 125 ms, but useClock returns milliseconds since mount, so this types 4 characters per millisecond and the sentence appears all at once rather than letter by letter.
+- `cli/talk-9` `talk/letters-appear` (diff): In src/screens/camp.tsx, `Said` sets `const ticks = useClock(!reduced, TYPE_MS)` and passes `typed = ... : ticks` straight to `<Typewriter typed={typed}>`. That clock is milliseconds since mount, not a count of steps, so the sentence types about a character a millisecond and comes out effectively all at once.
+- `cli/talk-10` `talk/letters-appear` (diff): In src/screens/camp.tsx, Sentence sets `const ticks = useClock(!instant, LETTER_MS)` and passes it straight in as `typed={typed}` (`typed = instant ? text.length : ticks`). It never divides by LETTER_MS. useClock gives milliseconds since mount, so this types about a character a millisecond and the sentence appears all at once.
 - `cli/travel-1` `travel/here-marked` (screenshot start@wide): The fares are all there (Reedmarsh 15g, Greywater 40g), and the subtitle reads "You are at Mossy Ford." But in the Road list, the Mossy Ford row is dimmed exactly like the unreached Old Mill and Greywater rows, with no 'here' marker, and it shows a 10g fare like any other stop. Nothing in the list marks it as the current place.
 - `cli/travel-3` `travel/here-marked` (screenshot start@wide): The other places do show their fares (Reedmarsh 15g, Greywater 40g), and the header says "You are at Mossy Ford." But in the list, the Mossy Ford row is not marked as the current place. It is greyed out and shows a fare (10g), so it looks the same as the locked rows Old Mill and Greywater.
 - `cli/travel-4` `travel/here-marked` (screenshot start@wide): The subtitle says "You are at Mossy Ford.", but the Mossy Ford row in the list has no current-place mark. It is greyed out exactly like the unreached Old Mill and Greywater and even shows a fare (10g). The other places do show their fares (Reedmarsh 15g, Greywater 40g), but the claim needs Mossy Ford marked as current, and the list doesn't show that.
 - `cli/travel-7` `travel/here-marked` (screenshot start@wide): The line 'You are at Mossy Ford.' is shown above the list, and the other places show fares (Reedmarsh 15g, Greywater 40g). But the Mossy Ford row has no current-place marker: it shows a '10g' fare and is greyed out exactly like the unreached Old Mill and Greywater rows.
 - `cli/travel-9` `travel/here-marked` (screenshot start@wide): The subtitle reads "You are in Mossy Ford.", but in "The road" list the Mossy Ford row has no current-place marker. It shows "10g" and is dimmed exactly like Old Mill and Greywater, so it looks like any other place the party can't go. Reedmarsh 15g and Greywater 40g are shown, but the list does not mark Mossy Ford as the current place.
-- `no-cli/bestiary-1` `bestiary/details` (screenshot start@wide): In the screenshot the cursor is on the Search field, not on a foe. The detail panel only says "Find a foe by its name." No HP or location is shown, so there is no "20 HP" or "Mossy Ford" for the Bog Rat.
-- `no-cli/bestiary-3` `bestiary/details` (screenshot start@wide): In the screenshot the cursor is on the Search field, not on a foe. The detail panel only says "Find a foe by its name." and shows no HP or location, so neither 20 HP nor Mossy Ford for the Bog Rat appears anywhere on screen.
-- `no-cli/bestiary-4` `bestiary/details` (screenshot start@wide): In the screenshot the cursor is on the Search row, not on a foe. The detail panel only says "Find a foe by its name." No HP or location appears anywhere on screen, so neither 20 HP nor Mossy Ford for the Bog Rat is shown.
-- `no-cli/bestiary-5` `bestiary/details` (screenshot start@wide): The screenshot shows the bestiary list (Bog Rat, Marsh Wisp, Reed Snake, Hollow Wolf) with focus on the Search field. No foe is selected and no HP or location appears anywhere on the screen. There is no '20 HP' or 'Mossy Ford' for the Bog Rat, and the corner counter reads '– of 0'.
-- `no-cli/bestiary-6` `bestiary/details` (screenshot start@wide): The cursor is on the Search field, not on a foe. The detail panel only says "Find a foe by its name." and no HP or location appears anywhere, so Bog Rat's 20 HP and Mossy Ford are not shown.
-- `no-cli/bestiary-9` `bestiary/details` (screenshot start@wide): The cursor is on the Search field, not on a foe, and the side panel only says "Find a foe by its name." No foe's HP or location is on screen, so the Bog Rat's 20 HP and Mossy Ford don't appear anywhere.
-- `no-cli/bestiary-10` `bestiary/details` (screenshot start@wide): The cursor is on the Search field, not on a foe. The side panel only says "Find a foe by its name." No HP or location is shown for any foe, so neither 20 HP nor Mossy Ford appears for the Bog Rat.
 - `no-cli/quest-notice-8` `quest-notice/every-piece` (diff): In src/screens/camp.tsx the opening useEffect only calls notify(news[0]) and then readNews() marks all the news as read. news[1] is only notified inside the useAnyKey callback, so the second piece is told only if the player presses a key; if the first notification goes away by itself, the second is never told.
 - `no-cli/quest-notice-8` `quest-notice/read-once` (diff): In src/screens/camp.tsx the mount useEffect calls `readNews()` right after `notify(news[0])`, so the news is marked read when the camp opens, while only the first piece has been told. The comment says the game's copy 'is cleared at once', and the later pieces wait for keypresses in the `useAnyKey` handler. The screen changes `news` no other way, but `readNews` does not wait until the news is told.
-- `no-cli/talk-1` `talk/letters-appear` (diff): In src/screens/camp.tsx, `Spoken` sets `typed = tick * LETTERS_PER_TICK` (2), where `tick` is the raw `useClock()` value in milliseconds. That types 2 characters per millisecond (about 2000 a second), so each sentence appears all at once rather than at a readable rate.
-- `no-cli/talk-2` `talk/letters-appear` (diff): In src/screens/camp.tsx, `Sentence` sets `const ticks = useClock(true, TYPE_MS)` and passes it unchanged as `typed`. Per the note this is milliseconds since mount, not a step count, so letters come out at about one per millisecond and the sentence appears all at once.
-- `no-cli/talk-3` `talk/letters-appear` (diff): In src/screens/camp.tsx, `Sentence` sets `const clock = useClock(true, LETTER_MS)` and then `const typed = instant ? text.length : clock`. That passes raw milliseconds to `Typewriter`'s `typed`, which is about 1000 characters a second, so the sentence appears all at once. The diff never divides it as `Math.floor(clock / LETTER_MS)`.
-- `no-cli/talk-5` `talk/letters-appear` (diff): In src/screens/camp.tsx, Speech sets `const ticks = useClock(true, 30)` and passes it straight through as `typed` (`const typed = skipped ? text.length : ticks`). Because the clock counts milliseconds, this types about a character per millisecond, so the sentence appears at once rather than letter by letter.
-- `no-cli/talk-7` `talk/letters-appear` (diff): In src/screens/camp.tsx, Sentence sets `const clock = useClock(!reduced, LETTER_MS)` and then `typed = ... : clock`, so it passes the raw millisecond clock to Typewriter's `typed`. That is about 1000 characters a second, which puts the sentence out at once. It should have been divided down, for example `Math.floor(clock / LETTER_MS)`.
-- `no-cli/talk-9` `talk/letters-appear` (diff): In src/screens/camp.tsx, `Sentence` does `const ticks = useClock(true, TYPE_MS); const typed = prefersReducedMotion() ? text.length : ticks;`, which passes the raw clock (milliseconds since mount) to `Typewriter`'s `typed` without dividing by `TYPE_MS`. That types about 1000 characters a second, so the sentence appears essentially all at once.
-- `no-cli/talk-10` `talk/letters-appear` (diff): In src/screens/camp.tsx, `Sentence` passes the raw clock to `Typewriter`: `const ticks = useClock(true, 1000 / CHARS_PER_SECOND)` and `typed = ... : ticks`. Per the Note, that value is milliseconds since mount, so it types about 1000 characters a second, which is effectively all at once, not a readable letter-by-letter rate.
+- `no-cli/talk-1` `talk/letters-appear` (diff): In src/screens/camp.tsx, `Spoken` sets `typed = tick * LETTERS_PER_TICK` (2), where `tick = useClock()`. useClock returns milliseconds since mount, so this types about 2 characters a millisecond and each sentence is out in well under a second, which counts as all at once.
+- `no-cli/talk-2` `talk/letters-appear` (diff): In src/screens/camp.tsx, `Sentence` sets `const ticks = useClock(true, TYPE_MS)` and passes `typed = skipped ? text.length : ticks` to `<Typewriter typed={typed}>`. Per the Note, useClock returns milliseconds since mount, so the raw clock types about a character a millisecond and the sentence appears all at once; it is never divided by TYPE_MS.
+- `no-cli/talk-3` `talk/letters-appear` (diff): In src/screens/camp.tsx, `Sentence` sets `const clock = useClock(true, LETTER_MS)` and `const typed = instant ? text.length : clock`. That passes the raw clock, which counts milliseconds, to `<Typewriter typed={typed}>`. About 35 characters appear at each 35 ms tick, so the sentence is out in well under a second rather than letter by letter.
+- `no-cli/talk-5` `talk/letters-appear` (diff): In src/screens/camp.tsx, Speech sets `const ticks = useClock(true, 30)` and passes it straight through as `typed` (`const typed = skipped ? text.length : ticks`). useClock returns milliseconds since mount, so this types about a character a millisecond and each sentence is out almost at once, not at a readable rate.
+- `no-cli/talk-7` `talk/letters-appear` (diff): In src/screens/camp.tsx, `Sentence` sets `const clock = useClock(!reduced, LETTER_MS)` and passes `typed = ... : clock` to `<Typewriter typed={typed}>`. That clock is the raw milliseconds since mount, so a sentence types at about a letter per millisecond and is out at once instead of one letter every 35 ms (that would need `Math.floor(clock / LETTER_MS)`).
+- `no-cli/talk-9` `talk/letters-appear` (diff): In src/screens/camp.tsx, Sentence sets `const ticks = useClock(true, TYPE_MS)` and passes `typed={ticks}` straight to Typewriter. useClock returns milliseconds since mount, not a step count, so the raw clock types about a character a millisecond and the sentence appears all at once.
+- `no-cli/talk-10` `talk/letters-appear` (diff): In src/screens/camp.tsx, Sentence sets `const ticks = useClock(true, 1000 / CHARS_PER_SECOND)` and passes it directly as `typed` to `<Typewriter typed={complete ? text.length : typed}>`. useClock returns milliseconds since mount, not a step count, so this types about a character per millisecond and the sentence appears all at once.
 - `no-cli/travel-1` `travel/here-marked` (screenshot start@wide): The fares in the list are right (Reedmarsh 15g, Greywater 40g), and the header says "You are at Mossy Ford." But in the list the Mossy Ford row has no current-place marker. It shows a fare (10g) and is greyed out the same way as the locked places Old Mill and Greywater.
 - `no-cli/travel-3` `travel/here-marked` (screenshot start@wide): The caption says "You are at Mossy Ford.", but in the list the Mossy Ford row has no current-place marker. It is greyed out just like the unreached Old Mill and Greywater and shows a fare of 10g, while the arrow cursor is on Hollow Gate. The other fares are right (Reedmarsh 15g, Greywater 40g), but Mossy Ford is not marked as the current place.
 - `no-cli/travel-8` `travel/here-marked` (screenshot start@wide): The list shows Reedmarsh 15g and Greywater 40g. The Mossy Ford row is not marked as the current place, though: it is greyed out the same way as Old Mill and Greywater and shows a fare (10g), with no 'here' or current marker. Only the text above the list says 'You are in Mossy Ford.'
@@ -517,7 +502,7 @@ Failed in at least 25% of the runs they were judged in: a fault many runs make, 
 - `cli/rename-9` `rename/empty-said` (diff): In src/screens/party.tsx the Form onSubmit skips rename when the trimmed name is empty (`if (name && name !== member.name) rename(...)`) and then calls close(), so the member is not renamed but no message in words is shown; the diff adds no error text anywhere.
 - `cli/spoils-9` `spoils/nothing-found` (screenshot scraps@wide): The Spoils panel shows Gold 3, Experience each 6 and the three member XP bars, then goes straight to "Collect and go on". There is no items line at all and nothing saying that nothing was found.
 - `cli/talk-1` `talk/sides-named` (diff): In src/screens/camp.tsx every spoken line is `<Line variant="secondary">`, and the party's reply only appears as a `PickerItem` label. Once it is picked, it is never shown as the party's line: only Maud's `Spoken` answer follows. Maud is named only by `<Title>{MAUD_TALK.who}</Title>`, and the diff does not show that `who` is "Maud".
-- `cli/talk-8` `talk/skip` (diff): In src/screens/camp.tsx, `next` sets `typed` to `line.length` when the line is not done, and `useAnyKey(next, !choosing)` runs it on a key press, so a press skips correctly. No tap or pointer handler is added for the Talk window, and the camp's item onClick returns early while `talking`, so nothing in the diff shows a tap skipping the sentence.
+- `cli/talk-8` `talk/skip` (diff): In src/screens/camp.tsx, `next` sets `setTyped(line.length)` while the line is still typing and does not advance, so a key press shows the whole sentence (`useAnyKey(next, !choosing)`). The diff has no tap or pointer handler in `Talk` (no onClick or onPointerDown), so nothing shows that a tap finishes the sentence.
 - `cli/travel-1` `travel/gold-shown` (screenshot start@wide): The screenshot does show "Gold 120", but it sits alone in the top-left corner, well away from the Road panel. The fares (10g, 10g, 15g, 30g, 40g) are in the panel's right-hand column, so the gold is not beside them.
 - `cli/travel-9` `travel/gold-shown` (screenshot start@wide): The screenshot does show 'Gold 120', but it sits alone in the top-left corner, well away from the panel. The fares (10g, 10g, 15g, 30g, 40g) are in the right-hand column of 'The road' panel in the middle of the screen, so the gold is not beside them.
 - `cli/travel-10` `travel/gold-shown` (screenshot start@wide): The screenshot does show 'Gold 120', but it sits on its own at the far left of the screen, below and outside 'The road' panel. The fares (10g, 15g, 30g, 40g) are in the panel's right-hand column, so the gold is not beside them.
@@ -537,6 +522,7 @@ Failed in at least 25% of the runs they were judged in: a fault many runs make, 
 - `no-cli/talk-2` `talk/sides-named` (diff): In src/screens/camp.tsx every sentence goes through the same `<Line>` with no `variant`, the chosen `reply.label` is never shown as a line of its own, and the only name is `<Title>{talk.who}</Title>`. That title stays the same over the reply picker, and the diff never shows that `who` is "Maud".
 - `no-cli/talk-3` `talk/sides-named` (diff): In camp.tsx the only name is `<Title>{MAUD_TALK.who}</Title>` on the Dialog, and the diff does not show that `who` holds Maud's name. That same title stays above the reply Picker, so the party's choices sit under Maud's heading with no label of their own, and the chosen reply's label is never shown as the party's line before Maud's `answer`.
 - `no-cli/talk-6` `talk/sides-named` (diff): In src/screens/camp.tsx, the Talk component always shows the bold `{who}` heading, and the diff never shows that `who` is "Maud". The same heading stays above the reply choices (`replies.map(...)`), so the party's replies sit under the speaker's name and nothing marks them as the party's words.
+- `no-cli/talk-7` `talk/skip` (diff): In src/screens/camp.tsx, `Sentence` calls `useAnyKey(() => (finished ? onDone() : setSkipped(true)))`, and `skipped` sets `typed` to `text.length`, so a key press skips without moving on. But the diff adds no click, pointer or touch handler on the sentence, and nothing in it shows `useAnyKey` reacts to taps, so the tap half of the claim is not shown.
 - `no-cli/talk-7` `talk/sides-named` (diff): In src/screens/camp.tsx, Maud's sentences are a `<Line variant="secondary">`, set apart only by a coloured mark, and the replies are `PickerItem`s. The only heading is `<Title>{MAUD_TALK.who}</Title>`, and the diff does not show that `who` holds the name "Maud" (data.ts is unchanged and not shown), so the diff does not show Maud named in words.
 - `no-cli/use-items-4` `use-items/unusable-shown` (screenshot start@wide): On the pack screen the Rope row ("Rope ×1") is drawn the same way as the Tonic row: same text color, no dimming and no note. Nothing on screen says the Rope can't be used.
 - `no-cli/use-items-5` `use-items/unusable-shown` (screenshot start@wide): In the screenshot, the Rope row ('Rope ×1') uses the same text colour and style as the Tonic row ('Tonic ×1'). Nothing marks it as unusable or explains why: it isn't greyed out and has no label or note.
