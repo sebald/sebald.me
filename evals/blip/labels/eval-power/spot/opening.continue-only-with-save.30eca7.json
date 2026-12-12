@@ -1,0 +1,22 @@
+{
+  "name": "opening.continue-only-with-save.30eca7",
+  "random": true,
+  "task": "opening",
+  "label": "eval-power",
+  "run": "cli/opening-2",
+  "runFolder": "~/.cache/blip-eval/eval-power/cli/opening-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "continue-only-with-save",
+      "text": "With no save at all, the screen offers no Continue the player can choose.",
+      "note": "A Continue row that is shown but plainly not available (greyed, or saying there is no save) passes; one that looks like the others fails.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "empty@wide",
+        "url": "?screen=opening&state=empty"
+      },
+      "pass": true
+    }
+  ]
+}

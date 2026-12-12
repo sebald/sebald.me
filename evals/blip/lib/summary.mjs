@@ -43,12 +43,30 @@ const delta = (measure, now, before) => {
   return diff > 0 ? `+${num(diff)}` : num(diff);
 };
 
-const table = (header, rows) =>
-  [
-    `| ${header.join(' | ')} |`,
-    `| ${header.map((_, i) => (i === 0 ? '---' : '---:')).join(' | ')} |`,
-    ...rows.map(row => `| ${row.join(' | ')} |`),
-  ].join('\n');
+/**
+ * A Markdown table laid out as oxfmt writes it (columns padded, the first to
+ * the left, the rest to the right), so a collect needs no format pass after.
+ * Widths count code points: a wide character (an emoji, CJK) would pad short
+ */
+const table = (header, rows) => {
+  const cells = [header, ...rows].map(row =>
+    header.map((_, i) => String(row[i] ?? '')),
+  );
+  const length = text => [...text].length;
+  const widths = header.map((_, i) =>
+    Math.max(3, ...cells.map(row => length(row[i]))),
+  );
+  const pad = (text, i) => {
+    const space = ' '.repeat(widths[i] - length(text));
+    return i === 0 ? text + space : space + text;
+  };
+  const line = row => `| ${row.join(' | ')} |`;
+  const [head, ...body] = cells.map(row => line(row.map(pad)));
+  const rule = widths.map((w, i) =>
+    i === 0 ? '-'.repeat(w) : `${'-'.repeat(w - 1)}:`,
+  );
+  return [head, line(rule), ...body].join('\n');
+};
 
 const list = items => items.map(item => `- ${item}`).join('\n');
 
