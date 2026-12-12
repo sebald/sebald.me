@@ -1,5 +1,6 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../../../.storybook/blocks';
 import * as LineStories from './line.stories';
 
 <Meta of={LineStories} />
@@ -16,7 +17,7 @@ two sides apart without names.
 ## Anatomy
 
 1. **Mark**, a small square in the speaker's colour
-2. **Line**, the words; a gap of 3 `--bui-px` between them
+2. **Line**, the words, with a `related` gap between them and the mark
 
 ## Variants
 
@@ -32,13 +33,21 @@ shown. It is quieter, so the live line stands out.
 
 ## Usage
 
-- **Do** use the same variant for the same speaker throughout.
-- **Do** mark the line being answered `past`, so the live one stands out.
+A `Line` goes in a `Window`'s `Content`, a conversation's log: two sides
+told apart by the mark. A character speaking over a scene is a
+[SpeechBubble](?path=/docs/components-speechbubble--docs) instead, and a
+[Typewriter](?path=/docs/components-typewriter--docs) types the words of
+either out. The mark tells two sides apart without names, so it only works while a
+side keeps its variant, and a `past` line is quieter so the live one is the
+one the eye finds.
+
+A [Portrait](?path=/docs/components-portrait--docs) among a line's children
+stands at the start of its words, which run on beside and under it; the line
+places it by its `data-slot`, with no prop for it.
+
+<Rules for="line" />
 
 <Canvas of={LineStories.Exchange} />
-
-- **Don't** rely on the mark's colour alone to name a speaker where it
-  matters. Say it in the words or the surrounding text.
 
 ## Accessibility
 

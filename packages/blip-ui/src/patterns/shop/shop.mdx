@@ -1,0 +1,129 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+
+import { Rule, Rules } from '../../../.storybook/blocks';
+import * as ShopStories from './shop.stories';
+
+<Meta title="Patterns/Shop" />
+
+# Shop
+
+A screen where the player spends gold and sells what the pack holds: a
+town's shop, a merchant on the road. The gold is in sight the whole time
+and changes as soon as they buy or sell. Buy and Sell are the two tabs of
+one window, each a list of items in columns (Item, Price, Held), so the
+player sees what each costs, what they own, and what they can't afford at a
+glance, without leaving the screen.
+
+How menus and forms differ, and the keys of each: [Menus and forms](?path=/docs/guides-menus-and-forms--docs).
+
+<Canvas of={ShopStories.BuyAndSell} />
+
+The pack full, which refuses every buy, gold or not:
+
+<Canvas of={ShopStories.PackFull} />
+
+Selling with nothing to sell:
+
+<Canvas of={ShopStories.NothingToSell} />
+
+## When to use
+
+- Buying and selling over one stock: a shop, a trader, an inventory vendor,
+  where each item has a price and the player has gold to spend and a pack
+  to sell from.
+- Not for a list the player narrows by a kind or a name (a long catalogue
+  of wares): the [filtered list](?path=/docs/patterns-filtered-list--docs),
+  which this page's window can also be built as, with Search and Back
+  pinned.
+- Not for one price or one trade among actions in a menu (a camp's "Rest,
+  10g"): a `PickerItem` with its price as a value, and a `Confirm` where it
+  can't be undone.
+
+## Parts
+
+| Part                    | What it does here                                                                                                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Screen`, `ScreenTitle` | The screen and its title                                                                                                                                           |
+| `Readout`               | The gold, under the title, the whole time; `silent`, as the notification says the gold left                                                                        |
+| `Tabs`, `Tab`           | Buy and Sell, switched by Left and Right from any row (`keys="arrows"`) or a tap; a `TabPanel` each, all there at once, so the window takes the size of the larger |
+| `Title`                 | The list's name: `Wares`, `Your pack`                                                                                                                              |
+| `Picker`                | `columns` for Item, Price and Held, `position` for its place; each tab's rows are its own                                                                          |
+| `PickerItem`            | A ware or an item: the name, its price and how many are held as `PickerItemValue`s; its `note` says what it does                                                   |
+| `PickerItemValue`       | The price; `variant="short"` (red) on a price over the gold in hand                                                                                                |
+| `PickerGroup pinned`    | Back, written last, under the rows                                                                                                                                 |
+| `Empty`, `Text`         | An empty list's lines, with the Back that stays as its action                                                                                                      |
+| `Confirm`               | Before an item that can't be bought back is sold                                                                                                                   |
+| `Notification`          | What the buy or the sale did (`Bought a Rope for 45g. 15g left.`): a toast out of the stage's bottom edge, said once to a screen reader, gone with the next key    |
+| `Legend`                | The keys, or the one line a touch screen shows                                                                                                                     |
+
+The gold has no component of its own: a single number with its label is a
+`Readout`, which is not a one-row `Ledger`. What a buy did is a
+[Notification](?path=/docs/components-notification--docs): `notify` from the
+handler, a `Notification` right after the `Screen`: a toast on the stage's
+bottom edge, over whatever is there but never the cursor's row. It says the gold left, so
+the readout stays `silent`.
+
+- <Rule id="C-READOUT-1" />
+- <Rule id="C-PICKER-7" />
+- <Rule id="C-PICKER-8" />
+- <Rule id="C-PICKER-11" />
+- <Rule id="C-PICKER-4" />
+
+## States a ticket does not mention
+
+- **Out of reach.** A ware the player can't afford stays in the list and
+  reads as any other, its price red with the words `short` for a screen
+  reader. Picked, it bumps and its refusal says how much is missing in red
+  (`Not enough gold: 15g short.`), where the eye already is: the refusal
+  takes the note's place on the bump, so the amount is in the refusal. It is
+  never `disabled`, hidden, or dimmed: that is for what the shop does not
+  have (a sold-out tent), which is dimmed, reachable, and says why in its
+  note.
+- **Full.** A pack that holds no more refuses every buy the same way, with
+  its reason (`Your pack is full: sell something first.`), even for a
+  player with gold to spare. The prices stay as they are: the gold is not
+  what is missing.
+- **Empty.** With nothing in the pack the Sell tab shows an
+  [`Empty`](?path=/docs/components-empty--docs) in the list's place: a line
+  that says why (`Nothing to sell. Your pack is empty.`), never a window with no rows or a cursor on nothing. The Back row
+  stays as its action, so the player can leave.
+- **Selling something the shop doesn't stock.** An item the shop sells again
+  can go without asking: the player can buy it back. One it never stocks (an
+  heirloom) is gone for good, so every sale of it asks first: a `Confirm`
+  names it and what it pays, the safe answer first (`Keep it`).
+- **Nothing happened yet.** No toast is up and the window has the whole
+  screen: the toast takes no room, it lies over the bottom edge (the top when
+  the cursor is down there) until the next key. It goes with the player's next key (a refused buy leaves none), so a
+  result is never read as the answer to a later row.
+
+<Canvas of={ShopStories.AfterABuy} />
+
+## Layout
+
+No layout of its own. The `Screen` places the title, the gold, the tabs and
+their window, in that order, and gives the window the
+stage's height; a longer list scrolls inside it, the columns' names staying
+at its top and Back at its bottom. The window keeps its size as the tab
+changes (a `TabPanel` for each tab, all there at once, the larger one
+sizing it), so what the player is looking
+at never moves under the cursor. Both tabs have the same three columns, so
+Held reads the same on each: what is in the pack, whether buying or
+selling.
+
+The tab is the answer to "which list": buying and selling are two views of
+one stock, not two screens, and Back leaves the shop from either.
+
+## Keys
+
+| Key         | On an item                        | On Back           |
+| ----------- | --------------------------------- | ----------------- |
+| Up, Down    | the row above, below; round       | the same          |
+| Left, Right | the other tab; round              | the same          |
+| Enter       | buys or sells it (refused if out) | leaves the screen |
+| Esc         | leaves the screen                 | the same          |
+| Tab         | the tabs, then the rows in order  | the same          |
+
+The question before a sale (`Confirm`) takes the keys while it is open:
+Up and Down choose, Enter answers, Esc keeps the item.
+
+<Rules for="shop" />

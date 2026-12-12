@@ -1,5 +1,6 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../../../.storybook/blocks';
 import * as TextStories from './text.stories';
 
 <Meta of={TextStories} />
@@ -13,12 +14,13 @@ them from the screen, never in CSS pixels.
 <Canvas of={TextStories.Default} />
 <Controls of={TextStories.Default} />
 
-| Role                  | Colour          | Use                                                                |
-| --------------------- | --------------- | ------------------------------------------------------------------ |
-| `Heading`             | `--bui-heading` | The title inside a window, a name; an `h2` or `h3`                 |
-| `Text`                | `--bui-muted`   | A hint: a prompt over options, a blurb; a paragraph                |
-| `Text variant="call"` | `--bui-primary` | The call to act right now, blinking; inline                        |
-| `ScreenTitle`         | `--bui-primary` | A menu screen's title along the stage's top, in the bitmap letters |
+| Role                  | Colour          | Use                                                                                                         |
+| --------------------- | --------------- | ----------------------------------------------------------------------------------------------------------- |
+| `Heading`             | `--bui-heading` | A heading inside a window's `Content`, a name; an `h2` or `h3` (`level`). A window's own title is `Title`   |
+| `Text`                | `--bui-muted`   | A hint: a prompt over options, a blurb; a paragraph                                                         |
+| `Text variant="call"` | `--bui-primary` | The call to act right now, blinking; inline                                                                 |
+| `Text size="small"`   | as its variant  | A line under what it belongs to, saying less: a blurb, a field's description, a count under a meter; 0.85em |
+| `ScreenTitle`         | `--bui-primary` | A menu screen's title along the stage's top, in the bitmap letters                                          |
 
 `Heading` and `ScreenTitle` are components of their own because they do
 something else: a heading is in the page's outline, a screen title is drawn
@@ -29,14 +31,20 @@ are both a line of text, so they are variants of one.
 
 ## Usage
 
-- **Do** use one call at a time. Two blinking lines compete.
-- **Do** put `BitmapText` inside the call when it should feel like part of
-  the art (a title screen's "press start"), with the words beside it in an
-  `sr-only` span: the call blinks it, the letters are aria-hidden.
-- **Do** keep a screen title to a few words; the blurb says the rest. On
-  the tall stage its letters are `medium` (three stage pixels a letter
-  pixel), so a title of up to 17 characters fits.
-- **Don't** colour text yourself. If a role is missing, it's a token to add.
+Two blinking lines compete for the eye. A call may hold `BitmapText` to
+feel like part of the art (a title screen's "press start"): the call blinks
+it, but the letters are aria-hidden, so a screen reader has nothing to read
+there. A blurb says what a title has no room for; on the tall stage the
+title's letters are `medium`, three stage pixels a letter pixel, which is
+what limits it to 17 characters (26 on the wide stage). A `ScreenTitle`'s
+`blurb` is its line under the title, one size for every blurb and description
+to keep the scale at one. Do not invent a role: ask for one. A hint or a
+call that is plain text is placed by its container, never bare on the stage
+except as a one-line status under a window. What just happened (`Bought a Rope`)
+is a [Notification](?path=/docs/components-notification--docs), a toast on the
+stage's edge with its own plate, not a `Text`.
+
+<Rules for="text" />
 
 ## Motion
 

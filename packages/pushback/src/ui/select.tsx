@@ -7,7 +7,7 @@ import {
   ScreenTitle,
   Stamp,
   stampSize,
-  prefersReducedMotion,
+  useReducedMotion,
   useClock,
   useKeys,
   useScale,
@@ -93,7 +93,7 @@ const tallTop = (rows: number, scale: number) =>
 
 const styles = {
   tile: cva({
-    base: 'group relative block cursor-pointer bg-(--pb-fill) outline-none focus-visible:pb-focus',
+    base: 'group relative block cursor-pointer bg-(--pb-fill) outline-none focus-visible:bui-focus',
   }),
   /** The face, dimmed unless chosen; the stamp over it stays lit */
   face: cva({
@@ -110,7 +110,8 @@ const styles = {
   role: cva({
     base: 'absolute text-center text-[0.75em] font-semibold',
     variants: {
-      active: { true: 'text-(--pb-heading)', false: 'text-(--pb-dim)' },
+      // An idle role's name is still read: muted, over 4.5:1, not dim
+      active: { true: 'text-(--pb-heading)', false: 'text-(--pb-muted)' },
     },
   }),
 };
@@ -142,7 +143,8 @@ export const SelectScreen = ({
   const sheet = PLAYER_SHEETS[role][look];
   // The frame around the chosen face blinks, four times a second; under
   // reduced motion it stays lit (the clock rests at zero)
-  const clock = useClock(!prefersReducedMotion());
+  const reduced = useReducedMotion();
+  const clock = useClock(!reduced);
   const lit = Math.floor(clock / 250) % 2 === 0;
 
   const move = (dc: number, dr: number) => {
@@ -281,7 +283,7 @@ export const SelectScreen = ({
           sheet={sheet}
           x={place.column.x + (place.column.width - LAYOUT.cell.width) / 2}
           feet={place.grid.y + place.feet}
-          still={prefersReducedMotion()}
+          still={reduced}
         />
       )}
       <div

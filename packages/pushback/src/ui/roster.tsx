@@ -179,7 +179,9 @@ export const RosterScreen = ({
         {`Your run as ${ROLE_LABELS[run.role]}`}
       </ScreenTitle>
 
-      {/* The run, centred, the window as large as the list */}
+      {/* The run, centred, the window as large as the list; 160 wide at most:
+          that leaves 80 on each side, exactly a Picker note (72) and its gap
+          of 4 on either side, so a row's note sits beside it, not over it */}
       <div
         className="absolute inset-x-0 flex items-center justify-center"
         style={{
@@ -187,7 +189,7 @@ export const RosterScreen = ({
           bottom: `calc(var(--bui-bar) + ${px(14)})`,
         }}
       >
-        <Window className="max-h-full w-[calc(var(--px)*180)] text-[1.15em] tall:w-[calc(var(--px)*296)] tall:text-[1em]">
+        <Window className="max-h-full w-[calc(var(--px)*160)] text-[1.15em] tall:w-[calc(var(--px)*296)] tall:text-[1em]">
           <Picker
             label="Opponents in run order"
             initial={next >= 0 ? String(next) : 'result'}

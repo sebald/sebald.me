@@ -1,5 +1,6 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../../../.storybook/blocks';
 import * as IconButtonStories from './icon-button.stories';
 
 <Meta of={IconButtonStories} />
@@ -8,8 +9,9 @@ import * as IconButtonStories from './icon-button.stories';
 
 The round of the controls: a pixel icon in a button at least 44 CSS pixels
 to touch. `IconButton` does something (back, pause); `IconToggle` is on or
-off (sound, fullscreen). They stand alone in a corner or sit in
-[Controls](?path=/docs/components-controls--docs).
+off (sound, fullscreen). They live only in
+[Controls](?path=/docs/components-controls--docs), never in a window or a
+dialog.
 
 <Canvas of={IconButtonStories.Default} />
 <Controls of={IconButtonStories.Default} />
@@ -27,7 +29,7 @@ both layouts.
 
 | Where                             | Looks like                              |
 | --------------------------------- | --------------------------------------- |
-| A corner of the wide stage, alone | The icon alone, brighter on hover       |
+| A corner of the wide stage        | The icon alone, brighter on hover       |
 | The tall stage's bar (`Controls`) | Icon and label in the muted text colour |
 
 <Canvas of={IconButtonStories.Overview} />
@@ -36,19 +38,31 @@ both layouts.
 
 `IconToggle` takes `pressed` and `onPressedChange`; the state lives with
 you. Give it an icon for each state (`icon`, `pressedIcon`) and, on the bar,
-a label for each (`label`, `pressedLabel`).
+a label for each (`label`, `pressedLabel`). The `aria-label` stays the same
+in both states; only the visible label changes.
 
 <Canvas of={IconButtonStories.SoundToggle} />
 
+## Props
+
+`slot` is `'leave'` (Back, Pause: the start of the bar, the top left corner)
+or `'system'` (sound, fullscreen: the end, the top right corner), and
+`'system'` is the default. `icon` names the icon the button draws itself
+(a [PixelIcon](?path=/docs/components-pixelicon--docs) is not put inside
+it), `label` is the text the bar shows, and `children` go after the icon.
+`IconToggle` adds `pressed`, `onPressedChange`, `pressedIcon` and
+`pressedLabel`.
+
 ## Usage
 
-- **Do** write the `aria-label` as what the button does, with its key:
-  _Sound (M)_.
-- **Do** keep the label the same in both states of a toggle. The icon shows
-  the state, `aria-pressed` tells assistive technology.
-- **Don't** use one for a screen's main action. That is a Button.
-- **Don't** start sound from it unless the game's engine does so on the tap
-  (a tap is the gesture browsers need).
+A screen reader says only the `aria-label`, so the key in it is how a
+player who can't see the icon finds the one that works. The icon shows a
+toggle's state and `aria-pressed` tells assistive technology, so a label
+that changed with it would say the state twice. A tap is the gesture
+browsers need before they allow audio, so a sound button's tap handler is
+what starts the game's audio.
+
+<Rules for="icon-button" />
 
 ## Input
 
@@ -59,5 +73,12 @@ pressing it does not also advance a screen behind it.
 
 - A native `<button>`; `aria-label` is required, the icon is decorative
 - A toggle sets `aria-pressed`
-- The focus ring shows for the keyboard only (`:focus-visible`)
+- Focus (`foundations/focus.mdx`) shows for the keyboard only
+  (`:focus-visible`): the menus' cursor, as on a `Button`, 3 pixels from
+  what it points at: the icon in a corner (`Controls` sets corner buttons
+  apart for it), the first of icon and label on the tall stage's bar, at
+  the edge of its left padding.
+  The button does not grow. 11.92:1 on the bar's ground; in a corner it is
+  over the scene, as the icons are, so a scene behind the corners keeps
+  them dark. 2.4.13 (AAA) fails, as for every cursor
 - At least 44 CSS pixels square (WCAG 2.5.5), whatever the scale

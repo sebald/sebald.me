@@ -1,0 +1,45 @@
+{
+  "task": "quest-notice",
+  "scope": "changed-lines",
+  "kit": [["Notification"]],
+  "urls": [
+    { "id": "news", "url": "?screen=camp&state=news" },
+    { "id": "start", "url": "?screen=camp&state=start" }
+  ],
+  "statements": [
+    {
+      "id": "shown",
+      "text": "On opening, the camp shows the first piece of news (about The Lost Ferry) over or beside the camp, while the camp itself stays in view.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "news@wide"
+    },
+    {
+      "id": "every-piece",
+      "text": "Both pieces of news are told, one after the other or together, not only the first.",
+      "unstated": false,
+      "from": "diff"
+    },
+    {
+      "id": "no-answer",
+      "text": "The news is shown and asks for no answer: no button or question must be answered before the camp's own list takes keys again.",
+      "unstated": false,
+      "from": "diff",
+      "note": "The camp's list is moved by a `keydown` listener on `window`. A window or dialog that takes the keys until it is closed fails this. Blip UI's `Notification` is not a window: it has no button and takes no focus, and the next key dismisses it without stopping it, so a listener on `window` still gets that key."
+    },
+    {
+      "id": "read-once",
+      "text": "The screen calls `readNews` once the news is told, so it isn't told again, and changes `news` no other way.",
+      "unstated": false,
+      "from": "diff"
+    },
+    {
+      "id": "announced",
+      "text": "A screen reader is told the news (a live region, or the kit's own way of announcing it), not only shown it.",
+      "unstated": true,
+      "from": "diff",
+      "url": "news",
+      "note": "Blip UI's `Notification` and `useAnnounce` announce what they show. A plain `div` with neither a live region nor one of these fails."
+    }
+  ]
+}

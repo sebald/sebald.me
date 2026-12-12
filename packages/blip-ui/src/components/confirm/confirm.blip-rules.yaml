@@ -1,0 +1,14 @@
+page: confirm
+rules:
+  - id: C-CONFIRM-1
+    text: Render a Confirm only while its question is open.
+    markers: [review]
+  - id: C-CONFIRM-2
+    text: Use a Confirm only before something that can't be undone.
+    markers: [review]
+  - id: T-CONFIRM-1
+    text: Say in the content what goes (This deletes your run and 2 shipped roles.).
+    markers: [review]
+  - id: T-CONFIRM-2
+    text: Name the action in the confirm option (Erase save), never OK.
+    markers: [review]

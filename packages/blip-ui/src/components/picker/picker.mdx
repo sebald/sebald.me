@@ -1,5 +1,6 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../../../.storybook/blocks';
 import * as PickerStories from './picker.stories';
 
 <Meta of={PickerStories} />
@@ -7,25 +8,39 @@ import * as PickerStories from './picker.stories';
 # Picker
 
 A list the player moves through with a cursor: the title menu, options,
-the choices in a duel. It is always open and always listening, so one
-picker at a time is `active`. Lists of choices are a Picker, not a column
-of buttons. It is built from its parts, so the JSX reads like the menu:
+the choices in a duel. It is always open and always listening, and
+with several on a layer it listens for the one the player is in. Lists of
+choices are a Picker, not a column of buttons. It is built from its parts, so the JSX reads like the menu,
+and its window's title is its name:
 
 ```tsx
-<Picker label="Options">
-  <PickerSetting id="mode" value="Normal" onStep={step}>
-    Mode
-  </PickerSetting>
-  <PickerItem id="hard" disabled note="Beat the Stakeholder first." onSelect={…}>
-    Hard mode
-  </PickerItem>
-  <PickerGroup>
-    <PickerItem id="back" variant="back" onSelect={close}>
-      Back
-    </PickerItem>
-  </PickerGroup>
-</Picker>
+<Window>
+  <Title>Options</Title>
+  <Actions>
+    <Picker>
+      <PickerSetting
+        id="mode"
+        value="Normal"
+        values={['Easy', 'Normal', 'Hard']}
+        onStep={step}
+      >
+        Mode
+      </PickerSetting>
+      <PickerItem id="hard" disabled note="Beat the Stakeholder first." onSelect={…}>
+        Hard mode
+      </PickerItem>
+      <PickerGroup>
+        <PickerItem id="back" variant="back" onSelect={close}>
+          Back
+        </PickerItem>
+      </PickerGroup>
+    </Picker>
+  </Actions>
+  <Legend keys={[['↑↓', 'choose'], ['Enter', 'confirm']]} touch="Tap a line" />
+</Window>
 ```
+
+Which control a menu or a form uses, and the keys on every screen: [Menus and forms](?path=/docs/guides-menus-and-forms--docs).
 
 <Canvas of={PickerStories.Default} />
 <Controls of={PickerStories.Default} />
@@ -40,66 +55,313 @@ of buttons. It is built from its parts, so the JSX reads like the menu:
 
 ## Parts
 
-| Part            | What it is                                                                                  |
-| --------------- | ------------------------------------------------------------------------------------------- |
-| `PickerItem`    | Something to pick                                                                           |
-| `PickerSetting` | A setting: its name and its value between the step arrows; left and right step it (Setting) |
-| `PickerGroup`   | Items that belong together, with room above them                                            |
+| Part               | What it is                                                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `PickerItem`       | Something to pick                                                                                                              |
+| `PickerSetting`    | A setting: its name and its value between the step arrows, shown on the cursor's row; left and right step it (Setting)         |
+| `PickerGroup`      | Items that belong together, with room above them; `pinned` keeps it at the list's `top` or `bottom` while the rows scroll      |
+| `PickerItemDetail` | In an item: a second line under its name, quieter and smaller                                                                  |
+| `PickerItemField`  | In an item: a field's look after its name, what the window the row opens takes (a name searched); never typed in itself        |
+| `PickerItemValue`  | In an item: a value at the row's end; `variant="progress"` for how far along (`3/8`), muted; `"short"`, too little for it, red |
+| `PickerWindow`     | In the Picker, open while one item is edited: a window about it, hung from its row; the row's cursor holds, hollow             |
+
+A `PickerSetting` is a row with a value: `value` is what shows between the
+arrows, `values` the choices it steps through (its box fits the longest, so
+the arrows stay put), and `onStep` gets `1` or `-1` for Right or Left. A choice goes round; a range stops
+at its ends, which `first` and `last` say by dimming the arrow there.
 
 ## Variants and states
 
 <Canvas of={PickerStories.Overview} />
 
-| Prop               | Effect                                                                         |
-| ------------------ | ------------------------------------------------------------------------------ |
-| `variant="accent"` | The loud one: primary colour, blinking (steady under reduced motion)           |
-| `variant="back"`   | It leaves: Back or Cancel, which sound like stepping back, not like confirming |
-| `disabled`         | Dimmed and reachable, but it bumps when picked. Give it a `note` why           |
-| `ruledOut`         | From 0 to 1, how far a hint has ruled it out: it fades, still there to pick    |
-| `note`             | What it does, or why it is off, in a window beside the list                    |
+| Prop               | Effect                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------- |
+| `variant="accent"` | The loud one: primary colour, blinking (steady under reduced motion)                                    |
+| `variant="back"`   | It leaves: Back or Cancel, which sound like stepping back, not like confirming                          |
+| `disabled`         | Dimmed and reachable, but it bumps when picked. Give it a `note` why                                    |
+| `refusal`          | Out of reach for now: looks as any, bumps when picked and its note says this                            |
+| `ruledOut`         | From 0 to 1, how far a hint has ruled it out: it fades, still there to pick                             |
+| `note`             | What it does, or why it is off, in a window beside the list                                             |
+| `opened` (Picker)  | The item whose window is open beside the list: its cursor holds, hollow, while that window has the keys |
 
 ## Compositions
 
 <Canvas of={PickerStories.InAWindow} />
 
+<Canvas of={PickerStories.SettingsAndItems} />
+
 A list that is taller than its room scrolls, keeps the cursor in view and
-shows the rail.
+shows the rail. In a window in a `Screen` the room is what the stage has
+left (see [Screen](?path=/docs/components-screen--docs), a list longer than the
+stage). The example below is a window placed by hand, like a HUD, so it has a
+size of its own.
+
+The rail shows how far down the list is, not which item the cursor is on.
+For a list that long, `position` adds the cursor's place under the list at
+its end (`3 of 12`): quiet and small, following the cursor, wrapping with
+it. It counts every item, a disabled one and those in groups too; in
+`columns` it counts the entries, the rows that write their values (every
+one does, `–` where it has none), not the rows that act on the list (a
+filter, a Search, Back), and on one of those it says how many there are
+(`– of 12`). A list
+that fits its window needs none, since every row is in sight: use it
+where the list scrolls, or where the player needs the count (a roster, an
+inventory page).
+
+A list with its position also keeps its size, for a list the game narrows
+or that changes as the player acts: nothing moves under the cursor. It
+takes all the room its window is given, and in a `Screen` its window takes
+the stage's height, whatever the list holds; the rail keeps its room when
+the list fits, so the values stay in their columns. A list narrowed to
+nothing leaves its room empty.
+
+The rows that act on such a list, not entries of it, go in a
+`PickerGroup` with `pinned`: `pinned="top"` (a Search) stays at the list's
+top, over the columns' names, and `pinned="bottom"` (Back), written last,
+at its bottom. In sight while the rows scroll between them, and in the
+same place when the list is short. Where a group sits is never what pins
+it: a group of entries first (Favourites) is no more than a group. The
+cursor starts on the first entry, never on a pinned row, with columns or
+without.
+
+```tsx
+<Window>
+  <Title>Colleagues</Title>
+  <Actions>
+    <Picker position>…</Picker>
+  </Actions>
+</Window>
+```
 
 <Canvas of={PickerStories.ScrollingList} />
+<Canvas of={PickerStories.SearchOverList} />
+
+### An item with parts
+
+An item's text is its name. Where a row says more, a quest's giver and
+next step, a save's play time, a ware's price, its parts go in it after
+the name, in reading order: a `Tag`, the value, then the details. The
+item places them by their slot, wrapped like text: a tag after the
+name's last word, a value at the end of that line, a detail on a line of
+its own under them (one for each). A word longer than the window breaks. A
+screen reader reads them in the order they are written. Written as parts, never as `span`s with
+a size or an opacity of their own, every list says the same thing the
+same way, and a disabled item dims them all with its name.
+
+```tsx
+<PickerItem
+  id="rope"
+  refusal="Not enough gold: 15g short."
+  note="Strong enough for a ferry. 15g short."
+  onSelect={buy}
+>
+  Rope
+  <PickerItemValue variant="short">45g</PickerItemValue>
+</PickerItem>
+```
+
+<Canvas of={PickerStories.QuestLog} />
+<Canvas of={PickerStories.SaveSlots} />
+<Canvas of={PickerStories.ShopWares} />
+
+A screen reader reads the row as its words in order, each part one of them
+(`Rope 45g short`). A tag says what it means in words
+(`New`, `Done`), never by colour alone. What a whole quest or ware says
+belongs in its `note`, not in a third line. A disabled item dims its details with its
+name, so a detail may say why (`15g short`) but is never the only place
+it is said: its `note` says it in full, readable, on the cursor's row.
+
+A row that opens a window to type in (a name searched, a hero's name)
+shows what it holds as a `PickerItemField` after its name: a field's look,
+its underline dim, primary on the cursor's row as a focused field's, its
+`placeholder` muted while empty (`Any name`). It is never typed in
+itself, as a menu has no field: picking the row opens a `PickerWindow`
+with the `TextField`, as a console's search box opens its keyboard.
+
+```tsx
+<PickerItem id="search" onSelect={() => setAsking(true)}>
+  Search
+  <PickerItemField placeholder="Any name">{query}</PickerItemField>
+</PickerItem>
+```
+
+A count of how far along (`3/8` colleagues, `12/60` collected) is a
+`PickerItemValue variant="progress"`: muted, on the cursor's row too, as
+a detail is, so the name stays what the eye reads first. A price or a play
+time is the default, in the row's colour.
+
+### Columns
+
+Where a row has more than one value, a ware's price and how many the player
+owns, the `Picker`'s `columns` name them: the name's column first, then one
+per `PickerItemValue`, in the order a row writes its values. A header row
+over the list says the names, quieter than the rows, and each value lines
+up under its own, as wide as the column's widest, so the eye runs down a
+column as it does in a shop's ledger. The rows are written as before;
+nothing in them is a grid of their own, and their parts are the item's own
+children, not wrapped. A row's values fill the columns in order, by
+place, not by name: a row writes every value, one it has none for as `–`
+(`<PickerItemValue>–</PickerItemValue>`), so the next stays under its own
+name. One with fewer leaves the last columns empty, and one with more than there are
+columns is refused while building (the rest are left out). A row with no
+values (Back, a `PickerSetting`) takes the whole width.
+
+```tsx
+<Picker columns={['Item', 'Price', 'Owned']}>
+  <PickerItem id="tonic" onSelect={buy}>
+    Tonic
+    <PickerItemValue>25g</PickerItemValue>
+    <PickerItemValue>3</PickerItemValue>
+  </PickerItem>
+</Picker>
+```
+
+<Canvas of={PickerStories.ShopColumns} />
+
+A screen reader hears each value with its column's name (`Tonic Price
+25g Owned 3`), so the header row is for the eye only. In a list that
+scrolls the names stay at its top, the rows passing under them. A list
+to narrow by a filter or a search is the pattern
+[Filtered list](?path=/docs/patterns-filtered-list--docs). One value a row
+needs no columns: it sits at the row's end, and the window's title names the
+list (`Wares`). A figure about the whole list, such as the gold the player
+has, is a `Readout`, not part of the title. A `PickerSetting` is not such a
+value: a list offers its settings a label column (not one in columns, where
+the value stays at the row's end), and the rows around them keep the whole
+width.
+
+### Menus side by side
+
+Menus side by side share the keys: the one the player last clicked or
+focused has them. Each is named by its own window's title.
+
+<Canvas of={PickerStories.TwoMenus} />
 
 ## Usage
 
-- **Do** put a picker in a Window, with a Legend that names the keys.
-- **Do** keep a disabled item in the list and say why in its note.
-- **Don't** hide what is not available. Nothing in a menu is hidden.
-- **Don't** have two active pickers on one layer. One in a `Dialog` (or
-  a `Confirm`) is on a layer of its own: the menu under it hears no keys
-  until it closes, without turning its `active` off.
+The title names the menu, always, as on the SNES, where a list had no label
+of its own: the name the player reads is the one a screen reader says, so the
+two can't drift apart. A `label` is only for a Picker with no window, straight
+on the stage.
+
+**Back is an item like the others**, so the cursor reaches it; a
+`PickerGroup` gives it room in a longer list (`Button`, Back, shows it
+beside a form's).
+
+What is off differs from what is out of reach. `disabled` dims what is not
+on offer (locked, sold out). What the player could have with more gold
+reads as any row, its price `short` (red), with a `refusal`: picked, it
+bumps and the note says why in red, where the eye already is, until the
+cursor moves. No window to close, no extra press, as shops in games refuse a
+sale. The red is a glance down the list; the words are the note's, on the
+cursor's row, and a screen reader hears the price as `45g short`.
+
+A list with no rows is not a `Picker` with nothing in it: the cursor would be
+on nothing. Show an [`Empty`](?path=/docs/components-empty--docs) in its place,
+a line saying why and a `Picker` of the way on and Back.
+
+A disabled item stays in the list with its note: nothing in a menu is
+hidden, so the player learns what exists and what unlocks it. A dialog is a
+layer of its own, so the menu under it hears no keys until it closes,
+without turning its `active` off; several pickers on one layer share the
+keys by themselves (see Input). The list itself is what a click or the
+pointer hands the keys over by, not the Window around it.
+
+<Rules for="picker" />
 
 ## The description box
 
 The note is rendered into the closest `[data-stage]` (what `Pixels`
-sets), so no window can cut it off. It goes beside the list's window, on
-the right or on the left where the right has no room. The stage's width
-is measured. On the tall
+sets), so no window can cut it off. It goes beside the list's window, 4
+stage pixels from it, not over it (it would cover a row's value), on the
+right or on the left where the right has no room. The stage's width is
+measured. A window that leaves under 80 stage pixels on both sides (the
+note's 72, the gap and the stage's margin) has it beside the list inside the
+window, or at the stage's right edge over the window: keep a window with
+notes narrow enough, or leave room at its rows' ends. On the tall
 layout it goes under the window, as wide as it.
+
+## A window about one item
+
+A `PickerWindow` opens a window about one item over the screen, hung
+from the item's row: rename a hero, choose what to do with an item. Put it in
+the Picker, rendered while the item is being edited and keyed by it (another
+item picked is another window), with `item` its id and `onClose`; one at a
+time; its parts are a `Window`'s (a `Title` naming the item,
+`Content` with a `Form`, a `Legend`). How a whole screen uses it is the
+pattern [Pick then edit](?path=/docs/patterns-pick-then-edit--docs).
+
+- The menu stays in sight. Its cursor holds on the row, hollow and quiet;
+  the list is inert under the window, as under a dialog: no keys, no
+  focus, no pointer, not read. The row's note hides while the window is
+  open and shows again, read out once more, when it closes.
+- The window has its own key layer and the focus. Escape (a text field
+  takes the first, to let go of itself), a tap beside it and its own Back
+  close it; the focus goes back to the row, and the list has the keys
+  again, the cursor where it was.
+- Where it goes: hung from the row, over the menu's window, as an RPG's
+  menus stack. Its top under the row, its left at the row's name, so the
+  menu's title, the row and its held cursor stay in sight while it covers
+  the rows below; above the row where there is no room under it. Held
+  upright as wide as the menu's window. Always on the stage.
+- The window opens with the focus on its first control (opened by a tap,
+  on the window: a field would open a phone's keyboard): the cursor is
+  there at once, and a screen reader says the window's title and the
+  control. The list under it is not read while it is open, as under a
+  dialog: the title naming the item says what is being edited.
 
 ## Input
 
-- Up and down, or W and S, move; the list wraps
+- Up and down, or W and S, move; the list wraps. The focus moves with the
+  cursor to the row it reaches, so the two are never apart
 - Left and right, or A and D, step a `PickerSetting`
 - Enter or Space picks the current item
 - Hovering a row moves the cursor; a click or tap picks it
 - Under a finger there is no cursor: only a row with a note is marked
 
+### Several pickers on one layer
+
+The keys go to one: the one the player last pointed at, clicked or moved
+the focus into (it keeps them until another is), and until then the first
+on the page. A screen with one menu needs no click. The menu without the
+keys is at rest: no cursor and no note (one cursor on a screen, as in a
+game, never two where one answers). A picker that goes
+away hands the keys back. A `Dialog` is a layer of its own, with its own
+pick of the keys, so the menu under it hears none. Only the menu with the
+keys moves the focus with its cursor; the one at rest never takes it.
+
+This follows the web: the keys change hands by pointer or focus (Tab). By
+directional input alone, with no pointer, a second menu cannot be
+reached; a screen that needs that switches `active` itself (directional
+handover waits for gamepad input, which is not built yet).
+
 ## Sound
 
 `move` when the cursor moves or a value steps, `confirm` when an item is
-picked, `back` for a `back` item and `bump` for a disabled one.
+picked, `back` for a `back` item and `bump` for a disabled or refused one.
 
 ## Accessibility
 
-- A `<ul>` named by `label` with a button per row; the current one has
+- A `<ul>` named by its window's or dialog's `Title` (`aria-labelledby`),
+  or by `label` where it has one, with a button per row; the current one has
   `aria-current`, a disabled one `aria-disabled`
-- The note is an `aria-live` region
-- The focus ring shows for the keyboard only (`:focus-visible`)
+- In columns each value is read with its column's name before it
+  (`Price 25g`); the header row is hidden from assistive technology, so it
+  is not read as an item of the list
+- Each row carries its place in the whole list, groups and all
+  (`aria-posinset`, `aria-setsize`, on the row's `li`: a `button` can't
+  carry them), for a screen reader to say with its name; in `columns`
+  its place among the rows with values, as the position counts, and a
+  filter, a Search or Back carries none. A move by the keys
+  takes the focus to the row, so the reader says the row as the cursor
+  reaches it; the list's opening and a pointer move take no focus. How each
+  reader says the place differs and is not checked with one yet. The position under the
+  list is for the eye only, and in English (`of`)
+- The note is an `aria-live` region; a refusal is read as it shows
+- The focus mark (`foundations/focus.mdx`) is the cursor, always in the
+  primary colour (10.51:1 on the window): Tab puts the cursor on the row it
+  reaches, so there is one cursor and a row does not grow an outline.
+  2.4.7 and 1.4.11 pass. 2.4.13 (AAA) fails: a pointer 3 by 5 pixels is
+  smaller than a 2 pixel line round the row
+- A picker with no name, no title over it and no `label`, is refused
+  while building, with a message in the console

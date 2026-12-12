@@ -1,0 +1,107 @@
+// A configuration against the baseline on one yes-or-no measure: the
+// difference of their shares, with an interval from a bootstrap that
+// resamples the tasks and then the runs within each, so a single task that
+// goes one way can't carry the result. Seeded: the same runs give the same
+// interval
+
+/** A small seeded generator (mulberry32): numbers in [0, 1) */
+const random = seed => () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+const pick = (rand, list) => list[Math.floor(rand() * list.length)];
+
+/** The share of yes over every cell together (no cell is empty) */
+const share = cells => {
+  let yes = 0;
+  let of = 0;
+  for (const cell of cells) {
+    yes += cell.filter(Boolean).length;
+    of += cell.length;
+  }
+  return yes / of;
+};
+
+/** The configuration every other one is read against: the kit without its CLI */
+export const BASELINE = 'no-cli';
+
+/**
+ * The interval level that keeps `comparisons` intervals at a 5% error
+ * together (Bonferroni): 0.95 for one, 0.975 for two
+ */
+export const familyLevel = comparisons => 1 - 0.05 / Math.max(1, comparisons);
+
+/**
+ * `runs` are complete runs; `measure` one of MEASURES with `share: true`.
+ * Only tasks both configurations have answers for count. Null when there is
+ * no such task. `level` is the interval's coverage (0.975: two comparisons
+ * against the baseline at 5% together)
+ */
+export const against = (
+  runs,
+  measure,
+  { config, baseline = BASELINE, level = 0.975, samples = 10000, seed = 1 },
+) => {
+  const values = (who, task) =>
+    runs
+      .filter(
+        run =>
+          run.config === who &&
+          run.task === task &&
+          (measure.of ? measure.of(run) : true),
+      )
+      .map(run => Boolean(measure.value(run)));
+  const tasks = [...new Set(runs.map(run => run.task))]
+    .sort()
+    .map(task => ({
+      task,
+      mine: values(config, task),
+      base: values(baseline, task),
+    }))
+    .filter(({ mine, base }) => mine.length > 0 && base.length > 0);
+  if (tasks.length === 0) return null;
+
+  const diff = (mine, base) => share(mine) - share(base);
+  const byTask = tasks.map(({ task, mine, base }) => ({
+    task,
+    diff: diff([mine], [base]),
+  }));
+
+  const rand = random(seed);
+  const resample = cell => cell.map(() => pick(rand, cell));
+  const diffs = [];
+  for (let i = 0; i < samples; i++) {
+    const drawn = tasks.map(() => pick(rand, tasks));
+    diffs.push(
+      diff(
+        drawn.map(t => resample(t.mine)),
+        drawn.map(t => resample(t.base)),
+      ),
+    );
+  }
+  diffs.sort((a, b) => a - b);
+  const tail = (1 - level) / 2;
+  const at = q =>
+    diffs[Math.min(diffs.length - 1, Math.floor(q * diffs.length))];
+
+  const tally = sign => byTask.filter(t => Math.sign(t.diff) === sign).length;
+  return {
+    measure: measure.id,
+    config,
+    baseline,
+    diff: diff(
+      tasks.map(t => t.mine),
+      tasks.map(t => t.base),
+    ),
+    low: at(tail),
+    high: at(1 - tail),
+    level,
+    better: tally(1),
+    same: tally(0),
+    worse: tally(-1),
+    byTask,
+  };
+};

@@ -1,0 +1,33 @@
+page: empty
+rules:
+  - id: P-EMPTY-101
+    text: Say why the list is empty in one line, `why`; if what fills it is not shown by the action row or the screen, say it in the same sentence (`No quests yet. Talk to people in town.`), never a blank window or a bare "Empty".
+    markers: [review]
+    source: https://www.nngroup.com/articles/empty-state-interface-design/
+  - id: P-EMPTY-102
+    text: Show the Empty instead of a Picker with no rows, so the cursor is never on nothing; never an Empty beside a Picker that has rows.
+    markers: [review]
+    source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/112
+  - id: C-EMPTY-1
+    text: Put an Empty with an action in Actions where the Picker would be, and one with lines only in the Content of a window that takes no input (a readout, with no Legend); give it its line as `why`, never as a Text child.
+    markers: [review]
+    fix: |
+      <Window>
+        <Title>Your pack</Title>
+        <Actions>
+          <Empty>
+            <Text>Nothing to sell. Your pack is empty.</Text>
+            <Picker>…Back…</Picker>
+          </Empty>
+        </Actions>
+        <Legend keys={[['Enter', 'back'], ['Esc', 'back']]} touch="Tap Back" />
+      </Window>
+  - id: C-EMPTY-2
+    text: Make the action of an Empty in a menu window a Picker of one or two rows (the way on, then Back as the last), never a Button, so the window stays a menu (C-WINDOW-1) and Back stays a row (C-PICKER-4).
+    markers: [review]
+  - id: A-EMPTY-1
+    text: Say why the list is empty in text, as the first line, never an icon or a colour alone.
+    markers: [review]
+when-not:
+  - text: A list with an entry of its own, not only Back, is a Picker.
+    use: picker

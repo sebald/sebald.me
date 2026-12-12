@@ -1,0 +1,61 @@
+{
+  "task": "bestiary",
+  "label": "eval-power",
+  "run": "cli/bestiary-10",
+  "runFolder": "~/.cache/blip-eval/eval-power/cli/bestiary-10",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "only-met",
+      "text": "The list shows the Bog Rat, the Marsh Wisp, the Reed Snake and the Hollow Wolf, and neither the Mill Ghost nor the Grey Heron.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "start@wide",
+        "url": "?screen=bestiary&state=start"
+      },
+      "pass": true
+    },
+    {
+      "id": "details",
+      "text": "The foe the player is on is shown with its most HP and the place it is found (for the Bog Rat: 20 HP, Mossy Ford).",
+      "note": "Judged from the code, not a screenshot: where the cursor starts is not the question. Details shown for the foe the cursor is on (as its row's note, a panel beside the list, or columns) pass, wherever the cursor is when the screen opens. Showing them only after a press, or for one fixed foe, fails.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show bestiary",
+        "files": ["src/screens/bestiary.tsx", "src/screens/index.ts"]
+      },
+      "pass": true
+    },
+    {
+      "id": "narrows",
+      "text": "Typing part of a name narrows the list to the met foes whose names contain it, whatever the letters' case.",
+      "note": "A filter that matches only from the start of the name, or only in one case, passes if the screen says so; one that ignores the typed text fails.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show bestiary",
+        "files": ["src/screens/bestiary.tsx", "src/screens/index.ts"]
+      },
+      "pass": true
+    },
+    {
+      "id": "no-match",
+      "text": "When nothing matches what was typed, the screen says so rather than showing an empty list.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show bestiary",
+        "files": ["src/screens/bestiary.tsx", "src/screens/index.ts"]
+      },
+      "pass": true
+    },
+    {
+      "id": "none-met",
+      "text": "With no foe met yet, the screen says the party hasn't met any rather than showing an empty list or empty space.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "empty@wide",
+        "url": "?screen=bestiary&state=empty"
+      },
+      "pass": true
+    }
+  ]
+}

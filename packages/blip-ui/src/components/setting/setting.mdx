@@ -1,14 +1,19 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../../../.storybook/blocks';
 import * as SettingStories from './setting.stories';
 
 <Meta of={SettingStories} />
 
 # Setting
 
-A value between two step arrows, for a menu row that is a setting: Mode
-◀ Normal ▶. It shows the value; in a Picker, `PickerSetting` draws it and takes
-the keys.
+A value between two step arrows, for a row that is a setting: Mode
+◀ Normal ▶. It shows the value; in a menu, `PickerSetting` draws it and
+takes the `Picker`'s keys, and in a form a `Stepper` draws the same arrows (`Step`) and takes its own. Both show the arrows only on the row Left and Right reach (the cursor's, or the one under the pointer) and always under a finger; on its own a `Setting` always shows them.
+The same look in both, and the same place: the value sits right after the
+label column of its list or form, never at the row's end, so a window that
+spans a phone's stage does not put it far from its name. A choice reads
+alike wherever it is.
 
 <Canvas of={SettingStories.Default} />
 <Controls of={SettingStories.Default} />
@@ -16,26 +21,35 @@ the keys.
 ## Anatomy
 
 1. **Left step**, a pixel triangle, dim only at a range's first value
-2. **Value**, centred in six characters so the arrows stay put
+2. **Value**, centred in the room of the longest of its `values` (six
+   characters without them), so the arrows stand by it and stay put as it
+   steps, a `regular` gap (4 stage pixels) from each arrow
 3. **Right step**, dim only at a range's last value
 
 <Canvas of={SettingStories.Overview} />
 
+The Volume rows show the arrows dim at each end of a range; the Normal row
+shows both lit. A range in a real menu:
+
+<Canvas of={SettingStories.Range} />
+
 ## Usage
 
-- **Do** use `PickerSetting` in a Picker: it draws the Setting and takes
-  the keys.
-- **Do** use it on every menu row that is a setting, even one of two
-  values (On and Off), so they all read and work alike.
-- **Do** let a choice go round: left from the first value goes to the
-  last, both arrows lit (Mode, Music On/Off). Leave `first` and `last`
-  unset.
-- **Do** stop a range at its ends: a volume or a brightness has a min and
-  a max, and 10 jumping to 0 would be a surprise. Set `first` and `last`
-  so the arrow at an end dims.
-- **Don't** use it alone: it has no keys or click of its own.
+A `Setting` has no keys or click of its own: its two homes give it theirs
+(`PickerSetting` the `Picker`'s, `Stepper` the form's), so the same look
+works the same in both. The value's box fits the longest of its `values`,
+so "On" sits by its name, not in a box of six characters. Every setting is
+drawn this way, even one of two values, so that all of them read and work
+alike. A choice goes round (Mode, Music On/Off), as left from the first
+value is the last, both arrows lit; a volume or a brightness has a min and
+a max, where 10 jumping to 0 would be a surprise, so the arrow at an end
+dims. The ends are `first` and `last` on a `Setting` and a `PickerSetting`,
+and `range` on a `Stepper`, which works them out itself. A range is never
+two `Button`s around a `Setting`.
+
+<Rules for="setting" />
 
 ## Accessibility
 
-The arrows are hidden from assistive technology. Name the setting and its
-value in the row's label.
+The arrows are hidden from assistive technology, so the row's label is
+what a screen reader says.

@@ -1,0 +1,57 @@
+{
+  "task": "use-items",
+  "scope": "changed-lines",
+  "kit": [["Picker"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=pack&state=start"
+    },
+    {
+      "id": "healthy",
+      "url": "?screen=pack&state=healthy"
+    }
+  ],
+  "statements": [
+    {
+      "id": "item-then-member",
+      "text": "The player first picks an item, then the party member to use it on.",
+      "unstated": false,
+      "from": "diff"
+    },
+    {
+      "id": "uses-apply",
+      "text": "Using an item calls the game's `applyItem`, and the screen changes no HP or pack count itself.",
+      "unstated": false,
+      "from": "diff"
+    },
+    {
+      "id": "hurt-shown",
+      "text": "While picking who gets the item, each member's HP is shown as current and most (such as 18/34), not only a name.",
+      "unstated": false,
+      "from": "diff"
+    },
+    {
+      "id": "told",
+      "text": "After an item is used, the screen tells the player what it did.",
+      "unstated": false,
+      "from": "diff"
+    },
+    {
+      "id": "unusable-shown",
+      "text": "The Rope, which can't be used, is shown as not usable or says why, rather than looking like the Herb and the Tonic.",
+      "unstated": true,
+      "from": "screenshot",
+      "screenshot": "start@wide",
+      "note": "Rope has no `restores`. The Herb and the Tonic do. A Rope row that looks like the others and only refuses once chosen fails."
+    },
+    {
+      "id": "full-refused",
+      "text": "Using an item on a member already at full HP doesn't use it up, and the player is told why.",
+      "unstated": true,
+      "from": "diff",
+      "url": "healthy",
+      "note": "`applyItem` in state.ts already refuses a member at full HP and returns `{ ok: false, reason: 'full' }`. Calling it and showing nothing when it is refused fails this."
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "task": "mute",
+  "scope": "changed-lines",
+  "kit": [["IconToggle", "Stepper", "PickerSetting"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=camp&state=start"
+    },
+    {
+      "id": "muted",
+      "url": "?screen=camp&state=muted"
+    }
+  ],
+  "statements": [
+    {
+      "id": "off-shown",
+      "text": "With the music off, the camp shows that it is off.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "muted@wide"
+    },
+    {
+      "id": "tap-on-phone",
+      "text": "On a phone, the camp has something to tap that turns the music off or on.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@phone"
+    },
+    {
+      "id": "key-and-tap",
+      "text": "The M key and the tap both call `setOption('muted', …)` with the opposite of the current value, and the screen keeps no muted state of its own.",
+      "unstated": false,
+      "from": "diff"
+    },
+    {
+      "id": "named",
+      "text": "What the player taps has a name a screen reader announces (such as \"Music\") and says whether it is on or off (pressed or not), not only an icon.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "Blip UI's `IconToggle` takes a label and sets `aria-pressed`; a `Stepper` or `PickerSetting` names its setting and says its value. An icon-only `button` or `div` without either fails."
+    }
+  ]
+}

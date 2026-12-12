@@ -1,0 +1,16 @@
+page: icon-button
+rules:
+  - id: C-ICON-BUTTON-1
+    text: Start sound from an IconButton only where the game's engine starts it on the tap.
+    markers: [review]
+  - id: A-ICON-BUTTON-1
+    text: Write an IconButton's aria-label as what pressing it does, with its key (Sound (M)).
+    markers: [review]
+  - id: A-ICON-BUTTON-2
+    text: Keep an IconToggle's aria-label the same in both states.
+    markers: [review]
+when-not:
+  - text: A screen's main action is a Button, not an IconButton.
+    use: button
+  - text: An icon in a window or a dialog (a Back too) is not allowed; icons live only in Controls (C-WINDOW-9).
+    use: controls

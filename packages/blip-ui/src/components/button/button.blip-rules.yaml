@@ -1,0 +1,46 @@
+page: button
+rules:
+  - id: C-BUTTON-1
+    text: Make a form window's Back a secondary Button in its Actions, beside the main one; never a PickerItem in a form. The exception is a screen that applies each change as it is made (options, no Save), where Back is the main Button and Defaults the secondary.
+    severity: warning
+    check: form-back-button
+    fix: |
+      <Actions>
+        <Button type="submit">Save</Button>
+        <Button variant="secondary" onClick={back}>Back</Button>
+      </Actions>
+  - id: C-BUTTON-2
+    text: Give Escape the handler of the form's Back button (useKeys on the screen); a TextField takes the first Esc to let go of itself.
+    markers: [review]
+    source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/112
+  - id: C-BUTTON-3
+    text: Give a screen one primary Button, never two side by side.
+    markers: [review]
+  - id: C-BUTTON-4
+    text: Put a Button of a window or dialog in an Actions, the window's own or, in a form, the Form's inside the Content.
+    severity: warning
+    check: button-in-actions
+    fix: |
+      <Window>
+        <Title>Rename</Title>
+        <Content>
+          <Form onSubmit={save}>
+            <TextField name="name">Name</TextField>
+            <Actions>
+              <Button type="submit">Save</Button>
+            </Actions>
+          </Form>
+        </Content>
+      </Window>
+  - id: C-BUTTON-5
+    text: On a screen of Buttons (a title screen), make the way back a secondary Button beside the primary.
+    markers: [review]
+  - id: T-BUTTON-1
+    text: Start a Button's label with a verb, or name what starts (Start, Retry, Play fullscreen).
+    markers: [review]
+  - id: A-BUTTON-1
+    text: Say next to a disabled Button why it is locked.
+    markers: [review]
+when-not:
+  - text: A list of choices or places to go is a Picker in a menu window, not a column of buttons.
+    use: picker

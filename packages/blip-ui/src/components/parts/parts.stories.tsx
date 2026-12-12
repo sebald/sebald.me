@@ -4,12 +4,13 @@ import { Button } from '../button/button';
 import { Tab, TabList, TabPanel, Tabs } from '../tabs/tabs';
 import { Text } from '../text/text';
 import { Legend, Window } from '../window/window';
+import { InAWindow } from './examples/in-a-window';
 import { Actions, Content, Title } from './parts';
 
 const meta = {
   title: 'Components/Parts',
   component: Title,
-  args: { children: 'Leave the duel?' },
+  args: { children: 'Skip the intro?' },
   argTypes: { children: { control: 'text' } },
   decorators: [
     Story => (
@@ -25,34 +26,21 @@ type Story = StoryObj<typeof meta>;
 
 /** The three parts in a window, which places them */
 export const Default: Story = {
-  render: args => (
-    <Window>
-      <Title {...args} />
-      <Content>
-        <Text>The round so far is lost.</Text>
-      </Content>
-      <Actions>
-        <Button variant="secondary" size="small">
-          Stay
-        </Button>
-        <Button size="small">Leave</Button>
-      </Actions>
-    </Window>
-  ),
+  render: args => <InAWindow {...args} />,
 };
 
-/** The same parts in a window, a tab's panel, and on their own */
+/** The same parts in a window (the only one with Actions), a tab's panel, and on their own */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
-    <div className="grid gap-[calc(var(--bui-px)*8)]">
+    <div className="grid gap-section">
       <Window>
         <Title>In a window</Title>
         <Content>
           <Text>Room under the title, the actions under what it says.</Text>
         </Content>
         <Actions>
-          <Button size="small">Go</Button>
+          <Button>Go</Button>
         </Actions>
         <Legend keys={[['Enter', 'go']]} touch="Tap Go" />
       </Window>

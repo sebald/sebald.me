@@ -1,0 +1,120 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+
+import { Rule, Rules } from '../../../.storybook/blocks';
+import * as FilteredListStories from './filtered-list.stories';
+
+<Meta title="Patterns/Filtered list" />
+
+# Filtered list
+
+A long list with more than one value per row, which the player narrows:
+a shop's wares, an inventory, a bestiary. One menu window with tabs for
+the kinds (All, Sale), as a game's inventory has them; in it a Search
+over the columns' names, which looks like a field and opens a small
+window to type in, the rows under their names, Back under the rows and
+the position under the list. The tab and the title say what the list
+shows.
+
+How menus and forms differ, and the keys of each: [Menus and forms](?path=/docs/guides-menus-and-forms--docs).
+
+<Canvas of={FilteredListStories.BrowseWares} />
+
+Search picked, its window hung from the row:
+
+<Canvas of={FilteredListStories.BrowseWaresSearching} />
+
+Narrowed by the search, which the title and the Search field say:
+
+<Canvas of={FilteredListStories.BrowseWaresFound} />
+
+## When to use
+
+- A list too long to read at once, whose rows have values to compare (a
+  price, how many are owned), that the player narrows by a kind or a name.
+- Not for a short list, all of it in sight: a menu with `columns`
+  (`blip docs picker`), no tabs, no search, no position.
+- Not for sorting: the list keeps the order the game gives it.
+- Not for a list narrowed as the player types: there is no field in a
+  menu window, so the name is typed in its own window and taken back by
+  Enter.
+
+## Parts
+
+| Part                          | What it does here                                                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `Screen`, `ScreenTitle`       | The screen and its title; what the player has to spend in its blurb                                                      |
+| `Tabs`, `TabList`, `Tab`      | The kinds the list narrows to (`All`, `Sale`), switched by Left and Right from any row (`keys`) or a tap                 |
+| `TabPanel`, `Title`           | The menu window, one panel for every tab, so the list stays as it is narrowed; its title names the search (`Wares: oil`) |
+| `Picker`                      | `columns` for the values' names, `position` for the cursor's place among the rows; it keeps its size                     |
+| `PickerGroup pinned="top"`    | Search, over the columns' names: the name searched as its `PickerItemField`, `Any name` while empty                      |
+| `PickerItem`                  | Each row, its values as `PickerItemValue`s in the columns' order, a `Tag` for a kind (Sale)                              |
+| `PickerGroup pinned="bottom"` | Back, written last, under the rows                                                                                       |
+| `PickerWindow`                | The search step, hung from the Search row: a `Form` with a `TextField`, Search and Back                                  |
+| `Legend`                      | In each window, its keys; the menu's names Left and Right for the tabs                                                   |
+
+What a row does on Enter is the game's (a ware bought, an item used, an entry
+opened); the example buys, and a ware out of reach is refused as in the
+[shop](?path=/docs/patterns-shop--docs).
+
+- <Rule id="C-PICKER-7" />
+- <Rule id="C-PICKER-8" />
+- <Rule id="C-PICKER-9" />
+- <Rule id="C-PICKER-10" />
+- <Rule id="C-PICKER-11" />
+- <Rule id="C-PICKER-19" />
+- <Rule id="C-PICKER-13" />
+- <Rule id="C-PICKER-4" />
+- <Rule id="C-PICKER-3" />
+- <Rule id="C-WINDOW-3" />
+- <Rule id="C-FORM-1" />
+
+## Layout
+
+No layout of its own. The `Screen` places the tabs and their window and
+gives them the stage's height, whatever the list holds; a list taller
+than that scrolls inside it, the scroll bar beside it, Search and the columns'
+names staying at its top and Back at its bottom. The position goes under
+the list and counts the rows only: on Search or Back it says how many
+there are (`– of 10`), which is what the player looks for after a search.
+
+The kinds are tabs, not rows: they look like no ware, sit outside the
+list, and Left and Right switch them from any row, as a shoulder button
+does in a game's inventory. Search is a row, as a search box is on a
+console: the cursor reaches it, and picking it opens the keyboard, here a
+window with a `TextField`. Up from the first ware reaches it; the cursor
+starts on the first ware.
+
+Narrowed, nothing moves under the cursor, as in a game's shop or
+inventory, whose panel keeps its size while what is in it changes: the
+window keeps its height, Search and Back their place, the values their
+columns (the scroll bar keeps its room when the list fits). The room the list
+no longer needs stays empty above Back. The list keeps the cursor on a
+row that is there, with no code of the screen's own: a ware that goes
+leaves it on the first ware there is, on Search it stays. A search that
+finds nothing leaves Search and Back, and the position says `– of 0`;
+the title says what was searched.
+
+- <Rule id="P-FILTERED-LIST-5" />
+
+## Keys
+
+| Key         | On a ware                         | On Search                | In the search window                                |
+| ----------- | --------------------------------- | ------------------------ | --------------------------------------------------- |
+| Up, Down    | the row above, below; round       | the same                 | the field, the buttons                              |
+| Left, Right | the tab before, after; round      | the same                 | the caret in the field, the next button             |
+| Enter       | buys it (refused if out of reach) | stacks the search window | searches: the list narrowed, the cursor on Search   |
+| Esc         | Back: leaves the screen           | the same                 | lets go of the field, then Back: the list unchanged |
+| Tab         | the next row                      | the same                 | the next control                                    |
+
+Tab reaches the tabs first, then their panel, then the rows in order. The
+search window closes as in pick then edit (`blip docs pick-then-edit`):
+Search, Back, Esc or a tap beside it, the cursor back on Search. With a
+search set, its window has a Clear between Search and Back, which shows
+every row again in one press; with none, there is nothing to clear and
+no Clear. A blank name shows every row again too.
+
+- <Rule id="C-PICKER-5" />
+- <Rule id="C-FORM-4" />
+- <Rule id="C-TEXT-FIELD-3" />
+
+<Rules for="filtered-list" />

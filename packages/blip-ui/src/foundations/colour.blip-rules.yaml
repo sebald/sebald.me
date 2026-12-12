@@ -1,0 +1,34 @@
+page: colour
+rules:
+  - id: C-COLOUR-1
+    text: Keep yellow (--bui-primary) for "look here", the cursor, the focus and its second cue, and the next step (an accent menu item, a call to press a key), and for the player's side, the player's Line mark and the art of their side; never a button face, a frame (a panel's focus frame only while it has the focus), a heading or a large area. The game's art (a meter of the player's side, a timer, bitmap letters) is art, not UI, and keeps its palette.
+    source: https://en.wikipedia.org/wiki/Yellow_paint_debate
+    markers: [review]
+  - id: C-COLOUR-2
+    text: Show one cursor per screen, the focus, with at most one next step, which is the only sign when nothing has the focus yet; the player's side marks whose it is and is not a cursor, so it may stand beside the one cursor; make something important by placing it first or giving it the focus, not by colouring it yellow.
+    source: https://lkrsova.github.io/blog/vonrestorff-effect
+    markers: [review]
+  - id: C-COLOUR-3
+    text: Add no new mark to point at what is next; use the cursor on it or the accent item.
+    markers: [review]
+  - id: A-COLOUR-1
+    text: Never let yellow carry a meaning alone; the cursor is a shape and the call is in words.
+    source: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html
+    markers: [review]
+  - id: A-COLOUR-2
+    text: Write every word the player reads, a legend's too, in --bui-muted or brighter (4.5:1 on a window); keep --bui-dim for what is not read on its own, a separator, a line at rest, a disabled part.
+    source: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
+    markers: [review]
+  - id: F-COLOUR-1
+    text: Take every colour from a --bui-* token, never a colour value of your own.
+    severity: warning
+    check: colour-from-tokens
+    fix: |
+      <div className="bg-bui-surface text-bui-muted" />
+  - id: F-COLOUR-2
+    text: Ask a component for a role through its variant, never for a colour.
+    severity: warning
+    check: colour-named-variant
+    fix: |
+      // wrong: <Button variant="yellow">Back</Button>
+      <Button variant="secondary">Back</Button>

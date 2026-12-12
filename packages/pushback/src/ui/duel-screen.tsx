@@ -19,7 +19,7 @@ import {
   Timer,
   Typewriter,
   Window,
-  prefersReducedMotion,
+  useReducedMotion,
   useAnnounce,
   useAnyKey,
   useKeys,
@@ -261,7 +261,7 @@ export const DuelScreen = ({
     since: number;
     leaving: boolean;
   } | null>(null);
-  const reduced = prefersReducedMotion();
+  const reduced = useReducedMotion();
   // The ceiling rows a short window crops: the HUD and the names move down.
   // Held upright the room and the window sit centred instead (`tallLift`).
   const { crop, tall, rows, scale: shownScale } = useScale();
@@ -1018,7 +1018,7 @@ export const DuelScreen = ({
               }
         }
       >
-        <Window className="min-h-0 flex-1">
+        <Window className="min-h-0 w-full flex-1">
           {/* The silence bar: a stopwatch in the corner, beside the
               phrase being answered */}
           {timing && (
@@ -1047,7 +1047,7 @@ export const DuelScreen = ({
             className="absolute"
             style={{ height: px(WINDOW_HEIGHT) }}
           />
-          <Window>
+          <Window className="w-full">
             {contents(true)}
             {legend}
           </Window>
@@ -1133,6 +1133,7 @@ export const DuelScreen = ({
               <PickerSetting
                 id="sound"
                 value={sound.music || sound.effects ? 'On' : 'Off'}
+                values={['Off', 'On']}
                 onSelect={toggleSound}
                 onStep={toggleSound}
               >

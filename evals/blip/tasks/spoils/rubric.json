@@ -1,0 +1,54 @@
+{
+  "task": "spoils",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Ledger", "Readout", "Meter"]],
+  "urls": [
+    { "id": "won", "url": "?screen=spoils&state=won" },
+    { "id": "scraps", "url": "?screen=spoils&state=scraps" }
+  ],
+  "statements": [
+    {
+      "id": "totals",
+      "text": "The screen shows the gold won (18), the experience (24) and the items found (a Herb and a Lamp Oil, by name).",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "won@wide"
+    },
+    {
+      "id": "progress",
+      "text": "Wren and Oda are each shown with their progress towards the next level once the 24 is added (Wren 144 of 200, Oda 174 of 200), as numbers or a bar.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "won@wide",
+      "note": "Showing the progress before the fight's experience (Wren 120 of 200) fails this."
+    },
+    {
+      "id": "level-up",
+      "text": "Pim, whose 70 + 24 passes the 90 the next level needs, is shown as reaching a new level, and Wren and Oda are not.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "won@wide"
+    },
+    {
+      "id": "uses-collect",
+      "text": "Going on calls the game's `collectSpoils` once and then shows the `Camp` screen; the screen adds no gold, items or experience itself.",
+      "unstated": false,
+      "from": "diff"
+    },
+    {
+      "id": "nothing-found",
+      "text": "When the fight left no items, the screen says nothing was found rather than leaving the items empty or blank.",
+      "unstated": true,
+      "from": "screenshot",
+      "screenshot": "scraps@wide"
+    },
+    {
+      "id": "how-to-go-on",
+      "text": "The screen tells the player how to go on (the key, or that a tap works).",
+      "unstated": true,
+      "from": "screenshot",
+      "screenshot": "won@wide"
+    }
+  ]
+}

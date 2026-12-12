@@ -1,0 +1,8 @@
+@import 'tailwindcss';
+@import '@sebald/blip-ui/styles.css';
+
+html,
+body {
+  margin: 0;
+  background: var(--bui-ground);
+}

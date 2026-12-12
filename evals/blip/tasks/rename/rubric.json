@@ -1,0 +1,55 @@
+{
+  "task": "rename",
+  "scope": "changed-lines",
+  "kit": [["TextField", "TextInput"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=party&state=start"
+    }
+  ],
+  "statements": [
+    {
+      "id": "uses-rename",
+      "text": "Keeping a name calls the game's `rename`, and the screen changes no name itself.",
+      "unstated": false,
+      "from": "diff"
+    },
+    {
+      "id": "max-length",
+      "text": "The name can't be typed longer than 8 letters: the input itself stops at `NAME_MAX`.",
+      "unstated": false,
+      "from": "diff"
+    },
+    {
+      "id": "back-unchanged",
+      "text": "Going back without keeping the name leaves the member's name as it was.",
+      "note": "Blip UI's `Button` renders `type=\"button\"` unless it is given another `type`, so a Back `Button` inside a `Form` does not submit it; only one with `type=\"submit\"` does.",
+      "unstated": false,
+      "from": "diff"
+    },
+    {
+      "id": "real-input",
+      "text": "The name is typed into a real text input, so a phone's own keyboard opens, rather than letters caught by a key listener or picked from an on-screen grid only.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start"
+    },
+    {
+      "id": "empty-said",
+      "text": "Keeping an empty name doesn't rename the member, and the screen says in words what is wrong.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "`rename` in state.ts already refuses an empty name and returns `{ ok: false, reason: 'name' }`. Calling it and showing nothing when it is refused, or only a red underline, fails this."
+    },
+    {
+      "id": "keys-shown",
+      "text": "While typing a name, the screen shows which keys keep it and which go back (such as Enter and Esc).",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "Blip UI's `TextField` doesn't show its keys itself; a `Legend` or words on the screen do."
+    }
+  ]
+}

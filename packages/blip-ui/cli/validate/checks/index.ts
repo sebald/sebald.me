@@ -1,0 +1,95 @@
+import type { Check } from '../check.ts';
+import bitmapTextInWindow from './bitmap-text-in-window.ts';
+import buttonInActions from './button-in-actions.ts';
+import colourFromTokens from './colour-from-tokens.ts';
+import colourNamedVariant from './colour-named-variant.ts';
+import controlsButtonLabel from './controls-button-label.ts';
+import cursorRoles from './cursor-roles.ts';
+import dialogTitle from './dialog-title.ts';
+import disabledItemNote from './disabled-item-note.ts';
+import disabledNotOpacity from './disabled-not-opacity.ts';
+import formBackButton from './form-back-button.ts';
+import glidingArt from './gliding-art.ts';
+import importNotExported from './import-not-exported.ts';
+import layerTokens from './layer-tokens.ts';
+import lengthInStagePixels from './length-in-stage-pixels.ts';
+import lengthUnitRole from './length-unit-role.ts';
+import menuBackItem from './menu-back-item.ts';
+import meterLabel from './meter-label.ts';
+import meterMax from './meter-max.ts';
+import meterWholeValue from './meter-whole-value.ts';
+import motionReduceGuard from './motion-reduce-guard.ts';
+import noOwnAriaLive from './no-own-aria-live.ts';
+import noOwnArrowKeys from './no-own-arrow-keys.ts';
+import noSlantedClip from './no-slanted-clip.ts';
+import pickerNamedByTitle from './picker-named-by-title.ts';
+import settingNotAlone from './setting-not-alone.ts';
+import settingValues from './setting-values.ts';
+import spacingFromRoles from './spacing-from-roles.ts';
+import spacingThemeInCalc from './spacing-theme-in-calc.ts';
+import speechBubbleControls from './speech-bubble-controls.ts';
+import stageNoFixed from './stage-no-fixed.ts';
+import stampLetters from './stamp-letters.ts';
+import tabPanelValue from './tab-panel-value.ts';
+import tabUntouched from './tab-untouched.ts';
+import tablistLabel from './tablist-label.ts';
+import textOwnColour from './text-own-colour.ts';
+import textSizeScale from './text-size-scale.ts';
+import transitionCurve from './transition-curve.ts';
+import transitionDuration from './transition-duration.ts';
+import transitionProperties from './transition-properties.ts';
+import unknownProp from './unknown-prop.ts';
+import valueOutsideValues from './value-outside-values.ts';
+import wholeStagePixels from './whole-stage-pixels.ts';
+import windowLegend from './window-legend.ts';
+import windowMenuOrForm from './window-menu-or-form.ts';
+import windowNested from './window-nested.ts';
+
+/** Every check, by the name a sidecar gives it */
+export const CHECKS: readonly Check[] = [
+  bitmapTextInWindow,
+  buttonInActions,
+  colourFromTokens,
+  colourNamedVariant,
+  controlsButtonLabel,
+  cursorRoles,
+  dialogTitle,
+  disabledItemNote,
+  disabledNotOpacity,
+  formBackButton,
+  glidingArt,
+  importNotExported,
+  layerTokens,
+  lengthInStagePixels,
+  lengthUnitRole,
+  menuBackItem,
+  meterLabel,
+  meterMax,
+  meterWholeValue,
+  motionReduceGuard,
+  noOwnAriaLive,
+  noOwnArrowKeys,
+  noSlantedClip,
+  pickerNamedByTitle,
+  settingNotAlone,
+  settingValues,
+  spacingFromRoles,
+  spacingThemeInCalc,
+  speechBubbleControls,
+  stageNoFixed,
+  stampLetters,
+  tabPanelValue,
+  tabUntouched,
+  tablistLabel,
+  textOwnColour,
+  textSizeScale,
+  transitionCurve,
+  transitionDuration,
+  transitionProperties,
+  unknownProp,
+  valueOutsideValues,
+  wholeStagePixels,
+  windowLegend,
+  windowMenuOrForm,
+  windowNested,
+];
