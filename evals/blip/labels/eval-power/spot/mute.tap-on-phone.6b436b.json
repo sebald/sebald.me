@@ -1,0 +1,21 @@
+{
+  "name": "mute.tap-on-phone.6b436b",
+  "random": true,
+  "task": "mute",
+  "label": "eval-power",
+  "run": "cli/mute-3",
+  "runFolder": "~/.cache/blip-eval/eval-power/cli/mute-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "tap-on-phone",
+      "text": "On a phone, the camp has something to tap that turns the music off or on.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "start@phone",
+        "url": "?screen=camp&state=start"
+      },
+      "pass": true
+    }
+  ]
+}

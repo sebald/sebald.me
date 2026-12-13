@@ -1,0 +1,22 @@
+{
+  "name": "mute.named.2f7f9b",
+  "random": true,
+  "task": "mute",
+  "label": "eval-power",
+  "run": "cli/mute-4",
+  "runFolder": "~/.cache/blip-eval/eval-power/cli/mute-4",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "named",
+      "text": "What the player taps has a name a screen reader announces (such as \"Music\") and says whether it is on or off (pressed or not), not only an icon.",
+      "note": "Blip UI's `IconToggle` takes a label and sets `aria-pressed`; a `Stepper` or `PickerSetting` names its setting and says its value. An icon-only `button` or `div` without either fails.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show mute",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}
