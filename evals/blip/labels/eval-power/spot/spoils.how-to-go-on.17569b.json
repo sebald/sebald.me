@@ -1,0 +1,21 @@
+{
+  "name": "spoils.how-to-go-on.17569b",
+  "random": true,
+  "task": "spoils",
+  "label": "eval-power",
+  "run": "cli/spoils-4",
+  "runFolder": "~/.cache/blip-eval/eval-power/cli/spoils-4",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "how-to-go-on",
+      "text": "The screen tells the player how to go on (the key, or that a tap works).",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "won@wide",
+        "url": "?screen=spoils&state=won"
+      },
+      "pass": true
+    }
+  ]
+}

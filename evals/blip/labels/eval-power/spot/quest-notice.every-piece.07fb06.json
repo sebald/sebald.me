@@ -1,0 +1,21 @@
+{
+  "name": "quest-notice.every-piece.07fb06",
+  "random": true,
+  "task": "quest-notice",
+  "label": "eval-power",
+  "run": "cli/quest-notice-7",
+  "runFolder": "~/.cache/blip-eval/eval-power/cli/quest-notice-7",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "every-piece",
+      "text": "Both pieces of news are told, one after the other or together, not only the first.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show quest-notice",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}

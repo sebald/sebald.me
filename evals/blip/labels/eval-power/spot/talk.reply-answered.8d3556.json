@@ -1,0 +1,21 @@
+{
+  "name": "talk.reply-answered.8d3556",
+  "random": true,
+  "task": "talk",
+  "label": "eval-power",
+  "run": "no-cli/talk-3",
+  "runFolder": "~/.cache/blip-eval/eval-power/no-cli/talk-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "reply-answered",
+      "text": "After the last sentence the player picks one of `MAUD_TALK.replies`, and Maud's `answer` to that reply is shown.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show talk",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}
