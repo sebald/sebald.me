@@ -72,7 +72,10 @@ export const isResult = run => run.status === 'complete' || timedOut(run);
  * a task without `kit` asks for a Blip component at least
  */
 const usesKit = run => {
-  const used = run.tree.components.blipByName ?? {};
+  // The whole tree: a part the template already has (the party's Picker)
+  // counts when the run keeps it. Older results only have the run's lines
+  const used =
+    run.tree.components.blipInTree ?? run.tree.components.blipByName ?? {};
   const needs = run.kit ?? [];
   return (
     run.tree.components.blip > 0 &&

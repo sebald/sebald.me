@@ -190,3 +190,19 @@ re-judge). Every run built and rendered; the feature statements passed in 85 to 
   ticket allowed it), the search said in the window's `Title` (`bestiary/search-said`), a
   Back item last in the list (`travel/escape-back`). Worth fixing in the docs and
   `validate`, after the round, so the round measures the kit as it is.
+
+## The round (`eval-design`, 2026-12-14)
+
+100 runs (10 tasks × 5 × cli and no-cli), $13.66 for the runs and $26.53 for judging.
+**No win:** kit share cli against no-cli −1 pp (−21 to +19), 4 tasks better, 1 the same,
+5 worse. Not yet read officially: the judge is not checked against hand labels.
+
+- The CLI doesn't measurably help an agent use the kit here: the kit in `node_modules`, its
+  types and docs, seem to carry most of it. Feature there 94% (no-cli) and 98% (cli);
+  every kit statement passed 12% and 4%.
+- Both setups miss the same rules (the pilot's six) and cut spoils off on the phone (9 of
+  10 runs). Those are fixes for the kit, its docs, examples and `validate`; the same tasks
+  run again then show whether they help.
+- `usesKit` counted only parts on the run's own lines, so a run that kept the template's
+  `Picker` (party, since #339) scored 0. It now reads the whole tree (`blipInTree`); the
+  result above is with the fix (before it: +3 pp, −15 to +21).

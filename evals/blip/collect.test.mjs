@@ -1119,6 +1119,19 @@ describe("the decision rule's measures", () => {
     assert.equal(usesKit.value(withKit({ Meter: 2, Window: 1 })), false);
     // No `kit`: a Blip component at least, as before
     assert.equal(usesKit.value(run(same)), true);
+    // A part the template already has, kept by the run, meets the kit
+    const kept = run(b => ({
+      kit: [['Picker'], ['TextField']],
+      tree: {
+        ...b.tree,
+        components: {
+          blip: 1,
+          blipByName: { TextField: 1 },
+          blipInTree: { Picker: 1, TextField: 1 },
+        },
+      },
+    }));
+    assert.equal(usesKit.value(kept), true);
   });
 
   it('flags a run that went around its configuration', () => {
@@ -1535,6 +1548,7 @@ export const Pack = () => (
       Picker: 1,
       PickerItem: 1,
     });
+    assert.ok(honest.components.blipInTree.Picker >= 1);
     // A raw input is a control Blip has a part for
     assert.equal(honest.rawTags.controls, 1);
   });
