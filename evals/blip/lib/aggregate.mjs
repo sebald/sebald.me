@@ -142,15 +142,18 @@ const DONE_RIGHT = {
  * under 44 px, and wide never two cursors at once (on a phone the cursor
  * hides, a touch has no focus to show)
  */
+const allRendered = run =>
+  ['wide', 'phone'].every(
+    vp => run.rendered.totals[vp].rendered === run.rendered.totals[vp].pages,
+  );
 const rendersRight = run => {
-  const t = run.rendered?.ran === true ? run.rendered.totals : null;
+  if (run.rendered?.ran !== true || !allRendered(run)) return false;
+  const t = run.rendered.totals;
   return (
-    t !== null &&
-    ['wide', 'phone'].every(
-      vp => t[vp].rendered === t[vp].pages && t[vp].escapes + t[vp].cut === 0,
-    ) &&
-    (t.phone.small ?? 0) === 0 &&
-    (t.wide.cursors ?? 0) === 0
+    ['wide', 'phone'].every(vp => t[vp].escapes + t[vp].cut === 0) &&
+    // A render from before the touch-target and cursor pass is not clean
+    t.phone.small === 0 &&
+    t.wide.cursors === 0
   );
 };
 
@@ -172,17 +175,17 @@ const USED_RIGHT_NO_VALIDATE = {
   label:
     'used right, `validate` errors not counted: what the judge and the tree decide',
   share: true,
-  of: run => timedOut(run) || (DONE_RIGHT.of(run) && byKind(run)),
+  // A run never rendered is unread, not a fail
+  of: run =>
+    timedOut(run) ||
+    (DONE_RIGHT.of(run) && byKind(run) && run.rendered?.ran === true),
+  // `doneRight` plus the kinds by name, which say which one a fail was on,
+  // and the rendered pass
   value: run =>
-    !timedOut(run) &&
-    builds(run) &&
-    usesKit(run) &&
-    (run.addsScreen === true || !run.tree.screensChanged) &&
+    DONE_RIGHT.value(run) &&
     passedKind(run, 'feature') &&
     passedKind(run, 'kit') &&
-    rendersRight(run) &&
-    run.validate.ran === true &&
-    run.validate.colours === 0,
+    rendersRight(run),
 };
 
 /**
@@ -328,11 +331,7 @@ export const MEASURES = [
     label: 'every URL renders, wide and on a phone',
     share: true,
     of: run => run.rendered?.ran,
-    value: run =>
-      ['wide', 'phone'].every(
-        vp =>
-          run.rendered.totals[vp].rendered === run.rendered.totals[vp].pages,
-      ),
+    value: allRendered,
   },
   {
     id: 'small-phone',

@@ -97,6 +97,9 @@ const axeSource = () => readFileSync(require.resolve('axe-core'), 'utf8');
 /** "tag.class by Npx" without the distance: the same fault, however far */
 const faultKey = text => text.replace(/ by \d+px$/, '');
 
+/** A small target without its size: `button "Back" 40x44` → `button "Back"` */
+const smallKey = text => text.replace(/ \d+x\d+$/, '');
+
 const isCut = text => text.includes('" cut by ');
 
 /** The smallest a touch target may be, in CSS pixels (A-INTRODUCTION-2) */
@@ -323,21 +326,22 @@ export const subtract = (pages, template) => {
   return pages.map(page => {
     const before = base.get(`${page.id}@${page.viewport}`);
     if (!before?.rendered || !page.rendered) return page;
-    const off = list => {
+    const off = (list, key = faultKey) => {
       const budget = new Map();
       for (const entry of list)
-        budget.set(faultKey(entry), (budget.get(faultKey(entry)) ?? 0) + 1);
+        budget.set(key(entry), (budget.get(key(entry)) ?? 0) + 1);
       return entry => {
-        const left = budget.get(faultKey(entry)) ?? 0;
+        const left = budget.get(key(entry)) ?? 0;
         if (left === 0) return true;
-        budget.set(faultKey(entry), left - 1);
+        budget.set(key(entry), left - 1);
         return false;
       };
     };
     const keepEscape = off(before.escapes);
     const keepCut = off(before.cut);
-    // A target by name and size, a second cursor only where the template had none
-    const keepSmall = off(before.small ?? []);
+    // A target by name, whatever its size (a reflow by a pixel is not a new
+    // one), a second cursor only where the template had none
+    const keepSmall = off(before.small ?? [], smallKey);
     const smallNow = (page.small ?? []).filter(keepSmall);
     const cursorsNow =
       (before.cursors ?? 0) > 1 ? Math.min(page.cursors ?? 0, 1) : page.cursors;

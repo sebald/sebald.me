@@ -211,27 +211,15 @@ export const keyHandlers = (context: Context): KeyHandler[] => {
       ? (declared ??= declarations(context)).get(node.name)
       : node;
   const handlers: KeyHandler[] = [];
-  const readsKeyIn = (node: Node) => {
-    let found = false;
-    walk(node, n => {
-      if (
-        n.type === 'MemberExpression' &&
-        !n.computed &&
-        /^(?:key|code|keyCode|which)$/.test(n.property.name)
-      )
-        found = true;
-    });
-    return found;
-  };
-  const handler = (anchor: Node, body: Node, listener: boolean) => ({
-    anchor,
-    keys: keysIn(body),
-    listener,
-    readsKey: readsKeyIn(body),
-  });
-  const keysIn = (node: Node) => {
+  /** One walk of a handler: the key names it handles and whether it asks which */
+  const handler = (anchor: Node, body: Node, listener: boolean) => {
     const keys = new Set<string>();
-    walk(node, n => {
+    let readsKey = false;
+    // The event's own `.key`, when the handler names its event (`e => …`), so
+    // an `item.key` is not one; otherwise any `.key`
+    const event =
+      body.params?.[0]?.type === 'Identifier' ? body.params[0].name : null;
+    walk(body, n => {
       if (n.type === 'Literal' && typeof n.value === 'string')
         keys.add(n.value);
       else if (
@@ -240,8 +228,16 @@ export const keyHandlers = (context: Context): KeyHandler[] => {
         n.key.type === 'Identifier'
       )
         keys.add(n.key.name);
+      else if (
+        n.type === 'MemberExpression' &&
+        !n.computed &&
+        /^(?:key|code|keyCode|which)$/.test(n.property.name) &&
+        (event === null ||
+          (n.object.type === 'Identifier' && n.object.name === event))
+      )
+        readsKey = true;
     });
-    return keys;
+    return { anchor, keys, listener, readsKey };
   };
   for (const { callee, node } of context.calls) {
     if (callee === 'useKeys' && node.arguments[0])

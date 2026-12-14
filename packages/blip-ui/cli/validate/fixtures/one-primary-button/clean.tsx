@@ -18,3 +18,8 @@ export const Erase = ({ erase }: { erase: () => void }) => (
     <Button onClick={erase}>Keep</Button>
   </Actions>
 );
+
+// One or the other, never both on screen
+export const Opening = ({ saved, go }: { saved: boolean; go: () => void }) => (
+  <Actions>{saved ? <Button onClick={go}>Continue</Button> : <Button onClick={go}>Start</Button>}</Actions>
+);

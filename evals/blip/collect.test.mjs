@@ -1077,6 +1077,8 @@ describe("the decision rule's measures", () => {
     // A run judged on a rubric without tags isn't counted either way
     assert.equal(usedRight.of(run(same)), false);
     assert.equal(usedRight.of(run(tagged)), true);
+    // Nor one never rendered: unread, not a fail
+    assert.equal(usedRight.of(run(and(tagged, fails.unrendered))), false);
     // Which kind a run failed on
     // A small target wide, or the phone's hidden cursor, is not a fault
     assert.equal(
