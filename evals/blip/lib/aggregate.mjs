@@ -189,6 +189,23 @@ const USED_RIGHT_NO_VALIDATE = {
 };
 
 /**
+ * The gates `kitShare` keeps from `usedRight`, every one but the kit
+ * statements themselves: it builds, uses the kit, adds no screen it wasn't
+ * asked for, has the feature, no `validate` error or colour of its own, and
+ * renders clean. A run that fails one scores 0
+ */
+const kitGates = run =>
+  !timedOut(run) &&
+  builds(run) &&
+  usesKit(run) &&
+  (run.addsScreen === true || !run.tree.screensChanged) &&
+  passedKind(run, 'feature') &&
+  run.validate.ran === true &&
+  run.validate.errors === 0 &&
+  run.validate.colours === 0 &&
+  rendersRight(run);
+
+/**
  * `eval-design`'s decision measure (docs/blip-harness/tasks/eval-design.md):
  * the same and no `validate` error; its warnings are reported, not decisive
  */
@@ -294,24 +311,26 @@ export const MEASURES = [
   },
   {
     id: 'kitShare',
-    group: '3. It does the job',
+    group: DECISION,
     // `eval-design`'s decision measure: how much of the kit a run used right,
     // where the all-or-nothing `usedRight` stays near 0 in every setup
     decision: true,
     // A percentage per run; `against` compares the means
     percent: true,
     label:
-      'kit statements passed (%), a run that timed out at 0: how close a run came, beside the all-or-nothing `usedRight`',
+      'kit share: kit statements passed (%), 0 unless the run builds, uses the kit, adds no screen, has the feature, no `validate` error, no colour of its own and renders clean; a timeout 0',
+    // What every gate needs read; a run never rendered is unread, not a fail
     of: run =>
       timedOut(run) ||
       (judged(run) &&
         byKind(run) &&
-        run.judge.kit.pass + run.judge.kit.fail > 0),
+        run.judge.kit.pass + run.judge.kit.fail > 0 &&
+        DONE_RIGHT.of(run) &&
+        run.rendered?.ran === true),
     value: run =>
-      timedOut(run)
-        ? 0
-        : (100 * run.judge.kit.pass) /
-          (run.judge.kit.pass + run.judge.kit.fail),
+      kitGates(run)
+        ? (100 * run.judge.kit.pass) / (run.judge.kit.pass + run.judge.kit.fail)
+        : 0,
   },
   ...[
     [

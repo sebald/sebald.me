@@ -1068,6 +1068,21 @@ describe("the decision rule's measures", () => {
       assert.equal(usedRight.value(run(and(tagged, change))), false);
       assert.equal(without.value(run(and(tagged, change))), false);
     }
+    // The kit share keeps every gate but the kit statements: a failed kit
+    // statement lowers it, a failed gate sets it to 0
+    const kitShare = measure('kitShare');
+    assert.equal(kitShare.value(run(tagged)), 100);
+    assert.equal(kitShare.value(run(and(tagged, fails.kit))), 75);
+    const { kit, unrendered, ...gates } = faults;
+    for (const change of Object.values(gates))
+      assert.equal(kitShare.value(run(and(tagged, change))), 0);
+    assert.equal(
+      kitShare.value(
+        run(and(tagged, b => ({ validate: { ...b.validate, errors: 1 } }))),
+      ),
+      0,
+    );
+    assert.equal(kitShare.of(run(and(tagged, unrendered))), false);
     // A validate error decides one and not the other; a warning neither
     const error = b => ({ validate: { ...b.validate, errors: 1 } });
     assert.equal(usedRight.value(run(and(tagged, error))), false);

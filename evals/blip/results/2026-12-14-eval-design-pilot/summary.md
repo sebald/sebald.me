@@ -1,6 +1,6 @@
 # Blip eval: eval-design-pilot
 
-Collector `a41b4de4f378`, Blip CLI `0.0.0+8d001c1ce398`. 60 runs, 60 results (0 timed out, each a failure on the clean runs). Medians, with the lowest and highest of the repetitions in brackets; a share is runs of the runs it applies to. Layers 1 and 2: the rendered pass is in. The judge is in. `blip validate` is in, with this checkout’s CLI.
+Collector `f2c06cadc23f+dirty`, Blip CLI `0.0.0+8d001c1ce398`. 60 runs, 60 results (0 timed out, each a failure on the clean runs). Medians, with the lowest and highest of the repetitions in brackets; a share is runs of the runs it applies to. Layers 1 and 2: the rendered pass is in. The judge is in. `blip validate` is in, with this checkout’s CLI.
 
 ## Runs
 
@@ -14,22 +14,22 @@ Collector `a41b4de4f378`, Blip CLI `0.0.0+8d001c1ce398`. 60 runs, 60 results (0 
 
 Every task together; the interval is 97.5%, from a bootstrap over tasks and then runs (`lib/compare.mjs`).
 
-| measure             |   configuration | difference |        interval | tasks better / same / worse |
-| ------------------- | --------------: | ---------: | --------------: | --------------------------: |
-| clean               |             cli |      +5 pp |  0 pp to +20 pp |                   1 / 9 / 0 |
-| clean               | cli-no-validate |       0 pp |    0 pp to 0 pp |                  0 / 10 / 0 |
-| usedRight           |             cli |      +5 pp |  0 pp to +20 pp |                   1 / 9 / 0 |
-| usedRight           | cli-no-validate |       0 pp |    0 pp to 0 pp |                  0 / 10 / 0 |
-| usedRightNoValidate |             cli |      +5 pp |  0 pp to +20 pp |                   1 / 9 / 0 |
-| usedRightNoValidate | cli-no-validate |       0 pp |    0 pp to 0 pp |                  0 / 10 / 0 |
-| doneRight           |             cli |      +5 pp |  0 pp to +20 pp |                   1 / 9 / 0 |
-| doneRight           | cli-no-validate |       0 pp |    0 pp to 0 pp |                  0 / 10 / 0 |
-| doneRightAnyColour  |             cli |      +5 pp |  0 pp to +20 pp |                   1 / 9 / 0 |
-| doneRightAnyColour  | cli-no-validate |       0 pp |    0 pp to 0 pp |                  0 / 10 / 0 |
-| builds              |             cli |       0 pp |    0 pp to 0 pp |                  0 / 10 / 0 |
-| builds              | cli-no-validate |       0 pp |    0 pp to 0 pp |                  0 / 10 / 0 |
-| kitShare            |             cli |     +17 pp | -1 pp to +36 pp |                   7 / 0 / 3 |
-| kitShare            | cli-no-validate |      +7 pp | -8 pp to +23 pp |                   6 / 0 / 4 |
+| measure             |   configuration | difference |         interval | tasks better / same / worse |
+| ------------------- | --------------: | ---------: | ---------------: | --------------------------: |
+| clean               |             cli |      +5 pp |   0 pp to +20 pp |                   1 / 9 / 0 |
+| clean               | cli-no-validate |       0 pp |     0 pp to 0 pp |                  0 / 10 / 0 |
+| usedRight           |             cli |      +5 pp |   0 pp to +20 pp |                   1 / 9 / 0 |
+| usedRight           | cli-no-validate |       0 pp |     0 pp to 0 pp |                  0 / 10 / 0 |
+| usedRightNoValidate |             cli |      +5 pp |   0 pp to +20 pp |                   1 / 9 / 0 |
+| usedRightNoValidate | cli-no-validate |       0 pp |     0 pp to 0 pp |                  0 / 10 / 0 |
+| doneRight           |             cli |      +5 pp |   0 pp to +20 pp |                   1 / 9 / 0 |
+| doneRight           | cli-no-validate |       0 pp |     0 pp to 0 pp |                  0 / 10 / 0 |
+| doneRightAnyColour  |             cli |      +5 pp |   0 pp to +20 pp |                   1 / 9 / 0 |
+| doneRightAnyColour  | cli-no-validate |       0 pp |     0 pp to 0 pp |                  0 / 10 / 0 |
+| builds              |             cli |       0 pp |     0 pp to 0 pp |                  0 / 10 / 0 |
+| builds              | cli-no-validate |       0 pp |     0 pp to 0 pp |                  0 / 10 / 0 |
+| kitShare            |             cli |     +26 pp |  -4 pp to +54 pp |                   8 / 0 / 2 |
+| kitShare            | cli-no-validate |      +3 pp | -29 pp to +31 pp |                   6 / 2 / 2 |
 
 ## 0. Clean runs (the decision rule reads these)
 
@@ -175,13 +175,17 @@ Every task together; the interval is 97.5%, from a bootstrap over tasks and then
 | cli             | 5% (1/20) |       +5 pp | 0% (0/2) |  0% (0/2) | 0% (0/2) | 0% (0/2) |     0% (0/2) | 0% (0/2) | 0% (0/2) | 0% (0/2) | 0% (0/2) | 50% (1/2) |
 | cli-no-validate | 0% (0/20) |       -5 pp | 0% (0/2) |  0% (0/2) | 0% (0/2) | 0% (0/2) |     0% (0/2) | 0% (0/2) | 0% (0/2) | 0% (0/2) | 0% (0/2) |  0% (0/2) |
 
-### kit statements passed (%), a run that timed out at 0: how close a run came, beside the all-or-nothing `usedRight`
+## 0. Clean runs (the decision rule reads these)
 
-| configuration   |                  all | vs previous |      bestiary |          camp-bars |          mute |            opening |        quest-notice |                 rename |                 spoils |          talk |        travel |           use-items |
-| --------------- | -------------------: | ----------: | ------------: | -----------------: | ------------: | -----------------: | ------------------: | ---------------------: | ---------------------: | ------------: | ------------: | ------------------: |
-| no-cli          |      60 (0 to 90.91) |             |            60 | 43.75 (37.5 to 50) |            40 | 68.75 (62.5 to 75) |  41.67 (0 to 83.33) |                  90.91 |     14.29 (0 to 28.57) | 75 (70 to 80) | 85 (80 to 90) |  43.75 (37.5 to 50) |
-| cli             | 73.86 (28.57 to 100) |      +13.86 | 65 (60 to 70) |  75 (62.5 to 87.5) | 70 (60 to 80) |    62.5 (50 to 75) |               83.33 | 81.82 (72.73 to 90.91) |    50 (28.57 to 71.43) | 80 (70 to 90) | 70 (60 to 80) | 93.75 (87.5 to 100) |
-| cli-no-validate |  64.58 (25 to 90.91) |       -9.28 | 65 (50 to 80) |    62.5 (50 to 75) | 70 (60 to 80) |  50 (37.5 to 62.5) | 75 (66.67 to 83.33) | 86.36 (81.82 to 90.91) | 35.71 (28.57 to 42.86) | 85 (80 to 90) | 70 (50 to 90) |  31.25 (25 to 37.5) |
+### kit share: kit statements passed (%), 0 unless the run builds, uses the kit, adds no screen, has the feature, no `validate` error, no colour of its own and renders clean; a timeout 0
+
+| configuration   |              all | vs previous |      bestiary |         camp-bars |          mute |            opening |        quest-notice |             rename |             spoils |          talk |        travel |           use-items |
+| --------------- | ---------------: | ----------: | ------------: | ----------------: | ------------: | -----------------: | ------------------: | -----------------: | -----------------: | ------------: | ------------: | ------------------: |
+| no-cli          |     45 (0 to 90) |             |            60 |      25 (0 to 50) |            40 | 68.75 (62.5 to 75) |  41.67 (0 to 83.33) |                  0 |                  0 | 75 (70 to 80) | 85 (80 to 90) |                   0 |
+| cli             | 73.21 (0 to 100) |      +28.21 | 65 (60 to 70) | 75 (62.5 to 87.5) | 70 (60 to 80) |    62.5 (50 to 75) |               83.33 | 45.45 (0 to 90.91) | 35.71 (0 to 71.43) | 80 (70 to 90) |  40 (0 to 80) | 93.75 (87.5 to 100) |
+| cli-no-validate |  50 (0 to 90.91) |      -23.21 | 65 (50 to 80) |   62.5 (50 to 75) |  40 (0 to 80) |  31.25 (0 to 62.5) | 75 (66.67 to 83.33) | 45.45 (0 to 90.91) | 21.43 (0 to 42.86) | 85 (80 to 90) |             0 |                   0 |
+
+## 3. It does the job
 
 ### the feature statements passed: the feature is there (runs with a judge error or a skipped statement left out)
 

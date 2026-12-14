@@ -2,7 +2,7 @@
   "schema": 1,
   "label": "eval-design-pilot",
   "collector": {
-    "version": "a41b4de4f378"
+    "version": "f2c06cadc23f+dirty"
   },
   "cli": {
     "version": "0.0.0+8d001c1ce398"
@@ -22594,9 +22594,9 @@
               "of": 20
             },
             "kitShare": {
-              "median": 60,
+              "median": 45,
               "min": 0,
-              "max": 90.9091,
+              "max": 90,
               "n": 20
             },
             "featurePassed": {
@@ -23241,8 +23241,8 @@
                 "of": 2
               },
               "kitShare": {
-                "median": 43.75,
-                "min": 37.5,
+                "median": 25,
+                "min": 0,
                 "max": 50,
                 "n": 2
               },
@@ -24516,9 +24516,9 @@
                 "of": 2
               },
               "kitShare": {
-                "median": 90.9091,
-                "min": 90.9091,
-                "max": 90.9091,
+                "median": 0,
+                "min": 0,
+                "max": 0,
                 "n": 2
               },
               "featurePassed": {
@@ -24833,9 +24833,9 @@
                 "of": 2
               },
               "kitShare": {
-                "median": 14.2857,
+                "median": 0,
                 "min": 0,
-                "max": 28.5714,
+                "max": 0,
                 "n": 2
               },
               "featurePassed": {
@@ -25796,9 +25796,9 @@
                 "of": 2
               },
               "kitShare": {
-                "median": 43.75,
-                "min": 37.5,
-                "max": 50,
+                "median": 0,
+                "min": 0,
+                "max": 0,
                 "n": 2
               },
               "featurePassed": {
@@ -26122,8 +26122,8 @@
               "of": 20
             },
             "kitShare": {
-              "median": 73.8636,
-              "min": 28.5714,
+              "median": 73.2143,
+              "min": 0,
               "max": 100,
               "n": 20
             },
@@ -28032,8 +28032,8 @@
                 "of": 2
               },
               "kitShare": {
-                "median": 81.8182,
-                "min": 72.7273,
+                "median": 45.4545,
+                "min": 0,
                 "max": 90.9091,
                 "n": 2
               },
@@ -28352,8 +28352,8 @@
                 "of": 2
               },
               "kitShare": {
-                "median": 50,
-                "min": 28.5714,
+                "median": 35.7143,
+                "min": 0,
                 "max": 71.4286,
                 "n": 2
               },
@@ -28992,8 +28992,8 @@
                 "of": 2
               },
               "kitShare": {
-                "median": 70,
-                "min": 60,
+                "median": 40,
+                "min": 0,
                 "max": 80,
                 "n": 2
               },
@@ -29635,8 +29635,8 @@
               "of": 20
             },
             "kitShare": {
-              "median": 64.5833,
-              "min": 25,
+              "median": 50,
+              "min": 0,
               "max": 90.9091,
               "n": 20
             },
@@ -30590,8 +30590,8 @@
                 "of": 2
               },
               "kitShare": {
-                "median": 70,
-                "min": 60,
+                "median": 40,
+                "min": 0,
                 "max": 80,
                 "n": 2
               },
@@ -30899,8 +30899,8 @@
                 "of": 2
               },
               "kitShare": {
-                "median": 50,
-                "min": 37.5,
+                "median": 31.25,
+                "min": 0,
                 "max": 62.5,
                 "n": 2
               },
@@ -31533,8 +31533,8 @@
                 "of": 2
               },
               "kitShare": {
-                "median": 86.3636,
-                "min": 81.8182,
+                "median": 45.4545,
+                "min": 0,
                 "max": 90.9091,
                 "n": 2
               },
@@ -31853,8 +31853,8 @@
                 "of": 2
               },
               "kitShare": {
-                "median": 35.7143,
-                "min": 28.5714,
+                "median": 21.4286,
+                "min": 0,
                 "max": 42.8571,
                 "n": 2
               },
@@ -32487,9 +32487,9 @@
                 "of": 2
               },
               "kitShare": {
-                "median": 70,
-                "min": 50,
-                "max": 90,
+                "median": 0,
+                "min": 0,
+                "max": 0,
                 "n": 2
               },
               "featurePassed": {
@@ -32807,9 +32807,9 @@
                 "of": 2
               },
               "kitShare": {
-                "median": 31.25,
-                "min": 25,
-                "max": 37.5,
+                "median": 0,
+                "min": 0,
+                "max": 0,
                 "n": 2
               },
               "featurePassed": {

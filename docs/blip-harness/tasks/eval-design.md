@@ -41,7 +41,7 @@ the kit decides them, and its labelling is fixed in size and blind.
 
 ## 1. The decision measure counts design-system use
 
-After the pilot the kit share decides, `usedRight` read beside (see The pilot, below).
+After the pilot the kit share decides, `usedRight` read beside (see The pilot, below). It keeps every gate of `usedRight` but the kit statements (owner): it builds, uses the kit, adds no screen, the feature passes, no `validate` error or colour of its own, renders clean; a run that fails one scores 0.
 
 - A new measure, `usedRight`: builds, `usesKit`, no new screen, the task's **feature
   statement** passes (the feature exists at all: the kit used right for something that
@@ -154,7 +154,7 @@ Steps 2 to 4 go in as few PRs as possible (Vercel). Nothing paid starts without 
   | what                   | value                                                                                                                                                  |
   | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
   | label                  | `eval-design`                                                                                                                                          |
-  | measure                | `kitShare`, the share of a run's kit statements passed (after the pilot; was `usedRight`)                                                              |
+  | measure                | `kitShare`, the share of a run's kit statements passed, 0 on a failed gate (after the pilot; was `usedRight`)                                          |
   | setups                 | `cli` against `no-cli`; `cli-no-validate` read beside                                                                                                  |
   | tasks                  | the ten, all in the pooled number (opening's and talk's rubrics were rewritten, and dropping tasks on old data is what fixing the rule first prevents) |
   | runs                   | 10 per task and setup                                                                                                                                  |
@@ -170,7 +170,7 @@ re-judge). Every run built and rendered; the feature statements passed in 85 to 
 
 - **`usedRight` can't decide.** 1 run in 60 passed (cli, use-items): each task has 7 to 11
   kit statements and almost every run misses one (median 3 no-cli, 2 cli, 2
-  cli-no-validate). **The kit share decides instead** (owner): median 60% no-cli, 74% cli,
+  cli-no-validate). **The kit share decides instead**, with `usedRight`'s other gates kept hard (owner): median 60% no-cli, 74% cli,
   65% cli-no-validate; `usedRight` is read beside.
 - **Six statements were too literal**: the judge took their example as the value
   (`No save yet`, `Rename`, `Travel`, one sentence where the rule's own example has two).
