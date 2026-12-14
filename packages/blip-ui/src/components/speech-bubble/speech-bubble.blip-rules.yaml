@@ -1,0 +1,25 @@
+page: speech-bubble
+rules:
+  - id: C-SPEECH-BUBBLE-1
+    text: Aim the tail at the speaker.
+    markers: [review]
+  - id: C-SPEECH-BUBBLE-2
+    text: Leave room for the tail past the bubble's edge.
+    markers: [review]
+  - id: C-SPEECH-BUBBLE-3
+    text: Put no controls inside a SpeechBubble.
+    severity: warning
+    check: speech-bubble-controls
+    fix: |
+      <SpeechBubble side="top">Pick one.</SpeechBubble>
+      <Button>Pick</Button>
+  - id: T-SPEECH-BUBBLE-1
+    text: Keep a bubble to a line or two.
+    markers: [review]
+  - id: A-SPEECH-BUBBLE-1
+    text: Keep --bui-paper-foreground on --bui-paper readable when you theme them.
+    markers: [review]
+    source: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
+when-not:
+  - text: Text the screen itself says, such as menus and results, belongs in a Window.
+    use: window

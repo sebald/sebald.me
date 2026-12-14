@@ -35,12 +35,16 @@ export default defineConfig({
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
+        // Off Linux the installed Chrome, no browser download for the
+        // specs (`pnpm test:spec`); the screenshots are Linux-only anyway
+        ...(process.platform !== 'linux' && { channel: 'chrome' }),
         viewport: { width: 960, height: 600 },
       },
     },
   ],
   webServer: {
-    command: `pnpm build-storybook && node tests/serve.mjs ${PORT}`,
+    // `pnpm test:spec` builds first (BLIP_SPEC_BUILT) and only serves
+    command: `${process.env.BLIP_SPEC_BUILT ? '' : 'pnpm build-storybook && '}node tests/serve.mjs ${PORT}`,
     url: `http://localhost:${PORT}/index.json`,
     reuseExistingServer: !process.env.CI,
     timeout: 300_000,

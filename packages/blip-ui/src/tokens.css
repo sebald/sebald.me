@@ -78,9 +78,6 @@
   /* The ground behind an overlay, the stage dimmed */
   --bui-scrim: rgb(7 8 13 / 0.8);
 
-  /* The keyboard's focus ring */
-  --bui-focus: oklch(0.74 0.1 65 / 0.8);
-
   /* The finest a control's pixel gets, in CSS pixels */
   --bui-min-px: 3px;
 
@@ -101,6 +98,13 @@
   /* Held upright, the bar of controls along the bottom (0 elsewhere) */
   --bui-bar: 0px;
 
+  /* Where the wide stage's corner buttons end, from the stage's edge: their
+     offset (5 stage pixels, or the cursor's room), a 44 CSS pixel button and
+     the room a cursor needs past it (`cursor-apart`). A top row of a screen
+     starts after it, 0 upright, where the controls are the bar below. Set
+     on every stage below, where --bui-px is */
+  --bui-controls-end: 0px;
+
   /* One step of the stage's clock: 8 frames a second */
   --bui-tick: 125ms;
 }
@@ -108,4 +112,10 @@
 /* A stage sets --px on itself: the floored pixel follows it there */
 :where([data-stage]) {
   --bui-px: max(var(--px, 3px), var(--bui-min-px));
+  --bui-controls-end: calc(
+    max(var(--px, 3px) * 5, var(--bui-px) * 6) + 44px + var(--bui-px) * 12
+  );
+}
+:where([data-stage][data-layout='tall']) {
+  --bui-controls-end: 0px;
 }

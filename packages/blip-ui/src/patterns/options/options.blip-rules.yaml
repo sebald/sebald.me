@@ -1,0 +1,22 @@
+page: options
+rules:
+  - id: P-OPTIONS-1
+    text: Build a game's options with tabs by default (Tabs with `keys="shoulders"`, one TabPanel, a Form with the kinds' settings in FormPages), or, where the kinds outgrow a row of tabs or the game's screens are menus beside windows, a `split` Screen of a Picker of kinds and a window with that Form; never a Picker of PickerSettings on a screen of its own, and never Left and Right for the tabs, which are the steppers'.
+    markers: [review]
+  - id: P-OPTIONS-2
+    text: Apply each change as it is made (a controlled Stepper's `onValueChange`); no Save or OK button. Back and Defaults go after the FormPages, in the same place for every kind, Back the main Button (C-BUTTON-1) and, under tabs, Esc the same; with a menu of kinds, Esc goes from the settings to the menu first.
+    markers: [review]
+  - id: P-OPTIONS-3
+    text: Put at most three settings in a kind, what fits the smallest wide stage; a fourth goes in another kind, never in a scroll, a second window or smaller text.
+    markers: [review]
+  - id: P-OPTIONS-4
+    text: Make a volume or a brightness a Stepper with `range` and its values low to high; a choice goes round.
+    markers: [review]
+  - id: P-OPTIONS-5
+    text: With a menu of kinds, Enter on a kind moves the focus into its settings (`focusPart`) and Esc back to the menu, whose Picker marks the kind with `opened`; upright show one window at a time, the settings with a Back of their own.
+    markers: [review]
+when-not:
+  - text: Values set together and confirmed with one button (a new run) are a form window.
+    use: form-window
+  - text: A setting or two among actions in a menu (a pause menu's Music, a title's options with Erase save) are PickerSetting rows in that menu.
+    use: picker

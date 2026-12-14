@@ -1,0 +1,135 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+
+import { Rule, Rules } from '../../../.storybook/blocks';
+import * as OptionsStories from './options.stories';
+
+<Meta title="Patterns/Options" />
+
+# Options
+
+A game's options: the sound, the display, the game itself, set one row at
+a time and counting at once, as in a game: there is nothing to send. The
+settings are grouped by kind, and there are two ways to move between the
+kinds: tabs over one window, or a menu of the kinds beside a window of
+settings.
+
+How menus and forms differ, and the keys of each: [Menus and forms](?path=/docs/guides-menus-and-forms--docs).
+
+## Under tabs
+
+<Canvas of={OptionsStories.GameOptions} />
+
+One window under tabs, a kind on each, turned by Q and E as a pad's
+shoulder buttons turn them. The settings are pages of one form (`FormPages`),
+and Back and Defaults come after them, in the same place on every tab.
+
+## Menu and settings
+
+<Canvas of={OptionsStories.OptionsMenu} />
+
+A menu of the kinds and, beside it, the settings of the one picked. Enter
+takes the keys into the settings, Esc back to the menu, whose row keeps a
+hollow cursor while its settings have them (`opened`), and Esc there
+leaves. Held upright there is room for one window: the menu, then the
+settings in its place, with a Back of their own for a finger, as a phone's
+settings go.
+
+## Which one
+
+|                      | Under tabs                                              | Menu and settings                                       |
+| -------------------- | ------------------------------------------------------- | ------------------------------------------------------- |
+| Kinds                | Two to four, short names that fit one row of tabs       | Any number, longer names (Accessibility, Controls)      |
+| Moving between them  | One key, from any row; the focus stays on the row       | Back to the menu, then into the next kind               |
+| What the player sees | One kind at a time, and the names of the others         | Every kind's name and the settings of one, side by side |
+| On a phone           | The same window, tabs tapped                            | One window at a time, the menu, then its settings       |
+| Feels like           | A console game's settings (LB and RB, a bar of buttons) | An RPG's config menu                                    |
+
+Use tabs by default: they are what players of console and PC games expect of
+a settings screen, turned with the shoulder buttons from anywhere and the
+same on every screen that has tabs ([XAG 114, UI
+context](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/114)),
+the screen's own actions (Back, Defaults) in one place under them, as the
+prompt bar of a console game is ([Android, game
+controllers](https://developer.android.com/games/sdk/game-controller/recommended-practices)).
+Use the menu when the kinds outgrow a row of tabs, or a game's other screens
+are menus beside windows (an RPG's party, items, config), as RPG engines
+build their options. Either way Back goes back one step and never further
+([Game Developer, settings
+checklist](https://www.gamedeveloper.com/design/create-better-game-settings-options-handy-checklist-)).
+
+## When to use
+
+- The game's settings, on a screen of their own: volumes, text speed,
+  shake and flashes, the mode, hints.
+- Not for values set together and confirmed with one button (a new run, a
+  hero's name): a form window (`blip docs form-window`). Settings that
+  belong to one picked item are [pick then
+  edit](?path=/docs/patterns-pick-then-edit--docs); settings that belong to
+  no item, and count at once, are this pattern.
+- Not for a few settings in a menu among actions (a pause menu's Music
+  row beside Resume and Quit, a title's options with Erase save):
+  `PickerSetting` rows in that menu (`blip docs picker`).
+
+## Parts
+
+| Part        | What it does here                                                                                                      |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `Screen`    | The screen's frame; `split` for the menu and the settings side by side                                                 |
+| `Tabs`      | Under tabs: a kind on each, `keys="shoulders"`; one `TabPanel` for all, the window                                     |
+| `Picker`    | Menu and settings: the kinds and Back; `opened` marks the kind open beside it                                          |
+| `Form`      | The settings, with no `onSubmit`, as nothing is sent                                                                   |
+| `FormPages` | The kinds' settings in one form, the open one seen; the window keeps the largest's size                                |
+| `Stepper`   | Each setting, controlled: `value` and `onValueChange` apply it at once                                                 |
+| `Actions`   | After the pages: Back, the main `Button`, and Defaults, a secondary one; in the menu window, the `Picker` of the kinds |
+| `focusPart` | Menu and settings: the focus into the settings on Enter, and back to the menu on Esc                                   |
+| `Legend`    | Each window's keys, or the one line a touch screen shows                                                               |
+
+- <Rule id="C-STEPPER-1" />
+- <Rule id="C-STEPPER-4" />
+- <Rule id="C-FORM-1" />
+
+## Layout
+
+Nothing moves as the kind changes. The settings of every kind are pages
+of one `FormPages`, stacked in one place, so the window takes the size of the
+largest and keeps it, and the buttons after them stay where they are.
+
+At the smallest wide stage (2.25x) a window has room for three settings
+with a line of description under one, then the buttons and the legend. A
+fourth setting goes in a kind, never in a scroll: a form has none. Order
+the kinds as a player looks for them, the settings in a kind by how often
+they are changed.
+
+## Changes count at once
+
+Each change is applied as it is made, heard or seen behind the window (a
+volume is heard at its new level), as options are in games: there is no
+Save, and Back never asks. With no Save, leaving is the one action the
+screen is for, so Back is the main `Button` and Defaults the secondary one:
+the exception to a form's Back being secondary (`blip docs button`).
+Defaults puts the open kind's settings back as a new player has them, at
+once too. A change that throws something away (a mode that restarts a run)
+asks first, with a `Confirm`.
+
+## Values
+
+- A volume or a brightness is a `range`, low to high (`0` to `10`): it
+  stops at its ends, the arrow there dim, and a push past it bumps. A
+  choice (`Slow`, `Normal`, `Fast`) goes round.
+- On and off is `['Off', 'On']`. Two other words name both sides of a
+  choice (`Play`, `Mute`; `Full`, `Fewer`), the row named for what it sets.
+- A row whose name does not say what it changes gets a `description`,
+  one line.
+
+## Keys
+
+| Key         | Under tabs                                  | Menu and settings                                  |
+| ----------- | ------------------------------------------- | -------------------------------------------------- |
+| Up, Down    | the row above, below; round at the ends     | the kind, or the row in the settings               |
+| Left, Right | steps the value; along the buttons          | the same, in the settings                          |
+| Enter       | steps it on; presses a button               | on a kind: into its settings                       |
+| Q, E        | the tab before, after; the focus on its row | —                                                  |
+| Esc         | Back                                        | from the settings to the menu; from the menu, Back |
+| Tab         | the next control, in reading order          | the same                                           |
+
+<Rules for="options" />

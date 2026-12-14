@@ -1,0 +1,20 @@
+page: duel
+rules:
+  # The pattern's own rules, from its example
+  - id: P-DUEL-1
+    text: Pause the Timer while the game is paused, so the clock, the bubble and the pools stand still together (C-TIMER-2).
+    markers: [review]
+  - id: P-DUEL-2
+    text: Show the other side in `variant="secondary"` everywhere (its Line, its Meter), the same on every part, and name a side in words as well; mark the line being answered `past`, so the reply stands out.
+    markers: [review]
+  - id: P-DUEL-3
+    text: Keep the exchange and what it needs (the bubble, the clock, the pools) on one screen, with the history in a log tab beside it; a Log holds Lines, one per line said, and says so while it is empty.
+    markers: [review]
+  - id: P-DUEL-4
+    text: Start the top row (the bubble and the Timer) after the Controls corners with `--bui-controls-end`, in a Screen (C-TIMER-4, C-SCREEN-1).
+    markers: [review]
+when-not:
+  - text: A fight's state read at a glance, with no clock and no lines, is a HUD.
+    use: hud
+  - text: A choice among a few things before the game goes on is a menu screen.
+    use: menu-screen

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 import { setting as styles } from './setting.styles';
 
@@ -16,12 +16,33 @@ export const Step = ({
   more = true,
   className,
 }: StepProps) => (
-  <span aria-hidden className={styles.step({ points, more, className })} />
+  <span
+    aria-hidden
+    data-slot="step"
+    className={styles.step({ points, more, className })}
+  />
 );
+
+/**
+ * The room a value takes, as a style: the longest of the values it steps
+ * through, in characters, so the arrows stay put as it steps and stand by
+ * the value. Six characters without them
+ */
+export const valueRoom = (values?: readonly string[]) =>
+  values?.length
+    ? ({
+        // Characters as the player sees them, an emoji one
+        '--bui-value-chars': Math.max(
+          ...values.map(value => [...value].length),
+        ),
+      } as CSSProperties)
+    : undefined;
 
 export interface SettingProps {
   /** The value shown between the arrows */
   children: ReactNode;
+  /** The values it steps through, the value one of them: its box fits the longest, so the arrows stay put by the value. Six characters without; a longer value widens it */
+  values?: readonly string[];
   /** A range at its first value: the left arrow is dim. A choice goes round and leaves it unset */
   first?: boolean;
   /** A range at its last value: the right arrow is dim. A choice leaves it unset */
@@ -36,13 +57,16 @@ export interface SettingProps {
  */
 export const Setting = ({
   children,
+  values,
   first = false,
   last = false,
   className,
 }: SettingProps) => (
   <span data-slot="setting" className={styles.root({ className })}>
     <Step points="left" more={!first} />
-    <span className={styles.value()}>{children}</span>
+    <span className={styles.value()} style={valueRoom(values)}>
+      {children}
+    </span>
     <Step more={!last} />
   </span>
 );

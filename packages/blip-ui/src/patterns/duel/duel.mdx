@@ -1,0 +1,49 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+
+import { Rule, Rules } from '../../../.storybook/blocks';
+import * as TogetherStories from '../../compositions/together.stories';
+
+<Meta title="Patterns/Duel" />
+
+# Duel
+
+A screen where two sides trade lines against a clock: what was said, the
+other side's bubble, how the exchange stands, and a log. Everything the
+player reads is on the one screen.
+
+## When to use
+
+- A turn-based exchange with a time limit and a score on each side, as in
+  an argument, a negotiation or a quiz.
+- The player needs the state at a glance (the pools) and the history one tap
+  away (the log), without leaving the screen.
+
+## Parts
+
+| Part                 | What it does here                                                                                                      |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `Screen`             | The frame: the bubble and the clock in a row at the top, the exchange and the tabs below                               |
+| `SpeechBubble`       | What the other side just said, tail down to them, at the top left                                                      |
+| `Timer`              | The clock for the answer, at the top right                                                                             |
+| `Window` and `Line`  | The exchange: the line being answered is `past`, the reply is live                                                     |
+| `Tabs`               | Two panels beside the exchange: the pools, and the log, which holds every line said, the other side's and the player's |
+| `Ledger` and `Meter` | The pools: a label and a meter per side, the other side in `variant="secondary"`                                       |
+
+## Layout
+
+A `Screen` places it. The bubble and the clock are one row at the top, which
+starts after the wide stage's corner buttons (`--bui-controls-end`, 0 upright,
+where the controls are the bar the `Screen` already clears). The exchange and
+the tabs sit side by side on the wide stage (3 to 2) and stack on the tall
+one. The exchange is a readout, no input:
+
+<Rule id="C-WINDOW-12" />A `Timer` has no position of its own: the
+[Controls](?path=/docs/components-controls--docs) page has the corners.
+
+- <Rule id="P-DUEL-4" />
+
+## Example
+
+<Canvas of={TogetherStories.Duel} />
+
+<Rules for="duel" />

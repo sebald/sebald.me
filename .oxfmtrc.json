@@ -40,6 +40,9 @@
     "*.log",
     "src/ui/logo-dither.ts",
     "**/storybook-static/**",
-    "**/playwright-report/**"
+    "**/playwright-report/**",
+    "packages/blip-ui/dist/**",
+    "packages/blip-ui/docs/**",
+    "packages/blip-ui/cli/validate/fixtures/**"
   ]
 }

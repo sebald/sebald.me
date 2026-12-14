@@ -165,6 +165,7 @@ test.describe('the title', () => {
     page,
   }) => {
     await toMenu(page);
+    // One jump on purpose: the demo sends no score, and a jump is the same every run
     await page.clock.runFor(21_000);
     await expect(screen(page)).toHaveAccessibleName(/duel against/);
     await page.keyboard.press('Space');

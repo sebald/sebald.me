@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": false,
+    "outDir": "dist",
+    "rootDir": ".",
+    "types": ["node"],
+    "incremental": false
+  },
+  "include": [
+    "cli/**/*.ts",
+    "src/foundations/classes.ts",
+    "src/foundations/motion.ts",
+    "src/foundations/pixel.ts"
+  ],
+  "exclude": ["cli/**/*.test.ts"]
+}

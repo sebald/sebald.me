@@ -1,5 +1,6 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../../../.storybook/blocks';
 import * as ButtonStories from './button.stories';
 
 <Meta of={ButtonStories} />
@@ -10,23 +11,61 @@ A pixel button, for the actions a screen offers outside its menus: Start
 under the role picker, Play fullscreen on the turn screen. Lists of
 choices are a Picker, not a column of buttons.
 
+Where a button goes in a menu or a form, and the keys: [Menus and forms](?path=/docs/guides-menus-and-forms--docs).
+
 <Canvas of={ButtonStories.Default} />
 <Controls of={ButtonStories.Default} />
 
+## Two looks, decided by the parent
+
+A `Button` is a boxed key by default, and its word alone among a window's
+choices. The parent decides, the caller does not set it.
+
+| Look   | Where                                                                                                 | Looks like                                                                                                                                                                     |
+| ------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `key`  | Anywhere outside a window: a title screen, a bare scene, the stage (Play fullscreen), a corner of art | The boxed key below: it needs its own edge to be found on art                                                                                                                  |
+| `word` | In a `Window`, `Dialog` or `TabPanel`: its `Actions`, a form's buttons, anything in its `Content`     | The word, no box, with the menus' cursor left of it; hover and focus turn it `--bui-text-selected` (the destructive word keeps its danger colour; the cursor is its focus cue) |
+
+Why: in a window the buttons sit among rows (a `Picker`, fields) that are
+words with a cursor, and a box beside them reads as a web button; games
+mark a choice by its cursor and a lit line (Game UI Database, menus and
+dialogs), and Xbox Accessibility Guideline 112 asks only for a clear mark of
+what has the focus, which the cursor is. On bare art there is no window to
+give the word a ground, so the key keeps its box.
+
+Words alone could read as one more row of the window. So the window sets
+its row of buttons a section (8) below the rows above it, twice the gap
+between rows: the room says "what can be done", with no line or colour
+added. Right under the window's title it is a section too: the buttons
+are apart from whatever is above them.
+
+The window tells its buttons through `PartsContext` (`choices`), as it tells
+a `Title` its element: it says what the button is among, and the button
+draws it. `look` is there to override, for the rare button that is the
+exception (`<Button look="key">` in a window); say why in a comment.
+
+As a word, `primary` is `--bui-text-bright`, `secondary` `--bui-text`,
+`destructive` the danger colour, and the touch target keeps both its 44
+CSS pixel height and width (a short word like _OK_ is still 44 × 44; the
+word sits at the left edge, so the cursor stays 3 pixels from it).
+
 ## Anatomy
+
+The `key` look:
 
 1. **Ink**, the outline every sprite and window has, with the window's
    stepped corners (`[3, 1, 1]`)
-2. **Ring**, one step in: the key's side, or the outline's frame
-3. **Face**, with a light edge along its top on the key
+2. **Key**, one step in: the face, with a light row along its top and a
+   shade row along its bottom
+3. **Cursor**, focused only: the menus' gold pointer, left of the button
 
 ## Variants
 
-| Variant       | Looks like                                          | When to use                                                         |
-| ------------- | --------------------------------------------------- | ------------------------------------------------------------------- |
-| `primary`     | A key on its side, in the primary colour            | The one action the screen is for. One per screen                    |
-| `secondary`   | A frame in the neutral colour, filled while pressed | Beside a primary: back, options, cancel                             |
-| `destructive` | The key in the danger colour                        | What can't be undone: quitting a run, resetting progress. Ask first |
+| Variant       | Looks like                                                              | When to use                                                                                      |
+| ------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `primary`     | A paper key, ink letters: stands out on a window and on the stage alike | The one action the screen is for. Not yellow: yellow says "look here" (`foundations/colour.mdx`) |
+| `secondary`   | A muted key a step lighter than the window, light letters               | Beside a primary: back, options, cancel                                                          |
+| `destructive` | The key in the danger colour                                            | What can't be undone: quitting a run, resetting progress. Ask first                              |
 
 <Canvas of={ButtonStories.Overview} />
 
@@ -38,15 +77,36 @@ screen can be touched.
 
 ## Usage
 
-- **Do** give a screen one primary button. Pair it with a secondary for the
-  way back.
-- **Do** start the label with a verb, or name what starts: _Start_, _Retry_,
-  _Play fullscreen_.
-- **Don't** use buttons for a list of choices. That's a Picker, with a
-  cursor and the keys.
-- **Don't** put two primary buttons side by side.
+The primary is the action the screen is for; two side by side leave the
+player to guess which one. `Actions` leaves the room the focus cursor needs,
+left of the first button and between two (12 apart; see
+`foundations/focus.mdx`, the cursor's room). A verb tells the player what a
+press does before they make it.
+
+A menu's way back is its last `PickerItem` and a form window's is a
+secondary in its Actions, so the secondary beside the primary is for screens
+that have only buttons.
+
+One exception: a screen that applies each change as it is made (an options
+screen, with no Save) has leaving as the one action it is for, so Back is
+the main `Button` and Defaults the secondary.
 
 <Canvas of={ButtonStories.Pair} />
+
+### Back
+
+Back is one thing in a game and two in the kit, by the window it is in.
+In a menu it is the list's last item, so the cursor reaches it like any
+other and it sounds like stepping back (`Picker`). In a form the rows are
+controls, so it is the quieter button beside the main one (except on a
+screen with no Save, above). Esc is Back in
+both, as B was on a pad: the screen gives Escape the handler Back has
+(`useKeys`), and a `Dialog` closes on it by itself. In a text field Esc
+first lets go of the field; the next one goes back.
+
+<Canvas of={ButtonStories.Back} />
+
+<Rules for="button" />
 
 ## The pixel
 
@@ -57,11 +117,21 @@ thin to nothing. Switch the toolbar's scale to 1x to see it hold.
 
 A key is lit like the icons: a light row along its top and a shade row
 along its bottom, one pixel each, so the label sits in the middle.
-Pressed, the whole face goes a step darker with the shade along its top, and nothing moves. Swapping the two rows alone was too small a change for a click, which lasts about a tenth of a second: it read as a blink.
+On the `key` look, pressed, the whole face goes a step darker with the shade along its top, and nothing moves.
 
 ## Accessibility
 
 - A native `<button>`, `type="button"` unless set otherwise
-- The focus ring shows for the keyboard only (`:focus-visible`)
-- Disabled buttons fade and lose their colour; prefer explaining why
-  something is locked next to it
+- Focus (`foundations/focus.mdx`) shows for the keyboard only
+  (`:focus-visible`): the menus' cursor, 3 by 5 pixels in the primary
+  colour, 3 seen pixels left of the face (2 from the ink), the same on every variant (a mark
+  on the face would change with its colour). It takes no room, so the
+  button never grows. 10.51:1 on the window; 2.4.13 (AAA) fails, as a
+  `Picker`'s cursor does: it is smaller than the button's perimeter
+- The secondary's letters are 6.47:1 on its face; the face is 1.79:1 to
+  the window, so its bevel and its label tell it is a button
+- As a word, only its cursor and its place (in `Actions`, under the content)
+  tell it is a choice, as in a menu; the white word on hover and focus (not the destructive one) is a
+  second cue
+- Disabled buttons fade and lose their colour, which says that they are
+  locked and never why

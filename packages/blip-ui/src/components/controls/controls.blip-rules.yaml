@@ -1,0 +1,31 @@
+page: controls
+rules:
+  - id: C-CONTROLS-1
+    text: Give each button in Controls its slot.
+    markers: [review]
+  - id: C-CONTROLS-2
+    text: Give each IconButton and IconToggle in Controls a label.
+    severity: warning
+    check: controls-button-label
+    fix: |
+      <Controls>
+        {/* label is what the bar shows; aria-label is what a screen reader says, with the key */}
+        <IconButton slot="leave" icon="back" label="Back" aria-label="Back (Esc)" onClick={back} />
+      </Controls>
+  - id: C-CONTROLS-3
+    text: Bind each action a Controls button has to a key with useKeys.
+    markers: [review]
+    fix: |
+      useKeys({ Escape: back, m: toggleSound });
+  - id: C-CONTROLS-4
+    text: Put at most three buttons in a slot; more crowd the bar and the corners.
+    markers: [review]
+  - id: C-CONTROLS-5
+    text: Give a button that leaves the screen (Back, Pause) slot="leave"; the rest are system.
+    markers: [review]
+  - id: C-CONTROLS-6
+    text: Have a Controls button and its key call the same function.
+    markers: [review]
+  - id: C-CONTROLS-7
+    text: Write the leave buttons first, as Tab order follows the DOM.
+    markers: [review]
