@@ -93,7 +93,10 @@ export const against = (
   const at = q =>
     diffs[Math.min(diffs.length - 1, Math.floor(q * diffs.length))];
 
-  const tally = sign => byTask.filter(t => Math.sign(t.diff) === sign).length;
+  // Rounded: means of percentages are floats, and the same values summed in
+  // another order can differ by 1e-16
+  const tally = sign =>
+    byTask.filter(t => Math.sign(Math.round(t.diff * 1e9)) === sign).length;
   return {
     measure: measure.id,
     config,
