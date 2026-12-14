@@ -65,7 +65,8 @@ export const rubricsHash = (tasks, dir = TASKS) =>
  * (`eval-design-pilot`) put the all-or-nothing `usedRight` at 1 run in 60, so
  * it can't tell setups apart; it is read beside, as are `cli-no-validate` and
  * `usedRightNoValidate`, never deciding. Exploratory: ten tasks show the
- * direction
+ * direction. It decides at 5 runs per task, cli and no-cli (the budget);
+ * runs added later under the same label, up to 10, are read beside it
  */
 export const DESIGN_RULE = {
   label: 'eval-design',
@@ -73,7 +74,7 @@ export const DESIGN_RULE = {
   baseline: BASELINE,
   config: 'cli',
   tasks: RULE.tasks,
-  reps: 10,
+  reps: 5,
   level: 0.95,
   minDiff: 0.1,
   agreement: 0.9,

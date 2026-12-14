@@ -1841,7 +1841,7 @@ describe('the decision rule (eval-design)', () => {
       ['cli', 'no-cli'],
     );
     assert.deepEqual(DESIGN_RULE.tasks, RULE.tasks);
-    assert.equal(DESIGN_RULE.reps, 10);
+    assert.equal(DESIGN_RULE.reps, 5);
     assert.equal(DESIGN_RULE.minDiff, 0.1);
     assert.equal(ruleFor('eval-design'), DESIGN_RULE);
     assert.equal(ruleFor('eval-power'), RULE);
