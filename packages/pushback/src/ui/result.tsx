@@ -234,8 +234,11 @@ export const ResultScreen = ({
         </div>
 
         {/* Bottom right beside the glossary; held upright, across the
-            window, its rows in line with the ledger's */}
-        <div className="mt-auto flex justify-end px-[calc(var(--px)*2)] pt-[calc(var(--px)*4)] tall:block">
+            window, its rows in line with the ledger's. On a stage too
+            short for everything the list takes the cut and scrolls
+            (`min-h-0` down to the Picker; a phone only, the wide list fits), the readout above keeps its
+            size */}
+        <div className="mt-auto flex justify-end px-[calc(var(--px)*2)] pt-[calc(var(--px)*4)] tall:min-h-0 tall:flex-col">
           <Picker label="Result" className="w-[14em] tall:w-full">
             {/* A share sheet can copy too: it takes the copy's place */}
             {sharing ? (
