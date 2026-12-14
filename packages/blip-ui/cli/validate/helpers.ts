@@ -196,6 +196,10 @@ const handlersOf = new WeakMap<Context, KeyHandler[]>();
 interface KeyHandler {
   anchor: Node;
   keys: Set<string>;
+  /** A window or document listener (`addEventListener`), not a JSX prop */
+  listener: boolean;
+  /** It asks which key (`event.key`, `event.code`), not only that one was pressed */
+  readsKey: boolean;
 }
 
 export const keyHandlers = (context: Context): KeyHandler[] => {
@@ -207,6 +211,24 @@ export const keyHandlers = (context: Context): KeyHandler[] => {
       ? (declared ??= declarations(context)).get(node.name)
       : node;
   const handlers: KeyHandler[] = [];
+  const readsKeyIn = (node: Node) => {
+    let found = false;
+    walk(node, n => {
+      if (
+        n.type === 'MemberExpression' &&
+        !n.computed &&
+        /^(?:key|code|keyCode|which)$/.test(n.property.name)
+      )
+        found = true;
+    });
+    return found;
+  };
+  const handler = (anchor: Node, body: Node, listener: boolean) => ({
+    anchor,
+    keys: keysIn(body),
+    listener,
+    readsKey: readsKeyIn(body),
+  });
   const keysIn = (node: Node) => {
     const keys = new Set<string>();
     walk(node, n => {
@@ -223,14 +245,14 @@ export const keyHandlers = (context: Context): KeyHandler[] => {
   };
   for (const { callee, node } of context.calls) {
     if (callee === 'useKeys' && node.arguments[0])
-      handlers.push({ anchor: node, keys: keysIn(node.arguments[0]) });
+      handlers.push(handler(node, node.arguments[0], false));
     else if (
       callee.endsWith('addEventListener') &&
       /^key(?:down|up)$/.test(String(staticValue(node.arguments[0]))) &&
       node.arguments[1]
     ) {
       const body = resolve(node.arguments[1]);
-      if (body) handlers.push({ anchor: node, keys: keysIn(body) });
+      if (body) handlers.push(handler(node, body, true));
     }
   }
   for (const el of context.elements)
@@ -238,7 +260,7 @@ export const keyHandlers = (context: Context): KeyHandler[] => {
       const value = el.attrs.get(name)?.value;
       if (value?.type !== 'JSXExpressionContainer') continue;
       const body = resolve(value.expression);
-      if (body) handlers.push({ anchor: el.node, keys: keysIn(body) });
+      if (body) handlers.push(handler(el.node, body, false));
     }
   handlersOf.set(context, handlers);
   return handlers;
