@@ -75,6 +75,9 @@
 
 /* Pushback's values for Blip UI's roles, on every stage */
 [data-stage] {
+  /* The site's Fira Code (`next/font` names it, so the kit's default
+     can't find it by name) */
+  --bui-font: var(--font-mono), ui-monospace, monospace;
   --bui-ground: var(--pb-bg);
   --bui-ink: var(--pb-ink);
   --bui-surface: var(--pb-fill);
