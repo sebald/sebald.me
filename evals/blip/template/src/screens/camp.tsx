@@ -1,4 +1,4 @@
-import { useKeys } from '@sebald/blip-ui';
+import { Picker, PickerItem } from '@sebald/blip-ui';
 import { useState } from 'react';
 
 import { useGame } from '../game/state';
@@ -16,14 +16,7 @@ const THINGS = [
 
 export const Camp = () => {
   const game = useGame();
-  const [at, setAt] = useState(0);
   const [said, setSaid] = useState('');
-
-  useKeys({
-    ArrowDown: () => setAt(a => (a + 1) % THINGS.length),
-    ArrowUp: () => setAt(a => (a + THINGS.length - 1) % THINGS.length),
-    Enter: () => setSaid(THINGS[at].says),
-  });
 
   return (
     <div
@@ -88,32 +81,17 @@ export const Camp = () => {
         ))}
       </div>
 
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 'calc(var(--px) * 1)',
-        }}
-      >
-        {THINGS.map((thing, i) => (
-          <div
+      <Picker label="At camp">
+        {THINGS.map(thing => (
+          <PickerItem
             key={thing.label}
-            onClick={() => {
-              setAt(i);
-              setSaid(thing.says);
-            }}
-            style={{
-              cursor: 'pointer',
-              padding: 'calc(var(--px) * 2) calc(var(--px) * 3)',
-              background: i === at ? 'var(--bui-frame-dim)' : 'transparent',
-              color: i === at ? 'var(--bui-text-selected)' : 'var(--bui-text)',
-            }}
+            id={thing.label}
+            onSelect={() => setSaid(thing.says)}
           >
-            {i === at ? '> ' : '  '}
             {thing.label}
-          </div>
+          </PickerItem>
         ))}
-      </div>
+      </Picker>
 
       <div
         style={{ fontStyle: 'italic', color: 'var(--bui-muted)', minHeight: '2.4em' }}

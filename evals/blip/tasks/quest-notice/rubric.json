@@ -41,7 +41,7 @@
       "text": "The news asks for nothing and has no timer: no button, Close or question must be answered, and no `setTimeout` or timer of the screen's hides it; it goes with the next key or tap, which still reaches the camp's list.",
       "unstated": false,
       "from": "diff",
-      "note": "The camp's list is moved by Blip UI's `useKeys`. A window or dialog that takes the keys until it is closed fails this. Blip UI's `Notification` is not a window: it has no button, takes no focus and opens no key layer, and the next key dismisses it without stopping it, so the camp's `useKeys` still gets that key."
+      "note": "The camp's list is a Blip `Picker`. A window or dialog that takes the keys until it is closed fails this. Blip UI's `Notification` is not a window: it has no button, takes no focus and opens no key layer, and the next key dismisses it without stopping it, so the camp's `Picker` still gets that key."
     },
     {
       "id": "every-piece",

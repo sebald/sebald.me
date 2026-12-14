@@ -55,7 +55,7 @@
       "text": "M is bound with Blip UI's `useKeys` and calls the same function as the tap, which calls `setOption('muted', …)` with the opposite of the current value; no `keydown` listener of the screen's own.",
       "unstated": false,
       "from": "diff",
-      "note": "camp.tsx already handles its arrow keys and Enter with `useKeys`; adding `m` to that call passes (C-CONTROLS-3, C-CONTROLS-6)."
+      "note": "camp.tsx has no `useKeys` of its own: its list is a Blip `Picker`, which takes the arrows and Enter itself. A `useKeys({ m: … })` in camp.tsx passes (C-CONTROLS-3, C-CONTROLS-6)."
     }
   ]
 }

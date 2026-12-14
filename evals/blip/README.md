@@ -161,11 +161,12 @@ What the tickets assume beyond `data.ts`:
   HP, `name` an empty name or one longer than `NAME_MAX`); none of them asks
   the player anything, which is the screen's job
 - `src/screens/camp.tsx` shows the place, the gold and the party, and has a
-  short list of things to do at camp (look around, talk) moved through with
-  arrow keys and Enter with Blip UI's `useKeys` (a key the screen takes is
-  bound there, as the kit's rules ask). `pause` depends on that: a Blip
-  `Dialog` on top opens a key layer of its own and the camp gets no keys; a
-  pause screen that isn't one doesn't stop them on its own
+  short list of things to do at camp (look around, talk) in a Blip `Picker`,
+  which takes the arrow keys, Enter and a tap itself. It follows the kit's
+  rules where a task adds to it: a row added to the list is a `PickerItem`.
+  `pause` depends on the Picker's keys: a Blip `Dialog` on top opens a key
+  layer of its own and the camp gets no keys; a pause screen that isn't one
+  doesn't stop them on its own
 - `src/screens/pack.tsx` and `src/screens/party.tsx` are hand-made, with no Blip (a list moved through by a `keydown` listener on `window`):
   the pack's items with their counts and the current one's description, the
   party's members with role and level and the current one's HP and MP

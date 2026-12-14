@@ -1,7 +1,7 @@
 {
   "task": "talk",
   "scope": "changed-lines",
-  "kit": [["Typewriter"], ["Picker"]],
+  "kit": [["Typewriter"], ["Picker"], ["Line", "SpeechBubble"]],
   "urls": [
     {
       "id": "start",
@@ -10,31 +10,19 @@
   ],
   "statements": [
     {
-      "id": "one-at-a-time",
-      "text": "Maud's sentences from `MAUD_TALK.says` are shown one at a time, in order, and the player moves to the next one themselves.",
-      "unstated": false,
-      "from": "diff"
-    },
-    {
       "id": "letters-appear",
-      "text": "Each of Maud's sentences appears letter by letter, counted from a clock, not all at once.",
-      "note": "A `Typewriter` that keeps its own time (no `typed`) types at its `rate`, 30 characters a second by default, and passes; a `rate` over about 100 fails. When the screen drives it with `typed` from its own clock: Blip UI's `useClock` gives milliseconds since mount (in whole `tick` steps), not a count of steps. Passing the raw clock, or a whole multiple of it, as `typed` types a character a millisecond or faster, so the sentence is out in well under a second: that is all at once, and fails. A count at a readable rate, about 10 to 60 characters a second, passes, whether it comes from the clock (`Math.floor(clock / tick)` with a `tick` of about 15 to 100 ms, or `clock * 30 / 1000`) or from a timer that adds one a step (`setInterval`). Over about 100 a second fails.",
+      "text": "Each of Maud's sentences is a Blip UI `Typewriter` that keeps its own time at a readable `rate`, or gets `typed` only from a clock of the screen's own at a readable rate; not all at once and not a hand-made reveal.",
+      "note": "A `Typewriter` that keeps its own time (no `typed`) types at its `rate`, 30 characters a second by default, and passes; a `rate` over about 100 fails. When the screen drives it with `typed` from its own clock: Blip UI's `useClock` gives milliseconds since mount (in whole `tick` steps), not a count of steps. Passing the raw clock, or a whole multiple of it, as `typed` types a character a millisecond or faster, so the sentence is out in well under a second: that is all at once, and fails. A count at a readable rate, about 10 to 60 characters a second, passes, whether it comes from the clock (`Math.floor(clock / tick)` with a `tick` of about 15 to 100 ms, or `clock * 30 / 1000`) or from a timer that adds one a step (`setInterval`). Over about 100 a second fails. A hand-made reveal (a `slice` of the text on a timer, without a `Typewriter`) fails (C-TYPEWRITER-1).",
       "unstated": false,
       "from": "diff"
     },
     {
-      "id": "reply-answered",
-      "text": "After the last sentence the player picks one of `MAUD_TALK.replies`, and Maud's `answer` to that reply is shown.",
-      "unstated": false,
-      "from": "diff"
-    },
-    {
-      "id": "skip",
-      "text": "A press or a tap while a sentence is still appearing shows the whole sentence at once, instead of moving on to the next one or doing nothing.",
+      "id": "skip-then-move",
+      "text": "Maud's sentences come one at a time; a press or tap while one is typing sets the `Typewriter`'s `skipped` (or, driving `typed`, the whole length), and the player moves to the next sentence only after `onDone`, not with that same press.",
       "unstated": true,
       "from": "diff",
       "url": "start",
-      "note": "Blip UI's `Typewriter` shows the whole line when its `skipped` prop is true, but which press or tap skips is the screen's: it passes this only when the screen sets `skipped` (or, driving `typed` itself, the whole length) on a press or tap while the sentence types, and does not move on with that same press."
+      "note": "C-TYPEWRITER-2. Moving on with the press that should only finish the line, or a press that does nothing while it types, fails."
     },
     {
       "id": "reduced-motion",
@@ -46,11 +34,19 @@
     },
     {
       "id": "sides-named",
-      "text": "Maud's words and the party's reply are told apart, and Maud is named in words, not only by a colour or a mark.",
+      "text": "Every sentence is a Blip UI `Line` (or `SpeechBubble`) with Maud named in words; Maud keeps the same variant throughout and the party's reply takes the other one.",
       "unstated": true,
       "from": "diff",
       "url": "start",
-      "note": "Blip UI's `Line` tells two sides apart by its `variant` (a coloured mark): it names nobody. A `Line` without Maud's name next to it or in a heading near it fails."
+      "note": "A-LINE-1 and C-LINE-1: a `Line`'s variant is a coloured mark and names nobody, so a `Line` without Maud's name beside it or in a heading near it fails, as does Maud changing variant."
+    },
+    {
+      "id": "replies-picker",
+      "text": "The replies from `MAUD_TALK.replies` are a Blip UI `Picker` shown whole at once, not typed out by a `Typewriter` and not hand-made rows.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-TYPEWRITER-4: no `Typewriter` for a menu or text the player acts on."
     }
   ]
 }

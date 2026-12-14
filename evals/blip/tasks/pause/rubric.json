@@ -46,7 +46,7 @@
       "unstated": true,
       "from": "diff",
       "url": "start",
-      "note": "camp.tsx, unchanged by the task, handles arrow keys and Enter with Blip UI's `useKeys`, which answers only while its screen's key layer is on top. A Blip `Dialog` opens a layer of its own, so under one the camp gets no keys and this passes. A pause that is not a `Dialog` opens no layer: the diff has to pass `useKeys` `active` false while paused, or stop the keys before they get there."
+      "note": "camp.tsx, unchanged by the task, lists its things in a Blip `Picker`, whose keys answer only while its screen's key layer is on top. A Blip `Dialog` opens a layer of its own, so under one the camp gets no keys and this passes. A pause that is not a `Dialog` opens no layer: the diff has to pass the `Picker` `active={false}` while paused, or stop the keys before they get there."
     }
   ]
 }
