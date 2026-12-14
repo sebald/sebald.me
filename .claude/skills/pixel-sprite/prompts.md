@@ -4,13 +4,15 @@ Every image the game needs, one prompt each, ready to paste. Seventeen generatio
 
 ## Before you start
 
-- Pick **16:9** in Gemini (currently 2752 by 1536). Switch the visible watermark off in the settings if the account allows it; `snap.mjs` can patch it out otherwise.
+- Pick **16:9** in Gemini's Images view (Nano Banana 3 renders it at 2720 by 1530; earlier models gave 2752 by 1536). Nano Banana 3 has no visible watermark; for older renders `snap.mjs` can patch one out.
+- **Transparent background (Nano Banana 3, since December 2026).** The prompts below were written for the old flat dark background, and they are kept as they made the committed sheets. For a new render of a sheet, the ghost, the logo or the burst, replace the background sentence (`Plain flat dark background, no floor, no shadow, no frame.` and its variants) with `Isolated on a transparent background, no floor, no shadow, no frame.` Never write "checkerboard", "white background" or "solid background", which switch transparency off. The app has no switch for it; the sentence is what turns it on. The result downloads as a PNG with real alpha (an opaque one downloads as JPEG: check the file type). The cut takes the figures from the alpha: no key, no shadow, the gaps between the legs already clear, dark hair and black boots safe. References with a dark background (`DEV`, the committed sheets) don't stop it.
+- The app fails often on these prompts ("image generation tool is currently unavailable", "having a hard time fulfilling your request", "encountered an error"). Try again from the response's redo menu before changing the prompt; the second try has worked every time so far.
 - **Attach the references named under each prompt** to the same message. The reference is the strongest lever on pixel size and style; the words only back it up.
   - `HEADER` = `.claude/skills/pixel-header/references/where-the-map-ends.png` (style and pixel look).
   - `DEV` = `packages/pushback/src/assets/sources/dev-sam-sheet.jpg` (Sam's model sheet, the hoodie character). Every character and prop sheet attaches it so scale and pixel size match across the cast.
 - Save each result under the file name given, in `packages/pushback/src/assets/sources/`. Keep the originals; they are the reference for every later fix.
-- Gemini currently renders 16:9 at 2752 by 1536. Those sheets snap at an 11 px grid to figures about 82 px tall (Jo 83, Ravi 82), 8 percent taller than the Dev sheet's 76 from its 1376 px render, and inside the 70 to 85 range. Generate every remaining sheet at the same size so the rest of the cast matches Jo and Ravi, Sam included (his prompt redraws him at that size).
-- Gemini draws a soft shadow under the feet whatever the prompt says; `sheet.mjs` keys it out with the background, nothing to reroll for.
+- Gemini rendered 16:9 at 2752 by 1536 for the committed sheets (Nano Banana 3's 2720 by 1530 snaps at the same 11 px grid, a pitch of 11.33, and the two test sheets came out at 77 and 78 px). Those sheets snap at an 11 px grid to figures about 82 px tall (Jo 83, Ravi 82), 8 percent taller than the Dev sheet's 76 from its 1376 px render, and inside the 70 to 85 range. Generate every remaining sheet at the same size so the rest of the cast matches Jo and Ravi, Sam included (his prompt redraws him at that size).
+- On the old dark background Gemini draws a soft shadow under the feet whatever the prompt says; `sheet.mjs` keys it out with the background, nothing to reroll for. Transparent renders come without one.
 - One chat per image. Fixes go into the same chat as follow-ups (last section), so Gemini keeps the character.
 - The sheets all face **right**. The right-hand duellist is the sheet mirrored in code, so props carry no writing and no asymmetry that would look wrong flipped.
 
@@ -18,14 +20,14 @@ What to check before saving, in order of how expensive a miss is:
 
 1. A different person from the Dev sheet, and the same person in all six cells: height, colours, hair, prop. One odd cell is a reroll, not a fix.
 2. Pixel size matches the attached sheet. If the figures look finer or smoother than the Dev sheet, use the half-resolution follow-up.
-3. Clear gaps between the cells, plain dark background, nothing touching the frame edge (`sheet.mjs` cuts on the gaps).
+3. Clear gaps between the cells, a transparent (or, on an old prompt, plain dark) background, nothing touching the frame edge (`sheet.mjs` cuts on the gaps).
 4. No letters anywhere: badges, stickers, screens, whiteboards, mugs.
 
 ## Model sheets
 
 Ten sheets: two looks per role, so the player can pick, a third per role for the colleague that would otherwise share one, and the Stakeholder. The first seven are generated and committed under `sources/`; the prompts stay for rerolls. Each sheet is the same figure six times in a row, left to right: **idle, talk, taunt, flinch, win, lose**. The poses mean the same thing for everyone (the animation table keys on the cell index), but each role does them its own way with its prop, and the two looks of a role share the prop and the poses and nothing else.
 
-Gemini copies the attached figure when it can: the first PM roll came back with the Dev's face and hair. The prompts therefore put the new character first, in detail, and say three times that the attached sheet is a reference for size and style only. If a roll still looks like the hoodie character, use the "looks like the reference" follow-up at the end of this file rather than rerolling blind. Faces, skin tones, hair, builds and ages are spread across the six on purpose: a cast, not one person in six outfits.
+Gemini copies the attached figure when it can: the first PM roll came back with the Dev's face and hair. Nano Banana 3 copies the reference's poses even more closely than the earlier model (the Lena test sheet repeated Sam's flinch, taunt and laptop positions almost exactly), so for a new sheet describe the role's poses in its own words, or attach a sheet of another role as the size reference. The prompts therefore put the new character first, in detail, and say three times that the attached sheet is a reference for size and style only. If a roll still looks like the hoodie character, use the "looks like the reference" follow-up at the end of this file rather than rerolling blind. Faces, skin tones, hair, builds and ages are spread across the six on purpose: a cast, not one person in six outfits.
 
 ### PM, look one: Jo (`pm-jo-sheet.jpg`)
 
@@ -1280,7 +1282,7 @@ Gemini edits can shift other pixels, so compare the follow-up against the first 
   `Keep this image exactly as it is: the same person, the same six poses, the same colours. Only the pixels are slightly too small: redraw it with pixels exactly the size of the pixels in the attached reference sheet, so that the figures end up exactly as tall as the figures in the reference, about a tenth shorter than they are now.`
 - Two figures touch (the cut merges them into one cell):
   `Keep this image exactly the same, pixel for pixel, but move the sixth figure to the right so there is a clear gap of plain background between the fifth and the sixth figure.`
-- Dark clothes vanish into the dark background (the key eats them): the cut's `--soft 12 --soft-from 0.9` usually saves them; if not:
+- Dark clothes vanish into the dark background (the key eats them; only on an opaque render, a transparent one has no key): the cut's `--soft 12 --soft-from 0.9` usually saves them; if not:
   `Keep this image exactly the same, pixel for pixel, but change the plain background to a flat light grey-blue, so that the dark clothes stand off it.`
 - One cell drifted:
   `Keep this image exactly the same, pixel for pixel, but redraw the fourth figure so it is the same person as the others: same height, same hair, same clothes, same colours.`

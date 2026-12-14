@@ -8,7 +8,9 @@
 //     [--contact DIR] [--out DIR]
 //
 // Snaps the render to its pixel grid with the pixel-header `snap.mjs`,
-// keys the flat background by flooding from the border, finds the figures
+// takes the background from the alpha of a transparent render (or, for an
+// opaque one, keys the flat background by flooding from the border; then
+// `--tolerance`, `--soft` and `--soft-from` apply), finds the figures
 // by the gaps between them, stands each one on the bottom row of a cell
 // (centred for items) and writes `<out>/<id>.png` (RGBA, the cells in a
 // row, a 32-colour palette) plus `<out>/<id>.json` (the cells' boxes) and
@@ -82,10 +84,10 @@ if (snap.status !== 0) process.exit(snap.status ?? 1);
 // `--scale` shrinks the snapped sheet with hard edges (rows and columns
 // dropped): only for a soft figure like the ghost, which Gemini draws too
 // big however it is asked; a person's face and outline would smear
-const native = sharp(join(tmp, 'native.png')).removeAlpha();
+const native = sharp(join(tmp, 'native.png'));
 const meta = await native.metadata();
 const factor = Number(values.scale);
-const { data, info } = await (
+const { data: rgba, info } = await (
   factor === 1
     ? native
     : native.resize(
@@ -94,18 +96,34 @@ const { data, info } = await (
         { kernel: 'nearest' },
       )
 )
+  .ensureAlpha()
   .raw()
   .toBuffer({ resolveWithObject: true });
 await rm(tmp, { recursive: true, force: true });
 const { width: w, height: h } = info;
+const data = Buffer.alloc(w * h * 3);
+let transparent = false;
+for (let p = 0; p < w * h; p++) {
+  data.set(rgba.subarray(p * 4, p * 4 + 3), p * 3);
+  if (rgba[p * 4 + 3] === 0) transparent = true;
+}
 
-// Key and cut
-const background = borderColour(data, w, h);
-const mask = keyBackground(data, w, h, background, {
-  tolerance: Number(values.tolerance),
-  soft: Number(values.soft),
-  softFrom: Number(values['soft-from']),
-});
+// Key and cut. A transparent render needs no key: snap.mjs left every
+// pixel fully opaque or fully transparent, so the gaps between the legs
+// and the shadowless feet are already background, and dark clothes,
+// boots and hair are safe whatever their colour
+// The colour keyed, written to the json for holes.mjs; a transparent sheet
+// has none (`null`, holes.mjs skips it) and is printed on slate
+const background = transparent ? null : borderColour(data, w, h);
+const backdrop = background ?? [58, 63, 75];
+const mask = transparent
+  ? Uint8Array.from({ length: w * h }, (_, p) => (rgba[p * 4 + 3] ? 0 : 1))
+  : keyBackground(data, w, h, background, {
+      tolerance: Number(values.tolerance),
+      soft: Number(values.soft),
+      softFrom: Number(values['soft-from']),
+    });
+console.log(transparent ? 'background: alpha' : 'background: keyed');
 for (const column of values.split ? values.split.split(',').map(Number) : []) {
   for (let y = 0; y < h; y++) mask[y * w + column] = 1;
 }
@@ -202,7 +220,8 @@ await writeFile(
     {
       cell,
       count: sheet.cells.length,
-      background: background.map(v => v.toString(16).padStart(2, '0')).join(''),
+      background:
+        background?.map(v => v.toString(16).padStart(2, '0')).join('') ?? null,
       cells: sheet.cells.map(({ box, clipped, dx }) => ({ box, clipped, dx })),
     },
     null,
@@ -217,9 +236,9 @@ for (let y = 0; y < sheet.height; y++)
     const i = (y * sheet.width + x) * 4;
     const edge =
       y === sheet.height - 1 || x % cell.width === 0 || x === sheet.width - 1;
-    frame[i] = edge ? 90 : background[0];
-    frame[i + 1] = edge ? 60 : background[1];
-    frame[i + 2] = edge ? 60 : background[2];
+    frame[i] = edge ? 90 : backdrop[0];
+    frame[i + 1] = edge ? 60 : backdrop[1];
+    frame[i + 2] = edge ? 60 : backdrop[2];
     frame[i + 3] = 255;
   }
 // (sharp composites after resizing, so both go up first)
@@ -234,11 +253,11 @@ await sharp(await up(frame))
   .toFile(join(values.contact, `${id}.png`));
 
 console.log(
-  `${id}: ${sheet.cells.length} cells of ${cellW}x${cellH}, ${palette} colours, background #${background
-    .map(v => v.toString(16).padStart(2, '0'))
-    .join(
-      '',
-    )}, heights ${sheet.cells.map(c => c.box.height).join('/')}, widths ${sheet.cells
+  `${id}: ${sheet.cells.length} cells of ${cellW}x${cellH}, ${palette} colours, background ${
+    background
+      ? `#${background.map(v => v.toString(16).padStart(2, '0')).join('')}`
+      : 'transparent'
+  }, heights ${sheet.cells.map(c => c.box.height).join('/')}, widths ${sheet.cells
     .map(c => c.box.width)
     .join('/')}${sheet.cells.some(c => c.clipped) ? ' (CLIPPED)' : ''}`,
 );
