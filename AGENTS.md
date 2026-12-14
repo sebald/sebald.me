@@ -40,6 +40,8 @@ pnpm vrt:blip-ui:update # Regenerate Blip UI's baselines (Docker)
 
 CI runs `lint`, `format:check`, `test`, Blip UI's docs build (`pnpm --filter @sebald/blip-ui run prepack`, what the `blip` CLI reads) and, in their own jobs, `narrate:check` and the changeset check (see Versioning) on every pull request (keep the jobs' commands in sync with the scripts). Lint warnings don't fail CI; errors do. The visual regression workflow also runs on every pull request.
 
+Vercel builds `main` and a preview of every other branch except `blip-harness` and branches named `no-build/<name>` (`vercel.json` `git.deploymentEnabled`); a preview is skipped when nothing the site renders changed (`scripts/vercel-ignore-build.sh`). Name a branch `no-build/...` when it needs no preview: every pull request into `blip-harness` does.
+
 ### The game's flows
 
 - `tests/game/` (`playwright.game.config.ts`): Pushback played by keys (desktop) and by taps (a phone), from the title through a duel won and one lost, the pause, leaving, options, the save, the demo. Run `pnpm test:game` after any change to the game or to the Blip UI parts it uses; it reuses a running `pnpm dev` (port 3000, `GAME_PORT` for another) and the installed Chrome
