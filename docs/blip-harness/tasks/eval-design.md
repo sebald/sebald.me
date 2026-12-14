@@ -31,6 +31,11 @@ correctly, and that it never isolates what the CLI adds:
   +43 pp), +14 pp on `clean`, +9 pp on `doneRight`. One model, ten tasks, five better, four
   the same, one worse (`travel`, 40% against 70%).
 
+**What the round sets out to show.** Blip is the design system, so using it as its rules
+say is what "correct" means here. The claim is that **the CLI makes an agent use Blip more
+correctly** than the docs alone (`cli` against `no-cli`). The measures below are built so
+that "more correct" means following the kit's rules, not only a working feature.
+
 **Outcome.** The next label decides on design-system use, with feature statements only where
 the kit decides them, and its labelling is fixed in size and blind.
 
@@ -97,6 +102,16 @@ mechanical checks need none, their tests cover them.
    (paid), then hand labels and spots (free, the owner's time)
 
 Steps 2 to 4 go in as few PRs as possible (Vercel). Nothing paid starts without asking.
+
+## Open: a `no-blip` setup
+
+The same template and tasks without the kit installed, so an agent builds the UI by hand.
+Under the definition above it scores zero on every kit measure by construction, so it
+can't be compared on `usedRight`. It would only say something when judged on what the
+player gets (the rendered faults, axe, touch size, the feature statements), as a floor
+beside `no-cli` and `cli`: how much of the result the kit gives before any CLI. 100 more
+runs (10 tasks × 10), paid. **Recommendation: leave it out of this round**; add it only if
+that floor is a question worth paying for.
 
 ## Decided (owner, 2026-12-14)
 
