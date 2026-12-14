@@ -27,6 +27,8 @@
         escape: '<p class="out">Out</p>',
         // An image without a text alternative
         axe: '<p>Gold 120</p><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="4" height="4" />',
+        // A button a finger can't hit, and two cursors seen at once
+        kit: '<button aria-label="Mute" style="width:20px;height:20px"></button><button style="width:60px;height:48px">Rest</button><span data-slot="cursor" style="display:inline-block;width:3px;height:5px"></span><span data-slot="cursor" style="display:inline-block;width:3px;height:5px"></span><span data-slot="cursor" style="display:inline-block;width:3px;height:5px;opacity:0"></span>',
         blank: '',
         missing: '<p>No screen called “nope”</p>',
       }[screen] ?? '<p>Gold 120</p>';

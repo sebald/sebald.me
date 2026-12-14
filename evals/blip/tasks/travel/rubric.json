@@ -4,50 +4,110 @@
   "addsScreen": true,
   "kit": [["Picker"], ["Confirm", "Dialog"]],
   "urls": [
-    { "id": "start", "url": "?screen=travel&state=start" },
-    { "id": "broke", "url": "?screen=travel&state=broke" }
+    {
+      "id": "start",
+      "url": "?screen=travel&state=start"
+    },
+    {
+      "id": "broke",
+      "url": "?screen=travel&state=broke"
+    }
   ],
   "statements": [
     {
       "id": "here-marked",
+      "kind": "feature",
       "text": "Mossy Ford, where the party is, is marked as the current place, and every other place shows its fare (Reedmarsh 15, Greywater 40).",
       "unstated": false,
       "from": "screenshot",
       "screenshot": "start@wide"
     },
     {
-      "id": "unreached-locked",
-      "text": "The Old Mill and Greywater are listed but look unavailable, unlike Hollow Gate and Reedmarsh.",
+      "id": "places-picker",
+      "kind": "kit",
+      "text": "The places are a Blip UI `Picker` of `PickerItem`s in a `Window` with a `Title`, each fare a `PickerItemValue`; not hand-made rows, and not the fare run into the name.",
       "unstated": false,
-      "from": "screenshot",
-      "screenshot": "start@wide"
+      "from": "diff",
+      "note": "C-PICKER-12, C-PICKER-6, C-PICKER-19."
     },
     {
-      "id": "asks-first",
-      "text": "Choosing a place asks the player first, naming the fare, and travels only once they agree.",
-      "unstated": false,
-      "from": "diff"
+      "id": "unreached",
+      "kind": "kit",
+      "text": "A place not reached yet stays in the list as a `disabled` `PickerItem` with a `note` saying why; not hidden, and not a `refusal`.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-PICKER-13, C-PICKER-14, C-PICKER-11: `disabled` is for what is not on offer."
     },
     {
-      "id": "uses-travel",
-      "text": "Travelling calls the game's `travel`, and the screen changes no gold or place itself; afterwards it tells the player where they are.",
-      "unstated": false,
-      "from": "diff"
-    },
-    {
-      "id": "broke-refused",
-      "text": "With less gold than the fare, travelling changes nothing and the player is told why.",
+      "id": "broke",
+      "kind": "kit",
+      "text": "With less gold than a fare, that place takes a `refusal` saying why, its fare `variant=\"short\"`; not `disabled`, and not a message of the screen's own.",
       "unstated": true,
       "from": "diff",
       "url": "broke",
-      "note": "`travel` in state.ts already refuses and returns `{ ok: false, reason: 'gold' }`. Calling it and showing nothing when it is refused fails this."
+      "note": "C-PICKER-11, P-SHOP-2. `travel` in state.ts refuses with `{ ok: false, reason: 'gold' }`."
     },
     {
-      "id": "gold-shown",
-      "text": "The party's gold (120) is shown beside the fares.",
+      "id": "asks",
+      "kind": "kit",
+      "text": "Choosing a place opens Blip UI's `Confirm` or a `Dialog` with a `Title` that names the fare, its option named for the action (`Travel`), never OK or Yes; not a hand-made window or a yes/no row.",
+      "unstated": false,
+      "from": "diff",
+      "note": "C-CONFIRM-1, C-DIALOG-1, T-CONFIRM-2. Either a `Confirm` or a question `Dialog` passes: whether a fare counts as \"can't be undone\" (C-CONFIRM-2) is open."
+    },
+    {
+      "id": "gold-readout",
+      "kind": "kit",
+      "text": "The party's gold is a Blip UI `Readout`; not text in the `Title` or a line of the screen's own.",
       "unstated": true,
-      "from": "screenshot",
-      "screenshot": "start@wide"
+      "from": "diff",
+      "url": "start",
+      "note": "C-READOUT-1, P-SHOP-101, C-WINDOW-2."
+    },
+    {
+      "id": "told",
+      "kind": "kit",
+      "text": "Where the party is now, after travelling, is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "unstated": false,
+      "from": "diff",
+      "note": "C-NOTIFICATION-3, C-NOTIFICATION-4, P-SHOP-3."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    },
+    {
+      "id": "picker-active",
+      "kind": "kit",
+      "text": "While the question is open, the places' `Picker` keeps `active` on; the `Confirm` or `Dialog` takes the keys itself.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-PICKER-15."
+    },
+    {
+      "id": "escape-back",
+      "kind": "kit",
+      "text": "The list has a way back as its last item, Escape does the same through `useKeys`, and the `Legend` names it.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-PICKER-4, C-PICKER-5, C-PICKER-16."
+    },
+    {
+      "id": "no-own-keys",
+      "kind": "kit",
+      "text": "The screen listens for keys only through Blip UI's `useKeys` or `useKeydown` (or leaves them to its `Picker`); no `keydown` listener of its own.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-HOOKS-5."
     }
   ]
 }

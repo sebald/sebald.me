@@ -474,6 +474,8 @@ export const judgeRun = async ({
       key,
       id: statement.id,
       unstated: Boolean(statement.unstated),
+      // A rubric from before the tags has only kit statements
+      kind: statement.kind === 'feature' ? 'feature' : 'kit',
       from: statement.from,
       ...(statement.from === 'screenshot'
         ? { screenshot: statement.screenshot }
@@ -547,25 +549,23 @@ export const judgeRun = async ({
 
 /** A run's record: the answers and what they add up to */
 export const summariseStatements = (statements, model) => {
-  const count = (unstated, verdict) =>
-    statements.filter(s => s.unstated === unstated && s.verdict === verdict)
-      .length;
+  const tally = (pick, verdict) =>
+    statements.filter(s => pick(s) && s.verdict === verdict).length;
+  const counts = pick => ({
+    pass: tally(pick, 'pass'),
+    fail: tally(pick, 'fail'),
+    error: tally(pick, 'error'),
+    skipped: tally(pick, 'skipped'),
+  });
   const costUsd = statements.reduce((sum, s) => sum + (s.costUsd ?? 0), 0);
   return {
     model: statements.find(s => s.model)?.model ?? model,
     costUsd: Number(costUsd.toFixed(4)),
-    stated: {
-      pass: count(false, 'pass'),
-      fail: count(false, 'fail'),
-      error: count(false, 'error'),
-      skipped: count(false, 'skipped'),
-    },
-    unstated: {
-      pass: count(true, 'pass'),
-      fail: count(true, 'fail'),
-      error: count(true, 'error'),
-      skipped: count(true, 'skipped'),
-    },
+    stated: counts(s => !s.unstated),
+    unstated: counts(s => s.unstated),
+    // By what a statement asks (`kind` in the rubric): the feature at all, or the kit used right
+    feature: counts(s => s.kind === 'feature'),
+    kit: counts(s => s.kind !== 'feature'),
     statements,
   };
 };

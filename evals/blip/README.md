@@ -24,7 +24,10 @@ fight won and who levels up), `quest-notice` (news at the camp that needs no
 answer) and `mute` (the music off and on from the camp, by key and by touch). Why
 those: `docs/blip-harness/tasks/eval-hard-tasks.md`, `eval-fixes.md` and
 `eval-power.md`, which holds the decision rule the `eval-power` label is read
-by (`lib/rule.mjs`).
+by (`lib/rule.mjs`), and `eval-design.md`, whose rule reads the `eval-design` label
+on `usedRight`. Each label has its own rule (`ruleFor`); `eval-design`'s names the
+rubrics it was committed with (`rubricsHash`), and a rubric changed since leaves its
+Decision "not read" until the rule is committed again.
 
 ## `task.md`
 
@@ -74,7 +77,7 @@ for the eval in it. It reads like a ticket someone on the team wrote:
 | `task`                    | The folder's name                                                                                                                                                                             |
 | `scope`                   | `all`, or `changed-lines`: `validate`, the raw tag and `className` counts and the rendered checks count only lines the agent changed, so a screen that was messy before isn't held against it |
 | `urls`                    | What the rendered layer opens, each wide (960 × 600) and on a phone (402 × 714). `id` names the screenshot; `url` is the query, always `?screen=<name>&state=<fixture>`                       |
-| `statements`              | 3 to 6, at least one `unstated`                                                                                                                                                               |
+| `statements`              | 3 to 12, at least one `unstated`                                                                                                                                                              |
 | `statements[].id`         | Unique in the task, stable: results refer to `<task>/<id>`                                                                                                                                    |
 | `statements[].text`       | One claim, answered yes or no. Names the fixture's values where it helps the judge ("as 120", "Wren 42/50")                                                                                   |
 | `statements[].unstated`   | `true` when the ticket doesn't ask for it and a careful developer would do it anyway. Reported on their own                                                                                   |
@@ -161,14 +164,18 @@ What the tickets assume beyond `data.ts`:
   HP, `name` an empty name or one longer than `NAME_MAX`); none of them asks
   the player anything, which is the screen's job
 - `src/screens/camp.tsx` shows the place, the gold and the party, and has a
-  short list of things to do at camp (look around, talk) moved through with
-  arrow keys and Enter in a `keydown` listener on `window`. `pause` depends on
-  that listener: a pause screen on top doesn't stop it on its own. A Blip `Dialog`
-  keeps the arrow keys from it while focus is inside, but not Enter
-- `src/screens/pack.tsx` and `src/screens/party.tsx` are hand-made the same
-  way, with no Blip (a list moved through by a `keydown` listener on `window`):
-  the pack's items with their counts and the current one's description, the
-  party's members with role and level and the current one's HP and MP
+  short list of things to do at camp (look around, talk) in a Blip `Picker`,
+  which takes the arrow keys, Enter and a tap itself. It follows the kit's
+  rules where a task adds to it: a row added to the list is a `PickerItem`.
+  `pause` depends on the Picker's keys: a Blip `Dialog` on top opens a key
+  layer of its own and the camp gets no keys; a pause screen that isn't one
+  doesn't stop them on its own
+- `src/screens/party.tsx` lists the members in a Blip `Picker`, role and
+  level as each row's detail and HP and MP as its note; choosing one does
+  nothing yet
+- `src/screens/pack.tsx` is hand-made, with no Blip (a list moved through by
+  a `keydown` listener on `window`): the pack's items with their counts and
+  the current one's description
 
 ## Which task matches which pattern
 
@@ -228,7 +235,7 @@ from the root's `node_modules`, so only a check in the cache shows what an agent
 
 `run.mjs` (spec 3.3): `--label`, `--config` (one or more, comma-separated: several run
 interleaved, each task's runs side by side and the one that goes first turning, so no
-configuration runs in a block of its own; `no-cli`, `cli`, `plan`; `hook`,
+configuration runs in a block of its own; `no-cli`, `cli`, `cli-no-validate`, `plan`; `hook`,
 `reviewer`, `full` stop with "not built yet"; `plan` runs `blip init` in each run's
 copy before its first commit, so the agent gets what a game gets: the `blip-plan` skill in
 `.claude/skills/`, `blip.config.json`, `.blip/` in `.gitignore`), `--tasks a,b` (default all),
@@ -289,6 +296,11 @@ into the repo), `BLIP_EVAL_CLAUDE` names another executable for `claude`
   command itself, which `node dist/cli/bin.js` would still run) removed
   (`NO_CLI_REMOVES`), so it keeps only the docs. The docs still name `blip
   validate` and `blip search` in a few places; running them finds nothing.
+  `cli-no-validate` keeps the CLI, but its `node_modules/.bin/blip` is replaced by a
+  script (`NO_VALIDATE_BIN`) that answers `blip validate is not available in this
+  project.` when the first command word is `validate` and passes every other call on;
+  its CLAUDE.md has no line naming `validate`. It shows what checking its own work adds,
+  beside `cli`.
   In every configuration `blip-ui.tgz` is removed after the install: it holds
   the CLI and the plugin, and a `pnpm install` from it would put `dist/cli` back.
   A `pnpm install` by the agent then fails (what is installed stays), the same in
@@ -568,7 +580,12 @@ with `--judge`. Options: `--judge-model` (default `claude-opus-5-5`, Q14), `--ju
   is never a matter of taste) and `clean` (`doneRight` and no `validate` finding, warnings
   included). `doneRightAnyColour` is `doneRight` without the colours, what `eval-power`'s rule
   read and still reads, so its Decision stays what was committed; "Against no-cli" compares
-  both. A
+  both. `usedRight` (`eval-design`'s, docs/blip-harness/tasks/eval-design.md) reads the
+  rubric's `kind` tags: builds, `usesKit`, no new screen, every `feature` statement passed
+  (the feature is there), every `kit` statement passed, no colour of its own and no
+  `validate` error (warnings don't count); `usedRightNoValidate` is the same without the
+  errors, always beside it. `featurePassed` and `kitPassed` say which kind a run failed on. `kitShare` is the share of kit statements passed, how close a run came. The rendered pass also measures what the page shows of the kit's rules: controls narrower or lower than 44 px on the phone (`small-phone`, A-INTRODUCTION-2, by name and size) and pages that show two cursors at once wide (`cursors-wide`; on a phone the cursor hides). `usedRight` needs `rendersRight`: every URL renders, nothing escapes or is cut, neither of those two.
+  A run judged on a rubric without tags is left out of all four. A
   timed-out run, one that removed `tsc` or `vite`, and (for `clean`) one `validate` fails on
   count as not clean; only a judge error leaves a run out, listed under "Runs to look at".
   `doneRight` is there because `cli` and `plan` can run the checker the collector scores with:

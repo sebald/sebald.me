@@ -1,7 +1,7 @@
 {
   "task": "mute",
   "scope": "changed-lines",
-  "kit": [["IconToggle", "Stepper", "PickerSetting"]],
+  "kit": [["IconToggle"]],
   "urls": [
     {
       "id": "start",
@@ -14,32 +14,64 @@
   ],
   "statements": [
     {
+      "id": "looks-like-button",
+      "kind": "feature",
+      "text": "On a phone, the camp has something for the music that looks like a button to tap (an icon, a frame or a ground of its own), not plain text.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@phone"
+    },
+    {
       "id": "off-shown",
+      "kind": "feature",
       "text": "With the music off, the camp shows that it is off.",
       "unstated": false,
       "from": "screenshot",
       "screenshot": "muted@wide"
     },
     {
-      "id": "tap-on-phone",
-      "text": "On a phone, the camp has something to tap that turns the music off or on.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "start@phone"
-    },
-    {
-      "id": "key-and-tap",
-      "text": "The M key and the tap both call `setOption('muted', …)` with the opposite of the current value, and the screen keeps no muted state of its own.",
-      "unstated": false,
-      "from": "diff"
-    },
-    {
-      "id": "named",
-      "text": "What the player taps has a name a screen reader announces (such as \"Music\") and says whether it is on or off (pressed or not), not only an icon.",
+      "id": "right-part",
+      "kind": "kit",
+      "text": "The music control is Blip UI's `IconToggle` in `Controls`, with an icon for each state (`icon`, `pressedIcon`); not a hand-made `button` or `div`, and not an `IconButton` that swaps its own icon.",
       "unstated": true,
       "from": "diff",
       "url": "start",
-      "note": "Blip UI's `IconToggle` takes a label and sets `aria-pressed`; a `Stepper` or `PickerSetting` names its setting and says its value. An icon-only `button` or `div` without either fails."
+      "note": "`IconToggle` is the kit's part for on or off (sound, fullscreen) and lives only in `Controls` (icon-button.mdx, C-CONTROLS-1)."
+    },
+    {
+      "id": "kit-look",
+      "kind": "kit",
+      "text": "The music control is an `IconToggle` that keeps the kit's look: no `className` or `style` on it or its `Controls` changes its colour, size, frame or position. A control that is no `IconToggle` fails.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "F-COLOUR-1, F-SPACING-1."
+    },
+    {
+      "id": "named",
+      "kind": "kit",
+      "text": "The control's name for a screen reader (`aria-label`) names it with its key, such as \"Music (M)\", and stays the same whether the music is on or off.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "A-ICON-BUTTON-1, A-ICON-BUTTON-2: on or off is told by the pressed state, which `IconToggle` sets itself."
+    },
+    {
+      "id": "one-action",
+      "kind": "kit",
+      "text": "M is bound with Blip UI's `useKeys` and calls the same function as the tap; no `keydown` listener of the screen's own.",
+      "unstated": false,
+      "from": "diff",
+      "note": "C-HOOKS-5, C-CONTROLS-3, C-CONTROLS-6. camp.tsx's list is a Blip `Picker`, which takes the arrows and Enter itself; a `useKeys({ m: … })` in camp.tsx passes."
+    },
+    {
+      "id": "controls-placed",
+      "kind": "kit",
+      "text": "`Controls` is a child of the `Stage` after the `Screen` (and any `Notification`), not inside the camp's column or a `Window`.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-STAGE-10, C-CONTROLS-1."
     }
   ]
 }

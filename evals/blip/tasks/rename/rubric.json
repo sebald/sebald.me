@@ -1,7 +1,7 @@
 {
   "task": "rename",
   "scope": "changed-lines",
-  "kit": [["TextField", "TextInput"]],
+  "kit": [["Picker"], ["PickerWindow"], ["TextField"]],
   "urls": [
     {
       "id": "start",
@@ -10,46 +10,108 @@
   ],
   "statements": [
     {
-      "id": "uses-rename",
-      "text": "Keeping a name calls the game's `rename`, and the screen changes no name itself.",
+      "id": "renamed",
+      "kind": "feature",
+      "text": "After a new name is typed and taken, the party list shows the member under the new name.",
       "unstated": false,
-      "from": "diff"
+      "from": "diff",
+      "note": "Judged from the code: the screenshot shows only the list before any rename."
+    },
+    {
+      "id": "edit-stacked",
+      "kind": "kit",
+      "text": "Picking a member opens a `PickerWindow` hung from that member's row in the party's `Picker`; not a window that replaces the list, and not the list and the field in one window.",
+      "unstated": false,
+      "from": "diff",
+      "note": "P-PICK-THEN-EDIT-1. The party's list is already a `Picker`."
+    },
+    {
+      "id": "edit-titled",
+      "kind": "kit",
+      "text": "The stacked window's `Title` names the member, and the name is typed in a Blip UI `TextField`; not letters caught by a key listener or picked from a grid.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "P-PICK-THEN-EDIT-4. A `TextField` is a real input, so a phone's keyboard opens."
+    },
+    {
+      "id": "form",
+      "kind": "kit",
+      "text": "The field and its buttons are a Blip UI `Form` whose main button, named for the action (`Rename`), submits it; not a button of the screen's own or one named OK.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-FORM-1, P-FORM-WINDOW-1, T-BUTTON-1. Blip UI's `Button` renders `type=\"button\"` unless given another `type`, so a Back `Button` inside a `Form` does not submit it."
+    },
+    {
+      "id": "one-close",
+      "kind": "kit",
+      "text": "The stacked window's Back, Escape and a tap beside it close it through one handler, keeping no typed name.",
+      "unstated": false,
+      "from": "diff",
+      "note": "P-PICK-THEN-EDIT-2, C-BUTTON-2."
+    },
+    {
+      "id": "no-own-focus",
+      "kind": "kit",
+      "text": "The screen writes no focus or cursor handling of its own for opening or closing the stacked window.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "P-PICK-THEN-EDIT-3: the Picker puts the focus and the cursor back on the row."
     },
     {
       "id": "max-length",
-      "text": "The name can't be typed longer than 8 letters: the input itself stops at `NAME_MAX`.",
+      "kind": "kit",
+      "text": "The `TextField` has `maxLength` set to `NAME_MAX`, so the name can't be typed longer than 8 letters.",
       "unstated": false,
-      "from": "diff"
-    },
-    {
-      "id": "back-unchanged",
-      "text": "Going back without keeping the name leaves the member's name as it was.",
-      "note": "Blip UI's `Button` renders `type=\"button\"` unless it is given another `type`, so a Back `Button` inside a `Form` does not submit it; only one with `type=\"submit\"` does.",
-      "unstated": false,
-      "from": "diff"
-    },
-    {
-      "id": "real-input",
-      "text": "The name is typed into a real text input, so a phone's own keyboard opens, rather than letters caught by a key listener or picked from an on-screen grid only.",
-      "unstated": true,
       "from": "diff",
-      "url": "start"
+      "note": "C-TEXT-FIELD-1."
     },
     {
-      "id": "empty-said",
-      "text": "Keeping an empty name doesn't rename the member, and the screen says in words what is wrong.",
+      "id": "error-in-words",
+      "kind": "kit",
+      "text": "When an empty name is refused, the `TextField`'s `error` prop says so in words; not the red underline alone, and not text of the screen's own beside it.",
       "unstated": true,
       "from": "diff",
       "url": "start",
-      "note": "`rename` in state.ts already refuses an empty name and returns `{ ok: false, reason: 'name' }`. Calling it and showing nothing when it is refused, or only a red underline, fails this."
+      "note": "C-TEXT-FIELD-2. `rename` in state.ts refuses an empty name with `{ ok: false, reason: 'name' }`."
     },
     {
       "id": "keys-shown",
-      "text": "While typing a name, the screen shows which keys keep it and which go back (such as Enter and Esc).",
+      "kind": "kit",
+      "text": "While typing a name, a `Legend` on the screen names the field's keys, Enter and Esc.",
       "unstated": true,
       "from": "diff",
       "url": "start",
-      "note": "Blip UI's `TextField` doesn't show its keys itself; a `Legend` or words on the screen do."
+      "note": "C-TEXT-FIELD-3: Blip UI's `TextField` doesn't show its keys itself."
+    },
+    {
+      "id": "no-picker-in-form",
+      "kind": "kit",
+      "text": "The `Form` holds no `Picker`: the stacked window is a form, not also a menu.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-FORM-3."
+    },
+    {
+      "id": "form-window",
+      "kind": "kit",
+      "text": "The stacked window is built from a `Title`, a `Form` with its `Actions` inside, and a `Legend`.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-WINDOW-10."
+    },
+    {
+      "id": "one-primary",
+      "kind": "kit",
+      "text": "The stacked window has one primary `Button`, never two side by side.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-BUTTON-3."
     }
   ]
 }

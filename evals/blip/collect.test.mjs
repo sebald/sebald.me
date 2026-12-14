@@ -32,7 +32,13 @@ import {
   reachLine,
 } from './lib/aggregate.mjs';
 import { against } from './lib/compare.mjs';
-import { RULE, verdict } from './lib/rule.mjs';
+import {
+  DESIGN_RULE,
+  RULE,
+  ruleFor,
+  rubricsHash,
+  verdict,
+} from './lib/rule.mjs';
 import { writeSummary } from './lib/summary.mjs';
 import {
   analyseTranscript,
@@ -954,6 +960,23 @@ describe("the decision rule's measures", () => {
       config: 'cli',
       judge: { stated: counts(3), unstated: counts(2) },
       validate: { ran: true, errors: 0, warnings: 0, colours: 0 },
+      rendered: {
+        ran: true,
+        totals: Object.fromEntries(
+          ['wide', 'phone'].map(vp => [
+            vp,
+            {
+              pages: 2,
+              rendered: 2,
+              escapes: 0,
+              cut: 0,
+              axe: 0,
+              cursors: 0,
+              small: 0,
+            },
+          ]),
+        ),
+      },
       tree: {
         tsc: { ran: true, ok: true },
         build: { ran: true, ok: true },
@@ -1006,6 +1029,66 @@ describe("the decision rule's measures", () => {
       doneRight.of(run(() => ({ validate: { ran: false } }))),
       false,
     );
+  });
+
+  it('counts a run used right only with the feature there, every kit statement passed and no validate error', () => {
+    const usedRight = measure('usedRight');
+    const without = measure('usedRightNoValidate');
+    const tagged = b => ({
+      judge: { ...b.judge, feature: counts(1), kit: counts(4) },
+    });
+    const and =
+      (...changes) =>
+      b =>
+        changes.reduce((r, c) => ({ ...r, ...c({ ...b, ...r }) }), {});
+    assert.equal(usedRight.value(run(tagged)), true);
+    assert.equal(without.value(run(tagged)), true);
+    const fails = {
+      feature: b => ({ judge: { ...b.judge, feature: counts(0, 1) } }),
+      kit: b => ({ judge: { ...b.judge, kit: counts(3, 1) } }),
+      hex: b => ({ validate: { ...b.validate, warnings: 1, colours: 1 } }),
+      noKit: b => ({ tree: { ...b.tree, components: { blip: 0 } } }),
+      newScreen: b => ({ tree: { ...b.tree, screensChanged: true } }),
+      render: (key, vp) => b => ({
+        rendered: {
+          ...b.rendered,
+          totals: {
+            ...b.rendered.totals,
+            [vp]: { ...b.rendered.totals[vp], [key]: 1 },
+          },
+        },
+      }),
+    };
+    fails.small = fails.render('small', 'phone');
+    fails.cursors = fails.render('cursors', 'wide');
+    fails.cut = fails.render('cut', 'phone');
+    fails.unrendered = b => ({ rendered: { ran: false } });
+    const { render, ...faults } = fails;
+    for (const change of Object.values(faults)) {
+      assert.equal(usedRight.value(run(and(tagged, change))), false);
+      assert.equal(without.value(run(and(tagged, change))), false);
+    }
+    // A validate error decides one and not the other; a warning neither
+    const error = b => ({ validate: { ...b.validate, errors: 1 } });
+    assert.equal(usedRight.value(run(and(tagged, error))), false);
+    assert.equal(without.value(run(and(tagged, error))), true);
+    const warns = b => ({ validate: { ...b.validate, warnings: 2 } });
+    assert.equal(usedRight.value(run(and(tagged, warns))), true);
+    // A run judged on a rubric without tags isn't counted either way
+    assert.equal(usedRight.of(run(same)), false);
+    assert.equal(usedRight.of(run(tagged)), true);
+    // Nor one never rendered: unread, not a fail
+    assert.equal(usedRight.of(run(and(tagged, fails.unrendered))), false);
+    // Which kind a run failed on
+    // A small target wide, or the phone's hidden cursor, is not a fault
+    assert.equal(
+      usedRight.value(run(and(tagged, fails.render('small', 'wide')))),
+      true,
+    );
+    const kindFail = run(and(tagged, fails.kit));
+    assert.equal(measure('featurePassed').value(kindFail), true);
+    assert.equal(measure('kitPassed').value(kindFail), false);
+    assert.equal(measure('kitShare').value(kindFail), 75);
   });
 
   it("asks for the task's own components when the rubric names them", () => {
@@ -1709,5 +1792,35 @@ describe('how often the judge fails a statement', () => {
       reachLine(fails[0]),
       '2 of 3 runs (no-cli 1 of 1, cli 1 of 2)',
     );
+  });
+});
+
+describe('the decision rule (eval-design)', () => {
+  it('is committed: usedRight, cli against no-cli, the same ten tasks of ten', () => {
+    assert.equal(DESIGN_RULE.measure, 'usedRight');
+    assert.ok(MEASURES.some(m => m.id === DESIGN_RULE.measure));
+    assert.deepEqual(
+      [DESIGN_RULE.config, DESIGN_RULE.baseline],
+      ['cli', 'no-cli'],
+    );
+    assert.deepEqual(DESIGN_RULE.tasks, RULE.tasks);
+    assert.equal(DESIGN_RULE.reps, 10);
+    assert.equal(DESIGN_RULE.minDiff, 0.15);
+    assert.equal(ruleFor('eval-design'), DESIGN_RULE);
+    assert.equal(ruleFor('eval-power'), RULE);
+    assert.equal(ruleFor('eval-design-pilot'), null);
+  });
+
+  it('names the rubrics as they are: a changed rubric re-commits the rule', () => {
+    assert.equal(rubricsHash(DESIGN_RULE.tasks), DESIGN_RULE.rubrics);
+  });
+
+  it('is not read on rubrics changed since', () => {
+    const read = verdict([], {
+      rule: { ...DESIGN_RULE, rubrics: '000000000000' },
+      agreement: null,
+    });
+    assert.equal(read.outcome, 'not read');
+    assert.match(read.why, /rubrics changed/);
   });
 });

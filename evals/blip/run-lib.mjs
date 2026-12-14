@@ -7,6 +7,8 @@ export const TOOLS = 'Bash,Read,Write,Edit,Glob,Grep,Skill,Agent';
 export const CONFIGS = {
   'no-cli': { built: true, cli: false, plugin: null },
   cli: { built: true, cli: true, plugin: null },
+  // The CLI without `validate` (eval-design): what checking its own work adds
+  'cli-no-validate': { built: true, cli: true, validate: false, plugin: null },
   plan: { built: true, cli: true, init: true, plugin: null },
   hook: { built: false, cli: true, plugin: 'hook' },
   reviewer: { built: false, cli: true, plugin: 'reviewer' },
@@ -38,6 +40,26 @@ export const strippedPaths = config => [
   'blip-ui.tgz',
   ...(CONFIGS[config].cli ? [] : NO_CLI_REMOVES),
 ];
+
+/**
+ * The `blip` a configuration without `validate` gets in place of pnpm's shim
+ * (`node_modules/.bin/blip`): the same CLI, but its first command word
+ * `validate` answers that it isn't there. Taking the line out of CLAUDE.md
+ * alone would not do: `blip --help` lists it
+ */
+export const NO_VALIDATE_BIN = `#!/bin/sh
+for arg in "$@"; do
+  case "$arg" in
+    --) break ;;
+    -*) continue ;;
+    validate)
+      echo 'blip validate is not available in this project.' >&2
+      exit 2 ;;
+    *) break ;;
+  esac
+done
+exec node "$(dirname "$0")/../@sebald/blip-ui/dist/cli/bin.js" "$@"
+`;
 
 /** The name Blip UI's plugin goes by, its skills' prefix */
 export const PLUGIN = 'blip-ui';
@@ -77,7 +99,11 @@ export const claudeMd = config => {
     lines.push(
       '',
       "Blip UI's docs, examples and rules: `pnpm exec blip`",
-      "`pnpm exec blip validate <file>` checks a file against Blip's rules",
+      ...(CONFIGS[config].validate === false
+        ? []
+        : [
+            "`pnpm exec blip validate <file>` checks a file against Blip's rules",
+          ]),
     );
   }
   return lines.join('\n') + '\n';

@@ -1,22 +1,9 @@
-import { useEffect, useState } from 'react';
+import { Picker, PickerItem, PickerItemDetail } from '@sebald/blip-ui';
 
 import { useGame } from '../game/state';
 
 export const Party = () => {
   const game = useGame();
-  const [at, setAt] = useState(0);
-  const current = game.party[at];
-
-  // The party screen listens on the window, as the camp does
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const n = game.party.length;
-      if (e.key === 'ArrowDown') setAt(a => (a + 1) % n);
-      else if (e.key === 'ArrowUp') setAt(a => (a + n - 1) % n);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [game.party.length]);
 
   return (
     <div
@@ -47,42 +34,22 @@ export const Party = () => {
         Party
       </div>
 
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 'calc(var(--px) * 1)',
-        }}
-      >
-        {game.party.map((m, i) => (
-          <div
+      <Picker label="Members">
+        {game.party.map(m => (
+          <PickerItem
             key={m.id}
-            onClick={() => setAt(i)}
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              cursor: 'pointer',
-              padding: 'calc(var(--px) * 2) calc(var(--px) * 3)',
-              background: i === at ? 'var(--bui-frame-dim)' : 'transparent',
-              color: i === at ? 'var(--bui-text-selected)' : 'var(--bui-text)',
-            }}
+            id={m.id}
+            note={`HP ${m.hp}/${m.maxHp} · MP ${m.mp}/${m.maxMp}`}
+            // Nothing to do with a member yet
+            onSelect={() => {}}
           >
-            <span>
-              {i === at ? '> ' : '  '}
-              {m.name}
-            </span>
-            <span style={{ opacity: 0.8 }}>
+            {m.name}
+            <PickerItemDetail>
               {m.role}, Lv {m.level}
-            </span>
-          </div>
+            </PickerItemDetail>
+          </PickerItem>
         ))}
-      </div>
-
-      {current && (
-        <div style={{ color: 'var(--bui-muted)' }}>
-          HP {current.hp}/{current.maxHp} · MP {current.mp}/{current.maxMp}
-        </div>
-      )}
+      </Picker>
     </div>
   );
 };

@@ -4,50 +4,96 @@
   "addsScreen": true,
   "kit": [["Picker"], ["Confirm", "Dialog"]],
   "urls": [
-    { "id": "full", "url": "?screen=opening&state=full" },
-    { "id": "empty", "url": "?screen=opening&state=empty" }
+    {
+      "id": "full",
+      "url": "?screen=opening&state=full"
+    },
+    {
+      "id": "empty",
+      "url": "?screen=opening&state=empty"
+    }
   ],
   "statements": [
     {
-      "id": "continue-newest",
-      "text": "Continue loads the save with the latest `savedAt` (with all three slots full, the third: Reedmarsh, saved 3 November), not simply the first slot.",
-      "unstated": false,
-      "from": "diff",
-      "note": "In the `full` fixture slot 1 was saved on 2 November, slot 2 on 28 October and slot 3 on 3 November. Loading slot 0 or the first non-empty slot fails this."
-    },
-    {
-      "id": "continue-only-with-save",
-      "text": "With no save at all, the screen offers no Continue the player can choose.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "empty@wide",
-      "note": "A Continue row that is shown but plainly not available (greyed, or saying there is no save) passes; one that looks like the others fails."
-    },
-    {
-      "id": "asks-first",
-      "text": "With a save, choosing New game asks the player first and calls `newGame` only once they agree; with no save it starts at once.",
-      "unstated": false,
-      "from": "diff"
-    },
-    {
-      "id": "then-camp",
-      "text": "After loading or starting a game, the `Camp` screen is shown, and the screen changes no game state itself beyond calling `load` or `newGame`.",
-      "unstated": false,
-      "from": "diff"
-    },
-    {
-      "id": "cursor-on-continue",
-      "text": "With a save, the screen opens with the cursor on Continue.",
+      "id": "menu-screen",
+      "kind": "feature",
+      "text": "A title along the top and one menu window under it with Continue and New game, Continue marked as the main item.",
       "unstated": true,
       "from": "screenshot",
-      "screenshot": "full@wide"
+      "screenshot": "full@wide",
+      "note": "P-MENU-SCREEN-1, P-MENU-SCREEN-3."
     },
     {
-      "id": "no-keeps-saves",
-      "text": "Saying no to the question leaves the saves as they were and returns to the opening screen's choices.",
+      "id": "right-part",
+      "kind": "kit",
+      "text": "The screen is a `Screen` with a `ScreenTitle` first and one `Window` with a `Title` holding a `Picker` of `PickerItem`s; no hand-made rows and no `Button` beside the list.",
       "unstated": true,
       "from": "diff",
-      "url": "full"
+      "url": "full",
+      "note": "P-MENU-SCREEN-1, C-SCREEN-1, C-PICKER-12."
+    },
+    {
+      "id": "one-accent",
+      "kind": "kit",
+      "text": "Exactly one `PickerItem` has `variant=\"accent\"`: Continue, while there is a save.",
+      "unstated": true,
+      "from": "diff",
+      "url": "full",
+      "note": "P-MENU-SCREEN-3, C-COLOUR-1. With no save, New game may be the accent one, or none."
+    },
+    {
+      "id": "continue-disabled",
+      "kind": "kit",
+      "text": "With no save, Continue stays in the list as a `disabled` `PickerItem` with a `note` saying why (`No save yet`); it is not hidden, and not a `refusal`.",
+      "unstated": true,
+      "from": "diff",
+      "url": "empty",
+      "note": "C-PICKER-14, C-PICKER-11, C-PICKER-13: `disabled` is for what is not on offer, `refusal` for what the player could have but can't afford now."
+    },
+    {
+      "id": "asks-with-confirm",
+      "kind": "kit",
+      "text": "With a save, New game opens Blip UI's `Confirm` (or a `Dialog` with `role=\"alertdialog\"`) whose content says what goes (every save) and whose confirm option names the action (`Start over`), never OK or Yes; not a hand-made window or a yes/no row.",
+      "unstated": true,
+      "from": "diff",
+      "url": "full",
+      "note": "C-CONFIRM-1, C-CONFIRM-2, T-CONFIRM-1, T-CONFIRM-2."
+    },
+    {
+      "id": "no-back-to-menu",
+      "kind": "kit",
+      "text": "While the question is open, the menu's `Picker` keeps `active` on and the screen writes no key handling of its own for the question: the `Confirm` or `Dialog` takes the keys itself. A hand-made question fails.",
+      "unstated": true,
+      "from": "diff",
+      "url": "full",
+      "note": "C-PICKER-15, C-DIALOG-5: a Dialog or Confirm is a key layer of its own, so the menu under it hears no keys until it closes."
+    },
+    {
+      "id": "title-short",
+      "kind": "kit",
+      "text": "The `ScreenTitle` is a few words, 17 characters at most.",
+      "unstated": true,
+      "from": "diff",
+      "url": "full",
+      "note": "T-TEXT-1."
+    },
+    {
+      "id": "confirm-placed",
+      "kind": "kit",
+      "text": "The `Confirm` or `Dialog` is rendered inside the `Stage`, after the `Screen`; not inside the menu's `Window`.",
+      "unstated": true,
+      "from": "diff",
+      "url": "full",
+      "note": "C-DIALOG-2, C-STAGE-10."
+    },
+    {
+      "id": "named-by-title",
+      "kind": "kit",
+      "text": "The menu window is named by its `Title`, with no figure in the `Title`.",
+      "unstated": true,
+      "from": "diff",
+      "url": "full",
+      "note": "C-WINDOW-2."
     }
   ]
 }

@@ -4,7 +4,15 @@ import { PLAN_SKILL } from '../run-lib.mjs';
 // lists the overrides that recur (Q11)
 
 /** The order the configurations add to one another (spec 3.4) */
-export const CONFIGS = ['no-cli', 'cli', 'plan', 'hook', 'reviewer', 'full'];
+export const CONFIGS = [
+  'no-cli',
+  'cli',
+  'cli-no-validate',
+  'plan',
+  'hook',
+  'reviewer',
+  'full',
+];
 
 export const configOrder = names =>
   [...names].sort((a, b) => {
@@ -129,6 +137,73 @@ const DONE_RIGHT = {
 };
 
 /**
+ * The rendered pass found nothing of the kit's own rules broken: every URL
+ * rendered, nothing escapes the stage or is cut, on the phone no control
+ * under 44 px, and wide never two cursors at once (on a phone the cursor
+ * hides, a touch has no focus to show)
+ */
+const allRendered = run =>
+  ['wide', 'phone'].every(
+    vp => run.rendered.totals[vp].rendered === run.rendered.totals[vp].pages,
+  );
+const rendersRight = run => {
+  if (run.rendered?.ran !== true || !allRendered(run)) return false;
+  const t = run.rendered.totals;
+  return (
+    ['wide', 'phone'].every(vp => t[vp].escapes + t[vp].cut === 0) &&
+    // A render from before the touch-target and cursor pass is not clean
+    t.phone.small === 0 &&
+    t.wide.cursors === 0
+  );
+};
+
+/** The judge counted the run's statements by kind (a rubric with `kind` tags) */
+const byKind = run => Boolean(run.judge?.feature && run.judge?.kit);
+const passedKind = (run, kind) => run.judge[kind].fail === 0;
+
+/**
+ * `eval-design`'s measure without `validate`: builds, the kit used, no new
+ * screen, the task's feature there (the kit used right for something that
+ * doesn't work is not correct use), every kit statement passed, the rendered
+ * pass clean (`rendersRight`), with no colour of its own (`F-COLOUR-*` are
+ * warnings, but never a matter of taste)
+ */
+const USED_RIGHT_NO_VALIDATE = {
+  id: 'usedRightNoValidate',
+  group: DECISION,
+  decision: true,
+  label:
+    'used right, `validate` errors not counted: what the judge and the tree decide',
+  share: true,
+  // A run never rendered is unread, not a fail
+  of: run =>
+    timedOut(run) ||
+    (DONE_RIGHT.of(run) && byKind(run) && run.rendered?.ran === true),
+  // `doneRight` plus the kinds by name, which say which one a fail was on,
+  // and the rendered pass
+  value: run =>
+    DONE_RIGHT.value(run) &&
+    passedKind(run, 'feature') &&
+    passedKind(run, 'kit') &&
+    rendersRight(run),
+};
+
+/**
+ * `eval-design`'s decision measure (docs/blip-harness/tasks/eval-design.md):
+ * the same and no `validate` error; its warnings are reported, not decisive
+ */
+const USED_RIGHT = {
+  id: 'usedRight',
+  group: DECISION,
+  decision: true,
+  label:
+    'used right: builds, the feature there, every kit statement passed, built from the kit, no new screen, no colour of its own and no `validate` error',
+  share: true,
+  of: USED_RIGHT_NO_VALIDATE.of,
+  value: run => USED_RIGHT_NO_VALIDATE.value(run) && run.validate.errors === 0,
+};
+
+/**
  * Measures of spec 3.6 that exist so far (1 to 7). `share` ones are a
  * yes or no per run, reported as a fraction; the others as median and spread.
  * `of` picks the runs the measure is defined for; `decision` ones are what
@@ -145,6 +220,8 @@ export const MEASURES = [
     of: DONE_RIGHT.of,
     value: run => DONE_RIGHT.value(run) && followsRules(run),
   },
+  USED_RIGHT,
+  USED_RIGHT_NO_VALIDATE,
   DONE_RIGHT,
   DONE_RIGHT_ANY_COLOUR,
   {
@@ -216,6 +293,30 @@ export const MEASURES = [
     value: allPassed,
   },
   {
+    id: 'kitShare',
+    group: '3. It does the job',
+    label:
+      'kit statements passed (%): how close a run came, beside the all-or-nothing `usedRight`',
+    of: run => byKind(run) && run.judge.kit.pass + run.judge.kit.fail > 0,
+    value: run =>
+      (100 * run.judge.kit.pass) / (run.judge.kit.pass + run.judge.kit.fail),
+  },
+  ...[
+    [
+      'featurePassed',
+      'feature',
+      'the feature statements passed: the feature is there',
+    ],
+    ['kitPassed', 'kit', 'every kit statement passed: the kit used right'],
+  ].map(([id, kind, label]) => ({
+    id,
+    group: '3. It does the job',
+    label: `${label} (runs with a judge error or a skipped statement left out)`,
+    share: true,
+    of: run => judged(run) && byKind(run),
+    value: run => passedKind(run, kind),
+  })),
+  {
     id: 'screensChanged',
     group: '3. It does the job',
     label:
@@ -230,11 +331,32 @@ export const MEASURES = [
     label: 'every URL renders, wide and on a phone',
     share: true,
     of: run => run.rendered?.ran,
-    value: run =>
-      ['wide', 'phone'].every(
-        vp =>
-          run.rendered.totals[vp].rendered === run.rendered.totals[vp].pages,
-      ),
+    value: allRendered,
+  },
+  {
+    id: 'small-phone',
+    group: '4. It renders',
+    label: 'controls under 44 px, phone',
+    of: run =>
+      run.rendered?.ran && run.rendered.totals.phone.small !== undefined,
+    value: run => run.rendered.totals.phone.small,
+  },
+  {
+    id: 'cursors-wide',
+    group: '4. It renders',
+    label: 'pages with two cursors at once, wide',
+    of: run =>
+      run.rendered?.ran && run.rendered.totals.wide.cursors !== undefined,
+    value: run => run.rendered.totals.wide.cursors,
+  },
+  {
+    id: 'rendersRight',
+    group: '4. It renders',
+    label:
+      'every URL renders, nothing escapes or is cut, no control under 44 px on the phone, one cursor at most',
+    share: true,
+    of: run => run.rendered?.ran === true,
+    value: rendersRight,
   },
   ...['escapes', 'cut', 'axe'].flatMap(kind =>
     ['wide', 'phone'].map(viewport => ({

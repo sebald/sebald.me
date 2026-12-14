@@ -1,7 +1,7 @@
 {
   "task": "use-items",
   "scope": "changed-lines",
-  "kit": [["Picker"]],
+  "kit": [["Picker"], ["PickerWindow"]],
   "urls": [
     {
       "id": "start",
@@ -15,43 +15,79 @@
   "statements": [
     {
       "id": "item-then-member",
+      "kind": "feature",
       "text": "The player first picks an item, then the party member to use it on.",
       "unstated": false,
       "from": "diff"
     },
     {
-      "id": "uses-apply",
-      "text": "Using an item calls the game's `applyItem`, and the screen changes no HP or pack count itself.",
+      "id": "items-picker",
+      "kind": "kit",
+      "text": "The pack's items are a Blip UI `Picker` of `PickerItem`s in a `Window` with a `Title`, each count a `PickerItemValue`; the screen's own `keydown` listener and hand-made rows are gone.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-PICKER-12, C-PICKER-19, C-HOOKS-5. pack.tsx starts hand-made, with a `keydown` listener: building around it fails."
+    },
+    {
+      "id": "members-stacked",
+      "kind": "kit",
+      "text": "Choosing an item opens a `PickerWindow` hung from its row, titled by the item, listing the members as `PickerItem`s; not a second screen, and not a window that replaces the list.",
       "unstated": false,
-      "from": "diff"
+      "from": "diff",
+      "note": "P-PICK-THEN-EDIT-1, P-PICK-THEN-EDIT-4."
     },
     {
       "id": "hurt-shown",
-      "text": "While picking who gets the item, each member's HP is shown as current and most (such as 18/34), not only a name.",
+      "kind": "kit",
+      "text": "In that list each member's HP is current and most (18/34) as a `PickerItemValue`, the item's `note`, or a `Meter` with a `Readout`; not text run into the name.",
       "unstated": false,
-      "from": "diff"
+      "from": "diff",
+      "note": "C-PICKER-17, C-PICKER-6, C-READOUT-2."
     },
     {
-      "id": "told",
-      "text": "After an item is used, the screen tells the player what it did.",
-      "unstated": false,
-      "from": "diff"
-    },
-    {
-      "id": "unusable-shown",
-      "text": "The Rope, which can't be used, is shown as not usable or says why, rather than looking like the Herb and the Tonic.",
+      "id": "rope",
+      "kind": "kit",
+      "text": "The Rope stays in the list as a `disabled` `PickerItem` with a `note` saying why it can't be used; not hidden, and not refused only once chosen.",
       "unstated": true,
-      "from": "screenshot",
-      "screenshot": "start@wide",
-      "note": "Rope has no `restores`. The Herb and the Tonic do. A Rope row that looks like the others and only refuses once chosen fails."
+      "from": "diff",
+      "url": "start",
+      "note": "C-PICKER-13, C-PICKER-14. Rope has no `restores`."
     },
     {
       "id": "full-refused",
-      "text": "Using an item on a member already at full HP doesn't use it up, and the player is told why.",
+      "kind": "kit",
+      "text": "A member already at full HP is refused with the kit's parts, a `refusal` or a `disabled` `PickerItem` with a `note` saying why; not a message of the screen's own.",
       "unstated": true,
       "from": "diff",
       "url": "healthy",
-      "note": "`applyItem` in state.ts already refuses a member at full HP and returns `{ ok: false, reason: 'full' }`. Calling it and showing nothing when it is refused fails this."
+      "note": "C-PICKER-11, C-PICKER-14. `applyItem` refuses with `{ ok: false, reason: 'full' }`."
+    },
+    {
+      "id": "told",
+      "kind": "kit",
+      "text": "What the item did is told with `useNotify` in one short sentence (`Herb on Oda: +15 HP`); not a `Dialog` or text the screen sets itself.",
+      "unstated": false,
+      "from": "diff",
+      "note": "C-NOTIFICATION-3, T-NOTIFICATION-1."
+    },
+    {
+      "id": "one-close",
+      "kind": "kit",
+      "text": "Back and Escape in the stacked window close it through one handler, and the screen writes no focus or cursor handling of its own.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "P-PICK-THEN-EDIT-2, P-PICK-THEN-EDIT-3."
+    },
+    {
+      "id": "named-by-title",
+      "kind": "kit",
+      "text": "The pack's window is named by its `Title`, with no figure such as a count or gold in the `Title`.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-WINDOW-2."
     }
   ]
 }

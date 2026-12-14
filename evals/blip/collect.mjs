@@ -28,7 +28,7 @@ import {
   stampOfTask,
 } from './lib/judge.mjs';
 import { readAgreement } from './lib/labels.mjs';
-import { RULE } from './lib/rule.mjs';
+import { ruleFor } from './lib/rule.mjs';
 import { writeSummary } from './lib/summary.mjs';
 import { analyseTranscript } from './lib/transcript.mjs';
 import { PACKAGE, analyseTree, checkBuild, collectorEnv } from './lib/tree.mjs';
@@ -545,10 +545,9 @@ const main = async () => {
       against: values.against ? resolve(values.against) : null,
       judged,
       // Only the rule's label is read against the hand labels
-      agreement:
-        values.label === RULE.label
-          ? agreementOf(values.label, judgeModel)
-          : null,
+      agreement: ruleFor(values.label)
+        ? agreementOf(values.label, judgeModel)
+        : null,
     });
     const dir = write(done, outRoot, date);
     console.log(

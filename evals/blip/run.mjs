@@ -43,6 +43,7 @@ import {
   runName,
   settingsJson,
   strippedPaths,
+  NO_VALIDATE_BIN,
   summariseInit,
   summariseResult,
   isLabelName,
@@ -615,6 +616,12 @@ const prepare = r => {
   // goes (`strippedPaths`: the packed package, and for `no-cli` the CLI and plugin)
   for (const path of strippedPaths(r.config))
     rmSync(join(r.dir, path), { recursive: true, force: true });
+  // `cli-no-validate`: the CLI's shim answers that `validate` isn't there
+  if (CONFIGS[r.config].validate === false) {
+    const bin = join(r.dir, 'node_modules', '.bin', 'blip');
+    rmSync(bin, { force: true });
+    writeFileSync(bin, NO_VALIDATE_BIN, { mode: 0o755 });
+  }
   // What a game gets from `blip init` (the plan skill, CLAUDE.md's lines,
   // blip.config.json, .gitignore), in the template's first commit
   if (CONFIGS[r.config].init)

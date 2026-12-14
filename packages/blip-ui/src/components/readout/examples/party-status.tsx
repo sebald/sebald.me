@@ -25,7 +25,11 @@ export function PartyStatus() {
         <Button size="small" onClick={() => setGold(gold + 30)}>
           Sell
         </Button>
-        <Button size="small" onClick={() => setHp(Math.max(0, hp - 8))}>
+        <Button
+          size="small"
+          variant="secondary"
+          onClick={() => setHp(Math.max(0, hp - 8))}
+        >
           Hit
         </Button>
       </div>

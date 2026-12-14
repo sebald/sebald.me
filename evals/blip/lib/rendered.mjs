@@ -97,7 +97,60 @@ const axeSource = () => readFileSync(require.resolve('axe-core'), 'utf8');
 /** "tag.class by Npx" without the distance: the same fault, however far */
 const faultKey = text => text.replace(/ by \d+px$/, '');
 
+/** A small target without its size: `button "Back" 40x44` → `button "Back"` */
+const smallKey = text => text.replace(/ \d+x\d+$/, '');
+
 const isCut = text => text.includes('" cut by ');
+
+/** The smallest a touch target may be, in CSS pixels (A-INTRODUCTION-2) */
+export const TOUCH_MIN = 44;
+
+/**
+ * What the page shows of the kit's own rules, measured in the stage: the
+ * cursors seen at once (one per screen: a second one points nowhere a key
+ * goes), and every control a finger can't hit, narrower or lower than
+ * `TOUCH_MIN`, by its name
+ */
+const measureStage = (page, root) =>
+  page.evaluate(
+    ([selector, min]) => {
+      const stage = document.querySelector(selector);
+      if (!stage) return { cursors: 0, small: [] };
+      const seen = el => {
+        const r = el.getBoundingClientRect();
+        return (
+          r.width > 0 &&
+          r.height > 0 &&
+          el.checkVisibility({
+            opacityProperty: true,
+            visibilityProperty: true,
+          })
+        );
+      };
+      const cursors = [
+        ...stage.querySelectorAll('[data-slot="cursor"]'),
+      ].filter(seen).length;
+      const controls = stage.querySelectorAll(
+        'button, a[href], input, select, textarea, [role="button"], [role="option"], [role="menuitem"], [role="menuitemradio"], [role="switch"], [role="tab"], [role="checkbox"], [role="radio"], [role="slider"]',
+      );
+      const small = [...controls]
+        .filter(el => seen(el) && !el.closest('[aria-hidden="true"]'))
+        .filter(el => {
+          const r = el.getBoundingClientRect();
+          return r.width < min || r.height < min;
+        })
+        .map(el => {
+          const r = el.getBoundingClientRect();
+          const name = (el.getAttribute('aria-label') ?? el.textContent ?? '')
+            .trim()
+            .replace(/\s+/g, ' ')
+            .slice(0, 32);
+          return `${el.tagName.toLowerCase()} "${name}" ${Math.round(r.width)}x${Math.round(r.height)}`;
+        });
+      return { cursors, small };
+    },
+    [root, TOUCH_MIN],
+  );
 
 const shorten = text =>
   String(text)
@@ -116,6 +169,8 @@ const renderPage = async ({ context, origin, axe, root, url }) => {
     escapes: [],
     cut: [],
     axe: [],
+    cursors: 0,
+    small: [],
   };
   try {
     await page.goto(`${origin}/${url}`, { timeout: 15_000 });
@@ -144,6 +199,7 @@ const renderPage = async ({ context, origin, axe, root, url }) => {
       for (const entry of await escapes(page, root, 50)) {
         (isCut(entry) ? result.cut : result.escapes).push(entry);
       }
+      Object.assign(result, await measureStage(page, root));
       await page.addScriptTag({ content: axe });
       const violations = await page.evaluate(async () => {
         // @ts-expect-error injected above
@@ -250,6 +306,9 @@ export const count = pages => {
       escapes: mine.reduce((n, page) => n + page.escapes.length, 0),
       cut: mine.reduce((n, page) => n + page.cut.length, 0),
       axe: mine.reduce((n, page) => n + page.axe.length, 0),
+      // Pages that show more than one cursor at once
+      cursors: mine.filter(page => (page.cursors ?? 0) > 1).length,
+      small: mine.reduce((n, page) => n + (page.small?.length ?? 0), 0),
     };
   };
   return { wide: sum('wide'), phone: sum('phone') };
@@ -267,19 +326,25 @@ export const subtract = (pages, template) => {
   return pages.map(page => {
     const before = base.get(`${page.id}@${page.viewport}`);
     if (!before?.rendered || !page.rendered) return page;
-    const off = list => {
+    const off = (list, key = faultKey) => {
       const budget = new Map();
       for (const entry of list)
-        budget.set(faultKey(entry), (budget.get(faultKey(entry)) ?? 0) + 1);
+        budget.set(key(entry), (budget.get(key(entry)) ?? 0) + 1);
       return entry => {
-        const left = budget.get(faultKey(entry)) ?? 0;
+        const left = budget.get(key(entry)) ?? 0;
         if (left === 0) return true;
-        budget.set(faultKey(entry), left - 1);
+        budget.set(key(entry), left - 1);
         return false;
       };
     };
     const keepEscape = off(before.escapes);
     const keepCut = off(before.cut);
+    // A target by name, whatever its size (a reflow by a pixel is not a new
+    // one), a second cursor only where the template had none
+    const keepSmall = off(before.small ?? [], smallKey);
+    const smallNow = (page.small ?? []).filter(keepSmall);
+    const cursorsNow =
+      (before.cursors ?? 0) > 1 ? Math.min(page.cursors ?? 0, 1) : page.cursors;
     const nodes = new Map(before.axe.map(v => [v.id, v.nodes]));
     const axe = page.axe
       .map(v => ({ ...v, nodes: v.nodes - (nodes.get(v.id) ?? 0) }))
@@ -291,6 +356,8 @@ export const subtract = (pages, template) => {
       escapes: escapesNow,
       cut: cutNow,
       axe,
+      small: smallNow,
+      cursors: cursorsNow,
       subtracted: {
         escapes: page.escapes.length - escapesNow.length,
         cut: page.cut.length - cutNow.length,
@@ -351,6 +418,8 @@ const failed = (urls, reason) =>
       escapes: [],
       cut: [],
       axe: [],
+      cursors: 0,
+      small: [],
       screenshot: `${id}@${viewport}.png`,
     })),
   );
