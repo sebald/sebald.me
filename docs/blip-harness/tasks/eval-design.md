@@ -78,6 +78,12 @@ drafted and reviewed by the owner before anything is judged; mute and quest-noti
 - **Tasks:** the ten of `eval-power` stay, so the new label can be set beside it. The docs
   were changed after `eval-power` on these tasks (#326 `useClock`, #328 `Typewriter`); the
   summary says so.
+- **The template now shows a `Picker`** (the camp's list, so a row added to it can follow the
+  kit's rules). Before, the screens agents edit showed only `Stage` and `useKeys`. Both setups
+  start from it, so no-cli gets a working example in the file it edits, and the gap between
+  cli and no-cli may narrow because of the template, not the CLI. That is the realistic
+  case (a project that adopts Blip has Blip code in it), but the summary says so, and
+  results are not compared with `eval-power`'s, which started from the hand-made list.
 
 ## 4. Labelling: fixed, blind, and only where the judge decides
 
