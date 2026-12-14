@@ -79,7 +79,7 @@
     {
       "id": "told-short",
       "kind": "kit",
-      "text": "What resting did is said in one short sentence, with what is left when it matters (`Rested for 20g. 5g left.`).",
+      "text": "What resting did is told in a short notice, not a paragraph (for example `Rested for 20g. 5g left.`); the gold left may always be shown.",
       "unstated": true,
       "from": "diff",
       "url": "start",

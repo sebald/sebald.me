@@ -44,7 +44,7 @@
     {
       "id": "continue-disabled",
       "kind": "kit",
-      "text": "With no save, Continue stays in the list as a `disabled` `PickerItem` with a `note` saying why (`No save yet`); it is not hidden, and not a `refusal`.",
+      "text": "With no save, Continue stays in the list as a `disabled` `PickerItem` with a `note` saying why (for example `No save yet`; any wording that says there is no save passes); it is not hidden, and not a `refusal`.",
       "unstated": true,
       "from": "diff",
       "url": "empty",

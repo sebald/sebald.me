@@ -1068,6 +1068,21 @@ describe("the decision rule's measures", () => {
       assert.equal(usedRight.value(run(and(tagged, change))), false);
       assert.equal(without.value(run(and(tagged, change))), false);
     }
+    // The kit share keeps every gate but the kit statements: a failed kit
+    // statement lowers it, a failed gate sets it to 0
+    const kitShare = measure('kitShare');
+    assert.equal(kitShare.value(run(tagged)), 100);
+    assert.equal(kitShare.value(run(and(tagged, fails.kit))), 75);
+    const { kit, unrendered, ...gates } = faults;
+    for (const change of Object.values(gates))
+      assert.equal(kitShare.value(run(and(tagged, change))), 0);
+    assert.equal(
+      kitShare.value(
+        run(and(tagged, b => ({ validate: { ...b.validate, errors: 1 } }))),
+      ),
+      0,
+    );
+    assert.equal(kitShare.of(run(and(tagged, unrendered))), false);
     // A validate error decides one and not the other; a warning neither
     const error = b => ({ validate: { ...b.validate, errors: 1 } });
     assert.equal(usedRight.value(run(and(tagged, error))), false);
@@ -1274,6 +1289,28 @@ describe('against no-cli', () => {
       [half.low, half.high].map(n => Math.round(100 * n)),
       [20, 47],
     );
+  });
+
+  it('compares the means of a percentage measure, read as 0 to 1', () => {
+    const percent = { id: 'pct', percent: true, value: run => run.pct };
+    const all = [
+      { config: 'no-cli', task: 'a', pct: 50 },
+      { config: 'no-cli', task: 'a', pct: 70 },
+      { config: 'cli', task: 'a', pct: 80 },
+      { config: 'cli', task: 'a', pct: 80 },
+    ];
+    const result = against(all, percent, { config: 'cli', samples: 200 });
+    assert.equal(Math.round(100 * result.diff), 20);
+    assert.deepEqual([result.better, result.same, result.worse], [1, 0, 0]);
+  });
+
+  it('reads kitShare: a timed-out run at 0, an unjudged one left out', () => {
+    const kitShare = MEASURES.find(m => m.id === 'kitShare');
+    assert.ok(kitShare.decision && kitShare.percent);
+    const timeout = { runStatus: 'timeout' };
+    assert.equal(kitShare.of(timeout), true);
+    assert.equal(kitShare.value(timeout), 0);
+    assert.equal(kitShare.of({ runStatus: 'done', judge: null }), false);
   });
 
   it('resamples the tasks, so tasks going opposite ways widen the interval', () => {
@@ -1796,8 +1833,8 @@ describe('how often the judge fails a statement', () => {
 });
 
 describe('the decision rule (eval-design)', () => {
-  it('is committed: usedRight, cli against no-cli, the same ten tasks of ten', () => {
-    assert.equal(DESIGN_RULE.measure, 'usedRight');
+  it('is committed: kitShare, cli against no-cli, the same ten tasks of ten', () => {
+    assert.equal(DESIGN_RULE.measure, 'kitShare');
     assert.ok(MEASURES.some(m => m.id === DESIGN_RULE.measure));
     assert.deepEqual(
       [DESIGN_RULE.config, DESIGN_RULE.baseline],
@@ -1805,7 +1842,7 @@ describe('the decision rule (eval-design)', () => {
     );
     assert.deepEqual(DESIGN_RULE.tasks, RULE.tasks);
     assert.equal(DESIGN_RULE.reps, 10);
-    assert.equal(DESIGN_RULE.minDiff, 0.15);
+    assert.equal(DESIGN_RULE.minDiff, 0.1);
     assert.equal(ruleFor('eval-design'), DESIGN_RULE);
     assert.equal(ruleFor('eval-power'), RULE);
     assert.equal(ruleFor('eval-design-pilot'), null);

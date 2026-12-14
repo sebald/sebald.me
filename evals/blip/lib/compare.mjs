@@ -1,5 +1,5 @@
-// A configuration against the baseline on one yes-or-no measure: the
-// difference of their shares, with an interval from a bootstrap that
+// A configuration against the baseline on one measure, a yes or no per run
+// or a percentage (`percent`): the difference of their shares or means, with an interval from a bootstrap that
 // resamples the tasks and then the runs within each, so a single task that
 // goes one way can't carry the result. Seeded: the same runs give the same
 // interval
@@ -14,15 +14,18 @@ const random = seed => () => {
 
 const pick = (rand, list) => list[Math.floor(rand() * list.length)];
 
-/** The share of yes over every cell together (no cell is empty) */
+/**
+ * The mean over every cell together (no cell is empty): the share of yes for
+ * a yes or no, each run counted 1 or 0
+ */
 const share = cells => {
-  let yes = 0;
+  let sum = 0;
   let of = 0;
   for (const cell of cells) {
-    yes += cell.filter(Boolean).length;
+    for (const value of cell) sum += value;
     of += cell.length;
   }
-  return yes / of;
+  return sum / of;
 };
 
 /** The configuration every other one is read against: the kit without its CLI */
@@ -35,7 +38,8 @@ export const BASELINE = 'no-cli';
 export const familyLevel = comparisons => 1 - 0.05 / Math.max(1, comparisons);
 
 /**
- * `runs` are complete runs; `measure` one of MEASURES with `share: true`.
+ * `runs` are complete runs; `measure` one of MEASURES with `share: true`, or
+ * with `percent: true` (a run's value 0 to 100, read as 0 to 1).
  * Only tasks both configurations have answers for count. Null when there is
  * no such task. `level` is the interval's coverage (0.975: two comparisons
  * against the baseline at 5% together)
@@ -53,7 +57,9 @@ export const against = (
           run.task === task &&
           (measure.of ? measure.of(run) : true),
       )
-      .map(run => Boolean(measure.value(run)));
+      .map(run =>
+        measure.percent ? measure.value(run) / 100 : measure.value(run) ? 1 : 0,
+      );
   const tasks = [...new Set(runs.map(run => run.task))]
     .sort()
     .map(task => ({
@@ -87,7 +93,10 @@ export const against = (
   const at = q =>
     diffs[Math.min(diffs.length - 1, Math.floor(q * diffs.length))];
 
-  const tally = sign => byTask.filter(t => Math.sign(t.diff) === sign).length;
+  // Rounded: means of percentages are floats, and the same values summed in
+  // another order can differ by 1e-16
+  const tally = sign =>
+    byTask.filter(t => Math.sign(Math.round(t.diff * 1e9)) === sign).length;
   return {
     measure: measure.id,
     config,

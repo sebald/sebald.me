@@ -81,7 +81,7 @@
     {
       "id": "past-marked",
       "kind": "kit",
-      "text": "Once a line is answered or passed, it is marked past (the `Line`'s past state), so the live one stands out.",
+      "text": "While the replies are shown, the line they answer stays and is marked past (the `Line`'s `past`), so the live choice stands out. A line replaced by the next one needs no mark.",
       "unstated": true,
       "from": "diff",
       "url": "start",

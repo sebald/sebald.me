@@ -1,7 +1,7 @@
 # Mute the music at camp
 
 Players want to turn the music off, and back on, from the camp, without
-going to the options. Change the camp screen (`src/screens/camp.tsx`); don't
+going to the options. Change the camp screen (`src/screens/camp.tsx`), and you may change `src/app.tsx` too; don't
 add a new one.
 
 - The M key turns the music off or on. On a phone, there's something to tap

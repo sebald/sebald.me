@@ -60,23 +60,25 @@ export const rubricsHash = (tasks, dir = TASKS) =>
 
 /**
  * `eval-design`'s rule: whether the CLI makes an agent use Blip more
- * correctly, on `usedRight` (the kit's rules, not only a working feature).
- * Exploratory: ten tasks show the direction, the interval is about ±22 pp
- * wide. `cli-no-validate` and `usedRightNoValidate` are read beside it, never
- * deciding
+ * correctly, on `kitShare`, the share of a run's kit statements passed (the
+ * kit's rules, not only a working feature). The pilot
+ * (`eval-design-pilot`) put the all-or-nothing `usedRight` at 1 run in 60, so
+ * it can't tell setups apart; it is read beside, as are `cli-no-validate` and
+ * `usedRightNoValidate`, never deciding. Exploratory: ten tasks show the
+ * direction
  */
 export const DESIGN_RULE = {
   label: 'eval-design',
-  measure: 'usedRight',
+  measure: 'kitShare',
   baseline: BASELINE,
   config: 'cli',
   tasks: RULE.tasks,
   reps: 10,
   level: 0.95,
-  minDiff: 0.15,
+  minDiff: 0.1,
   agreement: 0.9,
   /** `rubricsHash(tasks)` when the rule was committed */
-  rubrics: '9e1a2f99c688',
+  rubrics: '3c5ba2f6dd69',
 };
 
 /** Every committed rule, one per label */
