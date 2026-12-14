@@ -1,0 +1,105 @@
+---
+status: todo # todo | doing | done
+step: H # follow-up of eval-power and its three reviews (2026-12-14)
+depends: [eval-power]
+---
+
+# `eval-design`: the next round measures whether the kit is used correctly
+
+**Problem.** Three independent reviews of `eval-power` (scoring, rule coverage, labelling)
+found that the harness measures whether a feature works far more than whether Blip UI is used
+correctly, and that it never isolates what the CLI adds:
+
+- **The decision measure ignores the rules.** `rule.mjs` reads `doneRightAnyColour`: builds,
+  every statement passes, `usesKit`, no new screen. No `validate` finding counts, so none of
+  the 47 mechanical checks decides anything. `usesKit` only asks that a kit part is there and
+  no raw control is, not that the part is used right.
+- **Most rules are unchecked.** Of 312 rules in 52 `*.blip-rules.yaml`, about 15% have a
+  check, and those count only in `clean`. About 77% are checked nowhere, among them yellow
+  only for "look here", one cursor per screen, one primary `Button`, Escape as Back, the
+  reduced-motion fade, 44 px touch targets, contrast, a disabled control saying why, and the
+  hooks (`useKeys`, `useTimeReadout`, `useFeedback`).
+- **The statements are mostly about features.** Of 88 statements, about 23% depend on using
+  the kit right, 36% are visible results plain HTML could meet too, and 41% are game logic
+  only.
+- **The labelling checked only the judge on those statements.** 54 random spots bound how
+  often the judge passes wrongly. Three of the owner's fails were changed to pass after the
+  assistant explained the code, which breaks "labelled cold": cold, 50 of 54 agree (wrong
+  passes at most about 16%), not 53 of 54 (8.5%). The bound says nothing about the judge's
+  fails, about the contested statements, or about cli and no-cli apart.
+- **Result.** `eval-power` is "No win": +19 pp on `doneRightAnyColour` (interval −2 to
+  +43 pp), +14 pp on `clean`, +9 pp on `doneRight`. One model, ten tasks, five better, four
+  the same, one worse (`travel`, 40% against 70%).
+
+**Outcome.** The next label decides on design-system use, with feature statements only where
+the kit decides them, and its labelling is fixed in size and blind.
+
+## 1. The decision measure counts design-system use
+
+- A new measure, `usedRight`: builds, `usesKit`, no new screen, every **kit statement**
+  passes (part 2), and **no `validate` error**. Warnings are reported, not decisive.
+- `blip validate` gains the rules that can be checked from code:
+  - its own `keydown`/`addEventListener` for keys instead of `useKeys` (C-HOOKS-5), in the
+    style of `no-own-arrow-keys`
+  - two primary `Button`s on one screen (C-BUTTON-3)
+  - a raw time shown (seconds, an ISO string) instead of `useTimeReadout` (C-HOOKS-6)
+    These are CLI changes and help every game, not only the eval (changesets for Blip UI).
+- The rendered pass gains, and the measure counts: touch targets of at least 44 px on the
+  phone, one cursor per screen, and its existing escapes and cut text.
+- `rule.mjs` gets the new label, measure, tasks and threshold, committed before any run
+  (README, "decision rule"). `doneRightAnyColour` stays as a reading measure, so the new
+  label can be set beside `eval-power`.
+
+## 2. Rubrics: a statement stays only if correct kit use decides it
+
+Per task, three kinds:
+
+1. **Kit behaviour, kept:** what the kit gives when used right: a name a screen reader
+   announces, `aria-pressed`, the cursor and keys, skipping a line, reduced motion.
+2. **Design statements, new, judged from the diff:** the right part for the job; its own
+   look, not restyled; spacing and colour by role; no hand-made stand-in for a kit part. One
+   or two per task.
+3. **Game logic, dropped:** except one statement that the feature exists at all.
+
+Also `mute/tap-on-phone` asks for something that **looks like a button** to tap. Each task is
+drafted and reviewed by the owner before anything is judged; mute and quest-notice first.
+
+## 3. A fairer cli against no-cli
+
+- `blip validate` in the cli agent's CLAUDE.md stays: checking its work is part of what the
+  CLI is. The summary says so beside `clean`.
+- `no-cli`'s docs stop naming `blip` commands it doesn't have (README notes they "find
+  nothing").
+- **Tasks:** the docs were changed after `eval-power` on its own tasks (#326 `useClock`,
+  #328 `Typewriter`). Open decision: keep the ten (comparable with `eval-power`) or swap some
+  for new tasks written after the docs' last change.
+
+## 4. Labelling: fixed, blind, and only where the judge decides
+
+Labels are still needed for whatever the judge decides (kit and design statements); the
+mechanical checks need none, their tests cover them.
+
+- **Hand labels** stay the gate: one run per task, at least 90% agreement.
+- **Spots, fixed before the round:** 30 random passes, 15 per configuration, plus 10 of the
+  judge's fails. One batch, no open-ended rounds.
+- **Cold and frozen:** a label counts as given. The assistant explains nothing before it is
+  set. A disagreement is recorded beside it, settled by playing the run, and reported apart
+  ("adjudicated"); a statement that was read two ways gets a `note` or a sharper wording.
+- `compare` reports the bound per configuration and says the spots cluster by statement.
+
+## Order and cost
+
+1. This plan, reviewed (free)
+2. Rubrics drafted per task, reviewed (free)
+3. `validate` checks and rendered-pass checks, with tests (free; CI)
+4. `rule.mjs` for the new label, committed (free)
+5. The runs (paid: the same size as `eval-power`, 10 tasks × 10 × 2), then collect and judge
+   (paid), then hand labels and spots (free, the owner's time)
+
+Steps 2 to 4 go in as few PRs as possible (Vercel). Nothing paid starts without asking.
+
+## Open decisions
+
+- Keep `eval-power`'s ten tasks, or swap some for new ones?
+- Are `validate` **warnings** decisive, or only errors?
+- 30 + 10 spots, or another size?
