@@ -1,6 +1,11 @@
-// The decision rule of `eval-power`, committed before its label runs
-// (docs/blip-harness/tasks/eval-power.md). `summary.md` reads it for that
-// label only, so what decides can't be picked once the numbers are in.
+// The decision rules, each committed before its label runs: `eval-power`'s
+// (docs/blip-harness/tasks/eval-power.md) and `eval-design`'s
+// (docs/blip-harness/tasks/eval-design.md). `summary.md` reads a rule for its
+// own label only, so what decides can't be picked once the numbers are in.
+
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { isResult, MEASURES } from './aggregate.mjs';
 import { against, BASELINE } from './compare.mjs';
@@ -36,6 +41,49 @@ export const RULE = {
   /** The judge's agreement with the hand labels the rule needs (`labels.mjs compare`) */
   agreement: 0.9,
 };
+
+const TASKS = join(import.meta.dirname, '..', 'tasks');
+
+/**
+ * The rubrics a rule was committed with, as one hash: the tasks' `rubric.json`
+ * in the rule's order. A rubric changed after the rule is a different question
+ */
+export const rubricsHash = (tasks, dir = TASKS) =>
+  createHash('sha256')
+    .update(
+      tasks
+        .map(task => readFileSync(join(dir, task, 'rubric.json'), 'utf8'))
+        .join('\n'),
+    )
+    .digest('hex')
+    .slice(0, 12);
+
+/**
+ * `eval-design`'s rule: whether the CLI makes an agent use Blip more
+ * correctly, on `usedRight` (the kit's rules, not only a working feature).
+ * Exploratory: ten tasks show the direction, the interval is about ±22 pp
+ * wide. `cli-no-validate` and `usedRightNoValidate` are read beside it, never
+ * deciding
+ */
+export const DESIGN_RULE = {
+  label: 'eval-design',
+  measure: 'usedRight',
+  baseline: BASELINE,
+  config: 'cli',
+  tasks: RULE.tasks,
+  reps: 10,
+  level: 0.95,
+  minDiff: 0.15,
+  agreement: 0.9,
+  /** `rubricsHash(tasks)` when the rule was committed */
+  rubrics: '9e1a2f99c688',
+};
+
+/** Every committed rule, one per label */
+export const RULES = [RULE, DESIGN_RULE];
+
+/** The rule committed for a label, or null */
+export const ruleFor = label => RULES.find(r => r.label === label) ?? null;
 
 /**
  * Why the judge's agreement with the hand labels (`compareLabels`, null
@@ -83,6 +131,9 @@ export const verdict = (
       unread.push(...cell.filter(r => !measure.of(r)).map(r => r.id));
     }
   const why = [
+    rule.rubrics &&
+      rubricsHash(rule.tasks) !== rule.rubrics &&
+      'the rubrics changed since the rule was committed (`rubricsHash`)',
     missing.length && `runs missing: ${missing.join(', ')}`,
     unread.length && `not judged (judge again): ${unread.join(', ')}`,
     unchecked(agreement, rule),

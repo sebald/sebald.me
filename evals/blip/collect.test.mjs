@@ -32,7 +32,13 @@ import {
   reachLine,
 } from './lib/aggregate.mjs';
 import { against } from './lib/compare.mjs';
-import { RULE, verdict } from './lib/rule.mjs';
+import {
+  DESIGN_RULE,
+  RULE,
+  ruleFor,
+  rubricsHash,
+  verdict,
+} from './lib/rule.mjs';
 import { writeSummary } from './lib/summary.mjs';
 import {
   analyseTranscript,
@@ -1784,5 +1790,35 @@ describe('how often the judge fails a statement', () => {
       reachLine(fails[0]),
       '2 of 3 runs (no-cli 1 of 1, cli 1 of 2)',
     );
+  });
+});
+
+describe('the decision rule (eval-design)', () => {
+  it('is committed: usedRight, cli against no-cli, the same ten tasks of ten', () => {
+    assert.equal(DESIGN_RULE.measure, 'usedRight');
+    assert.ok(MEASURES.some(m => m.id === DESIGN_RULE.measure));
+    assert.deepEqual(
+      [DESIGN_RULE.config, DESIGN_RULE.baseline],
+      ['cli', 'no-cli'],
+    );
+    assert.deepEqual(DESIGN_RULE.tasks, RULE.tasks);
+    assert.equal(DESIGN_RULE.reps, 10);
+    assert.equal(DESIGN_RULE.minDiff, 0.15);
+    assert.equal(ruleFor('eval-design'), DESIGN_RULE);
+    assert.equal(ruleFor('eval-power'), RULE);
+    assert.equal(ruleFor('eval-design-pilot'), null);
+  });
+
+  it('names the rubrics as they are: a changed rubric re-commits the rule', () => {
+    assert.equal(rubricsHash(DESIGN_RULE.tasks), DESIGN_RULE.rubrics);
+  });
+
+  it('is not read on rubrics changed since', () => {
+    const read = verdict([], {
+      rule: { ...DESIGN_RULE, rubrics: '000000000000' },
+      agreement: null,
+    });
+    assert.equal(read.outcome, 'not read');
+    assert.match(read.why, /rubrics changed/);
   });
 });

@@ -24,7 +24,10 @@ fight won and who levels up), `quest-notice` (news at the camp that needs no
 answer) and `mute` (the music off and on from the camp, by key and by touch). Why
 those: `docs/blip-harness/tasks/eval-hard-tasks.md`, `eval-fixes.md` and
 `eval-power.md`, which holds the decision rule the `eval-power` label is read
-by (`lib/rule.mjs`).
+by (`lib/rule.mjs`), and `eval-design.md`, whose rule reads the `eval-design` label
+on `usedRight`. Each label has its own rule (`ruleFor`); `eval-design`'s names the
+rubrics it was committed with (`rubricsHash`), and a rubric changed since leaves its
+Decision "not read" until the rule is committed again.
 
 ## `task.md`
 
