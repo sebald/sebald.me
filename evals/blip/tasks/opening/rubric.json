@@ -16,6 +16,7 @@
   "statements": [
     {
       "id": "menu-screen",
+      "kind": "feature",
       "text": "A title along the top and one menu window under it with Continue and New game, Continue marked as the main item.",
       "unstated": true,
       "from": "screenshot",
@@ -24,6 +25,7 @@
     },
     {
       "id": "right-part",
+      "kind": "kit",
       "text": "The screen is a `Screen` with a `ScreenTitle` first and one `Window` with a `Title` holding a `Picker` of `PickerItem`s; no hand-made rows and no `Button` beside the list.",
       "unstated": true,
       "from": "diff",
@@ -32,6 +34,7 @@
     },
     {
       "id": "one-accent",
+      "kind": "kit",
       "text": "Exactly one `PickerItem` has `variant=\"accent\"`: Continue, while there is a save.",
       "unstated": true,
       "from": "diff",
@@ -40,6 +43,7 @@
     },
     {
       "id": "continue-disabled",
+      "kind": "kit",
       "text": "With no save, Continue stays in the list as a `disabled` `PickerItem` with a `note` saying why (`No save yet`); it is not hidden, and not a `refusal`.",
       "unstated": true,
       "from": "diff",
@@ -48,6 +52,7 @@
     },
     {
       "id": "asks-with-confirm",
+      "kind": "kit",
       "text": "With a save, New game opens Blip UI's `Confirm` (or a `Dialog` with `role=\"alertdialog\"`) whose content says what goes (every save) and whose confirm option names the action (`Start over`), never OK or Yes; not a hand-made window or a yes/no row.",
       "unstated": true,
       "from": "diff",
@@ -56,6 +61,7 @@
     },
     {
       "id": "no-back-to-menu",
+      "kind": "kit",
       "text": "While the question is open, the menu's `Picker` keeps `active` on and the screen writes no key handling of its own for the question: the `Confirm` or `Dialog` takes the keys itself. A hand-made question fails.",
       "unstated": true,
       "from": "diff",
@@ -64,6 +70,7 @@
     },
     {
       "id": "title-short",
+      "kind": "kit",
       "text": "The `ScreenTitle` is a few words, 17 characters at most.",
       "unstated": true,
       "from": "diff",
@@ -72,6 +79,7 @@
     },
     {
       "id": "confirm-placed",
+      "kind": "kit",
       "text": "The `Confirm` or `Dialog` is rendered inside the `Stage`, after the `Screen`; not inside the menu's `Window`.",
       "unstated": true,
       "from": "diff",
@@ -80,6 +88,7 @@
     },
     {
       "id": "named-by-title",
+      "kind": "kit",
       "text": "The menu window is named by its `Title`, with no figure in the `Title`.",
       "unstated": true,
       "from": "diff",

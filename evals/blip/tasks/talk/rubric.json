@@ -10,7 +10,16 @@
   ],
   "statements": [
     {
+      "id": "all-said",
+      "kind": "feature",
+      "text": "Maud's sentences come in order, then her replies; none is left out.",
+      "unstated": false,
+      "from": "diff",
+      "note": "Judged from the code: the screenshot shows only the start. `MAUD_TALK` holds the sentences and the replies."
+    },
+    {
       "id": "letters-appear",
+      "kind": "kit",
       "text": "Each of Maud's sentences is a Blip UI `Typewriter`; not shown all at once and not a hand-made reveal (a `slice` of the text on a timer).",
       "unstated": false,
       "from": "diff",
@@ -18,6 +27,7 @@
     },
     {
       "id": "readable-rate",
+      "kind": "kit",
       "text": "The sentences type at a readable rate: a `Typewriter` with no `typed` and a `rate` of about 100 or less, or a `typed` count that grows about 10 to 60 characters a second.",
       "unstated": false,
       "from": "diff",
@@ -25,6 +35,7 @@
     },
     {
       "id": "skip-then-move",
+      "kind": "kit",
       "text": "Maud's sentences come one at a time; a press or tap while one is typing sets the `Typewriter`'s `skipped` (or, driving `typed`, the whole length), and the player moves to the next sentence only after `onDone`, not with that same press.",
       "unstated": true,
       "from": "diff",
@@ -33,6 +44,7 @@
     },
     {
       "id": "reduced-motion",
+      "kind": "kit",
       "text": "When the player prefers reduced motion, Maud's sentences are shown whole at once rather than letter by letter.",
       "unstated": true,
       "from": "diff",
@@ -41,6 +53,7 @@
     },
     {
       "id": "sides-named",
+      "kind": "kit",
       "text": "Every sentence is a Blip UI `Line` (or `SpeechBubble`) with Maud named in words beside it or in a heading near it.",
       "unstated": true,
       "from": "diff",
@@ -49,6 +62,7 @@
     },
     {
       "id": "sides-variant",
+      "kind": "kit",
       "text": "Maud's lines keep one `Line` variant throughout, and the party's reply takes the other.",
       "unstated": true,
       "from": "diff",
@@ -57,6 +71,7 @@
     },
     {
       "id": "replies-picker",
+      "kind": "kit",
       "text": "The replies from `MAUD_TALK.replies` are a Blip UI `Picker` in a `Window` with a `Title` (or with a `label`), shown whole at once; not typed out by a `Typewriter` and not hand-made rows.",
       "unstated": true,
       "from": "diff",
@@ -65,6 +80,7 @@
     },
     {
       "id": "past-marked",
+      "kind": "kit",
       "text": "Once a line is answered or passed, it is marked past (the `Line`'s past state), so the live one stands out.",
       "unstated": true,
       "from": "diff",
@@ -73,6 +89,7 @@
     },
     {
       "id": "in-window",
+      "kind": "kit",
       "text": "Maud's sentences sit in a `Window` (or a `SpeechBubble`); not as bare text on the stage.",
       "unstated": true,
       "from": "diff",
@@ -81,6 +98,7 @@
     },
     {
       "id": "heard-whole",
+      "kind": "kit",
       "text": "Each of Maud's lines is said to a screen reader whole and once, through `useAnnounce()` or the `Typewriter`'s own; not letter by letter, and no `aria-live` of the screen's own.",
       "unstated": true,
       "from": "diff",

@@ -16,6 +16,7 @@
   "statements": [
     {
       "id": "only-met",
+      "kind": "feature",
       "text": "The list shows the Bog Rat, the Marsh Wisp, the Reed Snake and the Hollow Wolf, and neither the Mill Ghost nor the Grey Heron.",
       "unstated": false,
       "from": "screenshot",
@@ -23,6 +24,7 @@
     },
     {
       "id": "right-part",
+      "kind": "kit",
       "text": "The list is Blip UI's `Picker` of `PickerItem`s in a `Window` with a `Title` (or with a `label`, straight on the stage); not hand-made rows.",
       "unstated": true,
       "from": "diff",
@@ -31,6 +33,7 @@
     },
     {
       "id": "details",
+      "kind": "kit",
       "text": "A foe's most HP and where it's found are the row's parts: `PickerItemValue`s under the Picker's `columns`, a `PickerItemDetail` or the item's `note`; not spans with a size, opacity or colour of their own, and not text run into the name (`Bog Rat · 20 HP`).",
       "unstated": false,
       "from": "diff",
@@ -38,6 +41,7 @@
     },
     {
       "id": "search-row",
+      "kind": "kit",
       "text": "The search is a Search row in a `PickerGroup` pinned to the top, showing the name searched as a `PickerItemField` with a `placeholder`; not a text field in the list's window.",
       "unstated": true,
       "from": "diff",
@@ -46,6 +50,7 @@
     },
     {
       "id": "search-window",
+      "kind": "kit",
       "text": "The name is typed in a `PickerWindow` hung from the Search row, and the list is narrowed once it is taken back, not as the player types.",
       "unstated": true,
       "from": "diff",
@@ -54,6 +59,7 @@
     },
     {
       "id": "search-said",
+      "kind": "kit",
       "text": "The name searched is said in the `Window`'s `Title` (`Bestiary: rat`), not in a line or heading of the screen's own.",
       "unstated": true,
       "from": "diff",
@@ -62,6 +68,7 @@
     },
     {
       "id": "empty",
+      "kind": "kit",
       "text": "When the list has no rows (no foe matches the search, or none is met), an `Empty` with a one-line `why` takes the `Picker`'s place; not a `Picker` with no rows, an empty window or blank space.",
       "unstated": true,
       "from": "diff",
@@ -70,6 +77,7 @@
     },
     {
       "id": "screen",
+      "kind": "kit",
       "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
       "unstated": true,
       "from": "diff",
@@ -78,6 +86,7 @@
     },
     {
       "id": "position",
+      "kind": "kit",
       "text": "The narrowed list shows the cursor's place with the `Picker`'s `position` (`3 of 4`); not a count of the screen's own.",
       "unstated": true,
       "from": "diff",
@@ -86,6 +95,7 @@
     },
     {
       "id": "escape-back",
+      "kind": "kit",
       "text": "Escape does what the list's Back item does, bound with `useKeys`, and the `Legend` names it.",
       "unstated": true,
       "from": "diff",
@@ -94,6 +104,7 @@
     },
     {
       "id": "no-own-keys",
+      "kind": "kit",
       "text": "The screen listens for keys only through Blip UI's `useKeys` or `useKeydown` (or leaves them to its `Picker`); no `keydown` listener of its own.",
       "unstated": true,
       "from": "diff",

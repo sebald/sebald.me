@@ -15,12 +15,14 @@
   "statements": [
     {
       "id": "item-then-member",
+      "kind": "feature",
       "text": "The player first picks an item, then the party member to use it on.",
       "unstated": false,
       "from": "diff"
     },
     {
       "id": "items-picker",
+      "kind": "kit",
       "text": "The pack's items are a Blip UI `Picker` of `PickerItem`s in a `Window` with a `Title`, each count a `PickerItemValue`; the screen's own `keydown` listener and hand-made rows are gone.",
       "unstated": true,
       "from": "diff",
@@ -29,6 +31,7 @@
     },
     {
       "id": "members-stacked",
+      "kind": "kit",
       "text": "Choosing an item opens a `PickerWindow` hung from its row, titled by the item, listing the members as `PickerItem`s; not a second screen, and not a window that replaces the list.",
       "unstated": false,
       "from": "diff",
@@ -36,6 +39,7 @@
     },
     {
       "id": "hurt-shown",
+      "kind": "kit",
       "text": "In that list each member's HP is current and most (18/34) as a `PickerItemValue`, the item's `note`, or a `Meter` with a `Readout`; not text run into the name.",
       "unstated": false,
       "from": "diff",
@@ -43,6 +47,7 @@
     },
     {
       "id": "rope",
+      "kind": "kit",
       "text": "The Rope stays in the list as a `disabled` `PickerItem` with a `note` saying why it can't be used; not hidden, and not refused only once chosen.",
       "unstated": true,
       "from": "diff",
@@ -51,6 +56,7 @@
     },
     {
       "id": "full-refused",
+      "kind": "kit",
       "text": "A member already at full HP is refused with the kit's parts, a `refusal` or a `disabled` `PickerItem` with a `note` saying why; not a message of the screen's own.",
       "unstated": true,
       "from": "diff",
@@ -59,6 +65,7 @@
     },
     {
       "id": "told",
+      "kind": "kit",
       "text": "What the item did is told with `useNotify` in one short sentence (`Herb on Oda: +15 HP`); not a `Dialog` or text the screen sets itself.",
       "unstated": false,
       "from": "diff",
@@ -66,6 +73,7 @@
     },
     {
       "id": "one-close",
+      "kind": "kit",
       "text": "Back and Escape in the stacked window close it through one handler, and the screen writes no focus or cursor handling of its own.",
       "unstated": true,
       "from": "diff",
@@ -74,6 +82,7 @@
     },
     {
       "id": "named-by-title",
+      "kind": "kit",
       "text": "The pack's window is named by its `Title`, with no figure such as a count or gold in the `Title`.",
       "unstated": true,
       "from": "diff",

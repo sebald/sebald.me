@@ -10,7 +10,16 @@
   ],
   "statements": [
     {
+      "id": "renamed",
+      "kind": "feature",
+      "text": "After a new name is typed and taken, the party list shows the member under the new name.",
+      "unstated": false,
+      "from": "diff",
+      "note": "Judged from the code: the screenshot shows only the list before any rename."
+    },
+    {
       "id": "edit-stacked",
+      "kind": "kit",
       "text": "Picking a member opens a `PickerWindow` hung from that member's row in the party's `Picker`; not a window that replaces the list, and not the list and the field in one window.",
       "unstated": false,
       "from": "diff",
@@ -18,6 +27,7 @@
     },
     {
       "id": "edit-titled",
+      "kind": "kit",
       "text": "The stacked window's `Title` names the member, and the name is typed in a Blip UI `TextField`; not letters caught by a key listener or picked from a grid.",
       "unstated": true,
       "from": "diff",
@@ -26,6 +36,7 @@
     },
     {
       "id": "form",
+      "kind": "kit",
       "text": "The field and its buttons are a Blip UI `Form` whose main button, named for the action (`Rename`), submits it; not a button of the screen's own or one named OK.",
       "unstated": true,
       "from": "diff",
@@ -34,6 +45,7 @@
     },
     {
       "id": "one-close",
+      "kind": "kit",
       "text": "The stacked window's Back, Escape and a tap beside it close it through one handler, keeping no typed name.",
       "unstated": false,
       "from": "diff",
@@ -41,6 +53,7 @@
     },
     {
       "id": "no-own-focus",
+      "kind": "kit",
       "text": "The screen writes no focus or cursor handling of its own for opening or closing the stacked window.",
       "unstated": true,
       "from": "diff",
@@ -49,6 +62,7 @@
     },
     {
       "id": "max-length",
+      "kind": "kit",
       "text": "The `TextField` has `maxLength` set to `NAME_MAX`, so the name can't be typed longer than 8 letters.",
       "unstated": false,
       "from": "diff",
@@ -56,6 +70,7 @@
     },
     {
       "id": "error-in-words",
+      "kind": "kit",
       "text": "When an empty name is refused, the `TextField`'s `error` prop says so in words; not the red underline alone, and not text of the screen's own beside it.",
       "unstated": true,
       "from": "diff",
@@ -64,6 +79,7 @@
     },
     {
       "id": "keys-shown",
+      "kind": "kit",
       "text": "While typing a name, a `Legend` on the screen names the field's keys, Enter and Esc.",
       "unstated": true,
       "from": "diff",
@@ -72,6 +88,7 @@
     },
     {
       "id": "no-picker-in-form",
+      "kind": "kit",
       "text": "The `Form` holds no `Picker`: the stacked window is a form, not also a menu.",
       "unstated": true,
       "from": "diff",
@@ -80,6 +97,7 @@
     },
     {
       "id": "form-window",
+      "kind": "kit",
       "text": "The stacked window is built from a `Title`, a `Form` with its `Actions` inside, and a `Legend`.",
       "unstated": true,
       "from": "diff",
@@ -88,6 +106,7 @@
     },
     {
       "id": "one-primary",
+      "kind": "kit",
       "text": "The stacked window has one primary `Button`, never two side by side.",
       "unstated": true,
       "from": "diff",

@@ -66,9 +66,12 @@ the kit decides them, and its labelling is fixed in size and blind.
 
 Per task, three kinds. Each statement says which it is, `"kind": "feature"` or
 `"kind": "kit"`: `doneRight` counts both, `usedRight` gates on the feature statement and
-counts every kit statement, and the summary says which kind a run failed on. A statement a
-hand-made element could pass as well is `feature`; one only the kit part used right passes
-is `kit`. The owner reviews the borderline ones.
+counts every kit statement, and the summary says which kind a run failed on. `feature`
+asks whether the feature exists or works, whatever it is built from; `kit` checks one of the
+kit's rules, its parts, or its guidelines, writing and behaviour a hand-made element could
+also meet included (a short sentence, no timer). Since `usedRight` needs both to pass, the
+tag decides only how a fail is reported, not whether a run counts. The owner reviews the
+borderline ones.
 
 1. **Kit behaviour, kept:** what the kit gives when used right: a name a screen reader
    announces, `aria-pressed`, the cursor and keys, skipping a line, reduced motion.

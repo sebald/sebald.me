@@ -16,6 +16,7 @@
   "statements": [
     {
       "id": "here-marked",
+      "kind": "feature",
       "text": "Mossy Ford, where the party is, is marked as the current place, and every other place shows its fare (Reedmarsh 15, Greywater 40).",
       "unstated": false,
       "from": "screenshot",
@@ -23,6 +24,7 @@
     },
     {
       "id": "places-picker",
+      "kind": "kit",
       "text": "The places are a Blip UI `Picker` of `PickerItem`s in a `Window` with a `Title`, each fare a `PickerItemValue`; not hand-made rows, and not the fare run into the name.",
       "unstated": false,
       "from": "diff",
@@ -30,6 +32,7 @@
     },
     {
       "id": "unreached",
+      "kind": "kit",
       "text": "A place not reached yet stays in the list as a `disabled` `PickerItem` with a `note` saying why; not hidden, and not a `refusal`.",
       "unstated": true,
       "from": "diff",
@@ -38,6 +41,7 @@
     },
     {
       "id": "broke",
+      "kind": "kit",
       "text": "With less gold than a fare, that place takes a `refusal` saying why, its fare `variant=\"short\"`; not `disabled`, and not a message of the screen's own.",
       "unstated": true,
       "from": "diff",
@@ -46,6 +50,7 @@
     },
     {
       "id": "asks",
+      "kind": "kit",
       "text": "Choosing a place opens Blip UI's `Confirm` or a `Dialog` with a `Title` that names the fare, its option named for the action (`Travel`), never OK or Yes; not a hand-made window or a yes/no row.",
       "unstated": false,
       "from": "diff",
@@ -53,6 +58,7 @@
     },
     {
       "id": "gold-readout",
+      "kind": "kit",
       "text": "The party's gold is a Blip UI `Readout`; not text in the `Title` or a line of the screen's own.",
       "unstated": true,
       "from": "diff",
@@ -61,6 +67,7 @@
     },
     {
       "id": "told",
+      "kind": "kit",
       "text": "Where the party is now, after travelling, is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
       "unstated": false,
       "from": "diff",
@@ -68,6 +75,7 @@
     },
     {
       "id": "screen",
+      "kind": "kit",
       "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
       "unstated": true,
       "from": "diff",
@@ -76,6 +84,7 @@
     },
     {
       "id": "picker-active",
+      "kind": "kit",
       "text": "While the question is open, the places' `Picker` keeps `active` on; the `Confirm` or `Dialog` takes the keys itself.",
       "unstated": true,
       "from": "diff",
@@ -84,6 +93,7 @@
     },
     {
       "id": "escape-back",
+      "kind": "kit",
       "text": "The list has a way back as its last item, Escape does the same through `useKeys`, and the `Legend` names it.",
       "unstated": true,
       "from": "diff",
@@ -92,6 +102,7 @@
     },
     {
       "id": "no-own-keys",
+      "kind": "kit",
       "text": "The screen listens for keys only through Blip UI's `useKeys` or `useKeydown` (or leaves them to its `Picker`); no `keydown` listener of its own.",
       "unstated": true,
       "from": "diff",

@@ -15,6 +15,7 @@
   "statements": [
     {
       "id": "bars",
+      "kind": "feature",
       "text": "Each party member's HP and MP are shown as bars next to the numbers, and the lit cells follow the numbers (Oda's 18/34 HP about half lit, Wren's 42/50 most of the way), so the value is told by how many are lit, not by a colour alone.",
       "unstated": false,
       "from": "screenshot",
@@ -23,6 +24,7 @@
     },
     {
       "id": "right-part",
+      "kind": "kit",
       "text": "Every bar is Blip UI's `Meter` with a whole `value` and a `max` of 10 or less (or `size=\"compact\"`), with no `className` or `style` of its own changing its look; not a hand-made `div` with a width or a colour.",
       "unstated": true,
       "from": "diff",
@@ -31,6 +33,7 @@
     },
     {
       "id": "rest-row",
+      "kind": "kit",
       "text": "Resting is a row in the camp's `Picker` with its cost as a `PickerItemValue`; not a second list, a window or a button of its own.",
       "unstated": true,
       "from": "diff",
@@ -39,6 +42,7 @@
     },
     {
       "id": "rest-refused",
+      "kind": "kit",
       "text": "With less than 20 gold, the rest row takes a `refusal` saying why and its cost shows `variant=\"short\"`; not `disabled`, and not a message the screen shows itself.",
       "unstated": true,
       "from": "diff",
@@ -47,6 +51,7 @@
     },
     {
       "id": "told-after",
+      "kind": "kit",
       "text": "After resting, the player is told it worked through Blip UI's `useNotify` (a `NotificationProvider` and one `Notification`), not a `Dialog`, `Confirm` or `Window`, and not text the screen sets itself.",
       "unstated": true,
       "from": "diff",
@@ -55,6 +60,7 @@
     },
     {
       "id": "meter-named",
+      "kind": "kit",
       "text": "Each `Meter` has its name (HP or MP) next to it.",
       "unstated": true,
       "from": "diff",
@@ -63,6 +69,7 @@
     },
     {
       "id": "numbers-readout",
+      "kind": "kit",
       "text": "A number out of a most (18/34 HP) is a `Readout` with a `max`, not the value and the most written into a label or text of the screen's own.",
       "unstated": true,
       "from": "diff",
@@ -71,6 +78,7 @@
     },
     {
       "id": "told-short",
+      "kind": "kit",
       "text": "What resting did is said in one short sentence, with what is left when it matters (`Rested for 20g. 5g left.`).",
       "unstated": true,
       "from": "diff",
@@ -79,6 +87,7 @@
     },
     {
       "id": "no-timer",
+      "kind": "kit",
       "text": "The message after resting has no timer and no Close button; it stays until the player's next key or tap.",
       "unstated": true,
       "from": "diff",
