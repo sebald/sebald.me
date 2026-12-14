@@ -382,7 +382,7 @@
           t => t.task !== current.task && t.done < t.total,
         );
         $('statements').innerHTML = `
-          <header><h2>${esc(current.task)}</h2><p>${s.length - left} of ${s.length} answered</p></header>
+          <header><h2>${esc(current.task)}</h2><p>${s.length - left} of ${s.length} answered${current.play ? ` · <a href="${esc(current.play)}" target="_blank" rel="noopener">Play this run ↗</a>` : ''}</p></header>
           <p class="hint">Read each claim literally. Does it hold for this run? Answer only from the screenshot or the diff it names. Click an answer again to clear it.</p>
           ${s
             .map(

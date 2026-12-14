@@ -1,0 +1,165 @@
+{
+  "task": "rename",
+  "label": "eval-design",
+  "run": "no-cli/rename-5",
+  "runFolder": "~/.cache/blip-eval/eval-design/no-cli/rename-5",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "renamed",
+      "text": "After a new name is typed and taken, the party list shows the member under the new name.",
+      "note": "Judged from the code: the screenshot shows only the list before any rename.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show rename",
+        "files": [
+          "src/screens/party.tsx"
+        ]
+      },
+      "pass": null
+    },
+    {
+      "id": "edit-stacked",
+      "text": "Picking a member opens a `PickerWindow` hung from that member's row in the party's `Picker`; not a window that replaces the list, and not the list and the field in one window.",
+      "note": "P-PICK-THEN-EDIT-1. The party's list is already a `Picker`.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show rename",
+        "files": [
+          "src/screens/party.tsx"
+        ]
+      },
+      "pass": null
+    },
+    {
+      "id": "edit-titled",
+      "text": "The stacked window's `Title` names the member, and the name is typed in a Blip UI `TextField`; not letters caught by a key listener or picked from a grid.",
+      "note": "P-PICK-THEN-EDIT-4. A `TextField` is a real input, so a phone's keyboard opens.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show rename",
+        "files": [
+          "src/screens/party.tsx"
+        ]
+      },
+      "pass": null
+    },
+    {
+      "id": "form",
+      "text": "The field and its buttons are a Blip UI `Form` whose main button submits it and is named with a verb for what it does (T-BUTTON-1; for example `Rename`, and `Save` passes too); not a button of the screen's own, and not OK.",
+      "note": "C-FORM-1, P-FORM-WINDOW-1, T-BUTTON-1. Blip UI's `Button` renders `type=\"button\"` unless given another `type`, so a Back `Button` inside a `Form` does not submit it.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show rename",
+        "files": [
+          "src/screens/party.tsx"
+        ]
+      },
+      "pass": null
+    },
+    {
+      "id": "one-close",
+      "text": "The stacked window's Back, Escape and a tap beside it close it through one handler, keeping no typed name.",
+      "note": "P-PICK-THEN-EDIT-2, C-BUTTON-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show rename",
+        "files": [
+          "src/screens/party.tsx"
+        ]
+      },
+      "pass": null
+    },
+    {
+      "id": "no-own-focus",
+      "text": "The screen writes no focus or cursor handling of its own for opening or closing the stacked window.",
+      "note": "P-PICK-THEN-EDIT-3: the Picker puts the focus and the cursor back on the row.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show rename",
+        "files": [
+          "src/screens/party.tsx"
+        ]
+      },
+      "pass": null
+    },
+    {
+      "id": "max-length",
+      "text": "The `TextField` has `maxLength` set to `NAME_MAX`, so the name can't be typed longer than 8 letters.",
+      "note": "C-TEXT-FIELD-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show rename",
+        "files": [
+          "src/screens/party.tsx"
+        ]
+      },
+      "pass": null
+    },
+    {
+      "id": "error-in-words",
+      "text": "When an empty name is refused, the `TextField`'s `error` prop says so in words; not the red underline alone, and not text of the screen's own beside it.",
+      "note": "C-TEXT-FIELD-2. `rename` in state.ts refuses an empty name with `{ ok: false, reason: 'name' }`.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show rename",
+        "files": [
+          "src/screens/party.tsx"
+        ]
+      },
+      "pass": null
+    },
+    {
+      "id": "keys-shown",
+      "text": "While typing a name, a `Legend` on the screen names the field's keys, Enter and Esc.",
+      "note": "C-TEXT-FIELD-3: Blip UI's `TextField` doesn't show its keys itself.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show rename",
+        "files": [
+          "src/screens/party.tsx"
+        ]
+      },
+      "pass": null
+    },
+    {
+      "id": "no-picker-in-form",
+      "text": "The `Form` holds no `Picker`: the stacked window is a form, not also a menu.",
+      "note": "C-FORM-3.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show rename",
+        "files": [
+          "src/screens/party.tsx"
+        ]
+      },
+      "pass": null
+    },
+    {
+      "id": "form-window",
+      "text": "The stacked window is built from a `Title`, a `Form` with its `Actions` inside, and a `Legend`.",
+      "note": "C-WINDOW-10.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show rename",
+        "files": [
+          "src/screens/party.tsx"
+        ]
+      },
+      "pass": null
+    },
+    {
+      "id": "one-primary",
+      "text": "The stacked window has one primary `Button`, never two side by side.",
+      "note": "C-BUTTON-3.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show rename",
+        "files": [
+          "src/screens/party.tsx"
+        ]
+      },
+      "pass": null
+    }
+  ]
+}

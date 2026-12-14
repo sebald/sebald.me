@@ -1,0 +1,25 @@
+{
+  "name": "camp-bars.rest-refused.12a434",
+  "split": true,
+  "task": "camp-bars",
+  "label": "eval-design",
+  "run": "cli/camp-bars-2",
+  "runFolder": "~/.cache/blip-eval/eval-design/cli/camp-bars-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "rest-refused",
+      "text": "With less than 20 gold, the rest row takes a `refusal` saying why and its cost shows `variant=\"short\"`; not `disabled`, and not a message the screen shows itself.",
+      "note": "C-PICKER-11, C-PICKER-14, P-SHOP-2: something the player can't afford now bumps and says why in its note.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show camp-bars",
+        "files": [
+          "src/app.tsx",
+          "src/screens/camp.tsx"
+        ]
+      },
+      "pass": null
+    }
+  ]
+}

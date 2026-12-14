@@ -1,0 +1,24 @@
+{
+  "name": "mute.one-action.32766d",
+  "split": true,
+  "task": "mute",
+  "label": "eval-design",
+  "run": "no-cli/mute-3",
+  "runFolder": "~/.cache/blip-eval/eval-design/no-cli/mute-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "one-action",
+      "text": "M is bound with Blip UI's `useKeys` and calls the same function as the tap; no `keydown` listener of the screen's own.",
+      "note": "C-HOOKS-5, C-CONTROLS-3, C-CONTROLS-6. camp.tsx's list is a Blip `Picker`, which takes the arrows and Enter itself; a `useKeys({ m: … })` in camp.tsx passes.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show mute",
+        "files": [
+          "src/screens/camp.tsx"
+        ]
+      },
+      "pass": null
+    }
+  ]
+}

@@ -42,6 +42,7 @@ import {
   compareSpots,
   pickDoubts,
   pickRandomSpots,
+  pickSplitSpots,
   pickRun,
   spotName,
   spotTemplate,
@@ -1228,6 +1229,60 @@ describe('the skeptic and spot labels', () => {
       }),
       first,
       "the skeptic's spot of a pass leaves it in the sample",
+    );
+  });
+
+  it('split spots: passes and fails of statements where the runs split, never the labelled run, nor one already written', () => {
+    // a: all pass (not split); b: 2 of 4 pass (split); c: all fail (not split)
+    const verdicts = [
+      ['cli/t-1', 'pass'],
+      ['cli/t-2', 'fail'],
+      ['no-cli/t-1', 'pass'],
+      ['no-cli/t-2', 'fail'],
+    ];
+    const four = verdicts.map(([id, b]) =>
+      runOf(id, { a: 'pass', b, c: 'fail', d: 'pass' }),
+    );
+    const fails = failsByStatement(four);
+    const labelled = { t: 'cli/t-1' };
+    const every = pickSplitSpots(four, fails, { labelled, count: 20 });
+    assert.deepEqual(
+      every.map(p => [p.id, p.run]).sort(),
+      [
+        ['b', 'cli/t-2'],
+        ['b', 'no-cli/t-1'],
+        ['b', 'no-cli/t-2'],
+      ],
+      'only the split statement, its passes and fails, not the labelled run',
+    );
+    const first = pickSplitSpots(four, fails, { labelled, count: 1 });
+    const next = pickSplitSpots(four, fails, {
+      labelled,
+      spots: first.map(p => ({
+        task: 't',
+        run: p.run,
+        split: true,
+        statements: [{ id: p.id }],
+      })),
+      count: 20,
+    });
+    assert.equal(next.length, 2);
+    assert.ok(!next.some(p => p.run === first[0].run));
+    const spot = spotTemplate({
+      name: 'n',
+      statementId: 'b',
+      split: true,
+      rubric: { task: 't', statements: [{ id: 'b', text: 'B' }] },
+      label: 'l',
+      run: 'cli/t-2',
+      runDir: '~/x',
+      files: [],
+    });
+    assert.equal(spot.split, true);
+    assert.equal(spot.random, undefined);
+    assert.notEqual(
+      spotName('t/b', 'cli/t-2', { split: true }),
+      spotName('t/b', 'cli/t-2', { random: true }),
     );
   });
 

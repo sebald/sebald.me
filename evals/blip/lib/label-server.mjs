@@ -7,7 +7,7 @@
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { join } from 'node:path';
+import { extname, join, normalize } from 'node:path';
 
 import { readJsonFiles } from './labels.mjs';
 
@@ -32,6 +32,39 @@ const send = (res, status, body, type = 'application/json') => {
 };
 
 const MAX_BODY = 4096;
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.json': 'application/json',
+  '.woff2': 'font/woff2',
+  '.mp3': 'audio/mpeg',
+  '.ogg': 'audio/ogg',
+  '.wav': 'audio/wav',
+};
+
+/**
+ * Serve a run's built game (`dist/`, the build `collect` renders) on its own
+ * port, so the labeller can play it: its assets are on absolute paths, so it
+ * can't live under a path of this server. Unknown paths get `index.html`
+ */
+const servePlay = (dist, port) =>
+  createServer((req, res) => {
+    const path = normalize(
+      join(dist, decodeURIComponent(new URL(req.url, 'http://x').pathname)),
+    );
+    const file =
+      path.startsWith(dist) && existsSync(path) && extname(path)
+        ? path
+        : join(dist, 'index.html');
+    res.writeHead(200, {
+      'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
+    });
+    res.end(readFileSync(file));
+  }).listen(port, '127.0.0.1');
 
 const readBody = req =>
   new Promise((done, fail) => {
@@ -63,6 +96,19 @@ export const serveLabels = ({
   const fileOf = task => join(dir, `${task}.json`);
   const readTask = task => JSON.parse(readFileSync(fileOf(task), 'utf8'));
   const diffs = new Map();
+  // A run's game, started the first time its label is opened, on the ports
+  // after this one; it stops with this server
+  const plays = new Map();
+  const playOf = run => {
+    if (!plays.has(run)) {
+      const dist = join(runDirOf(run), 'dist');
+      if (!existsSync(join(dist, 'index.html'))) return null;
+      const playPort = port + 1 + plays.size;
+      servePlay(dist, playPort);
+      plays.set(run, `http://127.0.0.1:${playPort}/`);
+    }
+    return plays.get(run);
+  };
 
   const server = createServer(async (req, res) => {
     try {
@@ -131,6 +177,7 @@ export const serveLabels = ({
           statements: file.statements,
           ticket: existsSync(ticket) ? readFileSync(ticket, 'utf8') : '',
           diff: diffs.get(file.run),
+          play: playOf(file.run),
         });
       }
 

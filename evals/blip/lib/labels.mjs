@@ -172,6 +172,41 @@ const highPasses = (runs, fails, { labelled = {}, minPass = 0.9 }) =>
     })
     .sort((a, b) => (a.order < b.order ? -1 : 1));
 
+/**
+ * The judge's verdicts, pass and fail alike, on statements where its runs
+ * split: passed in more than `low` and fewer than `high` of the runs it
+ * answered. These are the statements that can tell one configuration from
+ * another, and where a wrong fail counts as much as a wrong pass. Never the
+ * hand-labelled run of its task. Ordered by `order` like `highPasses`
+ */
+const splitVerdicts = (runs, fails, { labelled = {}, low = 0.1, high = 0.9 }) =>
+  fails
+    .filter(({ judged, failed }) => {
+      if (judged === 0) return false;
+      const rate = (judged - failed) / judged;
+      return rate > low && rate < high;
+    })
+    .flatMap(({ key }) => {
+      const [task, id] = key.split('/');
+      return runs
+        .filter(
+          run =>
+            run.task === task &&
+            run.id !== labelled[task] &&
+            run.judge?.statements?.some(
+              s =>
+                s.key === key && (s.verdict === 'pass' || s.verdict === 'fail'),
+            ),
+        )
+        .map(run => ({
+          key,
+          id,
+          run: run.id,
+          order: hash(`split|${key}|${run.id}`),
+        }));
+    })
+    .sort((a, b) => (a.order < b.order ? -1 : 1));
+
 const byKeyAndRun = (a, b) =>
   `${a.key}|${a.run}`.localeCompare(`${b.key}|${b.run}`);
 
@@ -213,22 +248,51 @@ export const pickRandomSpots = (
 };
 
 /**
+ * Split spots: the first `count` verdicts of `splitVerdicts` by their hash
+ * that no split spot in `spots` has. Passes and fails alike, so it finds
+ * wrong fails too, which the random spots, all passes, can't
+ */
+export const pickSplitSpots = (
+  runs,
+  fails,
+  { count = 6, spots = [], ...options } = {},
+) => {
+  const taken = new Set(
+    spots
+      .filter(f => f.split)
+      .map(f => `${f.task}/${f.statements[0].id}|${f.run}`),
+  );
+  return splitVerdicts(runs, fails, options)
+    .filter(p => !taken.has(`${p.key}|${p.run}`))
+    .slice(0, count)
+    .map(({ key, id, run }) => ({ key, id, run }))
+    .sort(byKeyAndRun);
+};
+
+/**
  * A spot label's name, `<task>.<statement>.<hash>`: a hash of the run, and
  * of the kind for a random spot, so a random spot of a pass the skeptic
  * doubted is a file of its own, labelled cold. Neither the run's id nor a
  * count, whose order would follow the configurations
  */
-export const spotName = (key, runId, { random = false } = {}) =>
-  `${key.replace('/', '.')}.${hash(random ? `random|${runId}` : runId).slice(0, 6)}`;
+export const spotName = (key, runId, { random = false, split = false } = {}) =>
+  `${key.replace('/', '.')}.${hash(split ? `split|${runId}` : random ? `random|${runId}` : runId).slice(0, 6)}`;
 
 /**
  * A spot label: one statement on one run that the judge passed, for a
  * person to answer like a hand label. With `doubt`, the skeptic's; without
  * one, a random spot (`random: true`). `name` is its file's (`spotName`)
  */
-export const spotTemplate = ({ name, statementId, doubt, ...rest }) => {
+export const spotTemplate = ({
+  name,
+  statementId,
+  doubt,
+  split = false,
+  ...rest
+}) => {
   const template = labelTemplate(rest);
   const statement = template.statements.find(s => s.id === statementId);
+  if (split) return { name, split: true, ...template, statements: [statement] };
   if (!doubt)
     return { name, random: true, ...template, statements: [statement] };
   return {
@@ -251,6 +315,7 @@ export const compareSpots = (spotFiles, runs) => {
   const out = {
     doubted: tally(),
     random: tally(),
+    split: tally(),
     unlabelled: [],
     unjudged: [],
   };
@@ -269,7 +334,7 @@ export const compareSpots = (spotFiles, runs) => {
       continue;
     }
     const judge = answer.verdict === 'pass';
-    const kind = out[spot.random ? 'random' : 'doubted'];
+    const kind = out[spot.split ? 'split' : spot.random ? 'random' : 'doubted'];
     kind.compared++;
     if (statement.pass === judge) kind.agreed++;
     else
