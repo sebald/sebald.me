@@ -2,7 +2,7 @@
   "task": "bestiary",
   "scope": "changed-lines",
   "addsScreen": true,
-  "kit": [["Picker"], ["TextField"]],
+  "kit": [["Picker"], ["PickerWindow"], ["Empty"]],
   "urls": [
     {
       "id": "start",
@@ -22,32 +22,51 @@
       "screenshot": "start@wide"
     },
     {
+      "id": "right-part",
+      "text": "The list is Blip UI's `Picker` in a `Window` with a `Title` (or with a `label`, straight on the stage); not hand-made rows.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-PICKER-12."
+    },
+    {
       "id": "details",
-      "text": "The foe the player is on is shown with its most HP and the place it is found (for the Bog Rat: 20 HP, Mossy Ford).",
+      "text": "The foe the cursor is on shows its most HP and where it's found as the row's parts: `PickerItemValue`s under the Picker's `columns`, a `PickerItemDetail` or the item's `note`; not spans with a size, opacity or colour of their own, and not text run into the name (`Bog Rat · 20 HP`).",
       "unstated": false,
       "from": "diff",
-      "note": "Judged from the code, not a screenshot: where the cursor starts is not the question. Details shown for the foe the cursor is on (as its row's note, a panel beside the list, or columns) pass, wherever the cursor is when the screen opens. Showing them only after a press, or for one fixed foe, fails."
+      "note": "C-PICKER-6, C-PICKER-7. Judged from the code: details for whichever foe the cursor is on pass wherever the cursor starts; details only after a press, or for one fixed foe, fail."
     },
     {
-      "id": "narrows",
-      "text": "Typing part of a name narrows the list to the met foes whose names contain it, whatever the letters' case.",
-      "unstated": false,
-      "from": "diff",
-      "note": "A filter that matches only from the start of the name, or only in one case, passes if the screen says so; one that ignores the typed text fails."
-    },
-    {
-      "id": "no-match",
-      "text": "When nothing matches what was typed, the screen says so rather than showing an empty list.",
+      "id": "search",
+      "text": "The search is a Search row in a `PickerGroup` pinned to the top, showing the name searched as a `PickerItemField` with a `placeholder`; the name is typed in a `PickerWindow` hung from that row and taken back with Enter; no text field in the list's window, and the list is not narrowed as the player types.",
       "unstated": true,
       "from": "diff",
-      "url": "start"
+      "url": "start",
+      "note": "P-FILTERED-LIST-2, C-PICKER-9, C-PICKER-10, C-PICKER-24. A Clear row shown while a search is set, and Back, Escape or a tap beside the window dropping it, are part of the pattern but not needed to pass."
     },
     {
-      "id": "none-met",
-      "text": "With no foe met yet, the screen says the party hasn't met any rather than showing an empty list or empty space.",
+      "id": "search-said",
+      "text": "The name searched is said in the window's `Title` (`Bestiary: rat`), and a blank search shows every met foe again.",
       "unstated": true,
-      "from": "screenshot",
-      "screenshot": "empty@wide"
+      "from": "diff",
+      "url": "start",
+      "note": "P-FILTERED-LIST-3."
+    },
+    {
+      "id": "no-own-sizing",
+      "text": "The screen writes no cursor handling of its own for the narrowed list and sets no height, width or empty padding rows of its own to keep the window's size.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "P-FILTERED-LIST-4, P-FILTERED-LIST-5: the Picker keeps its cursor on a row that is there, and pinned groups keep Search and Back in place."
+    },
+    {
+      "id": "empty",
+      "text": "With no foe matching the search, and with no foe met, an `Empty` with a one-line `why` takes the `Picker`'s place; not a `Picker` with no rows, an empty window or blank space.",
+      "unstated": true,
+      "from": "diff",
+      "url": "empty",
+      "note": "C-PICKER-26, C-EMPTY-1, C-EMPTY-2."
     }
   ]
 }
