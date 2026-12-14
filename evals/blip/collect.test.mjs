@@ -1044,6 +1044,7 @@ describe("the decision rule's measures", () => {
     const kindFail = run(and(tagged, fails.kit));
     assert.equal(measure('featurePassed').value(kindFail), true);
     assert.equal(measure('kitPassed').value(kindFail), false);
+    assert.equal(measure('kitShare').value(kindFail), 75);
   });
 
   it("asks for the task's own components when the rubric names them", () => {

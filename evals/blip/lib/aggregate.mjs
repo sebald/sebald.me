@@ -269,6 +269,15 @@ export const MEASURES = [
     of: judged,
     value: allPassed,
   },
+  {
+    id: 'kitShare',
+    group: '3. It does the job',
+    label:
+      'kit statements passed (%): how close a run came, beside the all-or-nothing `usedRight`',
+    of: run => byKind(run) && run.judge.kit.pass + run.judge.kit.fail > 0,
+    value: run =>
+      (100 * run.judge.kit.pass) / (run.judge.kit.pass + run.judge.kit.fail),
+  },
   ...[
     [
       'featurePassed',
