@@ -136,6 +136,24 @@ const DONE_RIGHT = {
     run.validate.colours === 0,
 };
 
+/**
+ * The rendered pass found nothing of the kit's own rules broken: every URL
+ * rendered, nothing escapes the stage or is cut, on the phone no control
+ * under 44 px, and wide never two cursors at once (on a phone the cursor
+ * hides, a touch has no focus to show)
+ */
+const rendersRight = run => {
+  const t = run.rendered?.ran === true ? run.rendered.totals : null;
+  return (
+    t !== null &&
+    ['wide', 'phone'].every(
+      vp => t[vp].rendered === t[vp].pages && t[vp].escapes + t[vp].cut === 0,
+    ) &&
+    (t.phone.small ?? 0) === 0 &&
+    (t.wide.cursors ?? 0) === 0
+  );
+};
+
 /** The judge counted the run's statements by kind (a rubric with `kind` tags) */
 const byKind = run => Boolean(run.judge?.feature && run.judge?.kit);
 const passedKind = (run, kind) => run.judge[kind].fail === 0;
@@ -143,8 +161,9 @@ const passedKind = (run, kind) => run.judge[kind].fail === 0;
 /**
  * `eval-design`'s measure without `validate`: builds, the kit used, no new
  * screen, the task's feature there (the kit used right for something that
- * doesn't work is not correct use) and every kit statement passed, with no
- * colour of its own (`F-COLOUR-*` are warnings, but never a matter of taste)
+ * doesn't work is not correct use), every kit statement passed, the rendered
+ * pass clean (`rendersRight`), with no colour of its own (`F-COLOUR-*` are
+ * warnings, but never a matter of taste)
  */
 const USED_RIGHT_NO_VALIDATE = {
   id: 'usedRightNoValidate',
@@ -161,6 +180,7 @@ const USED_RIGHT_NO_VALIDATE = {
     (run.addsScreen === true || !run.tree.screensChanged) &&
     passedKind(run, 'feature') &&
     passedKind(run, 'kit') &&
+    rendersRight(run) &&
     run.validate.ran === true &&
     run.validate.colours === 0,
 };
@@ -313,6 +333,31 @@ export const MEASURES = [
         vp =>
           run.rendered.totals[vp].rendered === run.rendered.totals[vp].pages,
       ),
+  },
+  {
+    id: 'small-phone',
+    group: '4. It renders',
+    label: 'controls under 44 px, phone',
+    of: run =>
+      run.rendered?.ran && run.rendered.totals.phone.small !== undefined,
+    value: run => run.rendered.totals.phone.small,
+  },
+  {
+    id: 'cursors-wide',
+    group: '4. It renders',
+    label: 'pages with two cursors at once, wide',
+    of: run =>
+      run.rendered?.ran && run.rendered.totals.wide.cursors !== undefined,
+    value: run => run.rendered.totals.wide.cursors,
+  },
+  {
+    id: 'rendersRight',
+    group: '4. It renders',
+    label:
+      'every URL renders, nothing escapes or is cut, no control under 44 px on the phone, one cursor at most',
+    share: true,
+    of: run => run.rendered?.ran === true,
+    value: rendersRight,
   },
   ...['escapes', 'cut', 'axe'].flatMap(kind =>
     ['wide', 'phone'].map(viewport => ({

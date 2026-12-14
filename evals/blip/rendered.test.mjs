@@ -51,6 +51,23 @@ describe('what the template shows is not the agent’s', () => {
     assert.deepEqual(out.subtracted, { escapes: 1, cut: 1, axe: 1 });
   });
 
+  it('takes off the small targets and the second cursor the template has too', () => {
+    const template = [
+      page('camp', 'phone', { small: ['button "Talk" 300x30'], cursors: 2 }),
+    ];
+    const mine = [
+      page('camp', 'phone', {
+        small: ['button "Talk" 300x30', 'button "Mute" 20x20'],
+        cursors: 2,
+      }),
+    ];
+    const [out] = subtract(mine, template);
+    assert.deepEqual(out.small, ['button "Mute" 20x20']);
+    assert.equal(out.cursors, 1);
+    assert.equal(count([out]).phone.small, 1);
+    assert.equal(count([out]).phone.cursors, 0);
+  });
+
   it('subtracts nothing from a page that did not render', () => {
     const mine = [page('camp', 'wide', { rendered: false, reason: 'x' })];
     const template = [page('camp', 'wide', { escapes: ['div by 5px'] })];
@@ -85,9 +102,16 @@ after(async () => {
 });
 
 describe('the rendered pass', () => {
-  const urls = ['ok', 'cut', 'escape', 'axe', 'crash', 'missing', 'blank'].map(
-    id => ({ id, url: `?screen=${id}` }),
-  );
+  const urls = [
+    'ok',
+    'cut',
+    'escape',
+    'axe',
+    'kit',
+    'crash',
+    'missing',
+    'blank',
+  ].map(id => ({ id, url: `?screen=${id}` }));
 
   it('records faults, failures and a picture for every URL, and goes on', async t => {
     if (!browser) return t.skip('no Chrome to open');
@@ -113,6 +137,12 @@ describe('the rendered pass', () => {
       at('axe').axe.map(v => v.id),
       ['image-alt'],
     );
+
+    // The cursors seen, not one hidden; the small control by name and size
+    assert.equal(at('kit').cursors, 2);
+    assert.deepEqual(at('kit').small, ['button "Mute" 20x20']);
+    assert.equal(at('ok').cursors, 0);
+    assert.deepEqual(at('ok').small, []);
 
     for (const id of ['crash', 'missing', 'blank']) {
       assert.equal(at(id).rendered, false, id);

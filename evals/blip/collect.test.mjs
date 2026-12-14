@@ -954,6 +954,23 @@ describe("the decision rule's measures", () => {
       config: 'cli',
       judge: { stated: counts(3), unstated: counts(2) },
       validate: { ran: true, errors: 0, warnings: 0, colours: 0 },
+      rendered: {
+        ran: true,
+        totals: Object.fromEntries(
+          ['wide', 'phone'].map(vp => [
+            vp,
+            {
+              pages: 2,
+              rendered: 2,
+              escapes: 0,
+              cut: 0,
+              axe: 0,
+              cursors: 0,
+              small: 0,
+            },
+          ]),
+        ),
+      },
       tree: {
         tsc: { ran: true, ok: true },
         build: { ran: true, ok: true },
@@ -1026,8 +1043,22 @@ describe("the decision rule's measures", () => {
       hex: b => ({ validate: { ...b.validate, warnings: 1, colours: 1 } }),
       noKit: b => ({ tree: { ...b.tree, components: { blip: 0 } } }),
       newScreen: b => ({ tree: { ...b.tree, screensChanged: true } }),
+      render: (key, vp) => b => ({
+        rendered: {
+          ...b.rendered,
+          totals: {
+            ...b.rendered.totals,
+            [vp]: { ...b.rendered.totals[vp], [key]: 1 },
+          },
+        },
+      }),
     };
-    for (const change of Object.values(fails)) {
+    fails.small = fails.render('small', 'phone');
+    fails.cursors = fails.render('cursors', 'wide');
+    fails.cut = fails.render('cut', 'phone');
+    fails.unrendered = b => ({ rendered: { ran: false } });
+    const { render, ...faults } = fails;
+    for (const change of Object.values(faults)) {
       assert.equal(usedRight.value(run(and(tagged, change))), false);
       assert.equal(without.value(run(and(tagged, change))), false);
     }
@@ -1041,6 +1072,11 @@ describe("the decision rule's measures", () => {
     assert.equal(usedRight.of(run(same)), false);
     assert.equal(usedRight.of(run(tagged)), true);
     // Which kind a run failed on
+    // A small target wide, or the phone's hidden cursor, is not a fault
+    assert.equal(
+      usedRight.value(run(and(tagged, fails.render('small', 'wide')))),
+      true,
+    );
     const kindFail = run(and(tagged, fails.kit));
     assert.equal(measure('featurePassed').value(kindFail), true);
     assert.equal(measure('kitPassed').value(kindFail), false);
