@@ -3,7 +3,8 @@
   "git": {
     "deploymentEnabled": {
       "**": false,
-      "main": true
+      "main": true,
+      "feat/blip-ui-pushback": true
     }
   },
   "ignoreCommand": "bash scripts/vercel-ignore-build.sh"
