@@ -4,7 +4,15 @@ import { PLAN_SKILL } from '../run-lib.mjs';
 // lists the overrides that recur (Q11)
 
 /** The order the configurations add to one another (spec 3.4) */
-export const CONFIGS = ['no-cli', 'cli', 'plan', 'hook', 'reviewer', 'full'];
+export const CONFIGS = [
+  'no-cli',
+  'cli',
+  'cli-no-validate',
+  'plan',
+  'hook',
+  'reviewer',
+  'full',
+];
 
 export const configOrder = names =>
   [...names].sort((a, b) => {
@@ -128,6 +136,50 @@ const DONE_RIGHT = {
     run.validate.colours === 0,
 };
 
+/** The judge counted the run's statements by kind (a rubric with `kind` tags) */
+const byKind = run => Boolean(run.judge?.feature && run.judge?.kit);
+const passedKind = (run, kind) => run.judge[kind].fail === 0;
+
+/**
+ * `eval-design`'s measure without `validate`: builds, the kit used, no new
+ * screen, the task's feature there (the kit used right for something that
+ * doesn't work is not correct use) and every kit statement passed, with no
+ * colour of its own (`F-COLOUR-*` are warnings, but never a matter of taste)
+ */
+const USED_RIGHT_NO_VALIDATE = {
+  id: 'usedRightNoValidate',
+  group: DECISION,
+  decision: true,
+  label:
+    'used right, `validate` errors not counted: what the judge and the tree decide',
+  share: true,
+  of: run => timedOut(run) || (DONE_RIGHT.of(run) && byKind(run)),
+  value: run =>
+    !timedOut(run) &&
+    builds(run) &&
+    usesKit(run) &&
+    (run.addsScreen === true || !run.tree.screensChanged) &&
+    passedKind(run, 'feature') &&
+    passedKind(run, 'kit') &&
+    run.validate.ran === true &&
+    run.validate.colours === 0,
+};
+
+/**
+ * `eval-design`'s decision measure (docs/blip-harness/tasks/eval-design.md):
+ * the same and no `validate` error; its warnings are reported, not decisive
+ */
+const USED_RIGHT = {
+  id: 'usedRight',
+  group: DECISION,
+  decision: true,
+  label:
+    'used right: builds, the feature there, every kit statement passed, built from the kit, no new screen, no colour of its own and no `validate` error',
+  share: true,
+  of: USED_RIGHT_NO_VALIDATE.of,
+  value: run => USED_RIGHT_NO_VALIDATE.value(run) && run.validate.errors === 0,
+};
+
 /**
  * Measures of spec 3.6 that exist so far (1 to 7). `share` ones are a
  * yes or no per run, reported as a fraction; the others as median and spread.
@@ -145,6 +197,8 @@ export const MEASURES = [
     of: DONE_RIGHT.of,
     value: run => DONE_RIGHT.value(run) && followsRules(run),
   },
+  USED_RIGHT,
+  USED_RIGHT_NO_VALIDATE,
   DONE_RIGHT,
   DONE_RIGHT_ANY_COLOUR,
   {
@@ -215,6 +269,21 @@ export const MEASURES = [
     of: judged,
     value: allPassed,
   },
+  ...[
+    [
+      'featurePassed',
+      'feature',
+      'the feature statements passed: the feature is there',
+    ],
+    ['kitPassed', 'kit', 'every kit statement passed: the kit used right'],
+  ].map(([id, kind, label]) => ({
+    id,
+    group: '3. It does the job',
+    label: `${label} (runs with a judge error or a skipped statement left out)`,
+    share: true,
+    of: run => judged(run) && byKind(run),
+    value: run => passedKind(run, kind),
+  })),
   {
     id: 'screensChanged',
     group: '3. It does the job',

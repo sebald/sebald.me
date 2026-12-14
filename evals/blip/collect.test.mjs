@@ -1008,6 +1008,44 @@ describe("the decision rule's measures", () => {
     );
   });
 
+  it('counts a run used right only with the feature there, every kit statement passed and no validate error', () => {
+    const usedRight = measure('usedRight');
+    const without = measure('usedRightNoValidate');
+    const tagged = b => ({
+      judge: { ...b.judge, feature: counts(1), kit: counts(4) },
+    });
+    const and =
+      (...changes) =>
+      b =>
+        changes.reduce((r, c) => ({ ...r, ...c({ ...b, ...r }) }), {});
+    assert.equal(usedRight.value(run(tagged)), true);
+    assert.equal(without.value(run(tagged)), true);
+    const fails = {
+      feature: b => ({ judge: { ...b.judge, feature: counts(0, 1) } }),
+      kit: b => ({ judge: { ...b.judge, kit: counts(3, 1) } }),
+      hex: b => ({ validate: { ...b.validate, warnings: 1, colours: 1 } }),
+      noKit: b => ({ tree: { ...b.tree, components: { blip: 0 } } }),
+      newScreen: b => ({ tree: { ...b.tree, screensChanged: true } }),
+    };
+    for (const change of Object.values(fails)) {
+      assert.equal(usedRight.value(run(and(tagged, change))), false);
+      assert.equal(without.value(run(and(tagged, change))), false);
+    }
+    // A validate error decides one and not the other; a warning neither
+    const error = b => ({ validate: { ...b.validate, errors: 1 } });
+    assert.equal(usedRight.value(run(and(tagged, error))), false);
+    assert.equal(without.value(run(and(tagged, error))), true);
+    const warns = b => ({ validate: { ...b.validate, warnings: 2 } });
+    assert.equal(usedRight.value(run(and(tagged, warns))), true);
+    // A run judged on a rubric without tags isn't counted either way
+    assert.equal(usedRight.of(run(same)), false);
+    assert.equal(usedRight.of(run(tagged)), true);
+    // Which kind a run failed on
+    const kindFail = run(and(tagged, fails.kit));
+    assert.equal(measure('featurePassed').value(kindFail), true);
+    assert.equal(measure('kitPassed').value(kindFail), false);
+  });
+
   it("asks for the task's own components when the rubric names them", () => {
     const usesKit = measure('usesKit');
     const withKit = (blipByName, kit = [['Meter'], ['Picker', 'Stepper']]) =>

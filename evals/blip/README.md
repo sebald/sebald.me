@@ -232,7 +232,7 @@ from the root's `node_modules`, so only a check in the cache shows what an agent
 
 `run.mjs` (spec 3.3): `--label`, `--config` (one or more, comma-separated: several run
 interleaved, each task's runs side by side and the one that goes first turning, so no
-configuration runs in a block of its own; `no-cli`, `cli`, `plan`; `hook`,
+configuration runs in a block of its own; `no-cli`, `cli`, `cli-no-validate`, `plan`; `hook`,
 `reviewer`, `full` stop with "not built yet"; `plan` runs `blip init` in each run's
 copy before its first commit, so the agent gets what a game gets: the `blip-plan` skill in
 `.claude/skills/`, `blip.config.json`, `.blip/` in `.gitignore`), `--tasks a,b` (default all),
@@ -293,6 +293,11 @@ into the repo), `BLIP_EVAL_CLAUDE` names another executable for `claude`
   command itself, which `node dist/cli/bin.js` would still run) removed
   (`NO_CLI_REMOVES`), so it keeps only the docs. The docs still name `blip
   validate` and `blip search` in a few places; running them finds nothing.
+  `cli-no-validate` keeps the CLI, but its `node_modules/.bin/blip` is replaced by a
+  script (`NO_VALIDATE_BIN`) that answers `blip validate is not available in this
+  project.` when the first command word is `validate` and passes every other call on;
+  its CLAUDE.md has no line naming `validate`. It shows what checking its own work adds,
+  beside `cli`.
   In every configuration `blip-ui.tgz` is removed after the install: it holds
   the CLI and the plugin, and a `pnpm install` from it would put `dist/cli` back.
   A `pnpm install` by the agent then fails (what is installed stays), the same in
@@ -572,7 +577,12 @@ with `--judge`. Options: `--judge-model` (default `claude-opus-5-5`, Q14), `--ju
   is never a matter of taste) and `clean` (`doneRight` and no `validate` finding, warnings
   included). `doneRightAnyColour` is `doneRight` without the colours, what `eval-power`'s rule
   read and still reads, so its Decision stays what was committed; "Against no-cli" compares
-  both. A
+  both. `usedRight` (`eval-design`'s, docs/blip-harness/tasks/eval-design.md) reads the
+  rubric's `kind` tags: builds, `usesKit`, no new screen, every `feature` statement passed
+  (the feature is there), every `kit` statement passed, no colour of its own and no
+  `validate` error (warnings don't count); `usedRightNoValidate` is the same without the
+  errors, always beside it. `featurePassed` and `kitPassed` say which kind a run failed on.
+  A run judged on a rubric without tags is left out of all four. A
   timed-out run, one that removed `tsc` or `vite`, and (for `clean`) one `validate` fails on
   count as not clean; only a judge error leaves a run out, listed under "Runs to look at".
   `doneRight` is there because `cli` and `plan` can run the checker the collector scores with:

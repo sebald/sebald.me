@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import {
   existsSync,
   mkdirSync,
@@ -10,8 +11,8 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { test } from 'node:test';
+import { dirname, join } from 'node:path';
+import { describe, it, test } from 'node:test';
 
 import { repoLinks } from './lib/isolation.mjs';
 import {
@@ -26,6 +27,7 @@ import {
   isUsageLimit,
   judgeBaseline,
   NO_CLI_REMOVES,
+  NO_VALIDATE_BIN,
   outcome,
   probeLine,
   strippedPaths,
@@ -81,6 +83,9 @@ test('CLAUDE.md names the command from cli on, not before', () => {
   assert.ok(!claudeMd('no-cli').includes('pnpm exec blip'));
   assert.ok(claudeMd('cli').includes('pnpm exec blip'));
   assert.ok(claudeMd('cli').includes('pnpm exec blip validate <file>'));
+  // Without validate: the CLI, but no line naming validate
+  assert.ok(claudeMd('cli-no-validate').includes('pnpm exec blip'));
+  assert.ok(!claudeMd('cli-no-validate').includes('validate'));
   assert.equal(
     claudeMd('cli').split('\n').length - claudeMd('no-cli').split('\n').length,
     3,
@@ -89,7 +94,7 @@ test('CLAUDE.md names the command from cli on, not before', () => {
     Object.entries(CONFIGS)
       .filter(([, c]) => c.built)
       .map(([name]) => name),
-    ['no-cli', 'cli', 'plan'],
+    ['no-cli', 'cli', 'cli-no-validate', 'plan'],
   );
 });
 
@@ -503,4 +508,44 @@ test("interleave puts each task's runs of every configuration side by side, the 
     (_, i) => i % 2 === 0,
   );
   assert.equal(first.filter(r => r.config === 'cli').length, 10);
+});
+
+describe('the blip of cli-no-validate', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'blip-no-validate-'));
+  const bin = join(dir, 'node_modules', '.bin', 'blip');
+  const cli = join(dir, 'node_modules', '@sebald', 'blip-ui', 'dist', 'cli');
+  mkdirSync(dirname(bin), { recursive: true });
+  mkdirSync(cli, { recursive: true });
+  // A stand-in CLI that prints what it was given
+  writeFileSync(
+    join(cli, 'bin.js'),
+    'console.log(process.argv.slice(2).join(" "))\n',
+  );
+  writeFileSync(bin, NO_VALIDATE_BIN, { mode: 0o755 });
+  const call = (...args) => spawnSync(bin, args, { encoding: 'utf8' });
+
+  it('answers that validate is not there, as the first command word', () => {
+    for (const args of [
+      ['validate', 'a.tsx'],
+      ['--json', 'validate'],
+      ['validate', '--help'],
+    ]) {
+      const r = call(...args);
+      assert.equal(r.status, 2, args.join(' '));
+      assert.match(r.stderr, /not available/);
+    }
+  });
+
+  it('passes every other call to the CLI', () => {
+    for (const args of [
+      ['search', 'validate'],
+      ['docs', 'picker'],
+      ['--help'],
+      ['search', '--', 'validate'],
+    ]) {
+      const r = call(...args);
+      assert.equal(r.status, 0, args.join(' '));
+      assert.equal(r.stdout.trim(), args.join(' '));
+    }
+  });
 });
