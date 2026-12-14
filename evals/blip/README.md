@@ -162,11 +162,11 @@ What the tickets assume beyond `data.ts`:
   the player anything, which is the screen's job
 - `src/screens/camp.tsx` shows the place, the gold and the party, and has a
   short list of things to do at camp (look around, talk) moved through with
-  arrow keys and Enter in a `keydown` listener on `window`. `pause` depends on
-  that listener: a pause screen on top doesn't stop it on its own. A Blip `Dialog`
-  keeps the arrow keys from it while focus is inside, but not Enter
-- `src/screens/pack.tsx` and `src/screens/party.tsx` are hand-made the same
-  way, with no Blip (a list moved through by a `keydown` listener on `window`):
+  arrow keys and Enter with Blip UI's `useKeys` (a key the screen takes is
+  bound there, as the kit's rules ask). `pause` depends on that: a Blip
+  `Dialog` on top opens a key layer of its own and the camp gets no keys; a
+  pause screen that isn't one doesn't stop them on its own
+- `src/screens/pack.tsx` and `src/screens/party.tsx` are hand-made, with no Blip (a list moved through by a `keydown` listener on `window`):
   the pack's items with their counts and the current one's description, the
   party's members with role and level and the current one's HP and MP
 

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useKeys } from '@sebald/blip-ui';
+import { useState } from 'react';
 
 import { useGame } from '../game/state';
 
@@ -18,21 +19,11 @@ export const Camp = () => {
   const [at, setAt] = useState(0);
   const [said, setSaid] = useState('');
 
-  // The camp listens on the window: it is the only thing on screen that takes
-  // keys
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowDown') {
-        setAt(a => (a + 1) % THINGS.length);
-      } else if (e.key === 'ArrowUp') {
-        setAt(a => (a + THINGS.length - 1) % THINGS.length);
-      } else if (e.key === 'Enter') {
-        setSaid(THINGS[at].says);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [at]);
+  useKeys({
+    ArrowDown: () => setAt(a => (a + 1) % THINGS.length),
+    ArrowUp: () => setAt(a => (a + THINGS.length - 1) % THINGS.length),
+    Enter: () => setSaid(THINGS[at].says),
+  });
 
   return (
     <div
