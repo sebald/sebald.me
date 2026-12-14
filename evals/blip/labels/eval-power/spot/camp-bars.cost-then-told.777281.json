@@ -1,0 +1,21 @@
+{
+  "name": "camp-bars.cost-then-told.777281",
+  "random": true,
+  "task": "camp-bars",
+  "label": "eval-power",
+  "run": "no-cli/camp-bars-6",
+  "runFolder": "~/.cache/blip-eval/eval-power/no-cli/camp-bars-6",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "cost-then-told",
+      "text": "The camp shows that resting costs 20 gold before the player rests, and tells the player afterwards that it worked.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show camp-bars",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}
