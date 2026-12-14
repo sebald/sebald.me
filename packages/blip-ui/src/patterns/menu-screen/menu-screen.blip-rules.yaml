@@ -6,7 +6,10 @@ rules:
     markers: [review]
   - id: P-MENU-SCREEN-3
     text: Mark one item `variant="accent"`, the main one, and none else.
-    markers: [review]
+    severity: warning
+    check: menu-accent
+    fix: |
+      <PickerItem id="continue" variant="accent" onSelect={resume}>Continue</PickerItem>
 when-not:
   - text: A question that interrupts a screen is a Dialog or a Confirm, over the screen behind it.
     use: confirm

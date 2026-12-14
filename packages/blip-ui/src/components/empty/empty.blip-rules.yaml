@@ -10,18 +10,20 @@ rules:
     source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/112
   - id: C-EMPTY-1
     text: Put an Empty with an action in Actions where the Picker would be, and one with lines only in the Content of a window that takes no input (a readout, with no Legend); give it its line as `why`, never as a Text child.
-    markers: [review]
+    severity: warning
+    check: empty-list
     fix: |
       <Window>
         <Title>Your pack</Title>
         <Actions>
-          <Empty>
-            <Text>Nothing to sell. Your pack is empty.</Text>
+          <Empty why="Nothing to sell. Your pack is empty.">
             <Picker>…Back…</Picker>
           </Empty>
         </Actions>
         <Legend keys={[['Enter', 'back'], ['Esc', 'back']]} touch="Tap Back" />
       </Window>
+      // In a readout, lines only:
+      <Content>{items.length === 0 ? <Empty why="Nothing found." /> : <Ledger>…</Ledger>}</Content>
   - id: C-EMPTY-2
     text: Make the action of an Empty in a menu window a Picker of one or two rows (the way on, then Back as the last), never a Button, so the window stays a menu (C-WINDOW-1) and Back stays a row (C-PICKER-4).
     markers: [review]

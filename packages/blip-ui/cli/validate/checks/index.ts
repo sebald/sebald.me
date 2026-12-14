@@ -4,16 +4,19 @@ import buttonInActions from './button-in-actions.ts';
 import colourFromTokens from './colour-from-tokens.ts';
 import colourNamedVariant from './colour-named-variant.ts';
 import controlsButtonLabel from './controls-button-label.ts';
+import controlsInStage from './controls-in-stage.ts';
 import cursorRoles from './cursor-roles.ts';
 import dialogTitle from './dialog-title.ts';
 import disabledItemNote from './disabled-item-note.ts';
 import disabledNotOpacity from './disabled-not-opacity.ts';
+import emptyList from './empty-list.ts';
 import formBackButton from './form-back-button.ts';
 import glidingArt from './gliding-art.ts';
 import importNotExported from './import-not-exported.ts';
 import layerTokens from './layer-tokens.ts';
 import lengthInStagePixels from './length-in-stage-pixels.ts';
 import lengthUnitRole from './length-unit-role.ts';
+import menuAccent from './menu-accent.ts';
 import menuBackItem from './menu-back-item.ts';
 import meterLabel from './meter-label.ts';
 import meterMax from './meter-max.ts';
@@ -55,16 +58,19 @@ export const CHECKS: readonly Check[] = [
   colourFromTokens,
   colourNamedVariant,
   controlsButtonLabel,
+  controlsInStage,
   cursorRoles,
   dialogTitle,
   disabledItemNote,
   disabledNotOpacity,
+  emptyList,
   formBackButton,
   glidingArt,
   importNotExported,
   layerTokens,
   lengthInStagePixels,
   lengthUnitRole,
+  menuAccent,
   menuBackItem,
   meterLabel,
   meterMax,

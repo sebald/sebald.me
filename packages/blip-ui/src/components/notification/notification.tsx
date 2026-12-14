@@ -18,9 +18,10 @@ import { useAnnounce } from '../../providers/announcer';
 import { WINDOW_FILL } from '../window/window';
 import { notification } from './notification.styles';
 
-type Notify = (message: string) => void;
+/** One message, or several pieces of news to show in turn */
+type Notify = (message: string | readonly string[]) => void;
 
-/** The latest message; `id` is new for each, so the same words arrive again */
+/** A message; `id` is new for each, so the same words arrive again */
 interface Message {
   id: number;
   text: string;
@@ -37,8 +38,10 @@ const NOTHING: Notify = () => {};
 
 /**
  * Say what just happened, on the screen and to a screen reader:
- * `notify('Bought a Rope')`. Call it from a handler, never while
- * rendering. It does nothing outside a `NotificationProvider`.
+ * `notify('Bought a Rope')`. Several pieces of news at once are a list,
+ * one short sentence each, shown in turn: `notify(news)`, never
+ * `notify(news.join(' '))`. Call it from a handler or an effect, never
+ * while rendering. It does nothing outside a `NotificationProvider`.
  */
 export const useNotify = (): Notify =>
   useContext(NotificationContext)?.notify ?? NOTHING;
@@ -46,32 +49,40 @@ export const useNotify = (): Notify =>
 export type NotificationProviderProps = PropsWithChildren;
 
 /**
- * Holds the one message of the screen inside it: wrap the screen, call
+ * Holds the messages of the screen inside it: wrap the screen, call
  * `useNotify()` in what is inside, and put a `Notification` where it
- * shows. A new message replaces the one before; the player's next key or
- * tap (`useAnyKey`: on this layer only, a tap on its click) takes it away.
+ * shows. A new `notify` replaces what is there; the player's next key or
+ * tap (`useAnyKey`: on this layer only, a tap on its click) takes the
+ * message away, or shows the next of a list.
  */
 export const NotificationProvider = ({
   children,
 }: NotificationProviderProps) => {
   const announce = useAnnounce();
-  const [message, setMessage] = useState<Message | null>(null);
+  const [queue, setQueue] = useState<readonly Message[]>([]);
+  const lastId = useRef(0);
   // A message made by the very press that clears (a second buy on Enter)
   // is the new one: the clear that follows it in the same task leaves it
   const fresh = useRef(false);
   const notify = useCallback<Notify>(
     text => {
+      const texts = typeof text === 'string' ? [text] : [...text];
+      if (texts.length === 0) return;
       fresh.current = true;
       setTimeout(() => (fresh.current = false));
-      setMessage(before => ({ id: (before?.id ?? 0) + 1, text }));
-      // Said once, politely, by the stage's live region; the message
-      // itself is not live
-      announce(text);
+      setQueue(texts.map(words => ({ id: ++lastId.current, text: words })));
+      // Said once, politely, by the stage's live region, each when it
+      // shows; the message itself is not live
+      announce(texts[0]!);
     },
     [announce],
   );
+  const message = queue[0] ?? null;
   useAnyKey(() => {
-    if (!fresh.current) setMessage(null);
+    if (fresh.current) return;
+    const next = queue[1];
+    if (next) announce(next.text);
+    setQueue(queue.slice(1));
   }, message !== null);
   const value = useMemo(() => ({ notify, message }), [notify, message]);
   return <NotificationContext value={value}>{children}</NotificationContext>;
