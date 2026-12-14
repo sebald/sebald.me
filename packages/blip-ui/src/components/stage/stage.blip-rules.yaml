@@ -1,0 +1,40 @@
+page: stage
+rules:
+  - id: C-STAGE-1
+    text: Give a game one Stage, with every screen inside.
+    markers: [review]
+  - id: C-STAGE-2
+    text: Fill turned with the ask to turn the phone.
+    markers: [review]
+  - id: C-STAGE-3
+    text: Fill small with the ask for a bigger window.
+    markers: [review]
+  - id: C-STAGE-4
+    text: Give the turned and small screens a fullscreen button when the game has fullscreen and fullscreenFits() is true.
+    markers: [review]
+  - id: C-STAGE-5
+    text: Use lift on the tall stage to centre a group in the rows it does not need.
+    markers: [review]
+  - id: C-STAGE-6
+    text: Use Stage.Center for a group in the middle of the stage that is not a whole screen.
+    markers: [review]
+  - id: C-STAGE-7
+    text: Leave scale to docs and workbenches; set it in no game.
+    markers: [review]
+  - id: C-STAGE-8
+    text: Put no position fixed element inside the Stage.
+    severity: warning
+    check: stage-no-fixed
+    fix: |
+      <Stage>
+        <div className="absolute inset-0" />
+      </Stage>
+  - id: C-STAGE-9
+    text: Lay what goes over the stage as absolute inside it.
+    markers: [review]
+  - id: C-STAGE-10
+    text: Put a Screen first in the Stage, then a Notification, then Controls, then a Dialog, all as its children.
+    markers: [review]
+when-not:
+  - text: A screen's frame is a Screen, not Stage.Center.
+    use: screen

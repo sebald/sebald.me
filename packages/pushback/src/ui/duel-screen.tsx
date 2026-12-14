@@ -19,7 +19,7 @@ import {
   Timer,
   Typewriter,
   Window,
-  prefersReducedMotion,
+  useReducedMotion,
   useAnnounce,
   useAnyKey,
   useKeys,
@@ -261,7 +261,7 @@ export const DuelScreen = ({
     since: number;
     leaving: boolean;
   } | null>(null);
-  const reduced = prefersReducedMotion();
+  const reduced = useReducedMotion();
   // The ceiling rows a short window crops: the HUD and the names move down.
   // Held upright the room and the window sit centred instead (`tallLift`).
   const { crop, tall, rows, scale: shownScale } = useScale();
@@ -987,9 +987,14 @@ export const DuelScreen = ({
 
       {/* The window and the ghost perched on its corner, which moves
           up with it when a long menu grows the window: its height, as
-          an accordion's, the one size a transform can't stand in for */}
+          an accordion's, the one size a transform can't stand in for.
+          Only a menu is tapped in it; otherwise a tap goes through to
+          the stage's Continue under it, on the card as anywhere */}
       <div
-        className="absolute flex flex-col transition-[height] duration-200 ease-bui-out motion-reduce:transition-none"
+        className={cn(
+          'absolute flex flex-col transition-[height] duration-200 ease-bui-out motion-reduce:transition-none',
+          step?.kind !== 'menu' && 'pointer-events-none',
+        )}
         style={
           tall
             ? {
@@ -1018,7 +1023,7 @@ export const DuelScreen = ({
               }
         }
       >
-        <Window className="min-h-0 flex-1">
+        <Window className="min-h-0 w-full flex-1">
           {/* The silence bar: a stopwatch in the corner, beside the
               phrase being answered */}
           {timing && (
@@ -1047,7 +1052,7 @@ export const DuelScreen = ({
             className="absolute"
             style={{ height: px(WINDOW_HEIGHT) }}
           />
-          <Window>
+          <Window className="w-full">
             {contents(true)}
             {legend}
           </Window>
@@ -1133,6 +1138,7 @@ export const DuelScreen = ({
               <PickerSetting
                 id="sound"
                 value={sound.music || sound.effects ? 'On' : 'Off'}
+                values={['Off', 'On']}
                 onSelect={toggleSound}
                 onStep={toggleSound}
               >

@@ -1,5 +1,6 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../../../.storybook/blocks';
 import * as BitmapTextStories from './bitmap-text.stories';
 
 <Meta of={BitmapTextStories} />
@@ -55,19 +56,19 @@ Z, 0 to 9 and the marks above (`BITMAP_GLYPHS`); `ScreenTitle` draws in it.
 
 ## Usage
 
-- **Do** keep it to a word or two.
-- **Do** use `neutral` for the bad news and `primary` for the good.
-- **Don't** set a paragraph in it.
-- **Don't** put it inside a `Window` (or a tab's panel). A window holds
-  lines and controls; a word drawn like the art reads as a stray headline
-  there and takes the lines' rows. Set it over the stage, with the art it
-  belongs to: a screen's title above its window, a round's result over
-  the room.
-- **Don't** animate it here: slam, drop and sparkle are for the screen that
-  uses it. Each letter is its own group, `data-slot="bitmap-letter"` with
-  its place in the word as `--i`, so a screen can move them one by one
-  (`[&>[data-slot=bitmap-letter]]:animate-…` with a delay of
-  `calc(var(--i) * 90ms)`).
+A paragraph in these letters does not read. A window holds lines and
+controls, so a word drawn like the art reads as a stray headline there and
+takes the lines' rows; it belongs over the stage, with the art it goes with:
+a screen's title above its window, a round's result over the room.
+
+The component itself animates nothing: slam, drop and sparkle are for the
+screen that uses it. Each letter is its own group,
+`data-slot="bitmap-letter"` with its place in the word as `--i`, so a
+screen can move them one by one
+(`[&>[data-slot=bitmap-letter]]:animate-…` with a delay of
+`calc(var(--i) * 90ms)`).
+
+<Rules for="bitmap-text" />
 
 ## On a canvas
 
@@ -78,10 +79,10 @@ share, draw the same letters on a canvas with `drawBitmapText(ctx, text,
 plain colours (`ink`, `light`, `main`, `shade`), since a canvas has no CSS
 variables. It returns the word's box. Both draw from `bitmapTextLayout`,
 the word as the rectangles it is made of, so the canvas and the component
-never differ. Keep the canvas's smoothing off and the unit whole.
+never differ. A canvas that blends or a unit that falls between canvas
+pixels would soften the letters' edges, which the rules above guard against.
 
 ## Accessibility
 
-- `aria-hidden`, since an SVG made of rectangles has no text. Put the same
-  words in text for assistive technology (a visually hidden element, or the
-  region's label)
+The component is `aria-hidden`, since an SVG made of rectangles has no
+text, which is why its words have to be given again in text.

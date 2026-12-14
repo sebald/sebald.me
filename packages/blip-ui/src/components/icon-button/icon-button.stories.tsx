@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
 
+import { onAStage } from '../../../.storybook/stage';
 import { Pixels, usePixels } from '../../providers/pixels';
 import { Controls } from '../controls/controls';
 import { ICONS, type IconName } from '../pixel-icon/icons';
+import { SoundToggle as SoundToggleExample } from './examples/sound-toggle';
 import { IconButton, IconToggle } from './icon-button';
 
 const meta = {
@@ -34,12 +35,12 @@ const Label = ({ children }: { children: string }) => (
 /** A button and a disabled one at the start, a toggle off and on at the end */
 const States = () => (
   <>
-    <IconButton slot="leave" icon="back" label="Back" aria-label="Back" />
+    <IconButton slot="leave" icon="back" label="Back" aria-label="Back (Esc)" />
     <IconButton
       slot="leave"
       icon="pause"
       label="Pause"
-      aria-label="Pause"
+      aria-label="Pause (Esc)"
       disabled
     />
     <IconToggle
@@ -48,7 +49,7 @@ const States = () => (
       pressedIcon="soundOn"
       label="Sound off"
       pressedLabel="Sound on"
-      aria-label="Sound"
+      aria-label="Sound (M)"
       onPressedChange={() => {}}
     />
     <IconToggle
@@ -57,7 +58,7 @@ const States = () => (
       pressedIcon="soundOn"
       label="Sound off"
       pressedLabel="Sound on"
-      aria-label="Sound"
+      aria-label="Sound (M)"
       onPressedChange={() => {}}
     />
   </>
@@ -105,21 +106,9 @@ export const Overview: Story = {
   ),
 };
 
-const SoundDemo = () => {
-  const [on, setOn] = useState(true);
-  return (
-    <IconToggle
-      pressed={on}
-      onPressedChange={setOn}
-      icon="soundOff"
-      pressedIcon="soundOn"
-      aria-label="Sound (M)"
-    />
-  );
-};
-
 /** A toggle whose state lives with the caller, like the sound button */
 export const SoundToggle: Story = {
+  decorators: onAStage,
   parameters: { controls: { disable: true } },
-  render: () => <SoundDemo />,
+  render: () => <SoundToggleExample />,
 };

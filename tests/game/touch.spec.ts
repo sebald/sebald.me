@@ -1,6 +1,17 @@
 import type { Page } from '@playwright/test';
 
-import { expect, open, opponents, screen, settle, test } from './game';
+import {
+  expect,
+  open,
+  opponents,
+  playDuel,
+  press,
+  screen,
+  settle,
+  test,
+  toBossDuel,
+  toRoster,
+} from './game';
 
 test.describe('on a phone, by touch', () => {
   test.skip(({ isMobile }) => !isMobile, 'a phone held upright');
@@ -38,5 +49,38 @@ test.describe('on a phone, by touch', () => {
     await expect(screen(page)).toHaveAccessibleName('Pushback, roster');
     await tap(page, /^Back/);
     await expect(screen(page)).toHaveAccessibleName('Pushback, title');
+  });
+
+  test("a tap on the duel's card, its numbers too, goes on", async ({
+    page,
+  }) => {
+    await toRoster(page);
+    await press(page, 'Enter');
+    const card = screen(page)
+      .getByText('Exchanges won')
+      .filter({ visible: true });
+    await playDuel(page, { until: () => card.isVisible() });
+    await expect(card).toBeVisible();
+    // On the window's text, not the scene above it: the window is laid
+    // over the stage's Continue and must let the tap through
+    const box = (await card.boundingBox())!;
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(screen(page)).toHaveAccessibleName('Pushback, roster');
+  });
+
+  test.describe('on a short phone', () => {
+    test.use({ viewport: { width: 402, height: 714 } });
+
+    test("the run's result keeps every line in reach", async ({ page }) => {
+      await toBossDuel(page);
+      await playDuel(page);
+      await expect(screen(page)).toHaveAccessibleName('Pushback, result');
+      // Its last line, under the controls bar before: the list scrolls it
+      // into reach, and a tap lands on it, not on the bar
+      await screen(page)
+        .getByRole('button', { name: 'Back to the roster' })
+        .tap();
+      await expect(screen(page)).toHaveAccessibleName('Pushback, roster');
+    });
   });
 });

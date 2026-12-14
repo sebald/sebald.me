@@ -1,0 +1,16 @@
+page: menu-screen
+rules:
+  # The pattern's own rules, from its example
+  - id: P-MENU-SCREEN-1
+    text: 'Build a menu screen as a Screen with a ScreenTitle first and one menu Window under it (C-WINDOW-1, C-PICKER-3).'
+    markers: [review]
+  - id: P-MENU-SCREEN-3
+    text: Mark one item `variant="accent"`, the main one, and none else.
+    markers: [review]
+when-not:
+  - text: A question that interrupts a screen is a Dialog or a Confirm, over the screen behind it.
+    use: confirm
+  - text: Settings that count at once, grouped by kind, are the options pattern.
+    use: options
+  - text: Values set together and sent with one button are a form window.
+    use: form-window

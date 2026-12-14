@@ -1,0 +1,35 @@
+page: bitmap-text
+rules:
+  - id: C-BITMAP-TEXT-1
+    text: Use neutral for the bad news and primary for the good.
+    markers: [review]
+  - id: C-BITMAP-TEXT-2
+    text: Put no BitmapText inside a Window or a tab's panel.
+    severity: warning
+    check: bitmap-text-in-window
+    fix: |
+      <Screen>
+        <BitmapText>Victory</BitmapText>
+        <Window>
+          <Title>Result</Title>
+        </Window>
+      </Screen>
+  - id: C-BITMAP-TEXT-3
+    text: Turn the canvas's smoothing off when drawing bitmap text with drawBitmapText.
+    markers: [review]
+  - id: C-BITMAP-TEXT-4
+    text: Pass drawBitmapText a whole unit, a whole number of canvas pixels to a stage pixel.
+    markers: [review]
+  - id: C-BITMAP-TEXT-5
+    text: Set BitmapText over the stage, with the art it belongs to.
+    markers: [review]
+  - id: T-BITMAP-TEXT-1
+    text: Keep BitmapText to a word or two.
+    markers: [review]
+  - id: A-BITMAP-TEXT-1
+    text: Give assistive technology the words of a BitmapText as text, in a visually hidden element or the region's label.
+    markers: [review]
+    source: https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html
+when-not:
+  - text: Running text is a Text, not BitmapText.
+    use: text

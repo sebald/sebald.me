@@ -1,5 +1,6 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { Rules } from '../../../.storybook/blocks';
 import * as ConfirmStories from './confirm.stories';
 
 <Meta of={ConfirmStories} />
@@ -7,11 +8,16 @@ import * as ConfirmStories from './confirm.stories';
 # Confirm
 
 Asks before something that can't be undone: erasing a save, restarting a
-run. The stage is dimmed, a quiet window says what it costs, and two
-options follow, the safe one first and selected.
+run, leaving a duel. The stage is dimmed, a quiet window says what it
+costs, and two options follow, the safe one first, with the cursor on it.
+A harmless question is a plain [Dialog](?path=/docs/components-dialog--docs).
 
 <Canvas of={ConfirmStories.Default} />
 <Controls of={ConfirmStories.Default} />
+
+The Erase save button that asks it:
+
+<Canvas of={ConfirmStories.EraseSave} />
 
 ## Anatomy
 
@@ -23,13 +29,20 @@ A `Dialog` with `role="alertdialog"`:
    that does it
 4. **Legend**
 
+Props: `title`, `confirm` (the option that does it) and `cancel` (the safe
+one, default "Cancel"; name it when "Cancel" is not what it is), the cost as
+`children`, a short text; `onConfirm` and `onCancel`.
+
 ## Usage
 
-- **Do** say what goes: _This deletes your run and 2 shipped roles._
-- **Do** name the action in the confirm option (_Erase save_), not _OK_.
-- **Do** render it while the question is open, anywhere inside the stage.
-  It takes the keys from the menu under it by itself.
-- **Don't** confirm what can be undone.
+A confirm costs the player a press, so it is kept for what can't be taken
+back; asking about everything teaches them to press through it. Its words
+carry the weight: a cost they can read and an option that names what it
+does, as _OK_ is the same press for any question. A `Confirm` is a
+`Dialog`, so it sits inside the `Stage` like one, and while it is open it
+takes the keys from the menu under it by itself.
+
+<Rules for="confirm" />
 
 ## Input
 
@@ -39,4 +52,5 @@ A `Dialog` with `role="alertdialog"`:
 ## Accessibility
 
 - `role="alertdialog"`, named by the title and described by the cost
-- The focus moves into it and stays there
+- The focus moves into it and stays there. Its `Picker` starts on Cancel,
+  the safe choice, with the cursor on it (`foundations/focus.mdx`)

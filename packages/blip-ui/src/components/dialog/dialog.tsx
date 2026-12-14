@@ -1,17 +1,14 @@
 'use client';
 
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
-import { type ReactNode, useRef, useState } from 'react';
+import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 
 import { KeyLayerContext, useKeyLayer } from '../../hooks/key-layer';
 import { useFeedback } from '../../providers/feedback';
 import { useStage } from '../../providers/pixels';
-import type { VariantProps } from '../../utils/styles';
 import { PartsContext, type PartsValue } from '../parts/parts';
 import { WindowFrame } from '../window/window';
 import { dialog as styles } from './dialog.styles';
-
-type Variants = VariantProps<typeof styles.popup>;
 
 /** What its content says, as Base UI's description (a `div`, it may hold a list) */
 const Description = (props: object) => (
@@ -41,7 +38,7 @@ export interface DialogProps {
    * How much of the stage it takes
    * @default 'default'
    */
-  size?: NonNullable<Variants['size']>;
+  size?: 'default' | 'large';
   /** Its parts: a `Title` (it names the dialog), `Content`, `Actions`, a `Legend` */
   children: ReactNode;
   className?: string;
@@ -71,6 +68,13 @@ export const Dialog = ({
   const shown = open ?? inner;
   const layer = useKeyLayer(shown);
   const popup = useRef<HTMLDivElement>(null);
+  // When it was shown: an Esc that opened it (heard by this dialog's own
+  // dismiss listener, attached while that same key was still on its way)
+  // is not one that closes it
+  const openedAt = useRef(0);
+  useLayoutEffect(() => {
+    if (shown) openedAt.current = performance.now();
+  }, [shown]);
 
   // The stage it covers (once it is there); outside any, the page
   const stage = useStage();
@@ -83,6 +87,14 @@ export const Dialog = ({
       modal
       disablePointerDismissal={role === 'alertdialog'}
       onOpenChange={(next, details) => {
+        if (
+          !next &&
+          details.reason === 'escape-key' &&
+          details.event.timeStamp <= openedAt.current
+        ) {
+          details.cancel();
+          return;
+        }
         if (
           !next &&
           (details.reason === 'escape-key' ||

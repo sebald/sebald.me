@@ -34,7 +34,8 @@ export interface SpeechBubbleProps extends HTMLAttributes<HTMLParagraphElement> 
  * A comic speech bubble on the stage's pixel grid: paper, ink letters, an
  * ink outline with stepped corners, a row of dithered shade along the
  * bottom and a stair-stepped tail pointing to whoever is speaking. The tail
- * reaches `TAIL_REACH` stage pixels past the edge, leave room for it.
+ * reaches `TAIL_REACH` stage pixels past the edge, leave room for it. A
+ * `Portrait` among its children stands at the start of the words.
  */
 export const SpeechBubble = ({
   side = 'top',

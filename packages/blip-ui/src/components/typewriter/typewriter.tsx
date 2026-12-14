@@ -1,7 +1,14 @@
 'use client';
 
-import { type HTMLAttributes, useEffect, useRef } from 'react';
+import {
+  type HTMLAttributes,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from 'react';
 
+import { useReducedMotion } from '../../hooks/use-reduced-motion';
 import { useFeedback } from '../../providers/feedback';
 import { typewriter } from './typewriter.styles';
 
@@ -11,8 +18,23 @@ export interface TypewriterProps extends Omit<
 > {
   /** The whole line */
   children: string;
-  /** How many of its characters are typed so far, clamped to the line */
-  typed: number;
+  /**
+   * Characters a second, on its own clock
+   * @default 30
+   */
+  rate?: number;
+  /**
+   * Show the whole line now: set it when a press or a tap skips the typing
+   * @default false
+   */
+  skipped?: boolean;
+  /** Called once when the whole line is out: typed, skipped or at once */
+  onDone?: () => void;
+  /**
+   * How many characters are typed, clamped to the line, from a clock of
+   * yours: `rate`, `skipped` and `onDone` are then unused
+   */
+  typed?: number;
   /**
    * Play `type` through `useFeedback()` with the text each step adds
    * @default false
@@ -20,19 +42,17 @@ export interface TypewriterProps extends Omit<
   sound?: boolean;
 }
 
-/**
- * A line typing itself out, the way a game's dialogue does. The rest of
- * the line holds its room, unseen, so the text never rewraps or grows its
- * box as it types. It is controlled: you own the clock, pass how much is
- * `typed`, and pass the whole line under reduced motion.
- */
-export const Typewriter = ({
+/** What both modes pass on to the line */
+type LineProps = Omit<TypewriterProps, 'rate' | 'skipped' | 'onDone' | 'typed'>;
+
+/** The line so far, the rest holding its room unseen */
+const Shown = ({
   children,
   typed,
   sound = false,
   className,
   ...props
-}: TypewriterProps) => {
+}: LineProps & { typed: number }) => {
   const play = useFeedback();
   const shown = Math.max(0, Math.min(children.length, Math.floor(typed)));
   // What was typed before this render: a new line starts from nothing,
@@ -57,3 +77,70 @@ export const Typewriter = ({
     </span>
   );
 };
+
+/** Types its line on its own clock, one character a step, and stops */
+const Typing = ({
+  rate = 30,
+  skipped = false,
+  onDone,
+  ...props
+}: LineProps & Pick<TypewriterProps, 'rate' | 'skipped' | 'onDone'>) => {
+  const length = props.children.length;
+  const reduced = useReducedMotion();
+  const instant = skipped || reduced;
+  const [count, setCount] = useState(0);
+  const said = useRef(false);
+  const done = useEffectEvent(() => {
+    if (said.current) return;
+    said.current = true;
+    onDone?.();
+  });
+  useEffect(() => {
+    // Out once stays out: a later rate or skip types nothing again
+    if (said.current) return;
+    let frame = 0;
+    if (instant) {
+      frame = requestAnimationFrame(() => setCount(length));
+      done();
+      return () => cancelAnimationFrame(frame);
+    }
+    const tick = 1000 / Math.max(1, rate);
+    const start = performance.now();
+    const loop = (now: number) => {
+      const typed = Math.min(length, Math.floor((now - start) / tick));
+      setCount(typed);
+      if (typed === length) return done();
+      frame = requestAnimationFrame(loop);
+    };
+    frame = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(frame);
+  }, [instant, rate, length]);
+  return <Shown {...props} typed={instant ? length : count} />;
+};
+
+/**
+ * A line typing itself out, the way a game's dialogue does. The rest of
+ * the line holds its room, unseen, so the text never rewraps or grows its
+ * box as it types. It keeps its own time at `rate`, starts again from
+ * nothing for each new line, and shows the whole line when `skipped` or
+ * under reduced motion. Pass `typed` instead only when a clock of yours
+ * also decides when the line is over.
+ */
+export const Typewriter = ({
+  typed,
+  rate,
+  skipped,
+  onDone,
+  ...line
+}: TypewriterProps) =>
+  typed === undefined ? (
+    <Typing
+      key={line.children}
+      rate={rate}
+      skipped={skipped}
+      onDone={onDone}
+      {...line}
+    />
+  ) : (
+    <Shown typed={typed} {...line} />
+  );
