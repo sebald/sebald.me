@@ -295,11 +295,23 @@ export const MEASURES = [
   {
     id: 'kitShare',
     group: '3. It does the job',
+    // `eval-design`'s decision measure: how much of the kit a run used right,
+    // where the all-or-nothing `usedRight` stays near 0 in every setup
+    decision: true,
+    // A percentage per run; `against` compares the means
+    percent: true,
     label:
-      'kit statements passed (%): how close a run came, beside the all-or-nothing `usedRight`',
-    of: run => byKind(run) && run.judge.kit.pass + run.judge.kit.fail > 0,
+      'kit statements passed (%), a run that timed out at 0: how close a run came, beside the all-or-nothing `usedRight`',
+    of: run =>
+      timedOut(run) ||
+      (judged(run) &&
+        byKind(run) &&
+        run.judge.kit.pass + run.judge.kit.fail > 0),
     value: run =>
-      (100 * run.judge.kit.pass) / (run.judge.kit.pass + run.judge.kit.fail),
+      timedOut(run)
+        ? 0
+        : (100 * run.judge.kit.pass) /
+          (run.judge.kit.pass + run.judge.kit.fail),
   },
   ...[
     [

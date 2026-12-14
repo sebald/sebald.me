@@ -1276,6 +1276,28 @@ describe('against no-cli', () => {
     );
   });
 
+  it('compares the means of a percentage measure, read as 0 to 1', () => {
+    const percent = { id: 'pct', percent: true, value: run => run.pct };
+    const all = [
+      { config: 'no-cli', task: 'a', pct: 50 },
+      { config: 'no-cli', task: 'a', pct: 70 },
+      { config: 'cli', task: 'a', pct: 80 },
+      { config: 'cli', task: 'a', pct: 80 },
+    ];
+    const result = against(all, percent, { config: 'cli', samples: 200 });
+    assert.equal(Math.round(100 * result.diff), 20);
+    assert.deepEqual([result.better, result.same, result.worse], [1, 0, 0]);
+  });
+
+  it('reads kitShare: a timed-out run at 0, an unjudged one left out', () => {
+    const kitShare = MEASURES.find(m => m.id === 'kitShare');
+    assert.ok(kitShare.decision && kitShare.percent);
+    const timeout = { runStatus: 'timeout' };
+    assert.equal(kitShare.of(timeout), true);
+    assert.equal(kitShare.value(timeout), 0);
+    assert.equal(kitShare.of({ runStatus: 'done', judge: null }), false);
+  });
+
   it('resamples the tasks, so tasks going opposite ways widen the interval', () => {
     // Every run of a cell the same: only drawing tasks again can move it
     const all = [
@@ -1796,8 +1818,8 @@ describe('how often the judge fails a statement', () => {
 });
 
 describe('the decision rule (eval-design)', () => {
-  it('is committed: usedRight, cli against no-cli, the same ten tasks of ten', () => {
-    assert.equal(DESIGN_RULE.measure, 'usedRight');
+  it('is committed: kitShare, cli against no-cli, the same ten tasks of ten', () => {
+    assert.equal(DESIGN_RULE.measure, 'kitShare');
     assert.ok(MEASURES.some(m => m.id === DESIGN_RULE.measure));
     assert.deepEqual(
       [DESIGN_RULE.config, DESIGN_RULE.baseline],
@@ -1805,7 +1827,7 @@ describe('the decision rule (eval-design)', () => {
     );
     assert.deepEqual(DESIGN_RULE.tasks, RULE.tasks);
     assert.equal(DESIGN_RULE.reps, 10);
-    assert.equal(DESIGN_RULE.minDiff, 0.15);
+    assert.equal(DESIGN_RULE.minDiff, 0.1);
     assert.equal(ruleFor('eval-design'), DESIGN_RULE);
     assert.equal(ruleFor('eval-power'), RULE);
     assert.equal(ruleFor('eval-design-pilot'), null);
