@@ -19,7 +19,7 @@ export function Menu() {
         <Title>Entries</Title>
         <Actions>
           <Picker>
-            <PickerItem id="first" onSelect={noop}>
+            <PickerItem id="first" variant="accent" onSelect={noop}>
               The first day
             </PickerItem>
             <PickerItem id="second" onSelect={noop}>

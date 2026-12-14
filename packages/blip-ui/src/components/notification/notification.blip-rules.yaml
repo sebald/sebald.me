@@ -22,7 +22,7 @@ rules:
     markers: [review]
     source: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
   - id: T-NOTIFICATION-1
-    text: Write one short sentence of what happened, and what is left when it matters (`Bought a Rope for 45g. 15g left.`).
+    text: Write one short sentence of what happened, and what is left when it matters (`Bought a Rope for 45g. 15g left.`); several pieces of news at once are a list, `notify(news)`, shown in turn, never one message joined from them.
     markers: [review]
 when-not:
   - text: A question, or news that must be answered, is a Confirm.
