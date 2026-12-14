@@ -252,6 +252,21 @@ the same way, with the row the feet stand on (`feet`), which moves the
 band's window with them. Tests check every `scene-1x.webp` against its
 factor and that at most 4 % of the edges inside the room are soft.
 
+### New rooms
+
+A room that is not in the game yet is painted around the cast and put on the stage's grid by a script, not drawn as pixel art and shrunk (prompts.md, "New rooms"):
+
+```bash
+# once the room has its row in STANDS (characters.ts)
+node .claude/skills/pixel-sprite/scripts/stands.mjs kitchen /tmp/canvas.png
+# Gemini: the canvas + the general prompt + the room, then the removal follow-up
+node .claude/skills/pixel-sprite/scripts/pixelize.mjs \
+  packages/pushback/src/assets/sources/originals/scene-kitchen-plate.jpeg \
+  packages/pushback/src/assets/scenes/kitchen/native.png
+```
+
+`pixelize.mjs` writes exactly 480 by 270, so a scene pixel is a stage pixel, the size of the cast's; the room's factor in `rooms.json` is 1 and `scene.mjs` is not needed. The four rooms above keep the old route: redoing them this way gives pictures about as good, not better, and their loops and hotspots would have to be built again.
+
 ## The link preview
 
 ```bash
