@@ -108,3 +108,11 @@ test('M while a context exists but is not running starts it, not mutes it', asyn
   engine.muteKey({ key: 'm' } as unknown as Event);
   assert.deepEqual(engine.getSettings(), { music: true, effects: false });
 });
+
+test('the pause silences the music, whatever is said over it', async () => {
+  const { musicLevel } = await load();
+  assert.equal(musicLevel({ paused: true, quiet: false }), 0);
+  assert.equal(musicLevel({ paused: true, quiet: true }), 0);
+  assert.equal(musicLevel({ paused: false, quiet: true }), 0.5);
+  assert.equal(musicLevel({ paused: false, quiet: false }), 1);
+});

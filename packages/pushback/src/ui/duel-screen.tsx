@@ -987,9 +987,14 @@ export const DuelScreen = ({
 
       {/* The window and the ghost perched on its corner, which moves
           up with it when a long menu grows the window: its height, as
-          an accordion's, the one size a transform can't stand in for */}
+          an accordion's, the one size a transform can't stand in for.
+          Only a menu is tapped in it; otherwise a tap goes through to
+          the stage's Continue under it, on the card as anywhere */}
       <div
-        className="absolute flex flex-col transition-[height] duration-200 ease-bui-out motion-reduce:transition-none"
+        className={cn(
+          'absolute flex flex-col transition-[height] duration-200 ease-bui-out motion-reduce:transition-none',
+          step?.kind !== 'menu' && 'pointer-events-none',
+        )}
         style={
           tall
             ? {

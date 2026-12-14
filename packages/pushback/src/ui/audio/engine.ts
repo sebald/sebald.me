@@ -299,13 +299,25 @@ const start = (cue: Cue, at: number): Playing => {
   return { cue, schedule, tracks, level, timer };
 };
 
+/**
+ * How loud the music plays: silent while the game is paused, half while
+ * something is said over it (`quiet`), else full
+ */
+export const musicLevel = ({
+  paused,
+  quiet,
+}: {
+  paused: boolean;
+  quiet: boolean;
+}) => (paused ? 0 : quiet ? 0.5 : 1);
+
 /** Play what is wanted, if the switches and the context allow it */
 const apply = () => {
   if (!graph) return;
   const cue = armed && getSettings().music ? wanted : null;
   const now = graph.ctx.currentTime;
   graph.musicLevel.gain.setTargetAtTime(
-    (quiet ? 0.5 : 1) * (paused ? 0.35 : 1),
+    musicLevel({ paused, quiet }),
     now,
     0.05,
   );
@@ -354,7 +366,7 @@ export const setMomentum = (value: number) => {
   );
 };
 
-/** The pause: the music goes on, quieter */
+/** The pause: the music falls silent and comes back where it is on resume; the pause menu's effects still play */
 export const setPaused = (value: boolean) => {
   paused = value;
   apply();
