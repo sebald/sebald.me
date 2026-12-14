@@ -4,13 +4,15 @@ Every image the game needs, one prompt each, ready to paste. Seventeen generatio
 
 ## Before you start
 
-- Pick **16:9** in Gemini (currently 2752 by 1536). Switch the visible watermark off in the settings if the account allows it; `snap.mjs` can patch it out otherwise.
+- Pick **16:9** in Gemini's Images view (Nano Banana 3 renders it at 2720 by 1530; earlier models gave 2752 by 1536). Nano Banana 3 has no visible watermark; for older renders `snap.mjs` can patch one out.
+- **Transparent background (Nano Banana 3, since December 2026).** The prompts below were written for the old flat dark background, and they are kept as they made the committed sheets. For a new render of a sheet, the ghost, the logo or the burst, replace the background sentence (`Plain flat dark background, no floor, no shadow, no frame.` and its variants) with `Isolated on a transparent background, no floor, no shadow, no frame.` Never write "checkerboard", "white background" or "solid background", which switch transparency off. The app has no switch for it; the sentence is what turns it on. The result downloads as a PNG with real alpha (an opaque one downloads as JPEG: check the file type). The cut takes the figures from the alpha: no key, no shadow, the gaps between the legs already clear, dark hair and black boots safe. References with a dark background (`DEV`, the committed sheets) don't stop it.
+- The app fails often on these prompts ("image generation tool is currently unavailable", "having a hard time fulfilling your request", "encountered an error"). Try again from the response's redo menu before changing the prompt; the second try has worked every time so far.
 - **Attach the references named under each prompt** to the same message. The reference is the strongest lever on pixel size and style; the words only back it up.
   - `HEADER` = `.claude/skills/pixel-header/references/where-the-map-ends.png` (style and pixel look).
   - `DEV` = `packages/pushback/src/assets/sources/dev-sam-sheet.jpg` (Sam's model sheet, the hoodie character). Every character and prop sheet attaches it so scale and pixel size match across the cast.
 - Save each result under the file name given, in `packages/pushback/src/assets/sources/`. Keep the originals; they are the reference for every later fix.
-- Gemini currently renders 16:9 at 2752 by 1536. Those sheets snap at an 11 px grid to figures about 82 px tall (Jo 83, Ravi 82), 8 percent taller than the Dev sheet's 76 from its 1376 px render, and inside the 70 to 85 range. Generate every remaining sheet at the same size so the rest of the cast matches Jo and Ravi, Sam included (his prompt redraws him at that size).
-- Gemini draws a soft shadow under the feet whatever the prompt says; `sheet.mjs` keys it out with the background, nothing to reroll for.
+- Gemini rendered 16:9 at 2752 by 1536 for the committed sheets (Nano Banana 3's 2720 by 1530 snaps at the same 11 px grid, a pitch of 11.33, and the two test sheets came out at 77 and 78 px). Those sheets snap at an 11 px grid to figures about 82 px tall (Jo 83, Ravi 82), 8 percent taller than the Dev sheet's 76 from its 1376 px render, and inside the 70 to 85 range. Generate every remaining sheet at the same size so the rest of the cast matches Jo and Ravi, Sam included (his prompt redraws him at that size).
+- On the old dark background Gemini draws a soft shadow under the feet whatever the prompt says; `sheet.mjs` keys it out with the background, nothing to reroll for. Transparent renders come without one.
 - One chat per image. Fixes go into the same chat as follow-ups (last section), so Gemini keeps the character.
 - The sheets all face **right**. The right-hand duellist is the sheet mirrored in code, so props carry no writing and no asymmetry that would look wrong flipped.
 
@@ -18,14 +20,14 @@ What to check before saving, in order of how expensive a miss is:
 
 1. A different person from the Dev sheet, and the same person in all six cells: height, colours, hair, prop. One odd cell is a reroll, not a fix.
 2. Pixel size matches the attached sheet. If the figures look finer or smoother than the Dev sheet, use the half-resolution follow-up.
-3. Clear gaps between the cells, plain dark background, nothing touching the frame edge (`sheet.mjs` cuts on the gaps).
+3. Clear gaps between the cells, a transparent (or, on an old prompt, plain dark) background, nothing touching the frame edge (`sheet.mjs` cuts on the gaps).
 4. No letters anywhere: badges, stickers, screens, whiteboards, mugs.
 
 ## Model sheets
 
 Ten sheets: two looks per role, so the player can pick, a third per role for the colleague that would otherwise share one, and the Stakeholder. The first seven are generated and committed under `sources/`; the prompts stay for rerolls. Each sheet is the same figure six times in a row, left to right: **idle, talk, taunt, flinch, win, lose**. The poses mean the same thing for everyone (the animation table keys on the cell index), but each role does them its own way with its prop, and the two looks of a role share the prop and the poses and nothing else.
 
-Gemini copies the attached figure when it can: the first PM roll came back with the Dev's face and hair. The prompts therefore put the new character first, in detail, and say three times that the attached sheet is a reference for size and style only. If a roll still looks like the hoodie character, use the "looks like the reference" follow-up at the end of this file rather than rerolling blind. Faces, skin tones, hair, builds and ages are spread across the six on purpose: a cast, not one person in six outfits.
+Gemini copies the attached figure when it can: the first PM roll came back with the Dev's face and hair. Nano Banana 3 copies the reference's poses even more closely than the earlier model (the Lena test sheet repeated Sam's flinch, taunt and laptop positions almost exactly), so for a new sheet describe the role's poses in its own words, or attach a sheet of another role as the size reference. The prompts therefore put the new character first, in detail, and say three times that the attached sheet is a reference for size and style only. If a roll still looks like the hoodie character, use the "looks like the reference" follow-up at the end of this file rather than rerolling blind. Faces, skin tones, hair, builds and ages are spread across the six on purpose: a cast, not one person in six outfits.
 
 ### PM, look one: Jo (`pm-jo-sheet.jpg`)
 
@@ -708,6 +710,39 @@ Three rules, written into every prompt:
 
 Each scene has two or three living details, staged in front of plain dark areas so the loop script can draw them cleanly. After the download: `scene.mjs` (it must say a grid of about 5.7 px and 478 wide), then the figures on the stands in the inventory's scene viewer with the room slider at 1.0: a desk at a hip, a door a head and a half above a head.
 
+### New rooms: painted around the cast, pixels set by `pixelize.mjs` (Nano Banana 3)
+
+The four rooms below are the old route: drawn as pixel art, then shrunk (`rooms.json`). A new room takes this route instead. It needs no shrink and its pixels are the cast's size by construction.
+
+Why: Nano Banana 3 draws a room "in pixel art" on a grid of its own choosing, about 320 columns, 1.5 times the cast's pixels. Neither the prompt's numbers, `HEADER`, a cast sheet at stage scale nor an edit follow-up ("same room, smaller pixels") moved it; only a finished 480-column room as the reference did, and then it copied that room. So the room is asked for as a smooth painting, and `scripts/pixelize.mjs` puts it on the stage's grid. The scale comes from the cast on the canvas: Gemini builds the room for people exactly that tall.
+
+1. The canvas: `node .claude/skills/pixel-sprite/scripts/stands.mjs <scene> <canvas.png>`, the two duellists' idle cells on a transparent 2720 by 1530 image where `STANDS` puts them in that scene (a new scene needs its row in `STANDS` first).
+2. A fresh chat, the canvas as the only attachment, the prompt: the general part below, then the room's own `Scene:` paragraph. No style reference: `HEADER` or a room pulls the grid and the layout with it.
+3. Download it to `sources/originals/scene-<slug>-stands.jpeg`, then in the same chat the removal follow-up below; download that to `scene-<slug>-plate.jpeg`. In the floor and kitchen tests it changed nothing outside the people (1.4/255 on average, no pixel off by more than 20).
+4. `node .claude/skills/pixel-sprite/scripts/pixelize.mjs <plate> packages/pushback/src/assets/scenes/<slug>/native.png`: exactly 480 by 270, 32 colours, the same pixels every run. Its factor in `rooms.json` is 1. Then the loop script as for any room.
+
+What the prompt must say, from the tests:
+
+- The style as a painting of big solid shapes, never line drawing. "Bold outlines" does not work: Gemini draws thin ink lines anyway, thinner than a stage pixel, and they break into specks. Solid shapes come out clean, and `pixelize.mjs` draws the outlines itself.
+- No detail smaller than a hand. Anything finer cannot land on 480 columns: a whiteboard "with boxes and arrows" came out as scribbles, one with "three big solid rectangles joined by two thick arrows" came out clean. An intricate prop (the kitchen's espresso machine) turns into a muddle; ask for a simple one, or draw it as a prop sprite.
+- Props named with their size against the people ("a mug smaller than their hand"): "as big as a head" for a whiteboard's boxes made the whole board too big.
+- The light and colour in a sentence, and no glows or halos: a soft glow becomes rings of flat colour, and a lamp's light cone still bands a little.
+- The furniture close to the stands: the game shows only the 320 by 134 band around them, and furniture "at the far edges" falls outside it.
+
+General part (every new room):
+
+> The attached image is a transparent canvas with two pixel-art people standing on it. Paint a room around them, filling the whole transparent area, so that they stand in the room. Keep the two people exactly as they are: the same pixels, the same size, the same places. They are the measure for everything: every piece of furniture is sized for people exactly that tall. A desk top reaches their hip, a chair seat their knee, a monitor is a head and a bit tall, the ceiling lights hang well above their heads. Style: unlike the two people, the room is NOT pixel art: it is a smooth, clean digital painting with no visible pixels, no pixel grid and no dithering, like the painted background art a 1990s point-and-click adventure game was made from before it was put on screen. Everything is painted as big solid filled shapes with crisp edges, never as line drawing: no ink lines, no thin strokes, no outlines thinner than a person's finger. Flat areas of colour with two or three clear shades per material, cel-style shading, strong contrast between light and shadow, no texture noise, no grain, no hatching, no soft blur, no glow, no light halos, no photographic detail. No detail smaller than one of the people's hands: leave small things out rather than draw them small. A limited palette of about 32 colours. Composition: the game shows only a strip of this image, from a little above the people's heads down to just below their feet, and only the middle two thirds of its width, so everything that matters stands close to the two people, at their height; the outer sixths and the top third are only plain continuation of the room.
+
+The kitchen test's room (not in the game; it showed the route works for a room nobody had drawn before):
+
+> Scene: the small kitchen of a software office, late in the evening, seen straight on. Behind the people, the back wall has a row of pale green wall tiles at counter height and above it painted wall. Between the two people, against the back wall, a big chrome espresso machine on a counter that reaches their hip, with two mugs next to it, and above it one wall cupboard. Left of the left person, close to them with a gap of about half a person's width, a tall fridge as high as a person and a head, with one sticky note on its door. Right of the right person, as close, a small round table at hip height with a fruit bowl holding three bananas. Props are small and true to life next to the people: a mug is smaller than their hand, the espresso machine is about as tall as a head. The floor the people stand on is plain checkered linoleum in two muted colours with nothing on it, and nothing stands in front of them or directly behind them. The top of the frame is plain ceiling with one hanging lamp. Light and colour: warm yellow light from the hanging lamp onto the counter and the table, the rest of the room in cool dusky shade, the space under the counter and the table in deep shadow. No glows or halos around any light. No other people. No text, letters, numbers, signs with writing, UI, borders, frames or signatures.
+
+Removal follow-up, in the same chat:
+
+> Remove the two people from this image and paint the room where they stood: the back wall, the tiles and the floor continue behind them, in the same smooth painted style. Change nothing else: every other part of the picture stays exactly as it is, the same furniture, the same places, the same colours, the same framing and size. No people, no new objects.
+
+(Name the room's own surfaces where it says "the back wall, the tiles and the floor".)
+
 ### Open-plan floor, for the Dev duels (`scene-floor.jpg`)
 
 The floor took three rolls the first time: the first two came back at a coarser pixel size with the desk islands a third of the way into the frame, and Gemini anchors to its own previous image inside a chat, so the third was a fresh chat with the camera pulled far back (kept as `originals/scene-floor.jpeg`; the first two rolls are gone). This prompt is that third one with the scale and foreground rules; a fresh chat again.
@@ -1280,7 +1315,7 @@ Gemini edits can shift other pixels, so compare the follow-up against the first 
   `Keep this image exactly as it is: the same person, the same six poses, the same colours. Only the pixels are slightly too small: redraw it with pixels exactly the size of the pixels in the attached reference sheet, so that the figures end up exactly as tall as the figures in the reference, about a tenth shorter than they are now.`
 - Two figures touch (the cut merges them into one cell):
   `Keep this image exactly the same, pixel for pixel, but move the sixth figure to the right so there is a clear gap of plain background between the fifth and the sixth figure.`
-- Dark clothes vanish into the dark background (the key eats them): the cut's `--soft 12 --soft-from 0.9` usually saves them; if not:
+- Dark clothes vanish into the dark background (the key eats them; only on an opaque render, a transparent one has no key): the cut's `--soft 12 --soft-from 0.9` usually saves them; if not:
   `Keep this image exactly the same, pixel for pixel, but change the plain background to a flat light grey-blue, so that the dark clothes stand off it.`
 - One cell drifted:
   `Keep this image exactly the same, pixel for pixel, but redraw the fourth figure so it is the same person as the others: same height, same hair, same clothes, same colours.`
