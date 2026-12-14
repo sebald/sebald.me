@@ -562,6 +562,9 @@ export const analyseTree = (cwd, scope) => {
   const rawTags = counter();
   const components = { blip: 0, hiddenBlip: 0, own: 0, other: 0 };
   const blipComponents = counter();
+  // Every visible Blip part in the tree, the template's included: a task's
+  // `kit` is met by a part the run uses, also one the template already had
+  const blipInTree = counter();
   const classNames = {
     total: 0,
     onBlip: 0,
@@ -591,6 +594,8 @@ export const analyseTree = (cwd, scope) => {
     }
 
     for (const element of elements) {
+      if (element.kind === 'blip' && !element.hidden)
+        bump(blipInTree, element.tag);
       const changedHere = isChanged(file, element.line);
       const countedElement = scope === 'all' || changedHere;
       const classesChanged =
@@ -679,7 +684,11 @@ export const analyseTree = (cwd, scope) => {
       wrappers,
       byTag: sorted(rawTags),
     },
-    components: { ...components, blipByName: sorted(blipComponents) },
+    components: {
+      ...components,
+      blipByName: sorted(blipComponents),
+      blipInTree: sorted(blipInTree),
+    },
     classNames,
     inlineStyles,
     // null: no manifest in the run, so not measured

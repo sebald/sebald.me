@@ -89,8 +89,8 @@ drafted and reviewed by the owner before anything is judged; mute and quest-noti
 
 - `blip validate` in the cli agent's CLAUDE.md stays: checking its work is part of what the
   CLI is. The summary says so beside `clean`.
-- **A third setup, `cli-no-validate`:** the CLI without `validate`, 10 runs per task like
-  the others. The command says it isn't there (not only a line less in the agent's
+- **A third setup, `cli-no-validate`:** the CLI without `validate`, run later
+  (budget), 5 runs per task like the others. The command says it isn't there (not only a line less in the agent's
   CLAUDE.md, which only mentions it: `pnpm exec blip` lists it). It shows how agents work
   without `validate`, which the measure without `validate` errors can't: running it likely
   makes them go over their code again and fix what the judge checks too. Read beside cli,
@@ -127,9 +127,11 @@ mechanical checks need none, their tests cover them.
 3. `validate` checks, rendered-pass checks, the `kind` tags, `usedRight` and its
    counterpart without `validate`, and `cli-no-validate`, with tests (free; CI)
 4. `rule.mjs` for the new label, committed (free)
-5. The runs (paid: 10 tasks × 10 × 3 setups, about $40 at the pilot's $0.13 a run), then
-   collect and judge (paid: about 9.5 statements a run at about $0.03 each, about $85),
-   then hand labels and spots (free, the owner's time). About $125 in all
+5. The runs (paid: 10 tasks × 5 × cli and no-cli, 100 runs, about $13 at the pilot's
+   $0.13 a run), then collect and judge (paid: about 9.5 statements a run at about $0.03
+   each, about $29), then hand labels and spots (free, the owner's time). About $42 in
+   all, capped at $1 a run and $35 for judging. The planned 10 runs × 3 setups (about
+   $125) was a week's budget; more comes in later weeks (see Decided)
 
 Steps 2 to 4 go in as few PRs as possible (Vercel). Nothing paid starts without asking.
 
@@ -145,8 +147,12 @@ Steps 2 to 4 go in as few PRs as possible (Vercel). Nothing paid starts without 
   runs: about ±22 pp with 10, ±16 pp with 20, ±11 pp with 40. Ten tasks show the direction
   and which tasks gain; if it holds, a decisive round adds tasks (about 20).
 - **`validate` errors are in the deciding measure**, with the same measure without them
-  always beside it (part 1), and a `cli-no-validate` setup at 10 runs per task, read beside
-  cli (part 3).
+  always beside it (part 1), and a `cli-no-validate` setup, read beside cli (part 3), run
+  in a later week.
+- **Budget (2026-12-14):** the rule decides at 5 runs per task, cli and no-cli (about $42).
+  Later weeks add to the same label: finished runs are skipped, so `--reps 10` runs only
+  reps 6 to 10, and `cli-no-validate` comes then. Those are read beside the decision, never
+  move it. More tasks narrow the interval more than more runs do (above).
 - **Every statement is tagged** `feature` or `kit`; the one feature statement per task
   stays and gates `usedRight` (part 2).
 - **The rule is committed before any paid run**, with the rubrics in the same PR:
@@ -184,3 +190,19 @@ re-judge). Every run built and rendered; the feature statements passed in 85 to 
   ticket allowed it), the search said in the window's `Title` (`bestiary/search-said`), a
   Back item last in the list (`travel/escape-back`). Worth fixing in the docs and
   `validate`, after the round, so the round measures the kit as it is.
+
+## The round (`eval-design`, 2026-12-14)
+
+100 runs (10 tasks × 5 × cli and no-cli), $13.66 for the runs and $26.53 for judging.
+**No win:** kit share cli against no-cli −1 pp (−21 to +19), 4 tasks better, 1 the same,
+5 worse. Not yet read officially: the judge is not checked against hand labels.
+
+- The CLI doesn't measurably help an agent use the kit here: the kit in `node_modules`, its
+  types and docs, seem to carry most of it. Feature there 94% (no-cli) and 98% (cli);
+  every kit statement passed 12% and 4%.
+- Both setups miss the same rules (the pilot's six) and cut spoils off on the phone (9 of
+  10 runs). Those are fixes for the kit, its docs, examples and `validate`; the same tasks
+  run again then show whether they help.
+- `usesKit` counted only parts on the run's own lines, so a run that kept the template's
+  `Picker` (party, since #339) scored 0. It now reads the whole tree (`blipInTree`); the
+  result above is with the fix (before it: +3 pp, −15 to +21).
