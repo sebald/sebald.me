@@ -15,7 +15,11 @@ rules:
     source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/112
   - id: C-BUTTON-3
     text: Give a screen one primary Button, never two side by side.
-    markers: [review]
+    severity: warning
+    check: one-primary-button
+    fix: |
+      <Button onClick={save}>Rename</Button>
+      <Button variant="secondary" onClick={back}>Back</Button>
   - id: C-BUTTON-4
     text: Put a Button of a window or dialog in an Actions, the window's own or, in a form, the Form's inside the Content.
     severity: warning

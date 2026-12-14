@@ -21,7 +21,9 @@ import meterWholeValue from './meter-whole-value.ts';
 import motionReduceGuard from './motion-reduce-guard.ts';
 import noOwnAriaLive from './no-own-aria-live.ts';
 import noOwnArrowKeys from './no-own-arrow-keys.ts';
+import noOwnKeyListener from './no-own-key-listener.ts';
 import noSlantedClip from './no-slanted-clip.ts';
+import onePrimaryButton from './one-primary-button.ts';
 import pickerNamedByTitle from './picker-named-by-title.ts';
 import settingNotAlone from './setting-not-alone.ts';
 import settingValues from './setting-values.ts';
@@ -35,6 +37,7 @@ import tabUntouched from './tab-untouched.ts';
 import tablistLabel from './tablist-label.ts';
 import textOwnColour from './text-own-colour.ts';
 import textSizeScale from './text-size-scale.ts';
+import timeReadout from './time-readout.ts';
 import transitionCurve from './transition-curve.ts';
 import transitionDuration from './transition-duration.ts';
 import transitionProperties from './transition-properties.ts';
@@ -69,7 +72,9 @@ export const CHECKS: readonly Check[] = [
   motionReduceGuard,
   noOwnAriaLive,
   noOwnArrowKeys,
+  noOwnKeyListener,
   noSlantedClip,
+  onePrimaryButton,
   pickerNamedByTitle,
   settingNotAlone,
   settingValues,
@@ -83,6 +88,7 @@ export const CHECKS: readonly Check[] = [
   tablistLabel,
   textOwnColour,
   textSizeScale,
+  timeReadout,
   transitionCurve,
   transitionDuration,
   transitionProperties,

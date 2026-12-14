@@ -243,3 +243,25 @@ export const keyHandlers = (context: Context): KeyHandler[] => {
   handlersOf.set(context, handlers);
   return handlers;
 };
+
+const FUNCTIONS = new Set([
+  'FunctionDeclaration',
+  'FunctionExpression',
+  'ArrowFunctionExpression',
+]);
+
+/** The file's outermost functions, its components and hooks, walked once per file */
+const outermost = new WeakMap<Node, Node[]>();
+export const componentOf = (context: Context, node: Node) => {
+  let list = outermost.get(context.program);
+  if (!list) {
+    const found: Node[] = [];
+    walk(context.program, n => {
+      if (!FUNCTIONS.has(n.type)) return;
+      found.push(n);
+      return false;
+    });
+    outermost.set(context.program, (list = found));
+  }
+  return list.find(fn => node.start >= fn.start && node.end <= fn.end);
+};
