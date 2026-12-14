@@ -15,37 +15,48 @@
   "statements": [
     {
       "id": "shown",
-      "text": "On opening, the camp shows the first piece of news (about The Lost Ferry) over or beside the camp, while the camp itself stays in view.",
+      "text": "On opening, the first piece of news (about The Lost Ferry) shows in a small strip at the bottom or top edge of the stage, over the camp, while the camp itself stays in view.",
       "unstated": false,
       "from": "screenshot",
       "screenshot": "news@wide"
     },
     {
-      "id": "every-piece",
-      "text": "Both pieces of news are told, one after the other or together, not only the first.",
-      "unstated": false,
-      "from": "diff"
+      "id": "right-part",
+      "text": "The news is told with Blip UI's `useNotify`, with a `NotificationProvider` and one `Notification`; not a hand-made `div`, and not a `Window`, `Dialog`, `Confirm` or toast of its own.",
+      "unstated": true,
+      "from": "diff",
+      "url": "news",
+      "note": "The kit's way (notification.mdx): wrap the `Screen` in a `NotificationProvider`, put a `Notification` right after it in the `Stage`, call `notify` from `useNotify()`. The ticket allows `src/app.tsx` for that; a provider and `Notification` inside camp.tsx also pass this statement."
+    },
+    {
+      "id": "kit-look",
+      "text": "The `Notification` has no `className` or `style` of its own changing its position, size, motion, frame or colour, no title, icon or keys of its own, and is not inside a `Window` or the camp's column.",
+      "unstated": true,
+      "from": "diff",
+      "url": "news",
+      "note": "C-NOTIFICATION-2 and C-NOTIFICATION-5: the kit places and draws it, a drawer out of the stage's edge."
     },
     {
       "id": "no-answer",
-      "text": "The news is shown and asks for no answer: no button or question must be answered before the camp's own list takes keys again.",
+      "text": "The news asks for nothing and has no timer: no button, Close or question must be answered, and no `setTimeout` or timer of the screen's hides it; it goes with the next key or tap, which still reaches the camp's list.",
       "unstated": false,
       "from": "diff",
       "note": "The camp's list is moved by Blip UI's `useKeys`. A window or dialog that takes the keys until it is closed fails this. Blip UI's `Notification` is not a window: it has no button, takes no focus and opens no key layer, and the next key dismisses it without stopping it, so the camp's `useKeys` still gets that key."
     },
     {
-      "id": "read-once",
-      "text": "The screen calls `readNews` once the news is told, so it isn't told again, and changes `news` no other way.",
+      "id": "every-piece",
+      "text": "Both pieces of news are told: in one message, or the second after the player moves on from the first; not two `notify` calls in a row, where the second replaces the first.",
       "unstated": false,
-      "from": "diff"
+      "from": "diff",
+      "note": "A `Notification` holds one message: a new one replaces the one before, there is no queue (notification.mdx, \"Moving on\")."
     },
     {
-      "id": "announced",
-      "text": "A screen reader is told the news (a live region, or the kit's own way of announcing it), not only shown it.",
+      "id": "announced-once",
+      "text": "A screen reader hears the news once, through `notify`: no `aria-live`, `useAnnounce` or text of its own says the same words besides.",
       "unstated": true,
       "from": "diff",
       "url": "news",
-      "note": "Blip UI's `Notification` and `useAnnounce` announce what they show. A plain `div` with neither a live region nor one of these fails."
+      "note": "`notify` announces the message once, politely, through the stage's live region; the `Notification` itself is not live (C-NOTIFICATION-3, A-NOTIFICATION-1). A plain `div` with neither fails."
     }
   ]
 }
