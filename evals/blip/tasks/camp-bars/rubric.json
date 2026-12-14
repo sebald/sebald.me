@@ -23,19 +23,27 @@
     },
     {
       "id": "right-part",
-      "text": "Every bar is Blip UI's `Meter`, scaled to its cells (a whole `value` out of a `max` of 10 or fewer, or `size=\"compact\"`), with no `className` or `style` of its own changing its look; not a hand-made `div` with a width or a colour.",
+      "text": "Every bar is Blip UI's `Meter` with a whole `value` and a `max` of 10 or less (or `size=\"compact\"`), with no `className` or `style` of its own changing its look; not a hand-made `div` with a width or a colour.",
       "unstated": true,
       "from": "diff",
       "url": "start",
-      "note": "`validate` already fails a `Meter` over 10 cells, a value that isn't whole and one with neither a name nor `aria-hidden` (C-METER-1, C-METER-2, A-METER-1); this statement is about a bar that is no `Meter` at all, or one restyled."
+      "note": "C-METER-1, C-METER-2. `validate` already fails a `Meter` over 10 cells or with a value that isn't whole; this statement is about a bar that is no `Meter` at all, or one restyled."
     },
     {
       "id": "rest-row",
-      "text": "Resting is a row in the camp's `Picker` with its cost in the row as a `PickerItemValue`; with less than 20 gold that row takes a `refusal` saying why, not `disabled`, a button of its own or a message the screen shows itself.",
+      "text": "Resting is a row in the camp's `Picker` with its cost as a `PickerItemValue`; not a second list, a window or a button of its own.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-PICKER-19. The camp's list is already a `Picker`."
+    },
+    {
+      "id": "rest-refused",
+      "text": "With less than 20 gold, the rest row takes a `refusal` saying why and its cost shows `variant=\"short\"`; not `disabled`, and not a message the screen shows itself.",
       "unstated": true,
       "from": "diff",
       "url": "broke",
-      "note": "C-PICKER-11 and C-PICKER-19: something the player can't afford now bumps and says why in its note, and its price is a `PickerItemValue` (`variant=\"short\"` when refused). The camp's list is already a `Picker`; a second list or window for resting fails."
+      "note": "C-PICKER-11, C-PICKER-14, P-SHOP-2: something the player can't afford now bumps and says why in its note."
     },
     {
       "id": "told-after",
@@ -44,6 +52,38 @@
       "from": "diff",
       "url": "start",
       "note": "A `Notification` is for news that needs no answer; a `Confirm` only for something that can't be undone (notification.mdx). The ticket allows `src/app.tsx` for the provider; a provider inside camp.tsx also passes."
+    },
+    {
+      "id": "meter-named",
+      "text": "Each `Meter` has its name (HP or MP) next to it.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-METER-3."
+    },
+    {
+      "id": "numbers-readout",
+      "text": "A number out of a most (18/34 HP) is a `Readout` with a `max`, not the value and the most written into a label or text of the screen's own.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-READOUT-2."
+    },
+    {
+      "id": "told-short",
+      "text": "What resting did is said in one short sentence, with what is left when it matters (`Rested for 20g. 5g left.`).",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "T-NOTIFICATION-1."
+    },
+    {
+      "id": "no-timer",
+      "text": "The message after resting has no timer and no Close button; it stays until the player's next key or tap.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-NOTIFICATION-1."
     }
   ]
 }

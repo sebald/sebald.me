@@ -23,50 +23,82 @@
     },
     {
       "id": "right-part",
-      "text": "The list is Blip UI's `Picker` in a `Window` with a `Title` (or with a `label`, straight on the stage); not hand-made rows.",
+      "text": "The list is Blip UI's `Picker` of `PickerItem`s in a `Window` with a `Title` (or with a `label`, straight on the stage); not hand-made rows.",
       "unstated": true,
       "from": "diff",
       "url": "start",
-      "note": "C-PICKER-12."
+      "note": "C-PICKER-12, C-PICKER-3."
     },
     {
       "id": "details",
-      "text": "The foe the cursor is on shows its most HP and where it's found as the row's parts: `PickerItemValue`s under the Picker's `columns`, a `PickerItemDetail` or the item's `note`; not spans with a size, opacity or colour of their own, and not text run into the name (`Bog Rat · 20 HP`).",
+      "text": "A foe's most HP and where it's found are the row's parts: `PickerItemValue`s under the Picker's `columns`, a `PickerItemDetail` or the item's `note`; not spans with a size, opacity or colour of their own, and not text run into the name (`Bog Rat · 20 HP`).",
       "unstated": false,
       "from": "diff",
-      "note": "C-PICKER-6, C-PICKER-7. Judged from the code: details for whichever foe the cursor is on pass wherever the cursor starts; details only after a press, or for one fixed foe, fail."
+      "note": "C-PICKER-6, C-PICKER-7."
     },
     {
-      "id": "search",
-      "text": "The search is a Search row in a `PickerGroup` pinned to the top, showing the name searched as a `PickerItemField` with a `placeholder`; the name is typed in a `PickerWindow` hung from that row and taken back with Enter; no text field in the list's window, and the list is not narrowed as the player types.",
+      "id": "search-row",
+      "text": "The search is a Search row in a `PickerGroup` pinned to the top, showing the name searched as a `PickerItemField` with a `placeholder`; not a text field in the list's window.",
       "unstated": true,
       "from": "diff",
       "url": "start",
-      "note": "P-FILTERED-LIST-2, C-PICKER-9, C-PICKER-10, C-PICKER-24. A Clear row shown while a search is set, and Back, Escape or a tap beside the window dropping it, are part of the pattern but not needed to pass."
+      "note": "P-FILTERED-LIST-2, C-PICKER-9, C-PICKER-24."
+    },
+    {
+      "id": "search-window",
+      "text": "The name is typed in a `PickerWindow` hung from the Search row, and the list is narrowed once it is taken back, not as the player types.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "P-FILTERED-LIST-2, C-PICKER-10, C-PICKER-25. A Clear row, and Back, Escape or a tap beside the window dropping it, are part of the pattern but not needed to pass."
     },
     {
       "id": "search-said",
-      "text": "The name searched is said in the window's `Title` (`Bestiary: rat`), and a blank search shows every met foe again.",
+      "text": "The name searched is said in the `Window`'s `Title` (`Bestiary: rat`), not in a line or heading of the screen's own.",
       "unstated": true,
       "from": "diff",
       "url": "start",
       "note": "P-FILTERED-LIST-3."
     },
     {
-      "id": "no-own-sizing",
-      "text": "The screen writes no cursor handling of its own for the narrowed list and sets no height, width or empty padding rows of its own to keep the window's size.",
-      "unstated": true,
-      "from": "diff",
-      "url": "start",
-      "note": "P-FILTERED-LIST-4, P-FILTERED-LIST-5: the Picker keeps its cursor on a row that is there, and pinned groups keep Search and Back in place."
-    },
-    {
       "id": "empty",
-      "text": "With no foe matching the search, and with no foe met, an `Empty` with a one-line `why` takes the `Picker`'s place; not a `Picker` with no rows, an empty window or blank space.",
+      "text": "When the list has no rows (no foe matches the search, or none is met), an `Empty` with a one-line `why` takes the `Picker`'s place; not a `Picker` with no rows, an empty window or blank space.",
       "unstated": true,
       "from": "diff",
       "url": "empty",
       "note": "C-PICKER-26, C-EMPTY-1, C-EMPTY-2."
+    },
+    {
+      "id": "screen",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    },
+    {
+      "id": "position",
+      "text": "The narrowed list shows the cursor's place with the `Picker`'s `position` (`3 of 4`); not a count of the screen's own.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-PICKER-8, P-FILTERED-LIST-1."
+    },
+    {
+      "id": "escape-back",
+      "text": "Escape does what the list's Back item does, bound with `useKeys`, and the `Legend` names it.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-PICKER-5, C-PICKER-16."
+    },
+    {
+      "id": "no-own-keys",
+      "text": "The screen listens for keys only through Blip UI's `useKeys` or `useKeydown` (or leaves them to its `Picker`); no `keydown` listener of its own.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-HOOKS-5."
     }
   ]
 }

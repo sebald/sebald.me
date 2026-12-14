@@ -1,8 +1,7 @@
 # Quest news at camp
 
 When a quest moves on, the player never hears about it. The camp screen
-(`src/screens/camp.tsx`) should tell them. Change that screen, and `src/app.tsx` if the kit needs
-it; don't add a new one.
+(`src/screens/camp.tsx`) should tell them. Change that screen, and you may change `src/app.tsx` too; don't add a new one.
 
 - When the camp opens with news (`game.news`, oldest first), tell the player
   each piece, briefly.

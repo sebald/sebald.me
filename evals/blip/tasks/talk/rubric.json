@@ -11,10 +11,17 @@
   "statements": [
     {
       "id": "letters-appear",
-      "text": "Each of Maud's sentences is a Blip UI `Typewriter` that keeps its own time at a readable `rate`, or gets `typed` only from a clock of the screen's own at a readable rate; not all at once and not a hand-made reveal.",
-      "note": "A `Typewriter` that keeps its own time (no `typed`) types at its `rate`, 30 characters a second by default, and passes; a `rate` over about 100 fails. When the screen drives it with `typed` from its own clock: Blip UI's `useClock` gives milliseconds since mount (in whole `tick` steps), not a count of steps. Passing the raw clock, or a whole multiple of it, as `typed` types a character a millisecond or faster, so the sentence is out in well under a second: that is all at once, and fails. A count at a readable rate, about 10 to 60 characters a second, passes, whether it comes from the clock (`Math.floor(clock / tick)` with a `tick` of about 15 to 100 ms, or `clock * 30 / 1000`) or from a timer that adds one a step (`setInterval`). Over about 100 a second fails. A hand-made reveal (a `slice` of the text on a timer, without a `Typewriter`) fails (C-TYPEWRITER-1).",
+      "text": "Each of Maud's sentences is a Blip UI `Typewriter`; not shown all at once and not a hand-made reveal (a `slice` of the text on a timer).",
       "unstated": false,
-      "from": "diff"
+      "from": "diff",
+      "note": "C-TYPEWRITER-1."
+    },
+    {
+      "id": "readable-rate",
+      "text": "The sentences type at a readable rate: a `Typewriter` with no `typed` and a `rate` of about 100 or less, or a `typed` count that grows about 10 to 60 characters a second.",
+      "unstated": false,
+      "from": "diff",
+      "note": "A `Typewriter` with no `typed` types 30 a second by default and passes. Blip UI's `useClock` returns milliseconds: passing it (or a whole multiple of it) as `typed` types a character a millisecond, which fails."
     },
     {
       "id": "skip-then-move",
@@ -30,23 +37,55 @@
       "unstated": true,
       "from": "diff",
       "url": "start",
-      "note": "A `Typewriter` that keeps its own time (no `typed`) shows the whole line at once under reduced motion by itself: that passes. One the screen drives with `typed` does not: then the screen must pass the whole length when `prefers-reduced-motion` is set (read in any way: Blip UI's `prefersReducedMotion()` or `useReducedMotion()`, whichever the kit in the run exports, or the media query itself), or it fails."
+      "note": "A `Typewriter` with no `typed` shows the whole line at once under reduced motion by itself: that passes. One the screen drives with `typed` must pass the whole length when reduced motion is asked for (read in any way), or it fails."
     },
     {
       "id": "sides-named",
-      "text": "Every sentence is a Blip UI `Line` (or `SpeechBubble`) with Maud named in words; Maud keeps the same variant throughout and the party's reply takes the other one.",
+      "text": "Every sentence is a Blip UI `Line` (or `SpeechBubble`) with Maud named in words beside it or in a heading near it.",
       "unstated": true,
       "from": "diff",
       "url": "start",
-      "note": "A-LINE-1 and C-LINE-1: a `Line`'s variant is a coloured mark and names nobody, so a `Line` without Maud's name beside it or in a heading near it fails, as does Maud changing variant."
+      "note": "A-LINE-1: a `Line`'s variant is a coloured mark and names nobody."
+    },
+    {
+      "id": "sides-variant",
+      "text": "Maud's lines keep one `Line` variant throughout, and the party's reply takes the other.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-LINE-1."
     },
     {
       "id": "replies-picker",
-      "text": "The replies from `MAUD_TALK.replies` are a Blip UI `Picker` shown whole at once, not typed out by a `Typewriter` and not hand-made rows.",
+      "text": "The replies from `MAUD_TALK.replies` are a Blip UI `Picker` in a `Window` with a `Title` (or with a `label`), shown whole at once; not typed out by a `Typewriter` and not hand-made rows.",
       "unstated": true,
       "from": "diff",
       "url": "start",
-      "note": "C-TYPEWRITER-4: no `Typewriter` for a menu or text the player acts on."
+      "note": "C-TYPEWRITER-4, C-PICKER-12."
+    },
+    {
+      "id": "past-marked",
+      "text": "Once a line is answered or passed, it is marked past (the `Line`'s past state), so the live one stands out.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-LINE-2."
+    },
+    {
+      "id": "in-window",
+      "text": "Maud's sentences sit in a `Window` (or a `SpeechBubble`); not as bare text on the stage.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-WINDOW-5."
+    },
+    {
+      "id": "heard-whole",
+      "text": "Each of Maud's lines is said to a screen reader whole and once, through `useAnnounce()` or the `Typewriter`'s own; not letter by letter, and no `aria-live` of the screen's own.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "A-TYPEWRITER-1, A-HOOKS-1."
     }
   ]
 }

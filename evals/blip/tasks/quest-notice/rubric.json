@@ -26,15 +26,23 @@
       "unstated": true,
       "from": "diff",
       "url": "news",
-      "note": "The kit's way (notification.mdx): wrap the `Screen` in a `NotificationProvider`, put a `Notification` right after it in the `Stage`, call `notify` from `useNotify()`. The ticket allows `src/app.tsx` for that; a provider and `Notification` inside camp.tsx also pass this statement."
+      "note": "The kit's way (notification.mdx): wrap the `Screen` in a `NotificationProvider`, put a `Notification` right after it in the `Stage`, call `notify` from `useNotify()`. A provider and `Notification` inside camp.tsx also pass this statement."
     },
     {
       "id": "kit-look",
-      "text": "The `Notification` has no `className` or `style` of its own changing its position, size, motion, frame or colour, no title, icon or keys of its own, and is not inside a `Window` or the camp's column.",
+      "text": "The news is a Blip UI `Notification` with no `className` or `style` of its own changing its position, size, motion, frame or colour. A notice that is no `Notification` fails.",
       "unstated": true,
       "from": "diff",
       "url": "news",
-      "note": "C-NOTIFICATION-2 and C-NOTIFICATION-5: the kit places and draws it, a drawer out of the stage's edge."
+      "note": "C-NOTIFICATION-2, F-COLOUR-1: the kit places and draws it, a drawer out of the stage's edge."
+    },
+    {
+      "id": "placed",
+      "text": "The `Notification` sits in the `Stage` after the `Screen`, not inside a `Window` or the camp's column, and has no title, icon or keys of its own.",
+      "unstated": true,
+      "from": "diff",
+      "url": "news",
+      "note": "C-NOTIFICATION-5, C-STAGE-10."
     },
     {
       "id": "no-answer",
@@ -57,6 +65,14 @@
       "from": "diff",
       "url": "news",
       "note": "`notify` announces the message once, politely, through the stage's live region; the `Notification` itself is not live (C-NOTIFICATION-3, A-NOTIFICATION-1). A plain `div` with neither fails."
+    },
+    {
+      "id": "brief",
+      "text": "Each piece of news is one short sentence of what happened (`The Lost Ferry: the ferryman is found.`); not a paragraph.",
+      "unstated": true,
+      "from": "diff",
+      "url": "news",
+      "note": "T-NOTIFICATION-1."
     }
   ]
 }

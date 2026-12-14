@@ -16,41 +16,75 @@
   "statements": [
     {
       "id": "menu-screen",
-      "text": "A title along the top and one menu window under it with Continue and New game; Continue is marked as the main item and the cursor starts on it.",
+      "text": "A title along the top and one menu window under it with Continue and New game, Continue marked as the main item.",
       "unstated": true,
       "from": "screenshot",
       "screenshot": "full@wide",
-      "note": "P-MENU-SCREEN-1, P-MENU-SCREEN-3. A Picker's cursor starts on its first enabled item unless `initial` says otherwise."
+      "note": "P-MENU-SCREEN-1, P-MENU-SCREEN-3."
     },
     {
       "id": "right-part",
-      "text": "The screen is a `Screen` with a `ScreenTitle` first and one `Window` with a `Title` and a `Picker` of `PickerItem`s; no hand-made rows and no `Button` beside the list. Exactly one item has `variant=\"accent\"`: Continue while there is a save.",
+      "text": "The screen is a `Screen` with a `ScreenTitle` first and one `Window` with a `Title` holding a `Picker` of `PickerItem`s; no hand-made rows and no `Button` beside the list.",
       "unstated": true,
       "from": "diff",
       "url": "full",
-      "note": "P-MENU-SCREEN-1, P-MENU-SCREEN-3, C-PICKER-12. With no save, New game may be the accent one, or none."
+      "note": "P-MENU-SCREEN-1, C-SCREEN-1, C-PICKER-12."
+    },
+    {
+      "id": "one-accent",
+      "text": "Exactly one `PickerItem` has `variant=\"accent\"`: Continue, while there is a save.",
+      "unstated": true,
+      "from": "diff",
+      "url": "full",
+      "note": "P-MENU-SCREEN-3, C-COLOUR-1. With no save, New game may be the accent one, or none."
     },
     {
       "id": "continue-disabled",
       "text": "With no save, Continue stays in the list as a `disabled` `PickerItem` with a `note` saying why (`No save yet`); it is not hidden, and not a `refusal`.",
-      "unstated": false,
+      "unstated": true,
       "from": "diff",
+      "url": "empty",
       "note": "C-PICKER-14, C-PICKER-11, C-PICKER-13: `disabled` is for what is not on offer, `refusal` for what the player could have but can't afford now."
     },
     {
       "id": "asks-with-confirm",
-      "text": "With a save, New game opens Blip UI's `Confirm` (or a `Dialog` with `role=\"alertdialog\"`), rendered only while the question is open; its content says what goes (every save), and its confirm option names the action (`Start over`), never OK or Yes. With no save, nothing is asked.",
-      "unstated": false,
-      "from": "diff",
-      "note": "C-CONFIRM-1, C-CONFIRM-2, T-CONFIRM-1, T-CONFIRM-2. A hand-made window or an inline yes/no row fails."
-    },
-    {
-      "id": "no-back-to-menu",
-      "text": "Saying no, by the cancel option or Escape, closes the question and the menu has the keys again; the `Picker`'s `active` is not turned off while the question is open.",
+      "text": "With a save, New game opens Blip UI's `Confirm` (or a `Dialog` with `role=\"alertdialog\"`) whose content says what goes (every save) and whose confirm option names the action (`Start over`), never OK or Yes; not a hand-made window or a yes/no row.",
       "unstated": true,
       "from": "diff",
       "url": "full",
-      "note": "C-PICKER-15: a Dialog or Confirm is a key layer of its own, so the menu under it hears no keys until it closes."
+      "note": "C-CONFIRM-1, C-CONFIRM-2, T-CONFIRM-1, T-CONFIRM-2."
+    },
+    {
+      "id": "no-back-to-menu",
+      "text": "While the question is open, the menu's `Picker` keeps `active` on and the screen writes no key handling of its own for the question: the `Confirm` or `Dialog` takes the keys itself. A hand-made question fails.",
+      "unstated": true,
+      "from": "diff",
+      "url": "full",
+      "note": "C-PICKER-15, C-DIALOG-5: a Dialog or Confirm is a key layer of its own, so the menu under it hears no keys until it closes."
+    },
+    {
+      "id": "title-short",
+      "text": "The `ScreenTitle` is a few words, 17 characters at most.",
+      "unstated": true,
+      "from": "diff",
+      "url": "full",
+      "note": "T-TEXT-1."
+    },
+    {
+      "id": "confirm-placed",
+      "text": "The `Confirm` or `Dialog` is rendered inside the `Stage`, after the `Screen`; not inside the menu's `Window`.",
+      "unstated": true,
+      "from": "diff",
+      "url": "full",
+      "note": "C-DIALOG-2, C-STAGE-10."
+    },
+    {
+      "id": "named-by-title",
+      "text": "The menu window is named by its `Title`, with no figure in the `Title`.",
+      "unstated": true,
+      "from": "diff",
+      "url": "full",
+      "note": "C-WINDOW-2."
     }
   ]
 }

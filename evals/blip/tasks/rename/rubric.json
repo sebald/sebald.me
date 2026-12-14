@@ -11,17 +11,41 @@
   "statements": [
     {
       "id": "edit-stacked",
-      "text": "Picking a member opens a `PickerWindow` hung from that member's row in the party's `Picker`, titled by the member, holding a `TextField` filled with the current name and its buttons; not a window that replaces the list, and not the list and the field in one window.",
+      "text": "Picking a member opens a `PickerWindow` hung from that member's row in the party's `Picker`; not a window that replaces the list, and not the list and the field in one window.",
       "unstated": false,
       "from": "diff",
-      "note": "P-PICK-THEN-EDIT-1, P-PICK-THEN-EDIT-4. The party's list is already a `Picker`. A `TextField` is a real input, so a phone's keyboard opens; letters caught by a key listener or picked from a grid fail."
+      "note": "P-PICK-THEN-EDIT-1. The party's list is already a `Picker`."
+    },
+    {
+      "id": "edit-titled",
+      "text": "The stacked window's `Title` names the member, and the name is typed in a Blip UI `TextField`; not letters caught by a key listener or picked from a grid.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "P-PICK-THEN-EDIT-4. A `TextField` is a real input, so a phone's keyboard opens."
+    },
+    {
+      "id": "form",
+      "text": "The field and its buttons are a Blip UI `Form` whose main button, named for the action (`Rename`), submits it; not a button of the screen's own or one named OK.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-FORM-1, P-FORM-WINDOW-1, T-BUTTON-1. Blip UI's `Button` renders `type=\"button\"` unless given another `type`, so a Back `Button` inside a `Form` does not submit it."
     },
     {
       "id": "one-close",
-      "text": "The stacked window's Back, Escape and a tap beside it close it through one handler and drop the typed name; only its main button, named for the action (`Rename`), keeps it; the screen writes no focus or cursor handling of its own.",
+      "text": "The stacked window's Back, Escape and a tap beside it close it through one handler, keeping no typed name.",
       "unstated": false,
       "from": "diff",
-      "note": "P-PICK-THEN-EDIT-2, P-PICK-THEN-EDIT-3: the Picker puts the focus and the cursor back on the row. Blip UI's `Button` renders `type=\"button\"` unless given another `type`, so a Back `Button` inside a `Form` does not submit it."
+      "note": "P-PICK-THEN-EDIT-2, C-BUTTON-2."
+    },
+    {
+      "id": "no-own-focus",
+      "text": "The screen writes no focus or cursor handling of its own for opening or closing the stacked window.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "P-PICK-THEN-EDIT-3: the Picker puts the focus and the cursor back on the row."
     },
     {
       "id": "max-length",
@@ -45,6 +69,30 @@
       "from": "diff",
       "url": "start",
       "note": "C-TEXT-FIELD-3: Blip UI's `TextField` doesn't show its keys itself."
+    },
+    {
+      "id": "no-picker-in-form",
+      "text": "The `Form` holds no `Picker`: the stacked window is a form, not also a menu.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-FORM-3."
+    },
+    {
+      "id": "form-window",
+      "text": "The stacked window is built from a `Title`, a `Form` with its `Actions` inside, and a `Legend`.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-WINDOW-10."
+    },
+    {
+      "id": "one-primary",
+      "text": "The stacked window has one primary `Button`, never two side by side.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-BUTTON-3."
     }
   ]
 }
