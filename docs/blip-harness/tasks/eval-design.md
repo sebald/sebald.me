@@ -41,8 +41,15 @@ the kit decides them, and its labelling is fixed in size and blind.
 
 ## 1. The decision measure counts design-system use
 
-- A new measure, `usedRight`: builds, `usesKit`, no new screen, every **kit statement**
-  passes (part 2), and **no `validate` error**. Warnings are reported, not decisive.
+- A new measure, `usedRight`: builds, `usesKit`, no new screen, the task's **feature
+  statement** passes (the feature exists at all: the kit used right for something that
+  doesn't work is not correct use), every **kit statement** passes (part 2), and **no
+  `validate` error**. Warnings are reported, not decisive.
+- Beside it, always: `usedRight` without the `validate` errors. The cli agent can run
+  `validate` before it finishes and no-cli can't, so in `eval-power` about a third of the
+  gap came from `validate` alone (`clean` +14 pp, the same without `validate` +9 pp;
+  camp-bars 0% against 50% with it, 100% both without). A win only with `validate` counted
+  is reported as coming from `validate`.
 - `blip validate` gains the rules that can be checked from code:
   - its own `keydown`/`addEventListener` for keys instead of `useKeys` (C-HOOKS-5), in the
     style of `no-own-arrow-keys`
@@ -57,7 +64,11 @@ the kit decides them, and its labelling is fixed in size and blind.
 
 ## 2. Rubrics: a statement stays only if correct kit use decides it
 
-Per task, three kinds:
+Per task, three kinds. Each statement says which it is, `"kind": "feature"` or
+`"kind": "kit"`: `doneRight` counts both, `usedRight` gates on the feature statement and
+counts every kit statement, and the summary says which kind a run failed on. A statement a
+hand-made element could pass as well is `feature`; one only the kit part used right passes
+is `kit`. The owner reviews the borderline ones.
 
 1. **Kit behaviour, kept:** what the kit gives when used right: a name a screen reader
    announces, `aria-pressed`, the cursor and keys, skipping a line, reduced motion.
@@ -73,6 +84,12 @@ drafted and reviewed by the owner before anything is judged; mute and quest-noti
 
 - `blip validate` in the cli agent's CLAUDE.md stays: checking its work is part of what the
   CLI is. The summary says so beside `clean`.
+- **A third setup, `cli-no-validate`:** the CLI without `validate`, 10 runs per task like
+  the others. The command says it isn't there (not only a line less in the agent's
+  CLAUDE.md, which only mentions it: `pnpm exec blip` lists it). It shows how agents work
+  without `validate`, which the measure without `validate` errors can't: running it likely
+  makes them go over their code again and fix what the judge checks too. Read beside cli,
+  never deciding.
 - `no-cli`'s docs stop naming `blip` commands it doesn't have (README notes they "find
   nothing").
 - **Tasks:** the ten of `eval-power` stay, so the new label can be set beside it. The docs
@@ -102,10 +119,12 @@ mechanical checks need none, their tests cover them.
 
 1. This plan, reviewed (free)
 2. Rubrics drafted per task, reviewed (free)
-3. `validate` checks and rendered-pass checks, with tests (free; CI)
+3. `validate` checks, rendered-pass checks, the `kind` tags, `usedRight` and its
+   counterpart without `validate`, and `cli-no-validate`, with tests (free; CI)
 4. `rule.mjs` for the new label, committed (free)
-5. The runs (paid: the same size as `eval-power`, 10 tasks × 10 × 2), then collect and judge
-   (paid), then hand labels and spots (free, the owner's time)
+5. The runs (paid: 10 tasks × 10 × 3 setups, half again `eval-power`'s 200 runs), then
+   collect and judge (paid; about 9 statements per task against about 6 before), then hand
+   labels and spots (free, the owner's time)
 
 Steps 2 to 4 go in as few PRs as possible (Vercel). Nothing paid starts without asking.
 
@@ -116,3 +135,25 @@ Steps 2 to 4 go in as few PRs as possible (Vercel). Nothing paid starts without 
 - 30 random passes (15 per configuration) plus 10 of the judge's fails.
 - No `no-blip` setup: under this definition it scores zero on every kit measure by
   construction, so it can't be compared on `usedRight`.
+- **The round is exploratory.** Most of the spread is between tasks (opening 100% in both
+  setups, talk about 10%, travel worse with cli), so the interval narrows with tasks, not
+  runs: about ±22 pp with 10, ±16 pp with 20, ±11 pp with 40. Ten tasks show the direction
+  and which tasks gain; if it holds, a decisive round adds tasks (about 20).
+- **`validate` errors are in the deciding measure**, with the same measure without them
+  always beside it (part 1), and a `cli-no-validate` setup at 10 runs per task, read beside
+  cli (part 3).
+- **Every statement is tagged** `feature` or `kit`; the one feature statement per task
+  stays and gates `usedRight` (part 2).
+- **The rule is committed before any paid run**, with the rubrics in the same PR:
+
+  | what                   | value                                                                                                                                                  |
+  | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+  | label                  | `eval-design`                                                                                                                                          |
+  | measure                | `usedRight`                                                                                                                                            |
+  | setups                 | `cli` against `no-cli`; `cli-no-validate` read beside                                                                                                  |
+  | tasks                  | the ten, all in the pooled number (opening's and talk's rubrics were rewritten, and dropping tasks on old data is what fixing the rule first prevents) |
+  | runs                   | 10 per task and setup                                                                                                                                  |
+  | threshold              | 15 pp, the 95% interval's lower end above 0                                                                                                            |
+  | judge agreement needed | 90%                                                                                                                                                    |
+  | rubrics                | frozen at the commit the rule names                                                                                                                    |
+  | timeouts               | a timed-out run fails                                                                                                                                  |
