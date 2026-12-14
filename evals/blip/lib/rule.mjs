@@ -76,7 +76,7 @@ export const DESIGN_RULE = {
   minDiff: 0.15,
   agreement: 0.9,
   /** `rubricsHash(tasks)` when the rule was committed */
-  rubrics: '9e1a2f99c688',
+  rubrics: '3c5ba2f6dd69',
 };
 
 /** Every committed rule, one per label */

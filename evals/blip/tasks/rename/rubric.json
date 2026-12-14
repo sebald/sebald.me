@@ -37,7 +37,7 @@
     {
       "id": "form",
       "kind": "kit",
-      "text": "The field and its buttons are a Blip UI `Form` whose main button, named for the action (`Rename`), submits it; not a button of the screen's own or one named OK.",
+      "text": "The field and its buttons are a Blip UI `Form` whose main button submits it and is named with a verb for what it does (T-BUTTON-1; for example `Rename`, and `Save` passes too); not a button of the screen's own, and not OK.",
       "unstated": true,
       "from": "diff",
       "url": "start",

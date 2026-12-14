@@ -51,7 +51,7 @@
     {
       "id": "asks",
       "kind": "kit",
-      "text": "Choosing a place opens Blip UI's `Confirm` or a `Dialog` with a `Title` that names the fare, its option named for the action (`Travel`), never OK or Yes; not a hand-made window or a yes/no row.",
+      "text": "Choosing a place opens Blip UI's `Confirm` or a question `Dialog` that says the fare, its confirm option naming the action (for example `Travel` or `Pay 20g`), never OK or Yes; not a hand-made window or a yes/no row.",
       "unstated": false,
       "from": "diff",
       "note": "C-CONFIRM-1, C-DIALOG-1, T-CONFIRM-2. Either a `Confirm` or a question `Dialog` passes: whether a fare counts as \"can't be undone\" (C-CONFIRM-2) is open."
@@ -94,7 +94,7 @@
     {
       "id": "escape-back",
       "kind": "kit",
-      "text": "The list has a way back as its last item, Escape does the same through `useKeys`, and the `Legend` names it.",
+      "text": "The list has a way back as its last item, Escape does the same through `useKeys`, and the `Legend` names it. The game has nowhere to go back to, so an empty handler passes; what counts is that the Back item and Escape use the same one.",
       "unstated": true,
       "from": "diff",
       "url": "start",

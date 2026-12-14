@@ -60,7 +60,7 @@
     {
       "id": "search-said",
       "kind": "kit",
-      "text": "The name searched is said in the `Window`'s `Title` (`Bestiary: rat`), not in a line or heading of the screen's own.",
+      "text": "The name searched is said in the Title of the list's window (for example `Bestiary: rat`; any wording that names the search passes), not in a line or heading of the screen's own.",
       "unstated": true,
       "from": "diff",
       "url": "start",
@@ -96,7 +96,7 @@
     {
       "id": "escape-back",
       "kind": "kit",
-      "text": "Escape does what the list's Back item does, bound with `useKeys`, and the `Legend` names it.",
+      "text": "Escape does what the list's Back item does, bound with `useKeys`, and the `Legend` names it. The game has nowhere to go back to, so an empty handler passes; what counts is that the Back item and Escape use the same one.",
       "unstated": true,
       "from": "diff",
       "url": "start",
