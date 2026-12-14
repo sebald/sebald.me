@@ -70,9 +70,9 @@ drafted and reviewed by the owner before anything is judged; mute and quest-noti
   CLI is. The summary says so beside `clean`.
 - `no-cli`'s docs stop naming `blip` commands it doesn't have (README notes they "find
   nothing").
-- **Tasks:** the docs were changed after `eval-power` on its own tasks (#326 `useClock`,
-  #328 `Typewriter`). Open decision: keep the ten (comparable with `eval-power`) or swap some
-  for new tasks written after the docs' last change.
+- **Tasks:** the ten of `eval-power` stay, so the new label can be set beside it. The docs
+  were changed after `eval-power` on these tasks (#326 `useClock`, #328 `Typewriter`); the
+  summary says so.
 
 ## 4. Labelling: fixed, blind, and only where the judge decides
 
@@ -98,8 +98,8 @@ mechanical checks need none, their tests cover them.
 
 Steps 2 to 4 go in as few PRs as possible (Vercel). Nothing paid starts without asking.
 
-## Open decisions
+## Decided (owner, 2026-12-14)
 
-- Keep `eval-power`'s ten tasks, or swap some for new ones?
-- Are `validate` **warnings** decisive, or only errors?
-- 30 + 10 spots, or another size?
+- The ten tasks of `eval-power` stay.
+- Only `validate` **errors** decide; warnings are reported.
+- 30 random passes (15 per configuration) plus 10 of the judge's fails.
