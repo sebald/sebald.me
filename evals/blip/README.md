@@ -167,9 +167,12 @@ What the tickets assume beyond `data.ts`:
   `pause` depends on the Picker's keys: a Blip `Dialog` on top opens a key
   layer of its own and the camp gets no keys; a pause screen that isn't one
   doesn't stop them on its own
-- `src/screens/pack.tsx` and `src/screens/party.tsx` are hand-made, with no Blip (a list moved through by a `keydown` listener on `window`):
-  the pack's items with their counts and the current one's description, the
-  party's members with role and level and the current one's HP and MP
+- `src/screens/party.tsx` lists the members in a Blip `Picker`, role and
+  level as each row's detail and HP and MP as its note; choosing one does
+  nothing yet
+- `src/screens/pack.tsx` is hand-made, with no Blip (a list moved through by
+  a `keydown` listener on `window`): the pack's items with their counts and
+  the current one's description
 
 ## Which task matches which pattern
 
