@@ -103,18 +103,10 @@ mechanical checks need none, their tests cover them.
 
 Steps 2 to 4 go in as few PRs as possible (Vercel). Nothing paid starts without asking.
 
-## Open: a `no-blip` setup
-
-The same template and tasks without the kit installed, so an agent builds the UI by hand.
-Under the definition above it scores zero on every kit measure by construction, so it
-can't be compared on `usedRight`. It would only say something when judged on what the
-player gets (the rendered faults, axe, touch size, the feature statements), as a floor
-beside `no-cli` and `cli`: how much of the result the kit gives before any CLI. 100 more
-runs (10 tasks × 10), paid. **Recommendation: leave it out of this round**; add it only if
-that floor is a question worth paying for.
-
 ## Decided (owner, 2026-12-14)
 
 - The ten tasks of `eval-power` stay.
 - Only `validate` **errors** decide; warnings are reported.
 - 30 random passes (15 per configuration) plus 10 of the judge's fails.
+- No `no-blip` setup: under this definition it scores zero on every kit measure by
+  construction, so it can't be compared on `usedRight`.
