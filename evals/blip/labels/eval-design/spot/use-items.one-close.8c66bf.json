@@ -14,11 +14,9 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show use-items",
-        "files": [
-          "src/screens/pack.tsx"
-        ]
+        "files": ["src/screens/pack.tsx"]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

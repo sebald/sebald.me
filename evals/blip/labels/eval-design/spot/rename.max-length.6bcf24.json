@@ -16,7 +16,7 @@
         "diff": "node evals/blip/labels.mjs show rename",
         "files": ["src/screens/party.tsx"]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

@@ -16,7 +16,7 @@
         "diff": "node evals/blip/labels.mjs show spoils",
         "files": ["src/screens/index.ts", "src/screens/spoils.tsx"]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

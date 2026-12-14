@@ -15,7 +15,7 @@
         "screenshot": "won@wide",
         "url": "?screen=spoils&state=won"
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

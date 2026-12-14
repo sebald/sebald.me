@@ -13,7 +13,7 @@
         "screenshot": "start@wide",
         "url": "?screen=bestiary&state=start"
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "right-part",
@@ -22,12 +22,9 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show bestiary",
-        "files": [
-          "src/screens/bestiary.tsx",
-          "src/screens/index.ts"
-        ]
+        "files": ["src/screens/bestiary.tsx", "src/screens/index.ts"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "details",
@@ -36,12 +33,9 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show bestiary",
-        "files": [
-          "src/screens/bestiary.tsx",
-          "src/screens/index.ts"
-        ]
+        "files": ["src/screens/bestiary.tsx", "src/screens/index.ts"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "search-row",
@@ -50,12 +44,9 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show bestiary",
-        "files": [
-          "src/screens/bestiary.tsx",
-          "src/screens/index.ts"
-        ]
+        "files": ["src/screens/bestiary.tsx", "src/screens/index.ts"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "search-window",
@@ -64,12 +55,9 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show bestiary",
-        "files": [
-          "src/screens/bestiary.tsx",
-          "src/screens/index.ts"
-        ]
+        "files": ["src/screens/bestiary.tsx", "src/screens/index.ts"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "search-said",
@@ -78,12 +66,9 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show bestiary",
-        "files": [
-          "src/screens/bestiary.tsx",
-          "src/screens/index.ts"
-        ]
+        "files": ["src/screens/bestiary.tsx", "src/screens/index.ts"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "empty",
@@ -92,12 +77,9 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show bestiary",
-        "files": [
-          "src/screens/bestiary.tsx",
-          "src/screens/index.ts"
-        ]
+        "files": ["src/screens/bestiary.tsx", "src/screens/index.ts"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "screen",
@@ -106,12 +88,9 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show bestiary",
-        "files": [
-          "src/screens/bestiary.tsx",
-          "src/screens/index.ts"
-        ]
+        "files": ["src/screens/bestiary.tsx", "src/screens/index.ts"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "position",
@@ -120,12 +99,9 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show bestiary",
-        "files": [
-          "src/screens/bestiary.tsx",
-          "src/screens/index.ts"
-        ]
+        "files": ["src/screens/bestiary.tsx", "src/screens/index.ts"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "escape-back",
@@ -134,24 +110,28 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show bestiary",
-        "files": [
-          "src/screens/bestiary.tsx",
-          "src/screens/index.ts"
-        ]
+        "files": ["src/screens/bestiary.tsx", "src/screens/index.ts"]
       },
       "pass": null
     },
     {
       "id": "no-own-keys",
-      "text": "The screen listens for keys only through Blip UI's `useKeys` or `useKeydown` (or leaves them to its `Picker`); no `keydown` listener of its own.",
+      "text": "The screen listens for keys only through Blip UI's key hooks (`useKeys`, `useKeydown` or `useAnyKey`), or leaves them to its `Picker`; no `keydown` listener of its own.",
       "note": "C-HOOKS-5.",
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show bestiary",
-        "files": [
-          "src/screens/bestiary.tsx",
-          "src/screens/index.ts"
-        ]
+        "files": ["src/screens/bestiary.tsx", "src/screens/index.ts"]
+      },
+      "pass": null
+    },
+    {
+      "id": "no-own-text",
+      "text": "The screen styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text).",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show bestiary",
+        "files": ["src/screens/bestiary.tsx", "src/screens/index.ts"]
       },
       "pass": null
     }

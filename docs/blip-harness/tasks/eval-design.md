@@ -206,3 +206,7 @@ re-judge). Every run built and rendered; the feature statements passed in 85 to 
 - `usesKit` counted only parts on the run's own lines, so a run that kept the template's
   `Picker` (party, since #339) scored 0. It now reads the whole tree (`blipInTree`); the
   result above is with the fix (before it: +3 pp, −15 to +21).
+
+## Parked (kit, not the harness)
+
+- **A Meter's name.** Runs of camp-bars put the bar's name in spans of their own beside the `Meter`, because the kit only says "put the name next to the Meter" (C-METER-3, a review rule) and the `Meter` takes nothing but an `aria-label`. Either the `Meter` gets a visible label of its own, or the rule names the part that carries it (a `LedgerRow`, a `Readout`) and own spans are forbidden. A kit decision, for after the harness work.

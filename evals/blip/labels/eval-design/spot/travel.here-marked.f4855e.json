@@ -15,7 +15,7 @@
         "screenshot": "start@wide",
         "url": "?screen=travel&state=start"
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

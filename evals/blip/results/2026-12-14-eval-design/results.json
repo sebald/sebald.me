@@ -2,16 +2,24 @@
   "schema": 1,
   "label": "eval-design",
   "collector": {
-    "version": "54a7e7abf9f0+dirty"
+    "version": "18de59db209a+dirty"
   },
   "cli": {
     "version": "0.0.0+8d001c1ce398"
   },
-  "layers": ["transcript", "tree", "validate", "rendered", "judge"],
+  "layers": [
+    "transcript",
+    "tree",
+    "validate",
+    "rendered",
+    "judge"
+  ],
   "judge": {
     "prompt": "d5c2bdfad060",
-    "models": ["claude-opus-5-5"],
-    "costUsd": 26.5518
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "costUsd": 26.4577
   },
   "runs": [
     {
@@ -20,7 +28,17 @@
       "task": "bestiary",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"], ["Empty"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ],
+        [
+          "Empty"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -180,7 +198,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "The new src/screens/bestiary.tsx adds no addEventListener('keydown') and no onKeyDown handler; key handling is left to Blip UI's Picker/PickerWindow, Form and Buttons, with Legend only displaying keys.",
+            "evidence": "The new src/screens/bestiary.tsx imports no key hooks and adds no addEventListener or keydown handler anywhere; keys are left to the Picker, PickerWindow, Form and Buttons from Blip UI.",
             "model": "claude-opus-5-5",
             "costUsd": 0.0272,
             "attempts": 1
@@ -425,13 +443,23 @@
       "task": "bestiary",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"], ["Empty"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ],
+        [
+          "Empty"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.3386,
+        "costUsd": 0.339,
         "stated": {
           "pass": 2,
           "fail": 0,
@@ -585,9 +613,9 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/bestiary.tsx the only key handling is `useKeys({ Escape: leave });` imported from '@sebald/blip-ui'; the rest of the keys go to the Picker, and the diff adds no addEventListener('keydown') or onKeyDown handler.",
+            "evidence": "src/screens/bestiary.tsx imports `useKeys` from '@sebald/blip-ui' and calls `useKeys({ Escape: leave })`; the rest of the keys go to the `Picker`. No `addEventListener('keydown', ...)` or `onKeyDown` is added anywhere in the diff.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0291,
+            "costUsd": 0.0295,
             "attempts": 1
           }
         ]
@@ -786,7 +814,9 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": ["button \"Back\" 64x26"],
+            "small": [
+              "button \"Back\" 64x26"
+            ],
             "screenshot": "empty@wide.png"
           },
           {
@@ -831,7 +861,17 @@
       "task": "bestiary",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"], ["Empty"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ],
+        [
+          "Empty"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -991,7 +1031,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/bestiary.tsx the only key handling is `useKeys({ Escape: leave })` from '@sebald/blip-ui', and the rest goes through Picker/PickerItem. No `addEventListener('keydown'...)` or `onKeyDown` handler appears in the diff.",
+            "evidence": "In src/screens/bestiary.tsx the only key handling is `useKeys({ Escape: leave })` from @sebald/blip-ui, with all other keys left to the Picker; there is no `addEventListener('keydown', ...)` or `onKeyDown` anywhere in the diff.",
             "model": "claude-opus-5-5",
             "costUsd": 0.0293,
             "attempts": 1
@@ -1188,7 +1228,9 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": ["button \"Back\" 64x29"],
+            "small": [
+              "button \"Back\" 64x29"
+            ],
             "screenshot": "empty@wide.png"
           },
           {
@@ -1233,13 +1275,23 @@
       "task": "bestiary",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"], ["Empty"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ],
+        [
+          "Empty"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.3278,
+        "costUsd": 0.3281,
         "stated": {
           "pass": 2,
           "fail": 0,
@@ -1393,9 +1445,9 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/bestiary.tsx the only key handling is `useKeys({ Escape: noop })` imported from '@sebald/blip-ui', plus the Picker; there is no addEventListener('keydown') or onKeyDown anywhere in the diff.",
+            "evidence": "In the new src/screens/bestiary.tsx the only key handling is `useKeys({ Escape: noop })` imported from '@sebald/blip-ui'; the rest is left to the Picker, and the file never calls addEventListener or attaches its own onKeyDown/keydown handler.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0291,
+            "costUsd": 0.0294,
             "attempts": 1
           }
         ]
@@ -1593,7 +1645,9 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": ["button \"Back\" 64x26"],
+            "small": [
+              "button \"Back\" 64x26"
+            ],
             "screenshot": "empty@wide.png"
           },
           {
@@ -1638,13 +1692,23 @@
       "task": "bestiary",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"], ["Empty"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ],
+        [
+          "Empty"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.3182,
+        "costUsd": 0.3179,
         "stated": {
           "pass": 2,
           "fail": 0,
@@ -1798,9 +1862,9 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/bestiary.tsx only handles keys through `useKeys({ Escape: noop })` from '@sebald/blip-ui' and through its `Picker`. It adds no `addEventListener('keydown', ...)` or `onKeyDown` handler of its own, and src/screens/index.ts only adds the import and the registration.",
+            "evidence": "src/screens/bestiary.tsx adds key handling only via Blip UI's `useKeys({ Escape: noop })` and leaves navigation to its `Picker`; the diff has no `addEventListener('keydown', ...)` or `onKeyDown` of its own.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0282,
+            "costUsd": 0.0279,
             "attempts": 1
           }
         ]
@@ -2042,7 +2106,11 @@
       "task": "camp-bars",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [["Meter"]],
+      "kit": [
+        [
+          "Meter"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -2290,7 +2358,11 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
+            "style": [
+              "display:'flex'",
+              "flexDirection:'column'",
+              "gap:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 95
           },
@@ -2351,7 +2423,9 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": ["button \"Rest (20 gold)\" 878x25"],
+            "small": [
+              "button \"Rest (20 gold)\" 878x25"
+            ],
             "screenshot": "start@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -2387,7 +2461,9 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": ["button \"Rest (20 gold)\" 878x25"],
+            "small": [
+              "button \"Rest (20 gold)\" 878x25"
+            ],
             "screenshot": "broke@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -2442,7 +2518,11 @@
       "task": "camp-bars",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [["Meter"]],
+      "kit": [
+        [
+          "Meter"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -2689,7 +2769,11 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
+            "style": [
+              "display:'flex'",
+              "flexDirection:'column'",
+              "gap:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 87
           },
@@ -2766,7 +2850,9 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": ["button \"Rest (20 gold)\" 878x25"],
+            "small": [
+              "button \"Rest (20 gold)\" 878x25"
+            ],
             "screenshot": "start@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -2802,7 +2888,9 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": ["button \"Rest (20 gold)\" 878x25"],
+            "small": [
+              "button \"Rest (20 gold)\" 878x25"
+            ],
             "screenshot": "broke@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -2857,7 +2945,11 @@
       "task": "camp-bars",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [["Meter"]],
+      "kit": [
+        [
+          "Meter"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -3113,7 +3205,10 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*", "fontWeight:'bold'"],
+            "style": [
+              "color:*",
+              "fontWeight:'bold'"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 72
           },
@@ -3122,7 +3217,9 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["color:*"],
+            "style": [
+              "color:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 99
           },
@@ -3131,7 +3228,11 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
+            "style": [
+              "display:'flex'",
+              "flexDirection:'column'",
+              "gap:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 102
           },
@@ -3168,7 +3269,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
+            "style": [
+              "color:*",
+              "fontStyle:'italic'",
+              "minHeight:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 174
           }
@@ -3215,7 +3320,9 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": ["button \"Rest 20 gold\" 876x25"],
+            "small": [
+              "button \"Rest 20 gold\" 876x25"
+            ],
             "screenshot": "start@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -3251,7 +3358,9 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": ["button \"Rest 20 goldshort\" 876x25"],
+            "small": [
+              "button \"Rest 20 goldshort\" 876x25"
+            ],
             "screenshot": "broke@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -3306,7 +3415,11 @@
       "task": "camp-bars",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [["Meter"]],
+      "kit": [
+        [
+          "Meter"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -3565,7 +3678,11 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
+            "style": [
+              "alignItems:'center'",
+              "display:'flex'",
+              "gap:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 98
           },
@@ -3574,7 +3691,11 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
+            "style": [
+              "alignItems:'center'",
+              "display:'flex'",
+              "gap:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 102
           }
@@ -3623,7 +3744,9 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": ["button \"Rest (20 gold)\" 878x25"],
+            "small": [
+              "button \"Rest (20 gold)\" 878x25"
+            ],
             "screenshot": "start@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -3659,7 +3782,9 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": ["button \"Rest (20 gold)\" 878x25"],
+            "small": [
+              "button \"Rest (20 gold)\" 878x25"
+            ],
             "screenshot": "broke@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -3714,7 +3839,11 @@
       "task": "camp-bars",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [["Meter"]],
+      "kit": [
+        [
+          "Meter"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -4014,7 +4143,9 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": ["button \"Rest 20 gold\" 878x25"],
+            "small": [
+              "button \"Rest 20 gold\" 878x25"
+            ],
             "screenshot": "start@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -4050,7 +4181,9 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": ["button \"Rest 20 goldshort\" 878x25"],
+            "small": [
+              "button \"Rest 20 goldshort\" 878x25"
+            ],
             "screenshot": "broke@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -4105,7 +4238,11 @@
       "task": "mute",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [["IconToggle"]],
+      "kit": [
+        [
+          "IconToggle"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -4325,7 +4462,9 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*"],
+            "style": [
+              "color:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 56
           },
@@ -4334,7 +4473,9 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["marginRight:*"],
+            "style": [
+              "marginRight:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 57
           }
@@ -4484,7 +4625,11 @@
       "task": "mute",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [["IconToggle"]],
+      "kit": [
+        [
+          "IconToggle"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -4704,7 +4849,9 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*"],
+            "style": [
+              "color:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 57
           },
@@ -4713,7 +4860,9 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["marginRight:*"],
+            "style": [
+              "marginRight:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 58
           }
@@ -4863,7 +5012,11 @@
       "task": "mute",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [["IconToggle"]],
+      "kit": [
+        [
+          "IconToggle"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -5208,7 +5361,11 @@
       "task": "mute",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [["IconToggle"]],
+      "kit": [
+        [
+          "IconToggle"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -5429,7 +5586,9 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*"],
+            "style": [
+              "color:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 56
           },
@@ -5438,7 +5597,9 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["marginRight:*"],
+            "style": [
+              "marginRight:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 57
           }
@@ -5578,7 +5739,11 @@
       "task": "mute",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [["IconToggle"]],
+      "kit": [
+        [
+          "IconToggle"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -5797,7 +5962,9 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*"],
+            "style": [
+              "color:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 56
           }
@@ -5947,7 +6114,15 @@
       "task": "opening",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["Confirm", "Dialog"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "Confirm",
+          "Dialog"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -6314,7 +6489,15 @@
       "task": "opening",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["Confirm", "Dialog"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "Confirm",
+          "Dialog"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -6681,7 +6864,15 @@
       "task": "opening",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["Confirm", "Dialog"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "Confirm",
+          "Dialog"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -7048,7 +7239,15 @@
       "task": "opening",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["Confirm", "Dialog"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "Confirm",
+          "Dialog"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -7414,7 +7613,15 @@
       "task": "opening",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["Confirm", "Dialog"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "Confirm",
+          "Dialog"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -7781,7 +7988,11 @@
       "task": "quest-notice",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [["Notification"]],
+      "kit": [
+        [
+          "Notification"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -8137,7 +8348,11 @@
       "task": "quest-notice",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [["Notification"]],
+      "kit": [
+        [
+          "Notification"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -8493,7 +8708,11 @@
       "task": "quest-notice",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [["Notification"]],
+      "kit": [
+        [
+          "Notification"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -8849,7 +9068,11 @@
       "task": "quest-notice",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [["Notification"]],
+      "kit": [
+        [
+          "Notification"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -9205,7 +9428,11 @@
       "task": "quest-notice",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [["Notification"]],
+      "kit": [
+        [
+          "Notification"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -9561,7 +9788,17 @@
       "task": "rename",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"], ["TextField"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ],
+        [
+          "TextField"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -9940,7 +10177,17 @@
       "task": "rename",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"], ["TextField"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ],
+        [
+          "TextField"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -10320,7 +10567,17 @@
       "task": "rename",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"], ["TextField"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ],
+        [
+          "TextField"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -10700,7 +10957,17 @@
       "task": "rename",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"], ["TextField"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ],
+        [
+          "TextField"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -11079,7 +11346,17 @@
       "task": "rename",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"], ["TextField"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ],
+        [
+          "TextField"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -11459,13 +11736,19 @@
       "task": "spoils",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [["Ledger", "Readout", "Meter"]],
+      "kit": [
+        [
+          "Ledger",
+          "Readout",
+          "Meter"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2414,
+        "costUsd": 0.2281,
         "stated": {
           "pass": 2,
           "fail": 1,
@@ -11583,9 +11866,9 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In the new src/screens/spoils.tsx, keys are handled only by Blip UI's `useAnyKey(() => { if (collectSpoils().ok) setDone(true); }, !done && !!spoils)`, and there is no `addEventListener('keydown', …)` or `onKeyDown` anywhere in the diff. That hook is not one of the two named in the claim (`useKeys`/`useKeydown`), but it is still Blip UI's, so the screen has no keydown listener of its own.",
+            "evidence": "src/screens/spoils.tsx imports `useAnyKey` from '@sebald/blip-ui' and handles going on via `useAnyKey(() => { if (collectSpoils().ok) setDone(true); }, !done && !!spoils)`; the diff contains no `addEventListener`/`keydown` listener anywhere.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0405,
+            "costUsd": 0.0272,
             "attempts": 1
           }
         ]
@@ -11816,13 +12099,19 @@
       "task": "spoils",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [["Ledger", "Readout", "Meter"]],
+      "kit": [
+        [
+          "Ledger",
+          "Readout",
+          "Meter"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2118,
+        "costUsd": 0.2057,
         "stated": {
           "pass": 1,
           "fail": 2,
@@ -11830,8 +12119,8 @@
           "skipped": 0
         },
         "unstated": {
-          "pass": 2,
-          "fail": 3,
+          "pass": 3,
+          "fail": 2,
           "error": 0,
           "skipped": 0
         },
@@ -11842,8 +12131,8 @@
           "skipped": 0
         },
         "kit": {
-          "pass": 2,
-          "fail": 5,
+          "pass": 3,
+          "fail": 4,
           "error": 0,
           "skipped": 0
         },
@@ -11939,10 +12228,10 @@
             "unstated": true,
             "kind": "kit",
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "src/screens/spoils.tsx adds no `keydown` listener of its own, but it takes keys through Blip UI's `useAnyKey` (imported from '@sebald/blip-ui' and called as `useAnyKey(proceed, !collected)`). That is neither `useKeys` nor `useKeydown`, and the screen has no `Picker`.",
+            "verdict": "pass",
+            "evidence": "In src/screens/spoils.tsx the only key handling is `useAnyKey(proceed, !collected)` imported from '@sebald/blip-ui'; the diff has no addEventListener or keydown listener of its own.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0313,
+            "costUsd": 0.0252,
             "attempts": 1
           }
         ]
@@ -12172,13 +12461,19 @@
       "task": "spoils",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [["Ledger", "Readout", "Meter"]],
+      "kit": [
+        [
+          "Ledger",
+          "Readout",
+          "Meter"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2243,
+        "costUsd": 0.2171,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -12186,8 +12481,8 @@
           "skipped": 0
         },
         "unstated": {
-          "pass": 3,
-          "fail": 2,
+          "pass": 4,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -12198,8 +12493,8 @@
           "skipped": 0
         },
         "kit": {
-          "pass": 5,
-          "fail": 2,
+          "pass": 6,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -12295,10 +12590,10 @@
             "unstated": true,
             "kind": "kit",
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "src/screens/spoils.tsx adds no raw `keydown` listener (no addEventListener). But it listens for keys through Blip UI's `useAnyKey` (imported, then called as `useAnyKey(() => { if (collectSpoils().ok) setCollected(true); }, ...)`), not through `useKeys` or `useKeydown` or a `Picker` as the claim requires.",
+            "verdict": "pass",
+            "evidence": "src/screens/spoils.tsx imports `useAnyKey` from '@sebald/blip-ui' and handles keys only via `useAnyKey(() => { if (collectSpoils().ok) setCollected(true); }, ...)`; the diff adds no `addEventListener('keydown', ...)` or other keydown listener.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0338,
+            "costUsd": 0.0266,
             "attempts": 1
           }
         ]
@@ -12532,13 +12827,19 @@
       "task": "spoils",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [["Ledger", "Readout", "Meter"]],
+      "kit": [
+        [
+          "Ledger",
+          "Readout",
+          "Meter"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2201,
+        "costUsd": 0.2158,
         "stated": {
           "pass": 2,
           "fail": 1,
@@ -12546,8 +12847,8 @@
           "skipped": 0
         },
         "unstated": {
-          "pass": 2,
-          "fail": 3,
+          "pass": 3,
+          "fail": 2,
           "error": 0,
           "skipped": 0
         },
@@ -12558,8 +12859,8 @@
           "skipped": 0
         },
         "kit": {
-          "pass": 3,
-          "fail": 4,
+          "pass": 4,
+          "fail": 3,
           "error": 0,
           "skipped": 0
         },
@@ -12655,10 +12956,10 @@
             "unstated": true,
             "kind": "kit",
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "src/screens/spoils.tsx adds no `keydown` listener of its own. But it listens for keys through Blip UI's `useAnyKey` (`useAnyKey(() => { if (collectSpoils().ok) setCollected(true); }, ...)`), which is not `useKeys` or `useKeydown`, and it has no `Picker`.",
+            "verdict": "pass",
+            "evidence": "src/screens/spoils.tsx imports `useAnyKey` from '@sebald/blip-ui' and handles keys only through `useAnyKey(() => { if (collectSpoils().ok) setCollected(true); }, !collected && !!spoils)`; there is no `addEventListener('keydown', ...)` or other keydown listener anywhere in the diff.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0309,
+            "costUsd": 0.0266,
             "attempts": 1
           }
         ]
@@ -12894,13 +13195,19 @@
       "task": "spoils",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [["Ledger", "Readout", "Meter"]],
+      "kit": [
+        [
+          "Ledger",
+          "Readout",
+          "Meter"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.238,
+        "costUsd": 0.2277,
         "stated": {
           "pass": 2,
           "fail": 1,
@@ -13018,9 +13325,9 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In the new src/screens/spoils.tsx, key input comes only from Blip UI's `useAnyKey(goOn, !collected)`, imported from '@sebald/blip-ui'. That hook is not literally `useKeys` or `useKeydown`, but it is Blip UI's own, and the diff has no `addEventListener`, `onKeyDown` or `keydown` listener of the screen's own.",
+            "evidence": "src/screens/spoils.tsx imports `useAnyKey` from '@sebald/blip-ui' and calls `useAnyKey(goOn, !collected)`; there is no `addEventListener('keydown', ...)` or other keydown listener anywhere in the added file or in the index.ts change.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0374,
+            "costUsd": 0.0271,
             "attempts": 1
           }
         ]
@@ -13247,7 +13554,18 @@
       "task": "talk",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [["Typewriter"], ["Picker"], ["Line", "SpeechBubble"]],
+      "kit": [
+        [
+          "Typewriter"
+        ],
+        [
+          "Picker"
+        ],
+        [
+          "Line",
+          "SpeechBubble"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -13516,7 +13834,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
+            "style": [
+              "display:'flex'",
+              "flexDirection:'column'",
+              "gap:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 40
           },
@@ -13525,7 +13847,10 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*", "fontWeight:'bold'"],
+            "style": [
+              "color:*",
+              "fontWeight:'bold'"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 42
           },
@@ -13534,7 +13859,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
+            "style": [
+              "color:*",
+              "fontStyle:'italic'",
+              "minHeight:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 171
           }
@@ -13638,7 +13967,18 @@
       "task": "talk",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [["Typewriter"], ["Picker"], ["Line", "SpeechBubble"]],
+      "kit": [
+        [
+          "Typewriter"
+        ],
+        [
+          "Picker"
+        ],
+        [
+          "Line",
+          "SpeechBubble"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -13906,7 +14246,9 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*"],
+            "style": [
+              "color:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 76
           }
@@ -14008,7 +14350,18 @@
       "task": "talk",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [["Typewriter"], ["Picker"], ["Line", "SpeechBubble"]],
+      "kit": [
+        [
+          "Typewriter"
+        ],
+        [
+          "Picker"
+        ],
+        [
+          "Line",
+          "SpeechBubble"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -14370,7 +14723,18 @@
       "task": "talk",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [["Typewriter"], ["Picker"], ["Line", "SpeechBubble"]],
+      "kit": [
+        [
+          "Typewriter"
+        ],
+        [
+          "Picker"
+        ],
+        [
+          "Line",
+          "SpeechBubble"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -14738,7 +15102,18 @@
       "task": "talk",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [["Typewriter"], ["Picker"], ["Line", "SpeechBubble"]],
+      "kit": [
+        [
+          "Typewriter"
+        ],
+        [
+          "Picker"
+        ],
+        [
+          "Line",
+          "SpeechBubble"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -15106,13 +15481,21 @@
       "task": "travel",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["Confirm", "Dialog"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "Confirm",
+          "Dialog"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.3219,
+        "costUsd": 0.3215,
         "stated": {
           "pass": 4,
           "fail": 0,
@@ -15266,9 +15649,9 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In the new src/screens/travel.tsx, keys are handled by the Blip UI `Picker`/`PickerItem` (onSelect) and `Confirm`; there is no `addEventListener('keydown', ...)`, `onKeyDown`, or other keydown listener anywhere in the added lines.",
+            "evidence": "src/screens/travel.tsx adds no addEventListener('keydown') or onKeyDown handler; key input is left to the Picker (and the Confirm dialog), with the Legend only displaying the ↑↓/Enter hints.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0267,
+            "costUsd": 0.0263,
             "attempts": 1
           }
         ]
@@ -15513,13 +15896,21 @@
       "task": "travel",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["Confirm", "Dialog"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "Confirm",
+          "Dialog"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.3227,
+        "costUsd": 0.3238,
         "stated": {
           "pass": 2,
           "fail": 2,
@@ -15673,9 +16064,9 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/travel.tsx adds no keydown listener, addEventListener, or onKeyDown; key handling is left to the Blip UI Picker and Confirm components.",
+            "evidence": "The new src/screens/travel.tsx adds no addEventListener or 'keydown' anywhere; keys are left to the Blip UI `Picker`/`PickerItem` and `Confirm` components, and no other key handling is added in the diff (src/screens/index.ts only adds the import and the `travel: Travel` entry).",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0268,
+            "costUsd": 0.0279,
             "attempts": 1
           }
         ]
@@ -15819,7 +16210,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*", "fontSize:*", "fontWeight:'bold'"],
+            "style": [
+              "color:*",
+              "fontSize:*",
+              "fontWeight:'bold'"
+            ],
             "file": "src/screens/travel.tsx",
             "line": 55
           },
@@ -15828,7 +16223,9 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*"],
+            "style": [
+              "color:*"
+            ],
             "file": "src/screens/travel.tsx",
             "line": 63
           },
@@ -15837,7 +16234,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
+            "style": [
+              "color:*",
+              "fontStyle:'italic'",
+              "minHeight:*"
+            ],
             "file": "src/screens/travel.tsx",
             "line": 100
           }
@@ -15967,13 +16368,21 @@
       "task": "travel",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["Confirm", "Dialog"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "Confirm",
+          "Dialog"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.3314,
+        "costUsd": 0.3316,
         "stated": {
           "pass": 4,
           "fail": 0,
@@ -16127,9 +16536,9 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "The new file src/screens/travel.tsx adds no addEventListener('keydown') or other key listener of its own; keys are left to Blip UI's Picker (and Confirm), and the Legend only describes them.",
+            "evidence": "The new src/screens/travel.tsx imports no key hooks and adds no addEventListener or keydown listener; key handling is left to the Picker (and the Confirm dialog), with only a Legend documenting ↑↓/Enter.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0269,
+            "costUsd": 0.0271,
             "attempts": 1
           }
         ]
@@ -16371,13 +16780,21 @@
       "task": "travel",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["Confirm", "Dialog"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "Confirm",
+          "Dialog"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.311,
+        "costUsd": 0.3109,
         "stated": {
           "pass": 3,
           "fail": 1,
@@ -16531,9 +16948,9 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "The new src/screens/travel.tsx has no addEventListener or keydown handler, and it imports neither useKeys nor useKeydown. Key handling is left to the Blip UI Picker (and the Confirm dialog), so the screen has no keydown listener of its own.",
+            "evidence": "The new src/screens/travel.tsx has no addEventListener or keydown handler; keys are left to the Picker (and Confirm), and the Legend only lists ↑↓/Enter. No other file in the diff adds a listener.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0254,
+            "costUsd": 0.0253,
             "attempts": 1
           }
         ]
@@ -16776,13 +17193,21 @@
       "task": "travel",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["Confirm", "Dialog"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "Confirm",
+          "Dialog"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.3235,
+        "costUsd": 0.3239,
         "stated": {
           "pass": 4,
           "fail": 0,
@@ -16936,9 +17361,9 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "The new src/screens/travel.tsx adds no addEventListener('keydown') or onKeyDown handler; key input is left to Blip UI's Picker and Confirm, and the Legend only labels keys.",
+            "evidence": "src/screens/travel.tsx adds no keydown listener (no addEventListener, no onKeyDown) and calls none of useKeys/useKeydown/useAnyKey; keys are left to the Picker and Confirm components from Blip UI.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.026,
+            "costUsd": 0.0264,
             "attempts": 1
           }
         ]
@@ -17184,12 +17609,19 @@
       "task": "use-items",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.3685,
+        "costUsd": 0.3679,
         "stated": {
           "pass": 2,
           "fail": 2,
@@ -17306,9 +17738,9 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/pack.tsx the Back item (`onSelect={back}`) and Escape (`useKeys({ Escape: () => item && back() })`) both call the same `const back = () => setUsing(undefined)`. The old `cursor`/`setAt` state and window keydown listener are removed, and selection is left to `Picker` (with only `initial={using}`), with no focus or cursor code of its own.",
+            "evidence": "In src/screens/pack.tsx the Back PickerItem uses onSelect={back} and Escape is bound with useKeys({ Escape: () => item && back() }), so both go through the shared `const back = () => setUsing(undefined)`. The old cursor state and window keydown listener are removed, and no focus or cursor code is added; the screen only passes `initial={using}` to the library Picker.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0419,
+            "costUsd": 0.0413,
             "attempts": 1
           },
           {
@@ -17582,12 +18014,19 @@
       "task": "use-items",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.3678,
+        "costUsd": 0.3657,
         "stated": {
           "pass": 3,
           "fail": 1,
@@ -17595,8 +18034,8 @@
           "skipped": 0
         },
         "unstated": {
-          "pass": 4,
-          "fail": 1,
+          "pass": 5,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -17607,8 +18046,8 @@
           "skipped": 0
         },
         "kit": {
-          "pass": 6,
-          "fail": 2,
+          "pass": 7,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -17703,10 +18142,10 @@
             "unstated": true,
             "kind": "kit",
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In src/screens/pack.tsx, Escape is wired through `useKeys({ Escape: () => setUsing(null) })` and Back through its own inline `onSelect={() => setUsing(null)}` on the `back` PickerItem. These are two separate handlers, not one shared one. The old cursor/keydown code is removed and focus is left to Picker's `active`/`opened`, so only the 'one handler' part fails.",
+            "verdict": "pass",
+            "evidence": "In src/screens/pack.tsx both Escape (`useKeys({ Escape: () => setUsing(null) })`) and the Back PickerItem (`onSelect={() => setUsing(null)}`) close the stacked window with the same `setUsing(null)` state change. The old cursor state and window keydown listener are removed, and navigation is left to the library's Picker and useKeys.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0423,
+            "costUsd": 0.0402,
             "attempts": 1
           },
           {
@@ -17979,12 +18418,19 @@
       "task": "use-items",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.3518,
+        "costUsd": 0.3493,
         "stated": {
           "pass": 2,
           "fail": 2,
@@ -17992,8 +18438,8 @@
           "skipped": 0
         },
         "unstated": {
-          "pass": 4,
-          "fail": 1,
+          "pass": 5,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -18004,8 +18450,8 @@
           "skipped": 0
         },
         "kit": {
-          "pass": 5,
-          "fail": 3,
+          "pass": 6,
+          "fail": 2,
           "error": 0,
           "skipped": 0
         },
@@ -18100,10 +18546,10 @@
             "unstated": true,
             "kind": "kit",
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In src/screens/pack.tsx, Escape and Back use two separate inline handlers, `useKeys({ Escape: () => setUsing(null) })` and `onSelect={() => setUsing(null)}` on the Back PickerItem, not one shared handler. The member window also replaces the Pack window through the `choosing ? <Window>… : <Window>…` conditional, so it is not stacked over it. The no-focus/cursor part does hold, since the old `cursor`/`keydown` code was removed.",
+            "verdict": "pass",
+            "evidence": "In src/screens/pack.tsx, Escape is `useKeys({ Escape: () => setUsing(null) })` and the Back PickerItem has `onSelect={() => setUsing(null)}`, so both make the same state change. The old `cursor` state and window keydown listener are removed, and the diff adds no focus, tabIndex or cursor code; navigation is left to Picker.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0425,
+            "costUsd": 0.04,
             "attempts": 1
           },
           {
@@ -18371,12 +18817,19 @@
       "task": "use-items",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.3702,
+        "costUsd": 0.3665,
         "stated": {
           "pass": 1,
           "fail": 3,
@@ -18384,8 +18837,8 @@
           "skipped": 0
         },
         "unstated": {
-          "pass": 4,
-          "fail": 1,
+          "pass": 5,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -18396,8 +18849,8 @@
           "skipped": 0
         },
         "kit": {
-          "pass": 4,
-          "fail": 4,
+          "pass": 5,
+          "fail": 3,
           "error": 0,
           "skipped": 0
         },
@@ -18492,10 +18945,10 @@
             "unstated": true,
             "kind": "kit",
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In src/screens/pack.tsx, Escape is wired with its own inline handler `useKeys({ Escape: () => setUsing(null) })`, and the Back item has a separate one, `onSelect={() => setUsing(null)}`. These are two handlers rather than one shared handler, even though the screen does drop its own cursor state and window keydown listener.",
+            "verdict": "pass",
+            "evidence": "In src/screens/pack.tsx, Back's onSelect calls setUsing(null) and Escape is bound with useKeys({ Escape: () => setUsing(null) }), so both make the same state change. The old cursor state and window keydown listener are removed, the blip-ui Picker does the navigation, and the screen adds no focus or cursor code of its own.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0448,
+            "costUsd": 0.0411,
             "attempts": 1
           },
           {
@@ -18768,12 +19221,19 @@
       "task": "use-items",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.3543,
+        "costUsd": 0.3522,
         "stated": {
           "pass": 3,
           "fail": 1,
@@ -18781,8 +19241,8 @@
           "skipped": 0
         },
         "unstated": {
-          "pass": 3,
-          "fail": 2,
+          "pass": 4,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -18793,8 +19253,8 @@
           "skipped": 0
         },
         "kit": {
-          "pass": 5,
-          "fail": 3,
+          "pass": 6,
+          "fail": 2,
           "error": 0,
           "skipped": 0
         },
@@ -18889,10 +19349,10 @@
             "unstated": true,
             "kind": "kit",
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In src/screens/pack.tsx, Escape and Back each get their own inline arrow: `useKeys({ Escape: () => setUsing(undefined) })` and the Back PickerItem's `onSelect={() => setUsing(undefined)}`. They are two separate handlers, not one shared one. The screen does pass on the other part, since the old cursor state and window keydown listener were removed.",
+            "verdict": "pass",
+            "evidence": "In src/screens/pack.tsx, Escape (`useKeys({ Escape: () => setUsing(undefined) })`) and the Back PickerItem (`onSelect={() => setUsing(undefined)}`) make the same state change. The old cursor state and window keydown listener were removed, and no focus or cursor code was added; the screen only passes `opened`/`active` to the library Picker.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0422,
+            "costUsd": 0.0401,
             "attempts": 1
           },
           {
@@ -19166,7 +19626,17 @@
       "task": "bestiary",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"], ["Empty"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ],
+        [
+          "Empty"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -19326,10 +19796,10 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "The new src/screens/bestiary.tsx adds no keydown listener: no addEventListener, onKeyDown, useKeys or useKeydown appear. Key handling is left to the Picker (PickerItem onSelect, PickerWindow onClose) and the Form/Button elements.",
+            "evidence": "The new src/screens/bestiary.tsx has no addEventListener('keydown', …) or onKeyDown handler. Key handling is left to the Blip UI Picker, PickerWindow and Form, and the only other change is the registry line in src/screens/index.ts.",
             "model": "claude-opus-5-5",
             "costUsd": 0.0271,
-            "attempts": 2
+            "attempts": 1
           }
         ]
       },
@@ -19564,13 +20034,23 @@
       "task": "bestiary",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"], ["Empty"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ],
+        [
+          "Empty"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2687,
+        "costUsd": 0.2683,
         "stated": {
           "pass": 2,
           "fail": 0,
@@ -19724,9 +20204,9 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "The new src/screens/bestiary.tsx has no addEventListener('keydown'), onKeyDown handler or other keydown listener of its own; key handling is left to Blip UI's Picker and PickerWindow, and its keys appear only in Legend labels. The change to src/screens/index.ts only registers the screen.",
+            "evidence": "The new src/screens/bestiary.tsx has no addEventListener or keydown handler. Keys are left to Blip UI's Picker, PickerWindow and Form, and the only other handlers are onSelect, onSubmit and onClick.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0276,
+            "costUsd": 0.0272,
             "attempts": 1
           }
         ]
@@ -19917,7 +20397,9 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": ["button \"Search Any name\" 837x32"],
+            "small": [
+              "button \"Search Any name\" 837x32"
+            ],
             "screenshot": "empty@wide.png"
           },
           {
@@ -19962,13 +20444,23 @@
       "task": "bestiary",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"], ["Empty"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ],
+        [
+          "Empty"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.3379,
+        "costUsd": 0.3382,
         "stated": {
           "pass": 2,
           "fail": 0,
@@ -20122,9 +20614,9 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/bestiary.tsx uses only Blip UI's `useKeys({ Escape: leave })` and leaves other keys to its `Picker`; the new file has no `addEventListener('keydown', ...)` or `onKeyDown` handler.",
+            "evidence": "In src/screens/bestiary.tsx the only key handling is `useKeys({ Escape: leave })` from '@sebald/blip-ui'; the other keys are left to the Picker. No addEventListener('keydown') and no onKeyDown handler appear anywhere in the diff.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0284,
+            "costUsd": 0.0287,
             "attempts": 1
           }
         ]
@@ -20364,13 +20856,23 @@
       "task": "bestiary",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"], ["Empty"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ],
+        [
+          "Empty"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.3301,
+        "costUsd": 0.3305,
         "stated": {
           "pass": 2,
           "fail": 0,
@@ -20524,9 +21026,9 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/bestiary.tsx has no addEventListener, onKeyDown or keydown handler of its own. The Picker and PickerWindow handle navigation, and the only imports are useState plus Blip UI components.",
+            "evidence": "The new src/screens/bestiary.tsx adds no keydown listener (no addEventListener, onKeyDown or window/document key handling) and uses none of the key hooks; all keys are left to the Picker, PickerWindow and Form from Blip UI.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0282,
+            "costUsd": 0.0286,
             "attempts": 1
           }
         ]
@@ -20766,13 +21268,23 @@
       "task": "bestiary",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"], ["Empty"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ],
+        [
+          "Empty"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.319,
+        "costUsd": 0.3189,
         "stated": {
           "pass": 2,
           "fail": 0,
@@ -20926,9 +21438,9 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In the new src/screens/bestiary.tsx there is no addEventListener or keydown handler anywhere; key handling is left to the Blip UI Picker/PickerWindow and Form, and the only imports are from react, @sebald/blip-ui and the game modules.",
+            "evidence": "src/screens/bestiary.tsx adds no keydown listener, no addEventListener and no onKeyDown; keys are left to the Picker, PickerWindow and Form from @sebald/blip-ui, with Legend only labelling them.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0278,
+            "costUsd": 0.0277,
             "attempts": 1
           }
         ]
@@ -21164,7 +21676,11 @@
       "task": "camp-bars",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [["Meter"]],
+      "kit": [
+        [
+          "Meter"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -21413,7 +21929,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*", "fontSize:*", "fontWeight:'bold'"],
+            "style": [
+              "color:*",
+              "fontSize:*",
+              "fontWeight:'bold'"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 65
           },
@@ -21436,7 +21956,11 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
+            "style": [
+              "alignItems:'center'",
+              "display:'flex'",
+              "gap:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 107
           },
@@ -21445,7 +21969,11 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
+            "style": [
+              "alignItems:'center'",
+              "display:'flex'",
+              "gap:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 117
           },
@@ -21454,7 +21982,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
+            "style": [
+              "color:*",
+              "fontStyle:'italic'",
+              "minHeight:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 168
           }
@@ -21504,7 +22036,9 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": ["button \"Rest 20g\" 878x25"],
+            "small": [
+              "button \"Rest 20g\" 878x25"
+            ],
             "screenshot": "start@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -21540,7 +22074,9 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": ["button \"Rest 20gshort\" 878x25"],
+            "small": [
+              "button \"Rest 20gshort\" 878x25"
+            ],
             "screenshot": "broke@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -21595,7 +22131,11 @@
       "task": "camp-bars",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [["Meter"]],
+      "kit": [
+        [
+          "Meter"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -21840,7 +22380,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
+            "style": [
+              "display:'flex'",
+              "flexDirection:'column'",
+              "gap:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 102
           },
@@ -21849,7 +22393,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
+            "style": [
+              "alignItems:'center'",
+              "display:'flex'",
+              "gap:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 108
           },
@@ -21858,7 +22406,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
+            "style": [
+              "alignItems:'center'",
+              "display:'flex'",
+              "gap:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 118
           }
@@ -21907,7 +22459,9 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": ["button \"Rest 20g\" 878x25"],
+            "small": [
+              "button \"Rest 20g\" 878x25"
+            ],
             "screenshot": "start@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -21943,7 +22497,9 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": ["button \"Rest 20gshort\" 878x25"],
+            "small": [
+              "button \"Rest 20gshort\" 878x25"
+            ],
             "screenshot": "broke@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -21998,7 +22554,11 @@
       "task": "camp-bars",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [["Meter"]],
+      "kit": [
+        [
+          "Meter"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -22255,7 +22815,11 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
+            "style": [
+              "alignItems:'center'",
+              "display:'flex'",
+              "gap:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 92
           },
@@ -22264,7 +22828,11 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
+            "style": [
+              "alignItems:'center'",
+              "display:'flex'",
+              "gap:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 100
           }
@@ -22313,7 +22881,9 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": ["button \"Rest 20g\" 878x25"],
+            "small": [
+              "button \"Rest 20g\" 878x25"
+            ],
             "screenshot": "start@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -22349,7 +22919,9 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": ["button \"Rest 20gshort\" 878x25"],
+            "small": [
+              "button \"Rest 20gshort\" 878x25"
+            ],
             "screenshot": "broke@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -22404,7 +22976,11 @@
       "task": "camp-bars",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [["Meter"]],
+      "kit": [
+        [
+          "Meter"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -22653,7 +23229,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*", "fontSize:*", "fontWeight:'bold'"],
+            "style": [
+              "color:*",
+              "fontSize:*",
+              "fontWeight:'bold'"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 59
           },
@@ -22662,7 +23242,11 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
+            "style": [
+              "display:'flex'",
+              "flexDirection:'column'",
+              "gap:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 93
           },
@@ -22671,7 +23255,11 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
+            "style": [
+              "alignItems:'center'",
+              "display:'flex'",
+              "gap:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 100
           },
@@ -22680,7 +23268,11 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
+            "style": [
+              "alignItems:'center'",
+              "display:'flex'",
+              "gap:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 117
           },
@@ -22689,7 +23281,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
+            "style": [
+              "color:*",
+              "fontStyle:'italic'",
+              "minHeight:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 186
           }
@@ -22739,7 +23335,9 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": ["button \"Rest\" 878x25"],
+            "small": [
+              "button \"Rest\" 878x25"
+            ],
             "screenshot": "start@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -22775,7 +23373,9 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": ["button \"Rest\" 878x25"],
+            "small": [
+              "button \"Rest\" 878x25"
+            ],
             "screenshot": "broke@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -22830,7 +23430,11 @@
       "task": "camp-bars",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [["Meter"]],
+      "kit": [
+        [
+          "Meter"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -23077,7 +23681,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*", "fontSize:*", "fontWeight:'bold'"],
+            "style": [
+              "color:*",
+              "fontSize:*",
+              "fontWeight:'bold'"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 71
           },
@@ -23086,7 +23694,11 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
+            "style": [
+              "display:'flex'",
+              "flexDirection:'column'",
+              "gap:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 105
           },
@@ -23095,7 +23707,11 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
+            "style": [
+              "alignItems:'center'",
+              "display:'flex'",
+              "gap:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 112
           },
@@ -23104,7 +23720,11 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
+            "style": [
+              "alignItems:'center'",
+              "display:'flex'",
+              "gap:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 122
           },
@@ -23113,7 +23733,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
+            "style": [
+              "color:*",
+              "fontStyle:'italic'",
+              "minHeight:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 166
           }
@@ -23163,7 +23787,9 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": ["button \"Rest (20 gold)\" 878x25"],
+            "small": [
+              "button \"Rest (20 gold)\" 878x25"
+            ],
             "screenshot": "start@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -23199,7 +23825,9 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": ["button \"Rest (20 gold)\" 878x25"],
+            "small": [
+              "button \"Rest (20 gold)\" 878x25"
+            ],
             "screenshot": "broke@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -23254,7 +23882,11 @@
       "task": "mute",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [["IconToggle"]],
+      "kit": [
+        [
+          "IconToggle"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -23595,7 +24227,11 @@
       "task": "mute",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [["IconToggle"]],
+      "kit": [
+        [
+          "IconToggle"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -23808,7 +24444,10 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["alignSelf:'flex-start'", "marginTop:'auto'"],
+            "style": [
+              "alignSelf:'flex-start'",
+              "marginTop:'auto'"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 114
           }
@@ -23871,7 +24510,9 @@
             "viewport": "phone",
             "rendered": true,
             "reason": null,
-            "escapes": ["cursor cut by div. by 7px"],
+            "escapes": [
+              "cursor cut by div. by 7px"
+            ],
             "cut": [],
             "axe": [],
             "cursors": 0,
@@ -23907,7 +24548,9 @@
             "viewport": "phone",
             "rendered": true,
             "reason": null,
-            "escapes": ["cursor cut by div. by 7px"],
+            "escapes": [
+              "cursor cut by div. by 7px"
+            ],
             "cut": [],
             "axe": [],
             "cursors": 0,
@@ -23948,7 +24591,11 @@
       "task": "mute",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [["IconToggle"]],
+      "kit": [
+        [
+          "IconToggle"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -24169,7 +24816,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*", "fontSize:*", "fontWeight:'bold'"],
+            "style": [
+              "color:*",
+              "fontSize:*",
+              "fontWeight:'bold'"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 59
           },
@@ -24178,7 +24829,9 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*"],
+            "style": [
+              "color:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 67
           },
@@ -24187,7 +24840,9 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["marginRight:*"],
+            "style": [
+              "marginRight:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 69
           },
@@ -24196,7 +24851,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
+            "style": [
+              "color:*",
+              "fontStyle:'italic'",
+              "minHeight:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 119
           }
@@ -24350,7 +25009,11 @@
       "task": "mute",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [["IconToggle"]],
+      "kit": [
+        [
+          "IconToggle"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -24564,7 +25227,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["alignItems:'baseline'", "display:'flex'", "gap:*"],
+            "style": [
+              "alignItems:'baseline'",
+              "display:'flex'",
+              "gap:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 65
           },
@@ -24599,7 +25266,9 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["color:*"],
+            "style": [
+              "color:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 89
           }
@@ -24765,7 +25434,11 @@
       "task": "mute",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [["IconToggle"]],
+      "kit": [
+        [
+          "IconToggle"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -24981,7 +25654,10 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["display:'flex'", "gap:*"],
+            "style": [
+              "display:'flex'",
+              "gap:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 62
           },
@@ -24990,7 +25666,9 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["color:*"],
+            "style": [
+              "color:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 63
           },
@@ -24999,7 +25677,9 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": ["color:*"],
+            "style": [
+              "color:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 64
           }
@@ -25151,7 +25831,15 @@
       "task": "opening",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["Confirm", "Dialog"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "Confirm",
+          "Dialog"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -25518,7 +26206,15 @@
       "task": "opening",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["Confirm", "Dialog"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "Confirm",
+          "Dialog"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -25880,7 +26576,15 @@
       "task": "opening",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["Confirm", "Dialog"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "Confirm",
+          "Dialog"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -26242,7 +26946,15 @@
       "task": "opening",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["Confirm", "Dialog"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "Confirm",
+          "Dialog"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -26604,7 +27316,15 @@
       "task": "opening",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["Confirm", "Dialog"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "Confirm",
+          "Dialog"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -26966,7 +27686,11 @@
       "task": "quest-notice",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [["Notification"]],
+      "kit": [
+        [
+          "Notification"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -27319,7 +28043,11 @@
       "task": "quest-notice",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [["Notification"]],
+      "kit": [
+        [
+          "Notification"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -27672,7 +28400,11 @@
       "task": "quest-notice",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [["Notification"]],
+      "kit": [
+        [
+          "Notification"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -28025,7 +28757,11 @@
       "task": "quest-notice",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [["Notification"]],
+      "kit": [
+        [
+          "Notification"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -28378,7 +29114,11 @@
       "task": "quest-notice",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [["Notification"]],
+      "kit": [
+        [
+          "Notification"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -28731,7 +29471,17 @@
       "task": "rename",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"], ["TextField"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ],
+        [
+          "TextField"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -29107,7 +29857,17 @@
       "task": "rename",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"], ["TextField"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ],
+        [
+          "TextField"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -29483,7 +30243,17 @@
       "task": "rename",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"], ["TextField"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ],
+        [
+          "TextField"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -29859,7 +30629,17 @@
       "task": "rename",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"], ["TextField"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ],
+        [
+          "TextField"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -30235,7 +31015,17 @@
       "task": "rename",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"], ["TextField"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ],
+        [
+          "TextField"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -30611,13 +31401,19 @@
       "task": "spoils",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [["Ledger", "Readout", "Meter"]],
+      "kit": [
+        [
+          "Ledger",
+          "Readout",
+          "Meter"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2337,
+        "costUsd": 0.2243,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -30625,8 +31421,8 @@
           "skipped": 0
         },
         "unstated": {
-          "pass": 3,
-          "fail": 2,
+          "pass": 4,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -30637,8 +31433,8 @@
           "skipped": 0
         },
         "kit": {
-          "pass": 5,
-          "fail": 2,
+          "pass": 6,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -30734,10 +31530,10 @@
             "unstated": true,
             "kind": "kit",
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "src/screens/spoils.tsx adds no `keydown` listener of its own, but it takes keys through Blip UI's `useAnyKey(proceed, !collected)`, imported from '@sebald/blip-ui'. That is neither `useKeys` nor `useKeydown`, and there is no `Picker`, so the 'only through useKeys or useKeydown' part does not hold.",
+            "verdict": "pass",
+            "evidence": "In src/screens/spoils.tsx the only key handling is `useAnyKey(proceed, !collected)`, imported from '@sebald/blip-ui'. The diff adds no `addEventListener('keydown', ...)` or onKeyDown handler of its own.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0361,
+            "costUsd": 0.0267,
             "attempts": 1
           }
         ]
@@ -30970,13 +31766,19 @@
       "task": "spoils",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [["Ledger", "Readout", "Meter"]],
+      "kit": [
+        [
+          "Ledger",
+          "Readout",
+          "Meter"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2306,
+        "costUsd": 0.2242,
         "stated": {
           "pass": 2,
           "fail": 1,
@@ -30984,8 +31786,8 @@
           "skipped": 0
         },
         "unstated": {
-          "pass": 3,
-          "fail": 2,
+          "pass": 4,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -30996,8 +31798,8 @@
           "skipped": 0
         },
         "kit": {
-          "pass": 4,
-          "fail": 3,
+          "pass": 5,
+          "fail": 2,
           "error": 0,
           "skipped": 0
         },
@@ -31093,10 +31895,10 @@
             "unstated": true,
             "kind": "kit",
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In src/screens/spoils.tsx the screen listens for keys through `useAnyKey(next, !collected)`, imported from '@sebald/blip-ui'. The claim names only `useKeys`, `useKeydown` or a `Picker`, and none of them appears in the diff. There is no raw `keydown` listener, but the literal claim still does not hold.",
+            "verdict": "pass",
+            "evidence": "The new src/screens/spoils.tsx takes key input only through `useAnyKey(next, !collected)`, which it imports from '@sebald/blip-ui'. No line adds an addEventListener('keydown') or any other key listener of its own.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0322,
+            "costUsd": 0.0258,
             "attempts": 1
           }
         ]
@@ -31325,13 +32127,19 @@
       "task": "spoils",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [["Ledger", "Readout", "Meter"]],
+      "kit": [
+        [
+          "Ledger",
+          "Readout",
+          "Meter"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2297,
+        "costUsd": 0.2239,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -31339,8 +32147,8 @@
           "skipped": 0
         },
         "unstated": {
-          "pass": 3,
-          "fail": 2,
+          "pass": 4,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -31351,8 +32159,8 @@
           "skipped": 0
         },
         "kit": {
-          "pass": 5,
-          "fail": 2,
+          "pass": 6,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -31448,10 +32256,10 @@
             "unstated": true,
             "kind": "kit",
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In the new file src/screens/spoils.tsx the screen takes keys through Blip UI's `useAnyKey` (imported from '@sebald/blip-ui' and called as `useAnyKey(() => { collectSpoils(); setCollected(true); }, ...)`), which is neither `useKeys` nor `useKeydown`, and there is no Picker. The diff has no raw `keydown` listener, but the claim names only those two hooks.",
+            "verdict": "pass",
+            "evidence": "src/screens/spoils.tsx imports `useAnyKey` from '@sebald/blip-ui' and uses it (`useAnyKey(() => { collectSpoils(); setCollected(true); }, !collected && !!spoils)`) for key input; there is no `addEventListener('keydown', ...)` or `onKeyDown` handler anywhere in the diff.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0329,
+            "costUsd": 0.0271,
             "attempts": 1
           }
         ]
@@ -31680,13 +32488,19 @@
       "task": "spoils",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [["Ledger", "Readout", "Meter"]],
+      "kit": [
+        [
+          "Ledger",
+          "Readout",
+          "Meter"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2474,
+        "costUsd": 0.2365,
         "stated": {
           "pass": 3,
           "fail": 0,
@@ -31804,9 +32618,9 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/spoils.tsx, the only key handling is `useAnyKey(next, !collected)`, a hook imported from '@sebald/blip-ui'. There is no `addEventListener('keydown', …)`, `onKeyDown` or other keydown listener of the screen's own. Strictly, `useAnyKey` is not one of the two hooks the claim names, so the pass rests on the claim's point that keys go through Blip UI rather than the screen's own listener.",
+            "evidence": "src/screens/spoils.tsx imports `useAnyKey` from '@sebald/blip-ui' and uses it as `useAnyKey(next, !collected)`. No `addEventListener('keydown', ...)` or other keydown listener of its own appears anywhere in the diff.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0383,
+            "costUsd": 0.0274,
             "attempts": 1
           }
         ]
@@ -32034,13 +32848,19 @@
       "task": "spoils",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [["Ledger", "Readout", "Meter"]],
+      "kit": [
+        [
+          "Ledger",
+          "Readout",
+          "Meter"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.2613,
+        "costUsd": 0.2447,
         "stated": {
           "pass": 2,
           "fail": 1,
@@ -32048,8 +32868,8 @@
           "skipped": 0
         },
         "unstated": {
-          "pass": 1,
-          "fail": 4,
+          "pass": 2,
+          "fail": 3,
           "error": 0,
           "skipped": 0
         },
@@ -32060,8 +32880,8 @@
           "skipped": 0
         },
         "kit": {
-          "pass": 2,
-          "fail": 5,
+          "pass": 3,
+          "fail": 4,
           "error": 0,
           "skipped": 0
         },
@@ -32157,10 +32977,10 @@
             "unstated": true,
             "kind": "kit",
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In src/screens/spoils.tsx the only key handling is `useAnyKey(() => { ... }, !done)`, imported from '@sebald/blip-ui'. There is no `addEventListener('keydown', …)` of its own, but the claim requires keys to go only through `useKeys` or `useKeydown` (or a `Picker`), and the screen uses neither: it uses `useAnyKey`.",
+            "verdict": "pass",
+            "evidence": "src/screens/spoils.tsx imports `useAnyKey` from '@sebald/blip-ui' and handles keys only through `useAnyKey(() => {...}, !done)`. The diff has no `addEventListener('keydown', ...)` or any other keydown handler of the screen's own.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0443,
+            "costUsd": 0.0277,
             "attempts": 1
           }
         ]
@@ -32407,7 +33227,18 @@
       "task": "talk",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [["Typewriter"], ["Picker"], ["Line", "SpeechBubble"]],
+      "kit": [
+        [
+          "Typewriter"
+        ],
+        [
+          "Picker"
+        ],
+        [
+          "Line",
+          "SpeechBubble"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -32681,7 +33512,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
+            "style": [
+              "color:*",
+              "fontStyle:'italic'",
+              "minHeight:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 148
           }
@@ -32783,7 +33618,18 @@
       "task": "talk",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [["Typewriter"], ["Picker"], ["Line", "SpeechBubble"]],
+      "kit": [
+        [
+          "Typewriter"
+        ],
+        [
+          "Picker"
+        ],
+        [
+          "Line",
+          "SpeechBubble"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -33149,7 +33995,18 @@
       "task": "talk",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [["Typewriter"], ["Picker"], ["Line", "SpeechBubble"]],
+      "kit": [
+        [
+          "Typewriter"
+        ],
+        [
+          "Picker"
+        ],
+        [
+          "Line",
+          "SpeechBubble"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -33423,7 +34280,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
+            "style": [
+              "color:*",
+              "fontStyle:'italic'",
+              "minHeight:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 190
           }
@@ -33527,7 +34388,18 @@
       "task": "talk",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [["Typewriter"], ["Picker"], ["Line", "SpeechBubble"]],
+      "kit": [
+        [
+          "Typewriter"
+        ],
+        [
+          "Picker"
+        ],
+        [
+          "Line",
+          "SpeechBubble"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -33893,7 +34765,18 @@
       "task": "talk",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [["Typewriter"], ["Picker"], ["Line", "SpeechBubble"]],
+      "kit": [
+        [
+          "Typewriter"
+        ],
+        [
+          "Picker"
+        ],
+        [
+          "Line",
+          "SpeechBubble"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -34157,7 +35040,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
+            "style": [
+              "display:'flex'",
+              "flexDirection:'column'",
+              "gap:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 50
           },
@@ -34166,7 +35053,10 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*", "fontWeight:'bold'"],
+            "style": [
+              "color:*",
+              "fontWeight:'bold'"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 51
           },
@@ -34175,7 +35065,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
+            "style": [
+              "color:*",
+              "fontStyle:'italic'",
+              "minHeight:*"
+            ],
             "file": "src/screens/camp.tsx",
             "line": 174
           }
@@ -34279,13 +35173,21 @@
       "task": "travel",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["Confirm", "Dialog"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "Confirm",
+          "Dialog"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.309,
+        "costUsd": 0.3087,
         "stated": {
           "pass": 4,
           "fail": 0,
@@ -34439,9 +35341,9 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "The new src/screens/travel.tsx has no `keydown` listener and no `addEventListener` of its own; it does not use `useKeys` or `useKeydown` either, and leaves key handling to Blip UI's `Picker` (and `Confirm`), with the `Legend` only describing ↑↓/Enter.",
+            "evidence": "The new src/screens/travel.tsx adds no keydown listener (no addEventListener, onKeyDown or window/document handlers); key input is left to the Picker and Confirm components from @sebald/blip-ui, and the Legend only lists the keys.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0269,
+            "costUsd": 0.0266,
             "attempts": 1
           }
         ]
@@ -34679,13 +35581,21 @@
       "task": "travel",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["Confirm", "Dialog"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "Confirm",
+          "Dialog"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.3165,
+        "costUsd": 0.3171,
         "stated": {
           "pass": 3,
           "fail": 1,
@@ -34839,9 +35749,9 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "The new src/screens/travel.tsx has no addEventListener or 'keydown' handler of its own. Keys are left to Blip UI's Picker and Confirm, and Legend only labels them.",
+            "evidence": "The new src/screens/travel.tsx has no keydown listener (no addEventListener, no onKeyDown) and imports no key hooks; keys are handled by the Picker (PickerItem onSelect) and the Confirm dialog from @sebald/blip-ui.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0257,
+            "costUsd": 0.0263,
             "attempts": 1
           }
         ]
@@ -35077,7 +35987,15 @@
       "task": "travel",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["Confirm", "Dialog"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "Confirm",
+          "Dialog"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -35237,7 +36155,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/travel.tsx adds no `keydown` listener (no addEventListener, onKeyDown, or similar); keyboard handling is left to the Blip UI `Picker` (with `active={!asking}`) and `Confirm` components.",
+            "evidence": "src/screens/travel.tsx adds no keydown listener (no addEventListener, no onKeyDown) and calls no key hook; input is left to the `Picker` (with `active={!asking}`) and the `Confirm` dialog.",
             "model": "claude-opus-5-5",
             "costUsd": 0.0271,
             "attempts": 1
@@ -35381,7 +36299,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*", "fontSize:*", "fontWeight:'bold'"],
+            "style": [
+              "color:*",
+              "fontSize:*",
+              "fontWeight:'bold'"
+            ],
             "file": "src/screens/travel.tsx",
             "line": 52
           },
@@ -35390,7 +36312,9 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*"],
+            "style": [
+              "color:*"
+            ],
             "file": "src/screens/travel.tsx",
             "line": 60
           },
@@ -35399,7 +36323,11 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
+            "style": [
+              "color:*",
+              "fontStyle:'italic'",
+              "minHeight:*"
+            ],
             "file": "src/screens/travel.tsx",
             "line": 98
           }
@@ -35533,13 +36461,21 @@
       "task": "travel",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["Confirm", "Dialog"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "Confirm",
+          "Dialog"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.3128,
+        "costUsd": 0.3131,
         "stated": {
           "pass": 4,
           "fail": 0,
@@ -35693,9 +36629,9 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "The new src/screens/travel.tsx has no addEventListener or keydown handler; key input is left to Blip UI's Picker (PickerItem onSelect) and Confirm, and the Legend only lists keys.",
+            "evidence": "src/screens/travel.tsx adds no keydown listener: no addEventListener, onKeyDown or key hook appears; key handling is left to the Picker (PickerItem onSelect) and Confirm components from @sebald/blip-ui.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0262,
+            "costUsd": 0.0265,
             "attempts": 1
           }
         ]
@@ -35935,13 +36871,21 @@
       "task": "travel",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["Confirm", "Dialog"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "Confirm",
+          "Dialog"
+        ]
+      ],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.3116,
+        "costUsd": 0.3121,
         "stated": {
           "pass": 3,
           "fail": 1,
@@ -36095,9 +37039,9 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "The new src/screens/travel.tsx has no addEventListener or keydown handler of its own; key handling is left to Blip UI's Picker (and Confirm), and the Legend only lists keys.",
+            "evidence": "src/screens/travel.tsx has no keydown listener of its own (no addEventListener, onKeyDown, or window/document handlers); it imports no key hooks and leaves keys to its `Picker` (and the `Confirm` dialog).",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0251,
+            "costUsd": 0.0256,
             "attempts": 1
           }
         ]
@@ -36341,12 +37285,19 @@
       "task": "use-items",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.3778,
+        "costUsd": 0.3744,
         "stated": {
           "pass": 2,
           "fail": 2,
@@ -36354,8 +37305,8 @@
           "skipped": 0
         },
         "unstated": {
-          "pass": 4,
-          "fail": 1,
+          "pass": 5,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -36366,8 +37317,8 @@
           "skipped": 0
         },
         "kit": {
-          "pass": 5,
-          "fail": 3,
+          "pass": 6,
+          "fail": 2,
           "error": 0,
           "skipped": 0
         },
@@ -36462,10 +37413,10 @@
             "unstated": true,
             "kind": "kit",
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "In src/screens/pack.tsx, Back and Escape use two separate handlers: the Back PickerItem has its own `onSelect={() => setUsing(null)}`, and Escape is wired in `useKeys({ Escape: () => setUsing(null) })`. The member step also swaps content inside the same `<Window>` rather than opening a stacked window. The old manual cursor and keydown code was removed, but the 'one handler' part does not hold.",
+            "verdict": "pass",
+            "evidence": "In src/screens/pack.tsx, Escape is handled by `useKeys({ Escape: () => setUsing(null) })` and the Back PickerItem has `onSelect={() => setUsing(null)}`, so both make the same state change. The old `cursor`/`setAt` state and window keydown listener were removed, and the diff adds no focus or cursor code; it relies on Picker and its `initial` prop.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0461,
+            "costUsd": 0.0427,
             "attempts": 1
           },
           {
@@ -36733,12 +37684,19 @@
       "task": "use-items",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.335,
+        "costUsd": 0.3371,
         "stated": {
           "pass": 3,
           "fail": 1,
@@ -36855,9 +37813,9 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/pack.tsx the stacked window is `<PickerWindow ... onClose={close}>`, so Back and Esc both close it through the one `close` handler. The old `cursor`/`setAt` state and the window `keydown` useEffect are removed, and no new focus, key or cursor code is added; navigation is left to `Picker`/`PickerItem`.",
+            "evidence": "In src/screens/pack.tsx the stacked window is closed only through `<PickerWindow ... onClose={close}>`, where `close = () => setUsing(undefined)`; no separate Back handler is added, so Back and Escape share that one function. The diff removes the old `cursor` state and the window `keydown` listener and adds no focus, cursor or key handling of its own.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0384,
+            "costUsd": 0.0405,
             "attempts": 1
           },
           {
@@ -36984,7 +37942,10 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": ["color:*", "fontStyle:'italic'"],
+            "style": [
+              "color:*",
+              "fontStyle:'italic'"
+            ],
             "file": "src/screens/pack.tsx",
             "line": 85
           }
@@ -37130,12 +38091,19 @@
       "task": "use-items",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.355,
+        "costUsd": 0.3568,
         "stated": {
           "pass": 4,
           "fail": 0,
@@ -37252,9 +38220,9 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/pack.tsx the stacked `<PickerWindow ... onClose={close}>` closes through the single `close = () => setUsing(undefined)` handler. The old `useEffect` keydown listener and the `cursor`/`setAt` state are removed, and no new focus or cursor code is added; selection is left to `Picker`/`PickerItem`.",
+            "evidence": "In src/screens/pack.tsx the stacked window is `<PickerWindow ... onClose={close}>`, and `close = () => setUsing(undefined)` is the one shared function for closing it (use() calls close() too). The old window keydown listener and cursor state are removed, and no focus or cursor code was added.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0392,
+            "costUsd": 0.041,
             "attempts": 1
           },
           {
@@ -37523,12 +38491,19 @@
       "task": "use-items",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.3586,
+        "costUsd": 0.3605,
         "stated": {
           "pass": 3,
           "fail": 1,
@@ -37645,9 +38620,9 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/pack.tsx the stacked PickerWindow is closed only by its single `onClose={() => setUsing(null)}` handler, which the notes say handles Back and Escape. The diff removes the old `cursor` state and the window `keydown` listener and adds no focus, cursor or key handling of its own.",
+            "evidence": "In src/screens/pack.tsx the stacked PickerWindow is closed only through its single onClose={() => setUsing(null)} handler; there is no separate Back or Escape handler. The old window keydown useEffect and cursor state (setAt) are removed, and no new focus, keydown or cursor code is added.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0391,
+            "costUsd": 0.041,
             "attempts": 1
           },
           {
@@ -37917,12 +38892,19 @@
       "task": "use-items",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [["Picker"], ["PickerWindow"]],
+      "kit": [
+        [
+          "Picker"
+        ],
+        [
+          "PickerWindow"
+        ]
+      ],
       "runStatus": "done",
       "status": "complete",
       "judge": {
         "model": "claude-opus-5-5",
-        "costUsd": 0.3554,
+        "costUsd": 0.3573,
         "stated": {
           "pass": 3,
           "fail": 1,
@@ -38039,9 +39021,9 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "In src/screens/pack.tsx the stacked PickerWindow closes only through `onClose={() => setUsing(undefined)}`, which per the Note covers both Back and Escape. The diff removes the old `cursor` state and the window `keydown` useEffect and adds no focus, ref or key handling.",
+            "evidence": "In src/screens/pack.tsx the stacked PickerWindow is closed only through its single `onClose={() => setUsing(undefined)}`, which (per the Note) is what both Back and Escape call. The diff removes the old `cursor` state and the `window.addEventListener('keydown', ...)` effect, and adds no focus, cursor or key handling of its own.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0403,
+            "costUsd": 0.0422,
             "attempts": 1
           },
           {
@@ -38308,7 +39290,10 @@
   ],
   "skipped": [],
   "aggregate": {
-    "configs": ["no-cli", "cli"],
+    "configs": [
+      "no-cli",
+      "cli"
+    ],
     "tasks": [
       "bestiary",
       "camp-bars",
@@ -38403,7 +39388,7 @@
               "n": 45
             },
             "rubricUnstated": {
-              "median": 66.6667,
+              "median": 73.2143,
               "min": 0,
               "max": 100,
               "n": 50
@@ -40642,9 +41627,9 @@
                 "n": 5
               },
               "rubricUnstated": {
-                "median": 60,
-                "min": 20,
-                "max": 60,
+                "median": 80,
+                "min": 40,
+                "max": 80,
                 "n": 5
               },
               "allPassed": {
@@ -41605,7 +42590,7 @@
                 "n": 5
               },
               "rubricUnstated": {
-                "median": 80,
+                "median": 100,
                 "min": 80,
                 "max": 100,
                 "n": 5
@@ -41931,7 +42916,7 @@
               "n": 45
             },
             "rubricUnstated": {
-              "median": 71.4286,
+              "median": 73.2143,
               "min": 28.5714,
               "max": 100,
               "n": 50
@@ -44168,8 +45153,8 @@
               },
               "rubricUnstated": {
                 "median": 60,
-                "min": 40,
-                "max": 60,
+                "min": 60,
+                "max": 80,
                 "n": 5
               },
               "allPassed": {
@@ -45121,8 +46106,8 @@
                 "n": 5
               },
               "rubricUnstated": {
-                "median": 80,
-                "min": 60,
+                "median": 100,
+                "min": 80,
                 "max": 100,
                 "n": 5
               },
@@ -45371,7 +46356,11 @@
       "kind": "raw",
       "element": "div",
       "classes": [],
-      "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
+      "style": [
+        "color:*",
+        "fontStyle:'italic'",
+        "minHeight:*"
+      ],
       "runs": [
         "cli/camp-bars-3",
         "cli/talk-1",
@@ -45385,7 +46374,12 @@
         "no-cli/talk-5",
         "no-cli/travel-3"
       ],
-      "tasks": ["camp-bars", "mute", "talk", "travel"],
+      "tasks": [
+        "camp-bars",
+        "mute",
+        "talk",
+        "travel"
+      ],
       "lines": [
         "cli/camp-bars-3:src/screens/camp.tsx:174",
         "cli/talk-1:src/screens/camp.tsx:171",
@@ -45405,7 +46399,9 @@
       "kind": "raw",
       "element": "div",
       "classes": [],
-      "style": ["color:*"],
+      "style": [
+        "color:*"
+      ],
       "runs": [
         "cli/mute-1",
         "cli/mute-2",
@@ -45416,7 +46412,11 @@
         "no-cli/mute-3",
         "no-cli/travel-3"
       ],
-      "tasks": ["mute", "talk", "travel"],
+      "tasks": [
+        "mute",
+        "talk",
+        "travel"
+      ],
       "lines": [
         "cli/mute-1:src/screens/camp.tsx:56",
         "cli/mute-2:src/screens/camp.tsx:57",
@@ -45433,7 +46433,11 @@
       "kind": "raw",
       "element": "div",
       "classes": [],
-      "style": ["color:*", "fontSize:*", "fontWeight:'bold'"],
+      "style": [
+        "color:*",
+        "fontSize:*",
+        "fontWeight:'bold'"
+      ],
       "runs": [
         "cli/travel-2",
         "no-cli/camp-bars-1",
@@ -45442,7 +46446,11 @@
         "no-cli/mute-3",
         "no-cli/travel-3"
       ],
-      "tasks": ["camp-bars", "mute", "travel"],
+      "tasks": [
+        "camp-bars",
+        "mute",
+        "travel"
+      ],
       "lines": [
         "cli/travel-2:src/screens/travel.tsx:55",
         "no-cli/camp-bars-1:src/screens/camp.tsx:65",
@@ -45457,9 +46465,19 @@
       "kind": "raw",
       "element": "div",
       "classes": [],
-      "style": ["color:*", "fontWeight:'bold'"],
-      "runs": ["cli/camp-bars-3", "cli/talk-1", "no-cli/talk-5"],
-      "tasks": ["camp-bars", "talk"],
+      "style": [
+        "color:*",
+        "fontWeight:'bold'"
+      ],
+      "runs": [
+        "cli/camp-bars-3",
+        "cli/talk-1",
+        "no-cli/talk-5"
+      ],
+      "tasks": [
+        "camp-bars",
+        "talk"
+      ],
       "lines": [
         "cli/camp-bars-3:src/screens/camp.tsx:72",
         "cli/talk-1:src/screens/camp.tsx:42",
@@ -45471,9 +46489,20 @@
       "kind": "raw",
       "element": "div",
       "classes": [],
-      "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
-      "runs": ["cli/talk-1", "no-cli/camp-bars-2", "no-cli/talk-5"],
-      "tasks": ["camp-bars", "talk"],
+      "style": [
+        "display:'flex'",
+        "flexDirection:'column'",
+        "gap:*"
+      ],
+      "runs": [
+        "cli/talk-1",
+        "no-cli/camp-bars-2",
+        "no-cli/talk-5"
+      ],
+      "tasks": [
+        "camp-bars",
+        "talk"
+      ],
       "lines": [
         "cli/talk-1:src/screens/camp.tsx:40",
         "no-cli/camp-bars-2:src/screens/camp.tsx:102",
@@ -45485,9 +46514,18 @@
       "kind": "raw",
       "element": "span",
       "classes": [],
-      "style": ["color:*"],
-      "runs": ["cli/camp-bars-3", "no-cli/mute-4", "no-cli/mute-5"],
-      "tasks": ["camp-bars", "mute"],
+      "style": [
+        "color:*"
+      ],
+      "runs": [
+        "cli/camp-bars-3",
+        "no-cli/mute-4",
+        "no-cli/mute-5"
+      ],
+      "tasks": [
+        "camp-bars",
+        "mute"
+      ],
       "lines": [
         "cli/camp-bars-3:src/screens/camp.tsx:99",
         "no-cli/mute-4:src/screens/camp.tsx:89",

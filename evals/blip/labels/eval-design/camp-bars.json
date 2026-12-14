@@ -14,7 +14,7 @@
         "screenshot": "start@wide",
         "url": "?screen=camp&state=start"
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "right-part",
@@ -28,7 +28,7 @@
           "src/screens/camp.tsx"
         ]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "rest-row",
@@ -42,7 +42,7 @@
           "src/screens/camp.tsx"
         ]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "rest-refused",
@@ -118,6 +118,19 @@
       "id": "no-timer",
       "text": "The message after resting has no timer and no Close button; it stays until the player's next key or tap.",
       "note": "C-NOTIFICATION-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show camp-bars",
+        "files": [
+          "src/app.tsx",
+          "src/screens/camp.tsx"
+        ]
+      },
+      "pass": null
+    },
+    {
+      "id": "no-own-text",
+      "text": "The screen styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text).",
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show camp-bars",

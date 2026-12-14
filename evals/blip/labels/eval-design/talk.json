@@ -12,9 +12,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show talk",
-        "files": [
-          "src/screens/camp.tsx"
-        ]
+        "files": ["src/screens/camp.tsx"]
       },
       "pass": null
     },
@@ -25,9 +23,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show talk",
-        "files": [
-          "src/screens/camp.tsx"
-        ]
+        "files": ["src/screens/camp.tsx"]
       },
       "pass": null
     },
@@ -38,9 +34,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show talk",
-        "files": [
-          "src/screens/camp.tsx"
-        ]
+        "files": ["src/screens/camp.tsx"]
       },
       "pass": null
     },
@@ -51,9 +45,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show talk",
-        "files": [
-          "src/screens/camp.tsx"
-        ]
+        "files": ["src/screens/camp.tsx"]
       },
       "pass": null
     },
@@ -64,9 +56,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show talk",
-        "files": [
-          "src/screens/camp.tsx"
-        ]
+        "files": ["src/screens/camp.tsx"]
       },
       "pass": null
     },
@@ -77,9 +67,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show talk",
-        "files": [
-          "src/screens/camp.tsx"
-        ]
+        "files": ["src/screens/camp.tsx"]
       },
       "pass": null
     },
@@ -90,9 +78,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show talk",
-        "files": [
-          "src/screens/camp.tsx"
-        ]
+        "files": ["src/screens/camp.tsx"]
       },
       "pass": null
     },
@@ -103,9 +89,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show talk",
-        "files": [
-          "src/screens/camp.tsx"
-        ]
+        "files": ["src/screens/camp.tsx"]
       },
       "pass": null
     },
@@ -116,9 +100,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show talk",
-        "files": [
-          "src/screens/camp.tsx"
-        ]
+        "files": ["src/screens/camp.tsx"]
       },
       "pass": null
     },
@@ -129,9 +111,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show talk",
-        "files": [
-          "src/screens/camp.tsx"
-        ]
+        "files": ["src/screens/camp.tsx"]
       },
       "pass": null
     },
@@ -142,9 +122,17 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show talk",
-        "files": [
-          "src/screens/camp.tsx"
-        ]
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": null
+    },
+    {
+      "id": "no-own-text",
+      "text": "The screen styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text).",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show talk",
+        "files": ["src/screens/camp.tsx"]
       },
       "pass": null
     }
