@@ -484,12 +484,14 @@ export const judgeRun = async ({
         ? { screenshot: statement.screenshot }
         : {}),
     };
-    if (statement.check) {
-      // Decided by code (`lib/checks.mjs`): the same each time, nothing asked, nothing spent
-      codeRun ??= readRun(run.dir);
+    // Decided by code (`lib/checks.mjs`): the same each time, nothing asked, nothing spent
+    const coded = statement.check
+      ? runCheck((codeRun ??= readRun(run.dir)), statement.check)
+      : null;
+    if (coded && coded.verdict !== 'judge') {
       const record = {
         ...base,
-        ...runCheck(codeRun, statement.check),
+        ...coded,
         decidedBy: 'code',
         check: statement.check,
         costUsd: 0,

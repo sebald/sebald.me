@@ -87,6 +87,11 @@ export const compareLabels = (labelFiles, judgeFiles, stampOf) => {
     const stale = judge && judge.stamp !== stampOf(labels.task);
     for (const statement of labels.statements) {
       const key = `${labels.task}/${statement.id}`;
+      // Decided by code, not by the judge: a hand label of it checks nothing of the judge's
+      if (
+        judge?.statements.find(s => s.id === statement.id)?.decidedBy === 'code'
+      )
+        continue;
       if (typeof statement.pass !== 'boolean') {
         unlabelled.push(key);
         continue;
@@ -96,8 +101,6 @@ export const compareLabels = (labelFiles, judgeFiles, stampOf) => {
         continue;
       }
       const answer = judge?.statements.find(s => s.id === statement.id);
-      // Decided by code, not by the judge: a hand label of it checks nothing of the judge's
-      if (answer?.decidedBy === 'code') continue;
       if (!answer || (answer.verdict !== 'pass' && answer.verdict !== 'fail')) {
         unjudged.push(
           `${key} (${answer ? answer.verdict : 'no judge answer'})`,

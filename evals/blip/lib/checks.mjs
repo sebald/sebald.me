@@ -174,6 +174,8 @@ const readFile = (dir, path) => {
         name: blip ?? raw,
         kind,
         line: lineAt(starts, node.start),
+        // The opening tag's last line: an attribute added below the tag line makes it the run's too
+        tagEnd: lineAt(starts, node.openingElement.end - 1),
         parent: ctx.element,
         binding: ctx.element ? null : ctx.binding,
         component: ctx.component,
@@ -247,14 +249,6 @@ const readFile = (dir, path) => {
       node.left?.type === 'Identifier'
     )
       next = { ...ctx, binding: node.left.name };
-    if (
-      isFn(node) &&
-      node.type !== 'FunctionDeclaration' &&
-      next === ctx &&
-      ctx.binding
-    )
-      // A callback (`items.map(i => <Row/>)`) keeps the binding it is made in
-      next = ctx;
     for (const child of childNodes(node)) visit(child, next);
   };
   visit(program, { element: null, binding: null, component: null });
@@ -378,8 +372,13 @@ export const readRun = (dir, { findings } = {}) => {
     files,
     elements,
     isOwnLine,
-    // An element the run wrote: its tag changed (a template element only moved is a `<Picker>` alike)
-    own: element => isChanged(element.file, element.line),
+    // An element the run wrote or changed: a line of its opening tag changed
+    // (a template element only moved stays the template's)
+    own: element => {
+      for (let l = element.line; l <= (element.tagEnd ?? element.line); l++)
+        if (isChanged(element.file, l)) return true;
+      return false;
+    },
     parents,
     ancestors,
     findings: () => {
@@ -433,16 +432,35 @@ const attrString = (element, name) => {
 
 /** An attribute set only sometimes (`refusal={short ? '…' : undefined}`) */
 const conditional = (element, name) =>
-  /\?|&&|\|\|/.test(attrText(element, name) ?? '');
+  /\?|&&|\|\|/.test(
+    (attrText(element, name) ?? '')
+      // a `?` in a string, or optional chaining, sets nothing only sometimes
+      .replace(/(['"`])(?:\\.|(?!\1)[^\\])*\1/g, '""')
+      .replace(/\?\./g, '.'),
+  );
 
-/** An attribute that holds always: written, and not set only sometimes */
+/** An attribute that holds always: written, and not set only sometimes (a constant counts) */
 const always = (element, name) => {
   const a = attr(element, name);
   if (!a) return false;
   if (!a.value || a.value.type === 'Literal') return true;
   const e = a.value.expression;
   if (e?.type === 'Literal') return e.value !== false && e.value !== null;
+  // A name counts only when it holds words (`const MSG = '…'`): a variable
+  // may be set only sometimes, which the code above it decides
+  if (e?.type === 'Identifier')
+    return new RegExp(`\\bconst\\s+${e.name}\\s*=\\s*['"\`]`).test(
+      element.source,
+    );
   return e?.type === 'TemplateLiteral' && !conditional(element, name);
+};
+
+/** `disabled` for want of gold: always, or on a condition about money */
+const disabledForGold = element => {
+  if (always(element, 'disabled')) return true;
+  return /gold|short|broke|afford|cost|money|coin|price/i.test(
+    attrText(element, 'disabled') ?? '',
+  );
 };
 
 /** The text written inside an element, expressions as their source */
@@ -714,7 +732,7 @@ const noTimer = run => {
     return /notify/i.test(c.callee);
   });
   const timed = notify.filter(c =>
-    /duration|timeout|delay|ms\b/i.test(
+    /duration|timeout|delay|\d\s*ms\b/i.test(
       run.files
         .find(f => f.rel === c.file)
         .source.slice(c.args[1].start, c.args[1].end),
@@ -986,7 +1004,10 @@ export const CHECKS = {
   'title-short': run => {
     const titles = named(run, 'ScreenTitle');
     if (!titles.length) return fail('no `ScreenTitle` of the run’s own');
-    const text = textOf(titles[0]);
+    const text = textOf(titles[0]).replace(
+      /\{\s*(['"`])((?:\\.|(?!\1)[^\\$])*)\1\s*\}/g,
+      '$2',
+    );
     if (text.includes('{'))
       return fail(
         `${where(titles[0])} says “${text}”: not written out, so its length can’t be read`,
@@ -1115,10 +1136,8 @@ export const CHECKS = {
     const tw = named(run, 'Typewriter');
     if (!tw.length) return fail('no `Typewriter` of the run’s own');
     for (const t of tw) {
-      if (has(t, 'typed'))
-        return fail(
-          `${where(t)} is driven by \`typed\`: its rate isn’t read from code`,
-        );
+      // A count of the run's own: its rate isn't in the code, the judge reads it
+      if (has(t, 'typed')) return { verdict: 'judge' };
       const rate = attrText(t, 'rate');
       if (rate === null) continue;
       const n = Number(rate.replace(/[{}]/g, ''));
@@ -1170,7 +1189,7 @@ export const CHECKS = {
     const short = refusedShort(run, 'rest');
     if (short.verdict === 'fail') return short;
     const disabled = named(run, 'PickerItem').filter(
-      i => rowIs(i, 'rest') && always(i, 'disabled'),
+      i => rowIs(i, 'rest') && disabledForGold(i),
     );
     return disabled.length
       ? fail(`${where(disabled[0])} is \`disabled\` too`)
@@ -1307,13 +1326,20 @@ export const CHECKS = {
   },
 };
 
-/** Answers one statement by its check; an unknown check is the rubric's fault */
+/**
+ * Answers one statement by its check: `pass` or `fail`, or `judge` when the
+ * code can't tell and the judge is asked. A check that throws (`blip validate`
+ * did not run, a bug) stops the collect, naming the run: an error answer would
+ * drop the run from the measure without a word
+ */
 export const runCheck = (run, id) => {
   const check = CHECKS[id];
   if (!check) throw new Error(`No check "${id}" (lib/checks.mjs)`);
   try {
     return check(run);
   } catch (error) {
-    return { verdict: 'error', evidence: `check ${id}: ${error.message}` };
+    throw new Error(`check ${id} on ${run.dir}: ${error.message}`, {
+      cause: error,
+    });
   }
 };

@@ -278,6 +278,81 @@ export const T = () => (
     assert.equal(verdict(inScreen, 'question-placed'), 'fail');
   });
 
+  it('a `typed` count hands typewriter-rate to the judge', () => {
+    const run = runOf({
+      'src/screens/talk.tsx': `${IMPORTS}export const T = () => <Window><Typewriter typed={n}>Hi</Typewriter></Window>;\n`,
+    });
+    assert.equal(verdict(run, 'typewriter-rate'), 'judge');
+  });
+
+  it('rest-refused: a `disabled` for want of gold fails, set sometimes too', () => {
+    const row = disabled =>
+      runOf({
+        'src/screens/camp.tsx': `${IMPORTS}export const C = ({ broke }) => <Picker><PickerItem id="rest"${disabled} refusal="Not enough gold">Rest<PickerItemValue variant="short">20</PickerItemValue></PickerItem></Picker>;\n`,
+      });
+    assert.equal(verdict(row(''), 'rest-refused'), 'pass');
+    assert.equal(verdict(row(' disabled={broke}'), 'rest-refused'), 'fail');
+    assert.equal(verdict(row(' disabled={false}'), 'rest-refused'), 'pass');
+    // Disabled for another reason (already rested) is not the refusal's case
+    assert.equal(verdict(row(' disabled={rested}'), 'rest-refused'), 'pass');
+  });
+
+  it('disabled-note: a refusal held in a constant or with a `?` in its words is a refusal', () => {
+    const row = refusal =>
+      runOf({
+        'src/screens/travel.tsx': `${IMPORTS}const MSG = 'Too far';\nexport const T = ({ far }) => <Picker><PickerItem id="peak" disabled note="Not reached yet"${refusal}>Peak</PickerItem></Picker>;\n`,
+      });
+    assert.equal(verdict(row(''), 'disabled-note'), 'pass');
+    assert.equal(verdict(row(' refusal={MSG}'), 'disabled-note'), 'fail');
+    assert.equal(verdict(row(' refusal={`Why?`}'), 'disabled-note'), 'fail');
+    assert.equal(
+      verdict(row(" refusal={far ? 'Too far' : undefined}"), 'disabled-note'),
+      'pass',
+    );
+    // A variable set only sometimes is the code's to decide, not a refusal always
+    assert.equal(verdict(row(' refusal={refusal}'), 'disabled-note'), 'pass');
+  });
+
+  it('an attribute added below a template element’s tag line makes the element the run’s', () => {
+    const tag = extra =>
+      `${IMPORTS}export const C = () => <Picker>\n  <PickerItem\n    id="rest"${extra}\n  >\n    Rest<PickerItemValue variant="short">20</PickerItemValue>\n  </PickerItem>\n</Picker>;\n`;
+    const run = runOf(
+      { 'src/screens/camp.tsx': tag('\n    refusal="Not enough gold"') },
+      { template: { 'src/screens/camp.tsx': tag('') } },
+    );
+    assert.equal(verdict(run, 'refused-short'), 'pass');
+  });
+
+  it('title-short reads a string written in braces', () => {
+    const run = runOf({
+      'src/screens/o.tsx': `${IMPORTS}export const O = () => <Screen><ScreenTitle>{'Ford'}</ScreenTitle></Screen>;\n`,
+    });
+    assert.equal(verdict(run, 'title-short'), 'pass');
+  });
+
+  it('no-timer: a word ending in “ms” is no time', () => {
+    const run = runOf({
+      'src/screens/camp.tsx': `${IMPORTS}export const C = () => { const notify = useNotify(); notify('Found 3 items', 'items'); return null; };\n`,
+    });
+    assert.equal(verdict(run, 'no-timer'), 'pass');
+  });
+
+  it('a check that throws stops the collect, naming the run', () => {
+    const run = runOf({});
+    CHECKS.boom = () => {
+      throw new Error('validate did not run');
+    };
+    try {
+      assert.throws(
+        () => runCheck(run, 'boom'),
+        e =>
+          e.message.includes(run.dir) && /validate did not run/.test(e.message),
+      );
+    } finally {
+      delete CHECKS.boom;
+    }
+  });
+
   it('an unknown check is the rubric’s fault', () => {
     const run = runOf({});
     assert.throws(() => runCheck(run, 'no-such-check'), /No check/);

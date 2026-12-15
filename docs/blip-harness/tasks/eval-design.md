@@ -322,7 +322,7 @@ back to the judge (code can't tell whether the `Empty` covers the search that ma
 - **What it changes.** Re-read with the checks, eval-design-2's 40 runs still give cli +12 pp
   (−19 to +42) on `kitShare`; 232 of its 420 answers come from code. Hand labels (`labels.mjs
   init`), `compare`, the spots and the skeptic leave the code's statements out. The summary says
-  how many answers code decided. A failed check counts as one failed statement.
+  how many answers code decided. A failed check counts as one failed statement. A check that can't answer (`typewriter-rate` on a `typed` count) hands the statement to the judge; one that throws (`blip validate` did not run) stops the collect, naming the run, so no run drops out of the measure unseen.
 - **The rule.** The rubrics changed, so the next runs are `eval-design-3` (`DESIGN_RULE_3`: the
   same measure, setups and bar, these rubrics); `eval-design-2` keeps the rubrics it ran on.
 

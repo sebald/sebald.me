@@ -115,8 +115,15 @@ const main = async () => {
     return {
       latest,
       runs,
-      // What code decides is not the judge's to check
-      fails: failsByStatement(runs).filter(f => !f.code),
+      // What code decides is not the judge's to check: by the rubric's
+      // `check`, since results from before the checks don't say
+      fails: failsByStatement(runs).filter(f => {
+        const [task, id] = f.key.split('/');
+        return (
+          !f.code &&
+          !rubricFor(task).rubric.statements.find(s => s.id === id)?.check
+        );
+      }),
       labelled: Object.fromEntries(labelFiles().map(f => [f.task, f.run])),
       onDisk: new Map(findRuns(labelDir).runs.map(run => [run.id, run])),
     };
