@@ -137,6 +137,33 @@ About $81 of agent runs and $94 of judging in all (estimates; the runs go on the
   (how not to fool yourself), or both through one story.
 - **How the article is written**: process, resources, structure (to discuss).
 
+## To measure in Blip before the post
+
+Points the post wants to make that Blip's own runs don't back yet. Each is cheap: most read the
+transcripts and results already kept.
+
+- **Which route agents take.** Given the docs in `node_modules`, the CLI and (later) the hook,
+  what do they call, how often, and in what output format (`--json` or text)? Read from the
+  kept transcripts.
+- **Naming `validate`.** How often `validate` runs with the `CLAUDE.md` line and without it.
+  One small arm.
+- **`validate`'s false positives.** Every `validate` error and a sample of warnings across the
+  committed labels, read by hand: real fault, wrong rule or wrong check. A rule's count is only a
+  measure once this is known; a check that misfires makes agents rewrite correct code.
+- **What a lookup returns, against what the agent uses.** The share of a `blip docs` page's
+  props and exports that appear in the code written after it.
+- **Examples are copied.** How often a run's code repeats an example file line for line, and
+  whether a fault in an example shows up in the runs.
+- **A skill against one line in `CLAUDE.md`.** The plan skill fired how often (`planSkill`)?
+  Report it as a rate; compare `plan` with `cli`, which differs only by the skill.
+- **The hook's time.** Under about 2 s per edit, or it gets switched off. Measure it in the
+  `hook` configuration.
+- **Compliant but dull.** A run can pass every rule and still be a poor screen. Keep the
+  rubric's split between what a check can see and what only judgement can (pattern choice,
+  content, empty states), and say in the post which side each number is on.
+- **Rules that never fire.** List the rules no run ever broke and no check ever reported; a rule
+  whose removal changes no score is a candidate to drop.
+
 ## Sources to cite in the post
 
 - Spec and decisions: [`spec.md`](spec.md), [`open-questions.md`](open-questions.md)
