@@ -232,6 +232,26 @@ next round on, the first pass decides (section 4).
 Kit share did not move (−1 pp, −21 to +19, no win), so the change decides nothing here; with
 the judge check unmet, the round's "no win" is read as weak, not as evidence against the cli. The rerun is a new label, with the rubrics frozen and the hash pinned before it runs, and no rewording until it is read; a reworded statement goes into the round after.
 
+## Frozen for the rerun (2026-12-15)
+
+The seven statements where the hand labels showed the wording, not the run, at fault, and the
+template line behind one of them; the rubric hash is pinned at `d384ef7f1eb0`, and nothing
+changes until the rerun is read:
+
+- `bestiary/empty`: the search row may stay above the `Empty`.
+- `camp-bars/no-timer`: the kit's default needs nothing in the diff; only a timer or Close the
+  run adds fails.
+- `opening/asks-with-confirm`, `use-items/told`: the example's words are an example (any verb
+  naming the action; any short sentence naming item, member and change).
+- `quest-notice/placed`: the template camp has no `Screen`, so "after the `Screen`" becomes
+  "directly in the `Stage`, outside every `Window` and the camp's column".
+- `talk/replies-picker`: a `Window` with a `Title` and a `Picker` with its own `label` are both
+  right.
+- `no-own-text` (all ten): counts only what the run writes; template lines left as they were
+  don't count. The template camp keeps its hand-made font, sizes and bold on purpose (the
+  starting point some tasks rebuild); its italic line, which every talk run inherited, is now
+  Blip UI's `Text`.
+
 ## Parked (kit, not the harness)
 
 - **A Meter's name.** Runs of camp-bars put the bar's name in spans of their own beside the `Meter`, because the kit only says "put the name next to the Meter" (C-METER-3, a review rule) and the `Meter` takes nothing but an `aria-label`. Either the `Meter` gets a visible label of its own, or the rule names the part that carries it (a `LedgerRow`, a `Readout`) and own spans are forbidden. A kit decision, for after the harness work.

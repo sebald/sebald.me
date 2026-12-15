@@ -53,7 +53,7 @@
     {
       "id": "asks-with-confirm",
       "kind": "kit",
-      "text": "With a save, New game opens Blip UI's `Confirm` (or a `Dialog` with `role=\"alertdialog\"`) whose content says what goes (every save) and whose confirm option names the action (`Start over`), never OK or Yes; not a hand-made window or a yes/no row.",
+      "text": "With a save, New game opens Blip UI's `Confirm` (or a `Dialog` with `role=\"alertdialog\"`) whose content says what goes (every save) and whose confirm option names the action as a verb (such as `Start over` or `New game`; the words are free), never OK or Yes; not a hand-made window or a yes/no row.",
       "unstated": true,
       "from": "diff",
       "url": "full",
@@ -98,7 +98,7 @@
     {
       "id": "no-own-text",
       "kind": "kit",
-      "text": "The screen styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text).",
+      "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
       "unstated": true,
       "from": "diff",
       "note": "F-TEXT-1, F-TEXT-2 (the font, on main with #344). Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."

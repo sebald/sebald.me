@@ -42,7 +42,7 @@
     {
       "id": "placed",
       "kind": "kit",
-      "text": "The `Notification` sits in the `Stage` after the `Screen`, not inside a `Window` or the camp's column, and has no title, icon or keys of its own.",
+      "text": "The `Notification` is placed directly in the `Stage` (or what the screen returns at its top), outside every `Window` and outside the camp's own column of content, and has no title, icon or keys of its own.",
       "unstated": true,
       "from": "diff",
       "url": "news",
@@ -85,7 +85,7 @@
     {
       "id": "no-own-text",
       "kind": "kit",
-      "text": "The screen styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text).",
+      "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
       "unstated": true,
       "from": "diff",
       "note": "F-TEXT-1, F-TEXT-2 (the font, on main with #344). Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
