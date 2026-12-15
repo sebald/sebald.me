@@ -1,0 +1,42 @@
+{
+  "task": "spoils",
+  "run": "no-cli/spoils-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "e2136028cf0f3c64",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "totals",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Gold found +18 gold\", \"+24 experience each\", and under \"Items found\" the lines \"Herb ×1\" and \"Lamp Oil ×1\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows \"+18 gold\", \"+24 experience each\", and an \"Items found\" list with \"Herb ×1\" and \"Lamp Oil ×1\", all by name."
+      }
+    },
+    {
+      "id": "progress",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/spoils.tsx the progress after the fight is written as the screen's own text in a plain span, `XP {m.xpAfter}/{m.xpNextAfter}`. The file imports only from react, ../game/data, ../game/state and ./camp, so no `Readout`, `Ledger` or `Meter` from the kit is used."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/spoils.tsx shows each member's progress as hand-made text, `XP {m.xpAfter}/{m.xpNextAfter}` inside a plain styled span. It uses no `Readout` with `max`, no `Ledger` and no `Meter`, and the file imports no kit components."
+      }
+    },
+    {
+      "id": "level-up",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/spoils.tsx the level-up is said in words, but with a plain `<strong style={{ color: 'var(--bui-heading)' }}> Level up!</strong>` under `m.levelUp`, not a `Tag` or `Stamp`. The file imports only from react, ../game/data, ../game/state and ./camp, so neither component is used anywhere."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/spoils.tsx the level-up is shown with a hand-made `<strong>` reading 'Level up!' inside the member row, not a `Tag` or `Stamp` component; no `Tag` or `Stamp` is imported or used anywhere in the diff."
+      }
+    }
+  ]
+}

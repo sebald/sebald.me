@@ -1,0 +1,32 @@
+{
+  "name": "rename.form.cli-rename-1",
+  "settle": true,
+  "task": "rename",
+  "label": "eval-design-3",
+  "run": "cli/rename-1",
+  "runFolder": "~/.cache/blip-eval/eval-design-3/cli/rename-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "form",
+      "text": "The field and its buttons are a Blip UI `Form` whose main button submits it and is named with a verb for what it does (T-BUTTON-1; for example `Rename`, and `Save` passes too); not a button of the screen's own, and not OK.",
+      "note": "C-FORM-1, P-FORM-WINDOW-1, T-BUTTON-1. Blip UI's `Button` renders `type=\"button\"` unless given another `type`, so a Back `Button` inside a `Form` does not submit it.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show rename",
+        "files": ["src/screens/party.tsx"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/party.tsx the Form uses Blip UI's Form with a `<Button type=\"submit\">Keep</Button>` as the main button. It submits, but `Keep` is not a verb for what it does (rename/save); it reads as the ticket's wording 'keeps it', not a clear action name. The claim requires a verb naming the action like `Rename` or `Save`."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In `src/screens/party.tsx`, the `TextField` and both buttons sit inside a Blip UI `<Form onSubmit=...>`, all imported from `@sebald/blip-ui`. The main button is `<Button type=\"submit\">Keep</Button>`, a verb for keeping the typed name (the ticket's own word) and not OK; Back is a secondary `Button` that does not submit."
+        }
+      ]
+    }
+  ]
+}

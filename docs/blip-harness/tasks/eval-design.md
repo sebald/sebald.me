@@ -371,6 +371,21 @@ back to the judge (code can't tell whether the `Empty` covers the search that ma
   it crosses the line, is tuning. More evidence is a new label with its own rule written first, and
   more tasks narrow the interval more than more repetitions.
 
+## eval-design-3: the result (2026-12-15)
+
+- **Runs.** All 100 on Tuesday (the owner moved every round up), 100 done, no timeout, $13.08 in
+  all. Round 5 met an uninstalled plugin; `--accept-baseline` was given, but the plugin was back
+  before it ran, so nothing was accepted and every run had the same setup.
+- **Judge.** $12.86 in two parts ($10 cap, then $8), far under the $35 estimated: the code checks
+  answer much of what the judge used to.
+- **Second reading.** $1.37, 94 statements: both readings agree on 86, the owner settled the other
+  8, 7 for the judge. The judge is right on 93 of 94 (99%); the criterion (90%) is met, so the
+  Decision counts. "If the judge check misses again" was not needed.
+- **Decision: no win.** Kit share, cli against no-cli: +10 pp, interval −18 to +38 pp, tasks better
+  / same / worse 5 / 1 / 4. Runs right on every check: cli 14% (7/50), no-cli 6% (3/50). Every run
+  builds. The same direction as eval-power and eval-design-2: cli ahead, never by enough to tell
+  it from the spread between tasks.
+
 ## If the judge check misses again (owner, 2026-12-15)
 
 Committed before `eval-design-3` runs (from [`../article.md`](../article.md), "The plan to

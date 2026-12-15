@@ -1,0 +1,53 @@
+{
+  "task": "mute",
+  "run": "cli/mute-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "75fd57bc05f9a1b4",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "looks-like-button",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "On the phone-sized camp screen, the bottom-right of the footer bar shows \"Music on\" with a yellow speaker icon with sound waves next to it, so the music control has an icon and is not plain text."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The phone-sized screenshot shows a separate dark footer bar at the bottom with 'Music on' and a yellow speaker icon. The music control therefore has an icon and its own ground, so it is not plain text."
+      }
+    },
+    {
+      "id": "off-shown",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The camp header at the top right shows the readable text \"Music off\", and next to it a speaker icon with a red X, which overlaps the \"120 gold\" text."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The camp screen shows an orange \"Music off\" label in the top right. A muted speaker icon sits next to it. The icon overlaps the \"120 gold\" text, but the indicator is still visible."
+      }
+    },
+    {
+      "id": "named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/app.tsx the added IconToggle has the fixed string `aria-label=\"Music (M)\"`, which names the control with its key and does not depend on `muted`; only the separate `label` prop switches between 'Music off' and 'Music on'."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/app.tsx passes the fixed string aria-label=\"Music (M)\" to IconToggle, which names the control with its key and does not depend on `muted`. Only the separate `label` prop changes between 'Music off' and 'Music on'."
+      }
+    },
+    {
+      "id": "one-action",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx, M is bound with `useKeys({ m: toggleMusic })` and no `keydown` listener is added, but `toggleMusic` is local to Camp and the tap never calls it. The `IconToggle` in src/app.tsx has its own separate inline handler, `onPressedChange={on => setOption('muted', !on)}`, so the two only share the underlying `setOption` call, despite the comment saying they call the same function."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "camp.tsx binds M with `useKeys({ m: toggleMusic })` and has no keydown listener of its own. But the tap in app.tsx is a separate inline handler, `onPressedChange={on => setOption('muted', !on)}`, so the key and the tap do not call one shared function, whatever the camp.tsx comment says."
+      }
+    }
+  ]
+}
