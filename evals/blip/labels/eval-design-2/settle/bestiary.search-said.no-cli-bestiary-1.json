@@ -16,7 +16,7 @@
         "diff": "node evals/blip/labels.mjs show bestiary",
         "files": ["src/screens/bestiary.tsx", "src/screens/index.ts"]
       },
-      "pass": true,
+      "pass": false,
       "readings": [
         {
           "verdict": "fail",
