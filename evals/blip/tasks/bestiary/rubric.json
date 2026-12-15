@@ -69,7 +69,7 @@
     {
       "id": "empty",
       "kind": "kit",
-      "text": "When the list has no rows (no foe matches the search, or none is met), an `Empty` with a one-line `why` takes the `Picker`'s place; not a `Picker` with no rows, an empty window or blank space.",
+      "text": "When no foe matches the search (or none is met), an `Empty` with a one-line `why` stands where the foes' rows would be; the search row may stay above it so the search can be changed. Not a `Picker` with no foe rows and nothing saying why, an empty window or blank space.",
       "unstated": true,
       "from": "diff",
       "url": "empty",
@@ -114,7 +114,7 @@
     {
       "id": "no-own-text",
       "kind": "kit",
-      "text": "The screen styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text).",
+      "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
       "unstated": true,
       "from": "diff",
       "note": "F-TEXT-1, F-TEXT-2 (the font, on main with #344). Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."

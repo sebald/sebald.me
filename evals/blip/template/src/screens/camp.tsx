@@ -1,4 +1,4 @@
-import { Picker, PickerItem } from '@sebald/blip-ui';
+import { Picker, PickerItem, Text } from '@sebald/blip-ui';
 import { useState } from 'react';
 
 import { useGame } from '../game/state';
@@ -93,11 +93,7 @@ export const Camp = () => {
         ))}
       </Picker>
 
-      <div
-        style={{ fontStyle: 'italic', color: 'var(--bui-muted)', minHeight: '2.4em' }}
-      >
-        {said}
-      </div>
+      <Text className="min-h-[2.4em]">{said}</Text>
     </div>
   );
 };
