@@ -46,16 +46,16 @@ Alternatives, if the post should take a side once the numbers are in:
 
 ## What the post can claim today
 
-| Claim                                                                                                    | Evidence                                                                                                                                                                                                               | Confidence                     |
-| -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| Agents compose a design system well where it has a part, and hand-build the same things where it doesn't | Day zero: screen frame hand-built in 21 of 24, a two-line item in 12 of 12, two time formatters in 6 of 6; pause composed correctly 6 of 6 ([`invented.md`](../../evals/blip/results/2026-11-20-day-zero/invented.md)) | High                           |
-| Repeated inventions are a backlog for the design system                                                  | Four components proposed from day zero and built (`Screen`, `Readout`, picker item parts, `useTimeReadout`)                                                                                                            | High                           |
-| A docs folder in `node_modules` plus readable types carries most of the way                              | Ceiling in `plan-skill`; `Stage.Center` (on no docs page) found by 3 runs through the `.d.ts`                                                                                                                          | Medium                         |
-| A CLI changes how agents look things up before it changes what they build                                | Day zero: 0 against 9 `blip` calls a run, Tailwind classes 6 of 18 against 0 of 18, nothing else apart                                                                                                                 | High (for day zero)            |
-| Agents miss rules the kit only states in prose                                                           | Pilot: six statements failed in every run of every setup                                                                                                                                                               | Medium (6 statements, 60 runs) |
-| An eval that wants a result finds one                                                                    | Every audit finding flattered the CLI: the template's faults, timeouts dropped, the `no-cli` leak, `usesKit` fooled; a simulated 37 to 41% false "win"                                                                 | High                           |
-| LLM-as-judge is the weak link, and hand labels don't scale to one person                                 | 77% and 82% first-pass agreement against a 90% bar; labels corrected toward the judge aren't a check                                                                                                                   | High                           |
-| The CLI makes agents use the kit more correctly                                                          | Not yet: no win twice, one open round                                                                                                                                                                                  | Open                           |
+| Claim                                                                                                    | Evidence                                                                                                                                                                                                                                                   | Confidence                     |
+| -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| Agents compose a design system well where it has a part, and hand-build the same things where it doesn't | Day zero: screen frame hand-built in 21 of 24, a two-line item in 12 of 12, two time formatters in 6 of 6; pause composed correctly 6 of 6 ([`invented.md`](../../evals/blip/results/2026-11-20-day-zero/invented.md))                                     | High                           |
+| Repeated inventions are a backlog for the design system                                                  | Four components proposed from day zero and built (`Screen`, `Readout`, picker item parts, `useTimeReadout`)                                                                                                                                                | High                           |
+| A docs folder in `node_modules` plus readable types carries most of the way                              | Ceiling in `plan-skill`; `Stage.Center` (on no docs page) found by 3 runs through the `.d.ts`                                                                                                                                                              | Medium                         |
+| A CLI changes how agents look things up before it changes what they build                                | Day zero: 0 against 9 `blip` calls a run, Tailwind classes 6 of 18 against 0 of 18, nothing else apart                                                                                                                                                     | High (for day zero)            |
+| Agents miss rules the kit only states in prose                                                           | Pilot: six statements failed in every run of every setup                                                                                                                                                                                                   | Medium (6 statements, 60 runs) |
+| An eval that wants a result finds one                                                                    | Every audit finding flattered the CLI: the template's faults, timeouts dropped, the `no-cli` leak, `usesKit` fooled; a simulated 37 to 41% false "win"                                                                                                     | High                           |
+| LLM-as-judge is the weak link, and hand labels don't scale to one person                                 | 77% and 82% first-pass agreement against a 90% bar; labels corrected toward the judge aren't a check. Moving structural statements to code checks (58 of 105) and a second model's reading with the owner settling disagreements gave 97% on eval-design-2 | High                           |
+| The CLI makes agents use the kit more correctly                                                          | Not yet: no win twice, one open round                                                                                                                                                                                                                      | Open                           |
 
 ## What the harness is, built and not
 
@@ -77,15 +77,15 @@ built yet. A post written now is about the lookup and check layer and about meas
 
 ## The eval rounds
 
-| Label               | Date  |      Runs | Setups            | Question                                                 | Answer                                                     |
-| ------------------- | ----- | --------: | ----------------- | -------------------------------------------------------- | ---------------------------------------------------------- |
-| `day-zero`          | 11-20 |        36 | no-cli, cli       | Baseline; what do agents invent?                         | Same on every measure but lookups; four missing components |
-| `plan-skill`        | 12-06 |        54 | + plan            | Does the plan skill change anything?                     | Ceiling: the tasks were too easy                           |
-| `own-scope-2`       | 12-06 |        75 | no-cli, cli, plan | Exploratory, after the audits                            | Which tasks sit at a ceiling or floor                      |
-| `eval-power`        | 12-07 |       200 | no-cli, cli       | Does the CLI help (`doneRightAnyColour`)?                | No win: +19 pp (−2 to +43)                                 |
-| `eval-design-pilot` | 12-14 |        60 | + cli-no-validate | Can the new measure decide?                              | `usedRight` no (1 in 60); `kitShare` yes                   |
-| `eval-design`       | 12-14 |       100 | no-cli, cli       | Does the CLI help agents use the kit right (`kitShare`)? | No win: −1 pp (−21 to +19); judge check unmet (77%)        |
-| `eval-design-2`     | 12-15 | 40 of 100 | no-cli, cli       | The same, rubrics frozen                                 | +12 pp (−19 to +41), not read; judge 82%                   |
+| Label               | Date  |      Runs | Setups            | Question                                                 | Answer                                                                   |
+| ------------------- | ----- | --------: | ----------------- | -------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `day-zero`          | 11-20 |        36 | no-cli, cli       | Baseline; what do agents invent?                         | Same on every measure but lookups; four missing components               |
+| `plan-skill`        | 12-06 |        54 | + plan            | Does the plan skill change anything?                     | Ceiling: the tasks were too easy                                         |
+| `own-scope-2`       | 12-06 |        75 | no-cli, cli, plan | Exploratory, after the audits                            | Which tasks sit at a ceiling or floor                                    |
+| `eval-power`        | 12-07 |       200 | no-cli, cli       | Does the CLI help (`doneRightAnyColour`)?                | No win: +19 pp (−2 to +43)                                               |
+| `eval-design-pilot` | 12-14 |        60 | + cli-no-validate | Can the new measure decide?                              | `usedRight` no (1 in 60); `kitShare` yes                                 |
+| `eval-design`       | 12-14 |       100 | no-cli, cli       | Does the CLI help agents use the kit right (`kitShare`)? | No win: −1 pp (−21 to +19); judge check unmet (77%)                      |
+| `eval-design-2`     | 12-15 | 40 of 100 | no-cli, cli       | The same, rubrics frozen                                 | +12 pp (−19 to +41), not read; hand labels 82%, second reading 97% (met) |
 
 About $81 of agent runs and $94 of judging in all (estimates; the runs go on the subscription).
 
@@ -94,9 +94,11 @@ About $81 of agent runs and $94 of judging in all (estimates; the runs go on the
 About 3,500 words, 5 or 6 figures. The method in full lives in the public repo
 (`evals/blip/README.md`, `lib/rule.mjs`); the post links to it instead of carrying an appendix.
 
-1. **The question.** The existing writing shows how to hand a design system to an agent. It
-   rarely measures whether the agent then follows it. Can a harness make it, and how would you
-   know?
+1. **The question.** Opens on the talk that started it: Katie Dill (Stripe) said an MCP over
+   their design docs gave "three people, three results", and a CLI harness on the design system
+   made the AI "far more obedient" (see "The origin" below). That is a claim from a talk, not a
+   measurement. The existing writing shows how to hand a design system to an agent; it rarely
+   measures whether the agent then follows it. Can a harness make it, and how would you know?
 2. **Blip, and why it is a hard test.** Its rules often contradict web conventions: focus is a
    cursor, not an outline; yellow only means "look here"; a window is one of four shapes; list
    navigation never moves. An agent trained on the web builds it "wrong" by default, so
@@ -112,7 +114,10 @@ About 3,500 words, 5 or 6 figures. The method in full lives in the public repo
    the CLI. In the main text, because it is the "how would you know" half.
 7. **The results.** The forest plot by round, the ladder, rules that contradict web defaults
    against rules that match them.
-8. **What agents still get wrong**, and what that says about the kit (gap drafts).
+8. **What agents still get wrong**, and what that says about the kit (gap drafts). Ends on
+   Dill's own caveat, after Christopher Alexander: a system can satisfy every rule and still be
+   dead. Passing every rule is the floor, not the goal; that is why the rubric keeps what checks
+   can see apart from what only judgement can.
 9. **The takeaway.** One paragraph that works for every reader.
 
 ## Decided (owner, 2026-12-15)
@@ -127,8 +132,8 @@ About 3,500 words, 5 or 6 figures. The method in full lives in the public repo
 
 - **Standalone.** The post names no employer, no other design system the author works on and
   no internal study, and doesn't call the work a prototype: Blip UI is the design system, the
-  work is the author's own. Earlier work at the author's day job (Jira epic DST-1912) is read
-  for ideas and numbers in `internal/` (git-ignored, never committed); only the general form of
+  work is the author's own. Earlier work at the author's day job is read for ideas and numbers
+  in `internal/` (git-ignored, never committed); only the general form of
   a point may reach the post, and only where Blip's own work or a public source can back it.
 
 ## How the article is written (decided 2026-12-15)
@@ -151,8 +156,10 @@ About 3,500 words, 5 or 6 figures. The method in full lives in the public repo
 
 ### Scope, frozen once the sweep starts
 
-1. **eval-design-3**: structural statements move to code checks, a skeptic, the owner settles
-   disagreements. The measure has to be trusted before anything else is measured with it.
+1. **eval-design-3** (in [`tasks/eval-design.md`](tasks/eval-design.md)): structural
+   statements in code checks, a second model's reading, the owner settles disagreements (all
+   built). First finish eval-design-2's last 60 runs, then eval-design-3 under `DESIGN_RULE_3`.
+   The measure has to be trusted before anything else is measured with it.
 2. **validate-compiler**: small, and an input to the reviewer.
 3. **edit-hook**: enforcement while the agent writes.
 4. **reviewer.**
@@ -160,7 +167,9 @@ About 3,500 words, 5 or 6 figures. The method in full lives in the public repo
    teach yet".
 6. **sweep**: the final run; the post's numbers come from it.
 
-Plus one analysis task, **web-tags** (below). Out of scope for the post: reviewer-rendered,
+Plus two tasks for the post: [`web-tags`](tasks/web-tags.md) (below) and
+[`sweep-tasks`](tasks/sweep-tasks.md) (the 10 new tasks, before any harness piece is tuned).
+[`sweep`](tasks/sweep.md) carries the size and rule decided here. Out of scope for the post: reviewer-rendered,
 examples-validate, typewriter-skip, window-checks-picker-window. No new harness piece once the
 sweep starts; ideas go into a "what's next" paragraph.
 
@@ -173,12 +182,16 @@ sweep starts; ideas go into a "what's next" paragraph.
 - **The ladder, descriptive**: `no-cli` → `cli` → `cli+hook` → `full` in the same sweep, shown
   as a chart. Nothing is claimed from a step unless its own interval excludes zero, and the post
   says so.
-- **Secondary, committed but not decisions**: the web-tag split; cost and turns per
-  configuration; the false-positive rate of `validate` and the hook, read by hand on a sample.
+- **Secondary, committed but not decisions**: the web-tag split; the spread between
+  repetitions of one task per configuration (Dill's "three people, three results": does the
+  harness make runs agree, not only pass?); cost and turns per configuration; the false-positive rate of `validate` and the hook, read by hand on a sample.
 
 ### If the judge misses 90% again
 
-Committed now, before eval-design-3 runs. The primary measure counts only what doesn't rest on
+Since this was decided, eval-design-2's judge check passed on the new method: 58 of 105
+statements moved to code checks, and on the rest a second model's reading plus the owner
+settling disagreements put the judge right on 91 of 94 (97%). The fallback stays committed for
+eval-design-3 and the sweep. Committed now, before eval-design-3 runs. The primary measure counts only what doesn't rest on
 the judge's taste: code checks (validate, AST), the rendered checks (`escapes`, axe, cursor
 room), and the judge's statements that reach 90% agreement as a group of their own. Statements
 below it are reported as secondary, with their agreement shown. One attempt: if even the
@@ -263,6 +276,25 @@ Status is `kept`, `todo` or `superseded`.
 8. **One judge disagreement**: the hand label and the judge's answer, both reasons.
 
 Cost and turns go in a table, not a figure.
+
+## The origin
+
+**Katie Dill (Stripe), "Raise the ceiling"**, Lenny and Friends Summit, 10 September 2026:
+https://www.youtube.com/watch?v=GLvFTMtw4Jk. The talk that started the work. What it says, from a
+second-hand summary, **to check against the video with timestamps before anything is quoted**:
+
+- An MCP over the design docs underperformed: it knew the docs but wasn't specific enough; three
+  people with the same prompt got three different results.
+- A CLI harness on the design system made the AI "far more obedient": it runs where builders
+  build and feeds docs at the right time and place, avoiding context rot.
+- The system grew from components to templates and flows; "the old system scaled consistency,
+  the new one has to scale intent".
+- After Christopher Alexander: a system can satisfy every rule and still be dead; an editor
+  still judges the result.
+
+Its place in the post: the opening claim (CLI → obedience) is what Blip measures; "three
+results" is a secondary measure (spread between repetitions); the Alexander caveat closes
+section 8. Also in [`research/prior-art.md`](research/prior-art.md).
 
 ## Sources to cite in the post
 

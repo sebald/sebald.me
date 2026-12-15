@@ -142,6 +142,10 @@ Use in the article: evidence that "the rule is in context" does not mean "follow
 Next.js 16 API evals: no docs 53%, skill 53% (unused in 56% of cases), skill with explicit instruction 79%, compressed 8 KB docs index in AGENTS.md 100%. Authors first removed test leakage and contradictions from their suite. No sample size, vendor, "working theory".
 Use in the article: number to compare (passive context vs retrieval); also a record of eval hygiene steps.
 
+**Raise the ceiling** (Katie Dill, Stripe; talk at Lenny and Friends Summit, 2026-09-10). https://www.youtube.com/watch?v=GLvFTMtw4Jk
+An MCP over Stripe's design docs gave inconsistent results ("three people, three results"); a CLI harness on the design system, widened from components to templates and flows, made the AI "far more obedient". Caveat from the talk itself, after Christopher Alexander: a system can satisfy every rule and still be dead. Talk claims, no published measurements or code. Summarised second-hand so far: check wording against the video before quoting.
+Use in the article: the origin of the work and the claim the eval tests (CLI → obedience, run-to-run consistency).
+
 **Harness engineering: leveraging Codex in an agent-first world** (Ryan Lopopolo, OpenAI; 2026-02-11). https://openai.com/index/harness-engineering/
 AGENTS.md is a ~100-line table of contents; knowledge lives in `docs/`; custom linters and structural tests enforce invariants, and "we write the error messages to inject remediation instructions into agent context". Internal case study, about a million lines and 1,500 PRs; authors warn it may not generalise.
 Use in the article: the clearest statement of the harness idea we build on; our rules carry a fix snippet for the same reason.

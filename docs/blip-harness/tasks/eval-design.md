@@ -357,7 +357,7 @@ back to the judge (code can't tell whether the `Empty` covers the search that ma
     --budget 1 --parallel 4
   ```
 
-  `--reps 1` Tuesday 2026-12-15, `2` Wednesday, `3` Thursday, `4` and `5` Friday, then the collect
+  `--reps 1` and `2` Tuesday 2026-12-15 (the owner moved the second up), `3` Thursday, `4` and `5` Friday, then the collect
   with the judge (`--judge-max-usd 35`) and the second reading. Each round is about $3
   (eval-design-2's runs averaged $0.14).
 
@@ -370,6 +370,14 @@ back to the judge (code can't tell whether the `Empty` covers the search that ma
 - **More runs afterwards.** Not under this rule: adding repetitions after reading the result, until
   it crosses the line, is tuning. More evidence is a new label with its own rule written first, and
   more tasks narrow the interval more than more repetitions.
+
+## If the judge check misses again (owner, 2026-12-15)
+
+Committed before `eval-design-3` runs (from [`../article.md`](../article.md), "The plan to
+done"). The primary measure then counts only what doesn't rest on the judge's taste: the code
+checks, `blip validate`, the rendered checks (`escapes`, axe, cursor room), and the judge's
+statements that reach 90% as a group of their own; the others are reported apart with their
+agreement. One attempt: if even that misses, the judge leaves the primary measure.
 
 ## Parked (kit, not the harness)
 

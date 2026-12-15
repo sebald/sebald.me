@@ -1,7 +1,16 @@
 ---
 status: todo # todo | doing | done
 step: L
-depends: [day-zero, eval-rendered, eval-judge, gap-drafts, patterns]
+depends:
+  [
+    day-zero,
+    eval-rendered,
+    eval-judge,
+    gap-drafts,
+    patterns,
+    sweep-tasks,
+    web-tags,
+  ]
 pr:
 ---
 
@@ -10,12 +19,28 @@ pr:
 **Problem.** Each piece was tried as it landed, on different Blip versions. That says it runs,
 not what it adds.
 
-**Outcome.** `evals/blip/results/<date>-sweep/`: six configurations, six tasks, five
-repetitions (**Q13**), one tarball, with the comparison of each configuration to the one
-before it and my reading of the failed runs.
+**Outcome.** `evals/blip/results/<date>-sweep/`: four configurations (`no-cli`, `cli`,
+`hook`, `full`), 20 tasks ([`sweep-tasks`](sweep-tasks.md) plus `eval-design`'s 10), three
+repetitions, 240 runs, one tarball, with the comparison of each configuration to the one before
+it and my reading of the failed runs. Decided for the article on 2026-12-15
+([`../article.md`](../article.md), "The plan to done"), replacing six configurations × six tasks
+× five repetitions (**Q13**).
+
+**The rule, committed in `lib/rule.mjs` before the sweep runs.** One decision: `full` against
+`no-cli` on the measure `eval-design-3` leaves trusted; a win is the 95% interval's lower end
+above 0 and at least +10 pp, under the judge check of `eval-design-3` (and its fallback, in
+[`eval-design.md`](eval-design.md)). The steps between are a ladder, reported, never claimed
+unless their own interval excludes zero. Before committing, a power check on `eval-design-3`'s
+data: if 20 × 3 can't reach about ±15 pp, the run count changes before the runs, never after.
+
+**Budget.** About $250 of judging at API prices from 2026-12-15 to the end of the sweep,
+`eval-design-3` included; about 2 hours of the owner's settling per round. At the ceiling the
+write-up reports what exists. No harness piece changes once the sweep starts.
 
 **Included.** The run. `summary.md` with the measures of spec 3.6 per step. The cost of each
-gain. What did not help, said as plainly as what did.
+gain. What did not help, said as plainly as what did. The secondary measures: the
+[`web-tags`](web-tags.md) split, the spread between repetitions per configuration, cost and
+turns, and the false-positive rate of `validate` and the hook on a sample read by hand.
 
 **Not included.** Changes to the harness. The later experiments (docs from a URL, Storybook's
 MCP).
@@ -30,7 +55,7 @@ MCP).
 - The write-up names the piece with the best gain per dollar and the one with the worst
 - Tasks with and without a matching pattern are reported apart
 
-**Depends on.** [`day-zero`](day-zero.md), [`eval-rendered`](eval-rendered.md), [`eval-judge`](eval-judge.md), [`gap-drafts`](gap-drafts.md), [`patterns`](patterns.md).
+**Depends on.** [`day-zero`](day-zero.md), [`eval-rendered`](eval-rendered.md), [`eval-judge`](eval-judge.md), [`gap-drafts`](gap-drafts.md), [`patterns`](patterns.md), [`sweep-tasks`](sweep-tasks.md), [`web-tags`](web-tags.md).
 
 **Changes in the eval.** The first full result. Input for the writing.
 
