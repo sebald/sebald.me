@@ -123,6 +123,12 @@ About $81 of agent runs and $94 of judging in all (estimates; the runs go on the
   committed before its runs. Until then the work is planned up to that point; this file and the
   journal keep up with it.
 
+- **Standalone.** The post names no employer, no other design system the author works on and
+  no internal study, and doesn't call the work a prototype: Blip UI is the design system, the
+  work is the author's own. Earlier work at the author's day job (Jira epic DST-1912) is read
+  for ideas and numbers in `internal/` (git-ignored, never committed); only the general form of
+  a point may reach the post, and only where Blip's own work or a public source can back it.
+
 ## Still open
 
 - **How much of Blip's design work goes in**: the forms milestone, the mood board and the
@@ -140,4 +146,3 @@ About $81 of agent runs and $94 of judging in all (estimates; the runs go on the
 - Day zero's inventions: `evals/blip/results/2026-11-20-day-zero/invented.md`
 - Research: `packages/blip-ui/research/` (catalog, candidates, conflicts),
   [`research/forms-and-navigation.md`](research/forms-and-navigation.md)
-- Outside: Marigold's agent-docs study (DST-1991; internal, check what can be named)
