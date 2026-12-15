@@ -12,6 +12,8 @@
 //                                                           labels in labels/<label>/spot/
 //   node evals/blip/labels.mjs spot    [--label …] [--count 6]  random spot labels of what the judge passes
 //                                                           almost always: how often it passes wrongly
+//   node evals/blip/labels.mjs spot --split [--label …] [--count 6]  random spot labels, passes and fails,
+//                                                           of statements where the runs split (10 to 90% pass)
 //   node evals/blip/labels.mjs serve --spot [--label …]     label the spots in the browser
 //
 // Each label's hand labels are a folder of their own, so one label's check
@@ -44,6 +46,7 @@ import {
   labelTemplate,
   pickDoubts,
   pickRandomSpots,
+  pickSplitSpots,
   pickRun,
   readAgreement,
   readJsonFiles,
@@ -52,6 +55,7 @@ import {
   wrongRatePercent,
 } from './lib/labels.mjs';
 import { changedLines } from './lib/tree.mjs';
+import { validateFindings } from './lib/validate.mjs';
 import { isLabelName } from './run-lib.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -75,6 +79,7 @@ const main = async () => {
       model: { type: 'string' },
       force: { type: 'boolean' },
       spot: { type: 'boolean' },
+      split: { type: 'boolean' },
       dry: { type: 'boolean' },
       'max-usd': { type: 'string', default: '4' },
       count: { type: 'string', default: '6' },
@@ -128,8 +133,8 @@ const main = async () => {
     return changed.get(run.id);
   };
   // A spot already written keeps its label: false when it exists
-  const writeSpot = ({ run, key, id, doubt }) => {
-    const name = spotName(key, run.id, { random: !doubt });
+  const writeSpot = ({ run, key, id, doubt, split = false }) => {
+    const name = spotName(key, run.id, { random: !doubt && !split, split });
     const path = join(SPOTS, `${name}.json`);
     if (existsSync(path)) return false;
     writeJson(
@@ -143,6 +148,7 @@ const main = async () => {
         files: changedFiles(run),
         statementId: id,
         doubt,
+        split,
       }),
     );
     return true;
@@ -199,6 +205,8 @@ const main = async () => {
       );
     const { runs } = findRuns(labelDir);
     const port = Number(values.port);
+    // The round's results, for each run's kit parts (none before a collect)
+    const results = latestRuns().runs ?? [];
     serveLabels({
       dir,
       labelDir,
@@ -209,6 +217,9 @@ const main = async () => {
         if (!run) throw new Error(`${id} is not in ${labelDir}`);
         return run.dir;
       },
+      kitOf: id =>
+        results.find(r => r.id === id)?.tree?.components?.blipInTree ?? null,
+      findingsOf: validateFindings,
       port,
     });
     console.log(
@@ -344,7 +355,8 @@ const main = async () => {
     if (!Number.isInteger(count) || count < 1)
       throw new Error(`--count must be a whole number, not ${values.count}`);
     const { latest, runs, fails, labelled, onDisk } = highPassInput();
-    const picks = pickRandomSpots(runs, fails, {
+    const picker = values.split ? pickSplitSpots : pickRandomSpots;
+    const picks = picker(runs, fails, {
       labelled,
       spots: readJsonFiles(SPOTS),
       count,
@@ -354,11 +366,15 @@ const main = async () => {
         run: runOnDisk(onDisk, pick.run),
         key: pick.key,
         id: pick.id,
+        split: values.split,
       }),
     ).length;
     console.log(
-      `${written} new random spot labels in ${relative(HERE, SPOTS)}/` +
-        `, of the passes of statements the judge passes in at least 90% of the runs of ${relative(HERE, latest)} (label them with \`serve --spot\`)` +
+      `${written} new ${values.split ? 'split' : 'random'} spot labels in ${relative(HERE, SPOTS)}/` +
+        (values.split
+          ? `, of the passes and fails of statements the judge passes in more than 10% and fewer than 90% of the runs of ${relative(HERE, latest)}`
+          : `, of the passes of statements the judge passes in at least 90% of the runs of ${relative(HERE, latest)}`) +
+        ' (label them with `serve --spot`)' +
         (picks.length < count
           ? `. Only ${picks.length} of --count ${count} left to pick`
           : ''),
@@ -409,6 +425,10 @@ const main = async () => {
           'Spots the skeptic doubted (not in the agreement, no sample): you agree with the judge on',
         ],
         [
+          spot.split,
+          'Split spots (passes and fails of statements where the runs split, the ones that tell the configurations apart): you agree with the judge on',
+        ],
+        [
           spot.random,
           'Random spots (a sample of what the judge passes almost always; a quiet skeptic is no proof): you agree with the judge on',
         ],
@@ -437,7 +457,7 @@ const main = async () => {
   }
 
   console.error(
-    'Usage: node evals/blip/labels.mjs init|show <task>|serve [--spot]|judge|skeptic [--dry] [--max-usd 4]|spot [--count 6]|compare [--label day-zero] [--cache <dir>] [--model <m>] [--force]',
+    'Usage: node evals/blip/labels.mjs init|show <task>|serve [--spot]|judge|skeptic [--dry] [--max-usd 4]|spot [--split] [--count 6]|compare [--label day-zero] [--cache <dir>] [--model <m>] [--force]',
   );
   process.exit(2);
 };

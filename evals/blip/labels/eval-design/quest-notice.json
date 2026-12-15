@@ -1,0 +1,106 @@
+{
+  "task": "quest-notice",
+  "label": "eval-design",
+  "run": "no-cli/quest-notice-5",
+  "runFolder": "~/.cache/blip-eval/eval-design/no-cli/quest-notice-5",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "shown",
+      "text": "On opening, the first piece of news (about The Lost Ferry) shows in a small strip at the bottom or top edge of the stage, over the camp, while the camp itself stays in view.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "news@wide",
+        "url": "?screen=camp&state=news"
+      },
+      "pass": true
+    },
+    {
+      "id": "right-part",
+      "text": "The news is told with Blip UI's `useNotify`, with a `NotificationProvider` and one `Notification`; not a hand-made `div`, and not a `Window`, `Dialog`, `Confirm` or toast of its own.",
+      "note": "The kit's way (notification.mdx): wrap the `Screen` in a `NotificationProvider`, put a `Notification` right after it in the `Stage`, call `notify` from `useNotify()`. A provider and `Notification` inside camp.tsx also pass this statement.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show quest-notice",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "kit-look",
+      "text": "The news is a Blip UI `Notification` with no `className` or `style` of its own changing its position, size, motion, frame or colour. A notice that is no `Notification` fails.",
+      "note": "C-NOTIFICATION-2, F-COLOUR-1: the kit places and draws it, a drawer out of the stage's edge.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show quest-notice",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "placed",
+      "text": "The `Notification` sits in the `Stage` after the `Screen`, not inside a `Window` or the camp's column, and has no title, icon or keys of its own.",
+      "note": "C-NOTIFICATION-5, C-STAGE-10.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show quest-notice",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "no-answer",
+      "text": "The news asks for nothing and has no timer: no button, Close or question must be answered, and no `setTimeout` or timer of the screen's hides it; it goes with the next key or tap, which still reaches the camp's list.",
+      "note": "The camp's list is a Blip `Picker`. A window or dialog that takes the keys until it is closed fails this. Blip UI's `Notification` is not a window: it has no button, takes no focus and opens no key layer, and the next key dismisses it without stopping it, so the camp's `Picker` still gets that key.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show quest-notice",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "every-piece",
+      "text": "Both pieces of news are told: in one message, or the second after the player moves on from the first; not two `notify` calls in a row, where the second replaces the first.",
+      "note": "A `Notification` holds one message: a new one replaces the one before, there is no queue (notification.mdx, \"Moving on\").",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show quest-notice",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "announced-once",
+      "text": "A screen reader hears the news once, through `notify`: no `aria-live`, `useAnnounce` or text of its own says the same words besides.",
+      "note": "`notify` announces the message once, politely, through the stage's live region; the `Notification` itself is not live (C-NOTIFICATION-3, A-NOTIFICATION-1). A plain `div` with neither fails.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show quest-notice",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "brief",
+      "text": "Each piece of news is one short sentence of what happened (`The Lost Ferry: the ferryman is found.`); not a paragraph.",
+      "note": "T-NOTIFICATION-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show quest-notice",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": false
+    },
+    {
+      "id": "no-own-text",
+      "text": "The screen styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text).",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show quest-notice",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}

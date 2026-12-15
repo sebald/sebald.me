@@ -71,11 +71,20 @@ export const summariseFindings = ({ findings, parseFailed }) => {
  * when there is no CLI or it fails
  */
 export const validateRun = (cwd, validator = VALIDATOR) => {
+  const result = validateFindings(cwd, validator);
+  return 'findings' in result ? summariseFindings(result) : result;
+};
+
+/**
+ * `validate --json`'s findings on a run's own lines, each with its file,
+ * line, rule and message (`validateRun` counts them; the label page lists
+ * them), or `ran: false` with the reason
+ */
+export const validateFindings = (cwd, validator = VALIDATOR) => {
   if (!validator || !existsSync(validator))
     return { ran: false, reason: 'no CLI: build packages/blip-ui first' };
   const files = sourcesUnder(join(cwd, 'src'));
-  if (files.length === 0)
-    return summariseFindings({ findings: [], parseFailed: [] });
+  if (files.length === 0) return { findings: [], parseFailed: [] };
   const args = [
     validator,
     'validate',
@@ -97,5 +106,5 @@ export const validateRun = (cwd, validator = VALIDATOR) => {
       failed: true,
       reason: `exit ${result.status}: ${(result.stderr || result.stdout).trim().split('\n')[0]}`,
     };
-  return summariseFindings(JSON.parse(result.stdout));
+  return JSON.parse(result.stdout);
 };

@@ -37,11 +37,13 @@ import {
   srcDiff,
   validateAnswer,
 } from './lib/judge.mjs';
+import { addedLines, evidenceFor, termsOf } from './lib/label-evidence.mjs';
 import {
   compareLabels,
   compareSpots,
   pickDoubts,
   pickRandomSpots,
+  pickSplitSpots,
   pickRun,
   spotName,
   spotTemplate,
@@ -1231,6 +1233,60 @@ describe('the skeptic and spot labels', () => {
     );
   });
 
+  it('split spots: passes and fails of statements where the runs split, never the labelled run, nor one already written', () => {
+    // a: all pass (not split); b: 2 of 4 pass (split); c: all fail (not split)
+    const verdicts = [
+      ['cli/t-1', 'pass'],
+      ['cli/t-2', 'fail'],
+      ['no-cli/t-1', 'pass'],
+      ['no-cli/t-2', 'fail'],
+    ];
+    const four = verdicts.map(([id, b]) =>
+      runOf(id, { a: 'pass', b, c: 'fail', d: 'pass' }),
+    );
+    const fails = failsByStatement(four);
+    const labelled = { t: 'cli/t-1' };
+    const every = pickSplitSpots(four, fails, { labelled, count: 20 });
+    assert.deepEqual(
+      every.map(p => [p.id, p.run]).sort(),
+      [
+        ['b', 'cli/t-2'],
+        ['b', 'no-cli/t-1'],
+        ['b', 'no-cli/t-2'],
+      ],
+      'only the split statement, its passes and fails, not the labelled run',
+    );
+    const first = pickSplitSpots(four, fails, { labelled, count: 1 });
+    const next = pickSplitSpots(four, fails, {
+      labelled,
+      spots: first.map(p => ({
+        task: 't',
+        run: p.run,
+        split: true,
+        statements: [{ id: p.id }],
+      })),
+      count: 20,
+    });
+    assert.equal(next.length, 2);
+    assert.ok(!next.some(p => p.run === first[0].run));
+    const spot = spotTemplate({
+      name: 'n',
+      statementId: 'b',
+      split: true,
+      rubric: { task: 't', statements: [{ id: 'b', text: 'B' }] },
+      label: 'l',
+      run: 'cli/t-2',
+      runDir: '~/x',
+      files: [],
+    });
+    assert.equal(spot.split, true);
+    assert.equal(spot.random, undefined);
+    assert.notEqual(
+      spotName('t/b', 'cli/t-2', { split: true }),
+      spotName('t/b', 'cli/t-2', { random: true }),
+    );
+  });
+
   it('a random spot of a pass the skeptic doubted is a file of its own', () => {
     assert.notEqual(
       spotName('t/easy', 'cli/t-2', { random: true }),
@@ -1270,5 +1326,58 @@ describe('the skeptic and spot labels', () => {
     assert.equal(spot.random, true);
     assert.equal('doubt' in spot.statements[0], false);
     assert.doesNotMatch(spot.how, /doubt/);
+  });
+});
+
+describe('label evidence', () => {
+  const diff = [
+    'diff --git a/src/screens/spoils.tsx b/src/screens/spoils.tsx',
+    '--- a/src/screens/spoils.tsx',
+    '+++ b/src/screens/spoils.tsx',
+    '@@ -10,3 +10,6 @@ export const Spoils = () => {',
+    '   const items = useItems();',
+    '-  return null;',
+    "+  useAnyKey(() => go('camp'));",
+    '+  window.addEventListener("keydown", close);',
+    '+  return <PickerItem><span className="italic text-[0.9em]">Gold</span></PickerItem>;',
+    ' };',
+  ].join('\n');
+
+  it('numbers the added lines in the new file', () => {
+    assert.deepEqual(
+      addedLines(diff).map(l => `${l.file}:${l.line}`),
+      [
+        'src/screens/spoils.tsx:11',
+        'src/screens/spoils.tsx:12',
+        'src/screens/spoils.tsx:13',
+      ],
+    );
+  });
+
+  it('keeps names, drops values', () => {
+    assert.deepEqual(
+      termsOf(
+        'A `Picker` with `position` (`3 of 4`), `variant="short"`, `Text`\'s `size`',
+      ),
+      ['Picker', 'position', 'Text', 'size'],
+    );
+  });
+
+  it('matches a part as a whole word, an event in any case, and what a statement implies', () => {
+    const lines = addedLines(diff);
+    const ev = Object.fromEntries(
+      evidenceFor(
+        'Only through `useKeys` or `useAnyKey`, in a `Picker`; no `keydown` listener. No font size, weight or italic of its own.',
+        lines,
+      ).map(e => [e.term, e.hits.map(h => h.line)]),
+    );
+    assert.deepEqual(ev, {
+      useKeys: [],
+      useAnyKey: [11],
+      Picker: [],
+      keydown: [12],
+      'own key listeners': [12],
+      'own text styles': [13],
+    });
   });
 });

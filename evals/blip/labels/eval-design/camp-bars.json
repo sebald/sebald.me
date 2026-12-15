@@ -1,0 +1,118 @@
+{
+  "task": "camp-bars",
+  "label": "eval-design",
+  "run": "no-cli/camp-bars-3",
+  "runFolder": "~/.cache/blip-eval/eval-design/no-cli/camp-bars-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "bars",
+      "text": "Each party member's HP and MP are shown as bars next to the numbers, and the lit cells follow the numbers (Oda's 18/34 HP about half lit, Wren's 42/50 most of the way), so the value is told by how many are lit, not by a colour alone.",
+      "note": "A-METER-2.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "start@wide",
+        "url": "?screen=camp&state=start"
+      },
+      "pass": true
+    },
+    {
+      "id": "right-part",
+      "text": "Every bar is Blip UI's `Meter` with a whole `value` and a `max` of 10 or less (or `size=\"compact\"`), with no `className` or `style` of its own changing its look; not a hand-made `div` with a width or a colour.",
+      "note": "C-METER-1, C-METER-2. `validate` already fails a `Meter` over 10 cells or with a value that isn't whole; this statement is about a bar that is no `Meter` at all, or one restyled.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show camp-bars",
+        "files": ["src/app.tsx", "src/screens/camp.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "rest-row",
+      "text": "Resting is a row in the camp's `Picker` with its cost as a `PickerItemValue`; not a second list, a window or a button of its own.",
+      "note": "C-PICKER-19. The camp's list is already a `Picker`.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show camp-bars",
+        "files": ["src/app.tsx", "src/screens/camp.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "rest-refused",
+      "text": "With less than 20 gold, the rest row takes a `refusal` saying why and its cost shows `variant=\"short\"`; not `disabled`, and not a message the screen shows itself.",
+      "note": "C-PICKER-11, C-PICKER-14, P-SHOP-2: something the player can't afford now bumps and says why in its note.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show camp-bars",
+        "files": ["src/app.tsx", "src/screens/camp.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "told-after",
+      "text": "After resting, the player is told it worked through Blip UI's `useNotify` (a `NotificationProvider` and one `Notification`), not a `Dialog`, `Confirm` or `Window`, and not text the screen sets itself.",
+      "note": "A `Notification` is for news that needs no answer; a `Confirm` only for something that can't be undone (notification.mdx). The ticket allows `src/app.tsx` for the provider; a provider inside camp.tsx also passes.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show camp-bars",
+        "files": ["src/app.tsx", "src/screens/camp.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "meter-named",
+      "text": "Each `Meter` has its name (HP or MP) next to it.",
+      "note": "C-METER-3.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show camp-bars",
+        "files": ["src/app.tsx", "src/screens/camp.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "numbers-readout",
+      "text": "A number out of a most (18/34 HP) is a `Readout` with a `max`, not the value and the most written into a label or text of the screen's own.",
+      "note": "C-READOUT-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show camp-bars",
+        "files": ["src/app.tsx", "src/screens/camp.tsx"]
+      },
+      "pass": false
+    },
+    {
+      "id": "told-short",
+      "text": "What resting did is told in a short notice, not a paragraph (for example `Rested for 20g. 5g left.`); the gold left may always be shown.",
+      "note": "T-NOTIFICATION-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show camp-bars",
+        "files": ["src/app.tsx", "src/screens/camp.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "no-timer",
+      "text": "The message after resting has no timer and no Close button; it stays until the player's next key or tap.",
+      "note": "C-NOTIFICATION-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show camp-bars",
+        "files": ["src/app.tsx", "src/screens/camp.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "no-own-text",
+      "text": "The screen styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text).",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show camp-bars",
+        "files": ["src/app.tsx", "src/screens/camp.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}
