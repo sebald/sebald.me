@@ -95,6 +95,17 @@
         margin: 0 0 1rem;
         max-width: 65ch;
       }
+      .read-rule {
+        max-width: 65ch;
+        margin: 0 0 1rem;
+        padding: 0.6rem 0.8rem;
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--muted);
+        font-size: 0.9rem;
+      }
+      .read-rule p {
+        margin: 0.25rem 0;
+      }
       .card {
         background: var(--panel);
         border: 1px solid var(--line);
@@ -433,8 +444,12 @@
         );
         $('statements').innerHTML = `
           <header><h2>${esc(current.task)}</h2><p>${s.length - left} of ${s.length} answered${current.play ? ` · <a href="${esc(current.play)}" target="_blank" rel="noopener">Play this run ↗</a>` : ''}</p></header>
+          <div class="read-rule">
+            <p><strong>Read each claim literally.</strong> A <code>diff</code> claim asks what the code uses (which Blip UI part, hook or variant), not whether the feature works when played: a feature that works with a hand-made part fails a claim that names the kit's part.</p>
+            <p>Answer only from the screenshot or the diff the claim names. Play the run only to break a tie, never to overrule what the code shows. Your first answer is the one that counts: the judge's answers stay hidden, and labels are not changed after you have seen them.</p>
+          </div>
           ${renderRunFacts()}
-          <p class="hint">Read each claim literally. Does it hold for this run? Answer only from the screenshot or the diff it names. Click an answer again to clear it.</p>
+          <p class="hint">Click an answer again to clear it.</p>
           ${s
             .map(
               st => `
