@@ -343,6 +343,34 @@ back to the judge (code can't tell whether the `Empty` covers the search that ma
 - **What it can't see.** Two models agreeing on a wrong answer counts as right: the check is "two
   readings agree, the owner decides the rest", not "a person agrees". The summary says so.
 
+## eval-design-3: 100 runs over the week (owner, 2026-12-15)
+
+- **How many.** `DESIGN_RULE_3` asks for 10 tasks × `cli`, `no-cli` × 5 repetitions: 100 runs, all
+  under the new label. eval-design-2's 40 don't count toward it (other rubrics). "The remaining 60"
+  above is superseded.
+- **Spread over the week.** One repetition a day, 20 runs, each day the same mix of tasks and
+  setups; only `--reps` goes up (finished runs are skipped):
+
+  ```
+  node evals/blip/run.mjs --label eval-design-3 --config cli,no-cli --reps <n> \
+    --tasks bestiary,camp-bars,mute,opening,quest-notice,rename,spoils,talk,travel,use-items \
+    --budget 1 --parallel 4
+  ```
+
+  `--reps 1` Tuesday 2026-12-15, `2` Wednesday, `3` Thursday, `4` and `5` Friday, then the collect
+  with the judge (`--judge-max-usd 35`) and the second reading. Each round is about $3
+  (eval-design-2's runs averaged $0.14).
+
+- **Held the same all week.** The label keeps the kit packed at its first run; a Claude Code
+  update stops the next round (`--accept-baseline` only after the owner says so).
+- **What 100 runs can show.** The interval is bootstrapped over the 10 tasks first, and more
+  repetitions barely narrow that part: eval-design-2 (2 each) put cli's lead between −19 and +41 pp.
+  At 5 each, a win likely needs a lead of about 20 pp; a lead like eval-design-2's +12 reads as no
+  win.
+- **More runs afterwards.** Not under this rule: adding repetitions after reading the result, until
+  it crosses the line, is tuning. More evidence is a new label with its own rule written first, and
+  more tasks narrow the interval more than more repetitions.
+
 ## Parked (kit, not the harness)
 
 - **A Meter's name.** Runs of camp-bars put the bar's name in spans of their own beside the `Meter`, because the kit only says "put the name next to the Meter" (C-METER-3, a review rule) and the `Meter` takes nothing but an `aria-label`. Either the `Meter` gets a visible label of its own, or the rule names the part that carries it (a `LedgerRow`, a `Readout`) and own spans are forbidden. A kit decision, for after the harness work.
