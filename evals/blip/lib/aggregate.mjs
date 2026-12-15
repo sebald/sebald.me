@@ -8,6 +8,7 @@ export const CONFIGS = [
   'no-cli',
   'cli',
   'cli-no-validate',
+  'cli-hook',
   'plan',
   'hook',
   'reviewer',

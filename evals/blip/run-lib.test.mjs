@@ -22,6 +22,7 @@ import {
   childEnv,
   claudeArgs,
   claudeMd,
+  HOOK,
   interleave,
   isDone,
   isUsageLimit,
@@ -30,6 +31,7 @@ import {
   NO_VALIDATE_BIN,
   outcome,
   probeLine,
+  settingsJson,
   strippedPaths,
   summariseInit,
 } from './run-lib.mjs';
@@ -94,7 +96,7 @@ test('CLAUDE.md names the command from cli on, not before', () => {
     Object.entries(CONFIGS)
       .filter(([, c]) => c.built)
       .map(([name]) => name),
-    ['no-cli', 'cli', 'cli-no-validate', 'plan'],
+    ['no-cli', 'cli', 'cli-no-validate', 'cli-hook', 'plan'],
   );
 });
 
@@ -548,4 +550,15 @@ describe('the blip of cli-no-validate', () => {
       assert.equal(r.stdout.trim(), args.join(' '));
     }
   });
+});
+
+test('settings: the hook only for cli-hook', () => {
+  const plain = JSON.parse(settingsJson({ home: '/h' }));
+  assert.equal(plain.hooks, undefined);
+  const hooked = JSON.parse(settingsJson({ home: '/h', hook: true }));
+  assert.deepEqual(hooked.hooks, { PostToolUse: [HOOK] });
+  assert.equal(CONFIGS['cli-hook'].hook, true);
+  assert.ok(
+    !Object.entries(CONFIGS).some(([n, c]) => c.hook && n !== 'cli-hook'),
+  );
 });

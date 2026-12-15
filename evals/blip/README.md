@@ -235,7 +235,10 @@ from the root's `node_modules`, so only a check in the cache shows what an agent
 
 `run.mjs` (spec 3.3): `--label`, `--config` (one or more, comma-separated: several run
 interleaved, each task's runs side by side and the one that goes first turning, so no
-configuration runs in a block of its own; `no-cli`, `cli`, `cli-no-validate`, `plan`; `hook`,
+configuration runs in a block of its own; `no-cli`, `cli`, `cli-no-validate`, `cli-hook`, `plan`;
+`cli-hook` is `cli` with the hook `blip init --hook` adds (`HOOK` in `run-lib.mjs`, kept equal to
+the CLI's by a test): `blip validate` after each edit, its findings handed to the agent, its
+calls marked `hook: true` in the event log and never counted as the agent's; `hook`,
 `reviewer`, `full` stop with "not built yet"; `plan` runs `blip init` in each run's
 copy before its first commit, so the agent gets what a game gets: the `blip-plan` skill in
 `.claude/skills/`, `blip.config.json`, `.blip/` in `.gitignore`), `--tasks a,b` (default all),

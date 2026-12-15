@@ -389,6 +389,7 @@ agreement. One attempt: if even that misses, the judge leaves the primary measur
   - **It costs a round.** Another 100 runs and their judging, about $25 to $30, for no answer on the claim.
 - **The gap is checking, not looking up.** In eval-design-3's first 20 cli runs, 19 called `blip docs`, 6 `blip examples`, 2 `blip search` and only 1 `blip validate`.
 - **Next setup: `cli-hook`.** The same as cli, plus a hook that runs `blip validate` on each `.tsx` edit and hands the agent its findings (a check on every edit, which other harnesses also plan). It runs under its own label and rule, against cli, after eval-design-3 is closed; a small first round before the full one. The rule is written before the runs.
+- **`cli-hook` built, not run (2026-12-15).** `blip init --hook` writes the hook into a game's `.claude/settings.json`; `blip validate --hook` reads the edited file from the tool call, says nothing for a clean file, one outside the folder or one that doesn't parse yet, and otherwise hands the findings back with exit 2. The eval's `cli-hook` setup writes the same hook (a test keeps them equal), without the plan skill, so against cli it measures the hook alone. Its calls are marked `hook: true` in the event log, so the "did the agent run validate" count stays the agent's own. One `claude -p` try ($0.01): the agent was told of both untitled `Dialog`s right after writing them. This repo gets no hook.
 
 ## Parked (kit, not the harness)
 
