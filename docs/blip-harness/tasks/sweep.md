@@ -20,7 +20,7 @@ pr:
 not what it adds.
 
 **Outcome.** `evals/blip/results/<date>-sweep/`: four configurations (`no-cli`, `cli`,
-`hook`, `full`), 20 tasks ([`sweep-tasks`](sweep-tasks.md) plus `eval-design`'s 10), three
+`cli-hook`, `full`), 20 tasks ([`sweep-tasks`](sweep-tasks.md) plus `eval-design`'s 10), three
 repetitions, 240 runs, one tarball, with the comparison of each configuration to the one before
 it and my reading of the failed runs. Decided for the article on 2026-12-15
 ([`../article.md`](../article.md), "The plan to done"), replacing six configurations × six tasks

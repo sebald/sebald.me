@@ -1,8 +1,8 @@
 ---
-status: todo # todo | doing | done
+status: doing # todo | doing | done
 step: I
 depends: [validate, plan-skill]
-pr:
+pr: 353
 ---
 
 # `edit-hook`: Check every edit of a `.tsx` file and send back findings on the changed lines
@@ -38,3 +38,17 @@ findings sent, findings fixed in the turn, attempts per finding.
 ## Notes
 
 Filled in while the task is worked on: what changed, decisions, numbers.
+
+### First version (#353, 2026-12-15)
+
+- **Built differently from the plan above:** `blip validate --hook` (not `blip hook post-edit`)
+  reads the tool call on stdin, checks that one file and writes findings to stderr with exit 2,
+  which Claude Code hands to the agent. Silent with exit 0 on a clean file, one outside the
+  folder, a non-source, a file that doesn't parse yet or bad input. Its `validate` event carries
+  `hook: true`. `blip init --hook` merges the hook into `.claude/settings.json`.
+- **Eval:** the `cli-hook` setup (`cli` plus the hook, no plan skill), not run yet. It waits for
+  eval-design-3 to close and its own rule.
+- **Still open from the criteria above:** findings limited to the changed lines (it checks the
+  whole file), at most two sends per finding, the 5-finding and size cap, the `fixed` event, the
+  hook's time at the 95th percentile, and the metrics (edits run on, findings sent and fixed).
+  Which of them the `cli-hook` round needs is decided with its rule.
