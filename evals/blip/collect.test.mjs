@@ -34,6 +34,7 @@ import {
 import { against } from './lib/compare.mjs';
 import {
   DESIGN_RULE,
+  DESIGN_RULE_2,
   RULE,
   ruleFor,
   rubricsHash,
@@ -1858,12 +1859,26 @@ describe('the decision rule (eval-design)', () => {
     assert.equal(DESIGN_RULE.reps, 5);
     assert.equal(DESIGN_RULE.minDiff, 0.1);
     assert.equal(ruleFor('eval-design'), DESIGN_RULE);
+    assert.equal(ruleFor('eval-design-2'), DESIGN_RULE_2);
+    // the rerun differs only in its label and rubrics
+    assert.deepEqual(
+      {
+        ...DESIGN_RULE_2,
+        label: DESIGN_RULE.label,
+        rubrics: DESIGN_RULE.rubrics,
+      },
+      DESIGN_RULE,
+    );
     assert.equal(ruleFor('eval-power'), RULE);
     assert.equal(ruleFor('eval-design-pilot'), null);
   });
 
   it('names the rubrics as they are: a changed rubric re-commits the rule', () => {
-    assert.equal(rubricsHash(DESIGN_RULE.tasks), DESIGN_RULE.rubrics);
+    assert.equal(rubricsHash(DESIGN_RULE_2.tasks), DESIGN_RULE_2.rubrics);
+  });
+
+  it("keeps the first round's rubrics, so it is not read on the ones changed after it", () => {
+    assert.notEqual(rubricsHash(DESIGN_RULE.tasks), DESIGN_RULE.rubrics);
   });
 
   it('is not read on rubrics changed since', () => {

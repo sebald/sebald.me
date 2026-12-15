@@ -78,12 +78,28 @@ export const DESIGN_RULE = {
   level: 0.95,
   minDiff: 0.1,
   agreement: 0.9,
+  /**
+   * `rubricsHash(tasks)` the round ran on; the rubrics changed after it (the
+   * plan's "Changed after the round ran"), so the round is not read on them
+   */
+  rubrics: '3c5ba2f6dd69',
+};
+
+/**
+ * The rerun of `eval-design` on the rubrics frozen after its hand labels
+ * (seven statements reworded, `no-own-text`), the template's italic line as
+ * `Text`, and the hand labels' first pass deciding. The same measure, setups
+ * and bar; 2 runs per task first, the other 3 later under the same label
+ */
+export const DESIGN_RULE_2 = {
+  ...DESIGN_RULE,
+  label: 'eval-design-2',
   /** `rubricsHash(tasks)` when the rule was committed */
   rubrics: 'd384ef7f1eb0',
 };
 
 /** Every committed rule, one per label */
-export const RULES = [RULE, DESIGN_RULE];
+export const RULES = [RULE, DESIGN_RULE, DESIGN_RULE_2];
 
 /** The rule committed for a label, or null */
 export const ruleFor = label => RULES.find(r => r.label === label) ?? null;

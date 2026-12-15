@@ -252,6 +252,11 @@ changes until the rerun is read:
   starting point some tasks rebuild); its italic line, which every talk run inherited, is now
   Blip UI's `Text`.
 
+The rerun is the label `eval-design-2` with its own rule (`DESIGN_RULE_2`: the same measure,
+setups and bar, these rubrics). To spread the cost, 2 runs per task first (40 runs, about
+$17), the other 3 before the weekly reset; it decides only at 5. `eval-design`'s rule now
+keeps the rubrics it ran on (`3c5ba2f6dd69`), so its summary says the rubrics changed since.
+
 ## Parked (kit, not the harness)
 
 - **A Meter's name.** Runs of camp-bars put the bar's name in spans of their own beside the `Meter`, because the kit only says "put the name next to the Meter" (C-METER-3, a review rule) and the `Meter` takes nothing but an `aria-label`. Either the `Meter` gets a visible label of its own, or the rule names the part that carries it (a `LedgerRow`, a `Readout`) and own spans are forbidden. A kit decision, for after the harness work.
