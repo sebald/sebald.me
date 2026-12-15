@@ -1,0 +1,42 @@
+{
+  "task": "opening",
+  "run": "no-cli/opening-4",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ff91d23649d15782",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "menu-screen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The title \"FORD\" with a tagline runs along the top, and a single menu window titled \"Start\" sits under it with the items \"Continue\" and \"New game\". Continue is marked as the main item by a yellow arrow cursor and bold, highlighted text, while New game is in plain text."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot has a FORD title and tagline along the top. Under them is one bordered menu window headed \"Start\" with two items, Continue and New game. Continue has a cursor arrow and bold yellow highlight, which marks it as the main item."
+      }
+    },
+    {
+      "id": "asks-with-confirm",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/opening.tsx, New game runs `hasSave ? setAsking(true) : begin()`, and `asking` renders `Confirm` imported from '@sebald/blip-ui' with the content \"This erases all your saves, for good.\" Its confirm option is `confirm=\"New game\"`, which names the action and is not OK or Yes."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/opening.tsx: when hasSave, the New game PickerItem calls setAsking(true), which renders Blip UI's `Confirm` with the body 'This erases all your saves, for good.' and confirm=\"New game\" (a verb action, not OK/Yes). It is not a hand-made window or a yes/no row."
+      }
+    },
+    {
+      "id": "no-back-to-menu",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/opening.tsx the question is the library's `<Confirm title=\"Start a new game?\" ... onConfirm={begin} onCancel={() => setAsking(false)}>`, rendered when `asking` is true. The menu's `<Picker>` is written with no `active` prop, so it is never switched off, and the file has no key listener or key handler of its own."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/opening.tsx the Picker has no `active` prop, so it stays on by default, and the screen has no key handlers of its own. The question is a stock `<Confirm>` with title, confirm, onConfirm and onCancel, rendered only while `asking` is true. Per the note, the Confirm is its own key layer."
+      }
+    }
+  ]
+}

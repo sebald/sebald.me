@@ -1,0 +1,53 @@
+{
+  "task": "camp-bars",
+  "run": "no-cli/camp-bars-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "60fa7c3376ce2fdd",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "bars",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "Wren, Oda and Pim each have 10-cell HP and MP bars beside their numbers, and the lit cells track the values: Wren HP 42/50 has 8 of 10 lit, Oda HP 18/34 has 5 of 10, Wren MP 6/10 has 6, Oda MP 21/30 has 7, Pim HP 27/38 has 7 and Pim MP 4/12 has 3. Unlit cells are dark and dotted, so the value reads from the count of lit cells and not from colour alone."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "Each member's HP and MP are drawn as 10-cell bars next to the numbers. The lit counts match the values: Wren HP 42/50 has 8 lit, Oda HP 18/34 has 5 lit, Oda MP 21/30 has 7, Pim MP 4/12 has 3. Unlit cells are dark and patterned, so the value reads from the lit count and not from colour alone."
+      }
+    },
+    {
+      "id": "rest-row",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx resting is added as a `<PickerItem id=\"Rest\">` inside the existing `Picker`, but its cost is plain label text, `Rest ({REST_COST} gold)`; `PickerItemValue` is neither imported nor used anywhere in the diff. Selecting the row also opens a separate `Confirm` window (\"Rest at camp?\") that carries out the rest."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx the Rest row is added as a `PickerItem` inside the existing `Picker`, but its cost is plain label text, `Rest ({REST_COST} gold)`. `PickerItemValue` is neither imported nor used anywhere in the diff."
+      }
+    },
+    {
+      "id": "meter-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, the only `Meter` is inside `Pool`, which renders `<span style={{ width: '2.5em' }}>{name}</span>` directly before it in the same flex row. `Pool` is used with `name=\"HP\"` and `name=\"MP\"` for each member, so every bar has its name next to it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the only `Meter` is inside `Pool`, a flex row that renders `<span>{name}</span>` immediately before it. Party members get `Pool name=\"HP\"` and `Pool name=\"MP\"`, so each Meter has its name beside it, and it also gets an aria-label."
+      }
+    },
+    {
+      "id": "told-short",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, doRest calls notify(`The party rested for ${REST_COST} gold. HP and MP are full.`) when rest() succeeds, which is two very short sentences in a notification, not a paragraph. src/app.tsx adds the NotificationProvider and <Notification /> that show it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, `doRest` calls `notify(`The party rested for ${REST_COST} gold. HP and MP are full.`)`. That is two short sentences of about 11 words, a brief notice rather than a paragraph, and the gold left is not required."
+      }
+    }
+  ]
+}

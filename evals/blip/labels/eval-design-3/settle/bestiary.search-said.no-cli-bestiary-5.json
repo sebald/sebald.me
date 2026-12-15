@@ -1,0 +1,32 @@
+{
+  "name": "bestiary.search-said.no-cli-bestiary-5",
+  "settle": true,
+  "task": "bestiary",
+  "label": "eval-design-3",
+  "run": "no-cli/bestiary-5",
+  "runFolder": "~/.cache/blip-eval/eval-design-3/no-cli/bestiary-5",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "search-said",
+      "text": "The name searched is said in the Title of the list's window (for example `Bestiary: rat`; any wording that names the search passes), not in a line or heading of the screen's own.",
+      "note": "P-FILTERED-LIST-3.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show bestiary",
+        "files": ["src/screens/bestiary.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/bestiary.tsx, the list's window has `<Title>{query ? `Foes: ${query}` : 'Foes'}</Title>`, so a search for rat gives `Foes: rat`. The ScreenTitle blurb only shows the met count, and no separate heading or line names the query."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/bestiary.tsx the search is named in `<Title>{query ? `Foes: ${query}` : 'Foes'}</Title>`, but that Title is a direct child of `<Screen>`, beside `<ScreenTitle>`, and the list's `<Picker>` sits in the Screen's own `<Actions>` with no window around it. The only window in the diff is the search `PickerWindow`, whose Title is just `Search`, so the name searched is in a heading of the screen's own."
+        }
+      ]
+    }
+  ]
+}

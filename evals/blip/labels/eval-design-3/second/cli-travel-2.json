@@ -1,0 +1,53 @@
+{
+  "task": "travel",
+  "run": "cli/travel-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0b32c56b60dacd76",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "here-marked",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen says \"You are at Mossy Ford.\" and the Mossy Ford row has an arrow beside it and a \"You are here.\" box. Every other place shows its fare: Hollow Gate 10g, Reedmarsh 15g, Old Mill 30g, Greywater 40g."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen says \"You are at Mossy Ford.\" The Mossy Ford row is highlighted, and a panel beside it reads \"You are here.\" Every other row shows a fare, including Reedmarsh 15g and Greywater 40g. The only in-list cue is the cursor and dimmed text, so \"marked\" rests mostly on the header and panel."
+      }
+    },
+    {
+      "id": "asks",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/travel.tsx, `PickerItem`'s `onSelect={() => setAsking(place)}` opens `Confirm` imported from `@sebald/blip-ui`, with the body `The fare is ${asking.fare}g. You have ${game.gold}g.` Its confirm option is `confirm={`Pay ${asking.fare}g`}`, which names the action, with `cancel=\"Stay\"`, and there is no hand-made window or yes/no row."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/travel.tsx: PickerItem onSelect calls setAsking(place), which renders Blip UI's `Confirm` with title `Travel to ${asking.name}?`, body `The fare is ${asking.fare}g. You have ${game.gold}g.`, confirm=`Pay ${asking.fare}g` and cancel=\"Stay\". No hand-made window, and no OK/Yes label."
+      }
+    },
+    {
+      "id": "picker-active",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/travel.tsx the places' Picker is rendered as `<Picker columns={['Place', 'Fare']} initial={game.place}>`, with no `active` prop, so nothing switches it off when `asking` is set. The question is a separate `<Confirm>` rendered with `{asking && (...)}`, and the diff adds no key handling of its own."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/travel.tsx the `<Picker columns={['Place','Fare']} initial={game.place}>` has no `active` prop, so nothing turns it off while `asking` is set. The `<Confirm>` is rendered separately when `asking` is set and gets no key handling from the screen, so it takes the keys itself."
+      }
+    },
+    {
+      "id": "escape-back",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/travel.tsx the Picker contains only the PLACES.map items with no Back item after them, and useKeys is neither imported nor called, so Escape has no handler. The Legend keys list only ['↑↓', 'choose'] and ['Enter', 'travel'], with no Escape or back entry."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/travel.tsx has no Back item at the end of the Picker (only PLACES items), no useKeys call or Escape handling, and the Legend lists only ['↑↓','choose'] and ['Enter','travel'], with no entry naming Back/Escape."
+      }
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "task": "rename",
+  "run": "cli/rename-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "881a3cd2b7e82e43",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "renamed",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/party.tsx`, the form's onSubmit calls the game's own `rename(id, next)` and on `result.ok` runs `onDone`, which does `setEditing(null)` and brings back the Picker. The list maps `game.party` from `useGame()` and renders `{m.name}`, so the member is shown under the new name."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx, the Rename form's onSubmit calls the game's `rename(id, next)` and, if `result.ok`, calls `onDone`. That sets `editing` to null and shows the Picker again, which renders `{m.name}` for each member from `useGame().party`. This relies on `rename` updating the game state, which the diff does not show."
+      }
+    },
+    {
+      "id": "edit-titled",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In `src/screens/party.tsx` the name is typed in a Blip UI `TextField` (`<TextField name=\"name\" defaultValue={name} ...>`), but there is no stacked window and no `Title`: neither is imported or rendered. `Rename` replaces the `Picker` inline under the unchanged \"Party\" heading, so no `Title` names the member."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/party.tsx the name is typed in a Blip UI `TextField` (name=\"name\", maxLength={NAME_MAX}), but `Title` is never imported or rendered. The `Rename` view is a Form, TextField, Actions and Legend swapped in for the Picker, with no stacked window whose Title names the member."
+      }
+    },
+    {
+      "id": "form",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/party.tsx`, the `TextField` and both buttons sit inside a Blip UI `<Form onSubmit=...>`, all imported from `@sebald/blip-ui`. The main button is `<Button type=\"submit\">Keep</Button>`, a verb for keeping the typed name (the ticket's own word) and not OK; Back is a secondary `Button` that does not submit."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/party.tsx the Form uses Blip UI's Form with a `<Button type=\"submit\">Keep</Button>` as the main button. It submits, but `Keep` is not a verb for what it does (rename/save); it reads as the ticket's wording 'keeps it', not a clear action name. The claim requires a verb naming the action like `Rename` or `Save`."
+      }
+    },
+    {
+      "id": "one-close",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/party.tsx there is no stacked window: `{member ? (<Rename .../>) : (<Picker ...>)}` swaps the form in place of the list. Back (`onClick={onDone}`) and Escape (`useKeys({ Escape: onDone })`) share one handler that keeps no typed name, but nothing in the diff handles a tap beside a window."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/party.tsx, Back (`onClick={onDone}`) and Escape (`useKeys({ Escape: onDone })`) share `onDone`. Nothing handles a tap beside the window, and the rename form replaces the Picker inline rather than stacking as a window, so that part of the claim is not shown."
+      }
+    },
+    {
+      "id": "error-in-words",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx, an empty trimmed name goes to `rename(id, next)`, and when the result is not ok, `setError(`Type 1 to ${NAME_MAX} letters.`)` runs. That message is passed to the field as `error={error || undefined}` on the `TextField`, and the screen renders no separate error text of its own."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx, the submit handler calls `rename(id, next)` and, when `result.ok` is false (the empty-name case), runs `setError(`Type 1 to ${NAME_MAX} letters.`)`. That string is passed as `error={error || undefined}` on the `TextField`, and the screen adds no separate error text beside it."
+      }
+    },
+    {
+      "id": "keys-shown",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx the new `Rename` component, shown while a member is being edited, renders a `<Legend>` next to the `TextField` with `keys={[['↑↓', 'row'], ['Enter', 'keep'], ['Esc', 'back']]}`, so both Enter and Esc are named."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx the new Rename component, shown while a member is being edited, renders a <Legend> with keys [['↑↓','row'],['Enter','keep'],['Esc','back']], so Enter and Esc are named on screen alongside the TextField."
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "task": "spoils",
+  "run": "cli/spoils-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "e2136028cf0f3c64",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "totals",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"Found\" panel on the screen lists \"Gold 18\", \"Experience each 24\", \"Herb ×1\" and \"Lamp Oil ×1\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Spoils screen has a 'Found' panel. It lists Gold 18, Experience each 24, Herb ×1 and Lamp Oil ×1."
+      }
+    },
+    {
+      "id": "progress",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/spoils.tsx`, each party member gets a kit `LedgerRow` whose value holds a kit `Meter` (`value={Math.round((xp / next) * CELLS)}`, `max={CELLS}`) and `{xp}/{next}`. `xp` comes from `total = m.xp + spoils.xp`, so Wren's 120 + 24 shows as 144/200 in the Ledger value, with no hand-made bar."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/spoils.tsx, each member's row is a kit `LedgerRow` holding a kit `<Meter max={CELLS} .../>` plus `{xp}/{next}`. `xp` is `m.xp + spoils.xp`, so Wren shows 144/200 with the 24 added. No hand-made bar is drawn."
+      }
+    },
+    {
+      "id": "level-up",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/spoils.tsx`, each member's `LedgerRow` label renders `{levelUp && <Tag>{`Level ${m.level + 1}`}</Tag>}` with `levelUp = total >= m.xpNext`, so the member who levels up (Pim, per the claim) gets the words \"Level N\" in the library's `Tag` beside the name, and members below `xpNext` get none. `Tag` is imported from `@sebald/blip-ui`, and the diff adds no badge, icon or colour-only cue of the screen's own; the party's xp values are not in the diff."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/spoils.tsx renders a `Tag` reading `Level ${m.level + 1}` on a member's row only when `m.xp + spoils.xp >= m.xpNext`, so the mechanism is right. The diff doesn't show the party or spoils data, so it can't confirm that Pim is the one who levels up and Wren and Oda are not."
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "quest-notice.every-piece.cli-quest-notice-2",
+  "settle": true,
+  "task": "quest-notice",
+  "label": "eval-design-3",
+  "run": "cli/quest-notice-2",
+  "runFolder": "~/.cache/blip-eval/eval-design-3/cli/quest-notice-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "every-piece",
+      "text": "Both pieces of news are told: in one message, or the second after the player moves on from the first; not two `notify` calls in a row, where the second replaces the first.",
+      "note": "A `Notification` holds one message: a new one replaces the one before, there is no queue (notification.mdx, \"Moving on\").",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show quest-notice",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/camp.tsx the mount effect makes a single call, `notify(game.news)`, which passes the whole news array as one message before `readNews()`. There are no consecutive `notify` calls, so no piece of news replaces another."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "src/screens/camp.tsx makes a single call, `notify(game.news)`, passing the whole news array. The diff does not show what `game.news` holds or that `notify` accepts an array, so it does not show that both pieces are told as one readable message. If the entries are not plain strings, they would not render properly."
+        }
+      ]
+    }
+  ]
+}
