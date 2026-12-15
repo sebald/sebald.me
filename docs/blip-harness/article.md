@@ -89,27 +89,31 @@ built yet. A post written now is about the lookup and check layer and about meas
 
 About $81 of agent runs and $94 of judging in all (estimates; the runs go on the subscription).
 
-## A draft arc
+## The outline (decided 2026-12-15)
 
-1. **The question.** Design systems are written for people. Agents now write most of the UI
-   code. What would a design system need to give an agent, and can you tell if it worked?
-2. **A playground.** Blip UI, the lab's pixel-game design system, stands in for a real one,
-   so everything can be built and shown in public. _Ford_, a made-up game, is the test bed.
-3. **Day zero.** Agents do fine where there's a part, and invent the same pieces where there
-   isn't. Those inventions became the backlog.
-4. **Writing the rules down.** Research from game UX and web UX, 313 rules, one requirement each,
-   in sidecars; what a check can and can't see (15%).
-5. **The harness.** Docs where the code is, a CLI to search and read them, a checker with a fix
-   and a reference per finding, a plan skill. (The hook and the reviewer, if built by then.)
-6. **Measuring it, and getting it wrong.** The ceiling, the leak, the audits, every bug
-   flattering the CLI. Decision rules committed before the runs.
-7. **"No win", and what "better" means.** From "it works" to "it follows the kit's rules".
-8. **The judge.** Hand labels, 77% and 82%, and why the answer is code checks and a skeptic, not
-   more labelling.
-9. **What we learned.** Whatever `eval-design-2` (or `-3`) says, plus the claims above.
-10. **How it was built.** Agents in worktrees doing the tasks, fresh-context reviewers, side
-    agents catching mistakes, the human for decisions, taste and anything that costs. (Maybe a
-    post of its own.)
+About 3,500 words, 5 or 6 figures. The method in full lives in the public repo
+(`evals/blip/README.md`, `lib/rule.mjs`); the post links to it instead of carrying an appendix.
+
+1. **The question.** The existing writing shows how to hand a design system to an agent. It
+   rarely measures whether the agent then follows it. Can a harness make it, and how would you
+   know?
+2. **Blip, and why it is a hard test.** Its rules often contradict web conventions: focus is a
+   cursor, not an outline; yellow only means "look here"; a window is one of four shapes; list
+   navigation never moves. An agent trained on the web builds it "wrong" by default, so
+   following the rules can't happen by accident. Day zero (invented components that became
+   kit parts) and the rules written first (313, about 15% checkable by code) belong here too.
+3. **The harness.** Rules as data, the CLI, `validate`, the per-edit hook and the reviewer.
+4. **Sidebar: how it was built** (about 150 words). Agents did the tasks in worktrees,
+   fresh-context reviewers checked their pull requests, the author decided taste, spend and the
+   decision rules.
+5. **How to know.** What "done right" means, the judge and the hand labels, decision rules
+   committed before the runs.
+6. **The audits.** The agents that built the eval also made its bugs, and every bug flattered
+   the CLI. In the main text, because it is the "how would you know" half.
+7. **The results.** The forest plot by round, the ladder, rules that contradict web defaults
+   against rules that match them.
+8. **What agents still get wrong**, and what that says about the kit (gap drafts).
+9. **The takeaway.** One paragraph that works for every reader.
 
 ## Decided (owner, 2026-12-15)
 
@@ -118,10 +122,8 @@ About $81 of agent runs and $94 of judging in all (estimates; the runs go on the
   article. Writing on "design systems for agents" already exists, so the post covers only what
   that writing hasn't; what it has covered is a reference to build on, not something to repeat
   ([`research/prior-art.md`](research/prior-art.md)).
-- **Written once the harness is done and proven or disproven**: the per-edit hook, the reviewer
-  and gap drafts built, each measured by its configuration, and a decision read under a rule
-  committed before its runs. Until then the work is planned up to that point; this file and the
-  journal keep up with it.
+- **Written once the harness is done and proven or disproven**: see "The plan to done" below.
+  Until then this file and the journal keep up with the work.
 
 - **Standalone.** The post names no employer, no other design system the author works on and
   no internal study, and doesn't call the work a prototype: Blip UI is the design system, the
@@ -129,13 +131,83 @@ About $81 of agent runs and $94 of judging in all (estimates; the runs go on the
   for ideas and numbers in `internal/` (git-ignored, never committed); only the general form of
   a point may reach the post, and only where Blip's own work or a public source can back it.
 
-## Still open
+## How the article is written (decided 2026-12-15)
 
-- **How much of Blip's design work goes in**: the forms milestone, the mood board and the
-  patterns are most of the 153 pull requests but only indirectly about agents.
-- **Audience**: design-system maintainers (what to ship for agents), or people building evals
-  (how not to fool yourself), or both through one story.
-- **How the article is written**: process, resources, structure (to discuss).
+- **Reader**: a design-system maintainer or frontend lead who has already handed their design
+  system to an agent (MCP, a rules file, a skill) and wants to know whether it worked. People
+  who build evals and developers who use agents for UI work should still get the gist: each
+  technical term gets one plain sentence the first time (bootstrap interval, decision rule),
+  and the takeaway works for all three. No statistics primer, no "what is a design system", no
+  setup guide.
+- **The build process**: a sidebar, not a section. The eval audits go in the main text.
+- **Blip's own design work**: only as the setting and where it explains agent behaviour, told
+  through one angle: Blip contradicts web defaults. In: the rules written first (313, about 15%
+  checkable) and day zero. Out: the forms milestone, the patterns one by one, token design,
+  Storybook. The angle also limits the claim: a kit closer to web defaults may show a smaller
+  gap.
+- **Length and form**: about 3,500 words, method in the repo (see the outline).
+
+## The plan to "done and proven or disproven" (decided 2026-12-15)
+
+### Scope, frozen once the sweep starts
+
+1. **eval-design-3**: structural statements move to code checks, a skeptic, the owner settles
+   disagreements. The measure has to be trusted before anything else is measured with it.
+2. **validate-compiler**: small, and an input to the reviewer.
+3. **edit-hook**: enforcement while the agent writes.
+4. **reviewer.**
+5. **gap-drafts**: failures turned into kit backlog, the evidence for "what the kit doesn't
+   teach yet".
+6. **sweep**: the final run; the post's numbers come from it.
+
+Plus one analysis task, **web-tags** (below). Out of scope for the post: reviewer-rendered,
+examples-validate, typewriter-skip, window-checks-picker-window. No new harness piece once the
+sweep starts; ideas go into a "what's next" paragraph.
+
+### The decision
+
+- **Primary, one decision**: `full` (CLI, hook and reviewer) against `no-cli` on the measure
+  eval-design-3 leaves trusted, the same bootstrap as now; a win is the interval's lower end
+  above 0 and at least +10 pp. Committed in `lib/rule.mjs` before the sweep. "Disproven" is
+  an interval that includes 0; a narrow one is a finding, a wide one means too few runs.
+- **The ladder, descriptive**: `no-cli` → `cli` → `cli+hook` → `full` in the same sweep, shown
+  as a chart. Nothing is claimed from a step unless its own interval excludes zero, and the post
+  says so.
+- **Secondary, committed but not decisions**: the web-tag split; cost and turns per
+  configuration; the false-positive rate of `validate` and the hook, read by hand on a sample.
+
+### If the judge misses 90% again
+
+Committed now, before eval-design-3 runs. The primary measure counts only what doesn't rest on
+the judge's taste: code checks (validate, AST), the rendered checks (`escapes`, axe, cursor
+room), and the judge's statements that reach 90% agreement as a group of their own. Statements
+below it are reported as secondary, with their agreement shown. One attempt: if even the
+narrowed measure misses, the judge leaves the primary measure and the post says so. Either way
+the post can say how many of the 313 rules code can check, a judge can grade and only a person
+can.
+
+### Web tags
+
+Every rule gets `web: contradicts | aligns | neutral` in its sidecar (one agent task; the owner
+decides the borderline cases; the tags are frozen before any analysis). The prediction,
+committed before looking: without the harness, the pass rate is lower on `contradicts` than on
+`aligns`, and the harness's gain is larger on `contradicts`. Read on the existing runs first,
+then on the sweep; reported per group, never per rule.
+
+### Size and budget (for now)
+
+- **The sweep**: 4 configurations × 20 tasks × 3 repetitions = 240 runs. The interval comes
+  from a bootstrap over tasks, so its width is set by the number of tasks, not repetitions
+  (eval-power, 10 tasks × 10 repetitions, still spanned 45 pp). The 10 new tasks lean towards
+  rules that contradict web defaults, and are written and frozen before any harness piece is
+  tuned.
+- **Power check**: before the rule is committed, eval-design-3's data estimates whether 20 × 3
+  reaches about ±15 pp. If not, the count changes before the runs, never after.
+- **Ceiling**: about $250 of judging at API prices from now to the end of the sweep,
+  eval-design-3 included (so far about $0.14 a run and $0.17 a run judged; runs come from the
+  subscription). At the ceiling the post reports what exists; "too few runs to tell" is an
+  honest result.
+- **Hand labels**: about 2 hours per round.
 
 ## To measure in Blip before the post
 
@@ -163,6 +235,34 @@ transcripts and results already kept.
   content, empty states), and say in the post which side each number is on.
 - **Rules that never fire.** List the rules no run ever broke and no check ever reported; a rule
   whose removal changes no score is a candidate to drop.
+
+## Evidence
+
+### The ledger
+
+Every task in the plan adds its rows when it finishes; that is part of its "done". Chosen files
+are small (WebP screenshots, transcript excerpts) and committed to
+[`evidence/`](evidence/); `~/.cache/blip-eval` stays untouched until the post is out.
+
+| claim | source (file, run, number) | status |
+| ----- | -------------------------- | ------ |
+
+Status is `kept`, `todo` or `superseded`.
+
+### The figures (8 candidates, the post uses 5 or 6)
+
+1. **One rule's path**: sidecar YAML → `validate` finding → the hook's message → the agent's
+   fix, from a real transcript.
+2. **Web default against Blip**: what an agent without the harness built (an outline focus, a
+   yellow button) beside the kit's way; day-zero screenshots, more from the sweep.
+3. **The forest plot by round**, eval-power to the sweep.
+4. **The ladder** with intervals.
+5. **Contradicts against aligns**: pass rates per group and configuration.
+6. **Who can check what**: code, judge, person, across the 313 rules.
+7. **One audit bug** that flattered the CLI, a diff excerpt.
+8. **One judge disagreement**: the hand label and the judge's answer, both reasons.
+
+Cost and turns go in a table, not a figure.
 
 ## Sources to cite in the post
 
