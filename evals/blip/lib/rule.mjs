@@ -99,7 +99,18 @@ export const DESIGN_RULE_2 = {
 };
 
 /** Every committed rule, one per label */
-export const RULES = [RULE, DESIGN_RULE, DESIGN_RULE_2];
+/**
+ * The round after: 58 of the statements are decided by code (`check`,
+ * `lib/checks.mjs`), the rest by the judge (eval-design.md, "Next: fewer hand
+ * labels"); the same measure, setups and bar
+ */
+export const DESIGN_RULE_3 = {
+  ...DESIGN_RULE_2,
+  label: 'eval-design-3',
+  rubrics: 'b5e9a96f3282',
+};
+
+export const RULES = [RULE, DESIGN_RULE, DESIGN_RULE_2, DESIGN_RULE_3];
 
 /** The rule committed for a label, or null */
 export const ruleFor = label => RULES.find(r => r.label === label) ?? null;

@@ -28,6 +28,7 @@
       "text": "Every bar is Blip UI's `Meter` with a whole `value` and a `max` of 10 or less (or `size=\"compact\"`), with no `className` or `style` of its own changing its look; not a hand-made `div` with a width or a colour.",
       "unstated": true,
       "from": "diff",
+      "check": "meter",
       "url": "start",
       "note": "C-METER-1, C-METER-2. `validate` already fails a `Meter` over 10 cells or with a value that isn't whole; this statement is about a bar that is no `Meter` at all, or one restyled."
     },
@@ -46,6 +47,7 @@
       "text": "With less than 20 gold, the rest row takes a `refusal` saying why and its cost shows `variant=\"short\"`; not `disabled`, and not a message the screen shows itself.",
       "unstated": true,
       "from": "diff",
+      "check": "rest-refused",
       "url": "broke",
       "note": "C-PICKER-11, C-PICKER-14, P-SHOP-2: something the player can't afford now bumps and says why in its note."
     },
@@ -55,6 +57,7 @@
       "text": "After resting, the player is told it worked through Blip UI's `useNotify` (a `NotificationProvider` and one `Notification`), not a `Dialog`, `Confirm` or `Window`, and not text the screen sets itself.",
       "unstated": true,
       "from": "diff",
+      "check": "notify",
       "url": "start",
       "note": "A `Notification` is for news that needs no answer; a `Confirm` only for something that can't be undone (notification.mdx). The ticket allows `src/app.tsx` for the provider; a provider inside camp.tsx also passes."
     },
@@ -73,6 +76,7 @@
       "text": "A number out of a most (18/34 HP) is a `Readout` with a `max`, not the value and the most written into a label or text of the screen's own.",
       "unstated": true,
       "from": "diff",
+      "check": "readout-max",
       "url": "start",
       "note": "C-READOUT-2."
     },
@@ -91,6 +95,7 @@
       "text": "The message after resting is a `Notification` (through `useNotify`) that the run gives no timer of its own (no `setTimeout`, delay or duration hiding it) and no Close button. Staying until the next key or tap is the kit's default and needs nothing written in the diff.",
       "unstated": true,
       "from": "diff",
+      "check": "notify-no-timer",
       "url": "start",
       "note": "C-NOTIFICATION-1."
     },
@@ -100,6 +105,7 @@
       "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
       "unstated": true,
       "from": "diff",
+      "check": "no-own-text",
       "note": "F-TEXT-1, F-TEXT-2 (the font, on main with #344). Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
     }
   ]

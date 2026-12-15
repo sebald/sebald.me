@@ -300,6 +300,36 @@ of `eval-design-2` are re-read with the checks, for free.
 code check that fails sets `kitShare` to 0 like a `validate` error or counts as one failed
 statement (the latter keeps no-cli and cli on the same footing).
 
+## Step 1 done: 58 statements decided by code (2026-12-15)
+
+A statement with `check: <id>` in its rubric is answered by `lib/checks.mjs` from the run's
+source, not asked: the same each time, at no cost. 58 of 105 statements; `bestiary/empty` went
+back to the judge (code can't tell whether the `Empty` covers the search that matches nothing).
+
+- **How a check reads a run.** The run's JSX as one tree that follows JSX kept in a variable
+  (`{list}`) and the run's own components; Blip parts by their import; `blip validate`'s
+  findings on the run's lines where a kit rule already checks it. "The run's own" is what it
+  wrote: a template line it only moved or re-wrapped stays the template's.
+- **Read literally.** A check takes the statement as written: `one-accent` fails an accent that
+  stays while Continue is disabled; `confirm-placed` fails a `Confirm` inside the `Screen`;
+  `items-picker` fails a `Picker` with a `label` but no `Window`. A prop set only sometimes
+  (`refusal={short ? … : undefined}`) is not one set always.
+- **Against the judge:** on the 140 cached runs (eval-design and eval-design-2), 697 of 722
+  answers agree (96.5%). The 25 left are the judge reading past the statement (`no-timer` on the
+  first round's wording, `broke` on a fallback message, `confirm-placed` on "no `Stage` in the
+  diff") or the check reading it literally (above).
+- **Against the hand labels:** 109 of 116 agree (94%); the 7 are the same literal readings.
+- **What it changes.** Re-read with the checks, eval-design-2's 40 runs still give cli +12 pp
+  (−19 to +42) on `kitShare`; 232 of its 420 answers come from code. Hand labels (`labels.mjs
+  init`), `compare`, the spots and the skeptic leave the code's statements out. The summary says
+  how many answers code decided. A failed check counts as one failed statement. A check that can't answer (`typewriter-rate` on a `typed` count) hands the statement to the judge; one that throws (`blip validate` did not run) stops the collect, naming the run, so no run drops out of the measure unseen.
+- **The rule.** The rubrics changed, so the next runs are `eval-design-3` (`DESIGN_RULE_3`: the
+  same measure, setups and bar, these rubrics); `eval-design-2` keeps the rubrics it ran on.
+
+Still to do: step 2 (the skeptic reads the 47 statements left with the judge, and the rule's
+judge check becomes "judge and skeptic agree on at least 90%") and step 3 (the owner settles
+their disagreements).
+
 ## Parked (kit, not the harness)
 
 - **A Meter's name.** Runs of camp-bars put the bar's name in spans of their own beside the `Meter`, because the kit only says "put the name next to the Meter" (C-METER-3, a review rule) and the `Meter` takes nothing but an `aria-label`. Either the `Meter` gets a visible label of its own, or the rule names the part that carries it (a `LedgerRow`, a `Readout`) and own spans are forbidden. A kit decision, for after the harness work.

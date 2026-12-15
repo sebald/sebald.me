@@ -49,18 +49,21 @@ export const labelTemplate = ({ rubric, label, run, runDir, files }) => ({
   run,
   runFolder: runDir,
   how: 'Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.',
-  statements: rubric.statements.map(statement => ({
-    id: statement.id,
-    text: statement.text,
-    ...(statement.note ? { note: statement.note } : {}),
-    from: statement.from,
-    look: whereToLook(statement, {
-      task: rubric.task,
-      files,
-      urls: rubric.urls,
-    }),
-    pass: null,
-  })),
+  // A statement code decides (`check`) needs no hand label
+  statements: rubric.statements
+    .filter(statement => !statement.check)
+    .map(statement => ({
+      id: statement.id,
+      text: statement.text,
+      ...(statement.note ? { note: statement.note } : {}),
+      from: statement.from,
+      look: whereToLook(statement, {
+        task: rubric.task,
+        files,
+        urls: rubric.urls,
+      }),
+      pass: null,
+    })),
 });
 
 /**
@@ -84,6 +87,11 @@ export const compareLabels = (labelFiles, judgeFiles, stampOf) => {
     const stale = judge && judge.stamp !== stampOf(labels.task);
     for (const statement of labels.statements) {
       const key = `${labels.task}/${statement.id}`;
+      // Decided by code, not by the judge: a hand label of it checks nothing of the judge's
+      if (
+        judge?.statements.find(s => s.id === statement.id)?.decidedBy === 'code'
+      )
+        continue;
       if (typeof statement.pass !== 'boolean') {
         unlabelled.push(key);
         continue;

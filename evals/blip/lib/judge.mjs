@@ -25,6 +25,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { childEnv, excludes, parseLine } from '../run-lib.mjs';
+import { readRun, runCheck } from './checks.mjs';
 import { escapeRe } from './regex.mjs';
 import { screenshotFile } from './screenshots.mjs';
 import { collectorEnv } from './tree.mjs';
@@ -467,6 +468,8 @@ export const judgeRun = async ({
     return diff;
   };
   const statements = [];
+  // Read once, for the statements code decides (`check`)
+  let codeRun = null;
   for (const statement of rubric.statements) {
     if (shouldStop()) break;
     const key = `${rubric.task}/${statement.id}`;
@@ -481,6 +484,22 @@ export const judgeRun = async ({
         ? { screenshot: statement.screenshot }
         : {}),
     };
+    // Decided by code (`lib/checks.mjs`): the same each time, nothing asked, nothing spent
+    const coded = statement.check
+      ? runCheck((codeRun ??= readRun(run.dir)), statement.check)
+      : null;
+    if (coded && coded.verdict !== 'judge') {
+      const record = {
+        ...base,
+        ...coded,
+        decidedBy: 'code',
+        check: statement.check,
+        costUsd: 0,
+      };
+      statements.push(record);
+      onAnswer({ run, record, cached: true });
+      continue;
+    }
     let screenshot = null;
     let input;
     if (statement.from === 'screenshot') {
@@ -560,6 +579,8 @@ export const summariseStatements = (statements, model) => {
   const costUsd = statements.reduce((sum, s) => sum + (s.costUsd ?? 0), 0);
   return {
     model: statements.find(s => s.model)?.model ?? model,
+    // Of them, decided by code (`check`), not asked
+    code: counts(s => s.decidedBy === 'code'),
     costUsd: Number(costUsd.toFixed(4)),
     stated: counts(s => !s.unstated),
     unstated: counts(s => s.unstated),

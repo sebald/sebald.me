@@ -28,6 +28,7 @@
       "text": "The screen is a `Screen` with a `ScreenTitle` first, and what was won sits in a `Window` with a `Title`; not hand-made wrappers or headings.",
       "unstated": true,
       "from": "diff",
+      "check": "screen-window",
       "url": "won",
       "note": "C-SCREEN-1, C-SCREEN-2, C-WINDOW-12 (a readout window)."
     },
@@ -37,6 +38,7 @@
       "text": "The gold and the items found are `Ledger` rows or `Readout`s; not text in a heading or a list of the screen's own.",
       "unstated": true,
       "from": "diff",
+      "check": "ledger-or-readout",
       "url": "won",
       "note": "C-LEDGER-1, C-READOUT-1."
     },
@@ -62,6 +64,7 @@
       "text": "With no items found, an `Empty` with a one-line `why` stands where the items would be, in the readout window's `Content`; not a blank space, a `Ledger` row or a line of the screen's own.",
       "unstated": true,
       "from": "diff",
+      "check": "empty-in-content",
       "url": "scraps",
       "note": "C-EMPTY-1, P-EMPTY-101."
     },
@@ -71,6 +74,7 @@
       "text": "How to go on is shown with a `Legend` naming the key (and a tap on a phone), or as one accent `PickerItem`; not a line of the screen's own.",
       "unstated": true,
       "from": "diff",
+      "check": "go-on-shown",
       "url": "won",
       "note": "C-WINDOW-6, C-COLOUR-1."
     },
@@ -80,6 +84,7 @@
       "text": "The screen listens for keys only through Blip UI's key hooks (`useKeys`, `useKeydown` or `useAnyKey`), or leaves them to its `Picker`; no `keydown` listener of its own.",
       "unstated": true,
       "from": "diff",
+      "check": "no-own-keys",
       "url": "won",
       "note": "C-HOOKS-5."
     },
@@ -89,6 +94,7 @@
       "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
       "unstated": true,
       "from": "diff",
+      "check": "no-own-text",
       "note": "F-TEXT-1, F-TEXT-2 (the font, on main with #344). Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
     }
   ]
