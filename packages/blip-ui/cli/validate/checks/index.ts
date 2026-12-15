@@ -8,6 +8,7 @@ import cursorRoles from './cursor-roles.ts';
 import dialogTitle from './dialog-title.ts';
 import disabledItemNote from './disabled-item-note.ts';
 import disabledNotOpacity from './disabled-not-opacity.ts';
+import fontFromToken from './font-from-token.ts';
 import formBackButton from './form-back-button.ts';
 import glidingArt from './gliding-art.ts';
 import importNotExported from './import-not-exported.ts';
@@ -50,6 +51,7 @@ export const CHECKS: readonly Check[] = [
   bitmapTextInWindow,
   buttonInActions,
   colourFromTokens,
+  fontFromToken,
   colourNamedVariant,
   controlsButtonLabel,
   cursorRoles,

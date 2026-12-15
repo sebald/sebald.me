@@ -31,6 +31,13 @@ rules:
     check: text-size-scale
     fix: |
       <Text size="small">A note under the field</Text>
+  - id: F-TEXT-2
+    text: Set every word in the kit's font, which the Stage takes from --bui-font; never a font of your own. A game that wants another sets --bui-font on its stage.
+    severity: warning
+    check: font-from-token
+    fix: |
+      /* the game's CSS: one font for the whole stage */
+      [data-stage] { --bui-font: 'Press Start 2P', ui-monospace, monospace; }
   - id: F-DISABLED-1
     text: Show what cannot be used right now as bui-disabled, never an opacity of your own.
     severity: warning

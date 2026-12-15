@@ -23,6 +23,13 @@
   --bui-frame-dim: #4a5066;
   --bui-frame-inner: #1c2236;
 
+  /* Type: the one font every word on the stage is set in, monospaced like
+     the screens of old; the kit ships no font file, so the first a game
+     has loaded wins, else the system's monospace */
+  --bui-font:
+    'Fira Code Variable', 'Fira Code', ui-monospace, 'SF Mono', Menlo, Consolas,
+    monospace;
+
   /* Text: body, a line to pick, the one picked, headings, prompts, legends */
   --bui-text: #c9c4b4;
   --bui-text-bright: #d6d1c2;

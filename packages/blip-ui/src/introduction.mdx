@@ -39,7 +39,9 @@ job, and the keys on every screen.
   is for (`gap-related`, `p-window`, `ml-cursor-column`), on two ladders of
   `--bui-px` (`foundations/spacing.mdx`). Text has a size for each job: 0.75em
   for a legend, 0.85em for a small line (a note, a blurb, a small button),
-  1em for the body, 2em for a title. Anything that can't be used right now looks the same everywhere
+  1em for the body, 2em for a title, all in one monospaced font, `--bui-font`,
+  which the `Stage` sets (a game that wants another sets the token on its
+  stage; the kit ships no font file). Anything that can't be used right now looks the same everywhere
   (`bui-disabled`: faded and grey). A test
   (`foundations/uniformity.test.ts`) fails on a style from outside them.
 - **Intent, not colour.** Components ask for roles (a Button's `primary`, `secondary` or
