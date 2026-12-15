@@ -336,3 +336,79 @@ ${rows.join('\n')}
     assert.ok(ms < 300, `${Math.round(ms)} ms`);
   });
 });
+
+describe('blip validate --hook', () => {
+  const hook = (cwd: string, stdin: string) => {
+    const out: string[] = [];
+    const err: string[] = [];
+    const code = validateCommand(
+      docs,
+      { positionals: [], hook: true },
+      {
+        docsDir: null,
+        cwd,
+        env: {},
+        out: text => out.push(text),
+        err: text => err.push(text),
+        stdin: () => stdin,
+      },
+    );
+    return { code, out: out.join('\n'), err: err.join('\n') };
+  };
+  const call = (file_path: string) =>
+    JSON.stringify({ tool_name: 'Edit', tool_input: { file_path } });
+
+  it('hands the findings of the edited file to the agent with exit 2', () => {
+    const cwd = folder();
+    mkdirSync(join(cwd, 'src'));
+    writeFileSync(join(cwd, 'src', 'menu.tsx'), TWO_DIALOGS);
+    const { code, out, err } = hook(cwd, call(join(cwd, 'src', 'menu.tsx')));
+    assert.equal(code, 2);
+    assert.equal(out, '');
+    assert.match(err, /^blip validate src\/menu\.tsx: 2 errors, 0 warnings\./);
+    assert.match(err, /src\/menu\.tsx:\d+/);
+    const last = events(cwd).at(-1)!;
+    assert.equal(last.event, 'validate');
+    assert.equal(last.hook, true);
+  });
+
+  it('says nothing with exit 0 for a clean file, one elsewhere, or no file', () => {
+    const cwd = folder();
+    mkdirSync(join(cwd, 'src'));
+    writeFileSync(join(cwd, 'src', 'ok.tsx'), 'export const A = () => null;\n');
+    writeFileSync(join(cwd, 'notes.md'), TWO_DIALOGS);
+    const outside = join(folder(), 'menu.tsx');
+    writeFileSync(outside, TWO_DIALOGS);
+    for (const stdin of [
+      call(join(cwd, 'src', 'ok.tsx')),
+      call('src/ok.tsx'),
+      call(join(cwd, 'notes.md')),
+      call(outside),
+      call(join(cwd, 'src', 'gone.tsx')),
+      JSON.stringify({ tool_input: {} }),
+      'not json',
+      '',
+    ])
+      assert.deepEqual(hook(cwd, stdin), { code: 0, out: '', err: '' }, stdin);
+  });
+
+  it("says nothing for a file that doesn't parse yet", () => {
+    const cwd = folder();
+    writeFileSync(join(cwd, 'half.tsx'), 'export const A = () => <div>;\n');
+    assert.deepEqual(hook(cwd, call(join(cwd, 'half.tsx'))), {
+      code: 0,
+      out: '',
+      err: '',
+    });
+  });
+
+  it('takes no files beside it', () => {
+    const cwd = folder();
+    const code = validateCommand(
+      docs,
+      { positionals: ['src'], hook: true },
+      { docsDir: null, cwd, env: {}, out: () => {}, err: () => {} },
+    );
+    assert.equal(code, 2);
+  });
+});

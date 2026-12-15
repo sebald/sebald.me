@@ -7,6 +7,8 @@ export interface Io {
   env: Record<string, string | undefined>;
   out: (text: string) => void;
   err: (text: string) => void;
+  /** What was piped in: the tool call `blip validate --hook` is handed */
+  stdin?: () => string;
 }
 
 /**
@@ -26,4 +28,6 @@ export interface Args {
   open?: boolean;
   /** `--changed-since <ref>` of `blip validate` */
   changedSince?: string;
+  /** `--hook` of `blip validate` and `blip init` */
+  hook?: boolean;
 }

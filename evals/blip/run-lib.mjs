@@ -9,6 +9,9 @@ export const CONFIGS = {
   cli: { built: true, cli: true, plugin: null },
   // The CLI without `validate` (eval-design): what checking its own work adds
   'cli-no-validate': { built: true, cli: true, validate: false, plugin: null },
+  // The CLI plus `blip init --hook`'s hook: validate after each edit, without
+  // the agent having to ask (after eval-design-3)
+  'cli-hook': { built: true, cli: true, hook: true, plugin: null },
   plan: { built: true, cli: true, init: true, plugin: null },
   hook: { built: false, cli: true, plugin: 'hook' },
   reviewer: { built: false, cli: true, plugin: 'reviewer' },
@@ -121,11 +124,26 @@ export const excludes = home => [
   `${home}/.cache/CLAUDE.md`,
 ];
 
-export const settingsJson = ({ home, permissions = true }) =>
+// What `blip init --hook` adds to `.claude/settings.json`
+// (`packages/blip-ui/cli/commands/init.ts`, `HOOK`; a test keeps them equal)
+export const HOOK = {
+  matcher: 'Edit|Write',
+  hooks: [
+    {
+      type: 'command',
+      command:
+        'cd "$CLAUDE_PROJECT_DIR" && node_modules/.bin/blip validate --hook',
+      timeout: 30,
+    },
+  ],
+};
+
+export const settingsJson = ({ home, permissions = true, hook = false }) =>
   JSON.stringify(
     {
       ...(permissions ? { permissions: { allow: TOOLS.split(',') } } : {}),
       claudeMdExcludes: excludes(home),
+      ...(hook ? { hooks: { PostToolUse: [HOOK] } } : {}),
     },
     null,
     2,

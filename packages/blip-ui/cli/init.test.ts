@@ -12,10 +12,17 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
+  HOOK as EVAL_HOOK,
   PLAN_SKILL as EVAL_PLAN_SKILL,
   claudeMd,
 } from '../../../evals/blip/run-lib.mjs';
-import { CLAUDE_MD_LINES, PLAN_SKILL, projectSkill } from './commands/init.ts';
+import {
+  CLAUDE_MD_LINES,
+  HOOK,
+  PLAN_SKILL,
+  projectSkill,
+  withHook,
+} from './commands/init.ts';
 import { usageOf } from './help.ts';
 import { run } from './run.ts';
 import { SPECS } from './spec.ts';
@@ -36,9 +43,14 @@ const docsDir = (() => {
   return dir;
 })();
 
-const init = async (cwd: string, json = false, docs = docsDir) => {
+const init = async (
+  cwd: string,
+  json = false,
+  docs = docsDir,
+  extra: string[] = [],
+) => {
   const out: string[] = [];
-  const code = await run(['init', ...(json ? ['--json'] : [])], {
+  const code = await run(['init', ...(json ? ['--json'] : []), ...extra], {
     docsDir: docs,
     cwd,
     env: { BLIP_EVENTS: 'off' },
@@ -159,6 +171,51 @@ describe('blip init', () => {
 
   it('names the skill as the eval looks for it', () => {
     assert.equal(PLAN_SKILL, EVAL_PLAN_SKILL);
+  });
+  it('adds the hook only with --hook, beside the hooks a project has', async () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'blip-init-'));
+    await init(cwd);
+    assert.equal(snapshot(cwd)['/.claude/settings.json'], undefined);
+    const own = {
+      model: 'x',
+      hooks: {
+        PostToolUse: [
+          { matcher: 'Edit', hooks: [{ type: 'command', command: 'fmt' }] },
+        ],
+        Stop: [{ hooks: [{ type: 'command', command: 'bye' }] }],
+      },
+    };
+    mkdirSync(join(cwd, '.claude'), { recursive: true });
+    writeFileSync(join(cwd, '.claude/settings.json'), JSON.stringify(own));
+    const first = await init(cwd, true, docsDir, ['--hook']);
+    assert.equal(first.code, 0);
+    assert.deepEqual(JSON.parse(first.out).written, ['.claude/settings.json']);
+    const settings = JSON.parse(
+      readFileSync(join(cwd, '.claude/settings.json'), 'utf8'),
+    );
+    assert.equal(settings.model, 'x');
+    assert.deepEqual(settings.hooks.Stop, own.hooks.Stop);
+    assert.deepEqual(settings.hooks.PostToolUse, [
+      ...own.hooks.PostToolUse,
+      HOOK,
+    ]);
+    const second = await init(cwd, true, docsDir, ['--hook']);
+    assert.deepEqual(JSON.parse(second.out).written, []);
+  });
+
+  it('writes nothing when the settings are not a JSON object', async () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'blip-init-'));
+    mkdirSync(join(cwd, '.claude'));
+    writeFileSync(join(cwd, '.claude/settings.json'), '[1]');
+    const { code, out } = await init(cwd, false, docsDir, ['--hook']);
+    assert.equal(code, 2);
+    assert.match(out, /settings\.json: not a JSON object/);
+    assert.deepEqual(Object.keys(snapshot(cwd)), ['/.claude/settings.json']);
+    assert.throws(() => withHook('{'));
+  });
+
+  it('adds the hook the eval runs', () => {
+    assert.deepEqual(HOOK, EVAL_HOOK);
   });
 });
 

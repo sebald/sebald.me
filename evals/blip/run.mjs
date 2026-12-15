@@ -600,7 +600,7 @@ const prepare = r => {
   mkdirSync(join(r.dir, '.claude'), { recursive: true });
   writeFileSync(
     join(r.dir, '.claude', 'settings.json'),
-    settingsJson({ home: homedir() }),
+    settingsJson({ home: homedir(), hook: CONFIGS[r.config].hook === true }),
   );
   writeFileSync(
     join(r.dir, '.gitignore'),

@@ -37,7 +37,67 @@ const expand = (cwd: string, arg: string): string[] => {
   return sources(arg, cwd);
 };
 
-export const validateCommand = (docs: Docs, args: Args, io: Io) => {
+/**
+ * The file a Claude Code hook's tool call edited (`tool_input.file_path`),
+ * null when there is none or it isn't JSON
+ */
+export const hookedFile = (input: string): string | null => {
+  try {
+    const path = JSON.parse(input)?.tool_input?.file_path;
+    return typeof path === 'string' && path !== '' ? path : null;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * `blip validate --hook`, run by Claude Code after each edit: the edited
+ * file, checked when it is a source inside this folder. Findings go to
+ * stderr with exit 2, which Claude Code hands to the agent; anything else is
+ * silent with exit 0, so an edit elsewhere, a file that doesn't parse yet or
+ * a clean one costs the agent nothing
+ */
+const hookCommand = (docs: Docs, args: Args, io: Io) => {
+  if (args.positionals.length > 0 || args.changedSince || args.json) {
+    io.err(
+      'blip validate --hook takes no files or other flags: it reads stdin',
+    );
+    return 2;
+  }
+  const file = hookedFile(io.stdin?.() ?? '');
+  if (!file) return 0;
+  const path = isAbsolute(file) ? file : join(io.cwd, file);
+  const inside = relative(io.cwd, path);
+  if (
+    inside === '' ||
+    inside.startsWith('..') ||
+    isAbsolute(inside) ||
+    inside.split(/[\\/]/).includes('node_modules') ||
+    !SOURCE.test(path) ||
+    !existsSync(path)
+  )
+    return 0;
+  const out: string[] = [];
+  const code = validateCommand(
+    docs,
+    { positionals: [inside], json: true },
+    { ...io, out: text => out.push(text), env: { ...io.env, BLIP_HOOK: '1' } },
+  );
+  if (code > 1) return 0;
+  const { findings } = JSON.parse(out.join('\n')) as { findings: Finding[] };
+  if (findings.length === 0) return 0;
+  const errors = findings.filter(f => f.severity === 'error').length;
+  io.err(
+    [
+      `blip validate ${inside}: ${errors} error${errors === 1 ? '' : 's'}, ${findings.length - errors} warning${findings.length - errors === 1 ? '' : 's'}. Fix them, or say why one doesn't apply.`,
+      ...findings.map(formatFinding),
+    ].join('\n\n'),
+  );
+  return 2;
+};
+
+export const validateCommand = (docs: Docs, args: Args, io: Io): number => {
+  if (args.hook) return hookCommand(docs, args, io);
   if (args.positionals.length === 0) {
     io.err(
       'blip validate needs files: blip validate <files…> [--changed-since <ref>]',
@@ -128,6 +188,8 @@ export const validateCommand = (docs: Docs, args: Args, io: Io) => {
       findings: findings.length,
       errors,
       changedSince: args.changedSince ?? null,
+      // Run by the hook after an edit, not asked for by the agent
+      ...(io.env.BLIP_HOOK === '1' ? { hook: true } : {}),
       ms: Math.round(performance.now() - started),
     },
   ]);
