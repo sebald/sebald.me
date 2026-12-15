@@ -112,7 +112,12 @@ drafted and reviewed by the owner before anything is judged; mute and quest-noti
 Labels are still needed for whatever the judge decides (kit and design statements); the
 mechanical checks need none, their tests cover them.
 
-- **Hand labels** stay the gate: one run per task, at least 90% agreement.
+- **Hand labels** stay the gate: one run per task, at least 90% agreement. **The first pass
+  decides:** the labels as set before anyone sees the judge's answers are frozen, and their
+  agreement is the number reported and checked against 90%. A label is never changed after
+  that; a statement found to read two ways is reworded for the round after.
+- **Read literally, stated up front:** the label page says before the first label that a claim
+  is judged as written, on what the code uses, not on whether the feature works when played.
 - **Spots, fixed before the round:** 30 random passes, 15 per configuration, plus 10 of the
   judge's fails. One batch, no open-ended rounds.
 - **Cold and frozen:** a label counts as given. The assistant explains nothing before it is
@@ -215,7 +220,17 @@ The rule's rubric hash was committed before `eval-design` ran. After the round a
 - `use-items/one-close`: Back and Escape close the window "the same way" instead of "through one handler". Re-judged.
 - `no-own-text` added to all ten tasks (own font sizes, weights, italics, fonts). Not judged on this round.
 
-Kit share did not move (−1 pp, −21 to +19, no win), so the change decides nothing here. The rerun is a new label, with the rubrics frozen and the hash pinned before it runs, and no rewording until it is read; a reworded statement goes into the round after.
+**The hand labels were not blind in the end.** The first pass agreed with the judge on 81 of
+105 statements (77%), short of the 90% the rule needs. The 24 disagreements were then gone
+through with the judge's answers in view, and 17 labels were changed, all toward the judge
+(mostly labelled by playing, where the statement asks what the code uses), giving 98 of 105
+(93%). Each change has its reason in #345, but a check corrected toward the judge cannot test
+it: **77% is this round's independent agreement, and by it the judge check is not met.** The
+93% says only that labels and judge agree once both read the statements literally. From the
+next round on, the first pass decides (section 4).
+
+Kit share did not move (−1 pp, −21 to +19, no win), so the change decides nothing here; with
+the judge check unmet, the round's "no win" is read as weak, not as evidence against the cli. The rerun is a new label, with the rubrics frozen and the hash pinned before it runs, and no rewording until it is read; a reworded statement goes into the round after.
 
 ## Parked (kit, not the harness)
 
