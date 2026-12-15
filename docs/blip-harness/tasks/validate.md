@@ -35,7 +35,7 @@ every result with its own copy of the CLI.
 - A 200-line file is checked in under 300 ms
 - Every configuration from `cli` on names `validate` in the run's `CLAUDE.md` (Q10), one line
   next to the `blip` line, such as "`pnpm exec blip validate <file>` checks a file against Blip's
-  rules". In Marigold's study (DST-1991) agents with cards stopped reading `--help`, never found
+  rules". In an earlier internal study of agent docs, agents with cards stopped reading `--help`, never found
   `validate` (0 of 10 runs) and left 11 raw HTML tags; one line in the index brought it back in 10
   of 10 with none left. `blip init` writes the same line
 - Day zero is collected again from the cache with `validate`, and its results now hold

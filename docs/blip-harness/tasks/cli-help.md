@@ -7,7 +7,7 @@ pr: 301
 
 # `cli-help`: Give each command its own help, a short root help and documented exit codes
 
-**Problem.** Checked against the edge tests of the Marigold harness's framework assessment
+**Problem.** Checked against the edge tests of an earlier assessment of CLI frameworks for agents
 (2026-12-05), `blip` already does what most frameworks don't: it rejects an unknown command or
 flag with a suggestion, exits 2 on stderr, names a page's real sections on a bad `--section`,
 and answers `--json` errors as JSON. Four gaps remain, all about discovery, which an agent hits

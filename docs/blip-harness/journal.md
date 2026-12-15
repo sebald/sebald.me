@@ -94,13 +94,13 @@ the features by hand.
     the template failed `tsc` outside the repo: inside it, `@types/node` was borrowed from the
     root's `node_modules` (#204, now checked before every batch).
 
-## 2026-11-20 · Marigold's agent cards, and why Blip doesn't need them
+## 2026-11-20 · Agent cards, and why Blip doesn't need them
 
-Marigold's agent-docs study (DST-1991) found short per-component "cards" (500 to 1,800 tokens,
+An earlier internal study of agent docs found short per-component "cards" (500 to 1,800 tokens,
 against 5,000 to 29,000 for its docs pages) cut cost by 26% and turns by 37%. Blip's pages,
 measured the same day, are already about card size (median about 3 KB, the largest 10.5 KB),
 because the CLI tasks dropped inherited props and Storybook blocks. Two lessons were taken over
-instead (#205): `CLAUDE.md` must name `validate` (in Marigold's study agents with cards never
+instead (#205): `CLAUDE.md` must name `validate` (in that study agents with cards never
 found it, 0 of 10 runs, until one line named it), and an index of components is Q17, to decide
 from day zero's lookups. Rules stay in YAML: people read them on the rendered page, agents
 through the CLI, and the fields need checking.

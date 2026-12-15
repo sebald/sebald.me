@@ -507,7 +507,7 @@ in.
 
 ### Q17. Does an index of the components in `CLAUDE.md` help?
 
-Marigold (DST-1991) put an index, one line per component (name, purpose, parts, variants, sizes),
+An earlier internal study put an index, one line per component (name, purpose, parts, variants, sizes),
 into the app's `CLAUDE.md` next to short per-component cards. Vercel measured an 8 KB docs index
 in `AGENTS.md` at 100% on new Next.js APIs, against 53–79% for a skill. Blip's pages are already
 about card size (median about 3 KB, `picker` the largest at 10.5 KB, packed on 2026-11-20), so
