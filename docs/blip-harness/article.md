@@ -277,6 +277,27 @@ Status is `kept`, `todo` or `superseded`.
 
 Cost and turns go in a table, not a figure.
 
+## What open-source code already does (2026-12-15)
+
+From [`research/harnesses-oss.md`](research/harnesses-oss.md), public repos read, not run. It
+narrows what the post can call new:
+
+- **Not new: a validator that returns a fix per finding, and a per-edit hook.** At least eight
+  open-source linters do the first (`@shadcn/lint` the largest, most others since August 2026);
+  designsnitch and agentic-design-system wire hooks and an end-of-turn hold. The post presents
+  `validate` and the hook as the expected parts, cites them, and doesn't sell them.
+- **Close to Blip and worth citing:** shadcn's lint eval has a "rules text, no diagnostics"
+  control (150+ runs claimed, no judge calibration or intervals); varde-design-system froze tasks
+  and arms before running and published a null (18/20 in both arms); ai-design-system tests that
+  the agent records a gap instead of building around it; Adobe's spectrum-design-data keeps rules
+  as a YAML catalog with ids and severity, for tokens, not agent-written UI.
+- **Still thin, so the post's weight goes here:** rules kept as data that also render the agent's
+  docs; a reviewer subagent that is measured; gaps counted across runs into a backlog; an eval
+  with a calibrated judge, intervals and a pre-committed rule; and the web-defaults split, which
+  no repo looks at.
+- **Before quoting:** jev-lint's numbers (violations per task roughly halved with an LLM-checking
+  hook) come from a search snippet and its README, not the notebook behind them.
+
 ## The origin
 
 **Katie Dill (Stripe), "Raise the ceiling"**, Lenny and Friends Summit, 10 September 2026:

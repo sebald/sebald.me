@@ -4,6 +4,8 @@ Researched 2026-12-15. Every URL under "Sources" was fetched and read (page text
 
 ## 1. Coverage map
 
+Public code (repos, plugins, linters) is in [`harnesses-oss.md`](harnesses-oss.md); it moves the per-edit hook and fix-carrying validators from "partly covered" to covered in code, and adds one rules catalog, one tested gap mechanism and one pre-committed null result.
+
 | Theme                                                                                        | Status                  | What exists / what is missing                                                                                                                                                                                                                                                                   |
 | -------------------------------------------------------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Design system exposed to agents through MCP, manifests, registries, llms.txt                 | covered                 | Every large vendor ships one (Storybook, Figma, shadcn, Atlassian, Carbon, Mantine, Chakra, MUI, Polaris, Supernova, zeroheight). Cite, do not describe again. Mostly vendor writing.                                                                                                           |
