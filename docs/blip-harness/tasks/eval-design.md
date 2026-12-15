@@ -379,6 +379,17 @@ checks, `blip validate`, the rendered checks (`escapes`, axe, cursor room), and 
 statements that reach 90% as a group of their own; the others are reported apart with their
 agreement. One attempt: if even that misses, the judge leaves the primary measure.
 
+## After eval-design-3: cli + hook, no MCP arm (owner, 2026-12-15)
+
+- **No MCP setup.** An MCP server is often proposed beside a design system's CLI: a thin local wrapper around the same commands, for clients without a shell. Why the harness leaves it out:
+  - **It answers a different question.** The harness asks whether using Blip makes the result more correct. An MCP serving the CLI's content changes only how the agent reaches the docs, so a cli-against-mcp round would measure the channel, not the kit.
+  - **Nobody uses Blip without a shell.** The MCP's reason to exist is clients like claude.ai or Claude Desktop without a shell. Blip's only users are Claude Code agents in this repo.
+  - **It has been measured elsewhere.** In earlier work on another design system, agents with a shell used the CLI and left the MCP alone, and agents given only the MCP built apps as good. What stays open there depends on that system's setup, not on anything Blip could test.
+  - **It wouldn't fix the gap below.** The agent still has to decide to call `validate`, through an MCP as through a shell.
+  - **It costs a round.** Another 100 runs and their judging, about $25 to $30, for no answer on the claim.
+- **The gap is checking, not looking up.** In eval-design-3's first 20 cli runs, 19 called `blip docs`, 6 `blip examples`, 2 `blip search` and only 1 `blip validate`.
+- **Next setup: `cli-hook`.** The same as cli, plus a hook that runs `blip validate` on each `.tsx` edit and hands the agent its findings (a check on every edit, which other harnesses also plan). It runs under its own label and rule, against cli, after eval-design-3 is closed; a small first round before the full one. The rule is written before the runs.
+
 ## Parked (kit, not the harness)
 
 - **A Meter's name.** Runs of camp-bars put the bar's name in spans of their own beside the `Meter`, because the kit only says "put the name next to the Meter" (C-METER-3, a review rule) and the `Meter` takes nothing but an `aria-label`. Either the `Meter` gets a visible label of its own, or the rule names the part that carries it (a `LedgerRow`, a `Readout`) and own spans are forbidden. A kit decision, for after the harness work.
