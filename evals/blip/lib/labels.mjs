@@ -396,3 +396,137 @@ export const wrongRatePercent = (wrong, n) => {
   const most = 100 * wrongRateBound(wrong, n);
   return most < 10 ? Math.ceil(most * 10) / 10 : Math.ceil(most);
 };
+
+// The second reading (`labels.mjs second`): a second model reads what the
+// judge answered on a few runs, and a person settles only where they differ
+
+/** A run's file name in `second/` and in a settle label: `cli/talk-2` → `cli-talk-2` */
+const runPart = runId => runId.replace(/\//g, '-');
+
+/** A settle label's name: one statement on one run */
+export const settleName = (key, runId) =>
+  `${key.replace('/', '.')}.${runPart(runId)}`;
+
+/** The file a run's second reading is kept in */
+export const secondFileName = runId => `${runPart(runId)}.json`;
+
+/**
+ * The runs a second reading reads: per task and configuration, the one
+ * `pickRun` picks of `runs` (`[{ id, task, config, chars }]`)
+ */
+export const pickSecondRuns = runs => {
+  const groups = new Map();
+  for (const run of runs) {
+    const key = `${run.task}|${run.config}`;
+    groups.set(key, [...(groups.get(key) ?? []), run]);
+  }
+  return [...groups.keys()].sort().map(key => pickRun(groups.get(key)));
+};
+
+/**
+ * A settle label: one statement on one run where the judge and the second
+ * reading disagree, for a person to answer like a hand label. `readings`
+ * are both answers, shuffled by the name's hash: which one is the judge's
+ * is not shown
+ */
+export const settleTemplate = ({ name, statementId, readings, ...rest }) => {
+  const template = labelTemplate(rest);
+  const statement = template.statements.find(s => s.id === statementId);
+  const order =
+    Number.parseInt(hash(name).slice(0, 2), 16) % 2
+      ? readings
+      : [...readings].reverse();
+  return {
+    name,
+    settle: true,
+    ...template,
+    how: `${template.how} Two readings disagree on this claim; \`readings\` are what each said, in no order. Check them, don't take either.`,
+    statements: [{ ...statement, readings: order }],
+  };
+};
+
+/**
+ * The judge checked by a second reading: of the statements both answered,
+ * how many the judge got right. Where both agree the judge counts as right;
+ * where they differ, the person's settle label decides. `share` is the
+ * judge's right answers of all compared; unsettled disagreements and
+ * answers of another judge (`judgeStamp` against `stampOf(task)`) are
+ * listed apart and leave the check unfinished. The same fields as
+ * `compareLabels`, so the rule reads either
+ */
+export const compareSecond = (secondFiles, settleFiles, stampOf) => {
+  if (typeof stampOf !== 'function')
+    throw new Error('compareSecond needs stampOf: today’s judge of each task');
+  let compared = 0;
+  let readingsAgreed = 0;
+  const judgeRight = [];
+  const secondRight = [];
+  const unlabelled = [];
+  const unjudged = [];
+  for (const file of secondFiles) {
+    const stale = file.judgeStamp !== stampOf(file.task);
+    for (const s of file.statements) {
+      const key = `${file.task}/${s.id}`;
+      if (stale) {
+        unjudged.push(`${key} (${file.run}: judged by another judge)`);
+        continue;
+      }
+      const judge = s.judge?.verdict;
+      const second = s.second?.verdict;
+      if (
+        !['pass', 'fail'].includes(judge) ||
+        !['pass', 'fail'].includes(second)
+      ) {
+        unjudged.push(
+          `${key} (${file.run}: judge ${judge ?? 'none'}, second ${second ?? 'none'})`,
+        );
+        continue;
+      }
+      compared++;
+      if (judge === second) {
+        readingsAgreed++;
+        continue;
+      }
+      const name = settleName(key, file.run);
+      const settled = settleFiles.find(f => f.name === name)?.statements?.[0]
+        ?.pass;
+      if (typeof settled !== 'boolean') {
+        unlabelled.push(name);
+        continue;
+      }
+      const entry = {
+        key,
+        run: file.run,
+        name,
+        mine: settled,
+        judge: judge === 'pass',
+        evidence: s.judge.evidence,
+        second: s.second.evidence,
+      };
+      (settled === (judge === 'pass') ? judgeRight : secondRight).push(entry);
+    }
+  }
+  const agreed = readingsAgreed + judgeRight.length;
+  const share = compared ? agreed / compared : null;
+  return {
+    by: 'second reading',
+    compared,
+    agreed,
+    readingsAgreed,
+    judgeRight,
+    // The judge's mistakes the person found
+    disagreements: secondRight,
+    share,
+    unlabelled,
+    unjudged,
+    meetsCriterion:
+      share !== null && share >= 0.9 && !unlabelled.length && !unjudged.length,
+  };
+};
+
+export const readSecondAgreement = (dir, stampOf) =>
+  compareSecond(
+    readJsonFiles(join(dir, 'second')),
+    readJsonFiles(join(dir, 'settle')),
+    stampOf,
+  );

@@ -108,6 +108,9 @@ export const DESIGN_RULE_3 = {
   ...DESIGN_RULE_2,
   label: 'eval-design-3',
   rubrics: 'b5e9a96f3282',
+  // The judge checked by a second model's reading, the person settling only
+  // where the two differ (`labels.mjs second`), not by full hand labels
+  judgeCheck: 'second',
 };
 
 export const RULES = [RULE, DESIGN_RULE, DESIGN_RULE_2, DESIGN_RULE_3];
@@ -120,17 +123,24 @@ export const ruleFor = label => RULES.find(r => r.label === label) ?? null;
  * when there are none) doesn't let the rule be read yet, or null when it does
  */
 const unchecked = (agreement, rule) => {
+  const second = rule.judgeCheck === 'second';
   if (!agreement?.compared)
-    return 'the judge is not checked against hand labels yet (`labels.mjs compare`)';
+    return second
+      ? 'the judge is not checked by a second reading yet (`labels.mjs second`)'
+      : 'the judge is not checked against hand labels yet (`labels.mjs compare`)';
   const left = [
     agreement.unlabelled.length &&
-      `${agreement.unlabelled.length} statements not labelled`,
+      (second
+        ? `${agreement.unlabelled.length} disagreements not settled (\`labels.mjs serve --settle\`)`
+        : `${agreement.unlabelled.length} statements not labelled`),
     agreement.unjudged.length &&
-      `${agreement.unjudged.length} not judged (\`labels.mjs judge\`)`,
+      `${agreement.unjudged.length} not judged (\`labels.mjs ${second ? 'second' : 'judge'}\`)`,
   ].filter(Boolean);
   if (left.length) return `the judge's check is unfinished: ${left.join(', ')}`;
   return agreement.share < rule.agreement
-    ? `the judge agrees with the hand labels on ${Math.floor(100 * agreement.share)}% of the statements, under ${100 * rule.agreement}%`
+    ? second
+      ? `the judge is right on ${Math.floor(100 * agreement.share)}% of the statements the second reading checked, under ${100 * rule.agreement}%`
+      : `the judge agrees with the hand labels on ${Math.floor(100 * agreement.share)}% of the statements, under ${100 * rule.agreement}%`
     : null;
 };
 

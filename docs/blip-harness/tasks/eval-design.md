@@ -326,9 +326,22 @@ back to the judge (code can't tell whether the `Empty` covers the search that ma
 - **The rule.** The rubrics changed, so the next runs are `eval-design-3` (`DESIGN_RULE_3`: the
   same measure, setups and bar, these rubrics); `eval-design-2` keeps the rubrics it ran on.
 
-Still to do: step 2 (the skeptic reads the 47 statements left with the judge, and the rule's
-judge check becomes "judge and skeptic agree on at least 90%") and step 3 (the owner settles
-their disagreements).
+## Steps 2 and 3 built: a second reading, the owner settles (2026-12-15)
+
+- **What reads.** `labels.mjs second` asks a second model (Sonnet 5.5; the judge is Opus 5.5,
+  so the two don't share one model's blind spots) the judge's statements, the ones code doesn't
+  decide, on one run per task and configuration (`pickRun`, as the hand labels pick): 20 runs,
+  about 94 questions, with the judge's own prompt. Not the skeptic: its prompt is told the claim
+  was passed and looks for a fault, so it reads passes only, and leans to fail.
+- **What the owner does.** Where the two readings differ, `second` writes a settle label
+  (`labels/<label>/settle/`); `serve --settle` shows the claim, the run, and both readings'
+  answers in no order, without saying which is the judge's. Expected: a handful a round.
+- **The judge check.** The judge counts as right where both readings agree, and where the owner
+  settled a disagreement for it. `DESIGN_RULE_3` (`judgeCheck: 'second'`) needs it right on at
+  least 90% of the compared statements, every disagreement settled. `compare` prints it beside
+  the hand labels' agreement; the collect's Decision reads it for `eval-design-3`.
+- **What it can't see.** Two models agreeing on a wrong answer counts as right: the check is "two
+  readings agree, the owner decides the rest", not "a person agrees". The summary says so.
 
 ## Parked (kit, not the harness)
 

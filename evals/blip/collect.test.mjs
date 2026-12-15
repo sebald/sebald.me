@@ -1878,16 +1878,46 @@ describe('the decision rule (eval-design)', () => {
     assert.equal(rubricsHash(DESIGN_RULE_3.tasks), DESIGN_RULE_3.rubrics);
   });
 
-  it('the round with code checks differs from the rerun only in its label and rubrics', () => {
+  it('the round with code checks differs from the rerun only in its label, rubrics and judge check', () => {
     assert.equal(ruleFor('eval-design-3'), DESIGN_RULE_3);
+    const { judgeCheck, ...rest } = DESIGN_RULE_3;
+    assert.equal(judgeCheck, 'second');
     assert.deepEqual(
       {
-        ...DESIGN_RULE_3,
+        ...rest,
         label: DESIGN_RULE_2.label,
         rubrics: DESIGN_RULE_2.rubrics,
       },
       DESIGN_RULE_2,
     );
+  });
+
+  it('a rule checked by a second reading asks for it and its settling', () => {
+    const rule = { ...DESIGN_RULE_3, rubrics: null };
+    const runs = rule.tasks.flatMap(task =>
+      [rule.config, rule.baseline].flatMap(config =>
+        Array.from({ length: rule.reps }, (_, i) => ({
+          id: `${config}/${task}-${i + 1}`,
+          config,
+          task,
+          status: 'done',
+          judge: { statements: [] },
+        })),
+      ),
+    );
+    const none = verdict(runs, { rule, agreement: null });
+    assert.match(none.why, /second reading/);
+    const unsettled = verdict(runs, {
+      rule,
+      agreement: {
+        compared: 10,
+        agreed: 9,
+        share: 0.9,
+        unlabelled: ['x'],
+        unjudged: [],
+      },
+    });
+    assert.match(unsettled.why, /not settled/);
   });
 
   it("keeps the rerun's rubrics: the code checks came after it", () => {

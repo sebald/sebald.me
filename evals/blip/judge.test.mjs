@@ -40,6 +40,10 @@ import {
 import { addedLines, evidenceFor, termsOf } from './lib/label-evidence.mjs';
 import {
   compareLabels,
+  compareSecond,
+  pickSecondRuns,
+  settleName,
+  settleTemplate,
   compareSpots,
   pickDoubts,
   pickRandomSpots,
@@ -1379,5 +1383,95 @@ describe('label evidence', () => {
       'own key listeners': [12],
       'own text styles': [13],
     });
+  });
+});
+
+describe('the second reading', () => {
+  const stampOf = () => 's1';
+  const file = (run, statements, judgeStamp = 's1') => ({
+    task: 't',
+    run,
+    judgeStamp,
+    statements: statements.map(([id, judge, second]) => ({
+      id,
+      judge: judge && { verdict: judge, evidence: `j ${id}` },
+      second: { verdict: second, evidence: `s ${id}` },
+    })),
+  });
+  const settle = (key, run, pass) => ({
+    name: settleName(key, run),
+    statements: [{ id: key.split('/')[1], pass }],
+  });
+
+  it('counts the judge right where both agree, and where the person settles for it', () => {
+    const second = [
+      file('cli/t-1', [
+        ['a', 'pass', 'pass'],
+        ['b', 'fail', 'fail'],
+        ['c', 'pass', 'fail'],
+        ['d', 'fail', 'pass'],
+      ]),
+    ];
+    const settled = [
+      settle('t/c', 'cli/t-1', true),
+      settle('t/d', 'cli/t-1', true),
+    ];
+    const result = compareSecond(second, settled, stampOf);
+    assert.equal(result.compared, 4);
+    assert.equal(result.readingsAgreed, 2);
+    assert.equal(result.agreed, 3);
+    assert.deepEqual(
+      result.disagreements.map(d => d.key),
+      ['t/d'],
+    );
+    assert.equal(result.meetsCriterion, false);
+  });
+
+  it('is unfinished while a disagreement is unsettled or another judge answered', () => {
+    const second = [file('cli/t-1', [['a', 'pass', 'fail']])];
+    assert.deepEqual(compareSecond(second, [], stampOf).unlabelled, [
+      settleName('t/a', 'cli/t-1'),
+    ]);
+    const stale = compareSecond(
+      [file('cli/t-1', [['a', 'pass', 'pass']], 'old')],
+      [],
+      stampOf,
+    );
+    assert.equal(stale.compared, 0);
+    assert.equal(stale.unjudged.length, 1);
+  });
+
+  it('picks one run per task and configuration, the way the hand labels do', () => {
+    const runs = ['cli', 'no-cli'].flatMap(config =>
+      [1, 2, 3, 4].map(i => ({
+        id: `${config}/t-${i}`,
+        task: 't',
+        config,
+        chars: i * 10,
+      })),
+    );
+    assert.deepEqual(pickSecondRuns(runs), ['cli/t-3', 'no-cli/t-3']);
+  });
+
+  it('writes a settle label without saying which reading is the judge’s', () => {
+    const label = settleTemplate({
+      name: 't.a.cli-t-1',
+      rubric: {
+        task: 't',
+        statements: [{ id: 'a', text: 'A.', from: 'diff' }],
+      },
+      label: 'x',
+      run: 'cli/t-1',
+      runDir: '~/r',
+      files: [],
+      statementId: 'a',
+      readings: [
+        { verdict: 'pass', evidence: 'one' },
+        { verdict: 'fail', evidence: 'two' },
+      ],
+    });
+    assert.equal(label.statements[0].pass, null);
+    assert.equal(label.statements[0].readings.length, 2);
+    assert.ok(!JSON.stringify(label.statements[0].readings).includes('judge'));
   });
 });
