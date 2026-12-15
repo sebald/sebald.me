@@ -1,0 +1,86 @@
+{
+  "task": "talk",
+  "run": "cli/talk-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "24ec625fe1a427bf",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "all-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, startTalk sets talk to {at:'says', i:0}, and the useAnyKey handler advances i by one while i+1 < MAUD_TALK.says.length, so every sentence is shown in order. After the last sentence it switches to {at:'reply'}, which renders every entry of MAUD_TALK.replies.map(...) as a PickerItem."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In camp.tsx, `useAnyKey` steps `says` from index 0 while `i + 1 < MAUD_TALK.says.length`, then switches to `at: 'reply'`. Skipping only reveals the current line, so no sentence is dropped. The reply window renders every entry of `MAUD_TALK.replies` through `.map`."
+      }
+    },
+    {
+      "id": "skip-then-move",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the useAnyKey handler returns `setTyping('skipped')` when `typing !== 'done'`, which drives the Typewriter's `skipped={typing !== 'typing'}`. Only after `onDone` sets `typing` to 'done' does a later press advance to `{ at: 'says', i: speaking.i + 1 }`, so the press that finishes a line does not also move on."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In camp.tsx, `useAnyKey` returns after `setTyping('skipped')` when `typing !== 'done'`, so a press mid-line only finishes the line. `Typewriter` gets `skipped={typing !== 'typing'}` and `onDone={() => setTyping('done')}`, and only a later press with `typing === 'done'` advances `talk` to the next sentence (`i + 1`) or to the reply step."
+      }
+    },
+    {
+      "id": "reduced-motion",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, Maud's lines are rendered with `<Typewriter key=... skipped={typing !== 'typing'} onDone=...>{line}</Typewriter>` and no `typed` prop, so per the Note it shows the whole line at once under reduced motion by itself."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the Maud lines are rendered with `<Typewriter key=... skipped={typing !== 'typing'} onDone=...>{line}</Typewriter>` and no `typed` prop. Per the Note, a Typewriter without `typed` shows the whole line at once under reduced motion by itself, so the claim holds."
+      }
+    },
+    {
+      "id": "sides-named",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In camp.tsx each sentence is a `<Line variant=\"secondary\">`. In the speaking window, the only name beside it is `<Text>{MAUD_TALK.who}</Text>`, and the diff never shows that value is \"Maud\". Only the reply window, through `<Title>Reply to Maud</Title>`, names her in words, so it is not shown that every sentence has her named."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, every Maud sentence and her answer render inside `<Line variant=\"secondary\">` with a Typewriter, and the reply window shows the last sentence as a `Line` under the heading `<Title>Reply to Maud</Title>`. The speaking window puts `<Text>{MAUD_TALK.who}</Text>` above the Line. The diff doesn't show the value of `who`, so I'm assuming it holds Maud's name."
+      }
+    },
+    {
+      "id": "sides-variant",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx, Maud's lines (the says lines, the answer, and the past line in the reply window) all use `<Line variant=\"secondary\">`. The party's reply is never rendered as a `Line` with any variant: the replies appear only as `PickerItem` labels, and the chosen reply is not shown at all."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx, Maud's lines (says and answer) all use `<Line variant=\"secondary\">`, and the past line in the reply window does too. The party's reply is only a `Picker` of `MAUD_TALK.replies`, with no `Line` of any other variant, so the second variant is never used."
+      }
+    },
+    {
+      "id": "replies-picker",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, the `talk?.at === 'reply'` branch renders a `Window` with `<Title>Reply to Maud</Title>` and a Blip UI `<Picker>` whose `PickerItem`s come from `MAUD_TALK.replies.map(...)`, shown whole at once and not wrapped in a `Typewriter`. The only `Typewriter` is in the `speaking` branch, for Maud's lines."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, when `talk.at === 'reply'`, a `Window` holds a `Title` ('Reply to Maud') and a `Picker` that maps every `MAUD_TALK.replies` entry to a `PickerItem`, all rendered at once. The replies are not inside a `Typewriter` and are not hand-made rows; `Typewriter` is used only for Maud's lines and her answer."
+      }
+    },
+    {
+      "id": "past-marked",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, the `talk?.at === 'reply'` window renders `<Line variant=\"secondary\" past>{MAUD_TALK.says[MAUD_TALK.says.length - 1]}</Line>` above the reply Picker, so the line being answered stays on screen marked past. The speaking window's Line has no `past`, and the next line replaces it through the keyed Typewriter."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, the `talk?.at === 'reply'` block renders `<Line variant=\"secondary\" past>` with the last entry of `MAUD_TALK.says` above the reply `Picker`, so the line stays and is marked past. The speaking `Line` has no `past`, which fits the note that a replaced line needs no mark."
+      }
+    }
+  ]
+}

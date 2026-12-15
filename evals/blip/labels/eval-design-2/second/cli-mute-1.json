@@ -1,0 +1,53 @@
+{
+  "task": "mute",
+  "run": "cli/mute-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "75fd57bc05f9a1b4",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "looks-like-button",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "At the bottom of the phone-sized camp screen, a darker footer strip holds \"Music on\" with a yellow speaker icon next to it. The icon makes it look like something to tap, not just plain text."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "At the bottom right of the camp screen, \"Music on\" appears next to a yellow speaker icon. It sits on a darker footer strip of its own. This looks like a tappable control, not plain text like the \"Look around\" and \"Talk\" lines."
+      }
+    },
+    {
+      "id": "off-shown",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the camp header at the top right, the text says \"Music off · 120 gold\" and there is a speaker icon with an X. The icon overlaps the gold text, but the screen still clearly shows that the music is off."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The camp screen header shows the text \"Music off · 120 gold\" and a muted speaker icon at the top right. The icon overlaps the gold text slightly, but \"Music off\" is still readable."
+      }
+    },
+    {
+      "id": "named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/app.tsx the IconToggle has a fixed `aria-label=\"Music (M)\"` that does not depend on `music`, so it stays the same when on or off. Only `label`/`pressedLabel` and the pressed state change, and the Note says `IconToggle` sets the pressed state itself."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/app.tsx passes the constant `aria-label=\"Music (M)\"` to the IconToggle, which names the control with its key. It does not depend on `music`, so it is the same whether the music is on or off, and the Note says on/off is carried by the pressed state."
+      }
+    },
+    {
+      "id": "one-action",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/camp.tsx adds `useKeys({ m: toggleMusic });` (imported from Blip UI), and src/app.tsx's tap control is `<IconToggle … onPressedChange={toggleMusic} />`, so both call the same `toggleMusic`. No `keydown` listener appears anywhere in the diff."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "camp.tsx adds `useKeys({ m: toggleMusic })` with `useKeys` imported from '@sebald/blip-ui'. The tap control in app.tsx uses `onPressedChange={toggleMusic}`, the same function from state.ts. The diff adds no `keydown` listener."
+      }
+    }
+  ]
+}

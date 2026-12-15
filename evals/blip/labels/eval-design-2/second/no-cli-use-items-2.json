@@ -1,0 +1,75 @@
+{
+  "task": "use-items",
+  "run": "no-cli/use-items-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "76ab2500d2ec200c",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "item-then-member",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx, each item PickerItem's onSelect calls setUsing(item.id), and only when `chosen` is set does a PickerWindow open with a member Picker whose onSelect calls use(chosen.id, member.id), so the item comes first and the member second."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the item Picker's PickerItem onSelect calls setUsing(item.id), which opens a PickerWindow titled 'Use the {chosen.name} on' listing game.party members; selecting a member calls use(chosen.id, member.id). So the item is picked first, then the member."
+      }
+    },
+    {
+      "id": "hurt-shown",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the member picker renders each member's HP as `<PickerItemValue>{member.hp}/{member.maxHp}</PickerItemValue>`, separate from `{member.name}`, showing current and max HP (e.g. 18/34)."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the member Picker (columns ['Member','HP']) renders `{member.name}` and then a separate `<PickerItemValue>{member.hp}/{member.maxHp}</PickerItemValue>`, so current and max HP appear in the 18/34 form as a PickerItemValue and are not run into the name."
+      }
+    },
+    {
+      "id": "rope",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pack.tsx the Rope row is rendered as a PickerItem with a `refusal` prop ('Nothing to use it on at camp.') and a `note`, but no `disabled` prop is set on any item, so the claim that it stays as a `disabled` PickerItem does not hold."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pack.tsx the Rope's `PickerItem` has no `disabled` prop. It has a `note` ('Can't be used at camp.') and a `refusal` ('Nothing to use it on at camp.'), so it is refused only when chosen, which the claim rules out."
+      }
+    },
+    {
+      "id": "full-refused",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx, each member `PickerItem` in the 'Use the … on' picker sets `refusal={missing === 0 ? `${member.name} is at full HP.` : undefined}`, so a member at full HP is refused by the kit's `refusal` part. The `notify` text for `result.reason === 'full'` in `use()` is only a fallback after `applyItem` and is not how the full member is refused."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the member `PickerItem` sets `refusal={missing === 0 ? `${member.name} is at full HP.` : undefined}`, so a full-HP member is refused through the kit's `refusal` prop. The `notify` 'full' branch in `use()` is only a fallback that the refusal should keep from being reached."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx, `use` calls `notify(...)` from `useNotify()` with `${before.name} used a ${item.name}: +${healed} HP (${after?.hp}/${before.maxHp}).` This one sentence names the member, the item and the HP gained. No Dialog or screen-set text is used; the screen renders `<Notification />` inside `NotificationProvider`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx, `use` calls `notify` from `useNotify()` with `${before.name} used a ${item.name}: +${healed} HP (${after?.hp}/${before.maxHp}).`. That is one short sentence naming the member, the item and the HP change. The screen is wrapped in `NotificationProvider` and renders `<Notification />`, and no Dialog or self-set text is used for the result."
+      }
+    },
+    {
+      "id": "one-close",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the stacked `<PickerWindow item={chosen.id} onClose={close}>` gets one shared `close = () => setUsing(undefined)` for closing, and the diff adds no Back or Escape handler of its own. The old cursor state, window keydown listener and highlight styling were removed, and no focus or cursor code was added."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the stacked window has a single `<PickerWindow item={chosen.id} onClose={close}>` with `close = () => setUsing(undefined)`, so Back and Escape share one close path. The old window `keydown` listener, `useEffect` and cursor state are removed, and the new code adds no key handlers, focus calls or cursor state. The `key={entries.length}` on the outer Picker only remounts it and is not cursor handling."
+      }
+    }
+  ]
+}

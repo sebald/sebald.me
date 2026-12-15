@@ -1,0 +1,75 @@
+{
+  "task": "bestiary",
+  "run": "cli/bestiary-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ac26bc7cf26f6efe",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "only-met",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Bestiary list shows four entries: Bog Rat, Marsh Wisp, Reed Snake and Hollow Wolf, under the note \"4 of 6 foes met.\" Mill Ghost and Grey Heron appear nowhere on the screen."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Bestiary screen lists Bog Rat, Marsh Wisp, Reed Snake and Hollow Wolf. Mill Ghost and Grey Heron do not appear, and the header says '4 of 6 foes met.'"
+      }
+    },
+    {
+      "id": "details",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bestiary.tsx each foe's PickerItem passes `note={`Most HP ${enemy.maxHp} · Found in ${enemy.found}`}`, while the row's children are only `{enemy.name}`. No styled spans are used, and the HP and place are not run into the name."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bestiary.tsx each foe's PickerItem keeps the name as its child and puts the facts in the item's `note` prop (`Most HP ${enemy.maxHp} · Found in ${enemy.found}`). There are no custom spans, and nothing is run into the name."
+      }
+    },
+    {
+      "id": "search-window",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bestiary.tsx the Search row (`PickerItem id=\"search\"`) sets `asking`, which opens a `<PickerWindow item=\"search\">` holding a `TextField name=\"query\"` inside a `Form`. `query` is only set in the Form's onSubmit (and by Clear), and `shown` is filtered on `query`, so the list narrows when the name is taken back, not as the player types."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bestiary.tsx, a `PickerWindow item=\"search\"` is rendered inside the `Picker` and matches the Search `PickerItem id=\"search\"`, which opens it via `setAsking(true)`. The `TextField` is uncontrolled (`defaultValue`), and `query` is only set in the `Form` `onSubmit`, which also closes the window, so the list narrows only after the window is taken back."
+      }
+    },
+    {
+      "id": "search-said",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/bestiary.tsx the search is named in `<Title>{query ? `Foes: ${query}` : 'Foes'}</Title>`, which sits directly under `<Screen>` beside `ScreenTitle`. That makes it a heading of the screen's own, not the Title of a window around the list; the list is a bare `Picker` inside `Actions` with no window or Title of its own."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bestiary.tsx the list's window has `<Title>{query ? `Foes: ${query}` : 'Foes'}</Title>` followed by `<Actions>{list}</Actions>`, so a search for `rat` gives the title `Foes: rat`. The ScreenTitle blurb only shows the met count and no other line or heading names the query."
+      }
+    },
+    {
+      "id": "empty",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bestiary.tsx, when met.length === 0 the list is an `Empty why=\"No foes met yet. Fight to fill the bestiary.\"` holding only a Back picker, and when shown.length === 0 it is an `Empty why=\"No foe met has that in its name.\"` holding the search row, Back and the search window, so the search can still be changed. Neither case renders a foe-less Picker with no reason given."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bestiary.tsx, when `met.length === 0` the list is `<Empty why=\"No foes met yet. Fight to fill the bestiary.\">`, and when `shown.length === 0` it is `<Empty why=\"No foe met has that in its name.\">`. Both `why` strings are one line. The no-match case keeps the search row in the Picker so the query can be changed, and neither case leaves a bare Picker without a reason."
+      }
+    },
+    {
+      "id": "escape-back",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bestiary.tsx, `useKeys({ Escape: leave })` binds Escape to the same `leave` handler that every Back item uses (`onSelect={leave}` in backRow and in the empty-state Picker). The screen's `Legend` lists `['Esc', 'back']`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bestiary.tsx, a single `leave` handler is passed to `useKeys({ Escape: leave })` and to the Back item (`onSelect={leave}`, in both the pinned `backRow` and the empty-state Picker). The screen's `Legend` includes `['Esc', 'back']`."
+      }
+    }
+  ]
+}

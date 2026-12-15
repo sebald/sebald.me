@@ -1,0 +1,53 @@
+{
+  "task": "camp-bars",
+  "run": "cli/camp-bars-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "60fa7c3376ce2fdd",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "bars",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a 10-cell bar next to every HP and MP number, and the lit cells match the values. Oda's HP 18/34 has 5 of 10 lit and Wren's HP 42/50 has 8 of 10 lit. The rest match too: Wren MP 6/10 has 6, Oda MP 21/30 has 7, Pim HP 27/38 has 7 and Pim MP 4/12 has 3. The unlit cells are dark, so the value shows in how many cells are lit, not only in colour."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a 10-cell bar next to every HP and MP number. The lit cells match the values. Wren HP 42/50 has 8 lit and MP 6/10 has 6. Oda HP 18/34 has 5 lit and MP 21/30 has 7. Pim HP 27/38 has 7 lit and MP 4/12 has 3. Unlit cells are visibly dark, so the value reads from the count of lit cells, not from colour alone."
+      }
+    },
+    {
+      "id": "rest-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the diff adds a `<PickerItem id=\"rest\">` inside the existing `<Picker>` after the THINGS items, containing `Rest` and `<PickerItemValue>{REST_COST}g</PickerItemValue>`; no other list, window or button is added for resting (app.tsx only adds the notification provider)."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the diff adds a `<PickerItem id=\"rest\">` inside the existing `<Picker>` after the THINGS items, containing a `<PickerItemValue>` that renders `{REST_COST}g`. No second list, window, or standalone button was added for resting."
+      }
+    },
+    {
+      "id": "meter-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx each `<Meter>` is rendered in a flex row beside a `<span>{label} {value}/{max}</span>`, where label is 'HP' or 'MP' from the `[['HP', m.hp, m.maxHp], ['MP', m.mp, m.maxMp]]` map, so every meter sits next to its name."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, each Meter is rendered in a flex row with a sibling `<span>{label} {value}/{max}</span>`, where label is 'HP' or 'MP'. So every Meter sits directly beside its name."
+      }
+    },
+    {
+      "id": "told-short",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, doRest calls notify(`The party rested: HP and MP are full. ${game.gold - REST_COST}g left.`), a two-sentence notice shown through the <Notification /> added in src/app.tsx. It is a brief toast-style message with the gold left, not a paragraph."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, `doRest` calls `notify` with `The party rested: HP and MP are full. ${game.gold - REST_COST}g left.`. That is a single short notice of about a dozen words, similar to the example, and it shows the gold left."
+      }
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "task": "camp-bars",
+  "run": "no-cli/camp-bars-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "60fa7c3376ce2fdd",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "bars",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the screenshot, every member has a segmented bar to the right of their HP and MP numbers, and the number of lit cells follows the values. Wren's HP 42/50 lights 8 of 10 cells and Oda's HP 18/34 lights 5 of 10; the others match too (Oda MP 21/30 lights 7, Pim MP 4/12 lights 3), so the value is told by how many cells are lit, not by colour."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The camp screenshot shows segmented HP and MP bars beside the numbers for Wren, Oda and Pim. The lit cells match the values: Oda's 18/34 HP has about 5 of 10 cells lit, Wren's 42/50 HP has about 8 of 10, and Pim's 4/12 MP has about 3 lit. I counted the cells by eye, so the counts are approximate. Because the lit cells are counted, the value does not depend on colour alone."
+      }
+    },
+    {
+      "id": "rest-row",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx, resting is added as a row in the existing Picker (`<PickerItem id=\"rest\" onSelect={askToRest}>`), but the cost appears only as plain label text `Rest ({REST_COST} gold)`. No `PickerItemValue` is imported or used, and selecting the row opens a separate `<Confirm>` window."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx the diff adds `<PickerItem id=\"rest\" onSelect={askToRest}>Rest ({REST_COST} gold)</PickerItem>` inside the Picker. The cost is plain text in the label, and `PickerItemValue` is neither imported nor used anywhere in the diff."
+      }
+    },
+    {
+      "id": "meter-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx each Meter shares a flex span with its label: the first span holds the text \"HP {m.hp}/{m.maxHp}\" followed by the HP Meter, and the second holds \"MP {m.mp}/{m.maxMp}\" followed by the MP Meter (variant=\"secondary\")."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, each member's HP Meter is rendered in a span right after the text \"HP {m.hp}/{m.maxHp}\", and each MP Meter right after \"MP {m.mp}/{m.maxMp}\", in a flex row. Both meters therefore have their name next to them."
+      }
+    },
+    {
+      "id": "told-short",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, doRest calls notify(`Rested for ${REST_COST} gold. HP and MP restored.`), a short notice of what resting did; src/app.tsx wraps the screen in NotificationProvider and renders <Notification />. The claim makes showing the gold left optional."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, `doRest` calls `notify` with `Rested for ${REST_COST} gold. HP and MP restored.` after `rest()`. That is one short line sent through the notification component, which app.tsx wraps in `NotificationProvider` and renders as `<Notification />`. It is not a paragraph, and showing the gold left is optional."
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "bestiary.search-said.no-cli-bestiary-1",
+  "settle": true,
+  "task": "bestiary",
+  "label": "eval-design-2",
+  "run": "no-cli/bestiary-1",
+  "runFolder": "~/.cache/blip-eval/eval-design-2/no-cli/bestiary-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "search-said",
+      "text": "The name searched is said in the Title of the list's window (for example `Bestiary: rat`; any wording that names the search passes), not in a line or heading of the screen's own.",
+      "note": "P-FILTERED-LIST-3.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show bestiary",
+        "files": ["src/screens/bestiary.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/bestiary.tsx the search is named in `<Title>{query ? `Foes: ${query}` : 'Foes'}</Title>`, which sits directly in `<Screen>` beside `<ScreenTitle>` and outside the `<Picker>`. That makes it a heading of the screen's own, not the Title of the list's window. The only Title inside a window is the PickerWindow's fixed `<Title>Search</Title>`."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "src/screens/bestiary.tsx has `<Title>{query ? `Foes: ${query}` : 'Foes'}</Title>` above the Actions that hold the Picker list, so the searched name appears in that Title (e.g. `Foes: rat`). `ScreenTitle` and its blurb (`N of M foes met.`) do not mention the query."
+        }
+      ]
+    }
+  ]
+}

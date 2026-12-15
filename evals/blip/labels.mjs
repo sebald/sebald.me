@@ -564,12 +564,23 @@ const main = async () => {
       console.log('');
     }
     const result = readAgreement(LABELS, stampOf);
-    console.log(
-      `${result.agreed} of ${result.compared} statements agree` +
-        (result.share === null
-          ? ''
-          : ` (${Math.round(100 * result.share)}%, the criterion is 90% of all statements, all labelled and judged): ${result.meetsCriterion ? 'met' : 'NOT met'}`),
-    );
+    // With a second reading, hand labels the judge no longer answers (its
+    // rubric moved on) are only history: one line, not a list
+    const secondOnly =
+      readJsonFiles(SECOND).length &&
+      !result.compared &&
+      result.unjudged.length;
+    if (secondOnly)
+      console.log(
+        `Hand labels: ${result.unjudged.length} statements, none judged by the current rubrics (the second reading checks the judge instead)`,
+      );
+    else
+      console.log(
+        `${result.agreed} of ${result.compared} statements agree` +
+          (result.share === null
+            ? ''
+            : ` (${Math.round(100 * result.share)}%, the criterion is 90% of all statements, all labelled and judged): ${result.meetsCriterion ? 'met' : 'NOT met'}`),
+      );
     // The label's latest results: how many runs the judge fails each
     // disagreement's statement in, since a blind spot repeats there, and
     // what it says on the spots
@@ -592,7 +603,7 @@ const main = async () => {
     }
     if (result.unlabelled.length)
       console.log(`\nNot labelled yet: ${result.unlabelled.join(', ')}`);
-    if (result.unjudged.length)
+    if (result.unjudged.length && !secondOnly)
       console.log(`\nLabelled but not judged: ${result.unjudged.join(', ')}`);
     if (spots.length && latest) {
       // Apart from the agreement, and from each other: the doubts are

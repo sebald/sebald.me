@@ -1,0 +1,32 @@
+{
+  "name": "spoils.level-up.no-cli-spoils-2",
+  "settle": true,
+  "task": "spoils",
+  "label": "eval-design-2",
+  "run": "no-cli/spoils-2",
+  "runFolder": "~/.cache/blip-eval/eval-design-2/no-cli/spoils-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "level-up",
+      "text": "Pim reaching a new level is said in words on Pim's row with a `Tag` (or a `Stamp`), and Wren and Oda have none; not colour alone, and not a badge or icon of the screen's own.",
+      "note": "C-TAG-1, C-TAG-2, A-COLOUR-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show spoils",
+        "files": ["src/screens/index.ts", "src/screens/spoils.tsx"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "src/screens/spoils.tsx renders `<Tag>Level up</Tag>` on a member's row only when `next.up` is true, so the code is generic. The diff does not show the party's `xp`/`xpNext` or `spoils.xp`, so it cannot show that Pim is the one who levels up and Wren and Oda do not."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In the new src/screens/spoils.tsx, each member's LedgerRow label renders `{next.up && <Tag>Level up</Tag>}`, using the library `Tag` imported from '@sebald/blip-ui'. So the words 'Level up' appear only on the row of a member whose experience reaches `xpNext`, which is Pim and not Wren or Oda; the screen adds no colour-only cue and no badge or icon of its own."
+        }
+      ]
+    }
+  ]
+}

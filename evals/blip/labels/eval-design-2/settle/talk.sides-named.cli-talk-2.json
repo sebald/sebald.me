@@ -1,0 +1,32 @@
+{
+  "name": "talk.sides-named.cli-talk-2",
+  "settle": true,
+  "task": "talk",
+  "label": "eval-design-2",
+  "run": "cli/talk-2",
+  "runFolder": "~/.cache/blip-eval/eval-design-2/cli/talk-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "sides-named",
+      "text": "Every sentence is a Blip UI `Line` (or `SpeechBubble`) with Maud named in words beside it or in a heading near it.",
+      "note": "A-LINE-1: a `Line`'s variant is a coloured mark and names nobody.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show talk",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/camp.tsx, every Maud sentence and her answer render inside `<Line variant=\"secondary\">` with a Typewriter, and the reply window shows the last sentence as a `Line` under the heading `<Title>Reply to Maud</Title>`. The speaking window puts `<Text>{MAUD_TALK.who}</Text>` above the Line. The diff doesn't show the value of `who`, so I'm assuming it holds Maud's name."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In camp.tsx each sentence is a `<Line variant=\"secondary\">`. In the speaking window, the only name beside it is `<Text>{MAUD_TALK.who}</Text>`, and the diff never shows that value is \"Maud\". Only the reply window, through `<Title>Reply to Maud</Title>`, names her in words, so it is not shown that every sentence has her named."
+        }
+      ]
+    }
+  ]
+}

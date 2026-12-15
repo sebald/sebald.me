@@ -1,0 +1,75 @@
+{
+  "task": "rename",
+  "run": "cli/rename-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "881a3cd2b7e82e43",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "renamed",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx the Form's onSubmit calls the game's `rename(member.id, String(data.get('name')))` with the TextField named \"name\" and closes the window when `result.ok`. The list renders `{m.name}` from `game.party` via `useGame()`, so it shows the stored name. The diff does not change `src/game/state.ts`, so the list updating relies on that existing `rename`/`useGame`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx, the Form's onSubmit calls the game's `rename(member.id, String(data.get('name')))` and calls `close()` when `result.ok` is true. The list is still rendered from `game.party` via `useGame()` with `{m.name}` in each PickerItem, so a successful rename shows under the new name."
+      }
+    },
+    {
+      "id": "edit-titled",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx the PickerWindow (the stacked window) has `<Title>{member.name}</Title>`, and the new name is typed in a Blip UI `<TextField name=\"name\" maxLength={NAME_MAX} ...>` inside a Form. The diff adds no key listener and no letter grid."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx, the PickerWindow (the stacked window) contains `<Title>{member.name}</Title>`, and the name is entered via a Blip UI `<TextField name=\"name\" maxLength={NAME_MAX} ...>` inside a `Form`; the diff has no key listener and no letter grid."
+      }
+    },
+    {
+      "id": "form",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx the TextField and buttons sit inside a Blip UI `<Form onSubmit=...>` (imported from '@sebald/blip-ui'), and its main button is `<Button type=\"submit\">Save</Button>`, a Blip UI Button named with a verb, not OK; Back is a plain Button that does not submit."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx the TextField and its buttons are inside Blip UI's `Form` (with onSubmit calling `rename`). The main button is `<Button type=\"submit\">Save</Button>`, a Blip UI Button that submits the form and is named with a verb. The Back button is a plain `Button` that does not submit. No custom button and no OK."
+      }
+    },
+    {
+      "id": "one-close",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx the window is `<PickerWindow ... onClose={close}>` and the Back button uses `onClick={close}`, so all closes go through the same `close` handler. `close` only clears `editing` and `error`, which unmounts the window; the uncontrolled TextField (`defaultValue={member.name}`) loses what was typed, and only Save's `onSubmit` calls `rename`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx, one `close` function (it only clears `editing` and `error`, and never calls `rename`) is passed as `onClose={close}` to `PickerWindow` and as the Back button's `onClick={close}`. The window unmounts, so the uncontrolled `defaultValue` input discards any typed name. The diff does not show that Escape and a tap beside the window call `onClose`; I took that to be what `PickerWindow`'s `onClose` prop does."
+      }
+    },
+    {
+      "id": "error-in-words",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx, when `rename` returns not ok the onSubmit calls setError(`Give a name of 1 to ${NAME_MAX} letters.`), and that `error` state is passed as `error={error}` to the TextField; no separate error text is rendered by the screen."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In party.tsx, when `rename` returns not ok the code calls `setError(\"Give a name of 1 to ${NAME_MAX} letters.\")`, and that state is passed as `error={error}` on the `TextField`. The refusal is explained in words through the prop, and no separate text of the screen's own is added beside it."
+      }
+    },
+    {
+      "id": "keys-shown",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx the PickerWindow that holds the Name TextField also renders a Legend with keys ['Enter', 'save'] and ['Esc', 'back'] (plus ['↑↓', 'row']), so the field's keys Enter and Esc are named while the name is being typed."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx, the PickerWindow shown while a member is being renamed contains a `Legend` with keys [['↑↓','row'],['Enter','save'],['Esc','back']], which names Enter and Esc alongside the TextField."
+      }
+    }
+  ]
+}
