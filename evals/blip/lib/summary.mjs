@@ -244,7 +244,7 @@ export const writeSummary = ({
     const read = verdict(runs, { agreement, rule: RULE });
     out.push('## Decision');
     out.push(
-      `The rule committed before this label ran (\`lib/rule.mjs\`, \`${RULE.label}\`): \`${RULE.config}\` against \`${RULE.baseline}\` on \`${RULE.measure}\`, ${RULE.tasks.length} tasks × ${RULE.reps} repetitions; a win is the ${100 * RULE.level}% interval's lower end above 0 and a difference of at least ${pp(RULE.minDiff)}. It counts only once \`node evals/blip/labels.mjs compare\` says the judge agrees with the hand labels on at least ${100 * RULE.agreement}% of the statements.`,
+      `The rule committed before this label ran (\`lib/rule.mjs\`, \`${RULE.label}\`): \`${RULE.config}\` against \`${RULE.baseline}\` on \`${RULE.measure}\`, ${RULE.tasks.length} tasks × ${RULE.reps} repetitions; a win is the ${100 * RULE.level}% interval's lower end above 0 and a difference of at least ${pp(RULE.minDiff)}. ${RULE.judgeCheck === 'second' ? `It counts only once the judge is right on at least ${100 * RULE.agreement}% of the statements a second model read (\`labels.mjs second\`): where both readings agree, or where a person settled a disagreement for the judge.` : `It counts only once \`node evals/blip/labels.mjs compare\` says the judge agrees with the hand labels on at least ${100 * RULE.agreement}% of the statements.`}`,
     );
     out.push(
       read.outcome === 'not read'

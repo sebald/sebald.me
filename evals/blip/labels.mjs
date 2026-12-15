@@ -15,11 +15,17 @@
 //   node evals/blip/labels.mjs spot --split [--label …] [--count 6]  random spot labels, passes and fails,
 //                                                           of statements where the runs split (10 to 90% pass)
 //   node evals/blip/labels.mjs serve --spot [--label …]     label the spots in the browser
+//   node evals/blip/labels.mjs second [--label …] [--dry]   a second model (--second-model, Sonnet) reads the
+//                                                           judge's statements on one run per task and
+//                                                           configuration; where the two differ it writes a
+//                                                           settle label in labels/<label>/settle/
+//   node evals/blip/labels.mjs serve --settle [--label …]   settle those in the browser
 //
 // Each label's hand labels are a folder of their own, so one label's check
 // never reads another's
 //
-// `judge` spends the Claude subscription (about 30 questions), `skeptic` too
+// `judge` spends the Claude subscription (about 30 questions), `second` too
+// (about 90 questions, one per judge statement of 20 runs), `skeptic` too
 // (about two questions per statement the judge passes almost always; `--dry`
 // counts them and asks nothing).
 
@@ -48,8 +54,13 @@ import {
   pickRandomSpots,
   pickSplitSpots,
   pickRun,
+  pickSecondRuns,
   readAgreement,
   readJsonFiles,
+  readSecondAgreement,
+  secondFileName,
+  settleName,
+  settleTemplate,
   spotName,
   spotTemplate,
   wrongRatePercent,
@@ -59,6 +70,8 @@ import { validateFindings } from './lib/validate.mjs';
 import { isLabelName } from './run-lib.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+// The second reading's model: another than the judge's, so it doesn't share its blind spots
+const SECOND_MODEL = 'claude-sonnet-5-5';
 const TASKS = join(HERE, 'tasks');
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
 const writeJson = (path, value) => {
@@ -81,6 +94,8 @@ const main = async () => {
       spot: { type: 'boolean' },
       split: { type: 'boolean' },
       dry: { type: 'boolean' },
+      settle: { type: 'boolean' },
+      'second-model': { type: 'string', default: SECOND_MODEL },
       'max-usd': { type: 'string', default: '4' },
       count: { type: 'string', default: '6' },
       port: { type: 'string', default: '4317' },
@@ -92,6 +107,8 @@ const main = async () => {
   const labelDir = join(cache, values.label);
   const LABELS = join(HERE, 'labels', values.label);
   const SPOTS = join(LABELS, 'spot');
+  const SECOND = join(LABELS, 'second');
+  const SETTLE = join(LABELS, 'settle');
   const labelFiles = () => readJsonFiles(LABELS);
   const latestRuns = () => {
     const latest = latestResults(values.label);
@@ -204,12 +221,14 @@ const main = async () => {
   }
 
   if (command === 'serve') {
-    const dir = values.spot ? SPOTS : LABELS;
+    const dir = values.settle ? SETTLE : values.spot ? SPOTS : LABELS;
     if (!readJsonFiles(dir).length)
       throw new Error(
-        values.spot
-          ? 'No spot labels: run `skeptic` first'
-          : 'No labels: run `init` first',
+        values.settle
+          ? 'No settle labels: run `second` first'
+          : values.spot
+            ? 'No spot labels: run `skeptic` first'
+            : 'No labels: run `init` first',
       );
     const { runs } = findRuns(labelDir);
     const port = Number(values.port);
@@ -273,6 +292,138 @@ const main = async () => {
     }
     console.log(
       `Judged ${files.length} runs, ${files.reduce((n, f) => n + f.statements.length, 0)} statements, about $${cost.toFixed(2)}`,
+    );
+    return;
+  }
+
+  if (command === 'second') {
+    const maxUsd = Number(values['max-usd']);
+    if (!Number.isFinite(maxUsd) || maxUsd < 0)
+      throw new Error(
+        `--max-usd must be a number of dollars, not ${values['max-usd']}`,
+      );
+    const secondModel = values['second-model'];
+    if (secondModel === model)
+      throw new Error(
+        `--second-model is the judge's model (${model}): a second reading needs another`,
+      );
+    const { latest, runs: results } = latestRuns();
+    if (!latest)
+      throw new Error(
+        `No results/<date>-${values.label}/ with the judge's answers: collect --judge first`,
+      );
+    const { runs } = findRuns(labelDir);
+    const picked = pickSecondRuns(
+      runs.map(run => ({
+        id: run.id,
+        task: run.task,
+        config: run.config,
+        chars: srcDiff(run.dir).length,
+      })),
+    ).map(id => runs.find(run => run.id === id));
+    // The statements the judge answers: not what code decides (`check`)
+    const judgeOnly = task =>
+      rubricFor(task).rubric.statements.filter(s => !s.check);
+    for (const run of picked) {
+      const answered = results.find(r => r.id === run.id)?.judge?.statements;
+      if (!answered)
+        throw new Error(
+          `${run.id} has no judge answers in ${relative(HERE, latest)}: collect --judge first`,
+        );
+    }
+    const questions = picked.reduce(
+      (n, run) => n + judgeOnly(run.task).length,
+      0,
+    );
+    console.log(
+      `${questions} questions to ${secondModel}: the judge's statements on ${picked.length} runs, one per task and configuration (${picked.map(r => r.id).join(', ')})`,
+    );
+    if (values.dry) return;
+    let spent = 0;
+    const judged = await judgeRuns({
+      runs: picked,
+      label: values.label,
+      rubricOf: task => {
+        const { rubric, ticket } = rubricFor(task);
+        return {
+          ticket,
+          rubric: { ...rubric, statements: judgeOnly(task) },
+        };
+      },
+      labelDir,
+      judgeDir: join(labelDir, '.second'),
+      prompt: loadPrompt(),
+      parallel: 2,
+      maxCostUsd: maxUsd,
+      askOptions: { model: secondModel },
+      onAnswer: ({ run, record, cached }) => {
+        if (!cached) spent += record.costUsd ?? 0;
+        console.error(
+          `${run.id} ${record.key}: ${record.verdict}${cached ? ' (cached)' : ` ($${(record.costUsd ?? 0).toFixed(3)})`}`,
+        );
+      },
+    }).catch(error => {
+      throw error instanceof JudgeStopped
+        ? new Error(
+            `The second reading stopped at --max-usd ${maxUsd} (about $${error.spent.toFixed(2)} asked). Its answers so far are cached: run it again with a higher --max-usd to go on`,
+          )
+        : error;
+    });
+    // The judge that answered the results: the model it names
+    const resultsModel =
+      results.find(r => r.judge?.model)?.judge.model ?? model;
+    const judgeStampOf = stampOfTask(TASKS, resultsModel);
+    let settles = 0;
+    for (const run of picked) {
+      const answered = results.find(r => r.id === run.id).judge.statements;
+      const statements = judged[run.id].statements.map(second => {
+        const judge = answered.find(a => a.id === second.id);
+        return {
+          id: second.id,
+          judge: judge
+            ? { verdict: judge.verdict, evidence: judge.evidence }
+            : null,
+          second: { verdict: second.verdict, evidence: second.evidence },
+        };
+      });
+      writeJson(join(SECOND, secondFileName(run.id)), {
+        task: run.task,
+        run: run.id,
+        judgeModel: resultsModel,
+        judgeStamp: judgeStampOf(run.task),
+        secondModel,
+        statements,
+      });
+      for (const s of statements) {
+        const verdicts = [s.judge?.verdict, s.second.verdict];
+        if (
+          !verdicts.every(v => v === 'pass' || v === 'fail') ||
+          verdicts[0] === verdicts[1]
+        )
+          continue;
+        const name = settleName(`${run.task}/${s.id}`, run.id);
+        const path = join(SETTLE, `${name}.json`);
+        // A settle label already answered stays as it is
+        if (existsSync(path)) continue;
+        writeJson(
+          path,
+          settleTemplate({
+            name,
+            rubric: rubricFor(run.task).rubric,
+            label: values.label,
+            run: run.id,
+            runDir: tilde(run.dir),
+            files: changedFiles(run),
+            statementId: s.id,
+            readings: [s.judge, s.second],
+          }),
+        );
+        settles++;
+      }
+    }
+    const result = readSecondAgreement(LABELS, judgeStampOf);
+    console.log(
+      `The two readings agree on ${result.readingsAgreed} of ${result.compared} statements; ${settles} new settle labels in ${relative(HERE, SETTLE)}/ (answer them with \`serve --settle\`). About $${spent.toFixed(2)} asked`,
     );
     return;
   }
@@ -391,6 +542,27 @@ const main = async () => {
   }
 
   if (command === 'compare') {
+    // The second reading, when there is one (`second`)
+    if (readJsonFiles(SECOND).length) {
+      const second = readSecondAgreement(LABELS, stampOf);
+      console.log(
+        `Second reading: the judge is right on ${second.agreed} of ${second.compared} statements` +
+          (second.share === null
+            ? ''
+            : ` (${Math.round(100 * second.share)}%: ${second.readingsAgreed} where both readings agree, ${second.judgeRight.length} settled for the judge), the criterion is 90%, all settled: ${second.meetsCriterion ? 'met' : 'NOT met'}`),
+      );
+      if (second.unlabelled.length)
+        console.log(
+          `  ${second.unlabelled.length} not settled yet (\`serve --settle\`)`,
+        );
+      if (second.unjudged.length)
+        console.log(`  Not compared: ${second.unjudged.join(', ')}`);
+      for (const d of second.disagreements)
+        console.log(
+          `\n${d.key} (${d.run}): you ${d.mine ? 'pass' : 'fail'}, judge ${d.judge ? 'pass' : 'fail'}\n  ${d.evidence}`,
+        );
+      console.log('');
+    }
     const result = readAgreement(LABELS, stampOf);
     console.log(
       `${result.agreed} of ${result.compared} statements agree` +
@@ -465,7 +637,7 @@ const main = async () => {
   }
 
   console.error(
-    'Usage: node evals/blip/labels.mjs init|show <task>|serve [--spot]|judge|skeptic [--dry] [--max-usd 4]|spot [--split] [--count 6]|compare [--label day-zero] [--cache <dir>] [--model <m>] [--force]',
+    'Usage: node evals/blip/labels.mjs init|show <task>|serve [--spot|--settle]|judge|second [--dry] [--max-usd 4] [--second-model <m>]|skeptic [--dry] [--max-usd 4]|spot [--split] [--count 6]|compare [--label day-zero] [--cache <dir>] [--model <m>] [--force]',
   );
   process.exit(2);
 };

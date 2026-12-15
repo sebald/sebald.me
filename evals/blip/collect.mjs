@@ -27,7 +27,7 @@ import {
   rubricOfTask,
   stampOfTask,
 } from './lib/judge.mjs';
-import { readAgreement } from './lib/labels.mjs';
+import { readAgreement, readSecondAgreement } from './lib/labels.mjs';
 import { ruleFor } from './lib/rule.mjs';
 import { writeSummary } from './lib/summary.mjs';
 import { analyseTranscript } from './lib/transcript.mjs';
@@ -471,7 +471,11 @@ export const judgeLabel = async ({
  */
 const agreementOf = (label, model) => {
   try {
-    return readAgreement(
+    const read =
+      ruleFor(label)?.judgeCheck === 'second'
+        ? readSecondAgreement
+        : readAgreement;
+    return read(
       join(HERE, 'labels', label),
       stampOfTask(join(HERE, 'tasks'), model),
     );
