@@ -243,6 +243,27 @@
       .diff .meta {
         color: var(--muted);
       }
+      .evidence,
+      .run-facts {
+        font-size: 0.85rem;
+        margin: 0.5rem 0;
+      }
+      .evidence summary,
+      .run-facts summary {
+        cursor: pointer;
+      }
+      .evidence .none {
+        color: var(--muted);
+      }
+      .evidence pre,
+      .run-facts pre {
+        margin: 0.25rem 0 0.5rem;
+        padding: 0.4rem 0.5rem;
+        background: oklch(0.96 0.05 150);
+        border-radius: 4px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
       .done-bar {
         position: sticky;
         bottom: 0;
@@ -372,6 +393,35 @@
         renderReading();
       };
 
+      // Mechanical evidence, never the judge's: the lines the run added that
+      // mention each name, the run's Blip parts and validate's findings
+      const where = h =>
+        `<a href="#file-${esc(h.file)}" data-file="${esc(h.file)}">${esc(h.file)}:${h.line}</a>`;
+      const renderEvidence = evidence =>
+        evidence?.length
+          ? `<div class="evidence">${evidence
+              .map(e =>
+                e.count === 0
+                  ? `<p class="none"><code>${esc(e.term)}</code>: not in the lines this run added</p>`
+                  : `<details><summary><code>${esc(e.term)}</code>: ${e.count} line${e.count === 1 ? '' : 's'}${e.count > e.hits.length ? ` (first ${e.hits.length})` : ''}</summary><pre>${e.hits.map(h => `${where(h)}  ${esc(h.text.trim())}`).join('\n')}</pre></details>`,
+              )
+              .join('')}</div>`
+          : '';
+      const renderRunFacts = () => {
+        const kit = current.kit
+          ? Object.entries(current.kit)
+              .map(([name, n]) => `${esc(name)} ×${n}`)
+              .join(', ')
+          : 'not collected';
+        const f = current.findings;
+        const findings = Array.isArray(f)
+          ? f.length
+            ? `<details><summary><code>blip validate</code>: ${f.length} finding${f.length === 1 ? '' : 's'} on the run's own lines</summary><pre>${f.map(x => `${where(x)}  ${esc(x.severity)} ${esc(x.rule)}: ${esc(x.message)}`).join('\n')}</pre></details>`
+            : "<p><code>blip validate</code>: nothing on the run's own lines</p>"
+          : `<p><code>blip validate</code> didn't run: ${esc(f?.error ?? 'unknown')}</p>`;
+        return `<div class="run-facts"><p>Blip parts on screen: ${kit}</p>${findings}</div>`;
+      };
+
       const shot = name =>
         `/shot/${encodeURIComponent(current.task)}/${encodeURIComponent(name)}`;
 
@@ -383,6 +433,7 @@
         );
         $('statements').innerHTML = `
           <header><h2>${esc(current.task)}</h2><p>${s.length - left} of ${s.length} answered${current.play ? ` · <a href="${esc(current.play)}" target="_blank" rel="noopener">Play this run ↗</a>` : ''}</p></header>
+          ${renderRunFacts()}
           <p class="hint">Read each claim literally. Does it hold for this run? Answer only from the screenshot or the diff it names. Click an answer again to clear it.</p>
           ${s
             .map(
@@ -396,6 +447,7 @@
                   ? `<button class="shot" data-zoom aria-label="Enlarge screenshot ${esc(st.look.screenshot)}"><img src="${shot(st.look.screenshot)}" alt="Screenshot ${esc(st.look.screenshot)}" /></button>`
                   : `<p class="look">Look at: ${(st.look?.files ?? []).map(f => `<a href="#file-${esc(f)}" data-file="${esc(f)}">${esc(f)}</a>`).join('') || 'the diff'}</p>`
               }
+              ${renderEvidence(st.evidence)}
               <div class="answer" role="group" aria-label="Answer">
                 <button class="pass" data-id="${esc(st.id)}" data-pass="true" aria-pressed="${st.pass === true}">Pass</button>
                 <button class="fail" data-id="${esc(st.id)}" data-pass="false" aria-pressed="${st.pass === false}">Fail</button>

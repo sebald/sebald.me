@@ -55,6 +55,7 @@ import {
   wrongRatePercent,
 } from './lib/labels.mjs';
 import { changedLines } from './lib/tree.mjs';
+import { validateFindings } from './lib/validate.mjs';
 import { isLabelName } from './run-lib.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -204,6 +205,8 @@ const main = async () => {
       );
     const { runs } = findRuns(labelDir);
     const port = Number(values.port);
+    // The round's results, for each run's kit parts (none before a collect)
+    const results = latestRuns().runs ?? [];
     serveLabels({
       dir,
       labelDir,
@@ -214,6 +217,9 @@ const main = async () => {
         if (!run) throw new Error(`${id} is not in ${labelDir}`);
         return run.dir;
       },
+      kitOf: id =>
+        results.find(r => r.id === id)?.tree?.components?.blipInTree ?? null,
+      findingsOf: validateFindings,
       port,
     });
     console.log(

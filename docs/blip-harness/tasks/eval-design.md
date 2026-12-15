@@ -207,6 +207,16 @@ re-judge). Every run built and rendered; the feature statements passed in 85 to 
   `Picker` (party, since #339) scored 0. It now reads the whole tree (`blipInTree`); the
   result above is with the fix (before it: +3 pp, −15 to +21).
 
+## Changed after the round ran (2026-12-15)
+
+The rule's rubric hash was committed before `eval-design` ran. After the round and the spot labels, these changed, and the hash was re-pinned each time (`3c5ba2f6dd69` → `0a5aa40efcab`), so the summary's "committed before this label ran" no longer holds for the rubrics:
+
+- `spoils`, `bestiary`, `travel` `no-own-keys`: Blip UI's key hooks include `useAnyKey` (it is one; the judge failed runs on it). Re-judged.
+- `use-items/one-close`: Back and Escape close the window "the same way" instead of "through one handler". Re-judged.
+- `no-own-text` added to all ten tasks (own font sizes, weights, italics, fonts). Not judged on this round.
+
+Kit share did not move (−1 pp, −21 to +19, no win), so the change decides nothing here. The rerun is a new label, with the rubrics frozen and the hash pinned before it runs, and no rewording until it is read; a reworded statement goes into the round after.
+
 ## Parked (kit, not the harness)
 
 - **A Meter's name.** Runs of camp-bars put the bar's name in spans of their own beside the `Meter`, because the kit only says "put the name next to the Meter" (C-METER-3, a review rule) and the `Meter` takes nothing but an `aria-label`. Either the `Meter` gets a visible label of its own, or the rule names the part that carries it (a `LedgerRow`, a `Readout`) and own spans are forbidden. A kit decision, for after the harness work.

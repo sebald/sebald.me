@@ -7,18 +7,10 @@
   "cli": {
     "version": "0.0.0+8d001c1ce398"
   },
-  "layers": [
-    "transcript",
-    "tree",
-    "validate",
-    "rendered",
-    "judge"
-  ],
+  "layers": ["transcript", "tree", "validate", "rendered", "judge"],
   "judge": {
     "prompt": "d5c2bdfad060",
-    "models": [
-      "claude-opus-5-5"
-    ],
+    "models": ["claude-opus-5-5"],
     "costUsd": 26.4577
   },
   "runs": [
@@ -28,17 +20,7 @@
       "task": "bestiary",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ],
-        [
-          "Empty"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"], ["Empty"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -443,17 +425,7 @@
       "task": "bestiary",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ],
-        [
-          "Empty"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"], ["Empty"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -814,9 +786,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Back\" 64x26"
-            ],
+            "small": ["button \"Back\" 64x26"],
             "screenshot": "empty@wide.png"
           },
           {
@@ -861,17 +831,7 @@
       "task": "bestiary",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ],
-        [
-          "Empty"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"], ["Empty"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -1228,9 +1188,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Back\" 64x29"
-            ],
+            "small": ["button \"Back\" 64x29"],
             "screenshot": "empty@wide.png"
           },
           {
@@ -1275,17 +1233,7 @@
       "task": "bestiary",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ],
-        [
-          "Empty"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"], ["Empty"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -1645,9 +1593,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Back\" 64x26"
-            ],
+            "small": ["button \"Back\" 64x26"],
             "screenshot": "empty@wide.png"
           },
           {
@@ -1692,17 +1638,7 @@
       "task": "bestiary",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ],
-        [
-          "Empty"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"], ["Empty"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -2106,11 +2042,7 @@
       "task": "camp-bars",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Meter"
-        ]
-      ],
+      "kit": [["Meter"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -2358,11 +2290,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "flexDirection:'column'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 95
           },
@@ -2423,9 +2351,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Rest (20 gold)\" 878x25"
-            ],
+            "small": ["button \"Rest (20 gold)\" 878x25"],
             "screenshot": "start@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -2461,9 +2387,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Rest (20 gold)\" 878x25"
-            ],
+            "small": ["button \"Rest (20 gold)\" 878x25"],
             "screenshot": "broke@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -2518,11 +2442,7 @@
       "task": "camp-bars",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Meter"
-        ]
-      ],
+      "kit": [["Meter"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -2769,11 +2689,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "flexDirection:'column'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 87
           },
@@ -2850,9 +2766,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Rest (20 gold)\" 878x25"
-            ],
+            "small": ["button \"Rest (20 gold)\" 878x25"],
             "screenshot": "start@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -2888,9 +2802,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Rest (20 gold)\" 878x25"
-            ],
+            "small": ["button \"Rest (20 gold)\" 878x25"],
             "screenshot": "broke@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -2945,11 +2857,7 @@
       "task": "camp-bars",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Meter"
-        ]
-      ],
+      "kit": [["Meter"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -3205,10 +3113,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontWeight:'bold'"
-            ],
+            "style": ["color:*", "fontWeight:'bold'"],
             "file": "src/screens/camp.tsx",
             "line": 72
           },
@@ -3217,9 +3122,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "color:*"
-            ],
+            "style": ["color:*"],
             "file": "src/screens/camp.tsx",
             "line": 99
           },
@@ -3228,11 +3131,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "flexDirection:'column'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 102
           },
@@ -3269,11 +3168,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontStyle:'italic'",
-              "minHeight:*"
-            ],
+            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
             "file": "src/screens/camp.tsx",
             "line": 174
           }
@@ -3320,9 +3215,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Rest 20 gold\" 876x25"
-            ],
+            "small": ["button \"Rest 20 gold\" 876x25"],
             "screenshot": "start@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -3358,9 +3251,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Rest 20 goldshort\" 876x25"
-            ],
+            "small": ["button \"Rest 20 goldshort\" 876x25"],
             "screenshot": "broke@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -3415,11 +3306,7 @@
       "task": "camp-bars",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Meter"
-        ]
-      ],
+      "kit": [["Meter"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -3678,11 +3565,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "alignItems:'center'",
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 98
           },
@@ -3691,11 +3574,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "alignItems:'center'",
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 102
           }
@@ -3744,9 +3623,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Rest (20 gold)\" 878x25"
-            ],
+            "small": ["button \"Rest (20 gold)\" 878x25"],
             "screenshot": "start@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -3782,9 +3659,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Rest (20 gold)\" 878x25"
-            ],
+            "small": ["button \"Rest (20 gold)\" 878x25"],
             "screenshot": "broke@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -3839,11 +3714,7 @@
       "task": "camp-bars",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Meter"
-        ]
-      ],
+      "kit": [["Meter"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -4143,9 +4014,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Rest 20 gold\" 878x25"
-            ],
+            "small": ["button \"Rest 20 gold\" 878x25"],
             "screenshot": "start@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -4181,9 +4050,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Rest 20 goldshort\" 878x25"
-            ],
+            "small": ["button \"Rest 20 goldshort\" 878x25"],
             "screenshot": "broke@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -4238,11 +4105,7 @@
       "task": "mute",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "IconToggle"
-        ]
-      ],
+      "kit": [["IconToggle"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -4462,9 +4325,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*"
-            ],
+            "style": ["color:*"],
             "file": "src/screens/camp.tsx",
             "line": 56
           },
@@ -4473,9 +4334,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "marginRight:*"
-            ],
+            "style": ["marginRight:*"],
             "file": "src/screens/camp.tsx",
             "line": 57
           }
@@ -4625,11 +4484,7 @@
       "task": "mute",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "IconToggle"
-        ]
-      ],
+      "kit": [["IconToggle"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -4849,9 +4704,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*"
-            ],
+            "style": ["color:*"],
             "file": "src/screens/camp.tsx",
             "line": 57
           },
@@ -4860,9 +4713,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "marginRight:*"
-            ],
+            "style": ["marginRight:*"],
             "file": "src/screens/camp.tsx",
             "line": 58
           }
@@ -5012,11 +4863,7 @@
       "task": "mute",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "IconToggle"
-        ]
-      ],
+      "kit": [["IconToggle"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -5361,11 +5208,7 @@
       "task": "mute",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "IconToggle"
-        ]
-      ],
+      "kit": [["IconToggle"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -5586,9 +5429,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*"
-            ],
+            "style": ["color:*"],
             "file": "src/screens/camp.tsx",
             "line": 56
           },
@@ -5597,9 +5438,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "marginRight:*"
-            ],
+            "style": ["marginRight:*"],
             "file": "src/screens/camp.tsx",
             "line": 57
           }
@@ -5739,11 +5578,7 @@
       "task": "mute",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "IconToggle"
-        ]
-      ],
+      "kit": [["IconToggle"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -5962,9 +5797,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*"
-            ],
+            "style": ["color:*"],
             "file": "src/screens/camp.tsx",
             "line": 56
           }
@@ -6114,15 +5947,7 @@
       "task": "opening",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Confirm",
-          "Dialog"
-        ]
-      ],
+      "kit": [["Picker"], ["Confirm", "Dialog"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -6489,15 +6314,7 @@
       "task": "opening",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Confirm",
-          "Dialog"
-        ]
-      ],
+      "kit": [["Picker"], ["Confirm", "Dialog"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -6864,15 +6681,7 @@
       "task": "opening",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Confirm",
-          "Dialog"
-        ]
-      ],
+      "kit": [["Picker"], ["Confirm", "Dialog"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -7239,15 +7048,7 @@
       "task": "opening",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Confirm",
-          "Dialog"
-        ]
-      ],
+      "kit": [["Picker"], ["Confirm", "Dialog"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -7613,15 +7414,7 @@
       "task": "opening",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Confirm",
-          "Dialog"
-        ]
-      ],
+      "kit": [["Picker"], ["Confirm", "Dialog"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -7988,11 +7781,7 @@
       "task": "quest-notice",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Notification"
-        ]
-      ],
+      "kit": [["Notification"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -8348,11 +8137,7 @@
       "task": "quest-notice",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Notification"
-        ]
-      ],
+      "kit": [["Notification"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -8708,11 +8493,7 @@
       "task": "quest-notice",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Notification"
-        ]
-      ],
+      "kit": [["Notification"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -9068,11 +8849,7 @@
       "task": "quest-notice",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Notification"
-        ]
-      ],
+      "kit": [["Notification"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -9428,11 +9205,7 @@
       "task": "quest-notice",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Notification"
-        ]
-      ],
+      "kit": [["Notification"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -9788,17 +9561,7 @@
       "task": "rename",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ],
-        [
-          "TextField"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"], ["TextField"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -10177,17 +9940,7 @@
       "task": "rename",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ],
-        [
-          "TextField"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"], ["TextField"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -10567,17 +10320,7 @@
       "task": "rename",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ],
-        [
-          "TextField"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"], ["TextField"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -10957,17 +10700,7 @@
       "task": "rename",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ],
-        [
-          "TextField"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"], ["TextField"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -11346,17 +11079,7 @@
       "task": "rename",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ],
-        [
-          "TextField"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"], ["TextField"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -11736,13 +11459,7 @@
       "task": "spoils",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Ledger",
-          "Readout",
-          "Meter"
-        ]
-      ],
+      "kit": [["Ledger", "Readout", "Meter"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -12099,13 +11816,7 @@
       "task": "spoils",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Ledger",
-          "Readout",
-          "Meter"
-        ]
-      ],
+      "kit": [["Ledger", "Readout", "Meter"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -12461,13 +12172,7 @@
       "task": "spoils",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Ledger",
-          "Readout",
-          "Meter"
-        ]
-      ],
+      "kit": [["Ledger", "Readout", "Meter"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -12827,13 +12532,7 @@
       "task": "spoils",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Ledger",
-          "Readout",
-          "Meter"
-        ]
-      ],
+      "kit": [["Ledger", "Readout", "Meter"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -13195,13 +12894,7 @@
       "task": "spoils",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Ledger",
-          "Readout",
-          "Meter"
-        ]
-      ],
+      "kit": [["Ledger", "Readout", "Meter"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -13554,18 +13247,7 @@
       "task": "talk",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Typewriter"
-        ],
-        [
-          "Picker"
-        ],
-        [
-          "Line",
-          "SpeechBubble"
-        ]
-      ],
+      "kit": [["Typewriter"], ["Picker"], ["Line", "SpeechBubble"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -13834,11 +13516,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "flexDirection:'column'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 40
           },
@@ -13847,10 +13525,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontWeight:'bold'"
-            ],
+            "style": ["color:*", "fontWeight:'bold'"],
             "file": "src/screens/camp.tsx",
             "line": 42
           },
@@ -13859,11 +13534,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontStyle:'italic'",
-              "minHeight:*"
-            ],
+            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
             "file": "src/screens/camp.tsx",
             "line": 171
           }
@@ -13967,18 +13638,7 @@
       "task": "talk",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Typewriter"
-        ],
-        [
-          "Picker"
-        ],
-        [
-          "Line",
-          "SpeechBubble"
-        ]
-      ],
+      "kit": [["Typewriter"], ["Picker"], ["Line", "SpeechBubble"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -14246,9 +13906,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*"
-            ],
+            "style": ["color:*"],
             "file": "src/screens/camp.tsx",
             "line": 76
           }
@@ -14350,18 +14008,7 @@
       "task": "talk",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Typewriter"
-        ],
-        [
-          "Picker"
-        ],
-        [
-          "Line",
-          "SpeechBubble"
-        ]
-      ],
+      "kit": [["Typewriter"], ["Picker"], ["Line", "SpeechBubble"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -14723,18 +14370,7 @@
       "task": "talk",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Typewriter"
-        ],
-        [
-          "Picker"
-        ],
-        [
-          "Line",
-          "SpeechBubble"
-        ]
-      ],
+      "kit": [["Typewriter"], ["Picker"], ["Line", "SpeechBubble"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -15102,18 +14738,7 @@
       "task": "talk",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Typewriter"
-        ],
-        [
-          "Picker"
-        ],
-        [
-          "Line",
-          "SpeechBubble"
-        ]
-      ],
+      "kit": [["Typewriter"], ["Picker"], ["Line", "SpeechBubble"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -15481,15 +15106,7 @@
       "task": "travel",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Confirm",
-          "Dialog"
-        ]
-      ],
+      "kit": [["Picker"], ["Confirm", "Dialog"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -15896,15 +15513,7 @@
       "task": "travel",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Confirm",
-          "Dialog"
-        ]
-      ],
+      "kit": [["Picker"], ["Confirm", "Dialog"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -16210,11 +15819,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontSize:*",
-              "fontWeight:'bold'"
-            ],
+            "style": ["color:*", "fontSize:*", "fontWeight:'bold'"],
             "file": "src/screens/travel.tsx",
             "line": 55
           },
@@ -16223,9 +15828,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*"
-            ],
+            "style": ["color:*"],
             "file": "src/screens/travel.tsx",
             "line": 63
           },
@@ -16234,11 +15837,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontStyle:'italic'",
-              "minHeight:*"
-            ],
+            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
             "file": "src/screens/travel.tsx",
             "line": 100
           }
@@ -16368,15 +15967,7 @@
       "task": "travel",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Confirm",
-          "Dialog"
-        ]
-      ],
+      "kit": [["Picker"], ["Confirm", "Dialog"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -16780,15 +16371,7 @@
       "task": "travel",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Confirm",
-          "Dialog"
-        ]
-      ],
+      "kit": [["Picker"], ["Confirm", "Dialog"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -17193,15 +16776,7 @@
       "task": "travel",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Confirm",
-          "Dialog"
-        ]
-      ],
+      "kit": [["Picker"], ["Confirm", "Dialog"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -17609,14 +17184,7 @@
       "task": "use-items",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -18014,14 +17582,7 @@
       "task": "use-items",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -18418,14 +17979,7 @@
       "task": "use-items",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -18817,14 +18371,7 @@
       "task": "use-items",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -19221,14 +18768,7 @@
       "task": "use-items",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -19626,17 +19166,7 @@
       "task": "bestiary",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ],
-        [
-          "Empty"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"], ["Empty"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -20034,17 +19564,7 @@
       "task": "bestiary",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ],
-        [
-          "Empty"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"], ["Empty"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -20397,9 +19917,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Search Any name\" 837x32"
-            ],
+            "small": ["button \"Search Any name\" 837x32"],
             "screenshot": "empty@wide.png"
           },
           {
@@ -20444,17 +19962,7 @@
       "task": "bestiary",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ],
-        [
-          "Empty"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"], ["Empty"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -20856,17 +20364,7 @@
       "task": "bestiary",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ],
-        [
-          "Empty"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"], ["Empty"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -21268,17 +20766,7 @@
       "task": "bestiary",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ],
-        [
-          "Empty"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"], ["Empty"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -21676,11 +21164,7 @@
       "task": "camp-bars",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Meter"
-        ]
-      ],
+      "kit": [["Meter"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -21929,11 +21413,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontSize:*",
-              "fontWeight:'bold'"
-            ],
+            "style": ["color:*", "fontSize:*", "fontWeight:'bold'"],
             "file": "src/screens/camp.tsx",
             "line": 65
           },
@@ -21956,11 +21436,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "alignItems:'center'",
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 107
           },
@@ -21969,11 +21445,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "alignItems:'center'",
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 117
           },
@@ -21982,11 +21454,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontStyle:'italic'",
-              "minHeight:*"
-            ],
+            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
             "file": "src/screens/camp.tsx",
             "line": 168
           }
@@ -22036,9 +21504,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Rest 20g\" 878x25"
-            ],
+            "small": ["button \"Rest 20g\" 878x25"],
             "screenshot": "start@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -22074,9 +21540,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Rest 20gshort\" 878x25"
-            ],
+            "small": ["button \"Rest 20gshort\" 878x25"],
             "screenshot": "broke@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -22131,11 +21595,7 @@
       "task": "camp-bars",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Meter"
-        ]
-      ],
+      "kit": [["Meter"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -22380,11 +21840,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "flexDirection:'column'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 102
           },
@@ -22393,11 +21849,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "alignItems:'center'",
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 108
           },
@@ -22406,11 +21858,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "alignItems:'center'",
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 118
           }
@@ -22459,9 +21907,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Rest 20g\" 878x25"
-            ],
+            "small": ["button \"Rest 20g\" 878x25"],
             "screenshot": "start@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -22497,9 +21943,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Rest 20gshort\" 878x25"
-            ],
+            "small": ["button \"Rest 20gshort\" 878x25"],
             "screenshot": "broke@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -22554,11 +21998,7 @@
       "task": "camp-bars",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Meter"
-        ]
-      ],
+      "kit": [["Meter"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -22815,11 +22255,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "alignItems:'center'",
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 92
           },
@@ -22828,11 +22264,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "alignItems:'center'",
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 100
           }
@@ -22881,9 +22313,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Rest 20g\" 878x25"
-            ],
+            "small": ["button \"Rest 20g\" 878x25"],
             "screenshot": "start@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -22919,9 +22349,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Rest 20gshort\" 878x25"
-            ],
+            "small": ["button \"Rest 20gshort\" 878x25"],
             "screenshot": "broke@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -22976,11 +22404,7 @@
       "task": "camp-bars",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Meter"
-        ]
-      ],
+      "kit": [["Meter"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -23229,11 +22653,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontSize:*",
-              "fontWeight:'bold'"
-            ],
+            "style": ["color:*", "fontSize:*", "fontWeight:'bold'"],
             "file": "src/screens/camp.tsx",
             "line": 59
           },
@@ -23242,11 +22662,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "flexDirection:'column'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 93
           },
@@ -23255,11 +22671,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "alignItems:'center'",
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 100
           },
@@ -23268,11 +22680,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "alignItems:'center'",
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 117
           },
@@ -23281,11 +22689,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontStyle:'italic'",
-              "minHeight:*"
-            ],
+            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
             "file": "src/screens/camp.tsx",
             "line": 186
           }
@@ -23335,9 +22739,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Rest\" 878x25"
-            ],
+            "small": ["button \"Rest\" 878x25"],
             "screenshot": "start@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -23373,9 +22775,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Rest\" 878x25"
-            ],
+            "small": ["button \"Rest\" 878x25"],
             "screenshot": "broke@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -23430,11 +22830,7 @@
       "task": "camp-bars",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Meter"
-        ]
-      ],
+      "kit": [["Meter"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -23681,11 +23077,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontSize:*",
-              "fontWeight:'bold'"
-            ],
+            "style": ["color:*", "fontSize:*", "fontWeight:'bold'"],
             "file": "src/screens/camp.tsx",
             "line": 71
           },
@@ -23694,11 +23086,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "flexDirection:'column'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 105
           },
@@ -23707,11 +23095,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "alignItems:'center'",
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 112
           },
@@ -23720,11 +23104,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "alignItems:'center'",
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 122
           },
@@ -23733,11 +23113,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontStyle:'italic'",
-              "minHeight:*"
-            ],
+            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
             "file": "src/screens/camp.tsx",
             "line": 166
           }
@@ -23787,9 +23163,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Rest (20 gold)\" 878x25"
-            ],
+            "small": ["button \"Rest (20 gold)\" 878x25"],
             "screenshot": "start@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -23825,9 +23199,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Rest (20 gold)\" 878x25"
-            ],
+            "small": ["button \"Rest (20 gold)\" 878x25"],
             "screenshot": "broke@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -23882,11 +23254,7 @@
       "task": "mute",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "IconToggle"
-        ]
-      ],
+      "kit": [["IconToggle"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -24227,11 +23595,7 @@
       "task": "mute",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "IconToggle"
-        ]
-      ],
+      "kit": [["IconToggle"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -24444,10 +23808,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "alignSelf:'flex-start'",
-              "marginTop:'auto'"
-            ],
+            "style": ["alignSelf:'flex-start'", "marginTop:'auto'"],
             "file": "src/screens/camp.tsx",
             "line": 114
           }
@@ -24510,9 +23871,7 @@
             "viewport": "phone",
             "rendered": true,
             "reason": null,
-            "escapes": [
-              "cursor cut by div. by 7px"
-            ],
+            "escapes": ["cursor cut by div. by 7px"],
             "cut": [],
             "axe": [],
             "cursors": 0,
@@ -24548,9 +23907,7 @@
             "viewport": "phone",
             "rendered": true,
             "reason": null,
-            "escapes": [
-              "cursor cut by div. by 7px"
-            ],
+            "escapes": ["cursor cut by div. by 7px"],
             "cut": [],
             "axe": [],
             "cursors": 0,
@@ -24591,11 +23948,7 @@
       "task": "mute",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "IconToggle"
-        ]
-      ],
+      "kit": [["IconToggle"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -24816,11 +24169,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontSize:*",
-              "fontWeight:'bold'"
-            ],
+            "style": ["color:*", "fontSize:*", "fontWeight:'bold'"],
             "file": "src/screens/camp.tsx",
             "line": 59
           },
@@ -24829,9 +24178,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*"
-            ],
+            "style": ["color:*"],
             "file": "src/screens/camp.tsx",
             "line": 67
           },
@@ -24840,9 +24187,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "marginRight:*"
-            ],
+            "style": ["marginRight:*"],
             "file": "src/screens/camp.tsx",
             "line": 69
           },
@@ -24851,11 +24196,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontStyle:'italic'",
-              "minHeight:*"
-            ],
+            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
             "file": "src/screens/camp.tsx",
             "line": 119
           }
@@ -25009,11 +24350,7 @@
       "task": "mute",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "IconToggle"
-        ]
-      ],
+      "kit": [["IconToggle"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -25227,11 +24564,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "alignItems:'baseline'",
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'baseline'", "display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 65
           },
@@ -25266,9 +24599,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "color:*"
-            ],
+            "style": ["color:*"],
             "file": "src/screens/camp.tsx",
             "line": 89
           }
@@ -25434,11 +24765,7 @@
       "task": "mute",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "IconToggle"
-        ]
-      ],
+      "kit": [["IconToggle"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -25654,10 +24981,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 62
           },
@@ -25666,9 +24990,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "color:*"
-            ],
+            "style": ["color:*"],
             "file": "src/screens/camp.tsx",
             "line": 63
           },
@@ -25677,9 +24999,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "color:*"
-            ],
+            "style": ["color:*"],
             "file": "src/screens/camp.tsx",
             "line": 64
           }
@@ -25831,15 +25151,7 @@
       "task": "opening",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Confirm",
-          "Dialog"
-        ]
-      ],
+      "kit": [["Picker"], ["Confirm", "Dialog"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -26206,15 +25518,7 @@
       "task": "opening",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Confirm",
-          "Dialog"
-        ]
-      ],
+      "kit": [["Picker"], ["Confirm", "Dialog"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -26576,15 +25880,7 @@
       "task": "opening",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Confirm",
-          "Dialog"
-        ]
-      ],
+      "kit": [["Picker"], ["Confirm", "Dialog"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -26946,15 +26242,7 @@
       "task": "opening",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Confirm",
-          "Dialog"
-        ]
-      ],
+      "kit": [["Picker"], ["Confirm", "Dialog"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -27316,15 +26604,7 @@
       "task": "opening",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Confirm",
-          "Dialog"
-        ]
-      ],
+      "kit": [["Picker"], ["Confirm", "Dialog"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -27686,11 +26966,7 @@
       "task": "quest-notice",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Notification"
-        ]
-      ],
+      "kit": [["Notification"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -28043,11 +27319,7 @@
       "task": "quest-notice",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Notification"
-        ]
-      ],
+      "kit": [["Notification"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -28400,11 +27672,7 @@
       "task": "quest-notice",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Notification"
-        ]
-      ],
+      "kit": [["Notification"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -28757,11 +28025,7 @@
       "task": "quest-notice",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Notification"
-        ]
-      ],
+      "kit": [["Notification"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -29114,11 +28378,7 @@
       "task": "quest-notice",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Notification"
-        ]
-      ],
+      "kit": [["Notification"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -29471,17 +28731,7 @@
       "task": "rename",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ],
-        [
-          "TextField"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"], ["TextField"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -29857,17 +29107,7 @@
       "task": "rename",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ],
-        [
-          "TextField"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"], ["TextField"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -30243,17 +29483,7 @@
       "task": "rename",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ],
-        [
-          "TextField"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"], ["TextField"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -30629,17 +29859,7 @@
       "task": "rename",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ],
-        [
-          "TextField"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"], ["TextField"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -31015,17 +30235,7 @@
       "task": "rename",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ],
-        [
-          "TextField"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"], ["TextField"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -31401,13 +30611,7 @@
       "task": "spoils",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Ledger",
-          "Readout",
-          "Meter"
-        ]
-      ],
+      "kit": [["Ledger", "Readout", "Meter"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -31766,13 +30970,7 @@
       "task": "spoils",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Ledger",
-          "Readout",
-          "Meter"
-        ]
-      ],
+      "kit": [["Ledger", "Readout", "Meter"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -32127,13 +31325,7 @@
       "task": "spoils",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Ledger",
-          "Readout",
-          "Meter"
-        ]
-      ],
+      "kit": [["Ledger", "Readout", "Meter"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -32488,13 +31680,7 @@
       "task": "spoils",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Ledger",
-          "Readout",
-          "Meter"
-        ]
-      ],
+      "kit": [["Ledger", "Readout", "Meter"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -32848,13 +32034,7 @@
       "task": "spoils",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Ledger",
-          "Readout",
-          "Meter"
-        ]
-      ],
+      "kit": [["Ledger", "Readout", "Meter"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -33227,18 +32407,7 @@
       "task": "talk",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Typewriter"
-        ],
-        [
-          "Picker"
-        ],
-        [
-          "Line",
-          "SpeechBubble"
-        ]
-      ],
+      "kit": [["Typewriter"], ["Picker"], ["Line", "SpeechBubble"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -33512,11 +32681,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontStyle:'italic'",
-              "minHeight:*"
-            ],
+            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
             "file": "src/screens/camp.tsx",
             "line": 148
           }
@@ -33618,18 +32783,7 @@
       "task": "talk",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Typewriter"
-        ],
-        [
-          "Picker"
-        ],
-        [
-          "Line",
-          "SpeechBubble"
-        ]
-      ],
+      "kit": [["Typewriter"], ["Picker"], ["Line", "SpeechBubble"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -33995,18 +33149,7 @@
       "task": "talk",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Typewriter"
-        ],
-        [
-          "Picker"
-        ],
-        [
-          "Line",
-          "SpeechBubble"
-        ]
-      ],
+      "kit": [["Typewriter"], ["Picker"], ["Line", "SpeechBubble"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -34280,11 +33423,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontStyle:'italic'",
-              "minHeight:*"
-            ],
+            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
             "file": "src/screens/camp.tsx",
             "line": 190
           }
@@ -34388,18 +33527,7 @@
       "task": "talk",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Typewriter"
-        ],
-        [
-          "Picker"
-        ],
-        [
-          "Line",
-          "SpeechBubble"
-        ]
-      ],
+      "kit": [["Typewriter"], ["Picker"], ["Line", "SpeechBubble"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -34765,18 +33893,7 @@
       "task": "talk",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Typewriter"
-        ],
-        [
-          "Picker"
-        ],
-        [
-          "Line",
-          "SpeechBubble"
-        ]
-      ],
+      "kit": [["Typewriter"], ["Picker"], ["Line", "SpeechBubble"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -35040,11 +34157,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "flexDirection:'column'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
             "file": "src/screens/camp.tsx",
             "line": 50
           },
@@ -35053,10 +34166,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontWeight:'bold'"
-            ],
+            "style": ["color:*", "fontWeight:'bold'"],
             "file": "src/screens/camp.tsx",
             "line": 51
           },
@@ -35065,11 +34175,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontStyle:'italic'",
-              "minHeight:*"
-            ],
+            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
             "file": "src/screens/camp.tsx",
             "line": 174
           }
@@ -35173,15 +34279,7 @@
       "task": "travel",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Confirm",
-          "Dialog"
-        ]
-      ],
+      "kit": [["Picker"], ["Confirm", "Dialog"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -35581,15 +34679,7 @@
       "task": "travel",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Confirm",
-          "Dialog"
-        ]
-      ],
+      "kit": [["Picker"], ["Confirm", "Dialog"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -35987,15 +35077,7 @@
       "task": "travel",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Confirm",
-          "Dialog"
-        ]
-      ],
+      "kit": [["Picker"], ["Confirm", "Dialog"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -36299,11 +35381,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontSize:*",
-              "fontWeight:'bold'"
-            ],
+            "style": ["color:*", "fontSize:*", "fontWeight:'bold'"],
             "file": "src/screens/travel.tsx",
             "line": 52
           },
@@ -36312,9 +35390,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*"
-            ],
+            "style": ["color:*"],
             "file": "src/screens/travel.tsx",
             "line": 60
           },
@@ -36323,11 +35399,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontStyle:'italic'",
-              "minHeight:*"
-            ],
+            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
             "file": "src/screens/travel.tsx",
             "line": 98
           }
@@ -36461,15 +35533,7 @@
       "task": "travel",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Confirm",
-          "Dialog"
-        ]
-      ],
+      "kit": [["Picker"], ["Confirm", "Dialog"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -36871,15 +35935,7 @@
       "task": "travel",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "Confirm",
-          "Dialog"
-        ]
-      ],
+      "kit": [["Picker"], ["Confirm", "Dialog"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -37285,14 +36341,7 @@
       "task": "use-items",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -37684,14 +36733,7 @@
       "task": "use-items",
       "rep": 2,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -37942,10 +36984,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontStyle:'italic'"
-            ],
+            "style": ["color:*", "fontStyle:'italic'"],
             "file": "src/screens/pack.tsx",
             "line": 85
           }
@@ -38091,14 +37130,7 @@
       "task": "use-items",
       "rep": 3,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -38491,14 +37523,7 @@
       "task": "use-items",
       "rep": 4,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -38892,14 +37917,7 @@
       "task": "use-items",
       "rep": 5,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ],
-        [
-          "PickerWindow"
-        ]
-      ],
+      "kit": [["Picker"], ["PickerWindow"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -39290,10 +38308,7 @@
   ],
   "skipped": [],
   "aggregate": {
-    "configs": [
-      "no-cli",
-      "cli"
-    ],
+    "configs": ["no-cli", "cli"],
     "tasks": [
       "bestiary",
       "camp-bars",
@@ -46356,11 +45371,7 @@
       "kind": "raw",
       "element": "div",
       "classes": [],
-      "style": [
-        "color:*",
-        "fontStyle:'italic'",
-        "minHeight:*"
-      ],
+      "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
       "runs": [
         "cli/camp-bars-3",
         "cli/talk-1",
@@ -46374,12 +45385,7 @@
         "no-cli/talk-5",
         "no-cli/travel-3"
       ],
-      "tasks": [
-        "camp-bars",
-        "mute",
-        "talk",
-        "travel"
-      ],
+      "tasks": ["camp-bars", "mute", "talk", "travel"],
       "lines": [
         "cli/camp-bars-3:src/screens/camp.tsx:174",
         "cli/talk-1:src/screens/camp.tsx:171",
@@ -46399,9 +45405,7 @@
       "kind": "raw",
       "element": "div",
       "classes": [],
-      "style": [
-        "color:*"
-      ],
+      "style": ["color:*"],
       "runs": [
         "cli/mute-1",
         "cli/mute-2",
@@ -46412,11 +45416,7 @@
         "no-cli/mute-3",
         "no-cli/travel-3"
       ],
-      "tasks": [
-        "mute",
-        "talk",
-        "travel"
-      ],
+      "tasks": ["mute", "talk", "travel"],
       "lines": [
         "cli/mute-1:src/screens/camp.tsx:56",
         "cli/mute-2:src/screens/camp.tsx:57",
@@ -46433,11 +45433,7 @@
       "kind": "raw",
       "element": "div",
       "classes": [],
-      "style": [
-        "color:*",
-        "fontSize:*",
-        "fontWeight:'bold'"
-      ],
+      "style": ["color:*", "fontSize:*", "fontWeight:'bold'"],
       "runs": [
         "cli/travel-2",
         "no-cli/camp-bars-1",
@@ -46446,11 +45442,7 @@
         "no-cli/mute-3",
         "no-cli/travel-3"
       ],
-      "tasks": [
-        "camp-bars",
-        "mute",
-        "travel"
-      ],
+      "tasks": ["camp-bars", "mute", "travel"],
       "lines": [
         "cli/travel-2:src/screens/travel.tsx:55",
         "no-cli/camp-bars-1:src/screens/camp.tsx:65",
@@ -46465,19 +45457,9 @@
       "kind": "raw",
       "element": "div",
       "classes": [],
-      "style": [
-        "color:*",
-        "fontWeight:'bold'"
-      ],
-      "runs": [
-        "cli/camp-bars-3",
-        "cli/talk-1",
-        "no-cli/talk-5"
-      ],
-      "tasks": [
-        "camp-bars",
-        "talk"
-      ],
+      "style": ["color:*", "fontWeight:'bold'"],
+      "runs": ["cli/camp-bars-3", "cli/talk-1", "no-cli/talk-5"],
+      "tasks": ["camp-bars", "talk"],
       "lines": [
         "cli/camp-bars-3:src/screens/camp.tsx:72",
         "cli/talk-1:src/screens/camp.tsx:42",
@@ -46489,20 +45471,9 @@
       "kind": "raw",
       "element": "div",
       "classes": [],
-      "style": [
-        "display:'flex'",
-        "flexDirection:'column'",
-        "gap:*"
-      ],
-      "runs": [
-        "cli/talk-1",
-        "no-cli/camp-bars-2",
-        "no-cli/talk-5"
-      ],
-      "tasks": [
-        "camp-bars",
-        "talk"
-      ],
+      "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
+      "runs": ["cli/talk-1", "no-cli/camp-bars-2", "no-cli/talk-5"],
+      "tasks": ["camp-bars", "talk"],
       "lines": [
         "cli/talk-1:src/screens/camp.tsx:40",
         "no-cli/camp-bars-2:src/screens/camp.tsx:102",
@@ -46514,18 +45485,9 @@
       "kind": "raw",
       "element": "span",
       "classes": [],
-      "style": [
-        "color:*"
-      ],
-      "runs": [
-        "cli/camp-bars-3",
-        "no-cli/mute-4",
-        "no-cli/mute-5"
-      ],
-      "tasks": [
-        "camp-bars",
-        "mute"
-      ],
+      "style": ["color:*"],
+      "runs": ["cli/camp-bars-3", "no-cli/mute-4", "no-cli/mute-5"],
+      "tasks": ["camp-bars", "mute"],
       "lines": [
         "cli/camp-bars-3:src/screens/camp.tsx:99",
         "no-cli/mute-4:src/screens/camp.tsx:89",

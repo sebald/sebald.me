@@ -37,6 +37,7 @@ import {
   srcDiff,
   validateAnswer,
 } from './lib/judge.mjs';
+import { addedLines, evidenceFor, termsOf } from './lib/label-evidence.mjs';
 import {
   compareLabels,
   compareSpots,
@@ -1325,5 +1326,58 @@ describe('the skeptic and spot labels', () => {
     assert.equal(spot.random, true);
     assert.equal('doubt' in spot.statements[0], false);
     assert.doesNotMatch(spot.how, /doubt/);
+  });
+});
+
+describe('label evidence', () => {
+  const diff = [
+    'diff --git a/src/screens/spoils.tsx b/src/screens/spoils.tsx',
+    '--- a/src/screens/spoils.tsx',
+    '+++ b/src/screens/spoils.tsx',
+    '@@ -10,3 +10,6 @@ export const Spoils = () => {',
+    '   const items = useItems();',
+    '-  return null;',
+    "+  useAnyKey(() => go('camp'));",
+    '+  window.addEventListener("keydown", close);',
+    '+  return <PickerItem><span className="italic text-[0.9em]">Gold</span></PickerItem>;',
+    ' };',
+  ].join('\n');
+
+  it('numbers the added lines in the new file', () => {
+    assert.deepEqual(
+      addedLines(diff).map(l => `${l.file}:${l.line}`),
+      [
+        'src/screens/spoils.tsx:11',
+        'src/screens/spoils.tsx:12',
+        'src/screens/spoils.tsx:13',
+      ],
+    );
+  });
+
+  it('keeps names, drops values', () => {
+    assert.deepEqual(
+      termsOf(
+        'A `Picker` with `position` (`3 of 4`), `variant="short"`, `Text`\'s `size`',
+      ),
+      ['Picker', 'position', 'Text', 'size'],
+    );
+  });
+
+  it('matches a part as a whole word, an event in any case, and what a statement implies', () => {
+    const lines = addedLines(diff);
+    const ev = Object.fromEntries(
+      evidenceFor(
+        'Only through `useKeys` or `useAnyKey`, in a `Picker`; no `keydown` listener. No font size, weight or italic of its own.',
+        lines,
+      ).map(e => [e.term, e.hits.map(h => h.line)]),
+    );
+    assert.deepEqual(ev, {
+      useKeys: [],
+      useAnyKey: [11],
+      Picker: [],
+      keydown: [12],
+      'own key listeners': [12],
+      'own text styles': [13],
+    });
   });
 });

@@ -23,10 +23,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show camp-bars",
-        "files": [
-          "src/app.tsx",
-          "src/screens/camp.tsx"
-        ]
+        "files": ["src/app.tsx", "src/screens/camp.tsx"]
       },
       "pass": true
     },
@@ -37,10 +34,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show camp-bars",
-        "files": [
-          "src/app.tsx",
-          "src/screens/camp.tsx"
-        ]
+        "files": ["src/app.tsx", "src/screens/camp.tsx"]
       },
       "pass": true
     },
@@ -51,12 +45,9 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show camp-bars",
-        "files": [
-          "src/app.tsx",
-          "src/screens/camp.tsx"
-        ]
+        "files": ["src/app.tsx", "src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "told-after",
@@ -65,12 +56,9 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show camp-bars",
-        "files": [
-          "src/app.tsx",
-          "src/screens/camp.tsx"
-        ]
+        "files": ["src/app.tsx", "src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "meter-named",
@@ -79,12 +67,9 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show camp-bars",
-        "files": [
-          "src/app.tsx",
-          "src/screens/camp.tsx"
-        ]
+        "files": ["src/app.tsx", "src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "numbers-readout",
@@ -93,10 +78,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show camp-bars",
-        "files": [
-          "src/app.tsx",
-          "src/screens/camp.tsx"
-        ]
+        "files": ["src/app.tsx", "src/screens/camp.tsx"]
       },
       "pass": null
     },
@@ -107,10 +89,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show camp-bars",
-        "files": [
-          "src/app.tsx",
-          "src/screens/camp.tsx"
-        ]
+        "files": ["src/app.tsx", "src/screens/camp.tsx"]
       },
       "pass": null
     },
@@ -121,10 +100,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show camp-bars",
-        "files": [
-          "src/app.tsx",
-          "src/screens/camp.tsx"
-        ]
+        "files": ["src/app.tsx", "src/screens/camp.tsx"]
       },
       "pass": null
     },
@@ -134,10 +110,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show camp-bars",
-        "files": [
-          "src/app.tsx",
-          "src/screens/camp.tsx"
-        ]
+        "files": ["src/app.tsx", "src/screens/camp.tsx"]
       },
       "pass": null
     }
