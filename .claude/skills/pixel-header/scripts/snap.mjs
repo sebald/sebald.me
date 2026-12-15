@@ -30,11 +30,33 @@ if (!src || !outDir) {
   process.exit(1);
 }
 
-const { data, info } = await sharp(src)
-  .removeAlpha()
+// A render with a transparent background (Nano Banana 3, `background:
+// transparent`, or "Transparent" in the Gemini app) keeps its alpha: each
+// cell becomes fully opaque or fully transparent, by what most of its pixels
+// are. The model's alpha is soft along the silhouette (one or two render
+// pixels of a 11 px cell), which the vote drops, so the edge stays hard.
+const decoded = await sharp(src)
+  .ensureAlpha()
   .raw()
   .toBuffer({ resolveWithObject: true });
-const { width: w, height: h } = info;
+const { width: w, height: h } = decoded.info;
+const rgba = decoded.data;
+let alpha = false;
+for (let i = 3; i < rgba.length; i += 4)
+  if (rgba[i] < 255) {
+    alpha = true;
+    break;
+  }
+// Colour channels for the grid search, flattened onto mid grey so that a
+// silhouette's edge against the transparent background counts as an edge
+// and the colour the model left under alpha 0 does not
+const data = Buffer.alloc(w * h * 3);
+for (let p = 0; p < w * h; p++) {
+  const a = rgba[p * 4 + 3] / 255;
+  for (let c = 0; c < 3; c++)
+    data[p * 3 + c] = Math.round(rgba[p * 4 + c] * a + 128 * (1 - a));
+}
+const opaque = (x, y) => rgba[(y * w + x) * 4 + 3] >= 128;
 const grey = (x, y) => {
   const i = (y * w + x) * 3;
   return data[i] + data[i + 1] + data[i + 2];
@@ -116,14 +138,26 @@ const span = (origin, pitch, c) => {
 };
 const cw = Math.floor((w - ox) / px);
 const ch = Math.floor((h - oy) / py);
-const out = Buffer.alloc(cw * ch * 3);
+const channels = alpha ? 4 : 3;
+const out = Buffer.alloc(cw * ch * channels);
 for (let cy = 0; cy < ch; cy++)
   for (let cx = 0; cx < cw; cx++) {
     const buckets = new Map();
     const [y0, y1] = span(oy, py, cy);
     const [x0, x1] = span(ox, px, cx);
+    const o = (cy * cw + cx) * channels;
+    if (alpha) {
+      // Transparent unless most of the cell is opaque; the colour is then
+      // voted among the opaque pixels only
+      let solid = 0;
+      for (let y = y0; y <= y1; y++)
+        for (let x = x0; x <= x1; x++) if (opaque(x, y)) solid++;
+      if (solid * 2 <= (y1 - y0 + 1) * (x1 - x0 + 1)) continue;
+      out[o + 3] = 255;
+    }
     for (let y = y0; y <= y1; y++)
       for (let x = x0; x <= x1; x++) {
+        if (alpha && !opaque(x, y)) continue;
         const i = (y * w + x) * 3;
         const key =
           ((data[i] >> 4) << 8) |
@@ -138,7 +172,6 @@ for (let cy = 0; cy < ch; cy++)
       }
     let best = [0];
     for (const b of buckets.values()) if (b[0] > best[0]) best = b;
-    const o = (cy * cw + cx) * 3;
     out[o] = best[1] / best[0];
     out[o + 1] = best[2] / best[0];
     out[o + 2] = best[3] / best[0];
@@ -161,7 +194,7 @@ if (values.aspect) {
 }
 
 const colours = Number(values.colors);
-const native = await sharp(out, { raw: { width: cw, height: ch, channels: 3 } })
+const native = await sharp(out, { raw: { width: cw, height: ch, channels } })
   .extract(crop)
   .png({ palette: true, colours, dither: 0 })
   .toBuffer();
@@ -176,5 +209,5 @@ await sharp(native)
   .toFile(`${outDir}/preview.png`);
 
 console.log(
-  `native ${crop.width}x${crop.height}, pitch ${px}x${py}, phase ${ox},${oy}, ${colours} colours -> ${outDir}`,
+  `native ${crop.width}x${crop.height}${alpha ? ' RGBA' : ''}, pitch ${px}x${py}, phase ${ox},${oy}, ${colours} colours -> ${outDir}`,
 );

@@ -62,11 +62,19 @@ node .claude/skills/pixel-sprite/scripts/sheet.mjs \
 What it does, in order:
 
 1. `snap.mjs` finds the grid and writes the native image. The pitch is
-   fractional: a 2752 by 1536 render is 240 columns of 11.465 px, and a
+   fractional: a 2752 by 1536 render is 240 columns of 11.465 px (Nano
+   Banana 3's 2720 by 1530, 11.33 px), and a
    whole-pixel grid drifts a cell every two cells and smears every face
    right of the first. Cut from the Gemini original in `sources/originals/`
    when it is on disk; the recompressed copy adds noise to the sampling.
-2. The flat background is keyed by flooding from the border within
+2. A render with real alpha (Nano Banana 3's transparent background)
+   needs no key: `snap.mjs` makes each native pixel fully opaque or fully
+   transparent by what most of its render pixels are (the soft one-pixel
+   edge drops out) and votes its colour among the opaque ones only, and
+   the figures are the opaque pixels. The JSON records `"background":
+   null`, the flags below don't apply and `holes.mjs` skips the sheet.
+   An opaque render (every committed sheet) is keyed as before:
+   the flat background is keyed by flooding from the border within
    `--tolerance` (10) of the border colour, so dark hair and outlines
    inside a figure are safe. The soft shadow under the feet is then taken
    by growing into near-background pixels (`--soft`, 12) in the lowest
@@ -101,7 +109,9 @@ palette.
 
 ### Holes
 
-The key floods from the border, so the background between the legs,
+Only for sheets cut from an opaque render; a transparent render's gaps
+are already clear and the script skips it. The key floods from the
+border, so the background between the legs,
 closed off by the legs and the shadow under the feet, stays in. Clear
 it on the cut sheet, after the patches:
 
@@ -159,7 +169,7 @@ Open `sources/contact/<id>.png` and `<id>-keyed.png` and check:
 - Height: the idle figure between 76 and 85 px; the others may differ by
   a raised hand or a bowed head, not by scale. A sheet outside the range
   is rerolled, not scaled (the ghost is the one exception, see above).
-- The key: no magenta inside a figure (dark hair, black shoes), no
+- The key (opaque renders only): no magenta inside a figure (dark hair, black shoes), no
   leftover shadow or dust around it. Fix with `--tolerance` (lower keeps
   more), `--soft` (higher takes more shadow), `--soft-from` (where the
   soft key may start), `--specks`.
@@ -241,6 +251,21 @@ stands: a desk at a hip, a door a person and a half. The stands in
 the same way, with the row the feet stand on (`feet`), which moves the
 band's window with them. Tests check every `scene-1x.webp` against its
 factor and that at most 4 % of the edges inside the room are soft.
+
+### New rooms
+
+A room that is not in the game yet is painted around the cast and put on the stage's grid by a script, not drawn as pixel art and shrunk (prompts.md, "New rooms"):
+
+```bash
+# once the room has its row in STANDS (characters.ts)
+node .claude/skills/pixel-sprite/scripts/stands.mjs kitchen /tmp/canvas.png
+# Gemini: the canvas + the general prompt + the room, then the removal follow-up
+node .claude/skills/pixel-sprite/scripts/pixelize.mjs \
+  packages/pushback/src/assets/sources/originals/scene-kitchen-plate.jpeg \
+  packages/pushback/src/assets/scenes/kitchen/native.png
+```
+
+`pixelize.mjs` writes exactly 480 by 270, so a scene pixel is a stage pixel, the size of the cast's; the room's factor in `rooms.json` is 1 and `scene.mjs` is not needed. The four rooms above keep the old route: redoing them this way gives pictures about as good, not better, and their loops and hotspots would have to be built again.
 
 ## The link preview
 

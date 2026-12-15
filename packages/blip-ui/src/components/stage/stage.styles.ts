@@ -8,7 +8,7 @@ export const stage = {
       // lands; text is DOM, sized from the scale (so em units inside),
       // smooth and without a shadow
       'relative overflow-hidden outline-none',
-      'bg-(--bui-ground) text-(--bui-text)',
+      'bg-(--bui-ground) font-(family-name:--bui-font) text-(--bui-text)',
       'select-none',
       // A game, not a page: no double-tap zoom, no tap flash, no
       // long-press menu on a face

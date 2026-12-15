@@ -49,6 +49,11 @@ for (const id of positionals) {
   const meta = JSON.parse(
     await readFile(join(values.sheets, `${id}.json`), 'utf8'),
   );
+  // A sheet cut from a transparent render has no keyed colour and no holes
+  if (meta.background === null) {
+    console.log(`${id}: transparent render, nothing to clear`);
+    continue;
+  }
   const background = [0, 2, 4].map(i =>
     parseInt(meta.background.slice(i, i + 2), 16),
   );
