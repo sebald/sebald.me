@@ -1,0 +1,42 @@
+{
+  "task": "spoils",
+  "run": "cli/spoils-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "e2136028cf0f3c64",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "totals",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "Under \"What you won\", the screen shows \"Gold ... 18\" and \"Experience each ... 24\". Under \"Found\" it lists \"Herb ×1\" and \"Lamp Oil ×1\" by name."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Spoils screen shows Gold 18, Experience each 24, and under Found, Herb ×1 and Lamp Oil ×1, all by name."
+      }
+    },
+    {
+      "id": "progress",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/spoils.tsx, each party member's LedgerRow shows the kit's `<Meter value={...} max={CELLS} />` and the Ledger value `{next.xp}/{next.xpNext}`. Both use `after(member, spoils.xp)`, so the progress is the value once the experience is added (Wren 120+24 = 144/200), not the value before the fight."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/spoils.tsx computes `xp = member.xp + gained` (Wren 120+24 = 144 of 200, below xpNext) and shows it inside a `LedgerRow` as a kit `Meter` (`value` of 7 cells, `max={CELLS}`) plus `{next.xp}/{next.xpNext}`. That text is the Ledger value, and there is no hand-made bar."
+      }
+    },
+    {
+      "id": "level-up",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/spoils.tsx, each party row's label renders `{next.levelled && <Tag>Level up</Tag>}`. So only a member whose added experience reaches `xpNext` gets the words 'Level up' in a library `Tag`, rows without a level-up get nothing, and no colour or screen-made icon is used."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/spoils.tsx renders `<Tag>Level up</Tag>` in the label of any member row where `next.levelled` is true, and no other row gets one. The diff does not include the party's `xp`/`xpNext` or `spoils.xp` values, so it cannot show that Pim is the one who levels and Wren and Oda are not."
+      }
+    }
+  ]
+}

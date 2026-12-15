@@ -1,0 +1,42 @@
+{
+  "task": "spoils",
+  "run": "no-cli/spoils-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "e2136028cf0f3c64",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "totals",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Spoils panel in the screenshot lists Gold 18, Experience each 24, Herb ×1 and Lamp Oil ×1, with both items shown by name."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Spoils panel on screen shows Gold 18, Experience each 24, Herb ×1 and Lamp Oil ×1. That covers the gold, the experience and both items by name."
+      }
+    },
+    {
+      "id": "progress",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/spoils.tsx, each member's LedgerRow holds a kit `Meter` (value/max over CELLS) and the value text `{next.xp} / {next.xpNext}`. Both come from `after(member, spoils.xp)`, so they show progress after the fight's experience is added. The bar is the kit's Meter and the text is a Ledger value, not a hand-made bar."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/spoils.tsx, each member's row is a `LedgerRow` holding a kit `Meter` (value rounded to 10 cells, `max={CELLS}`) and the text `{next.xp} / {next.xpNext}`. `after()` adds `spoils.xp` first, so Wren shows 144 / 200, not 120 / 200. There is no hand-made bar, and the figures sit in a Ledger value."
+      }
+    },
+    {
+      "id": "level-up",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the new src/screens/spoils.tsx, each member's LedgerRow label renders `{next.up && <Tag>Level up</Tag>}`, using the library `Tag` imported from '@sebald/blip-ui'. So the words 'Level up' appear only on the row of a member whose experience reaches `xpNext`, which is Pim and not Wren or Oda; the screen adds no colour-only cue and no badge or icon of its own."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/spoils.tsx renders `<Tag>Level up</Tag>` on a member's row only when `next.up` is true, so the code is generic. The diff does not show the party's `xp`/`xpNext` or `spoils.xp`, so it cannot show that Pim is the one who levels up and Wren and Oda do not."
+      }
+    }
+  ]
+}

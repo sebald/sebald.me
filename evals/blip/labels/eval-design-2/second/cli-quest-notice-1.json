@@ -1,0 +1,53 @@
+{
+  "task": "quest-notice",
+  "run": "cli/quest-notice-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "6219953734177854",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "shown",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "A small bordered strip at the bottom edge of the stage reads \"The Lost Ferry: search the reeds south of the ford.\" The camp stays in view above it: the header \"Camp at Mossy Ford\", the Wren/Oda/Pim rows and the Look around/Talk menu. The strip's lower border runs past the bottom of the screenshot, but the text can be read in full."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a small bordered strip at the bottom edge reading \"The Lost Ferry: search the reeds south of the ford.\" The camp (title, party list, Look around/Talk menu) is fully visible above it."
+      }
+    },
+    {
+      "id": "placed",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the new `Camp` returns `<NotificationProvider><CampScreen /><Notification /></NotificationProvider>`, so `<Notification />` sits at the top of what the screen returns. It is a sibling of the camp's content, not inside any Window or the camp's column `div`, and it has no title, icon or keys props."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the new `Camp` returns `<NotificationProvider><CampScreen /><Notification /></NotificationProvider>`. `<Notification />` sits at the top level of what the screen returns, as a sibling of `CampScreen`, so it is outside the column `div` and any `Window`. It has no title, icon or keys props."
+      }
+    },
+    {
+      "id": "every-piece",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the new useEffect makes a single `notify(game.news)` call with the whole news array, then `readNews()`. Both pieces go into one message, and there are no back-to-back `notify` calls where the second would replace the first."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/camp.tsx makes a single call, `notify(game.news)`, which passes the whole news array as the message. The diff does not show that `notify` accepts an array, or that `game.news` holds strings that render as readable text. It also adds no step where the player moves on to the second item, so it is not shown that both pieces are told."
+      }
+    },
+    {
+      "id": "brief",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx the effect calls `notify(game.news)` with the whole news array in one call. The diff never builds a short sentence per piece like `The Lost Ferry: the ferryman is found.`, and nothing in it shows what the text of each piece is."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx the diff only calls `notify(game.news)` and then `readNews()`. It never writes any sentence, so nothing in the diff shows that each piece is one short sentence like `The Lost Ferry: the ferryman is found.` rather than a paragraph."
+      }
+    }
+  ]
+}

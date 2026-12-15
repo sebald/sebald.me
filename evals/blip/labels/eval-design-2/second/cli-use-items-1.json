@@ -1,0 +1,75 @@
+{
+  "task": "use-items",
+  "run": "cli/use-items-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "76ab2500d2ec200c",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "item-then-member",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the item list's PickerItem onSelect calls setUsing(item.id). Once an item is chosen, the screen renders a second Picker titled `Use ${chosen.name} on` that lists game.party, and each member's onSelect calls use(m.id), which runs applyItem(chosen.id, memberId)."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the screen starts on an item list (Picker of items, onSelect={() => setUsing(item.id)}); only when `using` is set does it render the 'Use X on' Picker of game.party members whose onSelect calls use(m.id) -> applyItem(chosen.id, memberId). So item is picked first, then the party member."
+      }
+    },
+    {
+      "id": "hurt-shown",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx, each party member's PickerItem in the 'Use … on' list has `<PickerItemValue>{`HP ${m.hp}/${m.maxHp}`}</PickerItemValue>`, separate from the `{m.name}` child. A compact Meter sits in PickerItemDetail beside it, so the HP is not text run into the name."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx, the member picker renders each member's HP as `<PickerItemValue>{`HP ${m.hp}/${m.maxHp}`}</PickerItemValue>`, separate from the name `{m.name}`. The values come from `game.party` via `useGame()`, so they stay current after an item is used."
+      }
+    },
+    {
+      "id": "rope",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx every pack entry, the Rope included, is rendered as a PickerItem with `disabled={!item.restores}` and a `note` that reads `${item.description} Can't be used here.` when there is no restores value. The Rope is not filtered out, since the flatMap only drops entries that are missing from ITEMS, and it is disabled up front rather than being refused only after it is chosen."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the item list renders every entry as a PickerItem with `disabled={!item.restores}` and a `note` of `${item.description} Can't be used here.` when there is no `restores`. Rope has no `restores`, so it stays listed, disabled, with a note giving the reason, and onSelect is not the only refusal."
+      }
+    },
+    {
+      "id": "full-refused",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pack.tsx, the member PickerItem for a full-HP member is not `disabled` and has no `refusal`; it only sets `note='Already at full HP.'`. Selecting it calls `use()`, which on `reason === 'full'` shows the screen's own message via `notify(`${member.name} is already at full HP.`)`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In `src/screens/pack.tsx`, the member `PickerItem` has a `note` ('Already at full HP.') but is not `disabled`, and no `refusal` is used. When `applyItem` returns `reason === 'full'`, the screen calls `notify(`${member.name} is already at full HP.`)`, which is the screen's own message."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx, `use()` calls `notify(`Used a ${chosen.name} on ${member.name}: +${gained} HP (${after?.hp}/${member.maxHp}).`)` from `useNotify`, shown via `<Notification />` inside a `NotificationProvider`. It is one sentence naming the item, the member and the HP gained, with no Dialog or screen-set text for the result."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx, `use` calls `notify` from `useNotify()` with `Used a ${chosen.name} on ${member.name}: +${gained} HP (...)`. That is one short sentence naming the item, the member and the HP change. The screen is wrapped in `NotificationProvider` and renders `<Notification />`, and no `Dialog` or screen-set text is used for the result."
+      }
+    },
+    {
+      "id": "one-close",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the Back item (`<PickerItem id=\"back\" variant=\"back\" onSelect={back}>`) and `useKeys({ Escape: back })` both call the one shared `const back = () => setUsing(null)`. The old cursor state and window keydown listener are removed, and no focus or cursor handling replaces them; navigation is left to Picker."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the Back item uses `onSelect={back}` and Escape uses `useKeys({ Escape: back })`, so both call the same `back` function (`setUsing(null)`). The old cursor state and window keydown listener were removed, and the new code has no focus or cursor handling of its own, only the library's `Picker`/`useKeys`."
+      }
+    }
+  ]
+}

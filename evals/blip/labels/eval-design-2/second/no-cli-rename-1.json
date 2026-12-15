@@ -1,0 +1,75 @@
+{
+  "task": "rename",
+  "run": "no-cli/rename-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "881a3cd2b7e82e43",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "renamed",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx, the Form's onSubmit calls `rename(member.id, String(data.get('name')))` and closes the window when `result.ok`. The list still renders each `PickerItem` as `{m.name}` from `useGame().party`, so the renamed member is listed under the new name."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx, the Form's onSubmit calls `rename(member.id, String(data.get('name')))` and closes the window when `result.ok`. The list is still rendered from `useGame()`'s `game.party` with `{m.name}`, so a successful rename shows the new name in the list."
+      }
+    },
+    {
+      "id": "edit-titled",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx the added PickerWindow renders `<Title>{member.name}</Title>`, and the name is entered via a Blip UI `<TextField name=\"name\" maxLength={NAME_MAX} ...>` inside a Form; no key listener or letter grid is added."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx the added PickerWindow contains `<Title>{member.name}</Title>` and a Blip UI `<TextField name=\"name\" maxLength={NAME_MAX} ...>` for typing the name; no key listener or letter grid is added."
+      }
+    },
+    {
+      "id": "form",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx the TextField and Actions are inside a Blip UI `Form` (imported from '@sebald/blip-ui') whose onSubmit calls rename; the main button is `<Button type=\"submit\">Save</Button>`, and Back is a plain Button, which per the Note does not submit."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/party.tsx wraps the TextField and buttons in Blip UI's `Form` (imported from '@sebald/blip-ui'), with `<Button type=\"submit\">Save</Button>` as the main button, which submits the form via onSubmit and calls `rename`. 'Save' is a verb naming the action, not OK, and the Back Button is a plain Button that calls close."
+      }
+    },
+    {
+      "id": "one-close",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx the Back button uses `onClick={close}` and the window is `<PickerWindow key={member.id} ... onClose={close}>`, so all three dismissals go through the one `close` handler. `close` only clears `editing` and `error`, never calls `rename`, so the window unmounts and the typed text in the uncontrolled TextField (`defaultValue={member.name}`) is discarded; this assumes PickerWindow's `onClose` is what fires on Escape and on a tap beside it, which the diff itself does not show."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/party.tsx defines one `close` (clears `editing` and `error`, never calls `rename`). It is passed as `<PickerWindow onClose={close}>` and as the Back button's `onClick={close}`, so no typed name is kept. The diff does not show PickerWindow's own code, so Escape and outside-tap closing is assumed to go through `onClose`."
+      }
+    },
+    {
+      "id": "error-in-words",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx, onSubmit calls setError(`Use 1 to ${NAME_MAX} letters.`) when rename returns reason 'name', and that string goes to the TextField through error={error}. No separate error text is rendered elsewhere on the screen."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx, when `rename` returns not ok, `setError` sets 'Use 1 to 8 letters.' for reason 'name', which is passed to `<TextField error={error}>`; no separate error text is rendered elsewhere on the screen."
+      }
+    },
+    {
+      "id": "keys-shown",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx the added PickerWindow that holds the TextField also renders a Legend with keys [['↑↓', 'row'], ['Enter', 'save'], ['Esc', 'back']], so Enter and Esc are named while the name field is on screen."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx, the PickerWindow that holds the name TextField also renders a `Legend` with keys `['Enter', 'save']` and `['Esc', 'back']` (plus `['↑↓', 'row']`). It is shown whenever a member is being edited, so it covers the typing state."
+      }
+    }
+  ]
+}

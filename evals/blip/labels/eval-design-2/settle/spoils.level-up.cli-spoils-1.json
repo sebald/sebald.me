@@ -1,0 +1,36 @@
+{
+  "name": "spoils.level-up.cli-spoils-1",
+  "settle": true,
+  "task": "spoils",
+  "label": "eval-design-2",
+  "run": "cli/spoils-1",
+  "runFolder": "~/.cache/blip-eval/eval-design-2/cli/spoils-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "level-up",
+      "text": "Pim reaching a new level is said in words on Pim's row with a `Tag` (or a `Stamp`), and Wren and Oda have none; not colour alone, and not a badge or icon of the screen's own.",
+      "note": "C-TAG-1, C-TAG-2, A-COLOUR-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show spoils",
+        "files": [
+          "src/.blip/events.jsonl",
+          "src/screens/index.ts",
+          "src/screens/spoils.tsx"
+        ]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/spoils.tsx, each party row's label renders `{next.levelled && <Tag>Level up</Tag>}`. So only a member whose added experience reaches `xpNext` gets the words 'Level up' in a library `Tag`, rows without a level-up get nothing, and no colour or screen-made icon is used."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "src/screens/spoils.tsx renders `<Tag>Level up</Tag>` in the label of any member row where `next.levelled` is true, and no other row gets one. The diff does not include the party's `xp`/`xpNext` or `spoils.xp` values, so it cannot show that Pim is the one who levels and Wren and Oda are not."
+        }
+      ]
+    }
+  ]
+}

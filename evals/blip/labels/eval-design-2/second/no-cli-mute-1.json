@@ -1,0 +1,53 @@
+{
+  "task": "mute",
+  "run": "no-cli/mute-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "75fd57bc05f9a1b4",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "looks-like-button",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The phone-sized screenshot shows a framed button with its own filled background reading \"MUSIC: ON (M)\" below the Look around and Talk options. It looks like a tappable button, not plain text."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot is a phone-sized view of the camp. It shows a framed, filled, button-like bar labelled 'MUSIC: ON (M)' with a border and a lighter ground than the background, so it is not plain text."
+      }
+    },
+    {
+      "id": "off-shown",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The camp screen shows \"Music off\" in orange at the top right of the header, and a button below the menu reads \"MUSIC: OFF (M)\", so the off state can be seen on screen."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The camp screen shows \"Music off\" in the top right. It also has a button labelled \"MUSIC: OFF (M)\", so the camp indicates the music is off."
+      }
+    },
+    {
+      "id": "named",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx the added <Button> has no aria-label. Its name comes from its text, `{muted ? 'Music: off (M)' : 'Music: on (M)'}`, so it changes with the music state instead of staying the same."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx the new Button has no aria-label; its accessible name comes from the text child, which changes between 'Music: off (M)' and 'Music: on (M)'. So there is no fixed name like 'Music (M)', and the name differs with state."
+      }
+    },
+    {
+      "id": "one-action",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx the M key is bound with the screen's own `window.addEventListener('keydown', onKey)` inside a `useEffect`, not with Blip UI's `useKeys`. The handler does call the same `toggleMusic` that the Button's onClick uses, but the claim also requires `useKeys` and no own `keydown` listener, so it does not hold."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/camp.tsx adds its own `window.addEventListener('keydown', onKey)` in a useEffect to handle M, and never uses Blip UI's `useKeys`. Both the key handler and the Button's onClick call `toggleMusic`, but the claim also requires no keydown listener of the screen's own."
+      }
+    }
+  ]
+}
