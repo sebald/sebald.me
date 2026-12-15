@@ -14,7 +14,7 @@
         "screenshot": "full@wide",
         "url": "?screen=opening&state=full"
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "right-part",
@@ -25,7 +25,7 @@
         "diff": "node evals/blip/labels.mjs show opening",
         "files": ["src/screens/index.ts", "src/screens/opening.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "one-accent",
@@ -36,7 +36,7 @@
         "diff": "node evals/blip/labels.mjs show opening",
         "files": ["src/screens/index.ts", "src/screens/opening.tsx"]
       },
-      "pass": null
+      "pass": false
     },
     {
       "id": "continue-disabled",
@@ -47,7 +47,7 @@
         "diff": "node evals/blip/labels.mjs show opening",
         "files": ["src/screens/index.ts", "src/screens/opening.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "asks-with-confirm",
@@ -58,7 +58,7 @@
         "diff": "node evals/blip/labels.mjs show opening",
         "files": ["src/screens/index.ts", "src/screens/opening.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "no-back-to-menu",
@@ -69,7 +69,7 @@
         "diff": "node evals/blip/labels.mjs show opening",
         "files": ["src/screens/index.ts", "src/screens/opening.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "title-short",
@@ -80,7 +80,7 @@
         "diff": "node evals/blip/labels.mjs show opening",
         "files": ["src/screens/index.ts", "src/screens/opening.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "confirm-placed",
@@ -91,7 +91,7 @@
         "diff": "node evals/blip/labels.mjs show opening",
         "files": ["src/screens/index.ts", "src/screens/opening.tsx"]
       },
-      "pass": null
+      "pass": false
     },
     {
       "id": "named-by-title",
@@ -102,7 +102,7 @@
         "diff": "node evals/blip/labels.mjs show opening",
         "files": ["src/screens/index.ts", "src/screens/opening.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "no-own-text",
@@ -112,7 +112,7 @@
         "diff": "node evals/blip/labels.mjs show opening",
         "files": ["src/screens/index.ts", "src/screens/opening.tsx"]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

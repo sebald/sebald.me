@@ -80,7 +80,7 @@
         "diff": "node evals/blip/labels.mjs show camp-bars",
         "files": ["src/app.tsx", "src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": false
     },
     {
       "id": "told-short",
@@ -91,7 +91,7 @@
         "diff": "node evals/blip/labels.mjs show camp-bars",
         "files": ["src/app.tsx", "src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "no-timer",
@@ -102,7 +102,7 @@
         "diff": "node evals/blip/labels.mjs show camp-bars",
         "files": ["src/app.tsx", "src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "no-own-text",
@@ -112,7 +112,7 @@
         "diff": "node evals/blip/labels.mjs show camp-bars",
         "files": ["src/app.tsx", "src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

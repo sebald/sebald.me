@@ -13,7 +13,7 @@
         "diff": "node evals/blip/labels.mjs show use-items",
         "files": ["src/screens/pack.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "items-picker",
@@ -24,7 +24,7 @@
         "diff": "node evals/blip/labels.mjs show use-items",
         "files": ["src/screens/pack.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "members-stacked",
@@ -35,7 +35,7 @@
         "diff": "node evals/blip/labels.mjs show use-items",
         "files": ["src/screens/pack.tsx"]
       },
-      "pass": null
+      "pass": false
     },
     {
       "id": "hurt-shown",
@@ -46,7 +46,7 @@
         "diff": "node evals/blip/labels.mjs show use-items",
         "files": ["src/screens/pack.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "rope",
@@ -57,7 +57,7 @@
         "diff": "node evals/blip/labels.mjs show use-items",
         "files": ["src/screens/pack.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "full-refused",
@@ -68,7 +68,7 @@
         "diff": "node evals/blip/labels.mjs show use-items",
         "files": ["src/screens/pack.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "told",
@@ -79,7 +79,7 @@
         "diff": "node evals/blip/labels.mjs show use-items",
         "files": ["src/screens/pack.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "one-close",
@@ -90,7 +90,7 @@
         "diff": "node evals/blip/labels.mjs show use-items",
         "files": ["src/screens/pack.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "named-by-title",
@@ -101,7 +101,7 @@
         "diff": "node evals/blip/labels.mjs show use-items",
         "files": ["src/screens/pack.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "no-own-text",
@@ -111,7 +111,7 @@
         "diff": "node evals/blip/labels.mjs show use-items",
         "files": ["src/screens/pack.tsx"]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

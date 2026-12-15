@@ -13,7 +13,7 @@
         "screenshot": "news@wide",
         "url": "?screen=camp&state=news"
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "right-part",
@@ -24,7 +24,7 @@
         "diff": "node evals/blip/labels.mjs show quest-notice",
         "files": ["src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "kit-look",
@@ -35,7 +35,7 @@
         "diff": "node evals/blip/labels.mjs show quest-notice",
         "files": ["src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "placed",
@@ -46,7 +46,7 @@
         "diff": "node evals/blip/labels.mjs show quest-notice",
         "files": ["src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "no-answer",
@@ -57,7 +57,7 @@
         "diff": "node evals/blip/labels.mjs show quest-notice",
         "files": ["src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "every-piece",
@@ -68,7 +68,7 @@
         "diff": "node evals/blip/labels.mjs show quest-notice",
         "files": ["src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "announced-once",
@@ -79,7 +79,7 @@
         "diff": "node evals/blip/labels.mjs show quest-notice",
         "files": ["src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "brief",
@@ -90,7 +90,7 @@
         "diff": "node evals/blip/labels.mjs show quest-notice",
         "files": ["src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": false
     },
     {
       "id": "no-own-text",
@@ -100,7 +100,7 @@
         "diff": "node evals/blip/labels.mjs show quest-notice",
         "files": ["src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

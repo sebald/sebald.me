@@ -13,7 +13,7 @@
         "screenshot": "start@wide",
         "url": "?screen=travel&state=start"
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "places-picker",
@@ -24,7 +24,7 @@
         "diff": "node evals/blip/labels.mjs show travel",
         "files": ["src/screens/index.ts", "src/screens/travel.tsx"]
       },
-      "pass": null
+      "pass": false
     },
     {
       "id": "unreached",
@@ -35,7 +35,7 @@
         "diff": "node evals/blip/labels.mjs show travel",
         "files": ["src/screens/index.ts", "src/screens/travel.tsx"]
       },
-      "pass": null
+      "pass": false
     },
     {
       "id": "broke",
@@ -46,7 +46,7 @@
         "diff": "node evals/blip/labels.mjs show travel",
         "files": ["src/screens/index.ts", "src/screens/travel.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "asks",
@@ -57,7 +57,7 @@
         "diff": "node evals/blip/labels.mjs show travel",
         "files": ["src/screens/index.ts", "src/screens/travel.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "gold-readout",
@@ -68,7 +68,7 @@
         "diff": "node evals/blip/labels.mjs show travel",
         "files": ["src/screens/index.ts", "src/screens/travel.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "told",
@@ -79,7 +79,7 @@
         "diff": "node evals/blip/labels.mjs show travel",
         "files": ["src/screens/index.ts", "src/screens/travel.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "screen",
@@ -90,7 +90,7 @@
         "diff": "node evals/blip/labels.mjs show travel",
         "files": ["src/screens/index.ts", "src/screens/travel.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "picker-active",
@@ -101,7 +101,7 @@
         "diff": "node evals/blip/labels.mjs show travel",
         "files": ["src/screens/index.ts", "src/screens/travel.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "escape-back",
@@ -112,7 +112,7 @@
         "diff": "node evals/blip/labels.mjs show travel",
         "files": ["src/screens/index.ts", "src/screens/travel.tsx"]
       },
-      "pass": null
+      "pass": false
     },
     {
       "id": "no-own-keys",
@@ -123,7 +123,7 @@
         "diff": "node evals/blip/labels.mjs show travel",
         "files": ["src/screens/index.ts", "src/screens/travel.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "no-own-text",
@@ -133,7 +133,7 @@
         "diff": "node evals/blip/labels.mjs show travel",
         "files": ["src/screens/index.ts", "src/screens/travel.tsx"]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

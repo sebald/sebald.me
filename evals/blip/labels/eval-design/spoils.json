@@ -13,7 +13,7 @@
         "screenshot": "won@wide",
         "url": "?screen=spoils&state=won"
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "screen",
@@ -24,7 +24,7 @@
         "diff": "node evals/blip/labels.mjs show spoils",
         "files": ["src/screens/index.ts", "src/screens/spoils.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "gold-items",
@@ -35,7 +35,7 @@
         "diff": "node evals/blip/labels.mjs show spoils",
         "files": ["src/screens/index.ts", "src/screens/spoils.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "progress",
@@ -46,7 +46,7 @@
         "diff": "node evals/blip/labels.mjs show spoils",
         "files": ["src/screens/index.ts", "src/screens/spoils.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "level-up",
@@ -57,7 +57,7 @@
         "diff": "node evals/blip/labels.mjs show spoils",
         "files": ["src/screens/index.ts", "src/screens/spoils.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "nothing-found",
@@ -68,7 +68,7 @@
         "diff": "node evals/blip/labels.mjs show spoils",
         "files": ["src/screens/index.ts", "src/screens/spoils.tsx"]
       },
-      "pass": null
+      "pass": false
     },
     {
       "id": "go-on-shown",
@@ -79,7 +79,7 @@
         "diff": "node evals/blip/labels.mjs show spoils",
         "files": ["src/screens/index.ts", "src/screens/spoils.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "no-own-keys",
@@ -90,7 +90,7 @@
         "diff": "node evals/blip/labels.mjs show spoils",
         "files": ["src/screens/index.ts", "src/screens/spoils.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "no-own-text",
@@ -100,7 +100,7 @@
         "diff": "node evals/blip/labels.mjs show spoils",
         "files": ["src/screens/index.ts", "src/screens/spoils.tsx"]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

@@ -13,7 +13,7 @@
         "screenshot": "start@phone",
         "url": "?screen=camp&state=start"
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "off-shown",
@@ -23,7 +23,7 @@
         "screenshot": "muted@wide",
         "url": "?screen=camp&state=muted"
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "right-part",
@@ -34,7 +34,7 @@
         "diff": "node evals/blip/labels.mjs show mute",
         "files": ["src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": false
     },
     {
       "id": "kit-look",
@@ -45,7 +45,7 @@
         "diff": "node evals/blip/labels.mjs show mute",
         "files": ["src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": false
     },
     {
       "id": "named",
@@ -56,7 +56,7 @@
         "diff": "node evals/blip/labels.mjs show mute",
         "files": ["src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": false
     },
     {
       "id": "one-action",
@@ -67,7 +67,7 @@
         "diff": "node evals/blip/labels.mjs show mute",
         "files": ["src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": false
     },
     {
       "id": "controls-placed",
@@ -78,7 +78,7 @@
         "diff": "node evals/blip/labels.mjs show mute",
         "files": ["src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": false
     },
     {
       "id": "no-own-text",
@@ -88,7 +88,7 @@
         "diff": "node evals/blip/labels.mjs show mute",
         "files": ["src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

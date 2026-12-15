@@ -14,7 +14,7 @@
         "diff": "node evals/blip/labels.mjs show talk",
         "files": ["src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "letters-appear",
@@ -25,7 +25,7 @@
         "diff": "node evals/blip/labels.mjs show talk",
         "files": ["src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "readable-rate",
@@ -36,7 +36,7 @@
         "diff": "node evals/blip/labels.mjs show talk",
         "files": ["src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "skip-then-move",
@@ -47,7 +47,7 @@
         "diff": "node evals/blip/labels.mjs show talk",
         "files": ["src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "reduced-motion",
@@ -58,7 +58,7 @@
         "diff": "node evals/blip/labels.mjs show talk",
         "files": ["src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "sides-named",
@@ -69,7 +69,7 @@
         "diff": "node evals/blip/labels.mjs show talk",
         "files": ["src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "sides-variant",
@@ -80,7 +80,7 @@
         "diff": "node evals/blip/labels.mjs show talk",
         "files": ["src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": false
     },
     {
       "id": "replies-picker",
@@ -91,7 +91,7 @@
         "diff": "node evals/blip/labels.mjs show talk",
         "files": ["src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "past-marked",
@@ -102,7 +102,7 @@
         "diff": "node evals/blip/labels.mjs show talk",
         "files": ["src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": false
     },
     {
       "id": "in-window",
@@ -113,7 +113,7 @@
         "diff": "node evals/blip/labels.mjs show talk",
         "files": ["src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "heard-whole",
@@ -124,7 +124,7 @@
         "diff": "node evals/blip/labels.mjs show talk",
         "files": ["src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "no-own-text",
@@ -134,7 +134,7 @@
         "diff": "node evals/blip/labels.mjs show talk",
         "files": ["src/screens/camp.tsx"]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

@@ -14,7 +14,7 @@
         "diff": "node evals/blip/labels.mjs show rename",
         "files": ["src/screens/party.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "edit-stacked",
@@ -25,7 +25,7 @@
         "diff": "node evals/blip/labels.mjs show rename",
         "files": ["src/screens/party.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "edit-titled",
@@ -36,7 +36,7 @@
         "diff": "node evals/blip/labels.mjs show rename",
         "files": ["src/screens/party.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "form",
@@ -47,7 +47,7 @@
         "diff": "node evals/blip/labels.mjs show rename",
         "files": ["src/screens/party.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "one-close",
@@ -58,7 +58,7 @@
         "diff": "node evals/blip/labels.mjs show rename",
         "files": ["src/screens/party.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "no-own-focus",
@@ -69,7 +69,7 @@
         "diff": "node evals/blip/labels.mjs show rename",
         "files": ["src/screens/party.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "max-length",
@@ -80,7 +80,7 @@
         "diff": "node evals/blip/labels.mjs show rename",
         "files": ["src/screens/party.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "error-in-words",
@@ -91,7 +91,7 @@
         "diff": "node evals/blip/labels.mjs show rename",
         "files": ["src/screens/party.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "keys-shown",
@@ -102,7 +102,7 @@
         "diff": "node evals/blip/labels.mjs show rename",
         "files": ["src/screens/party.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "no-picker-in-form",
@@ -113,7 +113,7 @@
         "diff": "node evals/blip/labels.mjs show rename",
         "files": ["src/screens/party.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "form-window",
@@ -124,7 +124,7 @@
         "diff": "node evals/blip/labels.mjs show rename",
         "files": ["src/screens/party.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "one-primary",
@@ -135,7 +135,7 @@
         "diff": "node evals/blip/labels.mjs show rename",
         "files": ["src/screens/party.tsx"]
       },
-      "pass": null
+      "pass": true
     },
     {
       "id": "no-own-text",
@@ -145,7 +145,7 @@
         "diff": "node evals/blip/labels.mjs show rename",
         "files": ["src/screens/party.tsx"]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }
