@@ -257,6 +257,49 @@ setups and bar, these rubrics). To spread the cost, 2 runs per task first (40 ru
 $17), the other 3 before the weekly reset; it decides only at 5. `eval-design`'s rule now
 keeps the rubrics it ran on (`3c5ba2f6dd69`), so its summary says the rubrics changed since.
 
+## The rerun's first 40 runs (`eval-design-2`, 2026-12-15)
+
+2 runs per task and setup, 40 runs ($5.57), judged ($11.82). `kitShare` cli +12 pp (−19 to
++41), tasks better/same/worse 5/2/3; not read yet, 3 runs per task and setup still to come.
+
+**The judge check: 86 of 105 (82%), not met.** Blind first pass, one run per task, labels
+frozen as set. Most of the 19 disagreements are about where a part sits (a list in a `Window`
+with a `Title`, a `Confirm` in the `Stage`, the accent on one item), as in the first round
+(77%).
+
+## Next: fewer hand labels (owner, 2026-12-15)
+
+Two rounds of about 105 hand labels each were too much work for one person and still missed
+90%. The labels' own disagreements point at the wording and at structural statements, not at
+the labeller. So hand labelling the whole round stops, and the judge is checked in three
+layers:
+
+1. **Code checks where a statement is structural.** A statement that asks where a part sits or
+   which parts are used (a list in a `Window` with a `Title`, a `Confirm` in the `Stage`, one
+   accented item, no own key listener, no own text style) becomes a check on the run's code:
+   a `blip validate` warning where it is a kit rule, otherwise a harness check. It answers the
+   same each time and is tested once by unit tests, not by labels. It leaves the judge's
+   rubric; the statement's id stays, so earlier rounds read across. Expected: 30 to 40% of the
+   statements.
+2. **A second reading for what stays with the judge.** The `skeptic` asks the judge's statements
+   again with a doubting prompt (about $3 a round). Where both agree, the answer stands.
+3. **The owner settles only the disagreements** between judge and skeptic, about 5 to 10 a
+   round, each shown as its screenshot and its code line, pass or fail.
+
+**What it changes in the rule.** The judge check becomes "judge and skeptic agree on at least
+90%, the owner's settled cases reported apart". That is a model checking a model, not a human
+checking the judge; the summary says so. The code checks of step 1 carry no such caveat, so
+they come first.
+
+**Order.** Step 1 before the remaining 60 runs (a check runs on cached runs for free); then the
+skeptic on the 40 runs judged, then the 60. The rubrics change with step 1, so the 60 runs
+would be a new label (`eval-design-3`) with its own rule, written before they run; the 40 runs
+of `eval-design-2` are re-read with the checks, for free.
+
+**Open.** Which statements move to code (a list, for review before any is written); whether a
+code check that fails sets `kitShare` to 0 like a `validate` error or counts as one failed
+statement (the latter keeps no-cli and cli on the same footing).
+
 ## Parked (kit, not the harness)
 
 - **A Meter's name.** Runs of camp-bars put the bar's name in spans of their own beside the `Meter`, because the kit only says "put the name next to the Meter" (C-METER-3, a review rule) and the `Meter` takes nothing but an `aria-label`. Either the `Meter` gets a visible label of its own, or the rule names the part that carries it (a `LedgerRow`, a `Readout`) and own spans are forbidden. A kit decision, for after the harness work.

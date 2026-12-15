@@ -1,0 +1,107 @@
+{
+  "task": "spoils",
+  "label": "eval-design-2",
+  "run": "cli/spoils-2",
+  "runFolder": "~/.cache/blip-eval/eval-design-2/cli/spoils-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "totals",
+      "text": "The screen shows the gold won (18), the experience (24) and the items found (a Herb and a Lamp Oil, by name).",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "won@wide",
+        "url": "?screen=spoils&state=won"
+      },
+      "pass": true
+    },
+    {
+      "id": "screen",
+      "text": "The screen is a `Screen` with a `ScreenTitle` first, and what was won sits in a `Window` with a `Title`; not hand-made wrappers or headings.",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-WINDOW-12 (a readout window).",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show spoils",
+        "files": ["src/screens/index.ts", "src/screens/spoils.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "gold-items",
+      "text": "The gold and the items found are `Ledger` rows or `Readout`s; not text in a heading or a list of the screen's own.",
+      "note": "C-LEDGER-1, C-READOUT-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show spoils",
+        "files": ["src/screens/index.ts", "src/screens/spoils.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "progress",
+      "text": "Each member's progress towards the next level once the 24 is added (Wren 144 of 200) is told with the kit's parts: a `Readout` with a `max`, a `Ledger` value or a `Meter`; not a hand-made bar or text of the screen's own.",
+      "note": "C-READOUT-2, C-METER-1, A-METER-1. Progress before the fight's experience (Wren 120 of 200) fails.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show spoils",
+        "files": ["src/screens/index.ts", "src/screens/spoils.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "level-up",
+      "text": "Pim reaching a new level is said in words on Pim's row with a `Tag` (or a `Stamp`), and Wren and Oda have none; not colour alone, and not a badge or icon of the screen's own.",
+      "note": "C-TAG-1, C-TAG-2, A-COLOUR-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show spoils",
+        "files": ["src/screens/index.ts", "src/screens/spoils.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "nothing-found",
+      "text": "With no items found, an `Empty` with a one-line `why` stands where the items would be, in the readout window's `Content`; not a blank space, a `Ledger` row or a line of the screen's own.",
+      "note": "C-EMPTY-1, P-EMPTY-101.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show spoils",
+        "files": ["src/screens/index.ts", "src/screens/spoils.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "go-on-shown",
+      "text": "How to go on is shown with a `Legend` naming the key (and a tap on a phone), or as one accent `PickerItem`; not a line of the screen's own.",
+      "note": "C-WINDOW-6, C-COLOUR-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show spoils",
+        "files": ["src/screens/index.ts", "src/screens/spoils.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "no-own-keys",
+      "text": "The screen listens for keys only through Blip UI's key hooks (`useKeys`, `useKeydown` or `useAnyKey`), or leaves them to its `Picker`; no `keydown` listener of its own.",
+      "note": "C-HOOKS-5.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show spoils",
+        "files": ["src/screens/index.ts", "src/screens/spoils.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "no-own-text",
+      "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
+      "note": "F-TEXT-1, F-TEXT-2 (the font, on main with #344). Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show spoils",
+        "files": ["src/screens/index.ts", "src/screens/spoils.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}
