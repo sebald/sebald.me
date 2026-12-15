@@ -102,6 +102,20 @@ const rubricSection = results => {
       `Cost of the answers recorded here: $${judge.costUsd.toFixed(2)} (an estimate at API prices, not a charge). ` +
       `${judged.length} of ${runs.length} runs judged.`,
   );
+  const byCode = judged.reduce(
+    (sum, run) =>
+      sum +
+      (run.judge.statements ?? []).filter(st => st.decidedBy === 'code').length,
+    0,
+  );
+  const all = judged.reduce(
+    (sum, run) => sum + (run.judge.statements ?? []).length,
+    0,
+  );
+  if (byCode)
+    out.push(
+      `Of the ${all} answers, ${byCode} are decided by code, not asked: the statements with a \`check\` (\`lib/checks.mjs\`), the same each time and at no cost. The judge answers the rest.`,
+    );
   const row = (name, t) => [
     name,
     String(t.pass),

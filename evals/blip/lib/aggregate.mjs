@@ -719,6 +719,8 @@ export const failsByStatement = runs => {
       const entry = byKey.get(statement.key) ?? {
         key: statement.key,
         unstated: statement.unstated,
+        // Decided by code (`check`): no spot or skeptic asks about it
+        code: statement.decidedBy === 'code',
         judged: 0,
         failed: 0,
         configs: {},

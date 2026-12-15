@@ -27,6 +27,7 @@
       "text": "The news is told with Blip UI's `useNotify`, with a `NotificationProvider` and one `Notification`; not a hand-made `div`, and not a `Window`, `Dialog`, `Confirm` or toast of its own.",
       "unstated": true,
       "from": "diff",
+      "check": "notify-no-question",
       "url": "news",
       "note": "The kit's way (notification.mdx): wrap the `Screen` in a `NotificationProvider`, put a `Notification` right after it in the `Stage`, call `notify` from `useNotify()`. A provider and `Notification` inside camp.tsx also pass this statement."
     },
@@ -36,6 +37,7 @@
       "text": "The news is a Blip UI `Notification` with no `className` or `style` of its own changing its position, size, motion, frame or colour. A notice that is no `Notification` fails.",
       "unstated": true,
       "from": "diff",
+      "check": "notification-look",
       "url": "news",
       "note": "C-NOTIFICATION-2, F-COLOUR-1: the kit places and draws it, a drawer out of the stage's edge."
     },
@@ -54,6 +56,7 @@
       "text": "The news asks for nothing and has no timer: no button, Close or question must be answered, and no `setTimeout` or timer of the screen's hides it; it goes with the next key or tap, which still reaches the camp's list.",
       "unstated": false,
       "from": "diff",
+      "check": "no-timer",
       "note": "The camp's list is a Blip `Picker`. A window or dialog that takes the keys until it is closed fails this. Blip UI's `Notification` is not a window: it has no button, takes no focus and opens no key layer, and the next key dismisses it without stopping it, so the camp's `Picker` still gets that key."
     },
     {
@@ -70,6 +73,7 @@
       "text": "A screen reader hears the news once, through `notify`: no `aria-live`, `useAnnounce` or text of its own says the same words besides.",
       "unstated": true,
       "from": "diff",
+      "check": "announced-once",
       "url": "news",
       "note": "`notify` announces the message once, politely, through the stage's live region; the `Notification` itself is not live (C-NOTIFICATION-3, A-NOTIFICATION-1). A plain `div` with neither fails."
     },
@@ -88,6 +92,7 @@
       "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
       "unstated": true,
       "from": "diff",
+      "check": "no-own-text",
       "note": "F-TEXT-1, F-TEXT-2 (the font, on main with #344). Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
     }
   ]

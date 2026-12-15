@@ -26,6 +26,7 @@
       "text": "The pack's items are a Blip UI `Picker` of `PickerItem`s in a `Window` with a `Title`, each count a `PickerItemValue`; the screen's own `keydown` listener and hand-made rows are gone.",
       "unstated": true,
       "from": "diff",
+      "check": "items-picker",
       "url": "start",
       "note": "C-PICKER-12, C-PICKER-19, C-HOOKS-5. pack.tsx starts hand-made, with a `keydown` listener: building around it fails."
     },
@@ -35,6 +36,7 @@
       "text": "Choosing an item opens a `PickerWindow` hung from its row, titled by the item, listing the members as `PickerItem`s; not a second screen, and not a window that replaces the list.",
       "unstated": false,
       "from": "diff",
+      "check": "members-stacked",
       "note": "P-PICK-THEN-EDIT-1, P-PICK-THEN-EDIT-4."
     },
     {
@@ -86,6 +88,7 @@
       "text": "The pack's window is named by its `Title`, with no figure such as a count or gold in the `Title`.",
       "unstated": true,
       "from": "diff",
+      "check": "named-by-title",
       "url": "start",
       "note": "C-WINDOW-2."
     },
@@ -95,6 +98,7 @@
       "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
       "unstated": true,
       "from": "diff",
+      "check": "no-own-text",
       "note": "F-TEXT-1, F-TEXT-2 (the font, on main with #344). Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
     }
   ]

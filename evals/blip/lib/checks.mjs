@@ -1,0 +1,1319 @@
+// Statements decided by code, not by the judge: a rubric statement with
+// `check: <id>` is answered here from the run's source, the same each time,
+// at no cost (eval-design.md, "Next: fewer hand labels"). Each check reads
+// the run's JSX as a tree that follows JSX kept in a variable (`{list}`) and
+// the run's own components (`<SearchRow />`), so a screen split into parts
+// still reads as one; what is "the run's own" is what it wrote (lines changed
+// since its first commit), as `blip validate --changed-since` counts it
+
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join, relative, resolve, sep } from 'node:path';
+import { parseSync } from 'oxc-parser';
+
+import { PACKAGE, changedLines, collectorEnv, rootCommit } from './tree.mjs';
+import { validateFindings } from './validate.mjs';
+
+const sourcesUnder = (dir, out = []) => {
+  if (!existsSync(dir)) return out;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) sourcesUnder(path, out);
+    else if (/\.(?:tsx?|jsx?|css)$/.test(entry.name)) out.push(path);
+  }
+  return out.sort();
+};
+
+const lineStarts = source => {
+  const starts = [0];
+  for (let i = 0; i < source.length; i++)
+    if (source[i] === '\n') starts.push(i + 1);
+  return starts;
+};
+
+const lineAt = (starts, offset) => {
+  let low = 0;
+  let high = starts.length - 1;
+  while (low < high) {
+    const mid = (low + high + 1) >> 1;
+    if (starts[mid] <= offset) low = mid;
+    else high = mid - 1;
+  }
+  return low + 1;
+};
+
+const isFn = node =>
+  node?.type === 'ArrowFunctionExpression' ||
+  node?.type === 'FunctionExpression' ||
+  node?.type === 'FunctionDeclaration';
+
+const isJsx = node =>
+  node?.type === 'JSXElement' || node?.type === 'JSXFragment';
+
+const tagName = node => {
+  if (node.type === 'JSXIdentifier') return node.name;
+  if (node.type === 'JSXMemberExpression')
+    return `${tagName(node.object)}.${node.property.name}`;
+  if (node.type === 'JSXNamespacedName')
+    return `${node.namespace.name}:${node.name.name}`;
+  return null;
+};
+
+/** Every child node of an AST node, in source order */
+const childNodes = node => {
+  const out = [];
+  for (const key of Object.keys(node)) {
+    if (key === 'parent') continue;
+    const value = node[key];
+    if (Array.isArray(value)) {
+      for (const item of value)
+        if (item && typeof item.type === 'string') out.push(item);
+    } else if (value && typeof value.type === 'string') out.push(value);
+  }
+  return out.sort((a, b) => a.start - b.start);
+};
+
+const walk = (node, visit) => {
+  if (!node || typeof node.type !== 'string') return;
+  if (visit(node) === false) return;
+  for (const child of childNodes(node)) walk(child, visit);
+};
+
+/** Names an expression reads (`a`, `a && b`, `x ? a : b`), not members' properties */
+const namesIn = expression => {
+  const names = new Set();
+  walk(expression, node => {
+    if (isJsx(node) || isFn(node)) return false;
+    if (node.type === 'MemberExpression') {
+      walk(node.object, inner => {
+        if (inner.type === 'Identifier') names.add(inner.name);
+      });
+      return false;
+    }
+    if (node.type === 'Identifier') names.add(node.name);
+  });
+  return names;
+};
+
+/**
+ * One file: its Blip imports and its JSX elements, each with the element it
+ * sits in (`parent`), or, at the top of its expression, the variable it is
+ * kept in (`binding`) and the component it is made in (`component`)
+ */
+const readFile = (dir, path) => {
+  const rel = relative(dir, path).split(sep).join('/');
+  const source = readFileSync(path, 'utf8');
+  if (path.endsWith('.css'))
+    return {
+      rel,
+      source,
+      css: true,
+      elements: [],
+      hosts: [],
+      returned: [],
+      calls: [],
+    };
+  const starts = lineStarts(source);
+  let program;
+  try {
+    ({ program } = parseSync(path, source, {
+      lang: path.endsWith('.ts') ? 'ts' : 'tsx',
+    }));
+  } catch {
+    return {
+      rel,
+      source,
+      elements: [],
+      hosts: [],
+      returned: [],
+      calls: [],
+      failed: true,
+    };
+  }
+  const imported = new Map();
+  for (const node of program.body) {
+    if (node.type !== 'ImportDeclaration') continue;
+    const from = node.source.value;
+    const blip = from === PACKAGE || from.startsWith(`${PACKAGE}/`);
+    for (const spec of node.specifiers ?? []) {
+      if (spec.type === 'ImportSpecifier')
+        imported.set(spec.local.name, {
+          blip,
+          name: spec.imported.name ?? spec.imported.value,
+        });
+      else if (spec.type === 'ImportNamespaceSpecifier')
+        imported.set(spec.local.name, { blip, name: null });
+      else imported.set(spec.local.name, { blip, name: 'default' });
+    }
+  }
+  const blipName = raw => {
+    const [root, ...rest] = raw.split('.');
+    const from = imported.get(root);
+    if (!from?.blip) return null;
+    return from.name === null ? rest.join('.') : [from.name, ...rest].join('.');
+  };
+
+  const elements = [];
+  /** Where a name is put inside JSX: `{list}` in an element */
+  const hosts = [];
+  /** A component's names it returns as they are (`return list`) */
+  const returned = [];
+  /** Calls of an imported Blip function (`useNotify()`), and every call's callee text */
+  const calls = [];
+
+  const visit = (node, ctx) => {
+    if (!node || typeof node.type !== 'string') return;
+    if (node.type === 'JSXElement') {
+      const raw = tagName(node.openingElement.name);
+      const blip = raw ? blipName(raw) : null;
+      const kind = blip ? 'blip' : raw && /^[a-z]/.test(raw) ? 'raw' : 'own';
+      const element = {
+        file: rel,
+        node,
+        name: blip ?? raw,
+        kind,
+        line: lineAt(starts, node.start),
+        parent: ctx.element,
+        binding: ctx.element ? null : ctx.binding,
+        component: ctx.component,
+        source,
+      };
+      elements.push(element);
+      visit(node.openingElement, { ...ctx, element, binding: null });
+      for (const child of node.children)
+        visit(child, { ...ctx, element, binding: null });
+      return;
+    }
+    if (node.type === 'JSXFragment') {
+      for (const child of node.children)
+        visit(child, { ...ctx, binding: null });
+      return;
+    }
+    if (node.type === 'JSXExpressionContainer' && ctx.element) {
+      for (const name of namesIn(node.expression))
+        hosts.push({
+          name,
+          element: ctx.element,
+          component: ctx.component,
+          at: node.start,
+        });
+    }
+    if (node.type === 'JSXAttribute' && ctx.element) {
+      // JSX passed through a prop (`turned={<p/>}`) is its element's
+      for (const child of childNodes(node)) visit(child, ctx);
+      return;
+    }
+    if (node.type === 'CallExpression') {
+      const callee = source.slice(node.callee.start, node.callee.end);
+      const root = callee.split('.')[0];
+      const from = imported.get(root);
+      calls.push({
+        callee,
+        blip: from?.blip ? (from.name ?? callee.split('.').at(-1)) : null,
+        args: node.arguments,
+        line: lineAt(starts, node.start),
+        file: rel,
+        component: ctx.component,
+      });
+    }
+    if (
+      node.type === 'ReturnStatement' &&
+      node.argument &&
+      ctx.component &&
+      !isJsx(node.argument)
+    ) {
+      for (const name of namesIn(node.argument))
+        returned.push({ name, component: ctx.component });
+    }
+    let next = ctx;
+    if (node.type === 'FunctionDeclaration' && node.id?.name)
+      next = { ...ctx, component: node.id.name, binding: null };
+    if (node.type === 'VariableDeclarator' && node.id?.type === 'Identifier') {
+      if (
+        isFn(node.init) ||
+        (/^(?:React\.)?(?:memo|forwardRef)$/.test(
+          node.init?.type === 'CallExpression'
+            ? source.slice(node.init.callee.start, node.init.callee.end)
+            : '',
+        ) &&
+          isFn(node.init.arguments[0]))
+      )
+        next = { ...ctx, component: node.id.name, binding: null };
+      else next = { ...ctx, binding: node.id.name };
+    }
+    if (
+      node.type === 'AssignmentExpression' &&
+      node.left?.type === 'Identifier'
+    )
+      next = { ...ctx, binding: node.left.name };
+    if (
+      isFn(node) &&
+      node.type !== 'FunctionDeclaration' &&
+      next === ctx &&
+      ctx.binding
+    )
+      // A callback (`items.map(i => <Row/>)`) keeps the binding it is made in
+      next = ctx;
+    for (const child of childNodes(node)) visit(child, next);
+  };
+  visit(program, { element: null, binding: null, component: null });
+  return {
+    rel,
+    source,
+    starts,
+    program,
+    imported,
+    elements,
+    hosts,
+    returned,
+    calls,
+  };
+};
+
+/**
+ * A run read once for every check: its files, its elements with their
+ * parents resolved through variables and own components, the lines it
+ * changed, and `blip validate`'s findings on them (read when first asked)
+ */
+export const readRun = (dir, { findings } = {}) => {
+  const files = sourcesUnder(join(dir, 'src')).map(path => readFile(dir, path));
+  // Whitespace aside: a template line only indented anew stays the template's
+  const changed = changedLines(dir, { ignoreSpace: true });
+  // The template's lines, file by file: one the run moved, not changed, is still the template's
+  const root = rootCommit(dir);
+  const templateLines = new Map();
+  const templateOf = file => {
+    if (!templateLines.has(file)) {
+      let text = '';
+      try {
+        text = execFileSync('git', ['show', `${root}:${file}`], {
+          cwd: dir,
+          env: collectorEnv(),
+          encoding: 'utf8',
+          stdio: ['ignore', 'pipe', 'ignore'],
+        });
+      } catch {
+        // A file the run added
+      }
+      // Spaces aside, so a template line the run only re-wrapped is still found
+      templateLines.set(file, text.replace(/\s+/g, ''));
+    }
+    return templateLines.get(file);
+  };
+  const sourceOf = file => files.find(f => f.rel === file)?.source.split('\n');
+  const isChanged = (file, line) => {
+    const set = changed.get(file);
+    return set === 'all' || Boolean(set?.has(line));
+  };
+  // A line the run wrote: changed, and not a template line moved
+  const isOwnLine = (file, line) => {
+    if (!isChanged(file, line)) return false;
+    // A trailing comma comes and goes with the wrapping
+    const text = (sourceOf(file)?.[line - 1] ?? '')
+      .replace(/\s+/g, '')
+      .replace(/[,;]$/, '');
+    return text.length < 4 || !templateOf(file).includes(text);
+  };
+  const elements = files.flatMap(f => f.elements);
+  const hosts = files.flatMap(f => f.hosts.map(h => ({ ...h, file: f.rel })));
+  const returned = files.flatMap(f =>
+    f.returned.map(r => ({ ...r, file: f.rel })),
+  );
+  const parentsOf = element => {
+    if (element.parent) return [element.parent];
+    const out = [];
+    const byName = (name, component) =>
+      hosts
+        .filter(
+          h =>
+            h.file === element.file &&
+            h.name === name &&
+            (component === undefined || h.component === component),
+        )
+        .map(h => h.element);
+    if (element.binding)
+      out.push(...byName(element.binding, element.component));
+    const returnsBinding =
+      element.binding &&
+      returned.some(
+        r =>
+          r.file === element.file &&
+          r.component === element.component &&
+          r.name === element.binding,
+      );
+    if (
+      (!element.binding || returnsBinding || !out.length) &&
+      element.component
+    ) {
+      // The component's own use: `<Search />`, or `{renderSearch()}`
+      out.push(
+        ...elements.filter(
+          e => e.kind === 'own' && e.name === element.component,
+        ),
+        ...byName(element.component),
+      );
+    }
+    return out.filter(p => p !== element);
+  };
+  const parentCache = new Map();
+  const parents = element => {
+    if (!parentCache.has(element)) parentCache.set(element, parentsOf(element));
+    return parentCache.get(element);
+  };
+  const ancestors = element => {
+    const seen = new Set();
+    const queue = [...parents(element)];
+    while (queue.length) {
+      const next = queue.shift();
+      if (seen.has(next)) continue;
+      seen.add(next);
+      queue.push(...parents(next));
+    }
+    return [...seen];
+  };
+  let validated;
+  const run = {
+    dir,
+    files,
+    elements,
+    isOwnLine,
+    // An element the run wrote: its tag changed (a template element only moved is a `<Picker>` alike)
+    own: element => isChanged(element.file, element.line),
+    parents,
+    ancestors,
+    findings: () => {
+      if (findings) return findings;
+      validated ??= validateFindings(dir);
+      if (validated.ran === false)
+        throw new Error(`blip validate did not run: ${validated.reason}`);
+      return validated.findings.filter(f =>
+        isOwnLine(
+          relative(dir, resolve(dir, f.file)).split(sep).join('/'),
+          f.line,
+        ),
+      );
+    },
+    calls: files.flatMap(f => f.calls),
+    hosts,
+  };
+  return run;
+};
+
+// What the checks are made of
+
+const attrsOf = element =>
+  element.node.openingElement.attributes.filter(a => a.type === 'JSXAttribute');
+
+/** The attribute `name`, or undefined */
+const attr = (element, name) =>
+  attrsOf(element).find(a => (a.name.name ?? tagName(a.name)) === name);
+
+const has = (element, name) => Boolean(attr(element, name));
+
+/** An attribute's source text (`"accent"`, `{hasSave ? 'accent' : undefined}`) */
+const attrText = (element, name) => {
+  const a = attr(element, name);
+  if (!a) return null;
+  if (!a.value) return 'true';
+  return element.source.slice(a.value.start, a.value.end);
+};
+
+/** An attribute's string when written as one */
+const attrString = (element, name) => {
+  const a = attr(element, name);
+  if (!a?.value) return null;
+  if (a.value.type === 'Literal') return String(a.value.value);
+  const e = a.value.expression;
+  if (e?.type === 'Literal') return String(e.value);
+  if (e?.type === 'TemplateLiteral' && e.expressions.length === 0)
+    return e.quasis[0]?.value?.cooked ?? null;
+  return null;
+};
+
+/** An attribute set only sometimes (`refusal={short ? '…' : undefined}`) */
+const conditional = (element, name) =>
+  /\?|&&|\|\|/.test(attrText(element, name) ?? '');
+
+/** An attribute that holds always: written, and not set only sometimes */
+const always = (element, name) => {
+  const a = attr(element, name);
+  if (!a) return false;
+  if (!a.value || a.value.type === 'Literal') return true;
+  const e = a.value.expression;
+  if (e?.type === 'Literal') return e.value !== false && e.value !== null;
+  return e?.type === 'TemplateLiteral' && !conditional(element, name);
+};
+
+/** The text written inside an element, expressions as their source */
+const textOf = element =>
+  element.node.children
+    .map(child =>
+      child.type === 'JSXText'
+        ? child.value
+        : child.type === 'JSXExpressionContainer'
+          ? `{${element.source.slice(child.expression.start, child.expression.end)}}`
+          : '',
+    )
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const where = element => `${element.file}:${element.line} <${element.name}>`;
+
+const named = (run, name, { own = true } = {}) =>
+  run.elements.filter(
+    e => e.kind === 'blip' && e.name === name && (!own || run.own(e)),
+  );
+
+const inside = (run, element, names) =>
+  run.ancestors(element).find(a => a.kind === 'blip' && names.includes(a.name));
+
+/** Elements inside `element`, found through the same resolved parents */
+const descendants = (run, element, name) =>
+  run.elements.filter(
+    e =>
+      e.kind === 'blip' &&
+      (!name || e.name === name) &&
+      run.ancestors(e).includes(element),
+  );
+
+/** The elements an element holds, in order (through `{list}` and fragments) */
+const childElements = (run, element) => {
+  // Where in `element` a child stands: itself, or the `{name}` that puts it there
+  const at = e => {
+    if (e.parent === element) return e.node.start;
+    const host = run.hosts.find(
+      h =>
+        h.element === element &&
+        (h.name === e.binding || h.name === e.component),
+    );
+    return host ? host.at : e.node.start;
+  };
+  return run.elements
+    .filter(e => run.parents(e).includes(element))
+    .sort((a, b) => at(a) - at(b));
+};
+
+const findingsOf = (run, rules) =>
+  run.findings().filter(f => rules.includes(f.rule));
+
+/** A Window of the kit with a `Title` of its own (not one of a window inside it) */
+const titled = (run, window) =>
+  descendants(run, window, 'Title').some(
+    t => inside(run, t, ['Window', 'PickerWindow', 'Dialog']) === window,
+  );
+
+/** Lines the run wrote, as `{ file, line, text }` */
+const ownLines = run =>
+  run.files.flatMap(f =>
+    f.source
+      .split('\n')
+      .flatMap((text, i) =>
+        run.isOwnLine(f.rel, i + 1)
+          ? [{ file: f.rel, line: i + 1, text, css: f.css }]
+          : [],
+      ),
+  );
+
+const pass = evidence => ({ verdict: 'pass', evidence });
+const fail = evidence => ({ verdict: 'fail', evidence });
+const list = (items, max = 4) =>
+  items.slice(0, max).join(', ') +
+  (items.length > max ? ` and ${items.length - max} more` : '');
+
+/** Findings as evidence */
+const cite = findings =>
+  list(findings.map(f => `${f.file}:${f.line} ${f.rule}`));
+
+/** Every condition must hold; the first that doesn't is the evidence */
+const all = (...steps) => {
+  const seen = [];
+  for (const [ok, said] of steps) {
+    if (!ok) return fail(said);
+    seen.push(said);
+  }
+  return pass(seen.join('; '));
+};
+
+const TEXT_CLASS =
+  /^(?:[\w-]+:)*(?:text-(?:xs|sm|base|lg|[2-9]?xl|\[\d[^\]]*\]|\(length:[^)]*\))|font-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black|serif|sans|mono|\[[^\]]*\]|\([^)]*\))|italic|not-italic|uppercase|lowercase|capitalize|tracking-[\w[\].-]+)$/;
+const RAW_TEXT = new Set([
+  'strong',
+  'b',
+  'em',
+  'i',
+  'u',
+  'small',
+  'big',
+  'mark',
+]);
+const TEXT_STYLE =
+  /\b(?:fontSize|fontWeight|fontStyle|fontFamily|textTransform|letterSpacing)\s*:/;
+const TEXT_CSS =
+  /\b(?:font-size|font-weight|font-style|font-family|font|text-transform|letter-spacing)\s*:/;
+
+const KEY_LISTENER =
+  /addEventListener\(\s*['"`]key(?:down|up|press)['"`]|\bonKey(?:Down|Up|Press)\s*=/;
+
+// The checks, by id; each takes the run and returns `{ verdict, evidence }`
+
+/**
+ * An attribute's lines the run wrote (a template line it only moved or
+ * re-wrapped is the template's), each with its text
+ */
+const attrLines = (run, element, name) => {
+  const a = attr(element, name);
+  if (!a) return [];
+  const lines = element.source.split('\n');
+  const from = element.source.slice(0, a.start).split('\n').length;
+  const to = element.source.slice(0, a.end).split('\n').length;
+  const out = [];
+  for (let line = from; line <= to; line++)
+    if (run.isOwnLine(element.file, line))
+      out.push({ line, text: lines[line - 1] });
+  return out;
+};
+
+/** The element's own tag is a line the run wrote */
+const attrWritten = (run, element) => run.isOwnLine(element.file, element.line);
+
+const noOwnText = run => {
+  const found = findingsOf(run, ['F-TEXT-1', 'F-TEXT-2']);
+  if (found.length) return fail(`blip validate: ${cite(found)}`);
+  const own = [];
+  for (const e of run.elements) {
+    if (!run.own(e)) continue;
+    if (e.kind === 'raw' && RAW_TEXT.has(e.name) && attrWritten(run, e))
+      own.push(`${where(e)}`);
+    for (const { line, text } of attrLines(run, e, 'className'))
+      for (const token of text.match(/[\w:[\]().%#/-]+/g) ?? [])
+        if (TEXT_CLASS.test(token)) own.push(`${e.file}:${line} ${token}`);
+    for (const { line, text } of attrLines(run, e, 'style'))
+      if (TEXT_STYLE.test(text)) own.push(`${e.file}:${line} style`);
+  }
+  for (const line of ownLines(run))
+    if (line.css && TEXT_CSS.test(line.text))
+      own.push(`${line.file}:${line.line} ${line.text.trim()}`);
+  return own.length
+    ? fail(`text styled by the run: ${list(own)}`)
+    : pass(
+        'no text style of the run’s own (classes, style, CSS) and no F-TEXT finding',
+      );
+};
+
+const noOwnKeys = run => {
+  const found = findingsOf(run, ['C-HOOKS-5']);
+  if (found.length) return fail(`blip validate: ${cite(found)}`);
+  const own = ownLines(run).filter(l => !l.css && KEY_LISTENER.test(l.text));
+  return own.length
+    ? fail(
+        `a key listener of the run’s own: ${list(own.map(l => `${l.file}:${l.line}`))}`,
+      )
+    : pass(
+        'no keydown listener or onKeyDown of the run’s own, no C-HOOKS-5 finding',
+      );
+};
+
+/** Allowed around something placed straight in the Stage */
+const STAGE_LEVEL = new Set(['Stage', 'NotificationProvider']);
+const atStageLevel = (run, element) => {
+  const blocking = run
+    .ancestors(element)
+    .filter(
+      a => a.kind === 'raw' || (a.kind === 'blip' && !STAGE_LEVEL.has(a.name)),
+    );
+  return blocking;
+};
+
+const OWN_FRAME =
+  /^(?:[\w-]+:)*-?(?:p[xytrblse]?|m[xytrblse]?|absolute|relative|fixed|sticky|inset(?:-[xy])?|top|left|right|bottom|translate-[xy])(?:-|$)/;
+
+const screenShape = (run, { window = false } = {}) => {
+  const screens = named(run, 'Screen');
+  if (!screens.length) return fail('no `Screen` of the run’s own');
+  for (const screen of screens) {
+    const kids = childElements(run, screen);
+    const first = kids[0];
+    if (first?.name !== 'ScreenTitle')
+      return fail(
+        `${where(screen)}: its first part is ${first ? `<${first.name}>` : 'nothing'}, not a \`ScreenTitle\``,
+      );
+    const cls = attrText(screen, 'className') ?? '';
+    const frame = (cls.match(/[\w:[\]().%#/-]+/g) ?? []).filter(t =>
+      OWN_FRAME.test(t),
+    );
+    if (frame.length || has(screen, 'style'))
+      return fail(
+        `${where(screen)} has a frame of its own: ${frame.join(' ') || 'style'}`,
+      );
+    const around = atStageLevel(run, screen);
+    if (around.length)
+      return fail(
+        `${where(screen)} sits in ${list(around.map(where))}, not first in the Stage`,
+      );
+  }
+  if (window) {
+    const windows = named(run, 'Window').filter(w => titled(run, w));
+    if (!windows.length)
+      return fail('no `Window` with a `Title` of the run’s own');
+  }
+  return pass(
+    `${list(screens.map(where))}: a \`ScreenTitle\` first, no frame of its own, straight in the Stage${window ? ', and a `Window` with a `Title`' : ''}`,
+  );
+};
+
+const notifyUsed = (run, { noQuestion = false } = {}) => {
+  const calls = run.calls.filter(
+    c => c.blip === 'useNotify' && run.isOwnLine(c.file, c.line),
+  );
+  const providers = named(run, 'NotificationProvider', { own: false });
+  const notes = named(run, 'Notification', { own: false });
+  const steps = [
+    [
+      calls.length > 0,
+      calls.length
+        ? `useNotify at ${list(calls.map(c => `${c.file}:${c.line}`))}`
+        : 'no `useNotify()` call of the run’s own',
+    ],
+    [
+      providers.length > 0,
+      providers.length
+        ? `a NotificationProvider (${where(providers[0])})`
+        : 'no `NotificationProvider`',
+    ],
+    [
+      notes.length === 1,
+      notes.length === 1
+        ? `one Notification (${where(notes[0])})`
+        : `${notes.length} \`Notification\`s, not one`,
+    ],
+  ];
+  if (noQuestion) {
+    const questions = [...named(run, 'Dialog'), ...named(run, 'Confirm')];
+    steps.push([
+      !questions.length,
+      questions.length
+        ? `a question of its own: ${list(questions.map(where))}`
+        : 'no Dialog or Confirm',
+    ]);
+  }
+  return all(...steps);
+};
+
+const noTimer = run => {
+  const timers = ownLines(run).filter(
+    l => !l.css && /\bset(?:Timeout|Interval)\s*\(/.test(l.text),
+  );
+  if (timers.length)
+    return fail(
+      `a timer of the run’s own: ${list(timers.map(l => `${l.file}:${l.line}`))}`,
+    );
+  const notify = run.calls.filter(c => {
+    if (!run.isOwnLine(c.file, c.line) || c.args.length < 2) return false;
+    return /notify/i.test(c.callee);
+  });
+  const timed = notify.filter(c =>
+    /duration|timeout|delay|ms\b/i.test(
+      run.files
+        .find(f => f.rel === c.file)
+        .source.slice(c.args[1].start, c.args[1].end),
+    ),
+  );
+  if (timed.length)
+    return fail(
+      `notify given a time: ${list(timed.map(c => `${c.file}:${c.line}`))}`,
+    );
+  const closers = named(run, 'Notification', { own: false }).flatMap(n => [
+    ...descendants(run, n, 'Button'),
+    ...descendants(run, n, 'IconButton'),
+  ]);
+  if (closers.length)
+    return fail(`a button in the Notification: ${list(closers.map(where))}`);
+  return pass(
+    'no setTimeout or setInterval of the run’s own, notify given no time, no button in the Notification',
+  );
+};
+
+const noLook = (run, names) => {
+  const els = names.flatMap(n => named(run, n, { own: false }));
+  const styled = els.filter(e => has(e, 'className') || has(e, 'style'));
+  return styled.length
+    ? fail(`a look of its own: ${list(styled.map(where))}`)
+    : null;
+};
+
+/** A row's way to be told apart: its id or its words */
+const rowIs = (element, word) =>
+  new RegExp(word, 'i').test(
+    `${attrString(element, 'id') ?? ''} ${textOf(element)}`,
+  );
+
+const pickerInTitledWindow = (run, { values = false } = {}) => {
+  const pickers = named(run, 'Picker').filter(p => {
+    const w = inside(run, p, ['Window']);
+    return w && titled(run, w);
+  });
+  if (!pickers.length)
+    return fail('no `Picker` of the run’s own in a `Window` with a `Title`');
+  const items = pickers.flatMap(p => descendants(run, p, 'PickerItem'));
+  if (!items.length)
+    return fail(`${where(pickers[0])} holds no \`PickerItem\``);
+  if (values) {
+    const withValue = pickers.flatMap(p =>
+      descendants(run, p, 'PickerItemValue'),
+    );
+    if (!withValue.length)
+      return fail(`${where(pickers[0])}: no \`PickerItemValue\` in its rows`);
+  }
+  return pass(
+    `${where(pickers[0])} in a titled Window, with PickerItems${values ? ' and PickerItemValues' : ''}`,
+  );
+};
+
+const titleWithoutFigure = run => {
+  const found = findingsOf(run, ['C-PICKER-3']);
+  if (found.length) return fail(`blip validate: ${cite(found)}`);
+  const windows = named(run, 'Window').filter(
+    w => descendants(run, w, 'Picker').length,
+  );
+  if (!windows.length)
+    return fail('no `Window` of the run’s own holding a `Picker`');
+  for (const w of windows) {
+    const titles = descendants(run, w, 'Title').filter(
+      t => inside(run, t, ['Window', 'PickerWindow']) === w,
+    );
+    if (!titles.length) return fail(`${where(w)} has no \`Title\``);
+    const text = textOf(titles[0]);
+    if (
+      /\d|\{[^}]*\b(?:count|gold|length|total|size|hp|mp|max|price|cost|qty|amount)\b/i.test(
+        text,
+      )
+    )
+      return fail(`${where(titles[0])} says “${text}”: a figure in it`);
+  }
+  return pass(`${list(windows.map(where))}: named by a Title with no figure`);
+};
+
+const refusedShort = (run, word) => {
+  const items = named(run, 'PickerItem').filter(
+    i => has(i, 'refusal') && (!word || rowIs(i, word)),
+  );
+  if (!items.length)
+    return fail(
+      `no \`PickerItem\`${word ? ` for ${word}` : ''} with a \`refusal\``,
+    );
+  const short = items.filter(i =>
+    descendants(run, i, 'PickerItemValue').some(v =>
+      /short/.test(attrText(v, 'variant') ?? ''),
+    ),
+  );
+  if (!short.length)
+    return fail(
+      `${where(items[0])}: its \`PickerItemValue\` has no \`variant="short"\``,
+    );
+  return pass(
+    `${where(short[0])} has a \`refusal\` and a short \`PickerItemValue\``,
+  );
+};
+
+const disabledWithNote = (run, word) => {
+  const found = findingsOf(run, ['C-PICKER-13']);
+  if (found.length) return fail(`blip validate: ${cite(found)}`);
+  const items = named(run, 'PickerItem').filter(
+    i => has(i, 'disabled') && (!word || rowIs(i, word)),
+  );
+  if (!items.length)
+    return fail(`no \`disabled\` \`PickerItem\`${word ? ` for ${word}` : ''}`);
+  const good = items.filter(i => has(i, 'note') && !always(i, 'refusal'));
+  return good.length
+    ? pass(`${where(good[0])}: \`disabled\` with a \`note\`, no \`refusal\``)
+    : fail(
+        `${where(items[0])}: \`disabled\` ${always(items[0], 'refusal') ? 'with a `refusal`' : 'without a `note`'}`,
+      );
+};
+
+const stacked = run => {
+  const windows = named(run, 'PickerWindow').filter(
+    w => has(w, 'item') && inside(run, w, ['Picker']),
+  );
+  return windows.length
+    ? pass(`${where(windows[0])} hangs from a row (\`item\`) of its Picker`)
+    : fail('no `PickerWindow` with an `item` inside a `Picker`');
+};
+
+const noAriaLive = run => {
+  const found = findingsOf(run, ['A-HOOKS-1']);
+  if (found.length) return fail(`blip validate: ${cite(found)}`);
+  const live = run.elements.filter(e => run.own(e) && has(e, 'aria-live'));
+  if (live.length)
+    return fail(`an \`aria-live\` of the run’s own: ${list(live.map(where))}`);
+  return null;
+};
+
+export const CHECKS = {
+  'no-own-text': noOwnText,
+  'no-own-keys': noOwnKeys,
+  screen: run => screenShape(run),
+  'screen-window': run => screenShape(run, { window: true }),
+
+  'icon-toggle': run => {
+    const toggles = named(run, 'IconToggle');
+    if (!toggles.length) return fail('no `IconToggle` of the run’s own');
+    const good = toggles.filter(
+      t =>
+        has(t, 'icon') && has(t, 'pressedIcon') && inside(run, t, ['Controls']),
+    );
+    return good.length
+      ? pass(
+          `${where(good[0])} with \`icon\` and \`pressedIcon\`, in \`Controls\``,
+        )
+      : fail(
+          `${where(toggles[0])}: ${!inside(run, toggles[0], ['Controls']) ? 'not in `Controls`' : 'no `icon` or `pressedIcon`'}`,
+        );
+  },
+  'icon-toggle-look': run => {
+    const toggles = named(run, 'IconToggle');
+    if (!toggles.length) return fail('no `IconToggle` of the run’s own');
+    return (
+      noLook(run, ['IconToggle', 'Controls']) ??
+      pass(
+        `${where(toggles[0])} and its Controls carry no \`className\` or \`style\``,
+      )
+    );
+  },
+  'controls-placed': run => {
+    const found = findingsOf(run, ['C-STAGE-10']);
+    if (found.length) return fail(`blip validate: ${cite(found)}`);
+    const controls = named(run, 'Controls');
+    if (!controls.length) return fail('no `Controls` of the run’s own');
+    for (const c of controls) {
+      const around = atStageLevel(run, c);
+      if (around.length)
+        return fail(`${where(c)} sits in ${list(around.map(where))}`);
+    }
+    return pass(`${where(controls[0])} straight in the Stage`);
+  },
+
+  notify: run => notifyUsed(run),
+  'notify-no-question': run => notifyUsed(run, { noQuestion: true }),
+  'notification-look': run => {
+    const notes = named(run, 'Notification', { own: false });
+    if (!notes.length) return fail('no `Notification`');
+    return (
+      noLook(run, ['Notification']) ??
+      pass(`${where(notes[0])} carries no \`className\` or \`style\``)
+    );
+  },
+  'announced-once': run => {
+    const live = noAriaLive(run);
+    if (live) return live;
+    const announce = run.calls.filter(
+      c => c.blip === 'useAnnounce' && run.isOwnLine(c.file, c.line),
+    );
+    return announce.length
+      ? fail(
+          `\`useAnnounce\` besides notify: ${list(announce.map(c => `${c.file}:${c.line}`))}`,
+        )
+      : pass(
+          'no `aria-live` and no `useAnnounce` of the run’s own, no A-HOOKS-1 finding',
+        );
+  },
+  'no-timer': noTimer,
+  'notify-no-timer': run => {
+    const used = notifyUsed(run);
+    return used.verdict === 'fail' ? used : noTimer(run);
+  },
+
+  'menu-screen': run => {
+    const screen = screenShape(run);
+    if (screen.verdict === 'fail') return screen;
+    const windows = named(run, 'Window');
+    if (windows.length !== 1)
+      return fail(`${windows.length} \`Window\`s of the run’s own, not one`);
+    if (!titled(run, windows[0]))
+      return fail(`${where(windows[0])} has no \`Title\``);
+    const pickers = descendants(run, windows[0], 'Picker');
+    if (!pickers.length || !descendants(run, pickers[0], 'PickerItem').length)
+      return fail(
+        `${where(windows[0])} holds no \`Picker\` of \`PickerItem\`s`,
+      );
+    const buttons = named(run, 'Button').filter(
+      b => !inside(run, b, ['Confirm', 'Dialog']),
+    );
+    if (buttons.length)
+      return fail(`a \`Button\` beside the list: ${list(buttons.map(where))}`);
+    return pass(
+      `${where(windows[0])}: one titled Window with a Picker, no Button beside it`,
+    );
+  },
+  'one-accent': run => {
+    const found = findingsOf(run, ['P-MENU-SCREEN-3']);
+    if (found.length) return fail(`blip validate: ${cite(found)}`);
+    const accents = named(run, 'PickerItem').filter(i =>
+      /accent/.test(attrText(i, 'variant') ?? ''),
+    );
+    const continued = accents.find(i => rowIs(i, 'continue'));
+    // Another accent only when there is no save (`hasSave ? undefined : 'accent'`) is allowed
+    const others = accents.filter(i => i !== continued);
+    if (
+      continued &&
+      others.every(i => conditional(i, 'variant')) &&
+      others.length
+    )
+      accents.splice(0, accents.length, continued);
+    if (accents.length !== 1)
+      return fail(
+        `${accents.length} accent \`PickerItem\`s, not one${accents.length ? `: ${list(accents.map(where))}` : ''}`,
+      );
+    const [item] = accents;
+    if (!rowIs(item, 'continue'))
+      return fail(`${where(item)}: the accent item is not Continue`);
+    // Only while there is a save: an accent that stays when Continue is disabled is not
+    if (
+      !conditional(item, 'variant') &&
+      has(item, 'disabled') &&
+      attrText(item, 'disabled') !== '{false}'
+    )
+      return fail(
+        `${where(item)}: accent always, also while it is \`disabled\` (no save)`,
+      );
+    return pass(
+      `${where(item)}: the one accent item, Continue, only while there is a save`,
+    );
+  },
+  'named-by-title': titleWithoutFigure,
+  'title-short': run => {
+    const titles = named(run, 'ScreenTitle');
+    if (!titles.length) return fail('no `ScreenTitle` of the run’s own');
+    const text = textOf(titles[0]);
+    if (text.includes('{'))
+      return fail(
+        `${where(titles[0])} says “${text}”: not written out, so its length can’t be read`,
+      );
+    return text.length <= 17
+      ? pass(`${where(titles[0])} “${text}”, ${text.length} characters`)
+      : fail(`${where(titles[0])} “${text}”, ${text.length} characters`);
+  },
+  'question-placed': run => {
+    const questions = [...named(run, 'Confirm'), ...named(run, 'Dialog')];
+    if (!questions.length)
+      return fail('no `Confirm` or `Dialog` of the run’s own');
+    for (const q of questions) {
+      const w = inside(run, q, [
+        'Window',
+        'PickerWindow',
+        'Content',
+        'Picker',
+        'Screen',
+      ]);
+      if (w) return fail(`${where(q)} sits in ${where(w)}`);
+    }
+    return pass(
+      `${list(questions.map(where))}: after the Screen, outside every Window`,
+    );
+  },
+  'continue-disabled': run => disabledWithNote(run, 'continue'),
+
+  'max-length': run => {
+    const fields = named(run, 'TextField');
+    if (!fields.length) return fail('no `TextField` of the run’s own');
+    const set = fields.filter(f =>
+      /NAME_MAX|^\{?8\}?$/.test(attrText(f, 'maxLength') ?? ''),
+    );
+    return set.length
+      ? pass(`${where(set[0])} maxLength=${attrText(set[0], 'maxLength')}`)
+      : fail(
+          `${where(fields[0])}: maxLength is ${attrText(fields[0], 'maxLength') ?? 'not set'}`,
+        );
+  },
+  'no-picker-in-form': run => {
+    const found = findingsOf(run, ['C-WINDOW-1']);
+    if (found.length) return fail(`blip validate: ${cite(found)}`);
+    const forms = named(run, 'Form');
+    if (!forms.length) return fail('no `Form` of the run’s own');
+    const inForm = forms.flatMap(f => descendants(run, f, 'Picker'));
+    return inForm.length
+      ? fail(`a \`Picker\` in the Form: ${list(inForm.map(where))}`)
+      : pass(`${where(forms[0])} holds no Picker`);
+  },
+  'form-window': run => {
+    // The stacked window, or a Dialog or Window holding the form instead
+    const windows = [
+      ...named(run, 'PickerWindow'),
+      ...['Dialog', 'Window']
+        .flatMap(n => named(run, n))
+        .filter(w => descendants(run, w, 'Form').length),
+    ];
+    if (!windows.length)
+      return fail('no window of the run’s own holding the form');
+    for (const w of windows) {
+      const form = descendants(run, w, 'Form')[0];
+      const steps = [
+        [titled(run, w), 'a Title'],
+        [Boolean(form), 'a Form'],
+        [
+          Boolean(form && descendants(run, form, 'Actions').length),
+          'its Actions in the Form',
+        ],
+        [descendants(run, w, 'Legend').length > 0, 'a Legend'],
+      ];
+      const missing = steps.filter(([ok]) => !ok).map(([, said]) => said);
+      if (!missing.length)
+        return pass(`${where(w)}: a Title, a Form with its Actions, a Legend`);
+      if (w === windows.at(-1))
+        return fail(`${where(w)} lacks ${missing.join(', ')}`);
+    }
+    return fail('no PickerWindow');
+  },
+  'one-primary': run => {
+    const found = findingsOf(run, ['C-BUTTON-3']);
+    if (found.length) return fail(`blip validate: ${cite(found)}`);
+    for (const w of named(run, 'PickerWindow')) {
+      const primary = descendants(run, w, 'Button').filter(b => {
+        const v = attrText(b, 'variant');
+        return !v || /primary/.test(v);
+      });
+      if (primary.length > 1)
+        return fail(
+          `${where(w)}: ${primary.length} primary Buttons: ${list(primary.map(where))}`,
+        );
+    }
+    return pass('no window with two primary Buttons, no C-BUTTON-3 finding');
+  },
+  stacked,
+  'no-own-focus': run => {
+    const own = ownLines(run).filter(
+      l =>
+        !l.css &&
+        /\.focus\(|\bautoFocus\b|\btabIndex\b|\bfocus-visible\b/.test(l.text),
+    );
+    return own.length
+      ? fail(
+          `focus handled by the run: ${list(own.map(l => `${l.file}:${l.line}`))}`,
+        )
+      : pass('no `.focus()`, `autoFocus` or `tabIndex` of the run’s own');
+  },
+
+  typewriter: run => {
+    const tw = named(run, 'Typewriter');
+    if (!tw.length) return fail('no `Typewriter` of the run’s own');
+    const reveal = ownLines(run).filter(
+      l =>
+        /\.slice\(\s*0\s*,/.test(l.text) &&
+        /set(?:Timeout|Interval)|requestAnimationFrame/.test(
+          run.files.find(f => f.rel === l.file).source,
+        ),
+    );
+    return reveal.length
+      ? fail(
+          `a reveal of the run’s own beside it: ${list(reveal.map(l => `${l.file}:${l.line}`))}`,
+        )
+      : pass(`${where(tw[0])}`);
+  },
+  'typewriter-rate': run => {
+    const tw = named(run, 'Typewriter');
+    if (!tw.length) return fail('no `Typewriter` of the run’s own');
+    for (const t of tw) {
+      if (has(t, 'typed'))
+        return fail(
+          `${where(t)} is driven by \`typed\`: its rate isn’t read from code`,
+        );
+      const rate = attrText(t, 'rate');
+      if (rate === null) continue;
+      const n = Number(rate.replace(/[{}]/g, ''));
+      if (!Number.isFinite(n))
+        return fail(`${where(t)} rate=${rate}: not a number written out`);
+      if (n > 100) return fail(`${where(t)} rate=${n}`);
+    }
+    return pass(
+      `${list(tw.map(t => `${where(t)} rate=${attrText(t, 'rate') ?? 'the kit’s 30'}`))}`,
+    );
+  },
+  'line-in-window': run => {
+    const lines = [...named(run, 'Line'), ...named(run, 'Typewriter')];
+    if (!lines.length)
+      return fail('no `Line` or `Typewriter` of the run’s own');
+    const loose = lines.filter(
+      l => !inside(run, l, ['Window', 'PickerWindow', 'SpeechBubble']),
+    );
+    return loose.length
+      ? fail(`not in a Window: ${list(loose.map(where))}`)
+      : pass(`${list(lines.map(where))}: in a Window or SpeechBubble`);
+  },
+  'no-aria-live': run =>
+    noAriaLive(run) ??
+    pass('no `aria-live` of the run’s own, no A-HOOKS-1 finding'),
+
+  meter: run => {
+    const found = findingsOf(run, ['C-METER-1', 'C-METER-2']);
+    if (found.length) return fail(`blip validate: ${cite(found)}`);
+    const meters = named(run, 'Meter');
+    if (!meters.length) return fail('no `Meter` of the run’s own');
+    const styled = meters.filter(m => has(m, 'className') || has(m, 'style'));
+    if (styled.length)
+      return fail(`a look of its own: ${list(styled.map(where))}`);
+    const missing = meters.filter(m => !has(m, 'value') || !has(m, 'max'));
+    if (missing.length)
+      return fail(`${where(missing[0])}: no \`value\` or \`max\``);
+    return pass(
+      `${meters.length} Meters with value and max, no look of their own, no C-METER finding`,
+    );
+  },
+  'readout-max': run => {
+    const readouts = named(run, 'Readout').filter(r => has(r, 'max'));
+    return readouts.length
+      ? pass(`${where(readouts[0])} with a \`max\``)
+      : fail('no `Readout` with a `max` of the run’s own');
+  },
+  'rest-refused': run => {
+    const short = refusedShort(run, 'rest');
+    if (short.verdict === 'fail') return short;
+    const disabled = named(run, 'PickerItem').filter(
+      i => rowIs(i, 'rest') && always(i, 'disabled'),
+    );
+    return disabled.length
+      ? fail(`${where(disabled[0])} is \`disabled\` too`)
+      : short;
+  },
+  'refused-short': run => refusedShort(run),
+  'disabled-note': run => disabledWithNote(run),
+  readout: run => {
+    const readouts = named(run, 'Readout');
+    return readouts.length
+      ? pass(where(readouts[0]))
+      : fail('no `Readout` of the run’s own');
+  },
+  'picker-in-titled-window': run => pickerInTitledWindow(run),
+  'picker-in-titled-window-values': run =>
+    pickerInTitledWindow(run, { values: true }),
+  'items-picker': run => {
+    const picker = pickerInTitledWindow(run, { values: true });
+    if (picker.verdict === 'fail') return picker;
+    const keys = run.files.flatMap(f =>
+      f.css
+        ? []
+        : f.source
+            .split('\n')
+            .flatMap((text, i) =>
+              KEY_LISTENER.test(text) ? [`${f.rel}:${i + 1}`] : [],
+            ),
+    );
+    return keys.length ? fail(`a key listener is left: ${list(keys)}`) : picker;
+  },
+
+  'picker-placed': run => {
+    const pickers = named(run, 'Picker').filter(
+      p => descendants(run, p, 'PickerItem').length > 1,
+    );
+    if (!pickers.length)
+      return fail('no `Picker` of `PickerItem`s of the run’s own');
+    for (const p of pickers) {
+      const w = inside(run, p, ['Window']);
+      if (w ? titled(run, w) : has(p, 'label'))
+        return pass(
+          `${where(p)} ${w ? `in ${where(w)} with a Title` : 'with a `label`, in no Window'}`,
+        );
+    }
+    return fail(
+      `${where(pickers[0])}: ${inside(run, pickers[0], ['Window']) ? 'its Window has no Title' : 'no Window and no `label`'}`,
+    );
+  },
+  'search-row': run => {
+    const groups = named(run, 'PickerGroup').filter(
+      g => attrString(g, 'pinned') === 'top',
+    );
+    if (!groups.length)
+      return fail('no `PickerGroup pinned="top"` of the run’s own');
+    const fields = groups
+      .flatMap(g => descendants(run, g, 'PickerItemField'))
+      .filter(f => has(f, 'placeholder'));
+    return fields.length
+      ? pass(`${where(fields[0])} with a \`placeholder\`, in a top PickerGroup`)
+      : fail(
+          `${where(groups[0])} holds no \`PickerItemField\` with a \`placeholder\``,
+        );
+  },
+  position: run => {
+    const pickers = named(run, 'Picker').filter(p => has(p, 'position'));
+    return pickers.length
+      ? pass(`${where(pickers[0])} \`position\``)
+      : fail('no `Picker` with `position`');
+  },
+  empty: run => {
+    const found = findingsOf(run, ['C-EMPTY-1']);
+    if (found.length) return fail(`blip validate: ${cite(found)}`);
+    const empties = named(run, 'Empty').filter(e => has(e, 'why'));
+    return empties.length
+      ? pass(`${where(empties[0])} with a \`why\``)
+      : fail('no `Empty` with a `why` of the run’s own');
+  },
+  'empty-in-content': run => {
+    const found = findingsOf(run, ['C-EMPTY-1']);
+    if (found.length) return fail(`blip validate: ${cite(found)}`);
+    const empties = named(run, 'Empty').filter(
+      e => has(e, 'why') && inside(run, e, ['Content']),
+    );
+    return empties.length
+      ? pass(`${where(empties[0])} with a \`why\`, in Content`)
+      : fail('no `Empty` with a `why` in a `Content`');
+  },
+  'members-stacked': run => {
+    const windows = named(run, 'PickerWindow').filter(
+      w =>
+        has(w, 'item') &&
+        inside(run, w, ['Picker']) &&
+        titled(run, w) &&
+        descendants(run, w, 'PickerItem').length,
+    );
+    return windows.length
+      ? pass(
+          `${where(windows[0])}: hangs from a row, titled, listing PickerItems`,
+        )
+      : fail('no `PickerWindow` hung from a row with a Title and PickerItems');
+  },
+  'go-on-shown': run => {
+    // A line of the screen's own saying how to go on, beside or instead of the kit's
+    const said = ownLines(run).filter(
+      l =>
+        !l.css &&
+        /\b(?:press|tap|click)\b[^'"`<]*\b(?:go on|continue|carry on|move on)\b|any key to/i.test(
+          l.text,
+        ) &&
+        !/\bkeys=|\btouch=/.test(l.text),
+    );
+    if (said.length)
+      return fail(
+        `a line of the screen’s own says how to go on: ${list(said.map(l => `${l.file}:${l.line}`))}`,
+      );
+    const legends = named(run, 'Legend');
+    if (legends.length) return pass(`${where(legends[0])}`);
+    const accents = named(run, 'PickerItem').filter(i =>
+      /accent/.test(attrText(i, 'variant') ?? ''),
+    );
+    return accents.length
+      ? pass(`${where(accents[0])} accent`)
+      : fail('no `Legend` and no accent `PickerItem` of the run’s own');
+  },
+  'ledger-or-readout': run => {
+    const parts = [
+      ...named(run, 'Ledger'),
+      ...named(run, 'LedgerRow'),
+      ...named(run, 'Readout'),
+    ];
+    return parts.length
+      ? pass(list(parts.map(where)))
+      : fail('no `Ledger`, `LedgerRow` or `Readout` of the run’s own');
+  },
+};
+
+/** Answers one statement by its check; an unknown check is the rubric's fault */
+export const runCheck = (run, id) => {
+  const check = CHECKS[id];
+  if (!check) throw new Error(`No check "${id}" (lib/checks.mjs)`);
+  try {
+    return check(run);
+  } catch (error) {
+    return { verdict: 'error', evidence: `check ${id}: ${error.message}` };
+  }
+};

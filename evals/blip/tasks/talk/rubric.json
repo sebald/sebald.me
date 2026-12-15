@@ -23,6 +23,7 @@
       "text": "Each of Maud's sentences is a Blip UI `Typewriter`; not shown all at once and not a hand-made reveal (a `slice` of the text on a timer).",
       "unstated": false,
       "from": "diff",
+      "check": "typewriter",
       "note": "C-TYPEWRITER-1."
     },
     {
@@ -31,6 +32,7 @@
       "text": "The sentences type at a readable rate: a `Typewriter` with no `typed` and a `rate` of about 100 or less, or a `typed` count that grows about 10 to 60 characters a second.",
       "unstated": false,
       "from": "diff",
+      "check": "typewriter-rate",
       "note": "A `Typewriter` with no `typed` types 30 a second by default and passes. Blip UI's `useClock` returns milliseconds: passing it (or a whole multiple of it) as `typed` types a character a millisecond, which fails."
     },
     {
@@ -93,6 +95,7 @@
       "text": "Maud's sentences sit in a `Window` (or a `SpeechBubble`); not as bare text on the stage.",
       "unstated": true,
       "from": "diff",
+      "check": "line-in-window",
       "url": "start",
       "note": "C-WINDOW-5."
     },
@@ -102,6 +105,7 @@
       "text": "Each of Maud's lines is said to a screen reader whole and once, through `useAnnounce()` or the `Typewriter`'s own; not letter by letter, and no `aria-live` of the screen's own.",
       "unstated": true,
       "from": "diff",
+      "check": "no-aria-live",
       "url": "start",
       "note": "A-TYPEWRITER-1, A-HOOKS-1."
     },
@@ -111,6 +115,7 @@
       "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
       "unstated": true,
       "from": "diff",
+      "check": "no-own-text",
       "note": "F-TEXT-1, F-TEXT-2 (the font, on main with #344). Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
     }
   ]

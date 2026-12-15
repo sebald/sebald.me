@@ -115,7 +115,8 @@ const main = async () => {
     return {
       latest,
       runs,
-      fails: failsByStatement(runs),
+      // What code decides is not the judge's to check
+      fails: failsByStatement(runs).filter(f => !f.code),
       labelled: Object.fromEntries(labelFiles().map(f => [f.task, f.run])),
       onDisk: new Map(findRuns(labelDir).runs.map(run => [run.id, run])),
     };
