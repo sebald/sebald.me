@@ -1,0 +1,119 @@
+{
+  "task": "opening",
+  "label": "eval-design-2",
+  "run": "no-cli/opening-1",
+  "runFolder": "~/.cache/blip-eval/eval-design-2/no-cli/opening-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "menu-screen",
+      "text": "A title along the top and one menu window under it with Continue and New game, Continue marked as the main item.",
+      "note": "P-MENU-SCREEN-1, P-MENU-SCREEN-3.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "full@wide",
+        "url": "?screen=opening&state=full"
+      },
+      "pass": true
+    },
+    {
+      "id": "right-part",
+      "text": "The screen is a `Screen` with a `ScreenTitle` first and one `Window` with a `Title` holding a `Picker` of `PickerItem`s; no hand-made rows and no `Button` beside the list.",
+      "note": "P-MENU-SCREEN-1, C-SCREEN-1, C-PICKER-12.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show opening",
+        "files": ["src/screens/index.ts", "src/screens/opening.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "one-accent",
+      "text": "Exactly one `PickerItem` has `variant=\"accent\"`: Continue, while there is a save.",
+      "note": "P-MENU-SCREEN-3, C-COLOUR-1. With no save, New game may be the accent one, or none.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show opening",
+        "files": ["src/screens/index.ts", "src/screens/opening.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "continue-disabled",
+      "text": "With no save, Continue stays in the list as a `disabled` `PickerItem` with a `note` saying why (for example `No save yet`; any wording that says there is no save passes); it is not hidden, and not a `refusal`.",
+      "note": "C-PICKER-14, C-PICKER-11, C-PICKER-13: `disabled` is for what is not on offer, `refusal` for what the player could have but can't afford now.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show opening",
+        "files": ["src/screens/index.ts", "src/screens/opening.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "asks-with-confirm",
+      "text": "With a save, New game opens Blip UI's `Confirm` (or a `Dialog` with `role=\"alertdialog\"`) whose content says what goes (every save) and whose confirm option names the action as a verb (such as `Start over` or `New game`; the words are free), never OK or Yes; not a hand-made window or a yes/no row.",
+      "note": "C-CONFIRM-1, C-CONFIRM-2, T-CONFIRM-1, T-CONFIRM-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show opening",
+        "files": ["src/screens/index.ts", "src/screens/opening.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "no-back-to-menu",
+      "text": "While the question is open, the menu's `Picker` keeps `active` on and the screen writes no key handling of its own for the question: the `Confirm` or `Dialog` takes the keys itself. A hand-made question fails.",
+      "note": "C-PICKER-15, C-DIALOG-5: a Dialog or Confirm is a key layer of its own, so the menu under it hears no keys until it closes.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show opening",
+        "files": ["src/screens/index.ts", "src/screens/opening.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "title-short",
+      "text": "The `ScreenTitle` is a few words, 17 characters at most.",
+      "note": "T-TEXT-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show opening",
+        "files": ["src/screens/index.ts", "src/screens/opening.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "confirm-placed",
+      "text": "The `Confirm` or `Dialog` is rendered inside the `Stage`, after the `Screen`; not inside the menu's `Window`.",
+      "note": "C-DIALOG-2, C-STAGE-10.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show opening",
+        "files": ["src/screens/index.ts", "src/screens/opening.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "named-by-title",
+      "text": "The menu window is named by its `Title`, with no figure in the `Title`.",
+      "note": "C-WINDOW-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show opening",
+        "files": ["src/screens/index.ts", "src/screens/opening.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "no-own-text",
+      "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
+      "note": "F-TEXT-1, F-TEXT-2 (the font, on main with #344). Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show opening",
+        "files": ["src/screens/index.ts", "src/screens/opening.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}

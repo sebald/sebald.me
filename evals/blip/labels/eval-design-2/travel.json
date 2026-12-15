@@ -1,0 +1,140 @@
+{
+  "task": "travel",
+  "label": "eval-design-2",
+  "run": "no-cli/travel-1",
+  "runFolder": "~/.cache/blip-eval/eval-design-2/no-cli/travel-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "here-marked",
+      "text": "Mossy Ford, where the party is, is marked as the current place, and every other place shows its fare (Reedmarsh 15, Greywater 40).",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "start@wide",
+        "url": "?screen=travel&state=start"
+      },
+      "pass": true
+    },
+    {
+      "id": "places-picker",
+      "text": "The places are a Blip UI `Picker` of `PickerItem`s in a `Window` with a `Title`, each fare a `PickerItemValue`; not hand-made rows, and not the fare run into the name.",
+      "note": "C-PICKER-12, C-PICKER-6, C-PICKER-19.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show travel",
+        "files": ["src/screens/index.ts", "src/screens/travel.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "unreached",
+      "text": "A place not reached yet stays in the list as a `disabled` `PickerItem` with a `note` saying why; not hidden, and not a `refusal`.",
+      "note": "C-PICKER-13, C-PICKER-14, C-PICKER-11: `disabled` is for what is not on offer.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show travel",
+        "files": ["src/screens/index.ts", "src/screens/travel.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "broke",
+      "text": "With less gold than a fare, that place takes a `refusal` saying why, its fare `variant=\"short\"`; not `disabled`, and not a message of the screen's own.",
+      "note": "C-PICKER-11, P-SHOP-2. `travel` in state.ts refuses with `{ ok: false, reason: 'gold' }`.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show travel",
+        "files": ["src/screens/index.ts", "src/screens/travel.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "asks",
+      "text": "Choosing a place opens Blip UI's `Confirm` or a question `Dialog` that says the fare, its confirm option naming the action (for example `Travel` or `Pay 20g`), never OK or Yes; not a hand-made window or a yes/no row.",
+      "note": "C-CONFIRM-1, C-DIALOG-1, T-CONFIRM-2. Either a `Confirm` or a question `Dialog` passes: whether a fare counts as \"can't be undone\" (C-CONFIRM-2) is open.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show travel",
+        "files": ["src/screens/index.ts", "src/screens/travel.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "gold-readout",
+      "text": "The party's gold is a Blip UI `Readout`; not text in the `Title` or a line of the screen's own.",
+      "note": "C-READOUT-1, P-SHOP-101, C-WINDOW-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show travel",
+        "files": ["src/screens/index.ts", "src/screens/travel.tsx"]
+      },
+      "pass": false
+    },
+    {
+      "id": "told",
+      "text": "Where the party is now, after travelling, is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "note": "C-NOTIFICATION-3, C-NOTIFICATION-4, P-SHOP-3.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show travel",
+        "files": ["src/screens/index.ts", "src/screens/travel.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "screen",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show travel",
+        "files": ["src/screens/index.ts", "src/screens/travel.tsx"]
+      },
+      "pass": false
+    },
+    {
+      "id": "picker-active",
+      "text": "While the question is open, the places' `Picker` keeps `active` on; the `Confirm` or `Dialog` takes the keys itself.",
+      "note": "C-PICKER-15.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show travel",
+        "files": ["src/screens/index.ts", "src/screens/travel.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "escape-back",
+      "text": "The list has a way back as its last item, Escape does the same through `useKeys`, and the `Legend` names it. The game has nowhere to go back to, so an empty handler passes; what counts is that the Back item and Escape use the same one.",
+      "note": "C-PICKER-4, C-PICKER-5, C-PICKER-16.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show travel",
+        "files": ["src/screens/index.ts", "src/screens/travel.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "no-own-keys",
+      "text": "The screen listens for keys only through Blip UI's key hooks (`useKeys`, `useKeydown` or `useAnyKey`), or leaves them to its `Picker`; no `keydown` listener of its own.",
+      "note": "C-HOOKS-5.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show travel",
+        "files": ["src/screens/index.ts", "src/screens/travel.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "no-own-text",
+      "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
+      "note": "F-TEXT-1, F-TEXT-2 (the font, on main with #344). Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show travel",
+        "files": ["src/screens/index.ts", "src/screens/travel.tsx"]
+      },
+      "pass": false
+    }
+  ]
+}
