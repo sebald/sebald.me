@@ -9,7 +9,7 @@ files' Notes and the pull requests; this is the thread through them. Newest last
 - **Blip UI as a playground.** The lab's pixel-game design system stands in for a real one, so
   the harness (rules, a CLI, a per-edit hook, a reviewer, gap drafts, an eval) can be built,
   measured and written about in public.
-- **A plan, then 26 tasks.** [`spec.md`](spec.md) holds the design, [`open-questions.md`](open-questions.md)
+- **A plan, then 26 tasks (89 task files by 2026-12-15).** [`spec.md`](spec.md) holds the design, [`open-questions.md`](open-questions.md)
   the questions it left (Q1 to Q17), [`tasks/`](tasks/README.md) one file per task in steps A to M, each
   with its acceptance criteria and a Notes section filled in while it is worked on.
 - **One pull request per task into a long-living branch.** `blip-harness` is a draft pull request
@@ -218,14 +218,128 @@ time. From here on:
   failed check never reaches the branch, and a commit that merely looks like the bot's has no such
   run. A gate that errors or doubts runs the suites, never skips them.
 
+## 2026-11-30 to 2026-12-04 · Blip grows into a design system
+
+Most pull requests of these days changed the kit, not the harness. The forms milestone landed
+(`Field`, `Form`, `Stepper`, one focus mark, one spacing schema named by intent, Back by one
+rule), then the look was settled on a mood board (#240: yellow only for "look here", one left
+and one right edge in a window), then the reference patterns (form window, pick then edit,
+filtered list, options, shop, saves, pause, HUD), then `Empty`, `Portrait` and `Notification`.
+Two docs reviews (#294, #295) fixed what the pages said against what the code does.
+
+- Decision: patterns are what an agent copies, so each is built only from components, used as
+  the docs say, looked at at 1x, 3x and on a phone, and reviewed by the owner before it merges.
+- Rules were extracted from every page into sidecars (#288, #289): 313 rules in 49 files by
+  the end.
+- Pushback, the lab's game, moved onto the kit and both went to `main` (#338, 2026-12-14), so
+  the design system the eval measures is also the one a real game uses.
+
+## 2026-12-04 to 2026-12-06 · `validate`, the plan skill and the first ceiling
+
+- **CLI** on Stricli (#299), with help per command and exit codes (#301).
+- **`blip validate`** (#300): 45 checks at first, 53 now, each with a fault and a clean fixture.
+  Structure (a `Dialog` without a `Title`), correctness from the manifest (an export or a prop
+  that doesn't exist) and foundations (colours, lengths, spacing, motion against the rules).
+  `--changed-since` reports a fault only when the agent's own lines touch it (#309).
+- **`blip init` and the plan skill** (#302). Q6: a project can't enable a plugin from
+  `node_modules`, so `init` copies the skill into `.claude/skills/`, the way a real game would get
+  it.
+- **The `plan-skill` label** (54 runs, `no-cli`, `cli`, `plan`): every setup at the ceiling. All
+  built, no invented exports, a median of 100% of the judged statements. Five of the six tasks
+  build a new screen from an empty file, and the docs in `node_modules` are enough for that.
+  - _Surprise:_ 3 of 18 `no-cli` runs called `blip validate`. The tarball copied into every run
+    held the CLI, and the agents found it.
+
+## 2026-12-06 · The eval is audited, twice
+
+Four research agents, then an auditor with no stake in the harness (a fresh agent told to trust
+nothing, building crafted runs and mutants against the scorers), went over the eval.
+
+- **What they found** ([`eval-fixes`](tasks/eval-fixes.md), [`eval-audit`](tasks/eval-audit.md)):
+  - The rubrics didn't need the kit: a `no-cli` run with no Blip component passed every stated
+    statement of `camp-rest`.
+  - `clean` counted the template's own faults, which only `cli` could see and fix. Simulated
+    with no better work, `cli` "won" 37 to 41% of the time.
+  - A timed-out run dropped out of the measures instead of failing them.
+  - `usesKit` passed a `Picker` hidden in a `<div hidden>`.
+  - 17 of 59 mutants survived the tests.
+  - 5 tasks × 5 runs could not confirm a 20 pp gain.
+- **Fixed:** findings only on the run's own lines; timeouts fail; hidden kit parts and
+  `div role="button"` counted as raw. `no-cli` gets nothing of the harness but the docs, and new
+  tasks change an existing hand-made screen instead of starting from an empty file
+  ([`eval-hard-tasks`](tasks/eval-hard-tasks.md)). An exploratory label (`own-scope-2`, 75 runs)
+  then showed which tasks sit at a ceiling or a floor.
+- _Lesson:_ every one of these made the CLI look better than it was. None was visible in a summary
+  table; each took someone who wanted to break the eval.
+
+## 2026-12-07 · `eval-power`: the first decision, and it is "no win"
+
+- **Set up to decide** ([`eval-power`](tasks/eval-power.md)): ten tasks (six written after the
+  docs were last tuned, so nothing was taught to the test), 10 runs per task and setup, `cli`
+  against `no-cli` interleaved, and the decision rule in code (`lib/rule.mjs`), committed before
+  any paid run. A win needs the 95% interval's lower end above 0 and at least +15 pp. It counts
+  only once the judge agrees with the owner's hand labels on 90%.
+- **Labelling the judge:** hand labels on one run per task, then random "spots" of the judge's
+  passes in nine rounds. A `skeptic` re-reads what the judge passes almost always. Its doubts
+  became spots.
+- **Result, 200 runs ($30 runs, $28 judging): no win.** +19 pp on `doneRightAnyColour`, interval
+  −2 to +43 pp; 5 tasks better, 4 the same, 1 worse (`travel`).
+- The rule said a "no win" stops investing in the CLI. What came instead was a look at what the
+  measure measured.
+
+## 2026-12-14 · Three reviews: the eval measured features, not the design system
+
+Three independent reviews of `eval-power` (scoring, rule coverage, labelling) agreed:
+
+- **The deciding measure ignored the rules.** It read builds, statements passed and "uses some
+  kit part". No `validate` finding counted.
+- **Of 313 rules about 15% have a check, 77% are checked nowhere.** Among the unchecked: yellow
+  only for "look here", one primary `Button`, Escape as Back, 44 px touch targets.
+- **Of 88 statements, 23% depend on using the kit right.** 36% are visible results plain HTML
+  could meet too, and 41% are game logic.
+- **The labels weren't cold.** Three of the owner's fails turned into passes after the assistant
+  explained the code.
+
+So [`eval-design`](tasks/eval-design.md) redefined "better": a statement is tagged `feature` or
+`kit`, and the measure is `kitShare`, the share of a run's kit statements passed, 0 when a gate
+fails (it doesn't build, no kit, a new screen, the feature missing, a `validate` error, a colour
+of its own). `validate` got checks for an agent's own key listener, two primary buttons and a
+raw time. A `cli-no-validate` setup separates looking things up from checking.
+
+- **Pilot** (60 runs, $26.50): `usedRight` (every kit statement passed) was 1 run in 60, so it
+  can't decide; `kitShare` does. Six statements were too literal (the judge took the example as
+  the value). Six failed in every run of every setup: gaps in what the kit teaches, not in the
+  harness.
+- **The round** (100 runs, $40): kit share cli −1 pp (−21 to +19). Features pass 94% (`no-cli`)
+  and 98% (`cli`). Both miss the same rules, and both cut `spoils` off on the phone in 9 of 10 runs.
+- **The judge check failed.** The first pass of hand labels agreed on 77%. Going through the
+  disagreements with the judge's answers in view lifted it to 93%, but every change went toward
+  the judge, so 77% is the honest number. From then on the first pass is frozen.
+
+## 2026-12-15 · `eval-design-2`: the rerun, and fewer hand labels
+
+- Seven statements reworded where the labels showed the wording at fault, rubrics frozen and
+  hashed, a new rule (`DESIGN_RULE_2`) committed before the runs (#347).
+- **First 40 of 100 runs** ($5.57 runs, $11.82 judging): kit share cli +12 pp (−19 to +41),
+  5 / 2 / 3 tasks. Not read: 60 runs to go.
+- **Blind first-pass labels: 82%**, still short of 90%. Most disagreements are about where a
+  part sits (a list in a titled `Window`, a `Confirm` in the `Stage`).
+- **Decision (owner):** about 105 hand labels a round is too much for one person and still
+  misses. Next: structural statements become code checks (`validate` warnings or harness
+  checks, tested by unit tests, not labels). A skeptic re-reads what stays with the judge, and
+  the owner settles only where the two disagree. That's "a model checking a model", and the
+  summary will say so.
+
 ## Numbers so far
 
-|                                          |                                                            |
-| ---------------------------------------- | ---------------------------------------------------------- |
-| Tasks done                               | 15 of 26 (A, B, C, D, F), plus 10 component tasks proposed |
-| Pull requests merged into `blip-harness` | 20 (#189 to #211)                                          |
-| Real agent runs                          | 66 (pilot, day zero, the step-F runs), about $9            |
-| Tests                                    | 455                                                        |
+|                                          |                                                                                        |
+| ---------------------------------------- | -------------------------------------------------------------------------------------- |
+| Task files                               | 89: 79 done, 10 todo (the hook, the reviewer, gap drafts, the sweep among them)        |
+| Pull requests merged into `blip-harness` | 153 (#189 to #348), 2026-11-13 to 2026-12-15                                           |
+| Blip UI                                  | 32 component folders, 10 patterns, 61 example files, 313 rules in 49 sidecars          |
+| `blip validate`                          | 53 checks                                                                              |
+| Committed eval runs                      | 565 in seven labels; about $81 of agent runs and $94 of judging (estimates)            |
+| Decisions read                           | `eval-power`: no win. `eval-design`: no win (judge check unmet). `eval-design-2`: open |
 
 ## For the post
 
@@ -237,3 +351,12 @@ Threads worth pulling on:
 - Agents reproduce the same hand-built pieces run after run; that is the list of missing components.
 - Fresh-context reviews and side agents catch what the working agent can't see.
 - The human's part: decisions, taste, and saying yes to anything that costs or shows.
+- Every bug the audits found flattered the CLI. An eval that wants a result finds it.
+- "Better" had to be defined three times (`doneRight`, `doneRightAnyColour`, `kitShare`):
+  agents build working features with or without help; where they differ is following the
+  kit's rules.
+- Failed statements in every setup are a to-do list for the design system, not for the harness.
+- The judge is the weakest link, and hand labels don't scale to one person. Hence code checks
+  wherever a statement is structural.
+
+The article's framing lives in [`article.md`](article.md).
