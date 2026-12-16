@@ -257,7 +257,9 @@ claim it unless the sweep shows it ([`tasks/web-tags.md`](tasks/web-tags.md)).
   new tasks' pilot it runs again, read for the spread only, not for who leads; then the count is
   final and goes into the rule, before the runs, never after.
 - **The 30 new tasks** lean towards rules that contradict web defaults, and are written and
-  frozen before the reviewer is tuned.
+  frozen before the reviewer is tuned. The post says so, with the table of how far they lean, and
+  shows the three groups beside the overall score
+  ([`sweep`](tasks/sweep.md), "What a win means").
 - **First**: read eval-design-3's `rename` runs. 77 pp behind is either docs that mislead or a
   rubric that is off, and both matter before 30 more rubrics are written. Read (2026-12-16): the
   cli agents cut the `blip` index before the pattern they needed, fixed in #356, and the rubric
@@ -334,7 +336,7 @@ Status is `kept`, `todo` or `superseded`.
    yellow button) beside the kit's way; day-zero screenshots, more from the sweep.
 3. **The forest plot by round**, eval-power to the sweep.
 4. **The ladder** with intervals.
-5. **Contradicts against aligns**: pass rates per group and configuration.
+5. **Contradicts, aligns, neutral**: pass rates per group and configuration.
 6. **Who can check what**: code, judge, person, across the 313 rules.
 7. **One audit bug** that flattered the CLI, a diff excerpt.
 8. **One judge disagreement**: the hand label and the judge's answer, both reasons.

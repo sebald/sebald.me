@@ -70,7 +70,9 @@ No screen of the template changed, so the older tasks start from what they alway
 
 **Counts, by `web-tags`' own grouping.** 30 of 30 have a kit statement grouped `aligns` (20 asked
 for), and 30 of 30 one grouped `contradicts` besides `no-own-text`, which is repeated in many tasks
-(18 asked for).
+(18 asked for). So the thirty lean further than planned: 52% of their kit statements are
+`contradicts`, against 17% of the rules. What that does to the claim is in [`sweep`](sweep.md),
+"What a win means".
 
 **The gate names one main part per task.** A part with a statement of its own isn't in `kit` as
 well: missing it would count twice, once as the statement and once as a 0 for the run. The same
