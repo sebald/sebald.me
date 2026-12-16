@@ -111,12 +111,13 @@ when-not:
 | `severity` | `error` or `warning` (default)                                                                                                                                                                                      |
 | `check`    | The name of a check in `cli/validate/checks/`. Absent on a marked rule                                                                                                                                              |
 | `markers`  | `[review]`: no tool can check it, the reviewer does. `[open]`: an unanswered question, never enforced, hidden from `blip rules`                                                                                     |
+| `web`      | `contradicts`, `aligns` or `neutral`: whether a web habit breaks the rule, meets it, or there is none. Required; read by the evals (`tasks/web-tags.md`), shown by no command or page                               |
 | `fix`      | A corrected snippet. Required with `check`                                                                                                                                                                          |
 | `source`   | A link. Required on research candidates, kept when a rule moves into a sidecar                                                                                                                                      |
 | `when-not` | Per page: when not to use it, and what to use instead (`use`: a page id)                                                                                                                                            |
 
 The pack step fails on: a duplicate id, an id not matching its kind and page, a rule with
-neither `check` nor a marker, a `check` that does not exist, a check no rule names.
+neither `check` nor a marker, a rule without a `web` tag, a `check` that does not exist, a check no rule names.
 
 MDX pages render rules with two blocks, `<Rules for="dialog" />` (all of a page's, by kind) and
 `<Rule id="C-DIALOG-1" />` (one, inline). The prose around them says why and never restates a

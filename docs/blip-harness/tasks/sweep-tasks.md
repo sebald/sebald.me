@@ -24,6 +24,10 @@ the 10 of `eval-design`, 40 tasks for the sweep.
 - Thirty tasks that lean towards rules tagged `web: contradicts` ([`web-tags`](web-tags.md)): a
   focus that a web default would draw as an outline, a choice that tempts a yellow button, a
   list in a window, motion on navigation. Still features a player asks for, not rule quizzes.
+- At least one kit statement on rules tagged `aligns` in most of them (owner, 2026-12-16). The past
+  rounds had 11, in 6 of 10 tasks, too few to tell whether `contradicts` rules fail more or gain
+  more ([`web-tags`](web-tags.md)). What counts is the group `web-tags.mjs --dry` puts it in: every
+  rule the statement names is `aligns`.
 - These 30 alone decide the sweep ([`sweep`](sweep.md)), so none is modelled on an example in
   Blip's docs, least of all the ones added after `eval-design-3` (`give-a-charm`,
   `pick-a-reply`). A task that comes out with an example's steps is replaced before the freeze.
@@ -41,6 +45,7 @@ one is replaced and the replacement recorded, before the sweep runs).
 
 - Thirty tasks, each with a passing pilot run that builds
 - At least 18 touch a rule tagged `contradicts`
+- At least 20 have a kit statement grouped `aligns` (`node evals/blip/web-tags.mjs <label> --dry`)
 - Each new code check has a unit test
 - The commit that freezes them comes before the first commit of `reviewer`'s tuning
 

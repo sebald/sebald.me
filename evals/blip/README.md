@@ -667,6 +667,10 @@ called each command at least once, from the committed `results.json` files.
 `node evals/blip/power.mjs [label] [config]` (free) simulates rounds of several sizes from a past
 label's runs: the interval to expect, and how often a true lead of a given size comes out as a win.
 
+`node evals/blip/web-tags.mjs <label>` (free, needs the `prepack` build) reads a label's runs by how
+the rules stand to web habits (`web` in the sidecars) and writes its `web-tags.md`; `--dry` only
+groups the statements ([`web-tags`](../../docs/blip-harness/tasks/web-tags.md)).
+
 #### The judge's wrong passes: the skeptic and spot labels
 
 A blind spot fails a statement in many runs and shows up under a disagreement; a wrong pass

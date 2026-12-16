@@ -3,9 +3,11 @@ rules:
   # The pattern's own rules, from its example
   - id: P-MENU-SCREEN-1
     text: 'Build a menu screen as a Screen with a ScreenTitle first and one menu Window under it (C-WINDOW-1, C-PICKER-3).'
+    web: neutral
     markers: [review]
   - id: P-MENU-SCREEN-3
     text: Mark one item `variant="accent"`, the main one, and none else.
+    web: neutral
     severity: warning
     check: menu-accent
     fix: |

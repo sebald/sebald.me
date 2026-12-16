@@ -1,0 +1,314 @@
+id	tag	reader a	sure a	habit a	reader b	sure b	habit b
+C-BITMAP-TEXT-1	neutral	neutral	high	-	neutral	high	-
+C-BITMAP-TEXT-2	neutral	neutral	high	bitmap text is Blip-only	neutral	high	bitmap text is Blip-only
+C-BITMAP-TEXT-3	neutral	neutral	high	canvas drawing for game	neutral	high	canvas drawing, game-only
+C-BITMAP-TEXT-4	neutral	neutral	high	game canvas	neutral	high	canvas drawing, game-only
+C-BITMAP-TEXT-5	neutral	neutral	high	game art	neutral	high	bitmap text is game art
+T-BITMAP-TEXT-1	neutral	neutral	high	Blip bitmap text	neutral	high	bitmap text is Blip-only
+A-BITMAP-TEXT-1	aligns	aligns	high	sr-only text or aria-label alternative	aligns	high	visually hidden text alternative
+C-BUTTON-1	aligns	aligns	low	secondary Back/Cancel beside primary button	aligns	low	Cancel/Back as secondary button beside primary
+C-BUTTON-2	neutral	neutral	low	Esc handler wiring via useKeys	neutral	low	which handler Escape uses, Blip hook
+C-BUTTON-3	aligns	aligns	high	one primary call to action per view	aligns	high	one primary call to action per view
+C-BUTTON-4	neutral	contradicts	low	hand-built flex footer for buttons	neutral	low	which Blip part holds buttons
+C-BUTTON-5	aligns	aligns	low	secondary back beside primary button	aligns	low	back as secondary button beside primary
+T-BUTTON-1	aligns	aligns	high	verb-first button labels	aligns	high	verb-first button labels
+A-BUTTON-1	aligns	aligns	low	explain disabled state in helper text	aligns	low	explain why a control is disabled
+C-COLOUR-1	contradicts	contradicts	high	filled primary-colour button, accent headings	contradicts	high	filled accent-coloured primary button
+C-COLOUR-2	contradicts	contradicts	low	emphasise important things with accent colour	contradicts	low	highlight important things with accent colour
+C-COLOUR-3	neutral	neutral	high	Blip cursor and accent item	neutral	high	Blip cursor and accent item
+A-COLOUR-1	aligns	aligns	high	WCAG use of colour	aligns	high	WCAG: colour not the only carrier of meaning
+A-COLOUR-2	aligns	aligns	high	WCAG 4.5:1 text contrast	aligns	high	WCAG 4.5:1 text contrast
+F-COLOUR-1	contradicts	contradicts	low	hex or Tailwind palette colours	contradicts	low	Tailwind palette classes or hex values
+F-COLOUR-2	contradicts	contradicts	low	colour classes instead of variant	contradicts	low	colour class on component via className
+C-CONFIRM-1	neutral	aligns	low	conditionally render dialog while open	neutral	low	conditional rendering of Blip part
+C-CONFIRM-2	aligns	aligns	high	confirm only destructive actions	aligns	low	confirm only destructive irreversible actions
+T-CONFIRM-1	aligns	aligns	high	say what will be lost	aligns	high	state consequence in confirmation copy
+T-CONFIRM-2	aligns	aligns	high	specific action label not OK	aligns	high	name the action, not OK
+C-CONTROLS-1	neutral	neutral	high	Blip Controls slots	neutral	high	Blip Controls slots
+C-CONTROLS-2	aligns	aligns	high	aria-label on icon buttons	aligns	high	aria-label on icon buttons
+C-CONTROLS-3	neutral	neutral	high	Blip Controls key binding	neutral	high	Blip useKeys binding
+C-CONTROLS-4	neutral	neutral	high	Blip Controls layout	neutral	high	Blip Controls bar capacity
+C-CONTROLS-5	neutral	neutral	high	Blip slot prop	neutral	high	Blip slot names
+C-CONTROLS-6	neutral	neutral	high	-	neutral	high	Blip Controls wiring
+C-CONTROLS-7	aligns	aligns	low	DOM order equals tab order	aligns	low	DOM order equals tab order
+X-IMPORT-1	neutral	neutral	high	Blip API correctness	neutral	high	Blip exports only
+X-PROP-1	neutral	neutral	high	Blip API correctness	neutral	high	Blip props only
+X-VALUE-1	neutral	neutral	high	Blip API correctness	neutral	high	Blip prop values only
+C-DIALOG-1	aligns	aligns	high	dialog needs accessible title	aligns	high	dialog needs title for accessible name
+C-DIALOG-2	contradicts	contradicts	low	portal dialog to document body	neutral	high	Blip Stage structure
+C-DIALOG-3	neutral	neutral	high	Blip size prop	neutral	high	Blip dialog size prop
+C-DIALOG-4	aligns	aligns	high	alertdialog for destructive confirms	aligns	high	alertdialog for destructive confirms
+C-DIALOG-5	neutral	neutral	high	Blip Picker active	neutral	high	Blip Picker/layer behaviour
+P-DUEL-1	neutral	neutral	high	game duel	neutral	high	game duel pattern
+P-DUEL-2	neutral	neutral	high	game duel	neutral	high	game duel pattern
+P-DUEL-3	neutral	neutral	high	game duel	neutral	high	game duel pattern
+P-DUEL-4	neutral	neutral	high	game screen	neutral	high	game duel layout
+P-EMPTY-101	aligns	aligns	high	empty-state copy says why	aligns	high	empty state explains why and what next
+P-EMPTY-102	aligns	aligns	low	empty state instead of empty list	aligns	low	empty state instead of empty list
+C-EMPTY-1	neutral	neutral	high	Blip Empty placement	neutral	high	Blip Empty placement
+C-EMPTY-2	neutral	neutral	high	Blip menu window	neutral	high	Blip menu window structure
+A-EMPTY-1	aligns	aligns	high	empty state in text not icon alone	aligns	high	empty state in text, not icon alone
+C-FIELD-1	aligns	aligns	high	label tied to input	aligns	high	label tied to form control
+C-FIELD-2	aligns	aligns	high	text error message not colour alone	aligns	high	error message text, not colour alone
+C-FIELD-3	contradicts	neutral	low	Blip Field layout	contradicts	low	own flex/width on label
+P-FILTERED-LIST-1	neutral	neutral	low	Blip pattern	neutral	high	Blip tabs/picker filtering pattern
+P-FILTERED-LIST-2	contradicts	contradicts	high	live filter-as-you-type search input	contradicts	high	live search input filtering as you type
+P-FILTERED-LIST-3	neutral	neutral	high	Blip title wording	neutral	high	Blip Title and PickerItemField
+P-FILTERED-LIST-4	neutral	neutral	high	Blip Picker cursor	neutral	high	Blip Picker cursor
+P-FILTERED-LIST-5	contradicts	aligns	low	avoid layout shift	contradicts	low	filtered list shrinks naturally
+C-FOCUS-1	contradicts	contradicts	high	focus ring outline styles	contradicts	high	focus ring or outline styles
+C-FOCUS-2	neutral	neutral	high	Blip cursor spacing	neutral	high	Blip cursor spacing
+A-FOCUS-1	aligns	aligns	high	WCAG focus indicator contrast	aligns	high	WCAG visible focus indicator contrast
+A-FOCUS-2	aligns	aligns	low	focus outline does not shift layout	aligns	low	focus indicator that does not shift layout
+C-FORM-PAGES-1	contradicts	contradicts	low	conditionally render only active tab content	contradicts	low	conditionally render only the open tab
+C-FORM-PAGES-2	neutral	neutral	high	Blip FormPages	neutral	high	Blip FormPages behaviour
+P-FORM-WINDOW-1	aligns	aligns	high	one primary submit, not OK	aligns	high	one primary action named for what it does
+P-FORM-WINDOW-2	contradicts	contradicts	high	forms scroll when long	contradicts	high	let long forms scroll
+P-FORM-WINDOW-3	aligns	aligns	high	logical field order	aligns	low	logical field order
+C-FORM-1	aligns	aligns	low	native form handles keys	aligns	low	use form element, native keyboard handling
+C-FORM-2	aligns	aligns	high	native submit and FormData	aligns	low	submit button and FormData
+C-FORM-3	neutral	neutral	high	Blip Picker vs Form	neutral	high	Blip Picker vs Form
+C-FORM-4	neutral	neutral	high	Blip Legend	neutral	high	Blip Legend
+C-HOOKS-1	neutral	neutral	high	Blip key layers	neutral	high	Blip key layer hook
+C-HOOKS-2	neutral	neutral	high	Blip key layers	neutral	high	Blip key layer hook
+C-HOOKS-3	neutral	neutral	high	Blip feedback hook	neutral	high	Blip feedback hook
+C-HOOKS-4	neutral	neutral	high	Blip stage scale	neutral	high	Blip scale hook
+C-HOOKS-5	contradicts	contradicts	high	own keydown listener	contradicts	high	own keydown listener
+C-HOOKS-6	aligns	aligns	low	format dates and durations for readers	aligns	low	format dates and durations for people
+A-HOOKS-1	contradicts	contradicts	low	own aria-live region	contradicts	low	own aria-live region
+P-HUD-1	neutral	neutral	high	game HUD	neutral	high	game HUD
+P-HUD-101	neutral	neutral	high	game HUD	neutral	high	game HUD
+P-HUD-102	neutral	neutral	high	game HUD	neutral	high	game HUD
+P-HUD-103	neutral	neutral	high	game HUD	neutral	high	game HUD
+P-HUD-104	aligns	neutral	low	game HUD	aligns	low	state in words, not colour alone
+P-HUD-105	neutral	neutral	high	game HUD	neutral	high	game HUD
+P-HUD-106	aligns	aligns	high	not colour alone	aligns	high	not colour alone for current state
+P-HUD-107	aligns	aligns	high	icons have text names	aligns	high	text for icons
+P-HUD-109	neutral	neutral	high	game HUD	neutral	high	game HUD
+P-HUD-110	neutral	neutral	high	game HUD	neutral	high	game HUD
+A-HUD-201	aligns	aligns	high	text alternative for graphics	aligns	high	text alternative for graphics
+C-ICON-BUTTON-1	neutral	neutral	high	game engine audio	neutral	high	game engine audio
+A-ICON-BUTTON-1	aligns	aligns	high	aria-label for icon button	aligns	high	aria-label naming the action
+A-ICON-BUTTON-2	aligns	aligns	high	stable label with aria-pressed	aligns	high	stable label with toggle state
+F-LENGTH-1	contradicts	contradicts	high	rem and CSS px lengths	contradicts	high	rem/px lengths
+F-LENGTH-2	contradicts	contradicts	low	fractional rem values	contradicts	low	fractional rem values
+F-LENGTH-3	neutral	neutral	high	Blip stage units	neutral	high	Blip stage pixel unit
+F-GRID-1	neutral	neutral	low	pixel-art clip-path	neutral	high	pixel-art grid drawing
+F-TEXT-1	contradicts	contradicts	high	Tailwind text-sm text-lg sizes	contradicts	high	Tailwind text sizes like text-sm
+F-TEXT-2	contradicts	contradicts	low	per-component font-family	contradicts	low	set own font-family
+F-DISABLED-1	contradicts	contradicts	high	opacity-50 for disabled	contradicts	high	opacity-50 for disabled
+F-LAYER-1	contradicts	contradicts	high	z-index values	contradicts	high	own z-index
+F-MOTION-1	contradicts	contradicts	high	smooth CSS animation	neutral	high	pixel-art animation
+F-MOTION-2	aligns	aligns	low	name transitioned properties	aligns	low	avoid transition-all, name properties
+F-MOTION-3	aligns	aligns	low	ease-out for UI transitions	aligns	low	ease-out for UI transitions
+F-MOTION-4	aligns	aligns	high	short UI transitions	aligns	low	UI transitions under 300 ms
+F-MOTION-5	aligns	aligns	high	prefers-reduced-motion	aligns	high	prefers-reduced-motion
+F-MOTION-6	neutral	neutral	high	game art frame rate	neutral	high	game frame rate
+A-INTRODUCTION-1	aligns	aligns	high	keyboard, touch, pointer operable	aligns	high	keyboard, touch and pointer operable
+A-INTRODUCTION-2	aligns	aligns	high	44px touch targets	aligns	high	44px touch target
+C-LEDGER-1	neutral	aligns	low	tabular-nums for numbers	neutral	high	Blip Ledger part
+C-LEDGER-2	neutral	neutral	low	Blip Ledger scope	aligns	low	use a table for multi-column data
+T-LEDGER-1	neutral	neutral	high	Blip labels	neutral	high	Blip Ledger labels
+C-LINE-1	neutral	neutral	low	Blip Line variants	neutral	high	Blip dialogue Line
+C-LINE-2	neutral	neutral	high	Blip dialogue	neutral	high	Blip dialogue Line
+A-LINE-1	aligns	aligns	high	not colour alone	aligns	high	speaker not by colour alone
+P-MENU-SCREEN-1	neutral	neutral	high	Blip screen structure	neutral	high	game menu screen structure
+P-MENU-SCREEN-3	neutral	neutral	high	Blip accent item	neutral	high	Blip accent item
+C-MENUS-AND-FORMS-1	contradicts	contradicts	high	own keydown handlers	contradicts	low	onKeyDown arrow handling in custom menus
+C-MENUS-AND-FORMS-2	aligns	aligns	high	leave native Tab order	aligns	high	leave Tab and reading order to browser
+C-MENUS-AND-FORMS-3	neutral	neutral	high	game legend keys	neutral	high	Legend key naming, Blip
+P-MENUS-AND-FORMS-1	neutral	contradicts	low	select and inputs together in one form	neutral	low	Blip menu/form layout choice
+P-MENUS-AND-FORMS-2	contradicts	contradicts	high	inline search input above list	contradicts	low	inline search text field above list
+A-MENUS-AND-FORMS-1	aligns	aligns	high	keyboard and touch operable	aligns	high	keyboard and touch operable
+C-METER-1	neutral	neutral	high	Blip Meter	neutral	high	Blip Meter
+C-METER-2	neutral	neutral	high	Blip Meter	neutral	high	Blip Meter
+C-METER-3	aligns	neutral	low	Blip Meter	aligns	low	label next to progress indicator
+A-METER-1	aligns	aligns	high	aria-label on progress/meter	aligns	high	aria-label on progress/meter
+A-METER-2	aligns	aligns	high	not colour alone	aligns	high	not colour alone
+C-NOTIFICATION-1	contradicts	contradicts	high	auto-dismiss toast with close button	contradicts	high	auto-dismiss toast with close button
+C-NOTIFICATION-2	neutral	neutral	low	Blip drawer placement	neutral	low	Blip Notification placement
+C-NOTIFICATION-5	neutral	neutral	low	Blip Notification look	neutral	high	Blip Notification look
+C-NOTIFICATION-3	neutral	neutral	low	Blip useNotify	neutral	low	Blip useNotify hook
+C-NOTIFICATION-4	aligns	aligns	low	toast for non-blocking news only	aligns	low	toast for news, dialog for questions
+A-NOTIFICATION-1	aligns	aligns	high	polite live region announced once	aligns	low	polite live region announced once
+T-NOTIFICATION-1	aligns	aligns	low	short toast message	aligns	low	short toast copy
+P-OPTIONS-1	neutral	neutral	low	Blip options pattern	neutral	low	Blip options layout
+P-OPTIONS-2	contradicts	contradicts	low	settings form with Save button	contradicts	low	settings form with Save button
+P-OPTIONS-3	contradicts	contradicts	high	settings pages scroll	contradicts	high	scroll long settings lists
+P-OPTIONS-4	contradicts	aligns	low	slider for volume	contradicts	low	range slider for volume
+P-OPTIONS-5	neutral	neutral	high	Blip focusPart	neutral	high	Blip focusPart pattern
+C-PARTS-1	contradicts	contradicts	high	own flex/grid gap and margins	contradicts	high	own flex/grid/gap between rows
+C-PARTS-2	contradicts	contradicts	low	margin on content or title	contradicts	low	margin on Content or Title
+C-PARTS-3	neutral	neutral	high	Blip parts order	neutral	low	Blip part order
+C-PARTS-4	neutral	neutral	high	Blip Heading vs Title	neutral	low	Blip Heading vs Title
+C-PARTS-5	neutral	neutral	low	Blip Text	neutral	low	Blip Text part
+C-PARTS-6	neutral	neutral	high	Blip Content	neutral	high	Blip Field/Content structure
+C-PARTS-7	contradicts	contradicts	low	wrapper div for spacing	contradicts	low	wrapper div for spacing
+C-PARTS-8	neutral	neutral	high	Blip parts	neutral	high	Blip shared parts
+C-PARTS-9	neutral	neutral	high	Blip Readout	neutral	high	Blip Readout
+P-PAUSE-1	neutral	neutral	high	game pause	neutral	high	game pause pattern
+P-PAUSE-2	neutral	neutral	high	game pause	neutral	high	Blip PickerSetting
+P-PAUSE-3	contradicts	contradicts	low	settings with Save/Apply	contradicts	low	settings with Save/Apply button
+P-PAUSE-4	neutral	neutral	high	game pause	neutral	high	game pause pattern
+P-PAUSE-101	neutral	neutral	high	game pause	neutral	high	game pause menu
+P-PAUSE-102	neutral	neutral	high	game pause	neutral	high	game clock
+P-PAUSE-103	neutral	neutral	high	game pause	neutral	high	game pause menu
+P-PAUSE-104	aligns	aligns	low	confirm before destructive exit	aligns	low	confirm before losing progress
+P-PAUSE-105	neutral	neutral	high	game pause	neutral	high	game pause menu
+P-PAUSE-106	neutral	neutral	high	game pause	neutral	high	game pause menu
+P-PAUSE-107	aligns	neutral	high	game pause	aligns	low	focus first item when menu opens
+A-PAUSE-108	aligns	aligns	high	modal blocks background interaction	aligns	high	modal blocks background interaction
+P-PICK-THEN-EDIT-1	neutral	neutral	low	Blip pattern	neutral	low	Blip stacked PickerWindow pattern
+P-PICK-THEN-EDIT-2	neutral	neutral	high	Blip pattern	neutral	high	Blip focus handling
+P-PICK-THEN-EDIT-3	aligns	neutral	low	Blip pattern	aligns	low	cancel discards edits
+P-PICK-THEN-EDIT-4	neutral	neutral	high	Blip pattern	neutral	high	Blip pattern
+C-PICKER-1	neutral	neutral	high	Blip Picker active	neutral	high	Blip Picker active
+C-PICKER-15	neutral	neutral	high	Blip Picker active	neutral	high	Blip Picker layers
+C-PICKER-2	neutral	neutral	high	Blip Picker active	neutral	high	Blip Picker active
+C-PICKER-3	neutral	neutral	low	Blip Picker label	neutral	low	Blip Picker label vs Title
+A-PICKER-1	aligns	aligns	high	accessible name for list	aligns	high	accessible name for list
+A-PICKER-2	aligns	aligns	high	label in name	aligns	high	label in name matches visible text
+C-PICKER-4	contradicts	neutral	high	Blip Back item	contradicts	low	separate Back button beside list
+C-PICKER-5	neutral	neutral	high	Blip Back item	neutral	high	Blip useKeys
+C-PICKER-16	neutral	neutral	high	Blip Legend	neutral	high	Blip Legend
+C-PICKER-6	contradicts	contradicts	low	spans with size or colour classes	contradicts	low	own spans with size/opacity/colour classes
+C-PICKER-17	neutral	neutral	high	Blip PickerItemValue	neutral	high	Blip PickerItemValue
+C-PICKER-7	neutral	neutral	high	Blip columns	neutral	high	Blip Picker columns
+C-PICKER-20	contradicts	contradicts	low	own grid or fixed widths	contradicts	low	own grid or fixed widths
+C-PICKER-21	neutral	neutral	high	Blip Picker	neutral	high	Blip Picker rows
+C-PICKER-18	neutral	neutral	high	Blip columns	neutral	high	Blip column semantics
+C-PICKER-8	neutral	neutral	high	Blip position	neutral	high	Blip position prop
+C-PICKER-22	neutral	neutral	high	Blip position	neutral	low	Blip position prop
+C-PICKER-9	neutral	neutral	high	Blip pinned	neutral	high	Blip PickerGroup
+C-PICKER-23	neutral	neutral	high	Blip pinned	neutral	high	Blip PickerGroup
+C-PICKER-10	neutral	neutral	high	Blip PickerItemField	neutral	high	Blip PickerItemField
+C-PICKER-24	aligns	aligns	high	placeholder on input	aligns	low	input placeholder
+C-PICKER-25	contradicts	contradicts	low	inline text input in a list	neutral	high	Blip PickerWindow
+C-PICKER-11	contradicts	contradicts	low	disabled button for unaffordable	contradicts	low	disabled button for unaffordable
+C-PICKER-19	neutral	neutral	high	Blip price variant	neutral	high	Blip value variant
+C-PICKER-12	neutral	neutral	high	Blip Window	neutral	high	Blip Picker/Window
+C-PICKER-13	aligns	aligns	low	explain why disabled	aligns	low	explain why disabled
+C-PICKER-14	aligns	neutral	low	-	aligns	low	show unavailable items disabled, not hidden
+C-PICKER-26	aligns	aligns	low	empty state instead of empty list	aligns	low	empty state instead of empty list
+A-PIXEL-ICON-1	neutral	neutral	high	Blip PixelIcon	neutral	high	Blip IconButton icon prop
+A-PIXEL-ICON-2	aligns	aligns	high	decorative icon aria-hidden	aligns	high	decorative icon aria-hidden, not sole meaning
+C-PORTRAIT-1	neutral	neutral	high	Blip Portrait	neutral	high	Blip Portrait
+C-PORTRAIT-2	contradicts	neutral	low	Blip Portrait state	contradicts	low	CSS filter/opacity over image
+A-PORTRAIT-1	aligns	aligns	high	alt text only when needed	aligns	low	alt text only when not redundant
+T-PORTRAIT-101	neutral	neutral	low	dialogue scene	aligns	low	image not the only identifier
+C-READOUT-1	neutral	neutral	high	Blip Readout	neutral	high	Blip Readout
+C-READOUT-2	neutral	neutral	high	Blip Readout	neutral	high	Blip Readout max
+C-READOUT-3	contradicts	contradicts	low	own aria-live region	neutral	low	Blip Readout live region
+C-READOUT-4	neutral	aligns	low	avoid noisy live announcements	neutral	high	Blip Readout silent
+C-READOUT-5	neutral	neutral	high	Blip components	neutral	high	Blip parts choice
+P-SAVES-1	neutral	neutral	high	game saves	neutral	high	game save screen
+P-SAVES-2	neutral	neutral	high	game saves	neutral	high	game save screen
+P-SAVES-101	neutral	neutral	high	game saves	neutral	high	game save slots
+P-SAVES-103	neutral	neutral	high	game saves	neutral	low	game save slots
+P-SAVES-104	aligns	aligns	high	confirm before overwrite	aligns	high	confirm before overwriting
+P-SAVES-105	aligns	aligns	low	confirm save happened	aligns	low	visible save status feedback
+P-SAVES-107	neutral	neutral	low	game saves	neutral	low	game save naming
+P-SAVES-108	neutral	neutral	high	game saves	neutral	high	game save slots
+P-SAVES-109	neutral	neutral	high	game saves	neutral	high	game play time
+T-SAVES-110	aligns	aligns	high	human-readable dates in time element	aligns	high	format dates, use time element
+P-SAVES-111	aligns	neutral	high	game saves	aligns	low	disable unusable action with reason
+P-SAVES-112	neutral	neutral	high	game saves	neutral	high	game save screen
+C-SCREEN-1	neutral	neutral	high	Blip Screen	neutral	high	Blip Screen
+C-SCREEN-2	contradicts	neutral	low	Blip Screen	contradicts	low	own padding/position on container
+C-SCREEN-3	neutral	neutral	high	Blip ScreenTitle	neutral	high	Blip ScreenTitle
+C-SCREEN-4	neutral	neutral	high	Blip Screen variant	neutral	high	Blip variant choice
+C-SCREEN-5	neutral	neutral	high	Blip Screen	neutral	high	Blip nesting
+C-SCREEN-6	contradicts	contradicts	high	own flex row, grid, breakpoints	contradicts	high	own flex row, grid or breakpoint
+C-SCREEN-7	neutral	neutral	low	Blip Notification	neutral	low	Blip Notification
+C-SETTING-1	neutral	neutral	high	Blip PickerSetting	neutral	high	Blip PickerSetting
+C-SETTING-2	neutral	neutral	high	Blip PickerSetting	neutral	high	Blip values prop
+C-SETTING-3	contradicts	contradicts	high	switch or checkbox for on/off	contradicts	low	checkbox/toggle for on/off
+C-SETTING-4	neutral	neutral	high	Blip Setting wrap	neutral	high	Blip first/last props
+C-SETTING-5	neutral	neutral	high	Blip Setting range	neutral	high	Blip first/last props
+C-SETTING-6	neutral	neutral	high	Blip Stepper	neutral	high	Blip Stepper
+C-SETTING-7	neutral	neutral	high	Blip Stepper	neutral	high	Blip values prop
+C-SETTING-8	contradicts	contradicts	high	switch or checkbox for on/off	contradicts	high	checkbox or switch for on/off
+A-SETTING-1	aligns	aligns	low	name and value in label	aligns	low	label names setting and value
+C-SETTING-9	contradicts	contradicts	low	toggle switch for booleans	contradicts	high	toggle switch for boolean setting
+C-SETTING-10	neutral	neutral	high	Blip layout	neutral	high	Blip layout
+P-SHOP-1	neutral	neutral	high	game shop	neutral	high	game shop pattern
+P-SHOP-5	neutral	neutral	high	game shop	neutral	high	game shop pattern
+P-SHOP-2	aligns	aligns	low	error message says how much short	aligns	low	specific error message with amount
+P-SHOP-3	neutral	neutral	low	game shop	neutral	high	Blip Notification
+P-SHOP-6	neutral	neutral	high	game shop	neutral	high	Blip Readout
+P-SHOP-4	neutral	neutral	low	game shop	neutral	high	game shop pattern
+P-SHOP-101	neutral	neutral	high	game shop	neutral	high	game shop
+P-SHOP-102	neutral	neutral	high	game shop	neutral	high	game shop
+P-SHOP-103	aligns	aligns	high	not colour alone	aligns	high	not colour alone
+P-SHOP-104	aligns	aligns	low	confirm irreversible action	aligns	low	confirm irreversible action
+P-SHOP-105	neutral	neutral	high	game shop	neutral	high	game shop
+T-SHOP-101	aligns	aligns	low	explain why unavailable	aligns	low	say what is missing in message
+F-SPACING-1	contradicts	contradicts	high	Tailwind p-4 gap-2 numbers	contradicts	high	numeric Tailwind spacing like p-4
+F-SPACING-2	neutral	neutral	high	Blip cursor roles	neutral	high	Blip cursor roles
+F-SPACING-3	neutral	neutral	high	Blip calc syntax	neutral	high	Blip Tailwind calc syntax
+F-SPACING-4	contradicts	neutral	high	Blip roles	contradicts	low	pick nearest spacing number
+C-SPEECH-BUBBLE-1	neutral	neutral	high	Blip SpeechBubble	neutral	high	Blip SpeechBubble
+C-SPEECH-BUBBLE-2	neutral	neutral	high	Blip SpeechBubble	neutral	high	Blip SpeechBubble
+C-SPEECH-BUBBLE-3	neutral	neutral	high	Blip SpeechBubble	neutral	high	Blip SpeechBubble
+T-SPEECH-BUBBLE-1	neutral	neutral	high	Blip SpeechBubble	neutral	high	Blip SpeechBubble
+A-SPEECH-BUBBLE-1	aligns	aligns	low	readable text contrast	aligns	low	text contrast when theming
+C-STAGE-1	neutral	neutral	high	Blip Stage	neutral	high	Blip Stage
+C-STAGE-2	neutral	neutral	high	Blip Stage	neutral	high	Blip Stage orientation
+C-STAGE-3	neutral	neutral	high	Blip Stage	neutral	high	Blip Stage size
+C-STAGE-4	neutral	neutral	high	Blip Stage	neutral	high	game fullscreen
+C-STAGE-5	neutral	neutral	high	Blip Stage	neutral	high	Blip Stage lift
+C-STAGE-6	neutral	neutral	high	Blip Stage	neutral	high	Blip Stage.Center
+C-STAGE-7	neutral	neutral	high	Blip Stage	neutral	high	Blip Stage scale
+C-STAGE-8	contradicts	contradicts	low	position fixed overlays	contradicts	low	position fixed overlays
+C-STAGE-9	neutral	neutral	high	Blip Stage	neutral	high	Blip Stage layering
+C-STAGE-10	neutral	neutral	high	Blip Stage	neutral	high	Blip Stage structure
+C-STAMP-1	neutral	neutral	high	Blip Stamp	neutral	high	Blip Stamp
+C-STAMP-2	neutral	neutral	high	Blip Stamp	neutral	high	Blip Stamp letters
+T-STAMP-1	neutral	neutral	high	Blip Stamp	neutral	high	Blip Stamp
+A-STAMP-1	aligns	aligns	high	results in text	aligns	high	decorative graphic not sole carrier
+C-STEPPER-1	contradicts	contradicts	high	select or radio for choices	contradicts	low	select or radio group for choices
+C-STEPPER-2	contradicts	neutral	low	Blip Stepper values	contradicts	low	checkbox or Yes/No for on/off
+C-STEPPER-3	neutral	neutral	high	Blip Stepper	neutral	high	Blip Stepper order
+C-STEPPER-4	contradicts	neutral	low	Blip Stepper range	contradicts	low	slider for range
+A-STEPPER-1	aligns	aligns	high	stable label, not colour alone	aligns	high	stable label, not colour alone
+C-TABS-1	aligns	aligns	low	tab and panel value pairing	aligns	high	tab and panel association
+C-TABS-2	neutral	neutral	high	Blip keys	neutral	high	Blip keys prop
+C-TABS-3	neutral	neutral	high	Blip keys	neutral	high	Blip keys prop
+C-TABS-4	aligns	aligns	low	tabs not for wizard steps	aligns	low	tabs not for sequential steps
+C-TABS-5	neutral	neutral	high	Blip Tabs	neutral	high	Blip tabs vs split
+A-TABS-1	aligns	aligns	high	aria-label on tablist	aligns	high	aria-label on tablist
+C-TAG-1	aligns	aligns	high	not colour alone	aligns	high	not colour alone
+C-TAG-2	contradicts	contradicts	low	own margin, size, colour on badge	contradicts	low	own margin, size, colour on badge
+C-TEXT-FIELD-1	aligns	aligns	high	maxLength on input	aligns	high	maxLength on input
+C-TEXT-FIELD-2	aligns	aligns	high	error text not colour alone	aligns	high	error text, not colour alone
+C-TEXT-FIELD-3	neutral	neutral	high	Blip Legend	neutral	high	Blip Legend
+P-TEXT-FIELD-1	neutral	neutral	low	game saves	neutral	low	game save naming
+C-TEXT-1	neutral	neutral	high	Blip Text call	neutral	high	Blip Text call
+C-TEXT-2	aligns	aligns	high	sr-only duplicate text	aligns	high	sr-only text alternative
+C-TEXT-3	contradicts	contradicts	high	Tailwind text-sm class	contradicts	low	own text size class
+C-TEXT-4	contradicts	contradicts	high	Tailwind text colour class	contradicts	high	text colour utility class
+T-TEXT-1	neutral	neutral	high	Blip ScreenTitle	neutral	high	Blip ScreenTitle length
+C-TIMER-1	neutral	neutral	high	Blip Timer	neutral	high	Blip Timer
+C-TIMER-2	neutral	neutral	high	game timer	neutral	high	game pause
+C-TIMER-3	neutral	neutral	high	Blip Timer	neutral	high	Blip Timer
+C-TIMER-4	neutral	neutral	high	Blip Timer	neutral	high	Blip Timer placement
+A-TIMER-1	aligns	aligns	high	aria-label names widget	aligns	high	aria-label naming widget
+C-TYPEWRITER-1	neutral	neutral	high	Blip Typewriter	neutral	high	Blip Typewriter
+C-TYPEWRITER-2	neutral	neutral	high	Blip Typewriter	neutral	high	Blip Typewriter
+C-TYPEWRITER-3	aligns	aligns	low	reduced motion shows full text	aligns	high	reduced motion
+C-TYPEWRITER-4	aligns	neutral	high	Blip Typewriter	aligns	low	show actionable text immediately
+C-TYPEWRITER-5	neutral	neutral	high	Blip Typewriter	neutral	high	Blip Typewriter
+A-TYPEWRITER-1	aligns	aligns	low	announce whole text to screen reader	aligns	low	announce full text to screen reader
+C-WINDOW-1	neutral	neutral	high	Blip menu window	neutral	high	Blip menu window shape
+C-WINDOW-2	neutral	neutral	high	Blip Window	neutral	high	Blip Title/Readout
+C-WINDOW-3	contradicts	contradicts	high	max-h and overflow-auto	contradicts	low	own height or overflow-auto
+C-WINDOW-4	contradicts	contradicts	high	width classes on containers	contradicts	low	own width class
+C-WINDOW-5	neutral	neutral	high	Blip stage furniture	neutral	low	Blip stage furniture
+C-WINDOW-6	neutral	neutral	high	Blip Legend	neutral	high	Blip Legend
+C-WINDOW-7	neutral	neutral	high	Blip Window	neutral	high	Blip nesting
+C-WINDOW-8	neutral	neutral	low	Blip Window padding	neutral	low	Blip padding
+C-WINDOW-9	contradicts	contradicts	high	icon close button in dialog	contradicts	high	icon buttons in dialogs, e.g. close X
+C-WINDOW-10	neutral	neutral	high	Blip form window	neutral	high	Blip form window shape
+C-WINDOW-11	neutral	neutral	high	Blip question window	neutral	high	Blip question window shape
+C-WINDOW-12	neutral	neutral	high	Blip readout window	neutral	high	Blip readout window
+C-WINDOW-13	neutral	neutral	high	Blip Window	neutral	high	Blip nesting

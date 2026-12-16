@@ -20,6 +20,18 @@ export const isKind = (value: string): value is RuleKind =>
 
 export type Marker = 'review' | 'open';
 
+/**
+ * How a rule stands to what a web developer does by habit: a habit breaks it,
+ * a habit meets it, or there is none either way. For reading the evals
+ * (docs/blip-harness/tasks/web-tags.md); no command or page shows it
+ */
+export const WEB = ['contradicts', 'aligns', 'neutral'] as const;
+
+export type Web = (typeof WEB)[number];
+
+export const isWeb = (value: unknown): value is Web =>
+  WEB.some(web => web === value);
+
 export interface Rule {
   id: string;
   kind: RuleKind;
@@ -28,6 +40,8 @@ export interface Rule {
   severity: 'error' | 'warning';
   check?: string;
   markers: Marker[];
+  /** Required in a sidecar (`checkSidecars`) */
+  web?: Web;
   fix?: string;
   source?: string;
 }
