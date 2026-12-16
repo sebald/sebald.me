@@ -44,6 +44,14 @@ rules:
     fix: |
       /* the game's CSS: one font for the whole stage */
       [data-stage] { --bui-font: 'Press Start 2P', ui-monospace, monospace; }
+  - id: F-TEXT-3
+    text: Leave the weight and the slant of text to the part that says what it is (a Heading, a Tag, a Text); never a bold or an italic of your own, in a class, a style or a `<strong>` or `<em>`.
+    web: contradicts
+    severity: warning
+    check: text-own-weight
+    fix: |
+      // wrong: <span className="font-bold">Old Bess</span>
+      <Heading level={3}>Old Bess</Heading>
   - id: F-DISABLED-1
     text: Show what cannot be used right now as bui-disabled, never an opacity of your own.
     web: contradicts
