@@ -616,7 +616,7 @@ with `--judge`. Options: `--judge-model` (default `claude-opus-5-5`, Q14), `--ju
   rubric's `kind` tags: builds, `usesKit`, no new screen, every `feature` statement passed
   (the feature is there), every `kit` statement passed, no colour of its own and no
   `validate` error (warnings don't count); `usedRightNoValidate` is the same without the
-  errors, always beside it. `featurePassed` and `kitPassed` say which kind a run failed on. `kitShare` is the share of kit statements passed, how close a run came. The rendered pass also measures what the page shows of the kit's rules: controls narrower or lower than 44 px on the phone (`small-phone`, A-INTRODUCTION-2, by name and size) and pages that show two cursors at once wide (`cursors-wide`; on a phone the cursor hides). `usedRight` needs `rendersRight`: every URL renders, nothing escapes or is cut, neither of those two.
+  errors, always beside it. `featurePassed` and `kitPassed` say which kind a run failed on. `kitShare` is the share of kit statements passed, how close a run came. The rendered pass also measures what the page shows of the kit's rules: controls that answer to a touch over less than 44 px on the phone, whatever the box they draw, disabled ones left out (`small-phone`, A-INTRODUCTION-2, by name and size) and pages that show two cursors at once wide (`cursors-wide`; on a phone the cursor hides). `usedRight` needs `rendersRight`: every URL renders, nothing escapes or is cut, neither of those two.
   A run judged on a rubric without tags is left out of all four. A
   timed-out run, one that removed `tsc` or `vite`, and (for `clean`) one `validate` fails on
   count as not clean; only a judge error leaves a run out, listed under "Runs to look at".

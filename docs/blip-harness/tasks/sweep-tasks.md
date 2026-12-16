@@ -70,7 +70,7 @@ No screen of the template changed, so the older tasks start from what they alway
 
 **Counts, by `web-tags`' own grouping.** 30 of 30 have a kit statement grouped `aligns` (20 asked
 for), and 30 of 30 one grouped `contradicts` besides `no-own-text`, which is repeated in many tasks
-(18 asked for). So the thirty lean further than planned: 52% of their kit statements are
+(18 asked for). So the thirty lean further than planned: 53% of their kit statements are
 `contradicts`, against 17% of the rules. What that does to the claim is in [`sweep`](sweep.md),
 "What a win means".
 
@@ -78,7 +78,7 @@ for), and 30 of 30 one grouped `contradicts` besides `no-own-text`, which is rep
 well: missing it would count twice, once as the statement and once as a 0 for the run. The same
 reason took `PickerWindow` out of two older tasks' gates.
 
-**The checks.** 37 new ones in `lib/checks.mjs`, each with a case that passes and one that fails. The
+**The checks.** 39 new ones in `lib/checks.mjs`, each with a case that passes and one that fails. The
 new tasks use `picker-rows`, not `picker-placed`: the older check wants two rows written out, so it
 fails a correct list made with one `map`. It stays as it is, since past results rest on it.
 
@@ -89,5 +89,34 @@ have no `validate` finding and pass their code checks. That shows the checks can
 judge reads the other statements as meant; the pilot shows that. One statement went because correct
 work could be judged either way (where the `Timer` stands).
 
-**Still to do.** The owner's reading of the rubrics, the pilot (60 runs, asked for first), the power
-check on it, then the freeze.
+**The pilot's first half (2026-12-16): 60 runs, the free checks, no judge.** `no-cli` and `cli`, one
+run per task, $8.20. All 60 finished, built and rendered. One run each says nothing about who leads;
+it was read for faults in the setup, and found these:
+
+- **Eight tasks scored 0 in both setups before anything else was read.** Five because of the kit:
+  stacked `Stepper`s shared their touch targets (35 px each) and a closed `Tab` answered to 31
+  (`mill-lock`, `night-watch`, `provisions`, `send-cart`, `camp-chest`). One because of the
+  measurement alone (`dice`): the rendered pass read the box a control draws, not what answers to a
+  touch. Two because a title of over 17 characters, the length T-TEXT-1 allows, ran off the phone
+  (`bess-thanks`, `party-fallen`). The kit is fixed in a pull request of its own; the rendered pass
+  now measures what a touch reaches, and leaves disabled controls out.
+- **`window-size` and `bare-content` failed a screen with no window**, a miss other statements count.
+  They read only the windows there are. `smith` had no statement asking for the window, so it got
+  `right-part`. `deeds` and `bounties` have none either: a missing window costs nothing there.
+- **Four statements asked for more than the rules or the ticket do.** `send-cart/cost-readout` takes
+  `Ledger` rows, as its text said; `drop-items/items-picker` takes a list with a `label` and no
+  window (C-PICKER-12); `deeds/tag-plain` became `mark-part`, a `Tag` or the row's own value;
+  `drop-items/told`, `marching-order/told` and `told-short` are gone, as no ticket asks for a message.
+
+All decided after seeing the runs. They take back seven of `no-cli`'s failures
+and eight of `cli`'s, and `smith/right-part` adds one to each.
+
+**Did the same measurement spoil `eval-design-3`?** No. Two of its 30 zeros had a small target (the
+kit's small `Button`, in `mute`), and both lack the `IconToggle` that task's gate asks for as well; its lead is the same without the
+requirement. But 17 of the 30 came from the gate that asked for `PickerWindow` in `rename` and
+`use-items`, taken out since ([`eval-design`](eval-design.md)). With today's gates the same runs read
++19 pp (about −3 to +41) instead of +10 (−18 to +38): still no win, and worked out after the result,
+so the committed decision stands.
+
+**Still to do.** The owner's reading of the rubrics, the eight tasks run again on the fixed kit, the
+judge on the pilot, the power check on it, then the freeze.

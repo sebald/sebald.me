@@ -85,7 +85,7 @@
       "text": "The cost and the gold are Blip UI `Readout`s (or `Ledger` rows); not text with a number in it.",
       "unstated": true,
       "from": "diff",
-      "check": "readout",
+      "check": "ledger-or-readout",
       "url": "start",
       "note": "C-READOUT-1."
     },

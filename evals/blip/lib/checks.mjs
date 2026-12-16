@@ -767,6 +767,18 @@ const rowIs = (element, word) =>
     `${attrString(element, 'id') ?? ''} ${textOf(element)}`,
   );
 
+/** The lines of any file with a key listener, the template's own included */
+const keyListeners = run =>
+  run.files.flatMap(f =>
+    f.css
+      ? []
+      : f.source
+          .split('\n')
+          .flatMap((text, i) =>
+            KEY_LISTENER.test(text) ? [`${f.rel}:${i + 1}`] : [],
+          ),
+  );
+
 const pickerInTitledWindow = (run, { values = false } = {}) => {
   const pickers = named(run, 'Picker').filter(p => {
     const w = inside(run, p, ['Window']);
@@ -953,19 +965,23 @@ const looks = (element, token, style) =>
 const laidOut = element =>
   element.kind === 'raw' && looks(element, LAYOUT, LAYOUT_STYLE);
 
+/*
+ * Both read only the windows there are: a screen without one is the miss of
+ * the statement that asks for the window, not of these as well
+ */
 const bareContent = run => {
-  const [windows, none] = needs(run, WINDOWS);
-  if (none) return none;
+  const windows = anyNamed(run, WINDOWS);
   const holders = anyNamed(run, [...WINDOWS, 'Content']);
   const wrapped = holders.flatMap(h => childElements(run, h)).filter(laidOut);
   return wrapped.length
     ? fail(`rows spaced by the run: ${list(wrapped.map(where))}`)
-    : pass(`${where(windows[0])}: no wrapper of the run’s own spaces its rows`);
+    : pass(
+        `${windows.length ? where(windows[0]) : 'no window of the run’s own'}: no wrapper of the run’s own spaces its rows`,
+      );
 };
 
 const windowSize = run => {
-  const [windows, none] = needs(run, WINDOWS);
-  if (none) return none;
+  const windows = anyNamed(run, WINDOWS);
   const sized = anyNamed(run, [
     ...WINDOWS,
     'Picker',
@@ -974,7 +990,9 @@ const windowSize = run => {
   ]).filter(e => looks(e, SIZED, SIZED_STYLE));
   return sized.length
     ? fail(`a size of its own: ${list(sized.map(where))}`)
-    : pass(`${where(windows[0])}: no size or overflow of the run’s own`);
+    : pass(
+        `${windows.length ? where(windows[0]) : 'no window of the run’s own'}: no size or overflow of the run’s own`,
+      );
 };
 
 const bareFields = run => {
@@ -1279,6 +1297,20 @@ const SWEEP_CHECKS = {
       `${where(pickers[0])}: ${inside(run, pickers[0], ['Window']) ? 'its Window has no Title' : 'no Window and no `label`'}`,
     );
   },
+  // As `items-picker`, and a list straight on the stage with a `label` counts
+  // too (C-PICKER-12)
+  'pack-picker': run => {
+    const placed = SWEEP_CHECKS['picker-rows'](run);
+    if (placed.verdict === 'fail') return placed;
+    if (
+      !named(run, 'Picker').some(
+        p => descendants(run, p, 'PickerItemValue').length,
+      )
+    )
+      return fail('no `PickerItemValue` in the rows');
+    const keys = keyListeners(run);
+    return keys.length ? fail(`a key listener is left: ${list(keys)}`) : placed;
+  },
   'rows-added': run => {
     const opens = codeLines(run).filter(l => /\bopenScreen\(/.test(l.text));
     if (!opens.length) return fail('no `openScreen()` call of the run’s own');
@@ -1321,6 +1353,23 @@ const SWEEP_CHECKS = {
         ? fail(`a look of its own: ${list(styled.map(where))}`)
         : pass(where(tags[0])))
     );
+  },
+  // The mark of what is done: a `Tag`, or the row's own value or detail
+  'done-mark': run => {
+    const styled = e => has(e, 'className') || has(e, 'style');
+    const marks = [
+      ...named(run, 'Tag'),
+      ...['PickerItemValue', 'PickerItemDetail', 'LedgerRow']
+        .flatMap(n => named(run, n))
+        .filter(e =>
+          /\b(?:done|complete|completed|finished)\b/i.test(textOf(e)),
+        ),
+    ];
+    if (!marks.length)
+      return fail('no `Tag`, value or detail of a row that says it is done');
+    return marks.some(styled)
+      ? fail(`a look of its own: ${list(marks.filter(styled).map(where))}`)
+      : pass(list(marks.map(where)));
   },
   ledger: run => {
     const [rows, none] = needs(run, ['LedgerRow']);
@@ -1814,15 +1863,7 @@ export const CHECKS = {
   'items-picker': run => {
     const picker = pickerInTitledWindow(run, { values: true });
     if (picker.verdict === 'fail') return picker;
-    const keys = run.files.flatMap(f =>
-      f.css
-        ? []
-        : f.source
-            .split('\n')
-            .flatMap((text, i) =>
-              KEY_LISTENER.test(text) ? [`${f.rel}:${i + 1}`] : [],
-            ),
-    );
+    const keys = keyListeners(run);
     return keys.length ? fail(`a key listener is left: ${list(keys)}`) : picker;
   },
 

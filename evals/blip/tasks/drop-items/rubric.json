@@ -23,10 +23,10 @@
     {
       "id": "items-picker",
       "kind": "kit",
-      "text": "The pack's items are a Blip UI `Picker` of `PickerItem`s in a `Window` with a `Title`, each count a `PickerItemValue`; the screen's own `keydown` listener and hand-made rows are gone.",
+      "text": "The pack's items are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`, each count a `PickerItemValue`; the screen's own `keydown` listener and hand-made rows are gone.",
       "unstated": true,
       "from": "diff",
-      "check": "items-picker",
+      "check": "pack-picker",
       "url": "start",
       "note": "C-PICKER-12, C-PICKER-19, C-HOOKS-5. pack.tsx starts hand-made, with a `keydown` listener: building around it fails."
     },
@@ -68,16 +68,6 @@
       "check": "empty",
       "url": "empty",
       "note": "C-PICKER-26, P-EMPTY-101, P-EMPTY-102."
-    },
-    {
-      "id": "told",
-      "kind": "kit",
-      "text": "What was dropped is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
-      "unstated": true,
-      "from": "diff",
-      "check": "notify",
-      "note": "C-NOTIFICATION-3, C-SCREEN-7.",
-      "url": "start"
     },
     {
       "id": "no-own-text",

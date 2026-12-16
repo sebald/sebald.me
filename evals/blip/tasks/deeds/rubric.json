@@ -38,14 +38,14 @@
       "note": "C-TAG-1."
     },
     {
-      "id": "tag-plain",
+      "id": "mark-part",
       "kind": "kit",
-      "text": "The mark is a Blip UI `Tag` with no `className` or `style` of its own.",
+      "text": "The mark of a deed that is done is a Blip UI part, a `Tag` or the row's own `PickerItemValue` or `PickerItemDetail`, with no `className` or `style` of its own; not a tick or a span of the screen's own.",
       "unstated": true,
       "from": "diff",
-      "check": "tag-plain",
+      "check": "done-mark",
       "url": "start",
-      "note": "C-TAG-2."
+      "note": "C-PICKER-6, C-TAG-2."
     },
     {
       "id": "window-size",

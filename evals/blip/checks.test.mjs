@@ -500,6 +500,28 @@ const SWEEP = {
       screenOf('<div><Button>A</Button><Button>B</Button></div>'),
     ],
   },
+  'pack-picker': {
+    pass: [
+      screenOf(
+        '<Window><Title>Pack</Title><Picker><PickerItem id="a">A<PickerItemValue>3</PickerItemValue></PickerItem></Picker></Window>',
+      ),
+      screenOf(
+        '<Picker label="Pack"><PickerItem id="a">A<PickerItemValue>3</PickerItemValue></PickerItem></Picker>',
+      ),
+    ],
+    fail: [
+      screenOf(
+        '<Picker><PickerItem id="a">A<PickerItemValue>3</PickerItemValue></PickerItem></Picker>',
+      ),
+      screenOf(
+        '<Picker label="Pack"><PickerItem id="a">A</PickerItem></Picker>',
+      ),
+      withHook(
+        "window.addEventListener('keydown', move)",
+        '<Picker label="Pack"><PickerItem id="a">A<PickerItemValue>3</PickerItemValue></PickerItem></Picker>',
+      ),
+    ],
+  },
   'picker-rows': {
     pass: [
       screenOf(
@@ -640,6 +662,8 @@ const SWEEP = {
       screenOf(
         '<Window><Title>A</Title><Content><Text>x</Text><div>y</div></Content></Window>',
       ),
+      // No window at all is another statement's miss
+      screenOf('<div><Text>x</Text></div>'),
     ],
     fail: [
       screenOf(
@@ -648,12 +672,15 @@ const SWEEP = {
       screenOf(
         '<Window><Content><div style={{ marginTop: 4 }}><Text>x</Text></div></Content></Window>',
       ),
-      screenOf('<div><Text>x</Text></div>'),
     ],
   },
   'window-size': {
-    pass: [screenOf('<Window><Title>A</Title><Content>x</Content></Window>')],
+    pass: [
+      screenOf('<Window><Title>A</Title><Content>x</Content></Window>'),
+      screenOf('<Picker label="a">x</Picker>'),
+    ],
     fail: [
+      screenOf('<Picker label="a" className="h-40">x</Picker>'),
       screenOf('<Window className="w-full"><Title>A</Title></Window>'),
       screenOf(
         '<Window><Content className="max-h-40 overflow-y-auto">x</Content></Window>',
@@ -723,6 +750,18 @@ const SWEEP = {
     fail: [
       screenOf('<Tag className="ml-2">New</Tag>'),
       screenOf('<span>New</span>'),
+    ],
+  },
+  'done-mark': {
+    pass: [
+      screenOf('<Tag>Done</Tag>'),
+      screenOf('<PickerItemValue>Done</PickerItemValue>'),
+      screenOf("<PickerItemValue>{done ? 'Done' : count}</PickerItemValue>"),
+    ],
+    fail: [
+      screenOf('<Tag className="ml-2">Done</Tag>'),
+      screenOf('<PickerItemValue>8/8</PickerItemValue>'),
+      screenOf('<span>✓ Done</span>'),
     ],
   },
   ledger: {

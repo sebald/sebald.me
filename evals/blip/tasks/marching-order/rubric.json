@@ -56,25 +56,6 @@
       "note": "C-PICKER-1, C-FOCUS-1."
     },
     {
-      "id": "told",
-      "kind": "kit",
-      "text": "Who walks in front now is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
-      "unstated": true,
-      "from": "diff",
-      "check": "notify",
-      "note": "C-NOTIFICATION-3, C-SCREEN-7.",
-      "url": "start"
-    },
-    {
-      "id": "told-short",
-      "kind": "kit",
-      "text": "What happened is said in one short sentence, with what is left when it matters (such as `Oda walks in front.`; the words are free); not a paragraph, and not a bare “Done” or “OK”.",
-      "unstated": true,
-      "from": "diff",
-      "url": "start",
-      "note": "T-NOTIFICATION-1."
-    },
-    {
       "id": "no-own-text",
       "kind": "kit",
       "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",

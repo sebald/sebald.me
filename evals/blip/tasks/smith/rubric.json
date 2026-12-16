@@ -23,6 +23,16 @@
       "screenshot": "start@wide"
     },
     {
+      "id": "right-part",
+      "kind": "kit",
+      "text": "The weapons are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`; not hand-made rows or a column of `Button`s.",
+      "unstated": true,
+      "from": "diff",
+      "check": "picker-rows",
+      "url": "start",
+      "note": "C-PICKER-12, C-PICKER-3."
+    },
+    {
       "id": "columns",
       "kind": "kit",
       "text": "Strength now, strength after and price are `PickerItemValue`s under the `Picker`'s `columns`; not lined up by a grid, fixed widths or spaces of the screen's own, and not one run of text (`12 → 15 · 90g`).",

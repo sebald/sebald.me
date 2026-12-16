@@ -54,10 +54,10 @@ Blip's unusual rules, not "by this much on any screen".
 |                                                                 | `contradicts` | `aligns` | `neutral` |
 | --------------------------------------------------------------- | ------------: | -------: | --------: |
 | Blip's rules (313)                                              |           17% |      27% |       56% |
-| Kit statements of the 30 tasks (216, before the owner's review) |           52% |      29% |       19% |
+| Kit statements of the 30 tasks (214, before the owner's review) |           53% |      29% |       18% |
 | Kit statements of the 16 older tasks (91, 5 name no rule)       |           40% |      11% |       44% |
 
-A statement counts as `contradicts` when any rule it names is, so the 52% runs a bit high. And the
+A statement counts as `contradicts` when any rule it names is, so the 53% runs a bit high. And the
 rules' shares say how many are written down, not how often a screen meets them; nothing here
 measures that.
 
