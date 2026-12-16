@@ -28,6 +28,8 @@ export interface Args {
   open?: boolean;
   /** `--changed-since <ref>` of `blip validate` */
   changedSince?: string;
+  /** `--compiler` of `blip validate` */
+  compiler?: boolean;
   /** `--hook` of `blip validate` and `blip init` */
   hook?: boolean;
 }
