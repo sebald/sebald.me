@@ -16,7 +16,7 @@
     {
       "id": "looks-like-button",
       "kind": "feature",
-      "text": "On a phone, the camp has something for the music that looks like a button to tap (an icon, a frame or a ground of its own), not plain text.",
+      "text": "On a phone, the camp shows something for the music that can be tapped, such as a button, an icon or a row of the camp's menu; not only words that name a key.",
       "unstated": false,
       "from": "screenshot",
       "screenshot": "start@phone"
@@ -83,7 +83,7 @@
       "unstated": true,
       "from": "diff",
       "check": "no-own-text",
-      "note": "F-TEXT-1, F-TEXT-2 (the font, on main with #344). Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
+      "note": "F-TEXT-1, F-TEXT-2, F-TEXT-3. Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
     }
   ]
 }

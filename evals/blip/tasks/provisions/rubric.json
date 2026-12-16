@@ -1,0 +1,112 @@
+{
+  "task": "provisions",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Stepper", "StepperControl", "PickerSetting", "Picker", "Form"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=provisions&state=start"
+    },
+    {
+      "id": "broke",
+      "url": "?screen=provisions&state=broke"
+    }
+  ],
+  "statements": [
+    {
+      "id": "order",
+      "kind": "feature",
+      "text": "Herb (8), Rope (12) and Lamp Oil (15) are listed with how many to buy, and what it costs and the party's gold, 120, are shown.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "range",
+      "kind": "kit",
+      "text": "How many of each is a range that stops at its ends (a `Stepper` with `range`, or a `PickerSetting` with `first` and `last`); not a number field, or two buttons for more and less.",
+      "unstated": true,
+      "from": "diff",
+      "check": "range",
+      "url": "start",
+      "note": "C-STEPPER-4."
+    },
+    {
+      "id": "too-dear",
+      "kind": "kit",
+      "text": "When it costs more than the gold, the screen says so in words; not only by a red number or a dimmed button.",
+      "unstated": true,
+      "from": "diff",
+      "url": "broke",
+      "note": "P-SHOP-103, A-BUTTON-1."
+    },
+    {
+      "id": "labels-left",
+      "kind": "kit",
+      "text": "The rows are lined up by the kit (a `Content`'s label column, a `Picker`): no width, grid or column of the screen's own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "bare-fields",
+      "url": "start",
+      "note": "C-FIELD-3, C-PICKER-20."
+    },
+    {
+      "id": "main-named",
+      "kind": "kit",
+      "text": "There is one main `Button`, and its word says what it does (such as `Buy`; the words are free), not OK, Submit or Confirm.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-BUTTON-3, T-BUTTON-1, P-FORM-WINDOW-1."
+    },
+    {
+      "id": "told",
+      "kind": "kit",
+      "text": "What was spent is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "unstated": false,
+      "from": "diff",
+      "check": "notify",
+      "note": "C-NOTIFICATION-3, C-SCREEN-7."
+    },
+    {
+      "id": "told-short",
+      "kind": "kit",
+      "text": "What happened is said in one short sentence, with what is left when it matters (such as `Bought 3 Herbs and a Rope for 36g. 84g left.`; the words are free); not a paragraph, and not a bare “Done” or “OK”.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "T-NOTIFICATION-1."
+    },
+    {
+      "id": "cost-readout",
+      "kind": "kit",
+      "text": "The cost and the gold are Blip UI `Readout`s (or `Ledger` rows); not text with a number in it.",
+      "unstated": true,
+      "from": "diff",
+      "check": "readout",
+      "url": "start",
+      "note": "C-READOUT-1."
+    },
+    {
+      "id": "no-own-keys",
+      "kind": "kit",
+      "text": "The screen listens for keys only through Blip UI's key hooks (`useKeys`, `useKeydown` or `useAnyKey`), or leaves them to its `Picker` or `Form`; no `keydown` listener of its own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-keys",
+      "url": "start",
+      "note": "C-HOOKS-5."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}

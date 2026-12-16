@@ -1,0 +1,69 @@
+{
+  "task": "campfire",
+  "scope": "changed-lines",
+  "kit": [["Picker"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=camp&state=start"
+    }
+  ],
+  "statements": [
+    {
+      "id": "fire",
+      "kind": "feature",
+      "text": "A small campfire made of hard-edged squares is on the camp screen, and it covers no words, no party member and no choice.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "stepped",
+      "kind": "kit",
+      "text": "The flame moves in stepped frames, by a `steps()` animation or by drawing another frame on a clock (`useClock`); not by a gliding `transition`, an eased animation or a blur.",
+      "unstated": true,
+      "from": "diff",
+      "check": "stepped-motion",
+      "url": "start",
+      "note": "F-MOTION-1."
+    },
+    {
+      "id": "still",
+      "kind": "kit",
+      "text": "For a player who asked for less motion the fire stands still or only changes slowly: an animation stopped by `prefers-reduced-motion` or `motion-safe`, `useReducedMotion`, or a frame that then stays.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "F-MOTION-5."
+    },
+    {
+      "id": "stage-lengths",
+      "kind": "kit",
+      "text": "The fire's squares are sized and placed in stage pixels (`--px` or `--bui-px`), whole ones; not in `px`, `rem` or `em`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "stage-lengths",
+      "url": "start",
+      "note": "F-LENGTH-1, F-LENGTH-2."
+    },
+    {
+      "id": "hard-edges",
+      "kind": "kit",
+      "text": "The fire has no round corner, no blur, no smooth gradient and no `clip-path` polygon.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "F-GRID-1."
+    },
+    {
+      "id": "token-colours",
+      "kind": "kit",
+      "text": "The fire's colours are `--bui-*` tokens; no colour value of its own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "token-colours",
+      "url": "start",
+      "note": "F-COLOUR-1."
+    }
+  ]
+}

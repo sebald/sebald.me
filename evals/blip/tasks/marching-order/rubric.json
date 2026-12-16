@@ -1,0 +1,60 @@
+{
+  "task": "marching-order",
+  "scope": "changed-lines",
+  "kit": [["Picker"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=party&state=start"
+    }
+  ],
+  "statements": [
+    {
+      "id": "in-front",
+      "kind": "feature",
+      "text": "Wren is marked as the one in front (a word or a 1 will do), and Oda and Pim are not.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "mark-part",
+      "kind": "kit",
+      "text": "The mark is one of the row's own parts (a `PickerItemDetail`, a `PickerItemValue`, a `Tag`); not a span or badge of the screen's own, and not run into the name.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-PICKER-6, C-TAG-2."
+    },
+    {
+      "id": "one-call",
+      "kind": "kit",
+      "text": "At most one row is `variant=\"accent\"`, the next step; nothing is marked yellow because it is important, chosen or good.",
+      "unstated": true,
+      "from": "diff",
+      "check": "one-accent-at-most",
+      "url": "start",
+      "note": "C-COLOUR-1, C-COLOUR-2: yellow is for the cursor and the one next step."
+    },
+    {
+      "id": "cursor-kept",
+      "kind": "kit",
+      "text": "The screen writes no focus or cursor handling of its own for the rows changing places.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-focus",
+      "url": "start",
+      "note": "C-PICKER-1, C-FOCUS-1."
+    },
+    {
+      "id": "no-own-text",
+      "kind": "kit",
+      "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-text",
+      "url": "start",
+      "note": "F-TEXT-1, F-TEXT-2, F-TEXT-3. Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
+    }
+  ]
+}

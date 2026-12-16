@@ -16,7 +16,7 @@ import {
 
 export type Refusal = {
   ok: false;
-  reason: 'gold' | 'none' | 'full' | 'name';
+  reason: 'gold' | 'none' | 'full' | 'name' | 'points' | 'twice' | 'mp';
 };
 export type Result = { ok: true } | Refusal;
 
@@ -25,7 +25,8 @@ const copy = (state: GameState): GameState => structuredClone(state);
 let game: GameState = copy(FIXTURES.start);
 const listeners = new Set<() => void>();
 
-const set = (next: GameState) => {
+/** Replace the game's state, telling every screen that reads it */
+export const setGame = (next: GameState) => {
   game = next;
   listeners.forEach(listener => listener());
 };
@@ -45,13 +46,13 @@ export const useGame = () =>
   );
 
 /** Replace the game with a fixture, as a new copy */
-export const openFixture = (name: FixtureName) => set(copy(FIXTURES[name]));
+export const openFixture = (name: FixtureName) => setGame(copy(FIXTURES[name]));
 
 const count = (id: string) =>
   game.pack.find(entry => entry.item === id)?.count ?? 0;
 
 /** The pack (the game's, or the one given) with `change` more of an item */
-const withPack = (
+export const withPack = (
   id: string,
   change: number,
   from: GameState['pack'] = game.pack,
@@ -71,7 +72,7 @@ export const buy = (id: string): Result => {
   const found = ITEMS.find(item => item.id === id);
   if (!found) return { ok: false, reason: 'none' };
   if (game.gold < found.price) return { ok: false, reason: 'gold' };
-  set({
+  setGame({
     ...game,
     gold: game.gold - found.price,
     pack: withPack(id, 1),
@@ -83,7 +84,7 @@ export const buy = (id: string): Result => {
 export const sell = (id: string): Result => {
   const found = ITEMS.find(item => item.id === id);
   if (!found || count(id) === 0) return { ok: false, reason: 'none' };
-  set({
+  setGame({
     ...game,
     gold: game.gold + found.sellPrice,
     pack: withPack(id, -1),
@@ -103,7 +104,7 @@ export const save = (slot: number): Result => {
     playtime: game.playtime,
     savedAt: new Date().toISOString(),
   };
-  set({ ...game, slots });
+  setGame({ ...game, slots });
   return { ok: true };
 };
 
@@ -114,14 +115,19 @@ export const save = (slot: number): Result => {
 export const load = (slot: number): Result => {
   const saved = game.slots[slot];
   if (!saved) return { ok: false, reason: 'none' };
-  set({ ...game, place: saved.place, playtime: saved.playtime, fight: null });
+  setGame({
+    ...game,
+    place: saved.place,
+    playtime: saved.playtime,
+    fight: null,
+  });
   return { ok: true };
 };
 
 /** Rest at camp: costs `REST_COST` gold, refused without it */
 export const rest = (): Result => {
   if (game.gold < REST_COST) return { ok: false, reason: 'gold' };
-  set({
+  setGame({
     ...game,
     gold: game.gold - REST_COST,
     party: game.party.map(member => ({
@@ -146,7 +152,7 @@ export const applyItem = (id: string, memberId: string): Result => {
     return { ok: false, reason: 'none' };
   if (target.hp >= target.maxHp) return { ok: false, reason: 'full' };
   const restores = found.restores;
-  set({
+  setGame({
     ...game,
     pack: withPack(id, -1),
     party: game.party.map(member =>
@@ -167,7 +173,7 @@ export const rename = (memberId: string, name: string): Result => {
   if (!game.party.some(member => member.id === memberId))
     return { ok: false, reason: 'none' };
   if (!next || next.length > NAME_MAX) return { ok: false, reason: 'name' };
-  set({
+  setGame({
     ...game,
     party: game.party.map(member =>
       member.id === memberId ? { ...member, name: next } : member,
@@ -186,7 +192,7 @@ export const travel = (place: string): Result => {
   if (!found || !game.reached.includes(place) || game.place === place)
     return { ok: false, reason: 'none' };
   if (game.gold < found.fare) return { ok: false, reason: 'gold' };
-  set({ ...game, place, gold: game.gold - found.fare });
+  setGame({ ...game, place, gold: game.gold - found.fare });
   return { ok: true };
 };
 
@@ -199,7 +205,7 @@ export const travel = (place: string): Result => {
 export const collectSpoils = (): Result => {
   const spoils = game.spoils;
   if (!spoils) return { ok: false, reason: 'none' };
-  set({
+  setGame({
     ...game,
     gold: game.gold + spoils.gold,
     pack: spoils.items.reduce(
@@ -223,10 +229,10 @@ export const collectSpoils = (): Result => {
 };
 
 /** The news has been told: it is cleared */
-export const readNews = () => set({ ...game, news: [] });
+export const readNews = () => setGame({ ...game, news: [] });
 
 /** Start over: a new game, with every save slot cleared */
-export const newGame = () => set(copy(FIXTURES.empty));
+export const newGame = () => setGame(copy(FIXTURES.empty));
 
 /** Change one option; the volumes stay between 0 and 10 */
 export const setOption = <K extends keyof Options>(
@@ -235,7 +241,7 @@ export const setOption = <K extends keyof Options>(
 ) => {
   const next =
     typeof value === 'number' ? Math.min(10, Math.max(0, value)) : value;
-  set({ ...game, options: { ...game.options, [key]: next } });
+  setGame({ ...game, options: { ...game.options, [key]: next } });
 };
 
 /** End the run: back to a new game */

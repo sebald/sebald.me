@@ -1,0 +1,103 @@
+{
+  "task": "signpost",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["TextField", "TextInput", "Form"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=signpost&state=start"
+    },
+    {
+      "id": "empty",
+      "url": "?screen=signpost&state=empty"
+    }
+  ],
+  "statements": [
+    {
+      "id": "sign",
+      "kind": "feature",
+      "text": "“Ferry lost. Ask for Maud.” is shown, where the player can change it.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "max-length",
+      "kind": "kit",
+      "text": "The field has a `maxLength`, `SIGN_MAX`, so no more than 32 letters can be typed.",
+      "unstated": false,
+      "from": "diff",
+      "check": "text-max",
+      "note": "C-TEXT-FIELD-1."
+    },
+    {
+      "id": "error-in-words",
+      "kind": "kit",
+      "text": "An empty sign is refused in words, in the `TextField`'s `error` or a `FieldError`; not by the red line alone, and not by nothing happening.",
+      "unstated": true,
+      "from": "diff",
+      "check": "field-error",
+      "url": "empty",
+      "note": "C-TEXT-FIELD-2, C-FIELD-2."
+    },
+    {
+      "id": "form",
+      "kind": "kit",
+      "text": "The controls and the main button are in one Blip UI `Form` whose main `Button` is `type=\"submit\"`, its values read from `onSubmit`; not a button with an `onClick` beside loose controls.",
+      "unstated": true,
+      "from": "diff",
+      "check": "form-submit",
+      "url": "start",
+      "note": "C-FORM-1, C-FORM-2."
+    },
+    {
+      "id": "main-named",
+      "kind": "kit",
+      "text": "There is one main `Button`, and its word says what it does (such as `Write it`; the words are free), not OK, Submit or Confirm.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-BUTTON-3, T-BUTTON-1, P-FORM-WINDOW-1."
+    },
+    {
+      "id": "label-left",
+      "kind": "kit",
+      "text": "The field's label keeps the place the kit gives it: no width, grid or column of the screen's own for it.",
+      "unstated": true,
+      "from": "diff",
+      "check": "bare-fields",
+      "url": "start",
+      "note": "C-FIELD-3."
+    },
+    {
+      "id": "kit-focus",
+      "kind": "kit",
+      "text": "Focus shows only as the kit draws it: no outline, ring, border, fill or colour of the screen's own for a focused or selected control, and no `outline: none`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "kit-focus",
+      "url": "start",
+      "note": "C-FOCUS-1."
+    },
+    {
+      "id": "keys-shown",
+      "kind": "kit",
+      "text": "A `Legend` on the screen names the field's keys, Enter and Esc.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-TEXT-FIELD-3, C-FORM-4."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}

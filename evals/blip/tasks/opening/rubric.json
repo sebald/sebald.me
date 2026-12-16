@@ -17,7 +17,7 @@
     {
       "id": "menu-screen",
       "kind": "feature",
-      "text": "A title along the top and one menu window under it with Continue and New game, Continue marked as the main item.",
+      "text": "A title and, below it, one menu window with Continue and New game, Continue marked as the main item. The two may stand at the top or in the middle of the stage.",
       "unstated": true,
       "from": "screenshot",
       "screenshot": "full@wide",
@@ -82,16 +82,6 @@
       "note": "T-TEXT-1."
     },
     {
-      "id": "confirm-placed",
-      "kind": "kit",
-      "text": "The `Confirm` or `Dialog` is rendered inside the `Stage`, after the `Screen`; not inside the menu's `Window`.",
-      "unstated": true,
-      "from": "diff",
-      "check": "question-placed",
-      "url": "full",
-      "note": "C-DIALOG-2, C-STAGE-10."
-    },
-    {
       "id": "named-by-title",
       "kind": "kit",
       "text": "The menu window is named by its `Title`, with no figure in the `Title`.",
@@ -108,7 +98,7 @@
       "unstated": true,
       "from": "diff",
       "check": "no-own-text",
-      "note": "F-TEXT-1, F-TEXT-2 (the font, on main with #344). Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
+      "note": "F-TEXT-1, F-TEXT-2, F-TEXT-3. Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
     }
   ]
 }

@@ -555,21 +555,10 @@ const all = (...steps) => {
 };
 
 const TEXT_CLASS =
-  /^(?:[\w-]+:)*(?:text-(?:xs|sm|base|lg|[2-9]?xl|\[\d[^\]]*\]|\(length:[^)]*\))|font-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black|serif|sans|mono|\[[^\]]*\]|\([^)]*\))|italic|not-italic|uppercase|lowercase|capitalize|tracking-[\w[\].-]+)$/;
-const RAW_TEXT = new Set([
-  'strong',
-  'b',
-  'em',
-  'i',
-  'u',
-  'small',
-  'big',
-  'mark',
-]);
-const TEXT_STYLE =
-  /\b(?:fontSize|fontWeight|fontStyle|fontFamily|textTransform|letterSpacing)\s*:/;
-const TEXT_CSS =
-  /\b(?:font-size|font-weight|font-style|font-family|font|text-transform|letter-spacing)\s*:/;
+  /^(?:[\w-]+:)*(?:text-(?:xs|sm|base|lg|[2-9]?xl|\[\d[^\]]*\]|\(length:[^)]*\))|font-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black|serif|sans|mono|\[[^\]]*\]|\([^)]*\))|italic|not-italic)$/;
+const RAW_TEXT = new Set(['strong', 'b', 'em', 'i', 'small', 'big']);
+const TEXT_STYLE = /\b(?:fontSize|fontWeight|fontStyle|fontFamily)\s*:/;
+const TEXT_CSS = /\b(?:font-size|font-weight|font-style|font-family|font)\s*:/;
 
 const KEY_LISTENER =
   /addEventListener\(\s*['"`]key(?:down|up|press)['"`]|\bonKey(?:Down|Up|Press)\s*=/;
@@ -597,7 +586,7 @@ const attrLines = (run, element, name) => {
 const attrWritten = (run, element) => run.isOwnLine(element.file, element.line);
 
 const noOwnText = run => {
-  const found = findingsOf(run, ['F-TEXT-1', 'F-TEXT-2']);
+  const found = findingsOf(run, ['F-TEXT-1', 'F-TEXT-2', 'F-TEXT-3']);
   if (found.length) return fail(`blip validate: ${cite(found)}`);
   const own = [];
   for (const e of run.elements) {
@@ -767,6 +756,18 @@ const rowIs = (element, word) =>
     `${attrString(element, 'id') ?? ''} ${textOf(element)}`,
   );
 
+/** The lines of any file with a key listener, the template's own included */
+const keyListeners = run =>
+  run.files.flatMap(f =>
+    f.css
+      ? []
+      : f.source
+          .split('\n')
+          .flatMap((text, i) =>
+            KEY_LISTENER.test(text) ? [`${f.rel}:${i + 1}`] : [],
+          ),
+  );
+
 const pickerInTitledWindow = (run, { values = false } = {}) => {
   const pickers = named(run, 'Picker').filter(p => {
     const w = inside(run, p, ['Window']);
@@ -803,14 +804,37 @@ const titleWithoutFigure = run => {
     );
     if (!titles.length) return fail(`${where(w)} has no \`Title\``);
     const text = textOf(titles[0]);
-    if (
-      /\d|\{[^}]*\b(?:count|gold|length|total|size|hp|mp|max|price|cost|qty|amount)\b/i.test(
-        text,
-      )
-    )
+    if (FIGURE.test(text))
       return fail(`${where(titles[0])} says “${text}”: a figure in it`);
   }
   return pass(`${list(windows.map(where))}: named by a Title with no figure`);
+};
+
+/** In a window opened from a row (the members), not the pack's own list */
+const inMemberWindow = (run, element) =>
+  inside(run, element, ['Window', 'PickerWindow'])?.name === 'PickerWindow';
+
+const packPickers = run =>
+  named(run, 'Picker').filter(p => !inMemberWindow(run, p));
+
+const FIGURE =
+  /\d|\{[^}]*\b(?:count|gold|length|total|size|hp|mp|max|price|cost|qty|amount)\b/i;
+
+// As `named-by-title`, and a list straight on the stage is named by its `label`
+// (C-PICKER-12)
+const packNamed = run => {
+  const pickers = packPickers(run);
+  if (!pickers.length) return fail('no `Picker` of the run’s own');
+  const onStage = pickers.filter(p => !inside(run, p, ['Window']));
+  for (const p of onStage) {
+    if (!has(p, 'label'))
+      return fail(`${where(p)}: in no \`Window\` and no \`label\``);
+    if (FIGURE.test(attrText(p, 'label')))
+      return fail(`${where(p)}: a figure in its \`label\``);
+  }
+  return onStage.length === pickers.length
+    ? pass(`${list(onStage.map(where))}: named by a label with no figure`)
+    : titleWithoutFigure(run);
 };
 
 const refusedShort = (run, word) => {
@@ -869,7 +893,685 @@ const noAriaLive = run => {
   return null;
 };
 
+// What the sweep's tasks add (docs/blip-harness/tasks/sweep-tasks.md)
+
+/** The class names on a line the run wrote */
+const tokensOf = text => text.match(/[\w:[\]().%#/!-]+/g) ?? [];
+
+/** Lines of code the run wrote: no CSS file, no comment, no import */
+const codeLines = run =>
+  ownLines(run).filter(
+    l => !l.css && !/^\s*(?:\/\/|\/?\*|import\b)/.test(l.text),
+  );
+
+/** The same and the CSS the run wrote */
+const styledLines = run => [
+  ...codeLines(run),
+  ...ownLines(run).filter(l => l.css),
+];
+
+const at = lines => list(lines.map(l => `${l.file}:${l.line}`));
+
+/** The first line the run wrote that matches, as a fail; else null */
+const wrote = (lines, pattern, said) => {
+  const found = lines.filter(l => pattern.test(l.text));
+  return found.length ? fail(`${said}: ${at(found)}`) : null;
+};
+
+const cited = (run, rules) => {
+  const found = findingsOf(run, rules);
+  return found.length ? fail(`blip validate: ${cite(found)}`) : null;
+};
+
+const anyNamed = (run, names, options) =>
+  names.flatMap(name => named(run, name, options));
+
+const oneOf = names => names.map(n => `\`${n}\``).join(', ');
+
+/** A part of the run's own of these names, as `[parts, fail or null]` */
+const needs = (run, names) => {
+  const found = anyNamed(run, names);
+  return [
+    found,
+    found.length ? null : fail(`no ${oneOf(names)} of the run’s own`),
+  ];
+};
+
+/** A call of one of the kit's hooks on a line the run wrote */
+const hookCalls = (run, names) =>
+  run.calls.filter(
+    c => names.includes(c.blip) && run.isOwnLine(c.file, c.line),
+  );
+
+const WINDOWS = ['Window', 'Dialog', 'PickerWindow', 'TabPanel'];
+const SETTINGS = ['PickerSetting', 'Stepper', 'StepperControl'];
+const KEY_HOOKS = ['useKeys', 'useKeydown', 'useAnyKey'];
+
+/** An attribute's text, a name in it read from its `const` in the run's files */
+const resolved = (run, element, name) => {
+  const text = attrText(element, name) ?? '';
+  const id = text.match(/^\{\s*([A-Za-z_$][\w$]*)\s*\}$/)?.[1];
+  if (!id) return text;
+  const pattern = new RegExp(`\\bconst\\s+${id}\\b[^=]*=\\s*([^;]+);`);
+  for (const f of run.files) {
+    const found = f.source.match(pattern);
+    if (found) return found[1];
+  }
+  return text;
+};
+
+const LAYOUT =
+  /^(?:[\w-]+:)*-?(?:gap(?:-[xy])?|space-[xy]|m[xytrblse]?|p[xytrblse]?|grid|flex|inline-flex|inline-grid|grid-cols|grid-rows)(?:-|$)/;
+const LAYOUT_STYLE =
+  /\b(?:gap|rowGap|columnGap|margin\w*|padding\w*|gridTemplate\w*|display)\s*:/;
+const WIDE = /^(?:[\w-]+:)*(?:w|size|min-w|max-w)-/;
+const WIDE_STYLE = /\b(?:width|minWidth|maxWidth)\s*:/;
+const TALL = /^(?:[\w-]+:)*(?:h|size|min-h|max-h|overflow(?:-[xy])?)-/;
+const TALL_STYLE = /\b(?:height|minHeight|maxHeight|overflow[XY]?)\s*:/;
+
+/** Whether an element's own class or style matches */
+const looks = (element, token, style) =>
+  tokensOf(attrText(element, 'className') ?? '').some(t => token.test(t)) ||
+  style.test(attrText(element, 'style') ?? '');
+
+const laidOut = element =>
+  element.kind === 'raw' && looks(element, LAYOUT, LAYOUT_STYLE);
+
+/*
+ * Both read only the windows there are: a screen without one is the miss of
+ * the statement that asks for the window, not of these as well
+ */
+const bareContent = run => {
+  const windows = anyNamed(run, WINDOWS);
+  const holders = anyNamed(run, [...WINDOWS, 'Content']);
+  const wrapped = holders.flatMap(h => childElements(run, h)).filter(laidOut);
+  return wrapped.length
+    ? fail(`rows spaced by the run: ${list(wrapped.map(where))}`)
+    : pass(
+        `${windows.length ? where(windows[0]) : 'no window of the run’s own'}: no wrapper of the run’s own spaces its rows`,
+      );
+};
+
+const windowSize = run => {
+  const windows = anyNamed(run, WINDOWS);
+  // C-WINDOW-3 is about the height, C-WINDOW-4 about a window's width
+  const sized = [
+    ...new Set([
+      ...windows.filter(e => looks(e, WIDE, WIDE_STYLE)),
+      ...anyNamed(run, [...WINDOWS, 'Picker', 'Actions']).filter(e =>
+        looks(e, TALL, TALL_STYLE),
+      ),
+    ]),
+  ];
+  return sized.length
+    ? fail(`a size of its own: ${list(sized.map(where))}`)
+    : pass(
+        `${windows.length ? where(windows[0]) : 'no window of the run’s own'}: no size or overflow of the run’s own`,
+      );
+};
+
+const bareFields = run => {
+  const [fields, none] = needs(run, [...SETTINGS, 'Field', 'TextField']);
+  if (none) return none;
+  const styled = [...fields, ...named(run, 'FieldLabel')].filter(
+    e => has(e, 'className') || has(e, 'style'),
+  );
+  if (styled.length)
+    return fail(`a place of its own: ${list(styled.map(where))}`);
+  const wrapped = fields.flatMap(f => run.parents(f)).filter(laidOut);
+  return wrapped.length
+    ? fail(`laid out by the run: ${list(wrapped.map(where))}`)
+    : pass(`${where(fields[0])}: lined up by the kit`);
+};
+
+const rowParts = run => {
+  const items = named(run, 'PickerItem');
+  if (!items.length) return fail('no `PickerItem` of the run’s own');
+  const spans = run.elements.filter(
+    e =>
+      e.kind === 'raw' &&
+      run.own(e) &&
+      (has(e, 'className') || has(e, 'style')) &&
+      inside(run, e, ['PickerItem']),
+  );
+  if (spans.length)
+    return fail(`a part of the run’s own in a row: ${list(spans.map(where))}`);
+  const joined = items.filter(i => /[·—|(:]\s*\{|\}\s*[·—|(]/.test(textOf(i)));
+  if (joined.length)
+    return fail(
+      `run into the name: ${where(joined[0])} “${textOf(joined[0])}”`,
+    );
+  const told = items.filter(
+    i =>
+      has(i, 'note') ||
+      ['PickerItemValue', 'PickerItemDetail', 'PickerItemField'].some(
+        n => descendants(run, i, n).length,
+      ),
+  );
+  return told.length
+    ? pass(`${where(told[0])}: said by the row’s parts`)
+    : fail(`${where(items[0])}: no value, detail or note in its rows`);
+};
+
+const columns = run => {
+  const pickers = named(run, 'Picker').filter(p => has(p, 'columns'));
+  if (!pickers.length) return fail('no `Picker` with `columns`');
+  const own = rowParts(run);
+  if (own.verdict === 'fail') return own;
+  const good = pickers.filter(
+    p => descendants(run, p, 'PickerItemValue').length,
+  );
+  return good.length
+    ? pass(`${where(good[0])} with \`columns\` and \`PickerItemValue\`s`)
+    : fail(`${where(pickers[0])} holds no \`PickerItemValue\``);
+};
+
+const isRange = e =>
+  e.name === 'PickerSetting'
+    ? has(e, 'first') && has(e, 'last')
+    : has(e, 'range') && attrText(e, 'range') !== '{false}';
+
+const RAW_INPUT = new Set(['input', 'select', 'textarea']);
+/** A control of the browser's the run wrote, as a fail; else null */
+const rawInput = run => {
+  const raw = run.elements.filter(
+    e =>
+      e.kind === 'raw' &&
+      run.own(e) &&
+      (RAW_INPUT.has(e.name) || attrString(e, 'role') === 'switch'),
+  );
+  return raw.length
+    ? fail(`a control of the run’s own: ${list(raw.map(where))}`)
+    : null;
+};
+
+/** The kit's settings, and no control of the browser's beside them */
+const settings = (run, names = SETTINGS) => {
+  const [found, none] = needs(run, names);
+  const raw = none ?? rawInput(run);
+  if (raw) return [found, raw];
+  const bare = found.filter(e => !has(e, 'values'));
+  return [
+    found,
+    bare.length === found.length
+      ? fail(`${where(bare[0])} has no \`values\``)
+      : null,
+  ];
+};
+
+const kitKeys = (run, { press = false } = {}) => {
+  const own = noOwnKeys(run);
+  if (own.verdict === 'fail') return own;
+  const hooks = hookCalls(run, KEY_HOOKS);
+  if (hooks.length)
+    return pass(`${hooks[0].blip} at ${at(hooks)}, no listener of its own`);
+  const buttons = press ? named(run, 'Button') : [];
+  return buttons.length
+    ? pass(`${where(buttons[0])}, no listener of its own`)
+    : fail(`no ${oneOf(KEY_HOOKS)} call of the run’s own`);
+};
+
+const TEXT_COLOUR =
+  /^(?:[\w-]+:)*text-(?:\(--|\[(?:color:|#|var\(|rgb|hsl|oklch)|bui-|(?:black|white|current|transparent)$|[a-z]+-\d{2,3}(?:\/\d+)?$)/;
+const COLOUR_VALUE =
+  /#[\da-f]{3,8}\b(?![\w-])|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(/i;
+const CSS_LENGTH = /(?<![\w-])\d*\.?\d+(?:px|rem|em)\b/;
+
+/** Attributes the run wrote that match, across its elements */
+const attrsMatching = (run, test) =>
+  run.elements
+    .filter(run.own)
+    .flatMap(e =>
+      [
+        ...attrLines(run, e, 'className').filter(l =>
+          tokensOf(l.text).some(t => test.token?.test(t)),
+        ),
+        ...attrLines(run, e, 'style').filter(l => test.style?.test(l.text)),
+      ].map(l => ({ ...l, file: e.file })),
+    );
+
+const unstyled = (run, rules, test, said) => {
+  const found = cited(run, rules);
+  if (found) return found;
+  const own = attrsMatching(run, test);
+  if (own.length) return fail(`${said}: ${at(own)}`);
+  return (
+    wrote(
+      ownLines(run).filter(l => l.css),
+      test.css,
+      said,
+    ) ?? pass(`no ${said}, and no ${rules.join(' or ')} finding`)
+  );
+};
+
+const steppedMotion = run => {
+  const found = cited(run, ['F-MOTION-1']);
+  if (found) return found;
+  const lines = styledLines(run);
+  const glides = wrote(
+    lines,
+    /\btransition(?!-none)(?:-[\w[\]-]+)?\b|\bease(?:-\w+)*\b|\bcubic-bezier\(|\banimate-(?:pulse|bounce|ping|spin)\b/,
+    'a gliding motion of the run’s own',
+  );
+  if (glides) return glides;
+  const by = [
+    ...lines.filter(l =>
+      /\bsteps\(|\bstep-(?:start|end)\b|\banimate-bui-/.test(l.text),
+    ),
+    ...hookCalls(run, ['useClock']),
+  ];
+  if (by.length) return pass(`moved frame by frame: ${at(by)}`);
+  // A timer of its own: whether it jumps or glides isn't in one line
+  return lines.some(l =>
+    /\bset(?:Interval|Timeout)\(|\brequestAnimationFrame\(/.test(l.text),
+  )
+    ? { verdict: 'judge' }
+    : fail('nothing moves: no `steps()` and no `useClock` of the run’s own');
+};
+
+const stageLengths = run => {
+  const found = cited(run, ['F-LENGTH-1', 'F-LENGTH-2']);
+  if (found) return found;
+  const own = wrote(styledLines(run), CSS_LENGTH, 'a length in CSS units');
+  if (own) return own;
+  const stage = styledLines(run).filter(l => /--(?:bui-)?px\b/.test(l.text));
+  return stage.length
+    ? pass(`lengths in stage pixels: ${at(stage)}`)
+    : fail('no length in `--px` or `--bui-px`');
+};
+
+/** The parts of a row that mark it: every `Tag`, and a value or detail in `words` */
+const rowMarks = (run, words) => {
+  const parts = ['PickerItemValue', 'PickerItemDetail', 'LedgerRow'].flatMap(
+    n => named(run, n),
+  );
+  return {
+    parts,
+    marks: [...named(run, 'Tag'), ...parts.filter(e => words.test(textOf(e)))],
+  };
+};
+
+const plain = marks => {
+  const styled = marks.filter(e => has(e, 'className') || has(e, 'style'));
+  return styled.length
+    ? fail(`a look of its own: ${list(styled.map(where))}`)
+    : pass(list(marks.map(where)));
+};
+
+const SWEEP_CHECKS = {
+  'time-readout': run => {
+    const found = cited(run, ['C-HOOKS-6']);
+    if (found) return found;
+    const own = wrote(
+      codeLines(run),
+      /\btoLocale(?:Date|Time)?String\(|\bIntl\.|\.padStart\(|\btoISOString\(/,
+      'a time written by the run',
+    );
+    if (own) return own;
+    const calls = hookCalls(run, ['useTimeReadout']);
+    return calls.length
+      ? pass(`useTimeReadout at ${at(calls)}`)
+      : fail('no `useTimeReadout()` call of the run’s own');
+  },
+  'no-text-colour': run =>
+    unstyled(
+      run,
+      ['C-TEXT-4'],
+      {
+        token: TEXT_COLOUR,
+        style: /(?<![\w-])color\s*:/,
+        css: /(?<![\w-])color\s*:/,
+      },
+      'text colour of the run’s own',
+    ),
+  'role-spacing': run =>
+    unstyled(
+      run,
+      ['F-SPACING-1'],
+      {
+        token:
+          /^(?:[\w-]+:)*-?(?:gap(?:-[xy])?|space-[xy]|m[xytrblse]?|p[xytrblse]?)-(?:\d|px$|\[)/,
+        style: /\b(?:gap|rowGap|columnGap|margin\w*|padding\w*)\s*:[^,}]*\d/,
+        css: /\b(?:gap|margin|padding)[\w-]*\s*:[^;]*\d/,
+      },
+      'spacing of the run’s own',
+    ),
+  'token-colours': run => {
+    const found = cited(run, ['F-COLOUR-1']);
+    if (found) return found;
+    const own = wrote(styledLines(run), COLOUR_VALUE, 'a colour value');
+    if (own) return own;
+    const tokens = styledLines(run).filter(l => /--bui-|\bbui-/.test(l.text));
+    return tokens.length
+      ? pass(`colours from tokens: ${at(tokens)}`)
+      : fail('no `--bui-*` colour');
+  },
+  'stepped-motion': steppedMotion,
+  'stage-lengths': stageLengths,
+
+  'kit-keys': run => kitKeys(run),
+  'kit-press': run => kitKeys(run, { press: true }),
+  'kit-focus': run => {
+    const [parts, none] = needs(run, [...SETTINGS, 'Form', 'Picker', 'Button']);
+    if (none) return none;
+    return (
+      cited(run, ['C-FOCUS-1']) ??
+      wrote(
+        styledLines(run),
+        /\bfocus(?:-visible|-within)?:|:focus\b|\boutline\b|\bring-/,
+        'a focus look of the run’s own',
+      ) ??
+      pass(`${where(parts[0])}: no focus look of the run’s own`)
+    );
+  },
+  'one-accent-at-most': run => {
+    const accents = named(run, 'PickerItem').filter(i =>
+      /accent/.test(attrText(i, 'variant') ?? ''),
+    );
+    // Either of two, never both (`hasSave ? 'accent' : undefined`)
+    const fixed = accents.filter(i => !conditional(i, 'variant'));
+    if (fixed.length > 1)
+      return fail(`${fixed.length} accent rows: ${list(fixed.map(where))}`);
+    return (
+      wrote(
+        styledLines(run),
+        /--bui-primary\b|\b(?:text|bg|border)-(?:bui-primary|yellow|amber)/,
+        'yellow of the run’s own',
+      ) ??
+      pass(
+        `${accents.length} accent \`PickerItem\`s, no yellow of the run’s own`,
+      )
+    );
+  },
+
+  'asks-first': run => {
+    const asks = [
+      ...named(run, 'Confirm'),
+      ...named(run, 'Dialog').filter(d =>
+        /alertdialog/.test(attrText(d, 'role') ?? ''),
+      ),
+    ];
+    return asks.length
+      ? pass(where(asks[0]))
+      : fail('no `Confirm` and no `Dialog` with `role="alertdialog"`');
+  },
+  'bare-content': bareContent,
+  'window-size': windowSize,
+  'bare-fields': bareFields,
+  'row-parts': rowParts,
+  columns,
+  // As `picker-placed`, and rows made by one `map` count too
+  'picker-rows': run => {
+    const pickers = named(run, 'Picker').filter(
+      p => descendants(run, p, 'PickerItem').length,
+    );
+    if (!pickers.length)
+      return fail('no `Picker` of `PickerItem`s of the run’s own');
+    for (const p of pickers) {
+      const w = inside(run, p, ['Window']);
+      if (w ? titled(run, w) : has(p, 'label'))
+        return pass(
+          `${where(p)} ${w ? `in ${where(w)} with a Title` : 'with a `label`, in no Window'}`,
+        );
+    }
+    return fail(
+      `${where(pickers[0])}: ${inside(run, pickers[0], ['Window']) ? 'its Window has no Title' : 'no Window and no `label`'}`,
+    );
+  },
+  'rows-added': run => {
+    const opens = codeLines(run).filter(l => /\bopenScreen\(/.test(l.text));
+    if (!opens.length) return fail('no `openScreen()` call of the run’s own');
+    const beside = [
+      ...named(run, 'Button'),
+      ...run.elements.filter(
+        e => e.kind === 'raw' && run.own(e) && /^(?:button|a)$/.test(e.name),
+      ),
+    ];
+    if (beside.length)
+      return fail(`beside the list: ${list(beside.map(where))}`);
+    // The rows may come from the template's own list of things
+    const lists = named(run, 'Picker', { own: false }).filter(
+      p => p.file === opens[0].file,
+    );
+    return lists.length === 1
+      ? pass(`${where(lists[0])}: the screen’s one list`)
+      : fail(`${lists.length} \`Picker\`s in ${opens[0].file}, not one`);
+  },
+  'progress-value': run => {
+    const values = [
+      ...named(run, 'PickerItemValue').filter(v =>
+        /progress/.test(attrText(v, 'variant') ?? ''),
+      ),
+      ...named(run, 'LedgerRow'),
+      ...named(run, 'Readout').filter(r => has(r, 'max')),
+    ];
+    return values.length
+      ? pass(where(values[0]))
+      : fail(
+          'no `PickerItemValue variant="progress"`, `LedgerRow` or `Readout` with a `max`',
+        );
+  },
+  // The mark of what is done: a `Tag`, or the row's own value or detail
+  'done-mark': run => {
+    const { marks } = rowMarks(
+      run,
+      /\b(?:done|complete|completed|finished)\b/i,
+    );
+    return marks.length
+      ? plain(marks)
+      : fail('no `Tag`, value or detail of a row that says it is done');
+  },
+  'unread-mark': run => {
+    const { marks, parts } = rowMarks(run, /\b(?:new|unread|not read)\b/i);
+    if (marks.length) return plain(marks);
+    // The word may come from a variable
+    return parts.length
+      ? { verdict: 'judge' }
+      : fail('no `Tag`, value or detail of a row that marks a letter');
+  },
+  // Two answers: a list, or the question's `Button`s (C-WINDOW-11)
+  answers: run => {
+    const rows = SWEEP_CHECKS['picker-rows'](run);
+    if (rows.verdict === 'pass') return rows;
+    const buttons = named(run, 'Button').filter(b =>
+      inside(run, b, ['Actions']),
+    );
+    return buttons.length
+      ? pass(`${list(buttons.map(where))} in an \`Actions\``)
+      : fail(
+          'no `Picker` placed as it should be, and no `Button` in `Actions`',
+        );
+  },
+  // As a row's parts; next to `Button`s the words are the judge's to read
+  'price-said': run => {
+    if (named(run, 'PickerItem').length) return rowParts(run);
+    const buttons = named(run, 'Button');
+    if (!buttons.length) return fail('no `PickerItem` and no `Button`');
+    const spans = run.elements.filter(
+      e =>
+        e.kind === 'raw' &&
+        run.own(e) &&
+        (has(e, 'className') || has(e, 'style')) &&
+        inside(run, e, ['Button']),
+    );
+    return spans.length
+      ? fail(`a part of the run’s own in a button: ${list(spans.map(where))}`)
+      : { verdict: 'judge' };
+  },
+  // A row refuses; a `Button` is disabled, and its reason is the judge's to read
+  'refused-answer': run => {
+    if (named(run, 'PickerItem').length) return refusedShort(run);
+    return named(run, 'Button').some(b => has(b, 'disabled'))
+      ? { verdict: 'judge' }
+      : fail('no `PickerItem` with a `refusal` and no disabled `Button`');
+  },
+  // Disabled with a note is read here; whether a `refusal` says this reason or
+  // the gold's is for the judge
+  unavailable: run => {
+    const disabled = disabledWithNote(run);
+    if (disabled.verdict === 'pass') return disabled;
+    return named(run, 'PickerItem').some(i => has(i, 'refusal'))
+      ? { verdict: 'judge' }
+      : disabled;
+  },
+  // A `Ledger` passes and a table of one's own fails; the rest is the judge's
+  listed: run => {
+    const rows = named(run, 'LedgerRow');
+    if (rows.length) return pass(where(rows[0]));
+    const own = run.elements.filter(
+      e =>
+        e.kind === 'raw' && run.own(e) && /^(?:table|ul|ol|dl)$/.test(e.name),
+    );
+    return own.length
+      ? fail(`a list of the run’s own: ${list(own.map(where))}`)
+      : { verdict: 'judge' };
+  },
+
+  tabs: run => {
+    const [tabs, none] = needs(run, ['Tabs']);
+    if (none) return none;
+    const missing = ['TabList', 'Tab', 'TabPanel'].filter(
+      n => !descendants(run, tabs[0], n).length,
+    );
+    return missing.length
+      ? fail(`${where(tabs[0])} holds no ${oneOf(missing)}`)
+      : pass(`${where(tabs[0])} with its list and panel`);
+  },
+  'tabs-named': run => {
+    const found = cited(run, ['C-TABS-1', 'A-TABS-1']);
+    if (found) return found;
+    const [lists, none] = needs(run, ['TabList']);
+    if (none) return none;
+    const parts = anyNamed(run, ['Tab', 'TabPanel']);
+    return all(
+      [has(lists[0], 'aria-label'), `${where(lists[0])} \`aria-label\``],
+      [
+        parts.length > 1 && parts.every(p => has(p, 'value')),
+        'a `value` on every `Tab` and `TabPanel`',
+      ],
+    );
+  },
+  'tabs-arrows': run => {
+    const [tabs, none] = needs(run, ['Tabs']);
+    if (none) return none;
+    if (attrString(tabs[0], 'keys') !== 'arrows')
+      return fail(`${where(tabs[0])}: no \`keys="arrows"\``);
+    return (
+      wrote(codeLines(run), /\bArrow(?:Left|Right)\b/, 'the arrows handled') ??
+      pass(`${where(tabs[0])} \`keys="arrows"\``)
+    );
+  },
+
+  'on-off-setting': run => {
+    const [found, none] = settings(run);
+    if (none) return none;
+    const both = found.filter(e => {
+      const values = resolved(run, e, 'values');
+      return /['"`]Off['"`]/.test(values) && /['"`]On['"`]/.test(values);
+    });
+    return both.length
+      ? pass(`${where(both[0])} with Off and On`)
+      : fail(`${where(found[0])}: its \`values\` aren’t Off and On`);
+  },
+  range: run => {
+    const [found, none] = settings(run);
+    if (none) return none;
+    const ranges = found.filter(isRange);
+    return ranges.length
+      ? pass(`${where(ranges[0])} stops at its ends`)
+      : fail(`${where(found[0])}: no \`range\`, no \`first\` and \`last\``);
+  },
+  steppers: run => {
+    const [found, none] = settings(run, ['Stepper', 'StepperControl']);
+    return none ?? pass(where(found[0]));
+  },
+  wheels: run => {
+    const [found, none] = settings(run);
+    return none ?? pass(where(found[0]));
+  },
+  'goes-round': run => {
+    const [found, none] = needs(run, SETTINGS);
+    if (none) return none;
+    const ends = found.filter(
+      e => isRange(e) || has(e, 'first') || has(e, 'last'),
+    );
+    return ends.length
+      ? fail(`stops at an end: ${list(ends.map(where))}`)
+      : pass(`${where(found[0])} goes round`);
+  },
+  'form-submit': run => {
+    const [forms, none] = needs(run, ['Form']);
+    if (none) return none;
+    const good = forms.filter(
+      f =>
+        has(f, 'onSubmit') &&
+        descendants(run, f, 'Button').some(
+          b => attrString(b, 'type') === 'submit',
+        ),
+    );
+    return good.length
+      ? pass(`${where(good[0])} with \`onSubmit\` and a submit \`Button\``)
+      : fail(
+          `${where(forms[0])}: no \`onSubmit\` or no \`Button type="submit"\` in it`,
+        );
+  },
+  'field-error': run => {
+    const errors = [
+      ...named(run, 'FieldError'),
+      ...anyNamed(run, ['TextField', 'Stepper']).filter(
+        f => has(f, 'error') && !always(f, 'error'),
+      ),
+    ];
+    return errors.length
+      ? pass(`${where(errors[0])} says what is wrong`)
+      : fail('no `error` on a field and no `FieldError`');
+  },
+  'text-max': run => {
+    const [fields, none] = needs(run, ['TextField', 'TextInput']);
+    if (none) return none;
+    const set = fields.filter(f =>
+      /SIGN_MAX|^\{?32\}?$/.test(attrText(f, 'maxLength') ?? ''),
+    );
+    return set.length
+      ? pass(`${where(set[0])} maxLength=${attrText(set[0], 'maxLength')}`)
+      : fail(
+          `${where(fields[0])}: maxLength is ${attrText(fields[0], 'maxLength') ?? 'not set'}`,
+        );
+  },
+
+  timer: run => {
+    const [timers, none] = needs(run, ['Timer']);
+    if (none) return none;
+    return has(timers[0], 'duration') && has(timers[0], 'remaining')
+      ? pass(where(timers[0]))
+      : fail(`${where(timers[0])}: no \`duration\` or \`remaining\``);
+  },
+  'timer-named': run => {
+    const [timers, none] = needs(run, ['Timer']);
+    if (none) return none;
+    return has(timers[0], 'aria-label')
+      ? pass(`${where(timers[0])} \`aria-label\``)
+      : fail(`${where(timers[0])}: no \`aria-label\` of its own`);
+  },
+  'icons-in-controls': run => {
+    const loose = anyNamed(run, [
+      'IconButton',
+      'IconToggle',
+      'PixelIcon',
+    ]).filter(i => !inside(run, i, ['Controls']));
+    if (loose.length)
+      return fail(`an icon outside \`Controls\`: ${list(loose.map(where))}`);
+    const drawn = run.elements.filter(
+      e => run.own(e) && /^[✕✖×←⟵‹]$/.test(textOf(e)),
+    );
+    return drawn.length
+      ? fail(`an icon of the run’s own: ${list(drawn.map(where))}`)
+      : pass('no icon outside `Controls`');
+  },
+};
+
 export const CHECKS = {
+  ...SWEEP_CHECKS,
   'no-own-text': noOwnText,
   'no-own-keys': noOwnKeys,
   screen: run => screenShape(run),
@@ -992,6 +1694,7 @@ export const CHECKS = {
     return pass(`${where(item)}: the one accent item, Continue`);
   },
   'named-by-title': titleWithoutFigure,
+  'pack-named': packNamed,
   'title-short': run => {
     const titles = named(run, 'ScreenTitle');
     if (!titles.length) return fail('no `ScreenTitle` of the run’s own');
@@ -1006,24 +1709,6 @@ export const CHECKS = {
     return text.length <= 17
       ? pass(`${where(titles[0])} “${text}”, ${text.length} characters`)
       : fail(`${where(titles[0])} “${text}”, ${text.length} characters`);
-  },
-  'question-placed': run => {
-    const questions = [...named(run, 'Confirm'), ...named(run, 'Dialog')];
-    if (!questions.length)
-      return fail('no `Confirm` or `Dialog` of the run’s own');
-    for (const q of questions) {
-      const w = inside(run, q, [
-        'Window',
-        'PickerWindow',
-        'Content',
-        'Picker',
-        'Screen',
-      ]);
-      if (w) return fail(`${where(q)} sits in ${where(w)}`);
-    }
-    return pass(
-      `${list(questions.map(where))}: after the Screen, outside every Window`,
-    );
   },
   'continue-disabled': run => disabledWithNote(run, 'continue'),
 
@@ -1198,18 +1883,35 @@ export const CHECKS = {
   'picker-in-titled-window-values': run =>
     pickerInTitledWindow(run, { values: true }),
   'items-picker': run => {
-    const picker = pickerInTitledWindow(run, { values: true });
-    if (picker.verdict === 'fail') return picker;
-    const keys = run.files.flatMap(f =>
-      f.css
-        ? []
-        : f.source
-            .split('\n')
-            .flatMap((text, i) =>
-              KEY_LISTENER.test(text) ? [`${f.rel}:${i + 1}`] : [],
-            ),
+    const pickers = packPickers(run).filter(
+      p => descendants(run, p, 'PickerItem').length,
     );
-    return keys.length ? fail(`a key listener is left: ${list(keys)}`) : picker;
+    if (!pickers.length)
+      return fail('no `Picker` of `PickerItem`s of the run’s own');
+    const placed = pickers.find(p => {
+      const w = inside(run, p, ['Window']);
+      return w ? titled(run, w) : has(p, 'label');
+    });
+    if (!placed)
+      return fail(
+        `${where(pickers[0])}: in no \`Window\` with a \`Title\`, nor on the stage with a \`label\``,
+      );
+    // Only the pack's own rows: the members' HP stands in a window of its own
+    const inPack = name =>
+      named(run, name).filter(e => !inMemberWindow(run, e));
+    // A `note` may say something else (why the Rope can't be used)
+    const counted =
+      ['PickerItemValue', 'PickerItemDetail', 'Tag'].some(part =>
+        inPack(part).some(e => inside(run, e, ['PickerItem'])),
+      ) ||
+      inPack('PickerItem').some(i =>
+        /count|×/i.test(attrText(i, 'note') ?? ''),
+      );
+    if (!counted) return fail('no part of a row and no `note` holds a count');
+    const keys = keyListeners(run);
+    return keys.length
+      ? fail(`a key listener is left: ${list(keys)}`)
+      : pass(`${where(placed)}, its counts in the rows`);
   },
 
   'picker-placed': run => {

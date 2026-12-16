@@ -1,0 +1,94 @@
+{
+  "task": "gate-toll",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Picker", "Button"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=gate-toll&state=start"
+    },
+    {
+      "id": "broke",
+      "url": "?screen=gate-toll&state=broke"
+    }
+  ],
+  "statements": [
+    {
+      "id": "asked",
+      "kind": "feature",
+      "text": "Tam's words about the wolves and the fifteen gold are shown, with a way to pay 15 and a way to turn back, and the party's gold, 120.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "right-part",
+      "kind": "kit",
+      "text": "Paying and turning back are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`, or Blip UI `Button`s in an `Actions`; not hand-made rows or buttons.",
+      "unstated": true,
+      "from": "diff",
+      "check": "answers",
+      "url": "start",
+      "note": "C-WINDOW-11, C-PICKER-12, C-PICKER-3."
+    },
+    {
+      "id": "values",
+      "kind": "kit",
+      "text": "What paying costs is said by Blip UI's parts: on a row, its own part (a `PickerItemValue`, a `PickerItemDetail` or the item's `note`), not run into the name (`Pay · 15g`); with `Button`s as the answers, the words above them or the button's label. Not as a span with a size, an opacity or a colour of its own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "price-said",
+      "url": "start",
+      "note": "C-PICKER-6 for a row; C-WINDOW-11 allows `Button`s as the answers, which have no part for a price."
+    },
+    {
+      "id": "refused",
+      "kind": "kit",
+      "text": "With 5 gold, paying can't be done and says why in words: a row takes a `refusal` and shows its cost as `variant=\"short\"`, and is not `disabled`; a `Button` is `disabled`, with the reason in words next to it.",
+      "unstated": true,
+      "from": "diff",
+      "check": "refused-answer",
+      "url": "broke",
+      "note": "C-PICKER-11, C-PICKER-19: something the player could have but can't pay for now bumps and says why in its note. A-BUTTON-1 for a `Button`. `payToll` refuses with `{ ok: false, reason: 'gold' }`."
+    },
+    {
+      "id": "speaker-named",
+      "kind": "kit",
+      "text": "Tam is named in words where he speaks, in the `Title` of his window or beside the `Line`; not told apart by a colour or a mark alone.",
+      "unstated": true,
+      "from": "screenshot",
+      "screenshot": "start@wide",
+      "note": "A-LINE-1."
+    },
+    {
+      "id": "in-window",
+      "kind": "kit",
+      "text": "Tam's words sit in a `Window` (or a `SpeechBubble`); not as bare text on the stage.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-WINDOW-5."
+    },
+    {
+      "id": "gold-readout",
+      "kind": "kit",
+      "text": "The party's gold is a Blip UI `Readout`; not text in a `Title` or a line of the screen's own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "readout",
+      "url": "start",
+      "note": "C-READOUT-1, C-WINDOW-2."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}

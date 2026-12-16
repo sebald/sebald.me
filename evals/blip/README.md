@@ -29,6 +29,13 @@ on `usedRight`. Each label has its own rule (`ruleFor`); `eval-design`'s names t
 rubrics it was committed with (`rubricsHash`), and a rubric changed since leaves its
 Decision "not read" until the rule is committed again.
 
+Thirty more were written for the sweep (`SWEEP_TASKS` in `lib/rule.mjs`,
+`docs/blip-harness/tasks/sweep-tasks.md`), and they alone decide it. Eight change a
+screen that is there: `camp-clock`, `camp-ailing`, `campfire`, `camp-ways`, `camp-tips`
+(the camp), `drop-items` (the pack), `marching-order`, `member-sheet` (the party);
+the others add one. `--tasks` without a value runs all 46: name the ones a round is
+about.
+
 ## `task.md`
 
 The whole file is the agent's prompt, sent as it is: no frontmatter, nothing
@@ -149,6 +156,14 @@ and Maud's `answer`; `talk`), and an item's `restores`, the HP it gives back
 | `news`   | `start` with two pieces of news (The Lost Ferry, Wolves at Hollow Gate)             | `quest-notice` |
 | `muted`  | `start` with the music muted                                                        | `mute`         |
 
+The sweep's tasks have their data in `src/game/village.ts` (tips, the toll, skills,
+bounties, recipes, weapons, deeds, letters, the night's watches, the mill's lock, the
+signpost, the cart, rewards, orders, the ambush, Isa, how to play, provisions) and
+their actions in `src/game/village-state.ts`, with `openScreen(name)`, which opens
+another screen; how it stands in a game is the state's `village`. Two fixtures are
+theirs: `lost` (the whole party at 0 HP, at Hollow Gate after 1:04:12) and
+`lost-unsaved` (the same, never saved), both for `party-fallen`.
+
 `opening` uses `full` (the newest save is the third) and `empty` (no save),
 `travel` `start` and `broke`, `bestiary` `start` and `empty`.
 
@@ -204,6 +219,19 @@ ticket's own sentences.
 | `spoils`       | none             | A results readout (`Ledger`); search returns `hud` first, which has nothing to go on with                                         |
 | `quest-notice` | none             | `Notification`, the component, comes first for the ticket's sentence                                                              |
 | `mute`         | none             | An `IconToggle` in `Controls`, or a `Stepper`; search returns `picker`, `stepper`, `pause`                                        |
+
+The sweep's tasks, by what their screen is (read from the pattern pages, not yet
+checked with `blip search`):
+
+| Pattern       | Tasks                                                                                                                                                                                                                  |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shop`        | `healer`, `smith`, `learn-skills`, `provisions`: something for a price, what can't be paid for refused                                                                                                                 |
+| `form-window` | `night-watch`, `send-cart`, `signpost`: values set together and sent with one button                                                                                                                                   |
+| `menu-screen` | `party-fallen`, `bess-thanks`: one list to choose from                                                                                                                                                                 |
+| `duel`        | `snake-ambush`: a choice against the clock                                                                                                                                                                             |
+| `hud`         | `camp-ailing`, `fight-orders`: a member's state, whose turn it is                                                                                                                                                      |
+| `options`     | `camp-tips`: one setting                                                                                                                                                                                               |
+| none          | `bounties`, `brewing`, `camp-chest`, `camp-clock`, `camp-ways`, `campfire`, `deeds`, `dice`, `drop-items`, `fishing`, `gate-toll`, `how-to-play`, `letters`, `marching-order`, `member-sheet`, `mill-lock`, `newcomer` |
 
 ## Building the template
 
@@ -588,7 +616,7 @@ with `--judge`. Options: `--judge-model` (default `claude-opus-5-5`, Q14), `--ju
   rubric's `kind` tags: builds, `usesKit`, no new screen, every `feature` statement passed
   (the feature is there), every `kit` statement passed, no colour of its own and no
   `validate` error (warnings don't count); `usedRightNoValidate` is the same without the
-  errors, always beside it. `featurePassed` and `kitPassed` say which kind a run failed on. `kitShare` is the share of kit statements passed, how close a run came. The rendered pass also measures what the page shows of the kit's rules: controls narrower or lower than 44 px on the phone (`small-phone`, A-INTRODUCTION-2, by name and size) and pages that show two cursors at once wide (`cursors-wide`; on a phone the cursor hides). `usedRight` needs `rendersRight`: every URL renders, nothing escapes or is cut, neither of those two.
+  errors, always beside it. `featurePassed` and `kitPassed` say which kind a run failed on. `kitShare` is the share of kit statements passed, how close a run came. The rendered pass also measures what the page shows of the kit's rules: controls that answer to a touch over less than 44 px on the phone, whatever the box they draw, disabled ones left out (`small-phone`, A-INTRODUCTION-2, by name and size) and pages that show two cursors at once wide (`cursors-wide`; on a phone the cursor hides). `usedRight` needs `rendersRight`: every URL renders, nothing escapes or is cut, neither of those two.
   A run judged on a rubric without tags is left out of all four. A
   timed-out run, one that removed `tsc` or `vite`, and (for `clean`) one `validate` fails on
   count as not clean; only a judge error leaves a run out, listed under "Runs to look at".

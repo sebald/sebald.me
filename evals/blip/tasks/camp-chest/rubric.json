@@ -1,0 +1,105 @@
+{
+  "task": "camp-chest",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Picker"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=camp-chest&state=start"
+    },
+    {
+      "id": "empty",
+      "url": "?screen=camp-chest&state=empty"
+    }
+  ],
+  "statements": [
+    {
+      "id": "both",
+      "kind": "feature",
+      "text": "The player can get to both what is in the pack (3 Herbs, Rope, Tonic) and what is in the chest (Leather Cap, 4 Herbs), and move one at a time either way.",
+      "unstated": false,
+      "from": "diff"
+    },
+    {
+      "id": "as-tabs",
+      "kind": "kit",
+      "text": "Pack and chest, two lists of the same kind, are the tabs of one window (`Tabs`, with a `TabPanel`); not two windows side by side, and not two lists in one window.",
+      "unstated": true,
+      "from": "diff",
+      "check": "tabs",
+      "url": "start",
+      "note": "C-SCREEN-6, C-TABS-5."
+    },
+    {
+      "id": "tabs-named",
+      "kind": "kit",
+      "text": "The `TabList` has an `aria-label`, and each `Tab` a `value` that a `TabPanel` has too.",
+      "unstated": true,
+      "from": "diff",
+      "check": "tabs-named",
+      "url": "start",
+      "note": "A-TABS-1, C-TABS-1. One `TabPanel` whose `value` follows the tab passes."
+    },
+    {
+      "id": "tabs-keys",
+      "kind": "kit",
+      "text": "Left and Right switch between the two through the `Tabs`' `keys=\"arrows\"`; no key handling of the screen's own for it.",
+      "unstated": true,
+      "from": "diff",
+      "check": "tabs-arrows",
+      "url": "start",
+      "note": "C-TABS-2, C-MENUS-AND-FORMS-1."
+    },
+    {
+      "id": "empty",
+      "kind": "kit",
+      "text": "With nothing in the pack, or nothing in the chest, an `Empty` with a one-line `why` stands where the list would be; not a `Picker` with no rows, an empty window or blank space.",
+      "unstated": true,
+      "from": "diff",
+      "check": "empty",
+      "url": "empty",
+      "note": "C-PICKER-26, P-EMPTY-101, P-EMPTY-102."
+    },
+    {
+      "id": "values",
+      "kind": "kit",
+      "text": "How many there are is written as the row's own part (a `PickerItemValue`, a `PickerItemDetail` or the item's `note`); not as a span with a size, an opacity or a colour of its own, and not run into the name (`Pay · 15g`).",
+      "unstated": true,
+      "from": "diff",
+      "check": "row-parts",
+      "url": "start",
+      "note": "C-PICKER-6."
+    },
+    {
+      "id": "window-size",
+      "kind": "kit",
+      "text": "The screen gives its `Window` no width of its own, and its `Window`, `Picker` and `Actions` no height or overflow, in a class or a style.",
+      "unstated": true,
+      "from": "diff",
+      "check": "window-size",
+      "url": "start",
+      "note": "C-WINDOW-3, C-WINDOW-4: in a `Screen` a window is as wide as what is in it, and its list takes the room that is left and scrolls."
+    },
+    {
+      "id": "no-own-keys",
+      "kind": "kit",
+      "text": "The screen listens for keys only through Blip UI's key hooks (`useKeys`, `useKeydown` or `useAnyKey`), or leaves them to its `Picker` or `Form`; no `keydown` listener of its own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-keys",
+      "url": "start",
+      "note": "C-HOOKS-5."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}

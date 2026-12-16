@@ -109,7 +109,9 @@ export const TOUCH_MIN = 44;
  * What the page shows of the kit's own rules, measured in the stage: the
  * cursors seen at once (one per screen: a second one points nowhere a key
  * goes), and every control a finger can't hit, narrower or lower than
- * `TOUCH_MIN`, by its name
+ * `TOUCH_MIN`, by its name. A control's size is what answers to a touch, not
+ * the box it draws: a part can reach past its box (the `Stepper`), and
+ * another can lie over it. One that is disabled takes no touch
  */
 const measureStage = (page, root) =>
   page.evaluate(
@@ -133,14 +135,45 @@ const measureStage = (page, root) =>
       const controls = stage.querySelectorAll(
         'button, a[href], input, select, textarea, [role="button"], [role="option"], [role="menuitem"], [role="menuitemradio"], [role="switch"], [role="tab"], [role="checkbox"], [role="radio"], [role="slider"]',
       );
+      // Out from its middle for as long as the page answers with the control,
+      // in quarter pixels; its box where the middle is off the screen or covered
+      // (a box between two pixels answers on the whole of both: within one
+      // pixel of the box, the box it is)
+      const settle = (read, drawn) =>
+        Math.abs(read - drawn) <= 1 ? drawn : read;
+      const touched = el => {
+        const box = el.getBoundingClientRect();
+        const x = box.left + box.width / 2;
+        const y = box.top + box.height / 2;
+        const hit = (dx, dy) =>
+          el.contains(document.elementFromPoint(x + dx, y + dy));
+        if (!hit(0, 0)) return { width: box.width, height: box.height };
+        const far = (dx, dy) => {
+          let n = 0;
+          while (n < min && hit(dx * (n + 0.25), dy * (n + 0.25))) n += 0.25;
+          return n;
+        };
+        return {
+          width: settle(far(-1, 0) + far(1, 0), box.width),
+          height: settle(far(0, -1) + far(0, 1), box.height),
+        };
+      };
       const small = [...controls]
-        .filter(el => seen(el) && !el.closest('[aria-hidden="true"]'))
+        .filter(
+          el =>
+            seen(el) &&
+            !el.closest('[aria-hidden="true"]') &&
+            !el.matches(':disabled, [aria-disabled="true"]'),
+        )
         .filter(el => {
-          const r = el.getBoundingClientRect();
-          return r.width < min || r.height < min;
+          const box = el.getBoundingClientRect();
+          if (box.width >= min && box.height >= min) return false;
+          // A quarter pixel may be lost on each side
+          const r = touched(el);
+          return r.width < min - 0.5 || r.height < min - 0.5;
         })
         .map(el => {
-          const r = el.getBoundingClientRect();
+          const r = touched(el);
           const name = (el.getAttribute('aria-label') ?? el.textContent ?? '')
             .trim()
             .replace(/\s+/g, ' ')

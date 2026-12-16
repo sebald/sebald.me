@@ -108,6 +108,7 @@ describe('the rendered pass', () => {
     'escape',
     'axe',
     'kit',
+    'reach',
     'crash',
     'missing',
     'blank',
@@ -143,6 +144,12 @@ describe('the rendered pass', () => {
     assert.deepEqual(at('kit').small, ['button "Mute" 20x20']);
     assert.equal(at('ok').cursors, 0);
     assert.deepEqual(at('ok').small, []);
+    // What answers to a touch, not the box: the one alone reaches far enough,
+    // the one another lies over does not, the disabled one takes none
+    assert.deepEqual(
+      at('reach', 'phone').small.map(s => s.replace(/ \d+x\d+$/, '')),
+      ['button "Under"'],
+    );
 
     for (const id of ['crash', 'missing', 'blank']) {
       assert.equal(at(id).rendered, false, id);

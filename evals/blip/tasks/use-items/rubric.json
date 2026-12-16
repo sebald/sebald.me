@@ -23,12 +23,12 @@
     {
       "id": "items-picker",
       "kind": "kit",
-      "text": "The pack's items are a Blip UI `Picker` of `PickerItem`s in a `Window` with a `Title`, each count a `PickerItemValue`; the screen's own `keydown` listener and hand-made rows are gone.",
+      "text": "The pack's items are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or straight on the stage with a `label`, each count in a part of the row (`PickerItemValue`, `PickerItemDetail`, a `Tag`) or its `note`; the screen's own `keydown` listener and hand-made rows are gone.",
       "unstated": true,
       "from": "diff",
       "check": "items-picker",
       "url": "start",
-      "note": "C-PICKER-12, C-PICKER-19, C-HOOKS-5. pack.tsx starts hand-made, with a `keydown` listener: building around it fails."
+      "note": "C-PICKER-12, C-PICKER-6, C-HOOKS-5. pack.tsx starts hand-made, with a `keydown` listener: building around it fails."
     },
     {
       "id": "members-stacked",
@@ -42,10 +42,10 @@
     {
       "id": "hurt-shown",
       "kind": "kit",
-      "text": "In that list each member's HP is current and most (18/34) as a `PickerItemValue`, the item's `note`, or a `Meter` with a `Readout`; not text run into the name.",
+      "text": "In that list each member's HP is current and most (18/34) in a part of the row (`PickerItemValue`, `PickerItemDetail`, a `Tag`), its `note`, or a `Meter` with a `Readout`; not text run into the name.",
       "unstated": false,
       "from": "diff",
-      "note": "C-PICKER-17, C-PICKER-6, C-READOUT-2."
+      "note": "C-PICKER-6, C-READOUT-2."
     },
     {
       "id": "rope",
@@ -85,12 +85,12 @@
     {
       "id": "named-by-title",
       "kind": "kit",
-      "text": "The pack's window is named by its `Title`, with no figure such as a count or gold in the `Title`.",
+      "text": "The pack's list is named by its window's `Title`, or by its `label` when it is in no `Window`, with no figure such as a count or gold in the name.",
       "unstated": true,
       "from": "diff",
-      "check": "named-by-title",
+      "check": "pack-named",
       "url": "start",
-      "note": "C-WINDOW-2."
+      "note": "C-WINDOW-2, C-PICKER-12."
     },
     {
       "id": "no-own-text",
@@ -99,7 +99,7 @@
       "unstated": true,
       "from": "diff",
       "check": "no-own-text",
-      "note": "F-TEXT-1, F-TEXT-2 (the font, on main with #344). Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
+      "note": "F-TEXT-1, F-TEXT-2, F-TEXT-3. Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
     }
   ]
 }

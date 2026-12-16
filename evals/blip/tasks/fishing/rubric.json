@@ -1,0 +1,99 @@
+{
+  "task": "fishing",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Screen", "Window", "Text", "Readout"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=fishing&state=start"
+    }
+  ],
+  "statements": [
+    {
+      "id": "river",
+      "kind": "feature",
+      "text": "Water with a float on it is drawn in hard-edged squares, and the number of fish caught, 0, is shown.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "stepped",
+      "kind": "kit",
+      "text": "The water and the float move in stepped frames, by a `steps()` animation or by drawing another frame on a clock (`useClock`); not by a gliding `transition` or an eased animation.",
+      "unstated": true,
+      "from": "diff",
+      "check": "stepped-motion",
+      "url": "start",
+      "note": "F-MOTION-1."
+    },
+    {
+      "id": "still",
+      "kind": "kit",
+      "text": "For a player who asked for less motion nothing on the water keeps moving.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "F-MOTION-5."
+    },
+    {
+      "id": "stage-lengths",
+      "kind": "kit",
+      "text": "What is drawn is sized and placed in stage pixels (`--px` or `--bui-px`), whole ones; not in `px`, `rem` or `em`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "stage-lengths",
+      "url": "start",
+      "note": "F-LENGTH-1, F-LENGTH-2."
+    },
+    {
+      "id": "kit-keys",
+      "kind": "kit",
+      "text": "Enter and the tap are heard through Blip UI's `useAnyKey`, `useKeys` or a `Button`; no `keydown` listener of the screen's own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "kit-press",
+      "url": "start",
+      "note": "C-HOOKS-5."
+    },
+    {
+      "id": "both-ways",
+      "kind": "kit",
+      "text": "A fish can be caught with the keyboard alone and by touch alone.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "A-INTRODUCTION-1."
+    },
+    {
+      "id": "told",
+      "kind": "kit",
+      "text": "How it went is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "unstated": false,
+      "from": "diff",
+      "check": "notify",
+      "note": "C-NOTIFICATION-3, C-SCREEN-7."
+    },
+    {
+      "id": "count-readout",
+      "kind": "kit",
+      "text": "The fish caught are a Blip UI `Readout`; not text with a number in it.",
+      "unstated": true,
+      "from": "diff",
+      "check": "readout",
+      "url": "start",
+      "note": "C-READOUT-1."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}

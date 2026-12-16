@@ -1,5 +1,5 @@
 ---
-status: todo # todo | doing | done
+status: doing # todo | doing | done
 step: H # for the article (2026-12-15)
 depends: [eval-design]
 pr:
@@ -55,4 +55,115 @@ one is replaced and the replacement recorded, before the sweep runs).
 
 ## Notes
 
-Filled in while the task is worked on: what changed, decisions, numbers.
+**Why `rename` was 77 pp behind with the CLI (read before writing).** The docs' index, not the
+rubric. Without the CLI, agents listed the docs folder, saw `pick-then-edit` and built from it. With
+the CLI they opened `blip`'s index and cut it at 40 or 50 lines; the patterns stood below that
+(`pick-then-edit` on line 65), so four of five read component pages instead and put the form in the
+list's place or in a `Dialog`. The one that opened the pattern passed every statement. #356 has moved
+the patterns to the top of the index since, so there is nothing more to fix; the sweep will show
+whether it helps.
+
+**The thirty** (`SWEEP_TASKS` in `evals/blip/lib/rule.mjs`). Eight change a screen that is there, 22
+add one. All are things a player would ask for. They need data the template didn't have:
+`src/game/village.ts`, `src/game/village-state.ts`, two fixtures, and one field in the game's state.
+No screen of the template changed, so the older tasks start from what they always did.
+
+**Counts, by `web-tags`' own grouping.** 30 of 30 have a kit statement grouped `aligns` (20 asked
+for), and 30 of 30 one grouped `contradicts` besides `no-own-text`, which is repeated in many tasks
+(18 asked for). So the thirty lean further than planned: 53% of their kit statements are
+`contradicts`, against 17% of the rules. What that does to the claim is in [`sweep`](sweep.md),
+"What a win means".
+
+**The gate names one main part per task.** A part with a statement of its own isn't in `kit` as
+well: missing it would count twice, once as the statement and once as a 0 for the run. The same
+reason took `PickerWindow` out of two older tasks' gates.
+
+**The checks.** 39 new ones in `lib/checks.mjs`, each with a case that passes and one that fails. The
+new tasks use `picker-rows`, not `picker-placed`: the older check wants two rows written out, so it
+fails a correct list made with one `map`. It stays as it is, since past results rest on it.
+
+**Tried before any agent ran.** Ten of the thirty (`healer`, `night-watch`, `camp-chest`, `letters`,
+`send-cart`, `snake-ambush`, `how-to-play`, `party-fallen`, `campfire`, `camp-tips`) were built by
+hand from the docs in a copy of the template. They type-check, build, render wide and on the phone,
+have no `validate` finding and pass their code checks. That shows the checks can be met, not that the
+judge reads the other statements as meant; the pilot shows that. One statement went because correct
+work could be judged either way (where the `Timer` stands).
+
+**The pilot's first half (2026-12-16): 60 runs, the free checks, no judge.** `no-cli` and `cli`, one
+run per task, $8.20. All 60 finished, built and rendered. One run each says nothing about who leads;
+it was read for faults in the setup, and found these:
+
+- **Eight tasks scored 0 in both setups before anything else was read.** Five because of the kit:
+  stacked `Stepper`s shared their touch targets (35 px each) and a closed `Tab` answered to 31
+  (`mill-lock`, `night-watch`, `provisions`, `send-cart`, `camp-chest`). One because of the
+  measurement alone (`dice`): the rendered pass read the box a control draws, not what answers to a
+  touch. Two because a title of over 17 characters, the length T-TEXT-1 allows, ran off the phone
+  (`bess-thanks`, `party-fallen`). The kit is fixed in a pull request of its own; the rendered pass
+  now measures what a touch reaches, and leaves disabled controls out.
+- **`window-size` and `bare-content` failed a screen with no window**, a miss other statements count.
+  They read only the windows there are. `smith` had no statement asking for the window, so it got
+  `right-part`. `deeds` and `bounties` have none either: a missing window costs nothing there.
+- **Four statements asked for more than the rules or the ticket do.** `send-cart/cost-readout` takes
+  `Ledger` rows, as its text said; `drop-items/items-picker` takes a list with a `label` and no
+  window (C-PICKER-12); `deeds/tag-plain` became `mark-part`, a `Tag` or the row's own value;
+  `drop-items/told`, `marching-order/told` and `told-short` are gone, as no ticket asks for a message.
+
+All decided after seeing the runs. They take back seven of `no-cli`'s failures
+and eight of `cli`'s, and `smith/right-part` adds one to each.
+
+**Did the same measurement spoil `eval-design-3`?** No. Two of its 30 zeros had a small target (the
+kit's small `Button`, in `mute`), and both lack the `IconToggle` that task's gate asks for as well; its lead is the same without the
+requirement. But 13 of the 30 (9 `cli`, 4 `no-cli`) came from the gate that asked for `PickerWindow` in `rename` and
+`use-items`, taken out since ([`eval-design`](eval-design.md)). With today's gates the same runs read
++19 pp (about −3 to +41) instead of +10 (−18 to +38): still no win, and worked out after the result,
+so the committed decision stands.
+
+**The eight run again on the fixed kit (`sweep-pilot-fixed`, 16 runs, $2.48, no judge).** All 16
+finished, built and rendered, no small target. One still scores 0: `cli/camp-chest`, whose title of
+17 characters ran off the phone. The kit's fault again: inside a `Screen` the title had the room
+within the padding, not the stage's width its limit is worked out for. Fixed since; the same run
+rebuilt on that kit is clean, so it isn't run again. Code checks: `no-cli` 36 pass and 13 fail,
+`cli` 42 and 7. One run each, so no lead to read from it.
+
+**The owner's reading, first part (2026-12-16): 25 answers, applied.** A statement used in several
+tasks takes one answer.
+
+- **Dropped, six:** `camp-clock/never-saved`, `camp-ailing/not-faded`, `question-placed` (in
+  `drop-items` and `bess-thanks`), `marching-order/mark-said`, `how-to-play/input-kind`,
+  `letters/dates`. No rule asks for it, or another statement says it already. 207 kit statements are
+  left.
+- **Loosened to what the rule says, fourteen:** `camp-ways/both-ways`, `camp-tips/tip-text`,
+  `drop-items/items-picker`, `marching-order/cursor-kept`, `bounties/says-note`, `fishing/still`,
+  `gate-toll/right-part` (its gate takes a `Button` too), `healer/not-hurt`, `smith/done-already`,
+  `how-to-play/rows`, `letters/tag-plain`, `letters/read-in`, `send-cart/too-dear`, and `window-size`
+  in eight tasks.
+- **Kept, five.** For `no-own-text`, Blip still needs a rule about bold and italic.
+
+Five of the checks went with it and four came (`answers`, `unavailable`, `listed`, `unread-mark`).
+Three of the four hand what code can't tell to the judge. On the pilot's runs no loosened code check changes its verdict.
+The groups hold: 29 of 30 tasks have an `aligns` statement and 30 a `contradicts` one.
+
+**Second part, the same day: 38 more answers, applied.** 63 of 186 different statements are decided.
+
+- **Loosened, two:** `gate-toll/values` and `gate-toll/refused`, which still asked for a row though two
+  `Button`s pass as the answers. The words above the buttons may name the price, and a disabled
+  `Button` with its reason next to it is a refusal (A-BUTTON-1). Their checks, `price-said` and
+  `refused-answer`, leave the words to the judge. Both pilot runs keep their verdicts.
+- **Kept, 36.** Nine of them now cite the rule that backs them: C-WINDOW-1 in seven `right-part`s and
+  `member-sheet/named`, P-FORM-WINDOW-1 in `dice/throw-named`.
+
+**`no-own-text` asks only what it says.** Its check also failed upper and lower case, letter spacing,
+`<u>` and `<mark>`, which neither the statement nor a rule names; the owner had them taken out. None of
+576 past runs failed for these alone. It reads F-TEXT-3 now (bold and italic, #366), and cites it.
+
+**Third part, the same day: 84 more answers, all "keep".** 147 of 186 are decided.
+
+**The last 39: the review is done.** Nine kit statements stay. The other 30 check the ticket (`feature`),
+need no rule, and zero a run when they fail, so each was compared with its ticket. 24 stay, six asked
+for more than the ticket and are loosened: `camp-clock/shown` and `party-fallen/fallen` (a time
+without its seconds), `bess-thanks/rewards` (the worth in the row's `note`), `fight-orders/orders`
+(the MP there too, so it is read from the code), `smith/weapons` and `learn-skills/list` (done
+already, said in place of the price). Decided after seeing the pilot, where by my reading, not the
+judge's, the old wording would have zeroed seven runs, five `cli` and two `no-cli`.
+
+**Still to do.** The judge on the pilot, the power check on it, then the freeze.
