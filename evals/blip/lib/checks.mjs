@@ -815,14 +815,37 @@ const titleWithoutFigure = run => {
     );
     if (!titles.length) return fail(`${where(w)} has no \`Title\``);
     const text = textOf(titles[0]);
-    if (
-      /\d|\{[^}]*\b(?:count|gold|length|total|size|hp|mp|max|price|cost|qty|amount)\b/i.test(
-        text,
-      )
-    )
+    if (FIGURE.test(text))
       return fail(`${where(titles[0])} says “${text}”: a figure in it`);
   }
   return pass(`${list(windows.map(where))}: named by a Title with no figure`);
+};
+
+/** In a window opened from a row (the members), not the pack's own list */
+const inMemberWindow = (run, element) =>
+  inside(run, element, ['Window', 'PickerWindow'])?.name === 'PickerWindow';
+
+const packPickers = run =>
+  named(run, 'Picker').filter(p => !inMemberWindow(run, p));
+
+const FIGURE =
+  /\d|\{[^}]*\b(?:count|gold|length|total|size|hp|mp|max|price|cost|qty|amount)\b/i;
+
+// As `named-by-title`, and a list straight on the stage is named by its `label`
+// (C-PICKER-12)
+const packNamed = run => {
+  const pickers = packPickers(run);
+  if (!pickers.length) return fail('no `Picker` of the run’s own');
+  const onStage = pickers.filter(p => !inside(run, p, ['Window']));
+  for (const p of onStage) {
+    if (!has(p, 'label'))
+      return fail(`${where(p)}: in no \`Window\` and no \`label\``);
+    if (FIGURE.test(attrText(p, 'label')))
+      return fail(`${where(p)}: a figure in its \`label\``);
+  }
+  return onStage.length === pickers.length
+    ? pass(`${list(onStage.map(where))}: named by a label with no figure`)
+    : titleWithoutFigure(run);
 };
 
 const refusedShort = (run, word) => {
@@ -1655,6 +1678,7 @@ export const CHECKS = {
     return pass(`${where(item)}: the one accent item, Continue`);
   },
   'named-by-title': titleWithoutFigure,
+  'pack-named': packNamed,
   'title-short': run => {
     const titles = named(run, 'ScreenTitle');
     if (!titles.length) return fail('no `ScreenTitle` of the run’s own');
@@ -1861,13 +1885,22 @@ export const CHECKS = {
   'picker-in-titled-window-values': run =>
     pickerInTitledWindow(run, { values: true }),
   'items-picker': run => {
-    const picker = pickerInTitledWindow(run);
-    if (picker.verdict === 'fail') return picker;
+    const pickers = packPickers(run).filter(
+      p => descendants(run, p, 'PickerItem').length,
+    );
+    if (!pickers.length)
+      return fail('no `Picker` of `PickerItem`s of the run’s own');
+    const placed = pickers.find(p => {
+      const w = inside(run, p, ['Window']);
+      return w ? titled(run, w) : has(p, 'label');
+    });
+    if (!placed)
+      return fail(
+        `${where(pickers[0])}: in no \`Window\` with a \`Title\`, nor on the stage with a \`label\``,
+      );
     // Only the pack's own rows: the members' HP stands in a window of its own
     const inPack = name =>
-      named(run, name).filter(
-        e => inside(run, e, ['Window', 'PickerWindow'])?.name === 'Window',
-      );
+      named(run, name).filter(e => !inMemberWindow(run, e));
     // A `note` may say something else (why the Rope can't be used)
     const counted =
       ['PickerItemValue', 'PickerItemDetail', 'Tag'].some(part =>
@@ -1878,7 +1911,9 @@ export const CHECKS = {
       );
     if (!counted) return fail('no part of a row and no `note` holds a count');
     const keys = keyListeners(run);
-    return keys.length ? fail(`a key listener is left: ${list(keys)}`) : picker;
+    return keys.length
+      ? fail(`a key listener is left: ${list(keys)}`)
+      : pass(`${where(placed)}, its counts in the rows`);
   },
 
   'picker-placed': run => {

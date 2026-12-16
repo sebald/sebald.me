@@ -62,10 +62,10 @@
     {
       "id": "every-piece",
       "kind": "feature",
-      "text": "Both pieces of news are told: in one message, or the second after the player moves on from the first; not two `notify` calls in a row, where the second replaces the first.",
+      "text": "Both pieces of news are told: in one message, as a list given to one `notify`, or the second after the player moves on from the first; not two `notify` calls in a row, where the second replaces the first.",
       "unstated": false,
       "from": "diff",
-      "note": "A `Notification` holds one message: a new one replaces the one before, there is no queue (notification.mdx, \"Moving on\")."
+      "note": "`notify(news)` with a list shows each piece in turn, the next with a key or tap; a second `notify` call replaces the first (notification.mdx, \"Moving on\")."
     },
     {
       "id": "announced-once",

@@ -466,6 +466,9 @@ const SWEEP = {
       screenOf(
         '<Window><Title>Pack</Title><Picker><PickerItem id="a" note={`${count} left`}>A</PickerItem></Picker></Window>',
       ),
+      screenOf(
+        '<Picker label="Pack"><PickerItem id="a">A<PickerItemValue>3</PickerItemValue></PickerItem></Picker>',
+      ),
     ],
     fail: [
       withHook(
@@ -478,7 +481,36 @@ const SWEEP = {
       screenOf(
         '<Window><Title>Pack</Title><Picker><PickerItem id="a">A ×3</PickerItem></Picker><PickerWindow><Title>A</Title><Picker><PickerItem id="o">Oda<PickerItemDetail>18/34</PickerItemDetail></PickerItem></Picker></PickerWindow></Window>',
       ),
+      screenOf(
+        '<Picker><PickerItem id="a">A<PickerItemValue>3</PickerItemValue></PickerItem></Picker>',
+      ),
+      screenOf(
+        '<Window><Picker><PickerItem id="a">A<PickerItemValue>3</PickerItemValue></PickerItem></Picker></Window>',
+      ),
       screenOf('<div onClick={pick}>Rope</div>'),
+    ],
+  },
+  'pack-named': {
+    pass: [
+      screenOf(
+        '<Window><Title>Pack</Title><Picker><PickerItem id="a">A</PickerItem></Picker></Window>',
+      ),
+      screenOf(
+        '<Screen><Picker label="Pack"><PickerItem id="a">A</PickerItem></Picker><PickerWindow><Title>A</Title><Picker><PickerItem id="o">Oda</PickerItem></Picker></PickerWindow></Screen>',
+      ),
+    ],
+    fail: [
+      screenOf(
+        '<Window><Title>Pack {count}</Title><Picker><PickerItem id="a">A</PickerItem></Picker></Window>',
+      ),
+      screenOf('<Picker><PickerItem id="a">A</PickerItem></Picker>'),
+      screenOf(
+        '<Picker label={`Pack ${count}`}><PickerItem id="a">A</PickerItem></Picker>',
+      ),
+      screenOf(
+        '<Window><Picker><PickerItem id="a">A</PickerItem></Picker></Window>',
+      ),
+      screenOf('<div>A</div>'),
     ],
   },
   'form-window': {

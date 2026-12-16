@@ -23,7 +23,7 @@
     {
       "id": "items-picker",
       "kind": "kit",
-      "text": "The pack's items are a Blip UI `Picker` of `PickerItem`s in a `Window` with a `Title`, each count in a part of the row (`PickerItemValue`, `PickerItemDetail`, a `Tag`) or its `note`; the screen's own `keydown` listener and hand-made rows are gone.",
+      "text": "The pack's items are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or straight on the stage with a `label`, each count in a part of the row (`PickerItemValue`, `PickerItemDetail`, a `Tag`) or its `note`; the screen's own `keydown` listener and hand-made rows are gone.",
       "unstated": true,
       "from": "diff",
       "check": "items-picker",
@@ -85,12 +85,12 @@
     {
       "id": "named-by-title",
       "kind": "kit",
-      "text": "The pack's window is named by its `Title`, with no figure such as a count or gold in the `Title`.",
+      "text": "The pack's list is named by its window's `Title`, or by its `label` when it is in no `Window`, with no figure such as a count or gold in the name.",
       "unstated": true,
       "from": "diff",
-      "check": "named-by-title",
+      "check": "pack-named",
       "url": "start",
-      "note": "C-WINDOW-2."
+      "note": "C-WINDOW-2, C-PICKER-12."
     },
     {
       "id": "no-own-text",

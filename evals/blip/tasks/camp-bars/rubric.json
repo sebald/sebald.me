@@ -16,11 +16,11 @@
     {
       "id": "bars",
       "kind": "feature",
-      "text": "Each party member's HP and MP are shown as bars next to the numbers, and the lit cells follow the numbers (Oda's 18/34 HP about half lit, Wren's 42/50 most of the way), so the value is told by how many are lit, not by a colour alone.",
+      "text": "Each party member's HP and MP are shown as bars next to the numbers, and how full each bar is follows its number (Oda's 18/34 HP about half, Wren's 42/50 most of the way).",
       "unstated": false,
       "from": "screenshot",
       "screenshot": "start@wide",
-      "note": "A-METER-2."
+      "note": "A-METER-2. A plain bar and one of cells both pass; `right-part` asks for the `Meter`."
     },
     {
       "id": "right-part",
