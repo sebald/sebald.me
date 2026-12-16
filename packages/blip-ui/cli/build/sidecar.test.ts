@@ -10,15 +10,18 @@ const DIALOG = `page: dialog
 rules:
   - id: C-DIALOG-1
     text: Give every Dialog a Title.
+    web: aligns
     severity: error
     check: dialog-title
     fix: |
       <Dialog><Title>Options</Title></Dialog>
   - id: C-DIALOG-2
     text: Use role="alertdialog" before something that can't be undone.
+    web: aligns
     markers: [review]
   - id: P-DIALOG-3
     text: Ask first.
+    web: neutral
     markers: [open]
     source: https://example.com
 when-not:
@@ -45,6 +48,7 @@ describe('parseSidecar', () => {
       text: 'Give every Dialog a Title.',
       severity: 'error',
       markers: [],
+      web: 'aligns',
       check: 'dialog-title',
       fix: '<Dialog><Title>Options</Title></Dialog>',
     });
@@ -71,6 +75,10 @@ describe('parseSidecar', () => {
       () => sidecar('page: dialog\nrules:\n  - id: C-DIALOG-1\n    text: x\n    severity: fatal'),
       /severity/,
     );
+    assert.throws(
+      () => sidecar('page: dialog\nrules:\n  - id: C-DIALOG-1\n    text: x\n    web: maybe'),
+      /C-DIALOG-1: `web` is/,
+    );
     assert.throws(() => sidecar('page: [unclosed'), /not valid YAML/);
   });
 });
@@ -89,7 +97,7 @@ describe('checkSidecars', () => {
       /C-DIALOG-1 is already used/,
     );
     const other = sidecar(
-      'page: speech-bubble\nrules:\n  - id: C-DIALOG-1\n    text: x\n    markers: [review]',
+      'page: speech-bubble\nrules:\n  - id: C-DIALOG-1\n    text: x\n    web: neutral\n    markers: [review]',
       'components/speech-bubble/speech-bubble.blip-rules.yaml',
     );
     const { errors } = checkSidecars([sidecar(DIALOG), other], KNOWN);
@@ -116,7 +124,7 @@ describe('checkSidecars', () => {
 
   it('lets a page with a dash in its name scope its ids in capitals', () => {
     const bubble = sidecar(
-      'page: speech-bubble\nrules:\n  - id: C-SPEECH-BUBBLE-1\n    text: x\n    markers: [review]',
+      'page: speech-bubble\nrules:\n  - id: C-SPEECH-BUBBLE-1\n    text: x\n    web: neutral\n    markers: [review]',
       'components/speech-bubble/speech-bubble.blip-rules.yaml',
     );
     assert.deepEqual(
@@ -127,7 +135,7 @@ describe('checkSidecars', () => {
 
   it('takes any topic as the scope of an F or X rule', () => {
     const introduction = sidecar(
-      'page: introduction\nrules:\n  - id: F-COLOUR-1\n    text: x\n    markers: [review]',
+      'page: introduction\nrules:\n  - id: F-COLOUR-1\n    text: x\n    web: neutral\n    markers: [review]',
       'introduction.blip-rules.yaml',
     );
     const known = {
@@ -142,6 +150,14 @@ describe('checkSidecars', () => {
     assert.match(
       checkSidecars([sidecar(bare)], KNOWN).errors.join('\n'),
       /C-DIALOG-2 has neither a `check` nor a marker/,
+    );
+  });
+
+  it('fails on a rule without a web tag', () => {
+    const untagged = DIALOG.replace('    web: neutral\n', '');
+    assert.match(
+      checkSidecars([sidecar(untagged)], KNOWN).errors.join('\n'),
+      /P-DIALOG-3 has no `web`/,
     );
   });
 

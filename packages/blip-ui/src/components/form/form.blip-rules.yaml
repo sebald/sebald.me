@@ -2,17 +2,21 @@ page: form
 rules:
   - id: C-FORM-1
     text: Put a form window's fields and its buttons in one Form inside the window's Content, and write no key handling of your own for Up, Down, Left or Right.
+    web: aligns
     markers: [review]
     source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/112
   - id: C-FORM-2
     text: Give the form's main button type="submit" and read the values from onSubmit's FormData by each field's name.
+    web: aligns
     markers: [review]
   - id: C-FORM-3
     text: Keep a Picker out of a Form; a window with a form is not also a menu.
+    web: neutral
     markers: [review]
     source: docs/blip-harness/research/forms-and-navigation.md
   - id: C-FORM-4
     text: Name the form's keys in the window's Legend, the arrows for the rows and what Enter does.
+    web: neutral
     markers: [review]
     source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/107
 when-not:

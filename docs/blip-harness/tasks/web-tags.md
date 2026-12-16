@@ -1,5 +1,5 @@
 ---
-status: todo # todo | doing | done
+status: doing # todo | doing | done
 step: H # for the article (2026-12-15)
 depends: [rule-format]
 pr:
@@ -49,4 +49,54 @@ small; groups only).
 
 ## Notes
 
-Filled in while the task is worked on: what changed, decisions, numbers.
+### How a rule is tagged
+
+"Web practice" means what a competent web developer does by habit when building an app's interface in React: HTML and CSS/Tailwind habits, ARIA and WCAG, common component libraries (Radix, MUI, shadcn and the like), and the usual conventions of web apps and their copy. It does not include game UI conventions.
+
+- `contradicts`: there is a common web habit that, followed here, breaks the rule. You must be able to name the habit. Examples: focus is shown by a cursor and never an outline (web: a focus ring); the accent colour is never a button's face (web: a filled primary button).
+- `aligns`: there is a common web habit that, followed here, meets the rule. You must be able to name it. Example: an icon button has an accessible name (web: `aria-label`).
+- `neutral`: web practice has no habit either way. The rule is about something only Blip or a game has, or about which of Blip's own parts, props or names to use where a web developer would have no expectation. Example: spacing is named by role.
+
+How to decide:
+
+1. Judge what the rule asks for, not how Blip's API happens to spell it. A rule that names Blip's part for something every web kit has too (a dialog needs a title) is judged by the habit (aligns). A rule that only says which Blip prop or part is the right one, with no habit for or against, is neutral.
+2. "Use Blip's part, don't build your own" is `contradicts` only where the web has an everyday way of doing it by hand or with plain CSS/HTML that a web developer would reach for without a second thought even with a component kit at hand (a flex/grid of their own, a Tailwind size or colour on text, a `keydown` listener). Otherwise `neutral`.
+3. If a rule asks for two things with different tags, tag by its main demand, the first or the one the rest explains.
+4. Don't guess how often agents break the rule. The question is only whether a web habit exists and which way it points.
+5. When torn, choose the better one and set confidence to `low`.
+
+### Who tagged
+
+Two fresh agents tagged all 313 rules separately, from the definitions above and each rule's id and
+text only: no docs, no rubrics, no results. They agree on 286 (91%, Cohen's kappa 0.85); those tags
+stand as they are, though both were unsure of some. The owner decided the other 27
+(2026-12-16), accepting every suggestion of the session that built this, which had read why
+eval-design-3's runs failed. Both
+readings, with the habit each named: [`../evidence/web-tags.tsv`](../evidence/web-tags.tsv).
+
+### What is read, fixed before the first reading
+
+- **Kit statements, the main reading.** A statement's rules are the ones its note and text name, in
+  the rubrics the label ran on. Where their tags differ it takes the weakest rule's: contradicts,
+  then neutral, then aligns, because it fails with any of them. Read a second time on only the
+  statements whose rules have one tag. Per run, the share of a group's statements passed.
+- **`validate`'s checks, beside it.** Per run, the share of a group's checked rules with no finding.
+  Near 100% for most, so only the gain within a group says something.
+- **The test.** Contradicts less aligns, per run, on the tasks that have both; 95% bootstrap over
+  tasks, then runs (`lib/compare.mjs`). Each label alone, never pooled.
+
+**The prediction.** Without the CLI the pass rate is lower on `contradicts` than on `aligns`
+(the interval below 0), and the CLI's gain is larger on `contradicts` (the interval above 0).
+
+Known before reading, from the dry run (`--dry`, which reads no pass rate) and earlier work:
+
+- eval-design-3 groups as 37 contradicts, 40 neutral, 11 aligns; 5 statements name no rule. Aligns
+  sits in 6 of the 10 tasks, so both tests rest on those six and a wide interval is likely.
+- The first version took only statements whose rules share a tag. That left 32 out, and 10 of the
+  15 contradicts were one statement (`no-own-text`), so the weakest rule decides instead. Changed
+  after the dry run, before any pass rate.
+- It was known that six statements failed in every eval-design-3 run. By group: two contradicts
+  (`one-accent`, `escape-back`), one aligns (`brief`), three neutral. They stay in.
+- eval-power's statements name no rules, so only its checks are read.
+- 181 rules have neither a check nor a statement: 29 contradicts, 44 aligns, 108 neutral. Each
+  label's `web-tags.md` names them.

@@ -2,12 +2,15 @@ page: speech-bubble
 rules:
   - id: C-SPEECH-BUBBLE-1
     text: Aim the tail at the speaker.
+    web: neutral
     markers: [review]
   - id: C-SPEECH-BUBBLE-2
     text: Leave room for the tail past the bubble's edge.
+    web: neutral
     markers: [review]
   - id: C-SPEECH-BUBBLE-3
     text: Put no controls inside a SpeechBubble.
+    web: neutral
     severity: warning
     check: speech-bubble-controls
     fix: |
@@ -15,9 +18,11 @@ rules:
       <Button>Pick</Button>
   - id: T-SPEECH-BUBBLE-1
     text: Keep a bubble to a line or two.
+    web: neutral
     markers: [review]
   - id: A-SPEECH-BUBBLE-1
     text: Keep --bui-paper-foreground on --bui-paper readable when you theme them.
+    web: aligns
     markers: [review]
     source: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
 when-not:

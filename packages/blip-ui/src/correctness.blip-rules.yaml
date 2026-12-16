@@ -2,12 +2,14 @@ page: correctness
 rules:
   - id: X-IMPORT-1
     text: Import from @sebald/blip-ui only a name it exports.
+    web: neutral
     severity: error
     check: import-not-exported
     fix: |
       import { Button } from '@sebald/blip-ui';
   - id: X-PROP-1
     text: Pass a component only a prop it has.
+    web: neutral
     severity: error
     check: unknown-prop
     fix: |
@@ -15,6 +17,7 @@ rules:
       <Button variant="secondary">Back</Button>
   - id: X-VALUE-1
     text: Give a prop only a value from its listed values.
+    web: neutral
     severity: error
     check: value-outside-values
     fix: |

@@ -2,6 +2,7 @@ page: setting
 rules:
   - id: C-SETTING-1
     text: Use PickerSetting for a setting in a Picker, never a bare Setting, which has no keys or click of its own.
+    web: neutral
     severity: warning
     check: setting-not-alone
     fix: |
@@ -12,6 +13,7 @@ rules:
       </Picker>
   - id: C-SETTING-2
     text: Give a PickerSetting its values (['Off', 'On']), so the value's box fits the longest.
+    web: neutral
     severity: warning
     check: setting-values
     fix: |
@@ -20,36 +22,45 @@ rules:
       </PickerSetting>
   - id: C-SETTING-3
     text: Show a setting of two values (On and Off) as a PickerSetting too.
+    web: contradicts
     markers: [review]
   - id: C-SETTING-4
     text: Leave first and last unset on a choice, so left from the first value goes to the last.
+    web: neutral
     markers: [review]
   - id: C-SETTING-5
     text: Set first and last on a range (a volume, a brightness), so it stops at its ends and the arrow there dims.
+    web: neutral
     markers: [review]
   - id: C-SETTING-6
     text: Use Stepper for a setting in a form, never a bare Setting, which has no keys or click of its own.
+    web: neutral
     severity: warning
     check: setting-not-alone
     fix: |
       <Stepper name="mode" values={['Easy', 'Normal', 'Hard']}>Mode</Stepper>
   - id: C-SETTING-7
     text: Give a Stepper its values (['Off', 'On']), so the value's box fits the longest.
+    web: neutral
     severity: warning
     check: setting-values
     fix: |
       <Stepper name="sound" values={['Off', 'On']}>Sound</Stepper>
   - id: C-SETTING-8
     text: Show a setting of two values (On and Off) as a Stepper too.
+    web: contradicts
     markers: [review]
   - id: A-SETTING-1
     text: Name the setting and its value in the row's label.
+    web: aligns
     markers: [review]
   - id: C-SETTING-9
     text: Never draw a setting as a switch of your own, whatever its values.
+    web: contradicts
     markers: [review]
   - id: C-SETTING-10
     text: Leave a setting's value right after the label column its list or form offers, never at the row's end or the window's edge, on a wide and a tall stage alike (a Picker with columns, and a Form outside a Content, offer none).
+    web: neutral
     markers: [review]
 when-not:
   - text: A number the player only reads is a Readout, not a Setting.
