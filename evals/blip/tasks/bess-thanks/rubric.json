@@ -68,16 +68,6 @@
       "note": "C-COLOUR-1, C-COLOUR-2: yellow is for the cursor and the one next step."
     },
     {
-      "id": "question-placed",
-      "kind": "kit",
-      "text": "The question is rendered inside the `Stage`, after the `Screen` or what the screen returns; not inside a `Window`, a `Content` or a `Picker`.",
-      "unstated": true,
-      "from": "diff",
-      "check": "question-placed",
-      "url": "start",
-      "note": "C-DIALOG-2, C-STAGE-10."
-    },
-    {
       "id": "screen",
       "kind": "kit",
       "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",

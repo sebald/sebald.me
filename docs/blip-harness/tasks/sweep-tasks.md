@@ -125,5 +125,23 @@ within the padding, not the stage's width its limit is worked out for. Fixed sin
 rebuilt on that kit is clean, so it isn't run again. Code checks: `no-cli` 36 pass and 13 fail,
 `cli` 42 and 7. One run each, so no lead to read from it.
 
-**Still to do.** The owner's reading of the rubrics, the
+**The owner's reading, first part (2026-12-16): 25 answers, applied.** A statement used in several
+tasks takes one answer.
+
+- **Dropped, six:** `camp-clock/never-saved`, `camp-ailing/not-faded`, `question-placed` (in
+  `drop-items` and `bess-thanks`), `marching-order/mark-said`, `how-to-play/input-kind`,
+  `letters/dates`. No rule asks for it, or another statement says it already. 207 kit statements are
+  left.
+- **Loosened to what the rule says, fourteen:** `camp-ways/both-ways`, `camp-tips/tip-text`,
+  `drop-items/items-picker`, `marching-order/cursor-kept`, `bounties/says-note`, `fishing/still`,
+  `gate-toll/right-part` (its gate takes a `Button` too), `healer/not-hurt`, `smith/done-already`,
+  `how-to-play/rows`, `letters/tag-plain`, `letters/read-in`, `send-cart/too-dear`, and `window-size`
+  in eight tasks.
+- **Kept, five.** For `no-own-text`, Blip still needs a rule about bold and italic.
+
+Five of the checks went with it and four came (`answers`, `unavailable`, `listed`, `unread-mark`).
+Three of the four hand what code can't tell to the judge. On the pilot's runs no loosened code check changes its verdict.
+The groups hold: 29 of 30 tasks have an `aligns` statement and 30 a `contradicts` one.
+
+**Still to do.** The rest of the owner's reading of the rubrics, the
 judge on the pilot, the power check on it, then the freeze.

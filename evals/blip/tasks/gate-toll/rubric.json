@@ -2,7 +2,7 @@
   "task": "gate-toll",
   "scope": "changed-lines",
   "addsScreen": true,
-  "kit": [["Picker"]],
+  "kit": [["Picker", "Button"]],
   "urls": [
     {
       "id": "start",
@@ -25,12 +25,12 @@
     {
       "id": "right-part",
       "kind": "kit",
-      "text": "Paying and turning back are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`; not hand-made rows or a column of `Button`s.",
+      "text": "Paying and turning back are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`, or Blip UI `Button`s in an `Actions`; not hand-made rows or buttons.",
       "unstated": true,
       "from": "diff",
-      "check": "picker-rows",
+      "check": "answers",
       "url": "start",
-      "note": "C-PICKER-12, C-PICKER-3."
+      "note": "C-WINDOW-11, C-PICKER-12, C-PICKER-3."
     },
     {
       "id": "values",

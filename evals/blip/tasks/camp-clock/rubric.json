@@ -32,15 +32,6 @@
       "note": "C-HOOKS-6."
     },
     {
-      "id": "never-saved",
-      "kind": "kit",
-      "text": "With no save at all, the camp says so in words, instead of an empty place, a dash alone or a broken date.",
-      "unstated": true,
-      "from": "diff",
-      "url": "empty",
-      "note": "A-EMPTY-1. The fixture `empty` has three empty slots."
-    },
-    {
       "id": "text-colour",
       "kind": "kit",
       "text": "What the run adds takes its colour from its part (`Text`, `Readout`, `Ledger`) and the part's `variant`; no text colour class or `color` style of the run's own.",

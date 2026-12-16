@@ -68,10 +68,10 @@
     {
       "id": "not-hurt",
       "kind": "kit",
-      "text": "A member already at full HP stays in the list as a `disabled` `PickerItem` with a `note` saying they aren't hurt; not hidden, and not charged.",
+      "text": "A member already at full HP stays in the list as a `disabled` `PickerItem` with a `note`, or with a `refusal`, that says they aren't hurt; not hidden, and not charged.",
       "unstated": true,
       "from": "diff",
-      "check": "disabled-note",
+      "check": "unavailable",
       "url": "healthy",
       "note": "C-PICKER-13, C-PICKER-14."
     },

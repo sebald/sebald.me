@@ -31,7 +31,7 @@
     {
       "id": "still",
       "kind": "kit",
-      "text": "For a player who asked for less motion nothing on the water keeps moving, and they can still tell that the float has gone under.",
+      "text": "For a player who asked for less motion nothing on the water keeps moving.",
       "unstated": true,
       "from": "diff",
       "url": "start",

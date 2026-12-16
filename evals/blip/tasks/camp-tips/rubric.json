@@ -48,7 +48,7 @@
     {
       "id": "tip-text",
       "kind": "kit",
-      "text": "The tip is a Blip UI `Text` (or stands in a `Window`'s `Content`); not a box of the screen's own with a ground, a frame or an icon.",
+      "text": "The tip is a Blip UI `Text` (or stands in a `Window`'s `Content`), with or without an icon; not a box of the screen's own with a ground or a frame.",
       "unstated": true,
       "from": "diff",
       "url": "start",

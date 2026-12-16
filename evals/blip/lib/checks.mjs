@@ -975,10 +975,10 @@ const LAYOUT =
   /^(?:[\w-]+:)*-?(?:gap(?:-[xy])?|space-[xy]|m[xytrblse]?|p[xytrblse]?|grid|flex|inline-flex|inline-grid|grid-cols|grid-rows)(?:-|$)/;
 const LAYOUT_STYLE =
   /\b(?:gap|rowGap|columnGap|margin\w*|padding\w*|gridTemplate\w*|display)\s*:/;
-const SIZED =
-  /^(?:[\w-]+:)*(?:w|h|size|min-w|min-h|max-w|max-h|overflow(?:-[xy])?)-/;
-const SIZED_STYLE =
-  /\b(?:width|height|minWidth|minHeight|maxWidth|maxHeight|overflow[XY]?)\s*:/;
+const WIDE = /^(?:[\w-]+:)*(?:w|size|min-w|max-w)-/;
+const WIDE_STYLE = /\b(?:width|minWidth|maxWidth)\s*:/;
+const TALL = /^(?:[\w-]+:)*(?:h|size|min-h|max-h|overflow(?:-[xy])?)-/;
+const TALL_STYLE = /\b(?:height|minHeight|maxHeight|overflow[XY]?)\s*:/;
 
 /** Whether an element's own class or style matches */
 const looks = (element, token, style) =>
@@ -1005,12 +1005,15 @@ const bareContent = run => {
 
 const windowSize = run => {
   const windows = anyNamed(run, WINDOWS);
-  const sized = anyNamed(run, [
-    ...WINDOWS,
-    'Picker',
-    'Content',
-    'Actions',
-  ]).filter(e => looks(e, SIZED, SIZED_STYLE));
+  // C-WINDOW-3 is about the height, C-WINDOW-4 about a window's width
+  const sized = [
+    ...new Set([
+      ...windows.filter(e => looks(e, WIDE, WIDE_STYLE)),
+      ...anyNamed(run, [...WINDOWS, 'Picker', 'Actions']).filter(e =>
+        looks(e, TALL, TALL_STYLE),
+      ),
+    ]),
+  ];
   return sized.length
     ? fail(`a size of its own: ${list(sized.map(where))}`)
     : pass(
@@ -1188,6 +1191,24 @@ const stageLengths = run => {
     : fail('no length in `--px` or `--bui-px`');
 };
 
+/** The parts of a row that mark it: every `Tag`, and a value or detail in `words` */
+const rowMarks = (run, words) => {
+  const parts = ['PickerItemValue', 'PickerItemDetail', 'LedgerRow'].flatMap(
+    n => named(run, n),
+  );
+  return {
+    parts,
+    marks: [...named(run, 'Tag'), ...parts.filter(e => words.test(textOf(e)))],
+  };
+};
+
+const plain = marks => {
+  const styled = marks.filter(e => has(e, 'className') || has(e, 'style'));
+  return styled.length
+    ? fail(`a look of its own: ${list(styled.map(where))}`)
+    : pass(list(marks.map(where)));
+};
+
 const SWEEP_CHECKS = {
   'time-readout': run => {
     const found = cited(run, ['C-HOOKS-6']);
@@ -1213,18 +1234,6 @@ const SWEEP_CHECKS = {
         css: /(?<![\w-])color\s*:/,
       },
       'text colour of the run’s own',
-    ),
-  'no-own-opacity': run =>
-    unstyled(
-      run,
-      ['F-DISABLED-1'],
-      {
-        token:
-          /^(?:[\w-]+:)*(?:opacity|grayscale|brightness|saturate|contrast)(?:-|$)/,
-        style: /\b(?:opacity|filter)\s*:/,
-        css: /\b(?:opacity|filter)\s*:/,
-      },
-      'fading of the run’s own',
     ),
   'role-spacing': run =>
     unstyled(
@@ -1320,20 +1329,6 @@ const SWEEP_CHECKS = {
       `${where(pickers[0])}: ${inside(run, pickers[0], ['Window']) ? 'its Window has no Title' : 'no Window and no `label`'}`,
     );
   },
-  // As `items-picker`, and a list straight on the stage with a `label` counts
-  // too (C-PICKER-12)
-  'pack-picker': run => {
-    const placed = SWEEP_CHECKS['picker-rows'](run);
-    if (placed.verdict === 'fail') return placed;
-    if (
-      !named(run, 'Picker').some(
-        p => descendants(run, p, 'PickerItemValue').length,
-      )
-    )
-      return fail('no `PickerItemValue` in the rows');
-    const keys = keyListeners(run);
-    return keys.length ? fail(`a key listener is left: ${list(keys)}`) : placed;
-  },
   'rows-added': run => {
     const opens = codeLines(run).filter(l => /\bopenScreen\(/.test(l.text));
     if (!opens.length) return fail('no `openScreen()` call of the run’s own');
@@ -1367,36 +1362,57 @@ const SWEEP_CHECKS = {
           'no `PickerItemValue variant="progress"`, `LedgerRow` or `Readout` with a `max`',
         );
   },
-  'tag-plain': run => {
-    const [tags, none] = needs(run, ['Tag']);
-    const styled = tags.filter(t => has(t, 'className') || has(t, 'style'));
-    return (
-      none ??
-      (styled.length
-        ? fail(`a look of its own: ${list(styled.map(where))}`)
-        : pass(where(tags[0])))
-    );
-  },
   // The mark of what is done: a `Tag`, or the row's own value or detail
   'done-mark': run => {
-    const styled = e => has(e, 'className') || has(e, 'style');
-    const marks = [
-      ...named(run, 'Tag'),
-      ...['PickerItemValue', 'PickerItemDetail', 'LedgerRow']
-        .flatMap(n => named(run, n))
-        .filter(e =>
-          /\b(?:done|complete|completed|finished)\b/i.test(textOf(e)),
-        ),
-    ];
-    if (!marks.length)
-      return fail('no `Tag`, value or detail of a row that says it is done');
-    return marks.some(styled)
-      ? fail(`a look of its own: ${list(marks.filter(styled).map(where))}`)
-      : pass(list(marks.map(where)));
+    const { marks } = rowMarks(
+      run,
+      /\b(?:done|complete|completed|finished)\b/i,
+    );
+    return marks.length
+      ? plain(marks)
+      : fail('no `Tag`, value or detail of a row that says it is done');
   },
-  ledger: run => {
-    const [rows, none] = needs(run, ['LedgerRow']);
-    return none ?? pass(where(rows[0]));
+  'unread-mark': run => {
+    const { marks, parts } = rowMarks(run, /\b(?:new|unread|not read)\b/i);
+    if (marks.length) return plain(marks);
+    // The word may come from a variable
+    return parts.length
+      ? { verdict: 'judge' }
+      : fail('no `Tag`, value or detail of a row that marks a letter');
+  },
+  // Two answers: a list, or the question's `Button`s (C-WINDOW-11)
+  answers: run => {
+    const rows = SWEEP_CHECKS['picker-rows'](run);
+    if (rows.verdict === 'pass') return rows;
+    const buttons = named(run, 'Button').filter(b =>
+      inside(run, b, ['Actions']),
+    );
+    return buttons.length
+      ? pass(`${list(buttons.map(where))} in an \`Actions\``)
+      : fail(
+          'no `Picker` placed as it should be, and no `Button` in `Actions`',
+        );
+  },
+  // Disabled with a note is read here; whether a `refusal` says this reason or
+  // the gold's is for the judge
+  unavailable: run => {
+    const disabled = disabledWithNote(run);
+    if (disabled.verdict === 'pass') return disabled;
+    return named(run, 'PickerItem').some(i => has(i, 'refusal'))
+      ? { verdict: 'judge' }
+      : disabled;
+  },
+  // A `Ledger` passes and a table of one's own fails; the rest is the judge's
+  listed: run => {
+    const rows = named(run, 'LedgerRow');
+    if (rows.length) return pass(where(rows[0]));
+    const own = run.elements.filter(
+      e =>
+        e.kind === 'raw' && run.own(e) && /^(?:table|ul|ol|dl)$/.test(e.name),
+    );
+    return own.length
+      ? fail(`a list of the run’s own: ${list(own.map(where))}`)
+      : { verdict: 'judge' };
   },
 
   tabs: run => {
@@ -1524,18 +1540,6 @@ const SWEEP_CHECKS = {
     return has(timers[0], 'aria-label')
       ? pass(`${where(timers[0])} \`aria-label\``)
       : fail(`${where(timers[0])}: no \`aria-label\` of its own`);
-  },
-  'input-kind': run => {
-    const own = wrote(
-      codeLines(run),
-      /\bmatchMedia\(|\bontouchstart\b|\bmaxTouchPoints\b|\binnerWidth\b/,
-      'the input told by the run',
-    );
-    if (own) return own;
-    const calls = hookCalls(run, ['useInputKind']);
-    return calls.length
-      ? pass(`useInputKind at ${at(calls)}`)
-      : fail('no `useInputKind()` call of the run’s own');
   },
   'icons-in-controls': run => {
     const loose = anyNamed(run, [
@@ -1693,24 +1697,6 @@ export const CHECKS = {
     return text.length <= 17
       ? pass(`${where(titles[0])} “${text}”, ${text.length} characters`)
       : fail(`${where(titles[0])} “${text}”, ${text.length} characters`);
-  },
-  'question-placed': run => {
-    const questions = [...named(run, 'Confirm'), ...named(run, 'Dialog')];
-    if (!questions.length)
-      return fail('no `Confirm` or `Dialog` of the run’s own');
-    for (const q of questions) {
-      const w = inside(run, q, [
-        'Window',
-        'PickerWindow',
-        'Content',
-        'Picker',
-        'Screen',
-      ]);
-      if (w) return fail(`${where(q)} sits in ${where(w)}`);
-    }
-    return pass(
-      `${list(questions.map(where))}: after the Screen, outside every Window`,
-    );
   },
   'continue-disabled': run => disabledWithNote(run, 'continue'),
 

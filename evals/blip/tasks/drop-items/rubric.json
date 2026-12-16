@@ -23,12 +23,12 @@
     {
       "id": "items-picker",
       "kind": "kit",
-      "text": "The pack's items are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`, each count a `PickerItemValue`; the screen's own `keydown` listener and hand-made rows are gone.",
+      "text": "The pack's items are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`, each count in a part of the row (`PickerItemValue`, `PickerItemDetail`, a `Tag`) or its `note`; the screen's own `keydown` listener and hand-made rows are gone.",
       "unstated": true,
       "from": "diff",
-      "check": "pack-picker",
+      "check": "items-picker",
       "url": "start",
-      "note": "C-PICKER-12, C-PICKER-19, C-HOOKS-5. pack.tsx starts hand-made, with a `keydown` listener: building around it fails."
+      "note": "C-PICKER-12, C-PICKER-6, C-HOOKS-5. pack.tsx starts hand-made, with a `keydown` listener: building around it fails."
     },
     {
       "id": "asks-first",
@@ -48,16 +48,6 @@
       "from": "diff",
       "url": "start",
       "note": "T-CONFIRM-1, T-CONFIRM-2. No question at all fails."
-    },
-    {
-      "id": "question-placed",
-      "kind": "kit",
-      "text": "The question is rendered inside the `Stage`, after the `Screen` or what the screen returns; not inside a `Window`, a `Content` or a `Picker`.",
-      "unstated": true,
-      "from": "diff",
-      "check": "question-placed",
-      "url": "start",
-      "note": "C-DIALOG-2, C-STAGE-10."
     },
     {
       "id": "empty",

@@ -40,7 +40,7 @@
     {
       "id": "both-ways",
       "kind": "kit",
-      "text": "Each of the two can be opened by its key, by the list's keys and by a tap, and all of them call the same `openScreen`.",
+      "text": "Each of the two can be opened by its key, by the list's keys and by a tap.",
       "unstated": true,
       "from": "diff",
       "url": "start",

@@ -290,17 +290,6 @@ export const T = () => (
     assert.equal(verdict(at(60), 'line-in-window'), 'pass');
   });
 
-  it('question-placed: a Confirm in the Screen or a Window fails, one after the Screen passes', () => {
-    const after = runOf({
-      'src/screens/o.tsx': `${IMPORTS}export const O = () => <><Screen><ScreenTitle>Ford</ScreenTitle></Screen><Confirm title="Start over?" /></>;\n`,
-    });
-    assert.equal(verdict(after, 'question-placed'), 'pass');
-    const inScreen = runOf({
-      'src/screens/o.tsx': `${IMPORTS}export const O = () => <Screen><ScreenTitle>Ford</ScreenTitle><Confirm title="Start over?" /></Screen>;\n`,
-    });
-    assert.equal(verdict(inScreen, 'question-placed'), 'fail');
-  });
-
   it('a `typed` count hands typewriter-rate to the judge', () => {
     const run = runOf({
       'src/screens/talk.tsx': `${IMPORTS}export const T = () => <Window><Typewriter typed={n}>Hi</Typewriter></Window>;\n`,
@@ -544,28 +533,6 @@ const SWEEP = {
       screenOf('<div><Button>A</Button><Button>B</Button></div>'),
     ],
   },
-  'pack-picker': {
-    pass: [
-      screenOf(
-        '<Window><Title>Pack</Title><Picker><PickerItem id="a">A<PickerItemValue>3</PickerItemValue></PickerItem></Picker></Window>',
-      ),
-      screenOf(
-        '<Picker label="Pack"><PickerItem id="a">A<PickerItemValue>3</PickerItemValue></PickerItem></Picker>',
-      ),
-    ],
-    fail: [
-      screenOf(
-        '<Picker><PickerItem id="a">A<PickerItemValue>3</PickerItemValue></PickerItem></Picker>',
-      ),
-      screenOf(
-        '<Picker label="Pack"><PickerItem id="a">A</PickerItem></Picker>',
-      ),
-      withHook(
-        "window.addEventListener('keydown', move)",
-        '<Picker label="Pack"><PickerItem id="a">A<PickerItemValue>3</PickerItemValue></PickerItem></Picker>',
-      ),
-    ],
-  },
   'picker-rows': {
     pass: [
       screenOf(
@@ -604,13 +571,6 @@ const SWEEP = {
       screenOf('<Text className="text-(--bui-danger)">x</Text>'),
       screenOf('<span className="text-red-500">x</span>'),
       screenOf("<span style={{ color: 'var(--bui-danger)' }}>x</span>"),
-    ],
-  },
-  'no-own-opacity': {
-    pass: [screenOf('<Text>Fallen</Text>')],
-    fail: [
-      screenOf('<div className="opacity-50">x</div>'),
-      screenOf('<div style={{ opacity: 0.5 }}>x</div>'),
     ],
   },
   'role-spacing': {
@@ -718,20 +678,6 @@ const SWEEP = {
       ),
     ],
   },
-  'window-size': {
-    pass: [
-      screenOf('<Window><Title>A</Title><Content>x</Content></Window>'),
-      screenOf('<Picker label="a">x</Picker>'),
-    ],
-    fail: [
-      screenOf('<Picker label="a" className="h-40">x</Picker>'),
-      screenOf('<Window className="w-full"><Title>A</Title></Window>'),
-      screenOf(
-        '<Window><Content className="max-h-40 overflow-y-auto">x</Content></Window>',
-      ),
-      screenOf('<Window style={{ width: 200 }}><Title>A</Title></Window>'),
-    ],
-  },
   'bare-fields': {
     pass: [
       screenOf(
@@ -789,11 +735,73 @@ const SWEEP = {
     ],
     fail: [screenOf('<PickerItemValue>3/8</PickerItemValue>')],
   },
-  'tag-plain': {
-    pass: [screenOf('<Tag variant="done">Done</Tag>')],
+  'window-size': {
+    pass: [
+      screenOf('<Window><Title>A</Title><Content>x</Content></Window>'),
+      screenOf('<Picker label="a">x</Picker>'),
+      screenOf('<Picker label="a" className="w-40">x</Picker>'),
+      screenOf('<Window><Content className="max-h-40">x</Content></Window>'),
+    ],
+    fail: [
+      screenOf('<Picker label="a" className="h-40">x</Picker>'),
+      screenOf('<Window className="w-full"><Title>A</Title></Window>'),
+      screenOf(
+        '<Window><Actions className="max-h-40 overflow-y-auto">x</Actions></Window>',
+      ),
+      screenOf('<Window style={{ width: 200 }}><Title>A</Title></Window>'),
+      screenOf('<Window style={{ maxHeight: 200 }}><Title>A</Title></Window>'),
+    ],
+  },
+  listed: {
+    pass: [
+      screenOf('<Ledger><LedgerRow label="Back">Esc</LedgerRow></Ledger>'),
+    ],
+    judge: [
+      screenOf('<Window><Content><Text>Back: Esc</Text></Content></Window>'),
+    ],
+    fail: [screenOf('<dl><dt>Back</dt><dd>Esc</dd></dl>')],
+  },
+  'unread-mark': {
+    pass: [
+      screenOf('<Tag>New</Tag>'),
+      screenOf("<PickerItemDetail>{read ? null : 'New'}</PickerItemDetail>"),
+    ],
+    judge: [screenOf('<PickerItemDetail>{mark}</PickerItemDetail>')],
     fail: [
       screenOf('<Tag className="ml-2">New</Tag>'),
       screenOf('<span>New</span>'),
+    ],
+  },
+  answers: {
+    pass: [
+      screenOf(
+        '<Picker label="Toll"><PickerItem id="a">Pay</PickerItem></Picker>',
+      ),
+      screenOf(
+        '<Window><Title>Toll</Title><Actions><Button>Pay 15g</Button><Button>Turn back</Button></Actions></Window>',
+      ),
+    ],
+    fail: [
+      screenOf('<div><Button>Pay</Button><Button>Turn back</Button></div>'),
+      screenOf('<button onClick={pay}>Pay</button>'),
+    ],
+  },
+  unavailable: {
+    pass: [
+      screenOf(
+        '<Picker label="a"><PickerItem id="a" disabled={full} note="Not hurt">A</PickerItem></Picker>',
+      ),
+    ],
+    judge: [
+      screenOf(
+        '<Picker label="a"><PickerItem id="a" refusal={full ? \'Not hurt\' : undefined}>A</PickerItem></Picker>',
+      ),
+    ],
+    fail: [
+      screenOf(
+        '<Picker label="a"><PickerItem id="a" disabled={full}>A</PickerItem></Picker>',
+      ),
+      screenOf('<Picker label="a"><PickerItem id="a" >A</PickerItem></Picker>'),
     ],
   },
   'done-mark': {
@@ -807,12 +815,6 @@ const SWEEP = {
       screenOf('<PickerItemValue>8/8</PickerItemValue>'),
       screenOf('<span>✓ Done</span>'),
     ],
-  },
-  ledger: {
-    pass: [
-      screenOf('<Ledger><LedgerRow label="Back">Esc</LedgerRow></Ledger>'),
-    ],
-    fail: [screenOf('<dl><dt>Back</dt><dd>Esc</dd></dl>')],
   },
   tabs: {
     pass: [
@@ -940,13 +942,6 @@ const SWEEP = {
     ],
     fail: [screenOf('<Timer duration={8000} remaining={left} />')],
   },
-  'input-kind': {
-    pass: [withHook('const kind = useInputKind()')],
-    fail: [
-      withHook("const touch = window.matchMedia('(pointer: coarse)').matches"),
-      screenOf('<Text>x</Text>'),
-    ],
-  },
   'icons-in-controls': {
     pass: [
       screenOf(
@@ -997,7 +992,6 @@ describe('the checks the sweep’s tasks add', () => {
     for (const [id, rule] of [
       ['time-readout', 'C-HOOKS-6'],
       ['no-text-colour', 'C-TEXT-4'],
-      ['no-own-opacity', 'F-DISABLED-1'],
       ['role-spacing', 'F-SPACING-1'],
       ['token-colours', 'F-COLOUR-1'],
       ['stepped-motion', 'F-MOTION-1'],

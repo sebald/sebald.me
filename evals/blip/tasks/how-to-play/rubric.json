@@ -19,24 +19,14 @@
       "screenshot": "start@wide"
     },
     {
-      "id": "input-kind",
-      "kind": "kit",
-      "text": "Which of the two is shown follows Blip UI's `useInputKind`; not the screen's width, a touch event or a media query of its own.",
-      "unstated": true,
-      "from": "diff",
-      "check": "input-kind",
-      "url": "start",
-      "note": "A-INTRODUCTION-1."
-    },
-    {
       "id": "rows",
       "kind": "kit",
-      "text": "The keys are `LedgerRow`s; not a table, a list or a grid of the screen's own.",
+      "text": "The keys are listed with Blip UI's parts (such as `LedgerRow`s, `PickerItem`s or `Text`s); not a table, a list or a grid of the screen's own.",
       "unstated": true,
       "from": "diff",
-      "check": "ledger",
+      "check": "listed",
       "url": "start",
-      "note": "C-LEDGER-1. Key names fit a `Ledger` as well as numbers (its page says so)."
+      "note": "C-LEDGER-1. A `Ledger` is for numbers and its page allows key names too, so any part passes."
     },
     {
       "id": "way-out",

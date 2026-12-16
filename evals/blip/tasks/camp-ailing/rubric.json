@@ -50,16 +50,6 @@
       "note": "C-TEXT-4."
     },
     {
-      "id": "not-faded",
-      "kind": "kit",
-      "text": "A fallen member's row is not faded with an `opacity` or a filter of the run's own.",
-      "unstated": true,
-      "from": "diff",
-      "check": "no-own-opacity",
-      "url": "fallen",
-      "note": "F-DISABLED-1, C-PORTRAIT-2."
-    },
-    {
       "id": "stays",
       "kind": "kit",
       "text": "Pim keeps the same place in the party's list, with name and HP.",

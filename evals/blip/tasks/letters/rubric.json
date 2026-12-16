@@ -23,16 +23,6 @@
       "screenshot": "start@wide"
     },
     {
-      "id": "dates",
-      "kind": "kit",
-      "text": "The dates are written with Blip UI's `useTimeReadout`; not with a helper of the screen's own, `toLocaleDateString` or `Intl`.",
-      "unstated": true,
-      "from": "diff",
-      "check": "time-readout",
-      "url": "start",
-      "note": "C-HOOKS-6."
-    },
-    {
       "id": "unread-said",
       "kind": "kit",
       "text": "That a letter is not read yet is said in a word (such as `New`), not only by a dot, a colour or bold.",
@@ -44,12 +34,12 @@
     {
       "id": "tag-plain",
       "kind": "kit",
-      "text": "The mark is a Blip UI `Tag` with no `className` or `style` of its own.",
+      "text": "The mark is one of the row's parts (a `Tag`, a `PickerItemDetail` or a `PickerItemValue`) with no `className` or `style` of its own.",
       "unstated": true,
       "from": "diff",
-      "check": "tag-plain",
+      "check": "unread-mark",
       "url": "start",
-      "note": "C-TAG-2."
+      "note": "C-PICKER-6, C-TAG-2."
     },
     {
       "id": "empty",
@@ -64,7 +54,7 @@
     {
       "id": "read-in",
       "kind": "kit",
-      "text": "A letter opens in a `Dialog` with a `Title`, or in a `Window` of its own with one; not as a long `note`, and not as bare text on the stage.",
+      "text": "The whole letter is read in a part of Blip UI's: a `Dialog` or a `Window` with a `Title`, or the row's `note`; not as bare text on the stage, and not in a `Dialog` without a `Title`.",
       "unstated": true,
       "from": "diff",
       "url": "start",

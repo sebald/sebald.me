@@ -64,7 +64,7 @@
     {
       "id": "too-dear",
       "kind": "kit",
-      "text": "With too little gold for what is set, the form says so in words, and how much is missing or what it costs; not only by a dimmed button or a red number.",
+      "text": "With too little gold for what is set, the form says in words why it can't be sent; not only by a dimmed button or a red number.",
       "unstated": true,
       "from": "diff",
       "url": "broke",

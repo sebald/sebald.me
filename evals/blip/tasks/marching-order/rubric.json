@@ -27,15 +27,6 @@
       "note": "C-PICKER-6, C-TAG-2."
     },
     {
-      "id": "mark-said",
-      "kind": "kit",
-      "text": "Who is in front is said in a word or a number, not only by a colour or by being first in the list.",
-      "unstated": true,
-      "from": "screenshot",
-      "screenshot": "start@wide",
-      "note": "C-TAG-1, A-COLOUR-1."
-    },
-    {
       "id": "one-call",
       "kind": "kit",
       "text": "At most one row is `variant=\"accent\"`, the next step; nothing is marked yellow because it is important, chosen or good.",
@@ -48,7 +39,7 @@
     {
       "id": "cursor-kept",
       "kind": "kit",
-      "text": "The screen writes no focus or cursor handling of its own for the rows changing places, and no animation of the list.",
+      "text": "The screen writes no focus or cursor handling of its own for the rows changing places.",
       "unstated": true,
       "from": "diff",
       "check": "no-own-focus",
