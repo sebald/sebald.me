@@ -118,5 +118,12 @@ requirement. But 13 of the 30 (9 `cli`, 4 `no-cli`) came from the gate that aske
 +19 pp (about −3 to +41) instead of +10 (−18 to +38): still no win, and worked out after the result,
 so the committed decision stands.
 
-**Still to do.** The owner's reading of the rubrics, the eight tasks run again on the fixed kit, the
+**The eight run again on the fixed kit (`sweep-pilot-fixed`, 16 runs, $2.48, no judge).** All 16
+finished, built and rendered, no small target. One still scores 0: `cli/camp-chest`, whose title of
+17 characters ran off the phone. The kit's fault again: inside a `Screen` the title had the room
+within the padding, not the stage's width its limit is worked out for. Fixed since; the same run
+rebuilt on that kit is clean, so it isn't run again. Code checks: `no-cli` 36 pass and 13 fail,
+`cli` 42 and 7. One run each, so no lead to read from it.
+
+**Still to do.** The owner's reading of the rubrics, the
 judge on the pilot, the power check on it, then the freeze.
