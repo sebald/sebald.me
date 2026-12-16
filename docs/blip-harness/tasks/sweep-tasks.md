@@ -1,5 +1,5 @@
 ---
-status: todo # todo | doing | done
+status: doing # todo | doing | done
 step: H # for the article (2026-12-15)
 depends: [eval-design]
 pr:
@@ -55,4 +55,37 @@ one is replaced and the replacement recorded, before the sweep runs).
 
 ## Notes
 
-Filled in while the task is worked on: what changed, decisions, numbers.
+**Why `rename` was 77 pp behind with the CLI (read before writing).** The docs' index, not the
+rubric. Without the CLI, agents listed the docs folder, saw `pick-then-edit` and built from it. With
+the CLI they opened `blip`'s index and cut it at 40 or 50 lines; the patterns stood below that
+(`pick-then-edit` on line 65), so four of five read component pages instead and put the form in the
+list's place or in a `Dialog`. The one that opened the pattern passed every statement. #356 has moved
+the patterns to the top of the index since, so there is nothing more to fix; the sweep will show
+whether it helps.
+
+**The thirty** (`SWEEP_TASKS` in `evals/blip/lib/rule.mjs`). Eight change a screen that is there, 22
+add one. All are things a player would ask for. They need data the template didn't have:
+`src/game/village.ts`, `src/game/village-state.ts`, two fixtures, and one field in the game's state.
+No screen of the template changed, so the older tasks start from what they always did.
+
+**Counts, by `web-tags`' own grouping.** 30 of 30 have a kit statement grouped `aligns` (20 asked
+for), and 30 of 30 one grouped `contradicts` besides `no-own-text`, which is repeated in many tasks
+(18 asked for).
+
+**The gate names one main part per task.** A part with a statement of its own isn't in `kit` as
+well: missing it would count twice, once as the statement and once as a 0 for the run. The same
+reason took `PickerWindow` out of two older tasks' gates.
+
+**The checks.** 37 new ones in `lib/checks.mjs`, each with a case that passes and one that fails. The
+new tasks use `picker-rows`, not `picker-placed`: the older check wants two rows written out, so it
+fails a correct list made with one `map`. It stays as it is, since past results rest on it.
+
+**Tried before any agent ran.** Ten of the thirty (`healer`, `night-watch`, `camp-chest`, `letters`,
+`send-cart`, `snake-ambush`, `how-to-play`, `party-fallen`, `campfire`, `camp-tips`) were built by
+hand from the docs in a copy of the template. They type-check, build, render wide and on the phone,
+have no `validate` finding and pass their code checks. That shows the checks can be met, not that the
+judge reads the other statements as meant; the pilot shows that. One statement went because correct
+work could be judged either way (where the `Timer` stands).
+
+**Still to do.** The owner's reading of the rubrics, the pilot (60 runs, asked for first), the power
+check on it, then the freeze.

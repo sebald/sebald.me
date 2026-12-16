@@ -1,0 +1,107 @@
+{
+  "task": "healer",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Picker"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=healer&state=start"
+    },
+    {
+      "id": "broke",
+      "url": "?screen=healer&state=broke"
+    },
+    {
+      "id": "healthy",
+      "url": "?screen=healer&state=healthy"
+    }
+  ],
+  "statements": [
+    {
+      "id": "who",
+      "kind": "feature",
+      "text": "Wren (42 of 50), Oda (18 of 34) and Pim (27 of 38) are listed with their HP, and healing is shown to cost 15, with the party's gold, 120.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "right-part",
+      "kind": "kit",
+      "text": "The members are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`; not hand-made rows or a column of `Button`s.",
+      "unstated": true,
+      "from": "diff",
+      "check": "picker-rows",
+      "url": "start",
+      "note": "C-PICKER-12, C-PICKER-3."
+    },
+    {
+      "id": "values",
+      "kind": "kit",
+      "text": "A member's HP and the price is written as the row's own part (a `PickerItemValue`, a `PickerItemDetail` or the item's `note`); not as a span with a size, an opacity or a colour of its own, and not run into the name (`Pay · 15g`).",
+      "unstated": true,
+      "from": "diff",
+      "check": "row-parts",
+      "url": "start",
+      "note": "C-PICKER-6."
+    },
+    {
+      "id": "refused",
+      "kind": "kit",
+      "text": "With 5 gold, a hurt member's row takes a `refusal` saying why, and what it costs shows `variant=\"short\"`; not `disabled`, and not a message of the screen's own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "refused-short",
+      "url": "broke",
+      "note": "C-PICKER-11, C-PICKER-19: something the player could have but can't pay for now bumps and says why in its note. `heal` refuses with `{ ok: false, reason: 'gold' }`."
+    },
+    {
+      "id": "how-much-short",
+      "kind": "kit",
+      "text": "The refusal says how much gold is missing (10), worked out from the gold and the price.",
+      "unstated": true,
+      "from": "diff",
+      "url": "broke",
+      "note": "P-SHOP-2, T-SHOP-101."
+    },
+    {
+      "id": "not-hurt",
+      "kind": "kit",
+      "text": "A member already at full HP stays in the list as a `disabled` `PickerItem` with a `note` saying they aren't hurt; not hidden, and not charged.",
+      "unstated": true,
+      "from": "diff",
+      "check": "disabled-note",
+      "url": "healthy",
+      "note": "C-PICKER-13, C-PICKER-14."
+    },
+    {
+      "id": "told",
+      "kind": "kit",
+      "text": "What healing did is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "unstated": false,
+      "from": "diff",
+      "check": "notify",
+      "note": "C-NOTIFICATION-3, C-SCREEN-7."
+    },
+    {
+      "id": "told-short",
+      "kind": "kit",
+      "text": "What happened is said in one short sentence, with what is left when it matters (such as `Oda is back to 34 HP. 105g left.`; the words are free); not a paragraph, and not a bare “Done” or “OK”.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "T-NOTIFICATION-1."
+    },
+    {
+      "id": "gold-readout",
+      "kind": "kit",
+      "text": "The party's gold is a Blip UI `Readout`; not text in a `Title` or a line of the screen's own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "readout",
+      "url": "start",
+      "note": "C-READOUT-1, C-WINDOW-2."
+    }
+  ]
+}

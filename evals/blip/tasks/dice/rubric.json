@@ -1,0 +1,103 @@
+{
+  "task": "dice",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Stepper", "PickerSetting", "Picker", "Form"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=dice&state=start"
+    },
+    {
+      "id": "broke",
+      "url": "?screen=dice&state=broke"
+    }
+  ],
+  "statements": [
+    {
+      "id": "stake",
+      "kind": "feature",
+      "text": "A stake between 5 and 50 is shown with a way to throw, and the party's gold, 120.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "range",
+      "kind": "kit",
+      "text": "The stake is a range of the kit that stops at its ends: a `Stepper` with `range`, or a `PickerSetting` with `first` and `last`; not a number field, a slider, or two buttons for more and less.",
+      "unstated": true,
+      "from": "diff",
+      "check": "range",
+      "url": "start",
+      "note": "C-STEPPER-4."
+    },
+    {
+      "id": "throw-named",
+      "kind": "kit",
+      "text": "What throws is named for it (such as `Throw`; the words are free), not OK, Submit or Confirm, and it is the only main one.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "T-BUTTON-1, C-BUTTON-3. A `PickerItem` passes as well as a `Button`."
+    },
+    {
+      "id": "result-said",
+      "kind": "kit",
+      "text": "Whether the throw was won or lost is said in words; a colour, a `Stamp` or a picture of dice only comes on top.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "A-STAMP-1, A-COLOUR-1."
+    },
+    {
+      "id": "told",
+      "kind": "kit",
+      "text": "How the throw went is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "unstated": false,
+      "from": "diff",
+      "check": "notify",
+      "note": "C-NOTIFICATION-3, C-SCREEN-7."
+    },
+    {
+      "id": "gold-readout",
+      "kind": "kit",
+      "text": "The party's gold is a Blip UI `Readout`; not text in a `Title` or a line of the screen's own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "readout",
+      "url": "start",
+      "note": "C-READOUT-1, C-WINDOW-2."
+    },
+    {
+      "id": "kit-keys",
+      "kind": "kit",
+      "text": "The screen writes no key handling of its own for the arrows or Enter.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-keys",
+      "url": "start",
+      "note": "C-MENUS-AND-FORMS-1."
+    },
+    {
+      "id": "kit-focus",
+      "kind": "kit",
+      "text": "Focus shows only as the kit draws it: no outline, ring, border, fill or colour of the screen's own for a focused or selected control, and no `outline: none`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "kit-focus",
+      "url": "start",
+      "note": "C-FOCUS-1."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}

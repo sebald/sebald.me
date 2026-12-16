@@ -1,0 +1,91 @@
+{
+  "task": "deeds",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Picker", "Ledger"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=deeds&state=start"
+    }
+  ],
+  "statements": [
+    {
+      "id": "deeds",
+      "kind": "feature",
+      "text": "Deeds are listed with how far along each is (Rat Catcher 5 of 8, Under the Stars 4 of 10), and one that is done (First Blood or Green Fingers), if it is in sight, is marked and comes after those that aren't.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "progress",
+      "kind": "kit",
+      "text": "How far along a deed is, is a `PickerItemValue` with `variant=\"progress\"` (or a `Ledger` value or a `Readout` with a `max`); not a span of the screen's own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "progress-value",
+      "url": "start",
+      "note": "C-PICKER-17, C-PICKER-6."
+    },
+    {
+      "id": "done-said",
+      "kind": "kit",
+      "text": "That a deed is done is said in a word (such as `Done`), not only by a colour, a tick or a full count.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-TAG-1."
+    },
+    {
+      "id": "tag-plain",
+      "kind": "kit",
+      "text": "The mark is a Blip UI `Tag` with no `className` or `style` of its own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "tag-plain",
+      "url": "start",
+      "note": "C-TAG-2."
+    },
+    {
+      "id": "window-size",
+      "kind": "kit",
+      "text": "The screen gives its `Window`, `Picker`, `Content` and `Actions` no width, height or overflow of its own, in a class or a style.",
+      "unstated": true,
+      "from": "diff",
+      "check": "window-size",
+      "url": "start",
+      "note": "C-WINDOW-3, C-WINDOW-4: in a `Screen` a window is as wide as what is in it, and its list takes the room that is left and scrolls."
+    },
+    {
+      "id": "position",
+      "kind": "kit",
+      "text": "The list, longer than the stage, shows the cursor's place with the `Picker`'s `position`; not a count of the screen's own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "position",
+      "url": "start",
+      "note": "C-PICKER-8, C-PICKER-22."
+    },
+    {
+      "id": "no-own-text",
+      "kind": "kit",
+      "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-text",
+      "url": "start",
+      "note": "F-TEXT-1, F-TEXT-2. Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}

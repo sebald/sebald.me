@@ -1,0 +1,103 @@
+{
+  "task": "send-cart",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Stepper", "StepperControl", "Form", "Picker"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=send-cart&state=start"
+    },
+    {
+      "id": "broke",
+      "url": "?screen=send-cart&state=broke"
+    }
+  ],
+  "statements": [
+    {
+      "id": "cart",
+      "kind": "feature",
+      "text": "A place (Hollow Gate or Reedmarsh), a number of sacks and whether there is a cover can be set, and the cost and the party's gold, 120, are shown.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "range",
+      "kind": "kit",
+      "text": "The number of sacks is a range that stops at its ends (a `Stepper` with `range`); not a number field, a slider or two buttons for more and less.",
+      "unstated": true,
+      "from": "diff",
+      "check": "range",
+      "url": "start",
+      "note": "C-STEPPER-4."
+    },
+    {
+      "id": "cover-setting",
+      "kind": "kit",
+      "text": "The cover is a `Stepper` with the values `Off` and `On`; not a checkbox, a switch of the screen's own, or Yes and No.",
+      "unstated": true,
+      "from": "diff",
+      "check": "on-off-setting",
+      "url": "start",
+      "note": "C-SETTING-8, C-STEPPER-2."
+    },
+    {
+      "id": "form",
+      "kind": "kit",
+      "text": "The controls and the main button are in one Blip UI `Form` whose main `Button` is `type=\"submit\"`, its values read from `onSubmit`; not a button with an `onClick` beside loose controls.",
+      "unstated": true,
+      "from": "diff",
+      "check": "form-submit",
+      "url": "start",
+      "note": "C-FORM-1, C-FORM-2."
+    },
+    {
+      "id": "main-named",
+      "kind": "kit",
+      "text": "There is one main `Button`, and its word says what it does (such as `Send the cart`; the words are free), not OK, Submit or Confirm.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-BUTTON-3, T-BUTTON-1, P-FORM-WINDOW-1."
+    },
+    {
+      "id": "too-dear",
+      "kind": "kit",
+      "text": "With too little gold for what is set, the form says so in words, and how much is missing or what it costs; not only by a dimmed button or a red number.",
+      "unstated": true,
+      "from": "diff",
+      "url": "broke",
+      "note": "A-BUTTON-1, P-SHOP-103."
+    },
+    {
+      "id": "told",
+      "kind": "kit",
+      "text": "That the cart is on its way is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "unstated": false,
+      "from": "diff",
+      "check": "notify",
+      "note": "C-NOTIFICATION-3, C-SCREEN-7."
+    },
+    {
+      "id": "cost-readout",
+      "kind": "kit",
+      "text": "The cost and the gold are Blip UI `Readout`s (or `Ledger` rows); not text with a number in it.",
+      "unstated": true,
+      "from": "diff",
+      "check": "readout",
+      "url": "start",
+      "note": "C-READOUT-1."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}

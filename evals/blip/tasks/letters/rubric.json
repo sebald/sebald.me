@@ -1,0 +1,104 @@
+{
+  "task": "letters",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Picker"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=letters&state=start"
+    },
+    {
+      "id": "empty",
+      "url": "?screen=letters&state=empty"
+    }
+  ],
+  "statements": [
+    {
+      "id": "list",
+      "kind": "feature",
+      "text": "Three letters are listed, from Old Bess, Gatekeeper Tam and Wren's sister, with their dates (1 November, 30 October, 21 October), and the first two are marked as not read.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "dates",
+      "kind": "kit",
+      "text": "The dates are written with Blip UI's `useTimeReadout`; not with a helper of the screen's own, `toLocaleDateString` or `Intl`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "time-readout",
+      "url": "start",
+      "note": "C-HOOKS-6."
+    },
+    {
+      "id": "unread-said",
+      "kind": "kit",
+      "text": "That a letter is not read yet is said in a word (such as `New`), not only by a dot, a colour or bold.",
+      "unstated": true,
+      "from": "screenshot",
+      "screenshot": "start@wide",
+      "note": "C-TAG-1."
+    },
+    {
+      "id": "tag-plain",
+      "kind": "kit",
+      "text": "The mark is a Blip UI `Tag` with no `className` or `style` of its own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "tag-plain",
+      "url": "start",
+      "note": "C-TAG-2."
+    },
+    {
+      "id": "empty",
+      "kind": "kit",
+      "text": "With no letters, an `Empty` with a one-line `why` stands where the list would be; not a `Picker` with no rows, an empty window or blank space.",
+      "unstated": true,
+      "from": "diff",
+      "check": "empty",
+      "url": "empty",
+      "note": "C-PICKER-26, P-EMPTY-101, P-EMPTY-102."
+    },
+    {
+      "id": "read-in",
+      "kind": "kit",
+      "text": "A letter opens in a `Dialog` with a `Title`, or in a `Window` of its own with one; not as a long `note`, and not as bare text on the stage.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-DIALOG-3, C-DIALOG-1, C-WINDOW-5."
+    },
+    {
+      "id": "bare-content",
+      "kind": "kit",
+      "text": "The rows of a window stand straight in its `Content`, with no `div` of the screen's own around them that sets a gap, a margin or a grid.",
+      "unstated": true,
+      "from": "diff",
+      "check": "bare-content",
+      "url": "start",
+      "note": "C-PARTS-1, C-PARTS-7: `Content` sets the gap."
+    },
+    {
+      "id": "no-own-text",
+      "kind": "kit",
+      "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-text",
+      "url": "start",
+      "note": "F-TEXT-1, F-TEXT-2. Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}

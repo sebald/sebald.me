@@ -1,0 +1,91 @@
+{
+  "task": "snake-ambush",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Picker"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=snake-ambush&state=start"
+    }
+  ],
+  "statements": [
+    {
+      "id": "ambush",
+      "kind": "feature",
+      "text": "What comes at Pim is said, the three choices (Jump aside, Strike first, Hold still) are there, and the time left is shown.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "timer",
+      "kind": "kit",
+      "text": "The time left is Blip UI's `Timer`, fed `duration` and `remaining` from one clock; not a bar that shrinks, a number that counts down, or an animation of the screen's own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "timer",
+      "url": "start",
+      "note": "C-TIMER-1."
+    },
+    {
+      "id": "timer-named",
+      "kind": "kit",
+      "text": "The `Timer` has an `aria-label` of its own that says what it times (such as `Time to choose: 8 seconds`).",
+      "unstated": true,
+      "from": "diff",
+      "check": "timer-named",
+      "url": "start",
+      "note": "A-TIMER-1."
+    },
+    {
+      "id": "choices-at-once",
+      "kind": "kit",
+      "text": "The choices are there from the start, whole; not typed out letter by letter, and not shown only once the words are done.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-TYPEWRITER-4."
+    },
+    {
+      "id": "no-aria-live",
+      "kind": "kit",
+      "text": "No `aria-live` of the screen's own: what a screen reader should hear goes through `useAnnounce`, `useNotify` or a part that does it itself.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-aria-live",
+      "url": "start",
+      "note": "A-HOOKS-1."
+    },
+    {
+      "id": "right-part",
+      "kind": "kit",
+      "text": "The choices are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`; not hand-made rows or a column of `Button`s.",
+      "unstated": true,
+      "from": "diff",
+      "check": "picker-rows",
+      "url": "start",
+      "note": "C-PICKER-12, C-PICKER-3."
+    },
+    {
+      "id": "no-own-keys",
+      "kind": "kit",
+      "text": "The screen listens for keys only through Blip UI's key hooks (`useKeys`, `useKeydown` or `useAnyKey`), or leaves them to its `Picker` or `Form`; no `keydown` listener of its own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-keys",
+      "url": "start",
+      "note": "C-HOOKS-5."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}

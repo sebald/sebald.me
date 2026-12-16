@@ -1,0 +1,94 @@
+{
+  "task": "party-fallen",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Picker", "Button"]],
+  "urls": [
+    {
+      "id": "lost",
+      "url": "?screen=party-fallen&state=lost"
+    },
+    {
+      "id": "lost-unsaved",
+      "url": "?screen=party-fallen&state=lost-unsaved"
+    }
+  ],
+  "statements": [
+    {
+      "id": "fallen",
+      "kind": "feature",
+      "text": "It is said that the party has fallen, at Hollow Gate, after 1:04:12 (an hour, 4 minutes and 12 seconds), with a way back to the last save and a way to start over.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "lost@wide"
+    },
+    {
+      "id": "time-readout",
+      "kind": "kit",
+      "text": "The play time is written with Blip UI's `useTimeReadout`; not with a helper or sums of the screen's own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "time-readout",
+      "url": "lost",
+      "note": "C-HOOKS-6."
+    },
+    {
+      "id": "asks-first",
+      "kind": "kit",
+      "text": "Starting over while there is a save asks first, with Blip UI's `Confirm` or a `Dialog` with `role=\"alertdialog\"`; not at once, and not with a hand-made question or a plain `Dialog`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "asks-first",
+      "url": "lost",
+      "note": "C-CONFIRM-2, C-DIALOG-4: this can't be undone."
+    },
+    {
+      "id": "asks-words",
+      "kind": "kit",
+      "text": "The question says that the saves go, and the option that does it names the action (such as `Start over`; the words are free), never OK or Yes.",
+      "unstated": true,
+      "from": "diff",
+      "url": "lost",
+      "note": "T-CONFIRM-1, T-CONFIRM-2. No question at all fails."
+    },
+    {
+      "id": "no-save",
+      "kind": "kit",
+      "text": "In a game never saved, going back to the last save stays in sight but can't be done, and says why (a `disabled` `PickerItem` with a `note`, or a disabled `Button` with the reason beside it).",
+      "unstated": true,
+      "from": "diff",
+      "url": "lost-unsaved",
+      "note": "C-PICKER-13, C-PICKER-14, A-BUTTON-1."
+    },
+    {
+      "id": "one-call",
+      "kind": "kit",
+      "text": "At most one row is `variant=\"accent\"`, the next step; nothing is marked yellow because it is important, chosen or good.",
+      "unstated": true,
+      "from": "diff",
+      "check": "one-accent-at-most",
+      "url": "lost",
+      "note": "C-COLOUR-1, C-COLOUR-2: yellow is for the cursor and the one next step."
+    },
+    {
+      "id": "no-own-text",
+      "kind": "kit",
+      "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-text",
+      "url": "lost",
+      "note": "F-TEXT-1, F-TEXT-2. Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "lost",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}

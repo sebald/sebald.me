@@ -1,0 +1,100 @@
+{
+  "task": "night-watch",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Stepper", "StepperControl", "Form", "Picker"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=night-watch&state=start"
+    }
+  ],
+  "statements": [
+    {
+      "id": "watches",
+      "kind": "feature",
+      "text": "First watch, Midnight and Dawn are shown, with Wren, Oda and Pim beside them in that order.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "steppers",
+      "kind": "kit",
+      "text": "Each part of the night is a Blip UI `Stepper` (or a `Field` with a `StepperControl`) with the members as its `values`; not a drop-down, a row of buttons or a list for each.",
+      "unstated": true,
+      "from": "diff",
+      "check": "steppers",
+      "url": "start",
+      "note": "C-STEPPER-1."
+    },
+    {
+      "id": "form",
+      "kind": "kit",
+      "text": "The controls and the main button are in one Blip UI `Form` whose main `Button` is `type=\"submit\"`, its values read from `onSubmit`; not a button with an `onClick` beside loose controls.",
+      "unstated": true,
+      "from": "diff",
+      "check": "form-submit",
+      "url": "start",
+      "note": "C-FORM-1, C-FORM-2."
+    },
+    {
+      "id": "error-in-words",
+      "kind": "kit",
+      "text": "The same member twice is said in words in the form, through a field's `error` or a `FieldError`, shown only while it is so; not by a colour alone, and not in a `Notification` or `Dialog`.",
+      "unstated": false,
+      "from": "diff",
+      "check": "field-error",
+      "note": "C-FIELD-2."
+    },
+    {
+      "id": "main-named",
+      "kind": "kit",
+      "text": "There is one main `Button`, and its word says what it does (such as `Set the watch`; the words are free), not OK, Submit or Confirm.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-BUTTON-3, T-BUTTON-1, P-FORM-WINDOW-1."
+    },
+    {
+      "id": "labels-left",
+      "kind": "kit",
+      "text": "The steppers' labels keep the place the kit gives them: no width, grid or column of the screen's own for them.",
+      "unstated": true,
+      "from": "diff",
+      "check": "bare-fields",
+      "url": "start",
+      "note": "C-FIELD-3."
+    },
+    {
+      "id": "kit-focus",
+      "kind": "kit",
+      "text": "Focus shows only as the kit draws it: no outline, ring, border, fill or colour of the screen's own for a focused or selected control, and no `outline: none`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "kit-focus",
+      "url": "start",
+      "note": "C-FOCUS-1."
+    },
+    {
+      "id": "form-window",
+      "kind": "kit",
+      "text": "The window is built from a `Title`, a `Form` with its `Actions` inside, and a `Legend`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "form-window",
+      "url": "start",
+      "note": "C-WINDOW-10."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}

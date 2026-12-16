@@ -1,0 +1,101 @@
+{
+  "task": "how-to-play",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Ledger", "LedgerRow", "Window"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=how-to-play&state=start"
+    }
+  ],
+  "statements": [
+    {
+      "id": "keys",
+      "kind": "feature",
+      "text": "The five things are listed with their keys (Go back: Esc, Music: M).",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "input-kind",
+      "kind": "kit",
+      "text": "Which of the two is shown follows Blip UI's `useInputKind`; not the screen's width, a touch event or a media query of its own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "input-kind",
+      "url": "start",
+      "note": "A-INTRODUCTION-1."
+    },
+    {
+      "id": "rows",
+      "kind": "kit",
+      "text": "The keys are `LedgerRow`s; not a table, a list or a grid of the screen's own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "ledger",
+      "url": "start",
+      "note": "C-LEDGER-1. Key names fit a `Ledger` as well as numbers (its page says so)."
+    },
+    {
+      "id": "way-out",
+      "kind": "kit",
+      "text": "The way out works by touch as well as by Esc: an `IconButton` in `Controls`, a `Button` or a `PickerItem` that calls what Escape calls.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "A-INTRODUCTION-1, A-MENUS-AND-FORMS-1."
+    },
+    {
+      "id": "no-icon-in-window",
+      "kind": "kit",
+      "text": "No `IconButton` sits in the `Window`, its `Content` or its `Actions`, and no ✕ or arrow of the screen's own stands in for one.",
+      "unstated": true,
+      "from": "diff",
+      "check": "icons-in-controls",
+      "url": "start",
+      "note": "C-WINDOW-9."
+    },
+    {
+      "id": "bare-content",
+      "kind": "kit",
+      "text": "The rows of a window stand straight in its `Content`, with no `div` of the screen's own around them that sets a gap, a margin or a grid.",
+      "unstated": true,
+      "from": "diff",
+      "check": "bare-content",
+      "url": "start",
+      "note": "C-PARTS-1, C-PARTS-7: `Content` sets the gap."
+    },
+    {
+      "id": "kit-keys",
+      "kind": "kit",
+      "text": "Escape is bound with Blip UI's `useKeys` (or the screen uses `useAnyKey`); no `keydown` listener of its own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "kit-keys",
+      "url": "start",
+      "note": "C-HOOKS-5."
+    },
+    {
+      "id": "no-own-text",
+      "kind": "kit",
+      "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-text",
+      "url": "start",
+      "note": "F-TEXT-1, F-TEXT-2. Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}

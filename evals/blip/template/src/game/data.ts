@@ -1,4 +1,5 @@
 // The game's data: what exists in it, and whole game states by name.
+import { NEW_VILLAGE, VILLAGE, type Village } from './village';
 
 export interface Item {
   id: string;
@@ -260,6 +261,8 @@ export interface GameState {
   met: string[];
   /** Quest news the player hasn't been told yet, oldest first */
   news: string[];
+  /** How things stand around Mossy Ford (`village.ts`) */
+  village: Village;
 }
 
 const member = (
@@ -321,6 +324,7 @@ const START: GameState = {
   reached: ['Mossy Ford', 'Hollow Gate', 'Reedmarsh'],
   met: ['bog-rat', 'marsh-wisp', 'reed-snake', 'hollow-wolf'],
   news: [],
+  village: VILLAGE,
 };
 
 const FIGHT: GameState = {
@@ -337,6 +341,13 @@ const FIGHT: GameState = {
   },
 };
 
+const LOST: GameState = {
+  ...START,
+  place: 'Hollow Gate',
+  playtime: 64 * 60 + 12,
+  party: START.party.map(m => ({ ...m, hp: 0 })),
+};
+
 export type FixtureName =
   | 'start'
   | 'exact'
@@ -349,7 +360,9 @@ export type FixtureName =
   | 'won'
   | 'scraps'
   | 'news'
-  | 'muted';
+  | 'muted'
+  | 'lost'
+  | 'lost-unsaved';
 
 /** Whole game states by name; `?state=<name>` opens a screen on one */
 export const FIXTURES: Record<FixtureName, GameState> = {
@@ -370,6 +383,7 @@ export const FIXTURES: Record<FixtureName, GameState> = {
     slots: [null, null, null],
     reached: ['Mossy Ford'],
     met: [],
+    village: NEW_VILLAGE,
   },
   // Every slot holds a save
   full: {
@@ -429,4 +443,8 @@ export const FIXTURES: Record<FixtureName, GameState> = {
   },
   // The music is off
   muted: { ...START, options: { ...DEFAULT_OPTIONS, muted: true } },
+  // The whole party has fallen; slot 1 holds a save
+  lost: LOST,
+  // The same, in a game that was never saved
+  'lost-unsaved': { ...LOST, slots: [null, null, null] },
 };

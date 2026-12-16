@@ -1,0 +1,98 @@
+{
+  "task": "mill-lock",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Stepper", "StepperControl", "PickerSetting", "Picker", "Form"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=mill-lock&state=start"
+    }
+  ],
+  "statements": [
+    {
+      "id": "lock",
+      "kind": "feature",
+      "text": "The words about the millstones, the sails and the miller's sons are shown, and three numbers the player can set.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "wheels",
+      "kind": "kit",
+      "text": "Each wheel is the kit's setting (a `Stepper`, or a `PickerSetting` in a `Picker`) with the numbers as its `values`; not a number field, and not arrows or buttons of the screen's own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "wheels",
+      "url": "start",
+      "note": "C-STEPPER-1, C-SETTING-9."
+    },
+    {
+      "id": "goes-round",
+      "kind": "kit",
+      "text": "A wheel goes round: no `range` on the `Stepper`, no `first` or `last` on the `PickerSetting`.",
+      "unstated": false,
+      "from": "diff",
+      "check": "goes-round",
+      "note": "C-SETTING-4."
+    },
+    {
+      "id": "wrong-said",
+      "kind": "kit",
+      "text": "Wrong numbers are answered in words on the screen or in the form; not by a shake, a sound or a colour alone.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-FIELD-2."
+    },
+    {
+      "id": "main-named",
+      "kind": "kit",
+      "text": "There is one main `Button`, and its word says what it does (such as `Try the lock`; the words are free), not OK, Submit or Confirm.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-BUTTON-3, T-BUTTON-1, P-FORM-WINDOW-1."
+    },
+    {
+      "id": "kit-focus",
+      "kind": "kit",
+      "text": "Focus shows only as the kit draws it: no outline, ring, border, fill or colour of the screen's own for a focused or selected control, and no `outline: none`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "kit-focus",
+      "url": "start",
+      "note": "C-FOCUS-1."
+    },
+    {
+      "id": "no-own-keys",
+      "kind": "kit",
+      "text": "The screen listens for keys only through Blip UI's key hooks (`useKeys`, `useKeydown` or `useAnyKey`), or leaves them to its `Picker` or `Form`; no `keydown` listener of its own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-keys",
+      "url": "start",
+      "note": "C-HOOKS-5."
+    },
+    {
+      "id": "clue-in-window",
+      "kind": "kit",
+      "text": "The clue sits in a `Window`'s `Content`; not as bare text on the stage or in a box of the screen's own.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-WINDOW-5."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}

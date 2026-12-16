@@ -45,6 +45,44 @@ export const RULE = {
 const TASKS = join(import.meta.dirname, '..', 'tasks');
 
 /**
+ * The tasks written for the sweep (docs/blip-harness/tasks/sweep-tasks.md):
+ * they alone decide it. Its rule names them with their `rubricsHash` once the
+ * pilot is done, which freezes them
+ */
+export const SWEEP_TASKS = [
+  'bess-thanks',
+  'bounties',
+  'brewing',
+  'camp-ailing',
+  'camp-chest',
+  'camp-clock',
+  'camp-tips',
+  'camp-ways',
+  'campfire',
+  'deeds',
+  'dice',
+  'drop-items',
+  'fight-orders',
+  'fishing',
+  'gate-toll',
+  'healer',
+  'how-to-play',
+  'learn-skills',
+  'letters',
+  'marching-order',
+  'member-sheet',
+  'mill-lock',
+  'newcomer',
+  'night-watch',
+  'party-fallen',
+  'provisions',
+  'send-cart',
+  'signpost',
+  'smith',
+  'snake-ambush',
+];
+
+/**
  * The rubrics a rule was committed with, as one hash: the tasks' `rubric.json`
  * in the rule's order. A rubric changed after the rule is a different question
  */

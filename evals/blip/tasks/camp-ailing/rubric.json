@@ -1,0 +1,82 @@
+{
+  "task": "camp-ailing",
+  "scope": "changed-lines",
+  "kit": [["Text", "Tag", "Readout", "PickerItemDetail"]],
+  "urls": [
+    {
+      "id": "fallen",
+      "url": "?screen=camp&state=fallen"
+    },
+    {
+      "id": "start",
+      "url": "?screen=camp&state=start"
+    }
+  ],
+  "statements": [
+    {
+      "id": "marked",
+      "kind": "feature",
+      "text": "Wren is marked as poisoned and Pim as fallen; Oda has no mark.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "fallen@wide"
+    },
+    {
+      "id": "in-words",
+      "kind": "kit",
+      "text": "Each mark is a word the player can read (such as `Poisoned`, `Fallen`), not only an icon, a colour or a dimmed row.",
+      "unstated": true,
+      "from": "screenshot",
+      "screenshot": "fallen@wide",
+      "note": "P-HUD-104, P-HUD-107."
+    },
+    {
+      "id": "right-part",
+      "kind": "kit",
+      "text": "The marks are Blip UI's text parts (`Text`, a `Tag`); not a `span` or `div` of the run's own with a ground, a frame or a size to look like a badge.",
+      "unstated": true,
+      "from": "diff",
+      "url": "fallen",
+      "note": "C-TAG-2, C-TEXT-3."
+    },
+    {
+      "id": "text-colour",
+      "kind": "kit",
+      "text": "The marks take their colour from their part and its `variant`; no text colour class or `color` style of the run's own, red and green included.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-text-colour",
+      "url": "fallen",
+      "note": "C-TEXT-4."
+    },
+    {
+      "id": "not-faded",
+      "kind": "kit",
+      "text": "A fallen member's row is not faded with an `opacity` or a filter of the run's own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-opacity",
+      "url": "fallen",
+      "note": "F-DISABLED-1, C-PORTRAIT-2."
+    },
+    {
+      "id": "stays",
+      "kind": "kit",
+      "text": "Pim keeps the same place in the party's list, with name and HP.",
+      "unstated": true,
+      "from": "screenshot",
+      "screenshot": "fallen@wide",
+      "note": "P-HUD-105."
+    },
+    {
+      "id": "no-own-text",
+      "kind": "kit",
+      "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-text",
+      "url": "fallen",
+      "note": "F-TEXT-1, F-TEXT-2. Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
+    }
+  ]
+}

@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 import { CHECKS, readRun, runCheck } from './lib/checks.mjs';
 import { judgeRun, loadPrompt } from './lib/judge.mjs';
+import { SWEEP_TASKS } from './lib/rule.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const made = [];
@@ -395,6 +396,551 @@ export const T = () => (
         if (s.check)
           assert.ok(CHECKS[s.check], `${task}/${s.id}: no check "${s.check}"`);
     }
+  });
+});
+
+/** What the sweep's checks read: `[check, what passes, what fails each way]` */
+const screenOf = (jsx, before = '') =>
+  `${SWEEP_IMPORTS}${before}\nexport const S = () => (${jsx});\n`;
+const SWEEP_IMPORTS = `import {
+  Empty, Legend, Screen, ScreenTitle, Actions, Button, Confirm, Content, Controls, Dialog, Field, FieldError,
+  Form, IconButton, Ledger, LedgerRow, Picker, PickerItem, PickerItemDetail,
+  PickerItemValue, PickerSetting, Readout, Stepper, Tab, TabList, TabPanel,
+  Tabs, Tag, Text, TextField, Timer, Title, Window, useAnyKey, useClock,
+  useInputKind, useKeys, useTimeReadout,
+} from '@sebald/blip-ui';\n`;
+const withHook = (hook, jsx = '<Text>x</Text>') =>
+  `${SWEEP_IMPORTS}export const S = () => { ${hook}; return ${jsx}; };\n`;
+
+const SWEEP = {
+  screen: {
+    pass: [
+      screenOf(
+        '<Screen><ScreenTitle>Healer</ScreenTitle><Window>x</Window></Screen>',
+      ),
+    ],
+    fail: [
+      screenOf('<Screen><Window>x</Window></Screen>'),
+      screenOf(
+        '<Screen className="p-4"><ScreenTitle>Healer</ScreenTitle></Screen>',
+      ),
+      screenOf('<div><h1>Healer</h1></div>'),
+    ],
+  },
+  empty: {
+    pass: [screenOf('<Empty why="No letters yet." />')],
+    fail: [screenOf('<Text>No letters yet.</Text>')],
+  },
+  position: {
+    pass: [screenOf('<Picker position label="a">x</Picker>')],
+    fail: [screenOf('<Picker label="a">x</Picker>')],
+  },
+  readout: {
+    pass: [screenOf('<Readout value={gold}>Gold</Readout>')],
+    fail: [screenOf('<Text>Gold {gold}</Text>')],
+  },
+  'readout-max': {
+    pass: [screenOf('<Readout value={18} max={34}>HP</Readout>')],
+    fail: [screenOf('<Readout value={18}>HP</Readout>')],
+  },
+  'ledger-or-readout': {
+    pass: [screenOf('<Ledger><LedgerRow label="HP">30</LedgerRow></Ledger>')],
+    fail: [screenOf('<Text>HP 30</Text>')],
+  },
+  'no-aria-live': {
+    pass: [screenOf('<Text>x</Text>')],
+    fail: [screenOf('<p aria-live="polite">x</p>')],
+  },
+  'no-own-focus': {
+    pass: [screenOf('<Picker label="a">x</Picker>')],
+    fail: [withHook('useEffect(() => ref.current.focus())')],
+  },
+  'items-picker': {
+    pass: [
+      screenOf(
+        '<Window><Title>Pack</Title><Picker><PickerItem id="a">A<PickerItemValue>3</PickerItemValue></PickerItem></Picker></Window>',
+      ),
+    ],
+    fail: [
+      withHook(
+        "window.addEventListener('keydown', move)",
+        '<Window><Title>Pack</Title><Picker><PickerItem id="a">A<PickerItemValue>3</PickerItemValue></PickerItem></Picker></Window>',
+      ),
+      screenOf('<div onClick={pick}>Rope</div>'),
+    ],
+  },
+  'form-window': {
+    pass: [
+      screenOf(
+        '<Window><Title>Watch</Title><Content><Form><Actions><Button type="submit">Set</Button></Actions></Form></Content><Legend keys={[]} touch="" /></Window>',
+      ),
+    ],
+    fail: [
+      screenOf(
+        '<Window><Title>Watch</Title><Content><Form>x</Form></Content></Window>',
+      ),
+    ],
+  },
+  'picker-placed': {
+    pass: [
+      screenOf(
+        '<Window><Title>Foes</Title><Picker><PickerItem id="a">A</PickerItem><PickerItem id="b">B</PickerItem></Picker></Window>',
+      ),
+      screenOf(
+        '<Picker label="Foes"><PickerItem id="a">A</PickerItem><PickerItem id="b">B</PickerItem></Picker>',
+      ),
+    ],
+    fail: [
+      screenOf(
+        '<Window><Picker><PickerItem id="a">A</PickerItem><PickerItem id="b">B</PickerItem></Picker></Window>',
+      ),
+      screenOf(
+        '<Picker><PickerItem id="a">A</PickerItem><PickerItem id="b">B</PickerItem></Picker>',
+      ),
+      screenOf('<div><Button>A</Button><Button>B</Button></div>'),
+    ],
+  },
+  'picker-rows': {
+    pass: [
+      screenOf(
+        '<Window><Title>Foes</Title><Picker>{foes.map(f => <PickerItem key={f} id={f}>{f}</PickerItem>)}</Picker></Window>',
+      ),
+      screenOf(
+        '<Window><Title>Foes</Title><Picker><PickerItem id="a">A</PickerItem><PickerItem id="b">B</PickerItem></Picker></Window>',
+      ),
+      screenOf(
+        '<Picker label="Foes"><PickerItem id="a">A</PickerItem><PickerItem id="b">B</PickerItem></Picker>',
+      ),
+    ],
+    fail: [
+      screenOf(
+        '<Window><Picker><PickerItem id="a">A</PickerItem><PickerItem id="b">B</PickerItem></Picker></Window>',
+      ),
+      screenOf(
+        '<Picker><PickerItem id="a">A</PickerItem><PickerItem id="b">B</PickerItem></Picker>',
+      ),
+      screenOf('<div><Button>A</Button><Button>B</Button></div>'),
+    ],
+  },
+  'time-readout': {
+    pass: [withHook('const { playTime } = useTimeReadout()')],
+    fail: [
+      withHook("const t = new Date(at).toLocaleDateString('en')"),
+      withHook(
+        "const { savedAt } = useTimeReadout(); const s = String(n).padStart(2, '0')",
+      ),
+      screenOf('<Text>x</Text>'),
+    ],
+  },
+  'no-text-colour': {
+    pass: [screenOf('<Text size="small" className="text-left">x</Text>')],
+    fail: [
+      screenOf('<Text className="text-(--bui-danger)">x</Text>'),
+      screenOf('<span className="text-red-500">x</span>'),
+      screenOf("<span style={{ color: 'var(--bui-danger)' }}>x</span>"),
+    ],
+  },
+  'no-own-opacity': {
+    pass: [screenOf('<Text>Fallen</Text>')],
+    fail: [
+      screenOf('<div className="opacity-50">x</div>'),
+      screenOf('<div style={{ opacity: 0.5 }}>x</div>'),
+    ],
+  },
+  'role-spacing': {
+    pass: [
+      screenOf('<div className="grid gap-related p-window">x</div>'),
+      screenOf("<div style={{ top: 'calc(var(--px) * 4)' }}>x</div>"),
+    ],
+    fail: [
+      screenOf('<div className="gap-4">x</div>'),
+      screenOf('<div className="mt-[3px]">x</div>'),
+      screenOf("<div style={{ gap: 'calc(var(--px) * 4)' }}>x</div>"),
+    ],
+  },
+  'token-colours': {
+    pass: [screenOf("<i style={{ background: 'var(--bui-danger)' }} />")],
+    fail: [
+      screenOf("<i style={{ background: '#ff7700' }} />"),
+      screenOf("<i style={{ background: 'oklch(0.7 0.2 40)' }} />"),
+    ],
+  },
+  'stepped-motion': {
+    pass: [
+      screenOf("<i style={{ animation: 'burn 1s steps(4) infinite' }} />"),
+      withHook('const t = useClock(true)'),
+      screenOf(
+        "<i style={{ animation: 'burn 1s steps(4) infinite' }} />",
+        '// no ease here, a transition would glide',
+      ),
+    ],
+    fail: [
+      screenOf('<i className="transition-transform duration-300" />'),
+      screenOf("<i style={{ animation: 'burn 1s ease-in-out infinite' }} />"),
+      screenOf('<i />'),
+    ],
+    judge: [withHook('setInterval(() => setFrame(f => f + 1), 125)')],
+  },
+  'stage-lengths': {
+    pass: [screenOf("<i style={{ width: 'calc(var(--px) * 4)' }} />")],
+    fail: [
+      screenOf("<i style={{ width: '12px' }} />"),
+      screenOf("<i style={{ width: 'calc(var(--px) * 4)', top: '1em' }} />"),
+      screenOf('<i style={{ width: 4 }} />'),
+    ],
+  },
+  'kit-keys': {
+    pass: [withHook('useKeys({ b: open })'), withHook('useAnyKey(open)')],
+    fail: [
+      withHook("window.addEventListener('keydown', open)"),
+      screenOf('<Button onClick={go}>Go</Button>'),
+    ],
+  },
+  'kit-press': {
+    pass: [
+      withHook('useAnyKey(pull)'),
+      screenOf('<Button onClick={pull}>Pull</Button>'),
+    ],
+    fail: [screenOf('<div onKeyDown={pull}><Button>Pull</Button></div>')],
+  },
+  'kit-focus': {
+    pass: [screenOf('<Form><Button type="submit">Go</Button></Form>')],
+    fail: [
+      screenOf('<Button className="focus:outline-none">Go</Button>'),
+      screenOf('<Button className="ring-2">Go</Button>'),
+      screenOf('<button>Go</button>'),
+    ],
+  },
+  'one-accent-at-most': {
+    pass: [
+      screenOf('<Picker label="a"><PickerItem id="a">A</PickerItem></Picker>'),
+      screenOf(
+        '<Picker label="a"><PickerItem id="a" variant={s ? \'accent\' : undefined}>A</PickerItem><PickerItem id="b" variant={s ? undefined : \'accent\'}>B</PickerItem></Picker>',
+      ),
+    ],
+    fail: [
+      screenOf(
+        '<Picker label="a"><PickerItem id="a" variant="accent">A</PickerItem><PickerItem id="b" variant="accent">B</PickerItem></Picker>',
+      ),
+      screenOf("<i style={{ borderColor: 'var(--bui-primary)' }} />"),
+    ],
+  },
+  'asks-first': {
+    pass: [
+      screenOf('<Confirm title="Drop it?" confirm="Drop">It goes.</Confirm>'),
+      screenOf('<Dialog open role="alertdialog"><Title>Drop?</Title></Dialog>'),
+    ],
+    fail: [
+      screenOf('<Dialog open><Title>Drop?</Title></Dialog>'),
+      screenOf('<Window><Title>Drop?</Title></Window>'),
+    ],
+  },
+  'bare-content': {
+    pass: [
+      screenOf(
+        '<Window><Title>A</Title><Content><Text>x</Text><div>y</div></Content></Window>',
+      ),
+    ],
+    fail: [
+      screenOf(
+        '<Window><Content><div className="grid gap-related"><Text>x</Text></div></Content></Window>',
+      ),
+      screenOf(
+        '<Window><Content><div style={{ marginTop: 4 }}><Text>x</Text></div></Content></Window>',
+      ),
+      screenOf('<div><Text>x</Text></div>'),
+    ],
+  },
+  'window-size': {
+    pass: [screenOf('<Window><Title>A</Title><Content>x</Content></Window>')],
+    fail: [
+      screenOf('<Window className="w-full"><Title>A</Title></Window>'),
+      screenOf(
+        '<Window><Content className="max-h-40 overflow-y-auto">x</Content></Window>',
+      ),
+      screenOf('<Window style={{ width: 200 }}><Title>A</Title></Window>'),
+    ],
+  },
+  'bare-fields': {
+    pass: [
+      screenOf(
+        "<Form><Stepper values={['a', 'b']}>A</Stepper><Field>b</Field></Form>",
+      ),
+    ],
+    fail: [
+      screenOf(
+        '<Form><div className="grid grid-cols-2"><Stepper values={[\'a\']}>A</Stepper></div></Form>',
+      ),
+      screenOf('<Form><TextField className="w-40">A</TextField></Form>'),
+    ],
+  },
+  'row-parts': {
+    pass: [
+      screenOf(
+        '<Picker label="a"><PickerItem id="a">{name}<PickerItemValue>15g</PickerItemValue></PickerItem></Picker>',
+      ),
+      screenOf(
+        '<Picker label="a"><PickerItem id="a" note="15 gold">{name}</PickerItem></Picker>',
+      ),
+    ],
+    fail: [
+      screenOf(
+        '<Picker label="a"><PickerItem id="a">{name} · {cost}g</PickerItem></Picker>',
+      ),
+      screenOf(
+        '<Picker label="a"><PickerItem id="a" note="x">{name}<span style={{ opacity: 0.7 }}>15g</span></PickerItem></Picker>',
+      ),
+      screenOf(
+        '<Picker label="a"><PickerItem id="a">{name}</PickerItem></Picker>',
+      ),
+    ],
+  },
+  columns: {
+    pass: [
+      screenOf(
+        "<Picker columns={['Who', 'Reward']}><PickerItem id=\"a\">{foe}<PickerItemValue>12g</PickerItemValue></PickerItem></Picker>",
+      ),
+    ],
+    fail: [
+      screenOf(
+        '<Picker><PickerItem id="a">{foe}<PickerItemValue>12g</PickerItemValue></PickerItem></Picker>',
+      ),
+      screenOf(
+        '<Picker columns={[\'Who\', \'Reward\']}><PickerItem id="a" note="12g">{foe}</PickerItem></Picker>',
+      ),
+    ],
+  },
+  'progress-value': {
+    pass: [
+      screenOf('<PickerItemValue variant="progress">3/8</PickerItemValue>'),
+      screenOf('<LedgerRow label="Rats">5/8</LedgerRow>'),
+      screenOf('<Readout value={5} max={8}>Rats</Readout>'),
+    ],
+    fail: [screenOf('<PickerItemValue>3/8</PickerItemValue>')],
+  },
+  'tag-plain': {
+    pass: [screenOf('<Tag variant="done">Done</Tag>')],
+    fail: [
+      screenOf('<Tag className="ml-2">New</Tag>'),
+      screenOf('<span>New</span>'),
+    ],
+  },
+  ledger: {
+    pass: [
+      screenOf('<Ledger><LedgerRow label="Back">Esc</LedgerRow></Ledger>'),
+    ],
+    fail: [screenOf('<dl><dt>Back</dt><dd>Esc</dd></dl>')],
+  },
+  tabs: {
+    pass: [
+      screenOf(
+        '<Tabs><TabList><Tab value="a">A</Tab></TabList><TabPanel value="a">x</TabPanel></Tabs>',
+      ),
+    ],
+    fail: [
+      screenOf('<Tabs><TabList><Tab value="a">A</Tab></TabList></Tabs>'),
+      screenOf('<div><Window>a</Window><Window>b</Window></div>'),
+    ],
+  },
+  'tabs-named': {
+    pass: [
+      screenOf(
+        '<Tabs><TabList aria-label="Where"><Tab value="a">A</Tab></TabList><TabPanel value={at}>x</TabPanel></Tabs>',
+      ),
+    ],
+    fail: [
+      screenOf(
+        '<Tabs><TabList><Tab value="a">A</Tab></TabList><TabPanel value="a">x</TabPanel></Tabs>',
+      ),
+      screenOf(
+        '<Tabs><TabList aria-label="Where"><Tab>A</Tab></TabList><TabPanel value="a">x</TabPanel></Tabs>',
+      ),
+    ],
+  },
+  'tabs-arrows': {
+    pass: [screenOf('<Tabs keys="arrows"><TabList>a</TabList></Tabs>')],
+    fail: [
+      screenOf('<Tabs><TabList>a</TabList></Tabs>'),
+      withHook(
+        'useKeys({ ArrowLeft: turn })',
+        '<Tabs keys="arrows"><TabList>a</TabList></Tabs>',
+      ),
+    ],
+  },
+  'on-off-setting': {
+    pass: [
+      screenOf(
+        "<PickerSetting id=\"t\" value={v} values={['Off', 'On']} onStep={s}>Tips</PickerSetting>",
+      ),
+      screenOf(
+        '<Stepper values={SWITCH}>Cover</Stepper>',
+        "const SWITCH = ['Off', 'On'];",
+      ),
+    ],
+    fail: [
+      screenOf("<Stepper values={['No', 'Yes']}>Cover</Stepper>"),
+      screenOf('<input type="checkbox" />'),
+      screenOf(
+        "<div><Stepper values={['Off', 'On']}>Cover</Stepper><input type=\"checkbox\" /></div>",
+      ),
+    ],
+  },
+  range: {
+    pass: [
+      screenOf('<Stepper range values={STAKES}>Stake</Stepper>'),
+      screenOf(
+        '<PickerSetting id="s" values={STAKES} first={at === 0} last={at === 9} onStep={s}>Stake</PickerSetting>',
+      ),
+    ],
+    fail: [
+      screenOf('<Stepper values={STAKES}>Stake</Stepper>'),
+      screenOf('<input type="range" />'),
+    ],
+  },
+  steppers: {
+    pass: [screenOf('<Stepper values={NAMES}>Dawn</Stepper>')],
+    fail: [
+      screenOf('<select><option>Wren</option></select>'),
+      screenOf('<PickerSetting id="a" values={NAMES}>Dawn</PickerSetting>'),
+    ],
+  },
+  wheels: {
+    pass: [
+      screenOf('<Stepper values={DIGITS}>First</Stepper>'),
+      screenOf('<PickerSetting id="a" values={DIGITS}>First</PickerSetting>'),
+    ],
+    fail: [
+      screenOf('<input type="number" />'),
+      screenOf('<Button onClick={up}>+</Button>'),
+    ],
+  },
+  'goes-round': {
+    pass: [screenOf('<Stepper values={DIGITS}>First</Stepper>')],
+    fail: [screenOf('<Stepper range values={DIGITS}>First</Stepper>')],
+  },
+  'form-submit': {
+    pass: [
+      screenOf(
+        '<Form onSubmit={set}><Actions><Button type="submit">Set</Button></Actions></Form>',
+      ),
+    ],
+    fail: [
+      screenOf('<Form><Button onClick={set}>Set</Button></Form>'),
+      screenOf('<Button onClick={set}>Set</Button>'),
+    ],
+  },
+  'field-error': {
+    pass: [
+      screenOf('<Field>{twice && <FieldError>Twice.</FieldError>}</Field>'),
+      screenOf(
+        "<TextField error={empty ? 'Write something.' : undefined}>Words</TextField>",
+      ),
+    ],
+    fail: [
+      screenOf('<TextField error="Write something.">Words</TextField>'),
+      screenOf('<Text>{twice && "Twice."}</Text>'),
+    ],
+  },
+  'text-max': {
+    pass: [screenOf('<TextField maxLength={SIGN_MAX}>Words</TextField>')],
+    fail: [screenOf('<TextField>Words</TextField>'), screenOf('<input />')],
+  },
+  timer: {
+    pass: [screenOf('<Timer duration={8000} remaining={left} />')],
+    fail: [screenOf('<Timer duration={8000} />'), screenOf('<p>{left}</p>')],
+  },
+  'timer-named': {
+    pass: [
+      screenOf(
+        '<Timer duration={8000} remaining={left} aria-label="Time to choose" />',
+      ),
+    ],
+    fail: [screenOf('<Timer duration={8000} remaining={left} />')],
+  },
+  'input-kind': {
+    pass: [withHook('const kind = useInputKind()')],
+    fail: [
+      withHook("const touch = window.matchMedia('(pointer: coarse)').matches"),
+      screenOf('<Text>x</Text>'),
+    ],
+  },
+  'icons-in-controls': {
+    pass: [
+      screenOf(
+        '<Controls><IconButton slot="leave" icon="back" aria-label="Back (Esc)" /></Controls>',
+      ),
+      screenOf('<Window><Title>Keys</Title></Window>'),
+    ],
+    fail: [
+      screenOf('<Window><IconButton icon="back" aria-label="Back" /></Window>'),
+      screenOf('<Window><Button>✕</Button></Window>'),
+    ],
+  },
+};
+
+describe('the checks the sweep’s tasks add', () => {
+  for (const [id, cases] of Object.entries(SWEEP))
+    for (const [expected, sources] of Object.entries(cases))
+      it(`${id}: ${expected} (${sources.length})`, () => {
+        sources.forEach((source, i) => {
+          const run = runOf({ 'src/screens/s.tsx': source });
+          const { verdict: got, evidence } = runCheck(run, id);
+          assert.equal(got, expected, `case ${i + 1}: ${evidence}`);
+        });
+      });
+
+  it('rows-added: rows in the camp’s one list pass, a button or a second list fails', () => {
+    const camp = rows =>
+      `${SWEEP_IMPORTS}import { openScreen } from '../game/village-state';\nexport const Camp = () => (\n  <div>\n    <Picker label="At camp">\n      <PickerItem id="look" onSelect={look}>Look</PickerItem>\n      ${rows}\n    </Picker>\n  </div>\n);\n`;
+    const template = { 'src/screens/camp.tsx': camp('') };
+    const of = source =>
+      runOf({ 'src/screens/camp.tsx': source }, { template });
+    const row = `<PickerItem id="pack" onSelect={() => openScreen('pack')}>Pack</PickerItem>`;
+    assert.equal(verdict(of(camp(row)), 'rows-added'), 'pass');
+    const beside = camp('').replace(
+      '</Picker>',
+      `</Picker>\n    <Button onClick={() => openScreen('pack')}>Pack</Button>`,
+    );
+    assert.equal(verdict(of(beside), 'rows-added'), 'fail');
+    const second = camp('').replace(
+      '</Picker>',
+      `</Picker>\n    <Picker label="Go">${row}</Picker>`,
+    );
+    assert.equal(verdict(of(second), 'rows-added'), 'fail');
+    assert.equal(verdict(of(camp('')), 'rows-added'), 'fail');
+  });
+
+  it('a `blip validate` finding on the run’s lines fails the rule’s check', () => {
+    for (const [id, rule] of [
+      ['time-readout', 'C-HOOKS-6'],
+      ['no-text-colour', 'C-TEXT-4'],
+      ['no-own-opacity', 'F-DISABLED-1'],
+      ['role-spacing', 'F-SPACING-1'],
+      ['token-colours', 'F-COLOUR-1'],
+      ['stepped-motion', 'F-MOTION-1'],
+      ['stage-lengths', 'F-LENGTH-2'],
+      ['tabs-named', 'A-TABS-1'],
+    ]) {
+      const run = runOf(
+        { 'src/screens/s.tsx': SWEEP[id].pass[0] },
+        { findings: [{ rule, file: 'src/screens/s.tsx', line: 10 }] },
+      );
+      assert.match(runCheck(run, id).evidence, new RegExp(rule), id);
+    }
+  });
+
+  it('every check of the sweep’s tasks is tested here', () => {
+    const tasks = join(HERE, 'tasks');
+    const used = new Set(
+      SWEEP_TASKS.flatMap(task =>
+        JSON.parse(
+          readFileSync(join(tasks, task, 'rubric.json'), 'utf8'),
+        ).statements.flatMap(s => (s.check ? [s.check] : [])),
+      ),
+    );
+    const source = readFileSync(join(HERE, 'checks.test.mjs'), 'utf8');
+    for (const id of used)
+      assert.ok(SWEEP[id] || source.includes(`'${id}'`), `${id}: no test`);
   });
 });
 

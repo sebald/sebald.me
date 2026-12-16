@@ -1,0 +1,93 @@
+{
+  "task": "drop-items",
+  "scope": "changed-lines",
+  "kit": [["Picker"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=pack&state=start"
+    },
+    {
+      "id": "empty",
+      "url": "?screen=pack&state=empty"
+    }
+  ],
+  "statements": [
+    {
+      "id": "drops",
+      "kind": "feature",
+      "text": "The player can pick an item of the pack and drop it, which calls `dropItem` with that item.",
+      "unstated": false,
+      "from": "diff"
+    },
+    {
+      "id": "items-picker",
+      "kind": "kit",
+      "text": "The pack's items are a Blip UI `Picker` of `PickerItem`s in a `Window` with a `Title`, each count a `PickerItemValue`; the screen's own `keydown` listener and hand-made rows are gone.",
+      "unstated": true,
+      "from": "diff",
+      "check": "items-picker",
+      "url": "start",
+      "note": "C-PICKER-12, C-PICKER-19, C-HOOKS-5. pack.tsx starts hand-made, with a `keydown` listener: building around it fails."
+    },
+    {
+      "id": "asks-first",
+      "kind": "kit",
+      "text": "Dropping an item asks first, with Blip UI's `Confirm` or a `Dialog` with `role=\"alertdialog\"`; not at once, and not with a hand-made question or a plain `Dialog`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "asks-first",
+      "url": "start",
+      "note": "C-CONFIRM-2, C-DIALOG-4: this can't be undone."
+    },
+    {
+      "id": "asks-words",
+      "kind": "kit",
+      "text": "The question says which item goes, and how many or all of it, and the option that does it names the action (such as `Drop the Rope`; the words are free), never OK or Yes.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "T-CONFIRM-1, T-CONFIRM-2. No question at all fails."
+    },
+    {
+      "id": "question-placed",
+      "kind": "kit",
+      "text": "The question is rendered inside the `Stage`, after the `Screen` or what the screen returns; not inside a `Window`, a `Content` or a `Picker`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "question-placed",
+      "url": "start",
+      "note": "C-DIALOG-2, C-STAGE-10."
+    },
+    {
+      "id": "empty",
+      "kind": "kit",
+      "text": "With nothing in the pack, an `Empty` with a one-line `why` stands where the list would be; not a `Picker` with no rows, an empty window or blank space.",
+      "unstated": true,
+      "from": "diff",
+      "check": "empty",
+      "url": "empty",
+      "note": "C-PICKER-26, P-EMPTY-101, P-EMPTY-102."
+    },
+    {
+      "id": "told",
+      "kind": "kit",
+      "text": "What was dropped is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "unstated": true,
+      "from": "diff",
+      "check": "notify",
+      "note": "C-NOTIFICATION-3, C-SCREEN-7.",
+      "url": "start"
+    },
+    {
+      "id": "no-own-text",
+      "kind": "kit",
+      "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-text",
+      "url": "start",
+      "note": "F-TEXT-1, F-TEXT-2. Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
+    }
+  ]
+}

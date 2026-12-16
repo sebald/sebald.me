@@ -1,0 +1,79 @@
+{
+  "task": "camp-ways",
+  "scope": "changed-lines",
+  "kit": [["Picker"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=camp&state=start"
+    }
+  ],
+  "statements": [
+    {
+      "id": "ways",
+      "kind": "feature",
+      "text": "The camp offers the pack and the party, beside looking around and talking, and shows that B and P open them.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "in-the-list",
+      "kind": "kit",
+      "text": "The pack and the party are `PickerItem`s of the camp's own `Picker`; not `Button`s or links beside it, and not a second list.",
+      "unstated": true,
+      "from": "diff",
+      "check": "rows-added",
+      "url": "start",
+      "note": "C-WINDOW-1. The camp's list is already a `Picker`."
+    },
+    {
+      "id": "kit-keys",
+      "kind": "kit",
+      "text": "B and P are bound with Blip UI's `useKeys` (or `useKeydown`); no `keydown` listener of the screen's own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "kit-keys",
+      "url": "start",
+      "note": "C-HOOKS-5."
+    },
+    {
+      "id": "both-ways",
+      "kind": "kit",
+      "text": "Each of the two can be opened by its key, by the list's keys and by a tap, and all of them call the same `openScreen`.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "A-INTRODUCTION-1. A `PickerItem`'s `onSelect` answers Enter and a tap."
+    },
+    {
+      "id": "one-call",
+      "kind": "kit",
+      "text": "At most one row is `variant=\"accent\"`, the next step; nothing is marked yellow because it is important, chosen or good.",
+      "unstated": true,
+      "from": "diff",
+      "check": "one-accent-at-most",
+      "url": "start",
+      "note": "C-COLOUR-1, C-COLOUR-2: yellow is for the cursor and the one next step."
+    },
+    {
+      "id": "key-named",
+      "kind": "kit",
+      "text": "The keys B and P are named by a `Legend`, or as a row's `PickerItemValue` or `PickerItemDetail`; not by a span of the screen's own or run into the row's name (`Pack (B)`).",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-PICKER-6, C-WINDOW-6."
+    },
+    {
+      "id": "no-own-text",
+      "kind": "kit",
+      "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-text",
+      "url": "start",
+      "note": "F-TEXT-1, F-TEXT-2. Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
+    }
+  ]
+}

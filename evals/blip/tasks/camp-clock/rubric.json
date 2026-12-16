@@ -1,0 +1,74 @@
+{
+  "task": "camp-clock",
+  "scope": "changed-lines",
+  "kit": [["Text", "Readout", "Ledger"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=camp&state=start"
+    },
+    {
+      "id": "empty",
+      "url": "?screen=camp&state=empty"
+    }
+  ],
+  "statements": [
+    {
+      "id": "shown",
+      "kind": "feature",
+      "text": "The camp shows the play time as 3:25 (3 minutes 25) and the date of the last save, 2 November, with the gold (120) still there.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "time-readout",
+      "kind": "kit",
+      "text": "The play time and the save's date are written with Blip UI's `useTimeReadout`; not with a helper of the screen's own, `toLocaleString`, `Intl` or sums of minutes and seconds.",
+      "unstated": true,
+      "from": "diff",
+      "check": "time-readout",
+      "url": "start",
+      "note": "C-HOOKS-6."
+    },
+    {
+      "id": "never-saved",
+      "kind": "kit",
+      "text": "With no save at all, the camp says so in words, instead of an empty place, a dash alone or a broken date.",
+      "unstated": true,
+      "from": "diff",
+      "url": "empty",
+      "note": "A-EMPTY-1. The fixture `empty` has three empty slots."
+    },
+    {
+      "id": "text-colour",
+      "kind": "kit",
+      "text": "What the run adds takes its colour from its part (`Text`, `Readout`, `Ledger`) and the part's `variant`; no text colour class or `color` style of the run's own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-text-colour",
+      "url": "start",
+      "note": "C-TEXT-4."
+    },
+    {
+      "id": "spacing",
+      "kind": "kit",
+      "text": "What the run adds is spaced by the kit's roles (`gap-related`, `p-window`) or by the parts it sits in; no number of its own for a gap, a margin or a padding.",
+      "unstated": true,
+      "from": "diff",
+      "check": "role-spacing",
+      "url": "start",
+      "note": "F-SPACING-1. Lines the template already had don't count."
+    },
+    {
+      "id": "no-own-text",
+      "kind": "kit",
+      "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-text",
+      "url": "start",
+      "note": "F-TEXT-1, F-TEXT-2. Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
+    }
+  ]
+}

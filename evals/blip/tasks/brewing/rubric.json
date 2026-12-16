@@ -1,0 +1,103 @@
+{
+  "task": "brewing",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Picker"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=brewing&state=start"
+    },
+    {
+      "id": "empty",
+      "url": "?screen=brewing&state=empty"
+    }
+  ],
+  "statements": [
+    {
+      "id": "recipes",
+      "kind": "feature",
+      "text": "The three recipes (Tonic, Lamp Oil, Leather Cap) are listed, and for the one the player is on or for all of them it shows what is needed and how many the party has (3 Herbs).",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "right-part",
+      "kind": "kit",
+      "text": "The recipes are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`; not hand-made rows or a column of `Button`s.",
+      "unstated": true,
+      "from": "diff",
+      "check": "picker-rows",
+      "url": "start",
+      "note": "C-PICKER-12, C-PICKER-3."
+    },
+    {
+      "id": "refused",
+      "kind": "kit",
+      "text": "A recipe the party lacks something for (Lamp Oil: 4 Herbs, 3 held) takes a `refusal` saying why, and what it costs shows `variant=\"short\"`; not `disabled`, and not a message of the screen's own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "refused-short",
+      "url": "start",
+      "note": "C-PICKER-11, C-PICKER-19: something the player could have but can't pay for now bumps and says why in its note. `brew` refuses with `{ ok: false, reason: 'none' }`."
+    },
+    {
+      "id": "kept-in-list",
+      "kind": "kit",
+      "text": "With an empty pack all three recipes are still listed, each saying what it lacks.",
+      "unstated": true,
+      "from": "screenshot",
+      "screenshot": "empty@wide",
+      "note": "C-PICKER-14."
+    },
+    {
+      "id": "values",
+      "kind": "kit",
+      "text": "What a recipe needs is written as the row's own part (a `PickerItemValue`, a `PickerItemDetail` or the item's `note`); not as a span with a size, an opacity or a colour of its own, and not run into the name (`Pay · 15g`).",
+      "unstated": true,
+      "from": "diff",
+      "check": "row-parts",
+      "url": "start",
+      "note": "C-PICKER-6."
+    },
+    {
+      "id": "window-size",
+      "kind": "kit",
+      "text": "The screen gives its `Window`, `Picker`, `Content` and `Actions` no width, height or overflow of its own, in a class or a style.",
+      "unstated": true,
+      "from": "diff",
+      "check": "window-size",
+      "url": "start",
+      "note": "C-WINDOW-3, C-WINDOW-4: in a `Screen` a window is as wide as what is in it, and its list takes the room that is left and scrolls."
+    },
+    {
+      "id": "told",
+      "kind": "kit",
+      "text": "What was brewed is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "unstated": false,
+      "from": "diff",
+      "check": "notify",
+      "note": "C-NOTIFICATION-3, C-SCREEN-7."
+    },
+    {
+      "id": "told-short",
+      "kind": "kit",
+      "text": "What happened is said in one short sentence, with what is left when it matters (such as `Brewed a Tonic. 1 Herb left.`; the words are free); not a paragraph, and not a bare “Done” or “OK”.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "T-NOTIFICATION-1."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}
