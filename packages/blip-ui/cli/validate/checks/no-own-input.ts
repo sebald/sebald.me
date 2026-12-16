@@ -24,8 +24,8 @@ export default {
   name: 'no-own-input',
   run: context =>
     context.elements.flatMap(el => {
-      if (el.blip || el.name !== 'input') return [];
-      const type = String(context.value(el, 'type'));
+      if (el.blip || el.name !== 'input' || el.attrs.has('hidden')) return [];
+      const type = String(context.value(el, 'type')).toLowerCase();
       if (type === 'undefined' && (el.attrs.has('type') || el.spread))
         return [];
       const part = TYPED.has(type)
@@ -37,7 +37,7 @@ export default {
         ? [
             at(
               el,
-              `An <input> of its own, without Blip’s label, cursor and keys: use ${part}.`,
+              `An <input> of its own, without Blip’s label, cursor and sounds: use ${part}.`,
             ),
           ]
         : [];

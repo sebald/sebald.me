@@ -20,7 +20,8 @@ and no rule said not to. Systomic's `replaces` contracts (raw element to compone
 - **What counts as a button of its own:** one with words or a `PixelIcon` on it. One that holds an
   `img`, an `svg` or a component of the game's is a tile of its art, and one with nothing on it an
   area to tap; Pushback has both (the role picker, the stage's Continue). So an icon drawn by hand
-  as an `svg` in a plain button is not reported
+  as an `svg` in a plain button is not reported, nor is one with words beside a component of the
+  game's (`Sell <Badge />`): it can't be told from a tile with its name
 - **Warnings, not errors.** `kitShare` is 0 for a run with a `validate` error, and only setups with
   the CLI can see one before they finish. A warning is reported and decides nothing
 - **Checked on the code of past runs** (`~/.cache/blip-eval`, no new runs): 22 of 382 `no-cli` runs

@@ -45,7 +45,7 @@ rules:
     web: aligns
     markers: [review]
   - id: C-BUTTON-6
-    text: Make what the player presses from Blip's parts (a Button for an action, an IconToggle for a switch in a corner, a PickerItem for a choice, a Tab for a page), never a `<button>` of your own. The exceptions are a tile of the game's own art and a bare area to tap.
+    text: Make what the player presses from Blip's parts (a Button for an action, an IconButton or IconToggle in the Controls, a PickerItem for a choice, a Tab for a page), never a `<button>` of your own. The exceptions are a tile of the game's own art and a bare area to tap.
     web: contradicts
     severity: warning
     check: no-own-button
