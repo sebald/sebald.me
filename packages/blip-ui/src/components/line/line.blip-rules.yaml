@@ -4,7 +4,7 @@ rules:
     text: Use the same variant for the same speaker throughout.
     markers: [review]
   - id: C-LINE-2
-    text: Mark the line being answered past, so the live one stands out.
+    text: Mark the line being answered past, so the live one stands out; while the player picks a reply the line stays over the list, past, and isn't replaced by it.
     markers: [review]
   - id: A-LINE-1
     text: Name a speaker in words, never by the mark's colour alone.

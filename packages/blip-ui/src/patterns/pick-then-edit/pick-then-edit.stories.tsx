@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { onAStage } from '../../../.storybook/stage';
+import { GiveACharm as GiveACharmExample } from './examples/give-a-charm';
 import { NameAHero as NameAHeroExample } from './examples/name-a-hero';
 
 const meta = {
@@ -35,4 +36,25 @@ export const NameAHeroEditing: Story = {
   name: 'Rename a hero, editing',
   tags: ['no-vrt-1x'],
   render: () => <NameAHeroExample editing="hero-2" />,
+};
+
+/** Charms to pick from, then a second menu: who gets the one picked */
+export const GiveACharm: Story = {
+  name: 'Give a charm',
+  tags: ['no-vrt-1x'],
+  render: () => (
+    <GiveACharmExample
+      onLeave={() => {
+        const root = document.documentElement;
+        root.dataset.left = String(Number(root.dataset.left ?? 0) + 1);
+      }}
+    />
+  ),
+};
+
+/** The second step: the wolf tooth picked, the heroes stacked over the menu */
+export const GiveACharmGiving: Story = {
+  name: 'Give a charm, giving',
+  tags: ['no-vrt-1x'],
+  render: () => <GiveACharmExample giving="tooth" />,
 };

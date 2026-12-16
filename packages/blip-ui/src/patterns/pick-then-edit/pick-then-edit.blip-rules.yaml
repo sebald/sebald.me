@@ -1,7 +1,7 @@
 page: pick-then-edit
 rules:
   - id: P-PICK-THEN-EDIT-1
-    text: Edit one picked item in a PickerWindow inside the menu's Picker, hung from its row over the menu while it is open; never the list and the fields in one window, and never a window that replaces the menu for an edit small enough to stack.
+    text: Edit one picked item, or pick what it goes to (who gets it, who it is used on), in a PickerWindow inside the menu's Picker, hung from its row over the menu while it is open; never the list and the fields in one window, never the second list in the first one's place or beside it, and never a window that replaces the menu for an edit small enough to stack.
     markers: [review]
   - id: P-PICK-THEN-EDIT-2
     text: Close the stacked window by its main button, its Back, Escape and a tap beside it, all with one handler; write no focus or cursor handling of your own, the Picker puts both back on the row.
