@@ -113,7 +113,7 @@ and eight of `cli`'s, and `smith/right-part` adds one to each.
 
 **Did the same measurement spoil `eval-design-3`?** No. Two of its 30 zeros had a small target (the
 kit's small `Button`, in `mute`), and both lack the `IconToggle` that task's gate asks for as well; its lead is the same without the
-requirement. But 17 of the 30 came from the gate that asked for `PickerWindow` in `rename` and
+requirement. But 13 of the 30 (9 `cli`, 4 `no-cli`) came from the gate that asked for `PickerWindow` in `rename` and
 `use-items`, taken out since ([`eval-design`](eval-design.md)). With today's gates the same runs read
 +19 pp (about −3 to +41) instead of +10 (−18 to +38): still no win, and worked out after the result,
 so the committed decision stands.
