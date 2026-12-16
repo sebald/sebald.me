@@ -170,16 +170,17 @@ About 3,500 words, 5 or 6 figures. The method in full lives in the public repo
    done (2026-12-15): judge check met (93 of 94), no win. Left: the spot labels below.
 2. **validate-compiler**: small, and an input to the reviewer.
 3. **edit-hook**: enforcement while the agent writes. Built (#353) as `cli-hook` (`cli` plus
-   the hook, no plan skill), so against `cli` it measures the hook alone. Next: a small
-   `cli-hook` round against `cli`, its rule written first, after eval-design-3 closes; then the
-   full round. No MCP arm (reasons in [`tasks/eval-design.md`](tasks/eval-design.md)).
-4. **reviewer.**
+   the hook, no plan skill), so against `cli` it measures the hook alone. No round of
+   its own (owner, 2026-12-16): cli runs already run `validate` and end without errors, so the
+   hook is only a step of the sweep's ladder. No MCP arm (reasons in [`tasks/eval-design.md`](tasks/eval-design.md)).
+4. **reviewer**: the next piece to build after validate-compiler; it can read for what
+   `validate` can't see, which is where eval-design-3's cli runs still fail.
 5. **gap-drafts**: failures turned into kit backlog, the evidence for "what the kit doesn't
    teach yet".
 6. **sweep**: the final run; the post's numbers come from it.
 
 Plus two tasks for the post: [`web-tags`](tasks/web-tags.md) (below) and
-[`sweep-tasks`](tasks/sweep-tasks.md) (the 10 new tasks, before any harness piece is tuned).
+[`sweep-tasks`](tasks/sweep-tasks.md) (the 30 new tasks, before the reviewer is tuned).
 [`sweep`](tasks/sweep.md) carries the size and rule decided here. Out of scope for the post: reviewer-rendered,
 examples-validate, typewriter-skip, window-checks-picker-window. No new harness piece once the
 sweep starts; ideas go into a "what's next" paragraph.
@@ -191,7 +192,7 @@ sweep starts; ideas go into a "what's next" paragraph.
   above 0 and at least +10 pp. Committed in `lib/rule.mjs` before the sweep. "Disproven" is
   an interval that includes 0; a narrow one is a finding, a wide one means too few runs.
 - **The ladder, descriptive**: `no-cli` → `cli` → `cli-hook` → `full` in the same sweep, shown
-  as a chart. Nothing is claimed from a step unless its own interval excludes zero, and the post
+  as a chart, on the 20 tasks all four ran. Nothing is claimed from a step unless its own interval excludes zero, and the post
   says so.
 - **Secondary, committed but not decisions**: the web-tag split; the spread between
   repetitions of one task per configuration (Dill's "three people, three results": does the
@@ -232,15 +233,23 @@ committed before looking: without the harness, the pass rate is lower on `contra
 `aligns`, and the harness's gain is larger on `contradicts`. Read on the existing runs first,
 then on the sweep; reported per group, never per rule.
 
-### Size and budget (for now)
+### Size and budget (changed by the power check, owner, 2026-12-16)
 
-- **The sweep**: 4 configurations × 20 tasks × 3 repetitions = 240 runs. The interval comes
-  from a bootstrap over tasks, so its width is set by the number of tasks, not repetitions
-  (eval-power, 10 tasks × 10 repetitions, still spanned 45 pp). The 10 new tasks lean towards
-  rules that contradict web defaults, and are written and frozen before any harness piece is
-  tuned.
-- **Power check**: before the rule is committed, eval-design-3's data estimates whether 20 × 3
-  reaches about ±15 pp. If not, the count changes before the runs, never after.
+- **The sweep, 240 runs**: `no-cli` and `full` on 40 tasks × 2 repetitions (160 runs), which
+  decide; `cli` and `cli-hook` on 20 of those tasks × 2 (80 runs), for the ladder only. It was
+  4 configurations × 20 tasks × 3.
+- **Why**: the spread sits between tasks (eval-design-3: `mute` +80 pp, `rename` −77). From its
+  data (`node evals/blip/power.mjs`), 20 × 3 gives about ±21 pp and finds a true lead of +20 pp
+  in 45% of rounds; 40 × 2 gives about ±16 pp and finds it in 74%, a lead of +25 pp in 87%.
+- **What it can't find**: a true lead of +10 to +15 pp reads as "no win" more often than not (28
+  and 46%). The post says so next to the result.
+- **Rough, so checked again**: the estimate rests on 10 tasks and on `cli`, not `full`. After the
+  new tasks' pilot it runs again, read for the spread only, not for who leads; then the count is
+  final and goes into the rule, before the runs, never after.
+- **The 30 new tasks** lean towards rules that contradict web defaults, and are written and
+  frozen before the reviewer is tuned.
+- **First**: read eval-design-3's `rename` runs. 77 pp behind is either docs that mislead or a
+  rubric that is off, and both matter before 30 more rubrics are written.
 - **Ceiling**: about $250 of judging at API prices from now to the end of the sweep,
   eval-design-3 included (so far about $0.14 a run and $0.17 a run judged; runs come from the
   subscription). At the ceiling the post reports what exists; "too few runs to tell" is an
@@ -299,7 +308,7 @@ are small (WebP screenshots, transcript excerpts) and committed to
 | eval-design-3: no win, +10 pp (−18 to +38); judge 93 of 94                                                                                                                                       | `evals/blip/results/2026-12-15-eval-design-3/summary.md` (#354)                     | kept                                           |
 | The judge on cold spots: random passes 53 of 54 and 6 of 6, split 4 of 6                                                                                                                         | `evals/blip/labels/{eval-power,eval-design}/spot/`, `labels.mjs compare`            | kept; eval-design-3 and sweep todo             |
 | Figure 2, web default against Blip: a hand-built frame or outline focus beside the kit's part                                                                                                    | `~/.cache/blip-eval/day-zero/.screenshots/` (wide and phone)                        | todo: pick, look, copy WebP to `evidence/`     |
-| Figure 1, one rule's path: sidecar → `validate` finding → hook message → the agent's fix                                                                                                         | a `cli-hook` transcript                                                             | todo: after the `cli-hook` round               |
+| Figure 1, one rule's path: sidecar → `validate` finding → hook message → the agent's fix                                                                                                         | a `cli-hook` transcript from the sweep                                              | todo: from the sweep                           |
 | Dill's quotes ("three people, three results", "far more obedient", Alexander)                                                                                                                    | the talk, second-hand summary only                                                  | todo: owner rewatches, notes timestamps        |
 | Spend so far: about $81 of runs, $94 of judging                                                                                                                                                  | results summaries per label                                                         | kept; update after each round                  |
 

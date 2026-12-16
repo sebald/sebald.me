@@ -14,15 +14,16 @@ depends:
 pr:
 ---
 
-# `sweep`: Run all six configurations on one Blip version and write up what each piece does
+# `sweep`: Run the configurations on one Blip version and write up what each piece does
 
 **Problem.** Each piece was tried as it landed, on different Blip versions. That says it runs,
 not what it adds.
 
-**Outcome.** `evals/blip/results/<date>-sweep/`: four configurations (`no-cli`, `cli`,
-`cli-hook`, `full`), 20 tasks ([`sweep-tasks`](sweep-tasks.md) plus `eval-design`'s 10), three
-repetitions, 240 runs, one tarball, with the comparison of each configuration to the one before
-it and my reading of the failed runs. Decided for the article on 2026-12-15
+**Outcome.** `evals/blip/results/<date>-sweep/`: 240 runs: `no-cli` and
+`full` on 40 tasks ([`sweep-tasks`](sweep-tasks.md)'s 30 plus `eval-design`'s 10) × two
+repetitions, `cli` and `cli-hook` on 20 of them × two, the 20 named in the rule before the runs.
+One tarball, with the comparison of each configuration to the one before
+it and my reading of the failed runs. Decided for the article on 2026-12-15, resized on 2026-12-16
 ([`../article.md`](../article.md), "The plan to done"), replacing six configurations × six tasks
 × five repetitions (**Q13**).
 
@@ -30,8 +31,10 @@ it and my reading of the failed runs. Decided for the article on 2026-12-15
 `no-cli` on the measure `eval-design-3` leaves trusted; a win is the 95% interval's lower end
 above 0 and at least +10 pp, under the judge check of `eval-design-3` (and its fallback, in
 [`eval-design.md`](eval-design.md)). The steps between are a ladder, reported, never claimed
-unless their own interval excludes zero. Before committing, a power check on `eval-design-3`'s
-data: if 20 × 3 can't reach about ±15 pp, the run count changes before the runs, never after.
+unless their own interval excludes zero. The power
+check on `eval-design-3` (`node evals/blip/power.mjs`) put 20 × 3 at about ±21 pp and 40 × 2 at
+about ±16 pp, so the sweep has 40 tasks. It runs again on the new tasks' pilot, for the spread
+only; then the count is final. The ladder is read on the 20 tasks all four ran.
 
 **Budget.** About $250 of judging at API prices from 2026-12-15 to the end of the sweep,
 `eval-design-3` included; about 2 hours of the owner's settling per round. At the ceiling the
@@ -47,6 +50,7 @@ MCP).
 
 **Acceptance criteria.**
 
+- The rule names the 40 tasks, the ladder's 20 and the limit on wrong spot labels, before the runs
 - All configurations share one tarball hash, one model and one collector version
 - Every claimed gain is larger than the spread between repetitions, or is called unclear
 - A gain of `hook` or `reviewer` is claimed only on measure 3 or 4; their measure 2 is reported

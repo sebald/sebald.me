@@ -46,12 +46,13 @@ Filled in while the task is worked on: what changed, decisions, numbers.
   which Claude Code hands to the agent. Silent with exit 0 on a clean file, one outside the
   folder, a non-source, a file that doesn't parse yet or bad input. Its `validate` event carries
   `hook: true`. `blip init --hook` merges the hook into `.claude/settings.json`.
-- **Eval:** the `cli-hook` setup (`cli` plus the hook, no plan skill), not run yet. It waits for
-  eval-design-3 to close and its own rule.
+- **Eval:** the `cli-hook` setup (`cli` plus the hook, no plan skill), not run yet. No round
+  of its own (owner, 2026-12-16): it runs as a step of the sweep.
 - **Still open from the criteria above:** findings limited to the changed lines (it checks the
   whole file), at most two sends per finding, the 5-finding and size cap, the `fixed` event, the
   hook's time at the 95th percentile, and the metrics (edits run on, findings sent and fixed).
-  Which of them the `cli-hook` round needs is decided with its rule.
+  Which of them the
+  sweep needs is decided before its rule is committed.
 - **What it can still gain (2026-12-16):** little on these tasks. All 50 cli runs of
   eval-design-3 ran `validate` themselves and ended with no error (6 with a warning). See the
   correction in [`eval-design`](eval-design.md).

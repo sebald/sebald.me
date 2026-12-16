@@ -31,10 +31,10 @@ Tasks in one row can run in parallel. A row starts when the rows it depends on a
 
 **For the article (2026-12-15).** The post is written once the harness is proven or disproven
 ([`../article.md`](../article.md), "The plan to done"). Its scope, in order:
-[`eval-design`](eval-design.md) (finish `eval-design-2`, then `eval-design-3`),
-[`validate-compiler`](validate-compiler.md), [`edit-hook`](edit-hook.md), [`reviewer`](reviewer.md),
+[`eval-design`](eval-design.md) (done: `eval-design-3`, no win),
+[`validate-compiler`](validate-compiler.md), [`reviewer`](reviewer.md) (the hook is built and gets no round of its own, [`edit-hook`](edit-hook.md)),
 [`gap-drafts`](gap-drafts.md), [`sweep`](sweep.md); beside them [`web-tags`](web-tags.md) and
-[`sweep-tasks`](sweep-tasks.md) (frozen before `edit-hook` is tuned). After the post, not before:
+[`sweep-tasks`](sweep-tasks.md) (30 new tasks, frozen before the reviewer is tuned). After the post, not before:
 [`reviewer-rendered`](reviewer-rendered.md), [`examples-validate`](examples-validate.md),
 [`typewriter-skip`](typewriter-skip.md), [`window-checks-picker-window`](window-checks-picker-window.md).
 No harness piece changes once the sweep starts.

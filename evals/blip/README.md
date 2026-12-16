@@ -662,6 +662,11 @@ too, or every answer counts as another judge's.
 `node evals/blip/calls.mjs [label ...]` (free) prints, per label and configuration, how many runs
 called each command at least once, from the committed `results.json` files.
 
+#### How many tasks a round needs
+
+`node evals/blip/power.mjs [label] [config]` (free) simulates rounds of several sizes from a past
+label's runs: the interval to expect, and how often a true lead of a given size comes out as a win.
+
 #### The judge's wrong passes: the skeptic and spot labels
 
 A blind spot fails a statement in many runs and shows up under a disagreement; a wrong pass
