@@ -154,6 +154,13 @@ describe('the checks', () => {
       'src/screens/talk.tsx': `export const Talk = () => <p><strong>Maud:</strong> Hi</p>;\n`,
     });
     assert.equal(verdict(bold, 'no-own-text'), 'fail');
+    // Neither the statement nor a rule of Blip names these
+    const spaced = runOf({
+      'src/screens/talk.tsx': `export const Talk = () => <p className="uppercase tracking-wide" style={{ letterSpacing: 1 }}><u>Hi</u> <mark>you</mark></p>;\n`,
+      'src/talk.css':
+        '.talk { text-transform: uppercase; letter-spacing: 1px; }\n',
+    });
+    assert.equal(verdict(spaced, 'no-own-text'), 'pass');
   });
 
   it('no-own-text and no-own-keys read blip validate’s findings on the run’s lines', () => {

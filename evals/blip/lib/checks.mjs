@@ -555,21 +555,10 @@ const all = (...steps) => {
 };
 
 const TEXT_CLASS =
-  /^(?:[\w-]+:)*(?:text-(?:xs|sm|base|lg|[2-9]?xl|\[\d[^\]]*\]|\(length:[^)]*\))|font-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black|serif|sans|mono|\[[^\]]*\]|\([^)]*\))|italic|not-italic|uppercase|lowercase|capitalize|tracking-[\w[\].-]+)$/;
-const RAW_TEXT = new Set([
-  'strong',
-  'b',
-  'em',
-  'i',
-  'u',
-  'small',
-  'big',
-  'mark',
-]);
-const TEXT_STYLE =
-  /\b(?:fontSize|fontWeight|fontStyle|fontFamily|textTransform|letterSpacing)\s*:/;
-const TEXT_CSS =
-  /\b(?:font-size|font-weight|font-style|font-family|font|text-transform|letter-spacing)\s*:/;
+  /^(?:[\w-]+:)*(?:text-(?:xs|sm|base|lg|[2-9]?xl|\[\d[^\]]*\]|\(length:[^)]*\))|font-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black|serif|sans|mono|\[[^\]]*\]|\([^)]*\))|italic|not-italic)$/;
+const RAW_TEXT = new Set(['strong', 'b', 'em', 'i', 'small', 'big']);
+const TEXT_STYLE = /\b(?:fontSize|fontWeight|fontStyle|fontFamily)\s*:/;
+const TEXT_CSS = /\b(?:font-size|font-weight|font-style|font-family|font)\s*:/;
 
 const KEY_LISTENER =
   /addEventListener\(\s*['"`]key(?:down|up|press)['"`]|\bonKey(?:Down|Up|Press)\s*=/;
@@ -597,7 +586,7 @@ const attrLines = (run, element, name) => {
 const attrWritten = (run, element) => run.isOwnLine(element.file, element.line);
 
 const noOwnText = run => {
-  const found = findingsOf(run, ['F-TEXT-1', 'F-TEXT-2']);
+  const found = findingsOf(run, ['F-TEXT-1', 'F-TEXT-2', 'F-TEXT-3']);
   if (found.length) return fail(`blip validate: ${cite(found)}`);
   const own = [];
   for (const e of run.elements) {

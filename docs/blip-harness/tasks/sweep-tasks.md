@@ -152,5 +152,11 @@ The groups hold: 29 of 30 tasks have an `aligns` statement and 30 a `contradicts
 - **Kept, 36.** Nine of them now cite the rule that backs them: C-WINDOW-1 in seven `right-part`s and
   `member-sheet/named`, P-FORM-WINDOW-1 in `dice/throw-named`.
 
+**`no-own-text` asks only what it says.** Its check also failed upper and lower case, letter spacing,
+`<u>` and `<mark>`, which neither the statement nor a rule names; the owner had them taken out. None of
+576 past runs failed for these alone. It reads F-TEXT-3 now (bold and italic, #366), and cites it.
+
+**Third part, the same day: 84 more answers, all "keep".** 147 of 186 are decided.
+
 **Still to do.** The rest of the owner's reading of the rubrics, the
 judge on the pilot, the power check on it, then the freeze.
