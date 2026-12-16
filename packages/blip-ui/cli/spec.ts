@@ -160,7 +160,7 @@ export const SPECS: readonly Spec[] = [
       hook: {
         kind: 'boolean',
         brief:
-          'As a Claude Code hook: the edited file from the tool call on stdin; its findings on stderr with exit 2, nothing when it has none or lies outside this folder',
+          'As a Claude Code hook: the edited file from the tool call on stdin, or on Stop the lines changed in the turn; its findings on stderr with exit 2, nothing when it has none or lies outside this folder',
         optional: true,
         // For Claude Code, not the agent: `blip init --hook` writes it
         hidden: true,
@@ -179,7 +179,7 @@ export const SPECS: readonly Spec[] = [
       hook: {
         kind: 'boolean',
         brief:
-          'Also a Claude Code hook in .claude/settings.json: blip validate after each edit, its findings handed to the agent',
+          'Also Claude Code hooks in .claude/settings.json: blip validate after each edit and when the agent ends its turn, its findings handed to the agent',
         optional: true,
       },
     },

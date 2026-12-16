@@ -125,17 +125,17 @@ export const excludes = home => [
 ];
 
 // What `blip init --hook` adds to `.claude/settings.json`
-// (`packages/blip-ui/cli/commands/init.ts`, `HOOK`; a test keeps them equal)
-export const HOOK = {
-  matcher: 'Edit|Write',
-  hooks: [
-    {
-      type: 'command',
-      command:
-        'cd "$CLAUDE_PROJECT_DIR" && node_modules/.bin/blip validate --hook',
-      timeout: 30,
-    },
-  ],
+// (`packages/blip-ui/cli/commands/init.ts`, `HOOKS`; a test keeps them equal):
+// where a turn starts, after each edit, and when the agent ends its turn
+const HOOK_COMMAND = {
+  type: 'command',
+  command: 'cd "$CLAUDE_PROJECT_DIR" && node_modules/.bin/blip validate --hook',
+  timeout: 30,
+};
+export const HOOKS = {
+  UserPromptSubmit: { hooks: [HOOK_COMMAND] },
+  PostToolUse: { matcher: 'Edit|Write', hooks: [HOOK_COMMAND] },
+  Stop: { hooks: [HOOK_COMMAND] },
 };
 
 export const settingsJson = ({ home, permissions = true, hook = false }) =>
@@ -143,7 +143,13 @@ export const settingsJson = ({ home, permissions = true, hook = false }) =>
     {
       ...(permissions ? { permissions: { allow: TOOLS.split(',') } } : {}),
       claudeMdExcludes: excludes(home),
-      ...(hook ? { hooks: { PostToolUse: [HOOK] } } : {}),
+      ...(hook
+        ? {
+            hooks: Object.fromEntries(
+              Object.entries(HOOKS).map(([event, h]) => [event, [h]]),
+            ),
+          }
+        : {}),
     },
     null,
     2,

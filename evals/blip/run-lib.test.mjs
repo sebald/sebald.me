@@ -22,7 +22,7 @@ import {
   childEnv,
   claudeArgs,
   claudeMd,
-  HOOK,
+  HOOKS,
   interleave,
   isDone,
   isUsageLimit,
@@ -556,7 +556,11 @@ test('settings: the hook only for cli-hook', () => {
   const plain = JSON.parse(settingsJson({ home: '/h' }));
   assert.equal(plain.hooks, undefined);
   const hooked = JSON.parse(settingsJson({ home: '/h', hook: true }));
-  assert.deepEqual(hooked.hooks, { PostToolUse: [HOOK] });
+  assert.deepEqual(hooked.hooks, {
+    UserPromptSubmit: [HOOKS.UserPromptSubmit],
+    PostToolUse: [HOOKS.PostToolUse],
+    Stop: [HOOKS.Stop],
+  });
   assert.equal(CONFIGS['cli-hook'].hook, true);
   assert.ok(
     !Object.entries(CONFIGS).some(([n, c]) => c.hook && n !== 'cli-hook'),
