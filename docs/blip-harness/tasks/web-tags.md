@@ -2,7 +2,7 @@
 status: done # todo | doing | done
 step: H # for the article (2026-12-15)
 depends: [rule-format]
-pr:
+pr: https://github.com/sebald/sebald.me/pull/359
 ---
 
 # `web-tags`: Tag every rule by whether it contradicts web defaults, and read the runs by it
