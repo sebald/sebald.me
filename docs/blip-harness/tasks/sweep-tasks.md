@@ -158,5 +158,12 @@ The groups hold: 29 of 30 tasks have an `aligns` statement and 30 a `contradicts
 
 **Third part, the same day: 84 more answers, all "keep".** 147 of 186 are decided.
 
-**Still to do.** The rest of the owner's reading of the rubrics, the
-judge on the pilot, the power check on it, then the freeze.
+**The last 39: the review is done.** Nine kit statements stay. The other 30 check the ticket (`feature`),
+need no rule, and zero a run when they fail, so each was compared with its ticket. 24 stay, six asked
+for more than the ticket and are loosened: `camp-clock/shown` and `party-fallen/fallen` (a time
+without its seconds), `bess-thanks/rewards` (the worth in the row's `note`), `fight-orders/orders`
+(the MP there too, so it is read from the code), `smith/weapons` and `learn-skills/list` (done
+already, said in place of the price). Decided after seeing the pilot, where by my reading, not the
+judge's, the old wording would have zeroed seven runs, five `cli` and two `no-cli`.
+
+**Still to do.** The judge on the pilot, the power check on it, then the freeze.

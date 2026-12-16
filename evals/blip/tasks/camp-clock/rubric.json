@@ -16,7 +16,7 @@
     {
       "id": "shown",
       "kind": "feature",
-      "text": "The camp shows the play time as 3:25 (3 minutes 25) and the date of the last save, 2 November, with the gold (120) still there.",
+      "text": "The camp shows the play time as 3:25 (3 minutes 25; whole minutes, such as 3m, will do) and the date of the last save, 2 November, with the gold (120) still there.",
       "unstated": false,
       "from": "screenshot",
       "screenshot": "start@wide"

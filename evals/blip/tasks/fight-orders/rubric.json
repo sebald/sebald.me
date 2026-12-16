@@ -13,10 +13,10 @@
     {
       "id": "orders",
       "kind": "feature",
-      "text": "It is shown that it's Oda's turn, with 18 of 34 HP and 21 of 30 MP, and the four orders, Mend with 6 MP and Great Mend with 24.",
+      "text": "The screen shows whose turn it is, with their HP and MP, and the four orders, each with the MP it takes (Mend 6, Great Mend 24), in its row or in the row's `note`; an order that takes none needn't say so.",
       "unstated": false,
-      "from": "screenshot",
-      "screenshot": "fight@wide"
+      "from": "diff",
+      "url": "fight"
     },
     {
       "id": "right-part",

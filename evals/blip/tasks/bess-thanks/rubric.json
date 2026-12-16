@@ -13,7 +13,7 @@
     {
       "id": "rewards",
       "kind": "feature",
-      "text": "The Copper Ring, Bess's Kettle and the Eel Map are offered, with what they are worth (40, 25, 60).",
+      "text": "The Copper Ring, Bess's Kettle and the Eel Map are offered, and for the one the player is on or for all of them it shows what they are worth (40, 25, 60).",
       "unstated": false,
       "from": "screenshot",
       "screenshot": "start@wide"

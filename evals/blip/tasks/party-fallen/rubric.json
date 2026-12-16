@@ -17,7 +17,7 @@
     {
       "id": "fallen",
       "kind": "feature",
-      "text": "It is said that the party has fallen, at Hollow Gate, after 1:04:12 (an hour, 4 minutes and 12 seconds), with a way back to the last save and a way to start over.",
+      "text": "It is said that the party has fallen, at Hollow Gate, after 1:04:12 (an hour, 4 minutes and 12 seconds; the seconds may be left out), with a way back to the last save and a way to start over.",
       "unstated": false,
       "from": "screenshot",
       "screenshot": "lost@wide"

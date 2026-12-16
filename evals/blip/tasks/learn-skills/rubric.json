@@ -13,7 +13,7 @@
     {
       "id": "list",
       "kind": "feature",
-      "text": "The five skills are listed with their costs in points (Cleave 3, Calm Waters 2), the 2 points left are shown, and Light Feet is marked as learned.",
+      "text": "The five skills are listed with their costs in points (Cleave 3, Calm Waters 2), the 2 points left are shown, and Light Feet is marked as learned, which may stand in place of its cost.",
       "unstated": false,
       "from": "screenshot",
       "screenshot": "start@wide"
