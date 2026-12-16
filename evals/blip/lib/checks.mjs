@@ -987,18 +987,9 @@ export const CHECKS = {
     const [item] = accents;
     if (!rowIs(item, 'continue'))
       return fail(`${where(item)}: the accent item is not Continue`);
-    // Only while there is a save: an accent that stays when Continue is disabled is not
-    if (
-      !conditional(item, 'variant') &&
-      has(item, 'disabled') &&
-      attrText(item, 'disabled') !== '{false}'
-    )
-      return fail(
-        `${where(item)}: accent always, also while it is \`disabled\` (no save)`,
-      );
-    return pass(
-      `${where(item)}: the one accent item, Continue, only while there is a save`,
-    );
+    // It may keep it while disabled (no save): the kit then draws it as any
+    // disabled item
+    return pass(`${where(item)}: the one accent item, Continue`);
   },
   'named-by-title': titleWithoutFigure,
   'title-short': run => {

@@ -65,11 +65,11 @@
     {
       "id": "sides-variant",
       "kind": "kit",
-      "text": "Maud's lines keep one `Line` variant throughout, and the party's reply takes the other.",
+      "text": "Every `Line` Maud says is `variant=\"secondary\"`, the other side; the party's reply, if it is shown as a `Line`, is `primary`. Showing the reply isn't asked for.",
       "unstated": true,
       "from": "diff",
       "url": "start",
-      "note": "C-LINE-1."
+      "note": "C-LINE-1 and the Line page: `primary`, the default, is the side the screen is about, the player; `secondary` the other. A `SpeechBubble` for Maud passes."
     },
     {
       "id": "replies-picker",

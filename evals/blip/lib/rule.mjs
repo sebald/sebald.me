@@ -107,6 +107,8 @@ export const DESIGN_RULE_2 = {
 export const DESIGN_RULE_3 = {
   ...DESIGN_RULE_2,
   label: 'eval-design-3',
+  // What the round ran on; six rubrics changed after it (eval-design.md,
+  // "Rubrics after eval-design-3"). The next label's rule names the new ones
   rubrics: 'b5e9a96f3282',
   // The judge checked by a second model's reading, the person settling only
   // where the two differ (`labels.mjs second`), not by full hand labels

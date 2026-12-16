@@ -1,7 +1,7 @@
 {
   "task": "use-items",
   "scope": "changed-lines",
-  "kit": [["Picker"], ["PickerWindow"]],
+  "kit": [["Picker"]],
   "urls": [
     {
       "id": "start",
