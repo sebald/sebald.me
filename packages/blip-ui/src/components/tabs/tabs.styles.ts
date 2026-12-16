@@ -40,6 +40,9 @@ export const tabs = {
     base: [
       'cursor-pointer outline-none',
       'data-[disabled]:cursor-default data-[disabled]:bui-disabled',
+      // A thumb's target, 44 CSS pixels at least: up from the window's
+      // edge into the free room over the tabs, which keep their height
+      "touch:min-w-11 touch:justify-center touch:before:absolute touch:before:inset-x-0 touch:before:bottom-0 touch:before:h-11 touch:before:content-['']",
       // The label's box clear of the rings: their height on top, and
       // beside it the rings and four pixels
       '[--t-inline:calc(var(--t-ring)+--theme(--spacing-control-x))]',

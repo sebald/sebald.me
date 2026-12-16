@@ -3,8 +3,10 @@
 import type { CSSProperties, PropsWithChildren } from 'react';
 
 import { px } from '../../foundations/pixel';
+import { NATIVE } from '../../foundations/scale';
 import { usePixels } from '../../providers/pixels';
 import { BitmapText } from '../bitmap-text/bitmap-text';
+import { bitmapTextSize } from '../bitmap-text/bitmap-text.layout';
 import { text as styles } from './text.styles';
 
 interface BaseProps extends PropsWithChildren {
@@ -39,6 +41,10 @@ export const Heading = ({
 /** Where a screen's title sits: its top, in stage pixels */
 const TITLE_TOP = 8;
 
+/** Whether a title fits across the stage in `medium` letters, three stage pixels a letter pixel */
+const fitsMedium = (title: string) =>
+  bitmapTextSize(title, 3).width <= NATIVE.width;
+
 export interface ScreenTitleProps {
   /** The title: letters, digits and marks from `BITMAP_GLYPHS`, in capitals */
   children: string;
@@ -51,7 +57,8 @@ export interface ScreenTitleProps {
  * A menu screen's title, centred along the stage's top in the bitmap
  * letters (`BitmapText`), in the primary colour, with an optional line
  * under it; on the tall stage, whose stage pixel is small, the letters
- * are `medium`. The heading itself is there for assistive technology;
+ * are `medium`, or `default` when the title is too long for that. The
+ * heading itself is there for assistive technology;
  * the letters are drawn over it.
  */
 export const ScreenTitle = ({
@@ -67,7 +74,9 @@ export const ScreenTitle = ({
       style={{ top: px(TITLE_TOP) }}
     >
       <h2 className={styles.titleText()}>{children}</h2>
-      <BitmapText size={tall ? 'medium' : 'default'}>{children}</BitmapText>
+      <BitmapText size={tall && fitsMedium(children) ? 'medium' : 'default'}>
+        {children}
+      </BitmapText>
       {blurb && <Text size="small">{blurb}</Text>}
     </header>
   );
