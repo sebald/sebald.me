@@ -237,8 +237,8 @@ from the root's `node_modules`, so only a check in the cache shows what an agent
 interleaved, each task's runs side by side and the one that goes first turning, so no
 configuration runs in a block of its own; `no-cli`, `cli`, `cli-no-validate`, `cli-hook`, `plan`;
 `cli-hook` is `cli` with the hooks `blip init --hook` adds (`HOOKS` in `run-lib.mjs`, kept equal to
-the CLI's by a test): `blip validate` after each edit and on the changed lines when the agent
-ends its turn (the agents write files through the shell and rarely edit), its findings handed to the agent, its
+the CLI's by a test): `blip validate` after each edit and on the lines changed in the turn when the agent
+ends it (the agents write files through the shell and rarely edit), its findings handed to the agent, its
 calls marked `hook: true` in the event log and never counted as the agent's; `hook`,
 `reviewer`, `full` stop with "not built yet"; `plan` runs `blip init` in each run's
 copy before its first commit, so the agent gets what a game gets: the `blip-plan` skill in

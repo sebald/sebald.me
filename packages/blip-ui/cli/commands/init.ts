@@ -43,13 +43,15 @@ const COMMAND = {
 
 /**
  * The hooks `blip init --hook` adds, the same the eval's `cli-hook` runs have
- * (`evals/blip/run-lib.mjs`, `HOOKS`), one command for both: after each
- * edit, the edited file checked; when the agent ends its turn, every source
- * changed since the last commit, for an agent that writes files through the
- * shell and never edits. Findings go back to the agent. The binary directly,
+ * (`evals/blip/run-lib.mjs`, `HOOKS`), one command for all: when the user
+ * sends a message, where the turn starts is recorded; after each edit, the
+ * edited file is checked; when the agent ends its turn, every source changed
+ * in it, for an agent that writes files through the shell and never edits.
+ * Findings go back to the agent. The binary directly,
  * not through a package manager: it starts once per edit
  */
 export const HOOKS = {
+  UserPromptSubmit: { hooks: [COMMAND] },
   PostToolUse: { matcher: 'Edit|Write', hooks: [COMMAND] },
   Stop: { hooks: [COMMAND] },
 } as const;
@@ -58,7 +60,7 @@ type Settings = { hooks?: Record<string, unknown> };
 
 /**
  * `.claude/settings.json` with the hooks added beside what it has, each one
- * its event lacks; null when both are there already. Throws when the file
+ * its event lacks; null when all are there already. Throws when the file
  * isn't a JSON object
  */
 export const withHook = (text: string | null): string | null => {

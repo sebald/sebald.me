@@ -73,16 +73,20 @@ two lines naming `blip` in `CLAUDE.md`, `blip.config.json` and `.blip/` (the eve
 UI to bring the skill up to date. It replaces the skill whole, so an edit to the project's copy
 is lost: change the plan in Blip UI's plugin instead.
 
-`blip init --hook` also adds two hooks to `.claude/settings.json`, beside the hooks the
-project has, both `blip validate --hook`, so the agent doesn't have to remember to check:
+`blip init --hook` also adds three hooks to `.claude/settings.json`, beside the hooks the
+project has, all `blip validate --hook`, so the agent doesn't have to remember to check:
 after each `Edit` or `Write`, the edited file; and when the agent ends its turn (`Stop`), the
-lines changed since the last commit in every source, which catches files an agent writes
-through the shell (many do, and never edit). The findings go to the agent; on `Stop` it goes
-on working, and the next `Stop` ends the turn (`stop_hook_active`), so it is told once. A file
+lines changed in that turn in every source, which catches files an agent writes through the
+shell (many do, and never edit). Your own uncommitted work is left out: when you send a message
+(`UserPromptSubmit`), the sources changed by then are copied to the system's temp folder, and
+`Stop` compares with those. What you edit while the agent works counts as the turn's. The
+findings go to the agent; on `Stop` it goes on working, and the next `Stop` ends the turn
+(`stop_hook_active`), and what it was told after an edit isn't repeated, so it is told once.
+`Stop` needs a git repository, and skips a turn with more than 200 changed sources. A file
 outside the project's folder, one that isn't a source or doesn't parse yet, and a clean one
 cost the agent nothing. The hooks are Claude Code's; other agents have hooks of their own,
 which can run the same command (it reads the hook's JSON on stdin: `tool_input.file_path`, or
-`hook_event_name: "Stop"`; findings come back on stderr with exit 2).
+`hook_event_name` and `session_id`; findings come back on stderr with exit 2).
 
 The skill's source is the plugin in `plugin/`, which also works as it is:
 `claude --plugin-dir node_modules/@sebald/blip-ui/plugin`. A project's settings can't enable

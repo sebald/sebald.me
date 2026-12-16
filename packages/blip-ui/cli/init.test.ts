@@ -220,6 +220,7 @@ describe('blip init', () => {
     );
     assert.deepEqual(one.hooks, {
       Stop: [HOOKS.Stop],
+      UserPromptSubmit: [HOOKS.UserPromptSubmit],
       PostToolUse: [HOOKS.PostToolUse],
     });
     assert.equal(withHook(JSON.stringify(one)), null);

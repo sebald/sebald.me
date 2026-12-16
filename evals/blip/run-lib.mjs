@@ -126,13 +126,14 @@ export const excludes = home => [
 
 // What `blip init --hook` adds to `.claude/settings.json`
 // (`packages/blip-ui/cli/commands/init.ts`, `HOOKS`; a test keeps them equal):
-// after each edit and when the agent ends its turn
+// where a turn starts, after each edit, and when the agent ends its turn
 const HOOK_COMMAND = {
   type: 'command',
   command: 'cd "$CLAUDE_PROJECT_DIR" && node_modules/.bin/blip validate --hook',
   timeout: 30,
 };
 export const HOOKS = {
+  UserPromptSubmit: { hooks: [HOOK_COMMAND] },
   PostToolUse: { matcher: 'Edit|Write', hooks: [HOOK_COMMAND] },
   Stop: { hooks: [HOOK_COMMAND] },
 };

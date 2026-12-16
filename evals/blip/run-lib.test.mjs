@@ -557,6 +557,7 @@ test('settings: the hook only for cli-hook', () => {
   assert.equal(plain.hooks, undefined);
   const hooked = JSON.parse(settingsJson({ home: '/h', hook: true }));
   assert.deepEqual(hooked.hooks, {
+    UserPromptSubmit: [HOOKS.UserPromptSubmit],
     PostToolUse: [HOOKS.PostToolUse],
     Stop: [HOOKS.Stop],
   });
