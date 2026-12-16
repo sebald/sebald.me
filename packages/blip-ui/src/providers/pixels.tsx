@@ -14,6 +14,8 @@ export interface PixelsValue {
   scale: number;
   /** Held upright: the tall layout of a phone in portrait */
   tall: boolean;
+  /** The stage's width in stage pixels: the native width */
+  columns: number;
   /** The stage's height in stage pixels: the native height, more when tall */
   rows: number;
   /** The ceiling rows a short window takes off the top (`Stage`) */
@@ -35,6 +37,7 @@ export interface PixelsValue {
 export const DEFAULT_PIXELS: PixelsValue = {
   scale: 3,
   tall: false,
+  columns: NATIVE.width,
   rows: NATIVE.height,
   crop: 0,
   crisp: true,
