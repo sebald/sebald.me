@@ -657,6 +657,11 @@ ticket change only for the statements whose question changed, the rest come from
 too, or every answer counts as another judge's.
 `labels.mjs init --force` picks the runs again and **overwrites the labels**.
 
+#### Which `blip` commands agents call
+
+`node evals/blip/calls.mjs [label ...]` (free) prints, per label and configuration, how many runs
+called each command at least once, from the committed `results.json` files.
+
 #### The judge's wrong passes: the skeptic and spot labels
 
 A blind spot fails a statement in many runs and shows up under a disagreement; a wrong pass

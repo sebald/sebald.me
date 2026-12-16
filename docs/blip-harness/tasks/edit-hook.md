@@ -52,3 +52,6 @@ Filled in while the task is worked on: what changed, decisions, numbers.
   whole file), at most two sends per finding, the 5-finding and size cap, the `fixed` event, the
   hook's time at the 95th percentile, and the metrics (edits run on, findings sent and fixed).
   Which of them the `cli-hook` round needs is decided with its rule.
+- **What it can still gain (2026-12-16):** little on these tasks. All 50 cli runs of
+  eval-design-3 ran `validate` themselves and ended with no error (6 with a warning). See the
+  correction in [`eval-design`](eval-design.md).
