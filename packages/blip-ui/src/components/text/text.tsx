@@ -3,7 +3,6 @@
 import type { CSSProperties, PropsWithChildren } from 'react';
 
 import { px } from '../../foundations/pixel';
-import { NATIVE } from '../../foundations/scale';
 import { usePixels } from '../../providers/pixels';
 import { BitmapText } from '../bitmap-text/bitmap-text';
 import { bitmapTextSize } from '../bitmap-text/bitmap-text.layout';
@@ -41,9 +40,9 @@ export const Heading = ({
 /** Where a screen's title sits: its top, in stage pixels */
 const TITLE_TOP = 8;
 
-/** Whether a title fits across the stage in `medium` letters, three stage pixels a letter pixel */
-const fitsMedium = (title: string) =>
-  bitmapTextSize(title, 3).width <= NATIVE.width;
+/** Whether a title fits across a stage in `medium` letters, three stage pixels a letter pixel */
+const fitsMedium = (title: string, columns: number) =>
+  bitmapTextSize(title, 3).width <= columns;
 
 export interface ScreenTitleProps {
   /** The title: letters, digits and marks from `BITMAP_GLYPHS`, in capitals */
@@ -66,7 +65,7 @@ export const ScreenTitle = ({
   className,
   children,
 }: ScreenTitleProps) => {
-  const { tall } = usePixels();
+  const { tall, columns } = usePixels();
   return (
     <header
       data-slot="screen-title"
@@ -74,7 +73,9 @@ export const ScreenTitle = ({
       style={{ top: px(TITLE_TOP) }}
     >
       <h2 className={styles.titleText()}>{children}</h2>
-      <BitmapText size={tall && fitsMedium(children) ? 'medium' : 'default'}>
+      <BitmapText
+        size={tall && fitsMedium(children, columns) ? 'medium' : 'default'}
+      >
         {children}
       </BitmapText>
       {blurb && <Text size="small">{blurb}</Text>}

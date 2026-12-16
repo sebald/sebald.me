@@ -41,9 +41,15 @@ test.use({
 
 for (const [id, selector] of [
   ['components-stepper--options', '[data-slot=stepper]'],
+  // Errors and descriptions under them; a disabled one takes no touch
+  [
+    'components-stepper--overview',
+    '[data-slot=stepper]:not([aria-disabled=true])',
+  ],
   ['patterns-form-window--form-window', '[data-slot=stepper]'],
   ['patterns-options--game-options', '[data-slot=stepper]'],
   ['components-tabs--overview', '[role=tab]'],
+  ['patterns-form-window--form-window', '[data-slot=text-input]'],
 ] as const)
   test(`${id}: a finger has 44 pixels of each ${selector}`, async ({
     page,
