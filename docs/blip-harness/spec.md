@@ -109,7 +109,7 @@ when-not:
 | `id`       | `<kind>-<scope>-<n>`, never reused. Kinds: `C` component usage, `P` pattern, `A` accessibility, `T` text and content, `F` foundations (colour, length, spacing, text size, motion, layers), `X` correctness. **Q9** |
 | `text`     | One sentence, one requirement. A rule that could be half met is two rules                                                                                                                                           |
 | `severity` | `error` or `warning` (default)                                                                                                                                                                                      |
-| `check`    | The name of a check in `cli/validate/checks/`. Absent on a marked rule                                                                                                                                              |
+| `check`    | The name of a check in `cli/validate/checks/`, or `compiler` (only `--compiler` finds it). Absent on a marked rule                                                                                                  |
 | `markers`  | `[review]`: no tool can check it, the reviewer does. `[open]`: an unanswered question, never enforced, hidden from `blip rules`                                                                                     |
 | `web`      | `contradicts`, `aligns` or `neutral`: whether a web habit breaks the rule, meets it, or there is none. Required; read by the evals (`tasks/web-tags.md`), shown by no command or page                               |
 | `fix`      | A corrected snippet. Required with `check`                                                                                                                                                                          |
@@ -230,7 +230,9 @@ Checks come in three kinds:
 
 The compiler pass (`--compiler`, reviewer only) runs the project's `tsc --noEmit --pretty false`
 and maps its diagnostics on Blip imports and props to the X rules, adding the allowed values
-from the manifest; other errors pass through without a rule id.
+from the manifest; other errors pass through with `tsc`'s code in place of a rule id. When
+`tsc` can't check the files (no `typescript`, no config that includes them, a syntax error
+anywhere) the command exits 2: unchecked is never clean.
 
 A file that does not parse yields no findings and one `parse-failed` event.
 

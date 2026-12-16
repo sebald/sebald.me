@@ -6,6 +6,7 @@
 import { parse } from 'yaml';
 
 import {
+  COMPILER,
   type Marker,
   type Rule,
   type WhenNot,
@@ -204,7 +205,7 @@ export const checkSidecars = (
         errors.push(`${where} names a \`check\` and has no \`fix\``);
       if (rule.check) {
         named.add(rule.check);
-        if (!known.checks.has(rule.check))
+        if (rule.check !== COMPILER && !known.checks.has(rule.check))
           errors.push(
             `${where}: no check "${rule.check}" (cli/validate/checks/${rule.check}.ts)`,
           );

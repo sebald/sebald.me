@@ -18,6 +18,12 @@ export const KINDS = [
 export const isKind = (value: string): value is RuleKind =>
   KINDS.some(([kind]) => kind === value);
 
+/**
+ * A rule's `check` when no check of `cli/validate/checks/` finds its faults,
+ * only the project's `tsc` does (`blip validate --compiler`)
+ */
+export const COMPILER = 'compiler';
+
 export type Marker = 'review' | 'open';
 
 /**

@@ -64,6 +64,11 @@ command takes `--json`. The exit codes are the same for every command:
 | 2    | A usage error, or no such page or file |
 | 3    | `blip` itself failed                   |
 
+`pnpm exec blip validate <files> --compiler` also runs the project's own `tsc`: a value that comes
+from a variable, a missing required prop or a wrong callback becomes a finding with what is
+allowed, and any other type error is passed on as it is. It needs `typescript` in the project,
+and exits 2 when `tsc` could not check the files.
+
 ## Coding agents
 
 `pnpm exec blip init` sets a game's project up for Claude Code: the plan skill as

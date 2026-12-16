@@ -140,7 +140,7 @@ export const SPECS: readonly Spec[] = [
       },
     },
   }),
-  spec<Pick<Flags, 'json' | 'changed-since' | 'hook'>>({
+  spec<Pick<Flags, 'json' | 'changed-since' | 'compiler' | 'hook'>>({
     name: 'validate',
     words: '<files | folders…>',
     brief: 'check files against the rules',
@@ -156,6 +156,14 @@ export const SPECS: readonly Spec[] = [
           'Only findings touched by changes since this git revision: a class, style or prop by its own lines, an element by any line inside it',
         placeholder: 'rev',
         optional: true,
+      },
+      compiler: {
+        kind: 'boolean',
+        brief:
+          'Also run the project’s tsc: its errors about Blip as findings with what is allowed, the others as they are',
+        optional: true,
+        // For the reviewer: too slow for every edit, so not in the overview
+        hidden: true,
       },
       hook: {
         kind: 'boolean',
