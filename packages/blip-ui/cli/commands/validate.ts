@@ -327,6 +327,9 @@ export const validateCommand = (
         ? `No findings in ${plural(checked, 'file')}.`
         : `${plural(errors, 'error')}, ${plural(warnings, 'warning')}.`) +
         (failed.length > 0 ? ` ${failed.length} not checked.` : '') +
+        (untyped.length > 0
+          ? ` Types not checked in ${plural(untyped.length, 'file')}.`
+          : '') +
         (elsewhere > 0
           ? ` ${plural(elsewhere, 'type error')} ${args.changedSince ? 'on other lines or ' : ''}in other files: tsc --noEmit lists them.`
           : ''),
