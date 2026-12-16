@@ -235,9 +235,14 @@ then on the sweep; reported per group, never per rule.
 
 ### Size and budget (changed by the power check, owner, 2026-12-16)
 
-- **The sweep, 240 runs**: `no-cli` and `full` on 40 tasks × 2 repetitions (160 runs), which
-  decide; `cli` and `cli-hook` on 20 of those tasks × 2 (80 runs), for the ladder only. It was
+- **The sweep, 240 runs**: `no-cli` and `full` on 40 tasks × 2 repetitions (160 runs);
+  `cli` and `cli-hook` on 20 of the new tasks × 2 (80 runs), for the ladder only. It was
   4 configurations × 20 tasks × 3.
+- **Only the 30 new tasks decide** (owner, later the same day). The docs and rubrics were changed
+  after reading why runs failed on the ten old ones, so a gain there partly shows that we fixed
+  what we tested; they are reported apart. At 30 × 2 a true lead of +20 pp is found in 55% of
+  rounds, at 30 × 3 in 63%; which of the two is settled after the pilot, before the runs
+  ([`tasks/sweep.md`](tasks/sweep.md)). The numbers below are for all 40.
 - **Why**: the spread sits between tasks (eval-design-3: `mute` +80 pp, `rename` −77). From its
   data (`node evals/blip/power.mjs`), 20 × 3 gives about ±21 pp and finds a true lead of +20 pp
   in 45% of rounds; 40 × 2 gives about ±16 pp and finds it in 74%, a lead of +25 pp in 87%.
@@ -249,7 +254,9 @@ then on the sweep; reported per group, never per rule.
 - **The 30 new tasks** lean towards rules that contradict web defaults, and are written and
   frozen before the reviewer is tuned.
 - **First**: read eval-design-3's `rename` runs. 77 pp behind is either docs that mislead or a
-  rubric that is off, and both matter before 30 more rubrics are written.
+  rubric that is off, and both matter before 30 more rubrics are written. Read (2026-12-16): the
+  cli agents cut the `blip` index before the pattern they needed, fixed in #356, and the rubric
+  counted that miss twice, fixed for the next label.
 - **Ceiling**: about $250 of judging at API prices from now to the end of the sweep,
   eval-design-3 included (so far about $0.14 a run and $0.17 a run judged; runs come from the
   subscription). At the ceiling the post reports what exists; "too few runs to tell" is an

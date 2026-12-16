@@ -1874,8 +1874,8 @@ describe('the decision rule (eval-design)', () => {
     assert.equal(ruleFor('eval-design-pilot'), null);
   });
 
-  it('names the rubrics as they are: a changed rubric re-commits the rule', () => {
-    assert.equal(rubricsHash(DESIGN_RULE_3.tasks), DESIGN_RULE_3.rubrics);
+  it('keeps the rubrics eval-design-3 ran on: they changed after it, for the next label', () => {
+    assert.notEqual(rubricsHash(DESIGN_RULE_3.tasks), DESIGN_RULE_3.rubrics);
   });
 
   it('the round with code checks differs from the rerun only in its label, rubrics and judge check', () => {

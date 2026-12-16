@@ -98,15 +98,6 @@
       "note": "C-PICKER-15."
     },
     {
-      "id": "escape-back",
-      "kind": "kit",
-      "text": "The list has a way back as its last item, Escape does the same through `useKeys`, and the `Legend` names it. The game has nowhere to go back to, so an empty handler passes; what counts is that the Back item and Escape use the same one.",
-      "unstated": true,
-      "from": "diff",
-      "url": "start",
-      "note": "C-PICKER-4, C-PICKER-5, C-PICKER-16."
-    },
-    {
       "id": "no-own-keys",
       "kind": "kit",
       "text": "The screen listens for keys only through Blip UI's key hooks (`useKeys`, `useKeydown` or `useAnyKey`), or leaves them to its `Picker`; no `keydown` listener of its own.",

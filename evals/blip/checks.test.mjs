@@ -176,7 +176,7 @@ describe('the checks', () => {
     assert.equal(verdict(run, 'no-own-keys'), 'fail');
   });
 
-  it('one-accent: Continue accent only with a save passes, accent while disabled fails', () => {
+  it('one-accent: Continue accent passes, also while disabled; none or another item fails', () => {
     const only = runOf({
       'src/screens/opening.tsx': `${IMPORTS}
 export const Opening = ({ hasSave }) => (
@@ -198,7 +198,29 @@ export const Opening = ({ hasSave }) => (
 );
 `,
     });
-    assert.equal(verdict(always, 'one-accent'), 'fail');
+    assert.equal(verdict(always, 'one-accent'), 'pass');
+    const other = runOf({
+      'src/screens/opening.tsx': `${IMPORTS}
+export const Opening = () => (
+  <Picker>
+    <PickerItem id="continue">Continue</PickerItem>
+    <PickerItem id="new" variant="accent">New game</PickerItem>
+  </Picker>
+);
+`,
+    });
+    assert.equal(verdict(other, 'one-accent'), 'fail');
+    const none = runOf({
+      'src/screens/opening.tsx': `${IMPORTS}
+export const Opening = () => (
+  <Picker>
+    <PickerItem id="continue">Continue</PickerItem>
+    <PickerItem id="new">New game</PickerItem>
+  </Picker>
+);
+`,
+    });
+    assert.equal(verdict(none, 'one-accent'), 'fail');
   });
 
   it('disabled-note: a refusal set only sometimes is not one beside `disabled`; one always set is', () => {

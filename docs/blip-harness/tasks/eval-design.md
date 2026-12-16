@@ -408,6 +408,23 @@ agreement. One attempt: if even that misses, the judge leaves the primary measur
 - **`cli-hook` built, not run (2026-12-15).** `blip init --hook` writes the hook into a game's `.claude/settings.json`; `blip validate --hook` reads the edited file from the tool call, says nothing for a clean file, one outside the folder or one that doesn't parse yet, and otherwise hands the findings back with exit 2. The eval's `cli-hook` setup writes the same hook (a test keeps them equal), without the plan skill, so against cli it measures the hook alone. Its calls are marked `hook: true` in the event log, so the "did the agent run validate" count stays the agent's own. One `claude -p` try ($0.01): the agent was told of both untitled `Dialog`s right after writing them. This repo gets no hook.
 - **The edit hook never fired (2026-12-16).** A first round of 20 runs (`eval-hook-pilot`, `cli` and `cli-hook`, one per task, $2.60) ran clean, but in all 20 the agent (Sonnet) used only `Bash` and `Read`: it writes files with heredocs and scripts, never `Edit` or `Write`, so `PostToolUse` on `Edit|Write` never ran. The hook now also runs on `Stop`: when the agent ends its turn, `blip validate --hook` checks the lines changed in the turn in every source (a third hook, on `UserPromptSubmit`, records where it starts, so a user's own uncommitted work is left out; in a run's fresh folder that is the last commit) and hands back the findings; the agent goes on, and its next `Stop` ends the turn. That pilot doesn't count; the next first round runs under a new label.
 
+## Rubrics after eval-design-3, for the next label (2026-12-16)
+
+Six statements failed in every run of eval-design-3, cli and no-cli (10 runs a task), so they told nothing apart. Read one by one: three were the rubric's fault, three the kit's.
+
+| Statement                   | Why every run failed                                                                | Change                                                                        |
+| --------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `quest-notice/brief`        | the game writes the news, a run only passes it on, and the judge never sees it      | removed                                                                       |
+| `travel/escape-back`        | the task names no way out and the game has nowhere to go back to                    | removed                                                                       |
+| `talk/sides-variant`        | asked for the reply as a `Line`, which no rule does                                 | Maud's lines are `secondary`; the reply only if it is shown                   |
+| `opening/one-accent`        | Continue kept its accent while disabled (9 of 10), which the kit drew as a loud one | the kit draws a disabled accent item as any disabled one; the check allows it |
+| `talk/past-marked`          | the docs showed no line with replies to pick                                        | kept; the `Line` page gets the example                                        |
+| `use-items/members-stacked` | the docs showed a `PickerWindow` only for an edit or a search                       | kept; Pick then edit gets the case (pick a thing, then who gets it)           |
+
+- **`PickerWindow` leaves the `kit` gate of `rename` and `use-items`.** Its own statement asks for it already; in the gate, the same miss also set the whole run to 0 (two cli runs of `rename` with 92% of their statements right).
+- **Who it helps.** The two removed statements failed everywhere, so neither setup gains on the other. `sides-variant` helps the cli: read by eye, all 5 cli runs would pass and 2 of 5 no-cli runs. The gate helps the cli in `rename`. Both were decided after seeing the results, so they count only for runs made from here on.
+- **eval-design-3 stays as committed**, its result "no win". The next label's rule names the new rubrics' hash.
+
 ## Parked (kit, not the harness)
 
 - **A Meter's name.** Runs of camp-bars put the bar's name in spans of their own beside the `Meter`, because the kit only says "put the name next to the Meter" (C-METER-3, a review rule) and the `Meter` takes nothing but an `aria-label`. Either the `Meter` gets a visible label of its own, or the rule names the part that carries it (a `LedgerRow`, a `Readout`) and own spans are forbidden. A kit decision, for after the harness work.

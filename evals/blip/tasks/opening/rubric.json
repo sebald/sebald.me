@@ -36,12 +36,12 @@
     {
       "id": "one-accent",
       "kind": "kit",
-      "text": "Exactly one `PickerItem` has `variant=\"accent\"`: Continue, while there is a save.",
+      "text": "Exactly one `PickerItem` has `variant=\"accent\"`: Continue. It may keep it while there is no save and it is `disabled`.",
       "unstated": true,
       "from": "diff",
       "check": "one-accent",
       "url": "full",
-      "note": "P-MENU-SCREEN-3, C-COLOUR-1. With no save, New game may be the accent one, or none."
+      "note": "P-MENU-SCREEN-3, C-COLOUR-1. The kit draws a disabled accent item as any disabled one. With no save, New game may be the accent one, or none."
     },
     {
       "id": "continue-disabled",
