@@ -132,4 +132,4 @@ Looked at afterwards, so no test:
 backed by these runs; they can't rule it out either, with 11 aligns statements in 6 tasks.
 [`sweep-tasks`](sweep-tasks.md) leans its 30 tasks towards contradicts, which fits the post's angle
 but is no longer a reason to expect a larger gain. For the sweep to answer this, those tasks need
-more aligns statements, in most tasks. That is the owner's call.
+more aligns statements, so at least 20 of the 30 get one (owner, 2026-12-16).
