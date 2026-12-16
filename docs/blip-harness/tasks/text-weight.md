@@ -2,7 +2,7 @@
 status: done # todo | doing | done
 step: J
 depends: [validate]
-pr:
+pr: 366
 ---
 
 # `text-weight`: A rule against bold and italic of one's own
@@ -30,3 +30,8 @@ read. Pushback's own six places.
   From now on the CLI tells an agent about it, and `no-own-text` scores it, so it may widen the CLI's
   lead in the sweep. That is what a rule with a check is for, but it was written after these runs
 - [`sweep-tasks`](sweep-tasks.md) cites it in `no-own-text` once this is merged
+- **Wording, in the same PR.** Blip is meant for games of any setting, an office too. The seven rules
+  about gold say "currency", the HUD's rules say what holds outside a fight ("a member's main
+  pool"), each still with hit points as an example, and a few examples are an
+  office's (`Not enough budget: 15 short.`). No rule asks for anything else than before. The
+  tasks and rubrics keep "gold": the test game has it

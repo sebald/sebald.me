@@ -650,7 +650,7 @@ export interface PickerItemProps {
    * Shown, dimmed, and reachable by the cursor, but picking it bumps:
    * nothing in a menu is hidden, so give it a `note` that says why. For
    * what is not on offer at all (locked, sold out); one only out of reach
-   * for now (too little gold) takes a `refusal`
+   * for now (too little currency) takes a `refusal`
    * @default false
    */
   disabled?: boolean;
@@ -1261,7 +1261,7 @@ export interface PickerItemValueProps extends PickerItemPartProps {
    * What it is: `default`, what the row is about (a price, a play time),
    * in the row's colour; `progress`, how far along it is (`3/8`), muted,
    * so the name stays what the eye reads first; `short`, what the player
-   * has too little for (a price over their gold), in the danger colour,
+   * has too little for (a price they can't afford), in the danger colour,
    * the row's `refusal` and note saying it in words too
    * @default 'default'
    */

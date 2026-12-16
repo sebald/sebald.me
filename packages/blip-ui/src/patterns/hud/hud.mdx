@@ -7,20 +7,20 @@ import * as HudStories from './hud.stories';
 
 # HUD
 
-What the player sees during a fight, with nothing to choose on it: every
-party member with their name, HP and MP, any status, and whose turn it is;
-the enemies by name, with how hurt each is and no number. It is a
-read-out of the fight's state laid over the scene, not a menu: the scene
-stays in sight between the enemies at the top and the party along the
-bottom.
+What the player sees while the game runs, with nothing to choose on it: the
+state of whoever they look after, read at a glance. The example is a fight's:
+every party member with their name, HP and MP, any status, and whose turn it is;
+the enemies by name, with how hurt each is and no number. It is a read-out of
+the game's state laid over the scene, not a menu: the scene stays in sight
+between the enemies at the top and the party along the bottom.
 
 <Canvas of={HudStories.FightHud} />
 
 ## When to use
 
-- The state of a turn-based fight (a party, enemies, a turn), read at a
-  glance while something else happens: a move being chosen, an animation
-  playing.
+- The state of a turn-based fight (a party, enemies, a turn) or of a day at work
+  (a team, each one's energy as the bar, who is away), read at a glance while something
+  else happens: a move being chosen, an animation playing.
 - Not for choosing the move: that is a menu (`blip docs picker`), which
   takes its place beside or over the HUD; the HUD has no cursor and takes
   no keys.
@@ -51,20 +51,19 @@ icons); where icons come, each keeps its word.
 
 ## Layout
 
-The windows are placed by the game, which is the one place a Blip screen is
-not a `Screen`: a HUD lies
-over a scene and must leave it in sight between its parts. The example's
-column fills the stage (its parent is the `Stage`) but is empty between its
-two groups, and lets pointer events through, so the scene under it stays in
-sight and takes its clicks. The column puts the enemies' window at the top
-and the party's at the bottom, its padding the spacing role `edge` and its
-bottom clearing the bar of controls. The bars are `compact` because they sit
-in a card's row, five cells wide, not because the pool is long. The party's
-windows are a row of three on the wide stage and two columns upright, where
-three in a row would be too narrow and three one under the other too tall.
-The windows keep their place for the whole fight: a member who falls keeps
-theirs, so the size of the party stays readable, and a window that moves is
-one the player must find again.
+The windows are placed by the game, which is the one place a Blip screen is not
+a `Screen`: a HUD lies over a scene and must leave it in sight between its
+parts. The example's column fills the stage (its parent is the `Stage`) but is
+empty between its two groups, and lets pointer events through, so the scene
+under it stays in sight and takes its clicks. The column puts the enemies'
+window at the top and the party's at the bottom, its padding the spacing role
+`edge` and its bottom clearing the bar of controls. The bars are `compact`
+because they sit in a card's row, five cells wide, not because the pool is long.
+The party's windows are a row of three on the wide stage and two columns
+upright, where three in a row would be too narrow and three one under the other
+too tall. The windows keep their place for as long as the HUD is up: a member
+who falls keeps theirs, so the size of the party stays readable, and a window
+that moves is one the player must find again.
 
 ## States a ticket does not mention
 

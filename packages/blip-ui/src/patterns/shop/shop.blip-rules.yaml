@@ -10,7 +10,7 @@ rules:
     web: neutral
     markers: [review]
   - id: P-SHOP-2
-    text: 'Make the refusal for gold carry the amount short (`Not enough gold: 15g short.`); a refusal and a `short` price are C-PICKER-11 and C-PICKER-19, `disabled` is for what the shop has none of.'
+    text: 'Make the refusal for a lack of currency carry the amount short (`Not enough gold: 15g short.`, `Not enough budget: 15 short.`); a refusal and a `short` price are C-PICKER-11 and C-PICKER-19, `disabled` is for what the shop has none of.'
     web: aligns
     markers: [review]
   - id: P-SHOP-3
@@ -18,7 +18,7 @@ rules:
     web: neutral
     markers: [review]
   - id: P-SHOP-6
-    text: Make the gold a Readout, `silent` when the Notification saying what happened says the gold left.
+    text: Make the player's currency a Readout (`Gold`, `Budget`), `silent` when the Notification saying what happened says how much is left.
     web: neutral
     markers: [review]
   - id: P-SHOP-4
@@ -28,7 +28,7 @@ rules:
 
   # From the research candidates, approved in the design review (#290)
   - id: P-SHOP-101
-    text: Show the player's gold on the shop screen the whole time.
+    text: Show how much currency the player has on the shop screen the whole time.
     web: neutral
     markers: [review]
     source: https://www.nngroup.com/articles/ten-usability-heuristics/
@@ -55,7 +55,7 @@ rules:
     markers: [review]
     source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/103
   - id: T-SHOP-101
-    text: Say in an unaffordable item's note how much gold is missing.
+    text: Say in an unaffordable item's note how much of the currency is missing.
     web: aligns
     markers: [review]
     source: https://www.nngroup.com/articles/error-message-guidelines/

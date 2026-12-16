@@ -15,7 +15,7 @@ rules:
       </Window>
     source: docs/blip-harness/research/forms-and-navigation.md
   - id: C-WINDOW-2
-    text: Name a menu window by its Title, the list's name, and put a figure like gold in a Readout, not in the Title (C-PICKER-3 has the Picker's label).
+    text: Name a menu window by its Title, the list's name, and put a figure like the player's currency in a Readout, not in the Title (C-PICKER-3 has the Picker's label).
     web: neutral
     markers: [review]
     source: docs/blip-harness/research/forms-and-navigation.md
