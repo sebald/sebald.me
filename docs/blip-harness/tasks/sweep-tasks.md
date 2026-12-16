@@ -24,6 +24,9 @@ the 10 of `eval-design`, 40 tasks for the sweep.
 - Thirty tasks that lean towards rules tagged `web: contradicts` ([`web-tags`](web-tags.md)): a
   focus that a web default would draw as an outline, a choice that tempts a yellow button, a
   list in a window, motion on navigation. Still features a player asks for, not rule quizzes.
+- These 30 alone decide the sweep ([`sweep`](sweep.md)), so none is modelled on an example in
+  Blip's docs, least of all the ones added after `eval-design-3` (`give-a-charm`,
+  `pick-a-reply`). A task that comes out with an example's steps is replaced before the freeze.
 - Rubrics written the way `eval-design` left them: structural statements as code checks
   (`check: <id>` in `lib/checks.mjs`), the rest for the judge.
 - A pilot: each task once with `no-cli` and once with `cli`, to catch a broken template or an
