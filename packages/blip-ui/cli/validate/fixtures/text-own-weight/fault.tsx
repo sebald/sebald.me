@@ -10,6 +10,7 @@ export const Letter = ({ read }: { read: boolean }) => (
     <Text>
       <strong>Two</strong> days, <em>no more</em>
     </Text>
+    <Text className="font-[weight:700]">Take care.</Text>
   </>
 );
 
@@ -20,3 +21,4 @@ export const Letter = ({ read }: { read: boolean }) => (
 // expect: F-TEXT-3 @ 9
 // expect: F-TEXT-3 @ 11
 // expect: F-TEXT-3 @ 11
+// expect: F-TEXT-3 @ 13

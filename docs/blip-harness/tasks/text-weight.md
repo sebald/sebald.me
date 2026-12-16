@@ -20,6 +20,10 @@ read. Pushback's own six places.
 ## Notes
 
 - `font-[600]` was reported as a font of its own (F-TEXT-2). It is a weight, so it is F-TEXT-3 now
+- `font-normal` and `font-thin` count too: they are a weight of one's own as much as bold is. Emphasis
+  inside a sentence has no part in the kit, so the rule says such a word stays plain
+- Known gap, shared with the other class checks: Tailwind's important mark (`font-bold!`) hides a
+  class from them, because `utilityOf` leaves the `!` on
 - A warning, not an error, for the reason in [`own-controls`](own-controls.md)
 - **Checked on the code of past runs** (`~/.cache/blip-eval`, no new runs): 50 of 382 `no-cli` runs
   have one, 13 of 364 `cli` runs. The template's own lines are bold, so many copy what they see.

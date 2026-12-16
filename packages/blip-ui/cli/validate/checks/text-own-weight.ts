@@ -1,16 +1,16 @@
 import type { Check } from '../check.ts';
 import { at, classFaults, styleFaults } from '../helpers.ts';
 
-/** A weight class: `font-bold`, `font-[600]`, `font-(--my-weight)` */
+/** A weight class: `font-bold`, `font-[600]`, `font-[weight:700]`, `font-(--my-weight)` */
 const WEIGHT =
-  /^font-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black|\[\d+\]|\((?:weight:)?--[^)]*\))$/;
+  /^font-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black|\[(?:\d+|(?:number|weight):[^\]]*)\]|\((?:(?:number|weight):)?--[^)]*\))$/;
 
 /** What the browser draws bold or slanted by itself */
 const BOLD = new Set(['b', 'strong']);
 const SLANTED = new Set(['i', 'em']);
 
 const INSTEAD =
-  'the weight and the slant come with the part: a Heading for a name or a heading, a Tag for a mark, a Text for the rest.';
+  'the weight comes with the part (a Heading for a name or a heading, a Tag for a mark) and nothing is italic. A word inside a sentence stays plain.';
 
 /** F-TEXT-3: bold or italic of the game's own instead of a part that has it */
 export default {

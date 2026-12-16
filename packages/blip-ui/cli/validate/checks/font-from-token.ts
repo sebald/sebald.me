@@ -3,7 +3,7 @@ import { classFaults, styleFaults } from '../helpers.ts';
 
 /** A font family class: `font-mono`, `font-sans`, `font-serif`, `font-[…]`, `font-(family-name:…)` */
 const FAMILY =
-  /^font-(?:sans|serif|mono|\[(?!\d+\])[^\]]*\]|\(family-name:[^)]*\))$/;
+  /^font-(?:sans|serif|mono|\[(?!\d+\]|number:|weight:)[^\]]*\]|\(family-name:[^)]*\))$/;
 const KIT = 'font-(family-name:--bui-font)';
 
 /** F-TEXT-2: a font of the game's own instead of the kit's (`--bui-font`) */
