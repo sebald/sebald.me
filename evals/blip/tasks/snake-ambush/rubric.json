@@ -65,7 +65,7 @@
       "from": "diff",
       "check": "picker-rows",
       "url": "start",
-      "note": "C-PICKER-12, C-PICKER-3."
+      "note": "C-WINDOW-1, C-PICKER-12, C-PICKER-3."
     },
     {
       "id": "no-own-keys",

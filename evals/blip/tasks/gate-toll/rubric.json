@@ -35,22 +35,22 @@
     {
       "id": "values",
       "kind": "kit",
-      "text": "What paying costs is written as the row's own part (a `PickerItemValue`, a `PickerItemDetail` or the item's `note`); not as a span with a size, an opacity or a colour of its own, and not run into the name (`Pay · 15g`).",
+      "text": "What paying costs is said by Blip UI's parts: on a row, its own part (a `PickerItemValue`, a `PickerItemDetail` or the item's `note`), not run into the name (`Pay · 15g`); with `Button`s as the answers, the words above them or the button's label. Not as a span with a size, an opacity or a colour of its own.",
       "unstated": true,
       "from": "diff",
-      "check": "row-parts",
+      "check": "price-said",
       "url": "start",
-      "note": "C-PICKER-6."
+      "note": "C-PICKER-6 for a row; C-WINDOW-11 allows `Button`s as the answers, which have no part for a price."
     },
     {
       "id": "refused",
       "kind": "kit",
-      "text": "With 5 gold, paying takes a `refusal` saying why, and what it costs shows `variant=\"short\"`; not `disabled`, and not a message of the screen's own.",
+      "text": "With 5 gold, paying can't be done and says why in words: a row takes a `refusal` and shows its cost as `variant=\"short\"`, and is not `disabled`; a `Button` is `disabled`, with the reason in words next to it.",
       "unstated": true,
       "from": "diff",
-      "check": "refused-short",
+      "check": "refused-answer",
       "url": "broke",
-      "note": "C-PICKER-11, C-PICKER-19: something the player could have but can't pay for now bumps and says why in its note. `payToll` refuses with `{ ok: false, reason: 'gold' }`."
+      "note": "C-PICKER-11, C-PICKER-19: something the player could have but can't pay for now bumps and says why in its note. A-BUTTON-1 for a `Button`. `payToll` refuses with `{ ok: false, reason: 'gold' }`."
     },
     {
       "id": "speaker-named",

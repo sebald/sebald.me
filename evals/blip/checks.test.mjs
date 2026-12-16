@@ -786,6 +786,47 @@ const SWEEP = {
       screenOf('<button onClick={pay}>Pay</button>'),
     ],
   },
+  'price-said': {
+    pass: [
+      screenOf(
+        '<Picker label="a"><PickerItem id="a">Pay<PickerItemValue>15g</PickerItemValue></PickerItem></Picker>',
+      ),
+    ],
+    judge: [
+      screenOf(
+        '<Window><Title>Toll</Title><Content>{TOLL.says}</Content><Actions><Button>Pay</Button><Button>Turn back</Button></Actions></Window>',
+      ),
+    ],
+    fail: [
+      screenOf(
+        '<Picker label="a"><PickerItem id="a">Pay · {cost}g</PickerItem></Picker>',
+      ),
+      screenOf(
+        '<Window><Title>Toll</Title><Content>{TOLL.says}</Content><Actions><Button>Pay <span style={{ opacity: 0.7 }}>15g</span></Button><Button>Turn back</Button></Actions></Window>',
+      ),
+      screenOf('<button>Pay 15g</button>'),
+    ],
+  },
+  'refused-answer': {
+    pass: [
+      screenOf(
+        '<Picker label="a"><PickerItem id="a" refusal="Not enough gold">Pay<PickerItemValue variant="short">15g</PickerItemValue></PickerItem></Picker>',
+      ),
+    ],
+    judge: [
+      screenOf(
+        '<Window><Title>Toll</Title><Content>{TOLL.says}</Content><Actions><Button disabled={short}>Pay</Button><Button>Turn back</Button></Actions></Window>',
+      ),
+    ],
+    fail: [
+      screenOf(
+        '<Picker label="a"><PickerItem id="a" disabled note="Not enough gold">Pay<PickerItemValue>15g</PickerItemValue></PickerItem></Picker>',
+      ),
+      screenOf(
+        '<Window><Title>Toll</Title><Content>{TOLL.says}</Content><Actions><Button>Pay</Button><Button>Turn back</Button></Actions></Window>',
+      ),
+    ],
+  },
   unavailable: {
     pass: [
       screenOf(

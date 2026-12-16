@@ -39,7 +39,7 @@
       "unstated": true,
       "from": "diff",
       "url": "start",
-      "note": "T-BUTTON-1, C-BUTTON-3. A `PickerItem` passes as well as a `Button`."
+      "note": "T-BUTTON-1, C-BUTTON-3, P-FORM-WINDOW-1. A `PickerItem` passes as well as a `Button`."
     },
     {
       "id": "result-said",

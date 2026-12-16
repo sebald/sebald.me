@@ -1393,6 +1393,29 @@ const SWEEP_CHECKS = {
           'no `Picker` placed as it should be, and no `Button` in `Actions`',
         );
   },
+  // As a row's parts; next to `Button`s the words are the judge's to read
+  'price-said': run => {
+    if (named(run, 'PickerItem').length) return rowParts(run);
+    const buttons = named(run, 'Button');
+    if (!buttons.length) return fail('no `PickerItem` and no `Button`');
+    const spans = run.elements.filter(
+      e =>
+        e.kind === 'raw' &&
+        run.own(e) &&
+        (has(e, 'className') || has(e, 'style')) &&
+        inside(run, e, ['Button']),
+    );
+    return spans.length
+      ? fail(`a part of the run’s own in a button: ${list(spans.map(where))}`)
+      : { verdict: 'judge' };
+  },
+  // A row refuses; a `Button` is disabled, and its reason is the judge's to read
+  'refused-answer': run => {
+    if (named(run, 'PickerItem').length) return refusedShort(run);
+    return named(run, 'Button').some(b => has(b, 'disabled'))
+      ? { verdict: 'judge' }
+      : fail('no `PickerItem` with a `refusal` and no disabled `Button`');
+  },
   // Disabled with a note is read here; whether a `refusal` says this reason or
   // the gold's is for the judge
   unavailable: run => {

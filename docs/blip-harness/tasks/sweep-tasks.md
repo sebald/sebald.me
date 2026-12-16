@@ -143,5 +143,14 @@ Five of the checks went with it and four came (`answers`, `unavailable`, `listed
 Three of the four hand what code can't tell to the judge. On the pilot's runs no loosened code check changes its verdict.
 The groups hold: 29 of 30 tasks have an `aligns` statement and 30 a `contradicts` one.
 
+**Second part, the same day: 38 more answers, applied.** 63 of 186 different statements are decided.
+
+- **Loosened, two:** `gate-toll/values` and `gate-toll/refused`, which still asked for a row though two
+  `Button`s pass as the answers. The words above the buttons may name the price, and a disabled
+  `Button` with its reason next to it is a refusal (A-BUTTON-1). Their checks, `price-said` and
+  `refused-answer`, leave the words to the judge. Both pilot runs keep their verdicts.
+- **Kept, 36.** Nine of them now cite the rule that backs them: C-WINDOW-1 in seven `right-part`s and
+  `member-sheet/named`, P-FORM-WINDOW-1 in `dice/throw-named`.
+
 **Still to do.** The rest of the owner's reading of the rubrics, the
 judge on the pilot, the power check on it, then the freeze.
