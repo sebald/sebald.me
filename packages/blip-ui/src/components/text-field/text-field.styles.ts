@@ -25,10 +25,10 @@ export const textField = {
       'w-full min-w-[calc((var(--tf-chars,15)+1)*1ch)] tall:min-w-0',
       'bg-transparent font-[inherit] text-[1em] leading-[1.25] text-(--bui-text-bright)',
       // A line of text with four pixels above and below (`field`), so it
-      // holds its own beside a button and is a thumb's height. No inset
+      // holds its own beside a button, and a thumb's height under one. No inset
       // at the sides: with no ground, the text starts where its line and
       // the words under it start
-      'px-0 py-field',
+      'px-0 py-field touch:min-h-11',
       // The underline (`--ul`: its colour), one pixel, inside the box so
       // nothing moves between states. It is the only edge: focus and
       // invalid turn its colour, no outline. Dim, the dimmest tone that

@@ -14,10 +14,14 @@ const COMMANDS = [
 /** The page to read before building a screen */
 const START = 'menus-and-forms';
 
+/**
+ * Patterns first: an agent often reads only the first 40 lines, and the
+ * pattern is what it can't guess from a component's name
+ */
 const KINDS = [
-  ['component', 'Components'],
-  ['foundation', 'Foundations'],
   ['pattern', 'Patterns'],
+  ['foundation', 'Foundations'],
+  ['component', 'Components'],
 ] as const;
 
 export const indexCommand = (docs: Docs, json: boolean, io: Io) => {

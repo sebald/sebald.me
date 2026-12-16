@@ -35,6 +35,52 @@ export const projectSkill = (pluginText: string) =>
 
 const SKILL = `.claude/skills/${PLAN_SKILL}/SKILL.md`;
 
+const COMMAND = {
+  type: 'command',
+  command: 'cd "$CLAUDE_PROJECT_DIR" && node_modules/.bin/blip validate --hook',
+  timeout: 30,
+} as const;
+
+/**
+ * The hooks `blip init --hook` adds, the same the eval's `cli-hook` runs have
+ * (`evals/blip/run-lib.mjs`, `HOOKS`), one command for all: when the user
+ * sends a message, where the turn starts is recorded; after each edit, the
+ * edited file is checked; when the agent ends its turn, every source changed
+ * in it, for an agent that writes files through the shell and never edits.
+ * Findings go back to the agent. The binary directly,
+ * not through a package manager: it starts once per edit
+ */
+export const HOOKS = {
+  UserPromptSubmit: { hooks: [COMMAND] },
+  PostToolUse: { matcher: 'Edit|Write', hooks: [COMMAND] },
+  Stop: { hooks: [COMMAND] },
+} as const;
+
+type Settings = { hooks?: Record<string, unknown> };
+
+/**
+ * `.claude/settings.json` with the hooks added beside what it has, each one
+ * its event lacks; null when all are there already. Throws when the file
+ * isn't a JSON object
+ */
+export const withHook = (text: string | null): string | null => {
+  const settings: Settings = text === null ? {} : JSON.parse(text);
+  if (!settings || typeof settings !== 'object' || Array.isArray(settings))
+    throw new Error('not a JSON object');
+  const hooks = { ...settings.hooks };
+  let added = false;
+  for (const [event, hook] of Object.entries(HOOKS)) {
+    const had = Array.isArray(hooks[event]) ? (hooks[event] as unknown[]) : [];
+    if (JSON.stringify(had).includes(JSON.stringify(COMMAND.command))) continue;
+    hooks[event] = [...had, hook];
+    added = true;
+  }
+  if (!added) return null;
+  return `${JSON.stringify({ ...settings, hooks }, null, 2)}\n`;
+};
+
+const SETTINGS = '.claude/settings.json';
+
 const read = (path: string) =>
   existsSync(path) ? readFileSync(path, 'utf8') : null;
 
@@ -58,7 +104,7 @@ const appended = (text: string | null, lines: readonly string[]) => {
  */
 export const initCommand = (_docs: Docs, args: Args, io: Io) => {
   if (args.positionals.length > 0) {
-    io.err('blip init takes no words: blip init');
+    io.err('blip init takes no words: blip init [--hook]');
     return 2;
   }
   const source = io.docsDir && read(pluginSkill(io.docsDir));
@@ -68,6 +114,14 @@ export const initCommand = (_docs: Docs, args: Args, io: Io) => {
     );
     return 2;
   }
+  let hook: string | null = null;
+  if (args.hook)
+    try {
+      hook = withHook(read(join(io.cwd, SETTINGS)));
+    } catch (error) {
+      io.err(`${SETTINGS}: ${(error as Error).message}`);
+      return 2;
+    }
   const skill = projectSkill(source);
   const copy = read(join(io.cwd, SKILL));
   const changes = [
@@ -96,6 +150,15 @@ export const initCommand = (_docs: Docs, args: Args, io: Io) => {
       does: ".blip/, blip's event log",
       text: appended(read(join(io.cwd, '.gitignore')), ['.blip/']),
     },
+    ...(args.hook
+      ? [
+          {
+            file: SETTINGS,
+            does: 'the hooks: blip validate after each edit and when the agent ends its turn',
+            text: hook,
+          },
+        ]
+      : []),
   ];
   const written = changes.filter(c => c.text !== null);
   for (const { file, text } of written) {

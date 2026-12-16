@@ -196,6 +196,10 @@ const handlersOf = new WeakMap<Context, KeyHandler[]>();
 interface KeyHandler {
   anchor: Node;
   keys: Set<string>;
+  /** A window or document listener (`addEventListener`), not a JSX prop */
+  listener: boolean;
+  /** It asks which key (`event.key`, `event.code`), not only that one was pressed */
+  readsKey: boolean;
 }
 
 export const keyHandlers = (context: Context): KeyHandler[] => {
@@ -207,9 +211,15 @@ export const keyHandlers = (context: Context): KeyHandler[] => {
       ? (declared ??= declarations(context)).get(node.name)
       : node;
   const handlers: KeyHandler[] = [];
-  const keysIn = (node: Node) => {
+  /** One walk of a handler: the key names it handles and whether it asks which */
+  const handler = (anchor: Node, body: Node, listener: boolean) => {
     const keys = new Set<string>();
-    walk(node, n => {
+    let readsKey = false;
+    // The event's own `.key`, when the handler names its event (`e => …`), so
+    // an `item.key` is not one; otherwise any `.key`
+    const event =
+      body.params?.[0]?.type === 'Identifier' ? body.params[0].name : null;
+    walk(body, n => {
       if (n.type === 'Literal' && typeof n.value === 'string')
         keys.add(n.value);
       else if (
@@ -218,19 +228,27 @@ export const keyHandlers = (context: Context): KeyHandler[] => {
         n.key.type === 'Identifier'
       )
         keys.add(n.key.name);
+      else if (
+        n.type === 'MemberExpression' &&
+        !n.computed &&
+        /^(?:key|code|keyCode|which)$/.test(n.property.name) &&
+        (event === null ||
+          (n.object.type === 'Identifier' && n.object.name === event))
+      )
+        readsKey = true;
     });
-    return keys;
+    return { anchor, keys, listener, readsKey };
   };
   for (const { callee, node } of context.calls) {
     if (callee === 'useKeys' && node.arguments[0])
-      handlers.push({ anchor: node, keys: keysIn(node.arguments[0]) });
+      handlers.push(handler(node, node.arguments[0], false));
     else if (
       callee.endsWith('addEventListener') &&
       /^key(?:down|up)$/.test(String(staticValue(node.arguments[0]))) &&
       node.arguments[1]
     ) {
       const body = resolve(node.arguments[1]);
-      if (body) handlers.push({ anchor: node, keys: keysIn(body) });
+      if (body) handlers.push(handler(node, body, true));
     }
   }
   for (const el of context.elements)
@@ -238,8 +256,30 @@ export const keyHandlers = (context: Context): KeyHandler[] => {
       const value = el.attrs.get(name)?.value;
       if (value?.type !== 'JSXExpressionContainer') continue;
       const body = resolve(value.expression);
-      if (body) handlers.push({ anchor: el.node, keys: keysIn(body) });
+      if (body) handlers.push(handler(el.node, body, false));
     }
   handlersOf.set(context, handlers);
   return handlers;
+};
+
+const FUNCTIONS = new Set([
+  'FunctionDeclaration',
+  'FunctionExpression',
+  'ArrowFunctionExpression',
+]);
+
+/** The file's outermost functions, its components and hooks, walked once per file */
+const outermost = new WeakMap<Node, Node[]>();
+export const componentOf = (context: Context, node: Node) => {
+  let list = outermost.get(context.program);
+  if (!list) {
+    const found: Node[] = [];
+    walk(context.program, n => {
+      if (!FUNCTIONS.has(n.type)) return;
+      found.push(n);
+      return false;
+    });
+    outermost.set(context.program, (list = found));
+  }
+  return list.find(fn => node.start >= fn.start && node.end <= fn.end);
 };

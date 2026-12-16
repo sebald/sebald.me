@@ -2,9 +2,11 @@ page: controls
 rules:
   - id: C-CONTROLS-1
     text: Give each button in Controls its slot.
+    web: neutral
     markers: [review]
   - id: C-CONTROLS-2
     text: Give each IconButton and IconToggle in Controls a label.
+    web: aligns
     severity: warning
     check: controls-button-label
     fix: |
@@ -14,18 +16,23 @@ rules:
       </Controls>
   - id: C-CONTROLS-3
     text: Bind each action a Controls button has to a key with useKeys.
+    web: neutral
     markers: [review]
     fix: |
       useKeys({ Escape: back, m: toggleSound });
   - id: C-CONTROLS-4
     text: Put at most three buttons in a slot; more crowd the bar and the corners.
+    web: neutral
     markers: [review]
   - id: C-CONTROLS-5
     text: Give a button that leaves the screen (Back, Pause) slot="leave"; the rest are system.
+    web: neutral
     markers: [review]
   - id: C-CONTROLS-6
     text: Have a Controls button and its key call the same function.
+    web: neutral
     markers: [review]
   - id: C-CONTROLS-7
     text: Write the leave buttons first, as Tab order follows the DOM.
+    web: aligns
     markers: [review]

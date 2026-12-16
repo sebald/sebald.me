@@ -2,9 +2,11 @@ page: bitmap-text
 rules:
   - id: C-BITMAP-TEXT-1
     text: Use neutral for the bad news and primary for the good.
+    web: neutral
     markers: [review]
   - id: C-BITMAP-TEXT-2
     text: Put no BitmapText inside a Window or a tab's panel.
+    web: neutral
     severity: warning
     check: bitmap-text-in-window
     fix: |
@@ -16,18 +18,23 @@ rules:
       </Screen>
   - id: C-BITMAP-TEXT-3
     text: Turn the canvas's smoothing off when drawing bitmap text with drawBitmapText.
+    web: neutral
     markers: [review]
   - id: C-BITMAP-TEXT-4
     text: Pass drawBitmapText a whole unit, a whole number of canvas pixels to a stage pixel.
+    web: neutral
     markers: [review]
   - id: C-BITMAP-TEXT-5
     text: Set BitmapText over the stage, with the art it belongs to.
+    web: neutral
     markers: [review]
   - id: T-BITMAP-TEXT-1
     text: Keep BitmapText to a word or two.
+    web: neutral
     markers: [review]
   - id: A-BITMAP-TEXT-1
     text: Give assistive technology the words of a BitmapText as text, in a visually hidden element or the region's label.
+    web: aligns
     markers: [review]
     source: https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html
 when-not:

@@ -74,15 +74,15 @@ at its ends, which `first` and `last` say by dimming the arrow there.
 
 <Canvas of={PickerStories.Overview} />
 
-| Prop               | Effect                                                                                                  |
-| ------------------ | ------------------------------------------------------------------------------------------------------- |
-| `variant="accent"` | The loud one: primary colour, blinking (steady under reduced motion)                                    |
-| `variant="back"`   | It leaves: Back or Cancel, which sound like stepping back, not like confirming                          |
-| `disabled`         | Dimmed and reachable, but it bumps when picked. Give it a `note` why                                    |
-| `refusal`          | Out of reach for now: looks as any, bumps when picked and its note says this                            |
-| `ruledOut`         | From 0 to 1, how far a hint has ruled it out: it fades, still there to pick                             |
-| `note`             | What it does, or why it is off, in a window beside the list                                             |
-| `opened` (Picker)  | The item whose window is open beside the list: its cursor holds, hollow, while that window has the keys |
+| Prop               | Effect                                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `variant="accent"` | The loud one: primary colour, blinking (steady under reduced motion); while `disabled`, drawn as any disabled item |
+| `variant="back"`   | It leaves: Back or Cancel, which sound like stepping back, not like confirming                                     |
+| `disabled`         | Dimmed and reachable, but it bumps when picked. Give it a `note` why                                               |
+| `refusal`          | Out of reach for now: looks as any, bumps when picked and its note says this                                       |
+| `ruledOut`         | From 0 to 1, how far a hint has ruled it out: it fades, still there to pick                                        |
+| `note`             | What it does, or why it is off, in a window beside the list                                                        |
+| `opened` (Picker)  | The item whose window is open beside the list: its cursor holds, hollow, while that window has the keys            |
 
 ## Compositions
 
@@ -284,11 +284,12 @@ layout it goes under the window, as wide as it.
 ## A window about one item
 
 A `PickerWindow` opens a window about one item over the screen, hung
-from the item's row: rename a hero, choose what to do with an item. Put it in
+from the item's row: rename a hero, choose what to do with an item or who
+gets it. Put it in
 the Picker, rendered while the item is being edited and keyed by it (another
 item picked is another window), with `item` its id and `onClose`; one at a
 time; its parts are a `Window`'s (a `Title` naming the item,
-`Content` with a `Form`, a `Legend`). How a whole screen uses it is the
+`Content` with a `Form` or `Actions` with a `Picker`, a `Legend`). How a whole screen uses it is the
 pattern [Pick then edit](?path=/docs/patterns-pick-then-edit--docs).
 
 - The menu stays in sight. Its cursor holds on the row, hollow and quiet;

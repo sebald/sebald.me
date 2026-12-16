@@ -32,7 +32,9 @@ Each `LedgerRow` is a row:
    (its children)
 
 `LedgerRow` takes `label` and its children as the value. The ledger fills the width it is given. The leader takes what the label and
-the value leave, six pixels at least.
+the value leave, six pixels at least. A value too long for the row, a `Meter`
+and its numbers on the phone, wraps under itself, right-aligned, and never runs
+out of the window; keep values short so it rarely has to.
 
 ## Usage
 

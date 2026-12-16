@@ -2,19 +2,24 @@ page: text
 rules:
   - id: C-TEXT-1
     text: Show one Text variant="call" at a time.
+    web: neutral
     markers: [review]
   - id: C-TEXT-2
     text: Put the same words in an sr-only span beside a BitmapText inside a call.
+    web: aligns
     markers: [review]
   - id: C-TEXT-3
     text: Make a line that says less size="small", never a size of your own.
+    web: contradicts
     markers: [review]
   - id: C-TEXT-4
     text: Leave the colour of text to its role (Heading, Text, a variant); add no text colour class of your own.
+    web: contradicts
     severity: warning
     check: text-own-colour
     fix: |
       <Text variant="call">Press start</Text>
   - id: T-TEXT-1
-    text: Keep a ScreenTitle to a few words, 17 characters at most in the medium letters of the tall stage.
+    text: Keep a ScreenTitle to a few words, 17 characters at most to keep the tall stage's larger letters, 26 at most on any stage.
+    web: neutral
     markers: [review]

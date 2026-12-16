@@ -304,3 +304,31 @@ test('on a phone: opened by a tap the window takes the focus, not the field; it 
   await expect(stacked(page)).toBeHidden();
   await context.close();
 });
+
+test('a second list in the window: Enter gives the charm to the hero, who can have it no longer', async ({
+  page,
+}) => {
+  await page.goto(story.replace('--name-a-hero', '--give-a-charm'));
+  await menu(page).waitFor();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(stacked(page)).toHaveAccessibleName('Wolf tooth');
+  // The arrows are the second list's, the first holds its cursor
+  const inWindow = stacked(page).locator('[aria-current=true]');
+  await expect(inWindow).toContainText('Rowan');
+  await page.keyboard.press('ArrowDown');
+  await expect(inWindow).toContainText('Mira');
+  await page.keyboard.press('Enter');
+  await expect(stacked(page)).toBeHidden();
+  expect(await current(page)).toBe('Wolf tooth');
+  expect(await focused(page)).toBe('Wolf tooth');
+  await expect(page.getByText('Mira wears it')).toBeVisible();
+  // Esc in the second list closes it, the screen's Esc leaves
+  await page.keyboard.press('Enter');
+  await expect(stacked(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(stacked(page)).toBeHidden();
+  expect(await left(page)).toBe(0);
+  await page.keyboard.press('Escape');
+  expect(await left(page)).toBe(1);
+});

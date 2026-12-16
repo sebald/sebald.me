@@ -11,7 +11,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { CLAUDE_MD_LINES, projectSkill } from './commands/init.ts';
+import {
+  CLAUDE_MD_LINES,
+  HOOKS,
+  projectSkill,
+  withHook,
+} from './commands/init.ts';
 import { usageOf } from './help.ts';
 import { run } from './run.ts';
 import { SPECS } from './spec.ts';
@@ -32,9 +37,14 @@ const docsDir = (() => {
   return dir;
 })();
 
-const init = async (cwd: string, json = false, docs = docsDir) => {
+const init = async (
+  cwd: string,
+  json = false,
+  docs = docsDir,
+  extra: string[] = [],
+) => {
   const out: string[] = [];
-  const code = await run(['init', ...(json ? ['--json'] : [])], {
+  const code = await run(['init', ...(json ? ['--json'] : []), ...extra], {
     docsDir: docs,
     cwd,
     env: { BLIP_EVENTS: 'off' },
@@ -146,6 +156,60 @@ describe('blip init', () => {
     assert.equal(code, 2);
     assert.match(out, /plan skill is missing/);
     assert.deepEqual(readdirSync(cwd), []);
+  });
+
+  it('adds the hook only with --hook, beside the hooks a project has', async () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'blip-init-'));
+    await init(cwd);
+    assert.equal(snapshot(cwd)['/.claude/settings.json'], undefined);
+    const own = {
+      model: 'x',
+      hooks: {
+        PostToolUse: [
+          { matcher: 'Edit', hooks: [{ type: 'command', command: 'fmt' }] },
+        ],
+        Stop: [{ hooks: [{ type: 'command', command: 'bye' }] }],
+      },
+    };
+    mkdirSync(join(cwd, '.claude'), { recursive: true });
+    writeFileSync(join(cwd, '.claude/settings.json'), JSON.stringify(own));
+    const first = await init(cwd, true, docsDir, ['--hook']);
+    assert.equal(first.code, 0);
+    assert.deepEqual(JSON.parse(first.out).written, ['.claude/settings.json']);
+    const settings = JSON.parse(
+      readFileSync(join(cwd, '.claude/settings.json'), 'utf8'),
+    );
+    assert.equal(settings.model, 'x');
+    assert.deepEqual(settings.hooks.Stop, [...own.hooks.Stop, HOOKS.Stop]);
+    assert.deepEqual(settings.hooks.PostToolUse, [
+      ...own.hooks.PostToolUse,
+      HOOKS.PostToolUse,
+    ]);
+    const second = await init(cwd, true, docsDir, ['--hook']);
+    assert.deepEqual(JSON.parse(second.out).written, []);
+  });
+
+  it('writes nothing when the settings are not a JSON object', async () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'blip-init-'));
+    mkdirSync(join(cwd, '.claude'));
+    writeFileSync(join(cwd, '.claude/settings.json'), '[1]');
+    const { code, out } = await init(cwd, false, docsDir, ['--hook']);
+    assert.equal(code, 2);
+    assert.match(out, /settings\.json: not a JSON object/);
+    assert.deepEqual(Object.keys(snapshot(cwd)), ['/.claude/settings.json']);
+    assert.throws(() => withHook('{'));
+  });
+
+  it('adds a hook an event lacks, keeping the one it has', () => {
+    const one = JSON.parse(
+      withHook(JSON.stringify({ hooks: { Stop: [HOOKS.Stop] } }))!,
+    );
+    assert.deepEqual(one.hooks, {
+      Stop: [HOOKS.Stop],
+      UserPromptSubmit: [HOOKS.UserPromptSubmit],
+      PostToolUse: [HOOKS.PostToolUse],
+    });
+    assert.equal(withHook(JSON.stringify(one)), null);
   });
 });
 
