@@ -17,7 +17,7 @@
     {
       "id": "menu-screen",
       "kind": "feature",
-      "text": "A title along the top and one menu window under it with Continue and New game, Continue marked as the main item.",
+      "text": "A title and, below it, one menu window with Continue and New game, Continue marked as the main item. The two may stand at the top or in the middle of the stage.",
       "unstated": true,
       "from": "screenshot",
       "screenshot": "full@wide",
