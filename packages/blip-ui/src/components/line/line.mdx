@@ -49,6 +49,12 @@ places it by its `data-slot`, with no prop for it.
 
 <Canvas of={LineStories.Exchange} />
 
+**Replies to pick** are a `Picker` under the line they answer. The line
+stays, `past`, so the player sees what they reply to while the choice is the
+live part; don't take it away to make room for the list.
+
+<Canvas of={LineStories.PickAReply} />
+
 ## Accessibility
 
 - A `<p>`; the mark is `aria-hidden` and carries no meaning for assistive
