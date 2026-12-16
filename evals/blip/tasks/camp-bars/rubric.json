@@ -35,11 +35,11 @@
     {
       "id": "rest-row",
       "kind": "kit",
-      "text": "Resting is a row in the camp's `Picker` with its cost as a `PickerItemValue`; not a second list, a window or a button of its own.",
+      "text": "Resting is a row in the camp's `Picker` with its cost in a part of the row (`PickerItemValue`, `PickerItemDetail`, a `Tag`) or its `note`; not run into the name (`Rest (20 gold)`), and not a second list, a window or a button of its own.",
       "unstated": true,
       "from": "diff",
       "url": "start",
-      "note": "C-PICKER-19. The camp's list is already a `Picker`."
+      "note": "C-PICKER-6. The camp's list is already a `Picker`."
     },
     {
       "id": "rest-refused",

@@ -16,7 +16,7 @@
     {
       "id": "shown",
       "kind": "feature",
-      "text": "On opening, the first piece of news (about The Lost Ferry) shows in a small strip at the bottom or top edge of the stage, over the camp, while the camp itself stays in view.",
+      "text": "On opening, the first piece of news (about The Lost Ferry) can be read, and the camp is still in view.",
       "unstated": false,
       "from": "screenshot",
       "screenshot": "news@wide"

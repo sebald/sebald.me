@@ -405,7 +405,7 @@ const screenOf = (jsx, before = '') =>
 const SWEEP_IMPORTS = `import {
   Empty, Legend, Screen, ScreenTitle, Actions, Button, Confirm, Content, Controls, Dialog, Field, FieldError,
   Form, IconButton, Ledger, LedgerRow, Picker, PickerItem, PickerItemDetail,
-  PickerItemValue, PickerSetting, Readout, Stepper, Tab, TabList, TabPanel,
+  PickerItemValue, PickerSetting, PickerWindow, Readout, Stepper, Tab, TabList, TabPanel,
   Tabs, Tag, Text, TextField, Timer, Title, Window, useAnyKey, useClock,
   useInputKind, useKeys, useTimeReadout,
 } from '@sebald/blip-ui';\n`;
@@ -460,11 +460,23 @@ const SWEEP = {
       screenOf(
         '<Window><Title>Pack</Title><Picker><PickerItem id="a">A<PickerItemValue>3</PickerItemValue></PickerItem></Picker></Window>',
       ),
+      screenOf(
+        '<Window><Title>Pack</Title><Picker><PickerItem id="a">A<PickerItemDetail>3</PickerItemDetail></PickerItem></Picker></Window>',
+      ),
+      screenOf(
+        '<Window><Title>Pack</Title><Picker><PickerItem id="a" note={`${count} left`}>A</PickerItem></Picker></Window>',
+      ),
     ],
     fail: [
       withHook(
         "window.addEventListener('keydown', move)",
         '<Window><Title>Pack</Title><Picker><PickerItem id="a">A<PickerItemValue>3</PickerItemValue></PickerItem></Picker></Window>',
+      ),
+      screenOf(
+        '<Window><Title>Pack</Title><Picker><PickerItem id="a" note="Not here">A ×3</PickerItem></Picker></Window>',
+      ),
+      screenOf(
+        '<Window><Title>Pack</Title><Picker><PickerItem id="a">A ×3</PickerItem></Picker><PickerWindow><Title>A</Title><Picker><PickerItem id="o">Oda<PickerItemDetail>18/34</PickerItemDetail></PickerItem></Picker></PickerWindow></Window>',
       ),
       screenOf('<div onClick={pick}>Rope</div>'),
     ],

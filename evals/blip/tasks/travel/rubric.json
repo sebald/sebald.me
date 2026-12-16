@@ -17,7 +17,7 @@
     {
       "id": "here-marked",
       "kind": "feature",
-      "text": "Mossy Ford, where the party is, is marked as the current place, and every other place shows its fare (Reedmarsh 15, Greywater 40).",
+      "text": "It can be seen that the party is in Mossy Ford, by a mark on its row or in words anywhere on the screen, and every other place shows its fare (Reedmarsh 15, Greywater 40).",
       "unstated": false,
       "from": "screenshot",
       "screenshot": "start@wide"

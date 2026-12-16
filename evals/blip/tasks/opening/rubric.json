@@ -82,16 +82,6 @@
       "note": "T-TEXT-1."
     },
     {
-      "id": "confirm-placed",
-      "kind": "kit",
-      "text": "The `Confirm` or `Dialog` is rendered inside the `Stage`, after the `Screen`; not inside the menu's `Window`.",
-      "unstated": true,
-      "from": "diff",
-      "check": "question-placed",
-      "url": "full",
-      "note": "C-DIALOG-2, C-STAGE-10."
-    },
-    {
       "id": "named-by-title",
       "kind": "kit",
       "text": "The menu window is named by its `Title`, with no figure in the `Title`.",

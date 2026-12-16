@@ -1861,8 +1861,22 @@ export const CHECKS = {
   'picker-in-titled-window-values': run =>
     pickerInTitledWindow(run, { values: true }),
   'items-picker': run => {
-    const picker = pickerInTitledWindow(run, { values: true });
+    const picker = pickerInTitledWindow(run);
     if (picker.verdict === 'fail') return picker;
+    // Only the pack's own rows: the members' HP stands in a window of its own
+    const inPack = name =>
+      named(run, name).filter(
+        e => inside(run, e, ['Window', 'PickerWindow'])?.name === 'Window',
+      );
+    // A `note` may say something else (why the Rope can't be used)
+    const counted =
+      ['PickerItemValue', 'PickerItemDetail', 'Tag'].some(part =>
+        inPack(part).some(e => inside(run, e, ['PickerItem'])),
+      ) ||
+      inPack('PickerItem').some(i =>
+        /count|×/i.test(attrText(i, 'note') ?? ''),
+      );
+    if (!counted) return fail('no part of a row and no `note` holds a count');
     const keys = keyListeners(run);
     return keys.length ? fail(`a key listener is left: ${list(keys)}`) : picker;
   },
