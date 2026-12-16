@@ -25,6 +25,8 @@ import meterWholeValue from './meter-whole-value.ts';
 import motionReduceGuard from './motion-reduce-guard.ts';
 import noOwnAriaLive from './no-own-aria-live.ts';
 import noOwnArrowKeys from './no-own-arrow-keys.ts';
+import noOwnButton from './no-own-button.ts';
+import noOwnInput from './no-own-input.ts';
 import noOwnKeyListener from './no-own-key-listener.ts';
 import noSlantedClip from './no-slanted-clip.ts';
 import onePrimaryButton from './one-primary-button.ts';
@@ -40,6 +42,7 @@ import tabPanelValue from './tab-panel-value.ts';
 import tabUntouched from './tab-untouched.ts';
 import tablistLabel from './tablist-label.ts';
 import textOwnColour from './text-own-colour.ts';
+import textOwnWeight from './text-own-weight.ts';
 import textSizeScale from './text-size-scale.ts';
 import timeReadout from './time-readout.ts';
 import transitionCurve from './transition-curve.ts';
@@ -80,6 +83,8 @@ export const CHECKS: readonly Check[] = [
   motionReduceGuard,
   noOwnAriaLive,
   noOwnArrowKeys,
+  noOwnButton,
+  noOwnInput,
   noOwnKeyListener,
   noSlantedClip,
   onePrimaryButton,
@@ -95,6 +100,7 @@ export const CHECKS: readonly Check[] = [
   tabUntouched,
   tablistLabel,
   textOwnColour,
+  textOwnWeight,
   textSizeScale,
   timeReadout,
   transitionCurve,

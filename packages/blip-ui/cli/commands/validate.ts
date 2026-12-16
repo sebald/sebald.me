@@ -12,6 +12,12 @@ import {
   touches,
 } from '../validate/changed.ts';
 import {
+  CannotCompile,
+  type Compiled,
+  compile,
+  real,
+} from '../validate/compiler.ts';
+import {
   type Finding,
   checkSource,
   formatFinding,
@@ -23,6 +29,7 @@ import {
   startTurn,
   turnChanges,
 } from '../validate/turn.ts';
+import { typeFault } from '../validate/type-faults.ts';
 
 const sources = (pattern: string, cwd: string) =>
   globSync(pattern, { cwd, exclude: f => f.includes('node_modules') })
@@ -93,7 +100,12 @@ const toldSince = (cwd: string, since: string) =>
  * (`stop_hook_active`) ends the turn: the agent is told once
  */
 const hookCommand = (docs: Docs, args: Args, io: Io) => {
-  if (args.positionals.length > 0 || args.changedSince || args.json) {
+  if (
+    args.positionals.length > 0 ||
+    args.changedSince ||
+    args.compiler ||
+    args.json
+  ) {
     io.err(
       'blip validate --hook takes no files or other flags: it reads stdin',
     );
@@ -200,15 +212,40 @@ export const validateCommand = (
       io.err(`--changed-since: ${error.message}`);
       return 2;
     }
+  let compiled: Compiled | null = null;
+  let compilerMs = 0;
+  if (args.compiler) {
+    const from = performance.now();
+    try {
+      compiled = compile(io.cwd);
+      if (!unique.some(path => compiled!.files.has(real(path))))
+        throw new CannotCompile(
+          'tsc checked none of these files: no tsconfig.json includes them.',
+        );
+    } catch (error) {
+      if (!(error instanceof CannotCompile)) throw error;
+      io.err(`--compiler: ${error.message}`);
+      return 2;
+    }
+    compilerMs = Math.round(performance.now() - from);
+  }
+  /** Asked for, and in no `tsconfig.json` */
+  const untyped: string[] = [];
+  /** Type errors in files not asked for, or on lines that didn't change */
+  let elsewhere = compiled?.errors.length ?? 0;
   const findings: Finding[] = [];
   const failed: { file: string; errors: string[] }[] = [];
   const suppressed = new Map<string, number>();
   for (const path of unique) {
     const file = relative(io.cwd, path) || path;
+    const id = compiled ? real(path) : path;
+    const typeErrors = compiled?.errors.filter(e => e.path === id) ?? [];
+    if (compiled && !compiled.files.has(id)) untyped.push(file);
     const result = checkSource(file, readFileSync(path, 'utf8'), {
       rules: docs.rules,
       manifest: docs.manifest,
       off,
+      more: context => typeErrors.map(e => typeFault(context, e, docs.rules)),
     });
     if (!result.ok) {
       failed.push({ file, errors: result.errors });
@@ -222,12 +259,17 @@ export const validateCommand = (
     for (const [rule, count] of result.off)
       suppressed.set(rule, (suppressed.get(rule) ?? 0) + count);
     const lines: Changed = changed?.get(path) ?? 'all';
-    for (const finding of result.findings)
-      if (touches(lines, finding))
-        findings.push({
-          ...finding,
-          attempts: seen.get(finding.fingerprint) ?? 0,
-        });
+    const kept = result.findings.filter(finding => touches(lines, finding));
+    for (const finding of kept)
+      findings.push({
+        ...finding,
+        attempts: seen.get(finding.fingerprint) ?? 0,
+      });
+    elsewhere -= typeErrors.filter(
+      e =>
+        lines === 'all' ||
+        kept.some(f => f.line <= e.line && e.line <= f.endLine),
+    ).length;
   }
 
   const errors = findings.filter(f => f.severity === 'error').length;
@@ -254,6 +296,7 @@ export const validateCommand = (
       errors,
       changedSince: turn ? 'turn' : (args.changedSince ?? null),
       ...byHook,
+      ...(compiled ? { compilerMs, typeErrorsElsewhere: elsewhere } : {}),
       ms: Math.round(performance.now() - started),
     },
   ]);
@@ -264,12 +307,17 @@ export const validateCommand = (
         findings,
         parseFailed: failed.map(f => f.file),
         rulesOff: Object.fromEntries(suppressed),
+        ...(compiled
+          ? { typeErrorsElsewhere: elsewhere, notTypeChecked: untyped }
+          : {}),
       }),
     );
   } else {
     const parts = findings.map(formatFinding);
     for (const { file } of failed)
       parts.push(`${file}  not checked: it does not parse`);
+    for (const file of untyped)
+      parts.push(`${file}  types not checked: no tsconfig.json includes it`);
     const warnings = findings.length - errors;
     const checked = unique.length - failed.length;
     const plural = (n: number, word: string) =>
@@ -278,7 +326,13 @@ export const validateCommand = (
       (findings.length === 0
         ? `No findings in ${plural(checked, 'file')}.`
         : `${plural(errors, 'error')}, ${plural(warnings, 'warning')}.`) +
-        (failed.length > 0 ? ` ${failed.length} not checked.` : ''),
+        (failed.length > 0 ? ` ${failed.length} not checked.` : '') +
+        (untyped.length > 0
+          ? ` Types not checked in ${plural(untyped.length, 'file')}.`
+          : '') +
+        (elsewhere > 0
+          ? ` ${plural(elsewhere, 'type error')} ${args.changedSince ? 'on other lines or ' : ''}in other files: tsc --noEmit lists them.`
+          : ''),
     );
     io.out(parts.join('\n\n'));
   }

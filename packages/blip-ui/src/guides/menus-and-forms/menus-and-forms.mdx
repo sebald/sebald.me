@@ -23,7 +23,7 @@ its example; read it before building one:
 | Set the values of one thing, saved together                 | [Form window](?path=/docs/patterns-form-window--docs)       | one form window                                                                                                          |
 | Change one thing of a list: rename a hero, set a role       | [Pick then edit](?path=/docs/patterns-pick-then-edit--docs) | a menu, and a form window about the picked row, a `PickerWindow`, stacked over it from that row; the menu stays in sight |
 | Look through or search a long list                          | [Filtered list](?path=/docs/patterns-filtered-list--docs)   | a menu window with columns; its Search row opens a form window                                                           |
-| Buy and sell                                                | [Shop](?path=/docs/patterns-shop--docs)                     | one window, Buy and Sell its tabs, the gold in sight                                                                     |
+| Buy and sell                                                | [Shop](?path=/docs/patterns-shop--docs)                     | one window, Buy and Sell its tabs, the currency in sight                                                                 |
 | Set the game's options                                      | [Options](?path=/docs/patterns-options--docs)               | steppers that count at once, under tabs or beside a menu of the kinds                                                    |
 | Stop the game for a moment                                  | [Pause](?path=/docs/patterns-pause--docs)                   | a `Dialog` over the scene                                                                                                |
 | Save or load                                                | [Saves](?path=/docs/patterns-saves--docs)                   | one window of slots, Save and Load its tabs                                                                              |
@@ -74,7 +74,7 @@ own `label` is only for one with no window.
 | Type a name or a line                        | `TextField`                                                                                | a form                  |
 | Set a value with a control of your own       | `Field` around it, with a `FieldLabel`                                                     | a form                  |
 | Send or leave a form                         | `Button type="submit"`, a secondary `Button`                                               | a form's `Actions`      |
-| Read a number (gold, HP 42/50)               | `Readout`; rows of numbers a `Ledger`                                                      | anywhere, not a control |
+| Read a number (a currency, HP 42/50)         | `Readout`; rows of numbers a `Ledger`                                                      | anywhere, not a control |
 | Leave a screen                               | Back as above, and Esc; for touch also `Controls slot="leave"` (never an icon in a window) | every screen            |
 
 There is no switch: a setting that is on or off is a `Stepper` of

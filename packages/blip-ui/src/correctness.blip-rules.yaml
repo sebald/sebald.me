@@ -23,3 +23,19 @@ rules:
     fix: |
       // wrong: <Button variant="danger">Delete</Button>
       <Button variant="destructive">Delete</Button>
+  - id: X-REQUIRED-1
+    text: Pass a component every prop it requires.
+    web: neutral
+    severity: error
+    check: compiler
+    fix: |
+      // wrong: <IconButton icon="pause" onClick={pause} />
+      <IconButton aria-label="Pause" icon="pause" onClick={pause} />
+  - id: X-TYPE-1
+    text: Give a prop, and what stands between a component's tags, the type it takes.
+    web: neutral
+    severity: error
+    check: compiler
+    fix: |
+      // wrong: <Dialog open={open} onOpenChange={(key: string) => close(key)}>
+      <Dialog open={open} onOpenChange={setOpen}>
