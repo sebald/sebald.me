@@ -402,6 +402,42 @@ describe('blip validate --hook', () => {
     });
   });
 
+  const stop = (active = false) =>
+    JSON.stringify({ hook_event_name: 'Stop', stop_hook_active: active });
+
+  it('on Stop, checks the lines changed since the last commit, written any way', () => {
+    const cwd = repo({
+      'src/old.tsx': TWO_DIALOGS,
+      'src/kept.tsx': 'export const A = () => null;\n',
+    });
+    // Written through the shell, never edited: one new file, one changed
+    writeFileSync(join(cwd, 'src', 'new.tsx'), TWO_DIALOGS);
+    writeFileSync(
+      join(cwd, 'src', 'kept.tsx'),
+      'export const A = () => null;\n' + TWO_DIALOGS,
+    );
+    writeFileSync(join(cwd, 'notes.md'), TWO_DIALOGS);
+    const { code, err } = hook(cwd, stop());
+    assert.equal(code, 2);
+    assert.match(err, /^blip validate 2 changed files: 4 errors, 0 warnings\./);
+    assert.match(err, /src\/new\.tsx:\d+/);
+    assert.match(err, /src\/kept\.tsx:\d+/);
+    // The committed file's findings are not the agent's
+    assert.doesNotMatch(err, /src\/old\.tsx/);
+    assert.equal(events(cwd).at(-1)!.hook, true);
+  });
+
+  it('on Stop, lets the turn end the second time, or with nothing changed', () => {
+    const cwd = repo({ 'src/old.tsx': TWO_DIALOGS });
+    assert.deepEqual(hook(cwd, stop()), { code: 0, out: '', err: '' });
+    writeFileSync(join(cwd, 'src', 'new.tsx'), TWO_DIALOGS);
+    assert.deepEqual(hook(cwd, stop(true)), { code: 0, out: '', err: '' });
+    // Outside a repository nothing is known to be changed
+    const loose = folder();
+    writeFileSync(join(loose, 'menu.tsx'), TWO_DIALOGS);
+    assert.deepEqual(hook(loose, stop()), { code: 0, out: '', err: '' });
+  });
+
   it('takes no files beside it', () => {
     const cwd = folder();
     const code = validateCommand(

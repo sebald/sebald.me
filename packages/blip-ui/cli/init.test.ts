@@ -12,13 +12,13 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
-  HOOK as EVAL_HOOK,
+  HOOKS as EVAL_HOOKS,
   PLAN_SKILL as EVAL_PLAN_SKILL,
   claudeMd,
 } from '../../../evals/blip/run-lib.mjs';
 import {
   CLAUDE_MD_LINES,
-  HOOK,
+  HOOKS,
   PLAN_SKILL,
   projectSkill,
   withHook,
@@ -194,10 +194,10 @@ describe('blip init', () => {
       readFileSync(join(cwd, '.claude/settings.json'), 'utf8'),
     );
     assert.equal(settings.model, 'x');
-    assert.deepEqual(settings.hooks.Stop, own.hooks.Stop);
+    assert.deepEqual(settings.hooks.Stop, [...own.hooks.Stop, HOOKS.Stop]);
     assert.deepEqual(settings.hooks.PostToolUse, [
       ...own.hooks.PostToolUse,
-      HOOK,
+      HOOKS.PostToolUse,
     ]);
     const second = await init(cwd, true, docsDir, ['--hook']);
     assert.deepEqual(JSON.parse(second.out).written, []);
@@ -214,8 +214,19 @@ describe('blip init', () => {
     assert.throws(() => withHook('{'));
   });
 
-  it('adds the hook the eval runs', () => {
-    assert.deepEqual(HOOK, EVAL_HOOK);
+  it('adds a hook an event lacks, keeping the one it has', () => {
+    const one = JSON.parse(
+      withHook(JSON.stringify({ hooks: { Stop: [HOOKS.Stop] } }))!,
+    );
+    assert.deepEqual(one.hooks, {
+      Stop: [HOOKS.Stop],
+      PostToolUse: [HOOKS.PostToolUse],
+    });
+    assert.equal(withHook(JSON.stringify(one)), null);
+  });
+
+  it('adds the hooks the eval runs', () => {
+    assert.deepEqual(HOOKS, EVAL_HOOKS);
   });
 });
 

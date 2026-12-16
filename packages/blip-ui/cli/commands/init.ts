@@ -35,44 +35,46 @@ export const projectSkill = (pluginText: string) =>
 
 const SKILL = `.claude/skills/${PLAN_SKILL}/SKILL.md`;
 
-/**
- * The hook `blip init --hook` adds, the same the eval's `cli-hook` runs have
- * (`evals/blip/run-lib.mjs`, `HOOK`): after each edit, the edited file
- * checked, its findings handed to the agent. The binary directly, not
- * through a package manager: it starts once per edit
- */
-export const HOOK = {
-  matcher: 'Edit|Write',
-  hooks: [
-    {
-      type: 'command',
-      command:
-        'cd "$CLAUDE_PROJECT_DIR" && node_modules/.bin/blip validate --hook',
-      timeout: 30,
-    },
-  ],
+const COMMAND = {
+  type: 'command',
+  command: 'cd "$CLAUDE_PROJECT_DIR" && node_modules/.bin/blip validate --hook',
+  timeout: 30,
 } as const;
 
-type Settings = {
-  hooks?: { PostToolUse?: unknown[] } & Record<string, unknown>;
-};
+/**
+ * The hooks `blip init --hook` adds, the same the eval's `cli-hook` runs have
+ * (`evals/blip/run-lib.mjs`, `HOOKS`), one command for both: after each
+ * edit, the edited file checked; when the agent ends its turn, every source
+ * changed since the last commit, for an agent that writes files through the
+ * shell and never edits. Findings go back to the agent. The binary directly,
+ * not through a package manager: it starts once per edit
+ */
+export const HOOKS = {
+  PostToolUse: { matcher: 'Edit|Write', hooks: [COMMAND] },
+  Stop: { hooks: [COMMAND] },
+} as const;
+
+type Settings = { hooks?: Record<string, unknown> };
 
 /**
- * `.claude/settings.json` with the hook added beside what it has, null when
- * the hook is there already. Throws when the file isn't a JSON object
+ * `.claude/settings.json` with the hooks added beside what it has, each one
+ * its event lacks; null when both are there already. Throws when the file
+ * isn't a JSON object
  */
 export const withHook = (text: string | null): string | null => {
   const settings: Settings = text === null ? {} : JSON.parse(text);
   if (!settings || typeof settings !== 'object' || Array.isArray(settings))
     throw new Error('not a JSON object');
-  const post = settings.hooks?.PostToolUse ?? [];
-  const command = HOOK.hooks[0].command;
-  if (JSON.stringify(post).includes(JSON.stringify(command))) return null;
-  const next = {
-    ...settings,
-    hooks: { ...settings.hooks, PostToolUse: [...post, HOOK] },
-  };
-  return `${JSON.stringify(next, null, 2)}\n`;
+  const hooks = { ...settings.hooks };
+  let added = false;
+  for (const [event, hook] of Object.entries(HOOKS)) {
+    const had = Array.isArray(hooks[event]) ? (hooks[event] as unknown[]) : [];
+    if (JSON.stringify(had).includes(JSON.stringify(COMMAND.command))) continue;
+    hooks[event] = [...had, hook];
+    added = true;
+  }
+  if (!added) return null;
+  return `${JSON.stringify({ ...settings, hooks }, null, 2)}\n`;
 };
 
 const SETTINGS = '.claude/settings.json';
@@ -150,7 +152,7 @@ export const initCommand = (_docs: Docs, args: Args, io: Io) => {
       ? [
           {
             file: SETTINGS,
-            does: 'the hook: blip validate after each edit',
+            does: 'the hooks: blip validate after each edit and when the agent ends its turn',
             text: hook,
           },
         ]

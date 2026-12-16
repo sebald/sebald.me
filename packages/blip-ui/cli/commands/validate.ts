@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
 import { isAbsolute, join, relative } from 'node:path';
 
@@ -50,12 +51,66 @@ export const hookedFile = (input: string): string | null => {
   }
 };
 
+/** The hook's input from stdin, {} when it isn't a JSON object */
+const hookInput = (input: string): Record<string, unknown> => {
+  try {
+    const value = JSON.parse(input);
+    return value && typeof value === 'object' && !Array.isArray(value)
+      ? value
+      : {};
+  } catch {
+    return {};
+  }
+};
+
+/** A path as one inside this folder, null outside it or in node_modules */
+const insideOf = (cwd: string, file: string) => {
+  const inside = relative(cwd, isAbsolute(file) ? file : join(cwd, file));
+  return inside === '' ||
+    inside.startsWith('..') ||
+    isAbsolute(inside) ||
+    inside.split(/[\\/]/).includes('node_modules')
+    ? null
+    : inside;
+};
+
 /**
- * `blip validate --hook`, run by Claude Code after each edit: the edited
- * file, checked when it is a source inside this folder. Findings go to
- * stderr with exit 2, which Claude Code hands to the agent; anything else is
- * silent with exit 0, so an edit elsewhere, a file that doesn't parse yet or
- * a clean one costs the agent nothing
+ * The sources changed since the last commit, inside this folder: changed
+ * and untracked files git doesn't ignore. Empty outside a repository
+ */
+const changedSources = (cwd: string): string[] => {
+  const git = (args: string[]) =>
+    execFileSync('git', ['-c', 'core.quotePath=false', ...args], {
+      cwd,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+      .split('\n')
+      .filter(Boolean);
+  try {
+    return [
+      ...new Set([
+        ...git(['diff', '--name-only', '--relative', 'HEAD']),
+        ...git(['ls-files', '--others', '--exclude-standard']),
+      ]),
+    ]
+      .filter(file => insideOf(cwd, file) !== null)
+      .filter(file => SOURCE.test(file) && existsSync(join(cwd, file)))
+      .sort();
+  } catch {
+    return [];
+  }
+};
+
+/**
+ * `blip validate --hook`, run by Claude Code. After an edit (`PostToolUse`)
+ * the edited file, when it is a source inside this folder. When the agent
+ * ends its turn (`Stop`) every source changed since the last commit, only
+ * the lines that changed: an agent that writes files through the shell
+ * never edits, and is checked there. Findings go to stderr with exit 2,
+ * which Claude Code hands to the agent (on Stop, it goes on working);
+ * anything else is silent with exit 0. A second Stop after the findings
+ * (`stop_hook_active`) ends the turn: the agent was told once
  */
 const hookCommand = (docs: Docs, args: Args, io: Io) => {
   if (args.positionals.length > 0 || args.changedSince || args.json) {
@@ -64,32 +119,36 @@ const hookCommand = (docs: Docs, args: Args, io: Io) => {
     );
     return 2;
   }
-  const file = hookedFile(io.stdin?.() ?? '');
-  if (!file) return 0;
-  const path = isAbsolute(file) ? file : join(io.cwd, file);
-  const inside = relative(io.cwd, path);
-  if (
-    inside === '' ||
-    inside.startsWith('..') ||
-    isAbsolute(inside) ||
-    inside.split(/[\\/]/).includes('node_modules') ||
-    !SOURCE.test(path) ||
-    !existsSync(path)
-  )
-    return 0;
+  const raw = io.stdin?.() ?? '';
+  const input = hookInput(raw);
+  let files: string[];
+  let changedSince: string | undefined;
+  if (input.hook_event_name === 'Stop') {
+    if (input.stop_hook_active === true) return 0;
+    files = changedSources(io.cwd);
+    changedSince = 'HEAD';
+  } else {
+    const file = hookedFile(raw);
+    const inside = file ? insideOf(io.cwd, file) : null;
+    if (!inside || !SOURCE.test(inside) || !existsSync(join(io.cwd, inside)))
+      return 0;
+    files = [inside];
+  }
+  if (files.length === 0) return 0;
   const out: string[] = [];
   const code = validateCommand(
     docs,
-    { positionals: [inside], json: true },
+    { positionals: files, json: true, changedSince },
     { ...io, out: text => out.push(text), env: { ...io.env, BLIP_HOOK: '1' } },
   );
   if (code > 1) return 0;
   const { findings } = JSON.parse(out.join('\n')) as { findings: Finding[] };
   if (findings.length === 0) return 0;
   const errors = findings.filter(f => f.severity === 'error').length;
+  const what = files.length === 1 ? files[0] : `${files.length} changed files`;
   io.err(
     [
-      `blip validate ${inside}: ${errors} error${errors === 1 ? '' : 's'}, ${findings.length - errors} warning${findings.length - errors === 1 ? '' : 's'}. Fix them, or say why one doesn't apply.`,
+      `blip validate ${what}: ${errors} error${errors === 1 ? '' : 's'}, ${findings.length - errors} warning${findings.length - errors === 1 ? '' : 's'}. Fix them, or say why one doesn't apply.`,
       ...findings.map(formatFinding),
     ].join('\n\n'),
   );

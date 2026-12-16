@@ -73,13 +73,16 @@ two lines naming `blip` in `CLAUDE.md`, `blip.config.json` and `.blip/` (the eve
 UI to bring the skill up to date. It replaces the skill whole, so an edit to the project's copy
 is lost: change the plan in Blip UI's plugin instead.
 
-`blip init --hook` also adds a hook to `.claude/settings.json`, beside the hooks the project
-has: after each `Edit` or `Write`, Claude Code runs `blip validate --hook` on the edited file
-and hands its findings to the agent, so it doesn't have to remember to check. A file outside
-the project's folder, one that isn't a source or doesn't parse yet, and a clean one cost the
-agent nothing. The hook is Claude Code's; other agents have hooks of their own, which can run
-the same command (it reads the tool call's JSON, `tool_input.file_path`, on stdin; findings
-come back on stderr with exit 2).
+`blip init --hook` also adds two hooks to `.claude/settings.json`, beside the hooks the
+project has, both `blip validate --hook`, so the agent doesn't have to remember to check:
+after each `Edit` or `Write`, the edited file; and when the agent ends its turn (`Stop`), the
+lines changed since the last commit in every source, which catches files an agent writes
+through the shell (many do, and never edit). The findings go to the agent; on `Stop` it goes
+on working, and the next `Stop` ends the turn (`stop_hook_active`), so it is told once. A file
+outside the project's folder, one that isn't a source or doesn't parse yet, and a clean one
+cost the agent nothing. The hooks are Claude Code's; other agents have hooks of their own,
+which can run the same command (it reads the hook's JSON on stdin: `tool_input.file_path`, or
+`hook_event_name: "Stop"`; findings come back on stderr with exit 2).
 
 The skill's source is the plugin in `plugin/`, which also works as it is:
 `claude --plugin-dir node_modules/@sebald/blip-ui/plugin`. A project's settings can't enable
