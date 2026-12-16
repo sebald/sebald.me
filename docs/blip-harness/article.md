@@ -233,6 +233,11 @@ committed before looking: without the harness, the pass rate is lower on `contra
 `aligns`, and the harness's gain is larger on `contradicts`. Read on the existing runs first,
 then on the sweep; reported per group, never per rule.
 
+**On the existing runs (2026-12-16) the prediction is not supported**: without the CLI
+`contradicts` passed no less often than `aligns` in any label (`eval-design-3`: 73% against 65%),
+and the CLI's gain was no larger on it. Too few `aligns` statements to rule it out; the post can't
+claim it unless the sweep shows it ([`tasks/web-tags.md`](tasks/web-tags.md)).
+
 ### Size and budget (changed by the power check, owner, 2026-12-16)
 
 - **The sweep, 240 runs**: `no-cli` and `full` on 40 tasks × 2 repetitions (160 runs);

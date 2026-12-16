@@ -1,5 +1,5 @@
 ---
-status: doing # todo | doing | done
+status: done # todo | doing | done
 step: H # for the article (2026-12-15)
 depends: [rule-format]
 pr:
@@ -100,3 +100,36 @@ Known before reading, from the dry run (`--dry`, which reads no pass rate) and e
 - eval-power's statements name no rules, so only its checks are read.
 - 181 rules have neither a check nor a statement: 29 contradicts, 44 aligns, 108 neutral. Each
   label's `web-tags.md` names them.
+
+### Result on the four past labels (2026-12-16): the prediction is not supported
+
+The tags, prediction and script were committed first (`8337b3e6`). Kit statements, contradicts less
+aligns, 95% intervals; the tables are in each label's `web-tags.md`:
+
+| Label           | `no-cli`: contradicts, aligns | Passes fewer without the CLI?         | The CLI gains more?         |
+| --------------- | ----------------------------- | ------------------------------------- | --------------------------- |
+| `eval-power`    | not read (no rules named)     | not read                              | not read                    |
+| `eval-design`   | 73%, 61%                      | not shown, +20 pp (−25 to +70)        | not shown, −13 (−37 to +5)  |
+| `eval-design-2` | 73%, 38%                      | no, the other way, +44 pp (+3 to +83) | not shown, −22 (−67 to +14) |
+| `eval-design-3` | 73%, 65%                      | not shown, +11 pp (−16 to +43)        | not shown, +3 (−18 to +24)  |
+
+On only the statements whose rules share a tag, `eval-design-3` also goes the other way (+26 pp, +3
+to +58). `validate`'s checks gain 1 to 3 pp on contradicts and 0 to 1 on aligns; the shares sit
+at 97% and up in every group, and a `cli` agent can run `validate` itself, so that says little.
+
+Looked at afterwards, so no test:
+
+- **The low aligns share leans on two statements.** `quest-notice/brief` (0 of 12 without the CLI)
+  was already removed because the judge couldn't see the text. `mute/named` (3 of 12) asks for the
+  key in the name, which is more than the web habit. Without the two removed statements
+  (`brief`, `travel/escape-back`) `eval-design-3` reads 74% against 78%, −3 pp (−23 to +16): no
+  gap either way.
+- **Several contradicting rules hold without the CLI.** In `eval-design-3`, `no-cli` passed
+  `bestiary/search-window` 5 of 5, and `no-own-text` in 46 of 50. The kit's props and the
+  template's code may carry the rule there; nothing here tests that.
+
+**What it means for the plan.** "Agents miss the rules because the web pulls the other way" is not
+backed by these runs; they can't rule it out either, with 11 aligns statements in 6 tasks.
+[`sweep-tasks`](sweep-tasks.md) leans its 30 tasks towards contradicts, which fits the post's angle
+but is no longer a reason to expect a larger gain. For the sweep to answer this, those tasks need
+more aligns statements, in most tasks. That is the owner's call.
