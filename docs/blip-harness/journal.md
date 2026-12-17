@@ -343,6 +343,16 @@ the six failed runs with the harness had done it right, only a row's note lay ov
 the kit, found by its own eval. Which piece of the harness does it stays open.
 [The reading](../../evals/blip/results/2026-12-17-sweep/reading.md).
 
+## 2026-12-17 · Where the lead comes from, without a new run
+
+The transcripts hold every file change, so the code of the 90 full runs could be put back to the moment the
+reviewer started and scored for $5. The kit share goes from 73% to 84% before the reviewer and to 90% with it;
+runs with everything right from 29% to 51% to 72%. So the docs in reach of a command, with the checks, bring
+most of the rules, and the reviewer takes nearly right to right, for about half of a run's price. It is
+exploratory, like the sweep. `validate` and the hook had something to say about the agent's own files in only
+11 of 90 runs, so they may be the smallest piece.
+[The reading](../../evals/blip/results/2026-12-17-sweep-before-review/reading.md).
+
 ## Numbers so far
 
 |                                          |                                                                                                                                                    |
