@@ -147,7 +147,7 @@ With this, `full` is complete: gap drafts were cut from the sweep (owner, 2026-1
 
 Filled in while the task is worked on: what changed, decisions, numbers.
 
-### Built, not tried with a model yet (2026-12-17)
+### Built and tried (2026-12-17)
 
 - `blip review` (`--turn`, `--findings`, `--hook`), `plugin/agents/reviewer.md`, `blip init --reviewer`,
   the eval's `reviewer` setup, `run.mjs --replay` and `replay.mjs`. The command and the flag are hidden
@@ -157,6 +157,17 @@ Filled in while the task is worked on: what changed, decisions, numbers.
   and waited. The reviewer used the packet, gave Maud's words the other side's `Line` and a window
   with a `Title`, kept her last sentence above the replies, caught a `validate` warning of its own
   making, and checked types and build. $0.27 and 70 s, about $0.15 of it the reviewer's, so the guess holds.
+- **The replay** (2026-12-17, `reviewer-start` and `reviewer-replay-1`, the ten older tasks × 2): `kitShare`
+  85.7 to 95.8, +10.1; 20 of the 28 failed statements pass, none broke, no run fell to 0. $10.74 in all,
+  $0.147 a review.
+  - **Read against the code, 19 of the 20 are the reviewer's.** `use-items/one-close` passed the second time
+    though the reviewer hadn't touched the closing code: the judge changed its answer. Without it the gain is
+    +9.6, just under the bar of +10. The bar was met as written, by a margin no wider than one answer.
+  - The gain sits in five tasks (`camp-bars`, `travel`, `bestiary`, `talk`, `spoils`) and one run of `rename`;
+    four had nothing to fix, so at most 14.3 points were there to gain.
+  - It says nothing about the 30 sweep tasks: Blip's pages were written with these ten in view.
+  - Two things the score doesn't show: edited blocks keep their old indentation, and "needs a decision"
+    mostly names old code around the change.
 - The packet is one file per folder. Two sessions ending a turn in one folder within seconds could read
   each other's.
 - Left out of "Included" above: the rule of two attempts (the reviewer reports what it can't fix), and
