@@ -605,8 +605,9 @@ with `--judge`. Options: `--judge-model` (default `claude-opus-5-5`, Q14), `--ju
   again, `display: 'none'`; a `hidden={!open}` or a conditional class is a screen switching
   panels, not hiding one; `invisible`, `sr-only` and the like aren't seen): one of each group
   of the rubric's `kit`,
-  such as `[["Meter"]]` for `camp-bars`, never named in the ticket; a task without `kit`
-  asks for any Blip component), `doneRight` (builds, every statement passed, `usesKit`,
+  such as `[["Meter"]]` for `camp-bars`, never named in the ticket; the part
+  may be the template's own, kept by the run, so a change inside its rows needs no new Blip
+  tag; only a task without `kit` asks for a Blip component on the changed lines), `doneRight` (builds, every statement passed, `usesKit`,
   no new screen, and no colour of its own: `validate`'s `F-COLOUR-*`, a hex or named colour
   instead of a `--bui-*` token, the one `validate` rule it reads, since a colour of the run's own
   is never a matter of taste) and `clean` (`doneRight` and no `validate` finding, warnings

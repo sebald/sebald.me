@@ -7,7 +7,9 @@
 // task's, moves the difference to an assumed true lead, and is read like the
 // real one: the 95% bootstrap over tasks, then runs, a win at a lower end
 // above 0 and a lead of at least 10 pp. The label's few tasks stand in for
-// all possible ones, so read the output as rough. Seeded
+// all possible ones, so read the output as rough. From a label with one run
+// per task and setup it can't compare numbers of repetitions: every repetition
+// is drawn as the same run again. Seeded
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -94,6 +96,10 @@ const percent = x => Math.round(x * 100);
 console.log(
   `From ${label}, ${config} against ${BASELINE}, ${tasks.length} tasks\n`,
 );
+if (tasks.every(({ mine, base }) => mine.length === 1 && base.length === 1))
+  console.log(
+    'One run per task and setup: repetitions are drawn as copies, so this says nothing about how many to run\n',
+  );
 console.log(
   `| tasks × repetitions | interval | ${LEADS.map(x => `win at +${percent(x)} pp`).join(' | ')} |`,
 );

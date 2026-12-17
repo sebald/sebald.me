@@ -166,4 +166,34 @@ without its seconds), `bess-thanks/rewards` (the worth in the row's `note`), `fi
 already, said in place of the price). Decided after seeing the pilot, where by my reading, not the
 judge's, the old wording would have zeroed seven runs, five `cli` and two `no-cli`.
 
-**Still to do.** The judge on the pilot, the power check on it, then the freeze.
+**The judge on the pilot (2026-12-17).** The 44 runs of the first half and the 16 run again, 60 in
+all, $3.97, every one of the 167 questions answered
+([results](../../../evals/blip/results/2026-12-17-sweep-pilot-judged/summary.md)). Read for faults,
+not for who leads. It found two:
+
+- **`usesKit` gave correct work a 0.** It asked for a Blip tag on the changed lines even when the task
+  names its parts in `kit`. A mark inside a row that is there already adds none, so nine of the 60 runs
+  scored 0 for it: both setups in `camp-ailing`, `camp-clock`, `campfire` and `marching-order`, and
+  `no-cli/deeds`. Now only a task without `kit` asks for it. `no-cli` goes from 52 to 64 on average and
+  `cli` from 67 to 79, so the fix favours neither. No run of an earlier round changes on any measure.
+- **`send-cart/cart` can't be seen in a screenshot.** It asks what can be set, but a row shows only the
+  value it stands on, and its arrows only with the cursor on it. `cli` passed and `no-cli` failed on
+  that alone. It is read from the code now. The committed results still hold the answers to the old
+  wording.
+
+The other zeros that were looked at are faults of the runs: text out of a window, names squashed on the
+phone, raw buttons. One is open: `cli/fishing` scores 0 only for its tap, a handler on a plain `div`,
+which counts as a control made by hand. The ticket asks for a tap anywhere, and Blip has `useAnyKey`
+for it, though that takes any key, not only Enter. Nothing is changed there yet.
+
+**Three runs per task decide the sweep** (owner, 2026-12-17). The pilot can't say whether two would do:
+with one run per setup it doesn't show how much repeated runs differ. That comes from `eval-design-3`'s
+five repetitions (standard deviation 27 points), the spread between tasks from the pilot, taken once as
+measured (16) and once as wide as 30. Rough, from a normal approximation:
+
+| true lead | win found, 30 × 2 | win found, 30 × 3 |
+| --------- | ----------------: | ----------------: |
+| +15 pp    |         52 to 73% |         59 to 84% |
+| +20 pp    |         77 to 93% |         83 to 98% |
+
+**Still to do.** The judge on the new `send-cart/cart` (two answers), then the freeze.

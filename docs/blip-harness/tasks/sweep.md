@@ -19,9 +19,9 @@ pr:
 **Problem.** Each piece was tried as it landed, on different Blip versions. That says it runs,
 not what it adds.
 
-**Outcome.** `evals/blip/results/<date>-sweep/`: 240 runs: `no-cli` and
-`full` on 40 tasks ([`sweep-tasks`](sweep-tasks.md)'s 30 plus `eval-design`'s 10) × two
-repetitions, `cli` and `cli-hook` on 20 of the new ones × two, the 20 named in the rule before the runs.
+**Outcome.** `evals/blip/results/<date>-sweep/`: 300 runs: `no-cli` and
+`full` on [`sweep-tasks`](sweep-tasks.md)'s 30 tasks × three repetitions and on `eval-design`'s 10 ×
+two, `cli` and `cli-hook` on 20 of the new ones × two, the 20 named in the rule before the runs.
 One tarball, with the comparison of each configuration to the one before
 it and my reading of the failed runs. Decided for the article on 2026-12-15, resized on 2026-12-16
 ([`../article.md`](../article.md), "The plan to done"), replacing six configurations × six tasks
@@ -33,8 +33,8 @@ above 0 and at least +10 pp, under the judge check of `eval-design-3` (and its f
 [`eval-design.md`](eval-design.md)). The steps between are a ladder, reported, never claimed
 unless their own interval excludes zero. The power
 check on `eval-design-3` (`node evals/blip/power.mjs`) put 20 × 3 at about ±21 pp and 40 × 2 at
-about ±16 pp, so the sweep has 40 tasks. It runs again on the new tasks' pilot, for the spread
-only; then the count is final. The ladder is read on the 20 tasks all four ran.
+about ±16 pp, so the sweep has 40 tasks. It ran again on the new tasks' pilot, for the spread
+only; the count is final. The ladder is read on the 20 tasks all four ran.
 
 **The 30 new tasks decide; the ten old ones are reported apart** (owner, 2026-12-16). Blip's docs
 and the rubrics were changed after reading why runs failed on the ten, and two of the new
@@ -42,9 +42,9 @@ examples have the structure of `use-items` and `talk`. A gain there partly shows
 what we tested. So the decision and the ladder's 20 read only `sweep-tasks`' tasks, and the ten
 stand in a table of their own, no win claimed from them. The price is certainty: simulated from
 `eval-design-3`'s spread, a true +20 pp lead is found in 55% of rounds at 30 × 2 and 63% at
-30 × 3, against 72% at 40 × 2 with all of them. Whether the new tasks get two or three
-repetitions is settled by the power check on their pilot, before the sweep starts, within the
-budget.
+30 × 3, against 72% at 40 × 2 with all of them. The new tasks get three repetitions (owner,
+2026-12-17); the newer estimate and what the pilot could not say are in
+[`sweep-tasks`](sweep-tasks.md).
 
 **What a win means, fixed before any result** (owner, 2026-12-16). The 30 tasks lean towards rules
 that go against web habits, on purpose. Both sides get the same tickets and rubrics, so the lean

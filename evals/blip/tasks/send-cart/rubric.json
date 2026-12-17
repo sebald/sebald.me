@@ -17,10 +17,10 @@
     {
       "id": "cart",
       "kind": "feature",
-      "text": "A place (Hollow Gate or Reedmarsh), a number of sacks and whether there is a cover can be set, and the cost and the party's gold, 120, are shown.",
+      "text": "A place (Hollow Gate or Reedmarsh), a number of sacks and whether there is a cover can be set, and the cost and the party's gold are shown.",
       "unstated": false,
-      "from": "screenshot",
-      "screenshot": "start@wide"
+      "from": "diff",
+      "note": "Judged from the code: a row shows only the value it stands on, and its arrows only with the cursor on it. The party has reached Mossy Ford, where it is, Hollow Gate and Reedmarsh."
     },
     {
       "id": "range",

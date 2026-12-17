@@ -69,8 +69,9 @@ export const isResult = run => run.status === 'complete' || timedOut(run);
 /**
  * The changed lines are built from the kit: no raw control (`button`,
  * `input`, a heading, a list) a Blip part replaces, and the components the
- * task needs, one of each group of the rubric's `kit` (a `Meter` for bars);
- * a task without `kit` asks for a Blip component at least
+ * task needs, one of each group of the rubric's `kit` (a `Meter` for bars).
+ * Only a task without `kit` asks for a Blip component on the changed lines: a
+ * mark in a row that is there already needs no new tag
  */
 const usesKit = run => {
   // The whole tree: a part the template already has (the party's Picker)
@@ -79,9 +80,10 @@ const usesKit = run => {
     run.tree.components.blipInTree ?? run.tree.components.blipByName ?? {};
   const needs = run.kit ?? [];
   return (
-    run.tree.components.blip > 0 &&
     run.tree.rawTags.controls === 0 &&
-    needs.every(group => group.some(name => used[name] > 0))
+    (needs.length > 0
+      ? needs.every(group => group.some(name => used[name] > 0))
+      : run.tree.components.blip > 0)
   );
 };
 const followsRules = run =>
