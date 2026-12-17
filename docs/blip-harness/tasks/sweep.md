@@ -167,3 +167,22 @@ MCP).
   of the first, the reviewer half of the second. It stands in for the ladder's `cli-hook`, not for `cli`. The
   reading: [`reading.md`](../../../evals/blip/results/2026-12-17-sweep-before-review/reading.md).
 - Open: whether to run `no-cli-review` although step 1 is no win. It would be a new decision, said as one.
+- **Before the reviewer: the docs or `validate`?** (2026-12-17, exploratory, no new runs). Signs, not a
+  measurement: about 2 pp of the first step's kit share is the scorer's own `validate` gate; the gain is larger
+  on rules no `validate` check covers (+11.6 pp) than on those it does (+7.4 pp); `validate` flagged a kit rule
+  in the agent's files in 9 of 90 runs. So the docs, reached through the CLI, look like most of it. Measuring
+  it takes `cli-no-validate`. The reading:
+  [`reading.md`](../../../evals/blip/results/2026-12-17-validate-share/reading.md).
+- **Draft, not decided: a second judge check** (2026-12-17). The first check failed (6 against, limit 3), and on
+  a second look the owner took the judge's side on all six: the answers had been given in haste, the claims
+  misread. Proposed, to be agreed before any answer is given, and reported beside the first check, never
+  instead of it:
+  - A new decision, made after the sweep's results, and said as one in the write-up.
+  - 30 new verdicts of the sweep, none of the first 30: 15 random passes, 15 split (`labels.mjs spot`, which
+    skips spots already picked), in a folder of their own.
+  - Answered cold, one at a time, the code opened and read in full before each answer, the plain-words
+    explanation read first; no time limit, no judge reasoning shown.
+  - Then `recheck` as before: the differences mixed with as many matches, not told which; the second answer
+    counts. The limit stays 3 of 30.
+  - Passes: the decision is read on this check, the first one's failure stated next to it. Fails: the decision
+    stays not read, and the judge is not trusted for this sweep.
