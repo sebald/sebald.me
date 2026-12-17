@@ -46,8 +46,8 @@ const TASKS = join(import.meta.dirname, '..', 'tasks');
 
 /**
  * The tasks written for the sweep (docs/blip-harness/tasks/sweep-tasks.md):
- * they alone decide it. Its rule names them with their `rubricsHash` once the
- * pilot is done, which freezes them
+ * they alone decide it. Frozen since the pilot: `SWEEP_RULE` holds the hash of
+ * their rubrics and tickets
  */
 export const SWEEP_TASKS = [
   'bess-thanks',
@@ -82,19 +82,24 @@ export const SWEEP_TASKS = [
   'snake-ambush',
 ];
 
+const hashOf = (file, tasks, dir) =>
+  createHash('sha256')
+    .update(
+      tasks.map(task => readFileSync(join(dir, task, file), 'utf8')).join('\n'),
+    )
+    .digest('hex')
+    .slice(0, 12);
+
 /**
  * The rubrics a rule was committed with, as one hash: the tasks' `rubric.json`
  * in the rule's order. A rubric changed after the rule is a different question
  */
 export const rubricsHash = (tasks, dir = TASKS) =>
-  createHash('sha256')
-    .update(
-      tasks
-        .map(task => readFileSync(join(dir, task, 'rubric.json'), 'utf8'))
-        .join('\n'),
-    )
-    .digest('hex')
-    .slice(0, 12);
+  hashOf('rubric.json', tasks, dir);
+
+/** The same for the tickets the agents are given, the tasks' `task.md` */
+export const ticketsHash = (tasks, dir = TASKS) =>
+  hashOf('task.md', tasks, dir);
 
 /**
  * `eval-design`'s rule: whether the CLI makes an agent use Blip more
@@ -136,7 +141,6 @@ export const DESIGN_RULE_2 = {
   rubrics: 'd384ef7f1eb0',
 };
 
-/** Every committed rule, one per label */
 /**
  * The round after: 58 of the statements are decided by code (`check`,
  * `lib/checks.mjs`), the rest by the judge (eval-design.md, "Next: fewer hand
@@ -153,7 +157,30 @@ export const DESIGN_RULE_3 = {
   judgeCheck: 'second',
 };
 
-export const RULES = [RULE, DESIGN_RULE, DESIGN_RULE_2, DESIGN_RULE_3];
+/**
+ * The sweep's decision (docs/blip-harness/tasks/sweep.md): the whole harness
+ * against no CLI on the thirty tasks written for it. Committed before the
+ * reviewer is tuned, so neither the tasks nor the bar can be fitted to it.
+ * The ladder's 20 tasks and the limit on wrong spot labels come before the runs
+ */
+export const SWEEP_RULE = {
+  ...DESIGN_RULE_3,
+  label: 'sweep',
+  config: 'full',
+  tasks: SWEEP_TASKS,
+  reps: 3,
+  rubrics: 'db71620cb359',
+  tickets: 'cedaa295854c',
+};
+
+/** Every committed rule, one per label */
+export const RULES = [
+  RULE,
+  DESIGN_RULE,
+  DESIGN_RULE_2,
+  DESIGN_RULE_3,
+  SWEEP_RULE,
+];
 
 /** The rule committed for a label, or null */
 export const ruleFor = label => RULES.find(r => r.label === label) ?? null;
@@ -214,6 +241,9 @@ export const verdict = (
     rule.rubrics &&
       rubricsHash(rule.tasks) !== rule.rubrics &&
       'the rubrics changed since the rule was committed (`rubricsHash`)',
+    rule.tickets &&
+      ticketsHash(rule.tasks) !== rule.tickets &&
+      'the tickets changed since the rule was committed (`ticketsHash`)',
     missing.length && `runs missing: ${missing.join(', ')}`,
     unread.length && `not judged (judge again): ${unread.join(', ')}`,
     unchecked(agreement, rule),

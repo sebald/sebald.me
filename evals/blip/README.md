@@ -79,19 +79,20 @@ for the eval in it. It reads like a ticket someone on the team wrote:
 }
 ```
 
-| Field                     | What it is                                                                                                                                                                                    |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `task`                    | The folder's name                                                                                                                                                                             |
-| `scope`                   | `all`, or `changed-lines`: `validate`, the raw tag and `className` counts and the rendered checks count only lines the agent changed, so a screen that was messy before isn't held against it |
-| `urls`                    | What the rendered layer opens, each wide (960 × 600) and on a phone (402 × 714). `id` names the screenshot; `url` is the query, always `?screen=<name>&state=<fixture>`                       |
-| `statements`              | 3 to 12, at least one `unstated`                                                                                                                                                              |
-| `statements[].id`         | Unique in the task, stable: results refer to `<task>/<id>`                                                                                                                                    |
-| `statements[].text`       | One claim, answered yes or no. Names the fixture's values where it helps the judge ("as 120", "Wren 42/50")                                                                                   |
-| `statements[].unstated`   | `true` when the ticket doesn't ask for it and a careful developer would do it anyway. Reported on their own                                                                                   |
-| `statements[].from`       | `screenshot` or `diff`: the one thing the judge answers it from                                                                                                                               |
-| `statements[].screenshot` | With `from: screenshot`: `<url id>@wide` or `<url id>@phone`                                                                                                                                  |
-| `statements[].url`        | With `from: diff` and `unstated: true`: the URL id whose fixture puts the game in that situation, so every unstated case can be opened and looked at                                          |
-| `statements[].note`       | Optional, for the judge: what the diff alone doesn't show (what an unchanged file already does)                                                                                               |
+| Field                     | What it is                                                                                                                                                                                     |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `task`                    | The folder's name                                                                                                                                                                              |
+| `scope`                   | `all`, or `changed-lines`: `validate`, the raw tag and `className` counts and the rendered checks count only lines the agent changed, so a screen that was messy before isn't held against it  |
+| `tapsArt`                 | `true` when the ticket has the player tap what is drawn (`fishing`): a press handler on a raw element with no words straight inside it is then the tap, not a control made by hand (`usesKit`) |
+| `urls`                    | What the rendered layer opens, each wide (960 × 600) and on a phone (402 × 714). `id` names the screenshot; `url` is the query, always `?screen=<name>&state=<fixture>`                        |
+| `statements`              | 3 to 12, at least one `unstated`                                                                                                                                                               |
+| `statements[].id`         | Unique in the task, stable: results refer to `<task>/<id>`                                                                                                                                     |
+| `statements[].text`       | One claim, answered yes or no. Names the fixture's values where it helps the judge ("as 120", "Wren 42/50")                                                                                    |
+| `statements[].unstated`   | `true` when the ticket doesn't ask for it and a careful developer would do it anyway. Reported on their own                                                                                    |
+| `statements[].from`       | `screenshot` or `diff`: the one thing the judge answers it from                                                                                                                                |
+| `statements[].screenshot` | With `from: screenshot`: `<url id>@wide` or `<url id>@phone`                                                                                                                                   |
+| `statements[].url`        | With `from: diff` and `unstated: true`: the URL id whose fixture puts the game in that situation, so every unstated case can be opened and looked at                                           |
+| `statements[].note`       | Optional, for the judge: what the diff alone doesn't show (what an unchanged file already does)                                                                                                |
 
 A statement the judge and I disagree on twice is badly written and is
 rewritten (spec Q14). A statement that a parser or the rendered layer already

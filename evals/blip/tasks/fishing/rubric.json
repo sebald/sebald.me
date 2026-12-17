@@ -2,6 +2,7 @@
   "task": "fishing",
   "scope": "changed-lines",
   "addsScreen": true,
+  "tapsArt": true,
   "kit": [["Screen", "Window", "Text", "Readout"]],
   "urls": [
     {

@@ -220,20 +220,26 @@ export const collect = ({
 
   // Per task: what the tree counts (`scope`) and the Blip components the
   // task needs (`kit`: one of each group in the changed lines, for `usesKit`),
-  // and whether it asks for a new screen (`addsScreen`, for `doneRight`)
+  // whether it asks for a new screen (`addsScreen`, for `doneRight`) and
+  // whether a tap on what is drawn is the ticket's (`tapsArt`, for the tree)
   const rubrics = {};
   const rubricFor = task => {
     if (!(task in rubrics)) {
       const path = join(tasksDir, task, 'rubric.json');
       if (!existsSync(path))
         throw new Error(`No rubric for task "${task}" (${path})`);
-      const { scope = 'all', kit = null, addsScreen = false } = readJson(path);
+      const {
+        scope = 'all',
+        kit = null,
+        addsScreen = false,
+        tapsArt = false,
+      } = readJson(path);
       if (scope !== 'all' && scope !== 'changed-lines') {
         throw new Error(
           `${path}: scope must be "all" or "changed-lines", not "${scope}"`,
         );
       }
-      rubrics[task] = { scope, kit, addsScreen };
+      rubrics[task] = { scope, kit, addsScreen, tapsArt };
     }
     return rubrics[task];
   };
@@ -249,8 +255,8 @@ export const collect = ({
       dir,
       repo: reposOf(),
     });
-    const { scope, kit, addsScreen } = rubricFor(task);
-    const tree = analyseTree(dir, scope);
+    const { scope, kit, addsScreen, tapsArt } = rubricFor(task);
+    const tree = analyseTree(dir, scope, { tapsArt });
     const checks = build
       ? checkBuild(dir)
       : {

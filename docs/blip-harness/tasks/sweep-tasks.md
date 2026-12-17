@@ -1,5 +1,5 @@
 ---
-status: doing # todo | doing | done
+status: done # todo | doing | done
 step: H # for the article (2026-12-15)
 depends: [eval-design]
 pr:
@@ -178,13 +178,17 @@ not for who leads. It found two:
   `cli` from 67 to 79, so the fix favours neither. No run of an earlier round changes on any measure.
 - **`send-cart/cart` can't be seen in a screenshot.** It asks what can be set, but a row shows only the
   value it stands on, and its arrows only with the cursor on it. `cli` passed and `no-cli` failed on
-  that alone. It is read from the code now. The committed results still hold the answers to the old
-  wording.
+  that alone. It is read from the code now, and judged again ($0.06) both pass.
 
 The other zeros that were looked at are faults of the runs: text out of a window, names squashed on the
-phone, raw buttons. One is open: `cli/fishing` scores 0 only for its tap, a handler on a plain `div`,
-which counts as a control made by hand. The ticket asks for a tap anywhere, and Blip has `useAnyKey`
-for it, though that takes any key, not only Enter. Nothing is changed there yet.
+phone, raw buttons.
+
+**A tap on the drawing in `fishing` is the ticket's** (owner, 2026-12-17). `cli/fishing` scored 0 only for
+a tap handler on the plain `div` around the water, which counted as a control made by hand, though the
+ticket asks for "pressing Enter or tapping". Its rubric says `tapsArt` now: there a press on an element
+with no words straight inside it is not a control. No other task has it. `cli` goes from 0 to 75 there;
+`no-cli` stays 0, for a `validate` error and colours of its own. With both changes the pilot averages
+65 (`no-cli`) and 81 (`cli`), one run each, so still no lead to read from it.
 
 **Three runs per task decide the sweep** (owner, 2026-12-17). The pilot can't say whether two would do:
 with one run per setup it doesn't show how much repeated runs differ. That comes from `eval-design-3`'s
@@ -196,4 +200,8 @@ measured (16) and once as wide as 30. Rough, from a normal approximation:
 | +15 pp    |         52 to 73% |         59 to 84% |
 | +20 pp    |         77 to 93% |         83 to 98% |
 
-**Still to do.** The judge on the new `send-cart/cart` (two answers), then the freeze.
+**Frozen (2026-12-17).** `SWEEP_RULE` in `evals/blip/lib/rule.mjs` names the thirty with a hash of their
+rubrics and one of their tickets, and the bar: `full` against `no-cli`, three runs per task, at least
++10 pp with the interval above 0. A test fails when a rubric or a ticket changes. The reviewer isn't
+started, so nothing here could be fitted to it. From here on a broken task is replaced, and the
+replacement recorded, never tuned.

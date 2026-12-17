@@ -82,6 +82,20 @@ const CONTROL_HANDLERS = /^on(?:Click|PointerDown|MouseDown)$/;
  */
 const TAP_SURFACES = new Set(['Window', 'Line', 'SpeechBubble']);
 
+/**
+ * Whether a raw element could be what a ticket's tap lands on: a drawing or
+ * the whole screen, with no words straight inside it. Read only for a task
+ * whose rubric says `tapsArt` (`fishing`: "pressing Enter or tapping"), where
+ * the kit has no part for it. Words in an element of their own aren't seen
+ */
+const isArt = children =>
+  !children.some(
+    child =>
+      child.type === 'JSXText' ||
+      (child.type === 'JSXExpressionContainer' &&
+        /^(?:Literal|TemplateLiteral)$/.test(child.expression.type)),
+  );
+
 /** A role that says the element is not a control */
 const NOT_CONTROL = new Set(['presentation', 'none']);
 
@@ -267,13 +281,13 @@ const attributes = node =>
  * A raw element built into a control by hand: a control's role, a
  * `tabIndex` that puts it in the focus order, or a press handler that does
  * more than stop the event, unless it only wraps Blip's dialogue surfaces
- * (`tap`). `role="presentation"` or `"none"` is not one
+ * or is the art a ticket has tapped (`tap`). `role="presentation"` or `"none"` is not one
  */
 const isHandmadeControl = (node, tap) => {
   const attrs = attributes(node);
   const role = attrs.find(attr => attr.name.name === 'role');
   if (role && NOT_CONTROL.has(stringValue(role) ?? '')) return false;
-  // A tap on a dialogue line is the line's; a role or a tabIndex still counts
+  // A tap on a dialogue line or on the art is its own; a role or a tabIndex still counts
   const pressMakesControl = !tap;
   return attrs.some(attr => {
     const name = attr.name.name;
@@ -324,9 +338,10 @@ const isHidden = (node, source) =>
 /**
  * What one source file holds: its imports from Blip and its JSX elements,
  * each with the line it starts on, its classes, whether it is a control
- * made by hand (`handmade`) and whether it sits in a hidden element (`hidden`)
+ * made by hand (`handmade`) and whether it sits in a hidden element (`hidden`).
+ * With `tapsArt` a press on a drawing is not a control (`isArt`)
  */
-export const analyseSource = (file, source) => {
+export const analyseSource = (file, source, { tapsArt = false } = {}) => {
   const { program } = parseSync(file, source, { lang: 'tsx' });
   const starts = lineStarts(source);
   const imported = new Map();
@@ -334,7 +349,8 @@ export const analyseSource = (file, source) => {
   const elements = [];
   // The spans of hidden elements; a parent is visited before its children
   const hiddenSpans = [];
-  // Opening elements whose element only wraps Blip's dialogue surfaces
+  // Opening elements whose element only wraps Blip's dialogue surfaces, or
+  // is the art the ticket has tapped
   const taps = new WeakSet();
 
   walk(program, node => {
@@ -351,11 +367,12 @@ export const analyseSource = (file, source) => {
         if (n.type === 'JSXElement' && blipOf(n) === 'Typewriter') types = true;
       });
       if (
-        types &&
-        children.every(
-          child =>
-            child.type === 'JSXElement' && TAP_SURFACES.has(blipOf(child)),
-        )
+        (types &&
+          children.every(
+            child =>
+              child.type === 'JSXElement' && TAP_SURFACES.has(blipOf(child)),
+          )) ||
+        (tapsArt && isArt(children))
       )
         taps.add(node.openingElement);
     }
@@ -549,9 +566,10 @@ export const packageExports = cwd => {
  * Counts what the agent's `src/` is made of. With `scope: 'changed-lines'`
  * only elements, classes and imports on lines changed since the first commit
  * count in the totals; the overrides that recur (Q11) are always taken from
- * changed lines, so a file the agent never touched can't make a candidate
+ * changed lines, so a file the agent never touched can't make a candidate.
+ * `tapsArt` is the rubric's
  */
-export const analyseTree = (cwd, scope) => {
+export const analyseTree = (cwd, scope, { tapsArt = false } = {}) => {
   const known = packageExports(cwd);
   const changed = changedLines(cwd);
   const isChanged = (file, line) => {
@@ -584,6 +602,7 @@ export const analyseTree = (cwd, scope) => {
     const { imports, elements } = analyseSource(
       file,
       readFileSync(path, 'utf8'),
+      { tapsArt },
     );
 
     for (const imp of imports) {

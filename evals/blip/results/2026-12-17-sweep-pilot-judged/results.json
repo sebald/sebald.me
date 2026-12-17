@@ -2,7 +2,7 @@
   "schema": 1,
   "label": "sweep-pilot-judged",
   "collector": {
-    "version": "477a5bbd95a0"
+    "version": "eb55ac3ea4e4+dirty"
   },
   "cli": {
     "version": "0.0.0+cb427665d560 and 0.0.0+ab5e19d376c7"
@@ -11,7 +11,7 @@
   "judge": {
     "prompt": "d5c2bdfad060",
     "models": ["claude-opus-5-5"],
-    "costUsd": 3.9695
+    "costUsd": 3.9708
   },
   "runs": [
     {
@@ -4746,8 +4746,8 @@
         "scope": "changed-lines",
         "rawTags": {
           "total": 3,
-          "controls": 1,
-          "wrappers": 2,
+          "controls": 0,
+          "wrappers": 3,
           "byTag": {
             "div": 3
           }
@@ -9252,7 +9252,7 @@
           "error": 0,
           "skipped": 0
         },
-        "costUsd": 0.0876,
+        "costUsd": 0.0897,
         "stated": {
           "pass": 2,
           "fail": 0,
@@ -9283,12 +9283,11 @@
             "id": "cart",
             "unstated": false,
             "kind": "feature",
-            "from": "screenshot",
-            "screenshot": "start@wide",
+            "from": "diff",
             "verdict": "pass",
-            "evidence": "The panel has rows for To (Hollow Gate), Sacks (1) and Cover (Off), and the hint line \"↑↓ row · ↔ change\" marks them as settable. It also shows Cost 14 and Gold 120; Reedmarsh is not visible because the To row shows only the current choice.",
+            "evidence": "In src/screens/send-cart.tsx, the 'To' Stepper uses places = game.reached.filter(p => p !== game.place), which leaves Hollow Gate and Reedmarsh, the 'Sacks' Stepper runs from 1 to CART.maxSacks, and the 'Cover' Stepper offers Off/On, each wired to state. <Readout value={cost}>Cost</Readout>, computed with cartCost from the chosen sacks and cover, and <Readout value={game.gold}>Gold</Readout> show the cost and the party's gold.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0275,
+            "costUsd": 0.0296,
             "attempts": 1
           },
           {
@@ -15648,8 +15647,8 @@
         "scope": "changed-lines",
         "rawTags": {
           "total": 13,
-          "controls": 1,
-          "wrappers": 12,
+          "controls": 0,
+          "wrappers": 13,
           "byTag": {
             "div": 13
           }
@@ -20260,10 +20259,10 @@
           "error": 0,
           "skipped": 0
         },
-        "costUsd": 0.1008,
+        "costUsd": 0.1,
         "stated": {
-          "pass": 0,
-          "fail": 2,
+          "pass": 1,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -20274,8 +20273,8 @@
           "skipped": 0
         },
         "feature": {
-          "pass": 0,
-          "fail": 1,
+          "pass": 1,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -20291,12 +20290,11 @@
             "id": "cart",
             "unstated": false,
             "kind": "feature",
-            "from": "screenshot",
-            "screenshot": "start@wide",
-            "verdict": "fail",
-            "evidence": "The screen shows a \"To\" row with arrows around \"Hollow Gate\", \"Sacks 1\", \"Cover No\", a cost of \"14g\" and \"120 gold\". Reedmarsh appears nowhere, so the screenshot does not show that it can be chosen, and the Sacks and Cover rows show only values with no visible controls for changing them.",
+            "from": "diff",
+            "verdict": "pass",
+            "evidence": "In src/screens/send-cart.tsx, PickerSetting rows set the place (values={places}, which is game.reached without game.place, so Hollow Gate and Reedmarsh), the sacks (1 to CART.maxSacks via setSacks) and the cover (No/Yes via setCover). The cost is shown as `{cost}g` from cartCost(sacks, cover) on the 'Send it' row, and the party's gold as `{game.gold} gold` in the header.",
             "model": "claude-opus-5-5",
-            "costUsd": 0.0335,
+            "costUsd": 0.0327,
             "attempts": 1
           },
           {
@@ -21870,7 +21868,7 @@
             },
             "rubricStated": {
               "median": 100,
-              "min": 0,
+              "min": 50,
               "max": 100,
               "n": 30
             },
@@ -21891,7 +21889,7 @@
               "n": 30
             },
             "featurePassed": {
-              "yes": 28,
+              "yes": 29,
               "of": 30
             },
             "kitPassed": {
@@ -21959,7 +21957,7 @@
               "n": 30
             },
             "usesKit": {
-              "yes": 28,
+              "yes": 29,
               "of": 30
             },
             "blipComponents": {
@@ -21983,7 +21981,7 @@
             "rawWrappers": {
               "median": 0,
               "min": 0,
-              "max": 12,
+              "max": 13,
               "n": 30
             },
             "noBlip": {
@@ -26464,7 +26462,7 @@
                 "n": 1
               },
               "usesKit": {
-                "yes": 0,
+                "yes": 1,
                 "of": 1
               },
               "blipComponents": {
@@ -26480,15 +26478,15 @@
                 "n": 1
               },
               "rawControls": {
-                "median": 1,
-                "min": 1,
-                "max": 1,
+                "median": 0,
+                "min": 0,
+                "max": 0,
                 "n": 1
               },
               "rawWrappers": {
-                "median": 12,
-                "min": 12,
-                "max": 12,
+                "median": 13,
+                "min": 13,
+                "max": 13,
                 "n": 1
               },
               "noBlip": {
@@ -30567,9 +30565,9 @@
                 "of": 1
               },
               "rubricStated": {
-                "median": 0,
-                "min": 0,
-                "max": 0,
+                "median": 50,
+                "min": 50,
+                "max": 50,
                 "n": 1
               },
               "rubricUnstated": {
@@ -30583,13 +30581,13 @@
                 "of": 1
               },
               "kitShare": {
-                "median": 0,
-                "min": 0,
-                "max": 0,
+                "median": 25,
+                "min": 25,
+                "max": 25,
                 "n": 1
               },
               "featurePassed": {
-                "yes": 0,
+                "yes": 1,
                 "of": 1
               },
               "kitPassed": {
@@ -31952,7 +31950,7 @@
               "n": 30
             },
             "usesKit": {
-              "yes": 29,
+              "yes": 30,
               "of": 30
             },
             "blipComponents": {
@@ -31970,7 +31968,7 @@
             "rawControls": {
               "median": 0,
               "min": 0,
-              "max": 1,
+              "max": 0,
               "n": 30
             },
             "rawWrappers": {
@@ -36335,9 +36333,9 @@
                 "of": 1
               },
               "kitShare": {
-                "median": 0,
-                "min": 0,
-                "max": 0,
+                "median": 75,
+                "min": 75,
+                "max": 75,
                 "n": 1
               },
               "featurePassed": {
@@ -36409,7 +36407,7 @@
                 "n": 1
               },
               "usesKit": {
-                "yes": 0,
+                "yes": 1,
                 "of": 1
               },
               "blipComponents": {
@@ -36425,15 +36423,15 @@
                 "n": 1
               },
               "rawControls": {
-                "median": 1,
-                "min": 1,
-                "max": 1,
+                "median": 0,
+                "min": 0,
+                "max": 0,
                 "n": 1
               },
               "rawWrappers": {
-                "median": 2,
-                "min": 2,
-                "max": 2,
+                "median": 3,
+                "min": 3,
+                "max": 3,
                 "n": 1
               },
               "noBlip": {
