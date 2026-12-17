@@ -8,6 +8,7 @@ evals/blip/
   tasks/<id>/task.md       the prompt, written like a ticket
   tasks/<id>/rubric.json   what the judge checks, and the URLs to screenshot
   collect.mjs, lib/        the collector (below)
+  replay.mjs               what a replayed reviewer fixed and broke
   score-pilot.mjs          the sweep pilot scored again, free (below)
   scoring-log.json         every change to what scores a run since the sweep's freeze
   fixtures/                hand-made runs the collector's tests read
@@ -266,12 +267,14 @@ from the root's `node_modules`, so only a check in the cache shows what an agent
 
 `run.mjs` (spec 3.3): `--label`, `--config` (one or more, comma-separated: several run
 interleaved, each task's runs side by side and the one that goes first turning, so no
-configuration runs in a block of its own; `no-cli`, `cli`, `cli-no-validate`, `cli-hook`, `plan`;
-`cli-hook` is `cli` with the hooks `blip init --hook` adds (`HOOKS` in `run-lib.mjs`, kept equal to
+configuration runs in a block of its own; `no-cli`, `cli`, `cli-no-validate`, `cli-hook`, `plan`,
+`reviewer`; `cli-hook` is `cli` with the hooks `blip init --hook` adds (`HOOKS` in `run-lib.mjs`, kept equal to
 the CLI's by a test): `blip validate` after each edit and on the lines changed in the turn when the agent
 ends it (the agents write files through the shell and rarely edit), its findings handed to the agent, its
-calls marked `hook: true` in the event log and never counted as the agent's; `hook`,
-`reviewer`, `full` stop with "not built yet"; `plan` runs `blip init` in each run's
+calls marked `hook: true` in the event log and never counted as the agent's; `reviewer` is
+`cli-hook` with the agent and the hooks `blip init --reviewer` adds: a turn that changed the UI is held once and
+reviewed; `full`, what the sweep measures, is the same setup; `hook` stops with
+"not built yet"; `plan` runs `blip init` in each run's
 copy before its first commit, so the agent gets what a game gets: the `blip-plan` skill in
 `.claude/skills/`, `blip.config.json`, `.blip/` in `.gitignore`), `--tasks a,b` (default all),
 `--reps n` (default 1), `--model` (default `claude-sonnet-5-5`), `--budget`
@@ -279,6 +282,13 @@ copy before its first commit, so the agent gets what a game gets: the `blip-plan
 `--tarball f` (else the workspace is packed), `--parallel n` (default 1),
 `--retry-failed`, `--accept-baseline`, `--dry`. Exit 0, 1 when a run failed, 2 on bad input or a
 configuration not built, 3 when the label stopped (canary or usage limit).
+
+**A replay** (`--config reviewer --replay <label>/<config>`) starts only the reviewer, on the finished runs
+of another label: a fresh copy with this checkout's Blip, that run's `src/` on top, the ticket as the
+user's message. Collect both labels with `--judge`, then `node evals/blip/replay.mjs <before> <after>`
+(two `results.json`) lists the statements it fixed and broke, and whether it meets the bar in
+[`reviewer`](../../docs/blip-harness/tasks/reviewer.md). The judge's answers are copied along, so only
+questions about changed code are asked again.
 
 Runs on the logged-in subscription. The child's environment (also `pnpm`'s and
 `git`'s here) is an allowlist, `ENV_ALLOW` in `run-lib.mjs`: `PATH` (this repo's

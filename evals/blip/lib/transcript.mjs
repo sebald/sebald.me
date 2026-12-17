@@ -139,6 +139,7 @@ const SUBCOMMANDS = new Set([
   'examples',
   'rules',
   'validate',
+  'review',
   'init',
   'index',
   'help',
@@ -581,6 +582,14 @@ export const analyseTranscript = (
   }
 
   const total = result?.usage ? toUsage(result.usage) : main;
+  // A message's event carries the output counted when it started. The result's
+  // `modelUsage` has the whole run's, its `usage` all but the subagents'.
+  if (subagentMessages > 0 && result?.usage && result.modelUsage)
+    subagents.output =
+      Object.values(result.modelUsage).reduce(
+        (sum, model) => sum + (model.outputTokens ?? 0),
+        0,
+      ) - total.output;
   const resultText = text(result?.result ?? '');
   const usageLimit =
     result?.is_error === true &&

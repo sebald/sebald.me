@@ -47,7 +47,9 @@ export const table = (rows: readonly (readonly [string, string])[]) => {
 
 /** The commands, one row each: `blip <command> <words> [flags]`, what it does */
 export const commandRows = () =>
-  SPECS.map(spec => [usageOf(spec), spec.brief] as const);
+  SPECS.filter(spec => !spec.hidden).map(
+    spec => [usageOf(spec), spec.brief] as const,
+  );
 
 const asJson = (spec: Spec) => ({
   usage: usageOf(spec),
@@ -61,7 +63,7 @@ const exitCodes = () => EXIT_CODES.map(([code, means]) => ({ code, means }));
 export const rootHelp = (json: boolean) => {
   if (json)
     return JSON.stringify({
-      commands: SPECS.map(asJson),
+      commands: SPECS.filter(spec => !spec.hidden).map(asJson),
       exitCodes: exitCodes(),
     });
   return [

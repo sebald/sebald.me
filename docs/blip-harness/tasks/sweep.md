@@ -1,16 +1,7 @@
 ---
 status: todo # todo | doing | done
 step: L
-depends:
-  [
-    day-zero,
-    eval-rendered,
-    eval-judge,
-    gap-drafts,
-    patterns,
-    sweep-tasks,
-    web-tags,
-  ]
+depends: [day-zero, eval-rendered, eval-judge, patterns, sweep-tasks, web-tags]
 pr:
 ---
 
@@ -65,13 +56,13 @@ measures that.
 1. **The three groups always stand beside the overall score**, wherever it is reported:
    `contradicts`, `aligns` and `neutral`, each with its interval. A gain that shows only in
    `contradicts` is said in the post's main claim, not in a footnote.
-2. **A second overall figure weights the groups by their share of the rules** (57, 83 and 178 of
-   318): `full`'s gain over `no-cli` on each group's kit statements, summed with those weights, with
-   its interval from the same bootstrap. For information, deciding nothing. It leaves out the gates
-   of the deciding measure, so it stands beside the groups' gains, not against the deciding number.
-   `web-tags.mjs` can't compute it yet; that is written before the sweep runs.
-3. **The post says how the tasks were chosen** and shows the table above, counted again on the
+2. **The post says how the tasks were chosen** and shows the table above, counted again on the
    frozen rubrics.
+
+Cut on 2026-12-17 (owner): a second overall figure, weighted by the groups' share of the rules. It
+decided nothing, and the three groups already stand beside the score. Gap drafts too, so `full` is
+the CLI, the hook and the reviewer: they tell the kit's owner what is missing and don't make a
+screen more correct.
 
 **Budget.** About $250 of judging at API prices from 2026-12-15 to the end of the sweep,
 `eval-design-3` included; about 2 hours of the owner's settling per round. At the ceiling the
@@ -87,8 +78,7 @@ MCP).
 
 **Acceptance criteria.**
 
-- The overall score never stands without the three groups' gains, the weighted figure is reported
-  as deciding nothing, and the post has the table of how the tasks lean
+- The overall score never stands without the three groups' gains, and the post has the table of how the tasks lean
 - The rule names the 30 tasks that decide, the ten reported apart, the ladder's 20 and the limit on wrong spot labels, before the runs
 - All configurations share one tarball hash, one model and one collector version
 - Every change to what scores a run since the freeze is in `evals/blip/scoring-log.json`, none after the
@@ -100,7 +90,7 @@ MCP).
 - The write-up names the piece with the best gain per dollar and the one with the worst
 - Tasks with and without a matching pattern are reported apart, and so are the ten old tasks
 
-**Depends on.** [`day-zero`](day-zero.md), [`eval-rendered`](eval-rendered.md), [`eval-judge`](eval-judge.md), [`gap-drafts`](gap-drafts.md), [`patterns`](patterns.md), [`sweep-tasks`](sweep-tasks.md), [`web-tags`](web-tags.md).
+**Depends on.** [`day-zero`](day-zero.md), [`eval-rendered`](eval-rendered.md), [`eval-judge`](eval-judge.md), [`patterns`](patterns.md), [`sweep-tasks`](sweep-tasks.md), [`web-tags`](web-tags.md).
 
 **Changes in the eval.** The first full result. Input for the writing.
 

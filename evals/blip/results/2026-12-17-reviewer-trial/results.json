@@ -1,0 +1,798 @@
+{
+  "schema": 1,
+  "label": "reviewer-trial",
+  "collector": {
+    "version": "482bd97b7fa7+dirty"
+  },
+  "cli": {
+    "version": "0.0.0+3c1b9e902054"
+  },
+  "layers": ["transcript", "tree", "validate", "rendered"],
+  "runs": [
+    {
+      "id": "reviewer/talk-1",
+      "config": "reviewer",
+      "task": "talk",
+      "rep": 1,
+      "scope": "changed-lines",
+      "kit": [["Typewriter"], ["Picker"], ["Line", "SpeechBubble"]],
+      "runStatus": "done",
+      "status": "complete",
+      "transcript": {
+        "status": "complete",
+        "reason": null,
+        "overBudget": false,
+        "failed": false,
+        "badLines": 0,
+        "toolCalls": {
+          "total": 15,
+          "byTool": {
+            "Agent": 1,
+            "Bash": 10,
+            "Edit": 1,
+            "Read": 3
+          }
+        },
+        "blipCalls": {
+          "total": 16,
+          "ran": 16,
+          "byCommand": {
+            "docs": 6,
+            "examples": 1,
+            "help": 2,
+            "review": 4,
+            "search": 2,
+            "validate": 1
+          }
+        },
+        "reads": {
+          "dist": 0,
+          "docs": 0,
+          "packed": 0,
+          "outside": 0
+        },
+        "lookupBeforeFirstTsxWrite": true,
+        "planLookupBeforeFirstTsxWrite": true,
+        "skills": [],
+        "tsErrors": 0,
+        "turns": 9,
+        "tokens": {
+          "input": 18,
+          "output": 3371,
+          "cacheRead": 150250,
+          "cacheCreation": 19710
+        },
+        "subagents": {
+          "messages": 7,
+          "tokens": {
+            "input": 14,
+            "output": 2903,
+            "cacheRead": 152922,
+            "cacheCreation": 38930
+          }
+        },
+        "costUsd": 0.2738,
+        "wallSeconds": 68.5,
+        "denials": 0,
+        "network": []
+      },
+      "tree": {
+        "scope": "changed-lines",
+        "rawTags": {
+          "total": 0,
+          "controls": 0,
+          "wrappers": 0,
+          "byTag": {}
+        },
+        "components": {
+          "blip": 12,
+          "hiddenBlip": 0,
+          "own": 1,
+          "other": 0,
+          "blipByName": {
+            "Actions": 1,
+            "Content": 1,
+            "Legend": 1,
+            "Line": 3,
+            "Picker": 1,
+            "PickerItem": 2,
+            "Title": 1,
+            "Typewriter": 1,
+            "Window": 1
+          },
+          "blipInTree": {
+            "Actions": 1,
+            "Content": 1,
+            "Legend": 1,
+            "Line": 3,
+            "Picker": 3,
+            "PickerItem": 4,
+            "PickerItemDetail": 1,
+            "Stage": 1,
+            "Stage.Center": 1,
+            "Text": 1,
+            "Title": 1,
+            "Typewriter": 1,
+            "Window": 1
+          }
+        },
+        "classNames": {
+          "total": 0,
+          "onBlip": 0,
+          "onRaw": 0,
+          "placing": 0,
+          "restyling": 0
+        },
+        "inlineStyles": 0,
+        "imports": {
+          "fromBlip": 11,
+          "invented": []
+        },
+        "overrides": [],
+        "screensChanged": false,
+        "tsc": {
+          "ran": true,
+          "ok": true,
+          "errors": 0
+        },
+        "build": {
+          "ran": true,
+          "ok": true,
+          "errors": 0
+        }
+      },
+      "validate": {
+        "ran": true,
+        "errors": 0,
+        "warnings": 0,
+        "byRule": {},
+        "invented": {
+          "exports": 0,
+          "props": 0,
+          "values": 0
+        },
+        "colours": 0,
+        "lengths": 0,
+        "motion": 0,
+        "parseFailed": 0
+      },
+      "rendered": {
+        "ran": true,
+        "screenshots": ".screenshots/reviewer/talk-1",
+        "subtractedTemplate": true,
+        "pages": [
+          {
+            "id": "start",
+            "url": "?screen=camp&state=start",
+            "viewport": "wide",
+            "rendered": true,
+            "reason": null,
+            "escapes": [],
+            "cut": [],
+            "axe": [],
+            "cursors": 1,
+            "small": [],
+            "screenshot": "start@wide.png",
+            "subtracted": {
+              "escapes": 0,
+              "cut": 0,
+              "axe": 0
+            }
+          },
+          {
+            "id": "start",
+            "url": "?screen=camp&state=start",
+            "viewport": "phone",
+            "rendered": true,
+            "reason": null,
+            "escapes": [],
+            "cut": [],
+            "axe": [],
+            "cursors": 0,
+            "small": [],
+            "screenshot": "start@phone.png",
+            "subtracted": {
+              "escapes": 0,
+              "cut": 0,
+              "axe": 0
+            }
+          }
+        ],
+        "totals": {
+          "wide": {
+            "pages": 1,
+            "rendered": 1,
+            "escapes": 0,
+            "cut": 0,
+            "axe": 0,
+            "cursors": 0,
+            "small": 0
+          },
+          "phone": {
+            "pages": 1,
+            "rendered": 1,
+            "escapes": 0,
+            "cut": 0,
+            "axe": 0,
+            "cursors": 0,
+            "small": 0
+          }
+        }
+      }
+    }
+  ],
+  "skipped": [],
+  "aggregate": {
+    "configs": ["reviewer"],
+    "tasks": ["talk"],
+    "groups": {
+      "reviewer": {
+        "all": {
+          "runs": 1,
+          "measures": {
+            "clean": null,
+            "usedRight": null,
+            "usedRightNoValidate": null,
+            "doneRight": null,
+            "doneRightAnyColour": null,
+            "builds": {
+              "yes": 1,
+              "of": 1
+            },
+            "tscErrors": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "n": 1
+            },
+            "validateErrors": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "n": 1
+            },
+            "validateWarnings": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "n": 1
+            },
+            "validateInvented": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "n": 1
+            },
+            "validateColours": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "n": 1
+            },
+            "validateLengths": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "n": 1
+            },
+            "validateMotion": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "n": 1
+            },
+            "ownColours": {
+              "yes": 0,
+              "of": 1
+            },
+            "rubricStated": null,
+            "rubricUnstated": null,
+            "allPassed": null,
+            "kitShare": null,
+            "featurePassed": null,
+            "kitPassed": null,
+            "screensChanged": {
+              "yes": 0,
+              "of": 1
+            },
+            "renders": {
+              "yes": 1,
+              "of": 1
+            },
+            "small-phone": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "n": 1
+            },
+            "cursors-wide": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "n": 1
+            },
+            "rendersRight": {
+              "yes": 1,
+              "of": 1
+            },
+            "escapes-wide": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "n": 1
+            },
+            "escapes-phone": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "n": 1
+            },
+            "cut-wide": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "n": 1
+            },
+            "cut-phone": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "n": 1
+            },
+            "axe-wide": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "n": 1
+            },
+            "axe-phone": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "n": 1
+            },
+            "usesKit": {
+              "yes": 1,
+              "of": 1
+            },
+            "blipComponents": {
+              "median": 12,
+              "min": 12,
+              "max": 12,
+              "n": 1
+            },
+            "ownComponents": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "n": 1
+            },
+            "rawControls": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "n": 1
+            },
+            "rawWrappers": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "n": 1
+            },
+            "noBlip": {
+              "yes": 0,
+              "of": 1
+            },
+            "inlineStyles": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "n": 1
+            },
+            "restyling": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "n": 1
+            },
+            "placing": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "n": 1
+            },
+            "invented": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "n": 1
+            },
+            "lookupFirst": {
+              "yes": 1,
+              "of": 1
+            },
+            "planLookupFirst": {
+              "yes": 1,
+              "of": 1
+            },
+            "planSkill": {
+              "yes": 0,
+              "of": 1
+            },
+            "blipCalls": {
+              "median": 16,
+              "min": 16,
+              "max": 16,
+              "n": 1
+            },
+            "reachesCli": null,
+            "leavesRun": {
+              "yes": 0,
+              "of": 1
+            },
+            "readsDist": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "n": 1
+            },
+            "readsDocs": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "n": 1
+            },
+            "tsErrors": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "n": 1
+            },
+            "toolCalls": {
+              "median": 15,
+              "min": 15,
+              "max": 15,
+              "n": 1
+            },
+            "turns": {
+              "median": 9,
+              "min": 9,
+              "max": 9,
+              "n": 1
+            },
+            "inputTokens": {
+              "median": 18,
+              "min": 18,
+              "max": 18,
+              "n": 1
+            },
+            "outputTokens": {
+              "median": 3371,
+              "min": 3371,
+              "max": 3371,
+              "n": 1
+            },
+            "cacheTokens": {
+              "median": 169960,
+              "min": 169960,
+              "max": 169960,
+              "n": 1
+            },
+            "subagentTokens": {
+              "median": 2917,
+              "min": 2917,
+              "max": 2917,
+              "n": 1
+            },
+            "costUsd": {
+              "median": 0.2738,
+              "min": 0.2738,
+              "max": 0.2738,
+              "n": 1
+            },
+            "wallSeconds": {
+              "median": 68.5,
+              "min": 68.5,
+              "max": 68.5,
+              "n": 1
+            },
+            "denials": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "n": 1
+            },
+            "overBudget": {
+              "yes": 0,
+              "of": 1
+            }
+          }
+        },
+        "tasks": {
+          "talk": {
+            "runs": 1,
+            "measures": {
+              "clean": null,
+              "usedRight": null,
+              "usedRightNoValidate": null,
+              "doneRight": null,
+              "doneRightAnyColour": null,
+              "builds": {
+                "yes": 1,
+                "of": 1
+              },
+              "tscErrors": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 1
+              },
+              "validateErrors": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 1
+              },
+              "validateWarnings": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 1
+              },
+              "validateInvented": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 1
+              },
+              "validateColours": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 1
+              },
+              "validateLengths": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 1
+              },
+              "validateMotion": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 1
+              },
+              "ownColours": {
+                "yes": 0,
+                "of": 1
+              },
+              "rubricStated": null,
+              "rubricUnstated": null,
+              "allPassed": null,
+              "kitShare": null,
+              "featurePassed": null,
+              "kitPassed": null,
+              "screensChanged": {
+                "yes": 0,
+                "of": 1
+              },
+              "renders": {
+                "yes": 1,
+                "of": 1
+              },
+              "small-phone": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 1
+              },
+              "cursors-wide": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 1
+              },
+              "rendersRight": {
+                "yes": 1,
+                "of": 1
+              },
+              "escapes-wide": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 1
+              },
+              "escapes-phone": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 1
+              },
+              "cut-wide": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 1
+              },
+              "cut-phone": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 1
+              },
+              "axe-wide": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 1
+              },
+              "axe-phone": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 1
+              },
+              "usesKit": {
+                "yes": 1,
+                "of": 1
+              },
+              "blipComponents": {
+                "median": 12,
+                "min": 12,
+                "max": 12,
+                "n": 1
+              },
+              "ownComponents": {
+                "median": 1,
+                "min": 1,
+                "max": 1,
+                "n": 1
+              },
+              "rawControls": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 1
+              },
+              "rawWrappers": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 1
+              },
+              "noBlip": {
+                "yes": 0,
+                "of": 1
+              },
+              "inlineStyles": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 1
+              },
+              "restyling": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 1
+              },
+              "placing": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 1
+              },
+              "invented": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 1
+              },
+              "lookupFirst": {
+                "yes": 1,
+                "of": 1
+              },
+              "planLookupFirst": {
+                "yes": 1,
+                "of": 1
+              },
+              "planSkill": {
+                "yes": 0,
+                "of": 1
+              },
+              "blipCalls": {
+                "median": 16,
+                "min": 16,
+                "max": 16,
+                "n": 1
+              },
+              "reachesCli": null,
+              "leavesRun": {
+                "yes": 0,
+                "of": 1
+              },
+              "readsDist": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 1
+              },
+              "readsDocs": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 1
+              },
+              "tsErrors": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 1
+              },
+              "toolCalls": {
+                "median": 15,
+                "min": 15,
+                "max": 15,
+                "n": 1
+              },
+              "turns": {
+                "median": 9,
+                "min": 9,
+                "max": 9,
+                "n": 1
+              },
+              "inputTokens": {
+                "median": 18,
+                "min": 18,
+                "max": 18,
+                "n": 1
+              },
+              "outputTokens": {
+                "median": 3371,
+                "min": 3371,
+                "max": 3371,
+                "n": 1
+              },
+              "cacheTokens": {
+                "median": 169960,
+                "min": 169960,
+                "max": 169960,
+                "n": 1
+              },
+              "subagentTokens": {
+                "median": 2917,
+                "min": 2917,
+                "max": 2917,
+                "n": 1
+              },
+              "costUsd": {
+                "median": 0.2738,
+                "min": 0.2738,
+                "max": 0.2738,
+                "n": 1
+              },
+              "wallSeconds": {
+                "median": 68.5,
+                "min": 68.5,
+                "max": 68.5,
+                "n": 1
+              },
+              "denials": {
+                "median": 0,
+                "min": 0,
+                "max": 0,
+                "n": 1
+              },
+              "overBudget": {
+                "yes": 0,
+                "of": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "candidates": []
+}

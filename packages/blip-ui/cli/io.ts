@@ -30,6 +30,12 @@ export interface Args {
   changedSince?: string;
   /** `--compiler` of `blip validate` */
   compiler?: boolean;
-  /** `--hook` of `blip validate` and `blip init` */
+  /** `--hook` of `blip validate`, `blip review` and `blip init` */
   hook?: boolean;
+  /** `--turn <id>` of `blip review` */
+  turn?: string;
+  /** `--findings` of `blip review` */
+  findings?: boolean;
+  /** `--reviewer` of `blip init` */
+  reviewer?: boolean;
 }
