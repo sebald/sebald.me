@@ -1134,6 +1134,19 @@ describe("the decision rule's measures", () => {
       },
     }));
     assert.equal(usesKit.value(kept), true);
+    // So does a change inside its rows that adds no Blip tag (`camp-ailing`);
+    // without `kit` there is nothing else to go by, and it doesn't pass
+    const noNewTag = kit =>
+      run(b => ({
+        kit,
+        tree: {
+          ...b.tree,
+          components: { blip: 0, blipByName: {}, blipInTree: { Picker: 1 } },
+        },
+      }));
+    assert.equal(usesKit.value(noNewTag([['Picker']])), true);
+    assert.equal(usesKit.value(noNewTag([['Meter']])), false);
+    assert.equal(usesKit.value(noNewTag([])), false);
   });
 
   it('flags a run that went around its configuration', () => {

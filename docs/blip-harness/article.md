@@ -240,14 +240,14 @@ claim it unless the sweep shows it ([`tasks/web-tags.md`](tasks/web-tags.md)).
 
 ### Size and budget (changed by the power check, owner, 2026-12-16)
 
-- **The sweep, 240 runs**: `no-cli` and `full` on 40 tasks × 2 repetitions (160 runs);
-  `cli` and `cli-hook` on 20 of the new tasks × 2 (80 runs), for the ladder only. It was
-  4 configurations × 20 tasks × 3.
+- **The sweep, 300 runs**: `no-cli` and `full` on the 30 new tasks × 3 repetitions (180 runs)
+  and on the 10 old ones × 2 (40); `cli` and `cli-hook` on 20 of the new tasks × 2 (80 runs),
+  for the ladder only. It was 4 configurations × 20 tasks × 3.
 - **Only the 30 new tasks decide** (owner, later the same day). The docs and rubrics were changed
   after reading why runs failed on the ten old ones, so a gain there partly shows that we fixed
   what we tested; they are reported apart. At 30 × 2 a true lead of +20 pp is found in 55% of
-  rounds, at 30 × 3 in 63%; which of the two is settled after the pilot, before the runs
-  ([`tasks/sweep.md`](tasks/sweep.md)). The numbers below are for all 40.
+  rounds, at 30 × 3 in 63%; it is three (owner, 2026-12-17), with a newer estimate in
+  [`tasks/sweep-tasks.md`](tasks/sweep-tasks.md). The numbers below are for all 40.
 - **Why**: the spread sits between tasks (eval-design-3: `mute` +80 pp, `rename` −77). From its
   data (`node evals/blip/power.mjs`), 20 × 3 gives about ±21 pp and finds a true lead of +20 pp
   in 45% of rounds; 40 × 2 gives about ±16 pp and finds it in 74%, a lead of +25 pp in 87%.
