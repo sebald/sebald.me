@@ -173,16 +173,22 @@ MCP).
   in the agent's files in 9 of 90 runs. So the docs, reached through the CLI, look like most of it. Measuring
   it takes `cli-no-validate`. The reading:
   [`reading.md`](../../../evals/blip/results/2026-12-17-validate-share/reading.md).
-- **Draft, not decided: a second judge check** (2026-12-17). The first check failed (6 against, limit 3), and on
-  a second look the owner took the judge's side on all six: the answers had been given in haste, the claims
-  misread. Proposed, to be agreed before any answer is given, and reported beside the first check, never
-  instead of it:
-  - A new decision, made after the sweep's results, and said as one in the write-up.
-  - 30 new verdicts of the sweep, none of the first 30: 15 random passes, 15 split (`labels.mjs spot`, which
+- **Draft, not decided: a second judge check** (2026-12-17, revised 2026-12-18). The first check failed (6
+  against, limit 3), and on a second look the owner took the judge's side on all six: the claims had been
+  misread. Reading the code more carefully would not fix that: the rules are strict, and the owner, who wrote
+  them, can't always apply them by reading code. So the owner stops standing in for the truth and checks the
+  judge where a person can. Proposed, to be agreed before any answer is given, reported beside the first check,
+  never instead of it, and said in the write-up to be a new decision made after the sweep's results:
+  - **30 new verdicts** of the sweep, none of the first 30: 15 random passes, 15 split (`labels.mjs spot`, which
     skips spots already picked), in a folder of their own.
-  - Answered cold, one at a time, the code opened and read in full before each answer, the plain-words
-    explanation read first; no time limit, no judge reasoning shown.
-  - Then `recheck` as before: the differences mixed with as many matches, not told which; the second answer
-    counts. The limit stays 3 of 30.
-  - Passes: the decision is read on this check, the first one's failure stated next to it. Fails: the decision
-    stays not read, and the judge is not trusted for this sweep.
+  - **What a player sees or does** (a window's shape, focus, a refusal explained, nothing off the stage): the
+    owner plays the run, without the judge's answer. A run's `dist` in `~/.cache/blip-eval/sweep/<config>/`
+    can be served and played as it is (tried on `full/bess-thanks-1`).
+  - **What only the code shows:** the owner checks the judge's evidence, not the whole code: do the lines it
+    names do what it says, and does the rule say so? Strong on a wrong fail, weak on a wrong pass (a fault
+    elsewhere), which the next point covers.
+  - **Beside it, needing no right answer:** does the judge's error favour one side? A judge mistake moves the
+    result only if it hits `full` and `no-cli` differently. The lead is recomputed with the disputed verdicts
+    turned either way; the decision is read only if it stays above +10 pp with its lower end above 0.
+  - The limit stays 3 of 30 against the judge, after `recheck` as before. Passes: the decision is read on this
+    check, the first one's failure stated next to it. Fails: the decision stays not read.
