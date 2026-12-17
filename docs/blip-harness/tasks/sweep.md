@@ -162,4 +162,8 @@ MCP).
   the owner's 30 cold answers go against the judge, the limit is 3. No win is claimed and the limit stays.
   Exploratory: `full` leads by +17 pp on kit share (+7 to +28), and by about as much with the disputed answers
   changed. The reading: [`reading.md`](../../../evals/blip/results/2026-12-17-sweep/reading.md).
+- **The lead, split** (2026-12-17, exploratory, no new runs): `full`'s code as it was before the reviewer,
+  scored. Kit share 73% → 84% → 90%, `usedRight` 29% → 51% → 72%: the CLI, `validate` and the hook give most
+  of the first, the reviewer half of the second. It stands in for the ladder's `cli-hook`, not for `cli`. The
+  reading: [`reading.md`](../../../evals/blip/results/2026-12-17-sweep-before-review/reading.md).
 - Open: whether to run `no-cli-review` although step 1 is no win. It would be a new decision, said as one.
