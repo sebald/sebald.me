@@ -211,6 +211,7 @@ export const collect = ({
   agreement = null,
   // The spot labels a person answered (`labels/<label>/spot/`), for a rule that asks for them
   spots = [],
+  rechecks = [],
 }) => {
   if (!/^[\w.-]+$/.test(label) || label.startsWith('.')) {
     throw new Error(
@@ -353,7 +354,7 @@ export const collect = ({
       comparison,
       writeups,
       agreement,
-      spots: compareSpots(spots, results.runs),
+      spots: compareSpots(spots, results.runs, rechecks),
     }),
   };
 };
@@ -574,6 +575,7 @@ const main = async () => {
       spots: ruleFor(values.label)?.spots
         ? readJsonFiles(join(HERE, 'labels', values.label, 'spot'))
         : [],
+      rechecks: readJsonFiles(join(HERE, 'labels', values.label, 'recheck')),
     });
     const dir = write(done, outRoot, date);
     console.log(

@@ -2083,6 +2083,11 @@ describe('the decision rule (eval-design)', () => {
     );
     assert.doesNotMatch(why(spots(kind(15, 1), kind(15, 2))), /spot labels/);
     assert.match(why(spots(kind(15, 1), kind(15, 3))), /wrong on 4 of 30/);
+    // Differences are looked at again before they count
+    assert.match(
+      why(spots(kind(15, 1), kind(15, 3), { recheck: 8 })),
+      /second look .*8 to answer again/,
+    );
     // More spots don't raise the limit
     assert.match(why(spots(kind(60, 1), kind(15, 3))), /wrong on 4 of 75/);
     assert.doesNotMatch(

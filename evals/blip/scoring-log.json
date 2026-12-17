@@ -40,5 +40,20 @@
     "runsChanged": [],
     "scoring": "addad27c9389",
     "validator": "99b340d1ad2a"
+  },
+  {
+    "date": "2026-12-17",
+    "why": "Before a hand-checked verdict counts as wrong in the sweep it is answered a second time, mixed with some that matched and not told which (`labels.mjs recheck`); the second answer counts. On the pilot all 8 differences were a claim misread. How a run is scored did not change.",
+    "before": {
+      "no-cli": 64.7,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 64.7,
+      "cli": 81.1
+    },
+    "runsChanged": [],
+    "scoring": "e5285d2651e2",
+    "validator": "99b340d1ad2a"
   }
 ]

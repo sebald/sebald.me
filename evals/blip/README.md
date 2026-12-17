@@ -783,6 +783,15 @@ once that bound is low enough.
 passes and fails of statements where the runs split) answered, and at most 3 of them all against the
 judge (`spots` in `lib/rule.mjs`). Answer them, then collect again.
 
+**The second look.** Once every spot is answered, `node evals/blip/labels.mjs recheck --label <label>`
+(free) writes `labels/<label>/recheck/`: each random or split spot whose answer differs from the
+judge's, and as many that match it (five at the least). `serve --recheck` asks them again without
+saying which is which or what the first answer was. The second answer counts, also where it takes
+back a match; `spot/` keeps the first. Until it is done `compare` names no difference on a label whose
+rule counts the spots, and the Decision is "not read". Don't read the judge's answers in `results.json`
+before. The page shows each statement in plain words too (`explain.json`, the sweep's kit statements):
+what the claim is about, taken from the claim, never what a run did.
+
 **Play only to break a tie.** The one exception to the file's "nothing else": where the code can't
 settle a spot, play the claim in the run's built app; the label says what the game did, and you add
 `"played": true` by hand (`compare` ignores it). A disagreement there may be what the diff couldn't

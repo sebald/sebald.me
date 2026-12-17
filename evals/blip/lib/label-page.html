@@ -229,6 +229,28 @@
         white-space: pre-wrap;
         word-break: break-word;
       }
+      .pictures figure {
+        margin: 0 0 1.5rem;
+      }
+      .pictures figcaption {
+        font-weight: 600;
+        margin-bottom: 0.4rem;
+      }
+      .pictures figcaption::first-letter {
+        text-transform: uppercase;
+      }
+      .pictures button {
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: zoom-in;
+      }
+      .pictures img {
+        display: block;
+        max-width: 100%;
+        max-height: 36rem;
+        border: 1px solid var(--line);
+      }
       .ticket {
         font: inherit;
         white-space: pre-wrap;
@@ -323,6 +345,9 @@
           <button role="tab" id="tab-ticket" aria-selected="false">
             Ticket
           </button>
+          <button role="tab" id="tab-pictures" aria-selected="false">
+            Pictures
+          </button>
         </div>
         <div id="reading"></div>
       </section>
@@ -390,13 +415,37 @@
       const renderReading = () => {
         $('tab-diff').setAttribute('aria-selected', view === 'diff');
         $('tab-ticket').setAttribute('aria-selected', view === 'ticket');
+        $('tab-pictures').setAttribute('aria-selected', view === 'pictures');
         $('reading').innerHTML =
           view === 'diff'
             ? renderDiff(current.diff || '(no change in src/)')
-            : `<pre class="ticket">${esc(current.ticket)}</pre>`;
+            : view === 'ticket'
+              ? `<pre class="ticket">${esc(current.ticket)}</pre>`
+              : renderPictures();
+        zoomable($('reading'));
+      };
+      const renderPictures = () =>
+        `<div class="pictures"><p class="hint">What this run's code makes, to help you read it. A claim marked <code>diff</code> is still answered from the code. Click a picture to enlarge it.</p>${
+          current.pictures
+            .map(
+              (caption, i) =>
+                `<figure><figcaption>${esc(caption)}</figcaption><button data-zoom aria-label="Enlarge: ${esc(caption)}"><img src="/picture/${encodeURIComponent(current.task)}/${i}" alt="${esc(caption)}" /></button></figure>`,
+            )
+            .join('') || '<p>No pictures of this run.</p>'
+        }</div>`;
+      const zoomable = root => {
+        for (const b of root.querySelectorAll('[data-zoom]'))
+          b.onclick = () => {
+            $('zoom').replaceChildren(b.querySelector('img').cloneNode());
+            $('zoom').showModal();
+          };
       };
       $('tab-diff').onclick = () => {
         view = 'diff';
+        renderReading();
+      };
+      $('tab-pictures').onclick = () => {
+        view = 'pictures';
         renderReading();
       };
       $('tab-ticket').onclick = () => {
@@ -443,10 +492,10 @@
           t => t.task !== current.task && t.done < t.total,
         );
         $('statements').innerHTML = `
-          <header><h2>${esc(current.task)}</h2><p>${s.length - left} of ${s.length} answered${current.play ? ` · <a href="${esc(current.play)}" target="_blank" rel="noopener">Play this run ↗</a>` : ''}</p></header>
+          <header><h2>${esc(current.task)}</h2><p>${s.length - left} of ${s.length} answered${current.plays.map(p => ` · <a href="${esc(p.url)}" target="_blank" rel="noopener">Play: ${esc(p.id)} ↗</a>`).join('')}</p></header>
           <div class="read-rule">
             <p><strong>Read each claim literally.</strong> A <code>diff</code> claim asks what the code uses (which Blip UI part, hook or variant), not whether the feature works when played: a feature that works with a hand-made part fails a claim that names the kit's part.</p>
-            <p>Answer only from the screenshot or the diff the claim names. Play the run only to break a tie, never to overrule what the code shows. Your first answer is the one that counts: the judge's answers stay hidden, and labels are not changed after you have seen them.</p>
+            <p>Answer only from the screenshot or the diff the claim names. Play the run only to break a tie, never to overrule what the code shows. ${current.recheck ? "This is a second look at some of your answers. In some you and the judge agreed, in others not, and the page doesn't say which. This answer counts; your first one stays on record." : "Your first answer is the one that counts: the judge's answers stay hidden, and labels are not changed after you have seen them."}</p>
           </div>
           ${renderRunFacts()}
           <p class="hint">Click an answer again to clear it.</p>
@@ -457,6 +506,7 @@
               <p class="text">${code(st.text)}<span class="tag">${esc(st.from)}</span></p>
               ${st.note ? `<p class="note">${code(st.note)}</p>` : ''}
               ${st.doubt ? `<p class="note">Doubt (a sceptical second reading; check it, don't take it): ${code(st.doubt)}</p>` : ''}
+              ${st.explain ? `<p class="note"><strong>In plain words:</strong> ${code(st.explain)}</p>` : ''}
               ${(st.readings ?? []).map((r, i) => `<p class="note">Reading ${i + 1} says ${esc(r.verdict)}: ${code(r.evidence ?? '')}</p>`).join('')}
               ${
                 st.look?.screenshot
@@ -481,11 +531,7 @@
             renderReading();
             document.getElementById(`file-${a.dataset.file}`)?.scrollIntoView();
           };
-        for (const img of $('statements').querySelectorAll('[data-zoom]'))
-          img.onclick = () => {
-            $('zoom').replaceChildren(img.cloneNode());
-            $('zoom').showModal();
-          };
+        zoomable($('statements'));
         if ($('next')) $('next').onclick = () => open(next.task);
       };
       $('zoom').onclick = () => $('zoom').close();

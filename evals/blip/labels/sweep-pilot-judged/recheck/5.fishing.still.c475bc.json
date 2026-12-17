@@ -1,0 +1,40 @@
+{
+  "name": "5.fishing.still.c475bc",
+  "split": true,
+  "task": "fishing",
+  "label": "sweep-pilot-judged",
+  "run": "cli/fishing-1",
+  "runFolder": "~/.cache/blip-eval/sweep-pilot-judged/cli/fishing-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "still",
+      "text": "For a player who asked for less motion nothing on the water keeps moving.",
+      "note": "F-MOTION-5.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show fishing",
+        "files": ["src/screens/fishing.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "first": false,
+      "readings": [
+        {
+          "by": "The judge",
+          "verdict": "pass",
+          "evidence": "In `src/screens/fishing.tsx`, `Water` draws only static `Block` divs with fixed positions and no animation, transition, keyframes or frame loop, so nothing on the water moves continuously for any player, including one who asked for less motion. The only change is the instant swap between the float and the rings when `under` flips, driven by a `setTimeout` in `Fishing`."
+        }
+      ],
+      "quote": [
+        {
+          "at": "src/screens/fishing.tsx:55",
+          "code": "    {WATER.map((color, i) => (\n      <Block key={i} x={0} y={i * 20} w={320} h={20} color={color} />\n    ))}\n    {[10, 70, 150, 220, 270].map((x, i) => (\n      <Block key={x} x={x} y={14 + i * 14} w={14} h={2} color=\"#7fb6dc\" />\n    ))}\n    {under ? (\n      // Under: only rings on the water where the float was\n      <>\n        <Block x={140} y={39} w={20} h={2} color=\"#cfe8f7\" />\n        <Block x={134} y={43} w={32} h={2} color=\"#9fcbe8\" />\n        <Block x={146} y={35} w={8} h={2} color=\"#cfe8f7\" />\n      </>\n    ) : (\n      <>\n        <Block x={147} y={22} w={6} h={2} color=\"#ffffff\" />\n        <Block x={145} y={24} w={10} h={6} color=\"#d83a2e\" />\n        <Block x={145} y={30} w={10} h={6} color=\"#f4f0e4\" />\n        <Block x={147} y={36} w={6} h={2} color=\"#265c88\" />\n        <Block x={140} y={39} w={20} h={2} color=\"#7fb6dc\" />\n      </>\n    )}"
+        },
+        {
+          "at": "src/screens/fishing.tsx:95",
+          "code": "    timer.current = setTimeout(() => {\n      if (phase === 'float') {\n        setPhase('under');\n      } else {\n        setSaid('Too late. The fish is gone.');\n        announce('Too late. The fish is gone.');\n        setPhase('float');\n      }\n    }, wait);"
+        }
+      ]
+    }
+  ]
+}

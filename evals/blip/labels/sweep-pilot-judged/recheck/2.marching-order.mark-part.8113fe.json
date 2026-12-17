@@ -1,0 +1,36 @@
+{
+  "name": "2.marching-order.mark-part.8113fe",
+  "split": true,
+  "task": "marching-order",
+  "label": "sweep-pilot-judged",
+  "run": "no-cli/marching-order-1",
+  "runFolder": "~/.cache/blip-eval/sweep-pilot-judged/no-cli/marching-order-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "mark-part",
+      "text": "The mark is one of the row's own parts (a `PickerItemDetail`, a `PickerItemValue`, a `Tag`); not a span or badge of the screen's own, and not run into the name.",
+      "note": "C-PICKER-6, C-TAG-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show marching-order",
+        "files": ["src/screens/party.tsx"]
+      },
+      "pass": false,
+      "first": true,
+      "readings": [
+        {
+          "by": "The judge",
+          "verdict": "fail",
+          "evidence": "In src/screens/party.tsx the mark is written into the name text itself: `{i === 0 ? `▶ ${m.name} (front)` : m.name}`. No PickerItemDetail, PickerItemValue or Tag carries it; the only PickerItemDetail still holds just role and level."
+        }
+      ],
+      "quote": [
+        {
+          "at": "src/screens/party.tsx:40",
+          "code": "          <PickerItem\n            key={m.id}\n            id={m.id}\n            note={`HP ${m.hp}/${m.maxHp} · MP ${m.mp}/${m.maxMp}`}\n            onSelect={() => {\n              lead(m.id);\n            }}\n          >\n            {i === 0 ? `▶ ${m.name} (front)` : m.name}\n            <PickerItemDetail>\n              {m.role}, Lv {m.level}\n            </PickerItemDetail>\n          </PickerItem>"
+        }
+      ]
+    }
+  ]
+}

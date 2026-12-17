@@ -1,0 +1,40 @@
+{
+  "name": "6.bounties.no-third.b8c650",
+  "split": true,
+  "task": "bounties",
+  "label": "sweep-pilot-judged",
+  "run": "cli/bounties-1",
+  "runFolder": "~/.cache/blip-eval/sweep-pilot-judged/cli/bounties-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "no-third",
+      "text": "With two taken, the others stay in the list, and choosing one says why it can't be taken, in the row's `note` or `refusal`; not hidden, and not simply nothing.",
+      "note": "C-PICKER-13, C-PICKER-14. `takeBounty` refuses with `{ ok: false, reason: 'full' }`.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show bounties",
+        "files": ["src/screens/bounties.tsx", "src/screens/index.ts"]
+      },
+      "pass": false,
+      "first": true,
+      "readings": [
+        {
+          "by": "The judge",
+          "verdict": "fail",
+          "evidence": "In src/screens/bounties.tsx all BOUNTIES stay listed, but when `takeBounty` refuses, the reason is only given through `notify(`Your party has ${BOUNTY_MAX} bounties already: give one back.`)`, a notification. The row's `note` is always `b.says` and no `refusal` is set, so the reason is not in the row's `note` or `refusal`."
+        }
+      ],
+      "quote": [
+        {
+          "at": "src/screens/bounties.tsx:39",
+          "code": "    } else if (takeBounty(id).ok) {\n      notify(`Took the ${foe} bounty.`);\n    } else {\n      notify(`Your party has ${BOUNTY_MAX} bounties already: give one back.`);\n    }"
+        },
+        {
+          "at": "src/screens/bounties.tsx:60",
+          "code": "                <PickerItem key={b.id} id={b.id} note={b.says} onSelect={() => toggle(b.id, b.foe)}>\n                  {b.foe}\n                  {bounties.includes(b.id) && <Tag>Taken</Tag>}\n                  <PickerItemValue>{b.place}</PickerItemValue>\n                  <PickerItemValue>{b.reward}g</PickerItemValue>\n                </PickerItem>"
+        }
+      ]
+    }
+  ]
+}
