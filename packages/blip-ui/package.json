@@ -46,7 +46,7 @@
     "@stricli/core": "1.3.0",
     "cva": "1.0.0-beta.12",
     "oxc-parser": "0.161.0",
-    "tailwind-merge": "3.7.0"
+    "tailwind-merge": "3.7.3"
   },
   "peerDependencies": {
     "react": "19.3.1",
