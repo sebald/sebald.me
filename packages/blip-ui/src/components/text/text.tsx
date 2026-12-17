@@ -78,7 +78,13 @@ export const ScreenTitle = ({
       >
         {children}
       </BitmapText>
-      {blurb && <Text size="small">{blurb}</Text>}
+      {/* The letters run to the stage's sides; the line under them keeps
+          the edge's inset, in a `Screen` or straight on the stage */}
+      {blurb && (
+        <Text size="small" className="px-edge">
+          {blurb}
+        </Text>
+      )}
     </header>
   );
 };
