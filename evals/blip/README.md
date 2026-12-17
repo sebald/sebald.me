@@ -790,7 +790,8 @@ saying which is which or what the first answer was. The second answer counts, al
 back a match; `spot/` keeps the first. Until it is done `compare` names no difference on a label whose
 rule counts the spots, and the Decision is "not read". Don't read the judge's answers in `results.json`
 before. The page shows each statement in plain words too (`explain.json`, the sweep's kit statements):
-what the claim is about, taken from the claim, never what a run did.
+what the claim is about and where to look. It never decides a case the claim leaves open: that would
+hand the labeller the judge's reading, which is what the labels check.
 
 **Play only to break a tie.** The one exception to the file's "nothing else": where the code can't
 settle a spot, play the claim in the run's built app; the label says what the game did, and you add

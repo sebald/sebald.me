@@ -68,7 +68,8 @@ not wrong. That second look was not blind, so it is no proof that the judge is r
 answer alone would mostly measure how the claims are read. In the sweep each difference is answered once more,
 mixed with as many matches and not told which (`labels.mjs recheck`), and the second answer counts, for or
 against the judge. The label page also says each statement in plain words (`evals/blip/explain.json`), some
-of it written after the pilot showed where the claims are misread. The limit stays at 3.
+of it written after the pilot showed where the claims are misread. They say what a claim is about and
+where to look; those that settled a case of the pilot the judge's way were cut back to the claim. The limit stays at 3.
 
 **The 30 new tasks decide; the ten old ones are reported apart** (owner, 2026-12-16). Blip's docs
 and the rubrics were changed after reading why runs failed on the ten, and two of the new
