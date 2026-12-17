@@ -7,6 +7,9 @@ pr:
 
 # `gap-drafts`: Draft a note when Blip has nothing that fits
 
+**After the sweep** (owner, 2026-12-17): cut from `full`, since a draft doesn't make a screen more
+correct. Nothing here blocks the sweep.
+
 **Problem.** When the design system lacks something, an agent invents it quietly. The
 design system's owner never hears what was missing.
 

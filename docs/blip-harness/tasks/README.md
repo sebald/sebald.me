@@ -26,14 +26,14 @@ Tasks in one row can run in parallel. A row starts when the rows it depends on a
 | I    | [`edit-hook`](edit-hook.md)                                                                                                                                                             | [`validate`](validate.md), [`plan-skill`](plan-skill.md)        |
 | J    | [`reviewer`](reviewer.md)                                                                                                                                                               | [`validate-compiler`](validate-compiler.md), I                  |
 | K    | [`gap-drafts`](gap-drafts.md)                                                                                                                                                           | J                                                               |
-| L    | [`sweep`](sweep.md)                                                                                                                                                                     | D, E, K, [`patterns`](patterns.md), `sweep-tasks`, `web-tags`   |
+| L    | [`sweep`](sweep.md)                                                                                                                                                                     | D, E, J, [`patterns`](patterns.md), `sweep-tasks`, `web-tags`   |
 | M    | [`reviewer-rendered`](reviewer-rendered.md) (right after v1)                                                                                                                            | L                                                               |
 
 **For the article (2026-12-15).** The post is written once the harness is proven or disproven
 ([`../article.md`](../article.md), "The plan to done"). Its scope, in order:
 [`eval-design`](eval-design.md) (done: `eval-design-3`, no win),
 [`validate-compiler`](validate-compiler.md), [`reviewer`](reviewer.md) (the hook is built and gets no round of its own, [`edit-hook`](edit-hook.md)),
-[`gap-drafts`](gap-drafts.md), [`sweep`](sweep.md); beside them [`web-tags`](web-tags.md) and
+[`sweep`](sweep.md) (gap drafts were cut from it on 2026-12-17); beside them [`web-tags`](web-tags.md) and
 [`sweep-tasks`](sweep-tasks.md) (30 new tasks, frozen before the reviewer is tuned). After the post, not before:
 [`reviewer-rendered`](reviewer-rendered.md), [`examples-validate`](examples-validate.md),
 [`typewriter-skip`](typewriter-skip.md), [`window-checks-picker-window`](window-checks-picker-window.md).

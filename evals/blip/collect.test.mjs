@@ -617,6 +617,45 @@ describe('the transcript', () => {
     assert.equal(done.status, 'incomplete');
   });
 
+  it("reads a subagent's output from the result, and `blip review` as no lookup", () => {
+    const done = analyseTranscript(
+      [
+        {
+          type: 'assistant',
+          message: {
+            id: 'm',
+            content: [
+              {
+                type: 'tool_use',
+                id: 't',
+                name: 'Bash',
+                input: { command: 'pnpm exec blip review --turn a' },
+              },
+            ],
+            usage: { input_tokens: 2, output_tokens: 1 },
+          },
+          parent_tool_use_id: 'agent',
+        },
+        {
+          type: 'result',
+          subtype: 'success',
+          result: '',
+          usage: { input_tokens: 3, output_tokens: 30 },
+          modelUsage: { a: { outputTokens: 50 }, b: { outputTokens: 5 } },
+        },
+      ]
+        .map(event => JSON.stringify(event))
+        .join('\n'),
+    );
+    assert.deepEqual(done.blipCalls.byCommand, { review: 1 });
+    assert.equal(done.lookupBeforeFirstTsxWrite, null);
+    assert.equal(done.tokens.output, 30);
+    assert.deepEqual(
+      [done.subagents.tokens.input, done.subagents.tokens.output],
+      [2, 25],
+    );
+  });
+
   it("tells the plan skill's lookups from other reads, and lists the skills used", () => {
     let n = 0;
     const call = (name, input) =>

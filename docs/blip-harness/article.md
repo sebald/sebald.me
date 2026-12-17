@@ -70,7 +70,7 @@ Alternatives, if the post should take a side once the numbers are in:
 | `validate --compiler`                                                             | Todo                                         | [`validate-compiler`](tasks/validate-compiler.md)                                  |
 | Per-edit hook: `blip validate --hook`, `blip init --hook`, the `cli-hook` setup   | Built (#353), not measured                   | `packages/blip-ui/cli/validate/`, [`edit-hook`](tasks/edit-hook.md)                |
 | Reviewer at the end of a turn                                                     | Todo                                         | [`reviewer`](tasks/reviewer.md), [`reviewer-rendered`](tasks/reviewer-rendered.md) |
-| Gap drafts                                                                        | Todo                                         | [`gap-drafts`](tasks/gap-drafts.md)                                                |
+| Gap drafts                                                                        | Cut                                          | [`gap-drafts`](tasks/gap-drafts.md)                                                |
 | The eval: runner, collector, rendered pass, judge, skeptic, labels, decision rule | Built                                        | `evals/blip/`                                                                      |
 
 Of the pieces expected to move "uses the kit correctly" most, the hook is built (#353) but not
@@ -122,7 +122,7 @@ About 3,500 words, 5 or 6 figures. The method in full lives in the public repo
    the CLI. In the main text, because it is the "how would you know" half.
 7. **The results.** The forest plot by round, the ladder (`no-cli` → `cli` → `cli-hook` →
    `full`), rules that contradict web defaults against rules that match them.
-8. **What agents still get wrong**, and what that says about the kit (gap drafts). Ends on
+8. **What agents still get wrong**, and what that says about the kit. Ends on
    Dill's own caveat, after Christopher Alexander: a system can satisfy every rule and still be
    dead. Passing every rule is the floor, not the goal; that is why the rubric keeps what checks
    can see apart from what only judgement can.
@@ -175,8 +175,8 @@ About 3,500 words, 5 or 6 figures. The method in full lives in the public repo
    hook is only a step of the sweep's ladder. No MCP arm (reasons in [`tasks/eval-design.md`](tasks/eval-design.md)).
 4. **reviewer**: the next piece to build after validate-compiler; it can read for what
    `validate` can't see, which is where eval-design-3's cli runs still fail.
-5. **gap-drafts**: failures turned into kit backlog, the evidence for "what the kit doesn't
-   teach yet".
+5. **gap-drafts**: cut (2026-12-17). What the kit doesn't teach yet is read from the sweep's failed
+   runs instead.
 6. **sweep**: the final run; the post's numbers come from it.
 
 Plus two tasks for the post: [`web-tags`](tasks/web-tags.md) (below) and

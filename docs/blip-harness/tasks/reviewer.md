@@ -109,7 +109,7 @@ them. Only the ten older tasks are used here; they decide nothing in the sweep.
 | The twenty starting runs and judging them     |             $5 |
 | Each version of the reviewer, with judging    |             $6 |
 | The single run and the ten whole ones, judged |             $5 |
-| **Three versions at most, all steps**         |        **$28** |
+| **One version, all steps**                    |        **$16** |
 
 A run and its judging cost $0.13 each in `eval-design-3`. The reviewer's own cost is a guess, $0.15 a
 run; the single run gives the first real figure. At that price it doubles what a run costs and adds
@@ -120,7 +120,8 @@ about $17 to the sweep's 110 `full` runs.
 Fixed before the first replay, on `kitShare`, the sweep's measure:
 
 - **Good enough:** at least +10 points from before to after, and no run that scored falls to 0.
-- **Not after three versions:** stop, and the owner decides whether the sweep is still worth its price.
+- **If not:** the owner decides, from the statements it missed or broke, whether a second version is
+  worth $6 or the sweep runs without it (2026-12-17; the plan had allowed three versions).
   This is not a result for the post: the tasks are old and the reviewer was tuned on them.
 - Every broken statement is read, not only counted. "Fixed" items that fixed nothing are counted too.
 
@@ -140,7 +141,7 @@ Fixed before the first replay, on `kitShare`, the sweep's measure:
 3. The single run, then the replays. **Ask the owner before each of the two.**
 4. The final text, the ten whole runs, the spec's 2.4 and 2.6 brought in line.
 
-`gap-drafts` follows and adds the drafts to the "gaps" group, which makes it `full`.
+With this, `full` is complete: gap drafts were cut from the sweep (owner, 2026-12-17).
 
 ## Notes
 
@@ -152,8 +153,10 @@ Filled in while the task is worked on: what changed, decisions, numbers.
   the eval's `reviewer` setup, `run.mjs --replay` and `replay.mjs`. The command and the flag are hidden
   from the index and `blip --help`, so agents in the setups without a reviewer see the CLI they saw before.
 - Run end to end with a stand-in for `claude`: the hold, the packet, the second stop and a replay work.
-  What only a real run shows: whether the agent starts the reviewer, in the foreground, and whether its
-  tokens land in the results.
+- **The single run** (`talk`, 2026-12-17, not judged): the agent started the reviewer in the foreground
+  and waited. The reviewer used the packet, gave Maud's words the other side's `Line` and a window
+  with a `Title`, kept her last sentence above the replies, caught a `validate` warning of its own
+  making, and checked types and build. $0.27 and 70 s, about $0.15 of it the reviewer's, so the guess holds.
 - The packet is one file per folder. Two sessions ending a turn in one folder within seconds could read
   each other's.
 - Left out of "Included" above: the rule of two attempts (the reviewer reports what it can't fix), and

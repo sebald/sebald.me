@@ -98,7 +98,15 @@ test('CLAUDE.md names the command from cli on, not before', () => {
     Object.entries(CONFIGS)
       .filter(([, c]) => c.built)
       .map(([name]) => name),
-    ['no-cli', 'cli', 'cli-no-validate', 'cli-hook', 'plan', 'reviewer'],
+    [
+      'no-cli',
+      'cli',
+      'cli-no-validate',
+      'cli-hook',
+      'plan',
+      'reviewer',
+      'full',
+    ],
   );
 });
 
@@ -566,7 +574,7 @@ test('settings: the hooks only for cli-hook and reviewer', () => {
   assert.equal(CONFIGS['cli-hook'].hook, true);
   assert.ok(
     !Object.entries(CONFIGS).some(
-      ([n, c]) => c.hook && !['cli-hook', 'reviewer'].includes(n),
+      ([n, c]) => c.hook && !['cli-hook', 'reviewer', 'full'].includes(n),
     ),
   );
   const of = options =>
@@ -584,6 +592,7 @@ test('settings: the hooks only for cli-hook and reviewer', () => {
 
 test('the reviewer: its agent loads there and nowhere else', () => {
   const loaded = init({ agents: [...init().agents, REVIEWER] });
+  assert.deepEqual(CONFIGS.full, CONFIGS.reviewer);
   assert.deepEqual(checkInit(loaded, { config: 'reviewer', user }), []);
   assert.match(
     checkInit(init(), { config: 'reviewer', user })[0],

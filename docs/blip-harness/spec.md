@@ -271,7 +271,7 @@ stop is `{"decision": "block", "reason": …}`.
   `blip review` once more, and returns at most 5 items in three groups: fixed, needs a decision
   (including every finding with two attempts), gaps. It runs as a subagent, so its tokens can
   be told apart.
-- **Gap drafts.** When Blip has nothing that fits, the agent uses the closest fit, runs
+- **Gap drafts** (not built, cut from the sweep on 2026-12-17). When Blip has nothing that fits, the agent uses the closest fit, runs
   `blip gap new`, and ends the turn. Nothing is filed anywhere.
 
 A project's settings can't enable a plugin inside `node_modules` (**Q6**: a relative path is
@@ -397,7 +397,7 @@ Switches in `run.mjs`, each adding one thing to the one before:
 | `plan`     | `blip init`: the plan skill, the project's own (2.6)                            |
 | `hook`     | The per-edit hook                                                               |
 | `reviewer` | The Stop hook and the reviewer agent                                            |
-| `full`     | Gap drafts                                                                      |
+| `full`     | Nothing more: `reviewer` under the sweep's name (gap drafts cut, 2026-12-17)    |
 
 Not in v1: docs from a URL, Storybook's MCP instead of the CLI, the rendered pass in the
 reviewer.

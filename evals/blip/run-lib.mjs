@@ -23,7 +23,9 @@ export const CONFIGS = {
     reviewer: true,
     plugin: null,
   },
-  full: { built: false, cli: true, plugin: 'full' },
+  // What the sweep measures against `no-cli`: every piece there is, so today
+  // `reviewer` by its other name (gap drafts were cut from it, 2026-12-17)
+  full: { built: true, cli: true, hook: true, reviewer: true, plugin: null },
 };
 
 // What `blip init` adds that the init event lists, from `plan` on: the plan
