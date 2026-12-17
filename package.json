@@ -24,7 +24,7 @@
   },
   "devDependencies": {
     "@changesets/cli": "3.0.3",
-    "@changesets/git": "4.0.1",
+    "@changesets/git": "4.0.2",
     "@changesets/read": "1.0.1",
     "@playwright/test": "1.64.1",
     "@tailwindcss/postcss": "4.3.3",
