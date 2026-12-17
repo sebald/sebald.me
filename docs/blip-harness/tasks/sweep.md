@@ -53,6 +53,19 @@ stands beside every result: `full` costs about twice a run without a reviewer.
 **The result is published either way** (owner, 2026-12-17, before the sweep's first run). A win, no win, or
 a rule that can't be read because the judge check failed: the write-up says which, with the numbers.
 
+**What "no win" may be called, fixed before any result** (2026-12-17). The sweep can miss a real lead: from the
+pilot's spread, 30 × 3 finds a true +10 pp in about 27% of rounds, +15 pp in 56% and +20 pp in 83%
+(`node evals/blip/power.mjs sweep-pilot-judged cli`, rough: one run per task and setup). So "no win" never
+stands alone and never reads as "Blip doesn't help". The lead, its 95% interval and these odds stand beside it, and
+the interval picks the sentence:
+
+| `full` against `no-cli`, no win                | What is said                                                      |
+| ---------------------------------------------- | ----------------------------------------------------------------- |
+| Interval above 0, lead under +10 pp            | Blip helps, by less than the bar we set                           |
+| Interval includes 0 and reaches +10 pp or more | Unclear: we couldn't show a benefit, and can't rule one out       |
+| Interval includes 0 and ends below +10 pp      | No benefit shown; one of 10 pp or more is unlikely on these tasks |
+| Interval below 0                               | With Blip's tools the code was less correct on these tasks        |
+
 **The hook stays as it is** (owner, 2026-12-17). Its open points, such as the cap of 5 findings per message,
 wait until after the sweep: a change now would need its own test first.
 
