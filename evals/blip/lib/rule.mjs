@@ -9,6 +9,7 @@ import { join } from 'node:path';
 
 import { isResult, MEASURES } from './aggregate.mjs';
 import { against, BASELINE } from './compare.mjs';
+import { unlogged } from './scoring.mjs';
 
 export const RULE = {
   /** The one label the rule is read on */
@@ -171,6 +172,8 @@ export const SWEEP_RULE = {
   reps: 3,
   rubrics: 'db71620cb359',
   tickets: 'cedaa295854c',
+  /** What scores a run changes only with an entry in `scoring-log.json` (`lib/scoring.mjs`) */
+  scoringLogged: true,
 };
 
 /** Every committed rule, one per label */
@@ -244,6 +247,7 @@ export const verdict = (
     rule.tickets &&
       ticketsHash(rule.tasks) !== rule.tickets &&
       'the tickets changed since the rule was committed (`ticketsHash`)',
+    rule.scoringLogged && unlogged(),
     missing.length && `runs missing: ${missing.join(', ')}`,
     unread.length && `not judged (judge again): ${unread.join(', ')}`,
     unchecked(agreement, rule),

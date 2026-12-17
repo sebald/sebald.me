@@ -91,6 +91,8 @@ MCP).
   as deciding nothing, and the post has the table of how the tasks lean
 - The rule names the 30 tasks that decide, the ten reported apart, the ladder's 20 and the limit on wrong spot labels, before the runs
 - All configurations share one tarball hash, one model and one collector version
+- Every change to what scores a run since the freeze is in `evals/blip/scoring-log.json`, none after the
+  first run started
 - Every claimed gain is larger than the spread between repetitions, or is called unclear
 - A gain of `hook` or `reviewer` is claimed only on measure 3 or 4; their measure 2 is reported
   beside it as expected, since `validate` both steers and grades them

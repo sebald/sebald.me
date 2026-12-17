@@ -8,6 +8,8 @@ evals/blip/
   tasks/<id>/task.md       the prompt, written like a ticket
   tasks/<id>/rubric.json   what the judge checks, and the URLs to screenshot
   collect.mjs, lib/        the collector (below)
+  score-pilot.mjs          the sweep pilot scored again, free (below)
+  scoring-log.json         every change to what scores a run since the sweep's freeze
   fixtures/                hand-made runs the collector's tests read
   results/<date>-<label>/  results.json and summary.md, the only files committed
 ```
@@ -520,6 +522,25 @@ uncommitted edits to them) and the
 CLI's version. `--against` puts another label's overall numbers beside this one in `summary.md`
 only when both match; otherwise it says which differs and to collect again. Every process the
 collector starts has `BLIP_EVENTS=off`; the collector never reads or writes `.blip/`.
+
+### Changing what scores a run
+
+The sweep's rule (`SWEEP_RULE`) holds the tasks' rubrics and tickets by hash, and what scores them
+through `scoring-log.json`: each entry has a fingerprint of the scoring code (`SCORING_FILES` in
+`lib/scoring.mjs`) and one of `blip validate` (its code, and which rules have a check and how severe).
+When either differs from the last entry, a test fails and the sweep's Decision is "not read". A comment
+counts too. To change one:
+
+1. Make the change and run `node evals/blip/score-pilot.mjs` (about two minutes, free). It scores the
+   pilot again with the judge's saved answers, names every run whose score changed and prints the entry.
+   `--render` renders again too. A changed judge prompt or picture has no saved answer: those questions
+   are listed, never asked, and asking them costs, so ask first.
+2. Paste the entry at the end of `scoring-log.json` with its `why` filled in, and run the script with
+   `--write`, so the next change is compared with this one.
+
+Not covered: the kit's exports and props, which `validate` also reads. All setups of the sweep share one
+tarball and one collector, so those can't differ between them. Nothing here changes once the sweep's
+first run has started.
 
 ### The rendered pass
 

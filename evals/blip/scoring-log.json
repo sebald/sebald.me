@@ -1,0 +1,14 @@
+[
+  {
+    "date": "2026-12-17",
+    "why": "The freeze. Two faults the pilot showed were fixed before it: a run scored 0 for adding no new Blip tag, and the tap on the drawing in fishing counted as a control made by hand.",
+    "before": null,
+    "after": {
+      "no-cli": 64.7,
+      "cli": 81.1
+    },
+    "runsChanged": [],
+    "scoring": "458181d5c361",
+    "validator": "99b340d1ad2a"
+  }
+]

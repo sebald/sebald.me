@@ -44,6 +44,7 @@ import {
   ticketsHash,
   verdict,
 } from './lib/rule.mjs';
+import { fingerprint, readLog, unlogged } from './lib/scoring.mjs';
 import { writeSummary } from './lib/summary.mjs';
 import {
   analyseTranscript,
@@ -1952,6 +1953,40 @@ describe('the decision rule (eval-design)', () => {
     assert.equal(ticketsHash(SWEEP_TASKS), SWEEP_RULE.tickets);
     const stale = verdict([], { rule: { ...SWEEP_RULE, tickets: 'x' } });
     assert.match(stale.why, /tickets changed/);
+  });
+
+  it('what scores a run changes only with an entry in scoring-log.json', () => {
+    assert.equal(
+      unlogged(),
+      null,
+      'score the pilot before and after, then log it (README, "Changing what scores a run")',
+    );
+    const log = readLog();
+    for (const [i, entry] of log.entries()) {
+      assert.match(entry.date, /^\d{4}-\d{2}-\d{2}$/);
+      assert.ok(entry.why, `entry ${i} says why`);
+      assert.ok(Array.isArray(entry.runsChanged), `entry ${i} lists the runs`);
+      for (const config of ['no-cli', 'cli'])
+        assert.equal(typeof entry.after[config], 'number');
+      // Each starts from where the last one ended, so no step is missing
+      assert.deepEqual(entry.before, i === 0 ? null : log[i - 1].after);
+    }
+  });
+
+  it('names the part that changed, and the sweep is not read until it is logged', () => {
+    const now = fingerprint();
+    assert.equal(unlogged([now], now), null);
+    assert.match(
+      unlogged([{ ...now, scoring: 'x' }], now),
+      /^the scoring code/,
+    );
+    assert.match(
+      unlogged([{ ...now, validator: 'x' }], now),
+      /^`blip validate`/,
+    );
+    assert.match(unlogged([], now), /scoring code .* and `blip validate`/);
+    assert.equal(SWEEP_RULE.scoringLogged, true);
+    assert.equal(DESIGN_RULE_3.scoringLogged, undefined);
   });
 
   it('a rule checked by a second reading asks for it and its settling', () => {

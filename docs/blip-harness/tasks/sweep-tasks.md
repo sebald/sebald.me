@@ -205,3 +205,9 @@ rubrics and one of their tickets, and the bar: `full` against `no-cli`, three ru
 +10 pp with the interval above 0. A test fails when a rubric or a ticket changes. The reviewer isn't
 started, so nothing here could be fitted to it. From here on a broken task is replaced, and the
 replacement recorded, never tuned.
+
+What scores a run is held too (owner, 2026-12-17): the code checks, the gates that set a run to 0, the
+judge's prompt and `blip validate`. They may still change, since the pilot found two faults in them,
+but each change needs an entry in `evals/blip/scoring-log.json` with the reason and the pilot's scores
+before and after. Without it a test fails and the sweep is not read. Once the sweep's first run has
+started nothing there changes any more: a fault found later is reported beside the result.
