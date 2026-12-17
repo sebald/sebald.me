@@ -6,6 +6,14 @@ export const TOOLS = 'Bash,Read,Write,Edit,Glob,Grep,Skill,Agent';
 // Configurations (spec 3.4). `built: false` ones stop with "not built yet".
 export const CONFIGS = {
   'no-cli': { built: true, cli: false, plugin: null },
+  // `no-cli` plus a reviewer that knows nothing of Blip but the package's docs:
+  // what a second look adds by itself, held as `reviewer`'s is
+  'no-cli-review': {
+    built: true,
+    cli: false,
+    plainReview: true,
+    plugin: null,
+  },
   cli: { built: true, cli: true, plugin: null },
   // The CLI without `validate` (eval-design): what checking its own work adds
   'cli-no-validate': { built: true, cli: true, validate: false, plugin: null },
@@ -160,6 +168,22 @@ export const REVIEWER_HOOKS = {
   Stop: { hooks: [REVIEW_COMMAND] },
 };
 
+// The plain reviewer (`plain-review/`): its agent and its hook, the same two
+// events as `REVIEWER_HOOKS`, without a check after an edit
+export const PLAIN_REVIEWER = 'ui-reviewer';
+export const PLAIN_REVIEWER_FILES = {
+  'agent.md': `.claude/agents/${PLAIN_REVIEWER}.md`,
+  'hold.mjs': '.claude/hooks/review.mjs',
+};
+const PLAIN_COMMAND = {
+  ...HOOK_COMMAND,
+  command: `node "$CLAUDE_PROJECT_DIR/${PLAIN_REVIEWER_FILES['hold.mjs']}"`,
+};
+export const PLAIN_REVIEWER_HOOKS = {
+  UserPromptSubmit: { hooks: [PLAIN_COMMAND] },
+  Stop: { hooks: [PLAIN_COMMAND] },
+};
+
 /** The agent `blip init --reviewer` adds, as the init event lists it */
 export const REVIEWER = 'blip-reviewer';
 
@@ -181,26 +205,37 @@ export const settingsJson = ({
   permissions = true,
   hook = false,
   reviewer = false,
+  plainReview = false,
   // Only the reviewer runs: no turn to start, and none to hold
   replay = false,
-}) =>
-  JSON.stringify(
-    {
-      ...(permissions ? { permissions: { allow: TOOLS.split(',') } } : {}),
-      claudeMdExcludes: excludes(home),
-      ...(hook
-        ? {
-            hooks: Object.fromEntries(
-              Object.entries(reviewer ? REVIEWER_HOOKS : HOOKS)
-                .filter(([event]) => !replay || event === 'PostToolUse')
-                .map(([event, h]) => [event, [h]]),
-            ),
-          }
-        : {}),
-    },
-    null,
-    2,
-  ) + '\n';
+}) => {
+  const hooks = plainReview
+    ? PLAIN_REVIEWER_HOOKS
+    : reviewer
+      ? REVIEWER_HOOKS
+      : hook
+        ? HOOKS
+        : null;
+  return (
+    JSON.stringify(
+      {
+        ...(permissions ? { permissions: { allow: TOOLS.split(',') } } : {}),
+        claudeMdExcludes: excludes(home),
+        ...(hooks
+          ? {
+              hooks: Object.fromEntries(
+                Object.entries(hooks)
+                  .filter(([event]) => !replay || event === 'PostToolUse')
+                  .map(([event, h]) => [event, [h]]),
+              ),
+            }
+          : {}),
+      },
+      null,
+      2,
+    ) + '\n'
+  );
+};
 
 // The child's environment is an allowlist: only what a process needs to run,
 // find the user's login and reach the network. Everything else is dropped:
@@ -401,13 +436,18 @@ export const checkInit = (init, { config, user, agent = null }) => {
     problems.push(
       `skill "${PLAN_SKILL}" loaded, but ${config} does not run blip init`,
     );
-  const reviewer = (init.agents ?? []).includes(REVIEWER);
-  if (Boolean(CONFIGS[config].reviewer) !== reviewer)
-    problems.push(
-      reviewer
-        ? `agent "${REVIEWER}" loaded, but ${config} has no reviewer`
-        : `agent "${REVIEWER}" did not load`,
-    );
+  for (const [name, wanted] of [
+    [REVIEWER, CONFIGS[config].reviewer],
+    [PLAIN_REVIEWER, CONFIGS[config].plainReview],
+  ]) {
+    const loaded = (init.agents ?? []).includes(name);
+    if (Boolean(wanted) !== loaded)
+      problems.push(
+        loaded
+          ? `agent "${name}" loaded, but ${config} has no such reviewer`
+          : `agent "${name}" did not load`,
+      );
+  }
   for (const name of [...(init.skills ?? []), ...(init.agents ?? [])])
     if (name.startsWith(`${PLUGIN}:`) && !plugin)
       problems.push(

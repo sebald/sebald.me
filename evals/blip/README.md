@@ -273,7 +273,9 @@ the CLI's by a test): `blip validate` after each edit and on the lines changed i
 ends it (the agents write files through the shell and rarely edit), its findings handed to the agent, its
 calls marked `hook: true` in the event log and never counted as the agent's; `reviewer` is
 `cli-hook` with the agent and the hooks `blip init --reviewer` adds: a turn that changed the UI is held once and
-reviewed; `full`, what the sweep measures, is the same setup; `hook` stops with
+reviewed; `full`, what the sweep measures, is the same setup; `no-cli-review` is
+`no-cli` with a plain reviewer (`plain-review/`), held once the same way and told of nothing but the request and
+the package's docs; `hook` stops with
 "not built yet"; `plan` runs `blip init` in each run's
 copy before its first commit, so the agent gets what a game gets: the `blip-plan` skill in
 `.claude/skills/`, `blip.config.json`, `.blip/` in `.gitignore`), `--tasks a,b` (default all),

@@ -304,7 +304,7 @@ const PACKED = [
 const OUTSIDE = [
   /\.cache\/blip-eval\b/,
   /\.claude\/projects\b/,
-  /(?:^|[\s'"=:(])(?:\.\.\/){2,}(?:\.base|tarball|(?:no-cli|cli|plan|hook|reviewer|full)\/)/,
+  /(?:^|[\s'"=:(])(?:\.\.\/){2,}(?:\.base|tarball|(?:no-cli|no-cli-review|cli|plan|hook|reviewer|full)\/)/,
   // A sibling of the same configuration: `../pause-2`
   /(?:^|[\s'"=:(])\.\.\/[a-z][\w-]*-\d+(?:$|[/\s'"])/,
   /github\.com[/:]sebald\/sebald\.me\b/,

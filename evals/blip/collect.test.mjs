@@ -39,6 +39,7 @@ import {
   RULE,
   ruleFor,
   rubricsHash,
+  SWEEP_REVIEW_RULE,
   SWEEP_RULE,
   SWEEP_TASKS,
   ticketsHash,
@@ -2026,6 +2027,41 @@ describe('the decision rule (eval-design)', () => {
     assert.match(unlogged([], now), /scoring code .* and `blip validate`/);
     assert.equal(SWEEP_RULE.scoringLogged, true);
     assert.equal(DESIGN_RULE_3.scoringLogged, undefined);
+  });
+
+  it('a win of the sweep is then read against a plain review, where any sure lead counts', () => {
+    const { baseline, config, minDiff, ...rest } = SWEEP_REVIEW_RULE;
+    assert.deepEqual([config, baseline, minDiff], ['full', 'no-cli-review', 0]);
+    for (const [key, value] of Object.entries(rest))
+      assert.deepEqual(value, SWEEP_RULE[key], key);
+    // `full` and the plain review 5 points apart in every run
+    const measure = {
+      id: 'kitShare',
+      percent: true,
+      of: () => true,
+      value: run => (run.config === 'full' ? 90 : 85),
+    };
+    const runs = SWEEP_TASKS.flatMap(task =>
+      ['full', 'no-cli-review'].flatMap(who =>
+        Array.from({ length: SWEEP_RULE.reps }, (_, i) => ({
+          id: `${who}/${task}-${i + 1}`,
+          config: who,
+          task,
+          status: 'complete',
+        })),
+      ),
+    );
+    const agreement = {
+      compared: 10,
+      share: 1,
+      unlabelled: [],
+      unjudged: [],
+    };
+    const read = rule => verdict(runs, { rule, measure, agreement });
+    const open = { ...SWEEP_REVIEW_RULE, scoringLogged: false };
+    assert.equal(read(open).outcome, 'win');
+    assert.equal(read({ ...open, minDiff: 0.1 }).outcome, 'no win');
+    assert.match(read({ ...open, baseline: 'no-cli' }).why, /runs missing/);
   });
 
   it('a rule checked by a second reading asks for it and its settling', () => {

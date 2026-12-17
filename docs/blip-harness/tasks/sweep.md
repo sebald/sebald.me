@@ -28,6 +28,32 @@ check on `eval-design-3` (`node evals/blip/power.mjs`) put 20 × 3 at about ±21
 about ±16 pp, so the sweep has 40 tasks. It ran again on the new tasks' pilot, for the spread
 only; the count is final. The ladder is read on the 20 tasks all four ran.
 
+**In steps, each paid for only when the one before calls for it** (owner, 2026-12-17). It replaces the
+300 runs at once above; the label, the tarball and the model stay the same throughout.
+
+1. **180 runs:** `no-cli` and `full` on the 30 tasks × 3. They alone decide. No win: stop, nothing is left
+   to explain.
+2. **After a win, 90 runs:** `no-cli-review` on the same 30 × 3: no CLI, and a plain reviewer that is held,
+   started and told to report as Blip's is, but knows only the request and the package's docs
+   (`evals/blip/plain-review/`). `full` gets a second look and `no-cli` none, so a win alone can't say
+   how much of it is Blip's. `SWEEP_REVIEW_RULE`: any lead whose 95% interval is above 0.
+3. **Only if a piece's own share is worth the price:** the ladder's `cli` and `cli-hook` (80) and the ten
+   older tasks (40).
+
+| Result                        | What may be said                                           |
+| ----------------------------- | ---------------------------------------------------------- |
+| `full` beats `no-cli`         | The whole Blip harness makes the code more correct         |
+| It also beats `no-cli-review` | Blip's tools and rules add something a second look doesn't |
+| It beats only `no-cli`        | The harness works; a plain review might do as well         |
+
+The second lead is smaller by nature, and at 30 × 3 the interval is about ±14 to ±17 pp, so a true lead
+of 10 pp will mostly read as unclear. Unclear is the third row, never "no difference". The cost per run
+stands beside every result: `full` costs about twice a run without a reviewer.
+
+**Not run: the package without its docs.** `no-cli` is the plain package as anyone installs it, its docs
+in `node_modules` and no word about them. In the pilot 23 of 30 runs opened them. Taking the docs out
+would make the win easier and say less: that a design system without docs is hard to use.
+
 **The 30 new tasks decide; the ten old ones are reported apart** (owner, 2026-12-16). Blip's docs
 and the rubrics were changed after reading why runs failed on the ten, and two of the new
 examples have the structure of `use-items` and `talk`. A gain there partly shows that we fixed

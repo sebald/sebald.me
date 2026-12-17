@@ -10,5 +10,20 @@
     "runsChanged": [],
     "scoring": "458181d5c361",
     "validator": "99b340d1ad2a"
+  },
+  {
+    "date": "2026-12-17",
+    "why": "A second question for the sweep, asked after a win: the whole harness against no CLI with a plain reviewer (`SWEEP_REVIEW_RULE`, the setup `no-cli-review`). How a run is scored did not change.",
+    "before": {
+      "no-cli": 64.7,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 64.7,
+      "cli": 81.1
+    },
+    "runsChanged": [],
+    "scoring": "7f39b095f9f9",
+    "validator": "99b340d1ad2a"
   }
 ]

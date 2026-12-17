@@ -1,8 +1,8 @@
 ---
-status: doing # todo | doing | done
+status: done # todo | doing | done
 step: J
 depends: [validate-compiler, edit-hook]
-pr:
+pr: 369
 ---
 
 # `reviewer`: Review a UI turn at its end and report at most five items
@@ -102,7 +102,7 @@ them. Only the ten older tasks are used here; they decide nothing in the sweep.
    point. A copy of each gets only the reviewer, through the same packet. The same work is scored
    before and after, so what the reviewer fixed and what it broke can be counted one by one, without
    the luck of a fresh run in between. A new version reuses the same twenty.
-4. **Ten whole runs** of the final version, to see that it behaves the same at the end of a real turn.
+4. **Ten whole runs** (dropped, owner, 2026-12-17: the single run and the replay show it) of the final version, to see that it behaves the same at the end of a real turn.
 
 | Step                                          | Estimated cost |
 | --------------------------------------------- | -------------: |

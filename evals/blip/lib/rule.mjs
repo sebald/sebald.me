@@ -176,6 +176,18 @@ export const SWEEP_RULE = {
   scoringLogged: true,
 };
 
+/**
+ * What a win of `SWEEP_RULE` is made of, read on the same label once it is a
+ * win: the whole harness against the same second look without Blip. Any lead
+ * counts, so only the interval decides. Short of it the post says that a plain
+ * review might do as well (docs/blip-harness/tasks/sweep.md)
+ */
+export const SWEEP_REVIEW_RULE = {
+  ...SWEEP_RULE,
+  baseline: 'no-cli-review',
+  minDiff: 0,
+};
+
 /** Every committed rule, one per label */
 export const RULES = [
   RULE,
