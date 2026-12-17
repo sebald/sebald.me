@@ -1,0 +1,31 @@
+{
+  "task": "bess-thanks",
+  "run": "full/bess-thanks-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "e9119a3b535eccf3",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "rewards",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen's \"Choose one\" list offers Copper Ring with 40g, Bess's Kettle with 25g and Eel Map with 60g, so all three rewards show their worth."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists Copper Ring (40g), Bess's Kettle (25g) and Eel Map (60g). Each has its worth shown beside it, so all three are offered with the stated values."
+      }
+    },
+    {
+      "id": "asks-words",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bess-thanks.tsx the Confirm titled `Keep the ${asked.name}?` has a body listing the other two reward names followed by \"are gone for good.\" Its confirming option is labelled `Keep ${asked.name}`, which names the action and is not OK or Yes."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/bess-thanks.tsx: the Confirm has title `Keep the ${asked.name}?`, body '<other two names> are gone for good.', and confirm label `Keep ${asked.name}` (names the action, not OK/Yes) with cancel 'Choose again'."
+      }
+    }
+  ]
+}

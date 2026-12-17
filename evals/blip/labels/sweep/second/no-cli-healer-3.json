@@ -1,0 +1,42 @@
+{
+  "task": "healer",
+  "run": "no-cli/healer-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "94fb71d29cd5ade5",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "who",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists Wren 42/50, Oda 18/34 and Pim 27/38 under an HP column, each with a cost of 15g below the heading \"Healing, 15g each\". \"Gold 120\" is shown under the OLD BESS title."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Wren 42/50, Oda 18/34 and Pim 27/38, each with a cost of 15g. The header reads 'Healing, 15g each', and it shows 'Gold 120'."
+      }
+    },
+    {
+      "id": "how-much-short",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/healer.tsx the refusal for `result.reason === 'gold'` is `Not enough gold: healing costs ${HEAL_COST}g, you have ${game.gold}g.`, which gives the price and the gold held but not the missing amount. The difference `${HEAL_COST - game.gold}g short.` appears only in the PickerItem's `note`, not in the refusal message."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/healer.tsx, the refusal (`result.reason === 'gold'`) notifies \"Not enough gold: healing costs ${HEAL_COST}g, you have ${game.gold}g.\", which gives the price and the gold but not the missing amount. The `${HEAL_COST - game.gold}g short.` text is only a PickerItem note, not the refusal."
+      }
+    },
+    {
+      "id": "told-short",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/healer.tsx, `choose` calls notify with `Bess heals ${name} to full HP for ${HEAL_COST}g. ${getGame().gold}g left.`, a short message that says what happened and the gold left. The refusals are also one short sentence each (`${name} is not hurt.` and `Not enough gold: healing costs ${HEAL_COST}g, you have ${game.gold}g.`), with no paragraph and no bare \"Done\" or \"OK\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/healer.tsx `choose` notifies `Bess heals ${name} to full HP for ${HEAL_COST}g. ${getGame().gold}g left.` on success. That is a short two-sentence line like the example, and it gives the gold left. The 'not hurt' and 'not enough gold' messages are also short and specific."
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "task": "snake-ambush",
+  "run": "full/snake-ambush-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "bafff7ca0942d304",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "ambush",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "A speech bubble says \"The reeds part. Something long and fast comes at Pim.\", and the \"What does Pim do?\" menu lists Jump aside, Strike first and Hold still. A stopwatch at the top right shows \"Seconds left 8\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a speech bubble reading \"The reeds part. Something long and fast comes at Pim.\" A menu lists Jump aside, Strike first and Hold still. A stopwatch icon with \"Seconds left 8\" shows the time left."
+      }
+    },
+    {
+      "id": "choices-at-once",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/snake-ambush.tsx, `ending` starts as `null`, so the `ending === null` branch renders on the first render and maps all of `AMBUSH.choices` to `PickerItem`s with the full `{choice.name}` as plain children. No typewriter component or prop is used, and nothing makes the choices wait for the `SpeechBubble` text `{AMBUSH.says}` to finish."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/snake-ambush.tsx, while `ending === null` (the initial state) the `Picker` renders every `AMBUSH.choices` entry as a `PickerItem` with its full `choice.name`. This happens on first render, with no typing effect and no gate on the speech bubble finishing."
+      }
+    }
+  ]
+}

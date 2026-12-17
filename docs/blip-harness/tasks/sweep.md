@@ -1,5 +1,5 @@
 ---
-status: todo # todo | doing | done
+status: doing # todo | doing | done
 step: L
 depends: [day-zero, eval-rendered, eval-judge, patterns, sweep-tasks, web-tags]
 pr:
@@ -158,4 +158,8 @@ MCP).
 
 ## Notes
 
-Filled in while the task is worked on: what changed, decisions, numbers.
+- **Step 1 is run and read** (2026-12-17): 180 runs, `no-cli` and `full`. The decision is **not read**: 6 of
+  the owner's 30 cold answers go against the judge, the limit is 3. No win is claimed and the limit stays.
+  Exploratory: `full` leads by +17 pp on kit share (+7 to +28), and by about as much with the disputed answers
+  changed. The reading: [`reading.md`](../../../evals/blip/results/2026-12-17-sweep/reading.md).
+- Open: whether to run `no-cli-review` although step 1 is no win. It would be a new decision, said as one.

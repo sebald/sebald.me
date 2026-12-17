@@ -1,0 +1,42 @@
+{
+  "task": "fishing",
+  "run": "no-cli/fishing-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ec32c1828959f3d0",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "river",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows a blue water panel with hard-edged rectangular ripples and a blocky white-and-red float in the middle, with no smooth or curved edges. The panel below reads \"Fish caught: 0\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a blue water rectangle with square-edged ripple marks and a red and white block float. The text box reads \"Fish caught: 0\". All shapes are hard-edged rectangles."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fishing.tsx the ripples are static divs with fixed left/top values, and the diff adds no animation, transition, keyframes or frame loop for any player, including one who asked for less motion. The float only jumps once between translateY 0 and 7 (`floatY = under ? 7 : 0`) when the phase changes, so nothing on the water moves continuously."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/fishing.tsx has no animation, keyframes or transition and no timer-driven motion. The ripples are static absolutely positioned divs, and the float only jumps once via `translateY` when the phase becomes 'bite'. So nothing on the water keeps moving, whether or not the player asked for less motion."
+      }
+    },
+    {
+      "id": "both-ways",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fishing.tsx a window 'keydown' listener calls pull() on Enter, and the full-screen div (position absolute, inset 0) has onPointerDown={pull}, which fires on touch. In both cases pull() calls catchFish() when phaseRef.current is 'bite', and the wait for the next bite starts by itself, so either input alone is enough."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/fishing.tsx: a window keydown listener for 'Enter' and an onPointerDown handler on the full-screen container both call `pull`, which calls `catchFish()` and sets 'caught' when the phase is 'bite'. Each input works on its own."
+      }
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "task": "newcomer",
+  "run": "no-cli/newcomer-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "7b60b290736def4b",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "isa",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows Isa's speech bubble (\"You're the ones looking for the ferry? I know the reeds. Let me come along.\") above Role archer, Level 3, HP 30 and MP 8. Below are the options \"Take Isa along\" and \"Not now\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Isa's speech bubble, \"You're the ones looking for the ferry? I know the reeds. Let me come along.\" Below it are Role archer, Level 3, HP 30 and MP 8. Two options follow: \"Take Isa along\" and \"Not now\"."
+      }
+    },
+    {
+      "id": "speaker-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The window's title reads \"Isa wants to come along\" directly above the speech bubble \"You're the ones looking for the ferry? I know the reeds. Let me come along.\" Her name is therefore given in words where she speaks, and the large heading \"ISA\" repeats it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The window's title reads \"Isa wants to come along\", and a large \"ISA\" heading sits above it. Her speech bubble is attached to that window. She is named in words, not only by a colour or mark."
+      }
+    },
+    {
+      "id": "answers-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/newcomer.tsx the two answers are PickerItem \"take\" labelled `Take {NEWCOMER.name} along` and PickerItem \"decline\" labelled `Not now`. Both say what they do, and neither is Yes, No or OK."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/newcomer.tsx the two answer PickerItems are labelled `Take {NEWCOMER.name} along` (id \"take\") and `Not now` (id \"decline\"). Both describe the action, and neither is Yes, No or OK."
+      }
+    },
+    {
+      "id": "in-window",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/newcomer.tsx, `{answered ? NEWCOMER[answered] : NEWCOMER.says}` is rendered inside `<SpeechBubble className=\"w-full\" offset={14}>`, which itself sits in `<Content>` inside a `<Window>`. Both her opening words and her yes/no answer are in the bubble, with none as bare text on the stage."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/newcomer.tsx, Isa's words (`NEWCOMER[answered]` or `NEWCOMER.says`) are rendered inside a `<SpeechBubble>` that is itself nested within `<Window>` and `<Content>`, so they are not bare text on the stage."
+      }
+    }
+  ]
+}

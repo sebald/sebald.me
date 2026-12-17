@@ -1,0 +1,31 @@
+{
+  "task": "deeds",
+  "run": "no-cli/deeds-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "7230e904b7e716fb",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "deeds",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Deeds screen lists each visible deed with its progress, including Rat Catcher 5/8 and Under the Stars 4/10, along with Well Travelled 3/5, Deep Pockets 120/500, Kind Words 1/3 and Better Part of Valour 0/1. No done deed (First Blood or Green Fingers) is in sight; the list scrolls further down, and all the visible deeds are unfinished, so the conditional part is not contradicted."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Rat Catcher 5/8 and Under the Stars 4/10, and every other visible deed has a progress count. No done deed (First Blood or Green Fingers) is in view, so the marking and ordering part is vacuously met. The visible unfinished deeds are not contradicted."
+      }
+    },
+    {
+      "id": "done-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/deeds.tsx, each deed line renders `{deed.done && <Tag variant=\"done\">Done</Tag>}`, with `done` set by `count >= deed.goal`, so a finished deed shows the word \"Done\" in addition to its full count."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/deeds.tsx renders `{deed.done && <Tag variant=\"done\">Done</Tag>}` inside each PickerItem. A completed deed therefore carries the literal word \"Done\", in addition to the `count/goal` value."
+      }
+    }
+  ]
+}

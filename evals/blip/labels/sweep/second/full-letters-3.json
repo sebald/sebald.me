@@ -1,0 +1,42 @@
+{
+  "task": "letters",
+  "run": "full/letters-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c9929d37aa784e47",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "list",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists three letters: Old Bess (Nov 1, 9:30 AM), Gatekeeper Tam (Oct 30, 6:05 PM) and Wren's sister (Oct 21, 1:45 PM). The first two carry an orange \"New\" tag marking them as unread, and Wren's sister has none."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists three letters: Old Bess (Nov 1, 9:30 AM), Gatekeeper Tam (Oct 30, 6:05 PM) and Wren's sister (Oct 21, 1:45 PM). Only the first two have a 'New' marker."
+      }
+    },
+    {
+      "id": "unread-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The letter list shows the word \"New\" in orange text next to \"Old Bess\" and \"Gatekeeper Tam\", while \"Wren's sister\" has no such tag. The unread state is therefore said in a word, not only by a dot, colour or bold."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Letters list with the word \"New\" in text beside Old Bess and Gatekeeper Tam. Wren's sister has no tag. Unread letters are marked with a word, not only a dot, colour or bold."
+      }
+    },
+    {
+      "id": "read-in",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/letters.tsx the opened letter is rendered in a Blip UI `<Dialog size=\"large\" open={!!open}>` with `<Title>{`Letter from ${open.from}`}</Title>`, and all its lines are mapped inside `<Content>` via `open.says.map(line => <Text key={line}>{line}</Text>)`. No letter text is placed bare on the stage."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/letters.tsx renders the full letter (all `open.says` lines as `Text`) inside a `Dialog` that contains a `<Title>{`Letter from ${open.from}`}</Title>`, so it is in a titled Blip UI Dialog rather than bare text on the stage."
+      }
+    }
+  ]
+}
