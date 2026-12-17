@@ -1,0 +1,53 @@
+{
+  "task": "member-sheet",
+  "run": "full/member-sheet-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "8a5475f29cb56fb4",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "everything",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx, `onSelect={() => setChosen(m.id)}` opens a PickerWindow for the chosen member, with LedgerRows for Role, Level, HP (hp/maxHp), MP (mp/maxMp), Experience (`{member.xp}/{member.xpNext}`) and Status (`member.statuses.map(s => STATUSES[s].label).join(', ')`, or 'Fine' when there are none)."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx, `onSelect` now calls `setChosen(m.id)`, and a `PickerWindow` renders `LedgerRow`s for Role, Level, HP (`hp/maxHp`), MP (`mp/maxMp`), Experience (`xp/xpNext`) and Status (`STATUSES[s].label` joined, or 'Fine' when none)."
+      }
+    },
+    {
+      "id": "status-words",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx the added \"Status\" LedgerRow renders `member.statuses.map(s => STATUSES[s].label).join(', ')`, with `STATUSES` imported from '../game/data'. The status is therefore shown as its text label from `STATUSES`, not as the id, an icon or a colour alone."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/party.tsx, in the Status LedgerRow: `member.statuses.map(s => STATUSES[s].label).join(', ')` renders each status as text from the STATUSES lookup, not the raw id, an icon or a colour. The diff does not show STATUSES itself, so I'm assuming `label` is the field holding the word (e.g. 'Poisoned')."
+      }
+    },
+    {
+      "id": "named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx, choosing a member opens `<PickerWindow key={member.id} item={member.id} onClose={close}>`, whose first child is `<Title>{member.name}</Title>`, with `Title` imported from '@sebald/blip-ui'."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx the added PickerWindow (opened when a member is chosen) contains `<Title>{member.name}</Title>` as its first child, so the opened window is named by a Title with the member's name."
+      }
+    },
+    {
+      "id": "escape-back",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx the member view is a `<PickerWindow key={member.id} item={member.id} onClose={close}>`, and `close` is the same handler the Back button uses (`<Button variant=\"secondary\" onClick={close}>`), so Escape goes through the PickerWindow itself. The diff adds no `keydown` listener or `addEventListener`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx the detail view is a `PickerWindow` with `onClose={close}`, and the Back button's `onClick` is the same `close`. The diff adds no `keydown` listener or `addEventListener`, so Escape can only go through the component."
+      }
+    }
+  ]
+}

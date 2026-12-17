@@ -1,0 +1,21 @@
+{
+  "name": "camp-chest.both.b5eb1f",
+  "random": true,
+  "task": "camp-chest",
+  "label": "sweep",
+  "run": "no-cli/camp-chest-1",
+  "runFolder": "~/.cache/blip-eval/sweep/no-cli/camp-chest-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "both",
+      "text": "The player can get to both what is in the pack (3 Herbs, Rope, Tonic) and what is in the chest (Leather Cap, 4 Herbs), and move one at a time either way.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show camp-chest",
+        "files": ["src/screens/camp-chest.tsx", "src/screens/index.ts"]
+      },
+      "pass": true
+    }
+  ]
+}

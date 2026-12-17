@@ -1,0 +1,31 @@
+{
+  "task": "learn-skills",
+  "run": "full/learn-skills-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c7f285a792cb2f59",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "list",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists five skills with costs: Shield Wall 1 pt, Cleave 3 pt, Calm Waters 2 pt, Deep Sleep 2 pt and Light Feet 1 pt. \"Points 2\" is shown above the list, and Light Feet carries a \"Learned\" tag."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen lists five skills. Cleave shows 3 pt and Calm Waters shows 2 pt. The header reads \"Points 2\". Light Feet has a \"Learned\" mark, and its 1 pt cost is also still shown, which the claim allows."
+      }
+    },
+    {
+      "id": "learned-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The dimmed \"Light Feet\" row (Pim, 1 pt) carries the word \"Learned\" right after the skill's name, so the state is said in a word and not only by the dimming."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "On the Skills screen, the Light Feet row has the word \"Learned\" in small text next to its name. The row is also dimmed, but the word itself is there."
+      }
+    }
+  ]
+}

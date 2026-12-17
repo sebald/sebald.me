@@ -1,0 +1,22 @@
+{
+  "name": "camp-ailing.stays.3e9797",
+  "random": true,
+  "task": "camp-ailing",
+  "label": "sweep",
+  "run": "no-cli/camp-ailing-1",
+  "runFolder": "~/.cache/blip-eval/sweep/no-cli/camp-ailing-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "stays",
+      "text": "Pim keeps the same place in the party's list, with name and HP.",
+      "note": "P-HUD-105.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "fallen@wide",
+        "url": "?screen=camp&state=fallen"
+      },
+      "pass": true
+    }
+  ]
+}

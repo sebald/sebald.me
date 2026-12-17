@@ -1,0 +1,42 @@
+{
+  "task": "signpost",
+  "run": "full/signpost-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "9efa1e84ae6d5237",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "sign",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows “Ferry lost. Ask for Maud.” as the current sign text, and the same words fill an underlined “Words” text field with the hint “Up to 32 letters; it can’t be empty.”, a remaining count of 7 and a “Write” action below."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the signpost screen with “Ferry lost. Ask for Maud.” displayed as the current text. Below it is an editable 'Words' field holding the same text, plus a Write button. The counter reads 7, which matches 32 minus the 25 characters in the text."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/signpost.tsx the only Button without a secondary variant is `<Button type=\"submit\">Write</Button>`; the other is `<Button variant=\"secondary\" onClick={back}>Back</Button>`. The main button's word, `Write`, names the action and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/signpost.tsx the Actions block has one primary `<Button type=\"submit\">Write</Button>`, which names its action, not OK, Submit or Confirm. The only other Button is `variant=\"secondary\"` and reads \"Back\", so there is just one main Button."
+      }
+    },
+    {
+      "id": "keys-shown",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/signpost.tsx the Window renders a `<Legend>` with keys `['↑↓', 'row']`, `['Enter', 'write']` and `['Esc', 'back']`, so Enter and Esc are both named, along with the arrow keys for moving between rows."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/signpost.tsx adds a `<Legend>` inside the Window with keys [['↑↓','row'], ['Enter','write'], ['Esc','back']] and a touch hint, so it names the field's Enter and Esc keys."
+      }
+    }
+  ]
+}

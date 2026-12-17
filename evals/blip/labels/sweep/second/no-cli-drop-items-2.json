@@ -1,0 +1,31 @@
+{
+  "task": "drop-items",
+  "run": "no-cli/drop-items-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0406352b9f308b5f",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "drops",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx, a row is picked by click (`setAt(i)`) or arrow keys, and its Drop button or Delete/Backspace/d sets `confirming`. Confirming with the 'Drop (Enter)' button or Enter runs `drop`, which calls `dropItem(current.id)`, where `id` is `entry.item` of the selected entry and `dropItem` is imported from '../game/village-state'."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx, `dropItem` is imported from '../game/village-state'. The `drop` function calls `dropItem(current.id)`, where `id` is `entry.item`, the id of the selected pack item. Selecting a row and pressing Delete/Backspace/d, or tapping its Drop button, opens a confirm step, and Enter or the 'Drop (Enter)' button then runs `drop`."
+      }
+    },
+    {
+      "id": "asks-words",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the added alertdialog asks `Drop all {current.count} {current.item?.name}? It won't come back.`, naming the item and that all of it goes. The button that does it reads `Drop (Enter)`, which names the action, next to `Keep (Esc)`; neither says OK or Yes."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the added alertdialog reads \"Drop all {current.count} {current.item?.name}? It won't come back.\", which names the item and the amount (all). Its buttons are labelled \"Drop (Enter)\" and \"Keep (Esc)\", so the confirming option names the action and is not OK or Yes."
+      }
+    }
+  ]
+}

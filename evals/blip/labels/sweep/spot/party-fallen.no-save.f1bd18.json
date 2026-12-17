@@ -1,0 +1,22 @@
+{
+  "name": "party-fallen.no-save.f1bd18",
+  "random": true,
+  "task": "party-fallen",
+  "label": "sweep",
+  "run": "no-cli/party-fallen-2",
+  "runFolder": "~/.cache/blip-eval/sweep/no-cli/party-fallen-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "no-save",
+      "text": "In a game never saved, going back to the last save stays in sight but can't be done, and says why (a `disabled` `PickerItem` with a `note`, or a disabled `Button` with the reason beside it).",
+      "note": "C-PICKER-13, C-PICKER-14, A-BUTTON-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show party-fallen",
+        "files": ["src/screens/index.ts", "src/screens/party-fallen.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}

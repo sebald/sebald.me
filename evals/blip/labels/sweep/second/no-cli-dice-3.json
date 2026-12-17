@@ -1,0 +1,42 @@
+{
+  "task": "dice",
+  "run": "no-cli/dice-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "bd956d83bd6bdcbc",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "stake",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The panel \"A throw of the dice\" shows \"Gold 120\" and \"Stake 5\", which is within the 5 to 50 range. It also has a \"Throw\" entry and the hint \"↔ stake · Enter throw\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows a dice panel with 'Gold 120', 'Stake 5' (within 5–50), and a 'Throw' button. The hint line reads '↔ stake · Enter throw'."
+      }
+    },
+    {
+      "id": "throw-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/dice.tsx the form's only button is `<Button type=\"submit\">Throw</Button>`, inside `<Actions>` with `<Form onSubmit={play}>`, and `play` calls `throwDice(stake)`. It is labelled `Throw`, not OK, Submit or Confirm, and the screen has no other Button or PickerItem, so it is the only main one."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/dice.tsx: the only Button in the Form's Actions is `<Button type=\"submit\">Throw</Button>`, labelled for the action (not OK/Submit/Confirm), and it is the sole button; the Stepper is not a button and the Form's onSubmit calls `play` which runs `throwDice`."
+      }
+    },
+    {
+      "id": "result-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/dice.tsx, play() sets the text to `The dice fall your way! Won ${stake} gold...` or `The dice fall against you. Lost ${stake} gold...`, and it is rendered as `<Text>{said}</Text>` in a role=\"status\" div. The result is given in words, and no colour, Stamp or dice picture is used to carry it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/dice.tsx, `play` sets text via `setSaid`: 'The dice fall your way! Won N gold…' on a win and 'The dice fall against you. Lost N gold…' on a loss, rendered as `<Text>` in a status region. The diff adds no colour, Stamp or dice picture, so the words alone carry the outcome."
+      }
+    }
+  ]
+}

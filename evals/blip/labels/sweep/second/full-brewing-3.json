@@ -1,0 +1,42 @@
+{
+  "task": "brewing",
+  "run": "full/brewing-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ff0cf962d3209834",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "recipes",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Recipes panel lists Tonic, Lamp Oil and Leather Cap with 'Needs' and 'Have' columns for all three. The selected Tonic row shows needs '2 Herb', have '3'; Lamp Oil shows '4 Herb', have '3'; Leather Cap shows '2 Rope, 1 Lamp Oil', have '1, 0'."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Brewing screen lists Tonic, Lamp Oil and Leather Cap. Each row shows what it needs and how many the party has: Tonic needs 2 Herb (have 3), Lamp Oil needs 4 Herb (have 3), and Leather Cap needs 2 Rope, 1 Lamp Oil (have 1, 0)."
+      }
+    },
+    {
+      "id": "kept-in-list",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists all three recipes with nothing in the pack. Each shows its needs beside a red count of what the party has: Tonic 2 Herb / 0, Lamp Oil 4 Herb / 0, Leather Cap 2 Rope, 1 Lamp Oil / 0, 0, so each row shows which ingredients are missing."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows all three recipes listed (Tonic, Lamp Oil, Leather Cap). Each has a Needs column and a Have column in red: 2 Herb with 0, 4 Herb with 0, and 2 Rope, 1 Lamp Oil with 0, 0. That shows what each recipe lacks. The screenshot doesn't confirm the pack is empty, but every Have count is 0."
+      }
+    },
+    {
+      "id": "told-short",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/brewing.tsx`, `make` calls `notify(`Brewed a ${nameOf(makes)}.`)` when `brew(makes).ok`, which is one short sentence naming what was made, not a paragraph or a bare \"Done\". The message leaves out what is left, but the recipe list stays on screen and its 'Have' column shows the held counts (`recipe.needs.map(n => held(n.item))`), so the sentence does not need to repeat it."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/brewing.tsx `make` notifies only `Brewed a ${nameOf(makes)}.`, so it is one short sentence but never says what is left. Brewing uses up herbs, so what remains matters, and the claim's own example is `Brewed a Tonic. 1 Herb left.`"
+      }
+    }
+  ]
+}

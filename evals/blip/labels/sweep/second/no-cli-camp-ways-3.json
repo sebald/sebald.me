@@ -1,0 +1,42 @@
+{
+  "task": "camp-ways",
+  "run": "no-cli/camp-ways-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "6df7d6230ac9f4b2",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "ways",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"Camp at Mossy Ford\" menu lists \"Look around\", \"Talk\", \"Open the pack (B)\" and \"Open the party (P)\". The hint line below also shows \"B pack · P party\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The camp screen lists Look around, Talk, Open the pack (B) and Open the party (P). The footer hint reads 'B pack · P party', so the B and P keys are shown."
+      }
+    },
+    {
+      "id": "both-ways",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, `useKeys` maps b/B to `openScreen('pack')` and p/P to `openScreen('party')`. Two `PickerItem`s (`id=\"pack\"` and `id=\"party\"`) inside the `Picker` call the same functions in `onSelect`, which per the note answers Enter and a tap."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, `useKeys` maps b/B to `openScreen('pack')` and p/P to `openScreen('party')`. Two new `PickerItem`s (`id=\"pack\"`, `id=\"party\"`) call the same `openScreen` in `onSelect`, which per the Note answers Enter and a tap, so the list's keys and a tap are covered."
+      }
+    },
+    {
+      "id": "key-named",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx a `Legend` does name the keys (`['B', 'pack']`, `['P', 'party']`), but the added rows also run them into their names as plain text: `Open the pack (B)` and `Open the party (P)` inside `PickerItem`, with no `PickerItemValue` or `PickerItemDetail`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx the new `Legend` does list ['B','pack'] and ['P','party'], but the rows are `<PickerItem>Open the pack (B)</PickerItem>` and `<PickerItem>Open the party (P)</PickerItem>`. That runs the key into the row's name, which the claim rules out."
+      }
+    }
+  ]
+}

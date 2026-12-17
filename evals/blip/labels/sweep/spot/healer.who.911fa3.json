@@ -1,0 +1,21 @@
+{
+  "name": "healer.who.911fa3",
+  "random": true,
+  "task": "healer",
+  "label": "sweep",
+  "run": "no-cli/healer-3",
+  "runFolder": "~/.cache/blip-eval/sweep/no-cli/healer-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "who",
+      "text": "Wren (42 of 50), Oda (18 of 34) and Pim (27 of 38) are listed with their HP, and healing is shown to cost 15, with the party's gold, 120.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "start@wide",
+        "url": "?screen=healer&state=start"
+      },
+      "pass": true
+    }
+  ]
+}

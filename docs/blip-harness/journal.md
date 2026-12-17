@@ -330,16 +330,29 @@ raw time. A `cli-no-validate` setup separates looking things up from checking.
   the owner settles only where the two disagree. That's "a model checking a model", and the
   summary will say so.
 
+## 2026-12-17 · The sweep's first step: a clear lead we don't call a win
+
+180 runs, the plain package against the whole harness, on 30 tasks frozen before. The kit share is 73%
+without and 90% with it: +17 pp (+7 to +28), the first round with a clear lead. But the owner's cold answers
+went against the judge on 6 of 30, and the rule, written before the runs, allowed 3. So it is not read, and
+no win is claimed. Shown the judge's reasons, the owner took its side on all six, which is no proof: that
+look wasn't blind. The lead stays with those answers changed (+16 pp).
+
+What surprised us: the check we built for the judge mostly measured how easily a claim is misread. And two of
+the six failed runs with the harness had done it right, only a row's note lay over the result: a fault of
+the kit, found by its own eval. Which piece of the harness does it stays open.
+[The reading](../../evals/blip/results/2026-12-17-sweep/reading.md).
+
 ## Numbers so far
 
-|                                          |                                                                                        |
-| ---------------------------------------- | -------------------------------------------------------------------------------------- |
-| Task files                               | 89: 79 done, 10 todo (the hook, the reviewer, gap drafts, the sweep among them)        |
-| Pull requests merged into `blip-harness` | 153 (#189 to #348), 2026-11-13 to 2026-12-15                                           |
-| Blip UI                                  | 32 component folders, 10 patterns, 61 example files, 313 rules in 49 sidecars          |
-| `blip validate`                          | 53 checks                                                                              |
-| Committed eval runs                      | 565 in seven labels; about $81 of agent runs and $94 of judging (estimates)            |
-| Decisions read                           | `eval-power`: no win. `eval-design`: no win (judge check unmet). `eval-design-2`: open |
+|                                          |                                                                                                                                                    |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Task files                               | 89: 79 done, 10 todo (the hook, the reviewer, gap drafts, the sweep among them)                                                                    |
+| Pull requests merged into `blip-harness` | 153 (#189 to #348), 2026-11-13 to 2026-12-15                                                                                                       |
+| Blip UI                                  | 32 component folders, 10 patterns, 61 example files, 313 rules in 49 sidecars                                                                      |
+| `blip validate`                          | 53 checks                                                                                                                                          |
+| Committed eval runs                      | 565 in seven labels; about $81 of agent runs and $94 of judging (estimates)                                                                        |
+| Decisions read                           | `eval-power`: no win. `eval-design`: no win (judge check unmet). `eval-design-2`: open. `sweep`: not read (6 of 30 cold answers against the judge) |
 
 ## For the post
 

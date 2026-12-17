@@ -1,0 +1,31 @@
+{
+  "task": "deeds",
+  "run": "full/deeds-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "7230e904b7e716fb",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "deeds",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The list shows Rat Catcher 5/8 and Under the Stars 4/10, followed by Well Travelled 3/5, Deep Pockets 120/500 and Kind Words (count partly cut off). Neither First Blood nor Green Fingers is in sight; the visible deeds with readable counts are all unfinished, and the list scrolls further (1 of 10)."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The deeds screen shows Rat Catcher 5/8 and Under the Stars 4/10, plus other deeds with their counts. No done deed (First Blood or Green Fingers) is visible; the list shows \"1 of 10\" and scrolls, so done deeds would sit below. The \"if it is in sight\" condition isn't triggered, and the visible deeds are all unfinished, which fits the ordering."
+      }
+    },
+    {
+      "id": "done-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/deeds.tsx each done deed renders `{deed.done && <Tag variant=\"done\">Done</Tag>}`, so the word \"Done\" appears next to the deed's name, in addition to the `{deed.count}/{deed.goal}` count."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/deeds.tsx renders `{deed.done && <Tag variant=\"done\">Done</Tag>}` inside each PickerItem, so a completed deed carries the visible word \"Done\" and not only a colour, tick or full count."
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "task": "fight-orders",
+  "run": "full/fight-orders-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ac469c288d87da64",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "orders",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fight-orders.tsx the member is found by `game.fight?.turn` and named in the title (`{member.name}’s orders`) and blurb, with Readouts for `member.hp`/`maxHp` and `member.mp`/`maxMp`. `ORDERS.map` renders every order as a row with `{order.name}` and a `PickerItemValue` showing `{order.mp} MP`, so each order's MP cost comes straight from the game's data."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/fight-orders.tsx names the member (`{member.name}’s orders` title and the blurb) and shows HP and MP `Readout`s. It maps every entry of `ORDERS`, rendering each row with `{order.name}` and `{order.mp} MP` in a `PickerItemValue`, plus `note={order.does}`. The MP figures (Mend 6, Great Mend 24) come from `ORDERS`, which the diff does not show."
+      }
+    },
+    {
+      "id": "turn-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen says \"It is Oda's turn.\" under the ORDERS title, and the panel is headed \"Oda's orders\", so whose turn it is is given by name in text, not only by a colour."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows the text \"It is Oda's turn.\" under the title and the panel heading \"Oda's orders\", so the turn is named in words and not only by colour."
+      }
+    }
+  ]
+}

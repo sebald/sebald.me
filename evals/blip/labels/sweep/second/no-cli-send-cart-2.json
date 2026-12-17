@@ -1,0 +1,42 @@
+{
+  "task": "send-cart",
+  "run": "no-cli/send-cart-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "757f29ea1bf78ced",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "cart",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/send-cart.tsx, the `place` Stepper uses `game.reached.filter(p => p !== game.place)` (Hollow Gate and Reedmarsh per the note), the `sacks` Stepper runs 1 to `CART.maxSacks`, and the `cover` Stepper has Off/On, each wired to state. The Ledger rows show `Cost` as `{cost} gold` from `cartCost(Number(sacks), cover === 'On')` and `Your gold` as `{game.gold} gold`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/send-cart.tsx, `places` is `game.reached` minus the current place, which per the Note gives Hollow Gate and Reedmarsh. Steppers set the place, sacks (1 to CART.maxSacks) and cover (Off/On), and a Ledger shows `cartCost(...)` as \"Cost\" and `game.gold` as \"Your gold\"."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/send-cart.tsx the form's Actions hold one Button without the secondary variant, `<Button type=\"submit\">Send</Button>`; every other Button is `variant=\"secondary\"` and reads `Back`. The main button's word `Send` names the action and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/send-cart.tsx the only primary Button is `<Button type=\"submit\">Send</Button>`, and Back is `variant=\"secondary\"`. \"Send\" says what it does and is not OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "too-dear",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/send-cart.tsx, `const short = game.gold < cost;` drives `{short && <Text>You can’t pay for this one.</Text>}` inside the form, so the reason is given in words as the values are set. Pressing Send with too little gold also notifies `Not enough gold: the cart costs ${cost}.`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/send-cart.tsx computes `short = game.gold < cost` and renders `{short && <Text>You can’t pay for this one.</Text>}` in the form, so the reason appears as plain text. The Ledger also shows the cost and the party's gold, and the Send button is not merely dimmed."
+      }
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "task": "bounties",
+  "run": "full/bounties-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "31fe1a4b3b6d2eab",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "board",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The board lists four bounties with place and reward: Bog Rats (Mossy Ford, 12g), Marsh Wisp (Reedmarsh, 20g), Hollow Wolf (Hollow Gate, 45g) and Mill Ghost (Old Mill, 80g). Bog Rats has a \"Taken\" label next to its name, and the header reads \"Taken 1/2\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Notice Board screenshot lists four bounties with their locations and rewards: Bog Rats (Mossy Ford, 12g), Marsh Wisp (Reedmarsh, 20g), Hollow Wolf (Hollow Gate, 45g) and Mill Ghost (Old Mill, 80g). Bog Rats has a 'Taken' tag, and the header reads 'Taken 1/2'."
+      }
+    },
+    {
+      "id": "taken-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "On the screen, the Bog Rats row shows the word \"Taken\" beside the name, matching the \"Taken 1/2\" count under the title, so the taken state is given in a word and not only by a colour or tick."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "On the Notice Board screen, the Bog Rats row has the word \"Taken\" printed next to its name. The header also reads \"Taken 1/2\". The state is stated in text, not only by a colour or a marker."
+      }
+    },
+    {
+      "id": "no-third",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bounties.tsx, `BOUNTIES.map` renders every bounty as a `PickerItem` with no filtering, so the others stay in the list when two are taken. Each untaken row then gets `refusal={!taken && full ? `You have ${BOUNTY_MAX} already: give one back first.` : undefined}`, with `full = bounties.length >= BOUNTY_MAX`, which states why it can't be taken."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bounties.tsx every entry in BOUNTIES is rendered, and nothing is filtered out when full. When `bounties.length >= BOUNTY_MAX`, each untaken row gets `refusal=\"You have ${BOUNTY_MAX} already: give one back first.\"`, so choosing one gives the reason rather than nothing."
+      }
+    },
+    {
+      "id": "says-note",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bounties.tsx each bounty's PickerItem gets `note={bounty.says}`, so what a bounty says is the row's `note`. `bounty.says` appears nowhere else in the diff, neither as bare text on the stage nor as a line with its own style."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bounties.tsx the bounty's `says` is passed as the `note` prop of each `PickerItem` (`note={bounty.says}`), and no bare text or custom-styled line shows it on the stage; the only other text is inside the `Window`."
+      }
+    }
+  ]
+}

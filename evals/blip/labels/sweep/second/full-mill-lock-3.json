@@ -1,0 +1,53 @@
+{
+  "task": "mill-lock",
+  "run": "full/mill-lock-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "138810201fda3e12",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "lock",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"As many as the millstones, then the sails, then the miller's sons.\" above the lock panel. Below it, First wheel, Second wheel and Third wheel each show 0, and the key hints read \"↑↓ wheel · ↔ turn\", so the three numbers are presented as settable."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the clue text \"As many as the millstones, then the sails, then the miller's sons.\" above a panel. The panel has three wheels (First, Second, Third), each showing 0, with hints for turning them."
+      }
+    },
+    {
+      "id": "wrong-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mill-lock.tsx the form's onSubmit calls notify() with 'The lock holds. Try other numbers.' when result.ok is false, and <Notification /> is rendered inside the NotificationProvider in MillLock. Wrong numbers are therefore answered in words on the screen, not by a shake, sound or colour alone."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mill-lock.tsx, the Form onSubmit calls openMill and, when result.ok is false, calls notify('The lock holds. Try other numbers.'). The screen renders <Notification />, so a wrong try gets a written message, with no shake, sound or colour involved."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mill-lock.tsx the form's `Actions` hold one main button, `<Button type=\"submit\" disabled={open}>Try</Button>`, and the only other button is `variant=\"secondary\"` (`Back`). The word `Try` names the action of trying the set numbers on the lock, and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mill-lock.tsx, the only primary `Button` is `type=\"submit\"` labelled \"Try\", and the other is a `variant=\"secondary\"` \"Back\". \"Try\" is an action word for what the button does (try the lock), not OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "clue-in-window",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mill-lock.tsx the clue is rendered only as `<ScreenTitle blurb={MILL_CLUE}>Old Mill</ScreenTitle>`, which sits directly in `Screen` before the `<Window>` opens. The `Window`'s `Content` holds only the form with the steppers, status text and buttons, not MILL_CLUE."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mill-lock.tsx, `MILL_CLUE` is passed as `blurb={MILL_CLUE}` to `<ScreenTitle>`, which sits outside the `<Window>`. The `Window`'s `Content` holds only the form, the steppers, status text and buttons, not the clue."
+      }
+    }
+  ]
+}

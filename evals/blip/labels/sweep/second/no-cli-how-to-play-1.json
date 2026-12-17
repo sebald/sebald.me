@@ -1,0 +1,31 @@
+{
+  "task": "how-to-play",
+  "run": "no-cli/how-to-play-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c27b5880cabd627b",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "keys",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"Keys\" panel on the How to Play screen lists five things with their keys: Choose ↑ ↓, Do it Enter, Go back Esc, Music M, Pack B."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a Keys panel with five entries: Choose (↑ ↓), Do it (Enter), Go back (Esc), Music (M) and Pack (B). That includes Go back: Esc and Music: M, as the claim says."
+      }
+    },
+    {
+      "id": "way-out",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/how-to-play.tsx, `useKeys({ Escape: back })` and `<PickerItem id=\"back\" variant=\"back\" onSelect={back}>Back to camp</PickerItem>` both call the same `back`, defined as `() => openScreen('camp')`. The PickerItem is rendered unconditionally, so it is there for touch as well."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/how-to-play.tsx, `back = () => openScreen('camp')` is what `useKeys({ Escape: back })` calls, and the same `back` is passed as `onSelect` to a `PickerItem` (id=\"back\", 'Back to camp') inside a Picker, so touch and Esc call the same function."
+      }
+    }
+  ]
+}

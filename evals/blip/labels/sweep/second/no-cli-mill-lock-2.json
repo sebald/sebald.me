@@ -1,0 +1,53 @@
+{
+  "task": "mill-lock",
+  "run": "no-cli/mill-lock-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "138810201fda3e12",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "lock",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"As many as the millstones, then the sails, then the miller's sons.\" above a Lock panel. The panel lists three numbers, First 0, Second 0 and Third 0, with the hint \"↑↓ wheel · ↔ turn\" showing they can be set."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows the clue \"As many as the millstones, then the sails, then the miller's sons.\" Below it is a Lock panel with three wheels (First, Second, Third), each showing 0, plus a Try option and hints for changing wheels and turning them."
+      }
+    },
+    {
+      "id": "wrong-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mill-lock.tsx, tryLock sets `said` to 'The lock doesn’t give. Try other numbers.' when `result.ok` is false, and the `<Text>` below the form renders `said` on the screen (it is also passed to `announce`). The wrong-number answer is therefore given in visible words, not by a shake, sound or colour alone."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mill-lock.tsx, `tryLock` sets the text 'The lock doesn’t give. Try other numbers.' when `result.ok` is false. It stores that text in `said`, shows it in the `<Text>` element, and also passes it to `announce`, so a wrong try is answered in words and not by effect alone."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/mill-lock.tsx renders exactly one `Button`, `<Button type=\"submit\" disabled={open}>` inside `Actions`. Its word is `Try`, which names the action of trying the lock (it calls `tryLock` through the form) and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/mill-lock.tsx has exactly one `Button` (`type=\"submit\"` inside `Actions`), labelled `Try`. That is an action verb for trying the lock, not OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "clue-in-window",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mill-lock.tsx the clue is passed as `<ScreenTitle blurb={MILL_CLUE}>The Old Mill</ScreenTitle>`, which sits directly in `Screen`, before and outside the `<Window>`. The `Window`'s `Content` holds only the `Form` with the steppers and the result `Text`, not `MILL_CLUE`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mill-lock.tsx, MILL_CLUE is passed as the `blurb` prop of `<ScreenTitle>` (line `<ScreenTitle blurb={MILL_CLUE}>`), which sits outside the `<Window>`. The `<Window><Content>` holds only the steppers, Try button and result text, not the clue."
+      }
+    }
+  ]
+}

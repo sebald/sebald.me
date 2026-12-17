@@ -1,0 +1,22 @@
+{
+  "name": "provisions.told-short.b1a60c",
+  "random": true,
+  "task": "provisions",
+  "label": "sweep",
+  "run": "full/provisions-2",
+  "runFolder": "~/.cache/blip-eval/sweep/full/provisions-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "told-short",
+      "text": "What happened is said in one short sentence, with what is left when it matters (such as `Bought 3 Herbs and a Rope for 36g. 84g left.`; the words are free); not a paragraph, and not a bare “Done” or “OK”.",
+      "note": "T-NOTIFICATION-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show provisions",
+        "files": ["src/screens/index.ts", "src/screens/provisions.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}

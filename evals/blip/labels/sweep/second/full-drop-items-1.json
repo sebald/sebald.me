@@ -1,0 +1,31 @@
+{
+  "task": "drop-items",
+  "run": "full/drop-items-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0406352b9f308b5f",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "drops",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx, each `PickerItem` has `onSelect={() => setDropping(entry.id)}`, which opens a `Confirm` whose `onConfirm` calls `dropItem(asked.id)`, where `asked` is the entry matching the picked id. `dropItem` is imported from '../game/village-state'."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx, each PickerItem's onSelect calls setDropping(entry.id). The Confirm's onConfirm then calls dropItem(asked.id), where asked is the selected entry and its id is the item's id. dropItem is imported from '../game/village-state'."
+      }
+    },
+    {
+      "id": "asks-words",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the added Confirm has title `Drop ${asked.item?.name}?` and body `This drops all ${asked.count} for good.`, so the question names the item and says all of it goes. The option that does it is `confirm=\"Drop\"`, which names the action and is not OK or Yes (cancel is \"Keep\")."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the Confirm has title `Drop ${asked.item?.name}?` (names the item) and body `This drops all ${asked.count} for good.` (says how many, and all). The buttons are `confirm=\"Drop\"` and `cancel=\"Keep\"`, so the action is named rather than OK or Yes."
+      }
+    }
+  ]
+}

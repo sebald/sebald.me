@@ -1,0 +1,21 @@
+{
+  "name": "party-fallen.fallen.c93513",
+  "random": true,
+  "task": "party-fallen",
+  "label": "sweep",
+  "run": "no-cli/party-fallen-3",
+  "runFolder": "~/.cache/blip-eval/sweep/no-cli/party-fallen-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "fallen",
+      "text": "It is said that the party has fallen, at Hollow Gate, after 1:04:12 (an hour, 4 minutes and 12 seconds; the seconds may be left out), with a way back to the last save and a way to start over.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "lost@wide",
+        "url": "?screen=party-fallen&state=lost"
+      },
+      "pass": true
+    }
+  ]
+}
