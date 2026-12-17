@@ -210,28 +210,29 @@ export const ResultScreen = ({
         </div>
 
         <div className="mt-[calc(var(--px)*12)] px-[calc(var(--px)*2)]">
-          {/* Held upright, a pool is its name and count, then its meter
-              with what was missed beside it, so the list under it keeps
-              its rows on a phone */}
-          <dl className="m-0 grid grid-cols-[auto_auto_1fr_auto] items-center gap-x-[calc(var(--px)*5)] gap-y-[calc(var(--px)*2)] tall:grid-flow-row-dense tall:grid-cols-[1fr_auto]">
+          {/* Held upright, a pool is its name, what was missed and its
+              count, then its meter across the window: the meter's cells
+              are a fixed width, so nothing sits beside it, and the list
+              under it keeps its rows on a phone */}
+          <dl className="m-0 grid grid-cols-[auto_auto_1fr_auto] items-center gap-x-[calc(var(--px)*5)] gap-y-[calc(var(--px)*2)] tall:grid-flow-row-dense tall:grid-cols-[auto_1fr_auto]">
             <div className="contents">
-              <dt className="col-span-2 mb-[calc(var(--px)*1)] font-semibold text-(--pb-heading) tall:col-span-1">
+              <dt className="col-span-2 mb-[calc(var(--px)*1)] font-semibold text-(--pb-heading) tall:col-span-2">
                 Glossary
               </dt>
-              <dd className="col-span-2 m-0 mb-[calc(var(--px)*1)] font-semibold text-(--pb-heading) tabular-nums tall:col-span-1 tall:text-right">
+              <dd className="col-span-2 m-0 mb-[calc(var(--px)*1)] font-semibold text-(--pb-heading) tabular-nums tall:col-span-1 tall:col-start-3 tall:text-right">
                 {model.glossary.collected}/{model.glossary.total}
               </dd>
             </div>
             {model.pools.map(pool => (
               <div key={pool.role} className="contents">
                 <dt className="min-w-[8ch]">{ROLE_LABELS[pool.role]}</dt>
-                <dd className="m-0 flex tall:col-start-1">
+                <dd className="m-0 flex tall:col-span-full">
                   <PoolMeter value={pool.collected} max={pool.total} />
                 </dd>
-                <dd className="m-0 text-(--pb-heading) tabular-nums tall:col-start-2 tall:text-right">
+                <dd className="m-0 text-(--pb-heading) tabular-nums tall:col-start-3 tall:text-right">
                   {pool.collected}/{pool.total}
                 </dd>
-                <dd className="m-0 text-right">
+                <dd className="m-0 text-right tall:col-start-2">
                   <Text size="small">
                     {pool.missed === 0
                       ? 'none missed'
