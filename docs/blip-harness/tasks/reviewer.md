@@ -1,5 +1,5 @@
 ---
-status: todo # todo | doing | done
+status: doing # todo | doing | done
 step: J
 depends: [validate-compiler, edit-hook]
 pr:
@@ -35,6 +35,110 @@ attempts goes to "needs a decision" untouched. Event `review` with the items.
 
 **Changes in the eval.** Configuration `reviewer`. Metrics: the reviewer's tokens and share of
 the cost, items by group, "needs a decision" items, findings left after the turn.
+
+## Plan (2026-12-17)
+
+Proposed, not yet agreed with the owner. Where it differs from "Included" above, the plan counts.
+
+### What it has to catch
+
+Counted on the 50 `cli` runs of `eval-design-3`, the ten older tasks:
+
+- 96 of 465 kit statements failed, in 42 of the 50 runs. 84 of the 96 name a rule, and every one of
+  those names at least one that no check covers. Agents had already run `validate`.
+- **The packet as planned would miss many.** It holds the rules of the components a change uses. In 30
+  of the 84 none of the unchecked rules belongs to a part in use, in 17 only some do. The fault is
+  often the part that isn't there: hand-made rows where a `Picker` belongs, a second window where a
+  `PickerWindow` does.
+- All 259 rules without a check are about 32,000 characters, somewhere around 8,000 to 10,000 tokens.
+  So the packet holds all of them, grouped by page. Nothing is picked, so nothing is missed.
+
+### How a turn goes
+
+1. The user's message: the hook records the turn's start, as today, and now the message too.
+2. The agent works. Each edit is checked by the hook, as today.
+3. The agent wants to stop. If it changed a source file, the hook holds it once and tells it to start
+   the agent `blip-reviewer`. This replaces the hook's own check at the stop, so there is one hold, not
+   two: what that check would find is in the packet.
+4. The reviewer runs `blip review`, fixes what it finds, runs `validate --compiler` and the project's
+   typecheck, and reports at most five items: fixed, needs a decision, gaps.
+5. The main agent passes the report on and stops. The second stop is never held.
+
+**The packet** (`blip review`): the user's message word for word, since a second agent doesn't see it;
+the turn's changed files and lines; the findings of `validate --compiler`; the 259 rules; the index of
+Blip's parts, one line each.
+
+**The reviewer's instructions**, in this order: read the request and the change; for each thing the
+change draws or does, ask whether Blip has a part or pattern for it; then go through the rules; look up
+a page before acting on it; fix only lines this turn changed and what they need; never change what the
+feature does; leave anything the request asks for and report it under "needs a decision".
+
+### Decisions
+
+| Question            | Proposal                                                     | Why                                                                                                              |
+| ------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| Who fixes           | The reviewer (**Q15**)                                       | One context, its tokens can be told apart                                                                        |
+| Which model         | The same as the main agent                                   | Another model would be a second change in the comparison                                                         |
+| Which rules         | All without a check                                          | The count above                                                                                                  |
+| A second round      | No                                                           | Cost, and no loop to guard against                                                                               |
+| In the background   | No: `background: false`, checked in a first run              | Headless runs start agents in the background by default, so the turn could end before the review does            |
+| Where the code goes | `blip review` and `blip review --hook`, beside `validate`    | `validate` is in the sweep's fingerprint. Recording the message in `turn.ts` still needs one entry, scores equal |
+| Set up by           | `blip init --reviewer`: the agent's file and the stop's hook | As the hook: the eval runs what a game gets                                                                      |
+| Turned off by       | `"reviewer": false` in `blip.config.json`                    | Already in the spec                                                                                              |
+
+### Trying it out without touching the sweep's tasks
+
+**The 30 frozen tasks are not used, and the reviewer isn't shaped by how their pilot went.** The pilot's
+failed statements were listed while this plan was written, to size the problem; nothing above rests on
+them. Only the ten older tasks are used here; they decide nothing in the sweep.
+
+1. **Free: tests.** The packet, the hold, the second stop, a turn without a source file, the switch,
+   and the eval's setup with a stubbed agent.
+2. **One run, about $0.50.** Does the hold start the reviewer, does the turn wait for it, do its tokens
+   show in the results?
+3. **The replay.** Twenty finished runs, the ten tasks twice with the CLI and the hook, are the starting
+   point. A copy of each gets only the reviewer, through the same packet. The same work is scored
+   before and after, so what the reviewer fixed and what it broke can be counted one by one, without
+   the luck of a fresh run in between. A new version reuses the same twenty.
+4. **Ten whole runs** of the final version, to see that it behaves the same at the end of a real turn.
+
+| Step                                          | Estimated cost |
+| --------------------------------------------- | -------------: |
+| The twenty starting runs and judging them     |             $5 |
+| Each version of the reviewer, with judging    |             $6 |
+| The single run and the ten whole ones, judged |             $5 |
+| **Three versions at most, all steps**         |        **$28** |
+
+A run and its judging cost $0.13 each in `eval-design-3`. The reviewer's own cost is a guess, $0.15 a
+run; the single run gives the first real figure. At that price it doubles what a run costs and adds
+about $17 to the sweep's 110 `full` runs.
+
+### When it is good enough
+
+Fixed before the first replay, on `kitShare`, the sweep's measure:
+
+- **Good enough:** at least +10 points from before to after, and no run that scored falls to 0.
+- **Not after three versions:** stop, and the owner decides whether the sweep is still worth its price.
+  This is not a result for the post: the tasks are old and the reviewer was tuned on them.
+- Every broken statement is read, not only counted. "Fixed" items that fixed nothing are counted too.
+
+### What can go wrong
+
+- **It breaks working code.** A run that no longer builds scores 0. Hence the checks in step 4 of the turn.
+- **It invents faults.** 259 rules invite finding something. The instructions say that no finding is a
+  good result, and the replay counts changes to statements that had passed.
+- **The agent doesn't start it.** The hook can only ask. Counted; those runs stay in the sweep as they are.
+- **It is the judge's twin.** The reviewer and the judge are the same model, so both may share a
+  mistake. Two thirds of the pilot's answers came from code, and the second reading still checks the judge.
+
+### Order of work
+
+1. `blip review` and the packet, the hold, `blip init --reviewer`, with tests.
+2. The eval's `reviewer` setup (CLI, hook, reviewer) and the replay script.
+3. The single run, then the replays. **Ask the owner before each of the two.**
+4. The final text, the ten whole runs, the spec's 2.4 and 2.6 brought in line.
+
+`gap-drafts` follows and adds the drafts to the "gaps" group, which makes it `full`.
 
 ## Notes
 
