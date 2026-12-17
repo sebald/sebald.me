@@ -5,7 +5,9 @@ import { type Page, expect, test } from '@playwright/test';
  * where it would cover a row's value at its end (`shop-columns`: the
  * prices and the Owned column), and inside the stage; when the window
  * widens after the note is placed (a font that loads late), the note
- * follows. No screenshots, so it runs on any system
+ * follows. A menu that opens on a row with a note shows it at once. With no
+ * room beside the window it covers none of its values. No
+ * screenshots, so it runs on any system
  */
 const open = async (page: Page, scale: number) => {
   await page.setViewportSize({ width: 960, height: 600 });
@@ -56,4 +58,52 @@ test('the note follows its window when the window widens', async ({ page }) => {
     el.textContent = 'Lucky charm of old';
   });
   await expect.poll(async () => beside(await place(page, 3))).toBe(true);
+});
+
+test('in a window as wide as the stage the note covers no value', async ({
+  page,
+}) => {
+  await open(page, 3);
+  await page.evaluate(() => document.fonts.ready);
+  await page
+    .locator('[data-slot=screen] > [data-slot=window]')
+    .first()
+    .evaluate(el => {
+      const stage = el.closest('[data-stage]')!;
+      (el as HTMLElement).style.width = `${stage.clientWidth - 48}px`;
+    });
+  const faults = () =>
+    page.evaluate(() => {
+      const note = [...document.querySelectorAll('p')]
+        .find(p => p.textContent?.startsWith('Heals a little.'))!
+        .closest('[data-slot=window]')!
+        .getBoundingClientRect();
+      const stage = document
+        .querySelector('[data-stage]')!
+        .getBoundingClientRect();
+      const covered = [
+        ...document.querySelectorAll('[data-slot=picker-item-value]'),
+      ].filter(value => {
+        const box = value.getBoundingClientRect();
+        return (
+          box.left < note.right &&
+          note.left < box.right &&
+          box.top < note.bottom &&
+          note.top < box.bottom
+        );
+      });
+      return covered.length + (note.right > stage.right ? 1 : 0);
+    });
+  await expect.poll(faults).toBe(0);
+});
+
+test('a menu that opens on a row with a note shows it', async ({ page }) => {
+  await page.goto(
+    '/iframe.html?id=compositions-mood-board--mood-board&viewMode=story',
+  );
+  await expect(
+    page
+      .locator('[data-slot=window] p:visible')
+      .filter({ hasText: 'Ghosts help you' }),
+  ).toBeVisible();
 });
