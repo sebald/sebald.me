@@ -5,7 +5,7 @@
 // judge's answers stay unseen until `compare`, and never names the run, so
 // nor does which configuration made it.
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 
@@ -86,7 +86,8 @@ const readBody = req =>
  * label's cache (runs and `.screenshots/`), `tasksDir` the tickets, `diffOf`
  * the run folder's diff of `src/` (`srcDiff`), `runDirOf` a run id's folder,
  * `kitOf` a run id's Blip parts by count (`blipInTree`, or null),
- * `findingsOf` a run folder's `validate --json` (`validateFindings`)
+ * `findingsOf` a run folder's `validate --json` (`validateFindings`),
+ * `explain` the statements in plain words, by `<task>/<statement>`
  */
 export const serveLabels = ({
   dir,
@@ -96,6 +97,7 @@ export const serveLabels = ({
   runDirOf,
   kitOf = () => null,
   findingsOf = () => ({ ran: false, reason: 'not asked' }),
+  explain = {},
   port,
 }) => {
   const fileOf = task => join(dir, `${task}.json`);
@@ -133,6 +135,47 @@ export const serveLabels = ({
       plays.set(run, `http://127.0.0.1:${playPort}/`);
     }
     return plays.get(run);
+  };
+
+  // The task's screens, one link each: the game's own start is another screen,
+  // one of those built by hand without Blip
+  const playsOf = ({ run, task }) => {
+    const play = playOf(run);
+    const rubric = join(tasksDir, task, 'rubric.json');
+    if (!play || !existsSync(rubric)) return [];
+    return JSON.parse(readFileSync(rubric, 'utf8')).urls.map(({ id, url }) => ({
+      id,
+      url: new URL(url, play).href,
+    }));
+  };
+
+  // Every picture of a run, to see what the code makes: those taken while
+  // playing it (`.played/<run>/<n> <caption>.png`, put there by hand) first,
+  // then the collector's, the wide ones before the phone's
+  const picturesOf = run => {
+    const names = folder => {
+      const path = join(labelDir, folder, ...run.split('/'));
+      return existsSync(path)
+        ? readdirSync(path)
+            .filter(name => name.endsWith('.png'))
+            .sort()
+            .map(name => ({
+              path: join(path, name),
+              name: name.slice(0, -'.png'.length),
+            }))
+        : [];
+    };
+    const collected = names('.screenshots');
+    const phone = p => p.name.endsWith('@phone');
+    return [
+      ...names('.played').map(p => ({
+        ...p,
+        caption: p.name.replace(/^\d+ /, ''),
+      })),
+      ...[...collected.filter(p => !phone(p)), ...collected.filter(phone)].map(
+        p => ({ ...p, caption: p.name.replace('@', ', ') }),
+      ),
+    ];
   };
 
   const server = createServer(async (req, res) => {
@@ -200,8 +243,10 @@ export const serveLabels = ({
         const lines = addedLines(diffs.get(file.run));
         return send(res, 200, {
           task,
+          recheck: file.recheck === true,
           statements: file.statements.map(statement => ({
             ...statement,
+            explain: explain[`${file.task}/${statement.id}`],
             evidence:
               statement.from === 'diff'
                 ? evidenceFor(statement.text, lines)
@@ -211,8 +256,22 @@ export const serveLabels = ({
           findings: findingsFor(file.run),
           ticket: existsSync(ticket) ? readFileSync(ticket, 'utf8') : '',
           diff: diffs.get(file.run),
-          play: playOf(file.run),
+          plays: playsOf(file),
+          pictures: picturesOf(file.run).map(p => p.caption),
         });
+      }
+
+      // /picture/<task>/<n>: the nth of `pictures`
+      if (
+        parts[0] === 'picture' &&
+        parts.length === 3 &&
+        SAFE.test(parts[1]) &&
+        existsSync(fileOf(parts[1]))
+      ) {
+        const picture = picturesOf(readTask(parts[1]).run)[Number(parts[2])];
+        return picture
+          ? send(res, 200, readFileSync(picture.path), 'image/png')
+          : send(res, 404, 'no picture', 'text/plain');
       }
 
       // /shot/<task>/<name>: a screenshot the collector rendered of the task's labelled run

@@ -179,7 +179,10 @@ export const SWEEP_RULE = {
    * alike. A person answers verdicts of the round cold (`labels.mjs spot`): at
    * least `each` random passes and `each` split ones, and at most `wrong` of
    * all of them may go against the judge. More spots never raise the limit, so
-   * labelling on can't save a round
+   * labelling on can't save a round. Where an answer differs from the judge's
+   * the person answers once more, mixed with some that match and not told which
+   * (`labels.mjs recheck`), and the second answer counts: on the pilot most
+   * differences were a claim misread, not a wrong judge
    */
   spots: { each: 15, wrong: 3 },
 };
@@ -241,7 +244,13 @@ const unchecked = (agreement, rule) => {
 const spotted = (spots, rule) => {
   if (!rule.spots) return null;
   const { each, wrong } = rule.spots;
-  const { random, split, unlabelled = [], unjudged = [] } = spots ?? {};
+  const {
+    random,
+    split,
+    unlabelled = [],
+    unjudged = [],
+    recheck = 0,
+  } = spots ?? {};
   const left = [
     ...Object.entries({ random, split })
       .filter(([, kind]) => (kind?.compared ?? 0) < each)
@@ -251,6 +260,8 @@ const spotted = (spots, rule) => {
   ].filter(Boolean);
   if (left.length)
     return `the spot labels are unfinished (\`labels.mjs spot\`): ${left.join(', ')}`;
+  if (recheck)
+    return `the spot labels need a second look (\`labels.mjs recheck\`): ${recheck} to answer again`;
   const found = random.wrong.length + split.wrong.length;
   return found > wrong
     ? `the judge is wrong on ${found} of ${random.compared + split.compared} spot labels, more than ${wrong}`

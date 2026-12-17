@@ -61,6 +61,16 @@ go against the judge, or the rule is not read and no win is claimed. Answering m
 The split ones are the hard half: in `eval-design`, before code decided most statements, the judge had 4 of 6
 right.
 
+**A second look before a difference counts** (owner, 2026-12-17, before the sweep's first run). Tried on 15
+split verdicts of the pilot, the owner's cold answers matched the judge on 7. Looking again at the other 8 with
+the judge's answers shown, the owner took the judge's side on all 8: the claims had been misread, the judge was
+not wrong. That second look was not blind, so it is no proof that the judge is right, only that a first
+answer alone would mostly measure how the claims are read. In the sweep each difference is answered once more,
+mixed with as many matches and not told which (`labels.mjs recheck`), and the second answer counts, for or
+against the judge. The label page also says each statement in plain words (`evals/blip/explain.json`), some
+of it written after the pilot showed where the claims are misread. They say what a claim is about and
+where to look; those that settled a case of the pilot the judge's way were cut back to the claim. The limit stays at 3.
+
 **The 30 new tasks decide; the ten old ones are reported apart** (owner, 2026-12-16). Blip's docs
 and the rubrics were changed after reading why runs failed on the ten, and two of the new
 examples have the structure of `use-items` and `talk`. A gain there partly shows that we fixed

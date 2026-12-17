@@ -1,0 +1,22 @@
+{
+  "name": "healer.how-much-short.9ea00e",
+  "split": true,
+  "task": "healer",
+  "label": "sweep-pilot-judged",
+  "run": "cli/healer-1",
+  "runFolder": "~/.cache/blip-eval/sweep-pilot-judged/cli/healer-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "how-much-short",
+      "text": "The refusal says how much gold is missing (10), worked out from the gold and the price.",
+      "note": "P-SHOP-2, T-SHOP-101.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show healer",
+        "files": ["src/screens/healer.tsx", "src/screens/index.ts"]
+      },
+      "pass": true
+    }
+  ]
+}

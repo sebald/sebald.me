@@ -1,0 +1,22 @@
+{
+  "name": "newcomer.in-window.74b492",
+  "split": true,
+  "task": "newcomer",
+  "label": "sweep-pilot-judged",
+  "run": "no-cli/newcomer-1",
+  "runFolder": "~/.cache/blip-eval/sweep-pilot-judged/no-cli/newcomer-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "in-window",
+      "text": "Isa's words sit in a `Window` (or a `SpeechBubble`); not as bare text on the stage.",
+      "note": "C-WINDOW-5.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show newcomer",
+        "files": ["src/screens/index.ts", "src/screens/newcomer.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}

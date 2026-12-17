@@ -311,21 +311,85 @@ export const spotTemplate = ({
   };
 };
 
+/** What the judge says on a spot's statement in `runs`, or null without a pass or a fail */
+const judgedSpot = (spot, runs) => {
+  const key = `${spot.task}/${spot.statements[0].id}`;
+  const answer = runs
+    .find(run => run.id === spot.run)
+    ?.judge?.statements?.find(s => s.key === key);
+  return answer?.verdict === 'pass' || answer?.verdict === 'fail'
+    ? answer
+    : null;
+};
+
+/** The answers that match the judge's mixed into a second look, at the least */
+const MIXED = 5;
+
+/**
+ * The second look (`labels.mjs recheck`): the names of the random and split
+ * spots to answer again. Each whose first answer differs from the judge's, and
+ * as many that match it (`MIXED` at the least, by a hash), so that the list
+ * doesn't say where they differ and a right answer can be lost as well as a
+ * wrong one mended. Those in `recheckFiles` are not named again, so nothing is
+ * left once it has been written
+ */
+export const pickRechecks = (spotFiles, runs, recheckFiles = []) => {
+  const differ = [];
+  const match = [];
+  for (const spot of spotFiles) {
+    const answer = judgedSpot(spot, runs);
+    const { pass } = spot.statements[0];
+    if (!(spot.random || spot.split) || !answer || typeof pass !== 'boolean')
+      continue;
+    (pass === (answer.verdict === 'pass') ? match : differ).push(spot.name);
+  }
+  if (!differ.length) return [];
+  const again = new Set(
+    recheckFiles.filter(f => f.recheck === true).map(f => f.name),
+  );
+  const mixed = match.filter(name => again.has(name)).length;
+  const order = name => hash(`recheck|${name}`);
+  return [
+    ...differ.filter(name => !again.has(name)),
+    ...match
+      .filter(name => !again.has(name))
+      .sort((a, b) => (order(a) < order(b) ? -1 : 1))
+      .slice(0, Math.max(0, Math.max(MIXED, differ.length) - mixed)),
+  ].sort();
+};
+
+/** A spot to answer again: the same question, without the first answer */
+export const recheckTemplate = spot => ({
+  ...spot,
+  recheck: true,
+  statements: spot.statements.map(s => ({ ...s, pass: null })),
+});
+
 /**
  * Spot labels against what the judge says about the same run and statement
  * in `runs` (the label's latest results), the skeptic's doubts and the
  * random spots apart. Both apart from `compareLabels`: the doubts are
  * picked where the judge may be wrong, so only the random ones are a sample
- * of its passes
+ * of its passes. A second look's answer (`recheckFiles`) counts in place of the
+ * first, whichever way it went; `first` is how many first answers agreed, and
+ * `recheck` how many are still to be looked at again
  */
-export const compareSpots = (spotFiles, runs) => {
-  const tally = () => ({ compared: 0, agreed: 0, wrong: [] });
+export const compareSpots = (spotFiles, runs, recheckFiles = []) => {
+  const tally = () => ({ compared: 0, agreed: 0, first: 0, wrong: [] });
+  const again = new Map(
+    recheckFiles
+      .filter(f => f.recheck === true)
+      .map(f => [f.name, f.statements[0].pass]),
+  );
   const out = {
     doubted: tally(),
     random: tally(),
     split: tally(),
     unlabelled: [],
     unjudged: [],
+    recheck:
+      pickRechecks(spotFiles, runs, recheckFiles).length +
+      [...again.values()].filter(pass => typeof pass !== 'boolean').length,
   };
   for (const spot of spotFiles) {
     const [statement] = spot.statements;
@@ -334,22 +398,22 @@ export const compareSpots = (spotFiles, runs) => {
       out.unlabelled.push(spot.name);
       continue;
     }
-    const answer = runs
-      .find(run => run.id === spot.run)
-      ?.judge?.statements?.find(s => s.key === key);
-    if (answer?.verdict !== 'pass' && answer?.verdict !== 'fail') {
+    const answer = judgedSpot(spot, runs);
+    if (!answer) {
       out.unjudged.push(spot.name);
       continue;
     }
     const judge = answer.verdict === 'pass';
     const kind = out[spot.split ? 'split' : spot.random ? 'random' : 'doubted'];
+    const mine = again.get(spot.name) ?? statement.pass;
     kind.compared++;
-    if (statement.pass === judge) kind.agreed++;
+    if (statement.pass === judge) kind.first++;
+    if (mine === judge) kind.agreed++;
     else
       kind.wrong.push({
         key,
         name: spot.name,
-        mine: statement.pass,
+        mine,
         judge,
         evidence: answer.evidence,
         doubt: statement.doubt,

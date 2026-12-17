@@ -45,6 +45,8 @@ import {
   settleName,
   settleTemplate,
   compareSpots,
+  pickRechecks,
+  recheckTemplate,
   pickDoubts,
   pickRandomSpots,
   pickSplitSpots,
@@ -54,6 +56,7 @@ import {
   wrongRateBound,
   wrongRatePercent,
 } from './lib/labels.mjs';
+import { SWEEP_TASKS } from './lib/rule.mjs';
 import { screenshotFile, screenshotsDir } from './lib/screenshots.mjs';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
@@ -1187,6 +1190,71 @@ describe('the skeptic and spot labels', () => {
     );
     assert.deepEqual(result.unlabelled, ['t.easy.3']);
     assert.deepEqual(result.unjudged, ['t.gone.1']);
+  });
+
+  it('a second look: every difference, as many matches, not saying which; the second answer counts either way', () => {
+    const ids = Array.from({ length: 12 }, (_, i) => `s${i}`);
+    const judged = [
+      {
+        id: 'cli/t-1',
+        task: 't',
+        judge: {
+          statements: ids.map(id => ({ key: `t/${id}`, id, verdict: 'pass' })),
+        },
+      },
+    ];
+    // The first two go against the judge
+    const spots = ids.map((id, i) => ({
+      name: `t.${id}.x`,
+      task: 't',
+      run: 'cli/t-1',
+      split: true,
+      statements: [{ id, pass: i > 1 }],
+    }));
+    const names = pickRechecks(spots, judged);
+    assert.equal(names.length, 2 + 5);
+    assert.ok(names.includes('t.s0.x') && names.includes('t.s1.x'));
+    assert.deepEqual(names, [...names].sort());
+    assert.equal(compareSpots(spots, judged).recheck, 7);
+    assert.deepEqual(pickRechecks(spots.slice(2), judged), []);
+
+    const again = names.map(name =>
+      recheckTemplate(spots.find(s => s.name === name)),
+    );
+    assert.ok(again.every(f => f.statements[0].pass === null));
+    assert.deepEqual(pickRechecks(spots, judged, again), []);
+    assert.equal(compareSpots(spots, judged, again).recheck, 7);
+
+    // One mended, one kept, and a match taken back
+    const lost = names.find(n => !['t.s0.x', 't.s1.x'].includes(n));
+    const answered = again.map(f => ({
+      ...f,
+      statements: [
+        { ...f.statements[0], pass: f.name !== 't.s1.x' && f.name !== lost },
+      ],
+    }));
+    const result = compareSpots(spots, judged, answered);
+    assert.equal(result.recheck, 0);
+    assert.equal(result.split.first, 10);
+    assert.equal(result.split.agreed, 10);
+    assert.deepEqual(
+      result.split.wrong.map(w => w.name).sort(),
+      ['t.s1.x', lost].sort(),
+    );
+    // A look with the judge's answer shown (the pilot's) doesn't count
+    const shown = answered.map(f => ({ ...f, recheck: undefined }));
+    assert.equal(compareSpots(spots, judged, shown).recheck, 7);
+  });
+
+  it('every kit statement the judge answers in the sweep has plain words on the label page, and no other', () => {
+    const read = path =>
+      JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
+    const keys = SWEEP_TASKS.flatMap(task =>
+      read(`./tasks/${task}/rubric.json`)
+        .statements.filter(s => !s.check && s.kind === 'kit')
+        .map(s => `${task}/${s.id}`),
+    );
+    assert.deepEqual(Object.keys(read('./explain.json')).sort(), keys.sort());
   });
 
   it('random spots: every pass alike, never the labelled run nor a random spot already written, the next ones each round', () => {

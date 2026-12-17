@@ -20,6 +20,10 @@
 //                                                           configuration; where the two differ it writes a
 //                                                           settle label in labels/<label>/settle/
 //   node evals/blip/labels.mjs serve --settle [--label …]   settle those in the browser
+//   node evals/blip/labels.mjs recheck [--label …]          once the spots are answered: those that differ from the
+//                                                           judge, mixed with some that don't, to answer once more
+//                                                           in labels/<label>/recheck/; spot/ keeps the first answers
+//   node evals/blip/labels.mjs serve --recheck [--label …]  answer those in the browser
 //
 // Each label's hand labels are a folder of their own, so one label's check
 // never reads another's
@@ -52,6 +56,8 @@ import {
   labelTemplate,
   pickDoubts,
   pickRandomSpots,
+  pickRechecks,
+  recheckTemplate,
   pickSplitSpots,
   pickRun,
   pickSecondRuns,
@@ -65,6 +71,7 @@ import {
   spotTemplate,
   wrongRatePercent,
 } from './lib/labels.mjs';
+import { ruleFor } from './lib/rule.mjs';
 import { changedLines } from './lib/tree.mjs';
 import { validateFindings } from './lib/validate.mjs';
 import { isLabelName } from './run-lib.mjs';
@@ -95,6 +102,7 @@ const main = async () => {
       split: { type: 'boolean' },
       dry: { type: 'boolean' },
       settle: { type: 'boolean' },
+      recheck: { type: 'boolean' },
       'second-model': { type: 'string', default: SECOND_MODEL },
       'max-usd': { type: 'string', default: '4' },
       count: { type: 'string', default: '6' },
@@ -109,6 +117,7 @@ const main = async () => {
   const SPOTS = join(LABELS, 'spot');
   const SECOND = join(LABELS, 'second');
   const SETTLE = join(LABELS, 'settle');
+  const RECHECK = join(LABELS, 'recheck');
   const labelFiles = () => readJsonFiles(LABELS);
   const latestRuns = () => {
     const latest = latestResults(values.label);
@@ -221,14 +230,22 @@ const main = async () => {
   }
 
   if (command === 'serve') {
-    const dir = values.settle ? SETTLE : values.spot ? SPOTS : LABELS;
+    const dir = values.recheck
+      ? RECHECK
+      : values.settle
+        ? SETTLE
+        : values.spot
+          ? SPOTS
+          : LABELS;
     if (!readJsonFiles(dir).length)
       throw new Error(
-        values.settle
-          ? 'No settle labels: run `second` first'
-          : values.spot
-            ? 'No spot labels: run `skeptic` first'
-            : 'No labels: run `init` first',
+        values.recheck
+          ? 'No labels to look at again: run `recheck` first'
+          : values.settle
+            ? 'No settle labels: run `second` first'
+            : values.spot
+              ? 'No spot labels: run `skeptic` first'
+              : 'No labels: run `init` first',
       );
     const { runs } = findRuns(labelDir);
     const port = Number(values.port);
@@ -247,6 +264,7 @@ const main = async () => {
       kitOf: id =>
         results.find(r => r.id === id)?.tree?.components?.blipInTree ?? null,
       findingsOf: validateFindings,
+      explain: readJson(join(HERE, 'explain.json')),
       port,
     });
     console.log(
@@ -541,6 +559,33 @@ const main = async () => {
     return;
   }
 
+  if (command === 'recheck') {
+    const spots = readJsonFiles(SPOTS);
+    const { latest, runs } = latestRuns();
+    if (!latest)
+      throw new Error(
+        `No results/<date>-${values.label}/ to compare the spots with: collect first`,
+      );
+    const { unlabelled, unjudged } = compareSpots(spots, runs);
+    if (!spots.length || unlabelled.length || unjudged.length)
+      throw new Error(
+        `Answer every spot first (\`serve --spot\`): ${unlabelled.length} of ${spots.length} not answered, ${unjudged.length} the judge has no answer for`,
+      );
+    const names = pickRechecks(spots, runs, readJsonFiles(RECHECK));
+    for (const name of names)
+      writeJson(
+        join(RECHECK, `${name}.json`),
+        recheckTemplate(spots.find(s => s.name === name)),
+      );
+    // Never how many differ: whoever answers reads this
+    console.log(
+      names.length
+        ? `${names.length} answers to look at again in ${relative(HERE, RECHECK)}/ (\`serve --recheck\`)`
+        : 'Nothing to look at again',
+    );
+    return;
+  }
+
   if (command === 'compare') {
     // The second reading, when there is one (`second`)
     if (readJsonFiles(SECOND).length) {
@@ -609,7 +654,15 @@ const main = async () => {
       // Apart from the agreement, and from each other: the doubts are
       // picked where the judge may be wrong, only the random spots are a
       // sample of its passes
-      const spot = compareSpots(spots, runs);
+      const spot = compareSpots(spots, runs, readJsonFiles(RECHECK));
+      // A label whose rule counts the spots keeps the differences to itself
+      // until the second look: it is no second look once they are known
+      if (ruleFor(values.label)?.spots && spot.recheck) {
+        console.log(
+          '\nSpots: look at some answers again before they are compared (`recheck`, then `serve --recheck`)',
+        );
+        return;
+      }
       const kinds = [
         [
           spot.doubted,
@@ -626,7 +679,12 @@ const main = async () => {
       ];
       for (const [kind, title] of kinds) {
         if (!kind.compared) continue;
-        console.log(`\n${title} ${kind.agreed} of ${kind.compared}`);
+        console.log(
+          `\n${title} ${kind.agreed} of ${kind.compared}` +
+            (readJsonFiles(RECHECK).some(f => f.recheck)
+              ? ` after a second look (${kind.first} at first)`
+              : ''),
+        );
         if (kind === spot.random)
           console.log(
             `${kind.wrong.length} wrong of ${kind.compared}: at 95% confidence (one-sided), the judge's passes of these statements are wrong at most ${wrongRatePercent(kind.wrong.length, kind.compared)}% of the time. One clean round proves little: keep labelling, compare counts every round`,
@@ -648,7 +706,7 @@ const main = async () => {
   }
 
   console.error(
-    'Usage: node evals/blip/labels.mjs init|show <task>|serve [--spot|--settle]|judge|second [--dry] [--max-usd 4] [--second-model <m>]|skeptic [--dry] [--max-usd 4]|spot [--split] [--count 6]|compare [--label day-zero] [--cache <dir>] [--model <m>] [--force]',
+    'Usage: node evals/blip/labels.mjs init|show <task>|serve [--spot|--settle|--recheck]|judge|recheck|second [--dry] [--max-usd 4] [--second-model <m>]|skeptic [--dry] [--max-usd 4]|spot [--split] [--count 6]|compare [--label day-zero] [--cache <dir>] [--model <m>] [--force]',
   );
   process.exit(2);
 };

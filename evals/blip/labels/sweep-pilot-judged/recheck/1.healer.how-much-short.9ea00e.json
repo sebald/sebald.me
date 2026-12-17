@@ -1,0 +1,40 @@
+{
+  "name": "1.healer.how-much-short.9ea00e",
+  "split": true,
+  "task": "healer",
+  "label": "sweep-pilot-judged",
+  "run": "cli/healer-1",
+  "runFolder": "~/.cache/blip-eval/sweep-pilot-judged/cli/healer-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "how-much-short",
+      "text": "The refusal says how much gold is missing (10), worked out from the gold and the price.",
+      "note": "P-SHOP-2, T-SHOP-101.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show healer",
+        "files": ["src/screens/healer.tsx", "src/screens/index.ts"]
+      },
+      "pass": false,
+      "first": true,
+      "readings": [
+        {
+          "by": "The judge",
+          "verdict": "fail",
+          "evidence": "In src/screens/healer.tsx the refusal reads `Not enough gold: healing costs ${HEAL_COST}g.` and the disabled item's note reads `Needs ${HEAL_COST}g.`; both give only the price. Nowhere in the diff is the missing amount computed (such as HEAL_COST - game.gold) or shown."
+        }
+      ],
+      "quote": [
+        {
+          "at": "src/screens/healer.tsx:40",
+          "code": "    } else if (result.reason === 'gold') {\n      notify(`Not enough gold: healing costs ${HEAL_COST}g.`);\n    }"
+        },
+        {
+          "at": "src/screens/healer.tsx:66",
+          "code": "                    disabled={full || poor}\n                    note={\n                      full\n                        ? 'Not hurt.'\n                        : poor\n                          ? `Needs ${HEAL_COST}g.`\n                          : undefined\n                    }"
+        }
+      ]
+    }
+  ]
+}
