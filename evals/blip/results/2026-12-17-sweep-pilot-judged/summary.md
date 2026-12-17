@@ -1,6 +1,6 @@
 # Blip eval: sweep-pilot-judged
 
-Collector `477a5bbd95a0`, Blip CLI `0.0.0+cb427665d560 and 0.0.0+ab5e19d376c7`. 60 runs, 60 results (0 timed out, each a failure on the clean runs). Medians, with the lowest and highest of the repetitions in brackets; a share is runs of the runs it applies to. Layers 1 and 2: the rendered pass is in. The judge is in. `blip validate` is in, with this checkout’s CLI.
+Collector `eb55ac3ea4e4+dirty`, Blip CLI `0.0.0+cb427665d560 and 0.0.0+ab5e19d376c7`. 60 runs, 60 results (0 timed out, each a failure on the clean runs). Medians, with the lowest and highest of the repetitions in brackets; a share is runs of the runs it applies to. Layers 1 and 2: the rendered pass is in. The judge is in. `blip validate` is in, with this checkout’s CLI.
 
 ## Runs
 
@@ -21,7 +21,7 @@ Every task together; the interval is 95%, from a bootstrap over tasks and then r
 | doneRight           |           cli |     +10 pp | -10 pp to +30 pp |                  6 / 21 / 3 |
 | doneRightAnyColour  |           cli |     +10 pp | -10 pp to +30 pp |                  6 / 21 / 3 |
 | builds              |           cli |       0 pp |     0 pp to 0 pp |                  0 / 30 / 0 |
-| kitShare            |           cli |     +15 pp |   0 pp to +30 pp |                 12 / 11 / 7 |
+| kitShare            |           cli |     +16 pp |  +2 pp to +32 pp |                 13 / 10 / 7 |
 
 ## 0. Clean runs (the decision rule reads these)
 
@@ -133,7 +133,7 @@ Every task together; the interval is 95%, from a bootstrap over tasks and then r
 
 | configuration |             all | vs previous | bess-thanks | bounties | brewing | camp-ailing | camp-chest | camp-clock | camp-tips | camp-ways | campfire | deeds | dice | drop-items | fight-orders | fishing | gate-toll | healer | how-to-play | learn-skills | letters | marching-order | member-sheet | mill-lock | newcomer | night-watch | party-fallen | provisions | send-cart | signpost | smith | snake-ambush |
 | ------------- | --------------: | ----------: | ----------: | -------: | ------: | ----------: | ---------: | ---------: | --------: | --------: | -------: | ----: | ---: | ---------: | -----------: | ------: | --------: | -----: | ----------: | -----------: | ------: | -------------: | -----------: | --------: | -------: | ----------: | -----------: | ---------: | --------: | -------: | ----: | -----------: |
-| no-cli        |  100 (0 to 100) |             |         100 |      100 |     100 |         100 |        100 |        100 |       100 |       100 |      100 |   100 |   50 |        100 |          100 |      50 |       100 |     50 |         100 |          100 |     100 |            100 |          100 |       100 |      100 |         100 |          100 |        100 |         0 |      100 |   100 |          100 |
+| no-cli        | 100 (50 to 100) |             |         100 |      100 |     100 |         100 |        100 |        100 |       100 |       100 |      100 |   100 |   50 |        100 |          100 |      50 |       100 |     50 |         100 |          100 |     100 |            100 |          100 |       100 |      100 |         100 |          100 |        100 |        50 |      100 |   100 |          100 |
 | cli           | 100 (50 to 100) |           0 |         100 |      100 |     100 |         100 |        100 |        100 |       100 |       100 |      100 |   100 |  100 |        100 |          100 |      50 |       100 |    100 |         100 |          100 |     100 |            100 |          100 |       100 |      100 |         100 |          100 |        100 |       100 |      100 |   100 |          100 |
 
 ### unstated rubric statements passed (%, reported on their own)
@@ -156,8 +156,8 @@ Every task together; the interval is 95%, from a bootstrap over tasks and then r
 
 | configuration |              all | vs previous | bess-thanks | bounties | brewing | camp-ailing | camp-chest | camp-clock | camp-tips | camp-ways | campfire | deeds | dice | drop-items | fight-orders | fishing | gate-toll | healer | how-to-play | learn-skills | letters | marching-order | member-sheet | mill-lock | newcomer | night-watch | party-fallen | provisions | send-cart | signpost | smith | snake-ambush |
 | ------------- | ---------------: | ----------: | ----------: | -------: | ------: | ----------: | ---------: | ---------: | --------: | --------: | -------: | ----: | ---: | ---------: | -----------: | ------: | --------: | -----: | ----------: | -----------: | ------: | -------------: | -----------: | --------: | -------: | ----------: | -----------: | ---------: | --------: | -------: | ----: | -----------: |
-| no-cli        |    80 (0 to 100) |             |         100 |        0 |    87.5 |          80 |       37.5 |         75 |        80 |        50 |      100 | 14.29 | 87.5 |          0 |        85.71 |       0 |         0 |      0 |         100 |          100 |   85.71 |             75 |          100 |      87.5 |       50 |         100 |        85.71 |        100 |         0 |       75 |  87.5 |        71.43 |
-| cli           | 85.71 (0 to 100) |       +5.71 |         100 |    85.71 |    87.5 |          60 |          0 |        100 |        80 |     83.33 |       80 | 85.71 |  100 |        100 |        71.43 |       0 |     85.71 |     75 |       71.43 |          100 |   85.71 |            100 |          100 |      87.5 |       75 |         100 |        57.14 |        100 |       100 |      100 |  87.5 |            0 |
+| no-cli        |    80 (0 to 100) |             |         100 |        0 |    87.5 |          80 |       37.5 |         75 |        80 |        50 |      100 | 14.29 | 87.5 |          0 |        85.71 |       0 |         0 |      0 |         100 |          100 |   85.71 |             75 |          100 |      87.5 |       50 |         100 |        85.71 |        100 |        25 |       75 |  87.5 |        71.43 |
+| cli           | 85.71 (0 to 100) |       +5.71 |         100 |    85.71 |    87.5 |          60 |          0 |        100 |        80 |     83.33 |       80 | 85.71 |  100 |        100 |        71.43 |      75 |     85.71 |     75 |       71.43 |          100 |   85.71 |            100 |          100 |      87.5 |       75 |         100 |        57.14 |        100 |       100 |      100 |  87.5 |            0 |
 
 ## 3. It does the job
 
@@ -165,8 +165,8 @@ Every task together; the interval is 95%, from a bootstrap over tasks and then r
 
 | configuration |          all | vs previous | bess-thanks |   bounties |    brewing | camp-ailing | camp-chest | camp-clock |  camp-tips |  camp-ways |   campfire |      deeds |       dice | drop-items | fight-orders |    fishing |  gate-toll |     healer | how-to-play | learn-skills |    letters | marching-order | member-sheet |  mill-lock |   newcomer | night-watch | party-fallen | provisions |  send-cart |   signpost |      smith | snake-ambush |
 | ------------- | -----------: | ----------: | ----------: | ---------: | ---------: | ----------: | ---------: | ---------: | ---------: | ---------: | ---------: | ---------: | ---------: | ---------: | -----------: | ---------: | ---------: | ---------: | ----------: | -----------: | ---------: | -------------: | -----------: | ---------: | ---------: | ----------: | -----------: | ---------: | ---------: | ---------: | ---------: | -----------: |
-| no-cli        |  93% (28/30) |             |  100% (1/1) | 100% (1/1) | 100% (1/1) |  100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |   100% (1/1) | 100% (1/1) | 100% (1/1) |   0% (0/1) |  100% (1/1) |   100% (1/1) | 100% (1/1) |     100% (1/1) |   100% (1/1) | 100% (1/1) | 100% (1/1) |  100% (1/1) |   100% (1/1) | 100% (1/1) |   0% (0/1) | 100% (1/1) | 100% (1/1) |   100% (1/1) |
-| cli           | 100% (30/30) |       +7 pp |  100% (1/1) | 100% (1/1) | 100% (1/1) |  100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |   100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |  100% (1/1) |   100% (1/1) | 100% (1/1) |     100% (1/1) |   100% (1/1) | 100% (1/1) | 100% (1/1) |  100% (1/1) |   100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |   100% (1/1) |
+| no-cli        |  97% (29/30) |             |  100% (1/1) | 100% (1/1) | 100% (1/1) |  100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |   100% (1/1) | 100% (1/1) | 100% (1/1) |   0% (0/1) |  100% (1/1) |   100% (1/1) | 100% (1/1) |     100% (1/1) |   100% (1/1) | 100% (1/1) | 100% (1/1) |  100% (1/1) |   100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |   100% (1/1) |
+| cli           | 100% (30/30) |       +3 pp |  100% (1/1) | 100% (1/1) | 100% (1/1) |  100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |   100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |  100% (1/1) |   100% (1/1) | 100% (1/1) |     100% (1/1) |   100% (1/1) | 100% (1/1) | 100% (1/1) |  100% (1/1) |   100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |   100% (1/1) |
 
 ### every kit statement passed: the kit used right (runs with a judge error or a skipped statement left out)
 
@@ -258,10 +258,10 @@ Every task together; the interval is 95%, from a bootstrap over tasks and then r
 
 ### built from the kit: a Blip component and no raw control
 
-| configuration |         all | vs previous | bess-thanks |   bounties |    brewing | camp-ailing | camp-chest | camp-clock |  camp-tips |  camp-ways |   campfire |      deeds |       dice | drop-items | fight-orders |  fishing |  gate-toll |     healer | how-to-play | learn-skills |    letters | marching-order | member-sheet |  mill-lock |   newcomer | night-watch | party-fallen | provisions |  send-cart |   signpost |      smith | snake-ambush |
-| ------------- | ----------: | ----------: | ----------: | ---------: | ---------: | ----------: | ---------: | ---------: | ---------: | ---------: | ---------: | ---------: | ---------: | ---------: | -----------: | -------: | ---------: | ---------: | ----------: | -----------: | ---------: | -------------: | -----------: | ---------: | ---------: | ----------: | -----------: | ---------: | ---------: | ---------: | ---------: | -----------: |
-| no-cli        | 93% (28/30) |             |  100% (1/1) | 100% (1/1) | 100% (1/1) |  100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |   0% (0/1) |   100% (1/1) | 0% (0/1) | 100% (1/1) | 100% (1/1) |  100% (1/1) |   100% (1/1) | 100% (1/1) |     100% (1/1) |   100% (1/1) | 100% (1/1) | 100% (1/1) |  100% (1/1) |   100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |   100% (1/1) |
-| cli           | 97% (29/30) |       +3 pp |  100% (1/1) | 100% (1/1) | 100% (1/1) |  100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |   100% (1/1) | 0% (0/1) | 100% (1/1) | 100% (1/1) |  100% (1/1) |   100% (1/1) | 100% (1/1) |     100% (1/1) |   100% (1/1) | 100% (1/1) | 100% (1/1) |  100% (1/1) |   100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |   100% (1/1) |
+| configuration |          all | vs previous | bess-thanks |   bounties |    brewing | camp-ailing | camp-chest | camp-clock |  camp-tips |  camp-ways |   campfire |      deeds |       dice | drop-items | fight-orders |    fishing |  gate-toll |     healer | how-to-play | learn-skills |    letters | marching-order | member-sheet |  mill-lock |   newcomer | night-watch | party-fallen | provisions |  send-cart |   signpost |      smith | snake-ambush |
+| ------------- | -----------: | ----------: | ----------: | ---------: | ---------: | ----------: | ---------: | ---------: | ---------: | ---------: | ---------: | ---------: | ---------: | ---------: | -----------: | ---------: | ---------: | ---------: | ----------: | -----------: | ---------: | -------------: | -----------: | ---------: | ---------: | ----------: | -----------: | ---------: | ---------: | ---------: | ---------: | -----------: |
+| no-cli        |  97% (29/30) |             |  100% (1/1) | 100% (1/1) | 100% (1/1) |  100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |   0% (0/1) |   100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |  100% (1/1) |   100% (1/1) | 100% (1/1) |     100% (1/1) |   100% (1/1) | 100% (1/1) | 100% (1/1) |  100% (1/1) |   100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |   100% (1/1) |
+| cli           | 100% (30/30) |       +3 pp |  100% (1/1) | 100% (1/1) | 100% (1/1) |  100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |   100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |  100% (1/1) |   100% (1/1) | 100% (1/1) |     100% (1/1) |   100% (1/1) | 100% (1/1) | 100% (1/1) |  100% (1/1) |   100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |   100% (1/1) |
 
 ### Blip components used
 
@@ -281,15 +281,15 @@ Every task together; the interval is 95%, from a bootstrap over tasks and then r
 
 | configuration |        all | vs previous | bess-thanks | bounties | brewing | camp-ailing | camp-chest | camp-clock | camp-tips | camp-ways | campfire | deeds | dice | drop-items | fight-orders | fishing | gate-toll | healer | how-to-play | learn-skills | letters | marching-order | member-sheet | mill-lock | newcomer | night-watch | party-fallen | provisions | send-cart | signpost | smith | snake-ambush |
 | ------------- | ---------: | ----------: | ----------: | -------: | ------: | ----------: | ---------: | ---------: | --------: | --------: | -------: | ----: | ---: | ---------: | -----------: | ------: | --------: | -----: | ----------: | -----------: | ------: | -------------: | -----------: | --------: | -------: | ----------: | -----------: | ---------: | --------: | -------: | ----: | -----------: |
-| no-cli        | 0 (0 to 2) |             |           0 |        0 |       0 |           0 |          0 |          0 |         0 |         0 |        0 |     0 |    0 |          2 |            0 |       1 |         0 |      0 |           0 |            0 |       0 |              0 |            0 |         0 |        0 |           0 |            0 |          0 |         0 |        0 |     0 |            0 |
-| cli           | 0 (0 to 1) |           0 |           0 |        0 |       0 |           0 |          0 |          0 |         0 |         0 |        0 |     0 |    0 |          0 |            0 |       1 |         0 |      0 |           0 |            0 |       0 |              0 |            0 |         0 |        0 |           0 |            0 |          0 |         0 |        0 |     0 |            0 |
+| no-cli        | 0 (0 to 2) |             |           0 |        0 |       0 |           0 |          0 |          0 |         0 |         0 |        0 |     0 |    0 |          2 |            0 |       0 |         0 |      0 |           0 |            0 |       0 |              0 |            0 |         0 |        0 |           0 |            0 |          0 |         0 |        0 |     0 |            0 |
+| cli           |          0 |           0 |           0 |        0 |       0 |           0 |          0 |          0 |         0 |         0 |        0 |     0 |    0 |          0 |            0 |       0 |         0 |      0 |           0 |            0 |       0 |              0 |            0 |         0 |        0 |           0 |            0 |          0 |         0 |        0 |     0 |            0 |
 
 ### raw wrappers (`div`, `span`, ...)
 
 | configuration |         all | vs previous | bess-thanks | bounties | brewing | camp-ailing | camp-chest | camp-clock | camp-tips | camp-ways | campfire | deeds | dice | drop-items | fight-orders | fishing | gate-toll | healer | how-to-play | learn-skills | letters | marching-order | member-sheet | mill-lock | newcomer | night-watch | party-fallen | provisions | send-cart | signpost | smith | snake-ambush |
 | ------------- | ----------: | ----------: | ----------: | -------: | ------: | ----------: | ---------: | ---------: | --------: | --------: | -------: | ----: | ---: | ---------: | -----------: | ------: | --------: | -----: | ----------: | -----------: | ------: | -------------: | -----------: | --------: | -------: | ----------: | -----------: | ---------: | --------: | -------: | ----: | -----------: |
-| no-cli        | 0 (0 to 12) |             |           0 |        0 |       0 |           1 |          4 |          3 |         0 |         0 |        4 |     8 |    1 |          1 |            5 |      12 |         0 |      0 |           0 |            0 |       3 |              0 |            0 |         1 |        6 |           0 |            0 |          0 |         6 |        0 |     0 |            3 |
-| cli           |  0 (0 to 5) |           0 |           0 |        0 |       0 |           2 |          0 |          5 |         0 |         0 |        2 |     0 |    0 |          0 |            0 |       2 |         0 |      0 |           2 |            0 |       0 |              1 |            0 |         0 |        0 |           0 |            0 |          0 |         0 |        0 |     0 |            3 |
+| no-cli        | 0 (0 to 13) |             |           0 |        0 |       0 |           1 |          4 |          3 |         0 |         0 |        4 |     8 |    1 |          1 |            5 |      13 |         0 |      0 |           0 |            0 |       3 |              0 |            0 |         1 |        6 |           0 |            0 |          0 |         6 |        0 |     0 |            3 |
+| cli           |  0 (0 to 5) |           0 |           0 |        0 |       0 |           2 |          0 |          5 |         0 |         0 |        2 |     0 |    0 |          0 |            0 |       3 |         0 |      0 |           2 |            0 |       0 |              1 |            0 |         0 |        0 |           0 |            0 |          0 |         0 |        0 |     0 |            3 |
 
 ### no Blip component at all: built by hand
 
@@ -488,7 +488,7 @@ Of the 474 answers, 307 are decided by code, not asked: the statements with a `c
 
 | statements                   | pass | fail | judge error | skipped |
 | ---------------------------- | ---: | ---: | ----------: | ------: |
-| stated, all                  |   72 |    6 |           0 |       0 |
+| stated, all                  |   73 |    5 |           0 |       0 |
 | unstated, all (on their own) |  316 |   80 |           0 |       0 |
 | bess-thanks: stated          |    2 |    0 |           0 |       0 |
 | bess-thanks: unstated        |   12 |    0 |           0 |       0 |
@@ -542,7 +542,7 @@ Of the 474 answers, 307 are decided by code, not asked: the statements with a `c
 | party-fallen: unstated       |   10 |    4 |           0 |       0 |
 | provisions: stated           |    4 |    0 |           0 |       0 |
 | provisions: unstated         |   16 |    0 |           0 |       0 |
-| send-cart: stated            |    2 |    2 |           0 |       0 |
+| send-cart: stated            |    3 |    1 |           0 |       0 |
 | send-cart: unstated          |    9 |    5 |           0 |       0 |
 | signpost: stated             |    4 |    0 |           0 |       0 |
 | signpost: unstated           |   12 |    2 |           0 |       0 |
@@ -578,7 +578,6 @@ Failed in at least 25% of the runs they were judged in: a fault many runs make, 
 - `no-cli/dice-1` `dice/told` (diff): no `useNotify()` call of the run’s own
 - `no-cli/fishing-1` `fishing/told` (diff): no `useNotify()` call of the run’s own
 - `no-cli/healer-1` `healer/who` (screenshot start@wide): The screen shows Gold 120, a 15g cost and Pim at 27/38, but a tooltip ("8 HP hurt. Back to full for 15g.") covers the HP column for Wren and Oda. Their values, 42/50 and 18/34, are not visible.
-- `no-cli/send-cart-1` `send-cart/cart` (screenshot start@wide): The screen shows a "To" row with arrows around "Hollow Gate", "Sacks 1", "Cover No", a cost of "14g" and "120 gold". Reedmarsh appears nowhere, so the screenshot does not show that it can be chosen, and the Sacks and Cover rows show only values with no visible controls for changing them.
 - `no-cli/send-cart-1` `send-cart/told` (diff): no `useNotify()` call of the run’s own
 
 ### Failed unstated statements

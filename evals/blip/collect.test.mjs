@@ -39,8 +39,12 @@ import {
   RULE,
   ruleFor,
   rubricsHash,
+  SWEEP_RULE,
+  SWEEP_TASKS,
+  ticketsHash,
   verdict,
 } from './lib/rule.mjs';
+import { fingerprint, readLog, unlogged } from './lib/scoring.mjs';
 import { writeSummary } from './lib/summary.mjs';
 import {
   analyseTranscript,
@@ -1492,6 +1496,7 @@ describe("the audit's findings", () => {
     after,
     file = 'src/screens/pack.tsx',
     scope = 'changed-lines',
+    options = {},
   ) => {
     const dir = mkdtempSync(join(tmpdir(), 'blip-kit-'));
     const git = (...args) =>
@@ -1507,7 +1512,7 @@ describe("the audit's findings", () => {
     git('commit', '-qm', 'template');
     writeFileSync(join(dir, file), after);
     try {
-      return analyseTree(dir, scope);
+      return analyseTree(dir, scope, options);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -1628,6 +1633,42 @@ export const Pack = ({ next }) => (
     );
     // A Line that doesn't type is a button's face, not a line to skip
     assert.equal(rows.rawTags.controls, 5);
+  });
+
+  it('takes a tap on what is drawn for the ticket’s only where the rubric says so', () => {
+    const controls = (body, options) =>
+      treeOf(
+        template,
+        `import { Screen } from '@sebald/blip-ui';
+export const Pack = ({ pull }) => (
+  <div>
+    <div onClick={() => {}}>row</div>
+    ${body}
+  </div>
+);
+`,
+        undefined,
+        undefined,
+        options,
+      ).rawTags.controls;
+    const art = { tapsArt: true };
+    const water = '<div onPointerDown={pull}><Water /></div>';
+    assert.equal(controls(water), 1);
+    assert.equal(controls(water, art), 0);
+    assert.equal(controls('<div onClick={pull} />', art), 0);
+    assert.equal(controls('<div onClick={pull}><Screen /></div>', art), 0);
+    // Words make it a button; so do a role, a tabIndex and a real one
+    assert.equal(controls('<div onClick={pull}>Pull</div>', art), 1);
+    assert.equal(controls("<div onClick={pull}>{'Pull'}</div>", art), 1);
+    assert.equal(
+      controls('<div role="button" onClick={pull}><Water /></div>', art),
+      1,
+    );
+    assert.equal(
+      controls('<div tabIndex={0} onClick={pull}><Water /></div>', art),
+      1,
+    );
+    assert.equal(controls('<button onClick={pull}><Water /></button>', art), 1);
   });
 
   describe('a run that leaves its own folder', () => {
@@ -1903,6 +1944,49 @@ describe('the decision rule (eval-design)', () => {
       },
       DESIGN_RULE_2,
     );
+  });
+
+  it('the sweep’s tasks are frozen: a changed rubric or ticket needs a new rule', () => {
+    assert.equal(ruleFor('sweep'), SWEEP_RULE);
+    assert.deepEqual(SWEEP_RULE.tasks, SWEEP_TASKS);
+    assert.equal(rubricsHash(SWEEP_TASKS), SWEEP_RULE.rubrics);
+    assert.equal(ticketsHash(SWEEP_TASKS), SWEEP_RULE.tickets);
+    const stale = verdict([], { rule: { ...SWEEP_RULE, tickets: 'x' } });
+    assert.match(stale.why, /tickets changed/);
+  });
+
+  it('what scores a run changes only with an entry in scoring-log.json', () => {
+    assert.equal(
+      unlogged(),
+      null,
+      'score the pilot before and after, then log it (README, "Changing what scores a run")',
+    );
+    const log = readLog();
+    for (const [i, entry] of log.entries()) {
+      assert.match(entry.date, /^\d{4}-\d{2}-\d{2}$/);
+      assert.ok(entry.why, `entry ${i} says why`);
+      assert.ok(Array.isArray(entry.runsChanged), `entry ${i} lists the runs`);
+      for (const config of ['no-cli', 'cli'])
+        assert.equal(typeof entry.after[config], 'number');
+      // Each starts from where the last one ended, so no step is missing
+      assert.deepEqual(entry.before, i === 0 ? null : log[i - 1].after);
+    }
+  });
+
+  it('names the part that changed, and the sweep is not read until it is logged', () => {
+    const now = fingerprint();
+    assert.equal(unlogged([now], now), null);
+    assert.match(
+      unlogged([{ ...now, scoring: 'x' }], now),
+      /^the scoring code/,
+    );
+    assert.match(
+      unlogged([{ ...now, validator: 'x' }], now),
+      /^`blip validate`/,
+    );
+    assert.match(unlogged([], now), /scoring code .* and `blip validate`/);
+    assert.equal(SWEEP_RULE.scoringLogged, true);
+    assert.equal(DESIGN_RULE_3.scoringLogged, undefined);
   });
 
   it('a rule checked by a second reading asks for it and its settling', () => {
