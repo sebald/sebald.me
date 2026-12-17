@@ -162,7 +162,7 @@ export const DESIGN_RULE_3 = {
  * The sweep's decision (docs/blip-harness/tasks/sweep.md): the whole harness
  * against no CLI on the thirty tasks written for it. Committed before the
  * reviewer is tuned, so neither the tasks nor the bar can be fitted to it.
- * The ladder's 20 tasks and the limit on wrong spot labels come before the runs
+ * The ladder's 20 tasks are named before its runs, if it is run at all
  */
 export const SWEEP_RULE = {
   ...DESIGN_RULE_3,
@@ -174,6 +174,14 @@ export const SWEEP_RULE = {
   tickets: 'cedaa295854c',
   /** What scores a run changes only with an entry in `scoring-log.json` (`lib/scoring.mjs`) */
   scoringLogged: true,
+  /**
+   * The judge and the second reading are both Claude, so they can be wrong
+   * alike. A person answers verdicts of the round cold (`labels.mjs spot`): at
+   * least `each` random passes and `each` split ones, and at most `wrong` of
+   * all of them may go against the judge. More spots never raise the limit, so
+   * labelling on can't save a round
+   */
+  spots: { each: 15, wrong: 3 },
 };
 
 /**
@@ -227,15 +235,39 @@ const unchecked = (agreement, rule) => {
 };
 
 /**
+ * Why the spots a person answered (`compareSpots`, null when there are none)
+ * don't let the rule be read, or null when they do or the rule asks for none
+ */
+const spotted = (spots, rule) => {
+  if (!rule.spots) return null;
+  const { each, wrong } = rule.spots;
+  const { random, split, unlabelled = [], unjudged = [] } = spots ?? {};
+  const left = [
+    ...Object.entries({ random, split })
+      .filter(([, kind]) => (kind?.compared ?? 0) < each)
+      .map(([name, kind]) => `${kind?.compared ?? 0} of ${each} ${name}`),
+    unlabelled.length && `${unlabelled.length} not labelled`,
+    unjudged.length && `${unjudged.length} the judge has no answer for`,
+  ].filter(Boolean);
+  if (left.length)
+    return `the spot labels are unfinished (\`labels.mjs spot\`): ${left.join(', ')}`;
+  const found = random.wrong.length + split.wrong.length;
+  return found > wrong
+    ? `the judge is wrong on ${found} of ${random.compared + split.compared} spot labels, more than ${wrong}`
+    : null;
+};
+
+/**
  * The rule read on a label's complete runs: `win`, `no win`, or `not read`
  * with why (a run missing, a judge error left, the judge not yet checked
- * against the hand labels or agreeing with them too rarely). A win needs the
+ * against the hand labels or the spots, or wrong too often). A win needs the
  * interval's lower end above 0 and a difference of at least `minDiff`
  */
 export const verdict = (
   runs,
   {
     agreement = null,
+    spots = null,
     rule = RULE,
     measure = MEASURES.find(m => m.id === rule.measure),
   } = {},
@@ -263,6 +295,7 @@ export const verdict = (
     missing.length && `runs missing: ${missing.join(', ')}`,
     unread.length && `not judged (judge again): ${unread.join(', ')}`,
     unchecked(agreement, rule),
+    spotted(spots, rule),
   ].filter(Boolean);
   if (why.length) return { outcome: 'not read', why: why.join('; ') };
   const result = against(

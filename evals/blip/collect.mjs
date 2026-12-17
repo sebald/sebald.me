@@ -27,7 +27,12 @@ import {
   rubricOfTask,
   stampOfTask,
 } from './lib/judge.mjs';
-import { readAgreement, readSecondAgreement } from './lib/labels.mjs';
+import {
+  compareSpots,
+  readAgreement,
+  readJsonFiles,
+  readSecondAgreement,
+} from './lib/labels.mjs';
 import { ruleFor } from './lib/rule.mjs';
 import { writeSummary } from './lib/summary.mjs';
 import { analyseTranscript } from './lib/transcript.mjs';
@@ -204,6 +209,8 @@ export const collect = ({
   validator = null,
   // The judge against the hand labels (`readAgreement`), which the decision rule needs
   agreement = null,
+  // The spot labels a person answered (`labels/<label>/spot/`), for a rule that asks for them
+  spots = [],
 }) => {
   if (!/^[\w.-]+$/.test(label) || label.startsWith('.')) {
     throw new Error(
@@ -341,7 +348,13 @@ export const collect = ({
 
   return {
     results,
-    summary: writeSummary({ results, comparison, writeups, agreement }),
+    summary: writeSummary({
+      results,
+      comparison,
+      writeups,
+      agreement,
+      spots: compareSpots(spots, results.runs),
+    }),
   };
 };
 
@@ -558,6 +571,9 @@ const main = async () => {
       agreement: ruleFor(values.label)
         ? agreementOf(values.label, judgeModel)
         : null,
+      spots: ruleFor(values.label)?.spots
+        ? readJsonFiles(join(HERE, 'labels', values.label, 'spot'))
+        : [],
     });
     const dir = write(done, outRoot, date);
     console.log(

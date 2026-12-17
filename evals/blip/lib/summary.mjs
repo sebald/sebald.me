@@ -202,6 +202,7 @@ export const writeSummary = ({
   comparison,
   writeups = [],
   agreement = null,
+  spots = null,
 }) => {
   const {
     label,
@@ -245,10 +246,10 @@ export const writeSummary = ({
       read.outcome === 'not read'
         ? `**Not read yet**: ${read.why}.`
         : `**${read.outcome === 'win' ? 'Win' : 'No win'}**: ${pp(read.result.diff)}, interval ${pp(read.result.low)} to ${pp(read.result.high)}, tasks better / same / worse ${read.result.better} / ${read.result.same} / ${read.result.worse}.`;
-    const read = verdict(runs, { agreement, rule: RULE });
+    const read = verdict(runs, { agreement, spots, rule: RULE });
     out.push('## Decision');
     out.push(
-      `The rule committed before this label ran (\`lib/rule.mjs\`, \`${RULE.label}\`): \`${RULE.config}\` against \`${RULE.baseline}\` on \`${RULE.measure}\`, ${RULE.tasks.length} tasks × ${RULE.reps} repetitions; a win is the ${100 * RULE.level}% interval's lower end above 0 and a difference of at least ${pp(RULE.minDiff)}. ${RULE.judgeCheck === 'second' ? `It counts only once the judge is right on at least ${100 * RULE.agreement}% of the statements a second model read (\`labels.mjs second\`): where both readings agree, or where a person settled a disagreement for the judge.` : `It counts only once \`node evals/blip/labels.mjs compare\` says the judge agrees with the hand labels on at least ${100 * RULE.agreement}% of the statements.`}`,
+      `The rule committed before this label ran (\`lib/rule.mjs\`, \`${RULE.label}\`): \`${RULE.config}\` against \`${RULE.baseline}\` on \`${RULE.measure}\`, ${RULE.tasks.length} tasks × ${RULE.reps} repetitions; a win is the ${100 * RULE.level}% interval's lower end above 0 and a difference of at least ${pp(RULE.minDiff)}. ${RULE.judgeCheck === 'second' ? `It counts only once the judge is right on at least ${100 * RULE.agreement}% of the statements a second model read (\`labels.mjs second\`): where both readings agree, or where a person settled a disagreement for the judge.` : `It counts only once \`node evals/blip/labels.mjs compare\` says the judge agrees with the hand labels on at least ${100 * RULE.agreement}% of the statements.`}${RULE.spots ? ` And only when a person, answering at least ${RULE.spots.each} random and ${RULE.spots.each} split verdicts cold (\`labels.mjs spot\`), finds at most ${RULE.spots.wrong} of them wrong.` : ''}`,
     );
     out.push(said(read));
     // What the win is made of: asked only once there is one
@@ -256,7 +257,9 @@ export const writeSummary = ({
       out.push(
         `Then \`${SWEEP_REVIEW_RULE.config}\` against \`${SWEEP_REVIEW_RULE.baseline}\`, the same second look without Blip: more than a second look when the interval's lower end is above 0.`,
       );
-      out.push(said(verdict(runs, { agreement, rule: SWEEP_REVIEW_RULE })));
+      out.push(
+        said(verdict(runs, { agreement, spots, rule: SWEEP_REVIEW_RULE })),
+      );
     }
   }
 

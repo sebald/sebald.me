@@ -25,5 +25,20 @@
     "runsChanged": [],
     "scoring": "7f39b095f9f9",
     "validator": "99b340d1ad2a"
+  },
+  {
+    "date": "2026-12-17",
+    "why": "The sweep is read only when a person, answering at least 15 random and 15 split verdicts cold, finds at most 3 of them wrong (`spots` in `SWEEP_RULE`). How a run is scored did not change.",
+    "before": {
+      "no-cli": 64.7,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 64.7,
+      "cli": 81.1
+    },
+    "runsChanged": [],
+    "scoring": "addad27c9389",
+    "validator": "99b340d1ad2a"
   }
 ]

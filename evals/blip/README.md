@@ -779,6 +779,10 @@ bound, exact, rounded up, `wrongRatePercent`): 0 wrong of 6 is still up to 40%, 
 `compare` counts every round so far, across sessions: keep adding rounds, and trust the passes only
 once that bound is low enough.
 
+**The sweep's limit.** `SWEEP_RULE` is read only with at least 15 random and 15 split spots (`--split`:
+passes and fails of statements where the runs split) answered, and at most 3 of them all against the
+judge (`spots` in `lib/rule.mjs`). Answer them, then collect again.
+
 **Play only to break a tie.** The one exception to the file's "nothing else": where the code can't
 settle a spot, play the claim in the run's built app; the label says what the game did, and you add
 `"played": true` by hand (`compare` ignores it). A disagreement there may be what the diff couldn't

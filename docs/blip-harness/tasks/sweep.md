@@ -19,7 +19,7 @@ it and my reading of the failed runs. Decided for the article on 2026-12-15, res
 × five repetitions (**Q13**).
 
 **The rule, committed in `lib/rule.mjs` before the sweep runs** (`SWEEP_RULE`, 2026-12-17; the
-ladder's 20 tasks and the limit on wrong spot labels are still to be added). One decision: `full` against
+ladder's 20 tasks are named only if step 3 is run). One decision: `full` against
 `no-cli` on the measure `eval-design-3` leaves trusted; a win is the 95% interval's lower end
 above 0 and at least +10 pp, under the judge check of `eval-design-3` (and its fallback, in
 [`eval-design.md`](eval-design.md)). The steps between are a ladder, reported, never claimed
@@ -53,6 +53,13 @@ stands beside every result: `full` costs about twice a run without a reviewer.
 **Not run: the package without its docs.** `no-cli` is the plain package as anyone installs it, its docs
 in `node_modules` and no word about them. In the pilot 23 of 30 runs opened them. Taking the docs out
 would make the win easier and say less: that a design system without docs is hard to use.
+
+**The limit on wrong spot labels** (owner, 2026-12-17). The judge and the second reading are both Claude,
+so they can be wrong alike. The owner answers at least 30 of the round's verdicts cold: 15 random passes
+(`labels.mjs spot --count 15`) and 15 of statements where the runs split (`--split`). At most 3 of them may
+go against the judge, or the rule is not read and no win is claimed. Answering more never raises the limit.
+The split ones are the hard half: in `eval-design`, before code decided most statements, the judge had 4 of 6
+right.
 
 **The 30 new tasks decide; the ten old ones are reported apart** (owner, 2026-12-16). Blip's docs
 and the rubrics were changed after reading why runs failed on the ten, and two of the new
@@ -105,7 +112,7 @@ MCP).
 **Acceptance criteria.**
 
 - The overall score never stands without the three groups' gains, and the post has the table of how the tasks lean
-- The rule names the 30 tasks that decide, the ten reported apart, the ladder's 20 and the limit on wrong spot labels, before the runs
+- The rule names the 30 tasks that decide, the ten reported apart, and the limit on wrong spot labels before the runs, and the ladder's 20 before the ladder's
 - All configurations share one tarball hash, one model and one collector version
 - Every change to what scores a run since the freeze is in `evals/blip/scoring-log.json`, none after the
   first run started
