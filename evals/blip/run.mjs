@@ -40,6 +40,11 @@ import {
   parseLine,
   interleave,
   parseList,
+  REVIEWER,
+  REVIEWER_FILE,
+  REVIEWER_SOURCE,
+  reviewerAgent,
+  reviewPrompt,
   runName,
   settingsJson,
   strippedPaths,
@@ -80,6 +85,9 @@ const USAGE = `Usage: node evals/blip/run.mjs --label <l> --config <c>[,<c>] [op
   --timeout <min>    Wall-clock limit per run (default 30)
   --tarball <file>   Use this packed Blip UI instead of packing the workspace
   --parallel <n>     Runs at the same time (default 1)
+  --replay <l>/<c>   Only the reviewer, on the finished runs of another label and
+                     configuration (the same tasks and repetitions): each starts
+                     from that run's src/. With --config reviewer
   --retry-failed     Also redo runs marked failed
   --accept-baseline  Continue although what Claude Code loads differs from the
                      label's baseline; the change is recorded in label.json
@@ -103,6 +111,7 @@ const { values: opts } = (() => {
         timeout: { type: 'string', default: '30' },
         tarball: { type: 'string' },
         parallel: { type: 'string', default: '1' },
+        replay: { type: 'string' },
         'retry-failed': { type: 'boolean', default: false },
         'accept-baseline': { type: 'boolean', default: false },
         dry: { type: 'boolean', default: false },
@@ -129,6 +138,18 @@ if (!configs.length || !configs.every(c => Object.hasOwn(CONFIGS, c)))
   );
 for (const c of configs)
   if (!CONFIGS[c].built) fail(`Configuration "${c}" is not built yet.`);
+const [fromLabel, fromConfig, ...more] = opts.replay?.split('/') ?? [];
+if (opts.replay !== undefined) {
+  if (
+    !isLabelName(fromLabel) ||
+    !Object.hasOwn(CONFIGS, fromConfig ?? '') ||
+    more.length
+  )
+    fail(`--replay takes <label>/<configuration>, got "${opts.replay}"`);
+  if (configs.join() !== 'reviewer') fail('--replay needs --config reviewer');
+  if (fromLabel === opts.label)
+    fail('--replay needs a label of its own: --label is the one it reads');
+}
 for (const key of ['reps', 'budget', 'timeout', 'parallel']) {
   const n = Number(opts[key]);
   if (
@@ -204,10 +225,25 @@ const runs = interleave(tasks, reps, configs).map(({ task, rep, config }) => {
     : 'new';
   return { task, rep, config, dir, state };
 });
+/** The finished run a replay starts from */
+const sourceOf = r =>
+  join(CACHE, fromLabel, fromConfig, runName(r.task, r.rep));
+if (opts.replay)
+  for (const r of runs)
+    if (readJson(join(sourceOf(r), 'meta.json'))?.status !== 'done')
+      fail(`Nothing to replay: ${sourceOf(r)} is no finished run`);
 const pending = runs.filter(r => r.state !== 'skip');
 const label = readJson(labelFile);
 
-const args = () => claudeArgs({ model: opts.model, budget, plugins: [] });
+const args = () =>
+  claudeArgs({
+    model: opts.model,
+    budget,
+    plugins: [],
+    agent: opts.replay ? REVIEWER : null,
+  });
+/** The turn a replay's reviewer is told to review */
+const REPLAY_TURN = 'replay';
 
 if (opts.dry) {
   console.log(
@@ -240,7 +276,7 @@ if (opts.dry) {
       continue;
     }
     console.log(
-      `\n${r.dir}${r.state === 'new' ? '' : `  [${r.state}]`}\n  install: ${show('pnpm', ['install', '--offline', '--frozen-lockfile'])}\n  ${show(CLAUDE, args(r))} < evals/blip/tasks/${r.task}/task.md`,
+      `\n${r.dir}${r.state === 'new' ? '' : `  [${r.state}]`}\n  install: ${show('pnpm', ['install', '--offline', '--frozen-lockfile'])}\n  ${show(CLAUDE, args(r))} < ${opts.replay ? `(${JSON.stringify(reviewPrompt(REPLAY_TURN))}), on ${sourceOf(r)}/src` : `evals/blip/tasks/${r.task}/task.md`}`,
     );
   }
   console.log(
@@ -591,7 +627,29 @@ const canary = async record => {
 
 // ---- One run -----------------------------------------------------------
 
-const prepare = r => {
+// A replay: the finished run's `src/` on top of the template's commit, so it is
+// what the reviewer finds changed; the ticket where `blip review` looks for the
+// user's message; and the judge's answers, asked again only where code changed
+const startReplay = async r => {
+  const from = sourceOf(r);
+  rmSync(join(r.dir, 'src'), { recursive: true, force: true });
+  cpSync(join(from, 'src'), join(r.dir, 'src'), { recursive: true });
+  const { keepRequest } =
+    await import('../../packages/blip-ui/cli/commands/review.ts');
+  keepRequest(
+    r.dir,
+    REPLAY_TURN,
+    readFileSync(join(HERE, 'tasks', r.task, 'task.md'), 'utf8'),
+  );
+  const name = runName(r.task, r.rep);
+  const answers = join(CACHE, fromLabel, '.judge', fromConfig, name);
+  if (existsSync(answers))
+    cpSync(answers, join(labelDir, '.judge', r.config, name), {
+      recursive: true,
+    });
+};
+
+const prepare = async r => {
   rmSync(r.dir, { recursive: true, force: true });
   mkdirSync(dirname(r.dir), { recursive: true });
   copyTree(baseDir, r.dir);
@@ -600,7 +658,12 @@ const prepare = r => {
   mkdirSync(join(r.dir, '.claude'), { recursive: true });
   writeFileSync(
     join(r.dir, '.claude', 'settings.json'),
-    settingsJson({ home: homedir(), hook: CONFIGS[r.config].hook === true }),
+    settingsJson({
+      home: homedir(),
+      hook: CONFIGS[r.config].hook === true,
+      reviewer: CONFIGS[r.config].reviewer === true,
+      replay: Boolean(opts.replay),
+    }),
   );
   writeFileSync(
     join(r.dir, '.gitignore'),
@@ -621,6 +684,13 @@ const prepare = r => {
     const bin = join(r.dir, 'node_modules', '.bin', 'blip');
     rmSync(bin, { force: true });
     writeFileSync(bin, NO_VALIDATE_BIN, { mode: 0o755 });
+  }
+  if (CONFIGS[r.config].reviewer) {
+    mkdirSync(join(r.dir, dirname(REVIEWER_FILE)), { recursive: true });
+    writeFileSync(
+      join(r.dir, REVIEWER_FILE),
+      reviewerAgent(readFileSync(join(r.dir, REVIEWER_SOURCE), 'utf8')),
+    );
   }
   // What a game gets from `blip init` (the plan skill, CLAUDE.md's lines,
   // blip.config.json, .gitignore), in the template's first commit
@@ -648,7 +718,9 @@ const prepare = r => {
   );
   git('add', '-A');
   git('commit', '-q', '-m', 'template');
-  return { installMs, commit: git('rev-parse', 'HEAD').trim() };
+  const commit = git('rev-parse', 'HEAD').trim();
+  if (opts.replay) await startReplay(r);
+  return { installMs, commit };
 };
 
 const execute = async (r, record, state) => {
@@ -682,6 +754,7 @@ const execute = async (r, record, state) => {
     result: null,
     installMs: null,
     baseCommit: null,
+    ...(opts.replay ? { replayOf: opts.replay } : {}),
     redoOf: r.state === 'new' ? null : r.state,
   };
   const finish = extra => {
@@ -709,7 +782,7 @@ const execute = async (r, record, state) => {
     Object.assign(
       meta,
       (({ installMs, commit }) => ({ installMs, baseCommit: commit }))(
-        prepare(r),
+        await prepare(r),
       ),
     );
   } catch (error) {
@@ -725,7 +798,9 @@ const execute = async (r, record, state) => {
   const ended = await spawnClaude({
     argv: args(r),
     cwd: r.dir,
-    prompt: readFileSync(join(HERE, 'tasks', r.task, 'task.md'), 'utf8'),
+    prompt: opts.replay
+      ? reviewPrompt(REPLAY_TURN)
+      : readFileSync(join(HERE, 'tasks', r.task, 'task.md'), 'utf8'),
     limitMs: timeoutMs,
     onLine: line => out.write(line + '\n'),
     onEvent: e => {
@@ -735,6 +810,7 @@ const execute = async (r, record, state) => {
         meta.initProblems = checkInit(init, {
           config: r.config,
           user: state.user,
+          agent: opts.replay ? REVIEWER : null,
         });
         if (meta.initProblems.length) return 'kill';
       }

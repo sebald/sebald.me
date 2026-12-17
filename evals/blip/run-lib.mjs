@@ -14,7 +14,15 @@ export const CONFIGS = {
   'cli-hook': { built: true, cli: true, hook: true, plugin: null },
   plan: { built: true, cli: true, init: true, plugin: null },
   hook: { built: false, cli: true, plugin: 'hook' },
-  reviewer: { built: false, cli: true, plugin: 'reviewer' },
+  // `cli-hook` plus `blip init --reviewer`'s agent: a turn that changed the UI
+  // is held once and reviewed
+  reviewer: {
+    built: true,
+    cli: true,
+    hook: true,
+    reviewer: true,
+    plugin: null,
+  },
   full: { built: false, cli: true, plugin: 'full' },
 };
 
@@ -138,7 +146,42 @@ export const HOOKS = {
   Stop: { hooks: [HOOK_COMMAND] },
 };
 
-export const settingsJson = ({ home, permissions = true, hook = false }) =>
+// What `blip init --reviewer` adds instead (`REVIEWER_HOOKS` there): the same
+// after an edit, and `blip review` where a turn starts and ends
+const REVIEW_COMMAND = {
+  ...HOOK_COMMAND,
+  command: 'cd "$CLAUDE_PROJECT_DIR" && node_modules/.bin/blip review --hook',
+};
+export const REVIEWER_HOOKS = {
+  UserPromptSubmit: { hooks: [REVIEW_COMMAND] },
+  PostToolUse: HOOKS.PostToolUse,
+  Stop: { hooks: [REVIEW_COMMAND] },
+};
+
+/** The agent `blip init --reviewer` adds, as the init event lists it */
+export const REVIEWER = 'blip-reviewer';
+
+/** Its file in the package, and in a run */
+export const REVIEWER_SOURCE =
+  'node_modules/@sebald/blip-ui/plugin/agents/reviewer.md';
+export const REVIEWER_FILE = `.claude/agents/${REVIEWER}.md`;
+
+/** What the reviewer is told, as `blip review --hook` words it (a test keeps them equal) */
+export const reviewPrompt = turn =>
+  `Review this turn. Start with: pnpm exec blip review --turn ${turn}`;
+
+/** The package's agent under the name a project's copy has (`projectReviewer` there) */
+export const reviewerAgent = text =>
+  text.replace(/^name: reviewer(\r?)$/m, `name: ${REVIEWER}$1`);
+
+export const settingsJson = ({
+  home,
+  permissions = true,
+  hook = false,
+  reviewer = false,
+  // Only the reviewer runs: no turn to start, and none to hold
+  replay = false,
+}) =>
   JSON.stringify(
     {
       ...(permissions ? { permissions: { allow: TOOLS.split(',') } } : {}),
@@ -146,7 +189,9 @@ export const settingsJson = ({ home, permissions = true, hook = false }) =>
       ...(hook
         ? {
             hooks: Object.fromEntries(
-              Object.entries(HOOKS).map(([event, h]) => [event, [h]]),
+              Object.entries(reviewer ? REVIEWER_HOOKS : HOOKS)
+                .filter(([event]) => !replay || event === 'PostToolUse')
+                .map(([event, h]) => [event, [h]]),
             ),
           }
         : {}),
@@ -203,7 +248,14 @@ export const childEnv = (env, { repo, cwd }) => {
 
 // The command line (spec 3.3 step 4). The prompt goes in on stdin: the tool
 // flags take lists, so a trailing positional would be swallowed by them.
-export const claudeArgs = ({ model, budget, plugins = [], tools = TOOLS }) => {
+export const claudeArgs = ({
+  model,
+  budget,
+  plugins = [],
+  tools = TOOLS,
+  // The session is this agent's, not started by another (a replay)
+  agent = null,
+}) => {
   const args = [
     '-p',
     '--output-format',
@@ -223,6 +275,7 @@ export const claudeArgs = ({ model, budget, plugins = [], tools = TOOLS }) => {
     '--include-hook-events',
   ];
   if (model) args.push('--model', model);
+  if (agent) args.push('--agent', agent);
   for (const dir of plugins) args.push('--plugin-dir', dir);
   return args;
 };
@@ -289,7 +342,7 @@ export const summariseInit = event => ({
 // information, is a problem, not a pass. Skills and agents have no origin in
 // the event, so they are compared with `user` by name.
 // Returns the problems, empty when fine.
-export const checkInit = (init, { config, user }) => {
+export const checkInit = (init, { config, user, agent = null }) => {
   const problems = [];
   if (init.apiKeySource !== 'none')
     problems.push(
@@ -298,7 +351,11 @@ export const checkInit = (init, { config, user }) => {
   const plugin = CONFIGS[config].plugin ? 'blip-ui' : null;
   // `Agent` is listed as `Task` in the init event
   const want = TOOLS.split(',').map(t => (t === 'Agent' ? 'Task' : t));
-  if (init.tools && [...init.tools].sort().join() !== [...want].sort().join())
+  // An agent's own session has its tools, none beyond ours
+  const toolsFine = agent
+    ? init.tools?.every(t => want.includes(t))
+    : [...(init.tools ?? [])].sort().join() === [...want].sort().join();
+  if (init.tools && !toolsFine)
     problems.push(`tools are ${init.tools.join(',')}, not ${want.join(',')}`);
   if (init.mcpServers?.length)
     problems.push(`MCP servers loaded: ${init.mcpServers.join(',')}`);
@@ -341,6 +398,13 @@ export const checkInit = (init, { config, user }) => {
   if (!CONFIGS[config].init && has)
     problems.push(
       `skill "${PLAN_SKILL}" loaded, but ${config} does not run blip init`,
+    );
+  const reviewer = (init.agents ?? []).includes(REVIEWER);
+  if (Boolean(CONFIGS[config].reviewer) !== reviewer)
+    problems.push(
+      reviewer
+        ? `agent "${REVIEWER}" loaded, but ${config} has no reviewer`
+        : `agent "${REVIEWER}" did not load`,
     );
   for (const name of [...(init.skills ?? []), ...(init.agents ?? [])])
     if (name.startsWith(`${PLUGIN}:`) && !plugin)

@@ -50,8 +50,10 @@ Counted on the 50 `cli` runs of `eval-design-3`, the ten older tasks:
   of the 84 none of the unchecked rules belongs to a part in use, in 17 only some do. The fault is
   often the part that isn't there: hand-made rows where a `Picker` belongs, a second window where a
   `PickerWindow` does.
-- All 259 rules without a check are about 32,000 characters, somewhere around 8,000 to 10,000 tokens.
-  So the packet holds all of them, grouped by page. Nothing is picked, so nothing is missed.
+- All 259 rules without a check are about 32,000 characters. So the packet holds all of them, grouped
+  by page. Nothing is picked, so nothing is missed. With the index and the when-not lists it is about
+  48,000 characters, roughly 12,000 tokens, in a file (`.blip/review.md`): Claude Code cuts a
+  command's output at 30,000.
 
 ### How a turn goes
 
@@ -75,16 +77,16 @@ feature does; leave anything the request asks for and report it under "needs a d
 
 ### Decisions
 
-| Question            | Proposal                                                     | Why                                                                                                              |
-| ------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| Who fixes           | The reviewer (**Q15**)                                       | One context, its tokens can be told apart                                                                        |
-| Which model         | The same as the main agent                                   | Another model would be a second change in the comparison                                                         |
-| Which rules         | All without a check                                          | The count above                                                                                                  |
-| A second round      | No                                                           | Cost, and no loop to guard against                                                                               |
-| In the background   | No: `background: false`, checked in a first run              | Headless runs start agents in the background by default, so the turn could end before the review does            |
-| Where the code goes | `blip review` and `blip review --hook`, beside `validate`    | `validate` is in the sweep's fingerprint. Recording the message in `turn.ts` still needs one entry, scores equal |
-| Set up by           | `blip init --reviewer`: the agent's file and the stop's hook | As the hook: the eval runs what a game gets                                                                      |
-| Turned off by       | `"reviewer": false` in `blip.config.json`                    | Already in the spec                                                                                              |
+| Question            | Proposal                                                  | Why                                                                                                   |
+| ------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Who fixes           | The reviewer (**Q15**)                                    | One context, its tokens can be told apart                                                             |
+| Which model         | The same as the main agent                                | Another model would be a second change in the comparison                                              |
+| Which rules         | All without a check                                       | The count above                                                                                       |
+| A second round      | No                                                        | Cost, and no loop to guard against                                                                    |
+| In the background   | No: `background: false`, checked in a first run           | Headless runs start agents in the background by default, so the turn could end before the review does |
+| Where the code goes | `blip review` and `blip review --hook`, beside `validate` | `validate` is in the sweep's fingerprint, so nothing of it changed and no log entry is needed         |
+| Set up by           | `blip init --reviewer`: the agent's file and the hooks    | As the hook: the eval runs what a game gets                                                           |
+| Turned off by       | `"reviewer": false` in `blip.config.json`                 | Already in the spec                                                                                   |
 
 ### Trying it out without touching the sweep's tasks
 
@@ -143,3 +145,16 @@ Fixed before the first replay, on `kitShare`, the sweep's measure:
 ## Notes
 
 Filled in while the task is worked on: what changed, decisions, numbers.
+
+### Built, not tried with a model yet (2026-12-17)
+
+- `blip review` (`--turn`, `--findings`, `--hook`), `plugin/agents/reviewer.md`, `blip init --reviewer`,
+  the eval's `reviewer` setup, `run.mjs --replay` and `replay.mjs`. The command and the flag are hidden
+  from the index and `blip --help`, so agents in the setups without a reviewer see the CLI they saw before.
+- Run end to end with a stand-in for `claude`: the hold, the packet, the second stop and a replay work.
+  What only a real run shows: whether the agent starts the reviewer, in the foreground, and whether its
+  tokens land in the results.
+- The packet is one file per folder. Two sessions ending a turn in one folder within seconds could read
+  each other's.
+- Left out of "Included" above: the rule of two attempts (the reviewer reports what it can't fix), and
+  counting its items by group. Its report is read by hand in the trial.

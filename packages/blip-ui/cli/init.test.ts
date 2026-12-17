@@ -14,12 +14,15 @@ import { describe, it } from 'node:test';
 import {
   HOOKS as EVAL_HOOKS,
   PLAN_SKILL as EVAL_PLAN_SKILL,
+  REVIEWER_HOOKS as EVAL_REVIEWER_HOOKS,
   claudeMd,
 } from '../../../evals/blip/run-lib.mjs';
 import {
   CLAUDE_MD_LINES,
   HOOKS,
   PLAN_SKILL,
+  REVIEWER_HOOKS,
+  projectReviewer,
   projectSkill,
   withHook,
 } from './commands/init.ts';
@@ -29,6 +32,8 @@ import { SPECS } from './spec.ts';
 
 const PLUGIN = join(import.meta.dirname, '..', 'plugin');
 const skill = readFileSync(join(PLUGIN, 'skills/plan/SKILL.md'), 'utf8');
+
+const reviewer = readFileSync(join(PLUGIN, 'agents/reviewer.md'), 'utf8');
 
 /** A package of no pages, with the plugin beside its docs: `init` reads no page */
 const docsDir = (() => {
@@ -228,12 +233,55 @@ describe('blip init', () => {
 
   it('adds the hooks the eval runs', () => {
     assert.deepEqual(HOOKS, EVAL_HOOKS);
+    assert.deepEqual(REVIEWER_HOOKS, EVAL_REVIEWER_HOOKS);
+  });
+
+  it('--reviewer adds the agent and takes over from --hook, keeping the project’s own', async () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'blip-init-'));
+    const own = { hooks: [{ type: 'command', command: 'bye' }] };
+    mkdirSync(join(cwd, '.claude'));
+    writeFileSync(
+      join(cwd, '.claude/settings.json'),
+      JSON.stringify({ hooks: { Stop: [own] } }),
+    );
+    const settings = () =>
+      JSON.parse(readFileSync(join(cwd, '.claude/settings.json'), 'utf8'));
+    await init(cwd, true, docsDir, ['--hook']);
+    await init(cwd, true, docsDir, ['--reviewer']);
+    const want = {
+      Stop: [own, REVIEWER_HOOKS.Stop],
+      UserPromptSubmit: [REVIEWER_HOOKS.UserPromptSubmit],
+      PostToolUse: [HOOKS.PostToolUse],
+    };
+    assert.deepEqual(settings().hooks, want);
+    const agent = readFileSync(
+      join(cwd, '.claude/agents/blip-reviewer.md'),
+      'utf8',
+    );
+    assert.equal(agent, projectReviewer(reviewer));
+    assert.match(agent, /^---\nname: blip-reviewer\n/);
+    // Neither again nor `--hook` changes it
+    for (const flag of ['--reviewer', '--hook']) {
+      const again = await init(cwd, true, docsDir, [flag]);
+      assert.deepEqual(JSON.parse(again.out).written, [], flag);
+    }
+    assert.deepEqual(settings().hooks, want);
+  });
+});
+
+describe('the reviewer', () => {
+  it('names no rule and no task: it is not written for one', () => {
+    assert.doesNotMatch(reviewer, /\b[CPATFX]-[A-Z]+(?:-[A-Z]+)*-\d+\b/);
+  });
+
+  it('runs in the foreground, so the turn waits for it', () => {
+    assert.match(reviewer, /^background: false$/m);
   });
 });
 
 describe('the plan skill', () => {
   it('lists every lookup command as its help prints it', () => {
-    for (const spec of SPECS.filter(s => s.name !== 'init'))
+    for (const spec of SPECS.filter(s => s.name !== 'init' && !s.hidden))
       assert.ok(skill.includes(usageOf(spec)), usageOf(spec));
   });
 

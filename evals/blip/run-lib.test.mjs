@@ -31,6 +31,8 @@ import {
   NO_VALIDATE_BIN,
   outcome,
   probeLine,
+  REVIEWER,
+  REVIEWER_HOOKS,
   settingsJson,
   strippedPaths,
   summariseInit,
@@ -96,7 +98,7 @@ test('CLAUDE.md names the command from cli on, not before', () => {
     Object.entries(CONFIGS)
       .filter(([, c]) => c.built)
       .map(([name]) => name),
-    ['no-cli', 'cli', 'cli-no-validate', 'cli-hook', 'plan'],
+    ['no-cli', 'cli', 'cli-no-validate', 'cli-hook', 'plan', 'reviewer'],
   );
 });
 
@@ -552,7 +554,7 @@ describe('the blip of cli-no-validate', () => {
   });
 });
 
-test('settings: the hook only for cli-hook', () => {
+test('settings: the hooks only for cli-hook and reviewer', () => {
   const plain = JSON.parse(settingsJson({ home: '/h' }));
   assert.equal(plain.hooks, undefined);
   const hooked = JSON.parse(settingsJson({ home: '/h', hook: true }));
@@ -563,6 +565,40 @@ test('settings: the hook only for cli-hook', () => {
   });
   assert.equal(CONFIGS['cli-hook'].hook, true);
   assert.ok(
-    !Object.entries(CONFIGS).some(([n, c]) => c.hook && n !== 'cli-hook'),
+    !Object.entries(CONFIGS).some(
+      ([n, c]) => c.hook && !['cli-hook', 'reviewer'].includes(n),
+    ),
   );
+  const of = options =>
+    JSON.parse(settingsJson({ home: '/h', hook: true, ...options })).hooks;
+  assert.deepEqual(of({ reviewer: true }), {
+    UserPromptSubmit: [REVIEWER_HOOKS.UserPromptSubmit],
+    PostToolUse: [HOOKS.PostToolUse],
+    Stop: [REVIEWER_HOOKS.Stop],
+  });
+  // A replay is the review: nothing holds it for another
+  assert.deepEqual(of({ reviewer: true, replay: true }), {
+    PostToolUse: [HOOKS.PostToolUse],
+  });
+});
+
+test('the reviewer: its agent loads there and nowhere else', () => {
+  const loaded = init({ agents: [...init().agents, REVIEWER] });
+  assert.deepEqual(checkInit(loaded, { config: 'reviewer', user }), []);
+  assert.match(
+    checkInit(init(), { config: 'reviewer', user })[0],
+    /did not load/,
+  );
+  assert.match(
+    checkInit(loaded, { config: 'cli', user })[0],
+    /cli has no reviewer/,
+  );
+  // As a session of its own it has fewer tools, never another one
+  const own = tools => ({ ...loaded, tools });
+  const replay = { config: 'reviewer', user, agent: REVIEWER };
+  assert.deepEqual(checkInit(own(['Bash', 'Read']), replay), []);
+  assert.match(checkInit(own(['Bash', 'WebFetch']), replay)[0], /tools are/);
+  const args = claudeArgs({ model: 'm', budget: 1, agent: REVIEWER });
+  assert.equal(args[args.indexOf('--agent') + 1], REVIEWER);
+  assert.ok(!claudeArgs({ model: 'm', budget: 1 }).includes('--agent'));
 });

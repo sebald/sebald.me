@@ -48,6 +48,11 @@ export interface Spec<F extends Flags = Flags> {
    * build runs the others, the edge test these, in a repository of its own
    */
   exampleReadsGame?: true;
+  /**
+   * For a hook or an agent that is told of it: in neither the index nor the
+   * root help, so an agent in a project without it isn't led there
+   */
+  hidden?: true;
   load: () => Promise<CommandFn>;
   flags: FlagParametersForType<F, Context>;
 }
@@ -175,7 +180,39 @@ export const SPECS: readonly Spec[] = [
       },
     },
   }),
-  spec<Pick<Flags, 'json' | 'hook'>>({
+  spec<Pick<Flags, 'json' | 'turn' | 'findings' | 'hook'>>({
+    name: 'review',
+    words: '',
+    brief: 'write what a reviewer needs to judge a change to .blip/review.md',
+    example: 'blip review',
+    exampleReadsGame: true,
+    hidden: true,
+    load: () => import('./commands/review.ts').then(m => m.reviewCommand),
+    flags: {
+      json,
+      turn: {
+        kind: 'parsed',
+        parse: String,
+        brief:
+          'The turn to review, as the hook names it; without it, the changes since the last commit',
+        placeholder: 'id',
+        optional: true,
+      },
+      findings: {
+        kind: 'boolean',
+        brief: 'Only what blip validate finds on the changed lines',
+        optional: true,
+      },
+      hook: {
+        kind: 'boolean',
+        brief:
+          'As a Claude Code hook: holds the end of a turn that changed the UI once and asks for the reviewer',
+        optional: true,
+        hidden: true,
+      },
+    },
+  }),
+  spec<Pick<Flags, 'json' | 'hook' | 'reviewer'>>({
     name: 'init',
     words: '',
     brief: 'set a game up for coding agents',
@@ -189,6 +226,14 @@ export const SPECS: readonly Spec[] = [
         brief:
           'Also Claude Code hooks in .claude/settings.json: blip validate after each edit and when the agent ends its turn, its findings handed to the agent',
         optional: true,
+      },
+      reviewer: {
+        kind: 'boolean',
+        brief:
+          'Also the hooks and a reviewer agent: a turn that changed the UI ends with a review',
+        optional: true,
+        // Not measured yet (docs/blip-harness/tasks/reviewer.md)
+        hidden: true,
       },
     },
   }),

@@ -5,6 +5,7 @@ import { DEFAULT_CONFIG } from '../config.ts';
 import type { Docs } from '../docs-dir.ts';
 import { table } from '../help.ts';
 import type { Args, Io } from '../io.ts';
+import { REVIEWER } from './review.ts';
 
 /**
  * The lines a project's `CLAUDE.md` gets, the same the eval's runs have
@@ -56,23 +57,64 @@ export const HOOKS = {
   Stop: { hooks: [COMMAND] },
 } as const;
 
+const REVIEW = {
+  type: 'command',
+  command: 'cd "$CLAUDE_PROJECT_DIR" && node_modules/.bin/blip review --hook',
+  timeout: 30,
+} as const;
+
+/**
+ * The hooks of `blip init --reviewer`, the same the eval's `reviewer` runs
+ * have: each edit is checked as before, and `blip review` takes the turn's
+ * start, to keep the user's message too, and its end, to ask for the reviewer
+ */
+export const REVIEWER_HOOKS = {
+  UserPromptSubmit: { hooks: [REVIEW] },
+  PostToolUse: HOOKS.PostToolUse,
+  Stop: { hooks: [REVIEW] },
+} as const;
+
+type Hooks = typeof HOOKS | typeof REVIEWER_HOOKS;
+
+/** The project's own copy of the plugin's reviewer, like `projectSkill` */
+export const projectReviewer = (pluginText: string) =>
+  pluginText.replace(/^name: reviewer(\r?)$/m, `name: ${REVIEWER}$1`);
+
+const AGENT = `.claude/agents/${REVIEWER}.md`;
+
+const pluginReviewer = (docsDir: string) =>
+  join(dirname(docsDir), 'plugin', 'agents', 'reviewer.md');
+
 type Settings = { hooks?: Record<string, unknown> };
 
 /**
  * `.claude/settings.json` with the hooks added beside what it has, each one
- * its event lacks; null when all are there already. Throws when the file
- * isn't a JSON object
+ * its event lacks; null when all are there already. The reviewer's take the
+ * place of `blip validate`'s where both would run at once, and stay when
+ * `--hook` is asked for later. Throws when the file isn't a JSON object
  */
-export const withHook = (text: string | null): string | null => {
+export const withHook = (
+  text: string | null,
+  wanted: Hooks = HOOKS,
+): string | null => {
   const settings: Settings = text === null ? {} : JSON.parse(text);
   if (!settings || typeof settings !== 'object' || Array.isArray(settings))
     throw new Error('not a JSON object');
   const hooks = { ...settings.hooks };
   let added = false;
-  for (const [event, hook] of Object.entries(HOOKS)) {
+  const has = (entry: unknown, { command }: { command: string }) =>
+    JSON.stringify(entry).includes(JSON.stringify(command));
+  for (const [event, hook] of Object.entries(wanted)) {
     const had = Array.isArray(hooks[event]) ? (hooks[event] as unknown[]) : [];
-    if (JSON.stringify(had).includes(JSON.stringify(COMMAND.command))) continue;
-    hooks[event] = [...had, hook];
+    const [own] = hook.hooks;
+    if (has(had, own) || has(had, REVIEW)) continue;
+    const kept =
+      own === REVIEW
+        ? had.filter(
+            entry => JSON.stringify(entry) !== JSON.stringify(HOOKS.Stop),
+          )
+        : had;
+    hooks[event] = [...kept, hook];
     added = true;
   }
   if (!added) return null;
@@ -114,10 +156,23 @@ export const initCommand = (_docs: Docs, args: Args, io: Io) => {
     );
     return 2;
   }
+  const reviewer = args.reviewer
+    ? io.docsDir && read(pluginReviewer(io.docsDir))
+    : null;
+  if (args.reviewer && !reviewer) {
+    io.err(
+      'The reviewer is missing from this install: no plugin/ next to the docs.',
+    );
+    return 2;
+  }
+  const hooked = args.hook || args.reviewer;
   let hook: string | null = null;
-  if (args.hook)
+  if (hooked)
     try {
-      hook = withHook(read(join(io.cwd, SETTINGS)));
+      hook = withHook(
+        read(join(io.cwd, SETTINGS)),
+        args.reviewer ? REVIEWER_HOOKS : HOOKS,
+      );
     } catch (error) {
       io.err(`${SETTINGS}: ${(error as Error).message}`);
       return 2;
@@ -150,12 +205,26 @@ export const initCommand = (_docs: Docs, args: Args, io: Io) => {
       does: ".blip/, blip's event log",
       text: appended(read(join(io.cwd, '.gitignore')), ['.blip/']),
     },
-    ...(args.hook
+    ...(hooked
       ? [
           {
             file: SETTINGS,
-            does: 'the hooks: blip validate after each edit and when the agent ends its turn',
+            does: args.reviewer
+              ? 'the hooks: blip validate after each edit, a review when a turn that changed the UI ends'
+              : 'the hooks: blip validate after each edit and when the agent ends its turn',
             text: hook,
+          },
+        ]
+      : []),
+    ...(reviewer
+      ? [
+          {
+            file: AGENT,
+            does: 'the reviewer',
+            text:
+              read(join(io.cwd, AGENT)) === projectReviewer(reviewer)
+                ? null
+                : projectReviewer(reviewer),
           },
         ]
       : []),

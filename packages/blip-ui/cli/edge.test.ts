@@ -64,6 +64,7 @@ const OK: Record<string, string[]> = {
   examples: [],
   rules: [],
   validate: ['a.tsx'],
+  review: [],
   init: [],
 };
 
@@ -134,7 +135,11 @@ describe('every command at its edges', () => {
     assert.equal(code, 0);
     assert.equal(out, rootHelp(false));
     for (const spec of SPECS)
-      assert.match(out, new RegExp(`blip ${spec.name}\\b`));
+      assert.equal(
+        new RegExp(`blip ${spec.name}\\b`).test(out),
+        !spec.hidden,
+        spec.name,
+      );
     for (const [code, means] of EXIT_CODES)
       assert.ok(out.includes(`${code}  ${means}`), String(code));
     // A stand-in for the 250-token budget (o200k), with no tokenizer here:
