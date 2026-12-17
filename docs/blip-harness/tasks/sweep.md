@@ -19,7 +19,7 @@ it and my reading of the failed runs. Decided for the article on 2026-12-15, res
 × five repetitions (**Q13**).
 
 **The rule, committed in `lib/rule.mjs` before the sweep runs** (`SWEEP_RULE`, 2026-12-17; the
-ladder's 20 tasks and the limit on wrong spot labels are still to be added). One decision: `full` against
+ladder's 20 tasks are named only if step 3 is run). One decision: `full` against
 `no-cli` on the measure `eval-design-3` leaves trusted; a win is the 95% interval's lower end
 above 0 and at least +10 pp, under the judge check of `eval-design-3` (and its fallback, in
 [`eval-design.md`](eval-design.md)). The steps between are a ladder, reported, never claimed
@@ -27,6 +27,39 @@ unless their own interval excludes zero. The power
 check on `eval-design-3` (`node evals/blip/power.mjs`) put 20 × 3 at about ±21 pp and 40 × 2 at
 about ±16 pp, so the sweep has 40 tasks. It ran again on the new tasks' pilot, for the spread
 only; the count is final. The ladder is read on the 20 tasks all four ran.
+
+**In steps, each paid for only when the one before calls for it** (owner, 2026-12-17). It replaces the
+300 runs at once above; the label, the tarball and the model stay the same throughout.
+
+1. **180 runs:** `no-cli` and `full` on the 30 tasks × 3. They alone decide. No win: stop, nothing is left
+   to explain.
+2. **After a win, 90 runs:** `no-cli-review` on the same 30 × 3: no CLI, and a plain reviewer that is held,
+   started and told to report as Blip's is, but knows only the request and the package's docs
+   (`evals/blip/plain-review/`). `full` gets a second look and `no-cli` none, so a win alone can't say
+   how much of it is Blip's. `SWEEP_REVIEW_RULE`: any lead whose 95% interval is above 0.
+3. **Only if a piece's own share is worth the price:** the ladder's `cli` and `cli-hook` (80) and the ten
+   older tasks (40).
+
+| Result                        | What may be said                                           |
+| ----------------------------- | ---------------------------------------------------------- |
+| `full` beats `no-cli`         | The whole Blip harness makes the code more correct         |
+| It also beats `no-cli-review` | Blip's tools and rules add something a second look doesn't |
+| It beats only `no-cli`        | The harness works; a plain review might do as well         |
+
+The second lead is smaller by nature, and at 30 × 3 the interval is about ±14 to ±17 pp, so a true lead
+of 10 pp will mostly read as unclear. Unclear is the third row, never "no difference". The cost per run
+stands beside every result: `full` costs about twice a run without a reviewer.
+
+**Not run: the package without its docs.** `no-cli` is the plain package as anyone installs it, its docs
+in `node_modules` and no word about them. In the pilot 23 of 30 runs opened them. Taking the docs out
+would make the win easier and say less: that a design system without docs is hard to use.
+
+**The limit on wrong spot labels** (owner, 2026-12-17). The judge and the second reading are both Claude,
+so they can be wrong alike. The owner answers at least 30 of the round's verdicts cold: 15 random passes
+(`labels.mjs spot --count 15`) and 15 of statements where the runs split (`--split`). At most 3 of them may
+go against the judge, or the rule is not read and no win is claimed. Answering more never raises the limit.
+The split ones are the hard half: in `eval-design`, before code decided most statements, the judge had 4 of 6
+right.
 
 **The 30 new tasks decide; the ten old ones are reported apart** (owner, 2026-12-16). Blip's docs
 and the rubrics were changed after reading why runs failed on the ten, and two of the new
@@ -79,7 +112,7 @@ MCP).
 **Acceptance criteria.**
 
 - The overall score never stands without the three groups' gains, and the post has the table of how the tasks lean
-- The rule names the 30 tasks that decide, the ten reported apart, the ladder's 20 and the limit on wrong spot labels, before the runs
+- The rule names the 30 tasks that decide, the ten reported apart, and the limit on wrong spot labels before the runs, and the ladder's 20 before the ladder's
 - All configurations share one tarball hash, one model and one collector version
 - Every change to what scores a run since the freeze is in `evals/blip/scoring-log.json`, none after the
   first run started

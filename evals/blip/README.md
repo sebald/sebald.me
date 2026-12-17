@@ -273,7 +273,9 @@ the CLI's by a test): `blip validate` after each edit and on the lines changed i
 ends it (the agents write files through the shell and rarely edit), its findings handed to the agent, its
 calls marked `hook: true` in the event log and never counted as the agent's; `reviewer` is
 `cli-hook` with the agent and the hooks `blip init --reviewer` adds: a turn that changed the UI is held once and
-reviewed; `full`, what the sweep measures, is the same setup; `hook` stops with
+reviewed; `full`, what the sweep measures, is the same setup; `no-cli-review` is
+`no-cli` with a plain reviewer (`plain-review/`), held once the same way and told of nothing but the request and
+the package's docs; `hook` stops with
 "not built yet"; `plan` runs `blip init` in each run's
 copy before its first commit, so the agent gets what a game gets: the `blip-plan` skill in
 `.claude/skills/`, `blip.config.json`, `.blip/` in `.gitignore`), `--tasks a,b` (default all),
@@ -776,6 +778,10 @@ bound, exact, rounded up, `wrongRatePercent`): 0 wrong of 6 is still up to 40%, 
 60 clean spots to get below 5%. The spot files are committed and no round picks a pass again, so
 `compare` counts every round so far, across sessions: keep adding rounds, and trust the passes only
 once that bound is low enough.
+
+**The sweep's limit.** `SWEEP_RULE` is read only with at least 15 random and 15 split spots (`--split`:
+passes and fails of statements where the runs split) answered, and at most 3 of them all against the
+judge (`spots` in `lib/rule.mjs`). Answer them, then collect again.
 
 **Play only to break a tie.** The one exception to the file's "nothing else": where the code can't
 settle a spot, play the claim in the run's built app; the label says what the game did, and you add

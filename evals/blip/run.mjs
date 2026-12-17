@@ -40,6 +40,7 @@ import {
   parseLine,
   interleave,
   parseList,
+  PLAIN_REVIEWER_FILES,
   REVIEWER,
   REVIEWER_FILE,
   REVIEWER_SOURCE,
@@ -662,6 +663,7 @@ const prepare = async r => {
       home: homedir(),
       hook: CONFIGS[r.config].hook === true,
       reviewer: CONFIGS[r.config].reviewer === true,
+      plainReview: CONFIGS[r.config].plainReview === true,
       replay: Boolean(opts.replay),
     }),
   );
@@ -692,6 +694,11 @@ const prepare = async r => {
       reviewerAgent(readFileSync(join(r.dir, REVIEWER_SOURCE), 'utf8')),
     );
   }
+  if (CONFIGS[r.config].plainReview)
+    for (const [source, target] of Object.entries(PLAIN_REVIEWER_FILES)) {
+      mkdirSync(join(r.dir, dirname(target)), { recursive: true });
+      cpSync(join(HERE, 'plain-review', source), join(r.dir, target));
+    }
   // What a game gets from `blip init` (the plan skill, CLAUDE.md's lines,
   // blip.config.json, .gitignore), in the template's first commit
   if (CONFIGS[r.config].init)

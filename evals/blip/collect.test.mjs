@@ -39,6 +39,7 @@ import {
   RULE,
   ruleFor,
   rubricsHash,
+  SWEEP_REVIEW_RULE,
   SWEEP_RULE,
   SWEEP_TASKS,
   ticketsHash,
@@ -2026,6 +2027,68 @@ describe('the decision rule (eval-design)', () => {
     assert.match(unlogged([], now), /scoring code .* and `blip validate`/);
     assert.equal(SWEEP_RULE.scoringLogged, true);
     assert.equal(DESIGN_RULE_3.scoringLogged, undefined);
+  });
+
+  it('a win of the sweep is then read against a plain review, where any sure lead counts', () => {
+    const { baseline, config, minDiff, ...rest } = SWEEP_REVIEW_RULE;
+    assert.deepEqual([config, baseline, minDiff], ['full', 'no-cli-review', 0]);
+    for (const [key, value] of Object.entries(rest))
+      assert.deepEqual(value, SWEEP_RULE[key], key);
+    // `full` and the plain review 5 points apart in every run
+    const measure = {
+      id: 'kitShare',
+      percent: true,
+      of: () => true,
+      value: run => (run.config === 'full' ? 90 : 85),
+    };
+    const runs = SWEEP_TASKS.flatMap(task =>
+      ['full', 'no-cli-review'].flatMap(who =>
+        Array.from({ length: SWEEP_RULE.reps }, (_, i) => ({
+          id: `${who}/${task}-${i + 1}`,
+          config: who,
+          task,
+          status: 'complete',
+        })),
+      ),
+    );
+    const agreement = {
+      compared: 10,
+      share: 1,
+      unlabelled: [],
+      unjudged: [],
+    };
+    const right = { compared: 15, agreed: 15, wrong: [] };
+    const spots = { random: right, split: right };
+    const read = rule => verdict(runs, { rule, measure, agreement, spots });
+    const open = { ...SWEEP_REVIEW_RULE, scoringLogged: false };
+    assert.equal(read(open).outcome, 'win');
+    assert.equal(read({ ...open, minDiff: 0.1 }).outcome, 'no win');
+    assert.match(read({ ...open, baseline: 'no-cli' }).why, /runs missing/);
+  });
+
+  it('the sweep is read only with 15 spots of each kind answered, at most 3 against the judge', () => {
+    assert.deepEqual(SWEEP_RULE.spots, { each: 15, wrong: 3 });
+    const kind = (compared, wrong) => ({
+      compared,
+      agreed: compared - wrong,
+      wrong: Array.from({ length: wrong }, () => ({})),
+    });
+    const why = spots => verdict([], { rule: SWEEP_RULE, spots }).why;
+    const spots = (random, split, rest = {}) => ({ random, split, ...rest });
+    assert.match(why(null), /0 of 15 random, 0 of 15 split/);
+    assert.match(why(spots(kind(30, 0), kind(14, 0))), /14 of 15 split/);
+    assert.match(
+      why(spots(kind(15, 0), kind(15, 0), { unlabelled: ['a'] })),
+      /1 not labelled/,
+    );
+    assert.doesNotMatch(why(spots(kind(15, 1), kind(15, 2))), /spot labels/);
+    assert.match(why(spots(kind(15, 1), kind(15, 3))), /wrong on 4 of 30/);
+    // More spots don't raise the limit
+    assert.match(why(spots(kind(60, 1), kind(15, 3))), /wrong on 4 of 75/);
+    assert.doesNotMatch(
+      verdict([], { rule: DESIGN_RULE_3 }).why,
+      /spot labels/,
+    );
   });
 
   it('a rule checked by a second reading asks for it and its settling', () => {

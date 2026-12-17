@@ -388,14 +388,15 @@ label's baseline: a difference stops the label (exit 3) unless `--accept-baselin
 
 Switches in `run.mjs`, each adding one thing to the one before:
 
-| Name       | Adds                                                                            |
-| ---------- | ------------------------------------------------------------------------------- |
-| `no-cli`   | The package with its docs; `.bin/blip` removed, no line about it in `CLAUDE.md` |
-| `cli`      | `.bin/blip` and one line in `CLAUDE.md` naming it (**Q10**)                     |
-| `plan`     | `blip init`: the plan skill, the project's own (2.6)                            |
-| `hook`     | The per-edit hook                                                               |
-| `reviewer` | The Stop hook and the reviewer agent                                            |
-| `full`     | Nothing more: `reviewer` under the sweep's name (gap drafts cut, 2026-12-17)    |
+| Name            | Adds                                                                                         |
+| --------------- | -------------------------------------------------------------------------------------------- |
+| `no-cli`        | The package with its docs; `.bin/blip` removed, no line about it in `CLAUDE.md`              |
+| `no-cli-review` | `no-cli` and a plain reviewer, beside the line rather than in it ([`sweep`](tasks/sweep.md)) |
+| `cli`           | `.bin/blip` and one line in `CLAUDE.md` naming it (**Q10**)                                  |
+| `plan`          | `blip init`: the plan skill, the project's own (2.6)                                         |
+| `hook`          | The per-edit hook                                                                            |
+| `reviewer`      | The Stop hook and the reviewer agent                                                         |
+| `full`          | Nothing more: `reviewer` under the sweep's name (gap drafts cut, 2026-12-17)                 |
 
 Not in v1: docs from a URL, Storybook's MCP instead of the CLI, the rendered pass in the
 reviewer.

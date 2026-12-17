@@ -31,6 +31,9 @@ import {
   NO_VALIDATE_BIN,
   outcome,
   probeLine,
+  PLAIN_REVIEWER,
+  PLAIN_REVIEWER_FILES,
+  PLAIN_REVIEWER_HOOKS,
   REVIEWER,
   REVIEWER_HOOKS,
   settingsJson,
@@ -100,6 +103,7 @@ test('CLAUDE.md names the command from cli on, not before', () => {
       .map(([name]) => name),
     [
       'no-cli',
+      'no-cli-review',
       'cli',
       'cli-no-validate',
       'cli-hook',
@@ -590,6 +594,115 @@ test('settings: the hooks only for cli-hook and reviewer', () => {
   });
 });
 
+describe('the plain reviewer', () => {
+  it('knows nothing of Blip’s own tools, and has no check after an edit', () => {
+    const source = file =>
+      readFileSync(join(import.meta.dirname, 'plain-review', file), 'utf8');
+    const agent = source('agent.md');
+    assert.match(agent, new RegExp(`^name: ${PLAIN_REVIEWER}$`, 'm'));
+    assert.doesNotMatch(
+      agent,
+      /blip (?:review|validate|docs|rules)|\.blip|rule/,
+    );
+    // The same agent otherwise: its tools, its model, in the foreground
+    const front = text =>
+      text.split('---')[1].replace(/^(?:name|description): .*\n/gm, '');
+    const blips = readFileSync(
+      join(
+        import.meta.dirname,
+        '../../packages/blip-ui/plugin/agents/reviewer.md',
+      ),
+      'utf8',
+    );
+    assert.equal(front(agent), front(blips));
+    const { cli, hook, reviewer } = CONFIGS['no-cli-review'];
+    assert.deepEqual([cli, hook, reviewer], [false, undefined, undefined]);
+    assert.equal(claudeMd('no-cli-review'), claudeMd('no-cli'));
+    assert.deepEqual(strippedPaths('no-cli-review'), strippedPaths('no-cli'));
+    const { hooks } = JSON.parse(
+      settingsJson({ home: '/h', plainReview: true }),
+    );
+    assert.deepEqual(hooks, {
+      UserPromptSubmit: [PLAIN_REVIEWER_HOOKS.UserPromptSubmit],
+      Stop: [PLAIN_REVIEWER_HOOKS.Stop],
+    });
+  });
+
+  it('loads in its setup and nowhere else', () => {
+    const loaded = init({ agents: [...init().agents, PLAIN_REVIEWER] });
+    assert.deepEqual(checkInit(loaded, { config: 'no-cli-review', user }), []);
+    assert.match(
+      checkInit(init(), { config: 'no-cli-review', user })[0],
+      /did not load/,
+    );
+    assert.match(
+      checkInit(loaded, { config: 'no-cli', user })[0],
+      /no such reviewer/,
+    );
+  });
+
+  it('holds a turn that changed the UI once, in `blip review --hook`’s words', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'plain-review-'));
+    const git = (...args) =>
+      spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], {
+        cwd: dir,
+        encoding: 'utf8',
+      });
+    const hold = input =>
+      spawnSync(
+        'node',
+        [join(import.meta.dirname, 'plain-review', 'hold.mjs')],
+        {
+          cwd: dir,
+          encoding: 'utf8',
+          input: JSON.stringify(input),
+          env: { ...process.env, CLAUDE_PROJECT_DIR: dir },
+        },
+      );
+    mkdirSync(join(dir, 'src'));
+    writeFileSync(join(dir, 'src/a.tsx'), 'a');
+    git('init', '-q');
+    git('add', '-A');
+    git('commit', '-qm', 'a');
+    hold({ hook_event_name: 'UserPromptSubmit', prompt: 'A shop, please' });
+    const stop = { hook_event_name: 'Stop', stop_hook_active: false };
+    writeFileSync(join(dir, 'src/data.ts'), 'x');
+    assert.equal(hold(stop).status, 0);
+
+    writeFileSync(join(dir, 'src/a.tsx'), 'b');
+    writeFileSync(join(dir, 'src/b.tsx'), 'b');
+    const held = hold(stop);
+    assert.equal(held.status, 2);
+    assert.match(held.stderr, /\(src\/a\.tsx, src\/b\.tsx\)/);
+    assert.match(
+      held.stderr,
+      /git diff [0-9a-f]{40} -- src, and the new files src\/b\.tsx/,
+    );
+    assert.equal(
+      readFileSync(join(dir, '.claude/review/request.md'), 'utf8'),
+      'A shop, please\n',
+    );
+    assert.equal(hold({ ...stop, stop_hook_active: true }).status, 0);
+
+    const blips = readFileSync(
+      join(
+        import.meta.dirname,
+        '../../packages/blip-ui/cli/commands/review.ts',
+      ),
+      'utf8',
+    );
+    for (const words of [
+      'Before you finish, have it reviewed: start the agent',
+      ', not in the background, with this prompt:',
+      held.stderr.trim().split('\n\n').at(-1),
+    ]) {
+      assert.ok(blips.includes(words), words);
+      assert.ok(held.stderr.includes(words), words);
+    }
+    rmSync(dir, { recursive: true, force: true });
+  });
+});
+
 test('the reviewer: its agent loads there and nowhere else', () => {
   const loaded = init({ agents: [...init().agents, REVIEWER] });
   assert.deepEqual(CONFIGS.full, CONFIGS.reviewer);
@@ -600,7 +713,7 @@ test('the reviewer: its agent loads there and nowhere else', () => {
   );
   assert.match(
     checkInit(loaded, { config: 'cli', user })[0],
-    /cli has no reviewer/,
+    /cli has no such reviewer/,
   );
   // As a session of its own it has fewer tools, never another one
   const own = tools => ({ ...loaded, tools });
