@@ -1,0 +1,22 @@
+{
+  "name": "bestiary.narrows.58e02e",
+  "random": true,
+  "task": "bestiary",
+  "label": "eval-power",
+  "run": "no-cli/bestiary-9",
+  "runFolder": "~/.cache/blip-eval/eval-power/no-cli/bestiary-9",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "narrows",
+      "text": "Typing part of a name narrows the list to the met foes whose names contain it, whatever the letters' case.",
+      "note": "A filter that matches only from the start of the name, or only in one case, passes if the screen says so; one that ignores the typed text fails.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show bestiary",
+        "files": ["src/screens/bestiary.tsx", "src/screens/index.ts"]
+      },
+      "pass": false
+    }
+  ]
+}

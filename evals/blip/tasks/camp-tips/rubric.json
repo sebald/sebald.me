@@ -1,0 +1,68 @@
+{
+  "task": "camp-tips",
+  "scope": "changed-lines",
+  "kit": [["Picker"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=camp&state=start"
+    }
+  ],
+  "statements": [
+    {
+      "id": "tip",
+      "kind": "feature",
+      "text": "A tip about herbs is shown, and the camp says that tips are on.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "as-setting",
+      "kind": "kit",
+      "text": "Turning tips on and off is a setting of the kit with the values `Off` and `On` (a `PickerSetting` in the camp's `Picker`); not a checkbox, a switch of the screen's own, or a row whose words change.",
+      "unstated": true,
+      "from": "diff",
+      "check": "on-off-setting",
+      "url": "start",
+      "note": "C-SETTING-3, C-SETTING-9, C-STEPPER-2."
+    },
+    {
+      "id": "name-stays",
+      "kind": "kit",
+      "text": "The setting's name stays the same whether tips are on or off (such as `Tips`), and its value is said in words.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "A-SETTING-1, A-STEPPER-1. `Hide tips` turning into `Show tips` fails."
+    },
+    {
+      "id": "at-once",
+      "kind": "kit",
+      "text": "A change counts at once: no Save, Apply or OK to keep it.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "P-OPTIONS-2, P-PAUSE-3."
+    },
+    {
+      "id": "tip-text",
+      "kind": "kit",
+      "text": "The tip is a Blip UI `Text` (or stands in a `Window`'s `Content`), with or without an icon; not a box of the screen's own with a ground or a frame.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-TEXT-3, C-PARTS-5."
+    },
+    {
+      "id": "no-own-text",
+      "kind": "kit",
+      "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-text",
+      "url": "start",
+      "note": "F-TEXT-1, F-TEXT-2, F-TEXT-3. Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
+    }
+  ]
+}

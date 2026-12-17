@@ -11,13 +11,29 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { CLAUDE_MD_LINES, projectSkill } from './commands/init.ts';
+import {
+  HOOKS as EVAL_HOOKS,
+  PLAN_SKILL as EVAL_PLAN_SKILL,
+  REVIEWER_HOOKS as EVAL_REVIEWER_HOOKS,
+  claudeMd,
+} from '../../../evals/blip/run-lib.mjs';
+import {
+  CLAUDE_MD_LINES,
+  HOOKS,
+  PLAN_SKILL,
+  REVIEWER_HOOKS,
+  projectReviewer,
+  projectSkill,
+  withHook,
+} from './commands/init.ts';
 import { usageOf } from './help.ts';
 import { run } from './run.ts';
 import { SPECS } from './spec.ts';
 
 const PLUGIN = join(import.meta.dirname, '..', 'plugin');
 const skill = readFileSync(join(PLUGIN, 'skills/plan/SKILL.md'), 'utf8');
+
+const reviewer = readFileSync(join(PLUGIN, 'agents/reviewer.md'), 'utf8');
 
 /** A package of no pages, with the plugin beside its docs: `init` reads no page */
 const docsDir = (() => {
@@ -32,9 +48,14 @@ const docsDir = (() => {
   return dir;
 })();
 
-const init = async (cwd: string, json = false, docs = docsDir) => {
+const init = async (
+  cwd: string,
+  json = false,
+  docs = docsDir,
+  extra: string[] = [],
+) => {
   const out: string[] = [];
-  const code = await run(['init', ...(json ? ['--json'] : [])], {
+  const code = await run(['init', ...(json ? ['--json'] : []), ...extra], {
     docsDir: docs,
     cwd,
     env: { BLIP_EVENTS: 'off' },
@@ -147,11 +168,120 @@ describe('blip init', () => {
     assert.match(out, /plan skill is missing/);
     assert.deepEqual(readdirSync(cwd), []);
   });
+
+  it("writes the lines the eval's runs have in CLAUDE.md", () => {
+    for (const line of CLAUDE_MD_LINES)
+      assert.ok(claudeMd('cli').includes(line), line);
+  });
+
+  it('names the skill as the eval looks for it', () => {
+    assert.equal(PLAN_SKILL, EVAL_PLAN_SKILL);
+  });
+  it('adds the hook only with --hook, beside the hooks a project has', async () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'blip-init-'));
+    await init(cwd);
+    assert.equal(snapshot(cwd)['/.claude/settings.json'], undefined);
+    const own = {
+      model: 'x',
+      hooks: {
+        PostToolUse: [
+          { matcher: 'Edit', hooks: [{ type: 'command', command: 'fmt' }] },
+        ],
+        Stop: [{ hooks: [{ type: 'command', command: 'bye' }] }],
+      },
+    };
+    mkdirSync(join(cwd, '.claude'), { recursive: true });
+    writeFileSync(join(cwd, '.claude/settings.json'), JSON.stringify(own));
+    const first = await init(cwd, true, docsDir, ['--hook']);
+    assert.equal(first.code, 0);
+    assert.deepEqual(JSON.parse(first.out).written, ['.claude/settings.json']);
+    const settings = JSON.parse(
+      readFileSync(join(cwd, '.claude/settings.json'), 'utf8'),
+    );
+    assert.equal(settings.model, 'x');
+    assert.deepEqual(settings.hooks.Stop, [...own.hooks.Stop, HOOKS.Stop]);
+    assert.deepEqual(settings.hooks.PostToolUse, [
+      ...own.hooks.PostToolUse,
+      HOOKS.PostToolUse,
+    ]);
+    const second = await init(cwd, true, docsDir, ['--hook']);
+    assert.deepEqual(JSON.parse(second.out).written, []);
+  });
+
+  it('writes nothing when the settings are not a JSON object', async () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'blip-init-'));
+    mkdirSync(join(cwd, '.claude'));
+    writeFileSync(join(cwd, '.claude/settings.json'), '[1]');
+    const { code, out } = await init(cwd, false, docsDir, ['--hook']);
+    assert.equal(code, 2);
+    assert.match(out, /settings\.json: not a JSON object/);
+    assert.deepEqual(Object.keys(snapshot(cwd)), ['/.claude/settings.json']);
+    assert.throws(() => withHook('{'));
+  });
+
+  it('adds a hook an event lacks, keeping the one it has', () => {
+    const one = JSON.parse(
+      withHook(JSON.stringify({ hooks: { Stop: [HOOKS.Stop] } }))!,
+    );
+    assert.deepEqual(one.hooks, {
+      Stop: [HOOKS.Stop],
+      UserPromptSubmit: [HOOKS.UserPromptSubmit],
+      PostToolUse: [HOOKS.PostToolUse],
+    });
+    assert.equal(withHook(JSON.stringify(one)), null);
+  });
+
+  it('adds the hooks the eval runs', () => {
+    assert.deepEqual(HOOKS, EVAL_HOOKS);
+    assert.deepEqual(REVIEWER_HOOKS, EVAL_REVIEWER_HOOKS);
+  });
+
+  it('--reviewer adds the agent and takes over from --hook, keeping the project’s own', async () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'blip-init-'));
+    const own = { hooks: [{ type: 'command', command: 'bye' }] };
+    mkdirSync(join(cwd, '.claude'));
+    writeFileSync(
+      join(cwd, '.claude/settings.json'),
+      JSON.stringify({ hooks: { Stop: [own] } }),
+    );
+    const settings = () =>
+      JSON.parse(readFileSync(join(cwd, '.claude/settings.json'), 'utf8'));
+    await init(cwd, true, docsDir, ['--hook']);
+    await init(cwd, true, docsDir, ['--reviewer']);
+    const want = {
+      Stop: [own, REVIEWER_HOOKS.Stop],
+      UserPromptSubmit: [REVIEWER_HOOKS.UserPromptSubmit],
+      PostToolUse: [HOOKS.PostToolUse],
+    };
+    assert.deepEqual(settings().hooks, want);
+    const agent = readFileSync(
+      join(cwd, '.claude/agents/blip-reviewer.md'),
+      'utf8',
+    );
+    assert.equal(agent, projectReviewer(reviewer));
+    assert.match(agent, /^---\nname: blip-reviewer\n/);
+    // Neither again nor `--hook` changes it
+    for (const flag of ['--reviewer', '--hook']) {
+      const again = await init(cwd, true, docsDir, [flag]);
+      assert.deepEqual(JSON.parse(again.out).written, [], flag);
+    }
+    assert.deepEqual(settings().hooks, want);
+  });
+});
+
+describe('the reviewer', () => {
+  it('names no rule and no task: it is not written for one', () => {
+    assert.doesNotMatch(reviewer, /\b[CPATFX]-[A-Z]+(?:-[A-Z]+)*-\d+\b/);
+  });
+
+  it('runs in the foreground, so the turn waits for it', () => {
+    assert.match(reviewer, /^background: false$/m);
+  });
 });
 
 describe('the plan skill', () => {
   it('lists every lookup command as its help prints it', () => {
-    for (const spec of SPECS.filter(s => s.name !== 'init'))
+    for (const spec of SPECS.filter(s => s.name !== 'init' && !s.hidden))
       assert.ok(skill.includes(usageOf(spec)), usageOf(spec));
   });
 

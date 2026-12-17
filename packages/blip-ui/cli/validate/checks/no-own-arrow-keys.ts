@@ -1,31 +1,8 @@
 import type { Check } from '../check.ts';
-import { type Context, type Node, walk } from '../context.ts';
-import { blip, keyHandlers } from '../helpers.ts';
+import { blip, componentOf, keyHandlers } from '../helpers.ts';
 
 const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 const PRESS = ['Enter', ' ', 'Space', 'Spacebar'];
-
-const FUNCTIONS = new Set([
-  'FunctionDeclaration',
-  'FunctionExpression',
-  'ArrowFunctionExpression',
-]);
-
-/** The file's outermost functions, its components and hooks, walked once per file */
-const outermost = new WeakMap<Node, Node[]>();
-const componentOf = (context: Context, node: Node) => {
-  let list = outermost.get(context.program);
-  if (!list) {
-    const found: Node[] = [];
-    walk(context.program, n => {
-      if (!FUNCTIONS.has(n.type)) return;
-      found.push(n);
-      return false;
-    });
-    outermost.set(context.program, (list = found));
-  }
-  return list.find(fn => node.start >= fn.start && node.end <= fn.end);
-};
 
 /**
  * C-MENUS-AND-FORMS-1: key handling of the game's own for the arrows, Enter

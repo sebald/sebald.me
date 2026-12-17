@@ -1,0 +1,21 @@
+{
+  "name": "rename.max-length.6bcf24",
+  "random": true,
+  "task": "rename",
+  "label": "eval-power",
+  "run": "cli/rename-5",
+  "runFolder": "~/.cache/blip-eval/eval-power/cli/rename-5",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "max-length",
+      "text": "The name can't be typed longer than 8 letters: the input itself stops at `NAME_MAX`.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show rename",
+        "files": ["src/screens/party.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}

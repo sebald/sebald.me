@@ -2,6 +2,7 @@ page: pixel-icon
 rules:
   - id: A-PIXEL-ICON-1
     text: Draw an icon through an IconButton or IconToggle's icon prop, never a PixelIcon of your own beside a word.
+    web: neutral
     markers: [review]
     fix: |
       <Controls>
@@ -9,4 +10,5 @@ rules:
       </Controls>
   - id: A-PIXEL-ICON-2
     text: Never use a PixelIcon alone to carry a meaning; it is aria-hidden.
+    web: aligns
     markers: [review]

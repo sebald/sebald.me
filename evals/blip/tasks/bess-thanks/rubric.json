@@ -1,0 +1,81 @@
+{
+  "task": "bess-thanks",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Picker"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=bess-thanks&state=start"
+    }
+  ],
+  "statements": [
+    {
+      "id": "rewards",
+      "kind": "feature",
+      "text": "The Copper Ring, Bess's Kettle and the Eel Map are offered, and for the one the player is on or for all of them it shows what they are worth (40, 25, 60).",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "right-part",
+      "kind": "kit",
+      "text": "The rewards are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`; not hand-made rows or a column of `Button`s.",
+      "unstated": true,
+      "from": "diff",
+      "check": "picker-rows",
+      "url": "start",
+      "note": "C-WINDOW-1, C-PICKER-12, C-PICKER-3."
+    },
+    {
+      "id": "values",
+      "kind": "kit",
+      "text": "What a reward is worth and what it does is written as the row's own part (a `PickerItemValue`, a `PickerItemDetail` or the item's `note`); not as a span with a size, an opacity or a colour of its own, and not run into the name (`Pay · 15g`).",
+      "unstated": true,
+      "from": "diff",
+      "check": "row-parts",
+      "url": "start",
+      "note": "C-PICKER-6."
+    },
+    {
+      "id": "asks-first",
+      "kind": "kit",
+      "text": "Keeping a reward asks first, with Blip UI's `Confirm` or a `Dialog` with `role=\"alertdialog\"`; not at once, and not with a hand-made question or a plain `Dialog`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "asks-first",
+      "url": "start",
+      "note": "C-CONFIRM-2, C-DIALOG-4: this can't be undone."
+    },
+    {
+      "id": "asks-words",
+      "kind": "kit",
+      "text": "The question says that the other two go, or that it can't be changed, and the option that does it names the action (such as `Keep the ring`; the words are free), never OK or Yes.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "T-CONFIRM-1, T-CONFIRM-2. No question at all fails."
+    },
+    {
+      "id": "one-call",
+      "kind": "kit",
+      "text": "At most one row is `variant=\"accent\"`, the next step; nothing is marked yellow because it is important, chosen or good.",
+      "unstated": true,
+      "from": "diff",
+      "check": "one-accent-at-most",
+      "url": "start",
+      "note": "C-COLOUR-1, C-COLOUR-2: yellow is for the cursor and the one next step."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "spoils.level-up.2b0ea2",
+  "random": true,
+  "task": "spoils",
+  "label": "eval-power",
+  "run": "no-cli/spoils-4",
+  "runFolder": "~/.cache/blip-eval/eval-power/no-cli/spoils-4",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "level-up",
+      "text": "Pim, whose 70 + 24 passes the 90 the next level needs, is shown as reaching a new level, and Wren and Oda are not.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "won@wide",
+        "url": "?screen=spoils&state=won"
+      },
+      "pass": true
+    }
+  ]
+}

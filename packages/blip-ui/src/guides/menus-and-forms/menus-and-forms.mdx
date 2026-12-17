@@ -12,6 +12,28 @@ four shapes, each job has one control, and the keys work the same on every
 screen. Read it before building a title, an options, a shop or a naming
 screen; each control's own page has the details.
 
+## Which pattern for which screen
+
+A screen does one thing per window. Each of these has a pattern page with
+its example; read it before building one:
+
+| The player wants to                                         | Pattern                                                     | Built as                                                                                                                 |
+| ----------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Pick one thing, then go on: the title menu, a role, a level | [Menu screen](?path=/docs/patterns-menu-screen--docs)       | one menu window under the screen's title                                                                                 |
+| Set the values of one thing, saved together                 | [Form window](?path=/docs/patterns-form-window--docs)       | one form window                                                                                                          |
+| Change one thing of a list: rename a hero, set a role       | [Pick then edit](?path=/docs/patterns-pick-then-edit--docs) | a menu, and a form window about the picked row, a `PickerWindow`, stacked over it from that row; the menu stays in sight |
+| Look through or search a long list                          | [Filtered list](?path=/docs/patterns-filtered-list--docs)   | a menu window with columns; its Search row opens a form window                                                           |
+| Buy and sell                                                | [Shop](?path=/docs/patterns-shop--docs)                     | one window, Buy and Sell its tabs, the currency in sight                                                                 |
+| Set the game's options                                      | [Options](?path=/docs/patterns-options--docs)               | steppers that count at once, under tabs or beside a menu of the kinds                                                    |
+| Stop the game for a moment                                  | [Pause](?path=/docs/patterns-pause--docs)                   | a `Dialog` over the scene                                                                                                |
+| Save or load                                                | [Saves](?path=/docs/patterns-saves--docs)                   | one window of slots, Save and Load its tabs                                                                              |
+| Follow a fight                                              | [HUD](?path=/docs/patterns-hud--docs)                       | readouts over the scene, nothing to choose                                                                               |
+| Trade lines against a clock                                 | [Duel](?path=/docs/patterns-duel--docs)                     | both sides' lines, the pools and a log                                                                                   |
+
+Two windows side by side are a `Screen variant="split"`, for a second window
+that shows something other than the first's kind of list: a list and what its
+row shows, or two different lists. See [Screen](?path=/docs/components-screen--docs).
+
 <Canvas of={GuideStories.MenuAndForm} />
 
 ## Four shapes of a window
@@ -52,7 +74,7 @@ own `label` is only for one with no window.
 | Type a name or a line                        | `TextField`                                                                                | a form                  |
 | Set a value with a control of your own       | `Field` around it, with a `FieldLabel`                                                     | a form                  |
 | Send or leave a form                         | `Button type="submit"`, a secondary `Button`                                               | a form's `Actions`      |
-| Read a number (gold, HP 42/50)               | `Readout`; rows of numbers a `Ledger`                                                      | anywhere, not a control |
+| Read a number (a currency, HP 42/50)         | `Readout`; rows of numbers a `Ledger`                                                      | anywhere, not a control |
 | Leave a screen                               | Back as above, and Esc; for touch also `Controls slot="leave"` (never an icon in a window) | every screen            |
 
 There is no switch: a setting that is on or off is a `Stepper` of
@@ -106,20 +128,6 @@ gives Esc its screen's back (`useKeys({ Escape: back })`).
 - <Rule id="C-PICKER-5" />
 - <Rule id="C-BUTTON-2" />
 - <Rule id="C-FORM-4" />
-
-## Screens in steps
-
-A screen does one thing per window. Each of these has a pattern page with
-its example; read it before building one:
-
-- [Form window](?path=/docs/patterns-form-window--docs): the values of one thing, saved together
-- [Pick then edit](?path=/docs/patterns-pick-then-edit--docs): a list and the values of one of its items (rename a hero, set a role). A menu picks the item, and a form window about it, a `PickerWindow`, stacks over the menu from its row; the menu stays in sight with its cursor on the item
-- [Filtered list](?path=/docs/patterns-filtered-list--docs): a search is a form window the list's Search row opens, its result the menu
-- [Options](?path=/docs/patterns-options--docs): a form window of steppers
-
-Two windows side by side are a `Screen variant="split"`, for a second window
-that shows something other than the first's kind of list: a list and what its
-row shows, or two different lists. See [Screen](?path=/docs/components-screen--docs).
 
 ## Game guidelines to orient on
 

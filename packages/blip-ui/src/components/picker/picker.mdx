@@ -74,15 +74,15 @@ at its ends, which `first` and `last` say by dimming the arrow there.
 
 <Canvas of={PickerStories.Overview} />
 
-| Prop               | Effect                                                                                                  |
-| ------------------ | ------------------------------------------------------------------------------------------------------- |
-| `variant="accent"` | The loud one: primary colour, blinking (steady under reduced motion)                                    |
-| `variant="back"`   | It leaves: Back or Cancel, which sound like stepping back, not like confirming                          |
-| `disabled`         | Dimmed and reachable, but it bumps when picked. Give it a `note` why                                    |
-| `refusal`          | Out of reach for now: looks as any, bumps when picked and its note says this                            |
-| `ruledOut`         | From 0 to 1, how far a hint has ruled it out: it fades, still there to pick                             |
-| `note`             | What it does, or why it is off, in a window beside the list                                             |
-| `opened` (Picker)  | The item whose window is open beside the list: its cursor holds, hollow, while that window has the keys |
+| Prop               | Effect                                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `variant="accent"` | The loud one: primary colour, blinking (steady under reduced motion); while `disabled`, drawn as any disabled item |
+| `variant="back"`   | It leaves: Back or Cancel, which sound like stepping back, not like confirming                                     |
+| `disabled`         | Dimmed and reachable, but it bumps when picked. Give it a `note` why                                               |
+| `refusal`          | Out of reach for now: looks as any, bumps when picked and its note says this                                       |
+| `ruledOut`         | From 0 to 1, how far a hint has ruled it out: it fades, still there to pick                                        |
+| `note`             | What it does, or why it is off, in a window beside the list                                                        |
+| `opened` (Picker)  | The item whose window is open beside the list: its cursor holds, hollow, while that window has the keys            |
 
 ## Compositions
 
@@ -224,7 +224,7 @@ scrolls the names stay at its top, the rows passing under them. A list
 to narrow by a filter or a search is the pattern
 [Filtered list](?path=/docs/patterns-filtered-list--docs). One value a row
 needs no columns: it sits at the row's end, and the window's title names the
-list (`Wares`). A figure about the whole list, such as the gold the player
+list (`Wares`). A figure about the whole list, such as the currency the player
 has, is a `Readout`, not part of the title. A `PickerSetting` is not such a
 value: a list offers its settings a label column (not one in columns, where
 the value stays at the row's end), and the rows around them keep the whole
@@ -249,7 +249,7 @@ on the stage.
 beside a form's).
 
 What is off differs from what is out of reach. `disabled` dims what is not
-on offer (locked, sold out). What the player could have with more gold
+on offer (locked, sold out). What the player could have but can't afford yet
 reads as any row, its price `short` (red), with a `refusal`: picked, it
 bumps and the note says why in red, where the eye already is, until the
 cursor moves. No window to close, no extra press, as shops in games refuse a
@@ -273,22 +273,30 @@ pointer hands the keys over by, not the Window around it.
 
 The note is rendered into the closest `[data-stage]` (what `Pixels`
 sets), so no window can cut it off. It goes beside the list's window, 4
-stage pixels from it, not over it (it would cover a row's value), on the
-right or on the left where the right has no room. The stage's width is
-measured. A window that leaves under 80 stage pixels on both sides (the
-note's 72, the gap and the stage's margin) has it beside the list inside the
-window, or at the stage's right edge over the window: keep a window with
-notes narrow enough, or leave room at its rows' ends. On the tall
-layout it goes under the window, as wide as it.
+stage pixels from it, at the row's height: on the right, or on the left.
+Where neither side has room, or something stands there, it takes the next
+place that covers no words and no other window:
+
+1. beside the list, inside its window
+2. between the labels and the values
+3. at the stage's right edge
+4. under the window, or under the list without one
+
+Only where all of them are taken it covers something, so leave a list as
+wide as the stage 80 stage pixels free between its labels and its values (the
+note's 72 and a gap on both sides), or room under it. On the tall layout it goes
+under the window, or under the list without one, as wide as it; under the
+next window too, where one stands there.
 
 ## A window about one item
 
 A `PickerWindow` opens a window about one item over the screen, hung
-from the item's row: rename a hero, choose what to do with an item. Put it in
+from the item's row: rename a hero, choose what to do with an item or who
+gets it. Put it in
 the Picker, rendered while the item is being edited and keyed by it (another
 item picked is another window), with `item` its id and `onClose`; one at a
 time; its parts are a `Window`'s (a `Title` naming the item,
-`Content` with a `Form`, a `Legend`). How a whole screen uses it is the
+`Content` with a `Form` or `Actions` with a `Picker`, a `Legend`). How a whole screen uses it is the
 pattern [Pick then edit](?path=/docs/patterns-pick-then-edit--docs).
 
 - The menu stays in sight. Its cursor holds on the row, hollow and quiet;

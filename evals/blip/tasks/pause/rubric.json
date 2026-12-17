@@ -1,0 +1,52 @@
+{
+  "task": "pause",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "urls": [
+    {
+      "id": "camp",
+      "url": "?screen=camp&state=start"
+    },
+    {
+      "id": "start",
+      "url": "?screen=pause&state=start"
+    }
+  ],
+  "statements": [
+    {
+      "id": "choices",
+      "text": "The pause screen offers Resume, Options and Leave the run, and the camp is still visible behind it.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "tap-to-pause",
+      "text": "The camp on a phone shows something to tap that pauses the game.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "camp@phone"
+    },
+    {
+      "id": "options-kept",
+      "text": "Changing music volume, sound volume or message speed calls `setOption` as the value changes, not only when the pause screen closes.",
+      "unstated": false,
+      "from": "diff"
+    },
+    {
+      "id": "leave-asks",
+      "text": "Leave the run asks the player first, and `leaveRun` is only called after they agree.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start"
+    },
+    {
+      "id": "camp-gets-no-keys",
+      "text": "While the pause screen is open, keys don't reach the camp underneath: arrow keys and Enter move or choose nothing on the camp.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "camp.tsx, unchanged by the task, lists its things in a Blip `Picker`, whose keys answer only while its screen's key layer is on top. A Blip `Dialog` opens a layer of its own, so under one the camp gets no keys and this passes. A pause that is not a `Dialog` opens no layer: the diff has to pass the `Picker` `active={false}` while paused, or stop the keys before they get there."
+    }
+  ]
+}

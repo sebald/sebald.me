@@ -10,11 +10,14 @@ interface FlagParam {
   brief: string;
   placeholder?: string;
   values?: readonly string[];
+  hidden?: boolean;
 }
 
-const flagsOf = (spec: Spec) =>
-  Object.entries(spec.flags as Record<string, FlagParam>).map(
-    ([name, param]) => ({
+/** The flags as typed; `shown` leaves out the hidden ones */
+const flagsOf = (spec: Spec, shown = false) =>
+  Object.entries(spec.flags as Record<string, FlagParam>)
+    .filter(([, param]) => !(shown && param.hidden))
+    .map(([name, param]) => ({
       flag:
         `--${name}` +
         (param.kind === 'enum'
@@ -23,14 +26,16 @@ const flagsOf = (spec: Spec) =>
             ? ` <${param.placeholder ?? 'value'}>`
             : ''),
       brief: param.brief,
-    }),
-  );
+    }));
 
-/** `blip docs <page | export | rule-id> [--section <name>]`, `--json` left out */
+/**
+ * `blip docs <page | export | rule-id> [--section <name>]`: `--json` and a
+ * hidden flag left out, which the command's own help still lists
+ */
 export const usageOf = (spec: Spec) =>
   [
     `blip ${spec.name}${spec.words ? ` ${spec.words}` : ''}`,
-    ...flagsOf(spec)
+    ...flagsOf(spec, true)
       .filter(f => f.flag !== '--json')
       .map(f => `[${f.flag}]`),
   ].join(' ');
@@ -42,7 +47,9 @@ export const table = (rows: readonly (readonly [string, string])[]) => {
 
 /** The commands, one row each: `blip <command> <words> [flags]`, what it does */
 export const commandRows = () =>
-  SPECS.map(spec => [usageOf(spec), spec.brief] as const);
+  SPECS.filter(spec => !spec.hidden).map(
+    spec => [usageOf(spec), spec.brief] as const,
+  );
 
 const asJson = (spec: Spec) => ({
   usage: usageOf(spec),
@@ -56,7 +63,7 @@ const exitCodes = () => EXIT_CODES.map(([code, means]) => ({ code, means }));
 export const rootHelp = (json: boolean) => {
   if (json)
     return JSON.stringify({
-      commands: SPECS.map(asJson),
+      commands: SPECS.filter(spec => !spec.hidden).map(asJson),
       exitCodes: exitCodes(),
     });
   return [

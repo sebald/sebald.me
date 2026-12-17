@@ -50,12 +50,14 @@ notify('Bought a Rope for 45g. 15g left.');
    instead, between the wide stage's corner `Controls`
    (`--bui-controls-end`)
 4. **The provider**, `NotificationProvider`: it draws no box and holds the
-   one message
+   messages, shown one at a time
 5. **`useNotify()`**, which shows a message and says it to a screen reader
 
 <Canvas of={NotificationStories.Overview} />
 
 <Canvas of={NotificationStories.BoughtARope} />
+
+<Canvas of={NotificationStories.NewsInTurn} />
 
 ## Moving on
 
@@ -63,13 +65,16 @@ A message stays until the player moves on: their next key press (not a
 modifier alone) or tap, on the layer the notification is on, so a key in a
 `Dialog` over the screen leaves it. It is the kit's `useAnyKey`, so a tap
 counts on its click, and the press that brought the message does not take it
-away. A new message replaces the one before; there is no timer, no Close
-button and no queue: the player has read it or has not, and a timer would take
-it from a slow reader. It takes no key or tap of its own.
+away. A new `notify` replaces what is there, so the latest buy is the news.
+Several pieces of news at once are one `notify` with a list, one short sentence
+each (`notify(news)`), never one message joined from them: they show in turn,
+each key or tap the next. There is no timer and no Close button: the player has
+read it or has not, and a timer would take it from a slow reader. It takes no
+key or tap of its own.
 
 A screen reader is told once, politely, by `notify` through the stage's live
 region (`useAnnounce`); the message itself is not live, so nothing says it
-twice. Say the gold left in the message and keep the `Readout` next to it
+twice. Say how much is left in the message and keep the `Readout` next to it
 `silent`.
 
 ## Motion
@@ -81,6 +86,9 @@ on `ease-bui-out`, with none for reduced motion. It leaves with none.
 
 - **Do** write one short sentence of what happened, and what is left when it
   matters.
+- **Do** give several pieces of news as a list, `notify(news)`; they show in
+  turn.
+- **Don't** join them into one message (`news.join(' ')`).
 - **Don't** put a question in it: that is a `Confirm`.
 - **Don't** put it in a `Window` or the `Screen`'s column: it is a toast.
 

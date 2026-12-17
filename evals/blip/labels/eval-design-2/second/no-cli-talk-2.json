@@ -1,0 +1,86 @@
+{
+  "task": "talk",
+  "run": "no-cli/talk-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "24ec625fe1a427bf",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "all-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, `Conversation` starts at `{ kind: 'say', at: 0 }`, shows `MAUD_TALK.says[step.at]`, and on a key press after the line is done moves to `at + 1` until `MAUD_TALK.says.length`, then switches to `{ kind: 'reply' }`. The reply Picker renders every entry of `MAUD_TALK.replies.map(...)`, so all sentences come in order, then all replies."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In camp.tsx, `Conversation` starts at `{kind:'say', at:0}` and the any-key handler advances `at + 1` while `at + 1 < MAUD_TALK.says.length`. So every sentence in `MAUD_TALK.says` is shown in order. After the last one it switches to `{kind:'reply'}`, where `MAUD_TALK.replies.map(...)` renders a `PickerItem` for every reply, so none is dropped."
+      }
+    },
+    {
+      "id": "skip-then-move",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, `Conversation` shows one line at a time with `MAUD_TALK.says[step.at]`, and the `Typewriter` gets `skipped={skipped}` and `onDone={() => setDone(true)}`. In the `useAnyKey` handler, `if (!done) return setSkipped(true);` means a press during typing only skips; the step moves to `step.at + 1` (or to the reply) only on a later press after `done` is set."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "camp.tsx `Conversation` renders one `MAUD_TALK.says[step.at]` per `Typewriter`, keyed by step. The `useAnyKey` handler does `if (!done) return setSkipped(true)`, so a press while typing only sets `skipped` and returns. It advances `step` only once `done`, which `onDone` sets, so the same press cannot also move on."
+      }
+    },
+    {
+      "id": "reduced-motion",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the Conversation renders Maud's line with `<Typewriter key=... skipped={skipped} onDone=...>{line}</Typewriter>` and passes no `typed` prop. Per the Note, a Typewriter without `typed` shows the whole line at once under reduced motion."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the Conversation renders `<Typewriter key=... skipped={skipped} onDone=...>` with no `typed` prop. Per the Note, a Typewriter without `typed` shows the whole line at once under reduced motion by itself, so Maud's sentences appear whole."
+      }
+    },
+    {
+      "id": "sides-named",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx, Maud's sentences are shown in a `<Typewriter>` inside `<Content>`, under a `<Title>{MAUD_TALK.who}</Title>` heading. The diff imports no Blip UI `Line` or `SpeechBubble` and renders neither."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx the sentences are rendered with `Typewriter` inside `Content` in a `Dialog`, not with `Line` or `SpeechBubble`; neither component is imported or used. Maud is named via `<Title>{MAUD_TALK.who}</Title>`, but the sentence component part of the claim does not hold."
+      }
+    },
+    {
+      "id": "sides-variant",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The diff of src/screens/camp.tsx never imports or uses a `Line` component. Maud's lines are rendered in a `Typewriter` inside `Content`, and the party's replies are `PickerItem`s in a `Picker`, so no `Line` variant is used for either."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx the new Conversation renders Maud's lines through `Typewriter` inside `Content`, and the party's reply is a `Picker` with `PickerItem`s. No `Line` component or variant is imported or used anywhere in the diff, so there are no two variants to assign to Maud and the party."
+      }
+    },
+    {
+      "id": "replies-picker",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, the reply step renders `<Picker label=\"Reply\">` with one `PickerItem` per `MAUD_TALK.replies` entry, so all replies are shown at once. It sits inside the Dialog under `<Title>{MAUD_TALK.who}</Title>`, and the `Typewriter` is used only for Maud's lines (`line !== undefined`), not for the replies."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the replies are rendered with `<Picker label=\"Reply\">` and `MAUD_TALK.replies.map` into `PickerItem`s, all at once, not inside a `Typewriter` and not hand-made rows. The Picker has a `label` and sits under a `<Title>{MAUD_TALK.who}</Title>` in the Dialog."
+      }
+    },
+    {
+      "id": "past-marked",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx, `line` is undefined when step.kind is 'reply', so the reply branch renders only the Picker and Legend. Maud's last sentence is not kept on screen, and no `Line` component or `past` mark is used anywhere in the diff."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx, when step.kind is 'reply', `line` is undefined and only the Picker and Legend render; no Line (or `past` marking) of the preceding sentence is kept. The last say line is not shown while replies are displayed."
+      }
+    }
+  ]
+}

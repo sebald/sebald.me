@@ -1,0 +1,75 @@
+{
+  "task": "bestiary",
+  "run": "no-cli/bestiary-5",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ac26bc7cf26f6efe",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "only-met",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The list under \"Foes\" shows exactly Bog Rat, Marsh Wisp, Reed Snake and Hollow Wolf, with \"4 of 6 foes met.\" above it. Neither Mill Ghost nor Grey Heron appears anywhere on the screen."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Bestiary screen lists Bog Rat, Marsh Wisp, Reed Snake and Hollow Wolf, with the header reading '4 of 6 foes met'. Mill Ghost and Grey Heron are not in the list."
+      }
+    },
+    {
+      "id": "details",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bestiary.tsx each foe's PickerItem has note={`Most HP: ${enemy.maxHp}. Found in ${enemy.found}.`}, so both facts are in the item's `note`. The item's children are only {enemy.name}, with no styled spans and no HP or place run into the name."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bestiary.tsx each foe's PickerItem gets `note={`Most HP: ${enemy.maxHp}. Found in ${enemy.found}.`}`, with the name as its only child. Both facts are in the item's `note`, which the claim allows, and there are no custom-styled spans and nothing like `Bog Rat · 20 HP` run into the name."
+      }
+    },
+    {
+      "id": "search-window",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bestiary.tsx the Search `PickerItem` (id=\"search\") sets `asking`, which opens `<PickerWindow item=\"search\">` holding a `Form` with an uncontrolled `TextField name=\"query\" defaultValue={query}`. `setQuery` is called only in the form's `onSubmit` (and the Clear button), with no onChange handler, so `shown` is narrowed only once the name is submitted, not as the player types."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bestiary.tsx, a `PickerWindow item=\"search\"` sits inside the `Picker` and hangs from the `PickerItem id=\"search\"` row. It holds an uncontrolled `TextField` (`defaultValue`) in a `Form`, and `setQuery` is called only in `onSubmit`, so `shown` narrows only after the window is submitted and closed, not on each keystroke."
+      }
+    },
+    {
+      "id": "search-said",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/bestiary.tsx the search is named in `<Title>{query ? `Foes: ${query}` : 'Foes'}</Title>`, but that Title is a direct child of `<Screen>`, beside `<ScreenTitle>`, and the list's `<Picker>` sits in the Screen's own `<Actions>` with no window around it. The only window in the diff is the search `PickerWindow`, whose Title is just `Search`, so the name searched is in a heading of the screen's own."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bestiary.tsx, the list's window has `<Title>{query ? `Foes: ${query}` : 'Foes'}</Title>`, so a search for rat gives `Foes: rat`. The ScreenTitle blurb only shows the met count, and no separate heading or line names the query."
+      }
+    },
+    {
+      "id": "empty",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/bestiary.tsx, `Empty` is neither imported nor used. When `!shown.length`, the screen renders a plain `<Content>` with 'No foe by that name.' or 'No foes met yet.' after the `Actions`/`Picker` block, so there is no `Empty` with a `why` where the foe rows would be."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/bestiary.tsx lines ~112-116 render a plain `<Content>` with 'No foe by that name.' / 'No foes met yet.' outside the Picker when `!shown.length`; `Empty` is not imported or used anywhere in the diff, so no `Empty` with a `why` stands where the foe rows would be."
+      }
+    },
+    {
+      "id": "escape-back",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/bestiary.tsx the main Picker has only the Search item and the foes, with no Back item, and `useKeys` is neither imported nor called. The screen's Legend lists only ['↑↓', 'choose'] and ['Enter', 'search']; the only 'Esc'/'back' entry and Back button are inside the search PickerWindow."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/bestiary.tsx has no `useKeys` import or call, and no Back item in the main list. The only Back is a Button inside the PickerWindow form (closes the search window), and the Legends don't name Escape for any shared handler. So Escape and a list Back item are not bound together."
+      }
+    }
+  ]
+}

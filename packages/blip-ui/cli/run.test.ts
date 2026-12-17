@@ -13,7 +13,9 @@ import { describe, it } from 'node:test';
 import { run } from './run.ts';
 
 /** A docs folder of two pages and a working directory, in a temp folder */
-const setup = (more: readonly (readonly [string, string, string])[] = []) => {
+const setup = (
+  more: readonly (readonly [string, string, string, string?])[] = [],
+) => {
   const root = mkdtempSync(join(tmpdir(), 'blip-cli-'));
   const docsDir = join(root, 'docs');
   mkdirSync(join(docsDir, 'pages'), { recursive: true });
@@ -37,9 +39,9 @@ const setup = (more: readonly (readonly [string, string, string])[] = []) => {
     JSON.stringify({
       version: '0.0.0',
       pages: [...pages, ['button', 'Button', 'An action.'] as const].map(
-        ([id, title, summary]) => ({
+        ([id, title, summary, kind = 'component']) => ({
           id,
-          kind: 'component',
+          kind,
           title,
           summary,
           file: `pages/${id}.md`,
@@ -64,7 +66,7 @@ const setup = (more: readonly (readonly [string, string, string])[] = []) => {
 const call = async (
   argv: string[],
   env: Record<string, string> = {},
-  more: readonly (readonly [string, string, string])[] = [],
+  more: readonly (readonly [string, string, string, string?])[] = [],
 ) => {
   const { docsDir, cwd } = setup(more);
   const out: string[] = [];
@@ -102,6 +104,14 @@ describe('run', () => {
       out.split('\n')[2]!,
       /^Building a screen\? Start with blip docs menus-and-forms$/,
     );
+  });
+
+  it('lists the patterns before the components', async () => {
+    const { out } = await call([], {}, [
+      ['pick-then-edit', 'Pick then edit', 'Rename a hero.', 'pattern'],
+    ]);
+    assert.ok(out.indexOf('Patterns (1)') > 0);
+    assert.ok(out.indexOf('Patterns (1)') < out.indexOf('Components ('));
   });
 
   it('prints a page by id or by export name', async () => {

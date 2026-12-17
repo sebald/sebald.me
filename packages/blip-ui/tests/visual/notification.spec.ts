@@ -247,3 +247,17 @@ test('it arrives by a transition of named properties on the kit’s curve, none 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   expect((await motion()).property).toBe('none');
 });
+
+test('several pieces of news show in turn, one per key', async ({ page }) => {
+  await page.setViewportSize(WIDE.size);
+  await page.goto(
+    `/iframe.html?id=components-notification--news-in-turn&viewMode=story&globals=scale:${WIDE.scale};layout:${WIDE.layout}`,
+  );
+  await expect(said(page, 'The Lost Ferry')).toBeVisible();
+  await expect(said(page)).toHaveCount(1);
+  await page.keyboard.press('Enter');
+  await expect(said(page, 'The Old Mill')).toBeVisible();
+  await expect(said(page)).toHaveCount(1);
+  await page.keyboard.press('Enter');
+  await expect(said(page)).toHaveCount(0);
+});

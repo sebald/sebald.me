@@ -1,0 +1,21 @@
+{
+  "name": "drop-items.drops.1c99bd",
+  "random": true,
+  "task": "drop-items",
+  "label": "sweep",
+  "run": "full/drop-items-1",
+  "runFolder": "~/.cache/blip-eval/sweep/full/drop-items-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "drops",
+      "text": "The player can pick an item of the pack and drop it, which calls `dropItem` with that item.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show drop-items",
+        "files": ["src/screens/pack.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}

@@ -18,6 +18,7 @@ export interface Finding {
   column: number;
   endLine: number;
   severity: 'error' | 'warning';
+  /** A rule's id, or `tsc`'s code for an error that is about none */
   rule: string;
   message: string;
   fix: string;
@@ -89,6 +90,19 @@ const enclosingFunction = (context: Context, node: Node) => {
 const elementName = (context: Context, node: Node) =>
   context.elements.find(el => el.node === node)?.name ?? node.type;
 
+/** Where a fault points */
+const startOf = (fault: Fault) => (fault.at ?? fault.anchor).start;
+
+/** `tsc`'s code in a rule's place */
+const foreign = (code: string): Rule => ({
+  id: code,
+  kind: 'X',
+  page: '',
+  text: '',
+  severity: 'error',
+  markers: [],
+});
+
 /** Checks one file's source against the rules */
 export const checkSource = (
   file: string,
@@ -98,6 +112,8 @@ export const checkSource = (
     manifest: Manifest | null;
     off?: ReadonlySet<string>;
     checks?: readonly Check[];
+    /** More faults, of the compiler pass; one a check found too only gives it its message */
+    more?: (context: Context) => Fault[];
   },
 ): Checked => {
   const parsed = parse(file, source, options.manifest);
@@ -135,15 +151,34 @@ export const checkSource = (
     }
   }
 
-  raw.sort(
-    (a, b) =>
-      (a.fault.at ?? a.fault.anchor).start -
-        (b.fault.at ?? b.fault.anchor).start ||
-      a.rule.id.localeCompare(b.rule.id),
-  );
+  const inOrder = (a: (typeof raw)[number], b: (typeof raw)[number]) =>
+    startOf(a.fault) - startOf(b.fault) || a.rule.id.localeCompare(b.rule.id);
+  raw.sort(inOrder);
+
+  // After the checks' own, so those keep their fingerprints with and without
+  const more: typeof raw = [];
+  for (const fault of options.more?.(context) ?? []) {
+    const rule = fault.code
+      ? foreign(fault.code)
+      : options.rules.find(r => r.id === fault.rule);
+    if (!rule) throw new Error(`no rule ${fault.rule}`);
+    const known = [...raw, ...more].find(
+      k => k.rule.id === rule.id && startOf(k.fault) === startOf(fault),
+    );
+    if (known) {
+      // `tsc` also knows the closest name
+      known.fault = { ...known.fault, message: fault.message };
+      continue;
+    }
+    if (off.has(rule.id))
+      suppressed.set(rule.id, (suppressed.get(rule.id) ?? 0) + 1);
+    else more.push({ fault, rule });
+  }
+  more.sort(inOrder);
+
   // The fingerprint counts repeats of one rule and tag in one function
   const ordinals = new Map<string, number>();
-  const findings = raw.map(({ fault, rule }) => {
+  const findings = [...raw, ...more].map(({ fault, rule }) => {
     const at = fault.at ?? fault.anchor;
     const line = context.lineOf(at.start);
     const lineStart = context.source.lastIndexOf('\n', at.start - 1) + 1;
@@ -161,7 +196,7 @@ export const checkSource = (
       rule: rule.id,
       message: fault.message,
       fix: rule.fix ?? '',
-      ref: `blip docs ${rule.id}`,
+      ref: fault.code ? '' : `blip docs ${rule.id}`,
       anchor: {
         start: context.lineOf(fault.anchor.start),
         end: context.lineOf(fault.anchor.end),
@@ -174,6 +209,8 @@ export const checkSource = (
       attempts: 0,
     } satisfies Finding;
   });
+  if (more.length > 0)
+    findings.sort((a, b) => a.line - b.line || a.column - b.column);
   return { file, ok: true, findings, off: suppressed };
 };
 
@@ -182,6 +219,8 @@ export const formatFinding = (finding: Finding) =>
   [
     `${finding.file}:${finding.line}:${finding.column}  ${finding.severity}  ${finding.rule}`,
     `  ${finding.message}`,
-    `  fix: ${finding.fix.split('\n').join('\n       ')}`,
-    `  ref: ${finding.ref}`,
+    ...(finding.fix
+      ? [`  fix: ${finding.fix.split('\n').join('\n       ')}`]
+      : []),
+    ...(finding.ref ? [`  ref: ${finding.ref}`] : []),
   ].join('\n');

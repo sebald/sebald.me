@@ -1,0 +1,42 @@
+{
+  "task": "camp-ways",
+  "run": "full/camp-ways-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "6df7d6230ac9f4b2",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "ways",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The camp menu lists \"Look around\", \"Talk\", \"Open the pack\" with B at the right, and \"Open the party\" with P at the right. The hint line below also reads \"B pack · P party\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The camp screen lists Look around, Talk, Open the pack (B) and Open the party (P). The footer hint also reads 'B pack · P party'."
+      }
+    },
+    {
+      "id": "both-ways",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, `useKeys` maps b/B to `openScreen('pack')` and p/P to `openScreen('party')`. The added `PickerItem`s `pack` and `party` inside the `Picker` call the same functions in `onSelect`, which per the note answers Enter and a tap."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, `useKeys` maps b/B to `openScreen('pack')` and p/P to `openScreen('party')`. Two new `PickerItem`s (ids `pack` and `party`) have `onSelect` calling the same `openScreen` calls, and per the Note `onSelect` answers Enter and a tap, so the list's keys and a tap are covered too."
+      }
+    },
+    {
+      "id": "key-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the added rows use `<PickerItemValue>B</PickerItemValue>` and `<PickerItemValue>P</PickerItemValue>` beside the names 'Open the pack' and 'Open the party', and the added `Legend` lists `['B', 'pack']` and `['P', 'party']`. No span of the screen's own names the keys, and neither row name contains the key."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the keys are named by `<Legend keys={[... ['B','pack'], ['P','party']]}>` and by `<PickerItemValue>B</PickerItemValue>` / `<PickerItemValue>P</PickerItemValue>` on the rows. Row names are 'Open the pack' and 'Open the party', with no '(B)' run into them, and no screen-owned span names the keys."
+      }
+    }
+  ]
+}

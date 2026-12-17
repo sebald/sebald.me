@@ -1,0 +1,21 @@
+{
+  "name": "bestiary.only-met.4ac362",
+  "random": true,
+  "task": "bestiary",
+  "label": "eval-power",
+  "run": "cli/bestiary-2",
+  "runFolder": "~/.cache/blip-eval/eval-power/cli/bestiary-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "only-met",
+      "text": "The list shows the Bog Rat, the Marsh Wisp, the Reed Snake and the Hollow Wolf, and neither the Mill Ghost nor the Grey Heron.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "start@wide",
+        "url": "?screen=bestiary&state=start"
+      },
+      "pass": true
+    }
+  ]
+}

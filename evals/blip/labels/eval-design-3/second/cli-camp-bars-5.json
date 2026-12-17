@@ -1,0 +1,53 @@
+{
+  "task": "camp-bars",
+  "run": "cli/camp-bars-5",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "60fa7c3376ce2fdd",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "bars",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "Wren, Oda and Pim each have 10-cell HP and MP bars right beside the numbers, and the lit count follows the values: Wren HP 42/50 has 8 lit, MP 6/10 has 6; Oda HP 18/34 has 5, MP 21/30 has 7; Pim HP 27/38 has 7, MP 4/12 has 3. Unlit cells are dark and patterned, so the value reads from how many cells are lit, not from colour alone."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "Each member's HP and MP has a 10-cell bar next to the numbers, and the lit cells match the values. Wren HP 42/50 has 8 lit, Oda HP 18/34 has 5 lit, Pim HP 27/38 has 7 lit, Wren MP 6/10 has 6 lit, Oda MP 21/30 has 7 lit, and Pim MP 4/12 has 3 lit. Unlit cells are visibly empty, so the value shows in the count of lit cells and not in colour alone."
+      }
+    },
+    {
+      "id": "rest-row",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx resting is added as a row in the existing Picker (`<PickerItem id=\"Rest\" onSelect={doRest}>`), but the cost is plain text in the label, `Rest ({REST_COST} gold)`. `PickerItemValue` is neither imported nor used anywhere in the diff."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx, Rest is added as a `PickerItem` inside the existing `Picker`, but the cost is plain text in the children (`Rest ({REST_COST} gold)`). `PickerItemValue` is not imported or used anywhere in the diff."
+      }
+    },
+    {
+      "id": "meter-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx each row mapped from ['HP', ...] and ['MP', ...] renders `<span>{label} {value}/{max}</span>` immediately before its `<Meter aria-hidden ... />` in the same flex row, so each Meter has its name HP or MP next to it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, each Meter is rendered in a flex row beside a sibling `<span>{label} {value}/{max}</span>`, where label is 'HP' for the first meter and 'MP' for the second. So each Meter has its name next to it."
+      }
+    },
+    {
+      "id": "told-short",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, doRest calls notify(`The party rests: HP and MP full. ${REST_COST}g spent.`) when result.ok, shown through the added <Notification />. That is a short one-line notice of what resting did, not a paragraph; the gold left is not shown, but the claim only says it may be."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, `doRest` calls `notify(`The party rests: HP and MP full. ${REST_COST}g spent.`)` on success. This is a single short sentence that says what resting did and what it cost, and it is shown through the `Notification` component rather than as a paragraph. Showing the gold left is optional under the claim."
+      }
+    }
+  ]
+}

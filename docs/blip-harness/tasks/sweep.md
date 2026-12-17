@@ -1,0 +1,169 @@
+---
+status: doing # todo | doing | done
+step: L
+depends: [day-zero, eval-rendered, eval-judge, patterns, sweep-tasks, web-tags]
+pr:
+---
+
+# `sweep`: Run the configurations on one Blip version and write up what each piece does
+
+**Problem.** Each piece was tried as it landed, on different Blip versions. That says it runs,
+not what it adds.
+
+**Outcome.** `evals/blip/results/<date>-sweep/`: 300 runs: `no-cli` and
+`full` on [`sweep-tasks`](sweep-tasks.md)'s 30 tasks × three repetitions and on `eval-design`'s 10 ×
+two, `cli` and `cli-hook` on 20 of the new ones × two, the 20 named in the rule before the runs.
+One tarball, with the comparison of each configuration to the one before
+it and my reading of the failed runs. Decided for the article on 2026-12-15, resized on 2026-12-16
+([`../article.md`](../article.md), "The plan to done"), replacing six configurations × six tasks
+× five repetitions (**Q13**).
+
+**The rule, committed in `lib/rule.mjs` before the sweep runs** (`SWEEP_RULE`, 2026-12-17; the
+ladder's 20 tasks are named only if step 3 is run). One decision: `full` against
+`no-cli` on the measure `eval-design-3` leaves trusted; a win is the 95% interval's lower end
+above 0 and at least +10 pp, under the judge check of `eval-design-3` (and its fallback, in
+[`eval-design.md`](eval-design.md)). The steps between are a ladder, reported, never claimed
+unless their own interval excludes zero. The power
+check on `eval-design-3` (`node evals/blip/power.mjs`) put 20 × 3 at about ±21 pp and 40 × 2 at
+about ±16 pp, so the sweep has 40 tasks. It ran again on the new tasks' pilot, for the spread
+only; the count is final. The ladder is read on the 20 tasks all four ran.
+
+**In steps, each paid for only when the one before calls for it** (owner, 2026-12-17). It replaces the
+300 runs at once above; the label, the tarball and the model stay the same throughout.
+
+1. **180 runs:** `no-cli` and `full` on the 30 tasks × 3. They alone decide. No win: stop, nothing is left
+   to explain.
+2. **After a win, 90 runs:** `no-cli-review` on the same 30 × 3: no CLI, and a plain reviewer that is held,
+   started and told to report as Blip's is, but knows only the request and the package's docs
+   (`evals/blip/plain-review/`). `full` gets a second look and `no-cli` none, so a win alone can't say
+   how much of it is Blip's. `SWEEP_REVIEW_RULE`: any lead whose 95% interval is above 0.
+3. **Only if a piece's own share is worth the price:** the ladder's `cli` and `cli-hook` (80) and the ten
+   older tasks (40).
+
+| Result                        | What may be said                                           |
+| ----------------------------- | ---------------------------------------------------------- |
+| `full` beats `no-cli`         | The whole Blip harness makes the code more correct         |
+| It also beats `no-cli-review` | Blip's tools and rules add something a second look doesn't |
+| It beats only `no-cli`        | The harness works; a plain review might do as well         |
+
+The second lead is smaller by nature, and at 30 × 3 the interval is about ±14 to ±17 pp, so a true lead
+of 10 pp will mostly read as unclear. Unclear is the third row, never "no difference". The cost per run
+stands beside every result: `full` costs about twice a run without a reviewer.
+
+**The result is published either way** (owner, 2026-12-17, before the sweep's first run). A win, no win, or
+a rule that can't be read because the judge check failed: the write-up says which, with the numbers.
+
+**What "no win" may be called, fixed before any result** (2026-12-17). The sweep can miss a real lead: from the
+pilot's spread, 30 × 3 finds a true +10 pp in about 27% of rounds, +15 pp in 56% and +20 pp in 83%
+(`node evals/blip/power.mjs sweep-pilot-judged cli`, rough: one run per task and setup). So "no win" never
+stands alone and never reads as "Blip doesn't help". The lead, its 95% interval and these odds stand beside it, and
+the interval picks the sentence:
+
+| `full` against `no-cli`, no win                | What is said                                                      |
+| ---------------------------------------------- | ----------------------------------------------------------------- |
+| Interval above 0, lead under +10 pp            | Blip helps, by less than the bar we set                           |
+| Interval includes 0 and reaches +10 pp or more | Unclear: we couldn't show a benefit, and can't rule one out       |
+| Interval includes 0 and ends below +10 pp      | No benefit shown; one of 10 pp or more is unlikely on these tasks |
+| Interval below 0                               | With Blip's tools the code was less correct on these tasks        |
+
+**The hook stays as it is** (owner, 2026-12-17). Its open points, such as the cap of 5 findings per message,
+wait until after the sweep: a change now would need its own test first.
+
+**Not run: the package without its docs.** `no-cli` is the plain package as anyone installs it, its docs
+in `node_modules` and no word about them. In the pilot 23 of 30 runs opened them. Taking the docs out
+would make the win easier and say less: that a design system without docs is hard to use.
+
+**The limit on wrong spot labels** (owner, 2026-12-17). The judge and the second reading are both Claude,
+so they can be wrong alike. The owner answers at least 30 of the round's verdicts cold: 15 random passes
+(`labels.mjs spot --count 15`) and 15 of statements where the runs split (`--split`). At most 3 of them may
+go against the judge, or the rule is not read and no win is claimed. Answering more never raises the limit.
+The split ones are the hard half: in `eval-design`, before code decided most statements, the judge had 4 of 6
+right.
+
+**A second look before a difference counts** (owner, 2026-12-17, before the sweep's first run). Tried on 15
+split verdicts of the pilot, the owner's cold answers matched the judge on 7. Looking again at the other 8 with
+the judge's answers shown, the owner took the judge's side on all 8: the claims had been misread, the judge was
+not wrong. That second look was not blind, so it is no proof that the judge is right, only that a first
+answer alone would mostly measure how the claims are read. In the sweep each difference is answered once more,
+mixed with as many matches and not told which (`labels.mjs recheck`), and the second answer counts, for or
+against the judge. The label page also says each statement in plain words (`evals/blip/explain.json`), some
+of it written after the pilot showed where the claims are misread. They say what a claim is about and
+where to look; those that settled a case of the pilot the judge's way were cut back to the claim. The limit stays at 3.
+
+**The 30 new tasks decide; the ten old ones are reported apart** (owner, 2026-12-16). Blip's docs
+and the rubrics were changed after reading why runs failed on the ten, and two of the new
+examples have the structure of `use-items` and `talk`. A gain there partly shows that we fixed
+what we tested. So the decision and the ladder's 20 read only `sweep-tasks`' tasks, and the ten
+stand in a table of their own, no win claimed from them. The price is certainty: simulated from
+`eval-design-3`'s spread, a true +20 pp lead is found in 55% of rounds at 30 × 2 and 63% at
+30 × 3, against 72% at 40 × 2 with all of them. The new tasks get three repetitions (owner,
+2026-12-17); the newer estimate and what the pilot could not say are in
+[`sweep-tasks`](sweep-tasks.md).
+
+**What a win means, fixed before any result** (owner, 2026-12-16). The 30 tasks lean towards rules
+that go against web habits, on purpose. Both sides get the same tickets and rubrics, so the lean
+favours neither by itself, but it limits the claim: the harness helps on tasks that lean towards
+Blip's unusual rules, not "by this much on any screen".
+
+|                                                           | `contradicts` | `aligns` | `neutral` |
+| --------------------------------------------------------- | ------------: | -------: | --------: |
+| Blip's rules (318)                                        |           18% |      26% |       56% |
+| Kit statements of the 30 tasks (207, frozen 2026-12-17)   |           53% |      28% |       19% |
+| Kit statements of the 16 older tasks (91, 5 name no rule) |           40% |      11% |       44% |
+
+A statement counts as `contradicts` when any rule it names is, so the 53% runs a bit high. And the
+rules' shares say how many are written down, not how often a screen meets them; nothing here
+measures that.
+
+1. **The three groups always stand beside the overall score**, wherever it is reported:
+   `contradicts`, `aligns` and `neutral`, each with its interval. A gain that shows only in
+   `contradicts` is said in the post's main claim, not in a footnote.
+2. **The post says how the tasks were chosen** and shows the table above, counted again on the
+   frozen rubrics.
+
+Cut on 2026-12-17 (owner): a second overall figure, weighted by the groups' share of the rules. It
+decided nothing, and the three groups already stand beside the score. Gap drafts too, so `full` is
+the CLI, the hook and the reviewer: they tell the kit's owner what is missing and don't make a
+screen more correct.
+
+**Budget.** About $250 of judging at API prices from 2026-12-15 to the end of the sweep,
+`eval-design-3` included; about 2 hours of the owner's settling per round. At the ceiling the
+write-up reports what exists. No harness piece changes once the sweep starts.
+
+**Included.** The run. `summary.md` with the measures of spec 3.6 per step. The cost of each
+gain. What did not help, said as plainly as what did. The secondary measures: the
+[`web-tags`](web-tags.md) split, the spread between repetitions per configuration, cost and
+turns, and the false-positive rate of `validate` and the hook on a sample read by hand.
+
+**Not included.** Changes to the harness. The later experiments (docs from a URL, Storybook's
+MCP).
+
+**Acceptance criteria.**
+
+- The overall score never stands without the three groups' gains, and the post has the table of how the tasks lean
+- The rule names the 30 tasks that decide, the ten reported apart, and the limit on wrong spot labels before the runs, and the ladder's 20 before the ladder's
+- All configurations share one tarball hash, one model and one collector version
+- Every change to what scores a run since the freeze is in `evals/blip/scoring-log.json`, none after the
+  first run started
+- Every claimed gain is larger than the spread between repetitions, or is called unclear
+- A gain of `hook` or `reviewer` is claimed only on measure 3 or 4; their measure 2 is reported
+  beside it as expected, since `validate` both steers and grades them
+- Every failed run was read; the judge's agreement with me on a sample is stated
+- The write-up names the piece with the best gain per dollar and the one with the worst
+- Tasks with and without a matching pattern are reported apart, and so are the ten old tasks
+
+**Depends on.** [`day-zero`](day-zero.md), [`eval-rendered`](eval-rendered.md), [`eval-judge`](eval-judge.md), [`patterns`](patterns.md), [`sweep-tasks`](sweep-tasks.md), [`web-tags`](web-tags.md).
+
+**Changes in the eval.** The first full result. Input for the writing.
+
+## Notes
+
+- **Step 1 is run and read** (2026-12-17): 180 runs, `no-cli` and `full`. The decision is **not read**: 6 of
+  the owner's 30 cold answers go against the judge, the limit is 3. No win is claimed and the limit stays.
+  Exploratory: `full` leads by +17 pp on kit share (+7 to +28), and by about as much with the disputed answers
+  changed. The reading: [`reading.md`](../../../evals/blip/results/2026-12-17-sweep/reading.md).
+- **The lead, split** (2026-12-17, exploratory, no new runs): `full`'s code as it was before the reviewer,
+  scored. Kit share 73% → 84% → 90%, `usedRight` 29% → 51% → 72%: the CLI, `validate` and the hook give most
+  of the first, the reviewer half of the second. It stands in for the ladder's `cli-hook`, not for `cli`. The
+  reading: [`reading.md`](../../../evals/blip/results/2026-12-17-sweep-before-review/reading.md).
+- Open: whether to run `no-cli-review` although step 1 is no win. It would be a new decision, said as one.

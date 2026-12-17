@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rendered fixture</title>
+    <style>
+      body { margin: 0; font: 16px sans-serif; }
+      section { position: relative; width: 320px; height: 200px; margin: 0 auto; }
+      .box { width: 40px; height: 20px; overflow: hidden; white-space: nowrap; }
+      .out { position: absolute; left: 380px; top: 10px; }
+    </style>
+  </head>
+  <body>
+    <script>
+      // `?screen=` picks what the fixture's stage holds
+      const screen = new URLSearchParams(location.search).get('screen');
+      if (screen === 'crash') throw new Error('the screen threw');
+      const stage = document.createElement('section');
+      stage.setAttribute('data-slot', 'stage');
+      stage.setAttribute('aria-label', 'Fixture');
+      const body = {
+        ok: '<p>Gold 120</p>',
+        // Text in a box too small for it, hiding what overflows
+        cut: '<div class="box">Buy the Iron Sword for 150 gold</div>',
+        // A part placed outside the stage
+        escape: '<p class="out">Out</p>',
+        // An image without a text alternative
+        axe: '<p>Gold 120</p><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="4" height="4" />',
+        // A button a finger can't hit, and two cursors seen at once
+        kit: '<button aria-label="Mute" style="width:20px;height:20px"></button><button style="width:60px;height:48px">Rest</button><span data-slot="cursor" style="display:inline-block;width:3px;height:5px"></span><span data-slot="cursor" style="display:inline-block;width:3px;height:5px"></span><span data-slot="cursor" style="display:inline-block;width:3px;height:5px;opacity:0"></span>',
+        // Buttons drawn 20 high that answer to 48 (their ::before): one alone
+        // reaches its 48, two under each other take from one another
+        reach: '<style>.far{position:relative;width:60px;height:20px;border:0;padding:0;display:block;margin:20px 0}.far::before{content:"";position:absolute;inset:-14px 0}.near{margin-top:-10px}.off{width:20px;height:20px}</style><button class="far">Alone</button><div style="height:20px"></div><button class="far">Under</button><button class="far near">Over</button><button class="off" disabled>Off</button>',
+        blank: '',
+        missing: '<p>No screen called “nope”</p>',
+      }[screen] ?? '<p>Gold 120</p>';
+      stage.innerHTML = body ? `<h1>Fixture</h1>${body}` : '';
+      const main = document.createElement('main');
+      main.append(stage);
+      document.body.append(main);
+    </script>
+  </body>
+</html>

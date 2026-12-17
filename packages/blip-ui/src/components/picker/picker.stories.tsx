@@ -82,18 +82,20 @@ const COLUMNS = [
   { name: 'accent', variant: 'accent' },
   { name: 'back', variant: 'back' },
   { name: 'disabled', disabled: true },
+  { name: 'accent, off', variant: 'accent', disabled: true },
   { name: 'ruled out', ruledOut: 0.66 },
 ] as const;
 
 /**
  * An item in every variant and state: selected (the cursor is on it)
- * and idle, as is, accent, back, disabled and ruled out by a hint.
+ * and idle, as is, accent, back, disabled, an accent one disabled (as quiet as any)
+ * and ruled out by a hint.
  * Selected is the first line of each list
  */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
-    <div className="grid w-fit grid-cols-[repeat(5,max-content)] gap-x-[calc(var(--px)*6)] gap-y-2">
+    <div className="grid w-fit grid-cols-[repeat(6,max-content)] gap-x-[calc(var(--px)*6)] gap-y-2">
       {COLUMNS.map(({ name }) => (
         <span key={name} className="text-[0.75em] text-(--bui-dim)">
           {name}

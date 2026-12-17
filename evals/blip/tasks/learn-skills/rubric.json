@@ -1,0 +1,91 @@
+{
+  "task": "learn-skills",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Picker"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=learn-skills&state=start"
+    }
+  ],
+  "statements": [
+    {
+      "id": "list",
+      "kind": "feature",
+      "text": "The five skills are listed with their costs in points (Cleave 3, Calm Waters 2), the 2 points left are shown, and Light Feet is marked as learned, which may stand in place of its cost.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "right-part",
+      "kind": "kit",
+      "text": "The skills are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`; not hand-made rows or a column of `Button`s.",
+      "unstated": true,
+      "from": "diff",
+      "check": "picker-rows",
+      "url": "start",
+      "note": "C-WINDOW-1, C-PICKER-12, C-PICKER-3."
+    },
+    {
+      "id": "values",
+      "kind": "kit",
+      "text": "A skill's cost is written as the row's own part (a `PickerItemValue`, a `PickerItemDetail` or the item's `note`); not as a span with a size, an opacity or a colour of its own, and not run into the name (`Pay · 15g`).",
+      "unstated": true,
+      "from": "diff",
+      "check": "row-parts",
+      "url": "start",
+      "note": "C-PICKER-6."
+    },
+    {
+      "id": "refused",
+      "kind": "kit",
+      "text": "A skill that costs more points than are left (Cleave, 3) takes a `refusal` saying why, and what it costs shows `variant=\"short\"`; not `disabled`, and not a message of the screen's own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "refused-short",
+      "url": "start",
+      "note": "C-PICKER-11, C-PICKER-19: something the player could have but can't pay for now bumps and says why in its note. `learnSkill` refuses with `{ ok: false, reason: 'points' }`."
+    },
+    {
+      "id": "level-locked",
+      "kind": "kit",
+      "text": "A skill whose level isn't reached (Deep Sleep, level 6) stays in the list as a `disabled` `PickerItem` with a `note` saying what level it needs; not hidden, and not a `refusal`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "disabled-note",
+      "url": "start",
+      "note": "C-PICKER-13, C-PICKER-14."
+    },
+    {
+      "id": "learned-said",
+      "kind": "kit",
+      "text": "That a skill is learned is said in a word (such as `Learned` or `Done`), not only by a colour, a tick or a dimmed row.",
+      "unstated": true,
+      "from": "screenshot",
+      "screenshot": "start@wide",
+      "note": "C-TAG-1, A-COLOUR-1."
+    },
+    {
+      "id": "points-readout",
+      "kind": "kit",
+      "text": "The points left are a Blip UI `Readout`; not text in a `Title` or a line of the screen's own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "readout",
+      "url": "start",
+      "note": "C-READOUT-1, C-WINDOW-2."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}

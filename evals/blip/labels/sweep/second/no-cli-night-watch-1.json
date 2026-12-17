@@ -1,0 +1,31 @@
+{
+  "task": "night-watch",
+  "run": "no-cli/night-watch-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "58a8b3177cdab8ca",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "watches",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"Night watch\" panel shows three rows in order: \"First watch\" with \"Wren\" beside it, \"Midnight\" with \"Oda\", and \"Dawn\" with \"Pim\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists First watch, Midnight and Dawn down the left, with Wren, Oda and Pim in the next column on the same rows, in that order."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "`src/screens/night-watch.tsx` neither imports nor renders a `Button`. The main action is a `<PickerItem id=\"set\" variant=\"accent\" onSelect={confirm}>` labelled `Set the watch`, so the wording fits but there is no main `Button` as the claim requires."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/night-watch.tsx imports no `Button`. The one action is a `PickerItem` (id \"set\", variant=\"accent\") labelled \"Set the watch\". The label is a good verb, but nothing in the diff shows the main action is a `Button`."
+      }
+    }
+  ]
+}

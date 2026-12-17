@@ -4,10 +4,12 @@ import buttonInActions from './button-in-actions.ts';
 import colourFromTokens from './colour-from-tokens.ts';
 import colourNamedVariant from './colour-named-variant.ts';
 import controlsButtonLabel from './controls-button-label.ts';
+import controlsInStage from './controls-in-stage.ts';
 import cursorRoles from './cursor-roles.ts';
 import dialogTitle from './dialog-title.ts';
 import disabledItemNote from './disabled-item-note.ts';
 import disabledNotOpacity from './disabled-not-opacity.ts';
+import emptyList from './empty-list.ts';
 import fontFromToken from './font-from-token.ts';
 import formBackButton from './form-back-button.ts';
 import glidingArt from './gliding-art.ts';
@@ -15,6 +17,7 @@ import importNotExported from './import-not-exported.ts';
 import layerTokens from './layer-tokens.ts';
 import lengthInStagePixels from './length-in-stage-pixels.ts';
 import lengthUnitRole from './length-unit-role.ts';
+import menuAccent from './menu-accent.ts';
 import menuBackItem from './menu-back-item.ts';
 import meterLabel from './meter-label.ts';
 import meterMax from './meter-max.ts';
@@ -22,7 +25,11 @@ import meterWholeValue from './meter-whole-value.ts';
 import motionReduceGuard from './motion-reduce-guard.ts';
 import noOwnAriaLive from './no-own-aria-live.ts';
 import noOwnArrowKeys from './no-own-arrow-keys.ts';
+import noOwnButton from './no-own-button.ts';
+import noOwnInput from './no-own-input.ts';
+import noOwnKeyListener from './no-own-key-listener.ts';
 import noSlantedClip from './no-slanted-clip.ts';
+import onePrimaryButton from './one-primary-button.ts';
 import pickerNamedByTitle from './picker-named-by-title.ts';
 import settingNotAlone from './setting-not-alone.ts';
 import settingValues from './setting-values.ts';
@@ -35,7 +42,9 @@ import tabPanelValue from './tab-panel-value.ts';
 import tabUntouched from './tab-untouched.ts';
 import tablistLabel from './tablist-label.ts';
 import textOwnColour from './text-own-colour.ts';
+import textOwnWeight from './text-own-weight.ts';
 import textSizeScale from './text-size-scale.ts';
+import timeReadout from './time-readout.ts';
 import transitionCurve from './transition-curve.ts';
 import transitionDuration from './transition-duration.ts';
 import transitionProperties from './transition-properties.ts';
@@ -54,16 +63,19 @@ export const CHECKS: readonly Check[] = [
   fontFromToken,
   colourNamedVariant,
   controlsButtonLabel,
+  controlsInStage,
   cursorRoles,
   dialogTitle,
   disabledItemNote,
   disabledNotOpacity,
+  emptyList,
   formBackButton,
   glidingArt,
   importNotExported,
   layerTokens,
   lengthInStagePixels,
   lengthUnitRole,
+  menuAccent,
   menuBackItem,
   meterLabel,
   meterMax,
@@ -71,7 +83,11 @@ export const CHECKS: readonly Check[] = [
   motionReduceGuard,
   noOwnAriaLive,
   noOwnArrowKeys,
+  noOwnButton,
+  noOwnInput,
+  noOwnKeyListener,
   noSlantedClip,
+  onePrimaryButton,
   pickerNamedByTitle,
   settingNotAlone,
   settingValues,
@@ -84,7 +100,9 @@ export const CHECKS: readonly Check[] = [
   tabUntouched,
   tablistLabel,
   textOwnColour,
+  textOwnWeight,
   textSizeScale,
+  timeReadout,
   transitionCurve,
   transitionDuration,
   transitionProperties,

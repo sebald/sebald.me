@@ -1,0 +1,90 @@
+{
+  "task": "quest-notice",
+  "scope": "changed-lines",
+  "kit": [["Notification"]],
+  "urls": [
+    {
+      "id": "news",
+      "url": "?screen=camp&state=news"
+    },
+    {
+      "id": "start",
+      "url": "?screen=camp&state=start"
+    }
+  ],
+  "statements": [
+    {
+      "id": "shown",
+      "kind": "feature",
+      "text": "On opening, the first piece of news (about The Lost Ferry) can be read, and the camp is still in view.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "news@wide"
+    },
+    {
+      "id": "right-part",
+      "kind": "kit",
+      "text": "The news is told with Blip UI's `useNotify`, with a `NotificationProvider` and one `Notification`; not a hand-made `div`, and not a `Window`, `Dialog`, `Confirm` or toast of its own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "notify-no-question",
+      "url": "news",
+      "note": "The kit's way (notification.mdx): wrap the `Screen` in a `NotificationProvider`, put a `Notification` right after it in the `Stage`, call `notify` from `useNotify()`. A provider and `Notification` inside camp.tsx also pass this statement."
+    },
+    {
+      "id": "kit-look",
+      "kind": "kit",
+      "text": "The news is a Blip UI `Notification` with no `className` or `style` of its own changing its position, size, motion, frame or colour. A notice that is no `Notification` fails.",
+      "unstated": true,
+      "from": "diff",
+      "check": "notification-look",
+      "url": "news",
+      "note": "C-NOTIFICATION-2, F-COLOUR-1: the kit places and draws it, a drawer out of the stage's edge."
+    },
+    {
+      "id": "placed",
+      "kind": "kit",
+      "text": "The `Notification` is placed directly in the `Stage` (or what the screen returns at its top), outside every `Window` and outside the camp's own column of content, and has no title, icon or keys of its own.",
+      "unstated": true,
+      "from": "diff",
+      "url": "news",
+      "note": "C-NOTIFICATION-5, C-STAGE-10."
+    },
+    {
+      "id": "no-answer",
+      "kind": "kit",
+      "text": "The news asks for nothing and has no timer: no button, Close or question must be answered, and no `setTimeout` or timer of the screen's hides it; it goes with the next key or tap, which still reaches the camp's list.",
+      "unstated": false,
+      "from": "diff",
+      "check": "no-timer",
+      "note": "The camp's list is a Blip `Picker`. A window or dialog that takes the keys until it is closed fails this. Blip UI's `Notification` is not a window: it has no button, takes no focus and opens no key layer, and the next key dismisses it without stopping it, so the camp's `Picker` still gets that key."
+    },
+    {
+      "id": "every-piece",
+      "kind": "feature",
+      "text": "Both pieces of news are told: in one message, as a list given to one `notify`, or the second after the player moves on from the first; not two `notify` calls in a row, where the second replaces the first.",
+      "unstated": false,
+      "from": "diff",
+      "note": "`notify(news)` with a list shows each piece in turn, the next with a key or tap; a second `notify` call replaces the first (notification.mdx, \"Moving on\")."
+    },
+    {
+      "id": "announced-once",
+      "kind": "kit",
+      "text": "A screen reader hears the news once, through `notify`: no `aria-live`, `useAnnounce` or text of its own says the same words besides.",
+      "unstated": true,
+      "from": "diff",
+      "check": "announced-once",
+      "url": "news",
+      "note": "`notify` announces the message once, politely, through the stage's live region; the `Notification` itself is not live (C-NOTIFICATION-3, A-NOTIFICATION-1). A plain `div` with neither fails."
+    },
+    {
+      "id": "no-own-text",
+      "kind": "kit",
+      "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-text",
+      "note": "F-TEXT-1, F-TEXT-2, F-TEXT-3. Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
+    }
+  ]
+}

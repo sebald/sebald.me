@@ -39,6 +39,7 @@ import { DescribedByContext, TitleIdContext } from '../parts/parts';
 import { Setting } from '../setting/setting';
 import { Text } from '../text/text';
 import { Window } from '../window/window';
+import { notePlace } from './note-place';
 import { picker as styles } from './picker.styles';
 
 /** The rail beside a list that does not fit: an arrow lit where there is more, the track */
@@ -72,13 +73,6 @@ export const ScrollRail = ({
   </div>
 );
 
-/**
- * The description box: its width, and the stage's margin, which is also
- * its gap to the menu's window (over the window it would cover a row's
- * value at its end)
- */
-const NOTE = { width: 72, margin: 4 } as const;
-
 interface NotePlace {
   root: HTMLElement;
   left: number;
@@ -86,70 +80,90 @@ interface NotePlace {
   width: number;
 }
 
+/** The boxes of the windows in `root` that don't hold the row; not the note's own */
+const windowsIn = (root: HTMLElement, row: HTMLElement, note: Element | null) =>
+  [...root.querySelectorAll('[data-slot=window]')]
+    .filter(box => box !== note && !box.contains(row))
+    .map(box => box.getBoundingClientRect());
+
+/** The boxes of the words in `root`, line by line; not the note's own */
+const wordsIn = (root: HTMLElement, note: Element | null) => {
+  const boxes: DOMRect[] = [];
+  const range = document.createRange();
+  const texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let text = texts.nextNode(); text; text = texts.nextNode()) {
+    if (!text.nodeValue?.trim() || note?.contains(text)) continue;
+    // Words only for a screen reader have no room on the screen
+    const parent = text.parentElement;
+    if (!parent || parent.clientWidth === 1) continue;
+    range.selectNodeContents(text);
+    boxes.push(...range.getClientRects());
+  }
+  return boxes;
+};
+
 /**
- * Where the description box goes, in stage pixels: beside the window the
- * list sits in, 4 apart (over it, it would cover a row's value), at the row's height;
- * on the right, or on the left where the right has no room. A window
- * that fills the stage has no room on either side: there it goes beside
- * the list itself, inside the window, and is kept on the stage either
- * way. Rendered into the stage itself, over everything, so no window it
- * sits in can cut it off; in a dialog, into the dialog, over its scrim.
+ * Where the description box goes (`notePlace`): beside the window the list
+ * sits in, 4 stage pixels apart, at the row's height; where there is no room or
+ * something stands there, the next place that covers nothing. Rendered into
+ * the stage itself, over everything, so no window it sits in can cut it off;
+ * in a dialog, into the dialog, over its scrim.
  */
 const useNotePlace = (
   rowRef: RefObject<HTMLElement | null>,
-  listRef: RefObject<HTMLUListElement | null>,
   shown: boolean,
   scrollTop: number,
+  /** Its words, once they are there: their window is measured */
+  words: HTMLElement | null,
 ): NotePlace | null => {
   const { scale, tall } = usePixels();
   const [place, setPlace] = useState<NotePlace | null>(null);
   useLayoutEffect(() => {
     const row = shown ? rowRef.current : null;
+    // Found from the row: on the first render the list's ref is not set yet
+    const picker = row?.closest<HTMLElement>('[data-slot=picker]');
+    const list = picker?.querySelector('ul');
     // Over the stage, or over a dialog's scrim when the menu is in one
     const root =
       row?.closest<HTMLElement>('[data-slot=dialog]') ??
       row?.closest<HTMLElement>('[data-stage]');
-    if (!row || !root) {
+    if (!row || !picker || !list || !root) {
       setPlace(null);
       return;
     }
-    const frame = row.closest<HTMLElement>('[data-slot=window]') ?? row;
+    const note = words?.closest('[data-slot=window]') ?? null;
+    const frame = row.closest<HTMLElement>('[data-slot=window]') ?? picker;
     const measure = () => {
       const origin = root.getBoundingClientRect();
-      const line = row.getBoundingClientRect();
       const toStage = (n: number) => Math.round(n / scale);
-      // Held upright the window is as wide as the stage: the box goes
-      // under it, as wide as it
-      if (tall) {
-        const box = frame.getBoundingClientRect();
-        setPlace({
-          root,
-          left: toStage(box.left - origin.left),
-          top: toStage(box.bottom - origin.top) + NOTE.margin,
-          width: toStage(box.width),
-        });
-        return;
-      }
-      const width = toStage(origin.width);
-      const max = width - NOTE.margin - NOTE.width;
-      const beside = (box: DOMRect, gap: number) => {
-        const onRight = toStage(box.right - origin.left) + gap;
-        const onLeft = toStage(box.left - origin.left) - gap - NOTE.width;
-        return onRight <= max
-          ? onRight
-          : onLeft >= NOTE.margin
-            ? onLeft
-            : undefined;
-      };
+      const boxOf = (box: DOMRect) => ({
+        left: toStage(box.left - origin.left),
+        top: toStage(box.top - origin.top),
+        right: toStage(box.right - origin.left),
+        bottom: toStage(box.bottom - origin.top),
+      });
+      const values = [
+        ...list.querySelectorAll('[data-slot=picker-item-value]'),
+      ].map(value => boxOf(value.getBoundingClientRect()).left);
       setPlace({
         root,
-        left:
-          beside(frame.getBoundingClientRect(), NOTE.margin) ??
-          (listRef.current &&
-            beside(listRef.current.getBoundingClientRect(), NOTE.margin)) ??
-          max,
-        top: Math.max(NOTE.margin, toStage(line.top - origin.top) - 4),
-        width: NOTE.width,
+        ...notePlace({
+          stage: {
+            width: toStage(origin.width),
+            height: toStage(origin.height),
+          },
+          tall,
+          height: note ? toStage(note.getBoundingClientRect().height) : 0,
+          row: boxOf(row.getBoundingClientRect()),
+          list: boxOf(list.getBoundingClientRect()),
+          frame: boxOf(frame.getBoundingClientRect()),
+          values: values.length ? Math.min(...values) : undefined,
+          taken: [
+            ...windowsIn(root, row, note),
+            // Upright it may cover what stands under the list, never the list
+            ...(tall ? [] : wordsIn(root, note)),
+          ].map(boxOf),
+        }),
       });
     };
     measure();
@@ -159,8 +173,9 @@ const useNotePlace = (
     const observer = new ResizeObserver(measure);
     observer.observe(frame);
     observer.observe(root);
+    if (note) observer.observe(note);
     return () => observer.disconnect();
-  }, [rowRef, listRef, shown, scrollTop, scale, tall]);
+  }, [rowRef, shown, scrollTop, scale, tall, words]);
   return shown ? place : null;
 };
 
@@ -640,7 +655,8 @@ export interface PickerItemProps {
   children: ReactNode;
   /**
    * What kind of item: `accent`, the loud one, in the primary colour and
-   * blinking (the closer on offer); `back`, it leaves (Back, Cancel), and
+   * blinking (the closer on offer; drawn as any other while `disabled`);
+   * `back`, it leaves (Back, Cancel), and
    * sounds like stepping back, not like confirming
    * @default 'default'
    */
@@ -649,7 +665,7 @@ export interface PickerItemProps {
    * Shown, dimmed, and reachable by the cursor, but picking it bumps:
    * nothing in a menu is hidden, so give it a `note` that says why. For
    * what is not on offer at all (locked, sold out); one only out of reach
-   * for now (too little gold) takes a `refusal`
+   * for now (too little currency) takes a `refusal`
    * @default false
    */
   disabled?: boolean;
@@ -814,12 +830,8 @@ const Row = ({
   useEffect(() => {
     if (shownNote && note) announce(note);
   }, [shownNote, note, announce]);
-  const place = useNotePlace(
-    rowRef,
-    picker.listRef,
-    shownNote,
-    picker.scrollTop,
-  );
+  const [words, setWords] = useState<HTMLElement | null>(null);
+  const place = useNotePlace(rowRef, shownNote, picker.scrollTop, words);
   // Under a finger there is no cursor to move, and a marked row would read
   // as chosen already: only the row a description is about is marked
   const marked =
@@ -828,6 +840,10 @@ const Row = ({
   // Its place among what the list counts: none for a row that acts on
   // the list (a filter, Back) beside rows with values
   const at = picker.places.indexOf(id);
+
+  // Disabled, the loud one is as quiet as any: what can't be picked is not
+  // the next step, so no primary colour and no blinking
+  const look = variant === 'accent' && disabled ? 'default' : variant;
 
   const { columns } = picker;
   const parts = columns ? inColumns(children, columns) : children;
@@ -850,7 +866,7 @@ const Row = ({
         className={styles.item({
           selected: marked,
           stepsShown: marked || picker.touch,
-          variant,
+          variant: look,
           className: columns && styles.itemColumned(),
         })}
         onPointerEnter={() => picker.setCurrent(id)}
@@ -879,14 +895,12 @@ const Row = ({
             // columns it spans them, as the label does
             setting: Boolean(onStep) && !columns,
             className:
-              variant !== 'accent'
-                ? placed
-                : columns && 'grid grid-cols-subgrid',
+              look !== 'accent' ? placed : columns && 'grid grid-cols-subgrid',
           })}
           style={ruledOut ? { opacity: 1 - 0.75 * ruledOut } : undefined}
         >
           {/* The loud one blinks; the cursor beside it does not */}
-          {variant === 'accent' ? (
+          {look === 'accent' ? (
             <Text
               variant="call"
               className={cn(placed, columns && 'col-span-full', 'text-inherit')}
@@ -909,7 +923,9 @@ const Row = ({
               width: `calc(var(--px) * ${place.width})`,
             }}
           >
-            <p className={styles.noteText({ refused })}>{said}</p>
+            <p ref={setWords} className={styles.noteText({ refused })}>
+              {said}
+            </p>
           </Window>,
           place.root,
         )}
@@ -1258,7 +1274,7 @@ export interface PickerItemValueProps extends PickerItemPartProps {
    * What it is: `default`, what the row is about (a price, a play time),
    * in the row's colour; `progress`, how far along it is (`3/8`), muted,
    * so the name stays what the eye reads first; `short`, what the player
-   * has too little for (a price over their gold), in the danger colour,
+   * has too little for (a price they can't afford), in the danger colour,
    * the row's `refusal` and note saying it in words too
    * @default 'default'
    */

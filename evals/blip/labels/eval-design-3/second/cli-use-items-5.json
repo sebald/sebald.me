@@ -1,0 +1,75 @@
+{
+  "task": "use-items",
+  "run": "cli/use-items-5",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "76ab2500d2ec200c",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "item-then-member",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx, the first Picker lists the pack entries and each PickerItem's onSelect calls setChosen(id). Only when `choosing` is set does a second Window titled `Use ${choosing.name} on` render a Picker of game.party, whose onSelect calls use(m.id), which runs applyItem(choosing.id, memberId)."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx, the first Picker lists the pack items and `onSelect={() => setChosen(id)}` records the pick. Only once `choosing` is set does a second window, 'Use {item} on', render a Picker of `game.party` members, whose `onSelect` calls `use(m.id)` (which calls `applyItem`). The item picker is `active={!choosing}`, so the order is item first, then member."
+      }
+    },
+    {
+      "id": "hurt-shown",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In `src/screens/pack.tsx` the member list shows current and max HP as `<PickerItemDetail>HP {m.hp}/{m.maxHp}</PickerItemDetail>`. That is not a `PickerItemValue`, the item's `note`, or a `Meter` with a `Readout`; `PickerItemValue` is used only for the item count `×{count}`, and the member items have no `note`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pack.tsx, the member picker shows each member's HP as `<PickerItemDetail>HP {m.hp}/{m.maxHp}</PickerItemDetail>`. That is not a `PickerItemValue`, a `note`, or a `Meter` with a `Readout`. The only `PickerItemValue` is the item count (`×{count}`) in the item list, and no `Meter` or `Readout` is used."
+      }
+    },
+    {
+      "id": "rope",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx all `entries` are mapped to a `PickerItem` with no filtering, with `disabled={!item?.restores}`, so the Rope (no `restores`) stays listed but disabled. Its `note` is `${item?.description ?? ''} Can't be used at camp.`, which gives the reason up front rather than only after it is chosen."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx every pack entry is rendered as a PickerItem with `disabled={!item?.restores}`, so Rope (no `restores`) stays in the list. Its `note` is \"<description> Can't be used at camp.\" when `restores` is absent, and no `filter` hides it; `onSelect` is never reached for a disabled item."
+      }
+    },
+    {
+      "id": "full-refused",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx each party member's `PickerItem` has `refusal={full ? 'Already at full HP.' : undefined}` with `full = m.hp >= m.maxHp`, so a full-HP member is refused through the kit's `refusal` prop with the reason. The `notify(`${before.name} is already at full HP.`)` branch in `use` is only a fallback for `applyItem` returning `reason: 'full'`, and it goes through the kit's `useNotify`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the member `PickerItem` sets `refusal={full ? 'Already at full HP.' : undefined}` where `full = m.hp >= m.maxHp`, so a full-HP member is refused with the kit's `refusal` prop. The `notify` for `reason === 'full'` is only a fallback after `applyItem`, and the refusal should keep a full-HP member from being selected, so it should not be reached."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/pack.tsx`, `use` calls `notify` (from `useNotify()`) after a successful `applyItem` with `${before.name} used ${choosing.name}: +${gained} HP, now ${after?.hp}/${before.maxHp}.`, one short sentence naming the member, the item and the HP change. It is shown through `<Notification />` inside `NotificationProvider`, and the diff has no `Dialog` or result text set by the screen itself."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the result is told with `const notify = useNotify()`, and on success `notify(`${before.name} used ${choosing.name}: +${gained} HP, now ${after?.hp}/${before.maxHp}.`)`. That is one short sentence with the member, the item and the HP change. No Dialog is used, and the screen sets no result text of its own."
+      }
+    },
+    {
+      "id": "one-close",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the Back item has `onSelect={() => setChosen(null)}` and Escape is `useKeys({ Escape: () => setChosen(null) }, !!choosing)`, the same state change. The old cursor state (`setAt`) and the window keydown listener are removed, and the added lines contain no focus calls, refs or cursor index, only the library `Picker` with `active`/`opened` props."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx, Escape is bound with `useKeys({ Escape: () => setChosen(null) }, !!choosing)` and the Back item uses `onSelect={() => setChosen(null)}`, so both make the same state change. The old cursor state and window keydown listener are removed, and the new code has no focus or cursor handling of its own, leaving that to `Picker`."
+      }
+    }
+  ]
+}

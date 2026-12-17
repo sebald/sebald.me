@@ -1,0 +1,42 @@
+{
+  "task": "send-cart",
+  "run": "full/send-cart-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "757f29ea1bf78ced",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "cart",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/send-cart.tsx, three Steppers set the place (values = `game.reached` without `game.place`, so Hollow Gate and Reedmarsh), the sacks (`SACKS`, 1 to `CART.maxSacks`) and the cover (`['Off', 'On']`), each wired to state. Two Readouts show Cost (`cartCost(Number(sacks), cover === 'On')`) and Gold (`game.gold`)."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/send-cart.tsx, a `Stepper` for place uses `game.reached` minus `game.place`, which per the Note leaves Hollow Gate and Reedmarsh. A sacks `Stepper` runs 1 to `CART.maxSacks`, and a cover `Stepper` has Off/On. `Readout`s show the `cartCost(...)` cost and `game.gold`, and the cost is recomputed from the current sacks and cover."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/send-cart.tsx the form has one main button, `<Button type=\"submit\">Send</Button>`, and the only other button beside it is `<Button variant=\"secondary\" onClick={back}>Back</Button>`. Its word \"Send\" names the action and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/send-cart.tsx the Actions block has `<Button type=\"submit\">Send</Button>` as the only primary button, and `Back` is `variant=\"secondary\"`. \"Send\" says what the button does and is not OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "too-dear",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/send-cart.tsx, `const short = game.gold < cost;` drives `{short && (<Text ...>Not enough gold: {cost - game.gold}g short.</Text>)}` inside the form, so the reason is shown in words whenever gold is below the set cost. Pressing Send with too little gold also notifies `Not enough gold: the cart costs ${cost}g.`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/send-cart.tsx, `short = game.gold < cost` drives a rendered `<Text>` reading \"Not enough gold: {cost - game.gold}g short.\" inside the form, so the reason appears in words when gold is too low, not only through a dimmed button or red number."
+      }
+    }
+  ]
+}

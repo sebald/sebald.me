@@ -1,0 +1,22 @@
+{
+  "name": "spoils.no-own-keys.71d176",
+  "split": true,
+  "task": "spoils",
+  "label": "eval-design",
+  "run": "no-cli/spoils-1",
+  "runFolder": "~/.cache/blip-eval/eval-design/no-cli/spoils-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "no-own-keys",
+      "text": "The screen listens for keys only through Blip UI's `useKeys` or `useKeydown` (or leaves them to its `Picker`); no `keydown` listener of its own.",
+      "note": "C-HOOKS-5.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show spoils",
+        "files": ["src/screens/index.ts", "src/screens/spoils.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}

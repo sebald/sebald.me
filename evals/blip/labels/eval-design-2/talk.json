@@ -1,0 +1,141 @@
+{
+  "task": "talk",
+  "label": "eval-design-2",
+  "run": "cli/talk-2",
+  "runFolder": "~/.cache/blip-eval/eval-design-2/cli/talk-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "all-said",
+      "text": "Maud's sentences come in order, then her replies; none is left out.",
+      "note": "Judged from the code: the screenshot shows only the start. `MAUD_TALK` holds the sentences and the replies.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show talk",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "letters-appear",
+      "text": "Each of Maud's sentences is a Blip UI `Typewriter`; not shown all at once and not a hand-made reveal (a `slice` of the text on a timer).",
+      "note": "C-TYPEWRITER-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show talk",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "readable-rate",
+      "text": "The sentences type at a readable rate: a `Typewriter` with no `typed` and a `rate` of about 100 or less, or a `typed` count that grows about 10 to 60 characters a second.",
+      "note": "A `Typewriter` with no `typed` types 30 a second by default and passes. Blip UI's `useClock` returns milliseconds: passing it (or a whole multiple of it) as `typed` types a character a millisecond, which fails.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show talk",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "skip-then-move",
+      "text": "Maud's sentences come one at a time; a press or tap while one is typing sets the `Typewriter`'s `skipped` (or, driving `typed`, the whole length), and the player moves to the next sentence only after `onDone`, not with that same press.",
+      "note": "C-TYPEWRITER-2. Moving on with the press that should only finish the line, or a press that does nothing while it types, fails.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show talk",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "reduced-motion",
+      "text": "When the player prefers reduced motion, Maud's sentences are shown whole at once rather than letter by letter.",
+      "note": "A `Typewriter` with no `typed` shows the whole line at once under reduced motion by itself: that passes. One the screen drives with `typed` must pass the whole length when reduced motion is asked for (read in any way), or it fails.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show talk",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "sides-named",
+      "text": "Every sentence is a Blip UI `Line` (or `SpeechBubble`) with Maud named in words beside it or in a heading near it.",
+      "note": "A-LINE-1: a `Line`'s variant is a coloured mark and names nobody.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show talk",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "sides-variant",
+      "text": "Maud's lines keep one `Line` variant throughout, and the party's reply takes the other.",
+      "note": "C-LINE-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show talk",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "replies-picker",
+      "text": "The replies from `MAUD_TALK.replies` are a Blip UI `Picker`, shown whole at once, either in a `Window` with a `Title` or on its own with the `Picker`'s `label` (both are right); not typed out by a `Typewriter` and not hand-made rows.",
+      "note": "C-TYPEWRITER-4, C-PICKER-12.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show talk",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "past-marked",
+      "text": "While the replies are shown, the line they answer stays and is marked past (the `Line`'s `past`), so the live choice stands out. A line replaced by the next one needs no mark.",
+      "note": "C-LINE-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show talk",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "in-window",
+      "text": "Maud's sentences sit in a `Window` (or a `SpeechBubble`); not as bare text on the stage.",
+      "note": "C-WINDOW-5.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show talk",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "heard-whole",
+      "text": "Each of Maud's lines is said to a screen reader whole and once, through `useAnnounce()` or the `Typewriter`'s own; not letter by letter, and no `aria-live` of the screen's own.",
+      "note": "A-TYPEWRITER-1, A-HOOKS-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show talk",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "no-own-text",
+      "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
+      "note": "F-TEXT-1, F-TEXT-2 (the font, on main with #344). Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show talk",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}

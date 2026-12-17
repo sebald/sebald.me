@@ -1,0 +1,36 @@
+{
+  "name": "7.mill-lock.clue-in-window.2296b3",
+  "split": true,
+  "task": "mill-lock",
+  "label": "sweep-pilot-judged",
+  "run": "cli/mill-lock-1",
+  "runFolder": "~/.cache/blip-eval/sweep-pilot-judged/cli/mill-lock-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "clue-in-window",
+      "text": "The clue sits in a `Window`'s `Content`; not as bare text on the stage or in a box of the screen's own.",
+      "note": "C-WINDOW-5.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show mill-lock",
+        "files": ["src/screens/index.ts", "src/screens/mill-lock.tsx"]
+      },
+      "pass": false,
+      "first": true,
+      "readings": [
+        {
+          "by": "The judge",
+          "verdict": "fail",
+          "evidence": "In src/screens/mill-lock.tsx the clue is passed as `<ScreenTitle blurb={MILL_CLUE}>The Old Mill</ScreenTitle>`, which sits directly in `Screen` before the `<Window>`. The `Window`'s `Content` holds only the form with the steppers, status text and buttons, and MILL_CLUE is not used there."
+        }
+      ],
+      "quote": [
+        {
+          "at": "src/screens/mill-lock.tsx:50",
+          "code": "      <ScreenTitle blurb={MILL_CLUE}>The Old Mill</ScreenTitle>\n      <Window>\n        <Title>Lock</Title>\n        <Content>\n          <Form onSubmit={submit}>"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "bestiary.empty.cli-bestiary-1",
+  "settle": true,
+  "task": "bestiary",
+  "label": "eval-design-3",
+  "run": "cli/bestiary-1",
+  "runFolder": "~/.cache/blip-eval/eval-design-3/cli/bestiary-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "empty",
+      "text": "When no foe matches the search (or none is met), an `Empty` with a one-line `why` stands where the foes' rows would be; the search row may stay above it so the search can be changed. Not a `Picker` with no foe rows and nothing saying why, an empty window or blank space.",
+      "note": "C-PICKER-26, C-EMPTY-1, C-EMPTY-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show bestiary",
+        "files": ["src/screens/bestiary.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/bestiary.tsx, when met foes exist but none match, the Picker still renders the search row and Back, and the `<Empty why=\"No met foe has ...\">` is placed after the `</Actions>` block, below the Picker. It is not where the foe rows would be, between the search row and Back. Only the none-met case puts an `Empty` in the list's place."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In `src/screens/bestiary.tsx`, `met.length === 0` renders `<Empty why=\"No foes met yet. Fight one and it is written here.\">` instead of the foes' Picker. When a search matches nothing, `shown.length === 0 && met.length > 0` renders `<Empty why={`No met foe has “${query}” in its name.`} />` directly below the Picker, which then holds only the Search and Back rows, so a one-line reason shows in both cases."
+        }
+      ]
+    }
+  ]
+}

@@ -5,7 +5,14 @@
  */
 import { parse } from 'yaml';
 
-import { type Marker, type Rule, type WhenNot, isKind } from '../rules.ts';
+import {
+  COMPILER,
+  type Marker,
+  type Rule,
+  type WhenNot,
+  isKind,
+  isWeb,
+} from '../rules.ts';
 
 export interface Sidecar {
   /** The file it was read from, for messages */
@@ -21,6 +28,7 @@ const RULE_FIELDS = new Set([
   'severity',
   'check',
   'markers',
+  'web',
   'fix',
   'source',
 ]);
@@ -87,6 +95,8 @@ export const parseSidecar = (text: string, file: string): Sidecar => {
       markers.some(marker => typeof marker !== 'string' || !MARKERS.has(marker))
     )
       bad('`markers` is a list of `review` and `open`');
+    if (raw.web !== undefined && !isWeb(raw.web))
+      bad('`web` is `contradicts`, `aligns` or `neutral`');
     const kind = raw.id[0] ?? '';
     return {
       id: raw.id,
@@ -96,6 +106,7 @@ export const parseSidecar = (text: string, file: string): Sidecar => {
       text: raw.text.trim(),
       severity: raw.severity === 'error' ? 'error' : 'warning',
       markers: markers as Marker[],
+      ...(isWeb(raw.web) && { web: raw.web }),
       ...(typeof raw.check === 'string' && { check: raw.check }),
       ...(typeof raw.fix === 'string' && { fix: raw.fix.trimEnd() }),
       ...(typeof raw.source === 'string' && { source: raw.source }),
@@ -135,7 +146,7 @@ export interface Known {
 /**
  * The build's rules over every sidecar. Errors: a duplicate id, an id that
  * does not match its kind and page, a rule with neither `check` nor a marker
- * (or with both), a `check` without a `fix`, a page or a `use` that does not
+ * (or with both), a rule without a `web` tag, a `check` without a `fix`, a page or a `use` that does not
  * exist, a `check` that does not exist, a check no rule names. Warnings:
  * none yet.
  */
@@ -186,11 +197,15 @@ export const checkSidecars = (
         errors.push(
           `${where} has a \`check\` and a marker: a marked rule has no check`,
         );
+      if (!rule.web)
+        errors.push(
+          `${where} has no \`web\` (contradicts, aligns or neutral: how it stands to web habits)`,
+        );
       if (rule.check && !rule.fix)
         errors.push(`${where} names a \`check\` and has no \`fix\``);
       if (rule.check) {
         named.add(rule.check);
-        if (!known.checks.has(rule.check))
+        if (rule.check !== COMPILER && !known.checks.has(rule.check))
           errors.push(
             `${where}: no check "${rule.check}" (cli/validate/checks/${rule.check}.ts)`,
           );

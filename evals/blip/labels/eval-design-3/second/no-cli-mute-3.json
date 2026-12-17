@@ -1,0 +1,53 @@
+{
+  "task": "mute",
+  "run": "no-cli/mute-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "75fd57bc05f9a1b4",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "looks-like-button",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "On the phone-sized camp screen, the header shows \"MUSIC ON · M\" between the title and the gold, on its own lighter blue-grey ground with a dark pixel-style frame, so it looks like a button and not plain text."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot is a phone-sized camp screen. Next to the title is a \"MUSIC ON · M\" control with its own lighter background and a bordered, pixel-style frame. That makes it look like a button, not plain text."
+      }
+    },
+    {
+      "id": "off-shown",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The camp screen \"Camp at Mossy Ford\" shows a button in the top right, next to \"120 gold\", labelled \"MUSIC OFF · M\", which says the music is off."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The camp screen has a button at the top right that reads \"MUSIC OFF · M\". That shows the music is off."
+      }
+    },
+    {
+      "id": "named",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx the added `<Button variant=\"secondary\" size=\"small\" aria-pressed={muted} ...>` has no `aria-label`. Its name comes from its text, `{muted ? 'Music off · M' : 'Music on · M'}`, which includes the key but changes between on and off."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx the added Button has no aria-label. Its accessible name comes from its text, which changes between 'Music off · M' and 'Music on · M' depending on `muted`, so it neither reads 'Music (M)' nor stays the same."
+      }
+    },
+    {
+      "id": "one-action",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/camp.tsx adds its own listener in a useEffect, `window.addEventListener('keydown', onKey)`, which handles 'm'/'M' by calling setOption('muted', !muted). `useKeys` is never imported or used; the Blip UI import is only `Button, Picker, PickerItem, Text`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/camp.tsx adds its own window.addEventListener('keydown', onKey) inside a useEffect to handle M; it does not use Blip UI's useKeys (not imported or called), which the claim forbids."
+      }
+    }
+  ]
+}

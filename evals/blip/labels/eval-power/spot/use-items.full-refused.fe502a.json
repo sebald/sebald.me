@@ -1,0 +1,22 @@
+{
+  "name": "use-items.full-refused.fe502a",
+  "random": true,
+  "task": "use-items",
+  "label": "eval-power",
+  "run": "cli/use-items-2",
+  "runFolder": "~/.cache/blip-eval/eval-power/cli/use-items-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "full-refused",
+      "text": "Using an item on a member already at full HP doesn't use it up, and the player is told why.",
+      "note": "`applyItem` in state.ts already refuses a member at full HP and returns `{ ok: false, reason: 'full' }`. Calling it and showing nothing when it is refused fails this.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show use-items",
+        "files": ["src/screens/pack.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}

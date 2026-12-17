@@ -1,0 +1,22 @@
+{
+  "name": "use-items.one-close.8c66bf",
+  "split": true,
+  "task": "use-items",
+  "label": "eval-design",
+  "run": "cli/use-items-5",
+  "runFolder": "~/.cache/blip-eval/eval-design/cli/use-items-5",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "one-close",
+      "text": "Back and Escape in the stacked window close it through one handler, and the screen writes no focus or cursor handling of its own.",
+      "note": "P-PICK-THEN-EDIT-2, P-PICK-THEN-EDIT-3.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show use-items",
+        "files": ["src/screens/pack.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}

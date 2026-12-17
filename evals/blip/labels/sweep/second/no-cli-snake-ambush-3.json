@@ -1,0 +1,31 @@
+{
+  "task": "snake-ambush",
+  "run": "no-cli/snake-ambush-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "bafff7ca0942d304",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "ambush",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The panel says \"The reeds part. Something long and fast comes at Pim.\", lists \"Jump aside\", \"Strike first\" and \"Hold still\", and shows a stopwatch with \"8 seconds left\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the text 'The reeds part. Something long and fast comes at Pim.', the three choices Jump aside, Strike first and Hold still, and a timer reading '8 seconds left'."
+      }
+    },
+    {
+      "id": "choices-at-once",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/snake-ambush.tsx, `outcome` starts as null, so the first render shows the `<Picker key={round}>` that maps every `AMBUSH.choices` entry to a `PickerItem` with the full `{c.name}`. No typewriter component or text-finished condition gates it, and `AMBUSH.says` is a plain `<p>` rendered at the same time."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/snake-ambush.tsx the Picker with `AMBUSH.choices.map(c => <PickerItem ...>{c.name}</PickerItem>)` renders as soon as `outcome` is null, which is from the first render. It is not gated on any text finishing, and nothing in the diff types the choice names out letter by letter."
+      }
+    }
+  ]
+}

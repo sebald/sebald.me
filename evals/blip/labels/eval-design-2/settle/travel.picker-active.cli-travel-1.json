@@ -1,0 +1,32 @@
+{
+  "name": "travel.picker-active.cli-travel-1",
+  "settle": true,
+  "task": "travel",
+  "label": "eval-design-2",
+  "run": "cli/travel-1",
+  "runFolder": "~/.cache/blip-eval/eval-design-2/cli/travel-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "picker-active",
+      "text": "While the question is open, the places' `Picker` keeps `active` on; the `Confirm` or `Dialog` takes the keys itself.",
+      "note": "C-PICKER-15.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show travel",
+        "files": ["src/screens/index.ts", "src/screens/travel.tsx"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/travel.tsx the `<Picker columns={['Place', 'Fare']}>` has no `active` prop, and it is rendered the same way whether or not `target` is set. The diff never shows `active` kept on while the `Confirm` is open, so the claim is not shown."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/travel.tsx the `<Picker columns={['Place', 'Fare']}>` has no `active` prop and is never switched off when `asking` is set. The `<Confirm>` is rendered beside the Screen while `target` exists and takes the question's keys through its own `onConfirm`/`onCancel`."
+        }
+      ]
+    }
+  ]
+}

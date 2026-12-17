@@ -1,0 +1,22 @@
+{
+  "name": "opening.title-short.829bdd",
+  "random": true,
+  "task": "opening",
+  "label": "eval-design",
+  "run": "no-cli/opening-3",
+  "runFolder": "~/.cache/blip-eval/eval-design/no-cli/opening-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "title-short",
+      "text": "The `ScreenTitle` is a few words, 17 characters at most.",
+      "note": "T-TEXT-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show opening",
+        "files": ["src/screens/index.ts", "src/screens/opening.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}

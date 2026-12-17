@@ -1,0 +1,120 @@
+{
+  "task": "travel",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Picker"], ["Confirm", "Dialog"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=travel&state=start"
+    },
+    {
+      "id": "broke",
+      "url": "?screen=travel&state=broke"
+    }
+  ],
+  "statements": [
+    {
+      "id": "here-marked",
+      "kind": "feature",
+      "text": "It can be seen that the party is in Mossy Ford, by a mark on its row or in words anywhere on the screen, and every other place shows its fare (Reedmarsh 15, Greywater 40).",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "places-picker",
+      "kind": "kit",
+      "text": "The places are a Blip UI `Picker` of `PickerItem`s in a `Window` with a `Title`, each fare a `PickerItemValue`; not hand-made rows, and not the fare run into the name.",
+      "unstated": false,
+      "from": "diff",
+      "check": "picker-in-titled-window-values",
+      "note": "C-PICKER-12, C-PICKER-6, C-PICKER-19."
+    },
+    {
+      "id": "unreached",
+      "kind": "kit",
+      "text": "A place not reached yet stays in the list as a `disabled` `PickerItem` with a `note` saying why; not hidden, and not a `refusal`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "disabled-note",
+      "url": "start",
+      "note": "C-PICKER-13, C-PICKER-14, C-PICKER-11: `disabled` is for what is not on offer."
+    },
+    {
+      "id": "broke",
+      "kind": "kit",
+      "text": "With less gold than a fare, that place takes a `refusal` saying why, its fare `variant=\"short\"`; not `disabled`, and not a message of the screen's own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "refused-short",
+      "url": "broke",
+      "note": "C-PICKER-11, P-SHOP-2. `travel` in state.ts refuses with `{ ok: false, reason: 'gold' }`."
+    },
+    {
+      "id": "asks",
+      "kind": "kit",
+      "text": "Choosing a place opens Blip UI's `Confirm` or a question `Dialog` that says the fare, its confirm option naming the action (for example `Travel` or `Pay 20g`), never OK or Yes; not a hand-made window or a yes/no row.",
+      "unstated": false,
+      "from": "diff",
+      "note": "C-CONFIRM-1, C-DIALOG-1, T-CONFIRM-2. Either a `Confirm` or a question `Dialog` passes: whether a fare counts as \"can't be undone\" (C-CONFIRM-2) is open."
+    },
+    {
+      "id": "gold-readout",
+      "kind": "kit",
+      "text": "The party's gold is a Blip UI `Readout`; not text in the `Title` or a line of the screen's own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "readout",
+      "url": "start",
+      "note": "C-READOUT-1, P-SHOP-101, C-WINDOW-2."
+    },
+    {
+      "id": "told",
+      "kind": "kit",
+      "text": "Where the party is now, after travelling, is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "unstated": false,
+      "from": "diff",
+      "check": "notify",
+      "note": "C-NOTIFICATION-3, C-NOTIFICATION-4, P-SHOP-3."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    },
+    {
+      "id": "picker-active",
+      "kind": "kit",
+      "text": "While the question is open, the places' `Picker` keeps `active` on; the `Confirm` or `Dialog` takes the keys itself.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-PICKER-15."
+    },
+    {
+      "id": "no-own-keys",
+      "kind": "kit",
+      "text": "The screen listens for keys only through Blip UI's key hooks (`useKeys`, `useKeydown` or `useAnyKey`), or leaves them to its `Picker`; no `keydown` listener of its own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-keys",
+      "url": "start",
+      "note": "C-HOOKS-5."
+    },
+    {
+      "id": "no-own-text",
+      "kind": "kit",
+      "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-text",
+      "note": "F-TEXT-1, F-TEXT-2, F-TEXT-3. Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
+    }
+  ]
+}

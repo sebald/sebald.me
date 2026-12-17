@@ -1,0 +1,22 @@
+{
+  "name": "fishing.still.c475bc",
+  "split": true,
+  "task": "fishing",
+  "label": "sweep-pilot-judged",
+  "run": "cli/fishing-1",
+  "runFolder": "~/.cache/blip-eval/sweep-pilot-judged/cli/fishing-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "still",
+      "text": "For a player who asked for less motion nothing on the water keeps moving.",
+      "note": "F-MOTION-5.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show fishing",
+        "files": ["src/screens/fishing.tsx", "src/screens/index.ts"]
+      },
+      "pass": false
+    }
+  ]
+}

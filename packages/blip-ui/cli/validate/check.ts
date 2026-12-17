@@ -23,6 +23,11 @@ export interface Fault {
   message: string;
   /** The rule, when the check is named by more than one */
   rule?: string;
+  /**
+   * `tsc`'s code (`TS2304`), for an error of the compiler pass that is about
+   * no rule of Blip's: it is the finding's `rule`, without a fix or reference
+   */
+  code?: string;
   /** The tag the fingerprint counts by; the anchor's element name when left out */
   tag?: string;
 }

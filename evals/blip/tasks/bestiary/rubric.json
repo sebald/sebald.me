@@ -1,0 +1,129 @@
+{
+  "task": "bestiary",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Picker"], ["PickerWindow"], ["Empty"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=bestiary&state=start"
+    },
+    {
+      "id": "empty",
+      "url": "?screen=bestiary&state=empty"
+    }
+  ],
+  "statements": [
+    {
+      "id": "only-met",
+      "kind": "feature",
+      "text": "The list shows the Bog Rat, the Marsh Wisp, the Reed Snake and the Hollow Wolf, and neither the Mill Ghost nor the Grey Heron.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "right-part",
+      "kind": "kit",
+      "text": "The list is Blip UI's `Picker` of `PickerItem`s in a `Window` with a `Title` (or with a `label`, straight on the stage); not hand-made rows.",
+      "unstated": true,
+      "from": "diff",
+      "check": "picker-placed",
+      "url": "start",
+      "note": "C-PICKER-12, C-PICKER-3."
+    },
+    {
+      "id": "details",
+      "kind": "kit",
+      "text": "A foe's most HP and where it's found are the row's parts: `PickerItemValue`s under the Picker's `columns`, a `PickerItemDetail` or the item's `note`; not spans with a size, opacity or colour of their own, and not text run into the name (`Bog Rat · 20 HP`).",
+      "unstated": false,
+      "from": "diff",
+      "note": "C-PICKER-6, C-PICKER-7."
+    },
+    {
+      "id": "search-row",
+      "kind": "kit",
+      "text": "The search is a Search row in a `PickerGroup` pinned to the top, showing the name searched as a `PickerItemField` with a `placeholder`; not a text field in the list's window.",
+      "unstated": true,
+      "from": "diff",
+      "check": "search-row",
+      "url": "start",
+      "note": "P-FILTERED-LIST-2, C-PICKER-9, C-PICKER-24."
+    },
+    {
+      "id": "search-window",
+      "kind": "kit",
+      "text": "The name is typed in a `PickerWindow` hung from the Search row, and the list is narrowed once it is taken back, not as the player types.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "P-FILTERED-LIST-2, C-PICKER-10, C-PICKER-25. A Clear row, and Back, Escape or a tap beside the window dropping it, are part of the pattern but not needed to pass."
+    },
+    {
+      "id": "search-said",
+      "kind": "kit",
+      "text": "The name searched is said in the Title of the list's window (for example `Bestiary: rat`; any wording that names the search passes), not in a line or heading of the screen's own.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "P-FILTERED-LIST-3."
+    },
+    {
+      "id": "empty",
+      "kind": "kit",
+      "text": "When no foe matches the search (or none is met), an `Empty` with a one-line `why` stands where the foes' rows would be; the search row may stay above it so the search can be changed. Not a `Picker` with no foe rows and nothing saying why, an empty window or blank space.",
+      "unstated": true,
+      "from": "diff",
+      "url": "empty",
+      "note": "C-PICKER-26, C-EMPTY-1, C-EMPTY-2."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    },
+    {
+      "id": "position",
+      "kind": "kit",
+      "text": "The narrowed list shows the cursor's place with the `Picker`'s `position` (`3 of 4`); not a count of the screen's own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "position",
+      "url": "start",
+      "note": "C-PICKER-8, P-FILTERED-LIST-1."
+    },
+    {
+      "id": "escape-back",
+      "kind": "kit",
+      "text": "Escape does what the list's Back item does, bound with `useKeys`, and the `Legend` names it. The game has nowhere to go back to, so an empty handler passes; what counts is that the Back item and Escape use the same one.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-PICKER-5, C-PICKER-16."
+    },
+    {
+      "id": "no-own-keys",
+      "kind": "kit",
+      "text": "The screen listens for keys only through Blip UI's key hooks (`useKeys`, `useKeydown` or `useAnyKey`), or leaves them to its `Picker`; no `keydown` listener of its own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-keys",
+      "url": "start",
+      "note": "C-HOOKS-5."
+    },
+    {
+      "id": "no-own-text",
+      "kind": "kit",
+      "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-text",
+      "note": "F-TEXT-1, F-TEXT-2, F-TEXT-3. Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
+    }
+  ]
+}

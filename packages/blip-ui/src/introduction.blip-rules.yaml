@@ -2,18 +2,21 @@ page: introduction
 rules:
   - id: F-LENGTH-1
     text: Write every length in stage pixels (--px or --bui-px), never in CSS pixels, except a touch part sized for a thumb.
+    web: contradicts
     severity: warning
     check: length-in-stage-pixels
     fix: |
       <div className="p-window" style={{ width: 'calc(var(--bui-px) * 40)' }} />
   - id: F-LENGTH-2
     text: Count a length as a whole number of stage pixels.
+    web: contradicts
     severity: warning
     check: whole-stage-pixels
     fix: |
       <div style={{ width: 'calc(var(--bui-px) * 4)' }} />
   - id: F-LENGTH-3
     text: Count spacing, controls and readouts in --bui-px, not in --px, so a phone's tall stage does not thin them to nothing.
+    web: neutral
     severity: warning
     check: length-unit-role
     fix: |
@@ -21,37 +24,51 @@ rules:
       <div className="p-window" style={{ width: 'calc(var(--bui-px) * 40)' }} />
   - id: F-GRID-1
     text: Draw shapes on the pixel grid, with no clip-path polygon the browser would blend.
+    web: neutral
     severity: warning
     check: no-slanted-clip
     fix: |
       <div className="bg-bui-primary" />
   - id: F-TEXT-1
     text: Size text at 0.75em, 0.85em, 1em or 2em.
+    web: contradicts
     severity: warning
     check: text-size-scale
     fix: |
       <Text size="small">A note under the field</Text>
   - id: F-TEXT-2
     text: Set every word in the kit's font, which the Stage takes from --bui-font; never a font of your own. A game that wants another sets --bui-font on its stage.
+    web: contradicts
     severity: warning
     check: font-from-token
     fix: |
       /* the game's CSS: one font for the whole stage */
       [data-stage] { --bui-font: 'Press Start 2P', ui-monospace, monospace; }
+  - id: F-TEXT-3
+    text: Leave the weight of text to the part that says what it is (a Heading, a Tag) and set nothing in italic; never a weight or a slant of your own, in a class, a style or a `<strong>` or `<em>`. A word inside a sentence stays plain.
+    web: contradicts
+    severity: warning
+    check: text-own-weight
+    fix: |
+      // wrong: <span className="font-bold">Old Bess</span>
+      <Heading level={3}>Old Bess</Heading>
   - id: F-DISABLED-1
     text: Show what cannot be used right now as bui-disabled, never an opacity of your own.
+    web: contradicts
     severity: warning
     check: disabled-not-opacity
     fix: |
       <div className="bui-disabled" />
   - id: F-LAYER-1
     text: Stack what sits over a screen by --bui-layer-note, --bui-layer-controls and --bui-layer-dialog, never by a z-index of your own.
+    web: contradicts
     severity: warning
     check: layer-tokens
     fix: |
       <div className="z-(--bui-layer-controls)" />
   - id: F-MOTION-1
     text: Move game art by stepped keyframes (steps()), never a gliding animation.
+    web: contradicts
     severity: warning
     check: gliding-art
     fix: |
@@ -59,6 +76,7 @@ rules:
     source: https://developer.mozilla.org/en-US/docs/Web/CSS/easing-function#steps
   - id: F-MOTION-2
     text: Name the properties of a UI element's transition, never transition or transition-all.
+    web: aligns
     severity: warning
     check: transition-properties
     fix: |
@@ -66,6 +84,7 @@ rules:
     source: https://developer.mozilla.org/en-US/docs/Web/CSS/transition-property
   - id: F-MOTION-3
     text: Put a UI element's transition on ease-bui-out or ease-bui-in-out.
+    web: aligns
     severity: warning
     check: transition-curve
     fix: |
@@ -73,6 +92,7 @@ rules:
     source: https://developer.mozilla.org/en-US/docs/Web/CSS/easing-function
   - id: F-MOTION-4
     text: Keep a UI element's transition at 300 ms or under.
+    web: aligns
     severity: warning
     check: transition-duration
     fix: |
@@ -80,6 +100,7 @@ rules:
     source: https://www.nngroup.com/articles/animation-duration/
   - id: F-MOTION-5
     text: Stop what moves in pixels under reduced motion.
+    web: aligns
     severity: warning
     check: motion-reduce-guard
     fix: |
@@ -87,12 +108,15 @@ rules:
     source: https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html
   - id: F-MOTION-6
     text: Step game art at the stage's 8 frames a second, and keep a fade under reduced motion.
+    web: neutral
     markers: [review]
   - id: A-INTRODUCTION-1
     text: Make every action playable by keys, by touch and by the pointer, each on its own.
+    web: aligns
     markers: [review]
     source: https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/112
   - id: A-INTRODUCTION-2
     text: Size a touch target at 44 CSS pixels at least.
+    web: aligns
     markers: [review]
     source: https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html

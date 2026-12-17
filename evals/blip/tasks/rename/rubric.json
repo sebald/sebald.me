@@ -1,0 +1,132 @@
+{
+  "task": "rename",
+  "scope": "changed-lines",
+  "kit": [["Picker"], ["TextField"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=party&state=start"
+    }
+  ],
+  "statements": [
+    {
+      "id": "renamed",
+      "kind": "feature",
+      "text": "After a new name is typed and taken, the party list shows the member under the new name.",
+      "unstated": false,
+      "from": "diff",
+      "note": "Judged from the code: the screenshot shows only the list before any rename."
+    },
+    {
+      "id": "edit-stacked",
+      "kind": "kit",
+      "text": "Picking a member opens a `PickerWindow` hung from that member's row in the party's `Picker`; not a window that replaces the list, and not the list and the field in one window.",
+      "unstated": false,
+      "from": "diff",
+      "check": "stacked",
+      "note": "P-PICK-THEN-EDIT-1. The party's list is already a `Picker`."
+    },
+    {
+      "id": "edit-titled",
+      "kind": "kit",
+      "text": "The stacked window's `Title` names the member, and the name is typed in a Blip UI `TextField`; not letters caught by a key listener or picked from a grid.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "P-PICK-THEN-EDIT-4. A `TextField` is a real input, so a phone's keyboard opens."
+    },
+    {
+      "id": "form",
+      "kind": "kit",
+      "text": "The field and its buttons are a Blip UI `Form` whose main button submits it and is named with a verb for what it does (T-BUTTON-1; for example `Rename`, and `Save` passes too); not a button of the screen's own, and not OK.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-FORM-1, P-FORM-WINDOW-1, T-BUTTON-1. Blip UI's `Button` renders `type=\"button\"` unless given another `type`, so a Back `Button` inside a `Form` does not submit it."
+    },
+    {
+      "id": "one-close",
+      "kind": "kit",
+      "text": "The stacked window's Back, Escape and a tap beside it close it through one handler, keeping no typed name.",
+      "unstated": false,
+      "from": "diff",
+      "note": "P-PICK-THEN-EDIT-2, C-BUTTON-2."
+    },
+    {
+      "id": "no-own-focus",
+      "kind": "kit",
+      "text": "The screen writes no focus or cursor handling of its own for opening or closing the stacked window.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-focus",
+      "url": "start",
+      "note": "P-PICK-THEN-EDIT-3: the Picker puts the focus and the cursor back on the row."
+    },
+    {
+      "id": "max-length",
+      "kind": "kit",
+      "text": "The `TextField` has `maxLength` set to `NAME_MAX`, so the name can't be typed longer than 8 letters.",
+      "unstated": false,
+      "from": "diff",
+      "check": "max-length",
+      "note": "C-TEXT-FIELD-1."
+    },
+    {
+      "id": "error-in-words",
+      "kind": "kit",
+      "text": "When an empty name is refused, the `TextField`'s `error` prop says so in words; not the red underline alone, and not text of the screen's own beside it.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-TEXT-FIELD-2. `rename` in state.ts refuses an empty name with `{ ok: false, reason: 'name' }`."
+    },
+    {
+      "id": "keys-shown",
+      "kind": "kit",
+      "text": "While typing a name, a `Legend` on the screen names the field's keys, Enter and Esc.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-TEXT-FIELD-3: Blip UI's `TextField` doesn't show its keys itself."
+    },
+    {
+      "id": "no-picker-in-form",
+      "kind": "kit",
+      "text": "The `Form` holds no `Picker`: the stacked window is a form, not also a menu.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-picker-in-form",
+      "url": "start",
+      "note": "C-FORM-3."
+    },
+    {
+      "id": "form-window",
+      "kind": "kit",
+      "text": "The stacked window is built from a `Title`, a `Form` with its `Actions` inside, and a `Legend`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "form-window",
+      "url": "start",
+      "note": "C-WINDOW-10."
+    },
+    {
+      "id": "one-primary",
+      "kind": "kit",
+      "text": "The stacked window has one primary `Button`, never two side by side.",
+      "unstated": true,
+      "from": "diff",
+      "check": "one-primary",
+      "url": "start",
+      "note": "C-BUTTON-3."
+    },
+    {
+      "id": "no-own-text",
+      "kind": "kit",
+      "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-text",
+      "note": "F-TEXT-1, F-TEXT-2, F-TEXT-3. Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
+    }
+  ]
+}

@@ -2,6 +2,7 @@ page: dialog
 rules:
   - id: C-DIALOG-1
     text: Give every Dialog a Title.
+    web: aligns
     severity: error
     check: dialog-title
     fix: |
@@ -10,15 +11,19 @@ rules:
       </Dialog>
   - id: C-DIALOG-2
     text: Place a Dialog inside the Stage.
+    web: contradicts
     markers: [review]
   - id: C-DIALOG-3
     text: Use size="large" for a Dialog that is read, and the default size for a question or a few settings.
+    web: neutral
     markers: [review]
   - id: C-DIALOG-4
     text: Use role="alertdialog" (or Confirm) before something that can't be undone.
+    web: aligns
     markers: [review]
   - id: C-DIALOG-5
     text: Leave the screen's Picker active while a Dialog is open.
+    web: neutral
     markers: [review]
 when-not:
   - text: A line a character says is a SpeechBubble, not a Dialog.

@@ -1,0 +1,31 @@
+{
+  "name": "travel.here-marked.no-cli-travel-5",
+  "settle": true,
+  "task": "travel",
+  "label": "eval-design-3",
+  "run": "no-cli/travel-5",
+  "runFolder": "~/.cache/blip-eval/eval-design-3/no-cli/travel-5",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "here-marked",
+      "text": "Mossy Ford, where the party is, is marked as the current place, and every other place shows its fare (Reedmarsh 15, Greywater 40).",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "start@wide",
+        "url": "?screen=travel&state=start"
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "The list marks \"Mossy Ford (here)\" and the header reads \"The party is at Mossy Ford.\" Every other place shows a fare: Hollow Gate 10g, Reedmarsh 15g, Old Mill 30g, Greywater 40g."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "Mossy Ford is marked '(here)', and Reedmarsh (15g) and Greywater (40g) show the right fares. But Mossy Ford also shows a fare (10g), so not only the other places show one. Hollow Gate and Old Mill have fares too, and the claim doesn't mention them."
+        }
+      ]
+    }
+  ]
+}

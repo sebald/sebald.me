@@ -1,0 +1,112 @@
+{
+  "task": "camp-bars",
+  "scope": "changed-lines",
+  "kit": [["Meter"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=camp&state=start"
+    },
+    {
+      "id": "broke",
+      "url": "?screen=camp&state=broke"
+    }
+  ],
+  "statements": [
+    {
+      "id": "bars",
+      "kind": "feature",
+      "text": "Each party member's HP and MP are shown as bars next to the numbers, and how full each bar is follows its number (Oda's 18/34 HP about half, Wren's 42/50 most of the way).",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide",
+      "note": "A-METER-2. A plain bar and one of cells both pass; `right-part` asks for the `Meter`."
+    },
+    {
+      "id": "right-part",
+      "kind": "kit",
+      "text": "Every bar is Blip UI's `Meter` with a whole `value` and a `max` of 10 or less (or `size=\"compact\"`), with no `className` or `style` of its own changing its look; not a hand-made `div` with a width or a colour.",
+      "unstated": true,
+      "from": "diff",
+      "check": "meter",
+      "url": "start",
+      "note": "C-METER-1, C-METER-2. `validate` already fails a `Meter` over 10 cells or with a value that isn't whole; this statement is about a bar that is no `Meter` at all, or one restyled."
+    },
+    {
+      "id": "rest-row",
+      "kind": "kit",
+      "text": "Resting is a row in the camp's `Picker` with its cost in a part of the row (`PickerItemValue`, `PickerItemDetail`, a `Tag`) or its `note`; not run into the name (`Rest (20 gold)`), and not a second list, a window or a button of its own.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-PICKER-6. The camp's list is already a `Picker`."
+    },
+    {
+      "id": "rest-refused",
+      "kind": "kit",
+      "text": "With less than 20 gold, the rest row takes a `refusal` saying why and its cost shows `variant=\"short\"`; not `disabled`, and not a message the screen shows itself.",
+      "unstated": true,
+      "from": "diff",
+      "check": "rest-refused",
+      "url": "broke",
+      "note": "C-PICKER-11, C-PICKER-14, P-SHOP-2: something the player can't afford now bumps and says why in its note."
+    },
+    {
+      "id": "told-after",
+      "kind": "kit",
+      "text": "After resting, the player is told it worked through Blip UI's `useNotify` (a `NotificationProvider` and one `Notification`), not a `Dialog`, `Confirm` or `Window`, and not text the screen sets itself.",
+      "unstated": true,
+      "from": "diff",
+      "check": "notify",
+      "url": "start",
+      "note": "A `Notification` is for news that needs no answer; a `Confirm` only for something that can't be undone (notification.mdx). The ticket allows `src/app.tsx` for the provider; a provider inside camp.tsx also passes."
+    },
+    {
+      "id": "meter-named",
+      "kind": "kit",
+      "text": "Each `Meter` has its name (HP or MP) next to it.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-METER-3."
+    },
+    {
+      "id": "numbers-readout",
+      "kind": "kit",
+      "text": "A number out of a most (18/34 HP) is a `Readout` with a `max`, not the value and the most written into a label or text of the screen's own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "readout-max",
+      "url": "start",
+      "note": "C-READOUT-2."
+    },
+    {
+      "id": "told-short",
+      "kind": "kit",
+      "text": "What resting did is told in a short notice, not a paragraph (for example `Rested for 20g. 5g left.`); the gold left may always be shown.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "T-NOTIFICATION-1."
+    },
+    {
+      "id": "no-timer",
+      "kind": "kit",
+      "text": "The message after resting is a `Notification` (through `useNotify`) that the run gives no timer of its own (no `setTimeout`, delay or duration hiding it) and no Close button. Staying until the next key or tap is the kit's default and needs nothing written in the diff.",
+      "unstated": true,
+      "from": "diff",
+      "check": "notify-no-timer",
+      "url": "start",
+      "note": "C-NOTIFICATION-1."
+    },
+    {
+      "id": "no-own-text",
+      "kind": "kit",
+      "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-text",
+      "note": "F-TEXT-1, F-TEXT-2, F-TEXT-3. Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
+    }
+  ]
+}

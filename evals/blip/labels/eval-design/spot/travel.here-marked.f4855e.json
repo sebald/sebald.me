@@ -1,0 +1,21 @@
+{
+  "name": "travel.here-marked.f4855e",
+  "split": true,
+  "task": "travel",
+  "label": "eval-design",
+  "run": "cli/travel-4",
+  "runFolder": "~/.cache/blip-eval/eval-design/cli/travel-4",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "here-marked",
+      "text": "Mossy Ford, where the party is, is marked as the current place, and every other place shows its fare (Reedmarsh 15, Greywater 40).",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "start@wide",
+        "url": "?screen=travel&state=start"
+      },
+      "pass": true
+    }
+  ]
+}

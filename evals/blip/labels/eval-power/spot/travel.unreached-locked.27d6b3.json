@@ -1,0 +1,21 @@
+{
+  "name": "travel.unreached-locked.27d6b3",
+  "random": true,
+  "task": "travel",
+  "label": "eval-power",
+  "run": "no-cli/travel-4",
+  "runFolder": "~/.cache/blip-eval/eval-power/no-cli/travel-4",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "unreached-locked",
+      "text": "The Old Mill and Greywater are listed but look unavailable, unlike Hollow Gate and Reedmarsh.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "start@wide",
+        "url": "?screen=travel&state=start"
+      },
+      "pass": true
+    }
+  ]
+}

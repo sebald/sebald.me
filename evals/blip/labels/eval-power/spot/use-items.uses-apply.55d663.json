@@ -1,0 +1,21 @@
+{
+  "name": "use-items.uses-apply.55d663",
+  "random": true,
+  "task": "use-items",
+  "label": "eval-power",
+  "run": "no-cli/use-items-10",
+  "runFolder": "~/.cache/blip-eval/eval-power/no-cli/use-items-10",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "uses-apply",
+      "text": "Using an item calls the game's `applyItem`, and the screen changes no HP or pack count itself.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show use-items",
+        "files": ["src/screens/pack.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "task": "camp-chest",
+  "run": "no-cli/camp-chest-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b78e0cd08a980d4a",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "both",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp-chest.tsx the 'Stow' tab lists every game.pack entry with count > 0 and the 'Take out' tab lists every game.village.chest entry the same way, each with pack and chest counts. Selecting a row calls move(), which runs stow(id) or takeOut(id) once for that item, so one moves at a time in either direction."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/camp-chest.tsx lists `game.pack` entries on the 'Stow' tab and `game.village.chest` entries on the 'Take out' tab. Each row shows both the Pack and Chest counts. Selecting a row calls `stow(id)` or `takeOut(id)` once, so one item moves per action in each direction. The screen is registered as `camp-chest` in src/screens/index.ts."
+      }
+    }
+  ]
+}

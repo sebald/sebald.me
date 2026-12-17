@@ -1,0 +1,21 @@
+{
+  "name": "quest-notice.shown.0376bb",
+  "random": true,
+  "task": "quest-notice",
+  "label": "eval-power",
+  "run": "no-cli/quest-notice-4",
+  "runFolder": "~/.cache/blip-eval/eval-power/no-cli/quest-notice-4",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "shown",
+      "text": "On opening, the camp shows the first piece of news (about The Lost Ferry) over or beside the camp, while the camp itself stays in view.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "news@wide",
+        "url": "?screen=camp&state=news"
+      },
+      "pass": true
+    }
+  ]
+}

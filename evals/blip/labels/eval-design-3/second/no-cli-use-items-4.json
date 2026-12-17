@@ -1,0 +1,75 @@
+{
+  "task": "use-items",
+  "run": "no-cli/use-items-4",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "76ab2500d2ec200c",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "item-then-member",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the item Picker (key=\"items\") is shown first, and selecting an entry calls setUsing(entry.id). Only then does the `using && chosen` branch render the second Picker (key=\"who\", label \"Use … on\") listing game.party, where onSelect calls use(m.id), which runs applyItem(chosen.id, memberId)."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx, the item Picker (key \"items\") has onSelect calling setUsing(entry.id); only when `using && chosen` is set does the screen render a second Picker (\"Use X on\") listing party members, whose onSelect calls use(m.id). So item is chosen first, then the member."
+      }
+    },
+    {
+      "id": "hurt-shown",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the member list (Picker key=\"who\") renders each party member with `<PickerItemValue ...>HP {m.hp}/{m.maxHp}</PickerItemValue>`, showing current and most HP. It is a separate element from the name `{m.name}`, not text run into it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx, the member picker renders `<PickerItemValue ...>HP {m.hp}/{m.maxHp}</PickerItemValue>` for each party member. That shows current and max HP (e.g. 18/34) in a PickerItemValue, a separate element from `{m.name}` rather than text run into the name."
+      }
+    },
+    {
+      "id": "rope",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx every entry in `entries.map` is rendered as a `PickerItem` with no filtering, with `disabled={!entry.item?.restores}`, so the Rope (no `restores`) is listed but disabled. Its `note` falls to the else branch, `${entry.item?.description} Can't be used at camp.`, which states why it can't be used."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx, every pack entry is rendered as a `PickerItem` with `disabled={!entry.item?.restores}`, and none are filtered out. Rope has no `restores`, so it is disabled and its `note` is `${description} Can't be used at camp.`."
+      }
+    },
+    {
+      "id": "full-refused",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pack.tsx the member `PickerItem` has a `note` of 'Already at full HP.' but no `disabled` and no `refusal`, so it can still be selected. Selecting it runs `use`, which handles `reason === 'full'` with `setSaid(`${member.name} is already at full HP.`)`, shown in the screen's own `<Text>{said}</Text>`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pack.tsx the member `PickerItem` gets a `note` ('Already at full HP.') when full but is not `disabled` and has no `refusal`. Selecting it calls `use`, and on `reason === 'full'` the screen sets its own message `${member.name} is already at full HP.` shown in a `<Text>`, which is the screen's own message that the claim excludes."
+      }
+    },
+    {
+      "id": "told",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pack.tsx the result is stored with `setSaid(`${member.name} used ${name}: +${after - before} HP (${after}/${member.maxHp}).`)` and rendered by the screen itself as `<Text className=\"min-h-[2.4em]\">{said}</Text>`. `useNotify` is neither imported nor called anywhere in the diff."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pack.tsx the result is stored with setSaid(...) and rendered by the screen itself in <Text className=\"min-h-[2.4em]\">{said}</Text>; useNotify is never imported or called anywhere in the diff."
+      }
+    },
+    {
+      "id": "one-close",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx, the member picker's Back item has `onSelect={() => setUsing(undefined)}` and Escape is bound with `useKeys({ Escape: () => setUsing(undefined) })`, so both make the same state change. The old `cursor` state and the ArrowUp/ArrowDown window listener are removed, and no focus or cursor code is added; the library `Picker` is used instead, with only an `initial` prop passed."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx, Escape is bound with `useKeys({ Escape: () => setUsing(undefined) })` and the Back item has `onSelect={() => setUsing(undefined)}`, so both make the same state change. The diff removes the old `cursor` state and the window `keydown` listener, and adds no focus or cursor code. Only library components and the `initial` prop on `Picker` handle selection."
+      }
+    }
+  ]
+}

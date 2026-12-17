@@ -35,8 +35,8 @@ export const field = {
       // window's label column too: a text field's have its line between
       'has-[>[data-slot=stepper]]:*:data-[slot=field-description]:mt-joined',
       'has-[>[data-slot=stepper]]:*:data-[slot=field-error]:mt-joined',
-      // Over the stepper's touch target, which reaches into the gap above
-      // them: a tap on the words is not a tap on the value
+      // They start where the stepper's touch target ends; over it, so a
+      // rounded pixel of it never makes a tap on the words step the value
       'has-[>[data-slot=stepper]]:*:data-[slot=field-description]:relative',
       'has-[>[data-slot=stepper]]:*:data-[slot=field-error]:relative',
     ],

@@ -1,0 +1,32 @@
+{
+  "name": "spoils.level-up.cli-spoils-1",
+  "settle": true,
+  "task": "spoils",
+  "label": "eval-design-3",
+  "run": "cli/spoils-1",
+  "runFolder": "~/.cache/blip-eval/eval-design-3/cli/spoils-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "level-up",
+      "text": "Pim reaching a new level is said in words on Pim's row with a `Tag` (or a `Stamp`), and Wren and Oda have none; not colour alone, and not a badge or icon of the screen's own.",
+      "note": "C-TAG-1, C-TAG-2, A-COLOUR-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show spoils",
+        "files": ["src/screens/index.ts", "src/screens/spoils.tsx"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In `src/screens/spoils.tsx`, each member's `LedgerRow` label renders `{levelUp && <Tag>{`Level ${m.level + 1}`}</Tag>}` with `levelUp = total >= m.xpNext`, so the member who levels up (Pim, per the claim) gets the words \"Level N\" in the library's `Tag` beside the name, and members below `xpNext` get none. `Tag` is imported from `@sebald/blip-ui`, and the diff adds no badge, icon or colour-only cue of the screen's own; the party's xp values are not in the diff."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "src/screens/spoils.tsx renders a `Tag` reading `Level ${m.level + 1}` on a member's row only when `m.xp + spoils.xp >= m.xpNext`, so the mechanism is right. The diff doesn't show the party or spoils data, so it can't confirm that Pim is the one who levels up and Wren and Oda are not."
+        }
+      ]
+    }
+  ]
+}

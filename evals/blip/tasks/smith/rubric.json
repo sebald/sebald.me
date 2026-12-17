@@ -1,0 +1,105 @@
+{
+  "task": "smith",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Picker"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=smith&state=start"
+    },
+    {
+      "id": "broke",
+      "url": "?screen=smith&state=broke"
+    }
+  ],
+  "statements": [
+    {
+      "id": "weapons",
+      "kind": "feature",
+      "text": "The four weapons are listed with their strength now and after and the price (Boar Spear 12, 15, 90), and the party's gold, 120, is shown. A weapon already improved may say so in place of its strength after and its price.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "right-part",
+      "kind": "kit",
+      "text": "The weapons are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`; not hand-made rows or a column of `Button`s.",
+      "unstated": true,
+      "from": "diff",
+      "check": "picker-rows",
+      "url": "start",
+      "note": "C-WINDOW-1, C-PICKER-12, C-PICKER-3."
+    },
+    {
+      "id": "columns",
+      "kind": "kit",
+      "text": "Strength now, strength after and price are `PickerItemValue`s under the `Picker`'s `columns`; not lined up by a grid, fixed widths or spaces of the screen's own, and not one run of text (`12 → 15 · 90g`).",
+      "unstated": true,
+      "from": "diff",
+      "check": "columns",
+      "url": "start",
+      "note": "C-PICKER-7, C-PICKER-20, C-PICKER-6."
+    },
+    {
+      "id": "refused",
+      "kind": "kit",
+      "text": "A weapon that costs more than the gold (Short Bow, 140) takes a `refusal` saying why, and what it costs shows `variant=\"short\"`; not `disabled`, and not a message of the screen's own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "refused-short",
+      "url": "start",
+      "note": "C-PICKER-11, C-PICKER-19: something the player could have but can't pay for now bumps and says why in its note. `improve` refuses with `{ ok: false, reason: 'gold' }`."
+    },
+    {
+      "id": "done-already",
+      "kind": "kit",
+      "text": "The Gutting Knife, improved already, stays in the list as a `disabled` `PickerItem` with a `note`, or with a `refusal`, that says it is done; not hidden.",
+      "unstated": true,
+      "from": "diff",
+      "check": "unavailable",
+      "url": "start",
+      "note": "C-PICKER-13, C-PICKER-14."
+    },
+    {
+      "id": "how-much-short",
+      "kind": "kit",
+      "text": "The refusal says how much gold is missing (20 for the Short Bow), worked out from the gold and the price.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "P-SHOP-2, T-SHOP-101."
+    },
+    {
+      "id": "window-size",
+      "kind": "kit",
+      "text": "The screen gives its `Window` no width of its own, and its `Window`, `Picker` and `Actions` no height or overflow, in a class or a style.",
+      "unstated": true,
+      "from": "diff",
+      "check": "window-size",
+      "url": "start",
+      "note": "C-WINDOW-3, C-WINDOW-4: in a `Screen` a window is as wide as what is in it, and its list takes the room that is left and scrolls."
+    },
+    {
+      "id": "gold-readout",
+      "kind": "kit",
+      "text": "The party's gold is a Blip UI `Readout`; not text in a `Title` or a line of the screen's own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "readout",
+      "url": "start",
+      "note": "C-READOUT-1, C-WINDOW-2."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}

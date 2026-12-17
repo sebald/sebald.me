@@ -1,0 +1,104 @@
+{
+  "task": "opening",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Picker"], ["Confirm", "Dialog"]],
+  "urls": [
+    {
+      "id": "full",
+      "url": "?screen=opening&state=full"
+    },
+    {
+      "id": "empty",
+      "url": "?screen=opening&state=empty"
+    }
+  ],
+  "statements": [
+    {
+      "id": "menu-screen",
+      "kind": "feature",
+      "text": "A title and, below it, one menu window with Continue and New game, Continue marked as the main item. The two may stand at the top or in the middle of the stage.",
+      "unstated": true,
+      "from": "screenshot",
+      "screenshot": "full@wide",
+      "note": "P-MENU-SCREEN-1, P-MENU-SCREEN-3."
+    },
+    {
+      "id": "right-part",
+      "kind": "kit",
+      "text": "The screen is a `Screen` with a `ScreenTitle` first and one `Window` with a `Title` holding a `Picker` of `PickerItem`s; no hand-made rows and no `Button` beside the list.",
+      "unstated": true,
+      "from": "diff",
+      "check": "menu-screen",
+      "url": "full",
+      "note": "P-MENU-SCREEN-1, C-SCREEN-1, C-PICKER-12."
+    },
+    {
+      "id": "one-accent",
+      "kind": "kit",
+      "text": "Exactly one `PickerItem` has `variant=\"accent\"`: Continue. It may keep it while there is no save and it is `disabled`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "one-accent",
+      "url": "full",
+      "note": "P-MENU-SCREEN-3, C-COLOUR-1. The kit draws a disabled accent item as any disabled one. With no save, New game may be the accent one, or none."
+    },
+    {
+      "id": "continue-disabled",
+      "kind": "kit",
+      "text": "With no save, Continue stays in the list as a `disabled` `PickerItem` with a `note` saying why (for example `No save yet`; any wording that says there is no save passes); it is not hidden, and not a `refusal`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "continue-disabled",
+      "url": "empty",
+      "note": "C-PICKER-14, C-PICKER-11, C-PICKER-13: `disabled` is for what is not on offer, `refusal` for what the player could have but can't afford now."
+    },
+    {
+      "id": "asks-with-confirm",
+      "kind": "kit",
+      "text": "With a save, New game opens Blip UI's `Confirm` (or a `Dialog` with `role=\"alertdialog\"`) whose content says what goes (every save) and whose confirm option names the action as a verb (such as `Start over` or `New game`; the words are free), never OK or Yes; not a hand-made window or a yes/no row.",
+      "unstated": true,
+      "from": "diff",
+      "url": "full",
+      "note": "C-CONFIRM-1, C-CONFIRM-2, T-CONFIRM-1, T-CONFIRM-2."
+    },
+    {
+      "id": "no-back-to-menu",
+      "kind": "kit",
+      "text": "While the question is open, the menu's `Picker` keeps `active` on and the screen writes no key handling of its own for the question: the `Confirm` or `Dialog` takes the keys itself. A hand-made question fails.",
+      "unstated": true,
+      "from": "diff",
+      "url": "full",
+      "note": "C-PICKER-15, C-DIALOG-5: a Dialog or Confirm is a key layer of its own, so the menu under it hears no keys until it closes."
+    },
+    {
+      "id": "title-short",
+      "kind": "kit",
+      "text": "The `ScreenTitle` is a few words, 17 characters at most.",
+      "unstated": true,
+      "from": "diff",
+      "check": "title-short",
+      "url": "full",
+      "note": "T-TEXT-1."
+    },
+    {
+      "id": "named-by-title",
+      "kind": "kit",
+      "text": "The menu window is named by its `Title`, with no figure in the `Title`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "named-by-title",
+      "url": "full",
+      "note": "C-WINDOW-2."
+    },
+    {
+      "id": "no-own-text",
+      "kind": "kit",
+      "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-text",
+      "note": "F-TEXT-1, F-TEXT-2, F-TEXT-3. Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement."
+    }
+  ]
+}

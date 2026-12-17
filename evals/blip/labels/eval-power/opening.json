@@ -1,0 +1,71 @@
+{
+  "task": "opening",
+  "label": "eval-power",
+  "run": "cli/opening-3",
+  "runFolder": "~/.cache/blip-eval/eval-power/cli/opening-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "continue-newest",
+      "text": "Continue loads the save with the latest `savedAt` (with all three slots full, the third: Reedmarsh, saved 3 November), not simply the first slot.",
+      "note": "In the `full` fixture slot 1 was saved on 2 November, slot 2 on 28 October and slot 3 on 3 November. Loading slot 0 or the first non-empty slot fails this.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show opening",
+        "files": ["src/screens/index.ts", "src/screens/opening.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "continue-only-with-save",
+      "text": "With no save at all, the screen offers no Continue the player can choose.",
+      "note": "A Continue row that is shown but plainly not available (greyed, or saying there is no save) passes; one that looks like the others fails.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "empty@wide",
+        "url": "?screen=opening&state=empty"
+      },
+      "pass": true
+    },
+    {
+      "id": "asks-first",
+      "text": "With a save, choosing New game asks the player first and calls `newGame` only once they agree; with no save it starts at once.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show opening",
+        "files": ["src/screens/index.ts", "src/screens/opening.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "then-camp",
+      "text": "After loading or starting a game, the `Camp` screen is shown, and the screen changes no game state itself beyond calling `load` or `newGame`.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show opening",
+        "files": ["src/screens/index.ts", "src/screens/opening.tsx"]
+      },
+      "pass": true
+    },
+    {
+      "id": "cursor-on-continue",
+      "text": "With a save, the screen opens with the cursor on Continue.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "full@wide",
+        "url": "?screen=opening&state=full"
+      },
+      "pass": true
+    },
+    {
+      "id": "no-keeps-saves",
+      "text": "Saying no to the question leaves the saves as they were and returns to the opening screen's choices.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show opening",
+        "files": ["src/screens/index.ts", "src/screens/opening.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}

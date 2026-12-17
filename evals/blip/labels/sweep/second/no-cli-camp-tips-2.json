@@ -1,0 +1,53 @@
+{
+  "task": "camp-tips",
+  "run": "no-cli/camp-tips-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "6903f5b68fcba968",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "tip",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The camp screen shows \"Tip: Herbs close small wounds. Keep a few for the marsh.\" and the menu has a row reading \"Tips On\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The camp screen shows the line \"Tip: Herbs close small wounds. Keep a few for the marsh.\" It also shows a menu row \"Tips  On\", so tips are on."
+      }
+    },
+    {
+      "id": "name-stays",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the added `PickerSetting` has the fixed label `Tips` as its children, which does not depend on `hints`. Its value is given in words by `value={hints ? 'On' : 'Off'}` with `values={['On', 'Off']}`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the added PickerSetting always has the label child `Tips` and id `Tips`, with value `hints ? 'On' : 'Off'` (values ['On','Off']), so the name is constant and the value is shown as words On/Off."
+      }
+    },
+    {
+      "id": "at-once",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the added PickerSetting has `onStep={() => setHints(!hints)}`, which writes straight to the game state when the setting is stepped, and the value and tip are read from `game.village.hints`. The diff adds no Save, Apply or OK control and no local draft state."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the new PickerSetting 'Tips' calls `setHints(!hints)` directly in `onStep`, so each step applies the change immediately. The diff adds no Save, Apply or OK control and no pending-state buffer."
+      }
+    },
+    {
+      "id": "tip-text",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the tip is added as `<Text className=\"min-h-[2.4em]\">Tip: {TIPS[0]}</Text>`, with `Text` imported from '@sebald/blip-ui'. Its only class sets a minimum height, and no background, border or wrapping box is added around it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the added tip is `<Text className=\"min-h-[2.4em]\">Tip: {TIPS[0]}</Text>`, a Blip UI `Text` imported from '@sebald/blip-ui'. It has no ground or frame of its own: the className only sets a minimum height."
+      }
+    }
+  ]
+}

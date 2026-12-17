@@ -1,0 +1,22 @@
+{
+  "name": "talk.all-said.284140",
+  "random": true,
+  "task": "talk",
+  "label": "eval-design",
+  "run": "cli/talk-2",
+  "runFolder": "~/.cache/blip-eval/eval-design/cli/talk-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "all-said",
+      "text": "Maud's sentences come in order, then her replies; none is left out.",
+      "note": "Judged from the code: the screenshot shows only the start. `MAUD_TALK` holds the sentences and the replies.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show talk",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}
