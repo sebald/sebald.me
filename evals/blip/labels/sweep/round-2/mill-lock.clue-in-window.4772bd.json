@@ -16,7 +16,7 @@
         "diff": "node evals/blip/labels.mjs show mill-lock",
         "files": ["src/screens/index.ts", "src/screens/mill-lock.tsx"]
       },
-      "pass": null
+      "pass": false
     }
   ]
 }

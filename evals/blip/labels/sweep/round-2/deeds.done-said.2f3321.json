@@ -16,7 +16,7 @@
         "diff": "node evals/blip/labels.mjs show deeds",
         "files": ["src/screens/deeds.tsx", "src/screens/index.ts"]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

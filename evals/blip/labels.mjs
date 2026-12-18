@@ -18,7 +18,10 @@
 //   node evals/blip/labels.mjs second [--label …] [--dry]   a second model (--second-model, Sonnet) reads the
 //                                                           judge's statements on one run per task and
 //                                                           configuration; where the two differ it writes a
-//                                                           settle label in labels/<label>/settle/
+//                                                           settle label in labels/<label>/settle/; with
+//                                                           --round <folder>, every pass the judge decided
+//                                                           and the round's spots, in <folder>-second/ and
+//                                                           <folder>-settle/ (`serve --settle --round …`)
 //   node evals/blip/labels.mjs serve --settle [--label …]   settle those in the browser
 //   node evals/blip/labels.mjs recheck [--label …]          once the spots are answered: those that differ from the
 //                                                           judge, mixed with some that don't, to answer once more
@@ -137,8 +140,15 @@ const main = async () => {
       `--round must be letters, digits, ".", "_" and "-", and none of ${FIXED.join(', ')}`,
     );
   const SPOTS = join(LABELS, values.round ?? 'spot');
-  const SECOND = join(LABELS, 'second');
-  const SETTLE = join(LABELS, 'settle');
+  // A round's second reading and its settle labels are its own too
+  const SECOND = join(
+    LABELS,
+    values.round ? `${values.round}-second` : 'second',
+  );
+  const SETTLE = join(
+    LABELS,
+    values.round ? `${values.round}-settle` : 'settle',
+  );
   const RECHECK = join(
     LABELS,
     values.round ? `${values.round}-recheck` : 'recheck',
@@ -361,17 +371,49 @@ const main = async () => {
         `No results/<date>-${values.label}/ with the judge's answers: collect --judge first`,
       );
     const { runs } = findRuns(labelDir);
-    const picked = pickSecondRuns(
-      runs.map(run => ({
-        id: run.id,
-        task: run.task,
-        config: run.config,
-        chars: srcDiff(run.dir).length,
-      })),
-    ).map(id => runs.find(run => run.id === id));
     // The statements the judge answers: not what code decides (`check`)
     const judgeOnly = task =>
       rubricFor(task).rubric.statements.filter(s => !s.check);
+    // With --round, every pass the judge decided in the results and every
+    // statement of the round's spots (the owner's answers then say how many of
+    // the judge's mistakes the second reading catches); otherwise one run
+    // per task and configuration, every statement the judge answers
+    // The first round's spots too: more answers of the owner to check it with
+    const roundSpots = values.round
+      ? [...readJsonFiles(SPOTS), ...readJsonFiles(join(LABELS, 'spot'))]
+      : [];
+    if (values.round && !readJsonFiles(SPOTS).length)
+      throw new Error(
+        `No spots in ${relative(HERE, SPOTS)}/: run \`round\` first`,
+      );
+    const askedIds = run => {
+      const ids = new Set(
+        (results.find(r => r.id === run.id)?.judge?.statements ?? [])
+          .filter(s => s.decidedBy !== 'code' && s.verdict === 'pass')
+          .map(s => s.id),
+      );
+      for (const spot of roundSpots)
+        if (spot.run === run.id) ids.add(spot.statements[0].id);
+      return ids;
+    };
+    const statementsOf = run =>
+      values.round
+        ? rubricFor(run.task).rubric.statements.filter(s =>
+            askedIds(run).has(s.id),
+          )
+        : judgeOnly(run.task);
+    const picked = values.round
+      ? runs
+          .filter(run => statementsOf(run).length > 0)
+          .sort((a, b) => (a.id < b.id ? -1 : 1))
+      : pickSecondRuns(
+          runs.map(run => ({
+            id: run.id,
+            task: run.task,
+            config: run.config,
+            chars: srcDiff(run.dir).length,
+          })),
+        ).map(id => runs.find(run => run.id === id));
     for (const run of picked) {
       const answered = results.find(r => r.id === run.id)?.judge?.statements;
       if (!answered)
@@ -380,22 +422,34 @@ const main = async () => {
         );
     }
     const questions = picked.reduce(
-      (n, run) => n + judgeOnly(run.task).length,
+      (n, run) => n + statementsOf(run).length,
+      0,
+    );
+    // Answered before (same run and statement) in the cache: asked again only
+    // when the question changed since
+    const cachedBefore = picked.reduce(
+      (n, run) =>
+        n +
+        statementsOf(run).filter(s =>
+          existsSync(join(labelDir, '.second', run.id, `${s.id}.json`)),
+        ).length,
       0,
     );
     console.log(
-      `${questions} questions to ${secondModel}: the judge's statements on ${picked.length} runs, one per task and configuration (${picked.map(r => r.id).join(', ')})`,
+      values.round
+        ? `${questions} questions to ${secondModel}: every pass the judge decided and the ${roundSpots.length} spots of ${values.round}/ and spot/, on ${picked.length} runs; ${cachedBefore} answered before in the cache`
+        : `${questions} questions to ${secondModel}: the judge's statements on ${picked.length} runs, one per task and configuration (${picked.map(r => r.id).join(', ')})`,
     );
     if (values.dry) return;
     let spent = 0;
     const judged = await judgeRuns({
       runs: picked,
       label: values.label,
-      rubricOf: task => {
+      rubricOf: (task, run) => {
         const { rubric, ticket } = rubricFor(task);
         return {
           ticket,
-          rubric: { ...rubric, statements: judgeOnly(task) },
+          rubric: { ...rubric, statements: statementsOf(run) },
         };
       },
       labelDir,
@@ -789,7 +843,7 @@ const main = async () => {
   }
 
   console.error(
-    'Usage: node evals/blip/labels.mjs init|show <task>|serve [--spot|--settle|--recheck]|judge|recheck|second [--dry] [--max-usd 4] [--second-model <m>]|skeptic [--dry] [--max-usd 4]|spot [--split] [--count 6]|compare [--label day-zero] [--cache <dir>] [--model <m>] [--force]',
+    'Usage: node evals/blip/labels.mjs init|show <task>|serve [--spot|--settle|--recheck] [--round <folder>]|judge|recheck|round --round <folder>|second [--dry] [--round <folder>] [--max-usd 4] [--second-model <m>]|skeptic [--dry] [--max-usd 4]|spot [--split] [--count 6]|compare [--label day-zero] [--cache <dir>] [--model <m>] [--force]',
   );
   process.exit(2);
 };

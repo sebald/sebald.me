@@ -16,7 +16,7 @@
         "diff": "node evals/blip/labels.mjs show how-to-play",
         "files": ["src/screens/how-to-play.tsx", "src/screens/index.ts"]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

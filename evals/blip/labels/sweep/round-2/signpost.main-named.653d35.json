@@ -16,7 +16,7 @@
         "diff": "node evals/blip/labels.mjs show signpost",
         "files": ["src/screens/index.ts", "src/screens/signpost.tsx"]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }
