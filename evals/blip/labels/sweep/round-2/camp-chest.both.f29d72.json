@@ -15,7 +15,7 @@
         "diff": "node evals/blip/labels.mjs show camp-chest",
         "files": ["src/screens/camp-chest.tsx", "src/screens/index.ts"]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

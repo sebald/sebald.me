@@ -15,7 +15,7 @@
         "screenshot": "start@wide",
         "url": "?screen=bounties&state=start"
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

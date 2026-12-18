@@ -16,7 +16,7 @@
         "screenshot": "start@wide",
         "url": "?screen=gate-toll&state=start"
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

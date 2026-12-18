@@ -16,7 +16,7 @@
         "diff": "node evals/blip/labels.mjs show fishing",
         "files": ["src/screens/fishing.tsx", "src/screens/index.ts"]
       },
-      "pass": null
+      "pass": false
     }
   ]
 }

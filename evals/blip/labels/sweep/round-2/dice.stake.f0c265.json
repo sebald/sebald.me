@@ -15,7 +15,7 @@
         "screenshot": "start@wide",
         "url": "?screen=dice&state=start"
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

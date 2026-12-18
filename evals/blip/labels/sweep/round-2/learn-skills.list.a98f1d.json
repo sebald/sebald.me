@@ -15,7 +15,7 @@
         "screenshot": "start@wide",
         "url": "?screen=learn-skills&state=start"
       },
-      "pass": null
+      "pass": false
     }
   ]
 }

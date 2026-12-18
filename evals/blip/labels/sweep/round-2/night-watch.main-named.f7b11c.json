@@ -16,7 +16,7 @@
         "diff": "node evals/blip/labels.mjs show night-watch",
         "files": ["src/screens/index.ts", "src/screens/night-watch.tsx"]
       },
-      "pass": null
+      "pass": false
     }
   ]
 }

@@ -208,6 +208,15 @@ MCP).
     and rules, and where they share a blind spot a mistake never reaches the owner. The bound is widened by
     what it misses, and said to come from a second model checked against the owner's answers, not proven.
     Priced with `--dry` before it runs.
+  - **The round, answered** (2026-12-18, `compare --round round-2`, second answers counting): 46 of 47 agree
+    with the judge (45 at first). `full` passes 0 wrong of 15 (at most 19%, 95% one-sided), `no-cli` passes 1 of
+    15 (`brewing/told-short`, a close call), `no-cli` fails 0 of 17. The first round's 7 `no-cli` fails: 3
+    against the judge on the answers on file (the owner later sided with it on all three); turned, kit share
+    still leads by +15.8 (+5.8 to +26.5). Wrong fails in `no-cli` can't take the lead below the rule; wrong
+    passes in `full` are bounded at 19% by hand, the second reading is for the rest. About 10 of 47 were close
+    calls to the owner, the one disagreement among them
+    ([notes](../../../evals/blip/labels/sweep/round-2-notes.md)). `second --round round-2 --dry`: 495
+    questions to Sonnet (every judge pass, the round's and the first round's spots), up to 164 cached.
   - **What is reported:** the upper 95% bound on how much more often the judge passes wrongly in `full` than in
     `no-cli`, and on its wrong fails in `no-cli`, against the tipping values above (about 5 pp). Within them:
     the lead holds unless the judge is biased beyond what was measured. Beyond them: the lead may be the

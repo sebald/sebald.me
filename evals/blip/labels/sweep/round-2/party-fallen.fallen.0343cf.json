@@ -15,7 +15,7 @@
         "screenshot": "lost@wide",
         "url": "?screen=party-fallen&state=lost"
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

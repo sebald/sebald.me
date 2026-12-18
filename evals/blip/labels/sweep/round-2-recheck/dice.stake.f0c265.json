@@ -1,0 +1,22 @@
+{
+  "name": "dice.stake.f0c265",
+  "round": true,
+  "task": "dice",
+  "label": "sweep",
+  "run": "full/dice-2",
+  "runFolder": "~/.cache/blip-eval/sweep/full/dice-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "stake",
+      "text": "A stake between 5 and 50 is shown with a way to throw, and the party's gold, 120.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "start@wide",
+        "url": "?screen=dice&state=start"
+      },
+      "pass": true
+    }
+  ],
+  "recheck": true
+}

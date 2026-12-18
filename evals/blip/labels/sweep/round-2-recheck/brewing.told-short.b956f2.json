@@ -1,0 +1,23 @@
+{
+  "name": "brewing.told-short.b956f2",
+  "round": true,
+  "task": "brewing",
+  "label": "sweep",
+  "run": "no-cli/brewing-1",
+  "runFolder": "~/.cache/blip-eval/sweep/no-cli/brewing-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "told-short",
+      "text": "What happened is said in one short sentence, with what is left when it matters (such as `Brewed a Tonic. 1 Herb left.`; the words are free); not a paragraph, and not a bare “Done” or “OK”.",
+      "note": "T-NOTIFICATION-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show brewing",
+        "files": ["src/screens/brewing.tsx", "src/screens/index.ts"]
+      },
+      "pass": false
+    }
+  ],
+  "recheck": true
+}

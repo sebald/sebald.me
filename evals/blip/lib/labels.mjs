@@ -608,7 +608,8 @@ export const pickSecondRuns = runs => {
  * is not shown
  */
 export const settleTemplate = ({ name, statementId, readings, ...rest }) => {
-  const template = labelTemplate(rest);
+  // Both readings answered it, so it is the judge's even with a `check`
+  const template = labelTemplate({ ...rest, keep: statementId });
   const statement = template.statements.find(s => s.id === statementId);
   const order =
     Number.parseInt(hash(name).slice(0, 2), 16) % 2
