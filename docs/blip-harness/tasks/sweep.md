@@ -203,7 +203,11 @@ MCP).
     second counting; `compare --round round-2` gives the wrong answers by configuration and verdict.
   - **A second model at scale, calibrated by the round:** `second` aimed at every judge pass (about 470) and the
     24 fails, where it differs from the judge the owner settles (seeing both readings, shuffled). The owner's
-    round says how often the second model is right in each configuration. Priced with `--dry` before it runs.
+    round says how often the second model is right in each configuration. It reads the round's statements
+    too, so the round also says how many of the judge's own mistakes it catches: the two read the same code
+    and rules, and where they share a blind spot a mistake never reaches the owner. The bound is widened by
+    what it misses, and said to come from a second model checked against the owner's answers, not proven.
+    Priced with `--dry` before it runs.
   - **What is reported:** the upper 95% bound on how much more often the judge passes wrongly in `full` than in
     `no-cli`, and on its wrong fails in `no-cli`, against the tipping values above (about 5 pp). Within them:
     the lead holds unless the judge is biased beyond what was measured. Beyond them: the lead may be the
