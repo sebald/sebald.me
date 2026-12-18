@@ -14,6 +14,10 @@ export const screen = {
       // at the stage's top: what follows starts under it, whatever its
       // height (a blurb, the tall stage's larger letters)
       'has-[>[data-slot=screen-title]]:pt-(--s-top) *:data-[slot=screen-title]:static',
+      // It runs to the stage's sides, past the screen's own inset: its
+      // letters are sized to the stage (`ScreenTitle`), not to the column.
+      // The line under them keeps the edge's inset itself
+      '*:data-[slot=screen-title]:-mx-edge',
       // A form has no scroll of its own: its window keeps its height, and a
       // menu window in the same column, which scrolls, takes the cut
       '*:data-[slot=window]:has-[[data-slot=form]]:shrink-0',

@@ -22,10 +22,22 @@ Picked, the window hung from the hero:
 
 <Canvas of={PickThenEditStories.NameAHeroEditing} />
 
+Picking a second thing for the first, who gets a charm, is the same two
+steps: the stacked window holds a `Picker` instead of a form.
+
+<Canvas of={PickThenEditStories.GiveACharm} />
+
+Picked, the window of who can have it:
+
+<Canvas of={PickThenEditStories.GiveACharmGiving} />
+
 ## When to use
 
 - The player picks one of several things and changes a value or two of it: a
   hero's name, a party member's role.
+- The player picks one thing, then another to use it on or give it to: an
+  item, then a party member. What they need to decide (who has what, how
+  hurt each is) is a part of the member's row.
 - Not for values that belong to no item, or to all at once (options, key
   bindings): those are the [options](?path=/docs/patterns-options--docs)
   pattern, a form window under tabs or beside a menu of the kinds. A single
@@ -46,6 +58,7 @@ Picked, the window hung from the hero:
 | `PickerWindow`          | In the Picker, while one item is edited: the stacked window, hung from the item's row                |
 | `Title`                 | In the stacked window, the item's name                                                               |
 | `Content`, `Form`       | The fields, filled in with the item's values, and their `Actions` inside the form: Save and Back     |
+| `Actions`, `Picker`     | In place of the form, the second list: each row with what decides the pick, Back last                |
 | `Legend`                | In each window, its keys                                                                             |
 
 An item that can't be edited (an empty slot) stays in the menu, disabled,

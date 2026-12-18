@@ -38,6 +38,7 @@ const same = (a: PixelsValue, b: PixelsValue) =>
   a.scale === b.scale &&
   a.crop === b.crop &&
   a.tall === b.tall &&
+  a.columns === b.columns &&
   a.rows === b.rows &&
   a.turn === b.turn &&
   a.small === b.small &&
@@ -77,6 +78,7 @@ export const useScale = (
   const [state, setState] = useState<PixelsValue>({
     scale: fixed ?? 1,
     ...SETTLED,
+    columns: width,
     rows: height,
     crisp: false,
     backing: BACKING,
@@ -89,11 +91,12 @@ export const useScale = (
       const dpr = window.devicePixelRatio || 1;
       const settle = (
         scale: number,
-        rest: Omit<PixelsValue, 'scale' | 'crisp' | 'backing'>,
+        rest: Omit<PixelsValue, 'scale' | 'columns' | 'crisp' | 'backing'>,
       ) =>
         setState(previous => {
           const next = {
             scale,
+            columns: width,
             ...rest,
             crisp: crisp(scale, dpr),
             backing: backingFor(scale, dpr),

@@ -34,6 +34,10 @@ const styles = {
     base: [
       'cursor-pointer px-[calc(var(--px)*2)] pb-[var(--px)] outline-none focus-visible:bui-focus',
       'border-b-[length:var(--px)]',
+      // A thumb's target, 44 CSS pixels high, as Blip UI's tabs have: the
+      // tab keeps its height and reaches over and under it, half of what
+      // it lacks each way (a percentage of its own height)
+      "relative touch:before:absolute touch:before:inset-x-0 touch:before:inset-y-[min(0px,calc((100%-2.75rem)/2))] touch:before:content-['']",
     ],
     variants: {
       active: {

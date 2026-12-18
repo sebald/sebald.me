@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Exchange as ExchangeExample } from './examples/exchange';
+import { PickAReply as PickAReplyExample } from './examples/pick-a-reply';
 import { Line } from './line';
 
 const meta = {
@@ -70,4 +71,11 @@ export const Overview: Story = {
 export const Exchange: Story = {
   parameters: { controls: { disable: true } },
   render: () => <ExchangeExample />,
+};
+
+/** Replies to pick: the line they answer stays over them, past */
+export const PickAReply: Story = {
+  name: 'Pick a reply',
+  parameters: { controls: { disable: true } },
+  render: () => <PickAReplyExample />,
 };

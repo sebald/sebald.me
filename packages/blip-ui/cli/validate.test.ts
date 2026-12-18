@@ -16,6 +16,7 @@ import { loadSidecars } from './build/sidecars.ts';
 import { validateCommand } from './commands/validate.ts';
 import type { Docs } from './docs-dir.ts';
 import type { Io } from './io.ts';
+import { MAX_FILES } from './validate/turn.ts';
 
 const ROOT = join(import.meta.dirname, '..');
 
@@ -334,5 +335,208 @@ ${rows.join('\n')}
     const ms = performance.now() - started;
     assert.equal(code, 0);
     assert.ok(ms < 300, `${Math.round(ms)} ms`);
+  });
+});
+
+describe('blip validate --hook', () => {
+  const hook = (cwd: string, stdin: string) => {
+    const out: string[] = [];
+    const err: string[] = [];
+    const code = validateCommand(
+      docs,
+      { positionals: [], hook: true },
+      {
+        docsDir: null,
+        cwd,
+        env: {},
+        out: text => out.push(text),
+        err: text => err.push(text),
+        stdin: () => stdin,
+      },
+    );
+    return { code, out: out.join('\n'), err: err.join('\n') };
+  };
+  const call = (file_path: string) =>
+    JSON.stringify({ tool_name: 'Edit', tool_input: { file_path } });
+
+  it('hands the findings of the edited file to the agent with exit 2', () => {
+    const cwd = folder();
+    mkdirSync(join(cwd, 'src'));
+    writeFileSync(join(cwd, 'src', 'menu.tsx'), TWO_DIALOGS);
+    const { code, out, err } = hook(cwd, call(join(cwd, 'src', 'menu.tsx')));
+    assert.equal(code, 2);
+    assert.equal(out, '');
+    assert.match(err, /^blip validate src\/menu\.tsx: 2 errors, 0 warnings\./);
+    assert.match(err, /src\/menu\.tsx:\d+/);
+    const last = events(cwd).at(-1)!;
+    assert.equal(last.event, 'validate');
+    assert.equal(last.hook, true);
+  });
+
+  it('says nothing with exit 0 for a clean file, one elsewhere, or no file', () => {
+    const cwd = folder();
+    mkdirSync(join(cwd, 'src'));
+    writeFileSync(join(cwd, 'src', 'ok.tsx'), 'export const A = () => null;\n');
+    writeFileSync(join(cwd, 'notes.md'), TWO_DIALOGS);
+    const outside = join(folder(), 'menu.tsx');
+    writeFileSync(outside, TWO_DIALOGS);
+    for (const stdin of [
+      call(join(cwd, 'src', 'ok.tsx')),
+      call('src/ok.tsx'),
+      call(join(cwd, 'notes.md')),
+      call(outside),
+      call(join(cwd, 'src', 'gone.tsx')),
+      JSON.stringify({ tool_input: {} }),
+      'not json',
+      '',
+    ])
+      assert.deepEqual(hook(cwd, stdin), { code: 0, out: '', err: '' }, stdin);
+  });
+
+  it("says nothing for a file that doesn't parse yet", () => {
+    const cwd = folder();
+    writeFileSync(join(cwd, 'half.tsx'), 'export const A = () => <div>;\n');
+    assert.deepEqual(hook(cwd, call(join(cwd, 'half.tsx'))), {
+      code: 0,
+      out: '',
+      err: '',
+    });
+  });
+
+  const stop = (active = false) =>
+    JSON.stringify({
+      hook_event_name: 'Stop',
+      session_id: 's',
+      stop_hook_active: active,
+    });
+  const prompt = JSON.stringify({
+    hook_event_name: 'UserPromptSubmit',
+    session_id: 's',
+  });
+  const silent = { code: 0, out: '', err: '' };
+  const commit = (cwd: string) =>
+    execFileSync(
+      'git',
+      [
+        '-c',
+        'user.name=t',
+        '-c',
+        'user.email=t@example.com',
+        'commit',
+        '-qam',
+        'x',
+      ],
+      { cwd },
+    );
+
+  it('on Stop, checks the lines changed since the last commit, written any way', () => {
+    const cwd = repo({
+      'src/old.tsx': TWO_DIALOGS,
+      'src/kept.tsx': 'export const A = () => null;\n',
+    });
+    // Written through the shell, never edited: one new file, one changed
+    writeFileSync(join(cwd, 'src', 'new.tsx'), TWO_DIALOGS);
+    writeFileSync(
+      join(cwd, 'src', 'kept.tsx'),
+      'export const A = () => null;\n' + TWO_DIALOGS,
+    );
+    writeFileSync(join(cwd, 'notes.md'), TWO_DIALOGS);
+    const { code, err } = hook(cwd, stop());
+    assert.equal(code, 2);
+    assert.match(err, /^blip validate 2 changed files: 4 errors, 0 warnings\./);
+    assert.match(err, /src\/new\.tsx:\d+/);
+    assert.match(err, /src\/kept\.tsx:\d+/);
+    // The committed file's findings are not the agent's
+    assert.doesNotMatch(err, /src\/old\.tsx/);
+    assert.equal(events(cwd).at(-1)!.hook, true);
+  });
+
+  it('on Stop, lets the turn end the second time, or with nothing changed', () => {
+    const cwd = repo({ 'src/old.tsx': TWO_DIALOGS });
+    assert.deepEqual(hook(cwd, stop()), { code: 0, out: '', err: '' });
+    writeFileSync(join(cwd, 'src', 'new.tsx'), TWO_DIALOGS);
+    assert.deepEqual(hook(cwd, stop(true)), { code: 0, out: '', err: '' });
+    // Outside a repository nothing is known to be changed
+    const loose = folder();
+    writeFileSync(join(loose, 'menu.tsx'), TWO_DIALOGS);
+    assert.deepEqual(hook(loose, stop()), { code: 0, out: '', err: '' });
+  });
+
+  it("on Stop, leaves out what was uncommitted before the user's message", () => {
+    const cwd = repo({ 'src/ok.tsx': 'export const A = () => null;\n' });
+    writeFileSync(join(cwd, 'src', 'mine.tsx'), TWO_DIALOGS);
+    writeFileSync(join(cwd, 'src', 'ok.tsx'), TWO_DIALOGS);
+    assert.deepEqual(hook(cwd, prompt), silent);
+    assert.deepEqual(hook(cwd, stop()), silent);
+    // The agent adds to a file that was changed before: only its lines count
+    writeFileSync(
+      join(cwd, 'src', 'mine.tsx'),
+      TWO_DIALOGS +
+        TWO_DIALOGS.replace(/^import.*\n/, '').replace('Both', 'More'),
+    );
+    const { code, err } = hook(cwd, stop());
+    assert.equal(code, 2);
+    assert.match(err, /^blip validate src\/mine\.tsx: 2 errors, 0 warnings\./);
+    assert.equal(events(cwd).at(-1)!.changedSince, 'turn');
+    // The next message starts a new turn
+    assert.deepEqual(hook(cwd, prompt), silent);
+    assert.deepEqual(hook(cwd, stop()), silent);
+  });
+
+  it('on Stop, still checks what the agent committed in the turn', () => {
+    const cwd = repo({ 'src/ok.tsx': 'export const A = () => null;\n' });
+    hook(cwd, prompt);
+    writeFileSync(join(cwd, 'src', 'ok.tsx'), TWO_DIALOGS);
+    commit(cwd);
+    assert.equal(hook(cwd, stop()).code, 2);
+  });
+
+  it("on Stop, doesn't repeat what it said after an edit in the turn", () => {
+    const cwd = repo({ 'src/ok.tsx': 'export const A = () => null;\n' });
+    hook(cwd, prompt);
+    writeFileSync(join(cwd, 'src', 'ok.tsx'), TWO_DIALOGS);
+    assert.equal(hook(cwd, call(join(cwd, 'src', 'ok.tsx'))).code, 2);
+    assert.deepEqual(hook(cwd, stop()), silent);
+    writeFileSync(join(cwd, 'src', 'new.tsx'), TWO_DIALOGS);
+    const { err } = hook(cwd, stop());
+    assert.match(err, /src\/new\.tsx:\d+/);
+    assert.doesNotMatch(err, /src\/ok\.tsx/);
+  });
+
+  it('on Stop, checks new files in a repository without a commit', () => {
+    const cwd = folder();
+    execFileSync('git', ['init', '-q'], { cwd });
+    writeFileSync(join(cwd, 'mine.tsx'), TWO_DIALOGS);
+    hook(cwd, prompt);
+    assert.deepEqual(hook(cwd, stop()), silent);
+    writeFileSync(join(cwd, 'new.tsx'), TWO_DIALOGS);
+    const { code, err } = hook(cwd, stop());
+    assert.equal(code, 2);
+    assert.match(err, /^blip validate new\.tsx: 2 errors/);
+  });
+
+  it('on Stop, skips more changed sources than a turn writes', () => {
+    const cwd = repo({ 'src/ok.tsx': 'export const A = () => null;\n' });
+    const fill = () => {
+      mkdirSync(join(cwd, 'dist'));
+      for (let i = 0; i <= MAX_FILES; i++)
+        writeFileSync(join(cwd, 'dist', `${i}.tsx`), TWO_DIALOGS);
+    };
+    hook(cwd, prompt);
+    fill();
+    assert.deepEqual(hook(cwd, stop()), silent);
+    // There before the message: the copies would be as many
+    hook(cwd, prompt);
+    assert.deepEqual(hook(cwd, stop()), silent);
+  });
+
+  it('takes no files beside it', () => {
+    const cwd = folder();
+    const code = validateCommand(
+      docs,
+      { positionals: ['src'], hook: true },
+      { docsDir: null, cwd, env: {}, out: () => {}, err: () => {} },
+    );
+    assert.equal(code, 2);
   });
 });

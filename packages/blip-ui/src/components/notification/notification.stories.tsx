@@ -7,6 +7,7 @@ import { Readout } from '../readout/readout';
 import { Screen } from '../screen/screen';
 import { Window } from '../window/window';
 import { BoughtARope as BoughtARopeExample } from './examples/bought-a-rope';
+import { NewsInTurn as NewsInTurnExample } from './examples/news-in-turn';
 import { Notification, NotificationProvider, useNotify } from './notification';
 
 /** A window for the notification to sit under: what a buy left in the pack */
@@ -78,4 +79,13 @@ export const BoughtARope: Story = {
   parameters: { controls: { disable: true } },
   decorators: onAStage,
   render: () => <BoughtARopeExample />,
+};
+
+/** Two pieces of news, one notification each, shown in turn */
+export const NewsInTurn: Story = {
+  name: 'News in turn',
+  tags: ['no-vrt'],
+  parameters: { controls: { disable: true } },
+  decorators: onAStage,
+  render: () => <NewsInTurnExample />,
 };

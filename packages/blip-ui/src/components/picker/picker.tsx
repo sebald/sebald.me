@@ -640,7 +640,8 @@ export interface PickerItemProps {
   children: ReactNode;
   /**
    * What kind of item: `accent`, the loud one, in the primary colour and
-   * blinking (the closer on offer); `back`, it leaves (Back, Cancel), and
+   * blinking (the closer on offer; drawn as any other while `disabled`);
+   * `back`, it leaves (Back, Cancel), and
    * sounds like stepping back, not like confirming
    * @default 'default'
    */
@@ -829,6 +830,10 @@ const Row = ({
   // the list (a filter, Back) beside rows with values
   const at = picker.places.indexOf(id);
 
+  // Disabled, the loud one is as quiet as any: what can't be picked is not
+  // the next step, so no primary colour and no blinking
+  const look = variant === 'accent' && disabled ? 'default' : variant;
+
   const { columns } = picker;
   const parts = columns ? inColumns(children, columns) : children;
   const placed = columns ? styles.columns() : styles.parts();
@@ -850,7 +855,7 @@ const Row = ({
         className={styles.item({
           selected: marked,
           stepsShown: marked || picker.touch,
-          variant,
+          variant: look,
           className: columns && styles.itemColumned(),
         })}
         onPointerEnter={() => picker.setCurrent(id)}
@@ -879,14 +884,12 @@ const Row = ({
             // columns it spans them, as the label does
             setting: Boolean(onStep) && !columns,
             className:
-              variant !== 'accent'
-                ? placed
-                : columns && 'grid grid-cols-subgrid',
+              look !== 'accent' ? placed : columns && 'grid grid-cols-subgrid',
           })}
           style={ruledOut ? { opacity: 1 - 0.75 * ruledOut } : undefined}
         >
           {/* The loud one blinks; the cursor beside it does not */}
-          {variant === 'accent' ? (
+          {look === 'accent' ? (
             <Text
               variant="call"
               className={cn(placed, columns && 'col-span-full', 'text-inherit')}

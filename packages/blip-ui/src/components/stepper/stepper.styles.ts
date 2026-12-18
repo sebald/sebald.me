@@ -17,10 +17,15 @@ export const stepper = {
       // On the value's baseline, so it lines up with the label beside it
       'group/stepper flex min-w-0 cursor-pointer items-baseline justify-start gap-regular outline-none select-none',
       'text-(--bui-dim) focus-visible:text-(--bui-text-bright)',
-      // A thumb's target (44 CSS pixels and more) that reaches into the
-      // gaps around the row instead of making it taller: a taller row
-      // would push its value and arrows apart and its words away from it
-      "relative touch:before:absolute touch:before:inset-x-0 touch:before:-inset-y-regular touch:before:content-['']",
+      // A thumb's target, 44 CSS pixels high, half of what the line lacks
+      // (`--s-reach`) above it and half below. It reaches into the gap
+      // around the row, and the row makes up what the gap lacks, so the
+      // targets of two steppers meet and never overlap: each keeps its 44.
+      // The words under it start where its target ends
+      'relative [--s-reach:max(0px,calc((2.75rem-1lh)/2))]',
+      'touch:my-[max(0px,calc(var(--s-reach)-(--theme(--spacing-regular))/2))]',
+      'touch:not-last:mb-[max(0px,calc(var(--s-reach)-(--theme(--spacing-joined))))]',
+      "touch:before:absolute touch:before:inset-x-0 touch:before:-inset-y-(--s-reach) touch:before:content-['']",
       // Disabled, it ignores the pointer too: no arrows on hover
       'aria-disabled:pointer-events-none aria-disabled:bui-disabled',
     ],

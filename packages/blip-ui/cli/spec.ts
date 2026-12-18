@@ -140,7 +140,7 @@ export const SPECS: readonly Spec[] = [
       },
     },
   }),
-  spec<Pick<Flags, 'json' | 'changed-since'>>({
+  spec<Pick<Flags, 'json' | 'changed-since' | 'hook'>>({
     name: 'validate',
     words: '<files | folders…>',
     brief: 'check files against the rules',
@@ -157,15 +157,31 @@ export const SPECS: readonly Spec[] = [
         placeholder: 'rev',
         optional: true,
       },
+      hook: {
+        kind: 'boolean',
+        brief:
+          'As a Claude Code hook: the edited file from the tool call on stdin, or on Stop the lines changed in the turn; its findings on stderr with exit 2, nothing when it has none or lies outside this folder',
+        optional: true,
+        // For Claude Code, not the agent: `blip init --hook` writes it
+        hidden: true,
+      },
     },
   }),
-  spec<Pick<Flags, 'json'>>({
+  spec<Pick<Flags, 'json' | 'hook'>>({
     name: 'init',
     words: '',
     brief: 'set a game up for coding agents',
     example: 'blip init',
     exampleReadsGame: true,
     load: () => import('./commands/init.ts').then(m => m.initCommand),
-    flags: { json },
+    flags: {
+      json,
+      hook: {
+        kind: 'boolean',
+        brief:
+          'Also Claude Code hooks in .claude/settings.json: blip validate after each edit and when the agent ends its turn, its findings handed to the agent',
+        optional: true,
+      },
+    },
   }),
 ];

@@ -16,8 +16,13 @@ import {
   checkSource,
   formatFinding,
 } from '../validate/findings.ts';
-
-const SOURCE = /\.(?:tsx|jsx|ts|js)$/;
+import {
+  SOURCE,
+  type Turn,
+  insideOf,
+  startTurn,
+  turnChanges,
+} from '../validate/turn.ts';
 
 const sources = (pattern: string, cwd: string) =>
   globSync(pattern, { cwd, exclude: f => f.includes('node_modules') })
@@ -37,7 +42,124 @@ const expand = (cwd: string, arg: string): string[] => {
   return sources(arg, cwd);
 };
 
-export const validateCommand = (docs: Docs, args: Args, io: Io) => {
+/**
+ * The file a Claude Code hook's tool call edited (`tool_input.file_path`),
+ * null when there is none or it isn't JSON
+ */
+export const hookedFile = (input: string): string | null => {
+  try {
+    const path = JSON.parse(input)?.tool_input?.file_path;
+    return typeof path === 'string' && path !== '' ? path : null;
+  } catch {
+    return null;
+  }
+};
+
+/** The hook's input from stdin, {} when it isn't a JSON object */
+const hookInput = (input: string): Record<string, unknown> => {
+  try {
+    const value = JSON.parse(input);
+    return value && typeof value === 'object' && !Array.isArray(value)
+      ? value
+      : {};
+  } catch {
+    return {};
+  }
+};
+
+/** The findings a hook handed to the agent since then, by fingerprint */
+const toldSince = (cwd: string, since: string) =>
+  new Set(
+    readEvents(cwd)
+      .filter(
+        event =>
+          event.event === 'finding' &&
+          event.hook === true &&
+          String(event.ts) >= since,
+      )
+      .map(event => event.fingerprint),
+  );
+
+/**
+ * `blip validate --hook`, run by Claude Code. When the user sends a message
+ * (`UserPromptSubmit`) it only records where the turn starts. After an edit
+ * (`PostToolUse`) it checks the edited file, when it is a source inside this
+ * folder. When the agent ends its turn (`Stop`) it checks the lines of every
+ * source changed in the turn: an agent that writes files through the shell
+ * never edits, and is checked there. Findings go to stderr with exit 2,
+ * which Claude Code hands to the agent (on Stop, it goes on working);
+ * anything else is silent with exit 0. What an edit's check said in the same
+ * turn is not said again on Stop, and a second Stop after the findings
+ * (`stop_hook_active`) ends the turn: the agent is told once
+ */
+const hookCommand = (docs: Docs, args: Args, io: Io) => {
+  if (args.positionals.length > 0 || args.changedSince || args.json) {
+    io.err(
+      'blip validate --hook takes no files or other flags: it reads stdin',
+    );
+    return 2;
+  }
+  const raw = io.stdin?.() ?? '';
+  const input = hookInput(raw);
+  const session = String(input.session_id ?? '');
+  if (input.hook_event_name === 'UserPromptSubmit') {
+    // Silent, exit 0: output would reach the agent, exit 2 stop the message
+    startTurn(io.cwd, session);
+    return 0;
+  }
+  let files: string[];
+  let turn: Turn | undefined;
+  if (input.hook_event_name === 'Stop') {
+    if (input.stop_hook_active === true) return 0;
+    turn = turnChanges(io.cwd, session);
+    files = [...turn.lines.keys()];
+  } else {
+    const file = hookedFile(raw);
+    const inside = file ? insideOf(io.cwd, file) : null;
+    if (!inside || !SOURCE.test(inside) || !existsSync(join(io.cwd, inside)))
+      return 0;
+    files = [inside];
+  }
+  if (files.length === 0) return 0;
+  const told = turn?.since ? toldSince(io.cwd, turn.since) : new Set();
+  const out: string[] = [];
+  const code = validateCommand(
+    docs,
+    { positionals: files, json: true },
+    { ...io, out: text => out.push(text), env: { ...io.env, BLIP_HOOK: '1' } },
+    turn?.lines,
+  );
+  if (code > 1) return 0;
+  const { findings: all } = JSON.parse(out.join('\n')) as {
+    findings: Finding[];
+  };
+  const findings = all.filter(f => !told.has(f.fingerprint));
+  if (findings.length === 0) return 0;
+  const errors = findings.filter(f => f.severity === 'error').length;
+  const what =
+    files.length === 1
+      ? insideOf(io.cwd, files[0]!)
+      : `${files.length} changed files`;
+  io.err(
+    [
+      `blip validate ${what}: ${errors} error${errors === 1 ? '' : 's'}, ${findings.length - errors} warning${findings.length - errors === 1 ? '' : 's'}. Fix them, or say why one doesn't apply.`,
+      ...findings.map(formatFinding),
+    ].join('\n\n'),
+  );
+  return 2;
+};
+
+/**
+ * `turn`: the lines to check of each file (absolute paths), in place of
+ * `--changed-since`; the hook's on Stop
+ */
+export const validateCommand = (
+  docs: Docs,
+  args: Args,
+  io: Io,
+  turn?: Map<string, Changed>,
+): number => {
+  if (args.hook) return hookCommand(docs, args, io);
   if (args.positionals.length === 0) {
     io.err(
       'blip validate needs files: blip validate <files…> [--changed-since <ref>]',
@@ -69,7 +191,7 @@ export const validateCommand = (docs: Docs, args: Args, io: Io) => {
       seen.set(event.fingerprint, (seen.get(event.fingerprint) ?? 0) + 1);
 
   const unique = [...new Set(files)];
-  let changed: Map<string, Changed> | null = null;
+  let changed: Map<string, Changed> | null = turn ?? null;
   if (args.changedSince)
     try {
       changed = changedLines(unique, args.changedSince);
@@ -109,6 +231,8 @@ export const validateCommand = (docs: Docs, args: Args, io: Io) => {
   }
 
   const errors = findings.filter(f => f.severity === 'error').length;
+  // Run by the hook, not asked for by the agent
+  const byHook = io.env.BLIP_HOOK === '1' ? { hook: true } : {};
   recordEvents(io.cwd, io.env, [
     ...[...suppressed].map(([rule, count]) => ({
       event: 'rules-off',
@@ -121,13 +245,15 @@ export const validateCommand = (docs: Docs, args: Args, io: Io) => {
       rule: finding.rule,
       file: finding.file,
       attempts: finding.attempts,
+      ...byHook,
     })),
     {
       event: 'validate',
       files: unique.length,
       findings: findings.length,
       errors,
-      changedSince: args.changedSince ?? null,
+      changedSince: turn ? 'turn' : (args.changedSince ?? null),
+      ...byHook,
       ms: Math.round(performance.now() - started),
     },
   ]);

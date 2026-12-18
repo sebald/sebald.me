@@ -16,6 +16,9 @@ the label, `description` and `error` the field's words, the rest goes to the
 input. Where the field needs anything else around the input, compose the
 `Field` yourself.
 
+A field that changes one item of a list, a hero renamed from the party,
+sits in a window over that list: [Pick then edit](?path=/docs/patterns-pick-then-edit--docs).
+
 Which control a form uses for which job, and its keys: [Menus and forms](?path=/docs/guides-menus-and-forms--docs).
 
 <Canvas of={TextFieldStories.Default} />
@@ -45,7 +48,7 @@ Which control a form uses for which job, and its keys: [Menus and forms](?path=/
    it asks of a window's width; it fills the control's cell, so the
    characters left end right under the end of its line. On a tall stage,
    the row's width. A line of text with four stage pixels above and
-   below (the `field` inset, 44 CSS pixels at 3x, a thumb's height); none at the
+   below (the `field` inset), 44 CSS pixels at least under a thumb; none at the
    sides, so the text, its line and the words under it start on one
    edge
 3. **Description** and **error**, the `Field`'s, under the field: what to
