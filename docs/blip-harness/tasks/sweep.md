@@ -173,27 +173,34 @@ MCP).
   in the agent's files in 9 of 90 runs. So the docs, reached through the CLI, look like most of it. Measuring
   it takes `cli-no-validate`. The reading:
   [`reading.md`](../../../evals/blip/results/2026-12-17-validate-share/reading.md).
-- **Draft, not decided: a second judge check** (2026-12-17, revised 2026-12-18). The first check failed (6
-  against, limit 3), and on a second look the owner took the judge's side on all six: the claims had been
-  misread. Reading the code more carefully would not fix that: the rules are strict, and the owner, who wrote
-  them, can't always apply them by reading code. So the owner stops standing in for the truth and checks the
-  judge where a person can. Proposed, to be agreed before any answer is given, reported beside the first check,
-  never instead of it, and said in the write-up to be a new decision made after the sweep's results:
+- **Draft, not decided: a second judge check, as a sensitivity analysis** (2026-12-17, revised 2026-12-18).
+  The first check failed (6 against, limit 3), and on a second look the owner took the judge's side on all six:
+  the claims had been misread. The rules are strict, and the owner, who wrote them, can't always apply them by
+  reading code; playing a run is easier. Proposed, to be agreed and committed (criteria and seed) before any
+  answer is given:
+  - **The decision stays not read.** The second check was designed after the results, after the first check
+    failed and after the recount below; a check made then can't turn the pre-registered decision into read.
+    The write-up keeps not read as the headline and reports this check beside it, dated, as a sensitivity
+    analysis: how large a judge bias would have to be to undo the lead, and how large it can be. A clean read
+    needs a confirming sweep with its judge check fixed in advance (paid, a decision of its own).
   - **What the judge can move** ([tipping.mjs](../../../evals/blip/results/2026-12-18-judge-check/tipping.mjs),
     the committed results, only the judge's verdicts turned, what code decides kept). With every judge verdict a
     pass, kit share still leads by +15.8 pp (+7.7 to +25.3), and fully right is unchanged (+43.3): the lead is
-    made by what code decides (the kit checks, `validate`, the rendered pass). Every no-cli fail of the judge
-    wrong still leaves +11.6 (+0.7 to +22.7). The one way the judge can make the lead is passing wrongly in
-    `full` more than in `no-cli`: about 5% of its passes in `full` more brings kit share's lower end to 0,
-    about 10% fully right's. The judge doesn't see the configuration (its input is scrubbed of it), so such a
-    bias could only come from how the code reads.
-  - **So the round asks one thing: does the judge pass wrongly more in `full`?** 30 random passes of the
-    judge's own statements (not code-decided), 15 in `full` and 15 in `no-cli`, none of the first 30, in a
-    folder of their own, the configuration not shown.
-  - **How each is answered:** the owner plays the run (its `dist` in `~/.cache/blip-eval/sweep/<config>/` can
-    be served as it is, tried on `full/bess-thanks-1`); where the statement is about the code (which part,
-    what it calls), the owner checks the lines the judge names: do they do what it says, and does the rule
-    say so? `recheck` as before; the second answer counts.
-  - **Read if** the wrong passes in `full` exceed those in `no-cli` by at most 1 (6.7% of 15), and the total
-    against the judge is at most 3 of 30. Otherwise the decision stays not read. Its limit is said with it: 30
-    answers catch a large bias, not one of 5%.
+    made by what code decides (the kit checks, `validate`, the rendered pass). The judge can make it two ways:
+    by passing wrongly in `full` more than in `no-cli` (about 5 pp more brings kit share's lower end to 0,
+    about 15 pp fully right's; the rows that turn a share at random are approximate), or by failing wrongly in
+    `no-cli` (every one of its 24 fails there wrong leaves +11.6, +0.7 to +22.7). The judge doesn't see the
+    configuration, but `full`'s code may read more like the kit, shaped by `validate` and the reviewer: that
+    is the bias under test, not a reason to think it small. Kit share stays the measure.
+  - **The owner's round, blind as before** (the label page shows no run name, the judge's answers stay hidden):
+    per configuration 10 kit and 5 feature statements the judge passed, at most one per run, spread over the
+    tasks, none of the first 30; and the judge's 24 fails in `no-cli`. Each answered by playing the run (the
+    label page's Play link) and from the diff. A folder of its own; `recheck` as before, both answers kept and
+    reported, the second counting.
+  - **A second model at scale, calibrated by the round:** `second` aimed at every judge pass (about 470) and the
+    24 fails, where it differs from the judge the owner settles (seeing both readings, shuffled). The owner's
+    round says how often the second model is right in each configuration. Priced with `--dry` before it runs.
+  - **What is reported:** the upper 95% bound on how much more often the judge passes wrongly in `full` than in
+    `no-cli`, and on its wrong fails in `no-cli`, against the tipping values above (about 5 pp). Within them:
+    the lead holds unless the judge is biased beyond what was measured. Beyond them: the lead may be the
+    judge's.
