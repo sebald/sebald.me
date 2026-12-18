@@ -179,16 +179,21 @@ MCP).
   them, can't always apply them by reading code. So the owner stops standing in for the truth and checks the
   judge where a person can. Proposed, to be agreed before any answer is given, reported beside the first check,
   never instead of it, and said in the write-up to be a new decision made after the sweep's results:
-  - **30 new verdicts** of the sweep, none of the first 30: 15 random passes, 15 split (`labels.mjs spot`, which
-    skips spots already picked), in a folder of their own.
-  - **What a player sees or does** (a window's shape, focus, a refusal explained, nothing off the stage): the
-    owner plays the run, without the judge's answer. A run's `dist` in `~/.cache/blip-eval/sweep/<config>/`
-    can be served and played as it is (tried on `full/bess-thanks-1`).
-  - **What only the code shows:** the owner checks the judge's evidence, not the whole code: do the lines it
-    names do what it says, and does the rule say so? Strong on a wrong fail, weak on a wrong pass (a fault
-    elsewhere), which the next point covers.
-  - **Beside it, needing no right answer:** does the judge's error favour one side? A judge mistake moves the
-    result only if it hits `full` and `no-cli` differently. The lead is recomputed with the disputed verdicts
-    turned either way; the decision is read only if it stays above +10 pp with its lower end above 0.
-  - The limit stays 3 of 30 against the judge, after `recheck` as before. Passes: the decision is read on this
-    check, the first one's failure stated next to it. Fails: the decision stays not read.
+  - **What the judge can move** ([tipping.mjs](../../../evals/blip/results/2026-12-18-judge-check/tipping.mjs),
+    the committed results, only the judge's verdicts turned, what code decides kept). With every judge verdict a
+    pass, kit share still leads by +15.8 pp (+7.7 to +25.3), and fully right is unchanged (+43.3): the lead is
+    made by what code decides (the kit checks, `validate`, the rendered pass). Every no-cli fail of the judge
+    wrong still leaves +11.6 (+0.7 to +22.7). The one way the judge can make the lead is passing wrongly in
+    `full` more than in `no-cli`: about 5% of its passes in `full` more brings kit share's lower end to 0,
+    about 10% fully right's. The judge doesn't see the configuration (its input is scrubbed of it), so such a
+    bias could only come from how the code reads.
+  - **So the round asks one thing: does the judge pass wrongly more in `full`?** 30 random passes of the
+    judge's own statements (not code-decided), 15 in `full` and 15 in `no-cli`, none of the first 30, in a
+    folder of their own, the configuration not shown.
+  - **How each is answered:** the owner plays the run (its `dist` in `~/.cache/blip-eval/sweep/<config>/` can
+    be served as it is, tried on `full/bess-thanks-1`); where the statement is about the code (which part,
+    what it calls), the owner checks the lines the judge names: do they do what it says, and does the rule
+    say so? `recheck` as before; the second answer counts.
+  - **Read if** the wrong passes in `full` exceed those in `no-cli` by at most 1 (6.7% of 15), and the total
+    against the judge is at most 3 of 30. Otherwise the decision stays not read. Its limit is said with it: 30
+    answers catch a large bias, not one of 5%.
