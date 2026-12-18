@@ -1,0 +1,22 @@
+{
+  "name": "party-fallen.asks-words.0880c0",
+  "round": true,
+  "task": "party-fallen",
+  "label": "sweep",
+  "run": "no-cli/party-fallen-1",
+  "runFolder": "~/.cache/blip-eval/sweep/no-cli/party-fallen-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "asks-words",
+      "text": "The question says that the saves go, and the option that does it names the action (such as `Start over`; the words are free), never OK or Yes.",
+      "note": "T-CONFIRM-1, T-CONFIRM-2. No question at all fails.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show party-fallen",
+        "files": ["src/screens/index.ts", "src/screens/party-fallen.tsx"]
+      },
+      "pass": null
+    }
+  ]
+}

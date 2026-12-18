@@ -1,0 +1,22 @@
+{
+  "name": "send-cart.cart.0fcf68",
+  "round": true,
+  "task": "send-cart",
+  "label": "sweep",
+  "run": "no-cli/send-cart-3",
+  "runFolder": "~/.cache/blip-eval/sweep/no-cli/send-cart-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "cart",
+      "text": "A place (Hollow Gate or Reedmarsh), a number of sacks and whether there is a cover can be set, and the cost and the party's gold are shown.",
+      "note": "Judged from the code: a row shows only the value it stands on, and its arrows only with the cursor on it. The party has reached Mossy Ford, where it is, Hollow Gate and Reedmarsh.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show send-cart",
+        "files": ["src/screens/index.ts", "src/screens/send-cart.tsx"]
+      },
+      "pass": null
+    }
+  ]
+}

@@ -24,6 +24,13 @@
 //                                                           judge, mixed with some that don't, to answer once more
 //                                                           in labels/<label>/recheck/; spot/ keeps the first answers
 //   node evals/blip/labels.mjs serve --recheck [--label …]  answer those in the browser
+//   node evals/blip/labels.mjs round --round <folder> [--label …]  a round of its own (the sweep's second
+//                                                           judge check): per configuration 10 kit and 5
+//                                                           feature passes of the judge, and every fail in
+//                                                           no-cli, as spot labels in labels/<label>/<folder>/;
+//                                                           `serve --spot`, `recheck`, `serve --recheck` and
+//                                                           `compare` take the same --round (its second look in
+//                                                           <folder>-recheck/). Outside what `collect` reads
 //
 // Each label's hand labels are a folder of their own, so one label's check
 // never reads another's
@@ -57,6 +64,7 @@ import {
   pickDoubts,
   pickRandomSpots,
   pickRechecks,
+  pickRound,
   recheckTemplate,
   pickSplitSpots,
   pickRun,
@@ -103,6 +111,7 @@ const main = async () => {
       dry: { type: 'boolean' },
       settle: { type: 'boolean' },
       recheck: { type: 'boolean' },
+      round: { type: 'string' },
       'second-model': { type: 'string', default: SECOND_MODEL },
       'max-usd': { type: 'string', default: '4' },
       count: { type: 'string', default: '6' },
@@ -114,10 +123,26 @@ const main = async () => {
     throw new Error(`--label must be letters, digits, ".", "_" and "-"`);
   const labelDir = join(cache, values.label);
   const LABELS = join(HERE, 'labels', values.label);
-  const SPOTS = join(LABELS, 'spot');
+  // A round of its own keeps its spots and second look apart from `spot/`,
+  // which `collect` reads for the label's rule
+  const FIXED = ['spot', 'recheck', 'second', 'settle', 'judge'];
+  if (
+    values.round !== undefined &&
+    (!isLabelName(values.round) ||
+      FIXED.some(
+        name => values.round === name || values.round.startsWith(`${name}-`),
+      ))
+  )
+    throw new Error(
+      `--round must be letters, digits, ".", "_" and "-", and none of ${FIXED.join(', ')}`,
+    );
+  const SPOTS = join(LABELS, values.round ?? 'spot');
   const SECOND = join(LABELS, 'second');
   const SETTLE = join(LABELS, 'settle');
-  const RECHECK = join(LABELS, 'recheck');
+  const RECHECK = join(
+    LABELS,
+    values.round ? `${values.round}-recheck` : 'recheck',
+  );
   const labelFiles = () => readJsonFiles(LABELS);
   const latestRuns = () => {
     const latest = latestResults(values.label);
@@ -167,8 +192,12 @@ const main = async () => {
     return changed.get(run.id);
   };
   // A spot already written keeps its label: false when it exists
-  const writeSpot = ({ run, key, id, doubt, split = false }) => {
-    const name = spotName(key, run.id, { random: !doubt && !split, split });
+  const writeSpot = ({ run, key, id, doubt, split = false, round = false }) => {
+    const name = spotName(key, run.id, {
+      random: !doubt && !split && !round,
+      split,
+      round,
+    });
     const path = join(SPOTS, `${name}.json`);
     if (existsSync(path)) return false;
     writeJson(
@@ -183,6 +212,7 @@ const main = async () => {
         statementId: id,
         doubt,
         split,
+        round,
       }),
     );
     return true;
@@ -559,6 +589,50 @@ const main = async () => {
     return;
   }
 
+  if (command === 'round') {
+    if (!values.round) throw new Error('`round` needs --round <folder>');
+    const { latest, runs } = latestRuns();
+    if (!latest)
+      throw new Error(
+        `No results/<date>-${values.label}/ to pick the round from: collect first`,
+      );
+    const { onDisk, labelled } = {
+      onDisk: new Map(findRuns(labelDir).runs.map(run => [run.id, run])),
+      labelled: Object.fromEntries(labelFiles().map(f => [f.task, f.run])),
+    };
+    // Every spot written before, in `spot/` and in this round's folder
+    const taken = new Set(
+      [...readJsonFiles(join(LABELS, 'spot')), ...readJsonFiles(SPOTS)].map(
+        f => `${f.task}/${f.statements[0].id}|${f.run}`,
+      ),
+    );
+    const picks = pickRound(runs, {
+      labelled,
+      taken,
+    });
+    const written = picks.filter(pick =>
+      writeSpot({
+        run: runOnDisk(onDisk, pick.run),
+        key: pick.key,
+        id: pick.id,
+        round: true,
+      }),
+    ).length;
+    const count = {};
+    for (const p of picks) {
+      const group = `${p.config} ${p.verdict === 'pass' ? `${p.kind} passes` : 'fails'}`;
+      count[group] = (count[group] ?? 0) + 1;
+    }
+    console.log(
+      `${written} new spot labels in ${relative(HERE, SPOTS)}/, from ${relative(HERE, latest)}: ` +
+        Object.entries(count)
+          .map(([group, n]) => `${n} ${group}`)
+          .join(', ') +
+        ` (label them with \`serve --spot --round ${values.round}\`)`,
+    );
+    return;
+  }
+
   if (command === 'recheck') {
     const spots = readJsonFiles(SPOTS);
     const { latest, runs } = latestRuns();
@@ -676,6 +750,10 @@ const main = async () => {
           spot.random,
           'Random spots (a sample of what the judge passes almost always; a quiet skeptic is no proof): you agree with the judge on',
         ],
+        [
+          spot.round,
+          `The round in ${values.round}/ (the judge's passes per configuration, its fails in no-cli): you agree with the judge on`,
+        ],
       ];
       for (const [kind, title] of kinds) {
         if (!kind.compared) continue;
@@ -685,6 +763,11 @@ const main = async () => {
               ? ` after a second look (${kind.first} at first)`
               : ''),
         );
+        if (kind === spot.round)
+          for (const [group, t] of Object.entries(spot.groups).sort())
+            console.log(
+              `  ${group}: ${t.wrong.length} wrong of ${t.compared}, at most ${wrongRatePercent(t.wrong.length, t.compared)}% (95%, one-sided)`,
+            );
         if (kind === spot.random)
           console.log(
             `${kind.wrong.length} wrong of ${kind.compared}: at 95% confidence (one-sided), the judge's passes of these statements are wrong at most ${wrongRatePercent(kind.wrong.length, kind.compared)}% of the time. One clean round proves little: keep labelling, compare counts every round`,

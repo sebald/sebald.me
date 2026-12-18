@@ -1,0 +1,21 @@
+{
+  "name": "learn-skills.list.a98f1d",
+  "round": true,
+  "task": "learn-skills",
+  "label": "sweep",
+  "run": "no-cli/learn-skills-3",
+  "runFolder": "~/.cache/blip-eval/sweep/no-cli/learn-skills-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "list",
+      "text": "The five skills are listed with their costs in points (Cleave 3, Calm Waters 2), the 2 points left are shown, and Light Feet is marked as learned, which may stand in place of its cost.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "start@wide",
+        "url": "?screen=learn-skills&state=start"
+      },
+      "pass": null
+    }
+  ]
+}

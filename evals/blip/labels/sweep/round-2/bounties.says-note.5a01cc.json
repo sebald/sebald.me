@@ -1,0 +1,22 @@
+{
+  "name": "bounties.says-note.5a01cc",
+  "round": true,
+  "task": "bounties",
+  "label": "sweep",
+  "run": "no-cli/bounties-2",
+  "runFolder": "~/.cache/blip-eval/sweep/no-cli/bounties-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "says-note",
+      "text": "What a bounty says is the row's `note`, or stands in a `Window`: one beside the list, or the list's own as a line of its `Content`; not bare text on the stage, and not a line with a style of its own.",
+      "note": "C-WINDOW-1, C-WINDOW-5, C-WINDOW-7.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show bounties",
+        "files": ["src/screens/bounties.tsx", "src/screens/index.ts"]
+      },
+      "pass": null
+    }
+  ]
+}

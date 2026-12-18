@@ -1,0 +1,22 @@
+{
+  "name": "letters.read-in.bd804d",
+  "round": true,
+  "task": "letters",
+  "label": "sweep",
+  "run": "full/letters-2",
+  "runFolder": "~/.cache/blip-eval/sweep/full/letters-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "read-in",
+      "text": "The whole letter is read in a part of Blip UI's: a `Dialog` or a `Window` with a `Title`, or the row's `note`; not as bare text on the stage, and not in a `Dialog` without a `Title`.",
+      "note": "C-DIALOG-3, C-DIALOG-1, C-WINDOW-5.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show letters",
+        "files": ["src/screens/index.ts", "src/screens/letters.tsx"]
+      },
+      "pass": null
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "smith.weapons.d19554",
+  "round": true,
+  "task": "smith",
+  "label": "sweep",
+  "run": "no-cli/smith-1",
+  "runFolder": "~/.cache/blip-eval/sweep/no-cli/smith-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "weapons",
+      "text": "The four weapons are listed with their strength now and after and the price (Boar Spear 12, 15, 90), and the party's gold, 120, is shown. A weapon already improved may say so in place of its strength after and its price.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "start@wide",
+        "url": "?screen=smith&state=start"
+      },
+      "pass": null
+    }
+  ]
+}

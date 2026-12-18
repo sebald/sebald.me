@@ -49,6 +49,7 @@ import {
   recheckTemplate,
   pickDoubts,
   pickRandomSpots,
+  pickRound,
   pickSplitSpots,
   pickRun,
   spotName,
@@ -1379,6 +1380,135 @@ describe('the skeptic and spot labels', () => {
     assert.equal(wrongRatePercent(0, 600), 0.5, 'never 0% below 1%');
     assert.equal(wrongRateBound(0, 0), 1);
     assert.equal(wrongRateBound(3, 3), 1);
+  });
+
+  it("a round of its own: per configuration a quota of each kind of the judge's passes, one per run and spread over the tasks, and every no-cli fail", () => {
+    const tasks = ['a', 'b', 'c'];
+    const runs = ['full', 'no-cli'].flatMap(config =>
+      tasks.flatMap(task =>
+        [1, 2].map(rep => ({
+          id: `${config}/${task}-${rep}`,
+          config,
+          task,
+          judge: {
+            statements: [
+              { key: `${task}/k1`, id: 'k1', kind: 'kit', verdict: 'pass' },
+              { key: `${task}/k2`, id: 'k2', kind: 'kit', verdict: 'pass' },
+              { key: `${task}/f`, id: 'f', kind: 'feature', verdict: 'pass' },
+              // Code's: never picked
+              {
+                key: `${task}/c`,
+                id: 'c',
+                kind: 'kit',
+                verdict: 'pass',
+                decidedBy: 'code',
+              },
+              {
+                key: `${task}/x`,
+                id: 'x',
+                kind: 'kit',
+                verdict: rep === 2 ? 'fail' : 'pass',
+              },
+            ],
+          },
+        })),
+      ),
+    );
+    const options = {
+      labelled: { a: 'full/a-1' },
+      quota: { kit: 2, feature: 1 },
+    };
+    const picks = pickRound(runs, options);
+    const of = (config, verdict, kind) =>
+      picks.filter(
+        p =>
+          p.config === config &&
+          p.verdict === verdict &&
+          (!kind || p.kind === kind),
+      );
+    for (const config of ['full', 'no-cli']) {
+      assert.equal(of(config, 'pass', 'kit').length, 2);
+      assert.equal(of(config, 'pass', 'feature').length, 1);
+      const kitTasks = of(config, 'pass', 'kit').map(
+        p => p.run.split('/')[1][0],
+      );
+      assert.equal(new Set(kitTasks).size, 2, 'two kit passes, two tasks');
+    }
+    assert.deepEqual(
+      of('no-cli', 'fail').map(p => p.run),
+      ['no-cli/a-2', 'no-cli/b-2', 'no-cli/c-2'],
+      'every no-cli fail',
+    );
+    assert.equal(of('full', 'fail').length, 0);
+    assert.ok(picks.every(p => p.id !== 'c'));
+    assert.ok(picks.every(p => p.run !== 'full/a-1'));
+    const runsUsed = picks.map(p => p.run);
+    assert.equal(new Set(runsUsed).size, runsUsed.length, 'one per run');
+    assert.deepEqual(
+      pickRound(runs, options),
+      picks,
+      'the same picks every time',
+    );
+    const taken = new Set(picks.map(p => `${p.key}|${p.run}`));
+    assert.ok(
+      pickRound(runs, { ...options, taken }).every(
+        p => !taken.has(`${p.key}|${p.run}`),
+      ),
+      'nothing written already',
+    );
+    assert.notEqual(
+      spotName('t/b', 'cli/t-2', { round: true }),
+      spotName('t/b', 'cli/t-2', { random: true }),
+    );
+  });
+
+  it("a round's answers by configuration and the judge's verdict", () => {
+    const judged = ['full/t-1', 'no-cli/t-1'].map(id => ({
+      id,
+      task: 't',
+      judge: {
+        statements: [
+          { key: 't/p', id: 'p', verdict: 'pass' },
+          { key: 't/f', id: 'f', verdict: 'fail' },
+        ],
+      },
+    }));
+    const round = (name, run, id, pass) => ({
+      name,
+      task: 't',
+      run,
+      round: true,
+      statements: [{ id, pass }],
+    });
+    const result = compareSpots(
+      [
+        round('t.p.1', 'full/t-1', 'p', false),
+        round('t.p.2', 'no-cli/t-1', 'p', true),
+        round('t.f.3', 'no-cli/t-1', 'f', false),
+      ],
+      judged,
+    );
+    assert.equal(result.round.compared, 3);
+    assert.equal(result.round.agreed, 2);
+    assert.equal(result.random.compared, 0);
+    assert.deepEqual(
+      Object.fromEntries(
+        Object.entries(result.groups).map(([g, t]) => [
+          g,
+          [t.wrong.length, t.compared],
+        ]),
+      ),
+      { 'full pass': [1, 1], 'no-cli pass': [0, 1], 'no-cli fail': [0, 1] },
+    );
+    assert.deepEqual(
+      pickRechecks(
+        result.round.wrong.length
+          ? [round('t.p.1', 'full/t-1', 'p', false)]
+          : [],
+        judged,
+      ),
+      ['t.p.1'],
+    );
   });
 
   it('a random spot has no doubt and says it is random', () => {
