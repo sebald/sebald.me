@@ -194,9 +194,13 @@ MCP).
     is the bias under test, not a reason to think it small. Kit share stays the measure.
   - **The owner's round, blind as before** (the label page shows no run name, the judge's answers stay hidden):
     per configuration 10 kit and 5 feature statements the judge passed, at most one per run, spread over the
-    tasks, none of the first 30; and the judge's 24 fails in `no-cli`. Each answered by playing the run (the
-    label page's Play link) and from the diff. A folder of its own; `recheck` as before, both answers kept and
-    reported, the second counting.
+    tasks, none of the first 30; and the judge's 24 fails in `no-cli`, 7 of them answered in the first round
+    already (counted from there), 17 new. Each answered by playing the run (the label page's Play link) and
+    from the diff. Picked and committed before any answer: `labels.mjs round --label sweep --round round-2`
+    wrote the 47 to `evals/blip/labels/sweep/round-2/` (by a hash, from the results' `decidedBy`, which keeps
+    two fails a rubric check handed to the judge), outside what `collect` reads. Answered with
+    `serve --spot --round round-2`; `recheck --round round-2` as before, both answers kept and reported, the
+    second counting; `compare --round round-2` gives the wrong answers by configuration and verdict.
   - **A second model at scale, calibrated by the round:** `second` aimed at every judge pass (about 470) and the
     24 fails, where it differs from the judge the owner settles (seeing both readings, shuffled). The owner's
     round says how often the second model is right in each configuration. Priced with `--dry` before it runs.

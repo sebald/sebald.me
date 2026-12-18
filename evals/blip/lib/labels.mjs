@@ -43,15 +43,16 @@ const whereToLook = (statement, { task, files, urls }) =>
       };
 
 /** The template a person fills in for one task: `pass` is theirs to set */
-export const labelTemplate = ({ rubric, label, run, runDir, files }) => ({
+export const labelTemplate = ({ rubric, label, run, runDir, files, keep }) => ({
   task: rubric.task,
   label,
   run,
   runFolder: runDir,
   how: 'Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.',
-  // A statement code decides (`check`) needs no hand label
+  // A statement code decides (`check`) needs no hand label, but for `keep`:
+  // a check can hand a run to the judge
   statements: rubric.statements
-    .filter(statement => !statement.check)
+    .filter(statement => !statement.check || statement.id === keep)
     .map(statement => ({
       id: statement.id,
       text: statement.text,
@@ -278,13 +279,100 @@ export const pickSplitSpots = (
 };
 
 /**
+ * A round of its own (the sweep's second judge check, `labels.mjs round`):
+ * per configuration in `configs`, `quota` passes of each kind (`kit`,
+ * `feature`), and every fail in `failsIn`. Only what the judge decided in
+ * the results (not `decidedBy: 'code'`; a rubric's `check` can hand a run to
+ * the judge), never the hand-labelled
+ * run of a task (`labelled`) nor a statement and run in `taken` (`key|run`,
+ * the spots already written). Passes by a hash of `round|key|run`, at most
+ * one per run, and per configuration and kind one per task until every task
+ * has one. `[{ key, id, run, config, kind, verdict }]`, by key and run
+ */
+export const pickRound = (
+  runs,
+  {
+    labelled = {},
+    taken = new Set(),
+    quota = { kit: 10, feature: 5 },
+    configs = ['full', 'no-cli'],
+    failsIn = 'no-cli',
+  },
+) => {
+  const verdicts = runs.flatMap(run =>
+    run.id === labelled[run.task]
+      ? []
+      : (run.judge?.statements ?? [])
+          .filter(
+            s =>
+              s.decidedBy !== 'code' &&
+              (s.verdict === 'pass' || s.verdict === 'fail') &&
+              !taken.has(`${s.key}|${run.id}`),
+          )
+          .map(s => ({
+            key: s.key,
+            id: s.id,
+            run: run.id,
+            task: run.task,
+            config: run.config,
+            kind: s.kind,
+            verdict: s.verdict,
+            order: hash(`round|${s.key}|${run.id}`),
+          })),
+  );
+  const fails = verdicts.filter(
+    v => v.verdict === 'fail' && v.config === failsIn,
+  );
+  const usedRuns = new Set(fails.map(v => v.run));
+  const passes = [];
+  for (const config of configs)
+    for (const [kind, count] of Object.entries(quota)) {
+      const pool = verdicts
+        .filter(
+          v => v.verdict === 'pass' && v.config === config && v.kind === kind,
+        )
+        .sort((a, b) => (a.order < b.order ? -1 : 1));
+      const tasks = new Set();
+      const allTasks = new Set(pool.map(v => v.task));
+      let picked = 0;
+      while (picked < count) {
+        const next = pool.find(
+          v =>
+            !usedRuns.has(v.run) &&
+            (tasks.size >= allTasks.size || !tasks.has(v.task)),
+        );
+        if (!next) break;
+        if (tasks.size >= allTasks.size) tasks.clear();
+        tasks.add(next.task);
+        usedRuns.add(next.run);
+        passes.push(next);
+        picked++;
+      }
+    }
+  return [...passes, ...fails]
+    .map(({ key, id, run, config, kind, verdict }) => ({
+      key,
+      id,
+      run,
+      config,
+      kind,
+      verdict,
+    }))
+    .sort(byKeyAndRun);
+};
+
+/**
  * A spot label's name, `<task>.<statement>.<hash>`: a hash of the run, and
  * of the kind for a random spot, so a random spot of a pass the skeptic
  * doubted is a file of its own, labelled cold. Neither the run's id nor a
  * count, whose order would follow the configurations
  */
-export const spotName = (key, runId, { random = false, split = false } = {}) =>
-  `${key.replace('/', '.')}.${hash(split ? `split|${runId}` : random ? `random|${runId}` : runId).slice(0, 6)}`;
+export const spotName = (
+  key,
+  runId,
+  { random = false, split = false, round = false } = {},
+) =>
+  `${key.replace('/', '.')}.${hash(round ? `round|${runId}` : split ? `split|${runId}` : random ? `random|${runId}` : runId).slice(0, 6)}`;
 
 /**
  * A spot label: one statement on one run that the judge passed, for a
@@ -296,10 +384,12 @@ export const spotTemplate = ({
   statementId,
   doubt,
   split = false,
+  round = false,
   ...rest
 }) => {
-  const template = labelTemplate(rest);
+  const template = labelTemplate(round ? { ...rest, keep: statementId } : rest);
   const statement = template.statements.find(s => s.id === statementId);
+  if (round) return { name, round: true, ...template, statements: [statement] };
   if (split) return { name, split: true, ...template, statements: [statement] };
   if (!doubt)
     return { name, random: true, ...template, statements: [statement] };
@@ -339,7 +429,11 @@ export const pickRechecks = (spotFiles, runs, recheckFiles = []) => {
   for (const spot of spotFiles) {
     const answer = judgedSpot(spot, runs);
     const { pass } = spot.statements[0];
-    if (!(spot.random || spot.split) || !answer || typeof pass !== 'boolean')
+    if (
+      !(spot.random || spot.split || spot.round) ||
+      !answer ||
+      typeof pass !== 'boolean'
+    )
       continue;
     (pass === (answer.verdict === 'pass') ? match : differ).push(spot.name);
   }
@@ -385,6 +479,9 @@ export const compareSpots = (spotFiles, runs, recheckFiles = []) => {
     doubted: tally(),
     random: tally(),
     split: tally(),
+    round: tally(),
+    // A round's spots by configuration and the judge's verdict (`full pass`)
+    groups: {},
     unlabelled: [],
     unjudged: [],
     recheck:
@@ -404,20 +501,37 @@ export const compareSpots = (spotFiles, runs, recheckFiles = []) => {
       continue;
     }
     const judge = answer.verdict === 'pass';
-    const kind = out[spot.split ? 'split' : spot.random ? 'random' : 'doubted'];
+    const kind =
+      out[
+        spot.round
+          ? 'round'
+          : spot.split
+            ? 'split'
+            : spot.random
+              ? 'random'
+              : 'doubted'
+      ];
     const mine = again.get(spot.name) ?? statement.pass;
-    kind.compared++;
-    if (statement.pass === judge) kind.first++;
-    if (mine === judge) kind.agreed++;
-    else
-      kind.wrong.push({
+    const group = spot.round
+      ? (out.groups[`${spot.run.split('/')[0]} ${answer.verdict}`] ??= tally())
+      : null;
+    for (const t of [kind, group].filter(Boolean)) {
+      t.compared++;
+      if (statement.pass === judge) t.first++;
+      if (mine === judge) t.agreed++;
+    }
+    if (mine !== judge) {
+      const wrong = {
         key,
         name: spot.name,
         mine,
         judge,
         evidence: answer.evidence,
         doubt: statement.doubt,
-      });
+      };
+      kind.wrong.push(wrong);
+      group?.wrong.push(wrong);
+    }
   }
   return out;
 };

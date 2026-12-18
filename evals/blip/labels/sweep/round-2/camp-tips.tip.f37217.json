@@ -1,0 +1,21 @@
+{
+  "name": "camp-tips.tip.f37217",
+  "round": true,
+  "task": "camp-tips",
+  "label": "sweep",
+  "run": "no-cli/camp-tips-1",
+  "runFolder": "~/.cache/blip-eval/sweep/no-cli/camp-tips-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "tip",
+      "text": "A tip about herbs is shown, and the camp says that tips are on.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "start@wide",
+        "url": "?screen=camp&state=start"
+      },
+      "pass": null
+    }
+  ]
+}

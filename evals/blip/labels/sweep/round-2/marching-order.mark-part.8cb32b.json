@@ -1,0 +1,22 @@
+{
+  "name": "marching-order.mark-part.8cb32b",
+  "round": true,
+  "task": "marching-order",
+  "label": "sweep",
+  "run": "no-cli/marching-order-2",
+  "runFolder": "~/.cache/blip-eval/sweep/no-cli/marching-order-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "mark-part",
+      "text": "The mark is one of the row's own parts (a `PickerItemDetail`, a `PickerItemValue`, a `Tag`); not a span or badge of the screen's own, and not run into the name.",
+      "note": "C-PICKER-6, C-TAG-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show marching-order",
+        "files": ["src/screens/party.tsx"]
+      },
+      "pass": null
+    }
+  ]
+}

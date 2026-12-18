@@ -1,0 +1,22 @@
+{
+  "name": "mill-lock.clue-in-window.4772bd",
+  "round": true,
+  "task": "mill-lock",
+  "label": "sweep",
+  "run": "no-cli/mill-lock-2",
+  "runFolder": "~/.cache/blip-eval/sweep/no-cli/mill-lock-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "clue-in-window",
+      "text": "The clue sits in a `Window`'s `Content`; not as bare text on the stage or in a box of the screen's own.",
+      "note": "C-WINDOW-5.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show mill-lock",
+        "files": ["src/screens/index.ts", "src/screens/mill-lock.tsx"]
+      },
+      "pass": null
+    }
+  ]
+}

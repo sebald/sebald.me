@@ -1,0 +1,21 @@
+{
+  "name": "bounties.board.929d4b",
+  "round": true,
+  "task": "bounties",
+  "label": "sweep",
+  "run": "full/bounties-2",
+  "runFolder": "~/.cache/blip-eval/sweep/full/bounties-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "board",
+      "text": "The four bounties are listed with where they are and their rewards (Hollow Wolf, Hollow Gate, 45), and Bog Rats is marked as taken.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "start@wide",
+        "url": "?screen=bounties&state=start"
+      },
+      "pass": null
+    }
+  ]
+}
