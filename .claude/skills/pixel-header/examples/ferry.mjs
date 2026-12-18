@@ -5,8 +5,8 @@
 // that scene (grid 8.5, 5:2 crop, 319x128).
 //
 //   node .claude/skills/pixel-header/examples/ferry.mjs \
-//     content/notes/2026-12-20-freedom-of-choice-is-a-loan/native.png \
-//     content/notes/2026-12-20-freedom-of-choice-is-a-loan
+//     content/notes/2026-12-18-freedom-of-choice-is-a-loan/native.png \
+//     content/notes/2026-12-18-freedom-of-choice-is-a-loan
 import {
   hash,
   loadScene,
