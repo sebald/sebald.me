@@ -17,7 +17,7 @@
         "diff": "node evals/blip/labels.mjs show party-fallen",
         "files": ["src/screens/index.ts", "src/screens/party-fallen.tsx"]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

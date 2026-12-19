@@ -17,7 +17,7 @@
         "diff": "node evals/blip/labels.mjs show drop-items",
         "files": ["src/screens/pack.tsx"]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

@@ -288,3 +288,19 @@ MCP).
     `night-watch/form`, `snake-ambush/no-own-keys`). Limit: the owner knows most picks are `full`'s passes, so
     "pass" is the likelier answer; each is answered from its claim alone. No third round: whatever 65 give is
     the result for this sweep. The decision stays not read.
+  - **The second round's result** (answered and rechecked 2026-12-20,
+    [settled.mjs](../../../evals/blip/results/2026-12-19-code-check/settled.mjs)). The owner agrees with code on
+    43 of 45, the second look changing none. Both mistakes are passes code gave and the owner failed, each a
+    close call the owner noted before the second look: `bess-thanks/one-call` in `full`, `fight-orders/window-size`
+    in `no-cli`. Both rounds together: `full` passes 2 wrong of 65 (3.1%, at most 9.4%), `no-cli` passes 2 of 26
+    (7.7%, at most 22.3%), `full` fails 2 of 14, `no-cli` fails 0 of 20; code passes wrongly no more often in
+    `full` (−4.6 pp, at most +8.0 pp). By the rule set before, at most 2 wrong of 65, **the gap is closed**,
+    narrowly. Without the ten picks in the review's tasks it is 2 of 59, at most 10.3%, on the line; without
+    those and the close calls, 0 of 57 (at most 5.1%): every wrong `full` pass code gave is a claim the owner
+    calls ambiguous. The lead with code's verdicts turned at the estimated rates: kit share +19.3 (9.4 to 29.8),
+    fully right +43.3 (27.2 to 59.1). At the worst the bounds allow (`full`'s passes wrong at 9.4%, all else
+    right): kit share +10.7 (+0.8 to 21.6), fully right +13.7 (−3.7 to 31.1). So code doesn't carry the kit share
+    lead, with little room; fully right rests more on code's passes in `full` and isn't shown safe at that worst
+    case. More rubric gaps from the close calls: `bess-thanks/one-call` (is a suggested pick a "next step"),
+    `fight-orders/window-size` (a claim whose parts are missing), `fishing/stepped`, `night-watch/form-window`
+    (an extra `Content` around a `Form`). The decision stays not read.

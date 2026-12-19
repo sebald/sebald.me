@@ -17,7 +17,7 @@
         "diff": "node evals/blip/labels.mjs show brewing",
         "files": ["src/screens/brewing.tsx", "src/screens/index.ts"]
       },
-      "pass": null
+      "pass": false
     }
   ]
 }

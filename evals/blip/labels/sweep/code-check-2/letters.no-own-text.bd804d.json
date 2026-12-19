@@ -17,7 +17,7 @@
         "diff": "node evals/blip/labels.mjs show letters",
         "files": ["src/screens/index.ts", "src/screens/letters.tsx"]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

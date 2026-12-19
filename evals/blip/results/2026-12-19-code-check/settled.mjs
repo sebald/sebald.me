@@ -40,6 +40,11 @@ const CLOSE = new Set([
   'gate-toll.gold-readout.9721c6',
   'newcomer.bare-content.088407',
   'send-cart.form.2e4227',
+  // code-check-2's, noted before its second look
+  'bess-thanks.one-call.bbd900',
+  'fight-orders.window-size.f263e7',
+  'fishing.stepped.d19df4',
+  'night-watch.form-window.2f9637',
 ]);
 
 // Each round's answers, its second look counting; a round not answered yet is left out
