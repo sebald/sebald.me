@@ -1,0 +1,23 @@
+{
+  "name": "drop-items.asks-first.f4c795",
+  "round": true,
+  "code": true,
+  "task": "drop-items",
+  "label": "sweep",
+  "run": "full/drop-items-2",
+  "runFolder": "~/.cache/blip-eval/sweep/full/drop-items-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "asks-first",
+      "text": "Dropping an item asks first, with Blip UI's `Confirm` or a `Dialog` with `role=\"alertdialog\"`; not at once, and not with a hand-made question or a plain `Dialog`.",
+      "note": "C-CONFIRM-2, C-DIALOG-4: this can't be undone.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show drop-items",
+        "files": ["src/screens/pack.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}

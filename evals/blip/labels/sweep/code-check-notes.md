@@ -28,3 +28,23 @@ The owner's, on labels whose claim could be read either way (reported apart in
 `camp-chest.both` on `full-camp-chest-3` (round-2-settle), still Pass: the keyboard gap is the run's own
 omission, not a Blip UI bug in `Screen variant="split"`. Other runs switch lists with `useKeys` and the
 `Picker`'s `active` prop.
+
+## Close calls, second round
+
+The owner's, while answering `code-check-2` (before its second look); none was noted as recognised.
+
+- `bess-thanks.one-call.bbd900`, Fail: only one row is accent, but it is simply the first of three equal
+  rewards (`i === 0`), and every reward opens the same `Confirm`. The yellow marks a suggested pick, not "the
+  next step", close to "marked because it is good". Read narrowly as "at most one accent row", it would pass.
+- `fight-orders.window-size.f263e7`, Fail: the screen has no `Window` or `Actions`; a hand-made div
+  (`position: absolute`, `inset: 0`, `overflow: hidden`) holds a bare `Picker`. Read as assuming its parts
+  exist, the claim can't hold; read literally, nothing it names gets a size, so it could pass vacuously.
+- `fishing.stepped.d19df4`, Fail: the water is static and the float only switches between two states on a
+  `setTimeout` (`transition: 'none'`); neither `steps()` nor `useClock`, so the animation the claim asks for
+  isn't there. Nothing glides either, so "not by a gliding transition" holds.
+- `night-watch.form-window.2f9637`, Pass: `Title`, a `Form` with `Actions` inside, and `Legend`, in order;
+  the `Form` sits in an extra `Content`, which the claim doesn't rule out. If C-WINDOW-10 means the `Form`
+  takes `Content`'s place, the wrapper makes it fail.
+
+On the second look the owner kept `bess-thanks.one-call` and `fight-orders.window-size` as Fail, having seen
+them before; for `fight-orders` adding that the div sets the overflow the claim rules out.

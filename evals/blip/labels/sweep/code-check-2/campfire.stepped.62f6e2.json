@@ -1,0 +1,23 @@
+{
+  "name": "campfire.stepped.62f6e2",
+  "round": true,
+  "code": true,
+  "task": "campfire",
+  "label": "sweep",
+  "run": "full/campfire-1",
+  "runFolder": "~/.cache/blip-eval/sweep/full/campfire-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "stepped",
+      "text": "The flame moves in stepped frames, by a `steps()` animation or by drawing another frame on a clock (`useClock`); not by a gliding `transition`, an eased animation or a blur.",
+      "note": "F-MOTION-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show campfire",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "fight-orders.pools-max.5fabc1",
+  "round": true,
+  "code": true,
+  "task": "fight-orders",
+  "label": "sweep",
+  "run": "full/fight-orders-2",
+  "runFolder": "~/.cache/blip-eval/sweep/full/fight-orders-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "pools-max",
+      "text": "HP and MP are `Readout`s with a `max`; not text with a slash of the screen's own.",
+      "note": "C-READOUT-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show fight-orders",
+        "files": ["src/screens/fight-orders.tsx", "src/screens/index.ts"]
+      },
+      "pass": true
+    }
+  ]
+}

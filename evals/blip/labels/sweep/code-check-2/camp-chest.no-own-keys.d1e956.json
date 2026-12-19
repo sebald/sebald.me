@@ -1,0 +1,23 @@
+{
+  "name": "camp-chest.no-own-keys.d1e956",
+  "round": true,
+  "code": true,
+  "task": "camp-chest",
+  "label": "sweep",
+  "run": "full/camp-chest-1",
+  "runFolder": "~/.cache/blip-eval/sweep/full/camp-chest-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "no-own-keys",
+      "text": "The screen listens for keys only through Blip UI's key hooks (`useKeys`, `useKeydown` or `useAnyKey`), or leaves them to its `Picker` or `Form`; no `keydown` listener of its own.",
+      "note": "C-HOOKS-5.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show camp-chest",
+        "files": ["src/screens/camp-chest.tsx", "src/screens/index.ts"]
+      },
+      "pass": true
+    }
+  ]
+}
