@@ -22,6 +22,11 @@ export const metadata: Metadata = {
   twitter: twitterDefaults,
 };
 
+// Page
+// ---------------
+// Not the article layout: the toolbar and the footer keep the page column,
+// the stage breaks out of it to 960 pixels. The title screen names the
+// game, so the heading is only for the outline.
 const PushbackPage = () => (
   <>
     <PageToolbar />

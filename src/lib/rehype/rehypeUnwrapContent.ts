@@ -42,6 +42,7 @@ const rehypeUnwrapContent: Plugin<[], Root> = () => {
         return;
       }
 
+      // Keep whitespace only for multiple element children
       const elementChildren = children.filter(
         child => isUnwrappableElement(child) || isUnwrappableMdxElement(child),
       );

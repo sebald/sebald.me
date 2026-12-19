@@ -21,9 +21,16 @@ const style = {
       'opacity-0 transition-opacity duration-500 ease-out group-data-loaded:opacity-100',
     ],
   }),
+  // Smooth scaling on purpose: the image is pre-scaled with hard edges to
+  // cover the widest header on a 2x screen, so the browser only scales down
+  // and every art pixel stays the same size (`pixelated` would round them to
+  // uneven widths)
   image: cva({
     base: ['object-cover'],
   }),
+  // Takes the pointer over the whole scene, the hotspots are hit-tested.
+  // Only for a mouse or trackpad: without hover there is nothing to
+  // discover, so touch screens just see the scene
   scene: cva({
     base: [
       'group/scene absolute inset-0 hidden cursor-crosshair pointer-fine:block',
@@ -37,6 +44,9 @@ const style = {
       'group-hover/scene:translate-y-0 group-hover/scene:opacity-100',
     ],
   }),
+  // The sentence line of the adventure games. It only fades in and out with
+  // the pointer entering and leaving the scene (a beat after the scrim on
+  // the way in); inside, the words swap instantly, like in the games
   line: cva({
     base: [
       'pointer-events-none absolute inset-x-0 bottom-0 px-4 pb-3 md:pb-4',
@@ -46,6 +56,9 @@ const style = {
       'opacity-0 group-hover/scene:opacity-100 group-hover/scene:delay-100',
     ],
     variants: {
+      // One colour for the game's line, whether it says "Look at …" (there is
+      // something to look at, but not what) or names an object. A remark is
+      // someone in the scene speaking, brighter
       remark: {
         true: 'text-mist-50',
         false: 'text-mist-200',
@@ -54,6 +67,8 @@ const style = {
   }),
 };
 
+// How long a remark lingers after the pointer leaves its object, so a small
+// slip of the hand doesn't cut it off (ms)
 const LINGER = 1000;
 
 export interface PixelImageProps {
@@ -93,6 +108,9 @@ export const PixelImage = ({
     );
   };
 
+  // A remark stays as long as the pointer rests on its object. Off it, the
+  // remark lingers a moment over empty scenery and makes way at once for
+  // another object
   const handleMove = (e: PointerEvent<HTMLDivElement>) => {
     const spot = spotAt(e);
     setHovered(spot?.name);
@@ -108,6 +126,8 @@ export const PixelImage = ({
     }, LINGER);
   };
 
+  // A fresh line for every visit. Leaving keeps the last words, so they fade
+  // out as they were instead of flashing back to "Look at …"
   const handleEnter = () => {
     keepTalking();
     setHovered(undefined);
@@ -152,6 +172,8 @@ export const PixelImage = ({
       </picture>
       {hotspots.length ? (
         // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+        // A pointer-only extra: the scene is hidden from assistive technology
+        // and the remarks carry nothing the note doesn't
         <div
           className={style.scene()}
           onPointerEnter={handleEnter}

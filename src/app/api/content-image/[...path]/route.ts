@@ -17,6 +17,8 @@ const MIME_TYPES: Record<string, string> = {
   '.webp': 'image/webp',
 };
 
+// Versioned URLs never change their content: cache them for a year, in the
+// browser and on the CDN (`s-maxage`)
 const VERSIONED = 'public, max-age=31536000, s-maxage=31536000, immutable';
 const UNVERSIONED = 'public, max-age=3600';
 
@@ -27,6 +29,7 @@ export async function GET(
   const { path: segments } = await ctx.params;
   const filePath = normalize(join(ROOT, ...segments));
 
+  // Only serve files within the content directory
   if (!filePath.startsWith(CONTENT_DIR)) notFound();
 
   const ext = extname(filePath).toLowerCase();
@@ -36,6 +39,8 @@ export async function GET(
   const data = await readFile(filePath).catch(() => null);
   if (!data) notFound();
 
+  // Only the current version exists, so made-up versions cannot fill the
+  // image optimizer's or the CDN's cache
   const version = new URL(req.url).searchParams.get('v');
   if (version && version !== imageVersion(data)) notFound();
 

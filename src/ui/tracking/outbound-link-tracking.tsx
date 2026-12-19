@@ -19,6 +19,8 @@ export const OutboundLinkTracking = () => {
       trackEvent('Outbound Link', { url: url.href });
     };
 
+    // Capture, so links that stop propagation are tracked as well.
+    // `auxclick` covers middle clicks (open in new tab).
     document.addEventListener('click', handle, { capture: true });
     document.addEventListener('auxclick', handle, { capture: true });
     return () => {
