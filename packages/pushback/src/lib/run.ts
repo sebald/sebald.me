@@ -24,7 +24,12 @@ export interface RunState {
   role: Role;
   run: Run;
   beaten: Record<number, { flawless: boolean; score: number }>;
+  /** Slots lost at least once, by index (a retry is earned) */
   lost: number[];
+  /**
+   * Starts as the role's own pool of the deck and its three closers;
+   * every run starts cold
+   */
   collected: PairId[];
   finished: boolean;
   attempts: number;
@@ -58,6 +63,11 @@ export const bossUnlocked = (state: RunState): boolean =>
     .slice(0, bossIndex(state.run))
     .every((_, index) => state.beaten[index]);
 
+/**
+ * A slot is open once the one before it is beaten, so the run goes in
+ * order (the first duel is the tutorial, the ramp follows the tiers);
+ * a beaten slot stays open for a replay
+ */
 export const canPlay = (state: RunState, index: number): boolean =>
   index >= 0 &&
   index < state.run.slots.length &&

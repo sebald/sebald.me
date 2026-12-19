@@ -108,15 +108,38 @@ import { feedback, useMusic, useSoundSettings, voiced } from './use-sound';
 
 const DEMO_LABEL_Y = 44;
 
+/**
+ * The hit-stop of the deciding blow: the stage holds its frame this long
+ * under a white flash before the end beat runs on (two of its 8 fps steps)
+ */
 const HOLD_MS = 250;
 
+/**
+ * The window's height in stage pixels, from the stage's bottom: its top
+ * two rows under the duellists' feet, a few rows more than the panel
+ */
 const WINDOW_HEIGHT = LAYOUT.panel.y + LAYOUT.panel.height - (LAYOUT.feet + 2);
 
+/**
+ * The window's sides, two columns in from the panel's: the room's
+ * reflection on the ground (`Reflection`) shows beside it over five
+ * columns, enough to read as the floor fading out, not a ragged edge
+ */
 const WINDOW_X = LAYOUT.panel.x + 2;
 
+/**
+ * Held upright: the window's top, a little air under the room, and the
+ * least it is tall in CSS pixels, enough for a phrase and most menus, so
+ * it keeps its size from line to menu; a longer menu grows it to the bar
+ */
 const TALL_TOP = LAYOUT.band + 6;
 const TALL_WINDOW = 380;
 
+/**
+ * Held upright, the rows the room and the window move down by: the two
+ * centred in what the bar leaves, for a window `height` CSS pixels tall,
+ * when there is more room than they need
+ */
 const tallLift = (rows: number, scale: number, height: number) =>
   Math.max(
     0,
@@ -189,6 +212,8 @@ export const DuelScreen = ({
   className,
 }: DuelScreenProps) => {
   const demo = play === 'demo';
+  // The duel, and the state before the last exchange resolved: the bars
+  // stay on the old numbers until the beat
   const [{ duel: state, before: shownBefore }, act] = useReducer(
     wrapped,
     initial,
@@ -217,6 +242,9 @@ export const DuelScreen = ({
     clockRef.current = clock;
   });
 
+  // Centre the stage in the viewport when the player starts a duel, so the
+  // panel is never below the fold; never for the demo, which starts by
+  // itself and would pull a reader below the game back up
   const rootRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (demo) return;
@@ -229,6 +257,8 @@ export const DuelScreen = ({
   }, [demo]);
 
   const steps = useMemo(() => scriptFor(state), [state]);
+  // A new script starts at step 0 in the same render, so a stale elapsed
+  // time can never skip through it before an effect resets it
   const key = scriptKey(state);
   const cursor = storedCursor.key === key ? storedCursor : atStart(key);
 
@@ -280,7 +310,11 @@ export const DuelScreen = ({
             const move = demoAction(s, Math.random);
             if (move) act(move);
           }
+          // Ticks run the silence bar and the answer time the score's
+          // speed points come from, timer or not
           if (s.phase === 'defend') act({ type: 'tick', ms });
+          // The buddy's whisper has started on this exchange (the frame
+          // loop is the event, so the resolve can look it up)
           if (
             s.phase === 'defend' &&
             s.setup.buddy === true &&
@@ -300,6 +334,8 @@ export const DuelScreen = ({
     [steps, cursor, reduced, advance, act, demo, onEnd],
   );
 
+  // Attract mode: any key or tap leaves the demo, for the title's menu;
+  // a tap on its click, so the rest of it does not land on that menu
   useAnyKey(onBack, demo);
 
   const confirm = useCallback(() => {
@@ -336,6 +372,8 @@ export const DuelScreen = ({
   );
 
   const buddyOn = state.setup.buddy === true;
+  // The ghost helps once a duel: after the exchange it whispered on it
+  // leaves, and the counters stop dimming
   const buddy =
     buddyOn && (whisperedOn === null || whisperedOn === state.exchanges);
   const defending = state.phase === 'defend' && step?.kind === 'menu';
@@ -539,6 +577,8 @@ export const DuelScreen = ({
     }
     return barsLabel(state, 'player');
   }, [step, state, character.name]);
+  // Said through the stage's live region; again on resume, since the
+  // pause menu spoke over it
   const say = useAnnounce();
   useEffect(() => {
     if (announce && !paused) say(announce);
@@ -550,6 +590,10 @@ export const DuelScreen = ({
       : null;
   const timing = silenceWidth !== null && state.silence ? state.silence : null;
 
+  // The window's height: one for the lines and every menu that fits,
+  // its top clear of the duellists' feet, so nothing jumps from line to
+  // menu; a longer menu (hard mode, a mic drop) grows it smoothly, and
+  // the counters show once it has grown
   const roomRef = useRef<HTMLDivElement>(null);
   const heightRef = useRef<HTMLSpanElement>(null);
   const [room, setRoom] = useState<{
@@ -569,6 +613,10 @@ export const DuelScreen = ({
     return () => observer.disconnect();
   }, []);
   const growing = !reduced && room !== null && room.need > room.fixed + 1;
+  // Held upright, the tallest the window has needed this duel: the room
+  // and the window centre on that, so they settle once (on the first long
+  // menu) instead of moving with every one (set while rendering, React's
+  // way to follow a value)
   const [tallest, setTallest] = useState(TALL_WINDOW);
   if (room && room.need > tallest) setTallest(room.need);
 
@@ -604,6 +652,7 @@ export const DuelScreen = ({
   const { exchangesWon, exchangesLost, micDrops } = state.stats;
   const learned = state.collected.length - state.setup.collected.length;
 
+  // The deciding blow: the flash and the held frame as the end beat starts
   const blow = state.phase === 'end' && step?.kind === 'beat' && !demo;
   const [released, setReleased] = useState(false);
   const holding = blow && !reduced && !released;
@@ -708,6 +757,9 @@ export const DuelScreen = ({
       )}
       {(step?.kind === 'menu' || asking) && (
         <>
+          {/* The phrase being answered, at full strength: it is what the
+              player reads to pick, and the question, so a defence needs
+              no prompt. Typed out first, then kept. */}
           {asking && state.exchange && (
             <Line
               variant="secondary"
@@ -740,6 +792,9 @@ export const DuelScreen = ({
             <Picker
               label={state.phase === 'attack' ? 'Your phrases' : 'Counters'}
               active={!sizing && step?.kind === 'menu' && !paused && !demo}
+              // Tighter than the menus' rows, so six fit the window; held
+              // upright a row is a thumb's height or more, and a longer
+              // list scrolls, with the rail beside it
               className="gap-0 tall:gap-1 [&_button]:py-[0.1em] tall:[&_button]:py-[0.25em] tall:[&_button]:leading-[1.2]"
             >
               {menu}
@@ -780,6 +835,8 @@ export const DuelScreen = ({
       paused={paused || holding}
       label={`Pushback, duel against ${character.name}`}
       lift={tall ? tallLift(rows, shownScale, tallest) : 0}
+      // The stage jolts as the call lands: YOU WIN's slam (160 ms), YOU
+      // LOSE's drop (380 ms)
       className={cn(
         called &&
           (won
@@ -789,6 +846,8 @@ export const DuelScreen = ({
         className,
       )}
     >
+      {/* The bars, at the top of what is shown when the ceiling is cropped;
+          through a resolve line they show the state before it */}
       <Hud
         scale={shown.scale}
         toWin={toWin(state)}
@@ -802,6 +861,8 @@ export const DuelScreen = ({
         heads={{ player: playerSheet, opponent: character.sheet }}
         crop={crop}
         still={reduced}
+        // The duel is decided: the bars make way for the call, a fade
+        // that stays under reduced motion
         className={cn(
           'transition-opacity duration-200 ease-bui-out',
           called && 'opacity-0',
@@ -817,6 +878,9 @@ export const DuelScreen = ({
         />
       )}
 
+      {/* The round called over the room, in the bars' rows (they step
+          out for it), so both duellists' faces stay in view; centred by
+          its wrapper, since the call moves its own `translate` */}
       {called && (
         <div
           className="pointer-events-none absolute -translate-x-1/2"
@@ -835,6 +899,11 @@ export const DuelScreen = ({
         onClick={() => !paused && step?.kind !== 'menu' && confirm()}
       />
 
+      {/* The window and the ghost perched on its corner, which moves
+          up with it when a long menu grows the window: its height, as
+          an accordion's, the one size a transform can't stand in for.
+          Only a menu is tapped in it; otherwise a tap goes through to
+          the stage's Continue under it, on the card as anywhere */}
       <div
         className={cn(
           'absolute flex flex-col transition-[height] duration-200 ease-bui-out motion-reduce:transition-none',
@@ -860,6 +929,8 @@ export const DuelScreen = ({
                 height: room
                   ? `max(${px(WINDOW_HEIGHT)}, ${room.need}px)`
                   : px(WINDOW_HEIGHT),
+                // A long menu grows the window up over the room, never
+                // over the bars: past that the list scrolls
                 maxHeight: px(
                   STAGE.height - LAYOUT.panel.x - crop - LAYOUT.hud,
                 ),
@@ -881,6 +952,8 @@ export const DuelScreen = ({
           {contents(false)}
           {legend}
         </Window>
+        {/* The same window unseen at its natural height: what the shown
+            one grows to when this is more than its own */}
         <div
           ref={roomRef}
           aria-hidden

@@ -78,6 +78,9 @@ export const ResultScreen = ({
   const text = useMemo(() => resultCardText(run, glossary), [run, glossary]);
   const model = useMemo(() => resultModel(run, glossary), [run, glossary]);
   const [copied, setCopied] = useState(false);
+  // The picture: shared through the sheet where there is one, else saved.
+  // Read on the client only, so the server's render hydrates with the
+  // same menu
   const sharing = useSyncExternalStore(noChange, canShareImage, () => false);
   const [sent, setSent] = useState<'shared' | 'saved' | null>(null);
   // Drawn as the screen opens, so a press opens the share sheet at once:
@@ -182,6 +185,10 @@ export const ResultScreen = ({
         </div>
 
         <div className="mt-[calc(var(--px)*12)] px-[calc(var(--px)*2)]">
+          {/* Held upright, a pool is its name, what was missed and its
+              count, then its meter across the window: the meter's cells
+              are a fixed width, so nothing sits beside it, and the list
+              under it keeps its rows on a phone */}
           <dl className="m-0 grid grid-cols-[auto_auto_1fr_auto] items-center gap-x-[calc(var(--px)*5)] gap-y-[calc(var(--px)*2)] tall:grid-flow-row-dense tall:grid-cols-[auto_1fr_auto]">
             <div className="contents">
               <dt className="col-span-2 mb-[calc(var(--px)*1)] font-semibold text-(--pb-heading) tall:col-span-2">
@@ -212,6 +219,11 @@ export const ResultScreen = ({
           </dl>
         </div>
 
+        {/* Bottom right beside the glossary; held upright, across the
+            window, its rows in line with the ledger's. On a stage too
+            short for everything the list takes the cut and scrolls
+            (`min-h-0` down to the Picker; a phone only, the wide list fits), the readout above keeps its
+            size */}
         <div className="mt-auto flex justify-end px-[calc(var(--px)*2)] pt-[calc(var(--px)*4)] tall:min-h-0 tall:flex-col">
           <Picker label="Result" className="w-[14em] tall:w-full">
             {sharing ? (

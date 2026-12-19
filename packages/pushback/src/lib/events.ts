@@ -126,6 +126,7 @@ export const duelStarted = (
   mode: Mode,
 ): PushbackEvent => ({
   type: 'duel:start',
+  // Only the setup's labels are read, so the seed does not matter
   ...duelInfo(duelSetupFor(run, index, { seed: 0, silence: true, mode })),
 });
 

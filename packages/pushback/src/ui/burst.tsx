@@ -27,6 +27,7 @@ export const Burst = ({
   pulse = false,
   className,
 }: BurstProps) => {
+  // (the list is a constant, so the sprites hook sees the same keys)
   const { backing } = usePixels();
   const sprite = useSprites(BURST_KEYS)[BURST_KEY];
   const clock = useClock(pulse);

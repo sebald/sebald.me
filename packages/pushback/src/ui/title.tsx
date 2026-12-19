@@ -65,6 +65,7 @@ const HOW_TO = [
   'Easy: a ghost helps and nothing rushes you. Normal: a bar times you from the second colleague on. Hard: less time, longer menus, double score. M mutes the sound, anywhere.',
 ] as const;
 
+/** The usual line, because the cast is nine office archetypes and nobody in particular */
 const FICTION =
   'All characters are fictional. Any resemblance to actual persons or teams is coincidental.';
 
@@ -85,6 +86,12 @@ const HowTo = ({ legend }: { legend: ReactNode }) => (
   </div>
 );
 
+/**
+ * The call to play: the kit's call drawn in the bitmap letters, the
+ * words for a screen reader beside them. A letter pixel is one stage
+ * pixel on the wide stage, two held upright, where the stage pixel is
+ * small and one would not read.
+ */
 const Call = ({ children }: { children: string }) => {
   const { tall } = usePixels();
   return (
@@ -99,6 +106,12 @@ const Call = ({ children }: { children: string }) => {
 
 const LOGO_NATIVE = { width: 226, height: 77 } as const;
 
+/**
+ * The logo as shown, in stage pixels: a quarter larger than its render,
+ * nine tenths of the band's width. The stage scales it on, so a logo
+ * pixel is three and three quarter screen pixels at 3x, which the eye
+ * does not catch on a drawn mark the way it would on a sprite.
+ */
 const LOGO = { width: 282, height: 96 } as const;
 
 const LOGO_TOP = { splash: 44, menu: 14 } as const;
@@ -140,6 +153,9 @@ export const TitleScreen = ({
   };
   const over = view === 'how' || view === 'options';
   const covered = over || view === 'glossary';
+  // Any key or a tap goes back (on the tap's click, so the rest of it
+  // does not land on the menu that comes back under the finger; not the
+  // press that opened it)
   useAnyKey(() => {
     effect('cancel');
     close();
@@ -152,15 +168,22 @@ export const TitleScreen = ({
   }, [open, call, say]);
   const { tall } = useScale();
 
+  // While the title waits for a key: the whole cast (about 90 KB), so
+  // Pick a role and the first duel open on drawn figures and faces
   useEffect(() => preloadSprites(SHEET_IDS), []);
 
   useIdle(ATTRACT_AFTER_MS, () => onAttract?.(), Boolean(onAttract));
 
+  // The splash: any key or a tap opens the menu (Blip UI's any key: on
+  // the tap's click, and not the key that brought the title up)
   useAnyKey(() => {
     effect('confirm');
     setView('menu');
   }, !open);
 
+  // Start always works; with a run in play it asks first. Continue is
+  // under it only with a run, and the cursor starts on it then.
+  // The glossary is here and not in a run because it outlives the runs.
   const collected = poolPairs(glossary).length;
 
   return (
@@ -191,6 +214,10 @@ export const TitleScreen = ({
         </div>
         <div className="absolute inset-0 bg-(--pb-bg)/15" />
       </div>
+      {/* As wide as the logo: placed from the middle, a heading would
+          only get half the stage, and the logo would be squeezed to it.
+          How to play takes its place: hidden, not moved, so it is back
+          at once where it was when the window closes */}
       <h2
         className={cn(
           // Up to the menu across the stage, by its top: a transform
@@ -283,6 +310,8 @@ export const TitleScreen = ({
           />
         </Window>
       ) : (
+        /* The arcade call to play, under the logo: a full blink, nothing
+           between on and off */
         <p
           className="absolute inset-x-0 m-0 flex items-center justify-center [--blink-low:0]"
           style={{

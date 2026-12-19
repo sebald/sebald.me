@@ -33,6 +33,15 @@ interface RoomProps {
 }
 
 // `pixelated` would round the art's pixels to uneven widths
+/**
+ * The room: a window of the scene loop at the stage's pixels, fading in
+ * once it has loaded. On whole device pixels the 1x frames are blown up
+ * with hard edges, which lands exactly on the art's pixels; otherwise the
+ * 8x export is scaled down smoothly, so every art pixel keeps the same
+ * width (`pixelated` would round them to uneven widths). The poster
+ * replaces it under reduced motion. Position it inside a band-sized box
+ * with `overflow-hidden`.
+ */
 export const Room = ({ scene, view }: RoomProps) => {
   const { crisp } = usePixels();
   const { assets, loop, key } = sceneLoop(scene, crisp);
@@ -41,6 +50,8 @@ export const Room = ({ scene, view }: RoomProps) => {
     <picture
       key={key}
       className={cn(
+        // In from the ground once loaded, a fade that stays under
+        // reduced motion
         'absolute transition-opacity duration-250 ease-bui-out',
         loaded === key ? 'opacity-100' : 'opacity-0',
       )}
@@ -60,6 +71,8 @@ export const Room = ({ scene, view }: RoomProps) => {
         alt=""
         width={SCENE.width}
         height={SCENE.height}
+        // Animated and pre-scaled with hard edges: never resized by the
+        // optimizer
         unoptimized
         loading="eager"
         onLoad={() => setLoaded(key)}
@@ -191,11 +204,19 @@ const FrameBody = ({
         {band}
       </div>
       {/* `pixelated` would round the art's pixels to uneven widths */}
+      {/*
+        The chrome, drawn at the device pixels per stage pixel when that is
+        whole, so the canvas is shown at its own size; else at the next
+        whole number up and scaled down smoothly by CSS, which keeps the art's pixels even
+        where `pixelated` would round them. Transparent, so the band and
+        the people show through.
+      */}
       <canvas
         ref={canvasRef}
         aria-hidden
         width={STAGE.width * backing}
         height={STAGE.height * backing}
+        // The stage's own 214 rows: a tall stage's extra rows are its ground
         className="pointer-events-none absolute inset-x-0 top-0 w-full"
         style={{ height: `calc(var(--px) * ${STAGE.height})` }}
       />

@@ -1,3 +1,9 @@
+/**
+ * Attract mode: the duel the title screen plays by itself when nobody
+ * touches it for a while, the way an arcade cabinet draws people over.
+ * The demo is a real duel, played by the AI on both sides, no ghost, no
+ * silence bar, and nothing of it is saved.
+ */
 import {
   CHARACTERS,
   type Character,
@@ -57,6 +63,12 @@ export const demoFor = (seed: number): Demo => {
   };
 };
 
+/**
+ * What the demo's player does at a menu: the closer when one is on offer,
+ * else a phrase from the hand; the answer `DEMO_ACCURACY` of the time, a
+ * decoy otherwise. `random` is `Math.random`'s shape (called in a fixed
+ * order, so a seeded one replays the demo); nothing outside a menu.
+ */
 export const demoAction = (
   state: DuelState,
   random: () => number,

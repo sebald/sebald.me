@@ -41,6 +41,12 @@ export interface SheetMeta {
   cells: {
     box: Rect;
     clipped: boolean;
+    /**
+     * How far the figure is drawn along its own facing, in whole pixels,
+     * so its feet stand where the idle cell's do (the cutter centres each
+     * figure on its box, which a raised arm widens). 0 on idle; none on
+     * sheets that are not stood on their feet.
+     */
     dx?: number;
   }[];
   features?: {
@@ -64,6 +70,12 @@ export const GHOST_CELLS = { hover: [0, 1], point: 2 } as const;
 
 export const cellFor = (pose: Pose): number => POSE_CELL[pose];
 
+/**
+ * The mouth while a line types, one entry per frame: open (1) and closed
+ * (0) in an uneven rhythm, about three openings a second, so the hand
+ * stays up and only the mouth moves. Swapping the whole talk cell for
+ * the idle one every frame waved the hand eight times a second.
+ */
 export const TALK = [1, 1, 0, 0, 1, 0, 0, 1, 1, 1, 0, 0] as const;
 
 export const mouthOpen = (elapsed: number, typing: boolean): boolean =>
@@ -71,6 +83,7 @@ export const mouthOpen = (elapsed: number, typing: boolean): boolean =>
 
 export const TEARS = { period: 10, fall: 5, step: 2 } as const;
 
+/** Whether a sheet cries on its lose pose: the Stakeholder takes it offline, slumped, and does not */
 export const cries = (sheet: SheetId): boolean => sheet !== 'boss';
 
 export const tearDrop = (elapsed: number): number | null => {

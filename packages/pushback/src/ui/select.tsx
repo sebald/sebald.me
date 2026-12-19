@@ -68,6 +68,8 @@ const styles = {
     base: 'group relative block cursor-pointer bg-(--pb-fill) outline-none focus-visible:bui-focus',
   }),
   face: cva({
+    // Lit at once: the arrows move the choice, list navigation, which
+    // doesn't animate
     base: 'block',
     variants: {
       active: {
@@ -79,6 +81,7 @@ const styles = {
   role: cva({
     base: 'absolute text-center text-[0.75em] font-semibold',
     variants: {
+      // An idle role's name is still read: muted, over 4.5:1, not dim
       active: { true: 'text-(--pb-heading)', false: 'text-(--pb-muted)' },
     },
   }),
@@ -99,6 +102,8 @@ export const SelectScreen = ({
   const role = ROLES[cursor.column]!;
   const look: Look = cursor.row === 0 ? 'a' : 'b';
   const sheet = PLAYER_SHEETS[role][look];
+  // The frame around the chosen face blinks, four times a second; under
+  // reduced motion it stays lit (the clock rests at zero)
   const reduced = useReducedMotion();
   const clock = useClock(!reduced);
   const lit = Math.floor(clock / 250) % 2 === 0;
@@ -254,6 +259,8 @@ export const SelectScreen = ({
         <p className="m-0 mt-[calc(var(--px)*2)] text-[0.75em] leading-snug text-balance text-(--pb-text)">
           {LOOKS[role][look].quip}
         </p>
+        {/* Held upright a tap only chooses a face: this plays it, where a
+            second tap on the face would not be found */}
         {tall && (
           <Button
             className="mx-auto mt-[calc(var(--px)*8)] block w-fit"

@@ -1,5 +1,12 @@
+/**
+ * Seeded random numbers for the game (mulberry32). The state is a plain
+ * number, so a reducer can keep it in its state and stay pure: the same
+ * seed always plays the same duel, which is what the tests and the
+ * simulation rely on.
+ */
 export type RngState = number;
 
+/** Turn any number into a usable state; a seed of 0 would stick at 0 */
 export const seedRng = (seed: number): RngState => seed >>> 0 || 0x9e3779b9;
 
 export const nextRandom = (

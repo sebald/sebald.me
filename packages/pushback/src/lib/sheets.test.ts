@@ -14,6 +14,13 @@ const SHEETS = resolve(import.meta.dirname, '../assets/sheets');
 
 const FIGURE_HEIGHT = { min: 70, max: 85 };
 
+/**
+ * The sheets kept taller by decision, each with its own ceiling, its
+ * height: Bo and Kim, a broad man and a tall woman a head above the rest,
+ * and Nadia, the Head of Product, whom three rolls drew tall and the
+ * third, measured against Jo, between the cast and those two. Any other
+ * sheet over the range fails.
+ */
 const TALL: Partial<Record<(typeof SHEET_IDS)[number], number>> = {
   'dev-bo': 94,
   'designer-kim': 95,

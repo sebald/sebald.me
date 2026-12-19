@@ -17,6 +17,11 @@ type Track = (event: PushbackEvent | null) => void;
 const TrackContext = createContext<Track>(() => {});
 
 // A state updater may be run twice by React
+/**
+ * Tell the host about a moment (`PushbackEvent`); `null` is nothing, so a
+ * builder that finds nothing to say can be passed as it is. Call it from
+ * a handler, never inside a state updater, which React may run twice.
+ */
 export const useTrack = (): Track => useContext(TrackContext);
 
 interface TrackingProviderProps {
@@ -25,6 +30,12 @@ interface TrackingProviderProps {
   children: ReactNode;
 }
 
+/**
+ * Every event goes to `onEvent` and, as a `CustomEvent` with the event
+ * as its `detail`, up from `target`. The latest `onEvent` is called, so
+ * a new function each render redraws nothing, and a host's error is
+ * reported without stopping the game.
+ */
 export const TrackingProvider = ({
   onEvent,
   target,

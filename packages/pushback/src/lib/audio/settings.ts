@@ -1,3 +1,8 @@
+/**
+ * The sound switches, per viewer and apart from the save: erasing the
+ * save keeps them. Off by default; nothing plays until the player turns
+ * it on.
+ */
 import { type KeyValueStorage, readJson, writeJson } from '../storage';
 
 export interface SoundSettings {

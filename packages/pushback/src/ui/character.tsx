@@ -81,6 +81,7 @@ export const Character = ({
       draw();
       ctx.restore();
     }
+    // Last, so the tear and the flash are in the room's light too
     if (light) washCell(ctx, width, height, light);
   }, [
     backing,
