@@ -17,7 +17,7 @@
         "diff": "node evals/blip/labels.mjs show snake-ambush",
         "files": ["src/screens/index.ts", "src/screens/snake-ambush.tsx"]
       },
-      "pass": null
+      "pass": false
     }
   ]
 }

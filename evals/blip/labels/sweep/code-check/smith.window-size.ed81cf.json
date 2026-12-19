@@ -17,7 +17,7 @@
         "diff": "node evals/blip/labels.mjs show smith",
         "files": ["src/screens/index.ts", "src/screens/smith.tsx"]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

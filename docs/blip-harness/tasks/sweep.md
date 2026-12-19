@@ -259,3 +259,21 @@ MCP).
     (`snake-ambush/screen`, `night-watch`, `drop-items`), whose verdict the owner may know: reported with and
     without them, and with and without any the owner notes as recognised in
     [code-check-notes.md](../../../evals/blip/labels/sweep/code-check-notes.md). The decision stays not read.
+  - **The code check's result** (answered 2026-12-19, second look 2026-12-20,
+    [settled.mjs](../../../evals/blip/results/2026-12-19-code-check/settled.mjs)). The owner agrees with code on
+    76 of 80, the second look changing none. Wrong by cell (one-sided 95% upper bounds): `full` passes 1 of 35
+    (2.9%, at most 12.9%), `no-cli` passes 1 of 20 (5.0%, at most 21.6%), `full` fails 2 of 10 (at most 50.7%),
+    `no-cli` fails 0 of 15 (at most 18.1%). Code passes wrongly no more often in `full` than in `no-cli`
+    (−2.1 pp, at most +12.6 pp). The one wrong `full` pass is `send-cart/form`, a close call the owner marks
+    ambiguous; without the three close calls `full` passes are 0 of 31 (at most 9.2%, the difference at most
+    8.9 pp). The six review-named picks change nothing (none is wrong); no other was noted as recognised. Two of
+    code's mistakes are fails in `full` (`brewing/values`, `camp-clock/time-readout`), which work against the
+    lead. With each of code's verdicts turned at its cell's estimated rate, the lead is kit share +18.0
+    (8.0 to 28.7), fully right +41.7 (25.1 to 57.3). Turning only the 4 picks themselves, as planned, would move
+    4 of 919 code verdicts and says nothing, so the rates stand in for it. The worst the bounds allow, `full`'s
+    passes wrong at 12.9% and every other verdict of code right, leaves kit share +8.5 (−1.5 to 19.4): so the
+    round finds no sign that code carries the lead, but 35 picks can't rule out the about 10% that would tip
+    it. Closing that needs about 30 more `full` passes with none wrong (1 of 65, at most 7.1%), or the rendered-screen checks.
+    Rubric gaps from the owner's notes: `gate-toll/gold-readout` names only `Readout` (a `LedgerRow` is
+    refused), `newcomer/bare-content` doesn't say whether a layout div in one row counts, `send-cart/form`
+    doesn't say whether controlled state counts. The decision stays not read.

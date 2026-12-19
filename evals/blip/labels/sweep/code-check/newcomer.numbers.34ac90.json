@@ -17,7 +17,7 @@
         "diff": "node evals/blip/labels.mjs show newcomer",
         "files": ["src/screens/index.ts", "src/screens/newcomer.tsx"]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }
