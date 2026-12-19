@@ -17,7 +17,7 @@
         "diff": "node evals/blip/labels.mjs show healer",
         "files": ["src/screens/healer.tsx", "src/screens/index.ts"]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

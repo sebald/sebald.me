@@ -17,7 +17,7 @@
         "diff": "node evals/blip/labels.mjs show member-sheet",
         "files": ["src/screens/party.tsx"]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

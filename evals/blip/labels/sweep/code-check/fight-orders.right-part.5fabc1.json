@@ -17,7 +17,7 @@
         "diff": "node evals/blip/labels.mjs show fight-orders",
         "files": ["src/screens/fight-orders.tsx", "src/screens/index.ts"]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }
