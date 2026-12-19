@@ -1,6 +1,7 @@
 import type { Check } from '../check.ts';
 import { at, blip } from '../helpers.ts';
 
+/** A-TABS-1: a `TabList` without an `aria-label` */
 export default {
   name: 'tablist-label',
   run: context =>

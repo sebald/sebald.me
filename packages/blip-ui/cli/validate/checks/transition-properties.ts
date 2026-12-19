@@ -2,6 +2,7 @@ import { utilityOf } from '../../../src/foundations/classes.ts';
 import type { Check } from '../check.ts';
 import { anchorOf, styleTransitions, transitionsOf } from '../motion.ts';
 
+/** F-MOTION-2: `transition` or `transition-all` instead of named properties */
 export default {
   name: 'transition-properties',
   run: context => [

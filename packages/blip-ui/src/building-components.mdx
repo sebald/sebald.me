@@ -307,7 +307,7 @@ there is one. A rule that a comment would only ask for ("keep in sync",
 commented-out code; a lint suppression only where the rule is wrong for
 that line, with its reason after `--`.
 
-Three kinds of comment are read by the tooling and stay:
+Four kinds of comment are read by the tooling or tie code to a rule, and stay:
 
 - **Props.** The doc comment on each prop of an exported component is its
   description in the props table, and its `@default` the default
@@ -317,6 +317,9 @@ Three kinds of comment are read by the tooling and stay:
   its one-line summary in `blip examples`.
 - **Fixtures.** The `// expect:` lines in `cli/validate/fixtures` are what
   each check's test expects.
+- **Checks.** The doc comment on each check in `cli/validate/checks` starts
+  with the id of the rule it enforces (`C-BUTTON-4: …`), so a rule leads to
+  its check by a search.
 
 The doc comment of anything else `index.ts` exports is its contract for a
 game: what it does, not how.

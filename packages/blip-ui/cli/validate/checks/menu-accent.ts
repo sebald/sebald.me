@@ -1,6 +1,12 @@
 import type { Check } from '../check.ts';
 import { blip, holds, owned, WINDOWS, at } from '../helpers.ts';
 
+/**
+ * P-MENU-SCREEN-3: a menu screen (a `Screen` with a `ScreenTitle` and one
+ * window of a `Picker` whose items are written out, two or more besides
+ * Back) with no item marked `variant="accent"`. A list made from data (one
+ * `PickerItem` in a `.map`) is not a menu of the screen's actions
+ */
 export default {
   name: 'menu-accent',
   run: context =>

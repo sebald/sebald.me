@@ -5,6 +5,7 @@ import { classFaults, styleFaults } from '../helpers.ts';
 const glides = (animation: string) =>
   animation !== 'none' && !/steps\(/.test(animation);
 
+/** F-MOTION-1: art moved by a gliding animation instead of `steps()` */
 export default {
   name: 'gliding-art',
   run: context => [

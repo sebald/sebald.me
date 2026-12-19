@@ -6,6 +6,7 @@ const ART_PX = /(?<![\w-])--px\b/;
 const SPACE_KEY =
   /^(?:gap|rowGap|columnGap|(?:margin|padding)(?:Top|Right|Bottom|Left|Inline|Block)?)$/;
 
+/** F-LENGTH-3: spacing counted in `--px`, which a phone's tall stage thins */
 export default {
   name: 'length-unit-role',
   run: context => [

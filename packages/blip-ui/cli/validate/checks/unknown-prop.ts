@@ -2,6 +2,7 @@ import type { Check, Fault } from '../check.ts';
 import { at } from '../helpers.ts';
 import { acceptsOf } from '../props.ts';
 
+/** X-PROP-1: a prop a Blip component does not have */
 export default {
   name: 'unknown-prop',
   run: context => {

@@ -1,6 +1,7 @@
 import type { Check } from '../check.ts';
 import { at, blip, isControl } from '../helpers.ts';
 
+/** C-SPEECH-BUBBLE-3: a control inside a `SpeechBubble` */
 export default {
   name: 'speech-bubble-controls',
   run: context =>

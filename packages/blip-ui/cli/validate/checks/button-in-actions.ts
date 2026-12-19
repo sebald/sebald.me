@@ -1,6 +1,7 @@
 import type { Check } from '../check.ts';
 import { at, blip, nearest } from '../helpers.ts';
 
+/** C-BUTTON-4: a window's or dialog's `Button` outside an `Actions` */
 export default {
   name: 'button-in-actions',
   run: context =>

@@ -1,6 +1,7 @@
 import type { Check } from '../check.ts';
 import { at } from '../helpers.ts';
 
+/** A-HOOKS-1: an `aria-live` region (or a live role) of the game's own */
 export default {
   name: 'no-own-aria-live',
   run: context =>

@@ -1,6 +1,7 @@
 import type { Check } from '../check.ts';
 import { at, blip } from '../helpers.ts';
 
+/** C-SETTING-2, C-SETTING-7: a `PickerSetting` or `Stepper` without `values` */
 export default {
   name: 'setting-values',
   run: context =>

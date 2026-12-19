@@ -1,6 +1,7 @@
 import type { Check } from '../check.ts';
 import { at, blip } from '../helpers.ts';
 
+/** C-METER-2: a fraction as a `Meter`'s value (`0.6`, `hp / max`) */
 export default {
   name: 'meter-whole-value',
   run: context =>

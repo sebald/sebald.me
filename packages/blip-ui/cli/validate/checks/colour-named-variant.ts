@@ -4,6 +4,7 @@ import { at } from '../helpers.ts';
 const COLOURS =
   /^(?:red|orange|yellow|gold|green|blue|purple|pink|white|black|gr[ae]y|cyan|teal)$/i;
 
+/** F-COLOUR-2: a component's variant asked for by colour (`variant="yellow"`) */
 export default {
   name: 'colour-named-variant',
   run: context =>

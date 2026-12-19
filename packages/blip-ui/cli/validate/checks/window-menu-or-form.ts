@@ -4,6 +4,7 @@ import { at, blip, exclusive, owned, WINDOWS } from '../helpers.ts';
 
 const FORM_PARTS = ['Form', 'TextField', 'Stepper'];
 
+/** C-WINDOW-1: a window that is a menu and a form at once, or two menus */
 export default {
   name: 'window-menu-or-form',
   run: context =>

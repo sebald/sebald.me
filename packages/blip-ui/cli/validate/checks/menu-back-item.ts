@@ -1,6 +1,7 @@
 import type { Check } from '../check.ts';
 import { at, blip, holds, isBack } from '../helpers.ts';
 
+/** C-PICKER-4: a menu's Back as a `Button` beside the `Picker` */
 export default {
   name: 'menu-back-item',
   run: context =>

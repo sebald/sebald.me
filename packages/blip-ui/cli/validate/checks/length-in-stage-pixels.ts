@@ -7,6 +7,11 @@ const SIZE = /^-?(?:w|h|size|min-w|max-w|min-h|max-h)-(?!0$)\d+(?:\.\d+)?$/;
 const LENGTH_KEY =
   /^(?:width|height|(?:min|max)(?:Width|Height)|top|right|bottom|left|inset|gap|rowGap|columnGap|(?:margin|padding)(?:Top|Right|Bottom|Left|Inline|Block)?|fontSize|borderWidth|borderRadius)$/;
 
+/**
+ * F-LENGTH-1: a length in CSS pixels (or on Tailwind's rem scale) instead
+ * of stage pixels; a part under `touch:`, sized for a thumb, is the exception.
+ * CSS pixels added to stage pixels are whole-stage-pixels'
+ */
 export default {
   name: 'length-in-stage-pixels',
   run: context => [

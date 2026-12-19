@@ -1,6 +1,10 @@
 import type { Check, Fault } from '../check.ts';
 import { at, blip, isBack } from '../helpers.ts';
 
+/**
+ * C-BUTTON-1: a `PickerItem` inside a `Form`, or a form's Back that is not
+ * the secondary `Button` beside a submit
+ */
 export default {
   name: 'form-back-button',
   run: context =>

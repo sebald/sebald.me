@@ -2,6 +2,12 @@ import type { Check } from '../check.ts';
 import type { Element } from '../context.ts';
 import { at, blip, componentOf, exclusive } from '../helpers.ts';
 
+/**
+ * C-BUTTON-3: a second primary `Button` in one component, a screen's. A
+ * `Button` with no `variant` is primary; one whose variant is worked out at
+ * run time is left alone, and two on the branches of one `cond ? a : b`
+ * never show together
+ */
 export default {
   name: 'one-primary-button',
   run: context => {

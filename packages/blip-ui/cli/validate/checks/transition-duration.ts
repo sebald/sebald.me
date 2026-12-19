@@ -7,6 +7,7 @@ const durations = (value: string) =>
     m[2] === 's' ? Number(m[1]) * 1000 : Number(m[1]),
   );
 
+/** F-MOTION-4: a transition longer than 300 ms, or with no duration set */
 export default {
   name: 'transition-duration',
   run: context => [

@@ -28,6 +28,13 @@ const bare = (node: Node): Node =>
 const isJsx = (node: Node | undefined) =>
   node?.type === 'JSXElement' || node?.type === 'JSXFragment';
 
+/**
+ * C-EMPTY-1: what a list shows when it has no rows, written as markup of
+ * its own (a `Text`, a `LedgerRow` saying "None", a `p`) instead of an
+ * `Empty`. Only a branch of an emptiness test (`items.length === 0 ? … : …`,
+ * `!items.length && …`) that is markup; a branch that is a component of the
+ * game's own (another screen) is left alone
+ */
 export default {
   name: 'empty-list',
   run: context => {

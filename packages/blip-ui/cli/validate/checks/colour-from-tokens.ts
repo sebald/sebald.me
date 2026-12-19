@@ -15,6 +15,7 @@ const COLOUR_VALUE =
 const COLOUR_KEY =
   /^(?:color|background|backgroundColor|border(?:Top|Right|Bottom|Left)?(?:Color)?|outline(?:Color)?|fill|stroke|boxShadow|textShadow|caretColor|accentColor)$/;
 
+/** F-COLOUR-1: a colour value of the game's own instead of a `--bui-*` token */
 export default {
   name: 'colour-from-tokens',
   run: context => [

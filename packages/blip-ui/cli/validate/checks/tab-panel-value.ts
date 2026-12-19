@@ -1,6 +1,7 @@
 import type { Check, Fault } from '../check.ts';
 import { at, blip, owned } from '../helpers.ts';
 
+/** C-TABS-1: a `Tab` or `TabPanel` without a value, or a value with no partner */
 export default {
   name: 'tab-panel-value',
   run: context =>

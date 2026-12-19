@@ -5,6 +5,7 @@ import { at, blip } from '../helpers.ts';
 const NOT_COLOUR =
   /^text-(?:xs|sm|base|lg|\d?xl|left|center|right|justify|start|end|wrap|nowrap|balance|pretty|clip|ellipsis|\[[\d.]+(?:em|rem|px|%)\]|\(length:.*\))$/;
 
+/** C-TEXT-4: a text colour class on a `Heading` or `Text` */
 export default {
   name: 'text-own-colour',
   run: context =>

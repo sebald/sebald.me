@@ -14,6 +14,12 @@ const RAW = new Set([
 
 const DATED = /^(?:date|time)$|(?:At|Date|Time)$/;
 
+/**
+ * C-HOOKS-6: a date written out in the markup by the `Date`'s own methods
+ * (`toISOString()`, `toLocaleString()`), not through `useTimeReadout`. Only a
+ * call on a `new Date(...)` or on a name that says it holds one, inside a
+ * JSX expression, so a save written with `toISOString()` is left alone
+ */
 export default {
   name: 'time-readout',
   run: context => {

@@ -3,6 +3,11 @@ import { tokensOf } from '../context.ts';
 
 const GUARD = /(?:^|:)motion-reduce:(?:animate-none|hidden)$/;
 
+/**
+ * F-MOTION-5: an animation without a stop under reduced motion. The stop
+ * may be in any class string of the same element or `cn()` call (one
+ * joined to it by `+`, a `cn()` argument of its own)
+ */
 export default {
   name: 'motion-reduce-guard',
   run: ({ classes }) => {

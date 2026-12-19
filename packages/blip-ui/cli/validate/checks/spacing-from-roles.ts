@@ -7,6 +7,7 @@ const ROLES = Object.keys(SPACING)
   .filter(role => !role.startsWith('cursor'))
   .join(', ');
 
+/** F-SPACING-1: a padding, margin, gap or offset that is a number, not a role */
 export default {
   name: 'spacing-from-roles',
   run: context =>
