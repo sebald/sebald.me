@@ -17,27 +17,22 @@ import { cn, cva } from '@/lib/styles.utils';
 import { Button } from './button';
 import { toast } from './toast';
 
-// Styles
-// ---------------
 const style = {
   codeblock: cva({
     base: [
       'bg-(--shiki-dark-bg) border-[oklch(from_var(--shiki-dark-bg)_calc(l+0.1)_c_h)] rounded-xl border',
-      'shadow-none mb-0 mx-0', // override fumadocs-ui default
-      'in-[[role=tabpanel]]:mt-2', // reduced top margin inside tab panels
+      'shadow-none mb-0 mx-0',
+      'in-[[role=tabpanel]]:mt-2',
       '*:px-4 pb-6',
 
-      // Title styles
       '[&>div:has(figcaption)]:border-b [&>div:has(figcaption)]:border-[oklch(from_var(--shiki-dark-bg)_calc(l+0.1)_c_h)]',
       '[&>div:has(figcaption)]:py-4',
       '[&_svg]:size-4 [&_figcaption]:text-xs',
 
-      // Code container
       // Tailwind never sees fumadocs' own `overflow-auto`, so set it here
       '**:[[role=region]]:pt-6 **:[[role=region]]:overflow-x-auto',
       '**:[[role=region]]:scrollbar-thin **:[[role=region]]:scrollbar-thumb-mist-700 **:[[role=region]]:scrollbar-track-transparent',
 
-      // Focus styles - dim unfocused lines when .focused class is present
       '[&_code:has(.focused)_.line:not(.focused)]:opacity-30',
       '[&_code:has(.focused)_.line]:transition-opacity',
       '[&_code:has(.focused)_.line]:duration-200',
@@ -45,9 +40,6 @@ const style = {
       '[&_code_.line.focused]:opacity-100',
     ],
     variants: {
-      // Without a title the copy button floats over the code. Keep the end of
-      // every line clear of it, so only lines that overflow (and scroll) run
-      // beneath its fade
       titled: {
         true: '',
         false: '[&_pre]:pr-20',
@@ -60,7 +52,6 @@ const style = {
   codeblockTabsList: cva({
     base: [
       'px-0 pb-0 space-x-1',
-      // Add style to fumadocs tab buttons
       '[&_button]:text-muted-foreground [&_button]:text-sm',
       '[&_button]:px-4 [&_button]:py-1 [&_button]:rounded-lg',
       '[&_button]:cursor-pointer touch:[&_button]:min-h-11',
@@ -70,8 +61,6 @@ const style = {
   }),
 };
 
-// Copy Button
-// ---------------
 interface CopyButtonProps {
   containerRef: RefObject<HTMLElement | null>;
 }
@@ -98,7 +87,6 @@ const CopyButton = ({ containerRef }: CopyButtonProps) => {
   return (
     <Button
       variant="link"
-      // Static label; the result is announced by the toast
       aria-label="Copy code"
       className="mr-1.5 size-11 justify-center"
       onClick={onClick}
@@ -112,8 +100,6 @@ const CopyButton = ({ containerRef }: CopyButtonProps) => {
   );
 };
 
-// Component
-// ---------------
 export const CodeBlock = ({ children, ...props }: CodeBlockProps) => {
   const areaRef = useRef<HTMLElement>(null);
 
@@ -126,8 +112,6 @@ export const CodeBlock = ({ children, ...props }: CodeBlockProps) => {
       Actions={() => (
         <div
           className={cn(
-            // 44px hit area; the icon stays where it was. Without a title the
-            // button floats over the code, so fade the code out beneath it
             'absolute top-1.5 z-2 flex',
             props.title
               ? 'right-4'
@@ -143,9 +127,6 @@ export const CodeBlock = ({ children, ...props }: CodeBlockProps) => {
   );
 };
 
-/**
- * Override fumadocs-ui default components for code blocks to adjust styles
- */
 export const CodeBlockTabs = ({ children, ...props }: PropsWithChildren) => (
   <FumaCodeBlockTabs {...props} className={style.codeblockTabs()}>
     {children}

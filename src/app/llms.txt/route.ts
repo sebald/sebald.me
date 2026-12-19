@@ -1,11 +1,7 @@
 import { formatPagesForLLM, notesSource, sortByDate } from '@/lib/source';
 
-// Config
-// ---------------
 export const revalidate = false;
 
-// Route
-// ---------------
 export const GET = async () => {
   const pages = sortByDate([...notesSource.getPages()]);
   const text = await formatPagesForLLM(pages);

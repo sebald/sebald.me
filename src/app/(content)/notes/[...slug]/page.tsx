@@ -17,12 +17,8 @@ import { NoteMeta } from '@/ui/note-meta';
 import { PageToolbar } from '@/ui/page-toolbar';
 import { ReadingProgressTracking } from '@/ui/tracking/reading-progress-tracking';
 
-// Config
-// ---------------
 export const generateStaticParams = async () => notesSource.generateParams();
 
-// Meta
-// ---------------
 export const generateMetadata = async (
   props: PageProps<'/[...slug]'>,
 ): Promise<Metadata> => {
@@ -52,8 +48,6 @@ export const generateMetadata = async (
   };
 };
 
-// Page
-// ---------------
 const Page = async (props: PageProps<'/[...slug]'>) => {
   const params = await props.params;
   const page = notesSource.getPage(params.slug);

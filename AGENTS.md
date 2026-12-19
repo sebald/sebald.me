@@ -143,6 +143,14 @@ topics: string[] (optional)
   - Plain elements: pass it to the cva call, `styles({ variant, className })`
   - Base UI parts: `mergeClassName(styles(...), className)`, which also handles Base UI's `className={state => ...}` form
 
+### Comments
+
+- The code says what it does and why through names, types and tests, not comments. A comment is only for what the code cannot change: a browser's or a library's quirk, an outside limit (Vercel Analytics' two properties per event), a link to the issue or spec behind it
+- Comments that tooling reads are code and stay: in Blip UI the doc comments on exported component props (the docs build reads each one's description and `@default`, `cli/build/props.ts`, and the props snapshot test fails when one goes missing), the doc comment above an example's exported component (its summary in `blip examples`) and the `// expect:` lines of the validate fixtures. The doc comment of something a package exports to its users is its contract
+- A rule a comment would only ask for ("keep in sync with", "do not remove", an order that matters) becomes a type, a test or a lint
+- No narration, section banners or commented-out code. A lint suppression only where the rule is wrong for that line, with its reason after `--`
+- pstack's `no-comments` skill reviews a change against this
+
 ### Path Aliases
 
 - `@/*` → `./src/*`

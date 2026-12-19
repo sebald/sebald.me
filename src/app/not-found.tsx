@@ -11,13 +11,10 @@ import { PageToolbar } from '@/ui/page-toolbar';
 import { PixelImage } from '@/ui/pixel-image';
 import { Text } from '@/ui/text';
 
-// Meta
-// ---------------
 export const metadata: Metadata = {
   title: 'Page not found',
 };
 
-// Hidden objects in the scene, in native pixels (see `native.png`)
 const hotspots = toHotspots(
   [
     {
@@ -45,8 +42,6 @@ const hotspots = toHotspots(
   native,
 );
 
-// Helpers
-// ---------------
 const formatDate = (date: Date | string) =>
   new Date(date).toLocaleDateString('en-US', {
     year: 'numeric',
@@ -55,19 +50,13 @@ const formatDate = (date: Date | string) =>
     timeZone: 'UTC',
   });
 
-// Page
-// ---------------
 const NotFound = () => {
   const notes = sortByDate(notesSource.getPages()).slice(0, 3);
 
   return (
     <>
       <PageToolbar />
-      {/* One column at content width, so the scene can break out of it */}
       <div className="grid grid-cols-1 gap-16">
-        {/* A signpost with blank boards at the edge of the map, made with the
-            pixel-header skill (examples/signpost.mjs). Wider than the text,
-            up to 1120px, edge to edge on phones. */}
         <PixelImage
           src={scene.src}
           poster={poster.src}
@@ -88,7 +77,6 @@ const NotFound = () => {
           </Text>
         </header>
 
-        {/* The latest notes, listed like on the home page */}
         <nav aria-label="Latest notes">
           <ul className="grid gap-10">
             {notes.map(note => (

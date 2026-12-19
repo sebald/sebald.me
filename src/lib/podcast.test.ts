@@ -22,7 +22,6 @@ const episode = {
 
 describe('duration', () => {
   it('derives the length from the size at 96 kbit/s', () => {
-    // ffprobe reports 757.35s for this file
     assert.equal(duration(9_089_191), 757);
   });
 });

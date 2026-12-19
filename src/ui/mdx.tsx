@@ -50,12 +50,10 @@ export const getMDXComponents = (
     </Headline>
   ),
 
-  // Support captions
   img: ({ alt, ...props }) => (
     <Image alt={alt ?? ''} {...(props as Omit<ImageProps, 'alt'>)} />
   ),
 
-  // Override to adjust styling
   pre: ({ children, ...props }) => <CodeBlock {...props}>{children}</CodeBlock>,
   CodeBlockTabs,
   CodeBlockTabsList,

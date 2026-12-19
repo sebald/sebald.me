@@ -5,8 +5,6 @@ import NextLink from 'next/link';
 import type { VariantProps } from '@/lib/styles.utils';
 import { cva } from '@/lib/styles.utils';
 
-// Styles
-// ---------------
 export const styles = cva({
   base: [
     'inline-flex items-center gap-1.5',
@@ -15,7 +13,6 @@ export const styles = cva({
   ],
   variants: {
     variant: {
-      // Text links hang into the margin, so the text lines up, not the padding
       default: [
         'px-1 -mx-1 rounded-lg',
         'text-link font-medium',
@@ -34,11 +31,7 @@ export const styles = cva({
         'hover:bg-mist-500/50 hover:text-mist-50',
         '[&_svg]:size-4.5',
       ],
-      // Only focus and transition, for links styled by what they wrap (cards)
       plain: '',
-      // A title whose link covers its whole entry, up to the nearest
-      // positioned parent: a press anywhere on the entry follows it, and the
-      // title answers the pointer and the focus ring frames the entry
       stretched: [
         'text-inherit',
         'underline decoration-transparent underline-offset-3',
@@ -51,8 +44,6 @@ export const styles = cva({
   defaultVariants: { variant: 'default' },
 });
 
-// Props
-// ---------------
 export interface LinkProps
   extends
     VariantProps<typeof styles>,
@@ -60,8 +51,6 @@ export interface LinkProps
   href: NextLinkProps<'a'>['href'] | string;
 }
 
-// Component
-// ---------------
 export const Link = ({
   variant,
   children,

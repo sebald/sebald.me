@@ -1,14 +1,12 @@
-// A short, soft tap, like a fingertip on a cushion: a burst of noise with the
-// highs filtered out, faded in so it has no hard edge. Synthesized with the
-// Web Audio API, so there is no file to load. Browsers only allow audio after
-// a user gesture, so call it from a click handler.
+// Browsers only allow audio after a user gesture, so call it from a click
+// handler.
 
 let context: AudioContext | undefined;
 let noise: AudioBuffer | undefined;
 
-const LENGTH = 0.06; // seconds
-const ATTACK = 0.008; // seconds, an instant start sounds like a click
-const CUTOFF = 360; // Hz, low-pass
+const LENGTH = 0.06;
+const ATTACK = 0.008;
+const CUTOFF = 360;
 const Q = 0.5;
 const VOLUME = 0.18;
 
@@ -19,7 +17,6 @@ export const playTap = () => {
   // Suspended until the first gesture in some browsers
   if (ctx.state === 'suspended') void ctx.resume();
 
-  // White noise, made once and replayed
   if (!noise) {
     noise = ctx.createBuffer(
       1,
