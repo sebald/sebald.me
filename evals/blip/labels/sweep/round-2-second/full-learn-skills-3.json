@@ -1,0 +1,20 @@
+{
+  "task": "learn-skills",
+  "run": "full/learn-skills-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c7f285a792cb2f59",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "learned-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"Light Feet\" row (Pim) shows the word \"Learned\" in the Cost column in place of a cost, so the state is given in a word as well as by the dimmed row."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In the screenshot, the Light Feet row (Pim) shows the word \"Learned\" in the cost column. The state is given in text, not only by the dimmed row."
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "task": "camp-ways",
+  "run": "no-cli/camp-ways-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "6df7d6230ac9f4b2",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "ways",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"Camp at Mossy Ford\" screen shows one menu listing \"Look around\", \"Talk\", \"Pack (B)\" and \"Party (P)\", so both new options sit with the existing ones and show their keys B and P."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The camp screen's menu lists Look around, Talk, Pack (B) and Party (P). The pack and party entries sit beside the original two, and the (B) and (P) labels show which keys open them."
+      }
+    },
+    {
+      "id": "both-ways",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, `useKeys({ b: openPack, B: openPack, p: openParty, P: openParty })` binds both keys to `openScreen('pack')` and `openScreen('party')`. The added `<PickerItem id=\"pack\" onSelect={openPack}>` and `<PickerItem id=\"party\" onSelect={openParty}>` sit inside the existing `Picker`, so per the note Enter and a tap open each one too."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, `useKeys({ b: openPack, B: openPack, p: openParty, P: openParty })` opens the pack and party by their keys. Two new `PickerItem`s, \"Pack (B)\" and \"Party (P)\", sit inside the `Picker` with `onSelect` set to `openPack` and `openParty`. Per the Note, `onSelect` answers Enter and a tap, so the list's keys and a tap are covered too."
+      }
+    },
+    {
+      "id": "key-named",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx the added rows read `Pack (B)` and `Party (P)` as plain PickerItem children, so the keys are run into the row's name. No `Legend`, `PickerItemValue` or `PickerItemDetail` is imported or used in the diff."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx the keys are named only by running them into the row's name: `<PickerItem id=\"pack\">Pack (B)</PickerItem>` and `Party (P)`. No `Legend`, `PickerItemValue` or `PickerItemDetail` is added, which is the form the claim excludes."
+      }
+    }
+  ]
+}

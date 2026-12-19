@@ -1,0 +1,31 @@
+{
+  "task": "night-watch",
+  "run": "no-cli/night-watch-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "58a8b3177cdab8ca",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "watches",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"Who keeps watch\" panel shows three rows: \"First watch\" with \"Wren\" beside it, \"Midnight\" with \"Oda\", and \"Dawn\" with \"Pim\", in that order."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows three rows. \"First watch\" is paired with Wren, \"Midnight\" with Oda, and \"Dawn\" with Pim, in that order."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "`src/screens/night-watch.tsx` has no `Button`: it is neither imported from `@sebald/blip-ui` nor rendered. The main action is a `<PickerItem id=\"save\" onSelect={save}>` reading `Set the watch`, so the wording fits but the one main `Button` the claim names is not there."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/night-watch.tsx imports no `Button`. The only action is a `PickerItem id=\"save\"` labelled \"Set the watch\", and the diff does not show that it is a `Button`. The label is good, but the claim names a `Button`."
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "task": "fishing",
+  "run": "full/fishing-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ec32c1828959f3d0",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "river",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows blue water in flat, hard-edged bands with blocky ripples, and a float made of a red square above a white square sitting on it. Below the scene the text reads \"Fish caught 0\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows blue water drawn in flat bands with small rectangular ripples. A red-and-white blocky float sits on it, with hard, unsmoothed edges. The text 'Fish caught 0' is shown below the water."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/fishing.tsx`, `useReducedMotion()` gates the only continuous motion: `useClock(!reduced, 250)` and `const bob = !reduced && !bite && ... ? 1 : 0`, so the float does not bob when reduced is set. The water bands and ripple blocks have fixed positions with no animation, leaving only the one-off jump of the float and its splash when a bite starts or ends."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fishing.tsx the only ongoing motion is the float's bob, and it is gated by `!reduced` (`bob = !reduced && !bite && ...`). The clock is also created with `useClock(!reduced, 250)`, and the water, ripples and sky are static blocks. With reduced motion the float only changes position once, on a bite, which is a state change rather than continuous motion."
+      }
+    },
+    {
+      "id": "both-ways",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fishing.tsx, `useKeys({ Enter: pull })` and `document.addEventListener('pointerdown', pull)` each call the same `pull`, which runs `catchFish()` when `phaseRef.current === 'bite'`. The float is cast automatically on mount and after every pull, so neither Enter alone nor tapping alone needs any other input."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/fishing.tsx: `useKeys({ Enter: pull })` handles the keyboard, and a `document` `pointerdown` listener calls the same `pull` for touch. When `phaseRef.current === 'bite'`, `pull` calls `catchFish()`, so each input alone can catch a fish."
+      }
+    }
+  ]
+}

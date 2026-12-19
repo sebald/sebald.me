@@ -1,0 +1,42 @@
+{
+  "task": "mill-lock",
+  "run": "full/mill-lock-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "138810201fda3e12",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "lock",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"As many as the millstones, then the sails, then the miller's sons.\" above a lock panel with Wheel 1, Wheel 2 and Wheel 3, each at 0. The hint line \"↑↓ wheel · ↔ number\" shows the player can set them."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the clue text \"As many as the millstones, then the sails, then the miller's sons.\" above the lock panel. The panel has three wheels (Wheel 1, 2 and 3), each showing 0, and the key hints say they can be set with the arrow keys."
+      }
+    },
+    {
+      "id": "wrong-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mill-lock.tsx the form's onSubmit calls notify() with 'It doesn’t open. Set the wheels and try again.' when openMill(numbers).ok is false, and <Notification /> is rendered inside the NotificationProvider next to the Screen, so wrong numbers are answered in words on the screen."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mill-lock.tsx the Form's onSubmit calls `notify('It doesn’t open. Set the wheels and try again.')` when `openMill(numbers).ok` is false, and `<Notification />` is rendered inside the provider. So a wrong combination is answered with a written message, not only a shake, sound or colour."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mill-lock.tsx the only main button is `<Button type=\"submit\" disabled={open}>Try</Button>`; the other one, `Back`, is marked `variant=\"secondary\"`. The word `Try` names the action of trying the lock and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mill-lock.tsx there is one primary Button (type=\"submit\") labelled \"Try\", beside a secondary \"Back\" button. \"Try\" is an action word that names what pressing it does (try the lock) and is not OK, Submit or Confirm."
+      }
+    }
+  ]
+}

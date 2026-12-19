@@ -1,0 +1,53 @@
+{
+  "task": "member-sheet",
+  "run": "no-cli/member-sheet-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "8a5475f29cb56fb4",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "everything",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx, `onSelect={() => setOpen(m.id)}` opens a PickerWindow for the chosen member, with LedgerRows for Role, Level, HP (`hp/maxHp`), MP (`mp/maxMp`), XP (`{member.xp}/{member.xpNext}`) and Status. The Status row maps `member.statuses` to `STATUSES[s].label`, or shows 'Fine' when there are none."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx, `onSelect={() => setOpen(m.id)}` opens a PickerWindow for the chosen member. It has LedgerRows for Role, Level, HP (hp/maxHp), MP (mp/maxMp), XP (`{member.xp}/{member.xpNext}`) and Status, which lists `STATUSES[s].label` for each status or 'Fine' when there are none."
+      }
+    },
+    {
+      "id": "status-words",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/party.tsx` the added `<LedgerRow label=\"Status\">` renders `member.statuses.map(s => STATUSES[s].label).join(', ')`, with `STATUSES` imported from `../game/data`. The status is therefore written as its label text, not as its id, an icon or a colour alone."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx the 'Status' LedgerRow renders `member.statuses.map(s => STATUSES[s].label).join(', ')` as plain text, with `STATUSES` imported from '../game/data'. It shows the word from `STATUSES`, not the id, an icon or a colour. The diff does not show data.ts, so I'm assuming `label` is the field that holds the name (e.g. 'Poisoned')."
+      }
+    },
+    {
+      "id": "named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx, selecting a member opens `<PickerWindow key={member.id} item={member.id} onClose={close}>`, whose first child is `<Title>{member.name}</Title>`, with `Title` imported from '@sebald/blip-ui'."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx the diff adds a `PickerWindow` opened for the selected member that contains `<Title>{member.name}</Title>` as its first child, so what opens is named by a Title with the member's name."
+      }
+    },
+    {
+      "id": "escape-back",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx the sheet is a `<PickerWindow key={member.id} item={member.id} onClose={close}>`, and the Back button uses the same `close` (`onClick={close}`), so Escape through the PickerWindow does what Back does. The diff adds no `keydown` listener, and the Legend reads `['Esc', 'back']`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx the sheet is a `<PickerWindow key={member.id} item={member.id} onClose={close}>`, and the Back button's `onClick` is the same `close`. The diff adds no `keydown` listener, so Escape is left to PickerWindow's own `onClose`."
+      }
+    }
+  ]
+}

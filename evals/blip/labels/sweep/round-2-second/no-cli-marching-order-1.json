@@ -1,0 +1,31 @@
+{
+  "task": "marching-order",
+  "run": "no-cli/marching-order-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b261615af5f3641c",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "in-front",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The party screen shows \"▶ Wren (in front)\" at the top of the list, while Oda (mender, Lv 4) and Pim (scout, Lv 3) appear below with only their names and no front marker."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The party screen shows 'Wren (in front)' with a ▶ marker next to it. Oda and Pim have no marker or 'in front' label."
+      }
+    },
+    {
+      "id": "mark-part",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/party.tsx the mark is written into the name text itself: `{i === 0 ? `▶ ${m.name} (in front)` : m.name}`. No `PickerItemDetail`, `PickerItemValue` or `Tag` carries it; the only `PickerItemDetail` still holds just role and level."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/party.tsx the mark is added by changing the name string to `▶ ${m.name} (in front)` for i === 0, so it is run into the name text. It is not a PickerItemDetail, PickerItemValue or Tag."
+      }
+    }
+  ]
+}

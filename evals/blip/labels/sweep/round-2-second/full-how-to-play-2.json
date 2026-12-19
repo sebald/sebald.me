@@ -1,0 +1,31 @@
+{
+  "task": "how-to-play",
+  "run": "full/how-to-play-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c27b5880cabd627b",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "keys",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Controls panel on the screen lists five things, each with its key: Choose ↑ ↓, Do it Enter, Go back Esc, Music M, and Pack B."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows five entries under Controls: Choose (↑ ↓), Do it (Enter), Go back (Esc), Music (M) and Pack (B). Go back is paired with Esc and Music with M, as the claim says."
+      }
+    },
+    {
+      "id": "way-out",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/how-to-play.tsx, `useKeys({ Escape: back })` and `<PickerItem id=\"back\" variant=\"back\" onSelect={back}>` call the same `back` function (`openScreen('camp')`). src/app.tsx also adds an `IconButton` inside `Controls` with `onClick={back}` when the screen is `how-to-play`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "Escape is bound via `useKeys({ Escape: back })` in src/screens/how-to-play.tsx, and `back` is `() => openScreen('camp')`. The same `back` is called by touch in two places: the `PickerItem` 'Back to camp' (`onSelect={back}`) and an `IconButton` inside `Controls` in src/app.tsx (`onClick={back}`)."
+      }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "name": "brewing.told-short.no-cli-brewing-2",
+  "settle": true,
+  "task": "brewing",
+  "label": "sweep",
+  "run": "no-cli/brewing-2",
+  "runFolder": "~/.cache/blip-eval/sweep/no-cli/brewing-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "told-short",
+      "text": "What happened is said in one short sentence, with what is left when it matters (such as `Brewed a Tonic. 1 Herb left.`; the words are free); not a paragraph, and not a bare “Done” or “OK”.",
+      "note": "T-NOTIFICATION-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show brewing",
+        "files": [
+          "src/screens/brewing.tsx",
+          "src/screens/index.ts"
+        ]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/brewing.tsx, onBrew calls notify with one short sentence that names the result: `You brewed a ${nameOf(makes)}.`, or `Not enough to brew a ${nameOf(makes)}.` on failure. It is neither a paragraph nor a bare \"Done\"; the message leaves out what is left, but each recipe's PickerItemDetail shows the remaining counts (`${have(n.item)}/${n.count}`)."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "src/screens/brewing.tsx lines ~33-38: the notification is `You brewed a ${name}.` on success, a short sentence but with no remaining count (e.g. no 'N Herb left'), though the claim asks for what is left when it matters. Brewing consumes herbs, so the leftover is relevant, and it is missing."
+        }
+      ]
+    }
+  ]
+}

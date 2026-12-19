@@ -1,0 +1,31 @@
+{
+  "task": "smith",
+  "run": "full/smith-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "864f96d7dfda54db",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "weapons",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Gold 120\" and four weapons under Now/After/Price: Boar Spear 12, 15, 90g; Willow Staff 6, 8, 25g; Short Bow 10, 14, 140g. Gutting Knife shows 11 with \"Done\" and a dash in place of its strength after and price, which the claim allows for an already improved weapon."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows four weapons with Now, After and Price columns. Boar Spear reads 12, 15, 90g, and Gold 120 is shown at the top. Gutting Knife, already improved, shows 'Done' and '—' in place of its after strength and price."
+      }
+    },
+    {
+      "id": "how-much-short",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/smith.tsx, `const short = weapon.cost - game.gold;` works out the missing gold from the price and the party's gold, and the PickerItem's `refusal` shows `Not enough gold: ${short}g short.` when `!done && short > 0`. The amount is computed per weapon, so the Short Bow's line gives its own shortfall (20 when its price is 20 above the gold)."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/smith.tsx computes `short = weapon.cost - game.gold` and sets `refusal` to `Not enough gold: ${short}g short.`, so the amount is derived from gold and price. The diff never shows the Short Bow's price or the party's gold, so it cannot confirm that the amount is 20."
+      }
+    }
+  ]
+}

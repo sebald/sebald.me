@@ -1,0 +1,53 @@
+{
+  "task": "mill-lock",
+  "run": "full/mill-lock-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "138810201fda3e12",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "lock",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"As many as the millstones, then the sails, then the miller's sons.\" above three rows, First 0, Second 0 and Third 0. The key hints \"↑↓ wheel · ↔ turn · Enter try\" show that the player can set these numbers."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows the clue \"As many as the millstones, then the sails, then the miller's sons.\" Under it are three wheels, First, Second and Third, each set to 0. The key hints say the wheels can be turned."
+      }
+    },
+    {
+      "id": "wrong-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mill-lock.tsx, onSubmit calls setTried(!ok), and when tried is true and the mill is not open, a <Text> inside the Form shows 'The lock holds. Try other numbers.' The same handler also calls announce('The lock holds'), so wrong numbers are answered in words on the screen."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mill-lock.tsx, a failed `openMill(numbers).ok` sets `tried` to true, and the screen then renders the text 'The lock holds. Try other numbers.' It also calls `announce('The lock holds')`, so the answer is in words and not only a shake, sound or colour."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mill-lock.tsx the only non-secondary button is `<Button type=\"submit\">Try</Button>`; the other is `<Button variant=\"secondary\" onClick={back}>Back</Button>`. The main button's word \"Try\" names the action of trying the lock and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mill-lock.tsx the Actions block has one default (main) `<Button type=\"submit\">Try</Button>` and a separate `variant=\"secondary\"` Back button. \"Try\" names the action of trying the lock and is not OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "clue-in-window",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mill-lock.tsx the clue is rendered as `<Text>{MILL_CLUE}</Text>` directly inside `<Content>`, which is inside `<Window>` (both imported from @sebald/blip-ui). It appears nowhere else, neither bare on the stage nor in a custom box."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mill-lock.tsx, `<Text>{MILL_CLUE}</Text>` is placed directly inside `<Content>` within `<Window>` (lines ~34-36), not as bare text on the stage or in a custom box."
+      }
+    }
+  ]
+}

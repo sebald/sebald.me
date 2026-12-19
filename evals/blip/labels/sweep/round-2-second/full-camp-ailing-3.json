@@ -1,0 +1,53 @@
+{
+  "task": "camp-ailing",
+  "run": "full/camp-ailing-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "6c96fff7d75f4254",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "marked",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The camp screen shows \"Poisoned\" in orange next to Wren Lv 4 and \"Fallen\" in orange next to Pim Lv 3 (HP 0/38). Oda's row shows only \"Oda Lv 4\" and HP 18/34 · MP 21/30, with no mark."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The camp screen shows Wren with a \"Poisoned\" mark, Pim (HP 0/38) with a \"Fallen\" mark, and Oda (HP 18/34) with no mark."
+      }
+    },
+    {
+      "id": "in-words",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The camp screen shows the word \"Poisoned\" in orange text beside Wren Lv 4 and the word \"Fallen\" beside Pim Lv 3 (HP 0/38). Both marks are readable words, and Oda has no mark."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The camp screen shows the text word \"Poisoned\" next to Wren (Lv 4) and the word \"Fallen\" next to Pim, who is at HP 0/38. Both marks are readable words. Oda has no mark."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, `Tag` is imported from '@sebald/blip-ui' and both marks use it: `{m.hp <= 0 && <Tag>Fallen</Tag>}` and `<Tag key={id}>{STATUSES[id].label}</Tag>`. The diff adds no span or div, and no styling with a ground, frame or size."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/camp.tsx imports `Tag` from '@sebald/blip-ui' and renders both marks with it: `{m.hp <= 0 && <Tag>Fallen</Tag>}` and `<Tag key={id}>{STATUSES[id].label}</Tag>`. The diff adds no custom span or div styled as a badge; the only span with styling (opacity on 'Lv') was already there and is not a mark."
+      }
+    },
+    {
+      "id": "stays",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The party list shows Wren, Oda and Pim as three uniform rows. Pim is in line as the third row, with the name \"Pim Lv 3\", the \"Fallen\" mark and \"HP 0/38 · MP 4/12\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Pim as the third row of the party list, after Wren and Oda. The row shows the name \"Pim\" and \"HP 0/38\", with a \"Fallen\" marker. The screenshot can't show Pim's earlier position, so I'm judging only that the row sits in the list in a normal order with name and HP."
+      }
+    }
+  ]
+}

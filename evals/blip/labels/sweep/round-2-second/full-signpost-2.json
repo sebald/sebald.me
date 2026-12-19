@@ -1,0 +1,42 @@
+{
+  "task": "signpost",
+  "run": "full/signpost-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "9efa1e84ae6d5237",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "sign",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Signpost screen shows “Ferry lost. Ask for Maud.” as a quote, and the same text fills an underlined \"Words\" input field with a remaining-letters count of 7. \"Write\" and \"Back\" actions sit below it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the quoted text “Ferry lost. Ask for Maud.” as the current sign. Below it is an editable Words field holding the same text, plus Write and Back buttons, so the player can change it."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/signpost.tsx the only Button without a secondary variant is `<Button type=\"submit\">Write</Button>`; the other is `<Button variant=\"secondary\" onClick={back}>Back</Button>`. The main button's word, \"Write\", names the action and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/signpost.tsx the only primary Button is `<Button type=\"submit\">Write</Button>`. The other Button, \"Back\", is `variant=\"secondary\"`. \"Write\" names the action, not OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "keys-shown",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/signpost.tsx renders a `<Legend>` inside the Window with keys `['↑↓', 'row']`, `['Enter', 'write']` and `['Esc', 'back']`, so the keys used with the field, Enter and Esc, are both named."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/signpost.tsx renders a `Legend` inside the Window with `keys` entries `['Enter', 'write']` and `['Esc', 'back']` (plus `['↑↓', 'row']`), so both named keys are listed. `useKeys({ Escape: back })` is also wired up."
+      }
+    }
+  ]
+}

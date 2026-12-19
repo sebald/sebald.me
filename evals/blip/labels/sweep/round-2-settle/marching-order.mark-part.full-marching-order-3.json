@@ -1,0 +1,34 @@
+{
+  "name": "marching-order.mark-part.full-marching-order-3",
+  "settle": true,
+  "task": "marching-order",
+  "label": "sweep",
+  "run": "full/marching-order-3",
+  "runFolder": "~/.cache/blip-eval/sweep/full/marching-order-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "mark-part",
+      "text": "The mark is one of the row's own parts (a `PickerItemDetail`, a `PickerItemValue`, a `Tag`); not a span or badge of the screen's own, and not run into the name.",
+      "note": "C-PICKER-6, C-TAG-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show marching-order",
+        "files": [
+          "src/screens/party.tsx"
+        ]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/party.tsx the mark is `{i === 0 && <Tag>In front</Tag>}`, using `Tag` imported from '@sebald/blip-ui', placed as its own element inside the `PickerItem` after `{m.name}`. It is not a custom span or badge, and the text is not concatenated into the name."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/party.tsx the added `{i === 0 && <Tag>In front</Tag>}` sits directly after `{m.name}` in PickerItem's default children. It is not wrapped in a PickerItemDetail or PickerItemValue, so it shares the name's slot and runs into the name."
+        }
+      ]
+    }
+  ]
+}

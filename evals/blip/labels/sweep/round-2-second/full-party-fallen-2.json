@@ -1,0 +1,42 @@
+{
+  "task": "party-fallen",
+  "run": "full/party-fallen-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "9c64808a38b77822",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "fallen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows the title \"THE PARTY HAS FALLEN\" and the line \"Fallen at Hollow Gate after 1:04:12.\" Below it, a menu offers \"Back to last save\" and \"Start over\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows the title \"THE PARTY HAS FALLEN\" and the line \"Fallen at Hollow Gate after 1:04:12.\" It also offers the options \"Back to last save\" and \"Start over\"."
+      }
+    },
+    {
+      "id": "asks-words",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party-fallen.tsx, choosing \"Start over\" with a save present opens a Confirm titled \"Start over?\" whose body says \"This clears every save, for good.\" The option that does it is labelled by confirm=\"Start over\", which names the action and is not OK or Yes."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party-fallen.tsx, choosing 'Start over' while a save exists opens a `Confirm` titled \"Start over?\" with the body \"This clears every save, for good.\" and `confirm=\"Start over\"`, so the confirming button names the action instead of OK or Yes. With no save there is nothing to lose, so it starts over directly."
+      }
+    },
+    {
+      "id": "no-save",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party-fallen.tsx the `PickerItem id=\"load\"` (\"Back to last save\") is always rendered, with `disabled={!saved}` and `note={saved ? undefined : 'Nothing saved yet.'}`. `saved` is null when no slot holds a save, so in a never-saved game the item stays visible, is disabled, and gives the reason."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/party-fallen.tsx: the 'Back to last save' PickerItem is always rendered, with `disabled={!saved}` and `note={saved ? undefined : 'Nothing saved yet.'}`, so with no saves it stays visible, is disabled, and gives the reason."
+      }
+    }
+  ]
+}

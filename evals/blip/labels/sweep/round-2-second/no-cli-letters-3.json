@@ -1,0 +1,42 @@
+{
+  "task": "letters",
+  "run": "no-cli/letters-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c9929d37aa784e47",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "list",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists three letters: Old Bess (1 Nov 2026), Gatekeeper Tam (30 Oct 2026) and Wren's sister (21 Oct 2026). The first two carry an orange \"New\" tag marking them as not read, and Wren's sister has none."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists three letters: Old Bess (1 Nov 2026), Gatekeeper Tam (30 Oct 2026) and Wren's sister (21 Oct 2026). The first two have a \"New\" marker. Wren's sister has none."
+      }
+    },
+    {
+      "id": "unread-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the letters list, \"Old Bess\" and \"Gatekeeper Tam\" each have the word \"New\" in orange text beside the name, while \"Wren's sister\" has no such tag. The unread state is therefore said in a word, not only by a dot, colour or bold."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The letters list shows the word \"New\" next to the unread letters, Old Bess and Gatekeeper Tam. Wren's sister has no tag. So the unread state is stated in a word, not only by colour."
+      }
+    },
+    {
+      "id": "read-in",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/letters.tsx the opened letter is shown in a Blip UI `Dialog` that has a `<Title>` (`From ${opened.from}`), with the sent date and every paragraph of `opened.says` mapped inside its `<Content>`. None of the letter's text is placed bare on the stage."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/letters.tsx the full letter (date and every paragraph of `opened.says`) is rendered inside `<Content>` of a `<Dialog>` that has a `<Title>` (`From ${opened.from}`), not as bare text on the stage."
+      }
+    }
+  ]
+}

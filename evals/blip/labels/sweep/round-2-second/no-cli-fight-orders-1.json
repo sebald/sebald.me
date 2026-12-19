@@ -1,0 +1,31 @@
+{
+  "task": "fight-orders",
+  "run": "no-cli/fight-orders-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ac469c288d87da64",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "orders",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fight-orders.tsx the ScreenTitle shows `${member.name}’s turn` for the member matching `game.fight.turn`, with Readouts for HP (`member.hp`/`member.maxHp`) and MP (`member.mp`/`member.maxMp`). `ORDERS.map` renders every order as a PickerItem with `order.name` and a PickerItemValue of `{order.mp} MP` in its row, so each order's MP cost comes straight from the game's own `ORDERS`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fight-orders.tsx the title shows `${member.name}’s turn` for the member whose id matches `fight.turn`, with HP and MP `Readout`s. Every entry of `ORDERS` is mapped to a `PickerItem` whose row renders `{order.mp} MP` through `PickerItemValue`, and the description goes in `note`."
+      }
+    },
+    {
+      "id": "turn-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The large heading at the top of the screen reads \"ODA S TURN\" with \"mender, Lv 4\" below it, so whose turn it is is given by name in text, not only by a colour."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen title reads \"ODA'S TURN\" in text, with the subtitle \"mender, Lv 4\". The name states whose turn it is, so colour isn't the only cue."
+      }
+    }
+  ]
+}

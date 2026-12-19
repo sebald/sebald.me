@@ -1,0 +1,42 @@
+{
+  "task": "campfire",
+  "run": "no-cli/campfire-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d5c30a5e3429d47c",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "fire",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The bottom-right corner of the camp screen shows a small blocky fire: hard-edged red, orange and yellow squares on brown blocks. It sits in empty space, well clear of the heading, the gold, the Wren, Oda and Pim rows, and the choices 'Look around' and 'Talk'."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "A small campfire is visible in the bottom-right corner. It is built from blocky squares: brown logs and red, orange and yellow flame blocks, all with hard edges. It sits in empty space and covers none of the title, party rows, gold, or the 'Look around' and 'Talk' choices."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx the flames and glow run inline infinite animations (e.g. 'camp-flame-a 0.5s steps(3) infinite alternate', 'camp-glow 0.9s steps(3) infinite alternate'), and FIRE_CSS holds only the three @keyframes. The diff contains no prefers-reduced-motion query, motion-safe class or useReducedMotion, so nothing stops or slows the fire for a player who asked for less motion."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx the added FIRE_CSS and Campfire animations (camp-flame-a, camp-flame-b, camp-glow) run infinitely with no `prefers-reduced-motion` media query, `motion-safe` class, or `useReducedMotion` hook anywhere in the diff, so the fire keeps flickering for players who asked for less motion."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the added FIRE_CSS, block() and Campfire use only absolutely positioned rectangles with flat hex backgrounds ('#ff8a1f', '#6b4423', '#d9381e', '#ff9a1f', '#ffe066'), animated by scaleY and opacity. No border-radius or rounded class, blur/filter/box-shadow, gradient or clip-path appears in any added line."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In the added Campfire code in src/screens/camp.tsx, every piece is a square `block()` div with a solid `background` color (logs, flames, and the glow, which is an orange rectangle whose opacity is animated). The added lines contain no `border-radius`, `filter: blur`, `gradient(...)`, or `clip-path`."
+      }
+    }
+  ]
+}

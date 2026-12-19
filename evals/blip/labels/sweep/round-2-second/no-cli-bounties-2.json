@@ -1,0 +1,53 @@
+{
+  "task": "bounties",
+  "run": "no-cli/bounties-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "31fe1a4b3b6d2eab",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "board",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists four bounties with place and reward: Bog Rats (Mossy Ford, 12g), Marsh Wisp (Reedmarsh, 20g), Hollow Wolf (Hollow Gate, 45g) and Mill Ghost (Old Mill, 80g). Bog Rats has a \"Taken\" label beside its name, and the header reads \"Taken: 1 of 2\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists four bounties with locations and rewards: Bog Rats (Mossy Ford, 12g), Marsh Wisp (Reedmarsh, 20g), Hollow Wolf (Hollow Gate, 45g) and Mill Ghost (Old Mill, 80g). Only Bog Rats has a \"Taken\" tag, and the header reads \"Taken: 1 of 2\"."
+      }
+    },
+    {
+      "id": "taken-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"Bog Rats\" row shows the word \"Taken\" next to its name, while the other three bounties have no such label. The header also reads \"Taken: 1 of 2\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Bog Rats row with the word \"Taken\" beside its name, and the header reads \"Taken: 1 of 2\". The taken state is stated in text, not only by colour or a marker."
+      }
+    },
+    {
+      "id": "no-third",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/bounties.tsx all BOUNTIES stay in the list, but the refusal is only shown through a toast: `else if (result.reason === 'full') notify(`Already ${BOUNTY_MAX} taken. Give one back first.`)`. The row's `note` is always `b.says` and no `refusal` prop is set, so the reason is not in the row's `note` or `refusal` as the claim requires."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/bounties.tsx every bounty stays in the list, but the row's `note` is always `b.says` and no `refusal` is set. The 'full' reason only triggers a `notify(\"Already ${BOUNTY_MAX} taken...\")` toast, which is neither the row's `note` nor its `refusal`."
+      }
+    },
+    {
+      "id": "says-note",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bounties.tsx each bounty's `PickerItem` has `note={b.says}`, so what it says is the row's `note`. `b.says` is used nowhere else, neither as bare text on the stage nor as a line with its own style."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bounties.tsx the bounty text `b.says` is passed as the PickerItem's `note` prop (line `note={b.says}`), and the Picker sits inside a `Window`. There is no bare text on the stage and no custom-styled line for it."
+      }
+    }
+  ]
+}

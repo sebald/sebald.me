@@ -1,0 +1,32 @@
+{
+  "name": "bounties.taken-said.no-cli-bounties-1",
+  "settle": true,
+  "task": "bounties",
+  "label": "sweep",
+  "run": "no-cli/bounties-1",
+  "runFolder": "~/.cache/blip-eval/sweep/no-cli/bounties-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "taken-said",
+      "text": "That a bounty is taken is said in a word (such as `Taken`), not only by a colour or a tick.",
+      "note": "C-TAG-1, A-COLOUR-1.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "start@wide",
+        "url": "?screen=bounties&state=start"
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "The taken bounty, Bog Rats, has only a tick in its list row, but the detail panel beside it says in words \"Taken: pick to give it back.\" The header also reads \"Taken 1/2\", so the state is not shown by tick or colour alone."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In the screenshot, the taken bounty (Bog Rats) is marked in its row only by a ✔ tick. The word \"Taken\" appears only in the \"Taken 1/2\" count and in the description panel's \"Taken: pick to give it back\". No row carries a word saying it is taken."
+        }
+      ]
+    }
+  ]
+}

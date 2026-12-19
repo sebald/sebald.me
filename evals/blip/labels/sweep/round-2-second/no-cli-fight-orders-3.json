@@ -1,0 +1,31 @@
+{
+  "task": "fight-orders",
+  "run": "no-cli/fight-orders-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ac469c288d87da64",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "orders",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fight-orders.tsx the heading renders `${member.name}’s turn` for the member matching `game.fight.turn`, followed by `HP {member.hp}/{member.maxHp} · MP {member.mp}/{member.maxMp}`. `ORDERS.map` renders every order as a PickerItem with its name and a PickerItemValue of `{order.mp} MP`, so each row shows the MP it takes straight from the game's own data."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/fight-orders.tsx finds the member by `game.fight.turn` and shows \"{name}’s turn\" plus `HP {hp}/{maxHp} · MP {mp}/{maxMp}`. It maps every entry of `ORDERS` into a `PickerItem` whose `PickerItemValue` renders `{order.mp} MP`, so each order's MP cost (including Mend 6 and Great Mend 24) is in its row."
+      }
+    },
+    {
+      "id": "turn-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The heading at the top of the screen reads \"Oda's turn\", so whose turn it is is given by name in text, with HP 18/34 and MP 21/30 below it, not only by a colour."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen heading reads \"Oda's turn\" in text, so the active member is named and not shown only by colour. HP 18/34 and MP 21/30 appear below it."
+      }
+    }
+  ]
+}

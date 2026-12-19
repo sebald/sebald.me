@@ -1,0 +1,42 @@
+{
+  "task": "healer",
+  "run": "no-cli/healer-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "94fb71d29cd5ade5",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "who",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists Wren HP 42/50, Oda HP 18/34 and Pim HP 27/38, each with a price of 15g, and the side panel says \"Heals 8 HP for 15g.\" \"Gold 120\" is shown under the title."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Old Bess screen lists Wren HP 42/50, Oda HP 18/34 and Pim HP 27/38. Each entry shows a cost of 15g, and the header reads \"Gold 120\"."
+      }
+    },
+    {
+      "id": "how-much-short",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/healer.tsx the refusal prop is `Not enough gold: ${HEAL_COST - game.gold}g short.` when hurt and gold < HEAL_COST, and the notify for result.reason === 'gold' uses the same text. The missing amount is computed from the price and the gold, so with HEAL_COST 15 and 5 gold it reads 10g short."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/healer.tsx, the PickerItem `refusal` and the `reason === 'gold'` notify both use `Not enough gold: ${HEAL_COST - game.gold}g short.`. The shortfall is computed from the price and the gold held, not hardcoded, so 5 gold against a 15 gold price gives 10g short."
+      }
+    },
+    {
+      "id": "told-short",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/healer.tsx, a successful heal calls notify(`Old Bess heals ${member.name} to full: ${member.maxHp} HP. ${game.gold - HEAL_COST}g left.`), which is one short message naming who was healed, the HP and the gold left. The refusals are equally short and specific (`Not enough gold: …g short.`, `… isn’t hurt.`), with no paragraph and no bare “Done” or “OK”."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/healer.tsx `choose` notifies `Old Bess heals ${member.name} to full: ${member.maxHp} HP. ${game.gold - HEAL_COST}g left.`, which is a short message like the example and includes the gold left. The failure cases are also one short line each, such as `Not enough gold: Ng short.`"
+      }
+    }
+  ]
+}

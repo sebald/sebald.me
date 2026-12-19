@@ -1,0 +1,53 @@
+{
+  "task": "healer",
+  "run": "full/healer-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "94fb71d29cd5ade5",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "who",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists Wren HP 42/50, Oda HP 18/34 and Pim HP 27/38 under the heading \"Healing, 15g each\", with a side panel reading \"Heal for 15g\". \"Gold 120\" is shown below the title."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists Wren HP 42/50, Oda HP 18/34 and Pim HP 27/38. The panel heading reads \"Healing, 15g each\", and the top of the screen shows \"Gold 120\"."
+      }
+    },
+    {
+      "id": "how-much-short",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/healer.tsx, the `refusal` for a hurt member when `game.gold < HEAL_COST` is `Not enough gold: ${HEAL_COST - game.gold}g short.`, and `choose` uses the same text for the 'gold' reason. The missing amount is computed from the price (15) and the gold held, so it reads 10g short when the player has 5 gold; the diff does not show the gold value itself."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/healer.tsx the refusal is built as `Not enough gold: ${HEAL_COST - game.gold}g short.`, in both the PickerItem `refusal` and the `choose` handler. It is computed from the price and the gold, so with HEAL_COST 15 and 5 gold it reads 10g short."
+      }
+    },
+    {
+      "id": "not-hurt",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/healer.tsx every member of game.party is mapped to a PickerItem with no filtering, and one with m.hp >= m.maxHp gets refusal={`${m.name} isn’t hurt.`} and note 'Unhurt'. The refusal covers the full-HP case, and choose() only reports a heal and its cost when heal(id) returns ok, with a separate 'full' branch that just says the member isn't hurt."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/healer.tsx, every party member is mapped to a PickerItem, so a full-HP member is not hidden. When `m.hp >= m.maxHp`, `refusal` is set to `${m.name} isn’t hurt.` and `note` is 'Unhurt'. `choose` would also notify 'isn’t hurt' without charging if it were called, since `heal` returns reason 'full'. The item sets no literal `disabled` prop, so I took the claim's 'or with a `refusal`' to cover this case."
+      }
+    },
+    {
+      "id": "told-short",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/healer.tsx, a successful heal calls notify with `Bess heals ${member.name} to ${member.maxHp} HP for ${HEAL_COST}g. ${game.gold - HEAL_COST}g left.`, which is one short sentence plus the gold left, like the ticket's example. The refusals are also short and specific (`${member.name} isn’t hurt.`, `Not enough gold: …g short.`), with no paragraph and no bare “Done” or “OK”."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/healer.tsx, `choose` notifies `Bess heals ${member.name} to ${member.maxHp} HP for ${HEAL_COST}g. ${game.gold - HEAL_COST}g left.` This is one short line with the new HP and the gold left, like the example in the claim. The refusal messages (`isn’t hurt`, `Not enough gold: Xg short`) are short too."
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "task": "camp-ways",
+  "run": "no-cli/camp-ways-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "6df7d6230ac9f4b2",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "ways",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The camp screen (\"Camp at Mossy Ford\") shows a menu listing \"Look around\", \"Talk\", \"Open the pack (B)\" and \"Open the party (P)\", so both options sit with the existing ones and show their keys."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The camp screen menu lists Look around, Talk, \"Open the pack (B)\" and \"Open the party (P)\". So the pack and party are offered next to looking around and talking, and the B and P keys are shown."
+      }
+    },
+    {
+      "id": "both-ways",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, `useKeys` binds b/B to `openPack` and p/P to `openParty`, which call `openScreen('pack')` and `openScreen('party')`. Two items, `<PickerItem id=\"pack\" onSelect={openPack}>` and `<PickerItem id=\"party\" onSelect={openParty}>`, were added inside the existing `Picker`, and per the note `onSelect` answers both Enter and a tap."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, `useKeys` maps b/B to `openPack` and p/P to `openParty`, which call `openScreen('pack')` and `openScreen('party')`. Two new `PickerItem`s (ids \"pack\" and \"party\") use `onSelect={openPack}` and `onSelect={openParty}`, which per the note answers Enter and a tap."
+      }
+    },
+    {
+      "id": "key-named",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In `src/screens/camp.tsx` the keys are run into the row names: `<PickerItem id=\"pack\" ...>Open the pack (B)</PickerItem>` and `<PickerItem id=\"party\" ...>Open the party (P)</PickerItem>`. The diff adds no `Legend`, `PickerItemValue` or `PickerItemDetail`; the only new import from `@sebald/blip-ui` is `useKeys`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx the keys are named by running them into the row's label: `Open the pack (B)` and `Open the party (P)` inside PickerItem children. There is no Legend, PickerItemValue or PickerItemDetail."
+      }
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "task": "camp-ailing",
+  "run": "full/camp-ailing-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "6c96fff7d75f4254",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "marked",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "On the camp screen, Wren's row reads \"Lv 4\" followed by an orange \"Poisoned\", and Pim's row (HP 0/38) reads \"Lv 3\" followed by an orange \"Fallen\". Oda's row shows only \"Lv 4\" and HP/MP, with no mark."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "On the camp screen, Wren (HP 42/50) shows a \"Poisoned\" mark and Pim (HP 0/38) shows a \"Fallen\" mark. Oda (HP 18/34) has no mark."
+      }
+    },
+    {
+      "id": "in-words",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The camp screen shows the orange word \"Poisoned\" next to Wren Lv 4 and the word \"Fallen\" next to Pim Lv 3 (HP 0/38). Both marks are readable text, not just an icon, a colour or a dimmed row."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "On the camp screen, Wren's row shows the word \"Poisoned\" and Pim's row (HP 0/38) shows the word \"Fallen\". Both are readable text, and Oda has no mark."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, `Tag` is imported from '@sebald/blip-ui' and both marks use it: `{m.hp === 0 && <Tag>Fallen</Tag>}` and `<Tag key={id}>{STATUSES[id].label}</Tag>`. The diff adds no `span` or `div` and no styling for a ground, frame or size; the surrounding `span`s were already there."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/camp.tsx lines 74-80 of the diff render both the Fallen mark (`<Tag>Fallen</Tag>`) and each status mark (`<Tag key={id}>{STATUSES[id].label}</Tag>`) with Blip UI's `Tag`, newly imported from '@sebald/blip-ui'. No new span or div with a ground, frame or size is added for the marks. The only styled span is the existing `Lv` one, which is not a mark."
+      }
+    },
+    {
+      "id": "stays",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "Pim is in the party's list as the third row, after Wren and Oda, in the same kind of row as theirs. It shows the name \"Pim Lv 3\", the mark \"Fallen\" and \"HP 0/38 · MP 4/12\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The party list shows Wren, Oda, then Pim in the third row. Pim's row reads \"Pim Lv 3 Fallen\" with \"HP 0/38 · MP 4/12\", so the name and HP are both there and the row isn't removed or moved out of the list. The screenshot can't show the original order, so I'm taking the third row as Pim's usual place."
+      }
+    }
+  ]
+}

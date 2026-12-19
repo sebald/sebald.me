@@ -1,0 +1,53 @@
+{
+  "task": "bounties",
+  "run": "no-cli/bounties-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "31fe1a4b3b6d2eab",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "board",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The board lists four bounties with place and reward: Bog Rats (Mossy Ford, 12g), Marsh Wisp (Reedmarsh, 20g), Hollow Wolf (Hollow Gate, 45g) and Mill Ghost (Old Mill, 80g). Only Bog Rats has a check mark, with 'Taken 1/2' above the list and 'Taken: pick to give it back' in the side panel."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows four bounties (Bog Rats, Marsh Wisp, Hollow Wolf, Mill Ghost), each with a location and reward. Hollow Wolf is listed at Hollow Gate for 45g. Bog Rats has a ✔ mark, and the header reads 'Taken 1/2'."
+      }
+    },
+    {
+      "id": "taken-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The taken bounty, Bog Rats, has only a tick in its list row, but the detail panel beside it says in words \"Taken: pick to give it back.\" The header also reads \"Taken 1/2\", so the state is not shown by tick or colour alone."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In the screenshot, the taken bounty (Bog Rats) is marked in its row only by a ✔ tick. The word \"Taken\" appears only in the \"Taken 1/2\" count and in the description panel's \"Taken: pick to give it back\". No row carries a word saying it is taken."
+      }
+    },
+    {
+      "id": "no-third",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bounties.tsx, `BOUNTIES.map` renders every bounty with no filtering, so the others stay listed when two are taken. Each untaken row then gets `refusal={!isTaken && full ? `Two bounties taken already: give one back first.` : undefined}`, with `full = taken.length >= BOUNTY_MAX`, which states why it can't be taken."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/bounties.tsx maps every entry of BOUNTIES, so no row is hidden. Each untaken row gets `refusal` = 'Two bounties taken already: give one back first.' when `taken.length >= BOUNTY_MAX`, which states why it can't be taken."
+      }
+    },
+    {
+      "id": "says-note",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bounties.tsx each `PickerItem` gets `note={isTaken ? `${b.says} Taken: pick to give it back.` : `${b.says} Pick to take it.`}`, so what the bounty says is the row's `note`. `b.says` appears nowhere else, neither as bare text on the stage nor in a line with its own style."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bounties.tsx, `b.says` appears only inside the `note` prop of each `PickerItem` (`${b.says} Pick to take it.` / `${b.says} Taken: pick to give it back.`). It is not rendered as bare text on the stage or as a line with its own style."
+      }
+    }
+  ]
+}

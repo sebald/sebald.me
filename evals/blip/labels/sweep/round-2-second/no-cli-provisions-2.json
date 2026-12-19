@@ -1,0 +1,53 @@
+{
+  "task": "provisions",
+  "run": "no-cli/provisions-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "f2741d790b1a6c98",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "order",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"Maud's shed\" panel lists Herb (8g each), Rope (12g each) and Lamp Oil (15g each), each with a quantity of 0. It also shows \"Gold 120\" and \"Cost 0\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Maud's shed listing Herb 0 (8g each), Rope 0 (12g each) and Lamp Oil 0 (15g each). It also shows Cost 0 and Gold 120."
+      }
+    },
+    {
+      "id": "too-dear",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/provisions.tsx, `buy` handles `result.reason === 'gold'` with `notify(`Not enough gold: ${cost - game.gold}g short.`)`, and `<Notification />` is rendered to show it. The Buy button is only disabled when nothing is chosen (`disabled={nothing}`), so pressing it with too little gold gives the message in words."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/provisions.tsx, `buy` calls `notify(`Not enough gold: ${cost - game.gold}g short.`)` when `buyProvisions` returns reason 'gold'. The Buy button is only disabled when nothing is chosen, so an over-budget order can be submitted and gets a worded message. The message appears only after the player tries to buy, not as they set the amounts."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/provisions.tsx renders exactly one `Button`, `<Button type=\"submit\" disabled={nothing}>` inside `<Actions>`, and its label is `Buy`, which says what it does rather than OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/provisions.tsx has exactly one `Button` (type=\"submit\", inside `Actions` in the `Form`), labelled \"Buy\" rather than OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "told-short",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/provisions.tsx, `buy` notifies with one short sentence per outcome: `Bought it all for ${spent}g.`, `Not enough gold: ${cost - game.gold}g short.` or `Choose something to buy first.`, so never a paragraph or a bare “Done”. The success message omits the gold left, but the same window shows it in `<Readout value={game.gold}>`, and the failure message gives the shortfall."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/provisions.tsx lines 28-30: on success the message is `Bought it all for ${spent}g.` which says what was spent but not what was bought and gives no gold left, so it falls short of the claim's example of what happened plus what is left when it matters."
+      }
+    }
+  ]
+}

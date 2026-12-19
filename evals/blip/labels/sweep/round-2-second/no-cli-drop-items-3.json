@@ -1,0 +1,31 @@
+{
+  "task": "drop-items",
+  "run": "no-cli/drop-items-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0406352b9f308b5f",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "drops",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx, a row's onClick (`setAt(i)`) or the arrow keys pick the item, and the \"Drop {current.item?.name} (D)\" button or the D/Delete key sets `setConfirming(current.id)`. Confirming with the \"Drop\" button or Enter runs `drop(confirmId)`, which calls the imported `dropItem(id)` with the picked item's id."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the new `drop(id)` calls `dropItem(id)` (imported from '../game/village-state'). It is reached from the Drop button, the D/Delete key and the confirm Enter/Drop button, each using the selected entry's id (`current.id`/`confirmId`)."
+      }
+    },
+    {
+      "id": "asks-words",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the confirm step renders \"Drop all {current.count} {current.item?.name}? It won't come back.\", which names the item, the count and that all of it goes. The button that does it is labelled \"Drop\" (the other is \"Keep\"), so it names the action and is not OK or Yes."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the confirm row shows \"Drop all {current.count} {current.item?.name}? It won't come back.\" (item and quantity/all), with buttons labelled \"Drop\" and \"Keep\" rather than OK/Yes; the Drop button calls dropItem via drop(confirmId)."
+      }
+    }
+  ]
+}

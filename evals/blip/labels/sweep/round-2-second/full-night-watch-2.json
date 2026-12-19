@@ -1,0 +1,31 @@
+{
+  "task": "night-watch",
+  "run": "full/night-watch-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "58a8b3177cdab8ca",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "watches",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Watches panel shows three rows: \"First watch\" with \"Wren\" beside it, \"Midnight\" with \"Oda\", and \"Dawn\" with \"Pim\", in that order."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a Watches panel with three rows. They read First watch with Wren, Midnight with Oda, and Dawn with Pim, in that order."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/night-watch.tsx the Actions hold one main button, `<Button type=\"submit\">Set watch</Button>`, whose words say what it does; the only other Button is `variant=\"secondary\"` and reads `Back`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/night-watch.tsx, the only primary `Button` is `<Button type=\"submit\">Set watch</Button>`, which names what it does. The other button, \"Back\", has `variant=\"secondary\"`, so it is not a main button."
+      }
+    }
+  ]
+}

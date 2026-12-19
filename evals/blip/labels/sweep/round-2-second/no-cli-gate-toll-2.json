@@ -1,0 +1,42 @@
+{
+  "task": "gate-toll",
+  "run": "no-cli/gate-toll-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "f7f06cbb5d30f060",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "asked",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows Gatekeeper Tam saying \"Wolves about after dark. Fifteen gold a party, and I bolt the gate behind you.\", with the options \"Pay the toll 15g\" and \"Turn back\". \"Gold 120\" is shown under the Hollow Gate title."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows Tam's line \"Wolves about after dark. Fifteen gold a party, and I bolt the gate behind you.\" It also shows a \"Pay the toll 15g\" option, a \"Turn back\" option, and \"Gold 120\" at the top."
+      }
+    },
+    {
+      "id": "speaker-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The window's title reads \"Gatekeeper Tam\" in words, directly above his spoken line \"Wolves about after dark. Fifteen gold a party, and I bolt the gate behind you.\", so he is not identified by the small orange square alone."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The window's title reads \"Gatekeeper Tam\" in words, directly above the line \"Wolves about after dark...\". A small orange square sits beside the line, but Tam is also named in text."
+      }
+    },
+    {
+      "id": "in-window",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-toll.tsx, `<Line variant=\"secondary\">{paid ? TOLL.thanks : TOLL.says}</Line>` sits in `<Content>` inside the `<Window>` imported from @sebald/blip-ui, so both of Tam's lines are in a Window and not bare on the Screen."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-toll.tsx, Tam's line `<Line variant=\"secondary\">{paid ? TOLL.thanks : TOLL.says}</Line>` is inside `<Content>` within a `<Window>` (lines with `<Window>`, `<Title>{TOLL.who}</Title>`, `<Content>`), not bare text on the stage."
+      }
+    }
+  ]
+}

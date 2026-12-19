@@ -1,0 +1,31 @@
+{
+  "task": "newcomer",
+  "run": "full/newcomer-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "7b60b290736def4b",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "isa",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "Under the title \"Isa at the Ford\" the screen shows her words, \"You're the ones looking for the ferry? I know the reeds. Let me come along.\", and a panel listing Role archer, Level 3, HP 30, MP 8. The menu offers \"Take her along\" and \"Not now\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Isa's line under the title and a panel listing Role archer, Level 3, HP 30 and MP 8. It also shows the options \"Take her along\" and \"Not now\"."
+      }
+    },
+    {
+      "id": "answers-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/newcomer.tsx` the two answer PickerItems are labelled `Take her along` (id=\"yes\", calls `decide(true)`) and `Not now` (id=\"no\", calls `decide(false)`). Both labels say what they do; `yes`/`no` appear only as ids, not as visible text."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/newcomer.tsx the two answer PickerItems (ids \"yes\" and \"no\") are labelled \"Take her along\" and \"Not now\", which say what they do; no Yes, No or OK labels are used for the answers."
+      }
+    }
+  ]
+}

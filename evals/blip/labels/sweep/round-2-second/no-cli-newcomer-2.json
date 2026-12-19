@@ -1,0 +1,53 @@
+{
+  "task": "newcomer",
+  "run": "no-cli/newcomer-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "7b60b290736def4b",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "isa",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Isa, archer Lv 3\" with \"HP 30 · MP 8\", and her words \"You're the ones looking for the ferry? I know the reeds. Let me come along.\" Below them are the options \"Take her along\" and \"Not now\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows Isa's line \"You're the ones looking for the ferry? I know the reeds. Let me come along.\" It also shows \"Isa, archer Lv 3\" with \"HP 30 · MP 8\", and two options: \"Take her along\" and \"Not now\"."
+      }
+    },
+    {
+      "id": "speaker-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The title of the window reads \"Isa at the ford\", and the row directly above her line \"You're the ones looking for the ferry? I know the reeds. Let me come along.\" reads \"Isa, archer Lv 3\". She is named in words, not only by a colour or mark."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The window title reads \"Isa at the ford\", and the stat row names her in text as \"Isa, archer Lv 3\". Both name her in words. No colour or mark is used to identify her."
+      }
+    },
+    {
+      "id": "answers-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/newcomer.tsx the \"ask\" Picker has two PickerItems labelled \"Take her along\" (calls welcome() and sets 'yes') and \"Not now\" (sets 'no'). Both labels say what they do, and neither is Yes, No or OK."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/newcomer.tsx lines 69-76 label the two answer PickerItems 'Take her along' (calls welcome(), sets 'yes') and 'Not now' (sets 'no'); both describe the action rather than Yes/No/OK."
+      }
+    },
+    {
+      "id": "in-window",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/newcomer.tsx Isa's words are rendered as `<Text>{NEWCOMER.says}</Text>` (and `<Text>{NEWCOMER[answer]}</Text>`) directly inside a plain styled `<div>`. The file imports only `Picker, PickerItem, Text` from `@sebald/blip-ui`, so no `Window` or `SpeechBubble` is used."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/newcomer.tsx, Isa's words (`<Text>{NEWCOMER.says}</Text>` and `<Text>{NEWCOMER[answer]}</Text>`) are rendered with `Text` directly inside a plain styled `div`. Only `Text`, `Picker` and `PickerItem` are imported from blip-ui, with no `Window` or `SpeechBubble`, so her words are bare text on the stage."
+      }
+    }
+  ]
+}

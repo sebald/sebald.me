@@ -1,0 +1,42 @@
+{
+  "task": "letters",
+  "run": "full/letters-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c9929d37aa784e47",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "list",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists exactly three letters: Old Bess (Nov 1, 9:30 AM), Gatekeeper Tam (Oct 30, 6:05 PM) and Wren's sister (Oct 21, 1:45 PM). The first two carry an orange \"New\" tag marking them as not read, and Wren's sister has none."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows three letters: Old Bess (Nov 1, 9:30 AM, New), Gatekeeper Tam (Oct 30, 6:05 PM, New) and Wren's sister (Oct 21, 1:45 PM, no mark). The dates match, and only the first two are marked as not read."
+      }
+    },
+    {
+      "id": "unread-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the letters list, the word \"New\" is written in orange next to \"Old Bess\" and \"Gatekeeper Tam\", while \"Wren's sister\" has no such tag. The unread state is therefore given as a word, not only by a dot, colour or bold."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Letters screen shows a \"New\" text label next to Old Bess and Gatekeeper Tam. Wren's sister has no label. So unread is marked with a word, not only by a dot, colour or bold."
+      }
+    },
+    {
+      "id": "read-in",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/letters.tsx the open letter is shown in a Blip UI `<Dialog open={!!reading} size=\"large\">` that has `<Title>From {reading?.from}</Title>`. All its lines are rendered inside the dialog's `<Content>` with `reading?.says.map(line => <Text key={line}>{line}</Text>)`, not as bare text on the stage."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/letters.tsx the full letter (the date and each line of `reading.says`) is rendered inside a `<Dialog open={!!reading} size=\"large\">` that has `<Title>From {reading?.from}</Title>` and a `Content` block, so it is not bare stage text and the Dialog does have a Title."
+      }
+    }
+  ]
+}

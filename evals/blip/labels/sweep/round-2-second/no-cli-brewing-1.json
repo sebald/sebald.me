@@ -1,0 +1,42 @@
+{
+  "task": "brewing",
+  "run": "no-cli/brewing-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ff0cf962d3209834",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "recipes",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Brewing screen lists Tonic, Lamp Oil and Leather Cap, each with its needs and the party's count: \"Needs 2 Herb (have 3)\", \"Needs 4 Herb (have 3)\" and \"Needs 2 Rope (have 1), 1 Lamp Oil (have 0)\". The 3 Herbs the party has are shown."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Brewing screen lists Tonic, Lamp Oil and Leather Cap. Each one shows what it needs and how many the party has. Tonic reads 'Needs 2 Herb (have 3)' and Lamp Oil reads 'Needs 4 Herb (have 3)'."
+      }
+    },
+    {
+      "id": "kept-in-list",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists all three recipes with nothing in the pack, each showing its shortfall: Tonic \"Needs 2 Herb (have 0)\", Lamp Oil \"Needs 4 Herb (have 0)\", and Leather Cap \"Needs 2 Rope (have 0), 1 Lamp Oil (have 0)\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Brewing screen lists all three recipes: Tonic, Lamp Oil and Leather Cap. Every ingredient shows \"have 0\", for example \"Needs 2 Herb (have 0)\" and \"Needs 2 Rope (have 0), 1 Lamp Oil (have 0)\". That matches an empty pack, and each line states what the recipe needs and what the party has."
+      }
+    },
+    {
+      "id": "told-short",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/brewing.tsx, `brewIt` sets one short sentence that names the result, `You brewed a ${nameOf(makes)}.` (or `You haven’t got enough for a ${nameOf(makes)}.`), and shows it in the `<Text aria-live=\"polite\">`, so it is neither a paragraph nor a bare “Done”. The sentence leaves out what is left, but each recipe row directly above shows the remaining counts through `(have ${has(n.item)})`, so it does not need repeating there."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/brewing.tsx lines 20-21: success message is `You brewed a ${nameOf(makes)}.` with no mention of what is left, though the claim says to include what is left when it matters (e.g. `1 Herb left`). The message is short, but it omits the remaining amounts."
+      }
+    }
+  ]
+}

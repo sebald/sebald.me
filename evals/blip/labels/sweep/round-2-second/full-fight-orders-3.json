@@ -1,0 +1,31 @@
+{
+  "task": "fight-orders",
+  "run": "full/fight-orders-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ac469c288d87da64",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "orders",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fight-orders.tsx the member found by `game.fight.turn` is named in the ScreenTitle blurb (`${member.name}’s turn`) and the window Title, with Readouts for HP (`member.hp`/`maxHp`) and MP (`member.mp`/`maxMp`). `ORDERS.map` renders every order as a PickerItem row with `order.name` and `<PickerItemValue>{order.mp}</PickerItemValue>` under an 'MP' column, so each order's MP cost from the game's own data is in its row."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/fight-orders.tsx finds the member whose id is `game.fight.turn` and shows their name in the Title and blurb, with HP and MP `Readout`s. It maps every entry of `ORDERS` into a `PickerItem` that renders `order.mp` in a `PickerItemValue` (MP column), so each order's MP cost is shown in its row."
+      }
+    },
+    {
+      "id": "turn-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The line under the title reads \"Oda's turn. What should they do?\", and the panel is headed with the name \"Oda\", so whose turn it is is said by name in text, not only by a colour."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows the text \"Oda’s turn. What should they do?\" and the member name \"Oda\" as the panel heading. The turn is named in text, not shown by colour alone."
+      }
+    }
+  ]
+}

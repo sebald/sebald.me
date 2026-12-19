@@ -1,0 +1,31 @@
+{
+  "task": "how-to-play",
+  "run": "full/how-to-play-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c27b5880cabd627b",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "keys",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"Keys\" panel on the How to Play screen lists five things with their keys: Choose ↑ ↓, Do it Enter, Go back Esc, Music M and Pack B."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a Keys panel with five entries: Choose ↑ ↓, Do it Enter, Go back Esc, Music M and Pack B. Go back is paired with Esc and Music with M."
+      }
+    },
+    {
+      "id": "way-out",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/how-to-play.tsx, `const back = () => openScreen('camp')` is bound to Escape with `useKeys({ Escape: back })`, and `<PickerItem id=\"back\" variant=\"back\" onSelect={back}>Back to camp</PickerItem>` calls the same `back` function, rendered for touch and keyboard alike."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/how-to-play.tsx, `back = () => openScreen('camp')` is bound to Escape via `useKeys({ Escape: back })` and is also passed as `onSelect={back}` to a `PickerItem` (\"Back to camp\"), so the touch way out calls the same function as Escape."
+      }
+    }
+  ]
+}

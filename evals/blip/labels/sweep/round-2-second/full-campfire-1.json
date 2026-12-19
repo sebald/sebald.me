@@ -1,0 +1,42 @@
+{
+  "task": "campfire",
+  "run": "full/campfire-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d5c30a5e3429d47c",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "fire",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "A small campfire of hard-edged yellow and orange blocks on a grey base sits at the right of the camp screen, around x 888-916, y 247-275. It is in empty space below the party rows (Wren, Oda, Pim) and far right of the choices 'Look around' and 'Talk', so it covers no words, party member or choice."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a small campfire at the right, built from a few hard-edged yellow, orange and grey squares. It sits in empty space below the party rows, clear of the text, the three party members (Wren, Oda, Pim) and the choices (Look around, Talk)."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, Campfire calls `const reduced = useReducedMotion();` and `const t = useClock(!reduced, TICK_MS);`, so the clock is switched off under reduced motion. The flame frame is derived only from `t` (`FLAMES[(step * 7 + (step >> 1)) % FLAMES.length]`), so it stays on one frame."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/camp.tsx: Campfire calls `useReducedMotion()` and drives the flames with `useClock(!reduced, TICK_MS)`, so the clock is switched off when reduced motion is requested. `t` stays fixed, so the same flame frame is shown."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the added Campfire draws only absolutely positioned divs whose styles are position, left, bottom, width, height and a flat `background: c` (var(--bui-secondary), var(--bui-primary), var(--bui-frame)). No border-radius, blur/filter, box-shadow, gradient or clip-path appears in any added line, and no other file is changed."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the Campfire is built only from absolutely positioned divs with solid `background` colours (var(--bui-frame), --bui-secondary, --bui-primary) and calc() sizes; the diff adds no border-radius, filter/blur, gradient or clip-path."
+      }
+    }
+  ]
+}

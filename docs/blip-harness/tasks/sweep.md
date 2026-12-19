@@ -217,6 +217,21 @@ MCP).
     calls to the owner, the one disagreement among them
     ([notes](../../../evals/blip/labels/sweep/round-2-notes.md)). `second --round round-2 --dry`: 495
     questions to Sonnet (every judge pass, the round's and the first round's spots), up to 164 cached.
+  - **The second reading, settled** (2026-12-19, `second --round round-2`, about $3.30 in two goes, the first
+    stopped for a CLI not built in a fresh worktree;
+    [`settled.mjs`](../../../evals/blip/results/2026-12-18-judge-check/settled.mjs)): Sonnet agrees with the
+    judge on 474 of 495 statements. The owner settled the 21 blind: 10 for the judge, 11 against it, all 11
+    passes the judge should have failed. By configuration: `full` 4 of 242 judge passes wrong (1.7%, at most
+    3.7%), `no-cli` 7 of 227 (3.1%). The judge passes wrongly no more often in `full` than in `no-cli`: at most
+    2.3 pp more (each side's bound one-sided 95%), under the about 5 pp that would move the lead. With the
+    settled verdicts, kit share +17.2 (+7.2 to +27.9), fully right +42.2 (+25.6 to +57.8). Sonnet caught the
+    one judge mistake of the owner's round (`brewing/told-short`, `no-cli/brewing-1`): 1 of 1, so its misses
+    are not bounded by data and the 2.3 pp holds only for what it catches. 7 of the 11 are one wording,
+    `told-short` (brewing, provisions, healer: "what is left when it matters" has no test), in both
+    configurations alike; `send-cart/too-dear` ("the form says why") is the other `full` one. For the next
+    sweep's rubrics (owner's review): a test for "when it matters"; `too-dear` worded alike on both tasks;
+    `learn-skills/list` with level-locked skills. The decision stays not read (Option B); as a sensitivity
+    analysis, nothing found points at the judge carrying the lead.
   - **What is reported:** the upper 95% bound on how much more often the judge passes wrongly in `full` than in
     `no-cli`, and on its wrong fails in `no-cli`, against the tipping values above (about 5 pp). Within them:
     the lead holds unless the judge is biased beyond what was measured. Beyond them: the lead may be the

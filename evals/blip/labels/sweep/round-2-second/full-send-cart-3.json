@@ -1,0 +1,42 @@
+{
+  "task": "send-cart",
+  "run": "full/send-cart-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "757f29ea1bf78ced",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "cart",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/send-cart.tsx, `places = game.reached.filter(p => p !== game.place)` leaves Hollow Gate and Reedmarsh for the \"To\" Stepper, next to a \"Sacks\" Stepper (1 to CART.maxSacks) and a \"Cover\" Stepper (Off/On), each with its own state setter. `<Readout value={cost}>Cost</Readout>`, computed with `cartCost(Number(sacks), cover === 'On')`, and `<Readout value={game.gold} silent>Gold</Readout>` show the cost and the party's gold."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "send-cart.tsx builds `places` from `game.reached` minus `game.place`, giving Hollow Gate and Reedmarsh, and offers it in a `Stepper` for 'To'. It also has a `Stepper` for 'Sacks' (1 to `CART.maxSacks`) and one for 'Cover' (Off/On). `<Readout value={cost}>` shows Cost and `<Readout value={game.gold} silent>` shows Gold."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/send-cart.tsx the form's Actions hold one main button, `<Button type=\"submit\">Send</Button>`; the only other Button is `variant=\"secondary\"` with the word `Back`. `Send` names the action and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/send-cart.tsx the form's Actions hold `<Button type=\"submit\">Send</Button>` as the one main button, next to a `variant=\"secondary\"` Back button. \"Send\" says what it does and is not OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "too-dear",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/send-cart.tsx the Send button is never disabled, and when `sendCart` fails with `result.reason === 'gold'`, `send` calls notify with `A cart costs ${cost}g. You have ${game.gold}g.`. This gives the reason in words when the player tries to send, shown through the `<Notification />` rendered on the screen."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/send-cart.tsx the form shows no text about insufficient gold while it is set up; it only has the Cost and Gold readouts. The only wording, \"A cart costs {cost}g. You have {game.gold}g.\", is a notification after Send is pressed, and only if `sendCart` returns `reason === 'gold'`, which the diff doesn't confirm."
+      }
+    }
+  ]
+}

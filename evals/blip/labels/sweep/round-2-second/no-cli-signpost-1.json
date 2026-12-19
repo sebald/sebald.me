@@ -1,0 +1,42 @@
+{
+  "task": "signpost",
+  "run": "no-cli/signpost-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "9efa1e84ae6d5237",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "sign",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows “Ferry lost. Ask for Maud.” under the heading \"The ford's signpost\". The same words fill an underlined text field labelled \"Words\", with \"Up to 32 letters.\", a counter at 7 and a \"Write\" row below it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows “Ferry lost. Ask for Maud.” as the current sign text. Below it is an editable \"Words\" field holding the same text, with a \"Write\" row and a 32-letter limit. The counter reads 7, which looks odd, but the claim doesn't depend on it."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/signpost.tsx renders exactly one Button, `<Button type=\"submit\">Write</Button>` inside `<Actions>`. Its label \"Write\" names the action and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/signpost.tsx has exactly one `Button`, `<Button type=\"submit\">Write</Button>` inside `Actions`. Its label is a verb for what it does, not OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "keys-shown",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/signpost.tsx renders a `<Legend>` inside the Window with keys `['↑↓', 'row']`, `['Enter', 'write']` and `['Esc', 'leave field']`, so both Enter and Esc are named for the field."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/signpost.tsx adds a `<Legend keys={[['↑↓','row'],['Enter','write'],['Esc','leave field']]} touch=\"Tap the field to type\" />` inside the Window, naming both Enter and Esc."
+      }
+    }
+  ]
+}

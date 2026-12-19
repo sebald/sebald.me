@@ -1,0 +1,31 @@
+{
+  "task": "snake-ambush",
+  "run": "no-cli/snake-ambush-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "bafff7ca0942d304",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "ambush",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen reads \"The reeds part. Something long and fast comes at Pim.\", lists the choices \"Jump aside\", \"Strike first\" and \"Hold still\", and shows a stopwatch icon with \"8s\" at the top right."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the line \"The reeds part. Something long and fast comes at Pim.\" It lists three choices: Jump aside, Strike first and Hold still. A stopwatch icon with \"8s\" is in the top right."
+      }
+    },
+    {
+      "id": "choices-at-once",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/snake-ambush.tsx the Picker renders whenever `ended === null`, which is the initial state, and maps all of `AMBUSH.choices` to PickerItems with the full `{choice.name}` as plain children. No typewriter component or prop is used, and nothing makes the choices wait for `<Text>{AMBUSH.says}</Text>` to finish."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/snake-ambush.tsx the `<Picker>` with all `AMBUSH.choices` is rendered on the first render whenever `ended === null`. It is not gated on any typing-finished state, and each `{choice.name}` is passed whole as a child, with no typewriter applied to the choices."
+      }
+    }
+  ]
+}

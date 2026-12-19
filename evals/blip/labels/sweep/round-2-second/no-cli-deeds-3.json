@@ -1,0 +1,31 @@
+{
+  "task": "deeds",
+  "run": "no-cli/deeds-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "7230e904b7e716fb",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "deeds",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Deeds screen lists each deed with its progress, including Rat Catcher \"5 of 8\" and Under the Stars \"4 of 10\". First Blood (1 of 1) and Green Fingers (20 of 20) are both marked \"Done\" and sit at the bottom, after all the unfinished deeds."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Deeds screen lists Rat Catcher as 5 of 8 and Under the Stars as 4 of 10. First Blood (1 of 1) and Green Fingers (20 of 20) are tagged 'Done' and sit at the bottom, below the unfinished deeds."
+      }
+    },
+    {
+      "id": "done-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/deeds.tsx the row for a finished deed renders `{done(d) && <Tag variant=\"done\">Done</Tag>}`, so the word \"Done\" is shown as text next to the deed's name, in addition to the count."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/deeds.tsx: in `row`, `{done(d) && <Tag variant=\"done\">Done</Tag>}` renders the literal word \"Done\" as the Tag's text for each finished deed, so completion is stated in a word and not only by variant colour or count."
+      }
+    }
+  ]
+}

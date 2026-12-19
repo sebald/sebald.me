@@ -1,0 +1,31 @@
+{
+  "task": "night-watch",
+  "run": "full/night-watch-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "58a8b3177cdab8ca",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "watches",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"Watches\" panel on the screen shows three rows: \"First watch\" with \"Wren\" beside it, \"Midnight\" with \"Oda\", and \"Dawn\" with \"Pim\", in that order."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a Watches list with First watch next to Wren, Midnight next to Oda, and Dawn next to Pim, in that order."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/night-watch.tsx the only main button is `<Button type=\"submit\">Set watch</Button>`, whose label says what it does. The only other button, `Back`, is marked `variant=\"secondary\"`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/night-watch.tsx the only primary `Button` is `<Button type=\"submit\">Set watch</Button>`. The other button, \"Back\", is `variant=\"secondary\"`. The label says what the button does and is not OK, Submit or Confirm."
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "task": "letters",
+  "run": "no-cli/letters-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c9929d37aa784e47",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "list",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists exactly three letters: Old Bess (1 Nov 2026), Gatekeeper Tam (30 Oct 2026) and Wren's sister (21 Oct 2026). The first two carry an orange \"New\" tag marking them as unread, and Wren's sister has none."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Letters screen lists three entries: Old Bess (1 Nov 2026), Gatekeeper Tam (30 Oct 2026) and Wren's sister (21 Oct 2026). Only the first two have a \"New\" marker."
+      }
+    },
+    {
+      "id": "unread-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the letters list, the word \"New\" appears in orange text next to \"Old Bess\" and \"Gatekeeper Tam\", while \"Wren's sister\" has no such tag. The unread state is therefore said in a word, not only by a dot, colour or bold."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Letters screen shows the word \"New\" in text next to 'Old Bess' and 'Gatekeeper Tam'. 'Wren's sister' has no such label, so unread letters are marked with a word."
+      }
+    },
+    {
+      "id": "read-in",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/letters.tsx the whole letter (`open.says.map(...)` in `<Content>`) is shown inside Blip UI's `PickerWindow`, its window part for a picker, imported from `@sebald/blip-ui`. That window has a `<Title>` with `{open.from}, {sent(open.sentAt)}`, so the text is not bare on the stage and not in an untitled `Dialog`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/letters.tsx the full letter (`open.says.map` inside `<Content>`) is rendered in a Blip UI `PickerWindow` that has a `<Title>` ({open.from}, {sent(open.sentAt)}), so it is not bare text on the stage. It is also not a Dialog without a Title."
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "task": "deeds",
+  "run": "full/deeds-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "7230e904b7e716fb",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "deeds",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The list shows Rat Catcher 5/8 and Under the Stars 4/10, with counts on every other visible deed. First Blood, partly cut off at the bottom edge, is marked \"Done\" with 1/1 and comes after all seven unfinished deeds."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen lists Rat Catcher 5/8 and Under the Stars 4/10, along with other deeds and their progress. First Blood, partly cut off at the bottom, shows a 'Done' tag and 1/1, and it appears after all the unfinished deeds."
+      }
+    },
+    {
+      "id": "done-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/deeds.tsx, each done row renders `{done && <Tag variant=\"done\">Done</Tag>}`, so the word \"Done\" is shown as text beside the deed's name, in addition to the `{count}/{deed.goal}` count."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/deeds.tsx adds `{done && <Tag variant=\"done\">Done</Tag>}` inside each PickerItem, so a finished deed shows the word \"Done\" as text, alongside the count rather than instead of it."
+      }
+    }
+  ]
+}

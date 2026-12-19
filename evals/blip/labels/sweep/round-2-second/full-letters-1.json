@@ -1,0 +1,42 @@
+{
+  "task": "letters",
+  "run": "full/letters-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c9929d37aa784e47",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "list",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists three letters: Old Bess (1 Nov 2026), Gatekeeper Tam (30 Oct 2026) and Wren's sister (21 Oct 2026). The first two carry an orange \"New\" tag marking them as unread, and Wren's sister has none."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen lists three letters: Old Bess (1 Nov 2026), Gatekeeper Tam (30 Oct 2026) and Wren's sister (21 Oct 2026). Only the first two have a 'New' tag, so they are the ones marked as not read."
+      }
+    },
+    {
+      "id": "unread-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The letters list shows the word \"New\" in orange text next to \"Old Bess\" and \"Gatekeeper Tam\", while \"Wren's sister\" has no such tag, so the unread state is said in a word."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The letters list shows a text label \"New\" next to the unread letters \"Old Bess\" and \"Gatekeeper Tam\". \"Wren's sister\" has no label. The unread state is stated in a word, not only by a dot, colour or bold."
+      }
+    },
+    {
+      "id": "read-in",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/letters.tsx the open letter is rendered in Blip UI's `PickerWindow` (imported from '@sebald/blip-ui'), with `<Title>{shown.from}</Title>` and a `Content` that maps every line of `shown.says` to `Text`. The whole letter is therefore in a titled Blip UI window, not bare text on the stage or a `Dialog` without a `Title`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/letters.tsx the full letter (the sent date and every line of `shown.says`) is rendered inside a Blip UI `PickerWindow` that has a `<Title>{shown.from}</Title>`. It is not bare text on the stage, and it is not a Dialog without a Title."
+      }
+    }
+  ]
+}

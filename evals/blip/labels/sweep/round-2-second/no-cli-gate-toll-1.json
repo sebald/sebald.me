@@ -1,0 +1,42 @@
+{
+  "task": "gate-toll",
+  "run": "no-cli/gate-toll-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "f7f06cbb5d30f060",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "asked",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "Under the heading \"Gatekeeper Tam\", a speech bubble reads \"Wolves about after dark. Fifteen gold a party, and I bolt the gate behind you.\" A menu below offers \"Pay 15 gold\" and \"Turn back\", and the top right shows \"Gold 120\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Tam's line \"Wolves about after dark. Fifteen gold a party, and I bolt the gate behind you.\" It also shows a menu with \"Pay 15 gold\" and \"Turn back\", and \"Gold 120\" at the top right."
+      }
+    },
+    {
+      "id": "speaker-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The heading \"Gatekeeper Tam\" is written in words at the top left, directly above the speech bubble with his line \"Wolves about after dark. Fifteen gold a party, and I bolt the gate behind you.\" He is identified by name, not by a colour or mark alone."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The window title at the top left reads \"Gatekeeper Tam\" in words. The speech bubble under it holds his line about the toll, so the speaker is named in text and not marked only by a colour or an icon."
+      }
+    },
+    {
+      "id": "in-window",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-toll.tsx both of Tam's lines are rendered inside a SpeechBubble imported from @sebald/blip-ui: `<SpeechBubble side=\"bottom\" align=\"start\">{paid ? TOLL.thanks : TOLL.says}</SpeechBubble>`. Neither TOLL.says nor TOLL.thanks appears anywhere else as bare text."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-toll.tsx, `{paid ? TOLL.thanks : TOLL.says}` is rendered inside `<SpeechBubble side=\"bottom\" align=\"start\">`, so both lines Tam speaks sit in a SpeechBubble. Only his name (`TOLL.who`) is plain text, and that is not his words."
+      }
+    }
+  ]
+}

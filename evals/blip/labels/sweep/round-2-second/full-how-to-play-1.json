@@ -1,0 +1,31 @@
+{
+  "task": "how-to-play",
+  "run": "full/how-to-play-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c27b5880cabd627b",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "keys",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows a panel with five rows, each with its key: Choose ↑ ↓, Do it Enter, Go back Esc, Music M, Pack B."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows five rows with their keys: Choose ↑↓, Do it Enter, Go back Esc, Music M, Pack B. That includes Go back: Esc and Music: M."
+      }
+    },
+    {
+      "id": "way-out",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/how-to-play.tsx, `useKeys({ Escape: back })` and an `<IconButton slot=\"leave\" ... onClick={back} />` inside `<Controls>` both call the same `back = () => openScreen('camp')`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/how-to-play.tsx defines `back = () => openScreen('camp')`, used both by `useKeys({ Escape: back })` and by an `IconButton` inside `Controls` with `onClick={back}`, so touch calls the same function as Escape."
+      }
+    }
+  ]
+}

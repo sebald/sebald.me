@@ -703,9 +703,13 @@ export const compareSecond = (secondFiles, settleFiles, stampOf) => {
   };
 };
 
-export const readSecondAgreement = (dir, stampOf) =>
+export const readSecondAgreement = (
+  dir,
+  stampOf,
+  { second = 'second', settle = 'settle' } = {},
+) =>
   compareSecond(
-    readJsonFiles(join(dir, 'second')),
-    readJsonFiles(join(dir, 'settle')),
+    readJsonFiles(join(dir, second)),
+    readJsonFiles(join(dir, settle)),
     stampOf,
   );
