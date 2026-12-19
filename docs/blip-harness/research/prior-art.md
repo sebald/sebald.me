@@ -124,6 +124,10 @@ Use in the article: context on adoption only.
 About 1,000 agent runs with the author's free DS ARC tool, eight tasks per test, plain-HTTP reads of up to 40 pages. Props were the biggest gap (three of four systems could not answer a props question); repeated identical prompts shared only 28-61% of their words; a low machine-readability score did not predict failure. Advice: publish props from code, mark must/should, document disallowed combinations. One run per system, employer-sponsored, author dropped a grading feature for inconsistency.
 Use in the article: the best-evidenced "what docs need" writing; our manifest and rule severity map straight onto it. It tests whether agents can read docs, not whether they build to them.
 
+**Why your design system needs a story layer** (Jarvis Moore, zeroheight blog; 2026-12-09). https://zeroheight.com/blog/why-your-design-system-needs-a-story-layer/
+Docs in three layers, met only when needed: the rule, the reason (a sentence), the story (a linked decision record: trigger, alternatives, evidence, cost, what would make you revisit it). People resist a system not because they can't find a component but because "when people can see a rule but not the reasoning behind it, the rule feels arbitrary". Overrides become "conversations instead of rebellions". Opinion and practice, no data; written for human readers, the body says nothing about agents (the site around it sells agent features).
+Use in the article: the model of good documentation the post holds up, and the author's own practice for years. It names what a rule corpus like ours leaves out: the reason. Blip's 313 rules carry text, sometimes a source, never a why. The question it raises for agents: does a reason help where no check can see, the gap the eval found?
+
 **Carbon MCP, Mantine llms.txt and MCP, Chakra MCP, MUI MCP, Shopify Polaris dev MCP** (see "Seen only in search" below for what I did not read).
 
 ### 3.2 Rules, enforcement, and harness writing

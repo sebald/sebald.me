@@ -126,6 +126,10 @@ About 3,500 words, 5 or 6 figures. The method in full lives in the public repo
    Dill's own caveat, after Christopher Alexander: a system can satisfy every rule and still be
    dead. Passing every rule is the floor, not the goal; that is why the rubric keeps what checks
    can see apart from what only judgement can.
+   The story layer (Jarvis Moore, zeroheight) is the frame for that ending: good documentation
+   gives the rule, a reason, and the story behind it. A check can enforce a rule; only the reason
+   can carry an agent into a case nobody wrote a rule for. Blip's rules have no reasons yet, so
+   the post says what that left out (and, if it is tested before the sweep, what a reason did).
 9. **The takeaway.** One paragraph that works for every reader.
 
 ## Decided (owner, 2026-12-15)
@@ -385,6 +389,9 @@ section 8. Also in [`research/prior-art.md`](research/prior-art.md).
 
 ## Sources to cite in the post
 
+- Good documentation as the post holds it up: Jarvis Moore, "Why your design system needs a
+  story layer" (zeroheight, 2026-12-09), https://zeroheight.com/blog/why-your-design-system-needs-a-story-layer/
+  (notes in [`research/prior-art.md`](research/prior-art.md) §3.1)
 - Spec and decisions: [`spec.md`](spec.md), [`open-questions.md`](open-questions.md)
 - Rounds: [`tasks/eval-power.md`](tasks/eval-power.md), [`tasks/eval-design.md`](tasks/eval-design.md),
   [`tasks/eval-audit.md`](tasks/eval-audit.md), [`tasks/eval-fixes.md`](tasks/eval-fixes.md),
