@@ -8,6 +8,7 @@ import { truncateAtWord } from './string.utils';
 
 export const notesSource = loader({
   baseUrl: '/notes',
+  // Filter drafts here, so no page, list, feed or route can ever include them
   source: toFumadocsSource(
     notes.filter(note => isVisible(note)),
     [],

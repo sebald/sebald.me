@@ -17,6 +17,8 @@ const styles = {
       'ui-panel-light',
       'flex items-center gap-3 py-2 pr-2 pl-4',
       'text-sm text-mist-800',
+      // Stack upwards with transforms instead of layout, so the older
+      // toasts glide up when a new one arrives instead of jumping
       'absolute bottom-0 left-1/2 w-max max-w-full [--gap:0.5rem]',
       'z-[calc(1000-var(--toast-index))]',
       '[translate:-50%_calc(-1*(var(--toast-offset-y)+var(--toast-index)*var(--gap)))]',

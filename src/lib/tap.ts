@@ -1,11 +1,15 @@
 // Browsers only allow audio after a user gesture, so call it from a click
 // handler.
 
+// A short, soft tap, like a fingertip on a cushion: a burst of noise with the
+// highs filtered out, faded in so it has no hard edge. Synthesized with the
+// Web Audio API, so there is no file to load. Browsers only allow audio after
+// a user gesture, so call it from a click handler.
 let context: AudioContext | undefined;
 let noise: AudioBuffer | undefined;
 
 const LENGTH = 0.06;
-const ATTACK = 0.008;
+const ATTACK = 0.008; // seconds, an instant start sounds like a click
 const CUTOFF = 360;
 const Q = 0.5;
 const VOLUME = 0.18;

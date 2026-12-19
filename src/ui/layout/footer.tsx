@@ -16,6 +16,7 @@ import { socialLinks } from '@/app.config';
 import { Divider } from '@/ui/divider';
 import { Link } from '@/ui/link';
 
+// Visually hidden on mobile, but kept for assistive technology
 const Headline = ({ children }: PropsWithChildren) => (
   <h2 className="sr-only font-sans text-xs font-bold text-mist-300 uppercase md:not-sr-only">
     {children}
@@ -102,6 +103,7 @@ const Legal = () => (
   </div>
 );
 
+// Pages are prerendered, so this is the build year
 const year = new Date().getFullYear();
 
 export const Footer = () => (

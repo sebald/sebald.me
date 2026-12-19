@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+// Reveal anyway if a load event goes missing
 const REVEAL_TIMEOUT = 3000;
 
 export const useImagesSettled = (count: number) => {

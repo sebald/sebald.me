@@ -22,6 +22,10 @@ import { Button } from '@/ui/button';
 
 const RATES = [1, 1.25, 1.5, 0.75] as const;
 const SKIP_SECONDS = 15;
+/**
+ * Share of the narration that may be missing for a milestone to count, the
+ * played ranges can stop a fraction short of the end.
+ */
 const MILESTONE_TOLERANCE = 0.01;
 
 const seekTo = (el: HTMLAudioElement, seconds: number) => {
@@ -30,7 +34,11 @@ const seekTo = (el: HTMLAudioElement, seconds: number) => {
 
 const styles = {
   listen: cva({
-    base: ['h-11 w-auto min-w-28 gap-2 px-4.5', 'text-sm font-medium'],
+    base: [
+      // Same width for Listen, Pause and Resume, so the toolbar doesn't shift
+      'h-11 w-auto min-w-28 gap-2 px-4.5',
+      'text-sm font-medium',
+    ],
   }),
   bar: cva({
     base: [
@@ -38,6 +46,8 @@ const styles = {
       'fixed inset-x-4 bottom-4 mx-auto max-w-2xl',
       'grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-2',
       'py-3 pr-3 pl-3 md:gap-x-5 md:pl-4',
+      // Close alone in the corner, speed next to the time it changes, so
+      // close isn't hit by accident
       '[grid-template-areas:"play_title_close"_"play_progress_rate"]',
       'transition-[translate,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
       'starting:translate-y-4 starting:opacity-0',
@@ -107,6 +117,17 @@ export interface NarrationPlayerProps {
  * `play()` runs inside the click handler, Safari refuses to start audio
  * outside of one.
  */
+/**
+ * Toolbar button that reads the note aloud. Pressing it docks a player bar
+ * to the bottom of the screen, which stays while scrolling.
+ *
+ * The `<audio>` element uses `preload="none"`, so nothing is downloaded
+ * until someone presses play. `play()` runs inside the click handler,
+ * Safari refuses to start audio outside of one.
+ *
+ * Each event is sent once per mount, so give it a `key` to reset it
+ * between notes.
+ */
 export const NarrationPlayer = ({ src, title, note }: NarrationPlayerProps) => {
   const audio = useRef<HTMLAudioElement>(null);
   const sent = useRef(new Set<'listen' | ProgressMilestone>());
@@ -127,6 +148,7 @@ export const NarrationPlayer = ({ src, title, note }: NarrationPlayerProps) => {
     }
   };
 
+  // Based on what was played, not on the position, so seeking doesn't count
   const trackProgress = (el: HTMLAudioElement) => {
     if (!note || !el.duration || sent.current.has('100%')) return;
     const share = playedSeconds(el.played) / el.duration;
@@ -225,9 +247,11 @@ export const NarrationPlayer = ({ src, title, note }: NarrationPlayerProps) => {
       />
 
       {open &&
+        // Outside the toolbar, the bar is not part of its navigation
         createPortal(
           <section
             aria-label="Narration"
+            // The layout reserves space for it at the end of the page
             data-narration-bar
             className={styles.bar()}
           >

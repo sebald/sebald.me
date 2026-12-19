@@ -145,9 +145,9 @@ topics: string[] (optional)
 
 ### Comments
 
-- The code says what it does and why through names, types and tests, not comments. A comment is only for what the code cannot change: a browser's or a library's quirk, an outside limit (Vercel Analytics' two properties per event), a link to the issue or spec behind it
+- The code says what it does through names, types and tests, not comments. A comment says what the code cannot: why it is this way where it looks like it could be simpler or "fixed" (a choice made on purpose, an alternative ruled out, an order that matters), where a number comes from (a source, a measurement, the tuning behind it), a browser's or a library's quirk, an outside limit (Vercel Analytics' two properties per event), a link to the issue or spec behind it
 - Comments that tooling reads are code and stay: in Blip UI the doc comments on exported component props (the docs build reads each one's description and `@default`, `cli/build/props.ts`, and the props snapshot test fails when one goes missing), the doc comment above an example's exported component (its summary in `blip examples`), the `// expect:` lines of the validate fixtures and the doc comment on each validate check, which starts with the id of the rule it enforces (`C-BUTTON-4: …`). The doc comment of something a package exports to its users is its contract
-- A rule a comment would only ask for ("keep in sync with", "do not remove", an order that matters) becomes a type, a test or a lint
+- A rule a comment would only ask for ("keep in sync with", "do not remove") becomes a type, a test or a lint where one is cheap; until then the comment stays
 - No narration, section banners or commented-out code. A lint suppression only where the rule is wrong for that line, with its reason after `--`
 - pstack's `no-comments` skill reviews a change against this
 

@@ -1,3 +1,6 @@
+// Podcast feed of the note narrations (RSS 2.0 with the iTunes tags Apple
+// Podcasts and Spotify read). Built by hand, the `feed` package doesn't write
+// the iTunes namespace.
 export interface Episode {
   title: string;
   description: string;
@@ -15,6 +18,7 @@ export interface Show {
   image: string;
 }
 
+// `pnpm narrate` encodes at a constant 96 kbit/s, so the size gives the length
 const BITRATE = 96_000;
 
 export const duration = (bytes: number) => Math.round((bytes * 8) / BITRATE);

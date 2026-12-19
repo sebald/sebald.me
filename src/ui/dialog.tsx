@@ -33,6 +33,7 @@ export const styles = {
     ],
     variants: {
       position: {
+        // Extra bottom space lifts centered dialogs slightly above the middle
         center: 'pb-20',
         top: '',
         bottom: '',

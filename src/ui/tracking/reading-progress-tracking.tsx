@@ -9,6 +9,10 @@ import {
   trackEvent,
 } from '@/lib/analytics';
 
+/**
+ * Share of the estimated reading time that has to pass (with the tab
+ * visible) before reaching the end counts as "read".
+ */
 const MIN_READ_FACTOR = 0.5;
 
 type Milestone = AnalyticsEvents['Read Progress']['milestone'];
@@ -18,6 +22,16 @@ export interface ReadingProgressTrackingProps extends PropsWithChildren {
   minutes: number;
 }
 
+/**
+ * Tracks how far people get in a note. Sends `25%` to `100%` when that
+ * point of the content comes into view, and `read` once the end is reached
+ * and at least half the reading time was spent with the tab visible.
+ * `100%` alone also counts people who jump straight to the end.
+ *
+ * Wrap it *around* `Article.Content`, never inside: `.prose` styles its
+ * direct children, so the markers have to be siblings of it. Each event is
+ * sent once per mount, so give it a `key` to reset it between notes.
+ */
 export const ReadingProgressTracking = ({
   note,
   minutes,
@@ -92,6 +106,7 @@ export const ReadingProgressTracking = ({
           data-milestone={pct}
           aria-hidden="true"
           className="pointer-events-none absolute left-0 size-px"
+          // Keeps the 100% marker inside the box
           style={{ top: `calc(${pct}% - 1px)` }}
         />
       ))}
