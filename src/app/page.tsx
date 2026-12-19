@@ -8,10 +8,7 @@ import { Link } from '@/ui/link';
 import { TimeLogo } from '@/ui/logo-time';
 import { Text } from '@/ui/text';
 
-// Set apart from the notes by size and brightness alone: the name outranks
-// every note title, the intro is brighter than the note descriptions
 const Intro = () => (
-  // The logo holds its own column from tablet up and sits above on phones
   <header className="flex flex-col gap-8 sm:flex-row sm:items-start sm:gap-8">
     <TimeLogo size={82} />
     <div className="grid gap-8">
@@ -41,7 +38,6 @@ const formatDate = (date: Date | string) =>
     day: 'numeric',
   });
 
-// A section's label, not a competitor to the titles below it
 const Label = ({ children }: { children: string }) => (
   <Headline
     level="3"
@@ -80,9 +76,6 @@ const NotesList = () => {
   );
 };
 
-// The entry's pictures, a bento across the column. It repeats the title's
-// link for the pointer, so it is hidden from screen readers and skipped by
-// the keyboard
 const EntryBento = ({
   href,
   layout,
@@ -107,8 +100,6 @@ const EntryBento = ({
   </Link>
 );
 
-// An entry with pictures: the title, the bento under it, then the text and
-// its link, read down the left edge like the notes
 const Entry = ({
   as: As = 'div',
   children,
@@ -117,17 +108,12 @@ const Entry = ({
   children: React.ReactNode;
 }) => <As className="grid gap-5">{children}</As>;
 
-// The text and link under the bento. The title's leading leaves more room
-// above its baseline than the text's leaves above its capitals, so the text
-// steps down to sit as far below the bento as the title sits above it
 const entryText = 'grid gap-2 pt-2';
 
-// The link below an entry, its arrow in line with the text above
 const entryLink = 'mt-4 w-fit';
 
 const MARIGOLD = 'https://www.marigold-ui.io';
 
-// What I am building at work, laid out like a note
 const CurrentWork = () => (
   <section className="grid gap-10">
     <Label>Current work</Label>
@@ -165,7 +151,6 @@ const CurrentWork = () => (
   </section>
 );
 
-// Things that are more code than prose, laid out like the notes
 const LabList = () => (
   <section className="grid gap-10">
     <Label>Lab</Label>
@@ -194,7 +179,6 @@ const LabList = () => (
 const HomePage = () => (
   <div className="grid gap-20 pt-10 sm:gap-32 md:pt-32">
     <Intro />
-    {/* The sections a step further apart than the intro is from them */}
     <div className="grid gap-26 sm:gap-38">
       <NotesList />
       <CurrentWork />

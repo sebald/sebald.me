@@ -13,8 +13,6 @@ import { trackEvent } from '@/lib/analytics';
 import { Menu } from '@/ui/menu';
 import { toast } from '@/ui/toast';
 
-// ActionMenu
-// ---------------
 interface ActionMenuProps extends PropsWithChildren, AriaAttributes {
   label?: string;
 }
@@ -32,15 +30,9 @@ export const ActionMenu = ({
   </Menu.Root>
 );
 
-// ActionMenuItem
-// ---------------
 interface ActionMenuItemProps extends PropsWithChildren, AriaAttributes {
   href?: string;
   onClick?: () => void;
-  /**
-   * Analytics event to track on click, a name so it can be set from
-   * server components
-   */
   event?: SimpleAnalyticsEventName;
 }
 
@@ -78,8 +70,6 @@ export const ActionMenuItem = ({
   );
 };
 
-// CopyLinkItem
-// ---------------
 export const CopyLinkItem = () => {
   const copyLink = async () => {
     try {

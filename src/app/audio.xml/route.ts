@@ -6,12 +6,8 @@ import { narrationUrl } from '@/lib/narration';
 import { type Episode, podcastFeed } from '@/lib/podcast';
 import { notesSource, sortByDate } from '@/lib/source';
 
-// Config
-// ---------------
 export const revalidate = false;
 
-// Route
-// ---------------
 export const GET = () => {
   const episodes = sortByDate([...notesSource.getPages()]).flatMap(
     (page): Episode[] => {

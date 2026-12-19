@@ -6,16 +6,12 @@ import { misc, notes } from 'fumadocs-mdx:collections/server';
 import { isVisible } from './draft.utils';
 import { truncateAtWord } from './string.utils';
 
-// Loaders
-// ---------------
 export const notesSource = loader({
   baseUrl: '/notes',
-  // Filter drafts here, so no page, list, feed or route can ever include them
   source: toFumadocsSource(
     notes.filter(note => isVisible(note)),
     [],
   ),
-  // Remove date prefixes from slugs (only use this for ordering in the actual folder)
   slugs: file =>
     getSlugs(
       (file as { path: string }).path.replace(/(\/)?\d{4}-\d{2}-\d{2}-/, '$1'),
@@ -29,8 +25,6 @@ export const miscSource = loader({
 
 export type ContentPage = InferPageType<typeof notesSource>;
 
-// Getters
-// ---------------
 export const formatPageForLLM = async (page: ContentPage) => {
   const processed = (await page.data.getText('processed')).trim();
   const date = page.data.date
@@ -60,8 +54,6 @@ ${content}
   return all.join('\n\n');
 };
 
-// Utilities
-// ---------------
 export const pageImage = (page: { slugs: string[]; url: string }) => {
   const segments = [...page.slugs.slice(0, -1), `${page.slugs.at(-1)}.webp`];
 

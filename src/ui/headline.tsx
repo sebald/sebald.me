@@ -1,8 +1,6 @@
 import type { VariantProps } from '@/lib/styles.utils';
 import { cva } from '@/lib/styles.utils';
 
-// Styles
-// ---------------
 export const style = cva({
   base: [
     'flex items-center',
@@ -24,8 +22,6 @@ export const style = cva({
   },
 });
 
-// Props
-// ---------------
 export interface HeadlineProps extends VariantProps<typeof style> {
   children: React.ReactNode;
   className?: string;
@@ -33,8 +29,6 @@ export interface HeadlineProps extends VariantProps<typeof style> {
   id?: string;
 }
 
-// Component
-// ---------------
 export const Headline = ({
   level = '2',
   children,

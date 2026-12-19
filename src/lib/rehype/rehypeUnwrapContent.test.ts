@@ -7,13 +7,11 @@ import { unified } from 'unified';
 
 import rehypeUnwrapContent from './rehypeUnwrapContent';
 
-// Parses HTML fragments
 const html = unified()
   .use(rehypeParse, { fragment: true })
   .use(rehypeUnwrapContent)
   .use(rehypeStringify);
 
-// Processes MDX HAST trees
 const mdx = unified().use(rehypeUnwrapContent).use(rehypeStringify);
 
 test('rehypeUnwrapContent', async t => {

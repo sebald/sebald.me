@@ -18,19 +18,13 @@ import { CodeExamples } from './code-examples';
 import { TimeLogoExamples } from './logo-time-examples';
 import { OverlayExamples } from './overlay-examples';
 
-// Config
-// ---------------
 export const revalidate = false;
 
-// Meta
-// ---------------
 export const metadata: Metadata = {
   title: 'Inventory',
   description: 'Overview of styles and components.',
 };
 
-// Bento
-// ---------------
 const BENTO_LAYOUTS: BentoLayout[] = [
   'hero-and-three',
   'four-piece',
@@ -53,8 +47,6 @@ const PUSHBACK_TILES = [
   '/home/pushback-tile-title-menu.webp',
 ];
 
-// Page
-// ---------------
 const InventoryPage = () => (
   <>
     <PageToolbar />

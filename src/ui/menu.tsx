@@ -9,8 +9,6 @@ import { cva, mergeClassName } from '@/lib/styles.utils';
 
 import { styles as buttonStyles } from './button';
 
-// Styles
-// ---------------
 export const styles = {
   trigger: buttonStyles,
   positioner: cva({
@@ -43,14 +41,10 @@ export const styles = {
   }),
 };
 
-// Menu.Root
-// ---------------
 const MenuRoot = ({ children, ...props }: PrimitiveRootProps) => (
   <Primitive.Root {...props}>{children}</Primitive.Root>
 );
 
-// Menu.Trigger
-// ---------------
 export interface MenuTriggerProps
   extends
     ComponentProps<typeof Primitive.Trigger>,
@@ -70,8 +64,6 @@ const MenuTrigger = ({
   </Primitive.Trigger>
 );
 
-// Menu (Popup)
-// ---------------
 export interface MenuPopupProps extends ComponentProps<typeof Primitive.Popup> {
   side?: 'top' | 'bottom' | 'left' | 'right';
   align?: 'start' | 'center' | 'end';
@@ -103,8 +95,6 @@ const MenuPopup = ({
   </Primitive.Portal>
 );
 
-// Menu.Item
-// ---------------
 export interface MenuItemProps extends ComponentProps<typeof Primitive.Item> {}
 
 const MenuItem = ({ children, className, ...props }: MenuItemProps) => (
@@ -116,8 +106,6 @@ const MenuItem = ({ children, className, ...props }: MenuItemProps) => (
   </Primitive.Item>
 );
 
-// Menu.LinkItem
-// ---------------
 export interface MenuLinkItemProps extends ComponentProps<
   typeof Primitive.LinkItem
 > {}
@@ -131,8 +119,6 @@ const MenuLinkItem = ({ children, className, ...props }: MenuLinkItemProps) => (
   </Primitive.LinkItem>
 );
 
-// Menu.Separator
-// ---------------
 export interface MenuSeparatorProps extends ComponentProps<
   typeof Primitive.Separator
 > {}
@@ -144,8 +130,6 @@ const MenuSeparator = ({ className, ...props }: MenuSeparatorProps) => (
   />
 );
 
-// Menu API
-// ---------------
 export const Menu = Object.assign(MenuPopup, {
   Root: MenuRoot,
   Trigger: MenuTrigger,

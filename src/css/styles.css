@@ -4,7 +4,6 @@
 @import './theme.css';
 @import './prose.css';
 
-/* The lab's design system (Blip UI) and its game: their classes, tokens, variants and motion */
 @import '@sebald/blip-ui/styles.css';
 @import '@sebald/pushback/styles.css';
 
@@ -12,10 +11,6 @@
   background-color: oklch(0.74 0.1 65 / 0.5);
   color: var(--color-mist-50);
 }
-
-/*------------------*/
-/*    Mini Reset    */
-/*------------------*/
 
 /* In the base layer, so a `min-w-*` class wins over it, as it reads: an
    unlayered rule beats every layered utility, and a `min-w-[6ch]` or
@@ -54,18 +49,10 @@ html {
   }
 }
 
-/*------------------*/
-/*      Shiki       */
-/*------------------*/
-
 code[data-theme],
 code span {
   color: var(--shiki-dark) !important;
 }
-
-/*------------------*/
-/*    Animations    */
-/*------------------*/
 
 @media (prefers-reduced-motion: reduce) {
   *,

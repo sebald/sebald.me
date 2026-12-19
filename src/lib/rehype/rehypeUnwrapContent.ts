@@ -17,12 +17,6 @@ const isUnwrappableMdxElement = (child: Element['children'][0]): boolean =>
   typeof child.name === 'string' &&
   UNWRAPPABLE_MDX_COMPONENTS.includes(child.name);
 
-/**
- * Rehype plugin to remove the wrapping paragraph (`<p>`)
- * for images (`<img>`) and figures (`<figure>`).
- *
- * Also removes empty paragraphs and supports MDX JSX elements.
- */
 const rehypeUnwrapContent: Plugin<[], Root> = () => {
   return tree => {
     visit(tree, 'element', (node, index, parent) => {
@@ -32,13 +26,11 @@ const rehypeUnwrapContent: Plugin<[], Root> = () => {
 
       const { children } = node as Element;
 
-      // Remove empty paragraphs
       if (children.every(isWhitespaceOnly)) {
         parent.children.splice(index, 1);
         return [SKIP, index];
       }
 
-      // Check if paragraph contains only unwrappable elements and whitespace
       const isUnwrappable = children.every(
         child =>
           isWhitespaceOnly(child) ||
@@ -50,7 +42,6 @@ const rehypeUnwrapContent: Plugin<[], Root> = () => {
         return;
       }
 
-      // Keep whitespace only for multiple element children
       const elementChildren = children.filter(
         child => isUnwrappableElement(child) || isUnwrappableMdxElement(child),
       );

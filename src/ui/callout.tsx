@@ -3,8 +3,6 @@ import type { PropsWithChildren } from 'react';
 import type { VariantProps } from '@/lib/styles.utils';
 import { cva } from '@/lib/styles.utils';
 
-// Styles
-// ---------------
 const styles = cva({
   base: ['rounded-lg border', 'p-6', 'text-sm leading-relaxed'],
   variants: {
@@ -37,15 +35,12 @@ const titleStyles = cva({
   },
 });
 
-// Props
-// ---------------
 export interface CalloutProps
   extends PropsWithChildren, VariantProps<typeof styles> {
   title?: React.ReactNode;
   className?: string;
 }
 
-// The variant is otherwise only conveyed by color
 const VARIANT_LABEL = {
   info: 'Info',
   warning: 'Warning',
@@ -53,8 +48,6 @@ const VARIANT_LABEL = {
   danger: 'Danger',
 } as const;
 
-// Component
-// ---------------
 export const Callout = ({
   children,
   variant,
@@ -62,7 +55,6 @@ export const Callout = ({
   className,
 }: CalloutProps) => {
   const label = variant && variant !== 'note' ? VARIANT_LABEL[variant] : null;
-  // Skip the prefix when the title already says it
   const prefix = label && title !== label && (
     <span className="sr-only">{label}: </span>
   );

@@ -9,8 +9,6 @@ import { Footer } from '@/ui/layout/footer';
 import { Toaster } from '@/ui/toast';
 import { OutboundLinkTracking } from '@/ui/tracking/outbound-link-tracking';
 
-// Meta
-// ---------------
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
@@ -41,15 +39,12 @@ export const metadata: Metadata = {
   },
 };
 
-// Layout
-// ---------------
 const Layout = async ({ children }: LayoutProps<'/'>) => (
   <html
     lang="en"
     className={`bg-background font-mono text-foreground ${fontMono.variable}`}
     suppressHydrationWarning
   >
-    {/* Room for the docked narration player, so it doesn't cover the footer */}
     <body className="relative isolate has-[>[data-narration-bar]]:pb-28">
       <Toaster>
         <div className="mx-auto w-content px-content-padding">
