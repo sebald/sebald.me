@@ -1,3 +1,10 @@
+/**
+ * The chip's voices in Web Audio: four-operator FM in the YM2612's
+ * algorithms, the SN76489's squares and noise with volume stepped once a
+ * frame, drum samples made in 8 bits for the DAC channel, and the NES's
+ * pulses and triangle for the effects. Each voice is fire and forget:
+ * `(time, midi, seconds, velocity, out)`.
+ */
 import { hz } from '../../lib/audio/notes';
 
 export type Voice = (
@@ -10,6 +17,7 @@ export type Voice = (
 
 interface Kit {
   noise: AudioBuffer;
+  /** The NES noise channel's short mode: a 93-step pattern, metallic */
   metal: AudioBuffer;
   pulses: Map<number, PeriodicWave>;
   drums: Map<string, AudioBuffer>;
@@ -125,6 +133,7 @@ interface Operator {
   attack?: number;
   decay?: number;
   sustain?: number;
+  /** A saw or square stands in for the operator's feedback */
   wave?: OscillatorType;
 }
 
@@ -285,9 +294,14 @@ export const FM: Record<string, Voice> = {
   }),
 };
 
+/** The SN76489's volume: sixteen steps of 2 dB, the last silent */
 const attenuation = (steps: number) =>
   steps >= 15 ? 0 : Math.pow(10, (-2 * steps) / 20);
 
+/**
+ * Volume set once a frame (60 Hz), the way the sound drivers wrote it:
+ * down a step every `perStep` frames to `floor`, then released to silence
+ */
 const stepped = (
   node: GainNode,
   time: number,
@@ -346,8 +360,14 @@ export const NOISE: Record<string, Voice> = {
   },
 };
 
+/** The rate the drum samples are made at, in 8 bits */
 const DAC_RATE = 13_000;
 
+/**
+ * A drum sample, made once: `shape` gives each sample and carries a
+ * phase; quantised to 8 bits, then held up to the output rate, so it
+ * keeps its steps instead of being smoothed
+ */
 const sampleOf = (
   ctx: BaseAudioContext,
   name: string,

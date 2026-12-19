@@ -23,6 +23,11 @@ export const DEFAULT_PLAYER: PlayerModel = {
   guess: 0.5,
 };
 
+/**
+ * The rules for a run of the script: `MODE=easy` or `MODE=hard` for that mode's,
+ * then overrides from `RULES='{"reach":3}'`. The ghost is not modelled:
+ * the player's recall stands in for it.
+ */
 const rulesFromEnv = (): Rules => ({
   ...MODES[
     process.env.MODE === 'hard' || process.env.MODE === 'easy'
@@ -35,6 +40,12 @@ const rulesFromEnv = (): Rules => ({
 });
 const SIM_RULES = rulesFromEnv();
 
+/**
+ * A guess on an uncollected pair. Decoys from another pool are visibly
+ * from another conversation, so the player only weighs the plausible
+ * ones: all but one at "any", about half at "two", all at "same" and
+ * at the boss.
+ */
 const guessChance = (slot: Slot, menu: number, model: PlayerModel) => {
   switch (slot.decoys) {
     case 'any':
@@ -149,6 +160,7 @@ export const simulate = (
         bossReached++;
         glossary += poolPairs(run.collected).length;
       }
+      // Reported by the slot table, since a run can skip a slot
       const report = slots[SLOTS.indexOf(run.run.slots[index]!.slot)]!;
       for (let attempt = 0; attempt < maxAttempts; attempt++) {
         duels++;

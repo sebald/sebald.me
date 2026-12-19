@@ -1,3 +1,13 @@
+/**
+ * The soundtrack: six pieces in one key family and on one tempo grid,
+ * chosen from two rounds of playable proposals. The title, YOU WIN and
+ * YOU LOSE from Night Shift FM, the duel, the boss and the result from
+ * Nine to Nine. C minor throughout: the title and the result in C minor,
+ * the duel in C dorian (the same tonic, lighter), the boss in F minor
+ * (darker), YOU WIN in E flat major. 96 beats a minute, the boss and
+ * YOU WIN at 144, half as fast again. The duel has a loop per room, one
+ * groove in four moods: the open-plan floor's is the original.
+ */
 import type { SceneId } from '../characters';
 import { type BarChord, PATTERNS, type Piece } from './notes';
 
@@ -117,6 +127,11 @@ export const DUEL_CUES: Record<SceneId, Cue> = {
   office: 'duelOffice',
 };
 
+/**
+ * What a duel plays: its room's loop; the Stakeholder's fight opens on
+ * the office's while they look at their phone, and the boss's piece comes
+ * in with the first exchange the player wins
+ */
 export const duelCue = ({
   scene,
   boss,
@@ -154,6 +169,8 @@ export const MUSIC: Record<Cue, Piece> = {
       { chip: 'noise', drums: { hat: '..x...x...x...x.' }, layer: 0 },
     ],
   },
+  // A relaxed groove to think over: no lead until the player earns one,
+  // and the layers add lift, never tempo
   duel: {
     name: 'Duel, the floor',
     bpm: 96,

@@ -33,6 +33,9 @@ const styles = {
     base: [
       'cursor-pointer px-[calc(var(--px)*2)] pb-[var(--px)] outline-none focus-visible:bui-focus',
       'border-b-[length:var(--px)]',
+      // A thumb's target, 44 CSS pixels high, as Blip UI's tabs have: the
+      // tab keeps its height and reaches over and under it, half of what
+      // it lacks each way (a percentage of its own height)
       "relative touch:before:absolute touch:before:inset-x-0 touch:before:inset-y-[min(0px,calc((100%-2.75rem)/2))] touch:before:content-['']",
     ],
     variants: {
@@ -156,6 +159,9 @@ export const Glossary = ({ glossary, role, onClose }: GlossaryProps) => {
                 role="tab"
                 aria-selected={r === pool}
                 className={styles.tab({ active: r === pool })}
+                // A click leaves the focus where it was: on a tab, the arrows
+                // would be the tab list's (Blip UI's keys leave them to it),
+                // and this one moves with the screen's arrows only
                 onMouseDown={event => event.preventDefault()}
                 onClick={() => setPool(r)}
               >

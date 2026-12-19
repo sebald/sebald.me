@@ -45,6 +45,13 @@ export const buildMenu = (
   return rng.shuffle([answer, ...rng.sample(wrong, size - 1)]);
 };
 
+/**
+ * Whether the opponent answers a phrase correctly: what is in its
+ * repertoire (its own pool and what it knows; the boss knows it all) it
+ * answers every time (or with `sure`, a slot's `sure`), the rest with
+ * the slot's accuracy, and `fatigue`
+ * (the rules' rate times the exchanges so far) comes off both.
+ */
 export const aiAnswers = (
   phrase: PairId,
   repertoire: readonly PairId[] | 'all',
@@ -68,6 +75,13 @@ export const aiWrongCounter = (
   return rng.pick(pool.filter(id => id !== phrase))!;
 };
 
+/**
+ * The opponent's next phrase. On a first attempt and a replay, pairs the
+ * player has not collected come first (collecting). On a retry the
+ * opponent alternates, collected first, so the first exchange is one the
+ * player can win from memory (the earned retry). Within a group the pick
+ * is random; nothing repeats within a duel until the pool is used up.
+ */
 export const aiPick = (
   pool: readonly PairId[],
   options: {
@@ -91,6 +105,12 @@ export const aiPick = (
   return rng.pick(order.find(group => group.length > 0) ?? unused)!;
 };
 
+/**
+ * Whether the opponent drops the mic now: tier 1 never (the first
+ * colleague is where the player learns the duel, a mic drop there is a
+ * wall), tier 2 as soon as it can, tier 3 holds it until the hit would
+ * end the duel.
+ */
 export const aiDropsMic = (
   tier: Tier,
   options: {

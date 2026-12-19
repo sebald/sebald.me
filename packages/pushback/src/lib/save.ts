@@ -14,8 +14,16 @@ export interface SavedRun extends RunState {
 export interface Save {
   version: typeof SAVE_VERSION;
   mode: Mode;
+  /**
+   * The run in play, one at a time: a new one replaces it. A finished
+   * run stays until then, so its result can still be read.
+   */
   run: SavedRun | null;
   shipped: Partial<Record<Role, Look>>;
+  /**
+   * Every pair collected in any run: the glossary, which outlives the
+   * runs. A record only; a new run starts cold with a fresh deck.
+   */
   glossary: PairId[];
 }
 
@@ -79,6 +87,7 @@ export const parseSave = (raw: string | null): Save | null => {
   const glossary = Array.isArray(data.glossary)
     ? data.glossary.filter((id): id is PairId => isPairId(id))
     : [];
+  // A save with an odd mode plays easy
   const mode: Mode = MODE_ORDER.includes(data.mode as Mode)
     ? (data.mode as Mode)
     : 'easy';
@@ -129,6 +138,10 @@ export const finishDuel = (
   };
 };
 
+/**
+ * Switch the mode. A run is played in one mode, so its score means one
+ * thing: switching starts over, the run, the stamps and the glossary gone
+ */
 export const setMode = (save: Save, mode: Mode): Save =>
   mode === save.mode ? save : emptySave(mode);
 

@@ -52,6 +52,8 @@ export const Game = ({ onEvent }: GameProps) => {
     >
       <TrackingProvider onEvent={onEvent} target={root}>
         <FeedbackProvider play={feedback}>
+          {/* One live region for every screen: each renders its own stage,
+              and a screen speaks from outside it (the duel's narration) */}
           <Announcer>
             <Pushback />
           </Announcer>

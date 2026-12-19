@@ -230,6 +230,7 @@ export type PsgVoice = 'lead' | 'arp';
 export type DacDrum = 'kick' | 'snare' | 'orch';
 export type NoiseDrum = 'hat';
 
+/** The Mega Drive's channels: six FM (the sixth plays the drum samples), three square, one noise */
 export const CHIP = { fm: 6, psg: 3, noise: 1 } as const;
 
 interface Part {
@@ -248,6 +249,7 @@ interface Tune extends Part {
 export type Track =
   | (Tune & { chip: 'fm'; voice: FmVoice })
   | (Tune & { chip: 'psg'; voice: PsgVoice })
+  /** Drums by pattern, a character per sixteenth: `x` hit, `.` rest. One at a time: the first that hits takes the step. */
   | (Part & { chip: 'dac'; drums: Partial<Record<DacDrum, string>> })
   | (Part & { chip: 'noise'; drums: Partial<Record<NoiseDrum, string>> });
 
@@ -320,6 +322,7 @@ export const compile = (piece: Piece): Schedule => {
   return { steps, stepSeconds: 60 / piece.bpm / 4, byStep, channels };
 };
 
+/** Whether a schedule fits the chip: the drum samples take the sixth FM channel */
 export const fitsChip = ({ channels }: Schedule) =>
   channels.fm + (channels.dac ? 1 : 0) <= CHIP.fm &&
   channels.psg <= CHIP.psg &&
