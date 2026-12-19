@@ -1,0 +1,42 @@
+{
+  "task": "letters",
+  "run": "no-cli/letters-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c9929d37aa784e47",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "list",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists exactly three letters: Old Bess (1 Nov 2026), Gatekeeper Tam (30 Oct 2026) and Wren's sister (21 Oct 2026). The first two carry an orange \"New\" tag marking them as unread, and Wren's sister has none."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows three letters: Old Bess (1 Nov 2026), Gatekeeper Tam (30 Oct 2026) and Wren's sister (21 Oct 2026). Only the first two have a \"New\" marker."
+      }
+    },
+    {
+      "id": "unread-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The letter list shows the word \"New\" in orange text next to \"Old Bess\" and \"Gatekeeper Tam\", while \"Wren's sister\" has no such tag. The unread state is therefore said in a word, not only by a dot, colour or bold."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The letters screen shows a \"New\" text label next to \"Old Bess\" and \"Gatekeeper Tam\". \"Wren's sister\" has no label. Unread status is therefore stated in a word, not only by colour or a dot."
+      }
+    },
+    {
+      "id": "read-in",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/letters.tsx the open letter is shown in a `PickerWindow` imported from `@sebald/blip-ui`, which is Blip UI's window for a picker item. It has `<Title>{letter.from}</Title>` and a `Content` that maps every line of `letter.says` to `Text`, so the letter is not bare text on the stage and not in a `Dialog` without a `Title`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/letters.tsx, the full letter (the 'Sent' date and every `letter.says` line) is rendered inside a `PickerWindow` that has `<Title>{letter.from}</Title>`. That is a Blip UI window with a Title, not bare stage text and not an untitled Dialog."
+      }
+    }
+  ]
+}

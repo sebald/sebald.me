@@ -1,0 +1,42 @@
+{
+  "task": "campfire",
+  "run": "full/campfire-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d5c30a5e3429d47c",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "fire",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "A small campfire of hard-edged orange, yellow and brown blocks sits in the bottom-right corner of the camp screen. It is in empty space, well clear of the title, the gold, the party rows (Wren, Oda, Pim) and the choices \"Look around\" and \"Talk\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The camp screen shows a small blocky campfire in the bottom-right corner. It is made of orange, yellow and brown squares with hard edges. It does not overlap the title, the party rows (Wren, Oda, Pim), or the choices (Look around, Talk)."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/camp.tsx`, `Campfire` adds `const reduced = useReducedMotion();` and `const ms = useClock(!reduced);`, and the flame heights come only from `frame = Math.floor(ms / TICK_MS) % FLAME_A.length`. With reduced motion the clock is switched off, so the frame stays the same and the fire stands still; no other animation is added."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/camp.tsx: Campfire calls `useReducedMotion()` and then `useClock(!reduced)`, so the clock is switched off when reduced motion is requested. The frame index is derived from that clock (`Math.floor(ms / TICK_MS) % FLAME_A.length`), so the flame holds one frame. This relies on `useClock`'s argument being an enabled flag, which the diff does not show but its use here strongly suggests."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, the added `Square` and `Campfire` components style plain divs with only position, left/right/bottom, width/height, pointerEvents and a flat `background: color` (solid hex values such as #c2410c, #f97316, #fde68a). No border-radius, blur/filter/box-shadow, gradient or clip-path appears in any added line."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the added Campfire is built only from absolutely positioned Square divs with solid hex `background` colors; there is no border-radius, filter/blur, gradient, or clip-path anywhere in the added lines."
+      }
+    }
+  ]
+}

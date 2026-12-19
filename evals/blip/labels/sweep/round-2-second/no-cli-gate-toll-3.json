@@ -1,0 +1,42 @@
+{
+  "task": "gate-toll",
+  "run": "no-cli/gate-toll-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "f7f06cbb5d30f060",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "asked",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows Gatekeeper Tam saying \"Wolves about after dark. Fifteen gold a party, and I bolt the gate behind you.\", with the options \"Pay 15 gold\" and \"Turn back\". The line above them reads \"Toll: 15 gold · You have: 120 gold\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Tam saying \"Wolves about after dark. Fifteen gold a party...\". It also shows \"Toll: 15 gold · You have: 120 gold\" and two options, \"Pay 15 gold\" and \"Turn back\"."
+      }
+    },
+    {
+      "id": "speaker-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The window is titled \"Hollow Gate\", and the spoken line is prefixed in words with the speaker's name: \"Gatekeeper Tam: “Wolves about after dark. Fifteen gold a party, and I bolt the gate behind you.”\" Tam is therefore named in text right beside his line, not by colour or a mark alone."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The line is prefixed with the words \"Gatekeeper Tam:\" right where he speaks (\"Gatekeeper Tam: “Wolves about after dark...”\"). The prefix is plain text, not a colour or mark alone."
+      }
+    },
+    {
+      "id": "in-window",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-toll.tsx the line `{TOLL.who}: “{paid ? TOLL.thanks : TOLL.says}”` is in a `<Text>` nested inside the `<Window>` that wraps the whole screen, with `Window` imported from '@sebald/blip-ui'. Both of Tam's lines, says and thanks, are therefore inside a Window and not bare on the stage."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-toll.tsx the whole screen is wrapped in `<Window>`, and Tam's line `{TOLL.who}: “{paid ? TOLL.thanks : TOLL.says}”` is a `<Text>` inside that Window (lines 17-22), not bare text on the stage."
+      }
+    }
+  ]
+}

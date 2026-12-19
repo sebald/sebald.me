@@ -1,0 +1,31 @@
+{
+  "task": "night-watch",
+  "run": "full/night-watch-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "58a8b3177cdab8ca",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "watches",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"Who keeps watch\" panel shows three rows in order: \"First watch\" with \"Wren\" beside it, \"Midnight\" with \"Oda\", and \"Dawn\" with \"Pim\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows three rows in order: First watch with Wren, Midnight with Oda, and Dawn with Pim."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/night-watch.tsx` the form's `Actions` hold one main button, `<Button type=\"submit\">Set watch</Button>`, whose words say what it does. The only other button is `<Button variant=\"secondary\" onClick={back}>Back</Button>`, which is marked secondary."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/night-watch.tsx has one primary `<Button type=\"submit\">Set watch</Button>` inside `Actions`, which names the action and is not OK/Submit/Confirm. The only other button is `variant=\"secondary\"` and reads \"Back\", so there is just one main button."
+      }
+    }
+  ]
+}

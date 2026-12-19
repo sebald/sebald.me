@@ -1,0 +1,53 @@
+{
+  "task": "provisions",
+  "run": "no-cli/provisions-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "f2741d790b1a6c98",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "order",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists Herb (8g each), Rope (12g each) and Lamp Oil (15g each), each with a quantity of 0. It also shows \"Cost 0\" and \"Gold 120\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Herb 8g each, Rope 12g each and Lamp Oil 15g each. Each has a quantity of 0. A Cost line (0) and Gold 120 are also shown."
+      }
+    },
+    {
+      "id": "too-dear",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/provisions.tsx`, the Buy button is never disabled, and `buy()` handles `result.reason === 'gold'` with notify(`Not enough gold: that is ${spent}g.`), shown through the rendered `<Notification />`. The shortfall is therefore stated in words, though only once the player presses Buy, not while they set the amounts."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/provisions.tsx, in `buy`: when `buyProvisions` returns `reason === 'gold'`, it calls `notify(`Not enough gold: that is ${spent}g.`)`, so the screen says it in words. The Buy button is not dimmed and the cost readout is not coloured red, so the message does not depend on either."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/provisions.tsx renders exactly one `Button`, `<Button type=\"submit\">Buy</Button>` inside `<Actions>`, and its word is `Buy`, not OK, Submit or Confirm. No other `Button` appears in the added file."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/provisions.tsx has exactly one `Button` (`<Button type=\"submit\">Buy</Button>` inside `Actions`), and its label is \"Buy\", not OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "told-short",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/provisions.tsx`, `buy` gives one short, specific sentence for each outcome: `Bought it all for ${spent}g.`, `Not enough gold: that is ${spent}g.` or `Nothing to buy.`. The message leaves out the gold remaining, but `<Readout value={game.gold}>Gold</Readout>` shows it on the same screen, so it does not need repeating."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/provisions.tsx lines 29-37: the success message is `Bought it all for ${spent}g.`, which does not say what was bought and gives no gold left, though the claim's example shows both. The gold and nothing-to-buy messages are short but the main purchase message is vague."
+      }
+    }
+  ]
+}

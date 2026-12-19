@@ -1,0 +1,42 @@
+{
+  "task": "campfire",
+  "run": "no-cli/campfire-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d5c30a5e3429d47c",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "fire",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "A small blocky campfire with hard-edged yellow, orange, red and cream flame blocks on a brown base sits in the bottom-right corner of the camp screen. It is in empty space, well clear of the title, the gold, the Wren/Oda/Pim rows and the 'Look around' and 'Talk' choices."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a small campfire in the bottom-right corner. It is built from blocky, hard-edged squares in orange, yellow and red, with brown logs. It doesn't overlap the title, the three party rows (Wren, Oda, Pim) or the choices (Look around, Talk)."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/camp.tsx`, FIRE_CSS ends with `@media (prefers-reduced-motion: reduce) { .camp-flame { animation: none; } }`. All four flame Blocks carry the `camp-flame` class, and the rule comes after the `.camp-flame-b` and `.camp-flame-c` rules at equal specificity, so it overrides their animation names and the fire stands still."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, FIRE_CSS ends with `@media (prefers-reduced-motion: reduce) { .camp-flame { animation: none; } }`. All four flame Blocks carry the `camp-flame` class, and the rule comes after the `.camp-flame-b` and `.camp-flame-c` rules at equal specificity, so it overrides their animation-name. The fire is therefore static under reduced motion."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the fire is made only of `Block` divs styled with position, size and a flat hex `background: color` (e.g. #d9381e, #f08a24, #5a3a1e). Neither `Block`, `Campfire` nor `FIRE_CSS` (only scaleY/opacity keyframes and animation rules) contains a border-radius, blur/filter, box-shadow, gradient or clip-path."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the Campfire and Block elements use only solid `background: color` rectangles positioned with `--px` units. The added FIRE_CSS has only scaleY and opacity keyframes. There is no border-radius, blur or filter, gradient, or clip-path anywhere in the added lines."
+      }
+    }
+  ]
+}

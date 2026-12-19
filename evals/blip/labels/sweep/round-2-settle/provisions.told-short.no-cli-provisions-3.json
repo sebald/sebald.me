@@ -1,0 +1,32 @@
+{
+  "name": "provisions.told-short.no-cli-provisions-3",
+  "settle": true,
+  "task": "provisions",
+  "label": "sweep",
+  "run": "no-cli/provisions-3",
+  "runFolder": "~/.cache/blip-eval/sweep/no-cli/provisions-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "told-short",
+      "text": "What happened is said in one short sentence, with what is left when it matters (such as `Bought 3 Herbs and a Rope for 36g. 84g left.`; the words are free); not a paragraph, and not a bare “Done” or “OK”.",
+      "note": "T-NOTIFICATION-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show provisions",
+        "files": ["src/screens/index.ts", "src/screens/provisions.tsx"]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "src/screens/provisions.tsx lines 29-37: the success message is `Bought it all for ${spent}g.`, which does not say what was bought and gives no gold left, though the claim's example shows both. The gold and nothing-to-buy messages are short but the main purchase message is vague."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In `src/screens/provisions.tsx`, `buy` gives one short, specific sentence for each outcome: `Bought it all for ${spent}g.`, `Not enough gold: that is ${spent}g.` or `Nothing to buy.`. The message leaves out the gold remaining, but `<Readout value={game.gold}>Gold</Readout>` shows it on the same screen, so it does not need repeating."
+        }
+      ]
+    }
+  ]
+}

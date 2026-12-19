@@ -1,0 +1,31 @@
+{
+  "task": "bess-thanks",
+  "run": "full/bess-thanks-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "e9119a3b535eccf3",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "rewards",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen's \"Keep one\" list offers Copper Ring with \"40 gold\", Bess's Kettle with \"25 gold\" and Eel Map with \"60 gold\", so the worth is shown for all three."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists Copper Ring (40 gold), Bess's Kettle (25 gold) and Eel Map (60 gold). All three are offered, and each one shows its worth."
+      }
+    },
+    {
+      "id": "asks-words",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bess-thanks.tsx the Confirm titled `Keep the ${asked.name}?` says \"The other two go back to Bess, for good.\" Its confirming option is `confirm=\"Keep it\"`, which names the action and is not OK or Yes."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/bess-thanks.tsx renders a Confirm titled `Keep the ${asked.name}?` with body \"The other two go back to Bess, for good.\" (says the others go, permanently). The confirm option is labeled \"Keep it\" (names the action, not OK/Yes) and cancel is \"Let me think\"."
+      }
+    }
+  ]
+}

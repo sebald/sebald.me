@@ -1,0 +1,32 @@
+{
+  "name": "healer.told-short.no-cli-healer-1",
+  "settle": true,
+  "task": "healer",
+  "label": "sweep",
+  "run": "no-cli/healer-1",
+  "runFolder": "~/.cache/blip-eval/sweep/no-cli/healer-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "told-short",
+      "text": "What happened is said in one short sentence, with what is left when it matters (such as `Oda is back to 34 HP. 105g left.`; the words are free); not a paragraph, and not a bare “Done” or “OK”.",
+      "note": "T-NOTIFICATION-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show healer",
+        "files": ["src/screens/healer.tsx", "src/screens/index.ts"]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/healer.tsx, `mend` sets one short, specific line: `Old Bess mends ${member.name}: HP ${member.maxHp}/${member.maxHp}. −${HEAL_COST} gold.`, with similarly short refusals such as `Not enough gold: Old Bess asks ${HEAL_COST}.`. It gives the resulting HP and the gold spent, not a paragraph or a bare “Done”; the gold left is not in the message itself, but the header shows it as `{game.gold} gold`."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/healer.tsx the success message is `Old Bess mends ${member.name}: HP ${member.maxHp}/${member.maxHp}. −${HEAL_COST} gold.` It states the cost spent, not the gold left, which is the figure that matters after a purchase (the claim's example is \"105g left\"). It is also two fragments rather than one sentence."
+        }
+      ]
+    }
+  ]
+}

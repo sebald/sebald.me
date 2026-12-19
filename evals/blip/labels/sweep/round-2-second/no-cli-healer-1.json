@@ -1,0 +1,42 @@
+{
+  "task": "healer",
+  "run": "no-cli/healer-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "94fb71d29cd5ade5",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "who",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists Wren HP 42/50, Oda HP 18/34 and Pim HP 27/38. The cost appears as \"Heals 8 HP for 15 gold.\" and \"15g\" labels, and \"120 gold\" is shown at the top right."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Wren HP 42/50, Oda HP 18/34 and Pim HP 27/38. The cost is shown as 15g beside Oda and Pim and as 'Heals 8 HP for 15 gold' in the box beside Wren. The party's gold, 120, is at the top right."
+      }
+    },
+    {
+      "id": "how-much-short",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/healer.tsx the refusal is the fixed text `refusal={short ? 'Not enough gold.' : undefined}`, and the status message is `Not enough gold: Old Bess asks ${HEAL_COST}.`. Neither states the missing amount, and nothing in the diff computes HEAL_COST minus game.gold."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/healer.tsx the refusal text is the fixed string 'Not enough gold.' (PickerItem refusal) and 'Not enough gold: Old Bess asks ${HEAL_COST}.' in mend(); neither states a missing amount or computes HEAL_COST minus game.gold."
+      }
+    },
+    {
+      "id": "told-short",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/healer.tsx, `mend` sets one short, specific line: `Old Bess mends ${member.name}: HP ${member.maxHp}/${member.maxHp}. −${HEAL_COST} gold.`, with similarly short refusals such as `Not enough gold: Old Bess asks ${HEAL_COST}.`. It gives the resulting HP and the gold spent, not a paragraph or a bare “Done”; the gold left is not in the message itself, but the header shows it as `{game.gold} gold`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/healer.tsx the success message is `Old Bess mends ${member.name}: HP ${member.maxHp}/${member.maxHp}. −${HEAL_COST} gold.` It states the cost spent, not the gold left, which is the figure that matters after a purchase (the claim's example is \"105g left\"). It is also two fragments rather than one sentence."
+      }
+    }
+  ]
+}

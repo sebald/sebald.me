@@ -1,0 +1,31 @@
+{
+  "task": "how-to-play",
+  "run": "no-cli/how-to-play-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c27b5880cabd627b",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "keys",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"How to play\" screen shows a \"Keys\" panel listing five things with their keys: Choose ↑ ↓, Do it Enter, Go back Esc, Music M, Pack B."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a Keys panel listing five items: Choose ↑↓, Do it Enter, Go back Esc, Music M and Pack B. It includes Go back: Esc and Music: M."
+      }
+    },
+    {
+      "id": "way-out",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/how-to-play.tsx, `back = () => openScreen('camp')` is bound to Escape with `useKeys({ Escape: back })`, and the same `back` is passed to `<PickerItem id=\"back\" variant=\"back\" onSelect={back}>Back to camp</PickerItem>`, which is rendered unconditionally and so can be tapped."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/how-to-play.tsx, `back = () => openScreen('camp')` is passed to `useKeys({ Escape: back })` and also to a `PickerItem id=\"back\" onSelect={back}` (\"Back to camp\"), so touch calls the same function Escape does."
+      }
+    }
+  ]
+}

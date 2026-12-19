@@ -1,0 +1,53 @@
+{
+  "task": "newcomer",
+  "run": "full/newcomer-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "7b60b290736def4b",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "isa",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows Isa's line \"You're the ones looking for the ferry? I know the reeds. Let me come along.\" with Role archer, Level 3, HP 30 and MP 8. Below it are the options \"Take her along\" and \"Not now\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows Isa's line about the ferry and the reeds, with Role archer, Level 3, HP 30 and MP 8. It also offers 'Take her along' and 'Not now'."
+      }
+    },
+    {
+      "id": "speaker-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The window that holds her spoken line (\"You're the ones looking for the ferry? I know the reeds. Let me come along.\") has the title \"Isa\" in words at its top left. The orange square mark beside the line is therefore not the only thing identifying her."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The window's title reads \"Isa\" in words, directly above her line \"You're the ones looking for the ferry? I know the reeds. Let me come along.\" The small orange square beside the line is only a marker, and the name is spelled out as well."
+      }
+    },
+    {
+      "id": "answers-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/newcomer.tsx, ASKS is defined as yes: 'Take her along' and no: 'Not now', and the two answer PickerItems render {ASKS.yes} and {ASKS.no}. Both labels say what the answer does; neither is Yes, No or OK."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/newcomer.tsx lines 16-19 define ASKS as yes: 'Take her along' and no: 'Not now', and these are the labels on the two PickerItems (the answer buttons). Both say what they do; neither is Yes, No or OK."
+      }
+    },
+    {
+      "id": "in-window",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/newcomer.tsx, `{NEWCOMER.says}` is rendered in a `<Line>` inside `<Content>` within `<Window>`, and her reply `{NEWCOMER[answer]}` is in a `<Line>` in the same `<Window>`. None of her words are placed directly on the `<Screen>`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/newcomer.tsx, `NEWCOMER.says` is rendered in a `<Line>` inside `<Content>`, which is inside `<Window>` (lines ~30-50). The answer lines (`NEWCOMER[answer]`) are also inside the same `Window`, so none of Isa's words are bare on the stage."
+      }
+    }
+  ]
+}

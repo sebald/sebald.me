@@ -1,0 +1,42 @@
+{
+  "task": "send-cart",
+  "run": "no-cli/send-cart-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "757f29ea1bf78ced",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "cart",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/send-cart.tsx, the Steppers 'Goes to' (values = game.reached without game.place, so Hollow Gate and Reedmarsh), 'Sacks' (1 to CART.maxSacks) and 'Cover' (Off/On) each have a value and onValueChange setter. `<Readout value={cost}>Cost</Readout>`, with cost from cartCost(Number(sacks), cover === 'On'), and `<Readout value={game.gold}>Gold</Readout>` show the cost and the party's gold."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/send-cart.tsx has Steppers for place (reached minus current place, so Hollow Gate and Reedmarsh), sacks (1 to CART.maxSacks) and cover (Off/On). It also renders `<Readout value={cost}>Cost</Readout>` and `<Readout value={game.gold}>Gold</Readout>`."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/send-cart.tsx the form has one main button, `<Button type=\"submit\" disabled={short}>Send</Button>`, whose word names the action and is not OK, Submit or Confirm. The only other buttons are `Back` with `variant=\"secondary\"`, in the form and in the empty state."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/send-cart.tsx, the form's Actions hold one default-variant Button (`type=\"submit\"`) labelled \"Send\", plus a `variant=\"secondary\"` \"Back\" button. \"Send\" names the action and is not OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "too-dear",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/send-cart.tsx, `const short = game.gold < cost;` drives `{short && <Empty why=\"Not enough gold for this cart.\" />}` inside the form, so the reason is given in words next to the `disabled={short}` Send button."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/send-cart.tsx, `short = game.gold < cost` triggers `{short && <Empty why=\"Not enough gold for this cart.\" />}` inside the form, which gives a written reason alongside the disabled Send button."
+      }
+    }
+  ]
+}

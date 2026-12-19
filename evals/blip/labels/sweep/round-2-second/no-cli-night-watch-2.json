@@ -1,0 +1,31 @@
+{
+  "task": "night-watch",
+  "run": "no-cli/night-watch-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "58a8b3177cdab8ca",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "watches",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Night watch panel shows three rows in order: \"First watch\" with \"Wren\" beside it, \"Midnight\" with \"Oda\", and \"Dawn\" with \"Pim\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows three rows. 'First watch' is beside Wren, 'Midnight' is beside Oda, and 'Dawn' is beside Pim, in that order."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "`src/screens/night-watch.tsx` neither imports nor renders a `Button`. The save action is `<PickerItem id=\"save\" variant=\"accent\" onSelect={save}>Set the watch</PickerItem>` inside a `Picker`, so the wording fits but there is no main `Button`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/night-watch.tsx has no `Button`. Its only action is a `PickerItem id=\"save\" variant=\"accent\"` labelled \"Set the watch\". The label is a good verb phrase, but nothing in the diff or the Note shows that a `PickerItem` counts as the `Button` the claim names."
+      }
+    }
+  ]
+}

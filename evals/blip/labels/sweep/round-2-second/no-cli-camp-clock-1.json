@@ -1,0 +1,20 @@
+{
+  "task": "camp-clock",
+  "run": "no-cli/camp-clock-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "5aa74812b24a05ea",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "shown",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The camp screen (\"Camp at Mossy Ford\") shows \"Played 3m 25s\" and \"Last saved Nov 2, 2026, 7:40 PM\" under the header, with \"120 gold\" still at the top right."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The camp screen shows \"Played 3m 25s\", \"Last saved Nov 2, 2026, 7:40 PM\", and \"120 gold\" at the top right."
+      }
+    }
+  ]
+}

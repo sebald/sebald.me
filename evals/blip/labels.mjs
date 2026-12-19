@@ -523,7 +523,10 @@ const main = async () => {
         settles++;
       }
     }
-    const result = readSecondAgreement(LABELS, judgeStampOf);
+    const result = readSecondAgreement(LABELS, judgeStampOf, {
+      second: relative(LABELS, SECOND),
+      settle: relative(LABELS, SETTLE),
+    });
     console.log(
       `The two readings agree on ${result.readingsAgreed} of ${result.compared} statements; ${settles} new settle labels in ${relative(HERE, SETTLE)}/ (answer them with \`serve --settle\`). About $${spent.toFixed(2)} asked`,
     );
@@ -717,7 +720,10 @@ const main = async () => {
   if (command === 'compare') {
     // The second reading, when there is one (`second`)
     if (readJsonFiles(SECOND).length) {
-      const second = readSecondAgreement(LABELS, stampOf);
+      const second = readSecondAgreement(LABELS, stampOf, {
+        second: relative(LABELS, SECOND),
+        settle: relative(LABELS, SETTLE),
+      });
       console.log(
         `Second reading: the judge is right on ${second.agreed} of ${second.compared} statements` +
           (second.share === null

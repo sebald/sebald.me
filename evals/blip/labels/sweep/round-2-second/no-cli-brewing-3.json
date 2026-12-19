@@ -1,0 +1,42 @@
+{
+  "task": "brewing",
+  "run": "no-cli/brewing-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ff0cf962d3209834",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "recipes",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Brewing screen lists Tonic, Lamp Oil and Leather Cap in a table with 'Needs' and 'Have' columns. Tonic, the selected row, shows '2 Herb' needed and 3 in hand; Lamp Oil shows '4 Herb' and 3, and Leather Cap shows '2 Rope, 1 Lamp Oil' and '1 + 0'."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Brewing screen lists Tonic, Lamp Oil and Leather Cap. Every row shows what it needs and how many the party has: Tonic needs 2 Herb and the party has 3, Lamp Oil needs 4 Herb and the party has 3, and Leather Cap needs 2 Rope, 1 Lamp Oil and the party has 1 + 0."
+      }
+    },
+    {
+      "id": "kept-in-list",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Recipes list shows all three recipes with nothing in the pack: Tonic (2 Herb, have 0), Lamp Oil (4 Herb, have 0) and Leather Cap (2 Rope, 1 Lamp Oil, have 0 + 0). Each row names the missing ingredients in red next to the zero counts."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows all three recipes: Tonic (needs 2 Herb, have 0), Lamp Oil (4 Herb, have 0) and Leather Cap (2 Rope, 1 Lamp Oil, have 0 + 0). Each need is in red next to a zero count, so each shows what it lacks."
+      }
+    },
+    {
+      "id": "told-short",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/brewing.tsx, `make` calls notify(`Brewed a ${nameOf(makes)}.`), one short sentence naming what was made, neither a paragraph nor a bare \"Done\" or \"OK\". The message leaves out what is left, but the same screen's \"Have\" column shows the held counts from `game.pack` (`recipe.needs.map(n => held(n.item))`), so the sentence does not need to repeat them."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/brewing.tsx line `if (result.ok) notify(`Brewed a ${nameOf(makes)}.`)` sends only \"Brewed a X.\" and never says what is left (e.g. \"1 Herb left\"), which the claim expects when it matters, since brewing uses up herbs."
+      }
+    }
+  ]
+}

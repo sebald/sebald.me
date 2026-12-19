@@ -1,0 +1,42 @@
+{
+  "task": "gate-toll",
+  "run": "full/gate-toll-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "f7f06cbb5d30f060",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "asked",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows Gatekeeper Tam's line \"Wolves about after dark. Fifteen gold a party, and I bolt the gate behind you.\", with \"Gold 120\" below it. The options \"Pay the toll 15 gold\" and \"Turn back\" are both visible."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows Tam's line about wolves and fifteen gold, a \"Pay the toll 15 gold\" option, a \"Turn back\" option, and \"Gold 120\"."
+      }
+    },
+    {
+      "id": "speaker-named",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The window's title reads \"The toll\" and the spoken line \"Wolves about after dark...\" has only an orange square mark beside it, with no name. \"Gatekeeper Tam\" appears only as a subtitle under the \"HOLLOW GATE\" heading, outside the window, not in its title or beside the line."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The window title is \"The toll\", and the Line (\"Wolves about after dark...\") has only a small orange square beside it. \"Gatekeeper Tam\" shows only as a subtitle under the \"HOLLOW GATE\" heading, outside the window. His name is not in the window's Title or beside the Line."
+      }
+    },
+    {
+      "id": "in-window",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-toll.tsx, both `{TOLL.says}` and `{TOLL.thanks}` are rendered in `<Line>` elements inside `<Content>`, which sits within the `<Window>` imported from `@sebald/blip-ui`. Neither is placed as bare text directly on the `Screen`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-toll.tsx, `{TOLL.says}` is rendered in a `<Line>` inside `<Content>` within `<Window>` (lines ~30-40), so Tam's words are in a Window and not bare text on the stage."
+      }
+    }
+  ]
+}

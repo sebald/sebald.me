@@ -1,0 +1,20 @@
+{
+  "task": "camp-chest",
+  "run": "no-cli/camp-chest-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b78e0cd08a980d4a",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "both",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp-chest.tsx, the `Pack` and `Chest` tabs list every entry with a count above 0 from `game.pack` and `game.village.chest`, each as a `PickerItem` with its name and `×{row.count}`. Selecting a row calls `move(tab, row.id)`, which runs `(tab === 'Pack' ? stow : takeOut)(id)` once, so one item moves in either direction."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/camp-chest.tsx has Pack and Chest tabs that list `game.pack` and `game.village.chest` rows with their counts (`×{row.count}`). Selecting a row calls `stow(id)` from the Pack tab or `takeOut(id)` from the Chest tab, once per select. The specific items (Herbs, Rope, Tonic, Leather Cap) are game data not in the diff, but the screen renders whatever those lists hold."
+      }
+    }
+  ]
+}

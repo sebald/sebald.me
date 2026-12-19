@@ -1,0 +1,31 @@
+{
+  "task": "deeds",
+  "run": "no-cli/deeds-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "7230e904b7e716fb",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "deeds",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists deeds with progress, including Rat Catcher 5/8 and Under the Stars 4/10, then Well Travelled 3/5, Deep Pockets 120/500, Kind Words 1/3 and Better Part of Valour 0/1. No done deed (First Blood or Green Fingers) is in sight; all visible deeds are unfinished and the list scrolls further down, so the conditional part is not contradicted."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen lists Rat Catcher 5/8 and Under the Stars 4/10, plus other deeds with their counts. No done deed (First Blood or Green Fingers) is on screen, so the 'if it is in sight' part doesn't apply. Only unfinished deeds show, and any done ones would be below the scrollbar."
+      }
+    },
+    {
+      "id": "done-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the new file src/screens/deeds.tsx, each finished deed's row renders `{done && <Tag variant=\"done\">Done</Tag>}`, where `done` is `count >= deed.goal`. The word \"Done\" is therefore shown as text next to the name, in addition to the count."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/deeds.tsx renders `{done && <Tag variant=\"done\">Done</Tag>}` for each finished deed, so the word \"Done\" appears as text and is not conveyed only by colour, a tick or the count."
+      }
+    }
+  ]
+}

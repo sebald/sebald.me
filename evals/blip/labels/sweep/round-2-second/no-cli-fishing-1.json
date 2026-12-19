@@ -1,0 +1,42 @@
+{
+  "task": "fishing",
+  "run": "no-cli/fishing-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ec32c1828959f3d0",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "river",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows blue water in flat, hard-edged bands with small rectangular ripples, and a blocky red and white float on a line in the middle, with no curves or smoothing. The top right reads \"Fish caught: 0\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows blue water drawn as hard-edged horizontal bands. A small square-edged red and white float sits on it, and the top right reads \"Fish caught: 0\"."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fishing.tsx the water bands and ripples are static divs with no animation, keyframes or frame loop, for any player. The Float has `transition: 'none'` and only jumps between two fixed positions via `translateY(${under ? px(9) : '0px'})` when the bite state changes, so nothing on the water keeps moving."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/fishing.tsx has no CSS animation, keyframes or running transition. The ripples are static, and the float has `transition: 'none'` and only jumps 9px when it goes under, so nothing on the water keeps moving, whatever the motion preference."
+      }
+    },
+    {
+      "id": "both-ways",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fishing.tsx a window `keydown` listener calls `pull()` on Enter, and the full-screen root div has `onPointerDown={pull}` for taps. `pull` calls `catchFish()` when `phase === 'bite'`, and the bite phase starts by timer on its own, so either input alone can catch a fish."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/fishing.tsx: a window keydown listener for 'Enter' calls `pull`, and the root div has `onPointerDown={pull}`, which covers touch. `pull` calls `catchFish()` when `phase === 'bite'`, so each input works alone."
+      }
+    }
+  ]
+}

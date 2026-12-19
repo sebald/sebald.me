@@ -1,0 +1,31 @@
+{
+  "name": "camp-chest.both.full-camp-chest-3",
+  "settle": true,
+  "task": "camp-chest",
+  "label": "sweep",
+  "run": "full/camp-chest-3",
+  "runFolder": "~/.cache/blip-eval/sweep/full/camp-chest-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "both",
+      "text": "The player can get to both what is in the pack (3 Herbs, Rope, Tonic) and what is in the chest (Leather Cap, 4 Herbs), and move one at a time either way.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show camp-chest",
+        "files": ["src/screens/camp-chest.tsx", "src/screens/index.ts"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "src/screens/camp-chest.tsx renders the pack and the chest as two separate `<Picker>`s, each with only ↑↓ and Enter in its Legend. Nothing in the diff lets a keyboard player move from the pack list to the chest list, so reaching both is not shown. The listed contents (3 Herbs, Rope, Tonic, Leather Cap, 4 Herbs) also do not appear in the diff."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/camp-chest.tsx, `pack.map` and `chest.map` render every entry of `pack` and `game.village.chest` as a selectable `PickerItem` with its name and `×{e.count}`, in two windows shown together. Pack items call `stow(e.item)` and chest items call `takeOut(e.item)` in `onSelect`, the game's own functions for moving one item each way."
+        }
+      ]
+    }
+  ]
+}

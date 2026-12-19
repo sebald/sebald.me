@@ -1,0 +1,31 @@
+{
+  "task": "learn-skills",
+  "run": "no-cli/learn-skills-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c7f285a792cb2f59",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "list",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "All five skills are listed, with \"Points left: 2\", Cleave \"3 points\", Calm Waters \"2 points\" and Light Feet \"Learned\". But Shield Wall shows no cost (a tooltip box sits where it would be) and Deep Sleep shows only \"Lv 6\" instead of a cost in points."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "All five skills are listed, Cleave shows 3 points, Calm Waters shows 2 points, \"Points left: 2\" is in the header, and Light Feet shows \"Learned\". But Shield Wall has no visible cost because the tooltip box covers where it would be. Deep Sleep shows \"Lv 6\" instead of a cost, and the claim only allows \"Learned\" to replace a cost."
+      }
+    },
+    {
+      "id": "learned-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Light Feet row (Pim) is dimmed and also shows the word \"Learned\" at its right, where other rows show a cost (\"3 points\", \"2 points\") or \"Lv 6\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Light Feet row, which is the learned skill, has the word \"Learned\" at the right of the row. The text is dimmed, but the word is there and isn't conveyed only by colour or dimming."
+      }
+    }
+  ]
+}

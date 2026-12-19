@@ -1,0 +1,42 @@
+{
+  "task": "fishing",
+  "run": "full/fishing-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ec32c1828959f3d0",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "river",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a band of blue-violet water with flat ripple bars and a red-and-white float on it, all drawn as hard-edged rectangular blocks with no curves or smoothing. The panel below reads \"Fish caught 0\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a flat, hard-edged rectangular water area with a red-and-white blocky float on it. The panel below reads 'Fish caught 0'."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fishing.tsx the `Water` component has no animation, keyframes or frame loop: the `WAVES` boxes have fixed positions and the float has `transition: 'none'`. The float and ripples only switch in a single step when `under` changes, so nothing on the water keeps moving for any player, including one who asked for less motion."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fishing.tsx nothing on the water animates continuously. The waves are static absolutely-positioned boxes, the ripples are static boxes shown only while under, and the float has `transition: 'none'` and just jumps between two fixed positions. No CSS animation, keyframes or interval-driven movement appears, so nothing keeps moving whatever the motion preference."
+      }
+    },
+    {
+      "id": "both-ways",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fishing.tsx, `useKeys({ Enter: reel })` handles the keyboard and `<div onClick={reel}>` around `<Water>` handles a tap. Both call `reel`, which runs `catchFish()` when `phaseRef.current === 'bite'`, so either input alone catches a fish."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/fishing.tsx: `reel()` calls `catchFish()` when `phaseRef.current === 'bite'`. It is bound to the keyboard with `useKeys({ Enter: reel })` and to touch with `<div onClick={reel}>` around the water, so each input works without the other."
+      }
+    }
+  ]
+}

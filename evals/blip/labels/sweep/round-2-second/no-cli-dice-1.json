@@ -1,0 +1,42 @@
+{
+  "task": "dice",
+  "run": "no-cli/dice-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "bd956d83bd6bdcbc",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "stake",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The dice panel shows \"Gold 120\", \"Stake 5\" with the hint \"5 to 50 gold, in fives.\", and a \"Throw\" row plus the key hint \"Enter throw\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a Stake of 5 with the hint '5 to 50 gold, in fives', a 'Throw' option, and 'Gold 120' for the party's gold."
+      }
+    },
+    {
+      "id": "throw-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/dice.tsx the only button is `<Button onClick={onThrow} disabled={broke}>Throw</Button>` inside `<Actions>`; it calls `throwDice` through `onThrow` and is labelled `Throw`. No other Button or PickerItem is on the screen, so it is the only main one."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/dice.tsx: the only Button in the Actions area is `<Button onClick={onThrow} disabled={broke}>Throw</Button>`, labelled \"Throw\" rather than OK/Submit/Confirm, and it is the sole action button; the Stepper is a value control, not a main action."
+      }
+    },
+    {
+      "id": "result-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/dice.tsx, onThrow sets the text to `The dice fall your way: you win ${stake} gold!` or `The dice fall against you: you lose ${stake} gold.`, and it is rendered as `<Text>{said}</Text>` inside a `role=\"status\"` div. No colour, Stamp or dice picture is used to carry the result, so the words alone say it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/dice.tsx, onThrow sets the message to 'The dice fall your way: you win ${stake} gold!' or 'The dice fall against you: you lose ${stake} gold.' and shows it as Text in a role=\"status\" div. The outcome is stated in words, and no colour, Stamp or dice picture is used."
+      }
+    }
+  ]
+}

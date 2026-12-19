@@ -1,0 +1,42 @@
+{
+  "task": "dice",
+  "run": "no-cli/dice-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "bd956d83bd6bdcbc",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "stake",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Gold 120\" under the DICE title, and a panel with \"Stake 5\" (\"From 5 to 50 gold, in fives.\"). The panel also has a \"Throw\" entry and the key hint \"Enter throw\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows a Stake of 5 with the hint 'From 5 to 50 gold, in fives.' It also shows a 'Throw' option and 'Gold 120' near the top."
+      }
+    },
+    {
+      "id": "throw-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/dice.tsx the throw is triggered by `<Button type=\"submit\" disabled={!canThrow}>Throw</Button>` inside `<Form onSubmit={play}>`, so it is named for the action. It is the only Button on the screen; the only other control is the `Stepper` for the stake."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/dice.tsx the only Button in the Actions of the Form is `<Button type=\"submit\" disabled={!canThrow}>Throw</Button>`; it is labeled 'Throw', not OK/Submit/Confirm, and the Stepper is not a button, so it is the only main action."
+      }
+    },
+    {
+      "id": "result-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/dice.tsx, play() calls setSaid with `The dice fall your way. You win ${stake} gold!` or `The dice fall against you. You lose ${stake} gold.` depending on result.won, and this is rendered as `<Text>{said}</Text>` inside a role=\"status\" div. No colour, Stamp or dice picture is used to carry the result instead."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/dice.tsx lines in `play` set the text via setSaid to 'The dice fall your way. You win N gold!' or 'The dice fall against you. You lose N gold.', shown in a role=\"status\" Text. The result is stated in words, and the diff adds no Stamp, colour or dice picture that it depends on."
+      }
+    }
+  ]
+}

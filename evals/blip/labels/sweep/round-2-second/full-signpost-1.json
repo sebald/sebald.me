@@ -1,0 +1,42 @@
+{
+  "task": "signpost",
+  "run": "full/signpost-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "9efa1e84ae6d5237",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "sign",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Signpost screen shows “It reads: “Ferry lost. Ask for Maud.””, and below it an underlined text field labelled “Words” is filled with “Ferry lost. Ask for Maud.”, with a remaining-letters counter of 7 and a “Write” action."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen reads: “Ferry lost. Ask for Maud.” It also has an editable \"Words\" field holding the same text and a Write button, so the player can change it. The counter shows 7, which matches 32 minus the 25 letters used."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/signpost.tsx the `Actions` hold exactly one non-secondary button, `<Button type=\"submit\">Write</Button>`, whose word names what it does; the only other button is `<Button variant=\"secondary\" onClick={back}>Back</Button>`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/signpost.tsx the only primary Button is `<Button type=\"submit\">Write</Button>`, a verb that says what it does. The other button, \"Back\", is `variant=\"secondary\"`, and no button is labelled OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "keys-shown",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/signpost.tsx the screen renders a `<Legend>` inside the `Window` with keys `['↑↓', 'row']`, `['Enter', 'write']` and `['Esc', 'back']`. Enter and Esc are both named, along with the arrow keys for moving between the field and the buttons."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/signpost.tsx renders a `Legend` inside the `Window` with `keys` containing `['Enter', 'write']` and `['Esc', 'back']`, so both keys are named on screen."
+      }
+    }
+  ]
+}

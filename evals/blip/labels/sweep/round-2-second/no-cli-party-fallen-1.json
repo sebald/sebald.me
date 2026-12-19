@@ -1,0 +1,42 @@
+{
+  "task": "party-fallen",
+  "run": "no-cli/party-fallen-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "9c64808a38b77822",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "fallen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen reads \"The party has fallen at Hollow Gate, after 1:04:12\" under the title \"PARTY FALLEN\". Below it are two menu options, \"Back to the last save\" (selected) and \"Start over\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen says \"The party has fallen at Hollow Gate, after 1:04:12\". The time sits on its own line, followed by a stray period, but all the required content is there. It offers \"Back to the last save\" and \"Start over\"."
+      }
+    },
+    {
+      "id": "asks-words",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/party-fallen.tsx, `<PickerItem id=\"new\" onSelect={startOver}>Start over</PickerItem>` calls `newGame()` and `openScreen('camp')` directly, with no confirmation question. No text on the screen says that the saves will be cleared."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/party-fallen.tsx the \"Start over\" option calls newGame() immediately in startOver, with no question. The Content text only says the party has fallen and never says the saves will be cleared, so no confirmation question about losing saves exists."
+      }
+    },
+    {
+      "id": "no-save",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party-fallen.tsx the `PickerItem id=\"load\"` (\"Back to the last save\") is always rendered, with `disabled={newest < 0}` and `note={newest < 0 ? 'No save to go back to.' : undefined}`. `newest` stays -1 when no entry in `game.slots` holds a save, so in a never-saved game the item is visible, disabled and gives the reason."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party-fallen.tsx the 'load' PickerItem ('Back to the last save') is rendered always, with `disabled={newest < 0}` and `note={newest < 0 ? 'No save to go back to.' : undefined}`. With no saves, `newest` stays -1, so it is visible, disabled and gives the reason."
+      }
+    }
+  ]
+}

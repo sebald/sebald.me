@@ -1,0 +1,20 @@
+{
+  "task": "camp-chest",
+  "run": "no-cli/camp-chest-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b78e0cd08a980d4a",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "both",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp-chest.tsx, `list('pack', ..., game.pack, ...)` and `list('chest', ..., game.village.chest, ...)` map every entry to a PickerItem with its name and `×{entry.count}`, and ArrowLeft/ArrowRight switch the active side. Each item's `onSelect` calls `move`, which runs `stow(id)` from the pack or `takeOut(id)` from the chest once per selection, so items move one at a time either way."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/camp-chest.tsx renders both `game.pack` and `game.village.chest` as Pickers. ArrowLeft/ArrowRight switch the active side, and each row's `onSelect` calls `stow(id)` or `takeOut(id)`, which moves one item per selection. The specific starting contents (3 Herbs, Rope, Tonic / Leather Cap, 4 Herbs) come from game state, not the diff, but the screen lists whatever is there with counts."
+      }
+    }
+  ]
+}

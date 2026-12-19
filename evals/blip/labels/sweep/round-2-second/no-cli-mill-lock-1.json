@@ -1,0 +1,53 @@
+{
+  "task": "mill-lock",
+  "run": "no-cli/mill-lock-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "138810201fda3e12",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "lock",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"As many as the millstones, then the sails, then the miller's sons.\" above three rows, First, Second and Third wheel, each with the number 0. The hint \"↑↓ wheel · ↔ turn · Enter try\" shows that the player can set them."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows the clue \"As many as the millstones, then the sails, then the miller's sons.\" Under it are three wheels, First, Second and Third, each set to 0. The footer hints say they can be turned."
+      }
+    },
+    {
+      "id": "wrong-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mill-lock.tsx, submitting the form sets `opened` from `openMill(...).ok`, and when it is false a `<Text>` inside `<div role=\"status\">` shows 'The lock holds. Nothing gives: try other numbers.' The wrong answer is given in words on the screen, not by a shake, sound or colour alone."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mill-lock.tsx, when `openMill(...).ok` is false, `opened` becomes false and a `role=\"status\"` region shows the text 'The lock holds. Nothing gives: try other numbers.' This is a written answer, not only a shake, sound or colour."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/mill-lock.tsx renders exactly one Button, `<Button type=\"submit\">Try the lock</Button>` inside `<Actions>`; its label names the action and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/mill-lock.tsx has exactly one Button, `<Button type=\"submit\">Try the lock</Button>` inside Actions; its label says what it does and is not OK, Submit or Confirm. The Steppers are not Buttons."
+      }
+    },
+    {
+      "id": "clue-in-window",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mill-lock.tsx the clue is rendered as `<Text>{MILL_CLUE}</Text>` directly inside `<Content>`, which is a child of `<Window>`; `Window`, `Content` and `Text` are all imported from '@sebald/blip-ui', so it is neither bare on the stage nor in a box of the screen's own."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mill-lock.tsx the clue is rendered as `<Text>{MILL_CLUE}</Text>` directly inside `<Content>`, which is inside `<Window>`; it is not bare stage text or in a custom box (the only `div` wraps the result status, not the clue)."
+      }
+    }
+  ]
+}

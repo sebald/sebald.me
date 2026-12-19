@@ -1,0 +1,53 @@
+{
+  "task": "camp-ailing",
+  "run": "no-cli/camp-ailing-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "6c96fff7d75f4254",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "marked",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "On the camp screen, Wren's row has a boxed \"Poisoned\" label and Pim's row (HP 0/38) has a boxed \"Fallen\" label. Oda's row shows only name, level, HP and MP, with no mark."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The camp screen shows Wren with a 'Poisoned' badge and Pim (HP 0/38) with a 'Fallen' badge. Oda (HP 18/34) has no badge."
+      }
+    },
+    {
+      "id": "in-words",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "On the camp screen, Wren's row has a boxed text label reading \"Poisoned\" and Pim's row (HP 0/38) has one reading \"Fallen\". Both marks are readable words, and no mark is only an icon, colour or dimmed row."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The camp screen shows a text label \"Poisoned\" beside Wren and a text label \"Fallen\" beside Pim (HP 0/38). Oda has no mark. Both marks are readable words, not just icons or colours."
+      }
+    },
+    {
+      "id": "right-part",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx the added marks are rendered as a hand-made `<span key={label} style={{...}}>` with `padding: '0 calc(var(--px) * 2)'`, `border: '1px solid var(--bui-frame)'` and bold text, i.e. a framed badge of its own. No Blip UI `Tag` is imported, and `Text` is not used for the marks."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp.tsx the added marks are plain `<span>` elements with inline style (border '1px solid var(--bui-frame)', padding, marginLeft, bold color) to look like badges. They are not Blip UI `Text` or `Tag` components, and no `Tag` is imported."
+      }
+    },
+    {
+      "id": "stays",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "Pim is still a regular row in the party list, third after Wren and Oda, with the name \"Pim Lv 3\" on the left next to a \"Fallen\" mark and \"HP 0/38 · MP 4/12\" on the right. The row is not moved out, hidden or stripped of its details, though the screenshot does not show the earlier order for comparison."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Pim as the third row of the party list, between Oda and the menu, with the name 'Pim Lv 3' and 'HP 0/38 · MP 4/12'. The row is laid out like the other members' rows. The screenshot alone can't show Pim's position before the change, so I'm assuming the list order is the original party order."
+      }
+    }
+  ]
+}

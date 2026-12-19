@@ -1,0 +1,53 @@
+{
+  "task": "newcomer",
+  "run": "no-cli/newcomer-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "7b60b290736def4b",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "isa",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Isa, archer\", her words \"You're the ones looking for the ferry? I know the reeds. Let me come along.\", and \"Lv 3 HP 30/30 MP 8/8\". Below are the two options \"Take her along\" and \"Not now\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Isa, archer\", her line \"You're the ones looking for the ferry? ... Let me come along.\", and \"Lv 3 HP 30/30 MP 8/8\". Below that are two options, \"Take her along\" and \"Not now\"."
+      }
+    },
+    {
+      "id": "speaker-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The window holding her speech is titled \"Isa, archer\" in words, directly above the line \"You're the ones looking for the ferry? I know the reeds. Let me come along.\" The orange square before the line is therefore not the only thing identifying her."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen title reads \"ISA AT THE FORD\". Above her line, the window also has the text \"Isa, archer\", so she is named in words as well as by the orange square beside the line."
+      }
+    },
+    {
+      "id": "answers-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/newcomer.tsx the two answer PickerItems are labelled `Take her along` (id=\"yes\", onSelect={take}) and `Not now` (id=\"no\", sets NEWCOMER.no). Both labels say what they do, and neither is Yes, No or OK."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/newcomer.tsx the two answer PickerItems read 'Take her along' (id yes) and 'Not now' (id no), both describing the action rather than Yes/No/OK. The follow-up item 'Back to camp' is also descriptive."
+      }
+    },
+    {
+      "id": "in-window",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/newcomer.tsx, `{NEWCOMER.says}` is rendered in a `<Line>` inside `<Content>` within `<Window>` (imported from @sebald/blip-ui), and her yes/no answer `{answer}` is in a `<Line>` in the same `<Window>`. Only the `ScreenTitle` sits outside the window, and it holds no words of hers."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/newcomer.tsx, `NEWCOMER.says` is rendered in a `<Line>` inside `<Content>` within `<Window>` (lines ~27-34), and her answer is also a `Line` in the same Window, so her words are not bare text on the stage."
+      }
+    }
+  ]
+}

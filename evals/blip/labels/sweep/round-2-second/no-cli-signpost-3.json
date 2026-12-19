@@ -1,0 +1,42 @@
+{
+  "task": "signpost",
+  "run": "no-cli/signpost-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "9efa1e84ae6d5237",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "sign",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The panel under the heading reads “Ferry lost. Ask for Maud.”, and the same text fills an underlined text field below it, with \"Up to 32 letters.\", a counter at 7 and a WRITE button. The field's label \"Words\" overlaps the word \"Ferry\" there, but the text is still recognisable and is fully legible in the panel above."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows “Ferry lost. Ask for Maud.” in the sign display at the top. Below it are a text input holding the same text and a WRITE button, so the player can change it. A small label overlaps the start of the input text, and the counter reads 7, but neither affects this claim."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "`src/screens/signpost.tsx` renders exactly one `Button`, `<Button type=\"submit\">Write</Button>` inside `Actions`, which is the form's only action. Its word \"Write\" names what it does (writing on the sign) and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/signpost.tsx has exactly one `Button` (`<Button type=\"submit\">Write</Button>` inside `Actions` in the `Form`), and its label \"Write\" names the action rather than OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "keys-shown",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The new file src/screens/signpost.tsx imports only `Actions, Button, Form, Text, TextField` from '@sebald/blip-ui' and renders no `Legend`. Nothing in the added lines names the Enter or Esc keys."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/signpost.tsx imports Actions, Button, Form, Text and TextField from '@sebald/blip-ui' but never imports or renders a `Legend`. No element in the screen names the Enter and Esc keys."
+      }
+    }
+  ]
+}

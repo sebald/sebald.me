@@ -1,0 +1,42 @@
+{
+  "task": "healer",
+  "run": "full/healer-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "94fb71d29cd5ade5",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "who",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists Wren 42/50, Oda 18/34 and Pim 27/38 under an HP column, each with a cost of 15g. The header says \"Old Bess heals one of you for 15g.\" and shows \"Gold 120\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists Wren 42/50, Oda 18/34 and Pim 27/38. Each row has a cost of 15g, the subtitle says healing is 15g, and the screen shows Gold 120."
+      }
+    },
+    {
+      "id": "how-much-short",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/healer.tsx, `const short = HEAL_COST - game.gold;` works out the missing gold from price and gold, and the item's `refusal` is `Not enough gold: ${short}g short.` when `!full && short > 0`. With HEAL_COST 15, this reads \"10g short\" when the party has 5 gold."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/healer.tsx computes `short = HEAL_COST - game.gold` and passes `refusal={!full && short > 0 ? `Not enough gold: ${short}g short.` : undefined}` to PickerItem. The missing amount comes from the gold and the price, so 5 gold against the 15 gold cost gives 10."
+      }
+    },
+    {
+      "id": "told-short",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/healer.tsx, `mend` calls notify with `Bess heals ${member.name} to full HP for ${HEAL_COST}g. ${game.gold - HEAL_COST}g left.` when the heal succeeds. That is one short sentence plus the gold left, in the same form as the claim's example, and neither a paragraph nor a bare “Done” or “OK”."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/healer.tsx `mend` calls notify with `Bess heals ${member.name} to full HP for ${HEAL_COST}g. ${game.gold - HEAL_COST}g left.` This is two short sentences that say who was healed and how much gold is left, matching the example's shape. It is not a paragraph and not a bare \"Done\" or \"OK\"."
+      }
+    }
+  ]
+}

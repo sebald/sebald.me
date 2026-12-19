@@ -1,0 +1,42 @@
+{
+  "task": "signpost",
+  "run": "no-cli/signpost-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "9efa1e84ae6d5237",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "sign",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The signpost screen shows “Ferry lost. Ask for Maud.” under the heading and again inside an underlined text field labelled “Words”, with a counter of 7 letters left and a “Write” action below it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows 'Ferry lost. Ask for Maud.' as the current sign text. There is also an editable 'Words' field holding the same text, with Write and Back buttons, so the player can change it."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/signpost.tsx the form's Actions hold one main button, `<Button type=\"submit\">Write</Button>`, with no variant set, while the only other button is `<Button variant=\"secondary\" onClick={back}>Back</Button>`. The main button's word, `Write`, says what it does and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/signpost.tsx the only primary Button is `<Button type=\"submit\">Write</Button>`. The other Button is `variant=\"secondary\"` and reads \"Back\". \"Write\" says what the button does and is not OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "keys-shown",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/signpost.tsx the screen renders a `<Legend>` whose `keys` are `['↑↓', 'row']`, `['Enter', 'write']` and `['Esc', 'back']`, so both Enter and Esc are named, along with the keys for moving between rows."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/signpost.tsx renders a `Legend` inside the Window with keys `['Enter', 'write']` and `['Esc', 'back']` (plus `['↑↓', 'row']`), so it names both Enter and Esc."
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "send-cart.too-dear.full-send-cart-3",
+  "settle": true,
+  "task": "send-cart",
+  "label": "sweep",
+  "run": "full/send-cart-3",
+  "runFolder": "~/.cache/blip-eval/sweep/full/send-cart-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "too-dear",
+      "text": "With too little gold for what is set, the form says in words why it can't be sent; not only by a dimmed button or a red number.",
+      "note": "A-BUTTON-1, P-SHOP-103.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show send-cart",
+        "files": ["src/screens/index.ts", "src/screens/send-cart.tsx"]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/send-cart.tsx the Send button is never disabled, and when `sendCart` fails with `result.reason === 'gold'`, `send` calls notify with `A cart costs ${cost}g. You have ${game.gold}g.`. This gives the reason in words when the player tries to send, shown through the `<Notification />` rendered on the screen."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/send-cart.tsx the form shows no text about insufficient gold while it is set up; it only has the Cost and Gold readouts. The only wording, \"A cart costs {cost}g. You have {game.gold}g.\", is a notification after Send is pressed, and only if `sendCart` returns `reason === 'gold'`, which the diff doesn't confirm."
+        }
+      ]
+    }
+  ]
+}

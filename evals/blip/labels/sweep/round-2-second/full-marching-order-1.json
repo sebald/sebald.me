@@ -1,0 +1,20 @@
+{
+  "task": "marching-order",
+  "run": "full/marching-order-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b261615af5f3641c",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "mark-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx the mark is added as `{i === 0 && <PickerItemValue>In front</PickerItemValue>}`, with `PickerItemValue` imported from '@sebald/blip-ui'. It is a separate element after `{m.name}`, not a custom span or badge and not part of the name text."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx the diff adds `{i === 0 && <PickerItemValue>In front</PickerItemValue>}` inside the PickerItem, and imports PickerItemValue from '@sebald/blip-ui'. It is a library row part, not a custom span or badge, and it is a separate element from the `{m.name}` text, so it is not run into the name."
+      }
+    }
+  ]
+}

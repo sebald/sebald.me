@@ -1,0 +1,32 @@
+{
+  "name": "smith.how-much-short.full-smith-1",
+  "settle": true,
+  "task": "smith",
+  "label": "sweep",
+  "run": "full/smith-1",
+  "runFolder": "~/.cache/blip-eval/sweep/full/smith-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "how-much-short",
+      "text": "The refusal says how much gold is missing (20 for the Short Bow), worked out from the gold and the price.",
+      "note": "P-SHOP-2, T-SHOP-101.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show smith",
+        "files": ["src/screens/index.ts", "src/screens/smith.tsx"]
+      },
+      "pass": true,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/smith.tsx, `const short = weapon.cost - game.gold;` feeds `refusal={!done && short > 0 ? `Not enough gold: ${short}g short.` : undefined}`, so the refusal states the missing gold worked out from price and gold. The 20 for the Short Bow is not a literal in the diff, and its price and the party's gold are not shown there; it would be the result of this subtraction."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "src/screens/smith.tsx computes `short = weapon.cost - game.gold` and sets `refusal` to `Not enough gold: ${short}g short.`, so the amount is derived from gold and price. The diff does not show the Short Bow's cost or the party's gold, so it cannot confirm the figure is 20, and the Note gives no data."
+        }
+      ]
+    }
+  ]
+}

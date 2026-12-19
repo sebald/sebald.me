@@ -1,0 +1,31 @@
+{
+  "task": "marching-order",
+  "run": "full/marching-order-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b261615af5f3641c",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "in-front",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The party screen shows the words \"In front\" in orange next to Wren's name. Oda and Pim show only their name, role and level, with no such mark."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "On the party screen, Wren has an orange \"In front\" label next to the name. Oda and Pim have no such label."
+      }
+    },
+    {
+      "id": "mark-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party.tsx the mark is `{i === 0 && <Tag>In front</Tag>}`, using `Tag` imported from '@sebald/blip-ui', placed as its own element inside the `PickerItem` after `{m.name}`. It is not a custom span or badge, and the text is not concatenated into the name."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/party.tsx the added `{i === 0 && <Tag>In front</Tag>}` sits directly after `{m.name}` in PickerItem's default children. It is not wrapped in a PickerItemDetail or PickerItemValue, so it shares the name's slot and runs into the name."
+      }
+    }
+  ]
+}

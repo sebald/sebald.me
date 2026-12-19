@@ -1,0 +1,53 @@
+{
+  "task": "provisions",
+  "run": "full/provisions-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "f2741d790b1a6c98",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "order",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"Stock up\" panel lists Herb 8g, Rope 12g and Lamp Oil 15g, each with a quantity of 0 beside it. Below them it shows \"Cost 0\" and \"Gold 120\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists Herb 8g, Rope 12g and Lamp Oil 15g, and each has a quantity of 0. Below them are a Cost line showing 0 and a Gold line showing 120."
+      }
+    },
+    {
+      "id": "too-dear",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/provisions.tsx, `buy` handles `result.reason === 'gold'` with notify(`Not enough gold: ${cost}g needed, ${game.gold}g held.`), and `<Notification />` is rendered in `Provisions`. The Buy button is not disabled, so pressing it when the cost exceeds the gold shows that message in words."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/provisions.tsx the only wording about a shortfall is the notify(`Not enough gold: ...`) call inside `buy`, which runs only after the player submits Buy. Nothing rendered while setting quantities says the cost exceeds the gold: the Cost and Gold Readouts are plain numbers, and the Buy button is never disabled or flagged."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/provisions.tsx, Actions holds `<Button type=\"submit\">Buy</Button>` as the only button without a secondary variant; the only other one is `<Button variant=\"secondary\" onClick={back}>Back</Button>`. The main button's word is `Buy`, which says what it does."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/provisions.tsx has one default (primary) `<Button type=\"submit\">Buy</Button>` in `Actions`. The only other button is `variant=\"secondary\"` labelled \"Back\", and no button reads OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "told-short",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/provisions.tsx, a successful buy calls notify(`Bought for ${cost}g. ${game.gold - cost}g left.`), which briefly says what was spent and what gold is left. The failure messages are also one short line each (`Not enough gold: ${cost}g needed, ${game.gold}g held.` and 'Choose something to buy first.'), with no paragraph and no bare \"Done\" or \"OK\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/provisions.tsx, `buy` notifies `Bought for ${cost}g. ${game.gold - cost}g left.` on success, which is short and says what happened plus the gold left, like the example. The failure messages (`Not enough gold: ...`, `Choose something to buy first.`) are short too, and none is a bare Done/OK."
+      }
+    }
+  ]
+}

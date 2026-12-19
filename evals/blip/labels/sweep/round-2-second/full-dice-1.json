@@ -1,0 +1,42 @@
+{
+  "task": "dice",
+  "run": "full/dice-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "bd956d83bd6bdcbc",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "stake",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"Your stake\" panel shows \"Gold 120\" and \"Stake 5\", which is within 5 to 50. It also has a \"Throw\" entry and the hint \"Enter throw\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Gold 120, a Stake of 5 (inside the 5–50 range) and a 'Throw' option. The footer hint reads '↔ stake · Enter throw'."
+      }
+    },
+    {
+      "id": "throw-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/dice.tsx the throw is triggered by `<Button type=\"submit\" disabled={!stake}>Throw</Button>` inside `<Actions>`, so it is labelled `Throw`, not OK, Submit or Confirm. It is the only Button on the screen, with no other main action alongside it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/dice.tsx lines 70-74: the only `Button` is `<Button type=\"submit\" disabled={!stake}>Throw</Button>` inside `Actions`, and it submits the Form whose `onSubmit` calls `throwDice`. There is no OK, Submit or Confirm button and no second button on the screen."
+      }
+    },
+    {
+      "id": "result-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/dice.tsx, onThrow calls notify with words for both outcomes: \"The dice fall your way: you win ${amount} gold...\" when result.won, and \"The dice fall against you: you lose ${amount} gold...\" otherwise, shown through the rendered <Notification />. No colour, Stamp or dice picture is used to carry the result."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/dice.tsx lines 38-41 call `notify` with text for each outcome: 'The dice fall your way: you win N gold…' for a win and 'The dice fall against you: you lose N gold…' for a loss. No Stamp, colour or dice picture is used, so the outcome is carried by words alone."
+      }
+    }
+  ]
+}

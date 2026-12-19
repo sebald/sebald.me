@@ -1,0 +1,53 @@
+{
+  "task": "healer",
+  "run": "full/healer-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "94fb71d29cd5ade5",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "who",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The table on screen lists Wren 42/50, Oda 18/34 and Pim 27/38 under the HP column, each with a Price of 15g, and \"Gold 120\" is shown above the panel."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists Wren 42/50, Oda 18/34 and Pim 27/38. Each row shows a price of 15g, and the header shows Gold 120."
+      }
+    },
+    {
+      "id": "how-much-short",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/healer.tsx`, `const short = HEAL_COST - game.gold;` works out the missing gold from the price and the gold held. For a hurt member, the `refusal` prop shows it as `Not enough gold: ${short}g short.`, which reads 10g when the party has 5 gold against the 15 price."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/healer.tsx computes `const short = HEAL_COST - game.gold` and the refusal for a hurt member is `Not enough gold: ${short}g short.`. The shortfall is derived from the price and the gold, so with HEAL_COST 15 and 5 gold it reads 10g short."
+      }
+    },
+    {
+      "id": "not-hurt",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/healer.tsx, `game.party.map` renders a `PickerItem` for every member with no filtering, and when `m.hp < m.maxHp` is false it sets `refusal` to `${m.name} isn’t hurt.`. The refusal takes the place of the selection, so `mend`/`heal` is not run and no gold is charged."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/healer.tsx the party is mapped without filtering, so full-HP members stay listed. Each `PickerItem` gets `refusal={!hurt ? `${m.name} isn’t hurt.` : ...}`, which says they aren't hurt. The `disabled` prop is never set; I'm relying on the note (C-PICKER-13/14) for a refusal item being disabled and not firing `onSelect`, so no charge. That is not visible in the diff."
+      }
+    },
+    {
+      "id": "told-short",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/healer.tsx`, a successful `heal(id)` calls `notify` with `Bess healed ${member.name} to full HP for ${HEAL_COST}g. ${game.gold - HEAL_COST}g left.`. That is one short statement of what happened plus the gold left, in the same form as the ticket's example, and neither a paragraph nor a bare \"Done\" or \"OK\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/healer.tsx `mend` notifies `Bess healed ${member.name} to full HP for ${HEAL_COST}g. ${game.gold - HEAL_COST}g left.` This is a short two-sentence line like the ticket's example. It names the member and what was spent, and it gives the gold left, computed from the pre-heal `game.gold` captured at render, so the figure is right."
+      }
+    }
+  ]
+}

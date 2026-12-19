@@ -1,0 +1,20 @@
+{
+  "task": "camp-chest",
+  "run": "full/camp-chest-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b78e0cd08a980d4a",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "both",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp-chest.tsx the Pack and Chest tabs list every entry of `game.pack` and `game.village.chest` with `nameOf(entry.item)` and `entry.count`, so all items in both are reachable. Selecting a row calls `stow` (Pack tab) or `takeOut` (Chest tab) once with that item's id, which moves one at a time either way."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/camp-chest.tsx renders a Pack tab from `game.pack` and a Chest tab from `game.village.chest`, each row showing the item name and `entry.count`. Selecting a row calls `stow(entry.item)` in the Pack tab or `takeOut(entry.item)` in the Chest tab, once per select. The screen is registered in index.ts. The specific starting contents come from game data, not this diff, and the screen shows whatever those lists hold."
+      }
+    }
+  ]
+}

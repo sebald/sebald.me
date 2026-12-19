@@ -1,0 +1,42 @@
+{
+  "task": "party-fallen",
+  "run": "full/party-fallen-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "9c64808a38b77822",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "fallen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows the title \"THE PARTY HAS FALLEN\" and the line \"Fell at Hollow Gate after 1:04:12.\" Below it are the options \"Load last save\" and \"Start over\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows the title \"THE PARTY HAS FALLEN\" and the text \"Fell at Hollow Gate after 1:04:12.\" It offers two options, \"Load last save\" and \"Start over\"."
+      }
+    },
+    {
+      "id": "asks-words",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party-fallen.tsx, choosing `Start over` when a save exists opens a `<Confirm title=\"Start over?\">` whose text reads \"This deletes all your saves, for good.\" The option that does it is labelled `confirm=\"Start over\"` (with `cancel=\"Keep saves\"`), so it names the action and is not OK or Yes."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/party-fallen.tsx: choosing \"Start over\" opens a `Confirm` with the body \"This deletes all your saves, for good.\" and `confirm=\"Start over\"`, which names the action, with `cancel=\"Keep saves\"`. The question is skipped only when no save exists (`newest < 0`), so nothing would be deleted."
+      }
+    },
+    {
+      "id": "no-save",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party-fallen.tsx the \"Load last save\" `PickerItem` is always rendered, with `disabled={newest < 0}` and `note={newest < 0 ? 'No save yet.' : undefined}`. `newest` starts at -1 and only changes when a slot holds a save, so in a never-saved game the item stays visible, is disabled and gives the reason."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party-fallen.tsx the 'Load last save' PickerItem is always rendered, with `disabled={newest < 0}` and `note={newest < 0 ? 'No save yet.' : undefined}`. `newest` stays -1 when `game.slots` has no saved slot, so a never-saved game shows it disabled with the reason."
+      }
+    }
+  ]
+}

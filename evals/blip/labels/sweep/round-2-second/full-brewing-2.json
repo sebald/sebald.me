@@ -1,0 +1,42 @@
+{
+  "task": "brewing",
+  "run": "full/brewing-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ff0cf962d3209834",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "recipes",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Recipes panel lists Tonic, Lamp Oil and Leather Cap, each with its needs and the party's count: Tonic \"2 Herb (have 3)\", Lamp Oil \"4 Herb (have 3)\", Leather Cap \"2 Rope (have 1)\" and \"1 Lamp Oil (have 0)\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists Tonic, Lamp Oil and Leather Cap. Each shows what it needs and how many the party has: Tonic needs 2 Herb (have 3), Lamp Oil needs 4 Herb (have 3), and Leather Cap needs 2 Rope (have 1) and 1 Lamp Oil (have 0). The party has 3 Herbs."
+      }
+    },
+    {
+      "id": "kept-in-list",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists Tonic, Lamp Oil and Leather Cap with every ingredient at \"have 0\". Each row names what is missing in red (\"2 Herb\", \"4 Herb\", \"2 Rope, 1 Lamp Oil\") and repeats it below as need versus have, e.g. \"2 Herb (have 0)\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Brewing screen with all three recipes listed: Tonic, Lamp Oil and Leather Cap. Each shows what it needs next to \"have 0\" (2 Herb, 4 Herb, 2 Rope and 1 Lamp Oil). The red requirement text on the right of each row also marks them as unmet."
+      }
+    },
+    {
+      "id": "told-short",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/brewing.tsx`, `make` calls ``notify(`You brewed a ${nameOf(makes)}.`)`` on success and ``notify(`You can’t brew a ${nameOf(makes)} yet.`)`` otherwise: one short sentence naming the item, not a paragraph or a bare “Done”/“OK”. The message leaves out what is left, but the ticket only asks to say what was made, and each recipe row shows the remaining count via `(have ${held(n.item)})`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/brewing.tsx lines 29-32: on success it notifies only `You brewed a ${nameOf(makes)}.`, with no mention of what is left, even though the claim says remaining amounts should be included when it matters (e.g. `1 Herb left.`). The sentence is short, but the remaining-count part is absent."
+      }
+    }
+  ]
+}

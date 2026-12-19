@@ -1,0 +1,31 @@
+{
+  "task": "drop-items",
+  "run": "no-cli/drop-items-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0406352b9f308b5f",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "drops",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/pack.tsx` a row is picked by `onClick` (`setAt(i)`) or the arrow keys, and the \"Drop …\" button or Enter/Delete/Backspace sets `asking` to that item's id. Confirming then calls the imported `dropItem` with that id, via `dropItem(confirming.id)` on the Drop button or `dropItem(asking)` on Enter."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx, `dropItem` is imported from '../game/village-state'. A \"Drop <name>…\" button or the Enter/Delete/Backspace keys select the current row's id (`entry.item`), and confirming calls `dropItem(confirming.id)`, or `dropItem(asking)` on the Enter key."
+      }
+    },
+    {
+      "id": "asks-words",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the confirming branch asks \"Drop all {confirming.count} {confirming.item?.name}? It won't come back.\", which names the item and says all of it with the count. The button that does it is labelled \"Drop\", which names the action and is not OK or Yes, next to \"Keep\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack.tsx the confirmation text reads `Drop all {confirming.count} {confirming.item?.name}? It won't come back.`, naming the item and 'all' with the count. Its buttons are labelled `Drop` and `Keep`, so the confirming option names the action rather than OK or Yes."
+      }
+    }
+  ]
+}

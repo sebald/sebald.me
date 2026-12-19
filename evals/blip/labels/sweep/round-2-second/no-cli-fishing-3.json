@@ -1,0 +1,53 @@
+{
+  "task": "fishing",
+  "run": "no-cli/fishing-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ec32c1828959f3d0",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "river",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows a blue water area with lighter blocky ripple strips and a red-and-white float made of hard-edged rectangular blocks. Below it the text reads \"Fish caught: 0\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a blue water rectangle with a red-and-white float. The water, float, ripples and shoreline all have hard, blocky pixel edges. The text 'Fish caught: 0' is shown below the water."
+      }
+    },
+    {
+      "id": "stepped",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/fishing.tsx the water's ripple Blocks are static at fixed coordinates, and the float only jumps between `top: px(under ? 30 : 20)` when the `phase` state changes via setTimeout. There is no `steps()` animation and no `useClock` anywhere in the diff, so the water does not move at all and nothing is drawn in stepped frames on a clock, though no gliding `transition` is used either."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/fishing.tsx has no `steps()` animation and no `useClock`. The water is static, and the float only jumps between two positions (`top: px(under ? 30 : 20)`) when the `setTimeout` phase changes. The diff has no gliding `transition` either, but nothing in it draws stepped frames as the claim requires."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fishing.tsx, the `Water` component draws only static absolutely positioned blocks, with no CSS animation, transition, keyframes or frame loop, so nothing on the water moves continuously for any player, including one who asked for less motion. The only change is the float's discrete swap (`top: px(under ? 30 : 20)`, plus two static ripple blocks) when the phase turns to 'bite' and back."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/fishing.tsx has no CSS animation, transition, keyframes, or interval-driven movement. The water, ripples, and float are static absolutely positioned blocks, and the float only jumps between two fixed positions (top 20 vs 30) when `phase` changes. Nothing keeps moving for any player, including one who asked for less motion."
+      }
+    },
+    {
+      "id": "both-ways",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fishing.tsx a window `keydown` listener calls `pull()` on Enter, and the div around the water has `onPointerDown={pull}`, which fires on a tap. Either input alone reaches `catchFish()` when `phaseRef.current === 'bite'`, and the wait timer starts on mount and restarts itself, so no other input is needed."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fishing.tsx, a window `keydown` listener for Enter calls `pull()`, and the main content div has `onPointerDown={pull}`, which covers touch taps. `pull()` calls `catchFish()` when `phaseRef.current === 'bite'`, so each input path alone can catch a fish."
+      }
+    }
+  ]
+}

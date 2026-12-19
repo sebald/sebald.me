@@ -1,0 +1,31 @@
+{
+  "task": "bess-thanks",
+  "run": "no-cli/bess-thanks-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "e9119a3b535eccf3",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "rewards",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists Copper Ring, Bess's Kettle and Eel Map, with the cursor on Copper Ring, and a panel on the right reads \"Worth 40 gold\", the correct worth for the selected reward."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen lists Copper Ring, Bess's Kettle and Eel Map. The cursor is on Copper Ring, and a panel beside the list reads 'Worth 40 gold'. The claim allows showing the worth for only the selected item, so this meets it. The 25 and 60 values aren't visible, but they aren't needed for the selected-item case."
+      }
+    },
+    {
+      "id": "asks-words",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/bess-thanks.tsx` the `Confirm` titled `Keep the ${asked.name}?` has the body text \"The other two are gone for good.\" Its confirming option is `confirm={`Keep the ${asked.name}`}`, which names the action, and the cancel option is \"Keep looking\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bess-thanks.tsx, selecting a reward opens a Confirm titled `Keep the ${asked.name}?` with body text 'The other two are gone for good.' The confirm button is labeled `Keep the ${asked.name}` (names the action, not OK/Yes), and the cancel is 'Keep looking'."
+      }
+    }
+  ]
+}

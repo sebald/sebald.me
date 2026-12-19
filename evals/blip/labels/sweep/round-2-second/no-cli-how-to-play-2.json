@@ -1,0 +1,31 @@
+{
+  "task": "how-to-play",
+  "run": "no-cli/how-to-play-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c27b5880cabd627b",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "keys",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"Keys\" panel on the How To Play screen lists five entries, each with its key: Choose ↑ ↓, Do it Enter, Go back Esc, Music M, Pack B. This includes the two named in the claim, Go back: Esc and Music: M."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a Keys panel with five rows: Choose ↑↓, Do it Enter, Go back Esc, Music M and Pack B. That includes Go back: Esc and Music: M."
+      }
+    },
+    {
+      "id": "way-out",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/how-to-play.tsx, `useKeys({ Escape: back })` and an `<IconButton slot=\"leave\" icon=\"back\" ... onClick={back} />` inside `<Controls>` both call the same `back = () => openScreen('camp')`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/how-to-play.tsx, `back = () => openScreen('camp')` is passed to `useKeys({ Escape: back })` and to the `onClick` of an `IconButton` (slot=\"leave\", label \"Back\") inside `Controls`, so touch and Esc call the same function."
+      }
+    }
+  ]
+}

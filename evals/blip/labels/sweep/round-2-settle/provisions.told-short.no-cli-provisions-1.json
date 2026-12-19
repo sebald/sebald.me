@@ -1,0 +1,32 @@
+{
+  "name": "provisions.told-short.no-cli-provisions-1",
+  "settle": true,
+  "task": "provisions",
+  "label": "sweep",
+  "run": "no-cli/provisions-1",
+  "runFolder": "~/.cache/blip-eval/sweep/no-cli/provisions-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "told-short",
+      "text": "What happened is said in one short sentence, with what is left when it matters (such as `Bought 3 Herbs and a Rope for 36g. 84g left.`; the words are free); not a paragraph, and not a bare “Done” or “OK”.",
+      "note": "T-NOTIFICATION-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show provisions",
+        "files": ["src/screens/index.ts", "src/screens/provisions.tsx"]
+      },
+      "pass": false,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/provisions.tsx, a successful purchase calls notify(`Bought it all for ${spent}g.`), one short sentence that says what happened and what was spent, not a paragraph or a bare \"Done\". The message leaves out the remaining gold, but `<Readout value={game.gold}>Gold</Readout>` shows it on the same screen, and the failure messages are also single short sentences."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "src/screens/provisions.tsx line `notify(`Bought it all for ${spent}g.`)` does not say what was bought (no items) and does not give the gold left, though the claim's example includes both. The message is one short sentence, but it is a generic summary."
+        }
+      ]
+    }
+  ]
+}

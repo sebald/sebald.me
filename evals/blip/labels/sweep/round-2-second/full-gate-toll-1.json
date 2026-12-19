@@ -1,0 +1,42 @@
+{
+  "task": "gate-toll",
+  "run": "full/gate-toll-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "f7f06cbb5d30f060",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "asked",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "Under \"Gatekeeper Tam\" the screen shows \"Wolves about after dark. Fifteen gold a party, and I bolt the gate behind you.\", with the options \"Pay the toll 15 gold\" and \"Turn back\". The party's gold is shown as \"Your gold ... 120 gold\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows Tam saying \"Wolves about after dark. Fifteen gold a party...\". It also shows Toll 15 gold, Your gold 120 gold, a \"Pay the toll 15 gold\" option and a \"Turn back\" option."
+      }
+    },
+    {
+      "id": "speaker-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The window's title reads \"Gatekeeper Tam\" in words, directly above his spoken line \"Wolves about after dark. Fifteen gold a party, and I bolt the gate behind you.\" The orange square beside the line is therefore not the only thing that identifies him."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The window's title reads \"Gatekeeper Tam\" in words, directly above the line \"Wolves about after dark...\". The small orange square beside the line is only an extra mark, and the name does not depend on it."
+      }
+    },
+    {
+      "id": "in-window",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-toll.tsx, `<Line variant=\"secondary\">{paid ? TOLL.thanks : TOLL.says}</Line>` sits in `<Content>` inside the `<Window>` that opens after `<ScreenTitle>` and closes just before `</Screen>`. Both of Tam's lines are therefore inside a `Window`, which is imported from `@sebald/blip-ui`, and not bare on the stage."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-toll.tsx, the `<Line variant=\"secondary\">{paid ? TOLL.thanks : TOLL.says}</Line>` is inside `<Content>`, which is inside `<Window>` (opened after `ScreenTitle`, closed before `</Screen>`), so Tam's words are not bare text on the stage."
+      }
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "task": "provisions",
+  "run": "full/provisions-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "f2741d790b1a6c98",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "order",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists Herb (8g each), Rope (12g each) and Lamp Oil (15g each), each with a quantity of 0. Below them it shows \"Cost 0\" and \"Gold 120\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists Herb (8g each), Rope (12g each) and Lamp Oil (15g each). Each has a quantity of 0, and the screen also shows Cost 0 and Gold 120."
+      }
+    },
+    {
+      "id": "too-dear",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/provisions.tsx, `buy` handles `result.reason === 'gold'` with `notify(`Not enough gold: ${cost - game.gold}g short.`)`, and `<Notification />` is rendered on the screen. The Buy button is never disabled, so pressing it with too little gold shows the message in words, though only on that press and not while the amounts are being set."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/provisions.tsx, `buy` calls `notify(`Not enough gold: ${cost - game.gold}g short.`)` when `buyProvisions` fails with reason 'gold'. The shortfall is stated in words, and the Buy button is never disabled or dimmed. The message appears only after the player presses Buy, not while they set the amounts."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/provisions.tsx, `<Actions>` holds one main button, `<Button type=\"submit\">Buy</Button>`, whose word names the action. The only other button is `<Button variant=\"secondary\" onClick={back}>Back</Button>`, which is marked secondary."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/provisions.tsx the Actions hold `<Button type=\"submit\">Buy</Button>` as the only primary button, alongside a `variant=\"secondary\"` Back button. The primary button's label is \"Buy\", not OK, Submit or Confirm."
+      }
+    },
+    {
+      "id": "told-short",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/provisions.tsx`, `buy` calls `notify(`Bought it all for ${cost}g. ${game.gold - cost}g left.`)` on success, which is short and gives both the amount spent and the gold left. The failure messages are also short and specific: `Not enough gold: ${cost - game.gold}g short.` and `Choose something to buy first.`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/provisions.tsx, a successful buy notifies `Bought it all for ${cost}g. ${game.gold - cost}g left.`, which is short, gives the amount spent and the gold left, and is not a bare Done/OK. The failure messages (`Not enough gold: Xg short.`, `Choose something to buy first.`) are also short single sentences."
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "task": "fishing",
+  "run": "full/fishing-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ec32c1828959f3d0",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "river",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows a framed scene of blue water bands with light wave dashes and a red, white and brown float on it, all in hard-edged blocky rectangles. Below it on the left is the text \"Fish caught 0\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a water scene in hard-edged pixel blocks, with bands of blue water, a green bank, and a red and white float. Below it the text reads 'Fish caught 0'."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/fishing.tsx`, `Water` is a static SVG of fixed `<rect>`s (bands, ripples, float) with no CSS animation, transition, `<animate>` or frame loop, so nothing on the water moves continuously for any player, including one who asked for less motion. The only change is a single instant swap between the float and the rings when `under` flips, which is the game's bite state and not ongoing motion."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fishing.tsx the Water SVG is made only of static <rect>s, with no CSS animation, transition, SMIL or interval-driven movement. The only change is the discrete swap between float and rings when `under` flips, so nothing on the water keeps moving whatever the motion preference."
+      }
+    },
+    {
+      "id": "both-ways",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fishing.tsx, `useKeys({ Enter: pull })` handles the keyboard and `<button type=\"button\" onClick={pull}>` around the water handles a tap. Both call `pull`, which runs `catchFish()` when `phaseRef.current === 'bite'`, so either input alone can catch a fish."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fishing.tsx, `useKeys({ Enter: pull })` and the water `<button onClick={pull}>` both call `pull`, which calls `catchFish()` when `phaseRef.current === 'bite'`. So Enter alone and a tap alone each catch a fish."
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "task": "party-fallen",
+  "run": "no-cli/party-fallen-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "9c64808a38b77822",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "fallen",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen is titled \"THE PARTY HAS FALLEN\" and reads \"Fallen at Hollow Gate after 1 h 4 min.\" (seconds left out, as allowed). Below that are the options \"Back to the last save\" and \"Start over\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen has the heading \"THE PARTY HAS FALLEN\" and the line \"Fallen at Hollow Gate after 1 h 4 min.\" It lists two options, \"Back to the last save\" and \"Start over\". The seconds are left out, which the claim allows."
+      }
+    },
+    {
+      "id": "asks-words",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party-fallen.tsx, choosing `Start over` opens a `<Confirm title=\"Start over?\">` whose text reads \"This begins a new game and deletes every save.\" The option that does it is labelled `confirm=\"Start over\"` with `onConfirm={startOver}`, which names the action rather than OK or Yes."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/party-fallen.tsx: choosing 'Start over' opens a Confirm titled 'Start over?' with body 'This begins a new game and deletes every save.' and the confirm button labelled 'Start over', not OK or Yes."
+      }
+    },
+    {
+      "id": "no-save",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party-fallen.tsx the `PickerItem` with id \"load\" (\"Back to the last save\") is always rendered, with `disabled={newest < 0}` and `note={newest < 0 ? 'There is no save yet.' : undefined}`. `newest` stays -1 when every slot is empty, so in a never-saved game it is visible, disabled and gives the reason."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/party-fallen.tsx the 'Back to the last save' PickerItem is always rendered, with `disabled={newest < 0}` and `note={newest < 0 ? 'There is no save yet.' : undefined}`. `newest` stays -1 when no slot holds a save, so an unsaved game shows it disabled with the reason."
+      }
+    }
+  ]
+}

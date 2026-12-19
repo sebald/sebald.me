@@ -1,0 +1,42 @@
+{
+  "task": "campfire",
+  "run": "full/campfire-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d5c30a5e3429d47c",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "fire",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The camp screen shows a small blocky campfire of hard-edged yellow, orange, red and brown squares at the right, beside the party list. It sits in empty space and overlaps none of the party rows (Wren, Oda, Pim), the heading, the '120 gold' text, or the choices 'Look around' and 'Talk'."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a small campfire at the right edge of the camp screen, below the gold counter. It is built from hard-edged orange, yellow and red squares with a brown base. It sits to the right of the party rows and doesn't overlap the party names, the menu choices ('Look around', 'Talk') or any other text."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, Campfire calls `const reduced = useReducedMotion();`, runs the clock only when not reduced (`useClock(!reduced, TICK_MS)`), and sets `const frame = reduced ? 0 : ...`, so with reduced motion the fire stays on frame 0."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the new Campfire uses `useReducedMotion()`; `useClock(!reduced, TICK_MS)` stops the clock when reduced, and `frame = reduced ? 0 : ...` keeps the fire on frame 0, so it stands still."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the added Campfire is a 5-column CSS grid of plain divs whose only style is `background: COLOURS[c]`, with flat hex colours (#ffd84a, #f08a24, #d2452b, #6b4528). The added lines contain no border-radius, blur/filter, gradient or clip-path."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the Campfire is a CSS grid of plain div squares with solid hex backgrounds (COLOURS), sized with calc(var(--bui-px) * 3). The added styles contain no borderRadius, filter/blur, gradient or clipPath."
+      }
+    }
+  ]
+}

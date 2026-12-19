@@ -1,0 +1,31 @@
+{
+  "task": "snake-ambush",
+  "run": "full/snake-ambush-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "bafff7ca0942d304",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "ambush",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The speech bubble reads \"The reeds part. Something long and fast comes at Pim.\", and the \"What does Pim do?\" menu lists Jump aside, Strike first and Hold still. A stopwatch with a filled blue dial and a hand near the top is at the upper right, showing the time left as a dial, not a number."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screenshot shows the narration \"Something long and fast comes at Pim\" and the three choices Jump aside, Strike first and Hold still. The only time element is a small stopwatch icon at top right. It has no number or bar, so nothing shows how much time is left."
+      }
+    },
+    {
+      "id": "choices-at-once",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/snake-ambush.tsx, `over` is false at the start (`ended` is initially null), so `AMBUSH.choices.map(...)` renders every choice as a `PickerItem` with its full `{choice.name}` from the first render. No typewriter component, delay or \"words are done\" condition gates them; `AMBUSH.says` sits separately in a `SpeechBubble`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/snake-ambush.tsx`, `AMBUSH.choices.map(...)` renders every `PickerItem` with `{choice.name}` as plain text on the first render. It is not gated on the `SpeechBubble` finishing and no typing effect is applied to the choices."
+      }
+    }
+  ]
+}

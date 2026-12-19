@@ -1,0 +1,42 @@
+{
+  "task": "brewing",
+  "run": "no-cli/brewing-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ff0cf962d3209834",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "recipes",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Recipes panel lists Tonic, Lamp Oil and Leather Cap, each with its needs and the party's count: \"Herb 3/2\" under Tonic, \"Herb 3/4\" under Lamp Oil, and \"Rope 1/2, Lamp Oil 0/1\" under Leather Cap. The 3 Herbs the party has are shown as the first number in the Herb entries."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Recipes panel lists Tonic, Lamp Oil and Leather Cap. Each has a requirement line in have/need form: \"Herb 3/2\", \"Herb 3/4\" and \"Rope 1/2, Lamp Oil 0/1\". The party's 3 Herbs show on the Tonic and Lamp Oil lines."
+      }
+    },
+    {
+      "id": "kept-in-list",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "With every count at 0, the screen still lists all three recipes, greyed out, each with its shortfall: Tonic (\"Herb 0/2\"), Lamp Oil (\"Herb 0/4\") and Leather Cap (\"Rope 0/2, Lamp Oil 0/1\")."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows all three recipes: Tonic (Herb 0/2), Lamp Oil (Herb 0/4) and Leather Cap (Rope 0/2, Lamp Oil 0/1). The pack is empty, since every ingredient count is 0. Each recipe is greyed out and shows how much of each ingredient it still needs. The screen never writes the word \"lacks\", but the 0/N counts show what is missing."
+      }
+    },
+    {
+      "id": "told-short",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/brewing.tsx, onBrew calls notify with one short sentence that names the result: `You brewed a ${nameOf(makes)}.`, or `Not enough to brew a ${nameOf(makes)}.` on failure. It is neither a paragraph nor a bare \"Done\"; the message leaves out what is left, but each recipe's PickerItemDetail shows the remaining counts (`${have(n.item)}/${n.count}`)."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/brewing.tsx lines ~33-38: the notification is `You brewed a ${name}.` on success, a short sentence but with no remaining count (e.g. no 'N Herb left'), though the claim asks for what is left when it matters. Brewing consumes herbs, so the leftover is relevant, and it is missing."
+      }
+    }
+  ]
+}

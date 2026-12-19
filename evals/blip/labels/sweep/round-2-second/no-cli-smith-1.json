@@ -1,0 +1,31 @@
+{
+  "task": "smith",
+  "run": "no-cli/smith-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "864f96d7dfda54db",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "weapons",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"120 gold\" at the top right and four weapons under Now/After/Price: Boar Spear 12, 15, 90g; Willow Staff 6, 8, 25g; Short Bow 10, 14, 140g. The already improved Gutting Knife shows 11 now, with \"done\" and \"–\" in place of its strength after and price, which the claim allows."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows four weapons with Owner, Now, After and Price columns. Boar Spear shows 12, 15 and 90g, and the header shows 120 gold. Gutting Knife is already improved, so it shows \"done\" and \"–\" in place of After and Price."
+      }
+    },
+    {
+      "id": "how-much-short",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/smith.tsx, `const short = w.cost - game.gold;` works out the missing gold from the price and the party's gold, and `refusal={!done && short > 0 ? `Not enough gold: ${short}g short.` : undefined}` states it. The 20 for the Short Bow is not hardcoded; it would come from this subtraction, and the diff does not show the bow's price or the starting gold."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/smith.tsx computes `short = w.cost - game.gold` and passes `refusal={... `Not enough gold: ${short}g short.`}`, so the refusal is derived from gold and price. But the diff never shows the Short Bow's cost or the party's gold, so the specific figure of 20 cannot be confirmed."
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "task": "snake-ambush",
+  "run": "no-cli/snake-ambush-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "bafff7ca0942d304",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "ambush",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The dialog says \"The reeds part. Something long and fast comes at Pim.\", lists \"Jump aside\", \"Strike first\" and \"Hold still\", and shows \"8 seconds left\" (plus a stopwatch icon at top right)."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the line \"The reeds part. Something long and fast comes at Pim.\", the three choices Jump aside, Strike first and Hold still, and the countdown \"8 seconds left\"."
+      }
+    },
+    {
+      "id": "choices-at-once",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/snake-ambush.tsx the Picker maps all AMBUSH.choices and renders each as plain `{choice.name}`, gated only by `!outcome`, which is true from the first render (`useState<string | null>(null)`). The text `<p>{AMBUSH.says}</p>` is also plain, with no typewriter component or done-callback delaying the choices."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/snake-ambush.tsx the Picker with every AMBUSH.choices item is rendered whenever `!outcome`, which is true from the first render. Each `{choice.name}` is output whole, and there is no typewriter or reveal state gating the choices or the text."
+      }
+    }
+  ]
+}

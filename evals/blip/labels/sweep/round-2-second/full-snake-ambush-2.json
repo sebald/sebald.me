@@ -1,0 +1,31 @@
+{
+  "task": "snake-ambush",
+  "run": "full/snake-ambush-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "bafff7ca0942d304",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "ambush",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The speech bubble reads \"The reeds part. Something long and fast comes at Pim.\", the menu \"What does Pim do?\" lists Jump aside, Strike first and Hold still, and \"Seconds left 8\" is shown above it, with a stopwatch icon at the top right."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot has a speech box reading \"The reeds part. Something long and fast comes at Pim.\" The menu lists Jump aside, Strike first and Hold still. A \"Seconds left 8\" counter is also on screen."
+      }
+    },
+    {
+      "id": "choices-at-once",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/snake-ambush.tsx, `outcome` starts undefined, so the first render already shows the `Picker` mapping all of `AMBUSH.choices` to `PickerItem`s with the plain, full `{choice.name}`. No typewriter component or state wraps the choices, and nothing makes them wait for the `SpeechBubble` with `AMBUSH.says` to finish; the only condition is `outcome`, which replaces them at the end."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/snake-ambush.tsx, the Picker maps AMBUSH.choices into PickerItems with `{choice.name}` as plain children. It is rendered whenever `outcome` is unset, which includes the first render. Nothing waits on the SpeechBubble text finishing, and no typewriter or progressive reveal is applied to the choices."
+      }
+    }
+  ]
+}

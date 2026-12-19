@@ -1,0 +1,53 @@
+{
+  "task": "camp-tips",
+  "run": "full/camp-tips-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "6903f5b68fcba968",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "tip",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The camp screen shows \"Tip: Herbs close small wounds. Keep a few for the marsh.\" below the menu, and the menu has a \"Tips\" entry with the state \"On\" beside it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The camp screen shows the line \"Tip: Herbs close small wounds. Keep a few for the marsh.\" and a menu row \"Tips On\", so a herb tip is visible and tips are shown as on."
+      }
+    },
+    {
+      "id": "name-stays",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the added `<PickerSetting id=\"tips\">` has the fixed label `Tips` regardless of state, and its value is given in words by `value={game.village.hints ? 'On' : 'Off'}` with `values={['Off', 'On']}`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the added PickerSetting has the fixed label child `Tips` regardless of state, and its value is `game.village.hints ? 'On' : 'Off'`, so the value is shown in words while the name does not change."
+      }
+    },
+    {
+      "id": "at-once",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the added PickerSetting \"tips\" has `onStep={() => setHints(!game.village.hints)}`, which sets the game state directly on each step, and its value and the tip line both read `game.village.hints`. The diff adds no Save, Apply or OK control and no draft state."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx, the new PickerSetting 'Tips' calls setHints(!game.village.hints) directly in onStep. The value shown is read from game.village.hints, and the diff adds no Save, Apply or OK control and no pending or draft state."
+      }
+    },
+    {
+      "id": "tip-text",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the tip is added as `{game.village.hints && TIPS[0] && <Text>Tip: {TIPS[0]}</Text>}`, with `Text` imported from '@sebald/blip-ui'. It has no className, wrapper, ground or frame of the screen's own."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp.tsx the tip is rendered as `<Text>Tip: {TIPS[0]}</Text>`, a Blip UI `Text` imported from '@sebald/blip-ui', with no custom box, ground or frame wrapping it."
+      }
+    }
+  ]
+}

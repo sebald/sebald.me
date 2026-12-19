@@ -1,0 +1,20 @@
+{
+  "task": "camp-clock",
+  "run": "full/camp-clock-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "5aa74812b24a05ea",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "shown",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The camp screen shows a panel with \"Play time 3:25\" and \"Last saved Nov 2, 7:40 PM\", and \"120 gold\" is still visible at the top right of the \"Camp at Mossy Ford\" header."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The camp screen shows 'Play time 3:25', 'Last saved Nov 2, 7:40 PM' and '120 gold' at the top right. The place (Camp at Mossy Ford) and the party list are also still shown."
+      }
+    }
+  ]
+}

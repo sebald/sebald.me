@@ -1,0 +1,31 @@
+{
+  "task": "learn-skills",
+  "run": "no-cli/learn-skills-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c7f285a792cb2f59",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "list",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists five skills with costs: Shield Wall 1 pt, Cleave 3 pts, Calm Waters 2 pts, Deep Sleep 2 pts and Light Feet 1 pt. \"Skill points 2\" is shown at the top, and Light Feet's state reads \"Learned\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen lists five skills: Shield Wall 1 pt, Cleave 3 pts, Calm Waters 2 pts, Deep Sleep 2 pts and Light Feet 1 pt. It shows \"Skill points 2\" at the top, and Light Feet's state reads \"Learned\"."
+      }
+    },
+    {
+      "id": "learned-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Light Feet row (Pim, 1 pt) shows the word \"Learned\" in the State column, in addition to the row being dimmed. The other rows show \"Ready\" or \"Lv 6\" there."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Light Feet row has the word \"Learned\" in the State column. The row is also dimmed, but the word itself is shown."
+      }
+    }
+  ]
+}

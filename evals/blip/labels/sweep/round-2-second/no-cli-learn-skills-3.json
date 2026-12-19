@@ -1,0 +1,31 @@
+{
+  "task": "learn-skills",
+  "run": "no-cli/learn-skills-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c7f285a792cb2f59",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "list",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "All five skills are listed, with \"Skill points left: 2\", Shield Wall 1 pt, Cleave 3 pt, Calm Waters 2 pt and Light Feet marked \"Learned\". Deep Sleep shows only \"Lv 6\" and no cost in points, and the claim allows a missing cost only for Light Feet."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen lists five skills: Shield Wall, Cleave, Calm Waters, Deep Sleep and Light Feet. Cleave shows \"3 pt\" and Calm Waters shows \"2 pt\". \"Skill points left: 2\" is shown, and Light Feet shows \"Learned\" where its cost would be."
+      }
+    },
+    {
+      "id": "learned-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Light Feet row (Pim) shows the word \"Learned\" at its lower right where other rows show a cost such as \"1 pt\", so the state is given in a word as well as by the dimmed row."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "On the Learn Skills screen, the Light Feet row (Pim) shows the word \"Learned\" where the cost would be. It is not marked only by a dimmed row."
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "task": "dice",
+  "run": "full/dice-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "bd956d83bd6bdcbc",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "stake",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Dice screen shows \"Gold 120\" and \"You have 120g to stake.\", a \"Stake 5g\" row, and a \"Throw\" entry with the hint \"Enter throw\". The 5g stake is within 5 to 50."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a Stake of 5g, which is within 5 to 50. It also shows a \"Throw\" option and \"Gold 120\", with the text \"You have 120g to stake.\""
+      }
+    },
+    {
+      "id": "throw-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/dice.tsx the form's only button is `<Button type=\"submit\" disabled={values.length === 0}>Throw</Button>` inside `<Actions>`, and submitting it runs `play`, which calls `throwDice`. It is labelled `Throw`, not OK, Submit or Confirm, and no other Button or main action exists on the screen."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/dice.tsx: the only Button in the form is `<Button type=\"submit\" ...>Throw</Button>` inside `<Actions>`, and the Form's onSubmit calls `play` which runs `throwDice`. It is labelled for the throw, not OK/Submit/Confirm, and there are no other buttons."
+      }
+    },
+    {
+      "id": "result-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/dice.tsx, play() calls notify with `Won! The dice fall your way: +${current}g...` when result.won and `Lost. The dice are cruel: -${current}g...` otherwise, and <Notification /> is rendered in Dice. The result is said in words, with no Stamp, colour or dice picture used in its place."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/dice.tsx, `play` calls `notify` with the text 'Won! The dice fall your way: +Ng...' on a win and 'Lost. The dice are cruel: -Ng...' on a loss. The outcome is stated in words, and the diff adds no Stamp, colour or dice picture, so nothing replaces the words."
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "task": "dice",
+  "run": "full/dice-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "bd956d83bd6bdcbc",
+  "secondModel": "claude-sonnet-5-5",
+  "statements": [
+    {
+      "id": "stake",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Dice screen shows a panel with \"Gold 120\", \"Stake 5\" (within 5 to 50), and a \"Throw\" row, with the hint \"Enter throw\" below it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a stake of 5, which is within 5 to 50. It also shows a 'Throw' row and 'Gold 120'."
+      }
+    },
+    {
+      "id": "throw-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/dice.tsx the form's only button is `<Button type=\"submit\" disabled={broke}>Throw</Button>` inside `<Actions>`, and it triggers `play`, which calls `throwDice`. It is labelled \"Throw\", not OK, Submit or Confirm, and no other Button or PickerItem exists on the screen to compete as a main one."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/dice.tsx lines ~64-66: the only Button in the Form's Actions is `<Button type=\"submit\" disabled={broke}>Throw</Button>`, labelled \"Throw\" (not OK/Submit/Confirm) and wired to the form's onSubmit={play}, which calls throwDice. No other button competes as a main action; the Stepper is an input control."
+      }
+    },
+    {
+      "id": "result-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/dice.tsx, `play` builds the text `Won! The dice fall your way: +${current} gold.` or `Lost. The dice fall against you: −${current} gold.` and passes it to `notify(text)`, with `<Notification />` rendered inside the `NotificationProvider`. The result is said in words, and no colour, `Stamp` or dice picture is used in its place."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/dice.tsx, play() builds a text message: 'Won! The dice fall your way: +N gold.' or 'Lost. The dice fall against you: −N gold.' and passes it to notify(); the outcome is stated in words, and no Stamp, colour or dice picture is used instead."
+      }
+    }
+  ]
+}
