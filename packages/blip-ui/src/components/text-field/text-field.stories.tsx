@@ -8,7 +8,6 @@ import { NameHero } from './examples/name-hero';
 import { OptionsRows as OptionsRowsExample } from './examples/options-rows';
 import { TextField } from './text-field';
 
-/** A piece of stage, wide enough for the field's text at 1x too, its form rows 8 in */
 const Stage = ({ children }: { children: ReactNode }) => {
   const pixels = usePixels();
   return (
@@ -47,7 +46,6 @@ const meta = {
   },
 } satisfies Meta<typeof TextField>;
 
-/** A game puts its fields in a window, so the stories do */
 const InWindow = ({ children }: { children: ReactNode }) => (
   <Stage>
     <Window>
@@ -59,7 +57,6 @@ const InWindow = ({ children }: { children: ReactNode }) => (
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Type in it; set `maxLength` for the characters left to count down */
 export const Default: Story = {
   decorators: [
     Story => (
@@ -70,7 +67,6 @@ export const Default: Story = {
   ],
 };
 
-/** Empty, filled, at its limit, invalid and disabled, side by side */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   decorators: [
@@ -119,7 +115,6 @@ export const Overview: Story = {
   ),
 };
 
-/** Beside a stepper and a readout: the window's content gives the rows one label column */
 export const OptionsRows: Story = {
   parameters: { controls: { disable: true } },
   decorators: [
@@ -132,7 +127,6 @@ export const OptionsRows: Story = {
   render: () => <OptionsRowsExample />,
 };
 
-/** A form window: the field and its buttons, no menu; Enter takes the name */
 export const NamingTheHero: Story = {
   parameters: { controls: { disable: true } },
   decorators: [

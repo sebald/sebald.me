@@ -14,7 +14,6 @@ import {
 } from '../rules.ts';
 
 export interface Sidecar {
-  /** The file it was read from, for messages */
   file: string;
   page: string;
   rules: Rule[];
@@ -37,17 +36,10 @@ const MARKERS = new Set<string>(['review', 'open']);
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** `<kind>-<SCOPE>-<n>`, with the scope in capitals (digits and dashes too) */
 const ID = /^([A-Z])-([A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*)-(\d+)$/;
 
-/** `speech-bubble` is `SPEECH-BUBBLE` in an id */
 export const scopeOf = (page: string) => page.toUpperCase();
 
-/**
- * Parses one sidecar. Throws an `Error` that names the file (and the rule)
- * when the YAML is not the shape of spec 2.2; the rules about ids and
- * checks are `checkSidecars`'.
- */
 export const parseSidecar = (text: string, file: string): Sidecar => {
   const fail = (message: string): never => {
     throw new Error(`${file}: ${message}`);
@@ -99,7 +91,6 @@ export const parseSidecar = (text: string, file: string): Sidecar => {
     const kind = raw.id[0] ?? '';
     return {
       id: raw.id,
-      // An id of no kind is an error of `checkSidecars`
       kind: isKind(kind) ? kind : 'X',
       page,
       text: raw.text.trim(),
@@ -129,26 +120,15 @@ export const parseSidecar = (text: string, file: string): Sidecar => {
 };
 
 export interface Findings {
-  /** Fail the build */
   errors: string[];
-  /** Printed, do not fail it: a check that does not exist yet */
   warnings: string[];
 }
 
 export interface Known {
-  /** Ids of the pages that are shipped */
   pages: ReadonlySet<string>;
-  /** Names of the checks in `cli/validate/checks/` */
   checks: ReadonlySet<string>;
 }
 
-/**
- * The build's rules over every sidecar. Errors: a duplicate id, an id that
- * does not match its kind and page, a rule with neither `check` nor a marker
- * (or with both), a rule without a `web` tag, a `check` without a `fix`, a page or a `use` that does not
- * exist, a `check` that does not exist, a check no rule names. Warnings:
- * none yet.
- */
 export const checkSidecars = (
   sidecars: readonly Sidecar[],
   known: Known,
@@ -166,7 +146,6 @@ export const checkSidecars = (
     const other = pagesSeen.get(page);
     if (other) errors.push(`${file}: page "${page}" already has ${other}`);
     pagesSeen.set(page, file);
-    // The correctness rules have no page
     if (!known.pages.has(page) && sidecar.rules.some(rule => rule.kind !== 'X'))
       errors.push(`${file}: no page "${page}" to hold these rules`);
 
@@ -183,7 +162,6 @@ export const checkSidecars = (
         const [, kind, scope] = match;
         if (!isKind(kind!))
           errors.push(`${where}: "${kind}" is not a kind (C, P, A, T, F, X)`);
-        // F and X are about no one page: their scope names the topic
         else if (kind !== 'F' && kind !== 'X' && scope !== scopeOf(page))
           errors.push(
             `${where}: on the ${page} page the id is ${kind}-${scopeOf(page)}-<n>`,

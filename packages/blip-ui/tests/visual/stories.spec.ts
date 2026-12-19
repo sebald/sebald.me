@@ -35,7 +35,6 @@ const SHOTS = [
     layout: 'wide',
     viewport: { width: 960, height: 600 },
   },
-  // A phone upright, the size the layout fixes were made for
   {
     name: 'tall',
     // The stage across a 402px phone: 402 / 320

@@ -1,7 +1,6 @@
 import type { Check } from '../check.ts';
 import { at, blip } from '../helpers.ts';
 
-/** What `Controls` may sit in: the `Stage`, and providers round its children */
 const HOLDERS = new Set(['Stage', 'NotificationProvider']);
 
 /**
@@ -18,7 +17,6 @@ export default {
         const parent = el.parent;
         if (!parent) return false;
         if (parent.blip) return !HOLDERS.has(parent.name);
-        // A raw element (`div`, `section`) is the screen's own markup
         return /^[a-z]/.test(parent.name);
       })
       .map(el =>

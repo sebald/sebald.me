@@ -9,7 +9,6 @@ import { Pixels, usePixels } from '../providers/pixels';
 
 const noop = () => {};
 
-/** The tall stage's bar of controls, in CSS pixels */
 const BAR = 52;
 
 /**
@@ -66,11 +65,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * A menu screen: the title along the top, a window titled by its list
- * with a picker of roles and a disabled one, Back as its last item, and
- * its legend
- */
 export const Menu: Story = {
   render: () => <MenuScreen />,
 };

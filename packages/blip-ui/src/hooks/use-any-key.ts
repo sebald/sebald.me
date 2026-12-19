@@ -4,7 +4,6 @@ import { useEffect, useEffectEvent } from 'react';
 
 import { focusTakes, useOnTop } from './key-layer';
 
-/** Keys that only modify or move the focus: not a press */
 const MODIFIERS = new Set([
   'Shift',
   'Control',

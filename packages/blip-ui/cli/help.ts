@@ -1,8 +1,3 @@
-/**
- * `blip --help` and `blip <command> --help`, from the command definitions
- * (`spec.ts`): short, flags as they are typed, one example that runs. The
- * pages are the index's (`blip` alone), not the help's
- */
 import { EXIT_CODES, SPECS, type Spec } from './spec.ts';
 
 interface FlagParam {
@@ -13,7 +8,6 @@ interface FlagParam {
   hidden?: boolean;
 }
 
-/** The flags as typed; `shown` leaves out the hidden ones */
 const flagsOf = (spec: Spec, shown = false) =>
   Object.entries(spec.flags as Record<string, FlagParam>)
     .filter(([, param]) => !(shown && param.hidden))
@@ -28,10 +22,6 @@ const flagsOf = (spec: Spec, shown = false) =>
       brief: param.brief,
     }));
 
-/**
- * `blip docs <page | export | rule-id> [--section <name>]`: `--json` and a
- * hidden flag left out, which the command's own help still lists
- */
 export const usageOf = (spec: Spec) =>
   [
     `blip ${spec.name}${spec.words ? ` ${spec.words}` : ''}`,
@@ -45,7 +35,6 @@ export const table = (rows: readonly (readonly [string, string])[]) => {
   return rows.map(([left, right]) => `  ${left.padEnd(width)}  ${right}`);
 };
 
-/** The commands, one row each: `blip <command> <words> [flags]`, what it does */
 export const commandRows = () =>
   SPECS.map(spec => [usageOf(spec), spec.brief] as const);
 

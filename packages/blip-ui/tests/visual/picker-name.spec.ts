@@ -1,14 +1,7 @@
 import { type Page, expect, test } from '@playwright/test';
 
-/**
- * A menu's name as a screen reader gets it: the title of the window or
- * dialog it is in, with no label of its own, and a label only where
- * nothing names it. The names the browser computes, no screenshots, so it
- * runs on any system
- */
 const story = (id: string) => `/iframe.html?id=${id}&viewMode=story`;
 
-/** Fails the test on an error on the page, a nameless menu's among them */
 const watch = (page: Page) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -52,7 +45,6 @@ test.describe('a menu', () => {
   });
 
   test('in a dialog is named by the dialog’s title', async ({ page }) => {
-    // The story opens it
     await page.goto(story('components-dialog--default'));
     const dialog = page.getByRole('dialog', { name: 'Options' });
     await expect(dialog.getByRole('list', { name: 'Options' })).toBeVisible();

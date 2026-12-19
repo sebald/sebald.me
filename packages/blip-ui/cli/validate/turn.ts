@@ -30,23 +30,18 @@ export const SOURCE = /\.(?:tsx|jsx|ts|js)$/;
  */
 export const MAX_FILES = 200;
 
-/** A turn's start: when, at which commit, and each changed source's copy */
 interface Start {
   at: string;
   head: string | null;
-  /** More than `MAX_FILES` sources were changed: nothing was copied */
   tooMany: boolean;
   files: Record<string, string>;
 }
 
 export interface Turn {
-  /** When it started, null when that was not recorded */
   since: string | null;
-  /** The sources changed in it, by absolute path */
   lines: Map<string, Changed>;
 }
 
-/** A path as one inside this folder, null outside it or in node_modules */
 export const insideOf = (cwd: string, file: string) => {
   const inside = relative(cwd, isAbsolute(file) ? file : join(cwd, file));
   return inside === '' ||
@@ -65,7 +60,6 @@ const git = (cwd: string, args: string[]) =>
     stdio: ['ignore', 'pipe', 'ignore'],
   });
 
-/** The last commit, null in a repository without one and outside any */
 const headOf = (cwd: string) => {
   try {
     return git(cwd, ['rev-parse', '--verify', '--quiet', 'HEAD']).trim();
@@ -74,11 +68,6 @@ const headOf = (cwd: string) => {
   }
 };
 
-/**
- * The sources in this folder that differ from a commit, and those git neither
- * tracks nor ignores; without a commit, every source git doesn't ignore.
- * Empty outside a repository
- */
 const changedSources = (cwd: string, head: string | null): string[] => {
   const list = (args: string[]) => git(cwd, args).split('\0').filter(Boolean);
   const others = ['ls-files', '-z', '--others', '--exclude-standard'];
@@ -105,10 +94,6 @@ const folderOf = (cwd: string, session: string) =>
     `blip-turn-${createHash('sha1').update(`${cwd}\0${session}`).digest('hex').slice(0, 16)}`,
   );
 
-/**
- * Records a turn's start, in place of the session's last one. Never throws:
- * a turn without a start is compared with the last commit
- */
 export const startTurn = (cwd: string, session: string) => {
   const dir = folderOf(cwd, session);
   try {
@@ -140,7 +125,6 @@ const readStart = (dir: string): Start | null => {
   }
 };
 
-/** A file's lines that differ from its copy; all of them when git fails */
 const linesSince = (cwd: string, copy: string, file: string): Changed => {
   const args = ['--no-index', '-U0', '-w', '--no-color', '--no-ext-diff'];
   try {
@@ -152,7 +136,6 @@ const linesSince = (cwd: string, copy: string, file: string): Changed => {
   }
 };
 
-/** What changed since the turn's start, or since the last commit without one */
 export const turnChanges = (cwd: string, session: string): Turn => {
   const dir = folderOf(cwd, session);
   const start = readStart(dir);

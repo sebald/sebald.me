@@ -26,14 +26,12 @@ import { Legend, Window } from '../components/window/window';
 
 const noop = () => {};
 
-/** One group of the board: its window, and under it what the group is for */
 const Group = ({
   caption,
   noted = false,
   children,
 }: {
   caption: ReactNode;
-  /** Its menu shows a note beside it: across both columns, the window and its caption in the left half and the note in the right; on a phone, the window across the board as a screen has it, and room under it, where the note goes */
   noted?: boolean;
   children: ReactNode;
 }) => (

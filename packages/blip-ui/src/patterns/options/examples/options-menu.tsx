@@ -16,7 +16,6 @@ import { useKeys } from '../../../hooks/use-keys';
 import { usePixels } from '../../../providers/pixels';
 import { focusPart } from '../../../utils/stops';
 
-/** A volume, low to high: a range, which stops at its ends */
 const VOLUME = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
 const SWITCH = ['Off', 'On'];
 
@@ -24,16 +23,11 @@ interface Setting {
   name: string;
   label: string;
   values: readonly string[];
-  /** What a new player has, which Defaults puts back */
   initial: string;
   range?: boolean;
   description?: string;
 }
 
-/**
- * A game's options by kind, three to a kind: what fits the smallest wide
- * stage (2.25x) in a window with its buttons. A fourth goes in a kind
- */
 const KINDS: { name: string; settings: Setting[] }[] = [
   {
     name: 'Sound',
@@ -95,18 +89,15 @@ const KINDS: { name: string; settings: Setting[] }[] = [
   },
 ];
 
-/** Each setting's value as a new player has it */
 const initial = (settings: Setting[]) =>
   Object.fromEntries(settings.map(setting => [setting.name, setting.initial]));
 
-/** A kind's settings, by its name */
 const settingsOf = (kind: string) =>
   KINDS.find(each => each.name === kind)?.settings ?? [];
 
 const noop = () => {};
 
 export interface OptionsMenuProps {
-  /** Where Back and Esc go: the screen before, as the game says */
   onLeave?: () => void;
 }
 
@@ -136,7 +127,6 @@ export function OptionsMenu({ onLeave = noop }: OptionsMenuProps) {
   );
   const set = (name: string, value: string) =>
     setOptions(all => ({ ...all, [name]: value }));
-  // Defaults: the open kind's settings as a new player has them
   const reset = () =>
     setOptions(all => ({ ...all, ...initial(settingsOf(kind)) }));
   // Upright there is room for one window: the menu, then the settings
@@ -144,7 +134,6 @@ export function OptionsMenu({ onLeave = noop }: OptionsMenuProps) {
   const { tall } = usePixels();
   const menu = useRef<HTMLDivElement>(null);
   const form = useRef<HTMLFormElement>(null);
-  // The focus where it was asked to go, once that window is there
   useEffect(() => {
     if (move) focusPart(move.to === 'menu' ? menu.current : form.current);
   }, [move]);
@@ -206,7 +195,6 @@ export function OptionsMenu({ onLeave = noop }: OptionsMenuProps) {
       )}
       {(!tall || editing) && (
         <Window>
-          {/* Upright alone on the screen: it names the screen too */}
           <Title>{tall ? `Options: ${kind}` : kind}</Title>
           <Content>
             <Form ref={form}>

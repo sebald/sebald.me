@@ -7,13 +7,7 @@ import type { Manifest, ManifestExample } from './build/manifest.ts';
 import type { Rule, RulesFile, WhenNot } from './rules.ts';
 import type { SearchExport, SearchPage } from './search.ts';
 
-/**
- * The installed package's `docs/`: the nearest one above this file, which is
- * `dist/cli/` in a tarball and `cli/` in the repo (where the pack step has
- * to have run).
- */
 export const findDocsDir = (from = fileURLToPath(import.meta.url)) => {
-  // `dist/cli/bin.js` and `cli/bin.ts` are two levels or one under the package
   let dir = dirname(from);
   for (let level = 0; level < 3; level++) {
     if (existsSync(join(dir, 'docs', 'manifest.json')))
@@ -28,12 +22,9 @@ export interface Docs {
   pages: SearchPage[];
   exports: SearchExport[];
   examples: ManifestExample[];
-  /** Every rule, the open ones too; none when the docs have no `rules.json` */
   rules: Rule[];
   whenNot: Record<string, WhenNot[]>;
-  /** A page's markdown */
   markdown: (id: string) => string;
-  /** An example's source */
   source: (example: ManifestExample) => string;
 }
 

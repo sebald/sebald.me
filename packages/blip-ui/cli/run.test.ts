@@ -12,7 +12,6 @@ import { describe, it } from 'node:test';
 
 import { run } from './run.ts';
 
-/** A docs folder of two pages and a working directory, in a temp folder */
 const setup = (
   more: readonly (readonly [string, string, string, string?])[] = [],
 ) => {

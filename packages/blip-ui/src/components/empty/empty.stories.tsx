@@ -21,7 +21,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The line that says why, and the way back: a menu's list with no rows */
 export const Default: Story = {
   render: args => (
     <Window>
@@ -48,7 +47,6 @@ export const Default: Story = {
   ),
 };
 
-/** The line alone, in the `Content` of a window that takes no input */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -69,7 +67,6 @@ export const Overview: Story = {
   ),
 };
 
-/** A quest log with nothing in it: why and what fills it in one line, and a way on beside Back */
 export const NoQuests: Story = {
   parameters: { controls: { disable: true } },
   render: () => <NoQuestsExample />,

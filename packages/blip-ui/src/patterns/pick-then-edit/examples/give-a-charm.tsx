@@ -23,7 +23,6 @@ interface Charm {
   id: string;
   name: string;
   luck: number;
-  /** The hero who wears it, by id */
   worn?: string;
 }
 
@@ -35,9 +34,7 @@ const CHARMS: Charm[] = [
 const noop = () => {};
 
 export interface GiveACharmProps {
-  /** A charm whose window is open at first, by id: the story of the second step */
   giving?: string;
-  /** Where the menu's Back and Esc go: the screen before, as the game says */
   onLeave?: () => void;
 }
 
@@ -52,7 +49,6 @@ export function GiveACharm({
   onLeave: leave = noop,
 }: GiveACharmProps) {
   const [charms, setCharms] = useState(CHARMS);
-  // The charm being given; its window is open while it is set
   const [giving, setGiving] = useState(initial);
   const charm = charms.find(each => each.id === giving);
   const close = () => setGiving(undefined);

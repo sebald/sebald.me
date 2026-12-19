@@ -105,7 +105,6 @@ const useNotePlace = (
   const [place, setPlace] = useState<NotePlace | null>(null);
   useLayoutEffect(() => {
     const row = shown ? rowRef.current : null;
-    // Over the stage, or over a dialog's scrim when the menu is in one
     const root =
       row?.closest<HTMLElement>('[data-slot=dialog]') ??
       row?.closest<HTMLElement>('[data-stage]');
@@ -118,8 +117,6 @@ const useNotePlace = (
       const origin = root.getBoundingClientRect();
       const line = row.getBoundingClientRect();
       const toStage = (n: number) => Math.round(n / scale);
-      // Held upright the window is as wide as the stage: the box goes
-      // under it, as wide as it
       if (tall) {
         const box = frame.getBoundingClientRect();
         setPlace({
@@ -164,11 +161,9 @@ const useNotePlace = (
   return shown ? place : null;
 };
 
-/** What an item gives the picker, for the keys */
 interface Entry {
   disabled: boolean;
   variant: NonNullable<PickerItemProps['variant']>;
-  /** Picked, it bumps and says why instead */
   refusal?: string;
   onRefused?: () => void;
   onSelect: () => void;
@@ -178,36 +173,23 @@ interface Entry {
 interface PickerContextValue {
   current: string | undefined;
   setCurrent: (id: string) => void;
-  /** Pick an item, with its sound: a bump for one that is off or refused */
   choose: (entry: Entry) => void;
   entries: Map<string, Entry>;
   active: boolean;
-  /** Another menu on the layer has the keys: no cursor, no note */
   resting: boolean;
   touch: boolean;
   overflow: boolean;
   scrollTop: number;
   listRef: RefObject<HTMLUListElement | null>;
-  /** The columns' names, the name's first, where the list has columns */
   columns: readonly string[] | undefined;
-  /** The items' ids in the list's order, across its groups */
   ids: readonly string[];
-  /**
-   * What the places count, in order: every row, or in columns the rows
-   * with values (`counted`); the position and a screen reader's `3 of 12`
-   * say the same
-   */
   places: readonly string[];
-  /** Whether the keys moved the cursor to this row, asked once by the row it reaches: it takes the focus */
   takeKeyMove: (id: string) => boolean;
-  /** The item a `PickerWindow` is open about: its cursor holds, hollow, and the list hears nothing */
   held: string | undefined;
   setHeld: (id: string | undefined) => void;
-  /** The item whose window is open beside the list: its cursor holds there, hollow, while that window has the keys */
   opened: string | undefined;
 }
 
-/** The column a value sits in: its name, read out before it, and whether it is the last */
 const ColumnContext = createContext<
   { name: string; last: boolean } | undefined
 >(undefined);
@@ -220,10 +202,6 @@ const usePicker = () => {
   return context;
 };
 
-/**
- * The cursor's place in the list, `3 of 12`: for the eye, as each row
- * carries its own place for a screen reader (`aria-posinset`)
- */
 const Position = ({
   ids,
   current,
@@ -310,7 +288,6 @@ export const Picker = ({
   className,
 }: PickerProps) => {
   const play = useFeedback();
-  // On a tab's page not open it is no menu yet: no keys, no note
   const inReach = use(ReachContext);
   const live = active && inReach;
   const [current, setCurrent] = useState<string | undefined>(initial);
@@ -352,7 +329,6 @@ export const Picker = ({
   const described = use(DescribedByContext);
   const hasColumns = Boolean(columns?.length);
 
-  /** The items' ids in the order the list shows them */
   const rows = () => [
     ...(listRef.current?.querySelectorAll<HTMLElement>(
       '[data-slot=picker-item]',
@@ -363,14 +339,11 @@ export const Picker = ({
   // on the list (a filter, a Search, Back); without columns every row is
   const hasValues = (row: HTMLElement) =>
     !hasColumns || row.querySelector('[data-slot=picker-item-value]') !== null;
-  // What the position counts
   const counted = () =>
     rows()
       .filter(hasValues)
       .map(row => row.dataset.id!);
 
-  // A menu has a name: its window's title, or its label where nothing
-  // names it. Say so while building one
   useEffect(() => {
     if (!building()) return;
     const named =
@@ -382,8 +355,6 @@ export const Picker = ({
       );
   }, [label, titleId]);
 
-  // The items in the list's order, kept for each row's place in it (a
-  // screen reader's `3 of 12`, across groups) and for the position
   const [ids, setIds] = useState<readonly string[]>([]);
   const [countedIds, setCountedIds] = useState<readonly string[]>([]);
   useLayoutEffect(() => {
@@ -402,12 +373,6 @@ export const Picker = ({
     );
   });
 
-  // The groups `pinned` to the list's top (a Search, over the columns'
-  // names) or its bottom (Back), as each says. In sight while the rows
-  // scroll between them; with the position, in the same place when the
-  // list is short, so narrowed it never moves the cursor's row. Each is
-  // pinned against the ones nearer the edge; the rows before the bottom
-  // ones take their height, the room left goes above the first of them
   useLayoutEffect(() => {
     const list = listRef.current;
     if (!list) return;
@@ -417,7 +382,6 @@ export const Picker = ({
         /^picker-(header|item|group)$/.test(part.dataset.slot ?? ''),
     );
     const pin = (part?: HTMLElement) => part?.dataset.pin;
-    // The bottom ones are the last children, the top ones go first
     let last = parts.length;
     while (pin(parts[last - 1]) === 'bottom') last -= 1;
     if (
@@ -428,8 +392,6 @@ export const Picker = ({
         "Blip UI: a PickerGroup pinned to the bottom before other rows. Write it last among the Picker's children, or leave it unpinned.",
       );
     const header = parts.find(part => part.dataset.slot === 'picker-header');
-    // The top: its groups, then the columns' names under them (their
-    // styles take the list's gap back, as below)
     let above = 0;
     for (const part of parts) {
       if (part === header) continue;
@@ -443,7 +405,6 @@ export const Picker = ({
       }
     }
     if (header) header.style.setProperty('--picker-top', `${above}px`);
-    // The bottom
     let below = 0;
     for (let at = parts.length - 1; at >= 0; at -= 1) {
       const part = parts[at]!;
@@ -466,8 +427,6 @@ export const Picker = ({
     }
   });
 
-  // The cursor on an item that is there: the first enabled entry at first
-  // (a row the position counts), and again when its item goes
   useLayoutEffect(() => {
     const ids = order();
     if (current !== undefined && ids.includes(current)) return;
@@ -486,8 +445,6 @@ export const Picker = ({
     if (first !== undefined) setCurrent(first);
   }, [children, current, entries, hasColumns]);
 
-  // An item chosen: refused with a bump when disabled, or out of reach
-  // (its refusal said in its note)
   const choose = (entry: Entry) => {
     if (entry.disabled || entry.refusal) {
       play('bump');
@@ -499,7 +456,6 @@ export const Picker = ({
   };
 
   useKeydown(event => {
-    // Another menu on this layer has the keys
     if (!hasKeys()) return;
     const move = (step: number) => {
       const ids = order();
@@ -543,7 +499,6 @@ export const Picker = ({
     }
   }, live);
 
-  // The list and the rail beside it: under it the position, where shown
   const list = (
     <>
       <ul
@@ -556,7 +511,6 @@ export const Picker = ({
         }
         aria-label={label}
         aria-labelledby={label === undefined ? titleId : undefined}
-        // In an `Empty`: why the list is empty
         aria-describedby={described}
       >
         {hasColumns && (
@@ -675,12 +629,6 @@ export interface PickerItemProps {
   onSelect: () => void;
 }
 
-/**
- * An item's parts sorted into the columns: the name and its tag in the
- * name's column, each value in the next column, with that column's name
- * to read out, a detail under them. Parts are the item's own children,
- * as `PickerItem` documents them
- */
 const inColumns = (children: ReactNode, columns: readonly string[]) => {
   const all = Children.toArray(children);
   const isA = (child: ReactNode, part: unknown) =>
@@ -691,7 +639,6 @@ const inColumns = (children: ReactNode, columns: readonly string[]) => {
     child => !isA(child, PickerItemValue) && !isA(child, PickerItemDetail),
   );
   const count = columns.length - 1;
-  // A value for every column, in its order: one more has no column
   if (building() && values.length > count)
     console.error(
       `Blip UI: a PickerItem with ${values.length} values in a Picker with ${count} value columns. Give the Picker a column for each, or write fewer values; the rest are left out.`,
@@ -712,7 +659,6 @@ const inColumns = (children: ReactNode, columns: readonly string[]) => {
   );
 };
 
-/** The row itself, for an item and a setting */
 const Row = ({
   id,
   children,
@@ -728,8 +674,6 @@ const Row = ({
   const rowRef = useRef<HTMLLIElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const isCurrent = picker.current === id;
-  // A window open about this row, stacked over the list or beside it
-  // with the keys: the cursor stays on it, hollow
   const held = picker.held === id || (picker.opened === id && picker.resting);
 
   // Moved here by the keys, the row takes the focus: a screen reader says
@@ -745,8 +689,6 @@ const Row = ({
     if (isCurrent) takeFocus();
   }, [isCurrent]);
 
-  // The keys reach the item through the picker: its latest handlers
-  // Refused: its note says why until the cursor leaves the row
   const [refused, setRefused] = useState(false);
   if (refused && (!isCurrent || !refusal)) setRefused(false);
   const announce = useAnnounce();
@@ -780,15 +722,11 @@ const Row = ({
     const list = listRef.current;
     const row = rowRef.current;
     if (!isCurrent || !picker.overflow || !list || !row) return;
-    // The row's place in the list's content, whatever is positioned
     const top =
       row.getBoundingClientRect().top -
       list.getBoundingClientRect().top +
       list.scrollTop;
     const bottom = top + row.offsetHeight;
-    // A pinned row is always in sight; the others come into view between
-    // what is pinned to the top (the columns' names, a Search over them)
-    // and to the bottom
     if (row.closest('[data-leading], [data-trailing]')) return;
     const covered = Number(list.dataset.covered ?? 0);
     const pinned = Number(list.dataset.pinned ?? 0);
@@ -802,7 +740,6 @@ const Row = ({
       list.scrollTop = bottom - list.clientHeight + pinned;
   }, [isCurrent, picker.overflow, listRef]);
 
-  // Not under a window about a row: it has the player's eye and the keys
   const said = refused ? refusal : note;
   const shownNote =
     picker.active &&
@@ -810,8 +747,6 @@ const Row = ({
     picker.held === undefined &&
     isCurrent &&
     Boolean(said);
-  // The note read out as it shows, after the item's own name (a refusal
-  // is read as it is made)
   useEffect(() => {
     if (shownNote && note) announce(note);
   }, [shownNote, note, announce]);
@@ -826,8 +761,6 @@ const Row = ({
   const marked =
     isCurrent && !picker.resting && (!picker.touch || Boolean(said));
 
-  // Its place among what the list counts: none for a row that acts on
-  // the list (a filter, Back) beside rows with values
   const at = picker.places.indexOf(id);
 
   // Disabled, the loud one is as quiet as any: what can't be picked is not
@@ -843,7 +776,6 @@ const Row = ({
       ref={rowRef}
       data-slot="picker-item"
       data-id={id}
-      // Its place in the list, groups and all, read with its name
       aria-posinset={at >= 0 ? at + 1 : undefined}
       aria-setsize={at >= 0 ? picker.places.length : undefined}
     >
@@ -880,15 +812,12 @@ const Row = ({
           data-cursor-target
           className={styles.label({
             disabled,
-            // An accent item's call holds its parts, so it places them; in
-            // columns it spans them, as the label does
             setting: Boolean(onStep) && !columns,
             className:
               look !== 'accent' ? placed : columns && 'grid grid-cols-subgrid',
           })}
           style={ruledOut ? { opacity: 1 - 0.75 * ruledOut } : undefined}
         >
-          {/* The loud one blinks; the cursor beside it does not */}
           {look === 'accent' ? (
             <Text
               variant="call"
@@ -923,29 +852,18 @@ const Row = ({
 /** One item of a Picker: something to pick */
 export const PickerItem = (props: PickerItemProps) => <Row {...props} />;
 
-/** A stacked window's gap under the row it is about, and the stage's margin */
 const STACK = { gap: 4, margin: 4 } as const;
 
 interface StackPlace {
   root: HTMLElement;
   left: number;
   top: number;
-  /** Held upright: as wide as the menu's window */
   width?: number;
 }
 
-/**
- * Where a window about a row goes, in stage pixels: hung from the row,
- * over the menu's window, as an RPG's menus stack. Its top under the row,
- * its left at the row's name, so the menu's title, the row picked and
- * its cursor stay in sight while the window covers the rows below; above
- * the row where there is no room under it. Held upright: as wide as the
- * menu's window, under the row. Always on the stage.
- */
 const useStackPlace = (
   rowOf: () => HTMLElement | null,
   boxRef: RefObject<HTMLDivElement | null>,
-  /** Where it renders, once known: the box is there to measure */
   ready: unknown,
 ): StackPlace | null => {
   const { scale, tall } = usePixels();
@@ -1011,7 +929,6 @@ const useStackPlace = (
       );
     };
     measure();
-    // Again when its form, the menu's window or the stage changes size
     const observer = new ResizeObserver(measure);
     observer.observe(box);
     observer.observe(frame);
@@ -1031,7 +948,6 @@ export interface PickerWindowProps {
   className?: string;
 }
 
-/** Its keys: Escape closes it, as Back, on the window's own layer */
 const StackKeys = ({ onClose }: { onClose: () => void }) => {
   useKeys({ Escape: onClose });
   return null;
@@ -1068,7 +984,6 @@ export const PickerWindow = ({
   const [root, setRoot] = useState<HTMLElement | null>(null);
   const place = useStackPlace(rowOf, boxRef, root);
 
-  // The row's cursor holds while it is open
   useLayoutEffect(() => {
     setHeld(item);
     return () => setHeld(undefined);
@@ -1088,14 +1003,12 @@ export const PickerWindow = ({
     );
   }, [rowOf]);
 
-  // The focus goes in as it opens, on its first control, so the cursor is
-  // there at once and a screen reader says the window and the control.
   // Opened by a tap, on the window itself: a text field focused would open
   // a phone's keyboard before the player chose to type. The Picker puts
   // the focus back on the row as it closes
+  // The focus goes in as it opens, on its first control, so the cursor is
+  // there at once and a screen reader says the window and the control.
   const touch = picker.touch;
-  // Once, as it is first placed: a later resize (a phone's keyboard) must
-  // not pull the focus back after the player let go of a field
   const placed = Boolean(place);
   useEffect(() => {
     if (!placed) return;
@@ -1286,10 +1199,8 @@ export const PickerItemValue = ({
       className={styles.value({ variant, className })}
     >
       <Gap />
-      {/* In columns, the column's name before it: `Price 25g` */}
       {column && <span className="sr-only">{column.name} </span>}
       {children}
-      {/* Its colour in words, for a reader: `45g short` */}
       {variant === 'short' && <span className="sr-only">short</span>}
     </span>
   );

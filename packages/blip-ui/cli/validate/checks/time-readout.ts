@@ -12,7 +12,6 @@ const RAW = new Set([
   'toLocaleTimeString',
 ]);
 
-/** A name that says it holds a date or a time: `savedAt`, `playTime`, `date`; not `update` */
 const DATED = /^(?:date|time)$|(?:At|Date|Time)$/;
 
 /**

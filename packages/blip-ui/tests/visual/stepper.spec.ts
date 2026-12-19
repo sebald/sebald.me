@@ -70,8 +70,6 @@ test.describe('a stepper', () => {
     const row = page.locator('[data-slot=field]', {
       has: page.getByRole('switch', { name: 'Music' }),
     });
-    // What the player sees of the marks: the field's cursor at the label,
-    // the arrows either side of the value showing, not yellow
     await expect(row.locator('[data-slot=cursor]')).toHaveCSS('opacity', '1');
     await expect(row.locator('[data-slot=step]').first()).toHaveCSS(
       'opacity',

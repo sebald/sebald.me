@@ -25,7 +25,6 @@ export default {
       (key, value) =>
         `${key}: '${value}' glides: art moves like a sprite, by keyframes in steps().`,
     ),
-    // `--animate-*` written in a string (a <style> or a theme of its own)
     ...context.strings.flatMap(({ value, node }): Fault[] =>
       glidingArt(value).map(name => ({
         anchor: node,

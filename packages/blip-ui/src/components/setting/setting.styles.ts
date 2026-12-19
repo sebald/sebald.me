@@ -7,7 +7,6 @@ export const setting = {
     // of them; the same in a menu and in a form
     base: 'ml-auto flex items-center gap-regular',
   }),
-  /** Left or right of the value: a pixel triangle, dim at the end it cannot go past */
   step: cva({
     base: 'inline-block h-[calc(var(--bui-px)*5)] w-[calc(var(--bui-px)*3)]',
     variants: {
@@ -18,7 +17,6 @@ export const setting = {
       more: { true: '', false: 'bui-disabled' },
     },
   }),
-  /** At least as wide as the longest value (`--bui-value-chars`, from `values`; six characters without), centred; one longer widens it, never spills */
   value: cva({
     base: 'min-w-[calc(var(--bui-value-chars,6)*1ch)] text-center',
   }),

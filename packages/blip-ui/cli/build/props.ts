@@ -24,18 +24,14 @@ import type { PublicExport } from './exports.ts';
 
 export interface PropInfo {
   name: string;
-  /** The type as the source writes it: `'primary' | 'secondary'` */
   type: string;
-  /** The literal values it takes, in the order the source lists them; empty for other types */
   values: string[];
-  /** `@default` from its JSDoc, without quotes around a string; null when it has none */
   default: string | null;
   required: boolean;
   description: string;
 }
 
 export interface ExportProps {
-  /** What it passes on to a native element, as the source says it (`ButtonHTMLAttributes<HTMLButtonElement>`); null when nothing */
   htmlProps: string | null;
   props: PropInfo[];
 }
@@ -50,11 +46,9 @@ const withoutUndefined = (text: string) =>
 
 const fromLibrary = (fileName: string) => fileName.includes('/node_modules/');
 
-/** The members of a union, or the type itself */
 const members = (type: Type): Type[] =>
   type.isUnionType() ? [...type.getTypes()] : [type];
 
-/** Whether an indexed access or `keyof` is left anywhere in a resolved type */
 const holdsDeferred = (type: Type, seen = new Set<number>()): boolean => {
   if (seen.has(type.id)) return false;
   seen.add(type.id);
@@ -113,17 +107,11 @@ const readProp = (
   };
 };
 
-/**
- * What a component passes on to a native element: the `extends …` of the
- * interface that types its props, when what it inherits is a library's
- * `…Attributes`. Null when it inherits nothing from one (`children` is no element's).
- */
 const htmlPropsOf = (
   checker: Checker,
   propsType: Type,
   inherited: readonly TsSymbol[],
 ): string | null => {
-  // A native element's attributes are the ones whose handlers name its element
   const element = inherited
     .map(prop => /\b(?:HTML|SVG)\w*Element\b/.exec(checker.typeToString(checker.getTypeOfSymbol(prop)!))?.[0])
     .find(Boolean);
@@ -138,11 +126,6 @@ const htmlPropsOf = (
     : `${element.startsWith('SVG') ? 'SVG' : 'HTML'}Attributes<${element}>`;
 };
 
-/**
- * The props of each component export. `exports` are the entries of
- * `src/index.ts` (and compound parts such as `Stage.Center`); anything that is
- * not a function of one props object is left out.
- */
 export const readProps = (
   root: string,
   entries: readonly PublicExport[],
@@ -203,7 +186,6 @@ export const readProps = (
   return result;
 };
 
-/** A props table as markdown; empty when there is nothing to list */
 export const propsTable = (props: readonly PropInfo[]) => {
   if (props.length === 0) return '';
   const cell = (text: string) => text.replaceAll('|', '\\|');
@@ -226,11 +208,6 @@ export const propsTable = (props: readonly PropInfo[]) => {
   ].join('\n');
 };
 
-/**
- * The `## Props` section that takes the place of Storybook's `<Controls />`:
- * one table per component of the page that has props, the page's own
- * component first. Empty when no component of the page has any.
- */
 export const propsSection = (
   page: string,
   exports: readonly (readonly [

@@ -6,7 +6,6 @@ import { mergeConfig } from 'vite';
 const config: StorybookConfig = {
   stories: ['../src/**/*.mdx', '../src/**/*.stories.tsx'],
   addons: [
-    // GitHub tables in the pages, as the pack step's Markdown has them
     {
       name: '@storybook/addon-docs',
       options: {
@@ -17,7 +16,6 @@ const config: StorybookConfig = {
   ],
   framework: '@storybook/react-vite',
   core: { disableTelemetry: true },
-  // Tailwind compiles the kit's classes, as in the site
   viteFinal: config => mergeConfig(config, { plugins: [tailwindcss()] }),
 };
 

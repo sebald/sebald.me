@@ -218,7 +218,6 @@ describe('the sidecars of src', () => {
 
   it('hold to the build rules', () => {
     const { errors, warnings } = checkSidecars(sidecars, {
-      // The pages there are: a new component's page needs no edit here
       pages: new Set(
         readdirSync(join(root, 'src'), { recursive: true, encoding: 'utf8' })
           .filter(file => file.endsWith('.mdx'))

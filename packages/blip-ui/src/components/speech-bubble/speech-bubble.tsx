@@ -4,7 +4,6 @@ import { CORNERS, rounded } from '../../foundations/corners';
 import { px } from '../../foundations/pixel';
 import { speechBubble } from './speech-bubble.styles';
 
-/** The tail's rows from its tip: an ink outline, then the paper inside */
 const TAIL = [0, 1, 2, 3, 4];
 
 /** How far the tail's tip reaches past the bubble's edge, in stage pixels */
@@ -46,7 +45,6 @@ export const SpeechBubble = ({
   children,
   ...props
 }: SpeechBubbleProps) => {
-  // The tail's rows count from its tip, at the top or the bottom edge
   const along = align === 'end' ? 'right' : 'left';
   return (
     <p
@@ -69,8 +67,6 @@ export const SpeechBubble = ({
           backgroundSize: `${px(2)} ${px(2)}, auto`,
         }}
       />
-      {/* The tail: ink rows widening from the tip, paper rows inside them,
-        the last paper row cutting the outline where they meet */}
       {TAIL.map(row => (
         <span
           key={`ink-${row}`}

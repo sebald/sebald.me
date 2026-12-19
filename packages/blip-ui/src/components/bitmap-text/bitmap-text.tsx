@@ -28,7 +28,6 @@ export interface BitmapTextProps extends Omit<
   size?: 'small' | 'default' | 'medium' | 'large';
 }
 
-/** Stage pixels a letter pixel, by size */
 const SIZES = {
   small: 1,
   default: 2,

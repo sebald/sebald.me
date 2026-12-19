@@ -9,7 +9,6 @@ import { Legend } from '../window/window';
 import { Dialog } from './dialog';
 import { Options } from './examples/options';
 
-/** A stage to cover, in stage pixels; at least as big in em as its text needs (text has a floor, so at 1x it needs more room than the stage pixels give) */
 const Stage = ({ children }: { children: ReactNode }) => {
   const pixels = usePixels();
   return (
@@ -29,7 +28,6 @@ const Stage = ({ children }: { children: ReactNode }) => {
 const meta = {
   title: 'Components/Dialog',
   component: Dialog,
-  // Open, so there is something to see; the rest are the defaults
   args: { defaultOpen: true, role: 'dialog', size: 'default', children: null },
   argTypes: {
     defaultOpen: { control: 'boolean' },
@@ -52,10 +50,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * Over a menu: the dialog has the keys while it is open, the menu under
- * it hears none. Escape or a tap outside closes it; Options opens it again
- */
 export const Default: Story = {
   decorators: [
     Story => (
@@ -67,7 +61,6 @@ export const Default: Story = {
   render: args => <Options {...args} />,
 };
 
-/** Both sizes, and every part: a title, what it says, what can be done, a legend */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   decorators: [

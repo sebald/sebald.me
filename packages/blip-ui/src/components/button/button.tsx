@@ -6,7 +6,6 @@ import { CORNERS, rounded } from '../../foundations/corners';
 import { PartsContext } from '../parts/parts';
 import { button } from './button.styles';
 
-/** The ink's and the key's stepped corners: the same for every button */
 const INK = { clipPath: rounded(CORNERS[0], '--b-px') };
 const FACE = { clipPath: rounded(CORNERS[1], '--b-px') };
 

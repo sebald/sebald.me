@@ -4,7 +4,6 @@ import { type Font, glyphOf, supported } from '../../foundations/bitmap';
 import { px } from '../../foundations/pixel';
 import { stamp } from './stamp.styles';
 
-/** The letters, three by five pixels each, `#` inked */
 const FONT: Font = {
   A: ['.#.', '#.#', '###', '#.#', '#.#'],
   D: ['##.', '#.#', '#.#', '#.#', '##.'],
@@ -30,12 +29,10 @@ export const STAMP_GLYPHS = supported(FONT);
  */
 const TILT = 3;
 
-/** The flat stamp's height: the letters, a pixel of air and the frame */
 const BODY = 5 + 4;
 
 type Pixel = { x: number; y: number; part: 'ink' | 'air' };
 
-/** A stamp of `count` letters: its width, and how far its tilt rises */
 const sizeOf = (count: number) => ({
   width: count * 4 - 1 + 4,
   rise: Math.floor((count - 1) / TILT),

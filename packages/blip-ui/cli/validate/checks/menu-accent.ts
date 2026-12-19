@@ -26,7 +26,6 @@ export default {
           .filter(el => el.blip && el.name === 'PickerItem');
         const variants = items.map(el => context.value(el, 'variant'));
         if (variants.includes('accent')) return [];
-        // A computed variant may be the accent
         if (
           items.some(
             el =>

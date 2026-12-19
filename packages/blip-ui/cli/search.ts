@@ -1,8 +1,3 @@
-/**
- * Ranking for `blip search` and the closest-name guess of `blip docs`. No
- * dependency: a page is scored over its title, summary, headings and text.
- */
-
 export interface SearchPage {
   id: string;
   kind: string;
@@ -14,7 +9,6 @@ export interface SearchPage {
 
 export interface SearchExport {
   name: string;
-  /** The page it is on, or null */
   page: string | null;
   kind: string;
 }
@@ -35,14 +29,11 @@ export interface Hit {
   type: 'page' | 'rule' | 'example' | 'export';
   id: string;
   kind: string;
-  /** One line about it */
   line: string;
-  /** The command that opens it */
   command: string;
   score: number;
 }
 
-/** Words that say nothing about what is looked for */
 const STOP = new Set([
   'a',
   'an',
@@ -73,14 +64,12 @@ const STOP = new Set([
   'with',
 ]);
 
-/** `deleting`, `deleted`, `deletes` and `delete` meet at `delet` */
 export const stem = (word: string) => {
   if (word.length <= 3) return word;
   if (word.length === 4) return word.replace(/s$/, '');
   return word.replace(/(ing|ed|es|s|e)$/, '');
 };
 
-/** Lowercase words of a text, camelCase split, stemmed */
 export const words = (text: string) =>
   text
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
@@ -88,14 +77,12 @@ export const words = (text: string) =>
     .match(/[a-z0-9]+/g)
     ?.map(stem) ?? [];
 
-/** The words of a query that carry meaning */
 export const queryTerms = (query: string) => {
   const all = query.toLowerCase().match(/[a-z0-9]+/g) ?? [];
   const kept = all.filter(word => !STOP.has(word));
   return [...new Set((kept.length > 0 ? kept : all).map(stem))];
 };
 
-/** The first sentence of a summary, short enough for a list */
 export const oneLine = (summary: string, max = 100) => {
   const first = /^.*?[.!?](?=\s|$)/.exec(summary)?.[0] ?? summary;
   const text = first.replace(/[`*_]/g, '');
@@ -131,7 +118,6 @@ const scoreRule = (rule: SearchRule, terms: string[]) => {
   return terms.reduce((score, term) => score + (text.has(term) ? 5 : 0), 0);
 };
 
-/** An example scores by its id and title, a little by what it says it shows */
 const scoreExample = (example: SearchExample, terms: string[]) => {
   const title = new Set([...words(example.title), ...words(example.id)]);
   const summary = new Set(words(example.summary));
@@ -216,7 +202,6 @@ export const search = (
     }
   }
 
-  // A page wins a tie with an example, an example with an export
   const rank = { page: 0, rule: 1, example: 2, export: 3 };
   return hits
     .map((hit, index) => ({ hit, index }))
@@ -230,7 +215,6 @@ export const search = (
     .map(({ hit }) => hit);
 };
 
-/** Edit distance between two strings */
 export const distance = (a: string, b: string) => {
   let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {
@@ -247,10 +231,6 @@ export const distance = (a: string, b: string) => {
   return previous[b.length]!;
 };
 
-/**
- * The page nearest to a name that is none: by edit distance to a page id or
- * an export's name, a name that contains it or is contained counting as near.
- */
 export const closestPage = (
   name: string,
   pages: readonly { id: string }[],
@@ -272,6 +252,5 @@ export const closestPage = (
       : distance(wanted.replaceAll('-', ''), other);
     if (!best || cost < best.cost) best = { page, cost };
   }
-  // Too far from every name to be a misspelling of one
   return best && best.cost <= Math.max(3, wanted.length / 2) ? best.page : null;
 };

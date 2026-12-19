@@ -85,7 +85,6 @@ export const TextInput = ({
   const full = maxLength !== undefined && text.length >= maxLength;
   const limit = `Limit of ${maxLength} characters reached`;
 
-  // The field shows the characters left and says the limit
   useLayoutEffect(() => {
     if (!field || maxLength === undefined) return;
     field.count({ max: maxLength, length: text.length });
@@ -145,7 +144,6 @@ export const TextInput = ({
       !event.metaKey &&
       !event.altKey
     ) {
-      // Typing past the limit: the field refuses and says so
       play('bump');
       announce(limit);
     }
@@ -161,7 +159,6 @@ export const TextInput = ({
       // prop, so nothing overrides it (`size` has no meaning to a screen
       // reader)
       size={1}
-      // The phone's keyboard shows its own "done" for Enter
       enterKeyHint="done"
       className={styles.input({ className })}
       style={

@@ -2,9 +2,7 @@ import { fractionalPixels } from '../../../src/foundations/classes.ts';
 import type { Check } from '../check.ts';
 import { classFaults, styleFaults } from '../helpers.ts';
 
-/** A CSS-pixel length: `12px`, not the `px` of `var(--px)` */
 const CSS_PX = /(?<![\w-])\d*\.?\d+px\b/;
-/** Sizes counted on Tailwind's own scale, in rem: `w-12`, `h-4.5` (not `min-h-0`) */
 const SIZE = /^-?(?:w|h|size|min-w|max-w|min-h|max-h)-(?!0$)\d+(?:\.\d+)?$/;
 const LENGTH_KEY =
   /^(?:width|height|(?:min|max)(?:Width|Height)|top|right|bottom|left|inset|gap|rowGap|columnGap|(?:margin|padding)(?:Top|Right|Bottom|Left|Inline|Block)?|fontSize|borderWidth|borderRadius)$/;

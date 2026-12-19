@@ -16,16 +16,8 @@ import {
 import { glidingArt, transitionFaults } from './motion';
 import { SPACING } from './pixel';
 
-/**
- * The kit's components look like one set: their styles take spacing,
- * text sizes and the disabled look from one scale each. These tests read
- * every class in the components' sources (not the stories) and fail on a
- * value from outside it, so a new component can't bring its own.
- */
-
 const ROOT = join(import.meta.dirname, '../components');
 
-/** Every class in a component's source, with the file it is in */
 const classes = readdirSync(ROOT, { recursive: true, encoding: 'utf8' })
   .filter(
     file =>
@@ -174,11 +166,6 @@ const FOCUS_ALLOWED: Record<string, string> = {
     'cursor',
 };
 
-/**
- * A variant that reacts to the focus: `focus:`, `focus-visible:`,
- * `group-focus-visible:`, a group's `has-[:focus-visible]`, a named group
- * (`/field`) or Base UI's `data-[focused]`
- */
 const FOCUS_VARIANT =
   /(?:^|:|-|\[:?)focus(?:ed|-visible|-within)?\]?(?:\/[\w-]+)?:/;
 
@@ -215,15 +202,13 @@ describe('the kit’s focus', () => {
     const page = readFileSync(join(import.meta.dirname, 'focus.mdx'), 'utf8');
     const missing = [
       ...new Set(
-        focused
-          // A control's name is its folder's, in Pascal case
-          .map(c =>
-            c.file
-              .split('/')[0]!
-              .replace(/(^|-)(\w)/g, (_, __, letter: string) =>
-                letter.toUpperCase(),
-              ),
-          ),
+        focused.map(c =>
+          c.file
+            .split('/')[0]!
+            .replace(/(^|-)(\w)/g, (_, __, letter: string) =>
+              letter.toUpperCase(),
+            ),
+        ),
       ),
     ].filter(name => !page.includes(`| \`${name}\``));
     assert.deepEqual(missing, [], 'add the control to the table');

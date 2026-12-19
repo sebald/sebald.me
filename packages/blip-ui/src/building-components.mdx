@@ -296,6 +296,37 @@ import from a story and no story repeats an example's JSX. Pattern pages
 to its story, outside `examples/` and out of the build (`tsconfig.build.json`), since every `examples/` folder needs a
 page of the same name (CI builds the docs and fails on one without).
 
+## Comments
+
+The code says what it does through its names, its types and its tests. A
+comment says what the code cannot: why it is this way where it looks like
+it could be simpler or "fixed" (a choice made on purpose, an alternative
+ruled out, an order that matters), where a number comes from (a contrast
+ratio, a measurement, the room a cursor needs), a browser's quirk, a
+library's behaviour, an outside guideline it follows, with a link where
+there is one. A rule that a comment would only ask for ("keep in sync",
+"do not remove") becomes a type, a test or a rule in a `*.blip-rules.yaml`
+where one is cheap; until then the comment stays. No narration, no section
+banners, no commented-out code; a lint suppression only where the rule is
+wrong for that line, with its reason after `--`.
+
+Four kinds of comment are read by the tooling or tie code to a rule, and stay:
+
+- **Props.** The doc comment on each prop of an exported component is its
+  description in the props table, and its `@default` the default
+  (`cli/build/props.ts`, read by `blip docs` and `<Controls>`); the props
+  snapshot test fails when one goes missing.
+- **Examples.** The doc comment above an example's exported component is
+  its one-line summary in `blip examples`.
+- **Fixtures.** The `// expect:` lines in `cli/validate/fixtures` are what
+  each check's test expects.
+- **Checks.** The doc comment on each check in `cli/validate/checks` starts
+  with the id of the rule it enforces (`C-BUTTON-4: …`), so a rule leads to
+  its check by a search.
+
+The doc comment of anything else `index.ts` exports is its contract for a
+game: what it does, not how.
+
 ## Checked by tests
 
 `foundations/uniformity.test.ts` fails on spacing written as a number

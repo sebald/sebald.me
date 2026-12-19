@@ -1,9 +1,3 @@
-/**
- * `blip validate` end to end, on files in a temp folder: the changed lines
- * of a git repository, `rules.off`, a file that does not parse, and the
- * time a 200-line file takes. The rules come from the sidecars, so no pack
- * step is needed.
- */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -64,7 +58,6 @@ const events = (cwd: string) =>
     .split('\n')
     .map(line => JSON.parse(line) as Record<string, unknown>);
 
-/** Two Dialogs without a Title, each its own element */
 const TWO_DIALOGS = `import { Content, Dialog } from '@sebald/blip-ui';
 
 export const Both = () => (
@@ -82,7 +75,6 @@ export const Both = () => (
 const git = (cwd: string, ...args: string[]) =>
   execFileSync('git', args, { cwd, stdio: 'ignore' });
 
-/** A repository with the files committed */
 const repo = (files: Record<string, string>) => {
   const cwd = folder();
   git(cwd, 'init', '-q');
@@ -132,10 +124,8 @@ describe('blip validate', () => {
 );
 `;
     const cwd = repo({ 'panel.tsx': panel });
-    // An edit inside the div: the template's colour is not the edit's fault
     writeFileSync(join(cwd, 'panel.tsx'), panel.replace('Hi', 'Hello'));
     assert.deepEqual(validate(cwd, ['panel.tsx'], 'HEAD').result.findings, []);
-    // A colour written on a changed line is
     writeFileSync(
       join(cwd, 'panel.tsx'),
       panel.replace('<p>Hi</p>', '<p className="text-white">Hi</p>'),
@@ -169,7 +159,6 @@ export const Menu = () => (
 );
 `;
     const cwd = repo({ 'menu.tsx': menu });
-    // The only control removed, the guard dropped: neither class line changes
     writeFileSync(
       join(cwd, 'menu.tsx'),
       menu
@@ -434,7 +423,6 @@ describe('blip validate --hook', () => {
       'src/old.tsx': TWO_DIALOGS,
       'src/kept.tsx': 'export const A = () => null;\n',
     });
-    // Written through the shell, never edited: one new file, one changed
     writeFileSync(join(cwd, 'src', 'new.tsx'), TWO_DIALOGS);
     writeFileSync(
       join(cwd, 'src', 'kept.tsx'),
@@ -446,7 +434,6 @@ describe('blip validate --hook', () => {
     assert.match(err, /^blip validate 2 changed files: 4 errors, 0 warnings\./);
     assert.match(err, /src\/new\.tsx:\d+/);
     assert.match(err, /src\/kept\.tsx:\d+/);
-    // The committed file's findings are not the agent's
     assert.doesNotMatch(err, /src\/old\.tsx/);
     assert.equal(events(cwd).at(-1)!.hook, true);
   });
@@ -456,7 +443,6 @@ describe('blip validate --hook', () => {
     assert.deepEqual(hook(cwd, stop()), { code: 0, out: '', err: '' });
     writeFileSync(join(cwd, 'src', 'new.tsx'), TWO_DIALOGS);
     assert.deepEqual(hook(cwd, stop(true)), { code: 0, out: '', err: '' });
-    // Outside a repository nothing is known to be changed
     const loose = folder();
     writeFileSync(join(loose, 'menu.tsx'), TWO_DIALOGS);
     assert.deepEqual(hook(loose, stop()), { code: 0, out: '', err: '' });
@@ -468,7 +454,6 @@ describe('blip validate --hook', () => {
     writeFileSync(join(cwd, 'src', 'ok.tsx'), TWO_DIALOGS);
     assert.deepEqual(hook(cwd, prompt), silent);
     assert.deepEqual(hook(cwd, stop()), silent);
-    // The agent adds to a file that was changed before: only its lines count
     writeFileSync(
       join(cwd, 'src', 'mine.tsx'),
       TWO_DIALOGS +
@@ -478,7 +463,6 @@ describe('blip validate --hook', () => {
     assert.equal(code, 2);
     assert.match(err, /^blip validate src\/mine\.tsx: 2 errors, 0 warnings\./);
     assert.equal(events(cwd).at(-1)!.changedSince, 'turn');
-    // The next message starts a new turn
     assert.deepEqual(hook(cwd, prompt), silent);
     assert.deepEqual(hook(cwd, stop()), silent);
   });
@@ -525,7 +509,6 @@ describe('blip validate --hook', () => {
     hook(cwd, prompt);
     fill();
     assert.deepEqual(hook(cwd, stop()), silent);
-    // There before the message: the copies would be as many
     hook(cwd, prompt);
     assert.deepEqual(hook(cwd, stop()), silent);
   });

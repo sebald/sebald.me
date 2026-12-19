@@ -5,7 +5,6 @@ import { Heading, Text } from '../../text/text';
 import { Window } from '../../window/window';
 import { Stage, type StageProps } from '../stage';
 
-/** What the stage tells its pieces, in a window as any text on the stage */
 const Readout = () => {
   const { scale, tall, rows, crop, crisp, backing } = usePixels();
   return (

@@ -2,11 +2,6 @@ import { expect, test } from '@playwright/test';
 
 import { cursorRoom, escapes } from './layout';
 
-/**
- * An Empty, as a player and a screen reader get it: it says why where the
- * list would be, the cursor is on a row and never on nothing, and the action
- * takes the focus as a row does. No screenshots, so it runs on any system
- */
 const story = (id: string, scale = 3, layout = 'wide') =>
   `/iframe.html?id=${id}&viewMode=story&globals=scale:${scale};layout:${layout}`;
 
@@ -16,12 +11,10 @@ test('the list is described by the reason, the cursor is on a row and the action
   await page.goto(story('components-empty--no-quests'));
   const ask = page.getByRole('button', { name: 'Ask around' });
   const back = page.getByRole('button', { name: 'Back' });
-  // A screen reader reaching the list hears its name, then why it is empty
   const list = page.getByRole('list', { name: 'Quests' });
   await expect(list).toHaveAccessibleDescription(
     'No quests yet. Talk to people in town.',
   );
-  // Never on nothing: one cursor, on the first row, and opening takes no focus
   await expect(
     page.locator('[data-slot=empty] button[aria-current=true]'),
   ).toHaveText('Ask around');
@@ -74,7 +67,6 @@ for (const shot of [
     expect(await escapes(page)).toEqual([]);
     expect(await cursorRoom(page)).toEqual([]);
     if (shot.layout === 'tall') {
-      // Upright the list spans the window, so a tap anywhere on a row reaches it
       const list = await page.locator('[data-slot=picker]').boundingBox();
       const body = await page.locator('[data-slot=window-body]').boundingBox();
       expect(list!.width).toBeGreaterThan(body!.width * 0.8);

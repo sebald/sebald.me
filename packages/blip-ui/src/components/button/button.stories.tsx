@@ -33,16 +33,11 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Every variant and size through the controls */
 export const Default: Story = {};
 
 const VARIANTS = ['primary', 'secondary', 'destructive'] as const;
 const SIZES = ['default', 'small'] as const;
 
-/**
- * Every variant in every size, and disabled: the one place they are all
- * side by side (and what the visual tests compare)
- */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -64,7 +59,6 @@ export const Overview: Story = {
           )),
         ])}
       </div>
-      {/* The same buttons among a window's choices: the word, told by the window */}
       <Window className="w-fit">
         {[...SIZES, 'disabled' as const].map(row => (
           <Actions key={row}>
@@ -85,13 +79,11 @@ export const Overview: Story = {
   ),
 };
 
-/** A screen's actions: the main one first, the quieter one beside it */
 export const Pair: Story = {
   parameters: { controls: { disable: true } },
   render: () => <PairExample />,
 };
 
-/** Back in a menu window and in a form window, Esc the same in both */
 export const Back: Story = {
   parameters: { controls: { disable: true } },
   render: () => <BackExample />,

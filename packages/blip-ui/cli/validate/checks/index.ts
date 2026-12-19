@@ -52,7 +52,6 @@ import windowLegend from './window-legend.ts';
 import windowMenuOrForm from './window-menu-or-form.ts';
 import windowNested from './window-nested.ts';
 
-/** Every check, by the name a sidecar gives it */
 export const CHECKS: readonly Check[] = [
   bitmapTextInWindow,
   buttonInActions,

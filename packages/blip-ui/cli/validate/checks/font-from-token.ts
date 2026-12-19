@@ -1,7 +1,6 @@
 import type { Check } from '../check.ts';
 import { classFaults, styleFaults } from '../helpers.ts';
 
-/** A font family class: `font-mono`, `font-sans`, `font-serif`, `font-[…]`, `font-(family-name:…)` */
 const FAMILY = /^font-(?:sans|serif|mono|\[[^\]]*\]|\(family-name:[^)]*\))$/;
 const KIT = 'font-(family-name:--bui-font)';
 

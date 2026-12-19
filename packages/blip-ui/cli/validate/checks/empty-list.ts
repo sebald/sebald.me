@@ -2,7 +2,6 @@ import type { Check, Fault } from '../check.ts';
 import { type Node, walk } from '../context.ts';
 import { at } from '../helpers.ts';
 
-/** `x.length` */
 const isLength = (node: Node | undefined) =>
   node?.type === 'MemberExpression' &&
   !node.computed &&
@@ -11,11 +10,6 @@ const isLength = (node: Node | undefined) =>
 const isZero = (node: Node | undefined) =>
   node?.type === 'Literal' && node.value === 0;
 
-/**
- * Whether a test reads "the list is empty" (true), "the list has rows"
- * (false), or neither (null): `x.length === 0`, `!x.length`, `x.length > 0`,
- * `x.length`
- */
 const emptyTest = (test: Node): boolean | null => {
   if (test.type === 'UnaryExpression' && test.operator === '!')
     return isLength(test.argument) ? true : null;
@@ -28,7 +22,6 @@ const emptyTest = (test: Node): boolean | null => {
   return null;
 };
 
-/** A node without the parentheses written round it */
 const bare = (node: Node): Node =>
   node.type === 'ParenthesizedExpression' ? bare(node.expression) : node;
 

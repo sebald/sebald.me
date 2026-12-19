@@ -1,4 +1,3 @@
-// Foundations
 export {
   type Font,
   type Glyph,
@@ -45,7 +44,6 @@ export {
   tallFor,
 } from './foundations/scale';
 
-// Providers
 export { Announcer, useAnnounce } from './providers/announcer';
 export {
   type Feedback,
@@ -62,7 +60,6 @@ export {
   usePixels,
 } from './providers/pixels';
 
-// Hooks
 export {
   canFullscreen,
   fullscreenFits,
@@ -92,7 +89,6 @@ export {
 } from './hooks/use-time-readout';
 export { type Scroll, overflows, useScroll } from './hooks/use-scroll';
 
-// Components
 export {
   BitmapText,
   type BitmapTextProps,
@@ -253,5 +249,4 @@ export {
   type WindowProps,
 } from './components/window/window';
 
-// Utilities
 export { cn, cva, type VariantProps } from './utils/styles';

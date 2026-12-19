@@ -111,7 +111,6 @@ export const Stage = ({
   const { scale, tall, rows, turn, small } = measured;
   const crop = cropProp === 'fit' ? measured.crop : cropProp;
   const lift = tall ? liftProp : 0;
-  // The section, for the focus and for what renders into the stage
   const [root, setRoot] = useState<HTMLElement | null>(null);
   // Settled once the measured size has been painted: from then on a
   // change of lift moves smoothly, the first size never does
@@ -136,7 +135,6 @@ export const Stage = ({
     const active = document.activeElement;
     if (!active || !root?.contains(active)) root?.focus();
   };
-  // A phone on its side, or a window too small: the game's ask instead
   const ask = fixed
     ? null
     : turn && turned
@@ -205,7 +203,6 @@ export const Stage = ({
   );
 };
 
-/** Content in the middle of the stage: a title card, a message */
 const Center = ({
   children,
   className,

@@ -2,12 +2,6 @@ import { expect, test } from '@playwright/test';
 
 import { cursorRoom, escapes } from './layout';
 
-/**
- * A Picker in columns (`columns`), as a player and a screen reader get it:
- * every value under its column's name, each read with that name, and
- * nothing cut off at any of the shots. No screenshots, so it runs on any
- * system
- */
 const story = (scale: number, layout: string) =>
   `/iframe.html?id=components-picker--shop-columns&viewMode=story&globals=scale:${scale};layout:${layout}`;
 
@@ -65,7 +59,6 @@ for (const shot of SHOTS) {
       };
     });
     expect(rows.length).toBe(4);
-    // The name's column, then Price, then Owned: the same cells in every row
     for (const row of rows) expect(row).toEqual(header);
   });
 
@@ -94,7 +87,6 @@ test('each value is read with its column’s name', async ({ page }) => {
   await expect(
     menu.getByRole('button', { name: 'Rope Price 45g short Owned 1' }),
   ).toBeEnabled();
-  // The header is for the eye: not an item of the list
   await expect(menu.getByRole('listitem')).toHaveCount(6);
   await expect(menu.locator('[data-slot=picker-header]')).toHaveAttribute(
     'aria-hidden',
@@ -109,11 +101,9 @@ test('a row with no values takes the whole width', async ({ page }) => {
     name: document
       .querySelector('[data-id=back] [data-slot=picker-item-name]')!
       .getBoundingClientRect().right,
-    // The first value column's names, over Price
     price: document
       .querySelectorAll('[data-slot=picker-header] > span')[2]!
       .getBoundingClientRect().right,
   }));
-  // Across the value columns, not squeezed into the name's
   expect(name).toBeGreaterThan(price);
 });

@@ -13,7 +13,6 @@ const EXAMPLES = [
   ['menu-screen/pick-a-role', 'Pick a role', 'A whole menu screen.'],
 ] as const;
 
-/** Three pages, three examples, and a working directory */
 const call = async (argv: string[]) => {
   const root = mkdtempSync(join(tmpdir(), 'blip-examples-'));
   const docsDir = join(root, 'docs');

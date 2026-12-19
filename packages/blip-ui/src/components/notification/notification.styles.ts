@@ -18,8 +18,6 @@ export const notification = {
     },
     defaultVariants: { top: false },
   }),
-  // The message. It slides out of its edge a few pixels (whole device
-  // pixels) while it fades in; none with reduced motion
   message: cva({
     base: [
       'm-0 w-fit max-w-full text-center text-[0.85em]',
@@ -34,10 +32,7 @@ export const notification = {
     },
     defaultVariants: { top: false },
   }),
-  // The drawer's box: the rings behind, the body in front
   drawer: cva({ base: 'relative flex' }),
-  // A ring: clipped with its free corners stepped; at the top edge turned
-  // over, so they step at its bottom
   ring: cva({
     base: 'absolute',
     variants: { top: { true: '-scale-y-100', false: '' } },

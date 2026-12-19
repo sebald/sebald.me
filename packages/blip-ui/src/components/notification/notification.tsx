@@ -18,10 +18,8 @@ import { useAnnounce } from '../../providers/announcer';
 import { WINDOW_FILL } from '../window/window';
 import { notification } from './notification.styles';
 
-/** One message, or several pieces of news to show in turn */
 type Notify = (message: string | readonly string[]) => void;
 
-/** A message; `id` is new for each, so the same words arrive again */
 interface Message {
   id: number;
   text: string;
@@ -112,10 +110,6 @@ const px = (n: number) => `calc(var(--px) * ${n})`;
 const sides = (n: number, top: boolean) =>
   top ? `0 ${px(n)} ${px(n)} ${px(n)}` : `${px(n)} ${px(n)} 0 ${px(n)}`;
 
-/**
- * The drawer: a window's rings and dithered fill out of the stage's edge,
- * its free corners stepped as a window's, the ones on the edge square
- */
 const Drawer = ({ top, children }: { top: boolean; children: ReactNode }) => (
   <span className={notification.drawer()}>
     {RINGS.map((colour, i) => (
@@ -179,7 +173,6 @@ export const Notification = ({ className }: NotificationProps) => {
     const lay = (lifted: number) => {
       const drawer = root.firstElementChild;
       if (!drawer || root.dataset.top === 'true') return;
-      // Where it is on the bottom edge itself, without a lift it has
       const laid = drawer.getBoundingClientRect();
       let at: Box = {
         left: laid.left,
@@ -227,7 +220,6 @@ export const Notification = ({ className }: NotificationProps) => {
     // A note is placed after it is measured, and moves with the cursor's
     // row: lay the message again when one comes, goes or moves
     const watch = new MutationObserver(changes => {
-      // Only the stage's own windows coming, going or moving
       const note = (node: Node) =>
         node.parentNode === stage &&
         (node as Element).getAttribute?.('data-slot') === 'window';

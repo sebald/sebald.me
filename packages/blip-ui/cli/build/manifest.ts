@@ -9,7 +9,6 @@ export interface Page {
   kind: PageKind;
   title: string;
   summary: string;
-  /** Path of its markdown file, relative to `docs/` */
   file: string;
   exports: string[];
   rules: string[];
@@ -17,23 +16,17 @@ export interface Page {
 }
 
 export interface ManifestExample {
-  /** `dialog/options`: its page and its file's name */
   id: string;
   page: string;
   title: string;
-  /** What its doc comment says */
   summary: string;
-  /** Path of its source, relative to `docs/` */
   file: string;
 }
 
 export interface ManifestExport {
-  /** The page it is on, or null when it is on none */
   page: string | null;
   kind: ExportKind;
-  /** What it passes on to a native element, as the source says it; null when nothing */
   htmlProps?: string | null;
-  /** Its own props (components only) */
   props?: PropInfo[];
 }
 
@@ -47,19 +40,12 @@ export interface Manifest {
 export interface PageSource {
   id: string;
   kind: PageKind;
-  /** The page as markdown */
   markdown: string;
-  /** The same without the examples' source, which names exports the page is not about */
   prose?: string;
   title: string;
   summary: string;
 }
 
-/**
- * Whether a page names an export. A capitalised name is a word of its own
- * (also `Stage.Center`, where `.` is no boundary); a lowercase one (`px`,
- * `lit`) is also an ordinary word, so it counts only in a code span.
- */
 const mentions = (markdown: string, name: string) => {
   const escaped = name.replaceAll('.', '\\.');
   return new RegExp(
@@ -69,10 +55,6 @@ const mentions = (markdown: string, name: string) => {
   ).test(markdown);
 };
 
-/**
- * The page an export is on: the one of its component's folder when that page
- * names it, else the first page that does
- */
 export const pageOf = (
   entry: PublicExport,
   pages: readonly PageSource[],
@@ -125,13 +107,11 @@ export const buildManifest = (
   };
 };
 
-/** Value exports on no page; types follow their component and are not asked for */
 export const undocumented = (manifest: Manifest) =>
   Object.entries(manifest.exports)
     .filter(([, entry]) => entry.page === null && entry.kind !== 'type')
     .map(([name]) => name);
 
-/** Own props with no description, as `Name.prop` */
 export const withoutDescription = (manifest: Manifest) =>
   Object.entries(manifest.exports).flatMap(([name, entry]) =>
     (entry.props ?? [])

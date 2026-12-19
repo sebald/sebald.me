@@ -24,7 +24,6 @@ import { SPECS } from './spec.ts';
 const PLUGIN = join(import.meta.dirname, '..', 'plugin');
 const skill = readFileSync(join(PLUGIN, 'skills/plan/SKILL.md'), 'utf8');
 
-/** A package of no pages, with the plugin beside its docs: `init` reads no page */
 const docsDir = (() => {
   const root = mkdtempSync(join(tmpdir(), 'blip-init-pkg-'));
   symlinkSync(PLUGIN, join(root, 'plugin'));
@@ -54,7 +53,6 @@ const init = async (
   return { code, out: out.join('\n') };
 };
 
-/** Every file under `dir` with its text */
 const snapshot = (dir: string) =>
   Object.fromEntries(
     readdirSync(dir, { recursive: true, withFileTypes: true })

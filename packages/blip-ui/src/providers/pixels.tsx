@@ -62,7 +62,6 @@ export const StageContext = createContext<HTMLElement | null | undefined>(
   undefined,
 );
 
-/** The stage element a piece is in: `null` until it is there, `undefined` outside any */
 export const useStage = () => useContext(StageContext);
 
 export interface PixelsProps extends PropsWithChildren {

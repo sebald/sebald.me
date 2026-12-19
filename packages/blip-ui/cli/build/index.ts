@@ -1,8 +1,3 @@
-/**
- * The pack step's docs: `docs/pages/*.md` and `docs/manifest.json`, from the
- * MDX pages and `src/index.ts`. Run by `prepack` as
- * `node dist/cli/build/index.js` from the package's folder.
- */
 import {
   mkdirSync,
   readFileSync,
@@ -30,10 +25,8 @@ import { propsSection, readProps } from './props.ts';
 import { run } from '../run.ts';
 import { exampleArgv, SPECS } from '../spec.ts';
 
-/** Pages about the repo, not about using the kit */
 const NOT_SHIPPED = new Set(['building-components']);
 
-/** Pages outside `components/` */
 const FOUNDATIONS = new Set(['introduction', 'hooks', 'menus-and-forms']);
 
 const root = process.cwd();
@@ -73,7 +66,6 @@ const PACKAGE_NAME = '@sebald/blip-ui';
 const indexSource = readFileSync(join(src, 'index.ts'), 'utf8');
 const exported = new Set(parseExports(indexSource).map(entry => entry.name));
 
-// Examples: `examples/*.tsx` next to a page, imports rewritten for a consumer
 const exampleFiles = collectExamples(src, exported, PACKAGE_NAME);
 
 const unknownPage = exampleFiles.find(example => !ids.includes(example.page));
@@ -81,7 +73,6 @@ if (unknownPage) {
   throw new Error(`${unknownPage.path}: there is no page "${unknownPage.page}"`);
 }
 
-/** The markdown of the example a story renders, for the `<Canvas>` of that story */
 const canvasOf = (mdxFile: string, mdx: string) => {
   const stories = new Map(
     [...mdx.matchAll(/^import \* as (\w+) from '([^']+)';/gm)].map(match => [
@@ -165,14 +156,12 @@ for (const page of pages) {
   if (leak) throw new Error(`${page.id}: "${leak[0]}" is left after conversion`);
 }
 
-// `index.ts` is read for `export { … } from './…'` blocks only
 const statements = readFileSync(join(src, 'index.ts'), 'utf8').match(/^export\b/gm) ?? [];
 const blocks = readFileSync(join(src, 'index.ts'), 'utf8').match(/^export\s*\{/gm) ?? [];
 if (statements.length !== blocks.length) {
   throw new Error('src/index.ts has an export the docs build does not read');
 }
 
-// The props come from the type checker; a type that is not readable fails here
 const props = readProps(root, entries);
 const manifest: Manifest = buildManifest(
   version,
@@ -189,7 +178,6 @@ const manifest: Manifest = buildManifest(
   allRules,
 );
 
-// `<Controls />` becomes the props table, now that the page's exports are known
 for (const page of pages) {
   const names = manifest.pages.find(({ id }) => id === page.id)!.exports;
   const section = propsSection(

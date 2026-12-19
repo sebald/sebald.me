@@ -33,12 +33,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * The stage at a fixed scale: the toolbar's, unless `scale` is set in the
- * controls. Unset in a game, it fits the viewport (see Fitted)
- */
 export const Default: Story = {
-  // In a column of the stage's width, as in a page
   decorators: [
     Story => (
       <div className="w-[calc(var(--px)*320)] max-w-none">
@@ -51,13 +46,6 @@ export const Default: Story = {
   ),
 };
 
-/**
- * Fitted to the viewport, as a game uses it: 3x where there is room, less
- * below, tall on a phone held upright, `turned` on one held sideways. It
- * breaks out of its column to the window's centre, so it is shown in the
- * frame on its own. Resize the preview, or use the toolbar's layout, to see
- * it follow.
- */
 export const Fitted: Story = {
   parameters: { controls: { disable: true }, layout: 'fullscreen' },
   render: () => <FittedExample />,

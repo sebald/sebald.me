@@ -14,7 +14,6 @@ const NEWS = [
 
 function Camp() {
   const notify = useNotify();
-  // The news as a list, one short sentence each; they show in turn
   useEffect(() => notify(NEWS), [notify]);
   return (
     <Screen>

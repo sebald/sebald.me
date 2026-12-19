@@ -36,12 +36,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** One line through the controls */
 export const Default: Story = {};
 
 const VARIANTS = ['primary', 'secondary'] as const;
 
-/** Every variant, live and past, side by side */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -67,13 +65,11 @@ export const Overview: Story = {
   ),
 };
 
-/** An exchange: the line being answered is past, the reply is live */
 export const Exchange: Story = {
   parameters: { controls: { disable: true } },
   render: () => <ExchangeExample />,
 };
 
-/** Replies to pick: the line they answer stays over them, past */
 export const PickAReply: Story = {
   name: 'Pick a reply',
   parameters: { controls: { disable: true } },

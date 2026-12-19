@@ -20,13 +20,11 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** One stamp through the controls */
 export const Default: Story = {};
 
 const VARIANTS = ['danger', 'primary'] as const;
 const WORDS = ['DONE', 'SHIPPED', 'FLAWLESS'] as const;
 
-/** Every variant on a few words: the tilt grows with the word's length */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -49,7 +47,6 @@ export const Overview: Story = {
   ),
 };
 
-/** On a face, the inside darkened so the word reads */
 export const OnAFace: Story = {
   parameters: { controls: { disable: true } },
   render: () => <OnAFaceExample />,

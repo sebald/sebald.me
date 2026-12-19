@@ -24,7 +24,6 @@ export const DOT = 2 / 3;
  * calc as `--theme(--spacing-<role>)` (inlined where it is used: a `var()` would take the root's --bui-px, not the stage's); `styles.css` defines them.
  */
 export const SPACING = {
-  // The gap between neighbours, by how related they are
   /** Repeats of one thing: rows of a list, a meter's cells */
   joined: 1,
   /** A thing and its own parts: a label and its control, a title and its blurb */
@@ -33,7 +32,6 @@ export const SPACING = {
   regular: 4,
   /** Regions: the stage's parts, windows side by side */
   section: 8,
-  // The padding inside, by what holds it
   /** Inside a control, and its block axis: a menu row, a corner button */
   control: 2,
   /** Inside a text field, above and below its text: a line to write on */
@@ -44,8 +42,8 @@ export const SPACING = {
   window: 4,
   /** From the stage's or a screen's edge, and round a dialog */
   edge: 8,
-  // The cursor's room (`focus.mdx`), for nothing else
   /** The cursor to what it points at */
+  // The cursor's room (`focus.mdx`), for nothing else
   cursor: 3,
   /** Nothing else nearer the cursor on its side */
   'cursor-clear': 6,

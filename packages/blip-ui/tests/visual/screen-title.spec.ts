@@ -2,12 +2,6 @@ import { expect, test } from '@playwright/test';
 
 import { SHOTS, story } from './layout';
 
-/**
- * A `ScreenTitle` sizes its letters to the stage (17 characters in the tall
- * stage's larger ones), so in a `Screen` it has the stage's whole width, and
- * the line under it keeps the screen's inset. No screenshots, so it runs on
- * any system
- */
 for (const { name, scale, layout, viewport } of SHOTS)
   test(`${name}: a screen's title spans the stage, its line doesn't`, async ({
     page,

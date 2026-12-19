@@ -13,10 +13,6 @@ import { Step } from '../setting/setting';
 import { WINDOW_LIGHT, WindowFrame } from '../window/window';
 import { tabs as styles } from './tabs.styles';
 
-/**
- * The next or previous tab that can be picked, round past the ends, as
- * a click on it; nothing when there is none
- */
 const stepTab = (root: Element | null, by: number): HTMLElement | null => {
   if (!root) return null;
   const list = [
@@ -29,7 +25,6 @@ const stepTab = (root: Element | null, by: number): HTMLElement | null => {
   return next;
 };
 
-/** Which of the open page's stops has the focus, row by row as its form's */
 const focusedRow = () => {
   const page = document.activeElement?.closest('[data-slot=tab-panel]');
   if (!page) return null;
@@ -55,7 +50,6 @@ const focusRow = (tab: HTMLElement, row: number, frames = 6) => {
   });
 };
 
-/** The keys that switch the tab, and which way, by `keys` */
 const STEPS: Record<NonNullable<TabsProps['keys']>, Record<string, -1 | 1>> = {
   arrows: { ArrowLeft: -1, a: -1, ArrowRight: 1, d: 1 },
   // A pad's shoulder buttons, on a keyboard Q and E: the arrows are the
@@ -104,12 +98,10 @@ export const Tabs = ({
   const steps = typeof keys === 'string' ? STEPS[keys] : undefined;
   const { holds } = useKeyScope('tabs', ref, Boolean(steps));
   useKeydown(event => {
-    // Another tabs on this layer has the keys
     if (!holds() || !steps) return;
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const by = steps[event.key];
     if (!by) return;
-    // The focus in the page goes to the same row of the next one
     const row = ref.current?.contains(document.activeElement)
       ? focusedRow()
       : null;
@@ -144,7 +136,6 @@ export interface TabListProps extends Omit<
 /** The row of tabs; give it an accessible name with `aria-label` */
 export const TabList = ({ className, ...props }: TabListProps) => {
   const ref = useRef<HTMLDivElement>(null);
-  // For a pointer; the keys switch the tabs already
   const arrow = (by: -1 | 1) => (
     <button
       type="button"
@@ -176,14 +167,8 @@ export interface TabProps extends Omit<
   className?: string;
 }
 
-/** The rings of a window tab, as the window's: ink, frame, inner line */
 const RINGS = ['var(--bui-ink)', 'var(--t-frame)', 'var(--t-inner)'];
 
-/**
- * The feet's pixels, three by three, the left one: the frame's row, the
- * inner line's and the light row, each run on under the tab's columns
- * to where it turns up (the inner line's column on the frame's row)
- */
 const foot = (side: 'left' | 'right') => ({
   [side]: 0,
   background: [
@@ -192,7 +177,6 @@ const foot = (side: 'left' | 'right') => ({
   ].join(', '),
 });
 
-/** The face's and its light's box: inside the rings, down to the panel */
 const FACE_INSET = 'var(--t-ring) var(--t-ring) var(--t-below, 0)';
 
 /** One tab; its `value` names the `TabPanel` it shows */

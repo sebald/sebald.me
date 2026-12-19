@@ -3,7 +3,6 @@ import type { HTMLAttributes } from 'react';
 import { FLOOR, px } from '../../foundations/pixel';
 import { meter } from './meter.styles';
 
-/** One cell by size, in stage pixels */
 const CELL = {
   default: { width: 4, height: 6 },
   compact: { width: 3, height: 6 },
