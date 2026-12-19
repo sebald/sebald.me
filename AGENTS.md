@@ -72,6 +72,7 @@ Vercel builds `main` and a preview of every other branch except `blip-harness` a
 - Frontmatter images are served by `/api/content-image` with their content hash as `?v=` (added at build time), so a regenerated image keeps its file name and still gets a new URL; the route caches versioned URLs for a year in the browser and on the CDN
 - Fumadocs compiles MDX on install → generates `.source/` directory
 - Content loaders in `src/lib/source.ts` expose `notesSource` and `miscSource`
+- Writing or editing a note's prose follows `content/WRITING.md` (the writing guide); `/blog-article-review` reviews a draft against it
 
 ### Narration
 
