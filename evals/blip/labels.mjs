@@ -47,7 +47,13 @@
 // (about two questions per statement the judge passes almost always; `--dry`
 // counts them and asks nothing).
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -72,6 +78,7 @@ import {
   pickRandomSpots,
   pickRechecks,
   pickCodeRound,
+  CODE_QUOTAS,
   pickRound,
   recheckTemplate,
   pickSplitSpots,
@@ -670,15 +677,18 @@ const main = async () => {
       onDisk: new Map(findRuns(labelDir).runs.map(run => [run.id, run])),
       labelled: Object.fromEntries(labelFiles().map(f => [f.task, f.run])),
     };
-    // Every spot written before, in `spot/` and in this round's folder
+    // Every statement of a run labelled before, in any folder of the label
     const taken = new Set(
-      [...readJsonFiles(join(LABELS, 'spot')), ...readJsonFiles(SPOTS)].map(
-        f => `${f.task}/${f.statements[0].id}|${f.run}`,
-      ),
+      readdirSync(LABELS, { withFileTypes: true })
+        .filter(d => d.isDirectory())
+        .flatMap(d => readJsonFiles(join(LABELS, d.name)))
+        .filter(f => f.task && f.run && f.statements?.length)
+        .flatMap(f => f.statements.map(s => `${f.task}/${s.id}|${f.run}`)),
     );
     const picks = (values.code ? pickCodeRound : pickRound)(runs, {
       labelled,
       taken,
+      quota: CODE_QUOTAS[values.round],
     });
     const written = picks.filter(pick =>
       writeSpot({

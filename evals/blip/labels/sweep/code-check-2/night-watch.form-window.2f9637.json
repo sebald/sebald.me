@@ -1,0 +1,23 @@
+{
+  "name": "night-watch.form-window.2f9637",
+  "round": true,
+  "code": true,
+  "task": "night-watch",
+  "label": "sweep",
+  "run": "full/night-watch-2",
+  "runFolder": "~/.cache/blip-eval/sweep/full/night-watch-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "form-window",
+      "text": "The window is built from a `Title`, a `Form` with its `Actions` inside, and a `Legend`.",
+      "note": "C-WINDOW-10.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show night-watch",
+        "files": ["src/screens/index.ts", "src/screens/night-watch.tsx"]
+      },
+      "pass": null
+    }
+  ]
+}

@@ -7,7 +7,7 @@
  * picks whose verdict the owner may have known (the review named them) and the
  * close calls the owner noted. Exploratory; the judge's verdicts stay as they are.
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -29,6 +29,11 @@ const REVIEW_NAMED = new Set([
   'night-watch.kit-focus.7667ad',
   'night-watch.kit-focus.bf482d',
   'snake-ambush.screen.f49cea',
+  // code-check-2's in the same tasks, set apart before it was answered
+  'drop-items.asks-first.f4c795',
+  'night-watch.form-window.2f9637',
+  'night-watch.form.7667ad',
+  'snake-ambush.no-own-keys.17abda',
 ]);
 // The owner's close calls (code-check-notes.md)
 const CLOSE = new Set([
@@ -37,11 +42,22 @@ const CLOSE = new Set([
   'send-cart.form.2e4227',
 ]);
 
+// Each round's answers, its second look counting; a round not answered yet is left out
+const ROUNDS = ['code-check', 'code-check-2'];
 const answers = new Map();
-for (const folder of ['code-check', 'code-check-recheck'])
-  for (const file of readdirSync(join(LABELS, folder))) {
-    const { name, run, statements } = readJson(join(LABELS, folder, file));
-    answers.set(name, { run, id: statements[0].id, pass: statements[0].pass });
+for (const round of ROUNDS)
+  for (const folder of [round, `${round}-recheck`]) {
+    if (!existsSync(join(LABELS, folder))) continue;
+    for (const file of readdirSync(join(LABELS, folder))) {
+      const { name, run, statements } = readJson(join(LABELS, folder, file));
+      if (typeof statements[0].pass !== 'boolean') continue;
+      answers.set(name, {
+        round,
+        run,
+        id: statements[0].id,
+        pass: statements[0].pass,
+      });
+    }
   }
 
 const code = new Map();
@@ -53,6 +69,7 @@ const picks = [...answers].map(([name, a]) => {
   const verdict = code.get(`${a.run}|${a.id}`);
   return {
     name,
+    round: a.round,
     config: a.run.split('/')[0],
     verdict,
     wrong: (verdict === 'pass') !== a.pass,
@@ -109,6 +126,10 @@ const report = (label, set) => {
   return r;
 };
 
+for (const round of ROUNDS) {
+  const of = picks.filter(p => p.round === round);
+  if (of.length) report(`Round ${round}`, of);
+}
 const all = report('All picks', picks);
 report(
   'Without the review-named',

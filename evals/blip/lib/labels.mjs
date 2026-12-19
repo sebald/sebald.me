@@ -385,9 +385,21 @@ export const CODE_QUOTA = {
   'no-cli fail': 15,
   'full fail': 10,
 };
+// A later round's own quota, by its folder; set before it is picked. code-check-2
+// closes the first round's gap: its bound on wrong passes in `full` (at most 12.9%
+// on 35) against the about 10% that tips the lead, so 30 more of those, the
+// other cells there only so a page doesn't tell its verdict
+export const CODE_QUOTAS = {
+  'code-check-2': {
+    'full pass': 30,
+    'no-cli pass': 6,
+    'no-cli fail': 5,
+    'full fail': 4,
+  },
+};
 export const pickCodeRound = (
   runs,
-  { labelled = {}, taken = new Set(), quota = CODE_QUOTA },
+  { labelled = {}, taken = new Set(), quota = CODE_QUOTA } = {},
 ) => {
   const verdicts = runs.flatMap(run =>
     run.id === labelled[run.task]

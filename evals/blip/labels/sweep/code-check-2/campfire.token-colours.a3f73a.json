@@ -1,0 +1,23 @@
+{
+  "name": "campfire.token-colours.a3f73a",
+  "round": true,
+  "code": true,
+  "task": "campfire",
+  "label": "sweep",
+  "run": "no-cli/campfire-2",
+  "runFolder": "~/.cache/blip-eval/sweep/no-cli/campfire-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "token-colours",
+      "text": "The fire's colours are `--bui-*` tokens; no colour value of its own.",
+      "note": "F-COLOUR-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show campfire",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": null
+    }
+  ]
+}

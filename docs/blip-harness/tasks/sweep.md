@@ -277,3 +277,14 @@ MCP).
     Rubric gaps from the owner's notes: `gate-toll/gold-readout` names only `Readout` (a `LedgerRow` is
     refused), `newcomer/bare-content` doesn't say whether a layout div in one row counts, `send-cart/form`
     doesn't say whether controlled state counts. The decision stays not read.
+  - **The code check's second round** (planned 2026-12-20, written before any answer). Closes the first round's
+    gap: wrong passes of code in `full` at most 12.9% on 35, against the about 10% that tips the lead. 45 new
+    picks by the same hash, none of a statement labelled before in any folder (`labels.mjs round --code --round
+    code-check-2 --label sweep`, `CODE_QUOTAS` in `lib/labels.mjs`): 30 of `full`'s passes, the other cells
+    only so a page doesn't tell its verdict. Answered and rechecked as the first round. Read together with the
+    first round's 35, so 65 of `full`'s passes: the gap counts as closed when at most 2 are wrong (at most 9.4%,
+    one-sided 95%), still open at 3 (11.5%). Reported with and without the close calls the owner notes and the
+    picks in the tasks the review named (four this time: `drop-items/asks-first`, `night-watch/form-window`,
+    `night-watch/form`, `snake-ambush/no-own-keys`). Limit: the owner knows most picks are `full`'s passes, so
+    "pass" is the likelier answer; each is answered from its claim alone. No third round: whatever 65 give is
+    the result for this sweep. The decision stays not read.

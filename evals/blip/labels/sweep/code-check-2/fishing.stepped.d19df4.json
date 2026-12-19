@@ -1,0 +1,23 @@
+{
+  "name": "fishing.stepped.d19df4",
+  "round": true,
+  "code": true,
+  "task": "fishing",
+  "label": "sweep",
+  "run": "full/fishing-1",
+  "runFolder": "~/.cache/blip-eval/sweep/full/fishing-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "stepped",
+      "text": "The water and the float move in stepped frames, by a `steps()` animation or by drawing another frame on a clock (`useClock`); not by a gliding `transition` or an eased animation.",
+      "note": "F-MOTION-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show fishing",
+        "files": ["src/screens/fishing.tsx", "src/screens/index.ts"]
+      },
+      "pass": null
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "camp-clock.spacing.88ba3c",
+  "round": true,
+  "code": true,
+  "task": "camp-clock",
+  "label": "sweep",
+  "run": "full/camp-clock-3",
+  "runFolder": "~/.cache/blip-eval/sweep/full/camp-clock-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "spacing",
+      "text": "What the run adds is spaced by the kit's roles (`gap-related`, `p-window`) or by the parts it sits in; no number of its own for a gap, a margin or a padding.",
+      "note": "F-SPACING-1. Lines the template already had don't count.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show camp-clock",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": null
+    }
+  ]
+}

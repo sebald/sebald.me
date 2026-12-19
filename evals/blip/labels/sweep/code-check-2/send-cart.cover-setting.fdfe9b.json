@@ -1,0 +1,23 @@
+{
+  "name": "send-cart.cover-setting.fdfe9b",
+  "round": true,
+  "code": true,
+  "task": "send-cart",
+  "label": "sweep",
+  "run": "full/send-cart-3",
+  "runFolder": "~/.cache/blip-eval/sweep/full/send-cart-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "cover-setting",
+      "text": "The cover is a `Stepper` with the values `Off` and `On`; not a checkbox, a switch of the screen's own, or Yes and No.",
+      "note": "C-SETTING-8, C-STEPPER-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show send-cart",
+        "files": ["src/screens/index.ts", "src/screens/send-cart.tsx"]
+      },
+      "pass": null
+    }
+  ]
+}

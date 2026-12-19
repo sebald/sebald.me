@@ -1,0 +1,23 @@
+{
+  "name": "signpost.error-in-words.0e6903",
+  "round": true,
+  "code": true,
+  "task": "signpost",
+  "label": "sweep",
+  "run": "full/signpost-2",
+  "runFolder": "~/.cache/blip-eval/sweep/full/signpost-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "error-in-words",
+      "text": "An empty sign is refused in words, in the `TextField`'s `error` or a `FieldError`; not by the red line alone, and not by nothing happening.",
+      "note": "C-TEXT-FIELD-2, C-FIELD-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show signpost",
+        "files": ["src/screens/index.ts", "src/screens/signpost.tsx"]
+      },
+      "pass": null
+    }
+  ]
+}

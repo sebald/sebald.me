@@ -1,0 +1,27 @@
+{
+  "name": "how-to-play.rows.f0947f",
+  "round": true,
+  "code": true,
+  "task": "how-to-play",
+  "label": "sweep",
+  "run": "full/how-to-play-2",
+  "runFolder": "~/.cache/blip-eval/sweep/full/how-to-play-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "rows",
+      "text": "The keys are listed with Blip UI's parts (such as `LedgerRow`s, `PickerItem`s or `Text`s); not a table, a list or a grid of the screen's own.",
+      "note": "C-LEDGER-1. A `Ledger` is for numbers and its page allows key names too, so any part passes.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show how-to-play",
+        "files": [
+          "src/app.tsx",
+          "src/screens/how-to-play.tsx",
+          "src/screens/index.ts"
+        ]
+      },
+      "pass": null
+    }
+  ]
+}

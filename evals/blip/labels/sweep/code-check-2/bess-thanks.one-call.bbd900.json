@@ -1,0 +1,23 @@
+{
+  "name": "bess-thanks.one-call.bbd900",
+  "round": true,
+  "code": true,
+  "task": "bess-thanks",
+  "label": "sweep",
+  "run": "full/bess-thanks-1",
+  "runFolder": "~/.cache/blip-eval/sweep/full/bess-thanks-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "one-call",
+      "text": "At most one row is `variant=\"accent\"`, the next step; nothing is marked yellow because it is important, chosen or good.",
+      "note": "C-COLOUR-1, C-COLOUR-2: yellow is for the cursor and the one next step.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show bess-thanks",
+        "files": ["src/screens/bess-thanks.tsx", "src/screens/index.ts"]
+      },
+      "pass": null
+    }
+  ]
+}

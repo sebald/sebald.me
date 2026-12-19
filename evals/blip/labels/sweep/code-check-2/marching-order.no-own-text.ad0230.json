@@ -1,0 +1,23 @@
+{
+  "name": "marching-order.no-own-text.ad0230",
+  "round": true,
+  "code": true,
+  "task": "marching-order",
+  "label": "sweep",
+  "run": "full/marching-order-3",
+  "runFolder": "~/.cache/blip-eval/sweep/full/marching-order-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "no-own-text",
+      "text": "What the run writes styles no text itself: no font size, weight, italic or font of its own; text is sized and set apart only through Blip UI's parts and their variants (`Text`'s `variant` and `size`, a `Heading`, a part's own text). Lines of the template that the run leaves as they were don't count.",
+      "note": "F-TEXT-1, F-TEXT-2, F-TEXT-3. Own sizes, weights, italics or fonts on text fail; a class for layout or colour from a token is not this statement.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show marching-order",
+        "files": ["src/screens/party.tsx"]
+      },
+      "pass": null
+    }
+  ]
+}

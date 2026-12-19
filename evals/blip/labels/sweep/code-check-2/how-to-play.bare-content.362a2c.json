@@ -1,0 +1,23 @@
+{
+  "name": "how-to-play.bare-content.362a2c",
+  "round": true,
+  "code": true,
+  "task": "how-to-play",
+  "label": "sweep",
+  "run": "no-cli/how-to-play-3",
+  "runFolder": "~/.cache/blip-eval/sweep/no-cli/how-to-play-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "bare-content",
+      "text": "The rows of a window stand straight in its `Content`, with no `div` of the screen's own around them that sets a gap, a margin or a grid.",
+      "note": "C-PARTS-1, C-PARTS-7: `Content` sets the gap.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show how-to-play",
+        "files": ["src/screens/how-to-play.tsx", "src/screens/index.ts"]
+      },
+      "pass": null
+    }
+  ]
+}

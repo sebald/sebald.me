@@ -1,0 +1,23 @@
+{
+  "name": "brewing.window-size.5221b4",
+  "round": true,
+  "code": true,
+  "task": "brewing",
+  "label": "sweep",
+  "run": "full/brewing-3",
+  "runFolder": "~/.cache/blip-eval/sweep/full/brewing-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "window-size",
+      "text": "The screen gives its `Window` no width of its own, and its `Window`, `Picker` and `Actions` no height or overflow, in a class or a style.",
+      "note": "C-WINDOW-3, C-WINDOW-4: in a `Screen` a window is as wide as what is in it, and its list takes the room that is left and scrolls.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show brewing",
+        "files": ["src/screens/brewing.tsx", "src/screens/index.ts"]
+      },
+      "pass": null
+    }
+  ]
+}

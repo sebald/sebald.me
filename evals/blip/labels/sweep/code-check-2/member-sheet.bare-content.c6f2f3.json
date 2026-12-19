@@ -1,0 +1,23 @@
+{
+  "name": "member-sheet.bare-content.c6f2f3",
+  "round": true,
+  "code": true,
+  "task": "member-sheet",
+  "label": "sweep",
+  "run": "no-cli/member-sheet-2",
+  "runFolder": "~/.cache/blip-eval/sweep/no-cli/member-sheet-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "bare-content",
+      "text": "The rows of a window stand straight in its `Content`, with no `div` of the screen's own around them that sets a gap, a margin or a grid.",
+      "note": "C-PARTS-1, C-PARTS-7: `Content` sets the gap.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show member-sheet",
+        "files": ["src/screens/party.tsx"]
+      },
+      "pass": null
+    }
+  ]
+}
