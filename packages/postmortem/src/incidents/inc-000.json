@@ -1,0 +1,75 @@
+{
+  "id": "INC-000",
+  "title": "Day One",
+  "severity": "onboarding",
+  "intro": "Your first day. Your laptop is not on your desk. Nobody knows why.",
+  "reveal": "It's not missing. It's being imaged. Since Tuesday.",
+  "revealScene": "floor",
+  "board": {
+    "rooms": ["KKII", "KKII", "RRRR", "RRRR"],
+    "furniture": ["F.d.", ".ccp", "....", "sp.."],
+    "roomLegend": {
+      "K": { "kind": "kitchen", "name": "kitchen" },
+      "I": { "kind": "itCorner", "name": "IT corner" },
+      "R": { "kind": "reception", "name": "reception" }
+    },
+    "rowNames": [
+      "the window row",
+      "the second row",
+      "the third row",
+      "by the entrance"
+    ],
+    "columnNames": [
+      "the left wall",
+      "the second column",
+      "the third column",
+      "the right wall"
+    ],
+    "windows": [
+      [1, 1],
+      [1, 2],
+      [1, 3],
+      [1, 4]
+    ]
+  },
+  "cast": [
+    { "id": "it", "character": "it" },
+    { "id": "intern", "character": "intern" },
+    { "id": "jo", "character": "pm-jo" },
+    { "id": "laptop", "character": "laptop" }
+  ],
+  "target": "laptop",
+  "culprit": "it",
+  "clues": [
+    {
+      "subject": "it",
+      "type": "inRoom",
+      "room": "I",
+      "text": "IT was in the IT corner."
+    },
+    {
+      "subject": "laptop",
+      "type": "byWindow",
+      "text": "The laptop was by the window."
+    },
+    {
+      "subject": "jo",
+      "type": "onFurniture",
+      "furniture": "sofa",
+      "text": "Jo was sitting on the sofa."
+    },
+    {
+      "subject": "intern",
+      "type": "besideFurniture",
+      "furniture": "plant",
+      "text": "The Intern was beside a plant."
+    }
+  ],
+  "solution": {
+    "laptop": [1, 4],
+    "it": [2, 3],
+    "intern": [3, 2],
+    "jo": [4, 1]
+  },
+  "generator": null
+}

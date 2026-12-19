@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import inc000 from '../incidents/inc-000.json' with { type: 'json' };
+import { type Incident, parseIncident } from './incident';
+import { act, emptyBoard } from './play';
+import {
+  MIGRATIONS,
+  SAVE_VERSION,
+  type Save,
+  emptySave,
+  fromSaved,
+  loadSave,
+  parseSave,
+  toSaved,
+  writeSave,
+} from './save';
+
+const incident = (): Incident => {
+  const result = parseIncident(inc000);
+  assert.ok(result.ok);
+  return result.incident;
+};
+
+const memory = () => {
+  const items = new Map<string, string>();
+  return {
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => void items.set(key, value),
+  };
+};
+
+describe('the save', () => {
+  it('reads back what it wrote', () => {
+    const storage = memory();
+    const save: Save = {
+      ...emptySave(),
+      onboarding: { skipped: false, checklist: 4 },
+      incidents: {
+        'INC-000': {
+          current: null,
+          best: { timeMs: 61_000, hints: 1, rejected: 0 },
+        },
+      },
+    };
+    writeSave(save, storage);
+    assert.deepEqual(loadSave(storage), save);
+  });
+
+  it('starts fresh from nothing, broken JSON or a save it cannot read', () => {
+    assert.deepEqual(parseSave(null), emptySave());
+    assert.deepEqual(parseSave('{'), emptySave());
+    assert.deepEqual(
+      parseSave(JSON.stringify({ version: SAVE_VERSION, incidents: 3 })),
+      emptySave(),
+    );
+    assert.deepEqual(
+      parseSave(JSON.stringify({ version: SAVE_VERSION + 1 })),
+      emptySave(),
+    );
+  });
+
+  it('has a migration for every older version', () => {
+    for (let version = 1; version < SAVE_VERSION; version++)
+      assert.ok(MIGRATIONS[version], `no migration from version ${version}`);
+  });
+
+  it('keeps a board through the save, minus what no longer fits the incident', () => {
+    const it = incident();
+    const [first, , third] = it.cast;
+    const board = [
+      { kind: 'place', member: first!.id, position: [2, 3] },
+      { kind: 'cross', position: [3, 3] },
+      { kind: 'mark', member: third!.id, position: [4, 1] },
+      { kind: 'tick', clue: 1 },
+    ] as const;
+    const state = board.reduce(act, emptyBoard());
+    const saved = JSON.parse(JSON.stringify(toSaved(state)));
+    assert.deepEqual(fromSaved(it, saved), state);
+
+    const stale = {
+      ...saved,
+      placements: { ...saved.placements, gone: [1, 1], intern: [9, 9] },
+      ticked: [1, 7],
+    };
+    const kept = fromSaved(it, stale);
+    assert.deepEqual([...kept.placements.keys()], [first!.id]);
+    assert.deepEqual([...kept.ticked], [1]);
+  });
+});

@@ -57,7 +57,7 @@ suites_for() {
         site=1 blip=1 game=1
         ;;
       .github/workflows/blip-ui-visual.yml) blip=1 ;;
-      .github/workflows/game.yml | playwright.game.config.ts | tests/game/* | packages/pushback/*)
+      .github/workflows/game.yml | playwright.game.config.ts | tests/game/* | packages/pushback/* | packages/postmortem/*)
         game=1
         ;;
       packages/blip-ui/src/*.mdx | packages/blip-ui/src/*.test.* | packages/blip-ui/src/*.stories.* | packages/blip-ui/src/*/examples/*)

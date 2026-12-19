@@ -1,0 +1,42 @@
+{
+  "name": "@sebald/postmortem",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Postmortem, a pixel-art logic puzzle about small office crimes",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": {
+      "style": "./src/styles.css",
+      "default": "./src/styles.css"
+    },
+    "./lib/*": [
+      "./src/lib/*.ts"
+    ]
+  },
+  "scripts": {
+    "test": "node --import tsx --test 'src/**/*.test.ts'",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@sebald/blip-ui": "workspace:*",
+    "cva": "1.0.0-beta.12",
+    "tailwind-merge": "3.7.3",
+    "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
+  }
+}

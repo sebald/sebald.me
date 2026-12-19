@@ -5,6 +5,7 @@
   "packageManager": "pnpm@11.28.6",
   "dependencies": {
     "@sebald/blip-ui": "workspace:*",
+    "@sebald/postmortem": "workspace:*",
     "@sebald/pushback": "workspace:*",
     "@base-ui/react": "1.9.0",
     "@phosphor-icons/react": "2.1.10",

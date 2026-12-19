@@ -6,6 +6,7 @@
 
 @import '@sebald/blip-ui/styles.css';
 @import '@sebald/pushback/styles.css';
+@import '@sebald/postmortem/styles.css';
 
 ::selection {
   background-color: oklch(0.74 0.1 65 / 0.5);

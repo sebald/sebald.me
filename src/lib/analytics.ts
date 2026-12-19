@@ -1,3 +1,4 @@
+import type { PostmortemEvent } from '@sebald/postmortem';
 import type { PushbackEvent } from '@sebald/pushback';
 import { track } from '@vercel/analytics';
 
@@ -26,6 +27,13 @@ export interface AnalyticsEvents {
   'Pushback Run': { action: 'start' | 'finish'; role: string };
   'Pushback Duel': { result: 'won' | 'lost' | 'left'; opponent: string };
   'Pushback Share': { method: 'shared' | 'saved' | 'copied' };
+  'Postmortem Incident': {
+    action: 'start' | 'hint' | 'reject' | 'resolve';
+    incident: string;
+  };
+  'Postmortem Solve': { severity: string; hints: number };
+  'Postmortem Onboarding': { action: 'finish' | 'skip' };
+  'Postmortem Share': { method: 'shared' | 'copied' };
   /**
    * `note` repeats the page URL on purpose: it lets the dashboard break
    * the event down across all notes in one list. Uses both property slots.
@@ -86,6 +94,50 @@ export const pushbackAnalytics = (
 export const trackPushback = (event: PushbackEvent) => {
   const call = pushbackAnalytics(event);
   if (call) track(call[0], call[1]);
+};
+
+/**
+ * The few of Postmortem's events worth a custom event. A resolve is split
+ * in two, which incident and how it went, to stay within two properties
+ */
+export const postmortemAnalytics = (
+  event: PostmortemEvent,
+): AnalyticsCall[] => {
+  switch (event.type) {
+    case 'incident:start':
+      return [
+        ['Postmortem Incident', { action: 'start', incident: event.incident }],
+      ];
+    case 'hint:use':
+      return [
+        ['Postmortem Incident', { action: 'hint', incident: event.incident }],
+      ];
+    case 'postmortem:reject':
+      return [
+        ['Postmortem Incident', { action: 'reject', incident: event.incident }],
+      ];
+    case 'incident:resolve':
+      return [
+        [
+          'Postmortem Incident',
+          { action: 'resolve', incident: event.incident },
+        ],
+        ['Postmortem Solve', { severity: event.severity, hints: event.hints }],
+      ];
+    case 'onboarding:finish':
+      return [['Postmortem Onboarding', { action: 'finish' }]];
+    case 'onboarding:skip':
+      return [['Postmortem Onboarding', { action: 'skip' }]];
+    case 'result:share':
+      return [['Postmortem Share', { method: event.method }]];
+    default:
+      return [];
+  }
+};
+
+export const trackPostmortem = (event: PostmortemEvent) => {
+  for (const [name, properties] of postmortemAnalytics(event))
+    track(name, properties);
 };
 
 export const isOutboundUrl = (url: URL, origin: string) =>
