@@ -2,6 +2,20 @@ import { expect, test } from '@playwright/test';
 
 import { cursorRoom, escapes, windowsInWindows } from './layout';
 
+/**
+ * Every story, screenshotted the ways a game shows it: wide at 3x (a
+ * desktop) and 1x, and tall on a phone held upright, where rows
+ * grow to a thumb's height and the controls move into a bar. The list
+ * comes from the built Storybook's index, so a new story is covered
+ * without touching this file. Tag a story `no-vrt` to leave it out, or
+ * `no-vrt-<shot>` (`no-vrt-1x`) to leave out one shot it has no room for.
+ *
+ * A screenshot only says a story looks as it did when its baseline was
+ * taken, a fault included. So each shot is also checked for what a
+ * picture can't show is wrong: nothing of the story may lie outside the
+ * box the screenshot takes, and every focus cursor has its room, focused
+ * or not.
+ */
 interface Entry {
   id: string;
   type: 'story' | 'docs';
@@ -23,6 +37,7 @@ const SHOTS = [
   },
   {
     name: 'tall',
+    // The stage across a 402px phone: 402 / 320
     scale: 402 / 320,
     layout: 'tall',
     viewport: { width: 402, height: 714 },
@@ -37,6 +52,7 @@ test('stories', async ({ page, baseURL }) => {
     entry => entry.type === 'story' && !entry.tags?.includes('no-vrt'),
   );
   expect(stories.length).toBeGreaterThan(0);
+  // One test for every screenshot: give each its own time, not 30s for all
   test.setTimeout(stories.length * SHOTS.length * 15_000);
 
   for (const shot of SHOTS) {
@@ -92,6 +108,11 @@ test('stories', async ({ page, baseURL }) => {
   }
 });
 
+/**
+ * No story draws a window in a window, those left out of the screenshots
+ * (`no-vrt`) included: a frame in a frame is never right, so each is
+ * opened once, wide, and looked at for one
+ */
 test('no window in a window', async ({ page, baseURL }) => {
   const index = (await (await fetch(`${baseURL}/index.json`)).json()) as {
     entries: Record<string, Entry>;

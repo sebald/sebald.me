@@ -29,6 +29,7 @@ test('a window the stage cuts off is a fault', async ({ page }) => {
 test('rows a list scrolls out of sight are not', async ({ page }) => {
   await page.setViewportSize({ width: 402, height: 714 });
   await open(page, 402 / 320, 'tall');
+  // Both lists are longer than their room upright, by design
   expect(
     await page
       .getByRole('list', { name: 'Party' })

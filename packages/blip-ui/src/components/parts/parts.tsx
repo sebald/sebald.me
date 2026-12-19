@@ -36,6 +36,11 @@ export const TitleIdContext = createContext<string | undefined>(undefined);
 
 export const DescribedByContext = createContext<string | undefined>(undefined);
 
+/**
+ * Lets the `Title` in it name what is in it: a container whose title is
+ * its name wraps its parts in it (a window, a dialog), so a menu in it is
+ * called what the title says, with no second name to keep in step
+ */
 export const NamedByTitle = ({ children }: { children: ReactNode }) => (
   <TitleIdContext value={useId()}>{children}</TitleIdContext>
 );

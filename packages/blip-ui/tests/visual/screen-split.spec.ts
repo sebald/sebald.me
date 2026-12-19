@@ -21,6 +21,7 @@ const open = async (page: Page, scale: number, layout: string) => {
 
 test('side by side on the wide stage', async ({ page }) => {
   await page.setViewportSize({ width: 960, height: 600 });
+  // `MIN_SCALE`, the smallest wide stage a game shows
   await open(page, 2.25, 'wide');
   const [first, second] = await boxes(page);
   expect(first!.top).toBeCloseTo(second!.top, 0);
@@ -58,6 +59,7 @@ test('each list scrolls on its own', async ({ page }) => {
     page.getByRole('list', { name: 'Party' }),
     page.getByRole('list', { name: 'Quests' }),
   ];
+  // Both are longer than their room upright, by design
   for (const list of [first, second])
     expect(await list.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(
       true,

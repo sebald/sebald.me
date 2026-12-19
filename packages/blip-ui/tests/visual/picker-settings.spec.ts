@@ -26,6 +26,7 @@ for (const shot of SHOTS) {
         valueRight: Math.max(
           ...settings.map(el => el.getBoundingClientRect().right),
         ),
+        // A stage pixel, a third of the cursor's width
         px:
           document.querySelector('[data-slot=cursor]')!.getBoundingClientRect()
             .width / 3,
@@ -35,6 +36,7 @@ for (const shot of SHOTS) {
     });
     const { names, values, px, back, credits } = measured;
     expect(values.length).toBe(2);
+    // One column for the values, a gap (4 stage pixels) after the longest name
     expect(Math.abs(values[0]! - values[1]!)).toBeLessThan(1);
     expect(Math.abs(values[0]! - (Math.max(...names) + 4 * px))).toBeLessThan(
       1.5,

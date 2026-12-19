@@ -52,6 +52,12 @@ export const PixelsContext = createContext<PixelsValue>(DEFAULT_PIXELS);
 /** The scale and layout of the pixels around a piece (3x, wide, outside any) */
 export const usePixels = () => useContext(PixelsContext);
 
+/**
+ * The stage element a piece is in (`Stage`'s or `Pixels`' root), for
+ * what is rendered over the stage itself: a dialog, a picker's note.
+ * `null` on the stage's first render, before it is there; `undefined`
+ * outside any stage.
+ */
 export const StageContext = createContext<HTMLElement | null | undefined>(
   undefined,
 );

@@ -19,6 +19,7 @@ export default {
           ),
         );
       const buttons = inner.filter(el => el.blip && el.name === 'Button');
+      // Without a submit the screen applies each change: Back is the main one
       if (!buttons.some(b => context.value(b, 'type') === 'submit'))
         return faults;
       for (const b of buttons)

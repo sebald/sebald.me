@@ -1,3 +1,14 @@
+/**
+ * Every component's props, from the type checker: the one module of the pack
+ * step that asks it (Q5). `typescript/unstable/sync` is unstable on purpose
+ * pinned (the package's `typescript`), runs only here, and `props.test.ts`
+ * snapshots four components, so a break shows on a version bump.
+ *
+ * Props written in the component's own source are listed one by one, with
+ * their description and `@default` from the JSDoc. What a component inherits
+ * from a library (the native attributes of a `button`) is named once, as
+ * `htmlProps`, not listed.
+ */
 import { join } from 'node:path';
 
 import {
@@ -25,6 +36,7 @@ export interface ExportProps {
   props: PropInfo[];
 }
 
+/** An indexed access or a `typeof` is what `readable-types` removed; none may come back */
 const UNREADABLE = /\btypeof\b|[\w)]\[\s*['"A-Za-z]/;
 
 const collapse = (text: string) => text.replace(/\s+/g, ' ').trim();
@@ -79,6 +91,7 @@ const readProp = (
   );
   const quoted = (value: string) =>
     written.includes(`'${value}'`) ? written.indexOf(`'${value}'`) : -1;
+  // The source's order when it spells the values out, else the checker's
   const values = found.every(value => quoted(value) >= 0)
     ? [...found].sort((a, b) => quoted(a) - quoted(b))
     : found;

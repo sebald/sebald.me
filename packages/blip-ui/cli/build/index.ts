@@ -40,6 +40,7 @@ const files = readdirSync(src, { recursive: true, encoding: 'utf8' })
 
 const ids = files.map(({ id }) => id);
 
+// The sidecars first: a page's rule blocks print from them
 const sidecars = loadSidecars(src);
 const { errors, warnings } = checkSidecars(sidecars, {
   pages: new Set(ids),
@@ -145,6 +146,7 @@ const { version } = JSON.parse(
   readFileSync(join(root, 'package.json'), 'utf8'),
 ) as { version: string };
 
+// A block the conversion missed would ship to every consumer
 for (const page of pages) {
   const outside = page.markdown
     .split(/^\s*(?:`{3,}|~{3,}).*$/m)
@@ -232,6 +234,9 @@ if (missing.length > 0) {
   console.log(`  ${missing.join(', ')}`);
 }
 
+// Each command's help shows one example that runs as written: run them
+// against the docs just built (one that reads a game's files runs in the
+// edge test)
 const failed: string[] = [];
 for (const spec of SPECS.filter(s => !s.exampleReadsGame)) {
   const errors: string[] = [];

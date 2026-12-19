@@ -14,6 +14,11 @@ export const isKind = (value: string): value is RuleKind =>
 
 export type Marker = 'review' | 'open';
 
+/**
+ * How a rule stands to what a web developer does by habit: a habit breaks it,
+ * a habit meets it, or there is none either way. For reading the evals
+ * (docs/blip-harness/tasks/web-tags.md); no command or page shows it
+ */
 export const WEB = ['contradicts', 'aligns', 'neutral'] as const;
 
 export type Web = (typeof WEB)[number];

@@ -72,6 +72,11 @@ export const ScrollRail = ({
   </div>
 );
 
+/**
+ * The description box: its width, and the stage's margin, which is also
+ * its gap to the menu's window (over the window it would cover a row's
+ * value at its end)
+ */
 const NOTE = { width: 72, margin: 4 } as const;
 
 interface NotePlace {
@@ -81,6 +86,15 @@ interface NotePlace {
   width: number;
 }
 
+/**
+ * Where the description box goes, in stage pixels: beside the window the
+ * list sits in, 4 apart (over it, it would cover a row's value), at the row's height;
+ * on the right, or on the left where the right has no room. A window
+ * that fills the stage has no room on either side: there it goes beside
+ * the list itself, inside the window, and is kept on the stage either
+ * way. Rendered into the stage itself, over everything, so no window it
+ * sits in can cut it off; in a dialog, into the dialog, over its scrim.
+ */
 const useNotePlace = (
   rowRef: RefObject<HTMLElement | null>,
   listRef: RefObject<HTMLUListElement | null>,
@@ -136,6 +150,9 @@ const useNotePlace = (
       });
     };
     measure();
+    // Again when the window or the stage changes size: a font that loads
+    // late widens the window after the first measure, and the box would
+    // sit over its edge
     const observer = new ResizeObserver(measure);
     observer.observe(frame);
     observer.observe(root);
@@ -195,6 +212,8 @@ const Position = ({
   const at = current === undefined ? -1 : ids.indexOf(current);
   return (
     <p aria-hidden data-slot="picker-position" className={styles.position()}>
+      {/* No cursor yet: the line keeps its height, so the list stays put.
+          On a row it does not count (a filter, a Back), how many there are */}
       {current === undefined
         ? '\u00a0'
         : `${at < 0 ? '\u2013' : at + 1} of ${ids.length}`}
@@ -275,6 +294,9 @@ export const Picker = ({
   const [held, setHeld] = useState<string | undefined>();
   const [entries] = useState(() => new Map<string, Entry>());
   const listRef = useRef<HTMLUListElement>(null);
+  // The row the keys last moved the cursor to, until a row that becomes
+  // current asks: whichever asks, it is cleared, so a later hover or tap
+  // never takes the focus by an old move
   const movedByKeys = useRef<string | null>(null);
   const takeKeyMove = (id: string) => {
     const moved = movedByKeys.current === id;
@@ -283,6 +305,8 @@ export const Picker = ({
   };
   const rootRef = useRef<HTMLDivElement>(null);
   const rootRefs = useMergedRef(rootRef, outer);
+  // The window about a row closed: the focus back on that row, as the
+  // list takes it again (not before: under the window it is inert)
   const wasHeld = useRef<string | undefined>(undefined);
   useEffect(() => {
     const was = wasHeld.current;
@@ -311,6 +335,8 @@ export const Picker = ({
     ) ?? []),
   ];
   const order = () => rows().map(row => row.dataset.id!);
+  // In columns an entry is a row with a value under it, not a row that acts
+  // on the list (a filter, a Search, Back); without columns every row is
   const hasValues = (row: HTMLElement) =>
     !hasColumns || row.querySelector('[data-slot=picker-item-value]') !== null;
   const counted = () =>
@@ -333,6 +359,9 @@ export const Picker = ({
   const [countedIds, setCountedIds] = useState<readonly string[]>([]);
   useLayoutEffect(() => {
     const next = order();
+    // Synced with the DOM's order after every render, an item's own too
+    // (one that comes or goes inside a wrapper); set only when it changed,
+    // so this settles at once
     // oxlint-disable-next-line react/set-state-in-effect
     setIds(previous =>
       previous.join('\n') === next.join('\n') ? previous : next,
@@ -401,6 +430,7 @@ export const Picker = ({
   useLayoutEffect(() => {
     const ids = order();
     if (current !== undefined && ids.includes(current)) return;
+    // The first entry, never a row in a pinned group (a Search, Back)
     const enabled = (id: string) => !entries.get(id)?.disabled;
     const entryIds = rows()
       .filter(
@@ -409,6 +439,8 @@ export const Picker = ({
       )
       .map(row => row.dataset.id!);
     const first = entryIds.find(enabled) ?? ids.find(enabled) ?? ids[0];
+    // The items' order is the DOM's, which is there only after a render:
+    // this effect syncs with it, once, before the frame is painted
     // oxlint-disable-next-line react/set-state-in-effect
     if (first !== undefined) setCurrent(first);
   }, [children, current, entries, hasColumns]);
@@ -431,6 +463,7 @@ export const Picker = ({
       play('move');
       const at = current === undefined ? -1 : ids.indexOf(current);
       const next = ids[(at + step + ids.length) % ids.length]!;
+      // A list of one goes nowhere: no row to take the focus
       movedByKeys.current = next === current ? null : next;
       setCurrent(next);
     };
@@ -481,6 +514,8 @@ export const Picker = ({
         aria-describedby={described}
       >
         {hasColumns && (
+          // For the eye: each value says its column's name itself, and
+          // the names are no item of the list
           <li
             aria-hidden
             role="presentation"
@@ -495,6 +530,8 @@ export const Picker = ({
         )}
         {children}
       </ul>
+      {/* With its position the rail keeps its room when the list fits,
+          so a narrowed list's values stay where they were */}
       {(overflow || position) && (
         <ScrollRail scroll={scroll} shown={overflow} />
       )}
@@ -526,7 +563,12 @@ export const Picker = ({
       <div
         ref={rootRefs}
         data-slot="picker"
+        // A list with its position keeps its room as it narrows: its
+        // parents give it the height and width they have (`Actions`,
+        // `Screen`), so nothing moves under the cursor
         data-positioned={position || undefined}
+        // Under a window about one of its rows: no focus, no pointer, not
+        // read, as under a dialog; the window has them
         inert={held !== undefined}
         className={styles.root({ positioned: position })}
       >
@@ -634,6 +676,11 @@ const Row = ({
   const isCurrent = picker.current === id;
   const held = picker.held === id || (picker.opened === id && picker.resting);
 
+  // Moved here by the keys, the row takes the focus: a screen reader says
+  // it as the cursor reaches it, its name and its place (`3 of 12`), as
+  // the cursor is the focus. Never when the list opens or a pointer
+  // moves the cursor, so a menu takes no focus the player didn't move.
+  // The list scrolls itself (below), never the page
   const { takeKeyMove } = picker;
   const takeFocus = useEffectEvent(() => {
     if (takeKeyMove(id)) buttonRef.current?.focus({ preventScroll: true });
@@ -649,6 +696,7 @@ const Row = ({
     disabled,
     variant,
     refusal,
+    // Read out at each refusal, the same words again too
     onRefused: () => {
       setRefused(true);
       if (refusal) announce(refusal);
@@ -682,6 +730,7 @@ const Row = ({
     if (row.closest('[data-leading], [data-trailing]')) return;
     const covered = Number(list.dataset.covered ?? 0);
     const pinned = Number(list.dataset.pinned ?? 0);
+    // The first row brings the list back to its top, not a gap short of it
     if (top - covered < list.scrollTop)
       list.scrollTop =
         list.querySelector(':scope > [data-slot=picker-item]') === row
@@ -707,11 +756,15 @@ const Row = ({
     shownNote,
     picker.scrollTop,
   );
+  // Under a finger there is no cursor to move, and a marked row would read
+  // as chosen already: only the row a description is about is marked
   const marked =
     isCurrent && !picker.resting && (!picker.touch || Boolean(said));
 
   const at = picker.places.indexOf(id);
 
+  // Disabled, the loud one is as quiet as any: what can't be picked is not
+  // the next step, so no primary colour and no blinking
   const look = variant === 'accent' && disabled ? 'default' : variant;
 
   const { columns } = picker;
@@ -738,6 +791,8 @@ const Row = ({
           className: columns && styles.itemColumned(),
         })}
         onPointerEnter={() => picker.setCurrent(id)}
+        // Tab (or any keyboard focus) puts the cursor here, so there is one
+        // cursor, not the keys' and another where the focus is
         onFocus={event => {
           if (event.currentTarget.matches(':focus-visible'))
             picker.setCurrent(id);
@@ -862,6 +917,7 @@ const useStackPlace = (
             ),
             top,
           };
+      // Kept when nothing moved: the observer calls on every resize
       setPlace(previous =>
         previous &&
         previous.root === next.root &&
@@ -933,8 +989,12 @@ export const PickerWindow = ({
     return () => setHeld(undefined);
   }, [item, setHeld]);
 
+  // Rendered into the stage (or the dialog the menu is in), over all.
+  // After the layout effects: open from the start, it mounts inside the
+  // list before the list's ref is there
   useEffect(() => {
     const row = rowOf();
+    // Where it renders is in the DOM, there only after the list's commit
     // oxlint-disable-next-line react/set-state-in-effect
     setRoot(
       row?.closest<HTMLElement>('[data-slot=dialog]') ??
@@ -946,6 +1006,8 @@ export const PickerWindow = ({
   // Opened by a tap, on the window itself: a text field focused would open
   // a phone's keyboard before the player chose to type. The Picker puts
   // the focus back on the row as it closes
+  // The focus goes in as it opens, on its first control, so the cursor is
+  // there at once and a screen reader says the window and the control.
   const touch = picker.touch;
   const placed = Boolean(place);
   useEffect(() => {

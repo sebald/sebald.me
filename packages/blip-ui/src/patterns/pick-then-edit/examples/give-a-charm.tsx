@@ -59,6 +59,7 @@ export function GiveACharm({
     close();
   };
   const nameOf = (id?: string) => HEROES.find(hero => hero.id === id)?.name;
+  // While the stacked window is open it has Esc, not the screen
   useKeys({ Escape: leave });
 
   return (
@@ -87,6 +88,7 @@ export function GiveACharm({
               </PickerItem>
             </PickerGroup>
             {charm && (
+              // In the first Picker, so it hangs from the charm's row
               <PickerWindow key={charm.id} item={charm.id} onClose={close}>
                 <Title>{charm.name}</Title>
                 <Actions>

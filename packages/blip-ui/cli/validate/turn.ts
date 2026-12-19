@@ -1,3 +1,12 @@
+/**
+ * What changed during one turn of a coding agent, for `blip validate --hook`.
+ * When the user sends a message (`UserPromptSubmit`) the sources that differ
+ * from the last commit are copied to a folder of the session's in the
+ * system's temp folder, with the commit. When the agent ends its turn
+ * (`Stop`) a file is compared with its copy, or with that commit when it had
+ * none: so the user's own uncommitted work is never put to the agent, and a
+ * commit the agent makes in between hides nothing
+ */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
@@ -15,6 +24,10 @@ import { type Changed, changedLines, hunkLines } from './changed.ts';
 
 export const SOURCE = /\.(?:tsx|jsx|ts|js)$/;
 
+/**
+ * More changed sources than this are a build's output or a branch switch, not
+ * a turn's work: they are not checked, or the hook would run out of time
+ */
 export const MAX_FILES = 200;
 
 interface Start {
@@ -74,6 +87,7 @@ const changedSources = (cwd: string, head: string | null): string[] => {
   }
 };
 
+/** The session's folder; its name is a hash, so an id can't lead elsewhere */
 const folderOf = (cwd: string, session: string) =>
   join(
     tmpdir(),
@@ -84,6 +98,7 @@ export const startTurn = (cwd: string, session: string) => {
   const dir = folderOf(cwd, session);
   try {
     rmSync(dir, { recursive: true, force: true });
+    // The copies are the user's sources: nobody else's to read
     mkdirSync(dir, { mode: 0o700 });
     const head = headOf(cwd);
     const changed = changedSources(cwd, head);

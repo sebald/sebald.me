@@ -11,6 +11,10 @@ const noop = () => {};
 
 const BAR = 52;
 
+/**
+ * A whole stage, 320 stage pixels wide: 180 high on the wide layout, a
+ * phone's height upright with the bar of controls along the bottom
+ */
 const Stage = ({ children }: { children: ReactNode }) => {
   const pixels = usePixels();
   return (
@@ -43,6 +47,10 @@ const Stage = ({ children }: { children: ReactNode }) => {
 
 const meta = {
   title: 'Compositions/Together',
+  // A whole stage at 1x has no room for its words (text has a floor, the
+  // stage's 320 pixels don't grow), and a game never shows one that
+  // small: under `MIN_SCALE` (2.25) the stage asks for a bigger window.
+  // A baseline at 1x would keep a cut-off menu nobody sees
   tags: ['no-vrt-1x'],
   parameters: { controls: { disable: true } },
   decorators: [
@@ -61,6 +69,11 @@ export const Menu: Story = {
   render: () => <MenuScreen />,
 };
 
+/**
+ * A duel: who says what in a window, the other side's bubble, the
+ * pools as a ledger of meters, the clock, and the tabs of a log, the
+ * bubble and the clock clear of the stage's controls
+ */
 export const Duel: Story = {
   render: () => <DuelMeeting />,
 };

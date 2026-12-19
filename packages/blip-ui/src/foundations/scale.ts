@@ -1,4 +1,11 @@
 /** The native size of a stage, in stage pixels */
+/**
+ * The pure side of the stage: how big a stage pixel is on a screen. The
+ * stage is one pixel grid (`NATIVE`, 320 by 214 unless a game says
+ * otherwise), shown at 3x wherever there is room and shrunk as a whole
+ * below that. Nothing here touches the DOM, so it runs under the Node test
+ * runner.
+ */
 export interface Native {
   width: number;
   height: number;
@@ -52,6 +59,19 @@ export const scaleFor = (
  * fraction (snapping there would only shrink the game), and so does a
  * scale that would fall under `min` (`MIN_SCALE`; the tall stage, which
  * sets its text by the reader, takes `TALL_MIN_SCALE`).
+ */
+/**
+ * The scale snapped down so that a stage pixel is a whole number of
+ * device pixels: in halves on a 2x screen, in thirds on a 3x one. Then
+ * nothing is ever resampled, whatever the window. A 1x screen keeps the
+ * fraction (snapping there would only shrink the game), and so does a
+ * scale that would fall under `min` (`MIN_SCALE`; the tall stage, which
+ * sets its text by the reader, takes `TALL_MIN_SCALE`).
+ *
+ * Accepted: on a 1x screen a window too narrow for 3x (about 770 to 960
+ * px) shows the game at a fraction, evenly soft. The whole scale under
+ * it, 2, is under `MIN_SCALE`, and fitting every screen's words at 2
+ * would take re-laying all of them for a window size few 1x screens use.
  */
 export const crispScale = (
   scale: number,
@@ -134,8 +154,18 @@ export const backingFor = (scale: number, dpr: number): number =>
     ? Math.round(scale * dpr)
     : Math.max(BACKING, Math.ceil(scale * dpr));
 
+/**
+ * How far to move a box that starts at `position` (CSS pixels) so it
+ * starts on a whole device pixel: to the nearest one, at most half a
+ * device pixel either way. A crisp stage pixel is only crisp on screen
+ * when the stage's origin is whole too; the scale is snapped
+ * (`crispScale`), the position is wherever the page and its scroll put
+ * it (Chrome scrolls in whole CSS pixels, which at 1.25 or 1.5 are not
+ * whole device pixels).
+ */
 export const snapOffset = (position: number, dpr: number): number => {
   const offset = Math.round(position * dpr) / dpr - position;
+  // A position already on the grid, give or take the float
   return Math.abs(offset * dpr) < 1e-3 ? 0 : offset;
 };
 

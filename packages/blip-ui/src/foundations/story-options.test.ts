@@ -3,6 +3,15 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 
+/**
+ * A prop that picks from options says them in its type, a union of
+ * strings in the component's props (`variant?: 'primary' | 'secondary'`),
+ * and the cva variants are checked against it with `satisfies`. A story
+ * offers the same values again as its control's `options`, written out
+ * so Storybook can list them. These tests read both from the sources and
+ * fail when a story's list differs from the prop's, so a value added or
+ * dropped in one shows up in the other.
+ */
 const ROOT = join(import.meta.dirname, '../components');
 
 const files = readdirSync(ROOT, { recursive: true, encoding: 'utf8' });
@@ -10,6 +19,10 @@ const files = readdirSync(ROOT, { recursive: true, encoding: 'utf8' });
 const literals = (list: string) =>
   [...list.matchAll(/'([^']*)'/g)].map(match => match[1]!);
 
+/**
+ * Options not written out, and why they are right without a check: the
+ * icons' names are the keys of `ICONS`, which is checked against `IconName`
+ */
 const DERIVED = new Set(['Object.keys(ICONS) as IconName[]', 'NAMES']);
 
 type Control = { prop: string | undefined; options: string[] | undefined };
@@ -86,6 +99,11 @@ const overview = (file: string) => {
 
 const stories = files.filter(file => file.endsWith('.stories.tsx'));
 
+/**
+ * Props whose values look alike, so the Overview (what the visual tests
+ * compare) needn't show each: an `alertdialog` is drawn as a `dialog`,
+ * tabs look the same whichever keys turn them
+ */
 const LOOK_ALIKE = new Set([
   'dialog/dialog.stories.tsx role',
   'tabs/tabs.stories.tsx keys',

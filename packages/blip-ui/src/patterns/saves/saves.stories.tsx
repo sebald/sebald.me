@@ -19,6 +19,8 @@ const leave = () => {
 
 export const SaveOrLoad: Story = {
   name: 'Save or load',
+  // A screen on a whole stage has no room for its words at 1x, which a
+  // game never shows (under `MIN_SCALE`, 2.25)
   tags: ['no-vrt-1x'],
   render: () => <SaveOrLoadExample onLeave={leave} />,
 };

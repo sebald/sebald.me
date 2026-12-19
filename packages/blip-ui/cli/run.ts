@@ -22,6 +22,12 @@ const asArgs = (flags: Flags) =>
     ]),
   ) as Omit<Args, 'positionals'>;
 
+/**
+ * A command of ours, loaded only when it runs: its module stays unread for
+ * every other command (the hook starts one process per edit). It takes any
+ * number of words and checks them itself, so its messages can name what is
+ * missing
+ */
 const command = (spec: Spec): Command<Context> =>
   buildCommand<Flags, string[], Context>({
     loader: async () => {
@@ -64,12 +70,16 @@ const lines = (write: (text: string) => void) => ({
 });
 
 export const run = async (argv: readonly string[], io: Io): Promise<number> => {
+  // `--json` is taken anywhere before `--`, and goes after the command for
+  // Stricli
   const escape = argv.indexOf('--');
   const head = escape === -1 ? argv : argv.slice(0, escape);
   const tail = escape === -1 ? [] : argv.slice(escape);
   const words = head.filter(arg => arg !== '--json');
   const asJson = words.length < head.length;
 
+  // `--help` anywhere: the command's own, or the root's. Neither reads the
+  // docs, so they answer even from a broken install
   if (words.some(arg => arg === '--help' || arg === '-h')) {
     const spec = SPECS.find(s => s.name === words[0]);
     io.out(spec ? commandHelp(spec, asJson) : rootHelp(asJson));

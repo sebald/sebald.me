@@ -58,6 +58,8 @@ export const Button = ({
       className={button.root({ variant, size, look: shown, className })}
       {...props}
     >
+      {/* The focus cursor, left of the button; the ink and the key in spans
+          below it, so the button itself is not clipped and the cursor shows */}
       <span
         aria-hidden
         data-slot="cursor"

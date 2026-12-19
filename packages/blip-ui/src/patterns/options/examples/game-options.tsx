@@ -23,6 +23,10 @@ interface Setting {
   description?: string;
 }
 
+/**
+ * A game's options by kind, three to a kind: what fits the smallest wide
+ * stage (2.25x) in a window with its buttons. A fourth goes in a kind
+ */
 const KINDS: { name: string; settings: Setting[] }[] = [
   {
     name: 'Sound',
@@ -130,6 +134,8 @@ export function GameOptions({ onLeave = noop }: GameOptionsProps) {
             </Tab>
           ))}
         </TabList>
+        {/* One panel for every tab: the pages change in it, the buttons
+            stay; Q and E take the focus to the same row of the next */}
         <TabPanel value={kind}>
           <Content>
             <Form>

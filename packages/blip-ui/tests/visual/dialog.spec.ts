@@ -17,6 +17,7 @@ test.describe('the dialog', () => {
     await expect(dialog).toBeHidden();
     await page.keyboard.press('Escape');
     await expect(dialog).toBeVisible();
+    // Still there after two frames: the key's own dismissal has had its turn
     await page.evaluate(
       () =>
         new Promise(done =>

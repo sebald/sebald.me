@@ -3,6 +3,8 @@ import type { TagProps } from './tag';
 
 export const tag = {
   root: cva({
+    // Inline, in the name's line: a line under the name (a tab's focus)
+    // runs on under it
     base: 'text-[0.75em] font-semibold',
     variants: {
       variant: {

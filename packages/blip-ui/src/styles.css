@@ -4,11 +4,20 @@
 @custom-variant tall (&:where([data-layout=tall] *));
 @custom-variant touch (@media (hover: none) and (pointer: coarse));
 
+/* The keyboard's focus mark: the primary colour, one --bui-px thick, drawn
+   inside the control's own box, so a focused control is never bigger than
+   an unfocused one (an outline is painted over the box, with a negative
+   offset, and takes no room). A control whose own face is the primary
+   colour sets --bui-focus-color to its letters' colour, and the mark may
+   sit further in (--bui-focus-inset, in --bui-px, negative). See
+   foundations/focus.mdx for each control's look and its ratios */
 @utility bui-focus {
   outline: var(--bui-px) solid var(--bui-focus-color, var(--bui-primary));
   outline-offset: calc(var(--bui-px) * var(--bui-focus-inset, -1));
 }
 
+/* The same mark for a line of text: a primary underline, one --bui-px
+   thick and two under the letters, which lengthens nothing */
 @utility bui-focus-line {
   text-decoration-line: underline;
   text-decoration-color: var(--bui-primary);
@@ -21,6 +30,10 @@
   filter: saturate(0);
 }
 
+/* Small pointers drawn in whole --bui-px squares, in currentColor, never a
+   slanted edge the browser blends: a right or left one 3 wide and 5 high
+   (columns of 5, 3, 1), an up or down one 5 wide and 3 high (rows of 1,
+   3, 5). The element sets the size */
 @utility bui-point-right {
   background:
     linear-gradient(currentColor 0 0) 0 0 / var(--bui-px)
@@ -74,12 +87,18 @@
   background-repeat: no-repeat;
 }
 
+/* A stage stacks lines of text and wants normal leading, whatever the
+   page around it trims */
 [data-stage],
 [data-stage] * {
   text-box: normal;
 }
 
 /* Not `screen`, which would take over `h-screen` */
+/* The spacing roles (`foundations/pixel.ts` SPACING, `spacing.mdx`), in
+   stage pixels: `gap-related`, `p-window`, `--theme(--spacing-cursor)`. Inline,
+   so --bui-px is the stage's where the class is used. Not `screen`, which
+   would take over `h-screen` */
 @theme inline {
   --spacing-joined: var(--bui-px);
   --spacing-related: calc(var(--bui-px) * 2);

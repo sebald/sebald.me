@@ -44,7 +44,9 @@ export const timeReadout = ({
       minute: '2-digit',
       timeZone,
     });
-  } catch {}
+  } catch {
+    // An unknown locale or zone: the dates stay as they were given
+  }
   return {
     playTime: seconds => {
       const { h, m, s } = split(seconds);

@@ -7,6 +7,7 @@ import { useEffect, useEffectEvent } from 'react';
  * for `ms`: the title's attract mode. Any input starts the wait again.
  */
 export const useIdle = (ms: number, onIdle: () => void, active = true) => {
+  // The latest callback, without starting the wait again on a render
   const idle = useEffectEvent(onIdle);
   useEffect(() => {
     if (!active) return;

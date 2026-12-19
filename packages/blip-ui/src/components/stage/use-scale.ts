@@ -114,6 +114,9 @@ export const useScale = (
         settle(tall.scale, { ...SETTLED, tall: true, rows: tall.rows });
         return;
       }
+      // Fullscreen, the stage has the screen to itself: no gutter, and no
+      // page to scroll, so all of it fits, uncropped; a phone on its side
+      // can play
       const full = document.fullscreenElement !== null;
       const fit = full
         ? {

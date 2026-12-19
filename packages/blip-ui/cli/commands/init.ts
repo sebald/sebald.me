@@ -6,6 +6,11 @@ import type { Docs } from '../docs-dir.ts';
 import { table } from '../help.ts';
 import type { Args, Io } from '../io.ts';
 
+/**
+ * The lines a project's `CLAUDE.md` gets, the same the eval's runs have
+ * (`evals/blip/run-lib.mjs`, `claudeMd`). Without the second one agents never
+ * found `validate`
+ */
 export const CLAUDE_MD_LINES = [
   "Blip UI's docs, examples and rules: `pnpm exec blip`",
   "`pnpm exec blip validate <file>` checks a file against Blip's rules",
@@ -34,6 +39,15 @@ const COMMAND = {
   timeout: 30,
 } as const;
 
+/**
+ * The hooks `blip init --hook` adds, the same the eval's `cli-hook` runs have
+ * (`evals/blip/run-lib.mjs`, `HOOKS`), one command for all: when the user
+ * sends a message, where the turn starts is recorded; after each edit, the
+ * edited file is checked; when the agent ends its turn, every source changed
+ * in it, for an agent that writes files through the shell and never edits.
+ * Findings go back to the agent. The binary directly,
+ * not through a package manager: it starts once per edit
+ */
 export const HOOKS = {
   UserPromptSubmit: { hooks: [COMMAND] },
   PostToolUse: { matcher: 'Edit|Write', hooks: [COMMAND] },

@@ -37,6 +37,7 @@ export default {
       return dated;
     });
     if (raw.length === 0) return [];
+    // Only now walk for the markup: most files call no Date method at all
     const shown: Node[] = [];
     walk(context.program, n => {
       if (n.type === 'JSXExpressionContainer') shown.push(n);

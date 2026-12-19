@@ -43,6 +43,7 @@ export const SPACING = {
   /** From the stage's or a screen's edge, and round a dialog */
   edge: 8,
   /** The cursor to what it points at */
+  // The cursor's room (`focus.mdx`), for nothing else
   cursor: 3,
   /** Nothing else nearer the cursor on its side */
   'cursor-clear': 6,

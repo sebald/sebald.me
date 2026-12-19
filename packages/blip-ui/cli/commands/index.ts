@@ -12,6 +12,10 @@ const COMMANDS = [
 
 const START = 'menus-and-forms';
 
+/**
+ * Patterns first: an agent often reads only the first 40 lines, and the
+ * pattern is what it can't guess from a component's name
+ */
 const KINDS = [
   ['pattern', 'Patterns'],
   ['foundation', 'Foundations'],

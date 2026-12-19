@@ -13,6 +13,8 @@ import { type IconName } from '../pixel-icon/icons';
 import { PixelIcon } from '../pixel-icon/pixel-icon';
 import { iconButton } from './icon-button.styles';
 
+// A tap on a control is not a tap that opens a menu, moves a duel on or
+// leaves a demo: it stays with the control
 const keep = (event: PointerEvent) => event.stopPropagation();
 
 export interface IconButtonProps extends Omit<
@@ -81,6 +83,7 @@ export const IconButton = ({
           {label}
         </>
       ) : (
+        // The cursor beside the icon: the box is wider than the icon
         <span data-cursor-target className="relative">
           {cursor}
           <PixelIcon icon={icon} />

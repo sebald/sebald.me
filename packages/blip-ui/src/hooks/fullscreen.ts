@@ -4,6 +4,11 @@ import { useEffect, useState } from 'react';
 
 import { MIN_SCALE, NATIVE, type Native, scaleFor } from '../foundations/scale';
 
+/**
+ * The element that goes fullscreen: the one marked `data-fullscreen-root`,
+ * around every screen of a game, so moving from one to the next (each
+ * with its own stage) keeps it
+ */
 const root = () =>
   document.querySelector<HTMLElement>('[data-fullscreen-root]');
 

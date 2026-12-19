@@ -30,6 +30,7 @@ import { watchPixelRatio } from './watch-pixel-ratio';
 export const useSnap = (root: HTMLElement | null, scale: number) => {
   useLayoutEffect(() => {
     if (!root) return;
+    // What is applied now, taken off a measurement so shifts never add up
     let shift = { x: 0, y: 0 };
     const apply = (x: number, y: number) => {
       if (x === shift.x && y === shift.y) return;
@@ -50,11 +51,14 @@ export const useSnap = (root: HTMLElement | null, scale: number) => {
     };
     measure();
     const unwatch = watchPixelRatio(measure);
+    // Any scroller, the page's or one around the game (captured: scroll
+    // does not bubble)
     document.addEventListener('scroll', measure, {
       capture: true,
       passive: true,
     });
     window.addEventListener('resize', measure);
+    // What sits above it settling (a font, an image) moves it too
     const resize = new ResizeObserver(() => measure());
     resize.observe(document.documentElement);
     resize.observe(root);

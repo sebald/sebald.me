@@ -3,6 +3,8 @@ import type { StepProps } from './setting';
 
 export const setting = {
   root: cva({
+    // The arrows a gap from the value, so even its longest stands clear
+    // of them; the same in a menu and in a form
     base: 'ml-auto flex items-center gap-regular',
   }),
   step: cva({

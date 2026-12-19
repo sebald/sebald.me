@@ -4,8 +4,15 @@ import type { PortraitProps } from './portrait';
 export const PORTRAIT_PLACE =
   'has-[>[data-slot=portrait]]:flow-root *:data-[slot=portrait]:float-left *:data-[slot=portrait]:mr-regular';
 
+/**
+ * A portrait's parts, all in stage pixels (`--px`) so the frame's lines are
+ * whole pixels at every scale. The frame is the root's `::after`, drawn over
+ * the art so a picture never covers it.
+ */
 export const portrait = {
   root: cva({
+    // Two pixels of ink round the art: the frame's line and the gap it
+    // leaves, which a speaking portrait's second line fills
     base: [
       'relative box-border inline-block shrink-0 overflow-hidden bg-(--bui-ink) p-[calc(var(--px)*2)] align-top',
       'after:pointer-events-none after:absolute after:inset-0 after:shadow-[inset_0_0_0_var(--px)_var(--bui-frame-dim)] after:content-[""]',
@@ -17,6 +24,7 @@ export const portrait = {
         medium: 'size-[calc(var(--px)*28)] text-[length:calc(var(--px)*16)]',
         large: 'size-[calc(var(--px)*44)] text-[length:calc(var(--px)*28)]',
       } satisfies Record<NonNullable<PortraitProps['size']>, ClassValue>,
+      /** The state, told in the frame's line or a texture, never by colour alone */
       state: {
         speaking:
           'after:shadow-[inset_0_0_0_var(--px)_var(--bui-frame),inset_0_0_0_calc(var(--px)*2)_var(--bui-text-selected)]',

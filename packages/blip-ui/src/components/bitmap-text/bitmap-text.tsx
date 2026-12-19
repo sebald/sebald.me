@@ -63,6 +63,9 @@ export const BitmapText = ({
       {...props}
     >
       {letters.map((parts, i) => (
+        // Each letter its own group, its place in `--i`, so a letter can
+        // move on its own: `[&>[data-slot=bitmap-letter]]` and a delay of
+        // `calc(var(--i) * 90ms)`. The drop, the ink line, then the letter
         <g
           key={i}
           data-slot="bitmap-letter"

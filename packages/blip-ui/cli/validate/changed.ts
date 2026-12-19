@@ -1,3 +1,10 @@
+/**
+ * Which lines of files changed since a commit (spec Q8): the hunks of
+ * `git diff -U0 -w <ref>`, per repository the files are in. An untracked
+ * file is all changed, and so is every file outside a git repository or
+ * when git fails: better a finding too many than one lost. A revision the
+ * repository doesn't have is an error, never a silent "all"
+ */
 import { execFileSync } from 'node:child_process';
 import { realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -117,6 +124,11 @@ const changedIn = (root: string, ref: string, files: Iterable<string>) => {
   );
 };
 
+/**
+ * The changed lines of each file (absolute paths, in any number of
+ * repositories): three git calls per repository, not per file. Throws
+ * `UnknownRevision` when a repository lacks `ref`
+ */
 export const changedLines = (
   files: readonly string[],
   ref: string,
@@ -147,6 +159,11 @@ export const changedLines = (
   return result;
 };
 
+/**
+ * A finding is kept when a changed line lies inside its own lines (a class, a
+ * style, a prop: so a template's faults stay out of an edit beside them) or,
+ * for a fault in the element as a whole, inside its element's lines
+ */
 export const touches = (
   changed: Changed,
   finding: Pick<Finding, 'line' | 'endLine' | 'anchor' | 'scope'>,

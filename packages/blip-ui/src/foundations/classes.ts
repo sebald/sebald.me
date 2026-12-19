@@ -1,11 +1,27 @@
+/**
+ * The foundations as predicates over one class, shared by the kit's own
+ * test (`uniformity.test.ts`) and `blip validate`, which checks a game's
+ * classes the same way. Each takes a class's utility (the class without its
+ * variants, `utilityOf`) or the whole token, and says whether it breaks
+ * the rule.
+ */
 import { SPACING } from './pixel.ts';
 
+/**
+ * A class without its variants (`tall:`, `group-active:`, a parent's
+ * `*:data-[slot=legend]:`): what follows the last colon outside brackets
+ */
 export const utilityOf = (token: string) =>
   token.split(/:(?![^[(]*[\])])/).at(-1)!;
 
 export const SPACES =
   /^-?(?:p[xytrblse]?|m[xytrblse]?|gap(?:-[xy])?|space-[xy]|inset(?:-[xy])?|top|right|bottom|left|start|end)-(.+)$/;
 
+/**
+ * A part's own lengths, each made of the stage's pixels: the button's
+ * (`--b-*`, of `--bui-px`) and the window tabs' (`--t-*`, the rings in
+ * `--px` as the window's, the label's box in `--bui-px`)
+ */
 const PART_VARS = [
   '(--b-px)',
   '(--b-pad)',
@@ -14,6 +30,7 @@ const PART_VARS = [
   '(--t-ring)',
   '(--t-over)',
   '(--t-inline)',
+  // The screen's: the bottom clears the bar, the top the title
   '(--s-bottom)',
   '(--s-top)',
 ];
@@ -24,6 +41,8 @@ const spacingOk = (value: string) => {
   if (['0', 'auto', 'full', 'px'].includes(value)) return true;
   if (/^\d+\/\d+$/.test(value)) return true;
   if (value in SPACING || PART_VARS.includes(value)) return true;
+  // A token (art in `(--px)`, `(--bui-bar)`), or arbitrary: roles by
+  // --theme(), art in --px, part variables; never a raw step
   return /^[[(]/.test(value) && !RAW_STEP.test(value);
 };
 
@@ -52,6 +71,7 @@ export const ownOpacity = (utility: string) => {
   return value !== undefined && value !== '0' && value !== '100';
 };
 
+/** A z-index that is not a layer token; `z-1` lifts a part over its neighbours inside it */
 export const ownLayer = (utility: string) => {
   const value = /^-?z-(.+)$/.exec(utility)?.[1];
   return (
@@ -61,4 +81,5 @@ export const ownLayer = (utility: string) => {
   );
 };
 
+/** A clip-path polygon, which the browser blends off the pixel grid */
 export const slantedClip = (token: string) => /clip-path:polygon\(/.test(token);

@@ -135,6 +135,8 @@ export function BrowseWares({
             </Tab>
           ))}
         </TabList>
+        {/* One panel for both tabs: the list stays, narrowed, its cursor
+            on a row that is there */}
         <TabPanel value={show}>
           <Title>{title}</Title>
           <Actions>
@@ -156,6 +158,8 @@ export function BrowseWares({
                 </PickerItem>
               </PickerGroup>
               {shown.map(ware => {
+                // Out of reach for now, not off: the row as any, its price
+                // red, a bump and the shop's word when it is picked
                 const short = ware.price - gold;
                 return (
                   <PickerItem

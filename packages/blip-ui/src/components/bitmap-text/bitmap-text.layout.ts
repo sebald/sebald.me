@@ -1,5 +1,12 @@
 import { type Font, glyphOf, lit, supported } from '../../foundations/bitmap';
 
+/**
+ * BitmapText's drawing as data: the font, and a word laid out as the
+ * rectangles it is made of, in the order they are drawn. The component
+ * renders them as SVG; `drawBitmapText` paints them on a canvas, for a
+ * picture made outside the page (a result card to save), so both draw
+ * the same letters.
+ */
 const FONT: Font = {
   A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
   B: ['####.', '#...#', '#...#', '####.', '#...#', '#...#', '####.'],
@@ -56,6 +63,7 @@ const ALIASES: Readonly<Record<string, string>> = { '–': '-', '—': '-' };
 
 const GLYPH = { width: 5, height: 7, gap: 1 } as const;
 
+/** Room round the word: its ink line (one pixel) all round, its drop (two) below and right */
 const INK = 1;
 const ROOM = INK * 2 + 2;
 

@@ -154,6 +154,7 @@ test.describe('the form window pattern', () => {
       });
     const scrolled = () =>
       page.evaluate(() => document.scrollingElement!.scrollTop);
+    // The story's page can scroll, so a scroll would show
     expect(
       await page.evaluate(
         () =>

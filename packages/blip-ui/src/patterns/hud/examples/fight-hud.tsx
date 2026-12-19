@@ -18,6 +18,7 @@ interface Member {
 
 interface Enemy {
   name: string;
+  /** How much of it is left, 0 to 1: the player is never told more */
   health: number;
 }
 
@@ -32,6 +33,10 @@ const ENEMIES: Enemy[] = [
   { name: 'Hollow imp', health: 0.3 },
 ];
 
+/**
+ * How hurt an enemy is, the words and the cells of its bar from one list:
+ * the first row whose share it is above. Never none while it lives
+ */
 const CONDITIONS = [
   { above: 0.75, words: 'unhurt', cells: 5 },
   { above: 0.5, words: 'hurt', cells: 3 },
@@ -64,6 +69,7 @@ export function FightHud({
   enemies = ENEMIES,
   turn = 'Rowan',
 }: FightHudProps) {
+  // Upright a card is half the stage wide: the bar has five cells, not ten
   const bar = usePixels().tall ? 5 : 10;
   return (
     <>
@@ -75,6 +81,8 @@ export function FightHud({
               <Ledger>
                 {enemies.map(enemy => (
                   <LedgerRow key={enemy.name} label={enemy.name}>
+                    {/* The bar's cells and the words a screen reader reads (in place of
+                      `3 of 5`) come from the same condition */}
                     <Meter
                       aria-label={enemy.name}
                       aria-valuetext={conditionOf(enemy.health).words}

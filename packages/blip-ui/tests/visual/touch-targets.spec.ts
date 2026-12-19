@@ -4,6 +4,7 @@ const story = (id: string) =>
   `/iframe.html?id=${id}&viewMode=story&globals=scale:${402 / 320};layout:tall`;
 
 const reach = (page: Page, selector: string) =>
+  // A tabs' page that isn't open holds its room unseen: no finger gets there
   page.locator(`${selector}:visible`).evaluateAll(controls =>
     controls.map(control => {
       control.scrollIntoView({ block: 'center' });
@@ -49,6 +50,7 @@ for (const [id, selector] of [
     await page.locator(selector).first().waitFor();
     const targets = await reach(page, selector);
     expect(targets.length).toBeGreaterThan(0);
+    // Read in half pixels from the middle: half a one lost on each side
     for (const { name, width, height } of targets) {
       expect(height, `${name}: height`).toBeGreaterThanOrEqual(43);
       expect(width, `${name}: width`).toBeGreaterThanOrEqual(43);

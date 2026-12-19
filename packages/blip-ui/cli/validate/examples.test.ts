@@ -1,3 +1,14 @@
+/**
+ * Every example as a consumer gets it from `blip examples` (its relative
+ * imports rewritten to the package, as the pack step does) passes
+ * `blip validate`. Read with their relative imports, the validator sees none
+ * of the kit in them and they pass unchecked.
+ *
+ * `KNOWN` are the findings the examples had when this test came
+ * (`docs/blip-harness/tasks/examples-validate.md` sorts them out): the test
+ * fails on any other finding and on a listed one gone, so the list only
+ * shrinks.
+ */
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';

@@ -66,6 +66,9 @@ export const Dialog = ({
   const shown = open ?? inner;
   const layer = useKeyLayer(shown);
   const popup = useRef<HTMLDivElement>(null);
+  // When it was shown: an Esc that opened it (heard by this dialog's own
+  // dismiss listener, attached while that same key was still on its way)
+  // is not one that closes it
   const openedAt = useRef(0);
   useLayoutEffect(() => {
     if (shown) openedAt.current = performance.now();
@@ -76,6 +79,8 @@ export const Dialog = ({
   return (
     <BaseDialog.Root
       open={shown}
+      // Modal: the focus stays in it, and a tap anywhere else (a corner
+      // control) only closes it; the page holds still while it is open
       modal
       disablePointerDismissal={role === 'alertdialog'}
       onOpenChange={(next, details) => {
@@ -106,6 +111,8 @@ export const Dialog = ({
           <BaseDialog.Popup
             ref={popup}
             role={role}
+            // On the window, not its first button: the keys pick, so a
+            // focus ring on an item would only be a second cursor
             initialFocus={popup}
             className={styles.popup({ size, className })}
           >

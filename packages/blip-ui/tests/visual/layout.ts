@@ -18,6 +18,21 @@ export const SHOTS = [
   },
 ];
 
+/**
+ * The parts of a story that show outside `#storybook-root`, the box the
+ * screenshot takes: cut off in the picture, so a baseline taken of it
+ * keeps the fault as the expected look. Only what is visible counts: a
+ * part clipped by an ancestor (a scrolling list, a masked edge) is left
+ * out up to that ancestor's edge. Each as "tag.class by Npx", the first
+ * few. What is cut off inside the story counts too, by an ancestor that
+ * hides its overflow (a stage), though not by one that scrolls: a part of
+ * the kit (`data-slot`), the outermost one cut ("window cut by …", a
+ * window past the stage's edge), and text (a stage too small for its
+ * words). `rootSelector` is the box measured against: the story by
+ * default, a game's stage for the eval's rendered layer; `limit` the number
+ * of faults it stops at (one more when one element is both cut and
+ * outside). Clipping is taken on both axes, as `overflow` mostly is.
+ */
 export const escapes = (
   page: Page,
   rootSelector = '#storybook-root',
@@ -37,6 +52,10 @@ export const escapes = (
         );
       const label = (el: Element, length: number) =>
         `${el.tagName.toLowerCase()}.${String(el.getAttribute('class') ?? '').slice(0, length)}`;
+      // The box that cuts `rect` off, from `from` up: one that hides what
+      // overflows it (a stage, a window), not one that scrolls (a list,
+      // whose rail shows there is more; its overflow is `auto` both ways,
+      // so it stops the walk before the stage above it could count)
       const cutBy = (rect: DOMRect, from: Element | null) => {
         for (let up = from; up && up !== root; up = up.parentElement) {
           const { overflowX, overflowY } = getComputedStyle(up);
@@ -45,6 +64,7 @@ export const escapes = (
           if (![overflowX, overflowY].some(o => o === 'hidden' || o === 'clip'))
             continue;
           const clip = up.getBoundingClientRect();
+          // Hidden on purpose, for assistive technology only (`sr-only`)
           if (clip.width <= 1 || clip.height <= 1) return;
           const by = overhang(rect, clip);
           // Sub-pixel rounding at fractional scales is not a fault
@@ -52,6 +72,7 @@ export const escapes = (
         }
       };
       const found: string[] = [];
+      // The last part reported as cut: its rows are not reported again
       let cut: Element | undefined;
       for (const el of root.querySelectorAll('*')) {
         const rect = el.getBoundingClientRect();
@@ -117,6 +138,19 @@ export const escapes = (
     [rootSelector, limit] as const,
   );
 
+/**
+ * The focus cursor's room (`foundations/focus.mdx`): every cursor
+ * (`data-slot="cursor"`, a `Picker` row's, a `Button`'s, an `IconButton`'s)
+ * is 3 stage pixels from what it points at (`data-cursor-target`, or the
+ * start of its host's content); nothing else that shows (another cursor's
+ * target, text, a field, an icon) is closer on its side than twice that,
+ * so it is plain which one it means; and the frame it sits in (a window's body, a box
+ * that clips, not a list that scrolls) is no closer than the 3. Measured
+ * whether the cursor shows or not, so a screen is checked for the focus it
+ * can take, not the one it has. The story's own edge is `escapes`'. A
+ * stage pixel is the cursor's width over 3. Each fault as "cursor of
+ * <name>: …", the first few.
+ */
 export const cursorRoom = (
   page: Page,
   rootSelector = '#storybook-root',
@@ -176,6 +210,8 @@ export const cursorRoom = (
             what = label;
           }
         };
+        // A cursor in a dialog is measured against the dialog alone: what
+        // lies under it is covered and can't be pointed at
         const layer =
           cursor.closest('[role="dialog"], [role="alertdialog"]') ?? root;
         for (const other of cursors)
@@ -221,6 +257,8 @@ export const cursorRoom = (
           );
           continue;
         }
+        // The frame it sits in: a window's body or a box that clips, not
+        // a list that scrolls (its edge draws nothing)
         for (
           let up = cursor.parentElement;
           up && up !== root;
@@ -246,6 +284,14 @@ export const cursorRoom = (
     [rootSelector, limit] as const,
   );
 
+/**
+ * Windows inside a window: a `Window`, a tab's panel or a dialog drawn
+ * inside another. Each is a frame of its own (`data-slot="window"`), so
+ * a second one in it reads as a container in a container, never a
+ * screen's (`building-components.mdx`: a tab's panel and a dialog are
+ * the window, their parts go straight in). Each as the inner window's
+ * first words.
+ */
 export const windowsInWindows = (
   page: Page,
   rootSelector = '#storybook-root',

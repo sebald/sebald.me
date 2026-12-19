@@ -34,18 +34,23 @@ describe('scaleFor', () => {
 
   it('crops the ceiling of a short window before shrinking', () => {
     assert.deepEqual(fitFor(1200, 700), { scale: 3, crop: 0 });
+    // 642 tall at 3x, 600 of room: 14 rows go
     assert.deepEqual(fitFor(1200, 600), { scale: 3, crop: 14 });
+    // Past 60 rows the stage shrinks to fit 154 rows
     const short = fitFor(1200, 400);
     assert.equal(short.crop, 60);
     assert.ok(Math.abs(short.scale - 400 / 154) < 1e-9);
   });
 
   it('fills an upright window: the width sets the scale, the height the rows', () => {
+    // iPhone 17 in Safari: 402 by 714, no whole thirds above the minimum
     const phone = tallFor(402, 714, 3, 3);
     assert.ok(Math.abs(phone.scale - 402 / 320) < 1e-9);
     assert.equal(phone.rows, Math.floor(714 / (402 / 320)));
+    // 17 Pro Max: 440 wide snaps to 4/3
     assert.equal(tallFor(440, 796, 3, 3).scale, 4 / 3);
     assert.equal(tallFor(440, 796, 3, 3).rows, 597);
+    // Never above the maximum, never fewer rows than the stage
     assert.equal(tallFor(1200, 1600).scale, 3);
     assert.equal(tallFor(400, 200).rows, 214);
   });
@@ -65,6 +70,7 @@ describe('scaleFor', () => {
     assert.equal(crispScale(2.9, 3), 2 + 2 / 3);
     assert.equal(crispScale(2.9, 1), 2.9);
     assert.equal(crispScale(3, 2), 3);
+    // Never under the minimum: the fraction stays
     assert.equal(crispScale(2.4, 2), 2.4);
     assert.equal(crispScale(2.6, 2), 2.5);
     assert.deepEqual(fitFor(900, 1000, 3, 2), { scale: 2.5, crop: 0 });
@@ -80,6 +86,7 @@ describe('scaleFor', () => {
     assert.equal(backingFor(3, 3), 9);
     assert.equal(backingFor(2, 1), 2);
     assert.equal(backingFor(2.7, 1), BACKING);
+    // An iPhone held upright: drawn at 4 and shown at 3.77, never enlarged
     assert.equal(backingFor(402 / 320, 3), 4);
     assert.equal(backingFor(1.172, 2), BACKING);
   });
@@ -93,8 +100,11 @@ describe('snapOffset', () => {
     );
 
   it('moves a box onto the nearest device pixel', () => {
+    // 143 CSS px at 1.25 is 178.75 device px: on to 179
     near(snapOffset(143, 1.25), 0.2);
+    // 115 at 1.5 is 172.5: on to 173, a third of a CSS pixel
     near(snapOffset(115, 1.5), 1 / 3);
+    // 60.785 device px at 2.625: back to 61
     near(snapOffset(60.785 / 2.625, 2.625), 0.215 / 2.625);
     near(snapOffset(10.1, 2), -0.1);
   });
@@ -110,6 +120,7 @@ describe('snapOffset', () => {
       assert.equal(snapOffset(0, dpr), 0);
       assert.equal(snapOffset(8 / dpr, dpr), 0);
     }
+    // A scale of 4 / 1.5 is stored a hair off: still whole
     assert.equal(snapOffset(1280 / 1.5 + 1e-9, 1.5), 0);
   });
 

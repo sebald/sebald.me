@@ -139,6 +139,7 @@ const stringsIn = (node: Node) => {
       found.push({ value: n.value, node: n });
     else if (n.type === 'TemplateLiteral')
       found.push({
+        // A class cut by an interpolation (`w-[${n}px]`) is left out
         value: n.quasis
           .map((q: Node, i: number) => {
             let text: string = q.value.cooked ?? q.value.raw;
@@ -157,6 +158,10 @@ export type Parsed =
   | { ok: true; context: Context }
   | { ok: false; errors: string[] };
 
+/**
+ * Parses a file. A file Oxc cannot fully parse (a syntax error, a file cut
+ * off mid-edit) is not checked: its errors come back instead.
+ */
 export const parse = (
   file: string,
   source: string,

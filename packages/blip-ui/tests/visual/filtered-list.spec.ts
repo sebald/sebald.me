@@ -323,6 +323,7 @@ test.describe('the filtered-list pattern', () => {
     ).toHaveText(/4$/);
     for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
     expect(await current(page)).toBe('Rope');
+    // Not dimmed: it reads as any, its price red, its note says the rest
     const rope = page.locator('[data-slot=picker-item][data-id=rope]');
     await expect(rope.getByRole('button')).not.toHaveAttribute('aria-disabled');
     const note = (text: string) => page.locator('p', { hasText: text });
@@ -330,6 +331,7 @@ test.describe('the filtered-list pattern', () => {
     await page.keyboard.press('Enter');
     await expect(page.getByText('35g to spend.')).toBeVisible();
     await expect(note('Not enough gold: 10g short.')).toBeVisible();
+    // Read out at each refusal, the same words again too
     const live = page.locator('[aria-live]').last();
     await expect(live).toHaveText('Not enough gold: 10g short.');
     const before = await live.evaluate(el => el.textContent);

@@ -1,5 +1,14 @@
 import { cva } from '../../utils/styles';
 
+/**
+ * The round of the controls: a corner button of the wide stage, or a
+ * button on the tall stage's bar. Both at least 44 CSS pixels to touch.
+ *
+ * Focus is the menus' cursor, as on a `Button`, three pixels from what it
+ * points at: the icon in a corner (`Controls` leaves the room between
+ * two), the first of icon and label on the bar, at the edge of its left
+ * padding, where the stage's edge leaves no room outside.
+ */
 export const iconButton = {
   root: cva({
     base: [

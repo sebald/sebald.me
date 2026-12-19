@@ -1,5 +1,11 @@
 import { type Page, expect, test } from '@playwright/test';
 
+/**
+ * A form window's keys, the research's table
+ * (`docs/blip-harness/research/forms-and-navigation.md`, section 5) run
+ * against the `Form` example: no key code of the example's own, the form
+ * moves its rows. No screenshots, so it runs on any system
+ */
 const story = '/iframe.html?id=components-form--naming-a-hero&viewMode=story';
 
 const focused = (page: Page) =>
@@ -14,6 +20,7 @@ const focused = (page: Page) =>
   });
 
 test.describe('a form window', () => {
+  // Every test fails on an error on the page (a missing favicon is not one)
   let errors: string[] = [];
   test.beforeEach(async ({ page }) => {
     errors = [];
@@ -89,6 +96,7 @@ test.describe('a form window', () => {
   test('Enter in a field sends the form, and so does the submit button', async ({
     page,
   }) => {
+    // Each send counted, so a second one (the browser's own) shows
     await page.evaluate(() => {
       const w = window as unknown as { sends: number };
       w.sends = 0;

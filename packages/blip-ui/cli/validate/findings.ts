@@ -26,6 +26,10 @@ export type Checked =
   | { file: string; ok: true; findings: Finding[]; off: Map<string, number> }
   | { file: string; ok: false; errors: string[] };
 
+/**
+ * The checks to run and the rules each names. A check whose rules are all in
+ * `rules.off` still runs, so what it would have said is counted
+ */
 export const plan = (
   rules: readonly Rule[],
   checks: readonly Check[] = CHECKS,
@@ -121,6 +125,7 @@ export const checkSource = (
         (b.fault.at ?? b.fault.anchor).start ||
       a.rule.id.localeCompare(b.rule.id),
   );
+  // The fingerprint counts repeats of one rule and tag in one function
   const ordinals = new Map<string, number>();
   const findings = raw.map(({ fault, rule }) => {
     const at = fault.at ?? fault.anchor;

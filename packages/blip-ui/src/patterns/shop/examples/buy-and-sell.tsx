@@ -155,6 +155,7 @@ function Shop({
     <>
       <Screen>
         <ScreenTitle>Shop</ScreenTitle>
+        {/* The notification says the gold left: the readout stays quiet */}
         <Readout value={gold} silent className="self-center">
           Gold
         </Readout>
@@ -173,6 +174,7 @@ function Shop({
               </Tab>
             ))}
           </TabList>
+          {/* A panel for each tab, all there at once: the window takes the size of the larger and keeps it */}
           {TABS.map(tab => (
             <TabPanel key={tab} value={tab}>
               <Title>{tab === 'Buy' ? 'Wares' : 'Your pack'}</Title>
@@ -207,6 +209,7 @@ function Shop({
                             <PickerItem
                               key={item.id}
                               id={item.id}
+                              // Not on offer at all is `disabled`, not a refusal
                               disabled={item.soldOut}
                               refusal={item.soldOut ? undefined : reason}
                               note={
@@ -273,6 +276,7 @@ function Shop({
         </Tabs>
       </Screen>
       <Notification />
+      {/* Over the stage, not in the screen's column */}
       {asking && (
         <Confirm
           title={`Sell the ${asking.name}?`}

@@ -127,6 +127,9 @@ describe('every command at its edges', () => {
       assert.match(out, new RegExp(`blip ${spec.name}\\b`));
     for (const [code, means] of EXIT_CODES)
       assert.ok(out.includes(`${code}  ${means}`), String(code));
+    // A stand-in for the 250-token budget (o200k), with no tokenizer here:
+    // English runs about 4 characters a token, and a run of spaces (the
+    // table's padding) about one
     const length = out.replace(/ {2,}/g, ' ').length;
     assert.ok(length < 850, `${length} characters`);
     assert.ok(JSON.parse((await call(['--help', '--json'])).out).exitCodes);

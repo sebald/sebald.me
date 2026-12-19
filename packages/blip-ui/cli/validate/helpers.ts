@@ -174,6 +174,8 @@ export const keyHandlers = (context: Context): KeyHandler[] => {
   const handler = (anchor: Node, body: Node, listener: boolean) => {
     const keys = new Set<string>();
     let readsKey = false;
+    // The event's own `.key`, when the handler names its event (`e => …`), so
+    // an `item.key` is not one; otherwise any `.key`
     const event =
       body.params?.[0]?.type === 'Identifier' ? body.params[0].name : null;
     walk(body, n => {

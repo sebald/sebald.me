@@ -128,6 +128,11 @@ const scoreExample = (example: SearchExample, terms: string[]) => {
   );
 };
 
+/**
+ * Pages, rules, examples and exports for a query, best first. A page wins a tie with
+ * a rule, a rule with an example and an example with an export; an export that
+ * only repeats its page's title is left out.
+ */
 export const search = (
   query: string,
   pages: readonly SearchPage[],

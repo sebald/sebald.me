@@ -27,6 +27,7 @@ describe('readProps', () => {
     PINNED.map(name => [name, props.get(name)]),
   );
 
+  // Run with UPDATE_SNAPSHOT=1 after a prop changed on purpose
   it('matches the snapshot of four components', () => {
     if (process.env.UPDATE_SNAPSHOT) {
       writeFileSync(SNAPSHOT, `${JSON.stringify(actual, null, 2)}\n`);

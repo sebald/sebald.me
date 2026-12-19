@@ -1,4 +1,9 @@
 
+/**
+ * What `src/index.ts` exports, read as text: the file only re-exports, one
+ * `export { … } from '…'` block per module. TypeScript 7 has no in-process
+ * parser, and the type checker is for props, which come later.
+ */
 export type ExportKind =
   | 'component'
   | 'hook'

@@ -53,6 +53,8 @@ const Shown = ({
 }: LineProps & { typed: number }) => {
   const play = useFeedback();
   const shown = Math.max(0, Math.min(children.length, Math.floor(typed)));
+  // What was typed before this render: a new line starts from nothing,
+  // one already on screen when this mounts makes no sound for it
   const before = useRef({ line: children, shown });
   useEffect(() => {
     const last = before.current;
@@ -91,6 +93,7 @@ const Typing = ({
     onDone?.();
   });
   useEffect(() => {
+    // Out once stays out: a later rate or skip types nothing again
     if (said.current) return;
     let frame = 0;
     if (instant) {

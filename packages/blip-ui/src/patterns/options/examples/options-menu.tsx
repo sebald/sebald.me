@@ -112,7 +112,11 @@ export interface OptionsMenuProps {
  */
 export function OptionsMenu({ onLeave = noop }: OptionsMenuProps) {
   const [kind, setKind] = useState(KINDS[0]!.name);
+  // Whether the settings have the focus, kept as it moves (Enter, Esc, a
+  // tap, Tab), so Esc always does what is in sight
   const [editing, setEditing] = useState(false);
+  // A move of the focus asked for: each one its own, so Enter on the kind
+  // already open moves it again. None at first: opening takes no focus
   const [move, setMove] = useState<{ to: 'menu' | 'settings' } | null>(null);
   const go = (to: 'menu' | 'settings') => {
     setEditing(to === 'settings');
@@ -125,12 +129,15 @@ export function OptionsMenu({ onLeave = noop }: OptionsMenuProps) {
     setOptions(all => ({ ...all, [name]: value }));
   const reset = () =>
     setOptions(all => ({ ...all, ...initial(settingsOf(kind)) }));
+  // Upright there is room for one window: the menu, then the settings
+  // of the kind picked in its place, as a phone's settings go
   const { tall } = usePixels();
   const menu = useRef<HTMLDivElement>(null);
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (move) focusPart(move.to === 'menu' ? menu.current : form.current);
   }, [move]);
+  // Moved by a tap or Tab instead: the window it is in has the keys
   useEffect(() => {
     const follow = (event: FocusEvent) => {
       const target = event.target as Node;
@@ -143,11 +150,15 @@ export function OptionsMenu({ onLeave = noop }: OptionsMenuProps) {
   useKeys({ Escape: () => (editing ? go('menu') : onLeave()) });
 
   return (
+    // No screen title: the menu's names the screen, and upright the two
+    // windows need the room
     <Screen variant="split">
       {(!tall || !editing) && (
         <Window>
           <Title>Options</Title>
           <Actions>
+            {/* The kind open beside it keeps a hollow cursor while its
+                settings have the keys */}
             <Picker
               ref={menu}
               initial={kind}
@@ -207,6 +218,8 @@ export function OptionsMenu({ onLeave = noop }: OptionsMenuProps) {
                 ))}
               </FormPages>
               <Actions>
+                {/* Upright the menu is not in sight: back to it, for a
+                    finger, as Esc does */}
                 {tall && <Button onClick={() => go('menu')}>Back</Button>}
                 <Button variant="secondary" onClick={reset}>
                   Defaults

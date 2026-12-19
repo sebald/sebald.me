@@ -21,6 +21,8 @@ const git = (...a) => {
 
 const byPrefix = x => SPECS.filter(s => s === x || s.startsWith(`${x}-`));
 
+// Specs that exercise a component through another's folder: a change to
+// the key reaches these too
 const DEPENDENTS = {
   picker: [
     'pick-then-edit',
@@ -31,6 +33,7 @@ const DEPENDENTS = {
     'pause',
   ],
   dialog: ['pause'],
+  // The dialog spec drives the pause pattern's camp
   pause: ['dialog'],
   confirm: ['shop', 'saves', 'pause'],
   tabs: ['shop', 'saves'],
@@ -101,6 +104,7 @@ if (flag('--changed')) {
     if (folder && folder[1] !== 'parts') {
       const x = folder[1];
       const hit = [...byPrefix(x), ...(DEPENDENTS[x] ?? [])];
+      // A folder no spec is named for could be exercised by any
       if (!hit.length) {
         all = true;
         why.push(`${rel}, no spec of that name`);

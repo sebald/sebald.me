@@ -184,6 +184,7 @@ test.describe('the options as a menu and settings', () => {
   }) => {
     await page.keyboard.press('Enter');
     await expect.poll(() => focused(page)).toBe('Music');
+    // Back to the menu by a click, not Esc: Esc then leaves
     await page.getByRole('button', { name: 'Sound' }).focus();
     await page.keyboard.press('Enter');
     await expect.poll(() => focused(page)).toBe('Music');

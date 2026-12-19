@@ -11,6 +11,7 @@ import { expect, test } from '@playwright/test';
 const story = '/iframe.html?id=components-stepper--options&viewMode=story';
 
 test.describe('a stepper', () => {
+  // Every test fails on an error on the page (a missing favicon is not one)
   let errors: string[] = [];
   test.beforeEach(async ({ page }) => {
     errors = [];

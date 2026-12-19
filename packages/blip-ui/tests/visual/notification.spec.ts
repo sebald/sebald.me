@@ -14,6 +14,7 @@ const TALL = {
   scale: 402 / 320,
   layout: 'tall',
 };
+// The phone's 1x: the finest the tall stage gets
 const TALL_1X = {
   size: { width: 320, height: 640 },
   scale: 1,
@@ -37,6 +38,7 @@ test('a buy says so, and it stays until the next key or tap; only the latest sho
   await expect(said(page)).toHaveCount(0);
   await page.keyboard.press('Enter');
   await expect(said(page, 'Bought a Rope for 45g.')).toBeVisible();
+  // A modifier alone is not moving on
   await page.keyboard.press('Shift');
   await expect(said(page, 'Bought a Rope')).toBeVisible();
   await page.keyboard.press('ArrowDown');
@@ -110,10 +112,13 @@ for (const where of [WIDE, SMALLEST, TALL, TALL_1X]) {
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
     await expect(said(page, 'Bought a Tonic')).toBeVisible();
+    // The arrival finished: its rise is a transform
     await page.evaluate(() =>
       Promise.all(document.getAnimations().map(a => a.finished)),
     );
     const at = await layout(page);
+    // The cursor is 3 stage pixels left of its row and nothing it could
+    // point at is closer than 6: keep that much clear of the row
     const room = at.px * 6;
     expect(
       overlaps(at.message, {

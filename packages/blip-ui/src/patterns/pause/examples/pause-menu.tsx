@@ -73,6 +73,8 @@ export function PauseMenu({
     setOpen(false);
     onResume();
   };
+  // Esc opens it; once it is open the dialog has the keys, and its Esc is Resume
+  // Quiet: opening the pause is not going back
   useKeys({ Escape: pause }, !open, true);
 
   return (
@@ -143,6 +145,7 @@ export function PauseMenu({
           ]}
           touch="Tap a line"
         />
+        {/* Inside the pause, so they nest in it: Esc closes the one on top, never the pause under it */}
         {keys && (
           <Dialog open onOpenChange={() => setKeys(false)}>
             <Title>Controls</Title>

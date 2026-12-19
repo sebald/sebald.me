@@ -32,6 +32,7 @@ const CURRENT: Omit<Save, 'savedAt'> = {
   played: 13920,
 };
 
+/** When the game is saved at the screen, fixed here so the example reads the same each time */
 const NOW = '2026-12-01T19:05:00Z';
 
 const MODES = ['Save', 'Load'] as const;
@@ -76,6 +77,8 @@ export function SaveOrLoad({
   onLeave = noop,
 }: SaveOrLoadProps) {
   const announce = useAnnounce();
+  // Fixed language and zone so the example reads the same everywhere; a
+  // real game omits both and writes for the player's own
   const { playTime, duration, savedAt } = useTimeReadout({
     locale: 'en-GB',
     timeZone: 'UTC',
@@ -184,6 +187,7 @@ export function SaveOrLoad({
           {said}
         </Text>
       </Screen>
+      {/* Over the stage, not in the screen's column */}
       {asking !== null && slots[asking] && (
         <Confirm
           title={`Save over slot ${asking + 1}?`}

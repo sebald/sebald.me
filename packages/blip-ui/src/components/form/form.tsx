@@ -48,6 +48,7 @@ export const Form = ({
   const refs = useMergedRef(ref, outer);
   const play = useFeedback();
   const { holds } = useKeyScope('menu', ref);
+  // The row last left, so the next arrow after Esc goes back to it
   const last = useRef<Element | null>(null);
 
   useKeydown(
@@ -56,10 +57,13 @@ export const Form = ({
       if (!root || !holds()) return;
       const target = event.target as HTMLElement | null;
       const inside = !!target && root.contains(target);
+      // Keys on something outside the form are its own; a stacked window
+      // that holds it (focused as it opens on a tap) passes them on
       const holder = target?.closest('[data-slot=picker-window]');
       if (!inside && target !== document.body && !holder?.contains(root))
         return;
       if (event.altKey || event.ctrlKey || event.metaKey) return;
+      // While an input method composes, its keys pick the candidate
       if (event.isComposing) return;
 
       const rows = [...root.querySelectorAll(ROWS)].filter(
@@ -100,6 +104,10 @@ export const Form = ({
         return;
       }
 
+      // Enter in a line of text sends the form, as a game's "done"
+      // (once: the browser's own submit on Enter is held back)
+      // Not a held Enter's repeats: the press that opened the form's window
+      // would send it at once
       if (
         event.key === 'Enter' &&
         !event.repeat &&
@@ -112,6 +120,7 @@ export const Form = ({
       }
     },
     true,
+    // A single line of text has no use for these: they are the form's
     { fromLine: ['ArrowUp', 'ArrowDown', 'Enter'] },
   );
 

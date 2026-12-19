@@ -43,6 +43,8 @@ for (const shot of [
     layout: 'wide',
     viewport: { width: 960, height: 600 },
   },
+  // The smallest wide stage a game shows (`MIN_SCALE`): under it the
+  // stage asks for a bigger window, so the docs' 1x shot leaves it out
   {
     name: 'MIN_SCALE',
     scale: 2.25,
@@ -91,6 +93,7 @@ test('Enter and Space on a focused row pick it once', async ({ page }) => {
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
   await expect(music).toBeFocused();
+  // Each key flips it once; picked twice, it would stay as it was
   await page.keyboard.press('Enter');
   await expect(music).toContainText('Off');
   await page.keyboard.press(' ');

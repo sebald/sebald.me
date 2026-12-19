@@ -53,6 +53,10 @@ interface Scope {
   members: HTMLElement[];
   claimed: HTMLElement | null;
 }
+/**
+ * A scope per layer and per kind of keys: a menu takes up and down, tabs
+ * left and right, and a menu inside tabs must not take them from it
+ */
 const scopes = new Map<string, Map<symbol | null, Scope>>();
 const scopeOf = (kind: string) => {
   const found = scopes.get(kind);
@@ -64,6 +68,7 @@ const scopeOf = (kind: string) => {
 
 export type KeyKind = 'menu' | 'tabs';
 
+/** `Node.DOCUMENT_POSITION_FOLLOWING`, which is not there outside a page */
 const FOLLOWING = 4;
 
 const listeners = new Set<() => void>();
@@ -111,6 +116,7 @@ export const holdsKeys = (
 ) => {
   const scope = scopeOf(kind).get(layer);
   if (!scope) return false;
+  // Members mount in render order, which is not always the page's
   const [first] = [...scope.members].sort((a, b) =>
     a.compareDocumentPosition(b) & FOLLOWING ? -1 : 1,
   );
@@ -125,6 +131,19 @@ export const restsInScope = (
   Boolean(scopeOf(kind).get(layer)?.members.includes(element)) &&
   !holdsKeys(kind, layer, element);
 
+/**
+ * Whether the keys on a layer are this part's, for parts that take
+ * navigation keys (a menu) and may share a layer with others. The keys
+ * go to the one the player last pointed at, pressed on or moved the
+ * focus into; until the player has done any, to the first of them on the
+ * page, so a screen with one menu works with no click. Only while
+ * `active` and in reach (`ReachContext`); the part's own `ref` is its edge.
+ *
+ * `holds()` is the check for the moment a key comes in; `resting` is
+ * render state, true while another part on the layer has the keys, for
+ * showing this one at rest (no cursor): a menu that does not answer
+ * must not look as if it does.
+ */
 export const useKeyScope = (
   kind: KeyKind,
   ref: RefObject<HTMLElement | null>,
@@ -171,11 +190,19 @@ const SELECTOR = Object.keys(WIDGETS)
   .map(role => `[role=${role}]`)
   .join(',');
 
+/**
+ * Whether the focused element handles this key itself: anything typed
+ * in a text field, the arrows a focused tab list moves along. The kit
+ * listens in the capture phase, before the focus does, so it leaves
+ * those keys alone instead of doing a second thing with them; the other
+ * arrows still reach it (up and down past a focused row of tabs).
+ */
 export const focusTakes = (event: KeyboardEvent) => {
   const target = event.target as HTMLElement | null;
   if (!target?.closest) return false;
   if (target.closest('input,textarea,select,[contenteditable=true]'))
     return true;
+  // A focused stepper steps on Enter and Space itself
   if (
     (event.key === 'Enter' || event.key === ' ') &&
     target.closest('[role=switch],[data-slot=stepper]')
@@ -196,6 +223,11 @@ export const focusTakes = (event: KeyboardEvent) => {
   );
 };
 
+/**
+ * A single line of text: of the arrows, only Left and Right move its
+ * caret, and Enter does nothing. Not a number or a date, which step on
+ * Up and Down, nor a file or a colour, which open on Enter
+ */
 export const LINE =
   'input:not([type]), input[type=text], input[type=search], input[type=email], input[type=tel], input[type=url], input[type=password]';
 

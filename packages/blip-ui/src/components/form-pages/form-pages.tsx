@@ -7,6 +7,11 @@ import { formPages as styles } from './form-pages.styles';
 
 const FormPagesContext = createContext<string | undefined>(undefined);
 
+/**
+ * A page kept while it is not open: its room held, unseen, `inert`, and
+ * out of reach of the keys, so a menu or a form on it takes none. Inside
+ * a page out of reach it is out of reach too. Also a `TabPanel`'s
+ */
 export const StackedPage = ({
   shut,
   children,

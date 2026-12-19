@@ -1,5 +1,18 @@
 import { cva } from '../../utils/styles';
 
+/**
+ * Folder tabs hung from a window's top left, drawn in the window's own
+ * layers (ink, frame, inner line), over the panel, which is the window.
+ * The others stand on the window's edge, dimmer; the current one reaches
+ * over its edge rows and opens into it, its frame and inner line turning
+ * into the window's. Wrap arrows at the row's ends.
+ *
+ * The tabs' lengths are art on the stage grid (`--px`), as
+ * the window's rings are: `--t-ring`, its three rings; `--t-over`, how
+ * far the current tab reaches over the window (the rings and the light
+ * row under them); the label's box is in `--bui-px`, so the text has
+ * room at any scale.
+ */
 export const tabs = {
   root: cva({
     base: [
@@ -21,6 +34,8 @@ export const tabs = {
     base: [
       'cursor-pointer outline-none',
       'data-[disabled]:cursor-default data-[disabled]:bui-disabled',
+      // A thumb's target, 44 CSS pixels at least: up from the window's
+      // edge into the free room over the tabs, which keep their height
       "touch:min-w-11 touch:justify-center touch:before:absolute touch:before:inset-x-0 touch:before:bottom-0 touch:before:h-11 touch:before:content-['']",
       '[--t-inline:calc(var(--t-ring)+--theme(--spacing-control-x))]',
       'group relative flex h-[calc(var(--t-ring)+var(--t-label))] items-center pt-(--t-ring) px-(--t-inline) mb-(--t-over)',
@@ -28,6 +43,11 @@ export const tabs = {
       '[--t-frame:var(--bui-frame-dim)] [--t-inner:var(--bui-surface-shade)] [--t-face:var(--bui-surface-shade)] [--t-light:none]',
       'data-[active]:z-1 data-[active]:mb-0 data-[active]:h-[calc(var(--t-ring)+var(--t-label)+var(--t-over))] data-[active]:pb-(--t-over) data-[active]:text-(--bui-heading)',
       'data-[active]:[--t-frame:var(--bui-frame)] data-[active]:[--t-inner:var(--bui-frame-inner)] data-[active]:[--t-face:var(--bui-surface)]',
+      // Open, it carries the window's light from its top edge, and its face
+      // runs on over the panel's top room, so the panel's own light does
+      // not cross under it: one light, falling from the tab into the window.
+      // It ends where the panel's content starts (the tab already stands a
+      // stage pixel into the panel's body), never over it
       'data-[active]:[--t-light:inset_0_var(--px)_0_var(--bui-surface-light)]',
       'data-[active]:[--t-below:calc(var(--px)-(--theme(--spacing-window)))]',
     ],
@@ -51,6 +71,8 @@ export const tabs = {
       'relative col-start-1 row-start-2 flex min-h-0 flex-col outline-none',
       '-mt-(--t-over)',
       'data-shut:invisible',
+      // The mark over the window's own edge: the window is the panel's
+      // child and would cover an outline of the panel's
       'after:pointer-events-none after:absolute after:inset-0 after:content-[""] focus-visible:after:bui-focus',
     ],
   }),

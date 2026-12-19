@@ -58,6 +58,7 @@ export default {
       if (inside.some(el => el.blip && el.name === 'Empty')) continue;
       const root = inside[0];
       if (!root) continue;
+      // A component of the game's own may hold the Empty itself
       if (!root.blip && /^[A-Z]/.test(root.name)) continue;
       faults.push(
         at(

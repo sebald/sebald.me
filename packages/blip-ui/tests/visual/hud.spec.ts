@@ -23,6 +23,7 @@ test.describe('the HUD pattern', () => {
       'aria-valuenow',
       '6',
     );
+    // The bars repeat them: hidden, so each number is read once
     await expect(
       page.locator('[data-slot=meter][aria-hidden=true]'),
     ).toHaveCount(3);

@@ -1,3 +1,8 @@
+/**
+ * Whether a stepper's values are off and on, which a screen reader is
+ * told as a switch: only `['Off', 'On']`, so Normal and Hard are read as
+ * their words, not as off and on
+ */
 export const isToggle = (values: readonly string[]) =>
   values.length === 2 && values[0] === 'Off' && values[1] === 'On';
 

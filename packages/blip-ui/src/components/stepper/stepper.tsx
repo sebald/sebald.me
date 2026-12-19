@@ -113,6 +113,7 @@ export const StepperControl = ({
 
   // A tap on its field's label steps it as a tap on the value does: the
   // label is not tied to it by `for`, which only a native control takes.
+  // Heard on the field, so a label rendered later counts too
   const tapLabel = useEffectEvent((event: Event) => {
     if (!(event.target as Element | null)?.closest?.('[data-slot=field-label]'))
       return;
@@ -133,6 +134,8 @@ export const StepperControl = ({
     const next = stepTo(event.key, at, values.length, range);
     if (next === null) return;
     event.preventDefault();
+    // A held key runs through the steps; it would only blink two values,
+    // and bump again and again at a range's end
     if (event.repeat && (values.length === 2 || next === at)) return;
     go(next);
   };

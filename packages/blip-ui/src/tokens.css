@@ -1,3 +1,13 @@
+/*
+ * Blip UI's tokens: the roles every component reads, as CSS variables
+ * and nothing else. These are the defaults, a night palette; a game sets
+ * its own values for the same names on its stage (or any element around
+ * the kit). `:where` keeps them at zero specificity, so any theme wins.
+ *
+ * Every accent role is a ramp: the face, a light along its top, a shade
+ * under it, and the letters on it (`-foreground`). No component mixes a
+ * colour of its own; pixel art wants opaque, quantised colours.
+ */
 :where(:root) {
   /* Ground and outline: the stage behind everything, the ink line round
      every sprite and window */
@@ -106,6 +116,7 @@
   --bui-tick: 125ms;
 }
 
+/* A stage sets --px on itself: the floored pixel follows it there */
 :where([data-stage]) {
   --bui-px: max(var(--px, 3px), var(--bui-min-px));
   --bui-controls-end: calc(

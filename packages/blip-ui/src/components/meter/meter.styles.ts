@@ -1,6 +1,11 @@
 import { type ClassValue, cva } from '../../utils/styles';
 import type { MeterProps } from './meter';
 
+/**
+ * The meter's parts. The variant sets the lit cells' ramp through `--m-*`
+ * variables, so the parts' classes stay the same. A readout: drawn in
+ * `--bui-px`, never finer than `--bui-min-px`, so a phone keeps it legible.
+ */
 export const meter = {
   root: cva({
     base: 'inline-flex items-center p-joined align-middle',

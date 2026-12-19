@@ -53,6 +53,13 @@ const Group = ({
   </section>
 );
 
+/**
+ * The kit on one sheet, by what the player does with each part: choose,
+ * set and type, act, read, hear, and the words and art around them.
+ * Each group says what it is for and how its parts show the focus, so a
+ * change to one part is seen beside all the others. The Form's first
+ * stepper has the focus (the story's `play`); a page shows only one
+ */
 export function MoodBoard() {
   return (
     <div className="columns-2 gap-section *:mb-section *:break-inside-avoid tall:columns-1">

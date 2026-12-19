@@ -26,6 +26,7 @@ export const Step = ({
 export const valueRoom = (values?: readonly string[]) =>
   values?.length
     ? ({
+        // Characters as the player sees them, an emoji one
         '--bui-value-chars': Math.max(
           ...values.map(value => [...value].length),
         ),

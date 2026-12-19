@@ -38,11 +38,13 @@ const focusedRow = () => {
  */
 const focusRow = (tab: HTMLElement, row: number, frames = 6) => {
   const page = document.getElementById(tab.getAttribute('aria-controls') ?? '');
+  // Never at once: the page, or the `FormPages` in it, changes as it renders
   if (frames === 6 || !page || page.inert) {
     if (frames > 0) requestAnimationFrame(() => focusRow(tab, row, frames - 1));
     return;
   }
   const stops = allStops(page);
+  // A page with no stops: the tab, so the focus is never lost
   (stops[Math.min(row, stops.length - 1)] ?? tab).focus({
     preventScroll: true,
   });
@@ -50,6 +52,8 @@ const focusRow = (tab: HTMLElement, row: number, frames = 6) => {
 
 const STEPS: Record<NonNullable<TabsProps['keys']>, Record<string, -1 | 1>> = {
   arrows: { ArrowLeft: -1, a: -1, ArrowRight: 1, d: 1 },
+  // A pad's shoulder buttons, on a keyboard Q and E: the arrows are the
+  // rows' (a form's steppers), as in a game's options
   shoulders: { q: -1, Q: -1, e: 1, E: 1 },
 };
 
@@ -90,6 +94,7 @@ export const Tabs = ({
 }: TabsProps) => {
   const play = useFeedback();
   const ref = useRef<HTMLDivElement>(null);
+  // A boolean from an untyped caller (the old `keys`) turns nothing on
   const steps = typeof keys === 'string' ? STEPS[keys] : undefined;
   const { holds } = useKeyScope('tabs', ref, Boolean(steps));
   useKeydown(event => {
@@ -215,6 +220,7 @@ export const Tab = ({ className, children, ...props }: TabProps) => (
  */
 const renderPage: BaseTabs.Panel.Props['render'] = ({
   inert,
+  // Left out: `hidden` would take the page's room
   hidden: _hidden,
   ...page
 }) => <StackedPage {...page} shut={Boolean(inert)} />;
@@ -234,6 +240,9 @@ export const TabPanel = ({ className, children, ...props }: TabPanelProps) => (
   <BaseTabs.Panel
     data-slot="tab-panel"
     className={styles.panel()}
+    // Every page stays, stacked in one place, the others unseen and out
+    // of reach: the window takes the size of its largest page and keeps
+    // it as the tabs turn, as a game's window does
     keepMounted
     render={renderPage}
     {...props}

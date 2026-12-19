@@ -1,3 +1,8 @@
+/**
+ * The sidecar of a page, `<page>.blip-rules.yaml` (spec 2.2): parsed into
+ * rules and held to the build's rules. No file access, so Storybook's blocks
+ * parse the same way the pack step does.
+ */
 import { parse } from 'yaml';
 
 import {

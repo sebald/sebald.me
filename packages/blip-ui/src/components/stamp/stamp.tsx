@@ -23,6 +23,10 @@ const FONT: Font = {
 /** The letters a stamp can say, for the docs */
 export const STAMP_GLYPHS = supported(FONT);
 
+/**
+ * The stamp rises a pixel every so many letters, left to right: a tilt
+ * in steps, each step in the air between two letters so none is broken
+ */
 const TILT = 3;
 
 const BODY = 5 + 4;
@@ -34,6 +38,11 @@ const sizeOf = (count: number) => ({
   rise: Math.floor((count - 1) / TILT),
 });
 
+/**
+ * A stamp's pixels, the tilt applied, and its size. Worn, as a rubber
+ * stamp is, in a few pixels of the frame at the same places along any
+ * word (never in the letters, so the word reads whole).
+ */
 const draw = (word: string) => {
   const chars = [...word];
   const { width, rise } = sizeOf(chars.length);

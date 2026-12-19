@@ -9,6 +9,7 @@ const SHOTS = [
   },
   {
     name: 'tall',
+    // The stage across a 402px phone, as the visual tests take it
     scale: 402 / 320,
     layout: 'tall',
     viewport: { width: 402, height: 714 },
@@ -74,6 +75,7 @@ for (const shot of SHOTS) {
       for (const row of rows.slice(1)) {
         await page.keyboard.press('ArrowDown');
         await expect(page.locator('[aria-current=true]')).toHaveText(row);
+        // No glide: in view in the same frame the key moved the cursor
         expect(await shown(page, row.trim())).toBe(true);
         expect(
           await page

@@ -1,3 +1,8 @@
+/**
+ * The `blip` commands, defined once: Stricli's routes (`run.ts`), the root
+ * help, each command's help and the index's list (`help.ts`) are all read
+ * from here, so they can't drift apart
+ */
 import type { CommandContext, FlagParametersForType } from '@stricli/core';
 
 import type { Docs } from './docs-dir.ts';
@@ -24,6 +29,10 @@ export interface Spec<F extends Flags = Flags> {
   words: string;
   brief: string;
   example: string;
+  /**
+   * The example reads or writes a game's files, not only the docs: the docs
+   * build runs the others, the edge test these, in a repository of its own
+   */
   exampleReadsGame?: true;
   load: () => Promise<CommandFn>;
   flags: FlagParametersForType<F, Context>;
@@ -137,6 +146,7 @@ export const SPECS: readonly Spec[] = [
         brief:
           'As a Claude Code hook: the edited file from the tool call on stdin, or on Stop the lines changed in the turn; its findings on stderr with exit 2, nothing when it has none or lies outside this folder',
         optional: true,
+        // For Claude Code, not the agent: `blip init --hook` writes it
         hidden: true,
       },
     },

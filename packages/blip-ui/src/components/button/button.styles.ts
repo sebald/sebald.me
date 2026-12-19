@@ -1,6 +1,33 @@
 import { type ClassValue, cva } from '../../utils/styles';
 import type { ButtonProps } from './button';
 
+/**
+ * The button's parts: the ink line every sprite and window has, and the
+ * key inside it. The variant sets the colours through `--b-*` variables,
+ * so the parts' classes stay the same.
+ *
+ * A key is lit like the icons: a light row along its top, a shade row
+ * along its bottom, the same thickness, so the label sits in the middle.
+ * Pressed, the whole face goes a step darker with the shade along its
+ * top, and nothing moves: a swap of the two rows alone was too small a
+ * change for a click's tenth of a second and read as a blink.
+ *
+ * Focus is the menus' cursor, left of the button, the same on every
+ * variant: a mark on the face would have to change with its colour. It
+ * sits outside the box, so the button keeps its size: two pixels from the
+ * ink, three from the face you see, as a menu's from its label. A row of
+ * buttons leaves it room (`Actions`, `foundations/focus.mdx`).
+ *
+ * Among a window's choices (`look: 'word'`, told by the window) the box is
+ * dropped: the word alone in the variant's colour, the same cursor three
+ * pixels from it, white on hover and focus (the danger word keeps its colour: the cursor is
+ * its focus cue). At least 44 CSS pixels wide as well as tall, the word at
+ * the left edge, so the cursor stays 3 pixels from it.
+ *
+ * The pixel is `--bui-px`, the stage's never finer than `--bui-min-px`:
+ * on a phone's tall stage a stage pixel is barely more than one CSS
+ * pixel, and the ink, the steps and the bevel would thin to nothing.
+ */
 export const button = {
   root: cva({
     base: [
@@ -12,11 +39,26 @@ export const button = {
     ],
     variants: {
       variant: {
+        /**
+         * The main action: a paper key, ink letters, the face a step down
+         * from paper so it doesn't glare beside the muted key. It stands
+         * out on a window (12.9:1) and on the bare stage (14.6:1) alike,
+         * and leaves yellow to the cursor (`foundations/colour.mdx`:
+         * yellow says "look here"). Full paper is its light row, a shade
+         * a step past paper's its bottom row: the bevel
+         */
         primary: [
           '[--b-face:color-mix(in_srgb,var(--bui-paper),var(--bui-paper-shade)_55%)] [--b-light:var(--bui-paper)]',
           '[--b-shade:color-mix(in_srgb,var(--bui-paper-shade),var(--bui-ink)_22%)]',
           '[--b-text:var(--bui-paper-foreground)] [--b-word:var(--bui-text-bright)] [--b-lit:var(--bui-text-selected)]',
         ],
+        /**
+         * A quieter one beside it: a muted key a step lighter than the
+         * window, light letters, so it reads as a key beside the paper one
+         * without pulling the eye from it. Its shade row is halfway to the
+         * window's shade, not all the way: that is the stage's own dark,
+         * and on the bare stage the key's bottom edge would vanish
+         */
         secondary: [
           '[--b-face:color-mix(in_srgb,var(--bui-surface-light),var(--bui-neutral)_22%)]',
           '[--b-light:color-mix(in_srgb,var(--bui-surface-light),var(--bui-neutral)_45%)]',
@@ -29,6 +71,7 @@ export const button = {
         ],
       } satisfies Record<NonNullable<ButtonProps['variant']>, ClassValue>,
       size: {
+        /** A thumb's height, 44 CSS pixels at least */
         default:
           '[--b-height:--spacing(11)] [--b-inline:--theme(--spacing-control-x)] text-[1em]',
         small:

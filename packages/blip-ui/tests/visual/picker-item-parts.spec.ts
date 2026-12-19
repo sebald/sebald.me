@@ -12,6 +12,8 @@ const SHOTS = [
     layout: 'wide',
     viewport: { width: 960, height: 600 },
   },
+  // The smallest wide stage a game shows (`MIN_SCALE`): the stories are
+  // screens on a whole stage, which at 1x has no room for their words
   {
     name: 'MIN_SCALE',
     scale: 2.25,
@@ -38,6 +40,7 @@ test('each part is read as a word of its own', async ({ page }) => {
   await expect(
     menu.getByRole('button', { name: 'Lantern New 12g' }),
   ).toBeVisible();
+  // Out of reach is not off: its price is red, the row is not dimmed
   await expect(
     menu.getByRole('button', { name: 'Rope 45g short' }),
   ).toBeEnabled();
@@ -116,6 +119,7 @@ test('a long name wraps like text: its mark and value on its last line', async (
   page,
 }) => {
   await page.goto(story('shop-wares', 3, 'wide'));
+  // A window narrower than the name (it would grow to fit it otherwise)
   await page
     .locator('[data-slot=window]')
     .first()

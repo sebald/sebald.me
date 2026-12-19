@@ -9,6 +9,12 @@ const say = (label: string, value: number, max?: number) =>
     ? `${label} ${formatNumber(value)}`
     : `${label} ${formatNumber(value)} of ${formatNumber(max)}`;
 
+/**
+ * What to say to a screen reader after a render, or `null` for nothing:
+ * not on the first render (`previous` is `undefined`: a screen that opens
+ * is read by walking it) and not when the value stayed the same, only when
+ * it changed
+ */
 export const announcement = ({
   previous,
   value,

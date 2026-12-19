@@ -73,6 +73,18 @@ const toldSince = (cwd: string, since: string) =>
       .map(event => event.fingerprint),
   );
 
+/**
+ * `blip validate --hook`, run by Claude Code. When the user sends a message
+ * (`UserPromptSubmit`) it only records where the turn starts. After an edit
+ * (`PostToolUse`) it checks the edited file, when it is a source inside this
+ * folder. When the agent ends its turn (`Stop`) it checks the lines of every
+ * source changed in the turn: an agent that writes files through the shell
+ * never edits, and is checked there. Findings go to stderr with exit 2,
+ * which Claude Code hands to the agent (on Stop, it goes on working);
+ * anything else is silent with exit 0. What an edit's check said in the same
+ * turn is not said again on Stop, and a second Stop after the findings
+ * (`stop_hook_active`) ends the turn: the agent is told once
+ */
 const hookCommand = (docs: Docs, args: Args, io: Io) => {
   if (args.positionals.length > 0 || args.changedSince || args.json) {
     io.err(

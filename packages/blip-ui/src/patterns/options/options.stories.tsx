@@ -20,6 +20,8 @@ const leave = () => {
 
 export const GameOptions: Story = {
   name: 'Under tabs',
+  // A screen on a whole stage has no room for its words at 1x, which a
+  // game never shows (under `MIN_SCALE`, 2.25)
   tags: ['no-vrt-1x'],
   render: () => <GameOptionsExample onLeave={leave} />,
 };

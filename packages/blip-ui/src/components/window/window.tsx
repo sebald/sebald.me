@@ -14,6 +14,12 @@ import { window as styles } from './window.styles';
 
 const RINGS = ['var(--bui-ink)', 'var(--bui-frame)', 'var(--bui-frame-inner)'];
 
+/**
+ * The fill's dithered gradient: a solid row of light under the frame,
+ * then rows at a half, a quarter and an eighth of the dots; the same
+ * steps in the shade up from the bottom edge, without the solid row. Low
+ * contrast on purpose: light falling on the window, not a pattern.
+ */
 const FADE: DitherRow[] = [
   { at: 1, period: 2, offset: 0 },
   { at: 2, period: 2, offset: 1 },
@@ -53,6 +59,7 @@ export const WindowFrame = ({ className, style, children }: WindowProps) => {
       className={styles.root({ className })}
       style={style}
     >
+      {/* The rings; the content is not clipped, so nothing is cut at a corner */}
       {RINGS.map((colour, i) => (
         <span
           key={colour}

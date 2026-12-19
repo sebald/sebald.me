@@ -36,16 +36,26 @@ const classes = readdirSync(ROOT, { recursive: true, encoding: 'utf8' })
       .map(token => ({ file, token, utility: utilityOf(token) })),
   );
 
+/**
+ * The few places a value from outside the scales is right, and why:
+ * the touch parts are sized in CSS pixels for a thumb, not in the stage's
+ */
 const ALLOWED: Record<string, string> = {
+  // The tall bar and its buttons: a thumb's size, the same on every phone
   'controls/controls.styles.ts px-2': 'touch',
   'icon-button/icon-button.styles.ts gap-2': 'touch',
+  // Shown instead of the stage, outside its pixels
   'stage/stage.styles.ts gap-2': 'outside the stage',
   'stage/stage.styles.ts p-6': 'outside the stage',
   'stage/stage.styles.ts text-sm': 'outside the stage',
+  // Set against the letters: the speaker's mark and a ledger's dots on the baseline
   'line/line.styles.ts mt-[0.4em]': 'on the text',
   'ledger/ledger.styles.ts mb-[0.3em]': 'on the text',
+  // A picker row's cursor centred on its name's line, over a detail under it
   'picker/picker.styles.ts mt-[calc((1lh-var(--bui-px)*5)/2)]': 'on the text',
+  // Art on the grid: neighbouring window tabs share their ink column
   'tabs/tabs.styles.ts -ml-(--px)': 'art',
+  // The darkened inside of a stamp, not a disabled state
   'stamp/stamp.styles.ts opacity-70': 'art',
 };
 
@@ -55,6 +65,7 @@ const allowed = ({ file, utility }: { file: string; utility: string }) =>
 describe('the kit’s styles', () => {
   it('space everything by its role, never a number', () => {
     const off = classes.filter(c => {
+      // A part's own length set from a raw step: `[--b-inline:calc(var(--bui-px)*6)]`
       const part =
         /^\[--[bts]-[\w-]+:/.test(c.utility) && RAW_STEP.test(c.utility);
       return (offScaleSpacing(c.utility) || part) && !allowed(c);
@@ -130,14 +141,27 @@ describe('the kit’s styles', () => {
   });
 });
 
+/**
+ * Focus is one mark (`foundations/focus.mdx`): `bui-focus` or
+ * `bui-focus-line`, or one of the few lines below that each control's
+ * row in that table names. A style under a focus variant outside them
+ * (an outline of its own, a ring, a fill) fails here.
+ */
 const FOCUS_ALLOWED: Record<string, string> = {
+  // A field's underline: its colour and thickness turn, nothing moves
   'text-field/text-field.styles.ts focus:[--ul:var(--bui-primary)]':
     'underline',
+  // A stepper's arrows show, bright, while it has the keys' focus: its second cue, beside its field's cursor
   'stepper/stepper.styles.ts focus-visible:text-(--bui-text-bright)': 'arrows',
   'stepper/stepper.styles.ts group-focus-visible/stepper:opacity-100': 'arrows',
+  // A button's cursor, left of it, shows: the menus' mark, on every variant
   'button/button.styles.ts group-focus-visible:opacity-100': 'cursor',
+  // A button's word turns `--b-lit` (white, the danger word keeps its colour) with the focus, as with hover: its second cue, beside the cursor
   'button/button.styles.ts focus-visible:text-(--b-lit)': 'word',
+  // An icon button's cursor shows, as a button's
   'icon-button/icon-button.styles.ts group-focus-visible:opacity-100': 'cursor',
+  // A picker row's cursor shows, in the primary colour
+  // A field's cursor shows while its control has the keys' focus
   'field/field.styles.ts [@media(hover:hover),(pointer:fine)]:group-has-[:focus-visible]/field:opacity-100':
     'cursor',
 };
@@ -193,6 +217,9 @@ describe('the kit’s focus', () => {
 
 describe('the kit’s components', () => {
   it('mark their root with their name, so a parent can place them', () => {
+    // Whose root is another of the kit's components, marked by that one
+    // (Confirm's is a Dialog, TextField's a Field), or parts each marked
+    // by its own name
     const COMPOSED = new Set(['confirm', 'parts', 'text-field']);
     const unmarked = readdirSync(ROOT).filter(
       name =>

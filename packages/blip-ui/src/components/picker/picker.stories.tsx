@@ -102,6 +102,8 @@ export const Overview: Story = {
 export const InAWindow: Story = {
   name: 'In a window',
   parameters: { controls: { disable: true } },
+  // A screen on a whole stage: upright the window spans it and the note
+  // goes under it. At 1x, under any game's scale, its words have no room
   tags: ['no-vrt-1x'],
   decorators: onAStage,
   render: () => <InAWindowExample />,
@@ -116,6 +118,8 @@ export const SettingsAndItems: Story = {
 };
 
 export const ScrollingList: Story = {
+  // A window on a whole stage, sized in stage pixels: at 1x, under any
+  // game's scale (`MIN_SCALE`, 2.25), its words have no room
   tags: ['no-vrt-1x'],
   name: 'Scrolling list',
   parameters: { controls: { disable: true } },

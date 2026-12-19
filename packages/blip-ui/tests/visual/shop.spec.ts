@@ -52,6 +52,7 @@ test.describe('the shop pattern', () => {
     await expect(said(page, /^Bought/)).toHaveCount(0);
     await page.keyboard.press('Enter');
     await expect(gold(page)).toHaveText(/Gold\s*35/);
+    // A refusal buys nothing and says nothing of its own: the row does
     await expect(said(page, /^Bought/)).toHaveCount(0);
   });
 

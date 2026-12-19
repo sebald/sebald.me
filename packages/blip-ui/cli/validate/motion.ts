@@ -5,6 +5,11 @@ import { tokensOf } from './context.ts';
 const tokens = (string: ClassString) =>
   tokensOf(string.value).map(t => t.token);
 
+/**
+ * One transition per element or `cn()` call: its class strings read
+ * together, so a curve or duration in a conditional string counts. Anchored
+ * at the string with the transition
+ */
 export const transitionsOf = (
   context: Context,
 ): (Transition & { string: ClassString })[] => {
@@ -25,6 +30,7 @@ export const styleTransitions = (context: Context) =>
       s.literal !== 'none',
   );
 
+/** Merged across all of the owner's strings, so about the element: pointed at the first */
 export const anchorOf = (t: { string: ClassString }) => ({
   anchor: t.string.owner,
   at: t.string.node,

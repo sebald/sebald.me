@@ -2,6 +2,7 @@ import { cva } from '../../utils/styles';
 
 export const timer = {
   root: cva({ base: 'block' }),
+  // The blink drops to nothing, not to the kit's default 0.6
   watch: cva({
     base: '',
     variants: {

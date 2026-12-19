@@ -5,6 +5,7 @@ import { extendTailwindMerge } from 'tailwind-merge';
 
 import { SPACING } from '../foundations/pixel';
 
+// The spacing roles are spacing to it, so `p-4` from a caller replaces `p-window`
 const twMerge = extendTailwindMerge({
   extend: { theme: { spacing: Object.keys(SPACING) } },
 });

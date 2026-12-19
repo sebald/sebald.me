@@ -299,13 +299,16 @@ page of the same name (CI builds the docs and fails on one without).
 ## Comments
 
 The code says what it does through its names, its types and its tests. A
-comment is only for what the kit cannot change: a browser's quirk, a
+comment says what the code cannot: why it is this way where it looks like
+it could be simpler or "fixed" (a choice made on purpose, an alternative
+ruled out, an order that matters), where a number comes from (a contrast
+ratio, a measurement, the room a cursor needs), a browser's quirk, a
 library's behaviour, an outside guideline it follows, with a link where
 there is one. A rule that a comment would only ask for ("keep in sync",
-"do not remove", an order that matters) is a type, a test or a rule in a
-`*.blip-rules.yaml` instead. No narration, no section banners, no
-commented-out code; a lint suppression only where the rule is wrong for
-that line, with its reason after `--`.
+"do not remove") becomes a type, a test or a rule in a `*.blip-rules.yaml`
+where one is cheap; until then the comment stays. No narration, no section
+banners, no commented-out code; a lint suppression only where the rule is
+wrong for that line, with its reason after `--`.
 
 Four kinds of comment are read by the tooling or tie code to a rule, and stay:
 

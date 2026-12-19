@@ -1,4 +1,9 @@
 
+/**
+ * MDX to markdown by text substitution, not an MDX compile (spec 2.3). The
+ * pages use three Storybook blocks (`Meta`, `Canvas`, `Controls`), imports
+ * and Storybook links outside their code fences, and nothing else.
+ */
 import { type Rule, type WhenNot, ruleInline, rulesMarkdown } from '../rules.ts';
 
 const STORYBOOK_LINK =
@@ -21,6 +26,9 @@ export interface RulesLookup {
 }
 
 export const pageForSlug = (slug: string, ids: readonly string[]) => {
+  // A title of words keeps its dashes (`guides-menus-and-forms`), one in
+  // camel case loses them (`components-iconbutton`); of those spelled out,
+  // the longest page that ends it: `menus-and-forms`, not `forms`
   const spelled = ids
     .filter(id => slug === id || slug.endsWith(`-${id}`))
     .sort((a, b) => b.length - a.length)[0];

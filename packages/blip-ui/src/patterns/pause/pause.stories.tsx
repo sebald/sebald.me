@@ -20,6 +20,8 @@ const count = (name: string) => () => {
 
 export const PauseMenu: Story = {
   name: 'Pause menu',
+  // A screen on a whole stage has no room for its words at 1x, which a
+  // game never shows (under `MIN_SCALE`, 2.25)
   tags: ['no-vrt-1x'],
   render: () => (
     <PauseMenuExample

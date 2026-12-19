@@ -72,6 +72,7 @@ export const Field = ({
       <FieldContext value={value}>{children}</FieldContext>
       {count && (
         <>
+          {/* The limit is said with the control; the number is for the eyes */}
           <BaseField.Description className="sr-only">
             Up to {count.max} characters.
           </BaseField.Description>
@@ -80,6 +81,7 @@ export const Field = ({
             data-slot="field-count"
             data-disabled={disabled || undefined}
             className={styles.count()}
+            // As wide as the most it shows, so nothing moves as it counts
             style={{ '--fc-digits': String(count.max).length } as CSSProperties}
           >
             {left}
