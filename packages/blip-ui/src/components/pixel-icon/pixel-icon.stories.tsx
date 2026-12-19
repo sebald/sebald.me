@@ -20,10 +20,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** One icon through the controls */
 export const Default: Story = {};
 
-/** Every icon in the set, at the stage's pixels and on the tall stage's bar, sized for a thumb */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -44,7 +42,6 @@ export const Overview: Story = {
   ),
 };
 
-/** An icon where it lives: drawn by an `IconButton` in a `Controls` corner */
 export const InControls: Story = {
   name: 'In controls',
   tags: ['no-vrt'],

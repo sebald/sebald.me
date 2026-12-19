@@ -1,8 +1,3 @@
-/**
- * The pack step's docs: `docs/pages/*.md` and `docs/manifest.json`, from the
- * MDX pages and `src/index.ts`. Run by `prepack` as
- * `node dist/cli/build/index.js` from the package's folder.
- */
 import {
   mkdirSync,
   readFileSync,
@@ -30,10 +25,8 @@ import { propsSection, readProps } from './props.ts';
 import { run } from '../run.ts';
 import { exampleArgv, SPECS } from '../spec.ts';
 
-/** Pages about the repo, not about using the kit */
 const NOT_SHIPPED = new Set(['building-components']);
 
-/** Pages outside `components/` */
 const FOUNDATIONS = new Set(['introduction', 'hooks', 'menus-and-forms']);
 
 const root = process.cwd();
@@ -47,7 +40,6 @@ const files = readdirSync(src, { recursive: true, encoding: 'utf8' })
 
 const ids = files.map(({ id }) => id);
 
-// The sidecars first: a page's rule blocks print from them
 const sidecars = loadSidecars(src);
 const { errors, warnings } = checkSidecars(sidecars, {
   pages: new Set(ids),
@@ -73,7 +65,6 @@ const PACKAGE_NAME = '@sebald/blip-ui';
 const indexSource = readFileSync(join(src, 'index.ts'), 'utf8');
 const exported = new Set(parseExports(indexSource).map(entry => entry.name));
 
-// Examples: `examples/*.tsx` next to a page, imports rewritten for a consumer
 const exampleFiles = collectExamples(src, exported, PACKAGE_NAME);
 
 const unknownPage = exampleFiles.find(example => !ids.includes(example.page));
@@ -81,7 +72,6 @@ if (unknownPage) {
   throw new Error(`${unknownPage.path}: there is no page "${unknownPage.page}"`);
 }
 
-/** The markdown of the example a story renders, for the `<Canvas>` of that story */
 const canvasOf = (mdxFile: string, mdx: string) => {
   const stories = new Map(
     [...mdx.matchAll(/^import \* as (\w+) from '([^']+)';/gm)].map(match => [
@@ -155,7 +145,6 @@ const { version } = JSON.parse(
   readFileSync(join(root, 'package.json'), 'utf8'),
 ) as { version: string };
 
-// A block the conversion missed would ship to every consumer
 for (const page of pages) {
   const outside = page.markdown
     .split(/^\s*(?:`{3,}|~{3,}).*$/m)
@@ -165,14 +154,12 @@ for (const page of pages) {
   if (leak) throw new Error(`${page.id}: "${leak[0]}" is left after conversion`);
 }
 
-// `index.ts` is read for `export { … } from './…'` blocks only
 const statements = readFileSync(join(src, 'index.ts'), 'utf8').match(/^export\b/gm) ?? [];
 const blocks = readFileSync(join(src, 'index.ts'), 'utf8').match(/^export\s*\{/gm) ?? [];
 if (statements.length !== blocks.length) {
   throw new Error('src/index.ts has an export the docs build does not read');
 }
 
-// The props come from the type checker; a type that is not readable fails here
 const props = readProps(root, entries);
 const manifest: Manifest = buildManifest(
   version,
@@ -189,7 +176,6 @@ const manifest: Manifest = buildManifest(
   allRules,
 );
 
-// `<Controls />` becomes the props table, now that the page's exports are known
 for (const page of pages) {
   const names = manifest.pages.find(({ id }) => id === page.id)!.exports;
   const section = propsSection(
@@ -246,9 +232,6 @@ if (missing.length > 0) {
   console.log(`  ${missing.join(', ')}`);
 }
 
-// Each command's help shows one example that runs as written: run them
-// against the docs just built (one that reads a game's files runs in the
-// edge test)
 const failed: string[] = [];
 for (const spec of SPECS.filter(s => !s.exampleReadsGame)) {
   const errors: string[] = [];

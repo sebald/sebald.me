@@ -1,7 +1,6 @@
 import type { Check } from '../check.ts';
 import { at, blip } from '../helpers.ts';
 
-/** C-PICKER-13: a disabled `PickerItem` without a `note` saying why */
 export default {
   name: 'disabled-item-note',
   run: context =>

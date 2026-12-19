@@ -85,7 +85,6 @@ export const TextInput = ({
   const full = maxLength !== undefined && text.length >= maxLength;
   const limit = `Limit of ${maxLength} characters reached`;
 
-  // The field shows the characters left and says the limit
   useLayoutEffect(() => {
     if (!field || maxLength === undefined) return;
     field.count({ max: maxLength, length: text.length });
@@ -95,7 +94,6 @@ export const TextInput = ({
   const keydown = (event: KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(event);
     if (event.defaultPrevented || event.nativeEvent.isComposing) {
-      // Inside a Form, Enter is the form's: say so to whoever passed one
       if (
         event.key === 'Enter' &&
         onSubmit &&
@@ -111,7 +109,6 @@ export const TextInput = ({
       play('confirm');
       onSubmit?.(text);
     } else if (event.key === 'Escape') {
-      // Not also a dialog's or a screen's back: this one only lets go
       event.stopPropagation();
       play('back');
       event.currentTarget.blur();
@@ -145,7 +142,6 @@ export const TextInput = ({
       !event.metaKey &&
       !event.altKey
     ) {
-      // Typing past the limit: the field refuses and says so
       play('bump');
       announce(limit);
     }
@@ -157,11 +153,7 @@ export const TextInput = ({
       data-slot="text-input"
       value={text}
       maxLength={maxLength}
-      // Its width is the styles' (`--tf-chars`), not the browser's; not a
-      // prop, so nothing overrides it (`size` has no meaning to a screen
-      // reader)
       size={1}
-      // The phone's keyboard shows its own "done" for Enter
       enterKeyHint="done"
       className={styles.input({ className })}
       style={
@@ -172,8 +164,6 @@ export const TextInput = ({
       onKeyDown={keydown}
       onFocus={event => {
         onFocus?.(event);
-        // Held upright the keyboard covers the lower stage: keep the
-        // field in view
         event.currentTarget.scrollIntoView({
           block: 'nearest',
           inline: 'nearest',

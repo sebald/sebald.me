@@ -30,7 +30,6 @@ const sources = (pattern: string, cwd: string) =>
     .filter(file => SOURCE.test(file))
     .sort();
 
-/** The files an argument names: a file, a folder's sources, or a glob */
 const expand = (cwd: string, arg: string): string[] => {
   const path = isAbsolute(arg) ? arg : join(cwd, arg);
   if (existsSync(path)) {
@@ -42,10 +41,6 @@ const expand = (cwd: string, arg: string): string[] => {
   return sources(arg, cwd);
 };
 
-/**
- * The file a Claude Code hook's tool call edited (`tool_input.file_path`),
- * null when there is none or it isn't JSON
- */
 export const hookedFile = (input: string): string | null => {
   try {
     const path = JSON.parse(input)?.tool_input?.file_path;
@@ -55,7 +50,6 @@ export const hookedFile = (input: string): string | null => {
   }
 };
 
-/** The hook's input from stdin, {} when it isn't a JSON object */
 const hookInput = (input: string): Record<string, unknown> => {
   try {
     const value = JSON.parse(input);
@@ -67,7 +61,6 @@ const hookInput = (input: string): Record<string, unknown> => {
   }
 };
 
-/** The findings a hook handed to the agent since then, by fingerprint */
 const toldSince = (cwd: string, since: string) =>
   new Set(
     readEvents(cwd)
@@ -80,18 +73,6 @@ const toldSince = (cwd: string, since: string) =>
       .map(event => event.fingerprint),
   );
 
-/**
- * `blip validate --hook`, run by Claude Code. When the user sends a message
- * (`UserPromptSubmit`) it only records where the turn starts. After an edit
- * (`PostToolUse`) it checks the edited file, when it is a source inside this
- * folder. When the agent ends its turn (`Stop`) it checks the lines of every
- * source changed in the turn: an agent that writes files through the shell
- * never edits, and is checked there. Findings go to stderr with exit 2,
- * which Claude Code hands to the agent (on Stop, it goes on working);
- * anything else is silent with exit 0. What an edit's check said in the same
- * turn is not said again on Stop, and a second Stop after the findings
- * (`stop_hook_active`) ends the turn: the agent is told once
- */
 const hookCommand = (docs: Docs, args: Args, io: Io) => {
   if (args.positionals.length > 0 || args.changedSince || args.json) {
     io.err(
@@ -149,10 +130,6 @@ const hookCommand = (docs: Docs, args: Args, io: Io) => {
   return 2;
 };
 
-/**
- * `turn`: the lines to check of each file (absolute paths), in place of
- * `--changed-since`; the hook's on Stop
- */
 export const validateCommand = (
   docs: Docs,
   args: Args,
@@ -231,7 +208,6 @@ export const validateCommand = (
   }
 
   const errors = findings.filter(f => f.severity === 'error').length;
-  // Run by the hook, not asked for by the agent
   const byHook = io.env.BLIP_HOOK === '1' ? { hook: true } : {};
   recordEvents(io.cwd, io.env, [
     ...[...suppressed].map(([rule, count]) => ({

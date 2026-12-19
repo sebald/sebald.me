@@ -17,18 +17,14 @@ import { useKeys } from '../../../hooks/use-keys';
 import { useTimeReadout } from '../../../hooks/use-time-readout';
 import { useAnnounce } from '../../../providers/announcer';
 
-/** A game as a slot keeps it */
 interface Save {
   place: string;
   leader: string;
   level: number;
-  /** Seconds played */
   played: number;
-  /** An ISO date */
   savedAt: string;
 }
 
-/** The game being played, which a save writes down */
 const CURRENT: Omit<Save, 'savedAt'> = {
   place: 'The old well',
   leader: 'Rowan',
@@ -36,7 +32,6 @@ const CURRENT: Omit<Save, 'savedAt'> = {
   played: 13920,
 };
 
-/** When the game is saved at the screen, fixed here so the example reads the same each time */
 const NOW = '2026-12-01T19:05:00Z';
 
 const MODES = ['Save', 'Load'] as const;
@@ -45,11 +40,8 @@ type Mode = (typeof MODES)[number];
 const noop = () => {};
 
 export interface SaveOrLoadProps {
-  /** The three slots at first, `null` for an empty one */
   slots?: (Save | null)[];
-  /** The tab open at first */
   mode?: Mode;
-  /** Where Back and Esc go: the screen before, as the game says */
   onLeave?: () => void;
 }
 
@@ -84,8 +76,6 @@ export function SaveOrLoad({
   onLeave = noop,
 }: SaveOrLoadProps) {
   const announce = useAnnounce();
-  // Fixed language and zone so the example reads the same everywhere; a
-  // real game omits both and writes for the player's own
   const { playTime, duration, savedAt } = useTimeReadout({
     locale: 'en-GB',
     timeZone: 'UTC',
@@ -93,7 +83,6 @@ export function SaveOrLoad({
   const [slots, setSlots] = useState(initialSlots);
   const [mode, setMode] = useState<Mode>(initialMode);
   const [said, setSaid] = useState('Pick a slot.');
-  // The slot a save would write over, asked about first
   const [asking, setAsking] = useState<number | null>(null);
   useKeys({ Escape: onLeave });
 
@@ -107,7 +96,6 @@ export function SaveOrLoad({
     );
     say(`Saved to slot ${index + 1}.`);
   };
-  /** What a slot holds, for the question before it is written over */
   const describe = (slot: Save) =>
     `It holds ${slot.place}: ${slot.leader}, level ${slot.level}, played ${playTime(slot.played)}. That game is lost.`;
   const load = (index: number) => say(`Loaded slot ${index + 1}.`);
@@ -132,7 +120,6 @@ export function SaveOrLoad({
               </Tab>
             ))}
           </TabList>
-          {/* One panel for both: the slots stay where they are */}
           <TabPanel value={mode}>
             <Title>Slots</Title>
             <Actions>
@@ -163,7 +150,6 @@ export function SaveOrLoad({
                     <PickerItem
                       key={index}
                       id={`slot-${index + 1}`}
-                      // Nothing to load from it; to save to, it is free
                       disabled={mode === 'Load'}
                       note={
                         mode === 'Load'
@@ -198,7 +184,6 @@ export function SaveOrLoad({
           {said}
         </Text>
       </Screen>
-      {/* Over the stage, not in the screen's column */}
       {asking !== null && slots[asking] && (
         <Confirm
           title={`Save over slot ${asking + 1}?`}

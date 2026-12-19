@@ -1,10 +1,3 @@
-/**
- * Every command at its edges, as an agent meets them first: `--help`, a
- * made-up flag, a missing argument and `--json` piped. Each checks the exit
- * code, the stream and that stdout parses. The examples are run against
- * the real docs by the docs build (`build/index.ts`); one that reads a
- * game's files here, in a git repository of its own
- */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -18,7 +11,6 @@ import { EXIT_CODES, exampleArgv, SPECS } from './spec.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'blip-edge-'));
 const docsDir = join(root, 'docs');
-// `blip init` copies the plan skill from the plugin beside the docs
 symlinkSync(join(import.meta.dirname, '..', 'plugin'), join(root, 'plugin'));
 mkdirSync(join(docsDir, 'pages'), { recursive: true });
 writeFileSync(join(docsDir, 'pages', 'dialog.md'), '# Dialog\n\nA window.\n');
@@ -57,7 +49,6 @@ const call = async (argv: string[], cwd = root) => {
   return { code, out: out.join('\n'), err: err.join('\n') };
 };
 
-/** A call of each command that succeeds on the docs above */
 const OK: Record<string, string[]> = {
   search: ['dialog'],
   docs: ['dialog'],
@@ -96,7 +87,6 @@ describe('every command at its edges', () => {
         assert.match(err, /blip --help/);
       });
 
-      // `<words…>` must be given, `[<page>]` may be left out
       if (spec.words.startsWith('<'))
         it('rejects a missing argument: exit 2, stderr only', async () => {
           const { code, out, err } = await call([spec.name]);
@@ -137,9 +127,6 @@ describe('every command at its edges', () => {
       assert.match(out, new RegExp(`blip ${spec.name}\\b`));
     for (const [code, means] of EXIT_CODES)
       assert.ok(out.includes(`${code}  ${means}`), String(code));
-    // A stand-in for the 250-token budget (o200k), with no tokenizer here:
-    // English runs about 4 characters a token, and a run of spaces (the
-    // table's padding) about one
     const length = out.replace(/ {2,}/g, ' ').length;
     assert.ok(length < 850, `${length} characters`);
     assert.ok(JSON.parse((await call(['--help', '--json'])).out).exitCodes);

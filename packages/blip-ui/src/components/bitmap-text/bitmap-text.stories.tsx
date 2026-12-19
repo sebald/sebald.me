@@ -25,12 +25,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** One word through the controls */
 export const Default: Story = {};
 
 const VARIANTS = ['primary', 'neutral', 'spark'] as const;
 
-/** Every variant at every size */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -62,7 +60,6 @@ export const Overview: Story = {
   ),
 };
 
-/** A result and the line under it */
 export const Title: Story = {
   parameters: { controls: { disable: true } },
   render: () => <Result />,

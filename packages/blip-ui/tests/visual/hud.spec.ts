@@ -1,12 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-/**
- * The HUD pattern, run against its example: what a screen reader and a
- * player get, in words. Every member with their HP and MP, whose turn it
- * is and who is down in words, the status in words, and each enemy's
- * condition in words, never a number. No screenshots, so it runs on any
- * system
- */
 const story = (globals = 'scale:3') =>
   `/iframe.html?id=patterns-hud--fight-hud&viewMode=story&globals=${globals}`;
 
@@ -30,7 +23,6 @@ test.describe('the HUD pattern', () => {
       'aria-valuenow',
       '6',
     );
-    // The bars repeat them: hidden, so each number is read once
     await expect(
       page.locator('[data-slot=meter][aria-hidden=true]'),
     ).toHaveCount(3);

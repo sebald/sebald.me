@@ -12,13 +12,11 @@ test.describe('the dialog', () => {
     await page.goto(
       '/iframe.html?id=patterns-pause--camp&viewMode=story&globals=scale:3',
     );
-    // The camp is up before the first Esc
     await page.getByText('The fire is low.').waitFor();
     const dialog = page.getByRole('dialog', { name: 'Paused' });
     await expect(dialog).toBeHidden();
     await page.keyboard.press('Escape');
     await expect(dialog).toBeVisible();
-    // Still there after two frames: the key's own dismissal has had its turn
     await page.evaluate(
       () =>
         new Promise(done =>

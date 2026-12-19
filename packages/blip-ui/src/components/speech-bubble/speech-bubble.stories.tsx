@@ -41,13 +41,11 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The tail through the controls */
 export const Default: Story = {};
 
 const SIDES = ['top', 'bottom'] as const;
 const ALIGNS = ['end', 'start'] as const;
 
-/** The tail on each edge and from each corner, side by side */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   decorators: [],
@@ -73,7 +71,6 @@ export const Overview: Story = {
   ),
 };
 
-/** Pointing up to the speaker under the bubble's tail */
 export const AboveSpeaker: Story = {
   parameters: { controls: { disable: true } },
   render: () => <AboveSpeakerExample />,

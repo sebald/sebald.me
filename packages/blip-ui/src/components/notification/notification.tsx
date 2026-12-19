@@ -18,10 +18,8 @@ import { useAnnounce } from '../../providers/announcer';
 import { WINDOW_FILL } from '../window/window';
 import { notification } from './notification.styles';
 
-/** One message, or several pieces of news to show in turn */
 type Notify = (message: string | readonly string[]) => void;
 
-/** A message; `id` is new for each, so the same words arrive again */
 interface Message {
   id: number;
   text: string;
@@ -61,8 +59,6 @@ export const NotificationProvider = ({
   const announce = useAnnounce();
   const [queue, setQueue] = useState<readonly Message[]>([]);
   const lastId = useRef(0);
-  // A message made by the very press that clears (a second buy on Enter)
-  // is the new one: the clear that follows it in the same task leaves it
   const fresh = useRef(false);
   const notify = useCallback<Notify>(
     text => {
@@ -71,8 +67,6 @@ export const NotificationProvider = ({
       fresh.current = true;
       setTimeout(() => (fresh.current = false));
       setQueue(texts.map(words => ({ id: ++lastId.current, text: words })));
-      // Said once, politely, by the stage's live region, each when it
-      // shows; the message itself is not live
       announce(texts[0]!);
     },
     [announce],
@@ -92,11 +86,6 @@ export interface NotificationProps {
   className?: string;
 }
 
-/**
- * The drawer's rings, from the outside in, one stage pixel each: a
- * window's, with the kit's quiet blue (the hints', the empty state's) for
- * the pale frame, so it reads as the game's news, not a window to enter
- */
 const RINGS = [
   'var(--bui-ink)',
   'var(--bui-neutral)',
@@ -105,17 +94,9 @@ const RINGS = [
 
 const px = (n: number) => `calc(var(--px) * ${n})`;
 
-/**
- * Each side's width in stage pixels, top first: none on the edge the
- * drawer comes out of, so its frame runs off the stage there
- */
 const sides = (n: number, top: boolean) =>
   top ? `0 ${px(n)} ${px(n)} ${px(n)}` : `${px(n)} ${px(n)} 0 ${px(n)}`;
 
-/**
- * The drawer: a window's rings and dithered fill out of the stage's edge,
- * its free corners stepped as a window's, the ones on the edge square
- */
 const Drawer = ({ top, children }: { top: boolean; children: ReactNode }) => (
   <span className={notification.drawer()}>
     {RINGS.map((colour, i) => (
@@ -161,9 +142,6 @@ const overlaps = (a: Box, b: Box) =>
 export const Notification = ({ className }: NotificationProps) => {
   const message = useContext(NotificationContext)?.message;
   const ref = useRef<HTMLDivElement>(null);
-  // Where the message goes, when not simply on the bottom edge: the top
-  // edge, or raised (CSS pixels) to stand on a picker's note. A new one is
-  // laid on the bottom edge first and moved before it is painted
   const [placed, setPlaced] = useState<{
     id: number;
     top: boolean;
@@ -179,7 +157,6 @@ export const Notification = ({ className }: NotificationProps) => {
     const lay = (lifted: number) => {
       const drawer = root.firstElementChild;
       if (!drawer || root.dataset.top === 'true') return;
-      // Where it is on the bottom edge itself, without a lift it has
       const laid = drawer.getBoundingClientRect();
       let at: Box = {
         left: laid.left,
@@ -187,8 +164,6 @@ export const Notification = ({ className }: NotificationProps) => {
         right: laid.right,
         bottom: laid.bottom + lifted,
       };
-      // A picker's note (a window of the stage's own) where it would come
-      // out: it stands on the note instead, so neither hides the other
       const under = [...stage.querySelectorAll(':scope > [data-slot=window]')]
         .map(note => note.getBoundingClientRect())
         .filter(note => overlaps(at, note));
@@ -202,8 +177,6 @@ export const Notification = ({ className }: NotificationProps) => {
       const row = (
         stage.querySelector('[aria-current="true"]') ?? focused
       )?.getBoundingClientRect();
-      // The cursor stands left of its row, and nothing else it could
-      // point at comes closer than 6 stage pixels: keep that much clear
       const room =
         parseFloat(getComputedStyle(stage).getPropertyValue('--px')) * 6 || 0;
       const covers =
@@ -224,10 +197,7 @@ export const Notification = ({ className }: NotificationProps) => {
       );
     };
     lay(lift);
-    // A note is placed after it is measured, and moves with the cursor's
-    // row: lay the message again when one comes, goes or moves
     const watch = new MutationObserver(changes => {
-      // Only the stage's own windows coming, going or moving
       const note = (node: Node) =>
         node.parentNode === stage &&
         (node as Element).getAttribute?.('data-slot') === 'window';
@@ -251,7 +221,6 @@ export const Notification = ({ className }: NotificationProps) => {
       subtree: true,
     });
     return () => watch.disconnect();
-    // `lift` is read at the start only; later lays read it from the DOM
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [message]);
   return (

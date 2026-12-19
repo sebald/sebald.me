@@ -1,10 +1,3 @@
-/**
- * Masks that fade on the stage's pixel grid in an ordered dither: a
- * pixel on or off and nothing between, four columns wide and repeated
- * across, sized in stage pixels by whoever uses them.
- */
-
-/** The 4 by 4 ordered dither: the order pixels light up in */
 const BAYER = [
   [0, 8, 2, 10],
   [12, 4, 14, 6],
@@ -12,7 +5,6 @@ const BAYER = [
   [15, 7, 13, 5],
 ] as const;
 
-/** A 4 by `rows` mask, each row lit to its level from 0 to 1 */
 const mask = (levels: number[]) => {
   const rects: string[] = [];
   levels.forEach((level, y) => {

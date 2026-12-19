@@ -2,7 +2,6 @@ import { ownLayer } from '../../../src/foundations/classes.ts';
 import type { Check } from '../check.ts';
 import { classFaults, styleFaults } from '../helpers.ts';
 
-/** F-LAYER-1: a z-index of the game's own instead of a `--bui-layer-*` token */
 export default {
   name: 'layer-tokens',
   run: context => [

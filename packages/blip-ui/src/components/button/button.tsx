@@ -6,7 +6,6 @@ import { CORNERS, rounded } from '../../foundations/corners';
 import { PartsContext } from '../parts/parts';
 import { button } from './button.styles';
 
-/** The ink's and the key's stepped corners: the same for every button */
 const INK = { clipPath: rounded(CORNERS[0], '--b-px') };
 const FACE = { clipPath: rounded(CORNERS[1], '--b-px') };
 
@@ -59,8 +58,6 @@ export const Button = ({
       className={button.root({ variant, size, look: shown, className })}
       {...props}
     >
-      {/* The focus cursor, left of the button; the ink and the key in spans
-          below it, so the button itself is not clipped and the cursor shows */}
       <span
         aria-hidden
         data-slot="cursor"

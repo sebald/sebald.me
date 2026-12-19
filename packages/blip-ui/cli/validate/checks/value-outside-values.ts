@@ -1,7 +1,6 @@
 import type { Check, Fault } from '../check.ts';
 import { at } from '../helpers.ts';
 
-/** X-VALUE-1: a prop given a value outside the values it lists */
 export default {
   name: 'value-outside-values',
   run: context => {

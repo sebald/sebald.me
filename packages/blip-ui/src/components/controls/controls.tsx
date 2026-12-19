@@ -8,11 +8,6 @@ import { controls } from './controls.styles';
 
 type Layout = 'bar' | 'corner';
 
-/**
- * How the controls are laid out, for the buttons in them: in the tall
- * stage's bar, or in the wide stage's corners (also a button outside
- * `Controls`)
- */
 export const ControlsLayout = createContext<Layout>('corner');
 
 export interface ControlsProps {

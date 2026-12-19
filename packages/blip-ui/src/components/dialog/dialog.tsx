@@ -10,12 +10,10 @@ import { PartsContext, type PartsValue } from '../parts/parts';
 import { WindowFrame } from '../window/window';
 import { dialog as styles } from './dialog.styles';
 
-/** What its content says, as Base UI's description (a `div`, it may hold a list) */
 const Description = (props: object) => (
   <BaseDialog.Description render={<div />} {...props} />
 );
 
-/** Its title names it and its content describes it, through Base UI's parts */
 const PARTS: PartsValue = { title: BaseDialog.Title, content: Description };
 
 export interface DialogProps {
@@ -68,22 +66,16 @@ export const Dialog = ({
   const shown = open ?? inner;
   const layer = useKeyLayer(shown);
   const popup = useRef<HTMLDivElement>(null);
-  // When it was shown: an Esc that opened it (heard by this dialog's own
-  // dismiss listener, attached while that same key was still on its way)
-  // is not one that closes it
   const openedAt = useRef(0);
   useLayoutEffect(() => {
     if (shown) openedAt.current = performance.now();
   }, [shown]);
 
-  // The stage it covers (once it is there); outside any, the page
   const stage = useStage();
 
   return (
     <BaseDialog.Root
       open={shown}
-      // Modal: the focus stays in it, and a tap anywhere else (a corner
-      // control) only closes it; the page holds still while it is open
       modal
       disablePointerDismissal={role === 'alertdialog'}
       onOpenChange={(next, details) => {
@@ -114,8 +106,6 @@ export const Dialog = ({
           <BaseDialog.Popup
             ref={popup}
             role={role}
-            // On the window, not its first button: the keys pick, so a
-            // focus ring on an item would only be a second cursor
             initialFocus={popup}
             className={styles.popup({ size, className })}
           >

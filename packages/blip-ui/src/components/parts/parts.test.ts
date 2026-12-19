@@ -19,9 +19,7 @@ describe('a content’s rows', () => {
   it('are spaced by no example, story or pattern of the kit', () => {
     const own = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
       .filter(file => /\.(tsx|mdx)$/.test(file))
-      // The styles that set the gap, and this test
       .filter(file => !/(^|\/)parts\.(styles|test)\.ts$/.test(file));
-    // The gap the content sets, written by hand next to a grid, in either order
     const gap = String.raw`gap-regular\b`;
     const hand = new RegExp(
       String.raw`(?:\bgrid\b[^'"\`\n]*${gap}|${gap}[^'"\`\n]*\bgrid\b)`,

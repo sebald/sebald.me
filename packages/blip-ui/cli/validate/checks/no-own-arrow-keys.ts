@@ -4,12 +4,6 @@ import { blip, componentOf, keyHandlers } from '../helpers.ts';
 const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 const PRESS = ['Enter', ' ', 'Space', 'Spacebar'];
 
-/**
- * C-MENUS-AND-FORMS-1: key handling of the game's own for the arrows, Enter
- * or Space in a file with a `Picker` or a `Form`. Enter and Space are a
- * typing line's to skip (C-TYPEWRITER-2) in a component that renders a
- * `Typewriter` and no `Picker` or `Form`
- */
 export default {
   name: 'no-own-arrow-keys',
   run: context => {

@@ -1,11 +1,9 @@
 import type { Check } from '../check.ts';
 import { classFaults, styleFaults } from '../helpers.ts';
 
-/** A font family class: `font-mono`, `font-sans`, `font-serif`, `font-[…]`, `font-(family-name:…)` */
 const FAMILY = /^font-(?:sans|serif|mono|\[[^\]]*\]|\(family-name:[^)]*\))$/;
 const KIT = 'font-(family-name:--bui-font)';
 
-/** F-TEXT-2: a font of the game's own instead of the kit's (`--bui-font`) */
 export default {
   name: 'font-from-token',
   run: context => [

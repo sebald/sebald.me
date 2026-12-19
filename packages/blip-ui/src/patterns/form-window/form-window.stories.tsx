@@ -12,11 +12,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A hero's name and options before a run, in one form window */
 export const FormWindow: Story = {
   name: 'Form window',
-  // A screen on a whole stage has no room for its words at 1x, which a
-  // game never shows (under `MIN_SCALE`, 2.25)
   tags: ['no-vrt-1x'],
   render: () => <FormWindowExample />,
 };

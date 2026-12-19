@@ -2,13 +2,11 @@ import { MOTION_MS } from '../../../src/foundations/motion.ts';
 import type { Check } from '../check.ts';
 import { anchorOf, styleTransitions, transitionsOf } from '../motion.ts';
 
-/** Seconds or milliseconds in a CSS value, in ms */
 const durations = (value: string) =>
   [...value.matchAll(/(?<![\w-])(\d*\.?\d+)(ms|s)\b/g)].map(m =>
     m[2] === 's' ? Number(m[1]) * 1000 : Number(m[1]),
   );
 
-/** F-MOTION-4: a transition longer than 300 ms, or with no duration set */
 export default {
   name: 'transition-duration',
   run: context => [

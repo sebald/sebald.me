@@ -2,7 +2,6 @@ import { MOTION_EASE } from '../../../src/foundations/motion.ts';
 import type { Check } from '../check.ts';
 import { anchorOf, styleTransitions, transitionsOf } from '../motion.ts';
 
-/** F-MOTION-3: a transition off the kit's curves */
 export default {
   name: 'transition-curve',
   run: context => [

@@ -7,7 +7,6 @@ import { EraseSave as EraseSaveExample } from './examples/erase-save';
 
 const noop = () => {};
 
-/** A stage to cover, in stage pixels; at least as big in em as its text needs (text has a floor, so at 1x it needs more room than the stage pixels give) */
 const Stage = ({ children }: { children: ReactNode }) => {
   const pixels = usePixels();
   return (
@@ -61,10 +60,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Over a stage: dimmed, the safe option first, with the cursor on it, Escape cancels */
 export const Default: Story = {};
 
-/** The button that asks: Erase save opens the question, Cancel or Escape closes it */
 export const EraseSave: Story = {
   tags: ['no-vrt'],
   parameters: { controls: { disable: true } },

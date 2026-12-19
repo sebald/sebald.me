@@ -26,14 +26,12 @@ import { Legend, Window } from '../components/window/window';
 
 const noop = () => {};
 
-/** One group of the board: its window, and under it what the group is for */
 const Group = ({
   caption,
   noted = false,
   children,
 }: {
   caption: ReactNode;
-  /** Its menu shows a note beside it: across both columns, the window and its caption in the left half and the note in the right; on a phone, the window across the board as a screen has it, and room under it, where the note goes */
   noted?: boolean;
   children: ReactNode;
 }) => (
@@ -55,13 +53,6 @@ const Group = ({
   </section>
 );
 
-/**
- * The kit on one sheet, by what the player does with each part: choose,
- * set and type, act, read, hear, and the words and art around them.
- * Each group says what it is for and how its parts show the focus, so a
- * change to one part is seen beside all the others. The Form's first
- * stepper has the focus (the story's `play`); a page shows only one
- */
 export function MoodBoard() {
   return (
     <div className="columns-2 gap-section *:mb-section *:break-inside-avoid tall:columns-1">

@@ -12,15 +12,8 @@ import { useInputKind } from '../../hooks/use-input-kind';
 import { NamedByTitle, PartsContext } from '../parts/parts';
 import { window as styles } from './window.styles';
 
-/** The window's rings, from the outside in, one stage pixel each */
 const RINGS = ['var(--bui-ink)', 'var(--bui-frame)', 'var(--bui-frame-inner)'];
 
-/**
- * The fill's dithered gradient: a solid row of light under the frame,
- * then rows at a half, a quarter and an eighth of the dots; the same
- * steps in the shade up from the bottom edge, without the solid row. Low
- * contrast on purpose: light falling on the window, not a pattern.
- */
 const FADE: DitherRow[] = [
   { at: 1, period: 2, offset: 0 },
   { at: 2, period: 2, offset: 1 },
@@ -30,23 +23,14 @@ const FADE: DitherRow[] = [
   { at: 6, period: 8, offset: 4 },
 ];
 
-/** The light along the top: a solid row, then the fade */
 const LIGHT = ditherRows(
   [{ at: 0, period: 1, offset: 0 }, ...FADE],
   'var(--bui-surface-light)',
   'top',
 );
 
-/**
- * The window's light alone, for a part that opens into a window and
- * carries its light (the open tab, `Tab`); not exported from the kit
- */
 export const WINDOW_LIGHT = ditherBackground(LIGHT);
 
-/**
- * The window's fill, light and shade, for a part drawn in a window's
- * materials (a `Notification`'s drawer); not exported from the kit
- */
 export const WINDOW_FILL = ditherBackground([
   ...LIGHT,
   ...ditherRows(
@@ -61,22 +45,14 @@ export interface WindowProps extends PropsWithChildren {
   style?: CSSProperties;
 }
 
-/**
- * The window's look, for the kit's parts that are a window (a Window, a
- * tab's panel): ink, frame, inner line and the dithered fill, the
- * corners in pixel steps. Not exported from the kit. A `Legend` in it
- * goes to its bottom edge by itself.
- */
 export const WindowFrame = ({ className, style, children }: WindowProps) => {
   const parts = useContext(PartsContext);
   return (
-    // `data-slot="window"`: also what a picker's description box sits beside
     <div
       data-slot="window"
       className={styles.root({ className })}
       style={style}
     >
-      {/* The rings; the content is not clipped, so nothing is cut at a corner */}
       {RINGS.map((colour, i) => (
         <span
           key={colour}
@@ -89,13 +65,11 @@ export const WindowFrame = ({ className, style, children }: WindowProps) => {
           }}
         />
       ))}
-      {/* `window-body`: where a container that is a window places its parts */}
       <div
         data-slot="window-body"
         className={styles.body()}
         style={{ margin: `calc(var(--px) * ${RINGS.length})`, ...WINDOW_FILL }}
       >
-        {/* Its title names it, and a menu in it */}
         <PartsContext value={{ ...parts, choices: true }}>
           <NamedByTitle>{children}</NamedByTitle>
         </PartsContext>
@@ -120,7 +94,6 @@ export interface LegendProps {
   className?: string;
 }
 
-/** What works right now, in key or touch wording by the last input */
 const Hints = ({ keys, touch }: Omit<LegendProps, 'className'>) => {
   const kind = useInputKind();
   if (kind === 'touch') return <>{touch}</>;

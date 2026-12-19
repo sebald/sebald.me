@@ -14,7 +14,6 @@ const noop = () => {};
  */
 export function QuestLog() {
   return (
-    // Upright the note goes under the window: room for it below
     <Screen>
       <Window>
         <Title>Quests</Title>

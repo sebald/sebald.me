@@ -111,19 +111,13 @@ export const Stage = ({
   const { scale, tall, rows, turn, small } = measured;
   const crop = cropProp === 'fit' ? measured.crop : cropProp;
   const lift = tall ? liftProp : 0;
-  // The section, for the focus and for what renders into the stage
   const [root, setRoot] = useState<HTMLElement | null>(null);
-  // Settled once the measured size has been painted: from then on a
-  // change of lift moves smoothly, the first size never does
   const [settled, setSettled] = useState(false);
   useEffect(() => {
     const frame = requestAnimationFrame(() => setSettled(true));
     return () => cancelAnimationFrame(frame);
   }, []);
-  // The origin on a whole device pixel, wherever the page puts it
   useSnap(root, scale);
-  // Focusing the game (a tap on it, or focus arriving from the page)
-  // centres the stage in the viewport
   const centre = () =>
     root?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   const onFocus = (event: FocusEvent<HTMLElement>) => {
@@ -136,7 +130,6 @@ export const Stage = ({
     const active = document.activeElement;
     if (!active || !root?.contains(active)) root?.focus();
   };
-  // A phone on its side, or a window too small: the game's ask instead
   const ask = fixed
     ? null
     : turn && turned
@@ -167,9 +160,6 @@ export const Stage = ({
     ['--bui-bar' as string]: `${tall ? bar : 0}px`,
   };
   return (
-    // `data-stage`: normal leading, like the kit's `Pixels` (the site trims
-    // every text block to its cap height). The pointer handler only moves
-    // focus; a game is keyboard and touch playable through its menus.
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <section
       ref={setRoot}
@@ -183,8 +173,6 @@ export const Stage = ({
       onFocus={onFocus}
       onPointerDown={onPointerDown}
     >
-      {/* The full stage, its top rows above the section when cropped;
-          lifted, it starts lower and ends at the same bottom (the bar) */}
       <PixelsContext.Provider value={measured}>
         <StageContext value={root}>
           <Announcer>
@@ -205,7 +193,6 @@ export const Stage = ({
   );
 };
 
-/** Content in the middle of the stage: a title card, a message */
 const Center = ({
   children,
   className,

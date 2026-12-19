@@ -21,7 +21,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Rows of a label and a value */
 export const Default: Story = {
   render: () => (
     <Ledger>
@@ -32,7 +31,6 @@ export const Default: Story = {
   ),
 };
 
-/** Values can be any content, a meter for one */
 export const WithMeter: Story = {
   render: () => <WithMeterExample />,
 };

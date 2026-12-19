@@ -2,7 +2,6 @@ import { fractionalPixels } from '../../../src/foundations/classes.ts';
 import type { Check } from '../check.ts';
 import { classFaults, styleFaults } from '../helpers.ts';
 
-/** F-LENGTH-2: stage pixels counted in fractions, or with CSS pixels added */
 export default {
   name: 'whole-stage-pixels',
   run: context => [

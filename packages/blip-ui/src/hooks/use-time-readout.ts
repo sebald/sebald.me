@@ -20,7 +20,6 @@ export interface TimeReadout {
   savedAt: (iso: string) => string;
 }
 
-/** Seconds as whole hours, minutes and seconds; odd input is zero */
 const split = (seconds: number) => {
   const total = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
   return {
@@ -32,7 +31,6 @@ const split = (seconds: number) => {
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** The readouts for a locale; the hook memoizes this, tests call it */
 export const timeReadout = ({
   locale,
   timeZone,
@@ -46,9 +44,7 @@ export const timeReadout = ({
       minute: '2-digit',
       timeZone,
     });
-  } catch {
-    // An unknown locale or zone: the dates stay as they were given
-  }
+  } catch {}
   return {
     playTime: seconds => {
       const { h, m, s } = split(seconds);

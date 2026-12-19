@@ -5,7 +5,6 @@ import { classFaults, styleFaults } from '../helpers.ts';
 const glides = (animation: string) =>
   animation !== 'none' && !/steps\(/.test(animation);
 
-/** F-MOTION-1: art moved by a gliding animation instead of `steps()` */
 export default {
   name: 'gliding-art',
   run: context => [
@@ -25,7 +24,6 @@ export default {
       (key, value) =>
         `${key}: '${value}' glides: art moves like a sprite, by keyframes in steps().`,
     ),
-    // `--animate-*` written in a string (a <style> or a theme of its own)
     ...context.strings.flatMap(({ value, node }): Fault[] =>
       glidingArt(value).map(name => ({
         anchor: node,

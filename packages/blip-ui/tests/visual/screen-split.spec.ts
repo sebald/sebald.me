@@ -2,13 +2,6 @@ import { type Page, expect, test } from '@playwright/test';
 
 import { cursorRoom, escapes } from './layout';
 
-/**
- * A `Screen variant="split"` (`two-lists`), as a player and a screen
- * reader get it: two windows side by side on the wide stage and stacked
- * upright, read in the order they are seen, each list scrolling on its
- * own, nothing cut off at the smallest scale a game shows. No
- * screenshots, so it runs on any system
- */
 const story = (scale: number, layout: string) =>
   `/iframe.html?id=components-screen--two-lists&viewMode=story&globals=scale:${scale};layout:${layout}`;
 
@@ -28,14 +21,11 @@ const open = async (page: Page, scale: number, layout: string) => {
 
 test('side by side on the wide stage', async ({ page }) => {
   await page.setViewportSize({ width: 960, height: 600 });
-  // `MIN_SCALE`, the smallest wide stage a game shows
   await open(page, 2.25, 'wide');
   const [first, second] = await boxes(page);
   expect(first!.top).toBeCloseTo(second!.top, 0);
-  // Each as tall as its rows: Quests, with fewer, ends higher
   expect(second!.bottom).toBeLessThan(first!.bottom);
   expect(second!.left).toBeGreaterThan(first!.right);
-  // Each as wide as its rows, together less than the stage
   expect(second!.right).toBeLessThan(960 / 2);
   expect(await escapes(page)).toEqual([]);
   expect(await cursorRoom(page)).toEqual([]);
@@ -52,7 +42,6 @@ test('one above the other upright', async ({ page }) => {
 
 test('read in the order they are seen', async ({ page }) => {
   await open(page, 3, 'wide');
-  // Party first, left or above; Quests after it
   const names = await page.getByRole('list').evaluateAll(lists =>
     lists
       .map(list => list.getAttribute('aria-labelledby'))
@@ -69,7 +58,6 @@ test('each list scrolls on its own', async ({ page }) => {
     page.getByRole('list', { name: 'Party' }),
     page.getByRole('list', { name: 'Quests' }),
   ];
-  // Both are longer than their room upright, by design
   for (const list of [first, second])
     expect(await list.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(
       true,

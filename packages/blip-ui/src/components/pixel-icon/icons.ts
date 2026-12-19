@@ -71,7 +71,6 @@ export const ICONS = {
     'KOOK..KOOK',
     'KKKK..KKKK',
   ],
-  // Four corners pointing out, and pointing in to leave
   fullscreen: [
     'KKKKK...KKKKK',
     'KYYYK...KYYYK',
@@ -104,7 +103,6 @@ export const ICONS = {
   ],
 } as const satisfies Record<IconName, readonly string[]>;
 
-/** The colour role of each letter in an icon's rows */
 export const ICON_COLOURS: Record<string, string> = {
   K: 'var(--bui-ground)',
   Y: 'var(--bui-primary-light)',

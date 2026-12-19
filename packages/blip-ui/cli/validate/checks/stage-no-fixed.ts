@@ -3,11 +3,6 @@ import { type Element, tokensOf } from '../context.ts';
 import { PACKAGE } from '../context.ts';
 import { at, blip, inside } from '../helpers.ts';
 
-/**
- * C-STAGE-8: a `position: fixed` element in the Stage. A file that renders
- * a Stage is checked inside it; a file that only imports Blip's parts is a
- * screen, which the Stage holds, and is checked whole
- */
 export default {
   name: 'stage-no-fixed',
   run: context => {

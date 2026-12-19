@@ -1,7 +1,6 @@
 import type { Check, Fault } from '../check.ts';
 import { at, blip, inside } from '../helpers.ts';
 
-/** C-SETTING-1, C-SETTING-6: a bare `Setting` in a `Picker` or a `Form` */
 export default {
   name: 'setting-not-alone',
   run: context =>

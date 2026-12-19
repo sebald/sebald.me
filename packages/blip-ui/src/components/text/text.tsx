@@ -37,10 +37,8 @@ export const Heading = ({
   );
 };
 
-/** Where a screen's title sits: its top, in stage pixels */
 const TITLE_TOP = 8;
 
-/** Whether a title fits across a stage in `medium` letters, three stage pixels a letter pixel */
 const fitsMedium = (title: string, columns: number) =>
   bitmapTextSize(title, 3).width <= columns;
 
@@ -78,8 +76,6 @@ export const ScreenTitle = ({
       >
         {children}
       </BitmapText>
-      {/* The letters run to the stage's sides; the line under them keeps
-          the edge's inset, in a `Screen` or straight on the stage */}
       {blurb && (
         <Text size="small" className="px-edge">
           {blurb}

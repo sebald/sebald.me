@@ -25,14 +25,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** One button on its own, as in a corner: the icon alone; the label shows in the tall stage's bar */
 export const Default: Story = {};
 
 const Label = ({ children }: { children: string }) => (
   <span className="text-[0.75em] text-(--bui-dim)">{children}</span>
 );
 
-/** A button and a disabled one at the start, a toggle off and on at the end */
 const States = () => (
   <>
     <IconButton slot="leave" icon="back" label="Back" aria-label="Back (Esc)" />
@@ -64,7 +62,6 @@ const States = () => (
   </>
 );
 
-/** The wide stage's top at the story's scale, also on a phone: the corners, never the bar */
 const Corner = () => {
   const { scale } = usePixels();
   return (
@@ -80,11 +77,6 @@ const Corner = () => {
   );
 };
 
-/**
- * Where it is sets its look, the JSX the same: in a corner of the wide
- * stage the icon alone, in the tall stage's bar the icon and its label;
- * a button, a toggle off and on, and disabled
- */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -106,7 +98,6 @@ export const Overview: Story = {
   ),
 };
 
-/** A toggle whose state lives with the caller, like the sound button */
 export const SoundToggle: Story = {
   decorators: onAStage,
   parameters: { controls: { disable: true } },

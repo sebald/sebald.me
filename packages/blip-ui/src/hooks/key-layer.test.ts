@@ -3,7 +3,6 @@ import { describe, it } from 'node:test';
 
 import { focusTakes, holdsKeys, joinKeyScope } from './key-layer.ts';
 
-/** A stand-in for an element: events, and a place on the page */
 class Fake extends EventTarget {
   constructor(private at: number) {
     super();
@@ -100,7 +99,6 @@ describe('keys between menus on one layer', () => {
   });
 });
 
-/** A focused stepper, as `focusTakes` reads it: its slot, role and attributes */
 const stepper = (role: 'switch' | 'slider') => {
   const attributes: Record<string, string> = {
     role,

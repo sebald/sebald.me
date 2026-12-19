@@ -4,7 +4,6 @@ import { type Font, glyphOf, supported } from '../../foundations/bitmap';
 import { px } from '../../foundations/pixel';
 import { stamp } from './stamp.styles';
 
-/** The letters, three by five pixels each, `#` inked */
 const FONT: Font = {
   A: ['.#.', '#.#', '###', '#.#', '#.#'],
   D: ['##.', '#.#', '#.#', '#.#', '##.'],
@@ -24,28 +23,17 @@ const FONT: Font = {
 /** The letters a stamp can say, for the docs */
 export const STAMP_GLYPHS = supported(FONT);
 
-/**
- * The stamp rises a pixel every so many letters, left to right: a tilt
- * in steps, each step in the air between two letters so none is broken
- */
 const TILT = 3;
 
-/** The flat stamp's height: the letters, a pixel of air and the frame */
 const BODY = 5 + 4;
 
 type Pixel = { x: number; y: number; part: 'ink' | 'air' };
 
-/** A stamp of `count` letters: its width, and how far its tilt rises */
 const sizeOf = (count: number) => ({
   width: count * 4 - 1 + 4,
   rise: Math.floor((count - 1) / TILT),
 });
 
-/**
- * A stamp's pixels, the tilt applied, and its size. Worn, as a rubber
- * stamp is, in a few pixels of the frame at the same places along any
- * word (never in the letters, so the word reads whole).
- */
 const draw = (word: string) => {
   const chars = [...word];
   const { width, rise } = sizeOf(chars.length);

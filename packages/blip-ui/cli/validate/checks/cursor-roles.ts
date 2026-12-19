@@ -5,10 +5,6 @@ import { at, isControl } from '../helpers.ts';
 const CURSOR_ROLE =
   /-cursor(?:-clear|-apart|-column)?(?:$|\))|--spacing-cursor/;
 
-/**
- * F-SPACING-2: a cursor role (`cursor`, `cursor-clear`, `cursor-apart`,
- * `cursor-column`) spacing something with nothing the cursor can point at
- */
 export default {
   name: 'cursor-roles',
   run: context => {

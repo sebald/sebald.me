@@ -1,7 +1,6 @@
 import type { Check } from '../check.ts';
 import { at, blip, holds } from '../helpers.ts';
 
-/** C-DIALOG-1: a `Dialog` without a `Title` inside it */
 export default {
   name: 'dialog-title',
   run: context =>

@@ -1,61 +1,36 @@
-/**
- * The `blip` commands, defined once: Stricli's routes (`run.ts`), the root
- * help, each command's help and the index's list (`help.ts`) are all read
- * from here, so they can't drift apart
- */
 import type { CommandContext, FlagParametersForType } from '@stricli/core';
 
 import type { Docs } from './docs-dir.ts';
 import type { Args, Io } from './io.ts';
 import { KINDS } from './rules.ts';
 
-/**
- * What every command is given: Stricli's streams, written to the caller's
- * `io`, and the loaded docs. The command sets the exit code (spec 2.4),
- * Stricli its own negative ones for a usage error
- */
 export interface Context extends CommandContext {
   readonly process: CommandContext['process'] & { exitCode?: number };
   readonly io: Io;
   readonly docs: Docs;
 }
 
-/** `changedSince` as it is typed: `changed-since` */
 type Kebab<S extends string> = S extends `${infer H}${infer T}`
   ? `${H extends Lowercase<H> ? H : `-${Lowercase<H>}`}${Kebab<T>}`
   : S;
 
-/**
- * The flags as they are typed, `Args`' names in kebab case: Stricli's
- * messages, its suggestions and our help all print them so
- */
 type Named = Omit<Args, 'positionals'>;
 export type Flags = { [K in keyof Named as Kebab<K>]: Named[K] };
 
 export type CommandFn = (docs: Docs, args: Args, io: Io) => number;
 
-/** One command: how it runs, and what its help says */
 export interface Spec<F extends Flags = Flags> {
   name: string;
-  /** Its words, after `blip <name>`: `<words…>`, `[<page> | <id>]`, none */
   words: string;
-  /** What it does, one line */
   brief: string;
-  /** One call that runs as written in a game's folder */
   example: string;
-  /**
-   * The example reads or writes a game's files, not only the docs: the docs
-   * build runs the others, the edge test these, in a repository of its own
-   */
   exampleReadsGame?: true;
   load: () => Promise<CommandFn>;
   flags: FlagParametersForType<F, Context>;
 }
 
-/** The example's words after `blip`, as `run` takes them */
 export const exampleArgv = (spec: Spec) => spec.example.split(' ').slice(1);
 
-/** The exit codes, the same for every command */
 export const EXIT_CODES = [
   [0, 'done, a search without hits too'],
   [1, 'validate found an error'],
@@ -162,7 +137,6 @@ export const SPECS: readonly Spec[] = [
         brief:
           'As a Claude Code hook: the edited file from the tool call on stdin, or on Stop the lines changed in the turn; its findings on stderr with exit 2, nothing when it has none or lies outside this folder',
         optional: true,
-        // For Claude Code, not the agent: `blip init --hook` writes it
         hidden: true,
       },
     },

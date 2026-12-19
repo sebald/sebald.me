@@ -3,7 +3,6 @@ import { at, blip, textOf } from '../helpers.ts';
 
 const LETTERS = new Set('ADEFHILNOPSW ');
 
-/** C-STAMP-2: a `Stamp` word with a letter its font does not draw */
 export default {
   name: 'stamp-letters',
   run: context =>

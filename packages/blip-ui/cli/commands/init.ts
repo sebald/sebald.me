@@ -6,20 +6,13 @@ import type { Docs } from '../docs-dir.ts';
 import { table } from '../help.ts';
 import type { Args, Io } from '../io.ts';
 
-/**
- * The lines a project's `CLAUDE.md` gets, the same the eval's runs have
- * (`evals/blip/run-lib.mjs`, `claudeMd`). Without the second one agents never
- * found `validate`
- */
 export const CLAUDE_MD_LINES = [
   "Blip UI's docs, examples and rules: `pnpm exec blip`",
   "`pnpm exec blip validate <file>` checks a file against Blip's rules",
 ] as const;
 
-/** The name the project's copy of the skill goes by */
 export const PLAN_SKILL = 'blip-plan';
 
-/** The plugin's plan skill, beside the package's `docs/` */
 const pluginSkill = (docsDir: string) =>
   join(dirname(docsDir), 'plugin', 'skills', 'plan', 'SKILL.md');
 
@@ -41,15 +34,6 @@ const COMMAND = {
   timeout: 30,
 } as const;
 
-/**
- * The hooks `blip init --hook` adds, the same the eval's `cli-hook` runs have
- * (`evals/blip/run-lib.mjs`, `HOOKS`), one command for all: when the user
- * sends a message, where the turn starts is recorded; after each edit, the
- * edited file is checked; when the agent ends its turn, every source changed
- * in it, for an agent that writes files through the shell and never edits.
- * Findings go back to the agent. The binary directly,
- * not through a package manager: it starts once per edit
- */
 export const HOOKS = {
   UserPromptSubmit: { hooks: [COMMAND] },
   PostToolUse: { matcher: 'Edit|Write', hooks: [COMMAND] },
@@ -58,11 +42,6 @@ export const HOOKS = {
 
 type Settings = { hooks?: Record<string, unknown> };
 
-/**
- * `.claude/settings.json` with the hooks added beside what it has, each one
- * its event lacks; null when all are there already. Throws when the file
- * isn't a JSON object
- */
 export const withHook = (text: string | null): string | null => {
   const settings: Settings = text === null ? {} : JSON.parse(text);
   if (!settings || typeof settings !== 'object' || Array.isArray(settings))
@@ -84,10 +63,8 @@ const SETTINGS = '.claude/settings.json';
 const read = (path: string) =>
   existsSync(path) ? readFileSync(path, 'utf8') : null;
 
-/** A line as compared: trimmed, and `/.blip`, `.blip/` and `.blip` alike */
 const key = (line: string) => line.trim().replace(/^\/|\/$/g, '');
 
-/** `text` with the `lines` it lacks appended, null when it has them all */
 const appended = (text: string | null, lines: readonly string[]) => {
   const has = new Set((text ?? '').split('\n').map(key));
   const missing = lines.filter(line => !has.has(key(line)));
@@ -97,11 +74,6 @@ const appended = (text: string | null, lines: readonly string[]) => {
   return `${head}${missing.join(eol)}${eol}`;
 };
 
-/**
- * Sets a game's project up for coding agents: the plan skill, the lines in
- * `CLAUDE.md`, `blip.config.json` and `.blip/` kept out of git. It writes
- * only what is missing or out of date, so a second run changes nothing
- */
 export const initCommand = (_docs: Docs, args: Args, io: Io) => {
   if (args.positionals.length > 0) {
     io.err('blip init takes no words: blip init [--hook]');

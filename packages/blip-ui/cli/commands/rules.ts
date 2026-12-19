@@ -14,7 +14,6 @@ export const rulesCommand = (docs: Docs, args: Args, io: Io) => {
     name !== undefined &&
     !docs.manifest.pages.some(page => page.id === name)
   ) {
-    // The correctness rules have a sidecar and no page
     if (!docs.rules.some(rule => rule.page === name)) {
       const closest = closestPage(name, docs.pages, docs.exports);
       const hint = closest

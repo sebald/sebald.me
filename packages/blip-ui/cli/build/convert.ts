@@ -1,42 +1,26 @@
-/**
- * MDX to markdown by text substitution, not an MDX compile (spec 2.3). The
- * pages use three Storybook blocks (`Meta`, `Canvas`, `Controls`), imports
- * and Storybook links outside their code fences, and nothing else.
- */
 
 import { type Rule, type WhenNot, ruleInline, rulesMarkdown } from '../rules.ts';
 
-/** A Storybook docs link, such as `[IconButton](?path=/docs/components-iconbutton--docs)` */
 const STORYBOOK_LINK =
   /\[([^\]]+)\]\(\?path=\/docs\/([a-z0-9-]+?)--[a-z0-9-]+\)/g;
 
-/** The blocks that exist only for Storybook, each on a line of its own */
 const BLOCK = /^<(?:Meta|Canvas)\b[^>]*\/>\s*$/;
 
-/** Storybook's props table, which the build replaces with the real one */
 const CONTROLS = /^<Controls\b[^>]*\/>\s*$/;
 
-/** `<Canvas of={DialogStories.Default} />`: the stories' namespace and the story */
 const CANVAS = /^<Canvas\s+of=\{(\w+)\.(\w+)\}\s*\/>\s*$/;
 
-/** A page's rules, `<Rules for="dialog" />` on a line of its own */
 const RULES_BLOCK = /^<Rules\s+for="([^"]+)"\s*\/>\s*$/;
 
-/** One rule inline, `<Rule id="C-DIALOG-1" />` */
 const RULE_INLINE = /<Rule\s+id="([^"]+)"\s*\/>/g;
 
-/** The rules the blocks `<Rules>` and `<Rule>` print */
 export interface RulesLookup {
   forPage: (page: string) => Rule[];
   whenNotFor: (page: string) => WhenNot[];
   byId: (id: string) => Rule | undefined;
 }
 
-/** The page a Storybook slug (`components-iconbutton`) points at, if it is shipped */
 export const pageForSlug = (slug: string, ids: readonly string[]) => {
-  // A title of words keeps its dashes (`guides-menus-and-forms`), one in
-  // camel case loses them (`components-iconbutton`); of those spelled out,
-  // the longest page that ends it: `menus-and-forms`, not `forms`
   const spelled = ids
     .filter(id => slug === id || slug.endsWith(`-${id}`))
     .sort((a, b) => b.length - a.length)[0];
@@ -45,18 +29,10 @@ export const pageForSlug = (slug: string, ids: readonly string[]) => {
   return ids.find(id => id.replaceAll('-', '') === last);
 };
 
-/**
- * The page as markdown. `ids` are the shipped pages, so a Storybook link can
- * become the command that opens its page (or just its text, when the page is
- * not shipped). A `<Canvas>` becomes `canvas`'s answer for its story (the
- * source of the example the story renders) and is dropped when there is none.
- */
 export const mdxToMarkdown = (
   mdx: string,
   ids: readonly string[] = [],
-  /** What `<Controls />` becomes (the props table), or goes before the first `##` of a page without one */
   controls = '',
-  /** What a `<Canvas>` becomes: the markdown for a story's example, or nothing */
   canvas?: (namespace: string, story: string) => string | undefined,
   rules: RulesLookup = { forPage: () => [], whenNotFor: () => [], byId: () => undefined },
 ) => {
@@ -79,7 +55,6 @@ export const mdxToMarkdown = (
       continue;
     }
 
-    // An import runs until the line that names its module
     if (skipping) {
       skipping = !/\bfrom\s+['"][^'"]+['"]/.test(line);
       continue;
@@ -128,20 +103,16 @@ export const mdxToMarkdown = (
     );
   }
 
-  // A page with no `<Controls />` still gets its table, before its first section
   if (controls && !placed) {
     out.splice(firstSection < 0 ? out.length : firstSection, 0, controls, '');
   }
 
-  // Dropping a block leaves its blank lines behind
   return out.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
 };
 
-/** The first heading's text, which names the page */
 export const titleOf = (markdown: string) =>
   /^#\s+(.+)$/m.exec(markdown)?.[1]?.trim() ?? '';
 
-/** The first paragraph after the title, on one line */
 export const summaryOf = (markdown: string) => {
   const start = markdown.search(/^#\s+/m);
   if (start < 0) return '';
@@ -156,6 +127,5 @@ export const summaryOf = (markdown: string) => {
   return (paragraph ?? '').replace(/\s*\n\s*/g, ' ');
 };
 
-/** `##` headings and below, in order */
 export const headingsOf = (markdown: string) =>
   [...markdown.matchAll(/^##+\s+(.+)$/gm)].map(match => match[1]!.trim());

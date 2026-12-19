@@ -4,7 +4,6 @@ import { useEffect, useEffectEvent } from 'react';
 
 import { focusTakes, useOnTop } from './key-layer';
 
-/** Keys that only modify or move the focus: not a press */
 const MODIFIERS = new Set([
   'Shift',
   'Control',
@@ -24,7 +23,6 @@ const MODIFIERS = new Set([
  */
 export const useAnyKey = (onPress: () => void, active = true) => {
   const onTop = useOnTop();
-  // The latest callback, without listening anew (and a task late) on a render
   const press = useEffectEvent(onPress);
   useEffect(() => {
     if (!active) return;

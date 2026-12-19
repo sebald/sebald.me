@@ -5,7 +5,6 @@ import { TALL_BAR } from '../../components/stage/stage';
 import { Pixels, usePixels } from '../../providers/pixels';
 import { MenuAndForm as MenuAndFormExample } from './examples/menu-and-form';
 
-/** A whole stage for the screen: 320 stage pixels wide, 214 high, a phone's height upright */
 const Stage = ({ children }: { children: ReactNode }) => {
   const pixels = usePixels();
   return (
@@ -38,11 +37,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A menu window and a form window on one screen, side by side */
 export const MenuAndForm: Story = {
   name: 'Menu and form',
-  // Two windows on a whole stage have no room for their words at 1x,
-  // which a game never shows (under `MIN_SCALE`, 2.25)
   tags: ['no-vrt-1x'],
   render: () => <MenuAndFormExample />,
 };

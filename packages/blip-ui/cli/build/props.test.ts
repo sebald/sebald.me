@@ -14,7 +14,6 @@ import { propsSection, propsTable, readProps } from './props.ts';
 
 const PACKAGE = join(import.meta.dirname, '../..');
 
-/** The components whose props the snapshot pins: variants, a role, a required inherited prop, a layout */
 const PINNED = ['Button', 'Dialog', 'IconButton', 'Meter'];
 
 const SNAPSHOT = join(import.meta.dirname, 'props.snapshot.json');
@@ -28,7 +27,6 @@ describe('readProps', () => {
     PINNED.map(name => [name, props.get(name)]),
   );
 
-  // Run with UPDATE_SNAPSHOT=1 after a prop changed on purpose
   it('matches the snapshot of four components', () => {
     if (process.env.UPDATE_SNAPSHOT) {
       writeFileSync(SNAPSHOT, `${JSON.stringify(actual, null, 2)}\n`);

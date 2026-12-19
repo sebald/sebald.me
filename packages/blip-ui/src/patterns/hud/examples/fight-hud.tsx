@@ -13,13 +13,11 @@ interface Member {
   maxHp: number;
   mp: number;
   maxMp: number;
-  /** In words: `Poisoned`, `Asleep` */
   status?: string[];
 }
 
 interface Enemy {
   name: string;
-  /** How much of it is left, 0 to 1: the player is never told more */
   health: number;
 }
 
@@ -34,10 +32,6 @@ const ENEMIES: Enemy[] = [
   { name: 'Hollow imp', health: 0.3 },
 ];
 
-/**
- * How hurt an enemy is, the words and the cells of its bar from one list:
- * the first row whose share it is above. Never none while it lives
- */
 const CONDITIONS = [
   { above: 0.75, words: 'unhurt', cells: 5 },
   { above: 0.5, words: 'hurt', cells: 3 },
@@ -47,14 +41,12 @@ const CONDITIONS = [
 const conditionOf = (health: number) =>
   CONDITIONS.find(each => health > each.above) ?? CONDITIONS.at(-1)!;
 
-/** The cells of a bar of `of` for a share of a pool, never none while any is left */
 const cells = (value: number, max: number, of: number) =>
   value <= 0 ? 0 : Math.max(1, Math.round((value / max) * of));
 
 export interface FightHudProps {
   party?: Member[];
   enemies?: Enemy[];
-  /** Whose turn it is, by name */
   turn?: string;
 }
 
@@ -72,7 +64,6 @@ export function FightHud({
   enemies = ENEMIES,
   turn = 'Rowan',
 }: FightHudProps) {
-  // Upright a card is half the stage wide: the bar has five cells, not ten
   const bar = usePixels().tall ? 5 : 10;
   return (
     <>
@@ -84,8 +75,6 @@ export function FightHud({
               <Ledger>
                 {enemies.map(enemy => (
                   <LedgerRow key={enemy.name} label={enemy.name}>
-                    {/* The bar's cells and the words a screen reader reads (in place of
-                      `3 of 5`) come from the same condition */}
                     <Meter
                       aria-label={enemy.name}
                       aria-valuetext={conditionOf(enemy.health).words}

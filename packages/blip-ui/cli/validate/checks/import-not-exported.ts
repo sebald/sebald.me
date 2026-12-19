@@ -1,7 +1,6 @@
 import type { Check } from '../check.ts';
 import { PACKAGE } from '../context.ts';
 
-/** X-IMPORT-1: a name imported from `@sebald/blip-ui` that it does not export */
 export default {
   name: 'import-not-exported',
   run: ({ imports, manifest }) =>

@@ -11,7 +11,6 @@ import { sidecars } from './sidecars.ts';
 
 const muted = { opacity: 0.7 } as const;
 
-/** One rule: its id and sentence, what marks it, its fix and its source */
 const RuleItem = ({ rule }: { rule: RuleData }) => (
   <li id={rule.id} style={{ margin: '0.5em 0' }}>
     <code>{rule.id}</code> {rule.text}
@@ -45,11 +44,6 @@ const Group = ({ label, children }: { label: string; children: ReactNode }) => (
   </>
 );
 
-/**
- * All the settled rules of a page, by kind, then when not to use it. An open
- * question is not a rule yet: it is listed apart, under "Open questions",
- * marked `[open]`, where it is reviewed.
- */
 export const Rules = ({ for: page }: { for: string }) => {
   const sidecar = sidecars.find(sidecar => sidecar.page === page);
   if (!sidecar) throw new Error(`<Rules for="${page}" />: no sidecar for it`);
@@ -87,7 +81,6 @@ export const Rules = ({ for: page }: { for: string }) => {
   );
 };
 
-/** One rule, inline in a sentence */
 export const Rule = ({ id }: { id: string }) => {
   const rule = sidecars
     .flatMap(sidecar => sidecar.rules)

@@ -1,7 +1,6 @@
 import type { Check } from '../check.ts';
 import { at, blip, inside } from '../helpers.ts';
 
-/** C-WINDOW-7: a `Window` inside another */
 export default {
   name: 'window-nested',
   run: context =>

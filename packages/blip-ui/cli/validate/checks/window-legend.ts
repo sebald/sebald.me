@@ -10,7 +10,6 @@ const INPUT = [
   'PickerSetting',
 ];
 
-/** C-WINDOW-6: a `Window` that takes input without a `Legend` */
 export default {
   name: 'window-legend',
   run: context =>

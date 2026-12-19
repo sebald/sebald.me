@@ -12,15 +12,8 @@ const RAW = new Set([
   'toLocaleTimeString',
 ]);
 
-/** A name that says it holds a date or a time: `savedAt`, `playTime`, `date`; not `update` */
 const DATED = /^(?:date|time)$|(?:At|Date|Time)$/;
 
-/**
- * C-HOOKS-6: a date written out in the markup by the `Date`'s own methods
- * (`toISOString()`, `toLocaleString()`), not through `useTimeReadout`. Only a
- * call on a `new Date(...)` or on a name that says it holds one, inside a
- * JSX expression, so a save written with `toISOString()` is left alone
- */
 export default {
   name: 'time-readout',
   run: context => {
@@ -38,7 +31,6 @@ export default {
       return dated;
     });
     if (raw.length === 0) return [];
-    // Only now walk for the markup: most files call no Date method at all
     const shown: Node[] = [];
     walk(context.program, n => {
       if (n.type === 'JSXExpressionContainer') shown.push(n);

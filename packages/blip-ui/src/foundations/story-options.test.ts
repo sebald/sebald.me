@@ -3,37 +3,15 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 
-/**
- * A prop that picks from options says them in its type, a union of
- * strings in the component's props (`variant?: 'primary' | 'secondary'`),
- * and the cva variants are checked against it with `satisfies`. A story
- * offers the same values again as its control's `options`, written out
- * so Storybook can list them. These tests read both from the sources and
- * fail when a story's list differs from the prop's, so a value added or
- * dropped in one shows up in the other.
- */
-
 const ROOT = join(import.meta.dirname, '../components');
 
 const files = readdirSync(ROOT, { recursive: true, encoding: 'utf8' });
 
-/** The strings in a list written out: `'a', 'b'` */
 const literals = (list: string) =>
   [...list.matchAll(/'([^']*)'/g)].map(match => match[1]!);
 
-/**
- * Options not written out, and why they are right without a check: the
- * icons' names are the keys of `ICONS`, which is checked against `IconName`
- */
 const DERIVED = new Set(['Object.keys(ICONS) as IconName[]', 'NAMES']);
 
-/**
- * Every control with options in a story file: its prop (on the line, or
- * the nearest less indented `prop: {` above) and the options written out,
- * or `undefined` where they are one of `DERIVED`. Throws on any other
- * expression, so no control is skipped without a reason.
- */
-/** A control's prop and its options, `undefined` where they are derived */
 type Control = { prop: string | undefined; options: string[] | undefined };
 
 const storyOptions = (file: string): Control[] => {
@@ -62,7 +40,6 @@ const storyOptions = (file: string): Control[] => {
   });
 };
 
-/** Each union a prop of that name has in the folder's components */
 const propUnions = (folder: string, prop: string) => {
   const declaration = new RegExp(
     `\\n\\s+${prop}\\?:\\s*(?:\\|\\s*)?('[^']*'(?:\\s*\\|\\s*'[^']*')*);`,
@@ -81,7 +58,6 @@ const propUnions = (folder: string, prop: string) => {
     .map(match => literals(match[1]!));
 };
 
-/** The `@default` a prop of that name has in the folder's components */
 const propDefaults = (folder: string, prop: string) => {
   const declaration = new RegExp(
     `@default '([^']*)'\\s*\\*/\\s*${prop}\\?:`,
@@ -97,10 +73,6 @@ const propDefaults = (folder: string, prop: string) => {
     .map(match => match[1]!);
 };
 
-/**
- * The `Overview` story's source, and the lists written out in the file
- * that it maps over (`VARIANTS.flatMap(…)`)
- */
 const overview = (file: string) => {
   const source = readFileSync(join(ROOT, file), 'utf8');
   const start = source.indexOf('export const Overview');
@@ -114,11 +86,6 @@ const overview = (file: string) => {
 
 const stories = files.filter(file => file.endsWith('.stories.tsx'));
 
-/**
- * Props whose values look alike, so the Overview (what the visual tests
- * compare) needn't show each: an `alertdialog` is drawn as a `dialog`,
- * tabs look the same whichever keys turn them
- */
 const LOOK_ALIKE = new Set([
   'dialog/dialog.stories.tsx role',
   'tabs/tabs.stories.tsx keys',
@@ -146,7 +113,6 @@ describe('story options', () => {
             `${file} offers ${prop} as [${options}], the prop takes [${union}]`,
           );
       });
-      // What the visual tests compare: every value in the Overview
       const shown = overview(file);
       if (shown && !LOOK_ALIKE.has(`${file} ${prop}`))
         it(`${file}: ${prop} in the Overview`, () => {

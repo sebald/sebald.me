@@ -1,7 +1,6 @@
 import type { Check } from '../check.ts';
 import { at, blip, inside } from '../helpers.ts';
 
-/** C-CONTROLS-2: an `IconButton` or `IconToggle` in `Controls` without a `label` */
 export default {
   name: 'controls-button-label',
   run: context =>

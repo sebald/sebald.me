@@ -32,9 +32,7 @@ const HEROES: Hero[] = [
 const noop = () => {};
 
 export interface NameAHeroProps {
-  /** A hero whose window is open at first, by id: the story of the second step */
   editing?: string;
-  /** Where the menu's Back and Esc go: the screen before, as the game says */
   onLeave?: () => void;
 }
 
@@ -50,12 +48,9 @@ export function NameAHero({
   onLeave: leave = noop,
 }: NameAHeroProps) {
   const [heroes, setHeroes] = useState(HEROES);
-  // The hero being renamed; its window is open while it is set
   const [editing, setEditing] = useState(initial);
   const hero = heroes.find(each => each.id === editing);
   const close = () => setEditing(undefined);
-  // The menu's Back and Esc leave the screen. While the stacked window is
-  // open it has Esc, not the screen
   useKeys({ Escape: leave });
 
   return (
@@ -90,13 +85,11 @@ export function NameAHero({
               </PickerItem>
             </PickerGroup>
             {hero && (
-              // Keyed by the hero: another hero picked is another window
               <PickerWindow key={hero.id} item={hero.id} onClose={close}>
                 <Title>{hero.name}</Title>
                 <Content>
                   <Form
                     onSubmit={data => {
-                      // A name left blank keeps the old one: a hero always has one
                       const name = String(data.get('name')).trim() || hero.name;
                       setHeroes(all =>
                         all.map(each =>

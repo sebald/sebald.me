@@ -1,7 +1,6 @@
 import type { Check } from '../check.ts';
 import { at, blip, inside } from '../helpers.ts';
 
-/** C-PICKER-3: a `Picker` with a `label` inside a `Window` or `Dialog` */
 export default {
   name: 'picker-named-by-title',
   run: context =>

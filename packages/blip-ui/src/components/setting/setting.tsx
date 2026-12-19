@@ -23,15 +23,9 @@ export const Step = ({
   />
 );
 
-/**
- * The room a value takes, as a style: the longest of the values it steps
- * through, in characters, so the arrows stay put as it steps and stand by
- * the value. Six characters without them
- */
 export const valueRoom = (values?: readonly string[]) =>
   values?.length
     ? ({
-        // Characters as the player sees them, an emoji one
         '--bui-value-chars': Math.max(
           ...values.map(value => [...value].length),
         ),

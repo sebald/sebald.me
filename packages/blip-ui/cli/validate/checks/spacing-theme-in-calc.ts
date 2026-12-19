@@ -1,7 +1,6 @@
 import type { Check } from '../check.ts';
 import { classFaults } from '../helpers.ts';
 
-/** F-SPACING-3: `var(--spacing-<role>)` in a calc instead of `--theme(…)` */
 export default {
   name: 'spacing-theme-in-calc',
   run: context =>

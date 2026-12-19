@@ -20,7 +20,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** In a row as a Picker item shows it: the setting's name, its value at the end */
 export const Default: Story = {
   decorators: [
     Story => (
@@ -32,7 +31,6 @@ export const Default: Story = {
   ],
 };
 
-/** A choice, which goes round with both arrows lit, and a range at its min and its max, where the arrow it cannot follow is dim */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -56,7 +54,6 @@ export const Overview: Story = {
   ),
 };
 
-/** A range in a menu: a volume stops at 0 and 10, the arrow it cannot follow dim */
 export const Range: Story = {
   tags: ['no-vrt'],
   parameters: { controls: { disable: true } },

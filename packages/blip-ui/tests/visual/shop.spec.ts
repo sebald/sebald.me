@@ -1,16 +1,8 @@
 import { type Page, expect, test } from '@playwright/test';
 
-/**
- * The shop pattern's keys, run against its example: Buy and Sell as the
- * tabs of one window, the gold always in sight. Left and Right switch the
- * tab, Enter buys or sells and the gold follows at once, a ware out of
- * reach is refused (the gold stays), and an item the shop would not sell
- * back is asked about first. No screenshots, so it runs on any system
- */
 const story = (id = 'buy-and-sell', globals = 'scale:3') =>
   `/iframe.html?id=patterns-shop--${id}&viewMode=story&globals=${globals}`;
 
-/** The row the cursor is on, by its name (the row's first line) */
 const current = (page: Page) =>
   page
     .locator(
@@ -25,7 +17,6 @@ const title = (page: Page) =>
   page.locator(
     '[data-slot=tab-panel]:not([inert]) > [data-slot=window] [data-slot=title]',
   );
-/** The notification under the window, not the live region that repeats it */
 const said = (page: Page, words: string | RegExp) =>
   page.locator('[data-slot=notification] p:visible').filter({ hasText: words });
 const left = (page: Page) =>
@@ -53,16 +44,14 @@ test.describe('the shop pattern', () => {
     await page
       .locator('[data-slot=tab-panel]:not([inert]) [data-slot=picker]')
       .waitFor();
-    await page.keyboard.press('Enter'); // a Tonic, 35g left
+    await page.keyboard.press('Enter');
     await expect(said(page, /^Bought/)).toBeVisible();
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('ArrowDown');
-    expect(await current(page)).toBe('Rope'); // 45g, 10g short
-    // The cursor moved: the Tonic's notification went with the key
+    expect(await current(page)).toBe('Rope');
     await expect(said(page, /^Bought/)).toHaveCount(0);
     await page.keyboard.press('Enter');
     await expect(gold(page)).toHaveText(/Gold\s*35/);
-    // A refusal buys nothing and says nothing of its own: the row does
     await expect(said(page, /^Bought/)).toHaveCount(0);
   });
 
@@ -99,22 +88,19 @@ test.describe('the shop pattern', () => {
     await page
       .locator('[data-slot=tab-panel]:not([inert]) [data-slot=picker]')
       .waitFor();
-    await page.keyboard.press('ArrowRight'); // Sell
-    await page.keyboard.press('Enter'); // a Tonic, 12g
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
     await expect(gold(page)).toHaveText(/Gold\s*72/);
     await expect(said(page, 'Sold a Tonic for 12g. 72g left.')).toBeVisible();
-    // The heirloom is the last item: Tonic, Rope, Lucky charm, Heirloom
     for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
     expect(await current(page)).toBe('Heirloom');
     await page.keyboard.press('Enter');
     const ask = page.getByRole('alertdialog', { name: 'Sell the Heirloom?' });
     await expect(ask).toBeVisible();
-    // Esc keeps it
     await page.keyboard.press('Escape');
     await expect(ask).toBeHidden();
     await expect(gold(page)).toHaveText(/Gold\s*72/);
     expect(await left(page)).toBe(0);
-    // Down to the sale, Enter
     await page.keyboard.press('Enter');
     await expect(ask).toBeVisible();
     await page.keyboard.press('ArrowDown');
@@ -130,8 +116,8 @@ test.describe('the shop pattern', () => {
     await page
       .locator('[data-slot=tab-panel]:not([inert]) [data-slot=picker]')
       .waitFor();
-    await page.keyboard.press('ArrowRight'); // Sell
-    await page.keyboard.press('ArrowDown'); // Rope, the only one held
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowDown');
     expect(await current(page)).toBe('Rope');
     await page.keyboard.press('Enter');
     await expect.poll(() => current(page)).toBe('Lucky charm');

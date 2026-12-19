@@ -4,7 +4,6 @@ import { classFaults, styleFaults } from '../helpers.ts';
 
 const SCALE = TEXT_SIZES.map(size => `${size}em`).join(', ');
 
-/** F-TEXT-1: a text size off the scale (0.75, 0.85, 1 and 2em) */
 export default {
   name: 'text-size-scale',
   run: context => [

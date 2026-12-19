@@ -17,10 +17,8 @@ import {
 import type { PixelsValue } from '../../providers/pixels';
 import { watchPixelRatio } from './watch-pixel-ratio';
 
-/** The side gutter the stage keeps to the viewport, in CSS pixels */
 const STAGE_GUTTER = 24;
 
-/** A window held upright: the stage goes tall (`tallFor`) */
 const UPRIGHT = '(orientation: portrait)';
 
 /**
@@ -30,10 +28,8 @@ const UPRIGHT = '(orientation: portrait)';
 const SIDEWAYS =
   '(orientation: landscape) and (pointer: coarse) and (max-height: 500px)';
 
-/** What a stage that is neither cropped, tall, turned nor small has */
 const SETTLED = { crop: 0, tall: false, turn: false, small: false } as const;
 
-/** Whether a measurement says what the last one did, so nothing re-renders */
 const same = (a: PixelsValue, b: PixelsValue) =>
   a.scale === b.scale &&
   a.crop === b.crop &&
@@ -118,9 +114,6 @@ export const useScale = (
         settle(tall.scale, { ...SETTLED, tall: true, rows: tall.rows });
         return;
       }
-      // Fullscreen, the stage has the screen to itself: no gutter, and no
-      // page to scroll, so all of it fits, uncropped; a phone on its side
-      // can play
       const full = document.fullscreenElement !== null;
       const fit = full
         ? {

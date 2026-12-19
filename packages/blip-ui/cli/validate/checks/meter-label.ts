@@ -1,7 +1,6 @@
 import type { Check } from '../check.ts';
 import { at, blip } from '../helpers.ts';
 
-/** A-METER-1: a `Meter` with no name, not hidden either */
 export default {
   name: 'meter-label',
   run: context =>

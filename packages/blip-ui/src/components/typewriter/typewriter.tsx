@@ -42,10 +42,8 @@ export interface TypewriterProps extends Omit<
   sound?: boolean;
 }
 
-/** What both modes pass on to the line */
 type LineProps = Omit<TypewriterProps, 'rate' | 'skipped' | 'onDone' | 'typed'>;
 
-/** The line so far, the rest holding its room unseen */
 const Shown = ({
   children,
   typed,
@@ -55,8 +53,6 @@ const Shown = ({
 }: LineProps & { typed: number }) => {
   const play = useFeedback();
   const shown = Math.max(0, Math.min(children.length, Math.floor(typed)));
-  // What was typed before this render: a new line starts from nothing,
-  // one already on screen when this mounts makes no sound for it
   const before = useRef({ line: children, shown });
   useEffect(() => {
     const last = before.current;
@@ -78,7 +74,6 @@ const Shown = ({
   );
 };
 
-/** Types its line on its own clock, one character a step, and stops */
 const Typing = ({
   rate = 30,
   skipped = false,
@@ -96,7 +91,6 @@ const Typing = ({
     onDone?.();
   });
   useEffect(() => {
-    // Out once stays out: a later rate or skip types nothing again
     if (said.current) return;
     let frame = 0;
     if (instant) {

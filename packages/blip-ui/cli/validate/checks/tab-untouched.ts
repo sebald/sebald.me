@@ -1,7 +1,6 @@
 import type { Check, Fault } from '../check.ts';
 import { at, keyHandlers } from '../helpers.ts';
 
-/** C-MENUS-AND-FORMS-2: a positive `tabIndex`, or a handler for Tab */
 export default {
   name: 'tab-untouched',
   run: context => [

@@ -2,7 +2,6 @@ import { ownOpacity } from '../../../src/foundations/classes.ts';
 import type { Check } from '../check.ts';
 import { classFaults, styleFaults } from '../helpers.ts';
 
-/** F-DISABLED-1: a fade of the game's own (`opacity-50`) instead of `bui-disabled` */
 export default {
   name: 'disabled-not-opacity',
   run: context => [

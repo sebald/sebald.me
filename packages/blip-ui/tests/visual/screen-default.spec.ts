@@ -1,10 +1,5 @@
 import { type Page, expect, test } from '@playwright/test';
 
-/**
- * A default `Screen` (`menu`): its one window as wide as its rows and
- * centred under the title, which is centred on the stage; upright, as
- * wide as the stage. No screenshots, so it runs on any system
- */
 const story = (scale: number, layout: string) =>
   `/iframe.html?id=components-screen--menu&viewMode=story&globals=scale:${scale};layout:${layout}`;
 
@@ -39,7 +34,6 @@ test('the window sits centred under the title on the wide stage', async ({
   const c = await centres(page);
   expect(Math.abs(c.title - c.screen)).toBeLessThanOrEqual(1);
   expect(Math.abs(c.window - c.title)).toBeLessThanOrEqual(1);
-  // As wide as its rows, not the stage
   expect(c.windowWidth).toBeLessThan(c.screenWidth / 2);
 });
 
@@ -48,6 +42,5 @@ test('upright the window is as wide as the stage', async ({ page }) => {
   await open(page, 402 / 320, 'tall');
   const c = await centres(page);
   expect(Math.abs(c.window - c.screen)).toBeLessThanOrEqual(1);
-  // The screen's padding on either side, nothing more
   expect(c.windowWidth).toBeGreaterThan(c.screenWidth * 0.8);
 });

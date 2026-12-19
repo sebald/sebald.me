@@ -13,25 +13,16 @@ import {
 import { text as textStyles } from '../text/text.styles';
 import { field as styles } from './field.styles';
 
-/** How much more a control takes, as it tells its field */
 export interface FieldCount {
-  /** The most characters it takes */
   max: number;
-  /** How many it holds now */
   length: number;
 }
 
 interface FieldValue {
-  /** The control's limit and how full it is, or `null` for none */
   count: (count: FieldCount | null) => void;
-  /** An error came (`1`) or went (`-1`) */
   error: (change: 1 | -1) => void;
 }
 
-/**
- * What a `Field` hears from what is in it: the control says how many
- * characters it holds, an error that it is there. `null` outside a field
- */
 export const FieldContext = createContext<FieldValue | null>(null);
 
 export interface FieldProps {
@@ -81,7 +72,6 @@ export const Field = ({
       <FieldContext value={value}>{children}</FieldContext>
       {count && (
         <>
-          {/* The limit is said with the control; the number is for the eyes */}
           <BaseField.Description className="sr-only">
             Up to {count.max} characters.
           </BaseField.Description>
@@ -90,7 +80,6 @@ export const Field = ({
             data-slot="field-count"
             data-disabled={disabled || undefined}
             className={styles.count()}
-            // As wide as the most it shows, so nothing moves as it counts
             style={{ '--fc-digits': String(count.max).length } as CSSProperties}
           >
             {left}

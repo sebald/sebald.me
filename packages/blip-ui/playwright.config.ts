@@ -2,11 +2,6 @@ import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 6106;
 
-/**
- * Visual regression tests of the kit's stories. Like the site's, the
- * baselines are Linux-only: run them in the Playwright Docker image
- * (`pnpm vrt:blip-ui` from the repo root), never directly on macOS.
- */
 export default defineConfig({
   testDir: './tests/visual',
   snapshotPathTemplate: '{testDir}/__screenshots__/{projectName}/{arg}{ext}',
@@ -21,7 +16,6 @@ export default defineConfig({
     toHaveScreenshot: {
       animations: 'disabled',
       caret: 'hide',
-      // Pixel art on a dark ground: a pixel off is the regression
       threshold: 0.05,
     },
   },
@@ -35,15 +29,12 @@ export default defineConfig({
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
-        // Off Linux the installed Chrome, no browser download for the
-        // specs (`pnpm test:spec`); the screenshots are Linux-only anyway
         ...(process.platform !== 'linux' && { channel: 'chrome' }),
         viewport: { width: 960, height: 600 },
       },
     },
   ],
   webServer: {
-    // `pnpm test:spec` builds first (BLIP_SPEC_BUILT) and only serves
     command: `${process.env.BLIP_SPEC_BUILT ? '' : 'pnpm build-storybook && '}node tests/serve.mjs ${PORT}`,
     url: `http://localhost:${PORT}/index.json`,
     reuseExistingServer: !process.env.CI,

@@ -11,7 +11,6 @@ import { expect, test } from '@playwright/test';
 const story = '/iframe.html?id=components-stepper--options&viewMode=story';
 
 test.describe('a stepper', () => {
-  // Every test fails on an error on the page (a missing favicon is not one)
   let errors: string[] = [];
   test.beforeEach(async ({ page }) => {
     errors = [];
@@ -70,8 +69,6 @@ test.describe('a stepper', () => {
     const row = page.locator('[data-slot=field]', {
       has: page.getByRole('switch', { name: 'Music' }),
     });
-    // What the player sees of the marks: the field's cursor at the label,
-    // the arrows either side of the value showing, not yellow
     await expect(row.locator('[data-slot=cursor]')).toHaveCSS('opacity', '1');
     await expect(row.locator('[data-slot=step]').first()).toHaveCSS(
       'opacity',

@@ -1,7 +1,6 @@
 import type { Check } from '../check.ts';
 import { at, blip, inside } from '../helpers.ts';
 
-/** C-BITMAP-TEXT-2: a `BitmapText` inside a `Window` or a `TabPanel` */
 export default {
   name: 'bitmap-text-in-window',
   run: context =>

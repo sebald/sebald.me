@@ -38,7 +38,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { decorators: onAStage };
 
-/** Every variant, and a column with and without a screen's title */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   decorators: [
@@ -86,33 +85,26 @@ export const Overview: Story = {
   ),
 };
 
-/** A menu screen: the title first, a window with the choices, the legend last */
 export const Menu: Story = {
   decorators: onAStage,
   parameters: { controls: { disable: true } },
   render: () => <MenuExample />,
 };
 
-/** More rows than room: the window's list scrolls, its title and legend stay */
 export const LongList: Story = {
   decorators: onAStage,
   parameters: { controls: { disable: true } },
   render: () => <LongListExample />,
 };
 
-/** Two windows, side by side on the wide stage and one above the other upright */
 export const TwoLists: Story = {
   name: 'Two lists',
-  // Two menus across a whole stage have no room for their words at 1x,
-  // which a game never shows (under `MIN_SCALE`, 2.25, the stage asks for
-  // a bigger window): `screen-split`'s spec checks it at 2.25 instead
   tags: ['no-vrt-1x'],
   decorators: onAStage,
   parameters: { controls: { disable: true } },
   render: () => <TwoListsExample />,
 };
 
-/** A title card: one group in the middle of the stage */
 export const TitleCard: Story = {
   decorators: onAStage,
   parameters: { controls: { disable: true } },

@@ -1,8 +1,3 @@
-/**
- * What `src/index.ts` exports, read as text: the file only re-exports, one
- * `export { … } from '…'` block per module. TypeScript 7 has no in-process
- * parser, and the type checker is for props, which come later.
- */
 
 export type ExportKind =
   | 'component'
@@ -13,10 +8,8 @@ export type ExportKind =
   | 'type';
 
 export interface PublicExport {
-  /** `Stage`, or `Stage.Center` for a part attached to a component */
   name: string;
   kind: ExportKind;
-  /** The module it comes from, relative to `src/` without an extension */
   from: string;
 }
 
@@ -29,7 +22,6 @@ const kindOf = (name: string, isType: boolean): ExportKind => {
   return 'function';
 };
 
-/** The names `export { … } from '…'` blocks re-export, with their modules */
 export const parseExports = (source: string): PublicExport[] =>
   [
     ...source
@@ -50,10 +42,6 @@ export const parseExports = (source: string): PublicExport[] =>
       }),
   );
 
-/**
- * The parts a module hangs on a component (`Stage.Center = Center`), which
- * `index.ts` does not list because they come with it
- */
 export const compoundParts = (source: string, name: string) =>
   [
     ...source.matchAll(new RegExp(`^${name}\\.([A-Za-z]\\w*)\\s*=`, 'gm')),

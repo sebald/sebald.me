@@ -1,7 +1,6 @@
 import type { Check } from '../check.ts';
 import { at, blip } from '../helpers.ts';
 
-/** C-METER-1: a `Meter` of more than ten cells that is not compact */
 export default {
   name: 'meter-max',
   run: context =>

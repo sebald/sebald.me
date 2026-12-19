@@ -1,15 +1,6 @@
 import { type Page, expect, test } from '@playwright/test';
 
-/**
- * A window with more rows than its screen has room for, as a player gets
- * it: the window stays inside the stage, its list scrolls, and the arrows
- * bring each row into view at once. Run against the screen's long list,
- * at 1x and on a phone held upright, where the room is least. No
- * screenshots, so it runs on any system
- */
 const SHOTS = [
-  // More rows than room in both: the stage at its smallest, and upright,
-  // where a row is a thumb's height
   {
     name: '1x',
     scale: 1,
@@ -18,14 +9,12 @@ const SHOTS = [
   },
   {
     name: 'tall',
-    // The stage across a 402px phone, as the visual tests take it
     scale: 402 / 320,
     layout: 'tall',
     viewport: { width: 402, height: 714 },
   },
 ];
 
-/** Whether the row lies wholly inside the list's visible part */
 const shown = (page: Page, name: string) =>
   page.evaluate(label => {
     const list = document.querySelector<HTMLElement>(
@@ -42,7 +31,6 @@ const shown = (page: Page, name: string) =>
 for (const shot of SHOTS) {
   test.describe(`a long list in a window, ${shot.name}`, () => {
     let errors: string[] = [];
-    // Upright is a phone, touched
     test.use({ hasTouch: shot.layout === 'tall' });
     test.beforeEach(async ({ page }) => {
       errors = [];
@@ -86,7 +74,6 @@ for (const shot of SHOTS) {
       for (const row of rows.slice(1)) {
         await page.keyboard.press('ArrowDown');
         await expect(page.locator('[aria-current=true]')).toHaveText(row);
-        // No glide: in view in the same frame the key moved the cursor
         expect(await shown(page, row.trim())).toBe(true);
         expect(
           await page
@@ -94,7 +81,6 @@ for (const shot of SHOTS) {
             .evaluate(ul => getComputedStyle(ul).scrollBehavior),
         ).not.toBe('smooth');
       }
-      // Round to the first again, and up to it from the top
       await page.keyboard.press('ArrowDown');
       expect(await shown(page, rows[0]!.trim())).toBe(true);
     });
@@ -108,7 +94,6 @@ for (const shot of SHOTS) {
       });
       const back = page.getByRole('button', { name: 'Back' });
       await expect(back).toBeInViewport();
-      // A finger on the phone, the pointer on the wide stage
       if (shot.layout === 'tall') await back.tap();
       else await back.click();
       await expect(page.locator('[aria-current=true]')).toHaveText('Back');

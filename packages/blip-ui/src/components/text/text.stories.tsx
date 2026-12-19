@@ -24,14 +24,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A line through the controls */
 export const Default: Story = {};
 
 const Label = ({ children }: { children: string }) => (
   <span className="text-[0.75em] text-(--bui-dim)">{children}</span>
 );
 
-/** The letters by role side by side: a heading, both variants of Text and its small size, a screen's title */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -45,7 +43,6 @@ export const Overview: Story = {
       <Label>call</Label>
       <Text variant="call">Press Enter to play</Text>
       <Label>ScreenTitle</Label>
-      {/* Its top, the bitmap letters (18 stage pixels) and the blurb under them */}
       <div className="relative h-[calc(var(--px)*26+var(--bui-px)*2+1.5em)]">
         <ScreenTitle blurb="Whose side are you on today?">
           Pick a role
