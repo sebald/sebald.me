@@ -59,7 +59,6 @@ describe('the soundtrack', () => {
       assert.equal(MUSIC[cue].chords.length, 8, cue);
       assert.notEqual(MUSIC[cue].once, true, cue);
     }
-    // No two rooms share a tune
     const tunes = cues.map(cue =>
       JSON.stringify(
         MUSIC[cue].tracks.map(track => ('line' in track ? track.line : '')),
@@ -73,7 +72,6 @@ describe('the soundtrack', () => {
     for (const cue of Object.values(DUEL_CUES)) {
       for (const chord of MUSIC[cue].chords) {
         const { root, intervals } = chordOf(chord as string);
-        // Every chord tone is in the scale (and the Ab of the Abmaj7), bar the G7's leading tone
         for (const interval of intervals) {
           const pitch = (root + interval) % 12;
           assert.ok(
@@ -100,7 +98,6 @@ describe('the soundtrack', () => {
         base.every(track => track.chip !== 'fm' || track.voice !== 'mellow'),
         cue,
       );
-      // A groove, a lead under the text, an arpeggio
       assert.equal(new Set(tracks.map(track => track.layer)).size, 3, cue);
     }
   });

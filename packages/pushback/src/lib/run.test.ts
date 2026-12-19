@@ -14,7 +14,6 @@ import {
   recordDuel,
 } from './run';
 
-/** Play a slot to the end, answering right or wrong throughout */
 const playSlot = (
   run: ReturnType<typeof createRunState>,
   index: number,
@@ -67,7 +66,6 @@ describe('a run', () => {
     assert.equal(attemptFor(run, 0), 'replay');
     assert.ok(run.beaten[0]);
     assert.equal(nextSlot(run), 1);
-    // In order: the next opens, the beaten one stays open, the rest wait
     assert.ok(canPlay(run, 0));
     assert.ok(canPlay(run, 1));
     assert.ok(!canPlay(run, 2));
@@ -75,11 +73,7 @@ describe('a run', () => {
 
   it('keeps what the duel collected and adds up the stats', () => {
     let run = createRunState('designer', 'a', 8);
-    // The first slot is the own role: nothing new to collect, and the
-    // colleague counters the own pool until fatigue sets in
     run = playSlot(run, 0, true);
-    // (plus what the colleague also knows, at most two foreign pairs,
-    // and a closer of theirs if they dropped the mic)
     assert.ok(poolPairs(run.collected).length <= 8 + 2);
     assert.ok(run.stats.exchangesWon >= RULES.reach);
     run = playSlot(run, 2, true);

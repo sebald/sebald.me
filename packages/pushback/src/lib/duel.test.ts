@@ -36,10 +36,8 @@ import {
 
 const devPool = poolOf('dev').map(p => p.id);
 const pmPool = poolOf('pm').map(p => p.id);
-/** The tests play with every pair in the deck */
 const deck = PAIRS.map(p => p.id);
 
-/** A slot where the opponent never answers a foreign phrase */
 const weak: Slot = {
   tier: 1,
   accuracy: 0,
@@ -90,11 +88,9 @@ const next = (state: DuelState) => reduce(state, { type: 'continue' });
 const throwFirst = (state: DuelState) =>
   reduce(state, { type: 'throw', phrase: state.hand[0]! });
 
-/** Throw the closer on offer: the mic drop */
 const dropMic = (state: DuelState) =>
   reduce(state, { type: 'throw', phrase: state.closer! });
 
-/** Play until the end with a strategy per phase */
 const play = (
   state: DuelState,
   strategy: {
@@ -189,8 +185,6 @@ describe('a regular duel', () => {
   });
 
   it('the opponent tires: an equal duel still ends', () => {
-    // Counters land and, at first, so do the opponent's: the scale swings
-    // 1, 0, 1, 0… until fatigue makes a counter miss
     const strong: Slot = { ...weak, accuracy: 1 };
     const s = play(begin({ slot: strong }), { defend: right });
     assert.equal(s.phase, 'end');
@@ -231,8 +225,6 @@ describe('a regular duel', () => {
 
 describe('the mic drop', () => {
   const full = (): DuelState => {
-    // A counter and a landed phrase fill momentum; a wide reach so the
-    // duel does not end on the drop
     let s = next(right(begin({ rules: { ...RULES, reach: 6 } })));
     s = next(throwFirst(s));
     return s;
@@ -268,23 +260,22 @@ describe('the mic drop', () => {
   it('offers the three closers in turn, the same one until it is thrown', () => {
     const rules = { ...RULES, reach: 9 };
     let s = next(right(begin({ rules })));
-    s = next(throwFirst(s)); // momentum full: a closer on offer
+    s = next(throwFirst(s));
     const first = s.closer!;
-    s = next(throwFirst(s)); // not thrown: still on offer
+    s = next(throwFirst(s));
     assert.equal(s.closer, first);
-    s = next(dropMic(s)); // thrown: momentum 1, nothing on offer
+    s = next(dropMic(s));
     assert.equal(s.closer, null);
     s = next(throwFirst(s));
-    s = next(throwFirst(s)); // full again: the next closer
+    s = next(throwFirst(s));
     assert.ok(s.closer && s.closer !== first);
   });
 
   it('countered, it pushes the scale back by the same two', () => {
     const strong: Slot = { ...weak, accuracy: 1 };
     let s = next(right(begin({ rules: { ...RULES, reach: 6 } })));
-    s = next(throwFirst(s)); // lands against the weak slot: momentum full
+    s = next(throwFirst(s));
     assert.equal(s.momentum.player, RULES.momentum);
-    // The opponent answers everything from here on
     s = { ...s, setup: { ...s.setup, slot: strong } };
     const dropped = dropMic(s);
     assert.ok(dropped.exchange?.micDrop);
@@ -300,8 +291,6 @@ describe('the mic drop', () => {
   });
 
   it('is answered at the slot accuracy, never from the repertoire', () => {
-    // The weak slot answers nothing foreign, so a closer lands every
-    // time, although the opponent answers its own pool without fail
     let s = next(right(begin({ rules: { ...RULES, reach: 9 } })));
     s = next(throwFirst(s));
     for (let i = 0; i < 5; i++) {
@@ -311,15 +300,12 @@ describe('the mic drop', () => {
   });
 
   it('by the opponent grows the menu and moves the scale two either way', () => {
-    // Tier 2 drops as soon as full (tier 1 never does): let the
-    // opponent win two exchanges
     const strong: Slot = { ...weak, tier: 2, accuracy: 1 };
     let s = next(right(begin({ slot: strong, rules: { ...RULES, reach: 9 } })));
-    s = next(throwFirst(s)); // countered: opponent momentum 1
-    s = next(wrong(s)); // landed: 2, the next throw drops the mic
+    s = next(throwFirst(s));
+    s = next(wrong(s));
     assert.equal(s.phase, 'defend');
     assert.ok(s.exchange?.micDrop);
-    // With one of the opponent's closers, whose counter is in the menu
     assert.ok(isCloserId(s.exchange!.phrase));
     assert.equal(pairById(s.exchange!.phrase as PairId).role, 'dev');
     assert.ok(s.menu.includes(s.exchange!.answer));
@@ -352,8 +338,6 @@ describe('the silence bar', () => {
   });
 
   it("is the rules' share of the menu's reading time, on the frame", () => {
-    // Five counters of eight words at four words a second: ten seconds
-    // to read, eleven with normal's margin, seven in hard mode
     const menu = ['pm-1', 'pm-2', 'pm-3', 'pm-4', 'pm-5'] as const;
     const words = menu.reduce(
       (n, id) => n + wordCount(pairById(id).counter),
@@ -500,7 +484,6 @@ describe('the score', () => {
     const done = right(ticked);
     assert.equal(done.stats.speed, speedPoints(ticked.answerMs, reading));
     assert.ok(done.stats.speed > 0);
-    // A miss scores nothing
     assert.equal(wrong(begin()).stats.speed, 0);
   });
 
@@ -517,7 +500,6 @@ describe('the score', () => {
         speed: 180,
       },
     };
-    // 3 × 100 + 180 + 200 + 500 win + 500 flawless = 1680
     assert.equal(duelScore({ ...won, rules: MODES.easy.rules }), 1680);
     assert.equal(duelScore({ ...won, rules: MODES.normal.rules }), 2520);
     assert.equal(duelScore({ ...won, rules: MODES.hard.rules }), 3360);

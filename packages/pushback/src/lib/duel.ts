@@ -1,13 +1,3 @@
-/**
- * One duel as a pure state machine: `reduce(state, action)` returns the
- * next state and never touches the DOM or a timer. The opponent's moves
- * happen inside the reducer (seeded), so the UI only dispatches what the
- * player does and the ticks of the silence bar.
- *
- * Phases: intro → attack ⇄ defend → resolve → (attack | defend | end).
- * Against the Stakeholder the opponent keeps the initiative; the only
- * attack phase the player gets is the interrupt at full momentum.
- */
 import {
   type Attempt,
   aiAnswers,
@@ -42,52 +32,34 @@ export type Side = 'player' | 'opponent';
 export type Phase = 'intro' | 'attack' | 'defend' | 'resolve' | 'end';
 
 export interface DuelSetup {
-  /** The player's role */
   role: Role;
   character: Character;
   slot: Slot;
   attempt: Attempt;
-  /** The lines in play this run; menus, decoys and the boss draw from it */
   deck: readonly PairId[];
-  /** What the opponent throws and always answers (`repertoireFor`) */
   repertoire: readonly PairId[];
-  /** Pairs the player knows at the start */
   collected: readonly PairId[];
   seed: number;
-  /**
-   * Moves on with every duel of a run, from the run's seed: the intro and
-   * the barks are picked in turn by it (`inTurn`)
-   */
   encounter?: number;
-  /** The silence bar switch (title screen) */
   silence: boolean;
-  /** First duel of a run: shows the hint on the first exchange */
   tutorial?: boolean;
-  /** Buddy mode is on: presentation only, but no flawless star */
   buddy?: boolean;
   rules?: Rules;
-  /** The mode the duel is played in, for the result card */
   mode?: Mode;
 }
 
 export interface Exchange {
-  /** The attacker */
   by: Side;
   phrase: PairId | BossPairId;
   micDrop: boolean;
-  /** The counter that answers it */
   answer: PairId;
 }
 
 export interface Outcome {
   winner: Side;
-  /** What the defender chose; `fallback` when the silence bar ran out */
   picked: PairId | 'fallback' | null;
-  /** Counter before the silence bar was half full (momentum) */
   fast: boolean;
-  /** Steps the scale moves toward the winner */
   worth: number;
-  /** The boss interrupt: no answer, "Let's take this offline." */
   offline: boolean;
 }
 
@@ -96,7 +68,6 @@ export interface DuelStats {
   exchangesLost: number;
   micDrops: number;
   missesByPool: Record<Role, number>;
-  /** Speed points: a share of `SCORE.speed` per right counter, by time left */
   speed: number;
 }
 
@@ -106,43 +77,22 @@ export interface DuelState {
   boss: boolean;
   phase: Phase;
   initiative: Side;
-  /**
-   * The shared scale: 0 in the middle, positive toward the player. The
-   * player wins at `toWin`, the opponent at minus `toLose`.
-   */
   scale: number;
   momentum: Record<Side, number>;
-  /** Pairs the player knows, grows during the duel */
   collected: PairId[];
-  /** Phrases the player threw this duel */
   spent: PairId[];
-  /** The player's hand while attacking */
   hand: PairId[];
-  /**
-   * The closer on offer while attacking at full momentum: throwing it
-   * is the mic drop. Null when momentum is short.
-   */
   closer: PairId | null;
   exchange: Exchange | null;
-  /** The player's counter options while defending */
   menu: PairId[];
   silence: { elapsed: number; limit: number } | null;
-  /**
-   * How long the player has been on this defence, in ms, timer or not:
-   * the score's speed points
-   */
   answerMs: number;
   outcome: Outcome | null;
-  /** Phrases the opponent threw this duel */
   thrown: PairId[];
-  /** Boss phrases still to come */
   bossQueue: BossPairId[];
-  /** Opponent throws so far (retry alternation) */
   turn: number;
-  /** Exchanges so far */
   exchanges: number;
   winner: Side | null;
-  /** Pool of the counter the player last missed (boss bark) */
   lastMissPool: Role | null;
   stats: DuelStats;
   rng: number;
@@ -198,35 +148,22 @@ export const createDuel = (setup: DuelSetup): DuelState => {
   };
 };
 
-/** The boss phrases whose counter is in the deck (all of them for an odd deck) */
 export const bossPhrasesIn = (deck: readonly PairId[]): BossPairId[] => {
   const inDeck = BOSS_PAIRS.filter(p => deck.includes(p.answeredBy));
   return (inDeck.length > 0 ? inDeck : BOSS_PAIRS).map(p => p.id);
 };
 
-/** Steps the player must push the scale to win */
 export const toWin = (state: DuelState): number =>
   state.boss ? state.rules.bossReach : state.rules.reach;
 
-/** Steps the opponent must push the scale the other way to win */
 export const toLose = (state: DuelState): number =>
   state.boss ? state.rules.bossMisses : state.rules.reach;
 
-/** Whether the hint shows: first exchange of the first duel */
 export const showsHint = (state: DuelState): boolean =>
   state.setup.tutorial === true &&
   state.exchanges === 0 &&
   state.phase === 'defend';
 
-// Transitions
-// ---------------
-
-/**
- * The points of a duel, before the mode's factor (`Rules.score`): every
- * exchange won, up to `speed` more for a right counter by how much of
- * the menu's reading time was left, a mic drop, the win, a flawless win
- * and the Stakeholder. A lost duel scores nothing.
- */
 export const SCORE = {
   exchange: 100,
   speed: 100,
@@ -236,32 +173,20 @@ export const SCORE = {
   boss: 1000,
 } as const;
 
-/** Words in the counters of a menu */
 const menuWords = (menu: readonly PairId[]): number =>
   menu.reduce((n, id) => n + wordCount(pairById(id).counter), 0);
 
-/**
- * The time a median reader needs for a menu's counters, in ms: the
- * yardstick for speed points, the same in every mode, timer or not
- */
 export const readingMs = (menu: readonly PairId[]): number =>
   (menuWords(menu) / RULES.reading.wordsPerSecond) * 1000;
 
-/** Speed points for a right counter after `answerMs` of `reading` ms */
 export const speedPoints = (answerMs: number, reading: number): number =>
   reading <= 0
     ? 0
     : Math.round(SCORE.speed * Math.max(0, 1 - answerMs / reading));
 
-/** Words in a line, for the reading time */
 export const wordCount = (text: string): number =>
   text.trim().split(/\s+/).filter(Boolean).length;
 
-/**
- * How long the silence bar runs for a menu: the reading time of its
- * counters at the rules' pace, the rules' share of it, shorter on a mic
- * drop. In ms, rounded to the frame.
- */
 export const silenceLimit = (
   rules: Rules,
   menu: readonly PairId[],
@@ -283,7 +208,6 @@ const silenceFor = (
     ? { elapsed: 0, limit: silenceLimit(state.rules, menu, micDrop) }
     : null;
 
-/** The opponent throws; the player gets a menu */
 const opponentThrows = (state: DuelState): DuelState => {
   const rng = new Rng(state.rng);
   const { slot } = state.setup;
@@ -291,7 +215,6 @@ const opponentThrows = (state: DuelState): DuelState => {
   let micDrop = false;
   let bossQueue = state.bossQueue;
   if (state.boss) {
-    // A long barrage goes round again, never repeating the last phrase
     if (bossQueue.length === 0) {
       const last = state.exchange?.phrase;
       bossQueue = rng.shuffle(
@@ -305,7 +228,6 @@ const opponentThrows = (state: DuelState): DuelState => {
       remaining: toLose(state) + state.scale,
       worth: state.rules.micDrop.worth,
     });
-    // A mic drop is one of the opponent's closers, else a pool phrase
     phrase = micDrop
       ? aiCloser(state.setup.character.role as Role, state.thrown, rng)
       : aiPick(
@@ -338,21 +260,12 @@ const opponentThrows = (state: DuelState): DuelState => {
   };
 };
 
-/**
- * The closer the player is offered at full momentum: their role's three
- * in turn, from a start set by the duel's seed, moving on with every
- * mic drop thrown, so the one on offer stays until it is used.
- */
 export const closerFor = (state: DuelState): PairId => {
   const own = closersOf(state.setup.role);
   return own[(Math.abs(state.setup.seed) + state.stats.micDrops) % own.length]!
     .id;
 };
 
-/**
- * The player gets the initiative: a hand, and a closer if full, which
- * takes one of the hand's places, so the menu is never longer
- */
 const playerAttacks = (state: DuelState): DuelState => {
   const rng = new Rng(state.rng);
   const closer =
@@ -374,7 +287,6 @@ const playerAttacks = (state: DuelState): DuelState => {
 
 const nextExchange = (state: DuelState): DuelState => {
   if (state.boss) {
-    // The interrupt: full momentum is the only way to get a word in
     return state.momentum.player >= state.rules.momentum
       ? playerAttacks(state)
       : opponentThrows(state);
@@ -384,11 +296,9 @@ const nextExchange = (state: DuelState): DuelState => {
     : opponentThrows(state);
 };
 
-/** What an exchange moves the scale by: a mic drop is worth more */
 const worthOf = (rules: Rules, exchange: Exchange): number =>
   exchange.micDrop ? rules.micDrop.worth : 1;
 
-/** Score the exchange and move to `resolve` */
 const resolve = (state: DuelState, outcome: Outcome): DuelState => {
   const { exchange } = state;
   if (!exchange) return state;
@@ -426,7 +336,6 @@ const resolve = (state: DuelState, outcome: Outcome): DuelState => {
     lastMissPool = pool;
   }
 
-  // A pair the player defended against is collected, win or lose
   let collected = state.collected;
   if (
     exchange.by === 'opponent' &&
@@ -476,7 +385,6 @@ const playerCounters = (
     winner: right ? 'player' : 'opponent',
     picked,
     fast: right && fast,
-    // A mic drop moves the scale two steps, landed or countered
     worth: worthOf(state.rules, exchange),
     offline: false,
   });
@@ -484,8 +392,6 @@ const playerCounters = (
 
 const playerThrows = (state: DuelState, phrase: PairId): DuelState => {
   const rng = new Rng(state.rng);
-  // Throwing the closer is the mic drop; at the boss every throw is the
-  // interrupt, which is one too
   const exchange: Exchange = {
     by: 'player',
     phrase,
@@ -505,7 +411,6 @@ const playerThrows = (state: DuelState, phrase: PairId): DuelState => {
     momentum,
   };
   if (state.boss) {
-    // The Stakeholder doesn't look up
     return {
       ...resolve(thrown, {
         winner: 'player',
@@ -576,14 +481,9 @@ export const reduce = (state: DuelState, action: DuelAction): DuelState => {
   }
 };
 
-/** Whether the player never lost an exchange */
 export const isFlawless = (state: DuelState): boolean =>
   state.winner === 'player' && state.stats.exchangesLost === 0;
 
-/**
- * A finished duel's score: its points (`SCORE`) times the mode's factor,
- * on tens. Nothing for a loss.
- */
 export const duelScore = (state: DuelState): number => {
   if (state.winner !== 'player') return 0;
   const { stats } = state;

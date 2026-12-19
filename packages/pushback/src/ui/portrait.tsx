@@ -2,12 +2,6 @@ import type { Facing, SheetId } from '../lib/sprites';
 import { SHEETS } from './sheets';
 import { px } from './stage';
 
-/**
- * A look's face: the head square `features.mjs` found in the idle cell,
- * as a CSS sprite at `scale` times the stage's pixels (twice on the
- * select screen), hard edges. `inset` crops that many pixels off every
- * side, for a smaller face that keeps whole pixels (the roster's rows).
- */
 export const Portrait = ({
   sheet,
   scale = 2,
@@ -15,11 +9,8 @@ export const Portrait = ({
   inset = 0,
 }: {
   sheet: SheetId;
-  /** Pixels of the portrait per stage pixel */
   scale?: number;
-  /** Which way it looks: `left` for the opponent's, at the player */
   facing?: Facing;
-  /** Pixels of the head square cut off each side */
   inset?: number;
 }) => {
   const { image, meta } = SHEETS[sheet];

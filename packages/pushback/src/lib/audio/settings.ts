@@ -1,8 +1,3 @@
-/**
- * The sound switches, per viewer and apart from the save: erasing the
- * save keeps them. Off by default; nothing plays until the player turns
- * it on.
- */
 import { type KeyValueStorage, readJson, writeJson } from '../storage';
 
 export interface SoundSettings {
@@ -14,10 +9,8 @@ export const SOUND_KEY = 'pushback-sound';
 
 export const DEFAULT_SOUND: SoundSettings = { music: false, effects: false };
 
-/** What the settings need from `localStorage` */
 export type SoundStorage = KeyValueStorage;
 
-/** The stored switches, or the defaults for anything missing or unreadable */
 export const parseSound = (raw: string | null): SoundSettings => {
   if (!raw) return DEFAULT_SOUND;
   try {
@@ -33,7 +26,6 @@ export const parseSound = (raw: string | null): SoundSettings => {
 export const loadSound = (storage?: SoundStorage): SoundSettings =>
   readJson(SOUND_KEY, parseSound, DEFAULT_SOUND, storage);
 
-/** Write the switches; silently does nothing without storage */
 export const writeSound = (
   settings: SoundSettings,
   storage?: SoundStorage,

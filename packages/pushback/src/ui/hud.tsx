@@ -14,7 +14,6 @@ const styles = {
   name: cva({
     base: [
       'font-semibold tracking-wide uppercase',
-      // Held upright the text is set for reading: the names step back
       'tall:text-[0.72em]',
       'flex items-center bg-(--pb-ink) px-[calc(var(--px)*2)] leading-none',
       'shadow-[0_0_0_var(--px)_var(--pb-ink)]',
@@ -28,7 +27,6 @@ const styles = {
   }),
 };
 
-/** The side's colours for a lit box */
 const SIDE = {
   player: {
     top: PALETTE.goldLight,
@@ -43,24 +41,14 @@ const SIDE = {
 } as const;
 
 export interface BoxProps {
-  /** Where it sits on the stage; without them it sits in the flow */
   x?: number;
   y?: number;
   width: number;
   height: number;
-  /** Lit in this side's colour; empty and dithered without one */
   side?: Side | null;
-  /** Lit all over in the light colour (a full bar blinking) */
   bright?: boolean;
 }
 
-/**
- * One box of a bar on the stage's grid, a pixel of ink around it: lit,
- * a light top row, the colour, a shaded bottom row; empty, dark with a
- * rim a pixel wide inside the ink in the dots' colour, so the slot
- * shows, and a checker of dots inside that. Placed on the stage
- * with `x` and `y`, or in the flow without them (a meter's boxes).
- */
 export const Box = ({ x, y, width, height, side, bright }: BoxProps) => {
   const colours = side ? SIDE[side] : null;
   const placed = x !== undefined && y !== undefined;
@@ -97,26 +85,16 @@ export const Box = ({ x, y, width, height, side, bright }: BoxProps) => {
   );
 };
 
-/** A lit stretch of beam: a light top row, the colour, a shaded bottom row */
 const lit = (side: Side) => {
   const c = SIDE[side];
   return `linear-gradient(to bottom, ${c.top} 0 var(--px), ${c.mid} var(--px) calc(100% - var(--px)), ${c.shade} calc(100% - var(--px)) 100%)`;
 };
 
-/**
- * Slides with the scale; snaps under reduced motion. By its left and
- * width, not a transform or a clip: those draw between device pixels and
- * blend the beam's edges where a stage pixel isn't a whole number of them
- */
+// A transform or a clip draws between device pixels and blends the beam's
+// edges where a stage pixel isn't a whole number of them
 const SLIDE =
   'transition-[left,width] duration-250 ease-bui-out motion-reduce:transition-none';
 
-/**
- * The shared scale as a beam clash: gold from the player's end, ember
- * from the opponent's, a notch between steps, meeting at a white spark,
- * and each duellist's face in the corner at its own end, framed in its
- * colour, so the beam says whose is whose.
- */
 const ScaleBeam = ({
   beam,
   heads,
@@ -125,7 +103,6 @@ const ScaleBeam = ({
   heads?: Record<Side, SheetId>;
 }) => {
   const { x, y, width, height, spark, notches } = beam;
-  // A duellist's face in its corner, framed in its side's colour
   const head = (side: Side, sheet: SheetId) => {
     const { x: inset, y: top, size } = LAYOUT.heads;
     return (
@@ -147,7 +124,6 @@ const ScaleBeam = ({
   };
   return (
     <>
-      {/* The ink around the whole beam */}
       <span
         className="absolute"
         style={{
@@ -178,7 +154,6 @@ const ScaleBeam = ({
           background: lit('opponent'),
         }}
       />
-      {/* A notch of ink between the steps, so they can be counted */}
       {notches.map(notch => (
         <span
           key={notch}
@@ -198,7 +173,6 @@ const ScaleBeam = ({
           {head('opponent', heads.opponent)}
         </>
       )}
-      {/* The spark: a white core taller than the beam */}
       <span
         className={cn('absolute', SLIDE)}
         style={{
@@ -215,29 +189,18 @@ const ScaleBeam = ({
 };
 
 export interface HudProps {
-  /** The shared scale, positive toward the player */
   scale: number;
   toWin: number;
   toLose: number;
   momentum: Record<Side, number>;
   momentumTotal: number;
   names: Record<Side, string>;
-  /** The duellists' sheets, for their faces beside the scale */
   heads?: Record<Side, SheetId>;
-  /** Rows cropped off the top in a short window: the HUD moves down by this */
   crop?: number;
-  /** No blinking */
   still?: boolean;
   className?: string;
 }
 
-/**
- * The bars along the top of the band, on the stage's pixel grid like
- * the room, in the fighting-game arrangement: each duellist's face in
- * its corner, the shared scale as a beam clash from one face to the
- * other, and under each end of it the name with the momentum pips after
- * it. A full momentum bar blinks at the idle rhythm.
- */
 export const Hud = ({
   scale,
   toWin,
@@ -253,7 +216,6 @@ export const Hud = ({
   const clock = useClock(!still);
   const blinkOn = !still && bob(clock) === 0;
   const beam = scaleBeam({ scale, toWin, toLose });
-  // A side's name and momentum, one row under its end of the beam
   const plate = (side: Side) => {
     const { width, height, gap } = LAYOUT.pips;
     const full = momentum[side] >= momentumTotal;
@@ -269,7 +231,6 @@ export const Hud = ({
     return (
       <span
         className={cn(
-          // The pips hang from the plate's top edge, a bar level with the name
           'absolute flex items-start',
           side === 'opponent' && 'flex-row-reverse',
         )}
@@ -287,7 +248,6 @@ export const Hud = ({
         >
           {names[side]}
         </span>
-        {/* Filling from the name outward */}
         <span
           className={cn('flex', side === 'opponent' && 'flex-row-reverse')}
           style={{ gap: px(gap) }}

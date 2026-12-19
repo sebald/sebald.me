@@ -46,15 +46,12 @@ export const Game = ({ onEvent }: GameProps) => {
   return (
     <div
       ref={root}
-      // The element that goes fullscreen (Blip UI's `toggleFullscreen`)
       data-fullscreen-root
       className="[&:fullscreen]:flex [&:fullscreen]:flex-col [&:fullscreen]:justify-center [&:fullscreen]:overflow-y-auto [&:fullscreen]:bg-(--pb-bg)"
       style={{ ['--pb-bg' as string]: PALETTE.bg }}
     >
       <TrackingProvider onEvent={onEvent} target={root}>
         <FeedbackProvider play={feedback}>
-          {/* One live region for every screen: each renders its own stage,
-              and a screen speaks from outside it (the duel's narration) */}
           <Announcer>
             <Pushback />
           </Announcer>

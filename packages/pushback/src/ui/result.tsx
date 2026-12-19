@@ -34,24 +34,15 @@ import { useTrack } from './tracking';
 
 interface ResultScreenProps {
   run: SavedRun;
-  /** The save's glossary, across runs */
   glossary: readonly PairId[];
   onBack: () => void;
-  /** Pick a role for the next run; once the Stakeholder is beaten */
   onNewRun?: () => void;
 }
 
-/** For a value that never changes while the page is open */
 const noChange = () => () => {};
 
-/**
- * The portrait at three times its pixels, a frame around it; held
- * upright twice, so the face and the name above the numbers leave the
- * list at the bottom its rows on a phone
- */
 const PORTRAIT_SCALE = { wide: 3, tall: 2 };
 
-/** The player's face, framed; inside the stage, which says if it is upright */
 const RunPortrait = ({ sheet }: { sheet: SheetId }) => {
   const { tall } = usePixels();
   return (
@@ -66,10 +57,6 @@ const RunPortrait = ({ sheet }: { sheet: SheetId }) => {
   );
 };
 
-/**
- * A pool's meter, compact held upright: twenty cells at a phone's
- * floor are wider than the window. The count follows it in words.
- */
 const PoolMeter = ({ value, max }: { value: number; max: number }) => {
   const { tall } = usePixels();
   return (
@@ -82,15 +69,6 @@ const PoolMeter = ({ value, max }: { value: number; max: number }) => {
   );
 };
 
-/**
- * The end of a run as an RPG status screen, one window filling the
- * stage: the face, the name and the role on the left, the result, the
- * score with the mode's factor and the run's numbers with dot leaders
- * on the right, and below, apart, the glossary by pool,
- * a meter of the pool's twenty pairs each, so the gaps show. The
- * verdict heads the numbers in the duel end's letters. Copy puts the
- * text card on the clipboard; Share or Save image hands over its picture.
- */
 export const ResultScreen = ({
   run,
   glossary,
@@ -100,9 +78,6 @@ export const ResultScreen = ({
   const text = useMemo(() => resultCardText(run, glossary), [run, glossary]);
   const model = useMemo(() => resultModel(run, glossary), [run, glossary]);
   const [copied, setCopied] = useState(false);
-  // The picture: shared through the sheet where there is one, else saved.
-  // Read on the client only, so the server's render hydrates with the
-  // same menu
   const sharing = useSyncExternalStore(noChange, canShareImage, () => false);
   const [sent, setSent] = useState<'shared' | 'saved' | null>(null);
   // Drawn as the screen opens, so a press opens the share sheet at once:
@@ -160,12 +135,9 @@ export const ResultScreen = ({
           left: px(panel.x),
           top: px(panel.x),
           width: px(panel.width),
-          // Held upright, down to the bar of controls
           bottom: `calc(var(--bui-bar) + ${px(panel.x)})`,
         }}
       >
-        {/* Held upright, the portrait beside the verdict and the score, the
-            ledger under both across the window */}
         <div className="flex gap-[calc(var(--px)*10)] px-[calc(var(--px)*2)] pt-[calc(var(--px)*2)] tall:grid tall:grid-cols-[auto_1fr] tall:gap-x-[calc(var(--px)*14)] tall:gap-y-[calc(var(--px)*5)]">
           <div className="grid shrink-0 content-start justify-items-center gap-[calc(var(--px)*3)] tall:row-span-2">
             <RunPortrait sheet={PLAYER_SHEETS[run.role][run.look]} />
@@ -210,10 +182,6 @@ export const ResultScreen = ({
         </div>
 
         <div className="mt-[calc(var(--px)*12)] px-[calc(var(--px)*2)]">
-          {/* Held upright, a pool is its name, what was missed and its
-              count, then its meter across the window: the meter's cells
-              are a fixed width, so nothing sits beside it, and the list
-              under it keeps its rows on a phone */}
           <dl className="m-0 grid grid-cols-[auto_auto_1fr_auto] items-center gap-x-[calc(var(--px)*5)] gap-y-[calc(var(--px)*2)] tall:grid-flow-row-dense tall:grid-cols-[auto_1fr_auto]">
             <div className="contents">
               <dt className="col-span-2 mb-[calc(var(--px)*1)] font-semibold text-(--pb-heading) tall:col-span-2">
@@ -244,14 +212,8 @@ export const ResultScreen = ({
           </dl>
         </div>
 
-        {/* Bottom right beside the glossary; held upright, across the
-            window, its rows in line with the ledger's. On a stage too
-            short for everything the list takes the cut and scrolls
-            (`min-h-0` down to the Picker; a phone only, the wide list fits), the readout above keeps its
-            size */}
         <div className="mt-auto flex justify-end px-[calc(var(--px)*2)] pt-[calc(var(--px)*4)] tall:min-h-0 tall:flex-col">
           <Picker label="Result" className="w-[14em] tall:w-full">
-            {/* A share sheet can copy too: it takes the copy's place */}
             {sharing ? (
               <PickerItem id="share" onSelect={share}>
                 {sent === 'shared' ? 'Shared' : 'Share…'}

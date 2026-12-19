@@ -21,9 +21,6 @@ describe('buddyStep', () => {
   });
 
   it('shows nothing before the momentum cutoff is near', () => {
-    // Fast counters (before half the limit) earn momentum; the first
-    // step lands just before that, so a player who waits for the
-    // whisper gives momentum up.
     assert.equal(buddyStep(8000 * 0.49, 8000), 0);
     assert.equal(buddyStep(8000 * 0.5, 8000), 1);
   });
