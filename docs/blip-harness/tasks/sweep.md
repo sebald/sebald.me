@@ -304,3 +304,8 @@ MCP).
     case. More rubric gaps from the close calls: `bess-thanks/one-call` (is a suggested pick a "next step"),
     `fight-orders/window-size` (a claim whose parts are missing), `fishing/stepped`, `night-watch/form-window`
     (an extra `Content` around a `Form`). The decision stays not read.
+  - **The rubric gaps, as rules for the next tasks** (2026-12-20). The gaps above, and the owner's notes in
+    `labels/sweep/`, are written up as rules for writing a statement in
+    [README.md](../../../evals/blip/README.md) ("Writing a statement"), which the fresh tasks' rubrics are read
+    against before they are frozen. The sweep's rubrics are not changed: its rule holds them by hash, and its
+    results stay read on them.

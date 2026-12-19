@@ -103,6 +103,38 @@ measures (layout escapes, cut text, axe) is not a rubric statement, apart from
 the phone layout of `fight-hud`, which asks whether the HUD still makes sense,
 not whether something escapes.
 
+### Writing a statement
+
+The hand checks of the 2026-12-17 sweep (`docs/blip-harness/tasks/sweep.md`) found the owner, the judge and
+the code checks split on claims that could be read two ways, not on runs that were hard to judge. Each rule
+below comes from one of those; a new task's rubric is read against all of them before it is frozen. The
+sweep's own rubrics stay as they were, since its rule holds them by hash.
+
+1. **Name every part that counts.** When two parts do the job, list both, or say why one doesn't count.
+   `gate-toll/gold-readout` named only `Readout`, and a `LedgerRow` ("Your gold") failed it, where other claims
+   say "a `LedgerRow` or a `Readout`".
+2. **Say what holds when the parts it names aren't there.** Write their presence into the claim ("The screen
+   has a `Window`, and …"). `fight-orders/window-size` ("no width or overflow of its own") passed vacuously
+   for code on a screen with no `Window` at all.
+3. **Give every condition a test.** No "when it matters", "important" or "the next step" without saying which
+   case: name it from the fixture. `told-short` ("with what is left when it matters") was 10 of the 11 judge
+   mistakes the owner settled; `bess-thanks/one-call` couldn't tell a suggested pick from "the next step".
+4. **One word for one place, alike across tasks, and say when.** "The form" and "the screen" for the same
+   case gave opposite verdicts (`send-cart/too-dear`, `provisions/too-dear`). Say whether the words must show
+   before the player acts or may show after, and whether only on the focused row (`bounties/taken-said`).
+5. **A claim about how something is built says which builds count.** Name the structure the claim is about,
+   not one way of reaching it: `send-cart/form` (values from the form's data, or from state, as long as the
+   submit goes through `onSubmit`), `night-watch/form-window` (the `Form` in place of `Content`, or inside it),
+   `newcomer/bare-content` (a `div` that lays out one row, or only one around the rows), `marching-order/mark-part`
+   (a `Tag` in its own slot, or in the label).
+6. **Name the input.** Keyboard, touch, or both: `camp-chest/both` passed a run whose chest only touch reached.
+7. **Cover every state the fixture shows.** `learn-skills/list` allowed only a learned skill to replace its
+   cost, and a skill locked by level ("Lv 6") failed it. Say what counts as shown for a part that starts
+   empty or full (`snake-ambush/ambush`'s `Timer`, a full dial at the start).
+8. **One claim each.** A "not" half that a missing feature also satisfies hides a fail:
+   `fishing/stepped` ("not by a gliding transition") held on a screen where nothing moved. Write "moves, and
+   in stepped frames".
+
 ## What the template holds for the tasks
 
 `src/game/data.ts` (the `template` task builds it):
