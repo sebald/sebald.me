@@ -1,0 +1,23 @@
+{
+  "name": "newcomer.numbers.34ac90",
+  "round": true,
+  "code": true,
+  "task": "newcomer",
+  "label": "sweep",
+  "run": "full/newcomer-2",
+  "runFolder": "~/.cache/blip-eval/sweep/full/newcomer-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "numbers",
+      "text": "Her level, HP and MP are `Ledger` rows or `Readout`s; not a line of text with numbers in it.",
+      "note": "C-READOUT-5, C-READOUT-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show newcomer",
+        "files": ["src/screens/index.ts", "src/screens/newcomer.tsx"]
+      },
+      "pass": null
+    }
+  ]
+}

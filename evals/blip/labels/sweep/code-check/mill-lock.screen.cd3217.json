@@ -1,0 +1,23 @@
+{
+  "name": "mill-lock.screen.cd3217",
+  "round": true,
+  "code": true,
+  "task": "mill-lock",
+  "label": "sweep",
+  "run": "full/mill-lock-1",
+  "runFolder": "~/.cache/blip-eval/sweep/full/mill-lock-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "screen",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show mill-lock",
+        "files": ["src/screens/index.ts", "src/screens/mill-lock.tsx"]
+      },
+      "pass": null
+    }
+  ]
+}

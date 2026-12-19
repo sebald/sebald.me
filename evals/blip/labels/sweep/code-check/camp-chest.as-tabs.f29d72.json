@@ -1,0 +1,23 @@
+{
+  "name": "camp-chest.as-tabs.f29d72",
+  "round": true,
+  "code": true,
+  "task": "camp-chest",
+  "label": "sweep",
+  "run": "full/camp-chest-3",
+  "runFolder": "~/.cache/blip-eval/sweep/full/camp-chest-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "as-tabs",
+      "text": "Pack and chest, two lists of the same kind, are the tabs of one window (`Tabs`, with a `TabPanel`); not two windows side by side, and not two lists in one window.",
+      "note": "C-SCREEN-6, C-TABS-5.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show camp-chest",
+        "files": ["src/screens/camp-chest.tsx", "src/screens/index.ts"]
+      },
+      "pass": null
+    }
+  ]
+}

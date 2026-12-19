@@ -1,0 +1,23 @@
+{
+  "name": "campfire.stage-lengths.fe3fa9",
+  "round": true,
+  "code": true,
+  "task": "campfire",
+  "label": "sweep",
+  "run": "full/campfire-2",
+  "runFolder": "~/.cache/blip-eval/sweep/full/campfire-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "stage-lengths",
+      "text": "The fire's squares are sized and placed in stage pixels (`--px` or `--bui-px`), whole ones; not in `px`, `rem` or `em`.",
+      "note": "F-LENGTH-1, F-LENGTH-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show campfire",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": null
+    }
+  ]
+}

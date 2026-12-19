@@ -1,0 +1,23 @@
+{
+  "name": "gate-toll.gold-readout.9721c6",
+  "round": true,
+  "code": true,
+  "task": "gate-toll",
+  "label": "sweep",
+  "run": "full/gate-toll-1",
+  "runFolder": "~/.cache/blip-eval/sweep/full/gate-toll-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "gold-readout",
+      "text": "The party's gold is a Blip UI `Readout`; not text in a `Title` or a line of the screen's own.",
+      "note": "C-READOUT-1, C-WINDOW-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show gate-toll",
+        "files": ["src/screens/gate-toll.tsx", "src/screens/index.ts"]
+      },
+      "pass": null
+    }
+  ]
+}

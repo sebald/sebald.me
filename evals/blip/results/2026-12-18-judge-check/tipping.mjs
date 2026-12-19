@@ -18,7 +18,15 @@ const runs = JSON.parse(
 const measures = ['kitShare', 'usedRight'].map(id =>
   MEASURES.find(m => m.id === id),
 );
-const KINDS = ['kit', 'feature'];
+// The counts a run's measures read: by kind, and stated against unstated
+// (usedRight's); each redone from the statements once a verdict is turned
+const GROUP = {
+  kit: s => s.kind === 'kit',
+  feature: s => s.kind === 'feature',
+  stated: s => !s.unstated,
+  unstated: s => s.unstated === true,
+};
+const KINDS = Object.keys(GROUP);
 const byJudge = s => s.decidedBy !== 'code';
 
 /** The run with `turn(statement)` deciding each of the judge's verdicts, its counts by kind redone */
@@ -32,7 +40,7 @@ const withVerdicts = (run, turn) => {
   const judge = { ...run.judge, statements };
   for (const kind of KINDS) {
     if (!run.judge[kind]) continue;
-    const of = statements.filter(s => s.kind === kind);
+    const of = statements.filter(GROUP[kind]);
     judge[kind] = {
       ...run.judge[kind],
       pass: of.filter(s => s.verdict === 'pass').length,

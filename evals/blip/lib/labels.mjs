@@ -367,6 +367,84 @@ export const pickRound = (
  * doubted is a file of its own, labelled cold. Neither the run's id nor a
  * count, whose order would follow the configurations
  */
+/**
+ * A round of code's verdicts (`labels.mjs round --code`): the statements
+ * code decided (`decidedBy: 'code'`), a quota per configuration and verdict,
+ * each cell spread over the tasks and, while it can be, one per run. The
+ * cells that could make the lead (no-cli fails, full passes) and their
+ * mirrors, so that a page's look doesn't tell its verdict. Same picks from
+ * the same results (by a hash), never the hand-labelled run of a task nor
+ * anything in `taken` (`<key>|<run>`)
+ */
+// Most where code could make the lead: about 10% wrong passes in full take
+// kit share's lower end to 0, while half its no-cli fails wrong leave it above
+// (results/2026-12-19-code-check/tipping.mjs); no-cli's passes to compare with
+export const CODE_QUOTA = {
+  'full pass': 35,
+  'no-cli pass': 20,
+  'no-cli fail': 15,
+  'full fail': 10,
+};
+export const pickCodeRound = (
+  runs,
+  { labelled = {}, taken = new Set(), quota = CODE_QUOTA },
+) => {
+  const verdicts = runs.flatMap(run =>
+    run.id === labelled[run.task]
+      ? []
+      : (run.judge?.statements ?? [])
+          .filter(
+            s =>
+              s.decidedBy === 'code' &&
+              (s.verdict === 'pass' || s.verdict === 'fail') &&
+              !taken.has(`${s.key}|${run.id}`),
+          )
+          .map(s => ({
+            key: s.key,
+            id: s.id,
+            run: run.id,
+            task: run.task,
+            config: run.config,
+            kind: s.kind,
+            verdict: s.verdict,
+            order: hash(`code|${s.key}|${run.id}`),
+          })),
+  );
+  const usedRuns = new Set();
+  const picks = [];
+  for (const [cell, count] of Object.entries(quota)) {
+    const [config, verdict] = cell.split(' ');
+    const pool = verdicts
+      .filter(v => v.config === config && v.verdict === verdict)
+      .sort((a, b) => (a.order < b.order ? -1 : 1));
+    const allTasks = new Set(pool.map(v => v.task));
+    const tasks = new Set();
+    const chosen = new Set();
+    while (chosen.size < Math.min(count, pool.length)) {
+      if (tasks.size >= allTasks.size) tasks.clear();
+      const open = pool.filter(v => !chosen.has(v) && !tasks.has(v.task));
+      const next =
+        open.find(v => !usedRuns.has(v.run)) ??
+        open[0] ??
+        pool.find(v => !chosen.has(v));
+      chosen.add(next);
+      tasks.add(next.task);
+      usedRuns.add(next.run);
+    }
+    picks.push(...chosen);
+  }
+  return picks
+    .map(({ key, id, run, config, kind, verdict }) => ({
+      key,
+      id,
+      run,
+      config,
+      kind,
+      verdict,
+    }))
+    .sort(byKeyAndRun);
+};
+
 export const spotName = (
   key,
   runId,
@@ -385,11 +463,19 @@ export const spotTemplate = ({
   doubt,
   split = false,
   round = false,
+  code = false,
   ...rest
 }) => {
   const template = labelTemplate(round ? { ...rest, keep: statementId } : rest);
   const statement = template.statements.find(s => s.id === statementId);
-  if (round) return { name, round: true, ...template, statements: [statement] };
+  if (round)
+    return {
+      name,
+      round: true,
+      ...(code ? { code: true } : {}),
+      ...template,
+      statements: [statement],
+    };
   if (split) return { name, split: true, ...template, statements: [statement] };
   if (!doubt)
     return { name, random: true, ...template, statements: [statement] };
@@ -578,12 +664,15 @@ export const wrongRatePercent = (wrong, n) => {
 // The second reading (`labels.mjs second`): a second model reads what the
 // judge answered on a few runs, and a person settles only where they differ
 
-/** A run's file name in `second/` and in a settle label: `cli/talk-2` → `cli-talk-2` */
+/** A run's file name in `second/`: `cli/talk-2` → `cli-talk-2` */
 const runPart = runId => runId.replace(/\//g, '-');
 
-/** A settle label's name: one statement on one run */
+/**
+ * A settle label's name: one statement on one run, the run by a hash, since
+ * the page shows the name and the run's would tell the setup
+ */
 export const settleName = (key, runId) =>
-  `${key.replace('/', '.')}.${runPart(runId)}`;
+  `${key.replace('/', '.')}.${hash(`settle|${runId}`).slice(0, 6)}`;
 
 /** The file a run's second reading is kept in */
 export const secondFileName = runId => `${runPart(runId)}.json`;
@@ -666,9 +755,16 @@ export const compareSecond = (secondFiles, settleFiles, stampOf) => {
         readingsAgreed++;
         continue;
       }
-      const name = settleName(key, file.run);
-      const settled = settleFiles.find(f => f.name === name)?.statements?.[0]
-        ?.pass;
+      // By what it is about, not by its name: names before 2026-12-19 held
+      // the run, so the page told the setup
+      const answer = settleFiles.find(
+        f =>
+          f.task === file.task &&
+          f.run === file.run &&
+          f.statements?.[0]?.id === s.id,
+      );
+      const name = answer?.name ?? settleName(key, file.run);
+      const settled = answer?.statements?.[0]?.pass;
       if (typeof settled !== 'boolean') {
         unlabelled.push(name);
         continue;

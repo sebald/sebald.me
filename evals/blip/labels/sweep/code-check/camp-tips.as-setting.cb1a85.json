@@ -1,0 +1,23 @@
+{
+  "name": "camp-tips.as-setting.cb1a85",
+  "round": true,
+  "code": true,
+  "task": "camp-tips",
+  "label": "sweep",
+  "run": "full/camp-tips-3",
+  "runFolder": "~/.cache/blip-eval/sweep/full/camp-tips-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "as-setting",
+      "text": "Turning tips on and off is a setting of the kit with the values `Off` and `On` (a `PickerSetting` in the camp's `Picker`); not a checkbox, a switch of the screen's own, or a row whose words change.",
+      "note": "C-SETTING-3, C-SETTING-9, C-STEPPER-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show camp-tips",
+        "files": ["src/screens/camp.tsx"]
+      },
+      "pass": null
+    }
+  ]
+}
