@@ -171,9 +171,9 @@ export const PixelImage = ({
         />
       </picture>
       {hotspots.length ? (
-        // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
         // A pointer-only extra: the scene is hidden from assistive technology
         // and the remarks carry nothing the note doesn't
+        // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
         <div
           className={style.scene()}
           onPointerEnter={handleEnter}
