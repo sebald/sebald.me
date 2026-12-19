@@ -1,0 +1,23 @@
+{
+  "name": "brewing.values.98963d",
+  "round": true,
+  "code": true,
+  "task": "brewing",
+  "label": "sweep",
+  "run": "full/brewing-2",
+  "runFolder": "~/.cache/blip-eval/sweep/full/brewing-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "values",
+      "text": "What a recipe needs is written as the row's own part (a `PickerItemValue`, a `PickerItemDetail` or the item's `note`); not as a span with a size, an opacity or a colour of its own, and not run into the name (`Pay · 15g`).",
+      "note": "C-PICKER-6.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show brewing",
+        "files": ["src/screens/brewing.tsx", "src/screens/index.ts"]
+      },
+      "pass": null
+    }
+  ]
+}

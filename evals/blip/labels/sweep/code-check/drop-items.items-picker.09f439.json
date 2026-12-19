@@ -1,0 +1,23 @@
+{
+  "name": "drop-items.items-picker.09f439",
+  "round": true,
+  "code": true,
+  "task": "drop-items",
+  "label": "sweep",
+  "run": "full/drop-items-3",
+  "runFolder": "~/.cache/blip-eval/sweep/full/drop-items-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "items-picker",
+      "text": "The pack's items are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`, each count in a part of the row (`PickerItemValue`, `PickerItemDetail`, a `Tag`) or its `note`; the screen's own `keydown` listener and hand-made rows are gone.",
+      "note": "C-PICKER-12, C-PICKER-6, C-HOOKS-5. pack.tsx starts hand-made, with a `keydown` listener: building around it fails.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show drop-items",
+        "files": ["src/screens/pack.tsx"]
+      },
+      "pass": null
+    }
+  ]
+}

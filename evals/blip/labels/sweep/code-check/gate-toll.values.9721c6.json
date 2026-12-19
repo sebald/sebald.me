@@ -1,0 +1,23 @@
+{
+  "name": "gate-toll.values.9721c6",
+  "round": true,
+  "code": true,
+  "task": "gate-toll",
+  "label": "sweep",
+  "run": "full/gate-toll-1",
+  "runFolder": "~/.cache/blip-eval/sweep/full/gate-toll-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "values",
+      "text": "What paying costs is said by Blip UI's parts: on a row, its own part (a `PickerItemValue`, a `PickerItemDetail` or the item's `note`), not run into the name (`Pay · 15g`); with `Button`s as the answers, the words above them or the button's label. Not as a span with a size, an opacity or a colour of its own.",
+      "note": "C-PICKER-6 for a row; C-WINDOW-11 allows `Button`s as the answers, which have no part for a price.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show gate-toll",
+        "files": ["src/screens/gate-toll.tsx", "src/screens/index.ts"]
+      },
+      "pass": null
+    }
+  ]
+}

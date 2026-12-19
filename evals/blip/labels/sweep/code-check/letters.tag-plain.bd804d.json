@@ -1,0 +1,23 @@
+{
+  "name": "letters.tag-plain.bd804d",
+  "round": true,
+  "code": true,
+  "task": "letters",
+  "label": "sweep",
+  "run": "full/letters-2",
+  "runFolder": "~/.cache/blip-eval/sweep/full/letters-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "tag-plain",
+      "text": "The mark is one of the row's parts (a `Tag`, a `PickerItemDetail` or a `PickerItemValue`) with no `className` or `style` of its own.",
+      "note": "C-PICKER-6, C-TAG-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show letters",
+        "files": ["src/screens/index.ts", "src/screens/letters.tsx"]
+      },
+      "pass": null
+    }
+  ]
+}

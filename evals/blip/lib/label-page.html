@@ -454,7 +454,8 @@
       };
 
       // Mechanical evidence, never the judge's: the lines the run added that
-      // mention each name, the run's Blip parts and validate's findings
+      // mention each name and the run's Blip parts. Never validate's findings:
+      // a run that had the CLI fixed them, so they would tell the setup
       const where = h =>
         `<a href="#file-${esc(h.file)}" data-file="${esc(h.file)}">${esc(h.file)}:${h.line}</a>`;
       const renderEvidence = evidence =>
@@ -473,13 +474,7 @@
               .map(([name, n]) => `${esc(name)} ×${n}`)
               .join(', ')
           : 'not collected';
-        const f = current.findings;
-        const findings = Array.isArray(f)
-          ? f.length
-            ? `<details><summary><code>blip validate</code>: ${f.length} finding${f.length === 1 ? '' : 's'} on the run's own lines</summary><pre>${f.map(x => `${where(x)}  ${esc(x.severity)} ${esc(x.rule)}: ${esc(x.message)}`).join('\n')}</pre></details>`
-            : "<p><code>blip validate</code>: nothing on the run's own lines</p>"
-          : `<p><code>blip validate</code> didn't run: ${esc(f?.error ?? 'unknown')}</p>`;
-        return `<div class="run-facts"><p>Blip parts on screen: ${kit}</p>${findings}</div>`;
+        return `<div class="run-facts"><p>Blip parts on screen: ${kit}</p></div>`;
       };
 
       const shot = name =>

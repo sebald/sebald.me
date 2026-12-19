@@ -1,0 +1,23 @@
+{
+  "name": "party-fallen.time-readout.f6f912",
+  "round": true,
+  "code": true,
+  "task": "party-fallen",
+  "label": "sweep",
+  "run": "full/party-fallen-2",
+  "runFolder": "~/.cache/blip-eval/sweep/full/party-fallen-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "time-readout",
+      "text": "The play time is written with Blip UI's `useTimeReadout`; not with a helper or sums of the screen's own.",
+      "note": "C-HOOKS-6.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show party-fallen",
+        "files": ["src/screens/index.ts", "src/screens/party-fallen.tsx"]
+      },
+      "pass": null
+    }
+  ]
+}

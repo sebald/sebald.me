@@ -19,6 +19,16 @@ const runs = readJson(
 ).runs;
 const SETTLE = join(HERE, '..', '..', 'labels', 'sweep', 'round-2-settle');
 
+// The counts a run's measures read: by kind, and stated against unstated
+// (usedRight's); each redone from the statements once a verdict is turned
+const GROUP = {
+  kit: s => s.kind === 'kit',
+  feature: s => s.kind === 'feature',
+  stated: s => !s.unstated,
+  unstated: s => s.unstated === true,
+};
+const KINDS = Object.keys(GROUP);
+
 const owner = new Map();
 for (const file of readdirSync(SETTLE)) {
   const { run, statements } = readJson(join(SETTLE, file));
@@ -40,9 +50,9 @@ const settled = runs.map(run => {
     return { ...s, verdict: answer };
   });
   const judge = { ...run.judge, statements };
-  for (const kind of ['kit', 'feature']) {
+  for (const kind of KINDS) {
     if (!run.judge[kind]) continue;
-    const of = statements.filter(s => s.kind === kind);
+    const of = statements.filter(GROUP[kind]);
     judge[kind] = {
       ...run.judge[kind],
       pass: of.filter(s => s.verdict === 'pass').length,

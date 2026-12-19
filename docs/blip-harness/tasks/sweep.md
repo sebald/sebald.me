@@ -185,14 +185,18 @@ MCP).
     needs a confirming sweep with its judge check fixed in advance (paid, a decision of its own).
   - **What the judge can move** ([tipping.mjs](../../../evals/blip/results/2026-12-18-judge-check/tipping.mjs),
     the committed results, only the judge's verdicts turned, what code decides kept). With every judge verdict a
-    pass, kit share still leads by +15.8 pp (+7.7 to +25.3), and fully right is unchanged (+43.3): the lead is
+    pass, kit share still leads by +15.8 pp (+7.7 to +25.3), and fully right by +42.2 (+26.7 to +57.8): the lead is
     made by what code decides (the kit checks, `validate`, the rendered pass). The judge can make it two ways:
     by passing wrongly in `full` more than in `no-cli` (about 5 pp more brings kit share's lower end to 0,
     about 15 pp fully right's; the rows that turn a share at random are approximate), or by failing wrongly in
-    `no-cli` (every one of its 24 fails there wrong leaves +11.6, +0.7 to +22.7). The judge doesn't see the
+    `no-cli` (every one of its 24 fails there wrong leaves kit share +11.6, +0.7 to +22.7, fully right +33.3,
+    +15.6 to +51.1). Until 2026-12-19 this said fully right "unchanged +43.3" and "+43.3": `tipping.mjs` turned
+    verdicts without redoing the stated and unstated counts fully right reads; kit share was right. The judge doesn't see the
     configuration, but `full`'s code may read more like the kit, shaped by `validate` and the reviewer: that
     is the bias under test, not a reason to think it small. Kit share stays the measure.
-  - **The owner's round, blind as before** (the label page shows no run name, the judge's answers stay hidden):
+  - **The owner's round, meant blind** (the label page shows no run name, the judge's answers stay hidden; but it
+    showed `blip validate`'s findings, which a run with the CLI had fixed, so a page with findings was a `no-cli`
+    run: not blind where there were findings, taken off the page on 2026-12-19):
     per configuration 10 kit and 5 feature statements the judge passed, at most one per run, spread over the
     tasks, none of the first 30; and the judge's 24 fails in `no-cli`, 7 of them answered in the first round
     already (counted from there), 17 new. Each answered by playing the run (the label page's Play link) and
@@ -220,15 +224,16 @@ MCP).
   - **The second reading, settled** (2026-12-19, `second --round round-2`, about $3.30 in two goes, the first
     stopped for a CLI not built in a fresh worktree;
     [`settled.mjs`](../../../evals/blip/results/2026-12-18-judge-check/settled.mjs)): Sonnet agrees with the
-    judge on 474 of 495 statements. The owner settled the 21 blind: 10 for the judge, 11 against it, all 11
+    judge on 474 of 495 statements. The owner settled the 21, not blind: a settle label's name held its run, setup
+    included, and the page shows the name (hashed since 2026-12-19). 10 for the judge, 11 against it, all 11
     passes the judge should have failed. By configuration: `full` 4 of 242 judge passes wrong (1.7%, at most
     3.7%), `no-cli` 7 of 227 (3.1%). The judge passes wrongly no more often in `full` than in `no-cli`: at most
     2.3 pp more (each side's bound one-sided 95%), under the about 5 pp that would move the lead. With the
     settled verdicts, kit share +17.2 (+7.2 to +27.9), fully right +42.2 (+25.6 to +57.8). Sonnet caught the
     one judge mistake of the owner's round (`brewing/told-short`, `no-cli/brewing-1`): 1 of 1, so its misses
-    are not bounded by data and the 2.3 pp holds only for what it catches. 7 of the 11 are one wording,
-    `told-short` (brewing, provisions, healer: "what is left when it matters" has no test), in both
-    configurations alike; `send-cart/too-dear` ("the form says why") is the other `full` one. For the next
+    are not bounded by data and the 2.3 pp holds only for what it catches. 10 of the 11 are one wording (3 in
+    `full`, 7 in `no-cli`; until 2026-12-19 this said 7, the `no-cli` ones only), `told-short` (brewing in both configurations, provisions and healer in `no-cli`: "what is left when it
+    matters" has no test); `send-cart/too-dear` ("the form says why") is the other `full` one. For the next
     sweep's rubrics (owner's review): a test for "when it matters"; `too-dear` worded alike on both tasks;
     `learn-skills/list` with level-locked skills. The decision stays not read (Option B); as a sensitivity
     analysis, nothing found points at the judge carrying the lead.
@@ -236,3 +241,21 @@ MCP).
     `no-cli`, and on its wrong fails in `no-cli`, against the tipping values above (about 5 pp). Within them:
     the lead holds unless the judge is biased beyond what was measured. Beyond them: the lead may be the
     judge's.
+  - **The code check, cold** (planned 2026-12-19, after the review of PR #186; written before any answer). Code
+    decides 74% of kit statements and most of the extra fails in `no-cli`, and no one had checked a single one
+    of its verdicts by hand: every check above was the judge's. What it can move
+    ([tipping.mjs](../../../evals/blip/results/2026-12-19-code-check/tipping.mjs), code's verdicts turned at
+    random, the judge's kept, mean of 20 draws): wrong fails in `no-cli` hardly at all (half of its 106 wrong
+    still leaves kit share +11.2, +1.4 to +21.9); wrong passes in `full` quickly (10% of its 441 wrong brings
+    kit share's lower end to about 0, fully right's too). So the round is weighted to `full`'s passes, with
+    `no-cli`'s passes to compare them with and the fails of both, so that a page's look doesn't tell its
+    verdict. 80 picks by a hash, spread over tasks and runs (`labels.mjs round --code --round code-check
+    --label sweep`, `CODE_QUOTA` in `lib/labels.mjs`; the owner doesn't read the quota before answering), in
+    `evals/blip/labels/sweep/code-check/`. Answered on the label page as the judge's round was, from the diff
+    and by playing the run, now without `validate`'s findings; `recheck --round code-check` as before.
+    Reported: wrong answers per configuration and verdict with one-sided 95% bounds; the upper bound on how
+    much more often code passes wrongly in `full` than in `no-cli`, against the about 10% above; the lead with
+    the owner's answers in place of code's on the picks. Six picks are on statements the review names
+    (`snake-ambush/screen`, `night-watch`, `drop-items`), whose verdict the owner may know: reported with and
+    without them, and with and without any the owner notes as recognised in
+    [code-check-notes.md](../../../evals/blip/labels/sweep/code-check-notes.md). The decision stays not read.

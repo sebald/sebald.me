@@ -34,6 +34,10 @@
 //                                                           `serve --spot`, `recheck`, `serve --recheck` and
 //                                                           `compare` take the same --round (its second look in
 //                                                           <folder>-recheck/). Outside what `collect` reads
+//   node evals/blip/labels.mjs round --code --round <folder> [--label …]  the same for what code decides
+//                                                           (`decidedBy: 'code'`): per configuration passes
+//                                                           and fails (CODE_QUOTA), answered blind like the
+//                                                           judge's round
 //
 // Each label's hand labels are a folder of their own, so one label's check
 // never reads another's
@@ -67,6 +71,7 @@ import {
   pickDoubts,
   pickRandomSpots,
   pickRechecks,
+  pickCodeRound,
   pickRound,
   recheckTemplate,
   pickSplitSpots,
@@ -84,7 +89,6 @@ import {
 } from './lib/labels.mjs';
 import { ruleFor } from './lib/rule.mjs';
 import { changedLines } from './lib/tree.mjs';
-import { validateFindings } from './lib/validate.mjs';
 import { isLabelName } from './run-lib.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -115,6 +119,7 @@ const main = async () => {
       settle: { type: 'boolean' },
       recheck: { type: 'boolean' },
       round: { type: 'string' },
+      code: { type: 'boolean' },
       'second-model': { type: 'string', default: SECOND_MODEL },
       'max-usd': { type: 'string', default: '4' },
       count: { type: 'string', default: '6' },
@@ -202,7 +207,15 @@ const main = async () => {
     return changed.get(run.id);
   };
   // A spot already written keeps its label: false when it exists
-  const writeSpot = ({ run, key, id, doubt, split = false, round = false }) => {
+  const writeSpot = ({
+    run,
+    key,
+    id,
+    doubt,
+    split = false,
+    round = false,
+    code = false,
+  }) => {
     const name = spotName(key, run.id, {
       random: !doubt && !split && !round,
       split,
@@ -223,6 +236,7 @@ const main = async () => {
         doubt,
         split,
         round,
+        code,
       }),
     );
     return true;
@@ -303,7 +317,6 @@ const main = async () => {
       },
       kitOf: id =>
         results.find(r => r.id === id)?.tree?.components?.blipInTree ?? null,
-      findingsOf: validateFindings,
       explain: readJson(join(HERE, 'explain.json')),
       port,
     });
@@ -663,7 +676,7 @@ const main = async () => {
         f => `${f.task}/${f.statements[0].id}|${f.run}`,
       ),
     );
-    const picks = pickRound(runs, {
+    const picks = (values.code ? pickCodeRound : pickRound)(runs, {
       labelled,
       taken,
     });
@@ -673,15 +686,19 @@ const main = async () => {
         key: pick.key,
         id: pick.id,
         round: true,
+        code: values.code,
       }),
     ).length;
+    // Never what was picked per configuration and verdict for a code round:
+    // whoever answers reads this (the quota is in CODE_QUOTA)
     const count = {};
-    for (const p of picks) {
+    for (const p of values.code ? [] : picks) {
       const group = `${p.config} ${p.verdict === 'pass' ? `${p.kind} passes` : 'fails'}`;
       count[group] = (count[group] ?? 0) + 1;
     }
     console.log(
-      `${written} new spot labels in ${relative(HERE, SPOTS)}/, from ${relative(HERE, latest)}: ` +
+      `${written} new spot labels in ${relative(HERE, SPOTS)}/, from ${relative(HERE, latest)}` +
+        (values.code ? ", of code's verdicts" : ': ') +
         Object.entries(count)
           .map(([group, n]) => `${n} ${group}`)
           .join(', ') +
@@ -812,7 +829,9 @@ const main = async () => {
         ],
         [
           spot.round,
-          `The round in ${values.round}/ (the judge's passes per configuration, its fails in no-cli): you agree with the judge on`,
+          spots.some(s => s.code)
+            ? `The round in ${values.round}/ (code's verdicts, passes and fails per configuration): you agree with code on`
+            : `The round in ${values.round}/ (the judge's passes per configuration, its fails in no-cli): you agree with the judge on`,
         ],
       ];
       for (const [kind, title] of kinds) {
@@ -849,7 +868,7 @@ const main = async () => {
   }
 
   console.error(
-    'Usage: node evals/blip/labels.mjs init|show <task>|serve [--spot|--settle|--recheck] [--round <folder>]|judge|recheck|round --round <folder>|second [--dry] [--round <folder>] [--max-usd 4] [--second-model <m>]|skeptic [--dry] [--max-usd 4]|spot [--split] [--count 6]|compare [--label day-zero] [--cache <dir>] [--model <m>] [--force]',
+    'Usage: node evals/blip/labels.mjs init|show <task>|serve [--spot|--settle|--recheck] [--round <folder>]|judge|recheck|round [--code] --round <folder>|second [--dry] [--round <folder>] [--max-usd 4] [--second-model <m>]|skeptic [--dry] [--max-usd 4]|spot [--split] [--count 6]|compare [--label day-zero] [--cache <dir>] [--model <m>] [--force]',
   );
   process.exit(2);
 };

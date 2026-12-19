@@ -86,7 +86,6 @@ const readBody = req =>
  * label's cache (runs and `.screenshots/`), `tasksDir` the tickets, `diffOf`
  * the run folder's diff of `src/` (`srcDiff`), `runDirOf` a run id's folder,
  * `kitOf` a run id's Blip parts by count (`blipInTree`, or null),
- * `findingsOf` a run folder's `validate --json` (`validateFindings`),
  * `explain` the statements in plain words, by `<task>/<statement>`
  */
 export const serveLabels = ({
@@ -96,33 +95,12 @@ export const serveLabels = ({
   diffOf,
   runDirOf,
   kitOf = () => null,
-  findingsOf = () => ({ ran: false, reason: 'not asked' }),
   explain = {},
   port,
 }) => {
   const fileOf = task => join(dir, `${task}.json`);
   const readTask = task => JSON.parse(readFileSync(fileOf(task), 'utf8'));
   const diffs = new Map();
-  // validate runs once per run, the first time its label is opened
-  const findings = new Map();
-  const findingsFor = run => {
-    if (!findings.has(run)) {
-      const out = findingsOf(runDirOf(run));
-      findings.set(
-        run,
-        'findings' in out
-          ? out.findings.map(({ file, line, severity, rule, message }) => ({
-              file,
-              line,
-              severity,
-              rule,
-              message,
-            }))
-          : { error: out.reason },
-      );
-    }
-    return findings.get(run);
-  };
   // A run's game, started the first time its label is opened, on the ports
   // after this one; it stops with this server
   const plays = new Map();
@@ -239,7 +217,8 @@ export const serveLabels = ({
           diffs.set(file.run, diffOf(runDirOf(file.run)));
         const ticket = join(tasksDir, file.task, 'task.md');
         // Blind: no run name, so the labeller can't tell which configuration
-        // made it (`cli/…` or `no-cli/…`); screenshots go by task too
+        // made it (`cli/…` or `no-cli/…`); screenshots go by task too, and
+        // no validate findings (a run with the CLI has none left)
         const lines = addedLines(diffs.get(file.run));
         return send(res, 200, {
           task,
@@ -253,7 +232,6 @@ export const serveLabels = ({
                 : undefined,
           })),
           kit: kitOf(file.run),
-          findings: findingsFor(file.run),
           ticket: existsSync(ticket) ? readFileSync(ticket, 'utf8') : '',
           diff: diffs.get(file.run),
           plays: playsOf(file),

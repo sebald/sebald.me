@@ -49,6 +49,7 @@ import {
   recheckTemplate,
   pickDoubts,
   pickRandomSpots,
+  pickCodeRound,
   pickRound,
   pickSplitSpots,
   pickRun,
@@ -1462,6 +1463,78 @@ describe('the skeptic and spot labels', () => {
     );
   });
 
+  it("a round of code's verdicts: a quota per configuration and verdict, spread over tasks and runs, only what code decided", () => {
+    const tasks = ['a', 'b', 'c'];
+    const runs = ['full', 'no-cli'].flatMap(config =>
+      tasks.flatMap(task =>
+        [1, 2, 3].map(rep => ({
+          id: `${config}/${task}-${rep}`,
+          config,
+          task,
+          judge: {
+            statements: [
+              ...['c1', 'c2'].map(id => ({
+                key: `${task}/${id}`,
+                id,
+                kind: 'kit',
+                verdict: rep === 1 ? 'fail' : 'pass',
+                decidedBy: 'code',
+              })),
+              // The judge's: never picked
+              { key: `${task}/j`, id: 'j', kind: 'kit', verdict: 'fail' },
+            ],
+          },
+        })),
+      ),
+    );
+    const quota = {
+      'no-cli fail': 4,
+      'full pass': 3,
+      'full fail': 2,
+      'no-cli pass': 9,
+    };
+    const options = { labelled: { a: 'full/a-2' }, quota };
+    const picks = pickCodeRound(runs, options);
+    const cell = (config, verdict) =>
+      picks.filter(p => p.config === config && p.verdict === verdict);
+    assert.equal(cell('no-cli', 'fail').length, 4);
+    assert.equal(cell('full', 'pass').length, 3);
+    assert.equal(cell('full', 'fail').length, 2);
+    assert.equal(cell('no-cli', 'pass').length, 9);
+    assert.ok(
+      picks.every(p => p.id !== 'j'),
+      "never the judge's",
+    );
+    assert.ok(
+      picks.every(p => p.run !== 'full/a-2'),
+      'never a labelled run',
+    );
+    assert.equal(
+      new Set(cell('full', 'pass').map(p => p.run.split('/')[1][0])).size,
+      3,
+      'three passes, three tasks',
+    );
+    assert.equal(
+      new Set(cell('no-cli', 'pass').map(p => p.run)).size,
+      6,
+      'every run before a second from one',
+    );
+    assert.equal(
+      new Set(picks.map(p => `${p.key}|${p.run}`)).size,
+      picks.length,
+      'nothing twice',
+    );
+    assert.deepEqual(pickCodeRound(runs, options), picks, 'the same picks');
+    const taken = new Set(picks.map(p => `${p.key}|${p.run}`));
+    assert.ok(
+      pickCodeRound(runs, { ...options, taken }).every(
+        p => !taken.has(`${p.key}|${p.run}`),
+      ),
+    );
+    // A cell with fewer than its quota gives what it has
+    assert.equal(pickCodeRound(runs, { quota: { 'full fail': 50 } }).length, 6);
+  });
+
   it("a round's answers by configuration and the judge's verdict", () => {
     const judged = ['full/t-1', 'no-cli/t-1'].map(id => ({
       id,
@@ -1596,8 +1669,10 @@ describe('the second reading', () => {
       second: { verdict: second, evidence: `s ${id}` },
     })),
   });
-  const settle = (key, run, pass) => ({
-    name: settleName(key, run),
+  const settle = (key, run, pass, name = settleName(key, run)) => ({
+    name,
+    task: key.split('/')[0],
+    run,
     statements: [{ id: key.split('/')[1], pass }],
   });
 
@@ -1623,6 +1698,23 @@ describe('the second reading', () => {
       ['t/d'],
     );
     assert.equal(result.meetsCriterion, false);
+  });
+
+  it('names a settle label without its setup, and finds an answer by what it is about', () => {
+    const name = settleName('t/c', 'no-cli/t-1');
+    assert.ok(!name.includes('cli'), name);
+    assert.notEqual(name, settleName('t/c', 'full/t-1'));
+    // Named the old way, with the run: still counted
+    const result = compareSecond(
+      [file('no-cli/t-1', [['c', 'pass', 'fail']])],
+      [settle('t/c', 'no-cli/t-1', false, 't.c.no-cli-t-1')],
+      stampOf,
+    );
+    assert.equal(result.unlabelled.length, 0);
+    assert.deepEqual(
+      result.disagreements.map(d => d.name),
+      ['t.c.no-cli-t-1'],
+    );
   });
 
   it('is unfinished while a disagreement is unsettled or another judge answered', () => {
