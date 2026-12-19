@@ -41,6 +41,7 @@ export interface CalloutProps
   className?: string;
 }
 
+// The variant is otherwise only conveyed by color
 const VARIANT_LABEL = {
   info: 'Info',
   warning: 'Warning',

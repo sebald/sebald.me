@@ -86,6 +86,7 @@ const roomCrop = (room: CanvasImageSource) => {
 const drawRoom = (ctx: CanvasRenderingContext2D, room: CanvasImageSource) => {
   const { width, height } = CARD_SIZE;
   const crop = roomCrop(room);
+  // Cover the card, centred, smooth: the room is a backdrop, not art on the grid
   const k = Math.max(width / crop.width, height / crop.height);
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(
@@ -258,6 +259,16 @@ export const download = (blob: Blob, name: string) => {
 // No text beside the picture: macOS's sheet copies the two as two files,
 // and Slack pastes the picture twice.
 // A share sheet only opens close to the press (Safari's is short).
+/**
+ * Share the card: the picture alone through the share sheet where there
+ * is one, otherwise downloaded. No text beside it: macOS's sheet copies
+ * the two as two files, and Slack pastes the picture twice.
+ * `shared` or `saved`; `cancelled` when the sheet was closed without
+ * sharing, which is not an error. Pass the `picture` drawn beforehand
+ * (`resultImage`) where it can be: a share sheet only opens close to the
+ * press (Safari's is short), and drawing takes a moment. A sheet that
+ * refuses for any other reason gets the picture downloaded instead.
+ */
 export const shareResult = async (
   input: CardInput,
   { picture }: { picture?: Blob } = {},

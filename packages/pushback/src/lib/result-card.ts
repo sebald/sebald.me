@@ -1,3 +1,9 @@
+/**
+ * The result card as a picture to save or share, laid out as data: what
+ * goes where on a grid of card units, in the order it is drawn. Pure, so
+ * the tests read exactly what the canvas paints (`ui/share.ts` draws it). The text is BitmapText's five by seven
+ * font only: the card needs no font file and its letters stay crisp.
+ */
 import { bitmapTextSize } from '@sebald/blip-ui';
 
 import { type Look, LOOKS, MODE_LABELS, MODES } from './characters';
@@ -5,6 +11,7 @@ import { type PairId, ROLE_LABELS, RUN_VERDICTS, inTurn } from './lines';
 import { formatScore, resultModel } from './result';
 import type { RunState } from './run';
 
+/** The card in units: 400 by 210, three canvas pixels each, 1200 by 630 */
 export const CARD = { width: 400, height: 210, unit: 3 } as const;
 
 const FACE_SCALE = 3;

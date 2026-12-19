@@ -92,6 +92,11 @@ const lit = (side: Side) => {
 
 // A transform or a clip draws between device pixels and blends the beam's
 // edges where a stage pixel isn't a whole number of them
+/**
+ * Slides with the scale; snaps under reduced motion. By its left and
+ * width, not a transform or a clip: those draw between device pixels and
+ * blend the beam's edges where a stage pixel isn't a whole number of them
+ */
 const SLIDE =
   'transition-[left,width] duration-250 ease-bui-out motion-reduce:transition-none';
 

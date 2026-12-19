@@ -1,5 +1,7 @@
 @layer components {
   .prose {
+    /* Phones show about 34 characters per line. The short measure wants
+       slightly tighter leading than the desktop column. */
     line-height: 1.7;
     text-box-trim: trim-both;
 
@@ -13,6 +15,10 @@
       grid-column: 2;
     }
 
+    /* Default spacing. Every element is trimmed to cap height and baseline
+       (`text-box` in styles.css), so a margin is the visible gap from one
+       baseline to the next cap height, with no leading on top. On phones
+       44px is one blank line: 27px line plus the 16px between lines. */
     & > * + * {
       margin-top: calc(var(--spacing) * 11);
     }
@@ -27,6 +33,7 @@
       margin-top: calc(var(--spacing) * 3.5);
     }
 
+    /* From md up the desktop rhythm stays as it was */
     @media (width >= 48rem) {
       line-height: 1.75;
 
@@ -76,6 +83,8 @@
         }
       }
 
+      /* Trimmed like paragraphs, so 16px would match the gap between
+         wrapped lines and items would run together */
       & li + li {
         margin-top: calc(var(--spacing) * 6);
 

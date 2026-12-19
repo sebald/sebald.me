@@ -35,5 +35,7 @@ export const writeJson = (
   if (!store) return;
   try {
     store.setItem(key, JSON.stringify(value));
-  } catch {}
+  } catch {
+    // Quota or private mode: the game still plays, it just won't persist
+  }
 };

@@ -27,6 +27,11 @@ export const SCENE_ASSETS: Record<SceneId, SceneAssets> = {
   office: { loop: officeLoop, loop1x: officeLoop1x, poster: officePoster },
 };
 
+/**
+ * The loop to show: when a stage pixel is a whole number of device pixels
+ * the unscaled frames, which the browser blows up with hard edges and
+ * lands exactly on its pixels; else the big export, scaled down smoothly.
+ */
 export const loopFor = (
   assets: SceneAssets,
   crisp: boolean,

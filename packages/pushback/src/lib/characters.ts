@@ -28,7 +28,21 @@ export interface Character {
   name: string;
   role: Role | 'boss';
   intros: readonly string[];
+  /**
+   * The sheet the character is drawn from, as Gemini drew it: one of its
+   * role's looks, or the Stakeholder's own. Nothing is recoloured (a
+   * tint broke the figure too easily) and nothing is pasted on (the
+   * hand-held items looked wrong), so two colleagues on one sheet are
+   * twins, which the run draw keeps apart.
+   */
   sheet: SheetId;
+  /**
+   * How many pairs from other pools this character has picked up (one
+   * or two): it throws them too and answers them every time. Which ones
+   * follows from the run's deck and seed (`repertoireFor`). They make
+   * the own-role duels less of a pure memory test and seed the glossary
+   * across pools.
+   */
   knows: number;
 }
 
@@ -188,6 +202,13 @@ export const SCENE_OF: Record<Role | 'boss', SceneId> = {
   boss: 'office',
 };
 
+/**
+ * Where the duellists stand in each scene: the x of the left edge of the
+ * 72 px sprite cell, player on the left, opponent on the right, and the
+ * scene row their feet are on. Placed by eye per room against the room at
+ * its size (`rooms.json`), so the floor they stand on, how far back, and
+ * the furniture beside them read right.
+ */
 export interface Stands {
   left: number;
   right: number;
@@ -259,6 +280,14 @@ export const BOSS_SLOT: Slot = {
   silence: true,
 };
 
+/**
+ * The seven slots of a run, in order: the ramp is fixed, the faces are
+ * random. Plausible decoys test memory and obvious decoys test reasoning,
+ * so the decoys follow what the player knows of the pool: the own pool
+ * (known from the start) gets obvious ones, and each foreign pool's
+ * first colleague is lenient (that duel collects the pool) and the
+ * second strict.
+ */
 export const SLOTS: readonly Slot[] = [
   { tier: 1, accuracy: 0.6, sure: 0.8, menu: 3, decoys: 'any', silence: false },
   { tier: 2, accuracy: 0.7, menu: 5, decoys: 'any', silence: true },
@@ -270,6 +299,12 @@ export const DECK_PER_POOL = 8;
 
 export const DECK_BOSS_ANSWERS = 2;
 
+/**
+ * The lines in play this run: of each pool, a few pairs the Stakeholder
+ * can throw and the rest at random, so every run reads differently and
+ * the glossary fills over several of them. In pool order, each pool in
+ * id order.
+ */
 export const drawDeck = (rng: Rng): PairId[] =>
   ROLES.flatMap(role => {
     const pool = poolOf(role).map(p => p.id);
@@ -283,6 +318,11 @@ export const drawDeck = (rng: Rng): PairId[] =>
   });
 
 export interface Rules {
+  /**
+   * The shared scale: it starts in the middle and every won exchange
+   * pushes it one step toward the winner. A duellist wins by pushing it
+   * this many steps to their side.
+   */
   reach: number;
   bossReach: number;
   bossMisses: number;
@@ -293,13 +333,28 @@ export interface Rules {
     menu: number;
     silence: number;
   };
+  /**
+   * The silence bar is a share of the time a median reader needs for
+   * the menu's text: adults read about 240 words a minute (Brysbaert,
+   * 2019), and the right counter sits halfway down the list on average,
+   * so a little over half the text is what finding it takes.
+   */
   reading: {
     wordsPerSecond: number;
     share: number;
   };
   hand: number;
+  /**
+   * The opponent runs out of comebacks: the chance to counter anything,
+   * its own pool included, drops by this much per exchange. Two equal
+   * duellists would otherwise trade their own defences for ever.
+   */
   fatigue: number;
   menuExtra: number;
+  /**
+   * The silence bar runs where the slot has one; off, nobody is rushed
+   * and every won defence counts as fast
+   */
   timer: boolean;
   score: number;
 }
@@ -319,6 +374,15 @@ export const RULES: Rules = {
   score: 1.5,
 };
 
+/**
+ * The three ways to play, one switch on the title screen. Easy has the
+ * ghost of the player's predecessor whisper along and no silence bar.
+ * Normal has neither the ghost nor a hurry: the bar runs from the second
+ * colleague on, at 1.1 of the time a median reader needs. Hard has a bar
+ * at 0.7 of it, two more options on every menu, colleagues who tire
+ * slowly and a Stakeholder who leaves after two misses. Flawless stars
+ * are only earned without the ghost; the score counts a mode's worth.
+ */
 export type Mode = 'easy' | 'normal' | 'hard';
 
 export const MODE_ORDER: readonly Mode[] = ['easy', 'normal', 'hard'];
@@ -371,6 +435,15 @@ export interface Run {
 
 export const bossIndex = (run: Run): number => run.slots.length - 1;
 
+/**
+ * Draw a run: the deck, then one colleague per role, the own role first
+ * and the two foreign ones in random order, so that no face shows
+ * twice. Two colleagues share a sheet until each has one of its own,
+ * and the player's own look is a colleague's sheet too, so the draw
+ * skips any character on the player's sheet or on a sheet the run
+ * already has. A role with nobody left gives the run one duel fewer;
+ * the slot table applies by position.
+ */
 export const drawRun = (role: Role, look: Look, seed: number): Run => {
   const rng = new Rng(seedRng(seed));
   const deck = drawDeck(rng);

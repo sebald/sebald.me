@@ -11,6 +11,7 @@ export type Hotspot = Omit<HotspotInput, 'at'> & {
   height: number;
 };
 
+// Two decimals are plenty for a position in percent
 const percent = (value: number, total: number) =>
   Math.round((value / total) * 10_000) / 100;
 
@@ -32,6 +33,10 @@ export const pngSize = (data: Uint8Array) => {
   return { width: view.getUint32(16), height: view.getUint32(20) };
 };
 
+/**
+ * The hotspot under a point given in percent of the scene. Listed first wins,
+ * so smaller objects go before the larger ones they sit on.
+ */
 export const hotspotAt = (spots: Hotspot[], x: number, y: number) =>
   spots.find(
     s =>

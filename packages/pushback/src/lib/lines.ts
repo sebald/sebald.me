@@ -1,3 +1,13 @@
+/**
+ * Every line in the game: the three pools of phrase/counter pairs, the
+ * Stakeholder's phrases, and the barks. This file is the source of every
+ * line; `lines.test.ts` checks their length and that no two counters of a
+ * pool open the same way.
+ *
+ * Rules for a line: role-neutral (never names the target's role), under
+ * 70 characters, no names, and a counter has to read as a reply even out
+ * of context (the decoy menus and the boss depend on that).
+ */
 export type Role = 'pm' | 'dev' | 'designer';
 export const ROLES: readonly Role[] = ['pm', 'dev', 'designer'];
 
@@ -37,6 +47,7 @@ export interface BossPair {
 export type BossPairId =
   `boss-${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12}`;
 
+/** Longest line that fits two rows of the dialogue box */
 export const MAX_LINE_LENGTH = 70;
 
 const pool = (role: Role, lines: [phrase: string, counter: string][]): Pair[] =>
@@ -322,6 +333,16 @@ export const BOSS_PAIRS: readonly BossPair[] = [
   },
 ];
 
+/**
+ * The closers: three mic-drop lines per role, louder than the pool's,
+ * with a counter each. The one on offer is the mic drop: with full
+ * momentum it joins the player's hand, in gold, and throwing it is the
+ * drop; an opponent at full momentum throws one of its role's. Outside
+ * every deck and repertoire, so nobody answers them from memory: a
+ * colleague counters a closer at the slot's accuracy, tired or not. The
+ * player knows their own three from the start and collects the foreign
+ * six on defence like any pair.
+ */
 export const CLOSERS: readonly Pair[] = [
   ...closers('pm', [
     ["I haven't said no since 2015.", "We can tell. It's all in the product."],

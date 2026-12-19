@@ -33,6 +33,8 @@ export const Blockquote = ({
 
   if (!attribution) return quote;
 
+  // The attribution isn't part of the quote, so it belongs outside of
+  // <blockquote>. The figure carries the quote styles to keep one border.
   return (
     <figure className={style.quote({ className })}>
       {quote}

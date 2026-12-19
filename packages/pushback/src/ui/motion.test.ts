@@ -6,7 +6,10 @@ import { describe, it } from 'node:test';
 
 const UI = import.meta.dirname;
 
+/** The art that glides on purpose, and why */
 const GLIDES: Record<string, string> = {
+  // YOU LOSE falls: stepped on the game's frame, its in-air frames are
+  // above the stage, and its gravity lands it on the stage's thud
   'call-drop': 'a fall',
 };
 

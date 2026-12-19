@@ -22,6 +22,7 @@ export const styles = {
       'transition-all duration-150',
       'data-starting-style:opacity-0 data-starting-style:scale-95',
       'data-ending-style:opacity-0 data-ending-style:scale-95',
+      // Adjacent tooltips open instantly, so skip the animation too
       'data-instant:transition-none',
     ],
   }),
@@ -35,6 +36,13 @@ const TooltipRoot = ({ children, ...props }: PrimitiveRootProps) => (
   <Primitive.Root {...props}>{children}</Primitive.Root>
 );
 
+// Tooltip.Trigger
+// ---------------
+// Unstyled, use `render` to attach the tooltip to an existing control, e.g.
+// `<Tooltip.Trigger render={<Button variant="icon" aria-label="…" />}>`.
+// Tooltips are visual only: they don't show on touch and screen readers don't
+// announce them. The trigger needs its own accessible name (`aria-label` for
+// icon buttons), never put essential information only in the tooltip.
 export interface TooltipTriggerProps extends ComponentProps<
   typeof Primitive.Trigger
 > {}

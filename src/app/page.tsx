@@ -8,7 +8,10 @@ import { Link } from '@/ui/link';
 import { TimeLogo } from '@/ui/logo-time';
 import { Text } from '@/ui/text';
 
+// Set apart from the notes by size and brightness alone: the name outranks
+// every note title, the intro is brighter than the note descriptions
 const Intro = () => (
+  // The logo holds its own column from tablet up and sits above on phones
   <header className="flex flex-col gap-8 sm:flex-row sm:items-start sm:gap-8">
     <TimeLogo size={82} />
     <div className="grid gap-8">
@@ -76,6 +79,9 @@ const NotesList = () => {
   );
 };
 
+// The entry's pictures, a bento across the column. It repeats the title's
+// link for the pointer, so it is hidden from screen readers and skipped by
+// the keyboard
 const EntryBento = ({
   href,
   layout,
@@ -108,6 +114,9 @@ const Entry = ({
   children: React.ReactNode;
 }) => <As className="grid gap-5">{children}</As>;
 
+// The text and link under the bento. The title's leading leaves more room
+// above its baseline than the text's leaves above its capitals, so the text
+// steps down to sit as far below the bento as the title sits above it
 const entryText = 'grid gap-2 pt-2';
 
 const entryLink = 'mt-4 w-fit';

@@ -14,6 +14,10 @@ export interface AnalyticsEvents {
   'View Markdown': undefined;
   Listen: { note: string };
   'Look At': { object: string };
+  /**
+   * Share of a note's narration that was actually played. Skipped parts
+   * don't count, so seeking to the end doesn't send `100%`.
+   */
   'Listen Progress': {
     milestone: ProgressMilestone;
     note: string;
@@ -22,6 +26,10 @@ export interface AnalyticsEvents {
   'Pushback Run': { action: 'start' | 'finish'; role: string };
   'Pushback Duel': { result: 'won' | 'lost' | 'left'; opponent: string };
   'Pushback Share': { method: 'shared' | 'saved' | 'copied' };
+  /**
+   * `note` repeats the page URL on purpose: it lets the dashboard break
+   * the event down across all notes in one list. Uses both property slots.
+   */
   'Read Progress': {
     milestone: ProgressMilestone | 'read';
     note: string;
@@ -49,6 +57,10 @@ export type AnalyticsCall = {
     : [Name, AnalyticsEvents[Name]];
 }[AnalyticsEventName];
 
+/**
+ * The few of Pushback's events worth a custom event, in two properties
+ * each; the rest (screens, pauses, mode switches) stay in the game
+ */
 export const pushbackAnalytics = (
   event: PushbackEvent,
 ): AnalyticsCall | null => {

@@ -21,7 +21,7 @@ const style = {
   codeblock: cva({
     base: [
       'bg-(--shiki-dark-bg) border-[oklch(from_var(--shiki-dark-bg)_calc(l+0.1)_c_h)] rounded-xl border',
-      'shadow-none mb-0 mx-0',
+      'shadow-none mb-0 mx-0', // override fumadocs-ui default
       'in-[[role=tabpanel]]:mt-2',
       '*:px-4 pb-6',
 
@@ -40,6 +40,9 @@ const style = {
       '[&_code_.line.focused]:opacity-100',
     ],
     variants: {
+      // Without a title the copy button floats over the code. Keep the end of
+      // every line clear of it, so only lines that overflow (and scroll) run
+      // beneath its fade
       titled: {
         true: '',
         false: '[&_pre]:pr-20',
@@ -87,6 +90,7 @@ const CopyButton = ({ containerRef }: CopyButtonProps) => {
   return (
     <Button
       variant="link"
+      // Static label; the result is announced by the toast
       aria-label="Copy code"
       className="mr-1.5 size-11 justify-center"
       onClick={onClick}
@@ -112,6 +116,8 @@ export const CodeBlock = ({ children, ...props }: CodeBlockProps) => {
       Actions={() => (
         <div
           className={cn(
+            // 44px hit area; the icon stays where it was. Without a title the
+            // button floats over the code, so fade the code out beneath it
             'absolute top-1.5 z-2 flex',
             props.title
               ? 'right-4'

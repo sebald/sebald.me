@@ -1,3 +1,13 @@
+/**
+ * One duel as a pure state machine: `reduce(state, action)` returns the
+ * next state and never touches the DOM or a timer. The opponent's moves
+ * happen inside the reducer (seeded), so the UI only dispatches what the
+ * player does and the ticks of the silence bar.
+ *
+ * Phases: intro → attack ⇄ defend → resolve → (attack | defend | end).
+ * Against the Stakeholder the opponent keeps the initiative; the only
+ * attack phase the player gets is the interrupt at full momentum.
+ */
 import {
   type Attempt,
   aiAnswers,
@@ -40,9 +50,14 @@ export interface DuelSetup {
   repertoire: readonly PairId[];
   collected: readonly PairId[];
   seed: number;
+  /**
+   * Moves on with every duel of a run, from the run's seed: the intro and
+   * the barks are picked in turn by it (`inTurn`)
+   */
   encounter?: number;
   silence: boolean;
   tutorial?: boolean;
+  /** Buddy mode is on: presentation only, but no flawless star */
   buddy?: boolean;
   rules?: Rules;
   mode?: Mode;
@@ -176,6 +191,10 @@ export const SCORE = {
 const menuWords = (menu: readonly PairId[]): number =>
   menu.reduce((n, id) => n + wordCount(pairById(id).counter), 0);
 
+/**
+ * The time a median reader needs for a menu's counters, in ms: the
+ * yardstick for speed points, the same in every mode, timer or not
+ */
 export const readingMs = (menu: readonly PairId[]): number =>
   (menuWords(menu) / RULES.reading.wordsPerSecond) * 1000;
 
@@ -215,6 +234,7 @@ const opponentThrows = (state: DuelState): DuelState => {
   let micDrop = false;
   let bossQueue = state.bossQueue;
   if (state.boss) {
+    // A long barrage goes round again, never repeating the last phrase
     if (bossQueue.length === 0) {
       const last = state.exchange?.phrase;
       bossQueue = rng.shuffle(
@@ -260,12 +280,21 @@ const opponentThrows = (state: DuelState): DuelState => {
   };
 };
 
+/**
+ * The closer the player is offered at full momentum: their role's three
+ * in turn, from a start set by the duel's seed, moving on with every
+ * mic drop thrown, so the one on offer stays until it is used.
+ */
 export const closerFor = (state: DuelState): PairId => {
   const own = closersOf(state.setup.role);
   return own[(Math.abs(state.setup.seed) + state.stats.micDrops) % own.length]!
     .id;
 };
 
+/**
+ * The player gets the initiative: a hand, and a closer if full, which
+ * takes one of the hand's places, so the menu is never longer
+ */
 const playerAttacks = (state: DuelState): DuelState => {
   const rng = new Rng(state.rng);
   const closer =
@@ -336,6 +365,7 @@ const resolve = (state: DuelState, outcome: Outcome): DuelState => {
     lastMissPool = pool;
   }
 
+  // A pair the player defended against is collected, win or lose
   let collected = state.collected;
   if (
     exchange.by === 'opponent' &&
@@ -392,6 +422,8 @@ const playerCounters = (
 
 const playerThrows = (state: DuelState, phrase: PairId): DuelState => {
   const rng = new Rng(state.rng);
+  // Throwing the closer is the mic drop; at the boss every throw is the
+  // interrupt, which is one too
   const exchange: Exchange = {
     by: 'player',
     phrase,

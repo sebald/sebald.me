@@ -9,6 +9,7 @@ import {
 import { type BlipVoice, type Effect, EFFECTS, blip } from './effects';
 import { filterOf, gainOf, voiceOf } from './synth';
 
+/** The grit: fewer bits, a lower rate, the 9-bit DAC's ladder at low volume */
 const GRIT = 0.6;
 
 const FADE = 0.25;
@@ -130,6 +131,7 @@ const build = (): Graph => {
   const lowpass = filterOf(ctx, 'lowpass', 20_000 - 12_500 * GRIT, 0.5);
   lowpass.connect(musicLevel);
   const chip = gainOf(ctx, 0.8);
+  // Until the worklet is in, the music goes straight on
   chip.connect(lowpass);
   const blob = URL.createObjectURL(
     new Blob([CRUSH], { type: 'application/javascript' }),
@@ -153,6 +155,7 @@ const build = (): Graph => {
   return { ctx, chip, musicLevel, duck, effects, reverb: gatedImpulse(ctx) };
 };
 
+/** The key or tap that made the context, so it is not yet one the player heard */
 let madeBy: Event | null = null;
 
 /** Make the context, or wake it: only ever from a key or a tap */
@@ -173,6 +176,14 @@ export const unlock = (by?: Event) => {
   apply();
 };
 
+/**
+ * The M key. Sound switched on that the player has not heard yet (the
+ * context is made by this very key, not at all, or isn't running, as when
+ * it was made in a hidden tab or the browser suspended it) only starts: they
+ * pressed M to get sound, not to take it away. Else it mutes or unmutes.
+ * Judged from the context and the event that made it, so whichever listener
+ * hears the key first does not matter.
+ */
 export const muteKey = (event: Event) => {
   const { music, effects } = getSettings();
   const heard =

@@ -1,3 +1,11 @@
+/**
+ * Every colour of the chrome and the letters, in one place. The canvas
+ * reads them as hex; the DOM reads them as CSS variables the stage sets
+ * on its root (`paletteVars`), written `text-(--pb-muted)`,
+ * `bg-(--pb-fill)`, `ring-(--pb-frame)` and so on, so a shade is changed
+ * once for both. The sprites
+ * and the rooms keep their own colours: nothing here recolours a sheet.
+ */
 export const PALETTE = {
   bg: '#07080d',
   ink: '#0b0d16',
@@ -33,6 +41,7 @@ export const PALETTE = {
   textBright: '#d6d1c2',
   heading: '#f3eedc',
   muted: '#8a92b8',
+  /** What is not read on its own: a legend's dots, a line at rest (3.05:1 on the window) */
   dim: '#5c6488',
 
   ghost: '#bfe8ea',

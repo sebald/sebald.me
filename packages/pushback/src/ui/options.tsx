@@ -105,6 +105,8 @@ export const Options = ({
           value={MODE_LABELS[mode]}
           values={Object.values(MODE_LABELS)}
           note={MODE_NOTES[mode]}
+          // Enter or a tap goes round, and so do left and right: a choice
+          // has no ends (a range would, like a volume)
           onSelect={() => switchTo(nextMode(mode))}
           onStep={step => switchTo(stepMode(mode, step))}
         >

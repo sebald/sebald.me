@@ -46,6 +46,10 @@ export const useMusic = (cue: Cue | null | undefined, quiet = false) => {
   }, [cue, quiet]);
 };
 
+/**
+ * M mutes and unmutes, on every screen and mid-duel. Taken before the
+ * screens hear it, so it is not the any key that starts or ends the demo.
+ */
 export const useMuteKey = () =>
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

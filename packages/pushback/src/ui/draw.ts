@@ -74,6 +74,8 @@ export const drawCell = (
     if (breath === 0) {
       ctx.drawImage(sprite.canvas, sx, 0, width, height, 0, 0, w, h);
     } else {
+      // The legs stay, the body above the hip comes down a pixel and
+      // covers the seam row
       const box = sprite.meta.cells[cell]?.box;
       const hip = box
         ? Math.round(box.y + box.height * (1 - BREATH.hip))
@@ -108,6 +110,14 @@ export const drawCell = (
     }
   });
 
+/**
+ * A room's light over what is drawn in a `width` by `height` canvas: one
+ * flat wash of its colour, laid only on pixels already there
+ * (`source-atop`), so the outline and every see-through pixel stay as
+ * they are and each colour moves by the same amount. Nothing is picked by
+ * its colour, so skin and clothes can't come apart, as the hue tints that
+ * were tried did.
+ */
 export const washCell = (
   ctx: CanvasRenderingContext2D,
   width: number,
