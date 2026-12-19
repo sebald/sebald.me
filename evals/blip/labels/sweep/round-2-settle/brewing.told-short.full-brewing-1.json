@@ -14,10 +14,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show brewing",
-        "files": [
-          "src/screens/brewing.tsx",
-          "src/screens/index.ts"
-        ]
+        "files": ["src/screens/brewing.tsx", "src/screens/index.ts"]
       },
       "pass": false,
       "readings": [

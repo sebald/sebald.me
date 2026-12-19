@@ -14,10 +14,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show smith",
-        "files": [
-          "src/screens/index.ts",
-          "src/screens/smith.tsx"
-        ]
+        "files": ["src/screens/index.ts", "src/screens/smith.tsx"]
       },
       "pass": true,
       "readings": [

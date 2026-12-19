@@ -14,10 +14,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show provisions",
-        "files": [
-          "src/screens/index.ts",
-          "src/screens/provisions.tsx"
-        ]
+        "files": ["src/screens/index.ts", "src/screens/provisions.tsx"]
       },
       "pass": false,
       "readings": [

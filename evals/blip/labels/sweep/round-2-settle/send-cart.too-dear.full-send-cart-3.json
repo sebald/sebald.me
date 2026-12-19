@@ -14,10 +14,7 @@
       "from": "diff",
       "look": {
         "diff": "node evals/blip/labels.mjs show send-cart",
-        "files": [
-          "src/screens/index.ts",
-          "src/screens/send-cart.tsx"
-        ]
+        "files": ["src/screens/index.ts", "src/screens/send-cart.tsx"]
       },
       "pass": false,
       "readings": [
