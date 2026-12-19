@@ -1,10 +1,3 @@
-/**
- * What the game tells its host: one typed event per moment worth
- * counting, handed to `Game`'s `onEvent` and dispatched as a DOM event
- * (`PUSHBACK_EVENT`) on the game's root. The builders here are pure,
- * from the save and the duel, so what an event says is what is saved.
- * The attract demo sends nothing: nobody plays it.
- */
 import type { Attempt } from './ai';
 import type { CharacterId, Look, Mode, Tier } from './characters';
 import { type DuelSetup, type DuelState, duelScore, isFlawless } from './duel';
@@ -91,7 +84,6 @@ export type PushbackEvent =
 
 export type PushbackEventType = PushbackEvent['type'];
 
-/** Which duel a setup is for */
 export const duelInfo = (setup: DuelSetup): DuelInfo => ({
   role: setup.role,
   opponent: setup.character.id,
@@ -108,7 +100,6 @@ export const gameOpened = (save: Save, returning: boolean): PushbackEvent => ({
   mode: save.mode,
 });
 
-/** A run started on `save` (the save before it) */
 export const runStarted = (
   save: Save,
   role: Role,
@@ -129,14 +120,12 @@ export const runContinued = (run: SavedRun, mode: Mode): PushbackEvent => ({
   slots: run.run.slots.length,
 });
 
-/** The duel at a slot of the run about to start */
 export const duelStarted = (
   run: SavedRun,
   index: number,
   mode: Mode,
 ): PushbackEvent => ({
   type: 'duel:start',
-  // Only the setup's labels are read, so the seed does not matter
   ...duelInfo(duelSetupFor(run, index, { seed: 0, silence: true, mode })),
 });
 
@@ -152,7 +141,6 @@ export const duelLeft = (duel: DuelState): PushbackEvent => ({
   exchanges: duel.exchanges,
 });
 
-/** A finished duel; nothing for one that is not over */
 export const duelEnded = (duel: DuelState): PushbackEvent | null =>
   duel.phase === 'end' && duel.winner
     ? {
@@ -167,7 +155,6 @@ export const duelEnded = (duel: DuelState): PushbackEvent | null =>
       }
     : null;
 
-/** The run finished between two saves; nothing if it did not just now */
 export const runFinished = (
   before: Save,
   after: Save,
@@ -185,7 +172,6 @@ export const runFinished = (
   };
 };
 
-/** The mode switched on `save`; nothing when it stays */
 export const modeChanged = (save: Save, to: Mode): PushbackEvent | null =>
   to === save.mode
     ? null

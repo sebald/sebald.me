@@ -1,8 +1,3 @@
-/**
- * The result of a run for the result screen and the share card: the
- * ledger, the glossary by pool, the card as plain text. Pure, nothing
- * here is stored.
- */
 import { MODE_LABELS, type Mode } from './characters';
 import {
   PAIRS,
@@ -16,14 +11,11 @@ import {
 } from './lines';
 import { type RunState, runScore } from './run';
 
-/** The mode a run was played in: its last duel's, easy before any */
 export const runMode = (run: RunState): Mode => run.mode ?? 'easy';
 
-/** A score with thousands separated: 12,340 */
 export const formatScore = (score: number): string =>
   score.toLocaleString('en-US');
 
-/** One pool on the result screen: what of it is collected, what was missed */
 export interface ResultPool {
   role: Role;
   collected: number;
@@ -31,7 +23,6 @@ export interface ResultPool {
   missed: number;
 }
 
-/** What the result screen shows: the ledger and the glossary by pool */
 export interface ResultModel {
   finished: boolean;
   score: number;
@@ -68,7 +59,6 @@ export const resultModel = (
   };
 };
 
-/** The result card as plain text, the Wordle trick */
 export const resultCardText = (
   run: RunState,
   glossary: readonly PairId[] = run.collected,

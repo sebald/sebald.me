@@ -1,8 +1,3 @@
-/**
- * The cast, the slot table and the run draw. A character is a face, a
- * name, three intro barks and a sheet; it throws from its whole pool.
- * Difficulty is not on the character but on the slot in the run.
- */
 import {
   BOSS_ANSWERS,
   type PairId,
@@ -32,23 +27,8 @@ export interface Character {
   id: CharacterId;
   name: string;
   role: Role | 'boss';
-  /** The intro barks, one per encounter in turn (`inTurn`) */
   intros: readonly string[];
-  /**
-   * The sheet the character is drawn from, as Gemini drew it: one of its
-   * role's looks, or the Stakeholder's own. Nothing is recoloured (a
-   * tint broke the figure too easily) and nothing is pasted on (the
-   * hand-held items looked wrong), so two colleagues on one sheet are
-   * twins, which the run draw keeps apart.
-   */
   sheet: SheetId;
-  /**
-   * How many pairs from other pools this character has picked up (one
-   * or two): it throws them too and answers them every time. Which ones
-   * follows from the run's deck and seed (`repertoireFor`). They make
-   * the own-role duels less of a pure memory test and seed the glossary
-   * across pools.
-   */
   knows: number;
 }
 
@@ -185,15 +165,9 @@ export const characterById = (id: CharacterId): Character => {
 
 export const STAKEHOLDER = characterById('stakeholder');
 
-/** A small stable number per character, to salt the run seed with */
 const characterSalt = (id: CharacterId): number =>
   [...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
 
-/**
- * Everything a character throws and answers in a run: its own pool of
- * the deck plus the `knows` foreign pairs of the deck, picked by the
- * run's seed so a retry meets the same colleague.
- */
 export const repertoireFor = (
   character: Character,
   deck: readonly PairId[],
@@ -207,7 +181,6 @@ export const repertoireFor = (
   return [...own, ...rng.sample(foreign, character.knows)];
 };
 
-/** The scene a role's duels play in */
 export const SCENE_OF: Record<Role | 'boss', SceneId> = {
   dev: 'floor',
   pm: 'meeting',
@@ -215,45 +188,22 @@ export const SCENE_OF: Record<Role | 'boss', SceneId> = {
   boss: 'office',
 };
 
-/**
- * Where the duellists stand in each scene: the x of the left edge of the
- * 72 px sprite cell, player on the left, opponent on the right, and the
- * scene row their feet are on. Placed by eye per room against the room at
- * its size (`rooms.json`), so the floor they stand on, how far back, and
- * the furniture beside them read right.
- */
 export interface Stands {
   left: number;
   right: number;
-  /** The scene row the feet stand on; the floor line, 230, without it */
   feet?: number;
-  /**
-   * The scene column the band starts at, when it is not centred on the
-   * duellists: a stand moved without moving the room
-   */
   view?: number;
 }
 
 export const STANDS: Record<SceneId, Stands> = {
-  // The desk islands at the edges, the shelf with the build light between
   floor: { left: 117, right: 277, feet: 233 },
-  // The table between the two, against the whiteboard
   meeting: { left: 127, right: 287, feet: 234 },
-  // A step forward, clear of the printer on the left and the desk on the
-  // right
   studio: { left: 128, right: 275, feet: 242 },
-  // The desk between the player and the Stakeholder, who stands at its
-  // right end
   office: { left: 116, right: 297, feet: 232 },
 };
 
-// Player looks
-// ---------------
-
-/** The two looks of a playable role; each is its own model sheet */
 export type Look = 'a' | 'b';
 
-/** A look's name, and the line about the person under them on the select */
 export const LOOKS: Record<
   Role,
   Record<Look, { name: string; quip: string }>
@@ -290,22 +240,14 @@ export const LOOKS: Record<
   },
 };
 
-// Slots
-// ---------------
-
 export type Tier = 1 | 2 | 3 | 'boss';
 
 export interface Slot {
   tier: Tier;
-  /** AI accuracy on foreign pools before fatigue; its own pool starts at `sure` */
   accuracy: number;
-  /** AI accuracy on its own pool before fatigue, 1 if not given */
   sure?: number;
-  /** Counter options on defence */
   menu: number;
-  /** Where the decoys come from */
   decoys: 'any' | 'two' | 'same' | 'all';
-  /** The silence bar runs on defence (its length follows the menu's text) */
   silence: boolean;
 }
 
@@ -317,14 +259,6 @@ export const BOSS_SLOT: Slot = {
   silence: true,
 };
 
-/**
- * The seven slots of a run, in order: the ramp is fixed, the faces are
- * random. Plausible decoys test memory and obvious decoys test reasoning,
- * so the decoys follow what the player knows of the pool: the own pool
- * (known from the start) gets obvious ones, and each foreign pool's
- * first colleague is lenient (that duel collects the pool) and the
- * second strict.
- */
 export const SLOTS: readonly Slot[] = [
   { tier: 1, accuracy: 0.6, sure: 0.8, menu: 3, decoys: 'any', silence: false },
   { tier: 2, accuracy: 0.7, menu: 5, decoys: 'any', silence: true },
@@ -332,21 +266,10 @@ export const SLOTS: readonly Slot[] = [
   BOSS_SLOT,
 ];
 
-// The deck
-// ---------------
-
-/** Pairs of each pool in a run's deck */
 export const DECK_PER_POOL = 8;
 
-/** Of those, pairs whose counter answers a boss phrase, so the boss has lines */
 export const DECK_BOSS_ANSWERS = 2;
 
-/**
- * The lines in play this run: of each pool, a few pairs the Stakeholder
- * can throw and the rest at random, so every run reads differently and
- * the glossary fills over several of them. In pool order, each pool in
- * id order.
- */
 export const drawDeck = (rng: Rng): PairId[] =>
   ROLES.flatMap(role => {
     const pool = poolOf(role).map(p => p.id);
@@ -359,58 +282,25 @@ export const drawDeck = (rng: Rng): PairId[] =>
     return pool.filter(id => drawn.has(id));
   });
 
-// Rules
-// ---------------
-
 export interface Rules {
-  /**
-   * The shared scale: it starts in the middle and every won exchange
-   * pushes it one step toward the winner. A duellist wins by pushing it
-   * this many steps to their side.
-   */
   reach: number;
-  /** Steps the player must push the Stakeholder */
   bossReach: number;
-  /** Steps the Stakeholder needs: misses push, counters push back */
   bossMisses: number;
-  /** Momentum steps until the mic drop is available */
   momentum: number;
-  /** Momentum lost on a lost exchange: all of it, or this many steps */
   momentumLoss: 'all' | number;
   micDrop: {
-    /** Steps a mic drop moves the scale, landed or countered */
     worth: number;
-    /** Counter options the defender gets */
     menu: number;
-    /** Factor on the silence bar's length */
     silence: number;
   };
-  /**
-   * The silence bar is a share of the time a median reader needs for
-   * the menu's text: adults read about 240 words a minute (Brysbaert,
-   * 2019), and the right counter sits halfway down the list on average,
-   * so a little over half the text is what finding it takes.
-   */
   reading: {
     wordsPerSecond: number;
     share: number;
   };
-  /** Phrases in the player's hand */
   hand: number;
-  /**
-   * The opponent runs out of comebacks: the chance to counter anything,
-   * its own pool included, drops by this much per exchange. Two equal
-   * duellists would otherwise trade their own defences for ever.
-   */
   fatigue: number;
-  /** Counter options added to every menu, the boss's included */
   menuExtra: number;
-  /**
-   * The silence bar runs where the slot has one; off, nobody is rushed
-   * and every won defence counts as fast
-   */
   timer: boolean;
-  /** Factor on a duel's score: what the mode is worth */
   score: number;
 }
 
@@ -429,15 +319,6 @@ export const RULES: Rules = {
   score: 1.5,
 };
 
-/**
- * The three ways to play, one switch on the title screen. Easy has the
- * ghost of the player's predecessor whisper along and no silence bar.
- * Normal has neither the ghost nor a hurry: the bar runs from the second
- * colleague on, at 1.1 of the time a median reader needs. Hard has a bar
- * at 0.7 of it, two more options on every menu, colleagues who tire
- * slowly and a Stakeholder who leaves after two misses. Flawless stars
- * are only earned without the ghost; the score counts a mode's worth.
- */
 export type Mode = 'easy' | 'normal' | 'hard';
 
 export const MODE_ORDER: readonly Mode[] = ['easy', 'normal', 'hard'];
@@ -458,11 +339,9 @@ export const MODES: Record<Mode, { buddy: boolean; rules: Rules }> = {
   },
 };
 
-/** The mode after this one on the title's switch */
 export const nextMode = (mode: Mode): Mode =>
   MODE_ORDER[(MODE_ORDER.indexOf(mode) + 1) % MODE_ORDER.length]!;
 
-/** The mode a step left or right of this one, round past the ends */
 export const stepMode = (mode: Mode, step: 1 | -1): Mode =>
   MODE_ORDER[
     (MODE_ORDER.indexOf(mode) + step + MODE_ORDER.length) % MODE_ORDER.length
@@ -474,10 +353,6 @@ export const MODE_LABELS: Record<Mode, string> = {
   hard: 'Hard',
 };
 
-// Runs
-// ---------------
-
-/** The order a role meets the others in: own, then the two foreign ones */
 export const roleOrder = (role: Role): Role[] => {
   const index = ROLES.indexOf(role);
   return [role, ROLES[(index + 1) % 3]!, ROLES[(index + 2) % 3]!];
@@ -490,24 +365,12 @@ export interface RunSlot {
 
 export interface Run {
   seed: number;
-  /** The lines in play: `DECK_PER_POOL` pairs of each pool */
   deck: PairId[];
-  /** The colleagues, then the boss last */
   slots: RunSlot[];
 }
 
-/** The boss is the last slot */
 export const bossIndex = (run: Run): number => run.slots.length - 1;
 
-/**
- * Draw a run: the deck, then one colleague per role, the own role first
- * and the two foreign ones in random order, so that no face shows
- * twice. Two colleagues share a sheet until each has one of its own,
- * and the player's own look is a colleague's sheet too, so the draw
- * skips any character on the player's sheet or on a sheet the run
- * already has. A role with nobody left gives the run one duel fewer;
- * the slot table applies by position.
- */
 export const drawRun = (role: Role, look: Look, seed: number): Run => {
   const rng = new Rng(seedRng(seed));
   const deck = drawDeck(rng);

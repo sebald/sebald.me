@@ -1,9 +1,3 @@
-/**
- * The sheets cut by `.claude/skills/pixel-sprite/scripts/sheet.mjs`, and
- * the sprites built from them in the browser: each sheet drawn into a
- * canvas once and cached (see `packages/pushback/src/lib/sprites.ts` for which
- * sheet a character uses).
- */
 import type { StaticImageData } from 'next/image';
 import { useEffect, useState } from 'react';
 
@@ -33,10 +27,8 @@ import pietMeta from '../assets/sheets/pm-piet.json';
 import piet from '../assets/sheets/pm-piet.png';
 import type { SheetId, SheetMeta } from '../lib/sprites';
 
-/** The sheets that are not a character's */
 export type PlainKey = 'ghost' | 'micdrop';
 
-/** Every sheet, by the key its sprite is cached under */
 export type SheetKey = SheetId | PlainKey;
 
 export interface Sheet {
@@ -59,23 +51,16 @@ export const SHEETS: Record<SheetKey, Sheet> = {
   micdrop: { image: micdrop, meta: micdropMeta },
 };
 
-/** A built sprite: the cells in a row, ready for `drawImage` */
 export interface Sprite {
   canvas: HTMLCanvasElement;
   meta: SheetMeta;
 }
 
-/** The ghost sheet as a sprite, by this key */
 export const GHOST_KEY: PlainKey = 'ghost';
-/** The mic-drop burst sheet, by this key */
 export const BURST_KEY: PlainKey = 'micdrop';
-
-// Loading
-// ---------------
 
 const images = new Map<string, Promise<HTMLImageElement>>();
 
-/** An image by its address, loaded once and shared */
 export const loadImage = (src: string): Promise<HTMLImageElement> => {
   let pending = images.get(src);
   if (!pending) {
@@ -93,7 +78,6 @@ export const loadImage = (src: string): Promise<HTMLImageElement> => {
 const sprites = new Map<string, Sprite>();
 const building = new Map<string, Promise<Sprite>>();
 
-/** Draw the sheet into a canvas of its size */
 const toCanvas = (image: HTMLImageElement, meta: SheetMeta) => {
   const canvas = document.createElement('canvas');
   canvas.width = meta.cell.width * meta.count;
@@ -105,14 +89,12 @@ const toCanvas = (image: HTMLImageElement, meta: SheetMeta) => {
   return { canvas, ctx };
 };
 
-/** Build a sheet's sprite */
 const build = async (id: SheetKey): Promise<Sprite> => {
   const sheet = SHEETS[id];
   const image = await loadImage(sheet.image.src);
   return { canvas: toCanvas(image, sheet.meta).canvas, meta: sheet.meta };
 };
 
-/** Start building a sheet's sprite; resolves when drawn */
 export const loadSprite = (key: SheetKey): Promise<Sprite> => {
   const done = sprites.get(key);
   if (done) return Promise.resolve(done);
@@ -128,26 +110,15 @@ export const loadSprite = (key: SheetKey): Promise<Sprite> => {
   return pending;
 };
 
-/**
- * Start building sheets a later screen needs, so they are drawn when it
- * opens; nothing waits for them
- */
 export const preloadSprites = (keys: Iterable<SheetKey>) => {
   for (const key of keys) loadSprite(key).catch(() => {});
 };
 
-/** What a piece needs: sprites by sheet */
 export type Sprites = Partial<Record<SheetKey, Sprite>>;
 
-/**
- * The sprites of some sheets, built in the background; returns what is
- * ready and rerenders as more lands.
- */
 export const useSprites = (keys: readonly SheetKey[]): Sprites => {
   const [, setReady] = useState(0);
   useEffect(() => {
-    // Cheap on every render: only a missing sprite starts a build, and
-    // only a finished build rerenders
     let live = true;
     for (const key of keys) {
       if (sprites.has(key)) continue;

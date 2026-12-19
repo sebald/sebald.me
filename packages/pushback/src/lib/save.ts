@@ -1,9 +1,3 @@
-/**
- * The save: one object in `localStorage`, versioned, holding the mode
- * switch, the one run in play, the roles shipped and the glossary. Everything here is pure except the two
- * storage calls, which take the storage as an argument so tests can pass
- * a fake and the server (no `window`) gets an empty save.
- */
 import { type Look, LOOKS, MODE_ORDER, type Mode } from './characters';
 import type { DuelState } from './duel';
 import { type PairId, type Role, ROLES, isPairId } from './lines';
@@ -19,26 +13,12 @@ export interface SavedRun extends RunState {
 
 export interface Save {
   version: typeof SAVE_VERSION;
-  /** The mode switch on the title screen */
   mode: Mode;
-  /**
-   * The run in play, one at a time: a new one replaces it. A finished
-   * run stays until then, so its result can still be read.
-   */
   run: SavedRun | null;
-  /**
-   * The roles the Stakeholder has signed off, with the look that did
-   * it: the stamp on the select screen, which outlives the runs
-   */
   shipped: Partial<Record<Role, Look>>;
-  /**
-   * Every pair collected in any run: the glossary, which outlives the
-   * runs. A record only; a new run starts cold with a fresh deck.
-   */
   glossary: PairId[];
 }
 
-/** What the save needs from `localStorage` */
 export type SaveStorage = KeyValueStorage;
 
 export const emptySave = (
@@ -69,7 +49,6 @@ const isSavedRun = (value: unknown): value is SavedRun =>
   typeof value.attempts === 'number' &&
   isRecord(value.stats);
 
-/** A stored run, with a mode only if it is one */
 const parseRun = (value: unknown): SavedRun | null =>
   isSavedRun(value)
     ? {
@@ -88,7 +67,6 @@ const parseShipped = (value: unknown): Save['shipped'] => {
   return shipped;
 };
 
-/** Parse a stored save; anything corrupt or from another version is dropped */
 export const parseSave = (raw: string | null): Save | null => {
   if (!raw) return null;
   let data: unknown;
@@ -101,7 +79,6 @@ export const parseSave = (raw: string | null): Save | null => {
   const glossary = Array.isArray(data.glossary)
     ? data.glossary.filter((id): id is PairId => isPairId(id))
     : [];
-  // A save with an odd mode plays easy
   const mode: Mode = MODE_ORDER.includes(data.mode as Mode)
     ? (data.mode as Mode)
     : 'easy';
@@ -114,15 +91,12 @@ export const parseSave = (raw: string | null): Save | null => {
   };
 };
 
-/** The save, or null when there is none (or no storage) */
 export const loadSave = (storage?: SaveStorage): Save | null =>
   readJson(SAVE_KEY, parseSave, null, storage);
 
-/** Write the save; silently does nothing without storage */
 export const writeSave = (save: Save, storage?: SaveStorage): void =>
   writeJson(SAVE_KEY, save, storage);
 
-/** Start a run for a role with a look; it replaces the one in play */
 export const startRun = (
   save: Save,
   role: Role,
@@ -133,10 +107,6 @@ export const startRun = (
   run: { ...createRunState(role, look, seed), look, mode: save.mode },
 });
 
-/**
- * Fold a finished duel of the run into the save; beating the Stakeholder
- * ships the role
- */
 export const finishDuel = (
   save: Save,
   index: number,
@@ -159,26 +129,18 @@ export const finishDuel = (
   };
 };
 
-/**
- * Switch the mode. A run is played in one mode, so its score means one
- * thing: switching starts over, the run, the stamps and the glossary gone
- */
 export const setMode = (save: Save, mode: Mode): Save =>
   mode === save.mode ? save : emptySave(mode);
 
-/** Whether switching the mode or a reset would throw anything away */
 export const hasProgress = (save: Save): boolean =>
   save.run !== null ||
   Object.keys(save.shipped).length > 0 ||
   save.glossary.length > 0;
 
-/** The run in play, if it is not over yet: what Continue picks up */
 export const openRun = (save: Save): SavedRun | null =>
   save.run && !save.run.finished ? save.run : null;
 
-/** Drop the run, the stamps and the glossary; the mode stays as it was */
 export const resetSave = (save: Save): Save => emptySave(save.mode);
 
-/** The player's name on the select screen and the result card */
 export const playerName = (role: Role, look: Look): string =>
   LOOKS[role][look].name;

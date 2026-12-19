@@ -1,14 +1,3 @@
-/**
- * Balance check: a modelled player plays full runs against the slot
- * table and the numbers come out as a table. Run it with
- * `pnpm pushback:simulate [runs] [recall] [guess]` (`MODE=easy` or `MODE=hard` for
- * that mode's rules).
- *
- * The player answers a collected pair correctly with `recall` and fast
- * with `speed`; an uncollected pair is a reasoned guess with `guess`
- * against obvious decoys (any pool) and a blind guess otherwise. On
- * attack it prefers a foreign phrase and drops the mic when it can.
- */
 import {
   bossIndex,
   DECK_PER_POOL,
@@ -23,11 +12,8 @@ import { Rng, seedRng } from './random';
 import { type RunState, createRunState, duelSetupFor, recordDuel } from './run';
 
 export interface PlayerModel {
-  /** Chance to answer a collected pair correctly */
   recall: number;
-  /** Chance that a correct answer comes before the silence bar is half full */
   speed: number;
-  /** Chance to reason out an uncollected pair against any-pool decoys */
   guess: number;
 }
 
@@ -37,11 +23,6 @@ export const DEFAULT_PLAYER: PlayerModel = {
   guess: 0.5,
 };
 
-/**
- * The rules for a run of the script: `MODE=easy` or `MODE=hard` for that mode's,
- * then overrides from `RULES='{"reach":3}'`. The ghost is not modelled:
- * the player's recall stands in for it.
- */
 const rulesFromEnv = (): Rules => ({
   ...MODES[
     process.env.MODE === 'hard' || process.env.MODE === 'easy'
@@ -54,12 +35,6 @@ const rulesFromEnv = (): Rules => ({
 });
 const SIM_RULES = rulesFromEnv();
 
-/**
- * A guess on an uncollected pair. Decoys from another pool are visibly
- * from another conversation, so the player only weighs the plausible
- * ones: all but one at "any", about half at "two", all at "same" and
- * at the boss.
- */
 const guessChance = (slot: Slot, menu: number, model: PlayerModel) => {
   switch (slot.decoys) {
     case 'any':
@@ -71,13 +46,11 @@ const guessChance = (slot: Slot, menu: number, model: PlayerModel) => {
   }
 };
 
-/** Mic drops seen in a duel, by who dropped them */
 export interface DuelTally {
   player: number;
   opponent: number;
 }
 
-/** One duel, played by the model; returns the finished state */
 export const playDuel = (
   run: RunState,
   index: number,
@@ -113,7 +86,6 @@ export const playDuel = (
     } else if (s.phase === 'attack') {
       const foreign = s.hand.filter(id => !known.has(id));
       const phrase = rng.pick(foreign.length > 0 ? foreign : s.hand)!;
-      // The modelled player drops the mic whenever a closer is on offer
       if (s.closer && !s.boss) tally.player++;
       s = reduce(s, { type: 'throw', phrase: s.closer ?? phrase });
     } else {
@@ -129,7 +101,6 @@ export interface SlotReport {
   retryWins: number;
   retryPlays: number;
   attempts: number;
-  /** Over every duel played in the slot */
   exchanges: number;
   longest: number;
   micDropsPlayer: number;
@@ -147,7 +118,6 @@ export interface Report {
   duelsPerRun: number;
 }
 
-/** Play `runs` seeded runs as one role, retrying each slot until it is beaten */
 export const simulate = (
   role: Role,
   runs: number,
@@ -179,7 +149,6 @@ export const simulate = (
         bossReached++;
         glossary += poolPairs(run.collected).length;
       }
-      // Reported by the slot table, since a run can skip a slot
       const report = slots[SLOTS.indexOf(run.run.slots[index]!.slot)]!;
       for (let attempt = 0; attempt < maxAttempts; attempt++) {
         duels++;

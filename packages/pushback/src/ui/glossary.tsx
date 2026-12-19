@@ -26,7 +26,6 @@ import {
 import { px } from './stage';
 import { cva } from './styles.utils';
 
-/** How far one press of up or down scrolls: a share of what shows */
 const SCROLL_STEP = 0.3;
 
 const styles = {
@@ -34,9 +33,6 @@ const styles = {
     base: [
       'cursor-pointer px-[calc(var(--px)*2)] pb-[var(--px)] outline-none focus-visible:bui-focus',
       'border-b-[length:var(--px)]',
-      // A thumb's target, 44 CSS pixels high, as Blip UI's tabs have: the
-      // tab keeps its height and reaches over and under it, half of what
-      // it lacks each way (a percentage of its own height)
       "relative touch:before:absolute touch:before:inset-x-0 touch:before:inset-y-[min(0px,calc((100%-2.75rem)/2))] touch:before:content-['']",
     ],
     variants: {
@@ -49,11 +45,6 @@ const styles = {
   }),
 };
 
-/**
- * One pair as the duel shows it: the phrase with the opponent's ember
- * mark, the counter under it with the player's gold one, or a blank
- * until it is collected. A closer's phrase is in gold.
- */
 const Entry = ({
   pair,
   known,
@@ -83,19 +74,11 @@ const Entry = ({
   );
 
 interface GlossaryProps {
-  /** The save's glossary, across runs */
   glossary: readonly PairId[];
-  /** The tab it opens on: the role of the run in play, if any */
   role: Role;
   onClose: () => void;
 }
 
-/**
- * The glossary as a dialog over the title's menu: a tab per pool, each pair
- * the player has met at the size the duel shows it, the role's closers
- * at the end, apart, under a Mic drops heading. Left and right
- * switch the pool, up and down scroll, Tab or Escape close it.
- */
 export const Glossary = ({ glossary, role, onClose }: GlossaryProps) => {
   const collected = useMemo(() => new Set(glossary), [glossary]);
   const { tall } = usePixels();
@@ -132,7 +115,6 @@ export const Glossary = ({ glossary, role, onClose }: GlossaryProps) => {
     ),
   );
 
-  // A new pool starts at its top; the dialog takes focus when it opens
   useEffect(() => {
     listRef.current?.scrollTo({ top: 0 });
   }, [pool]);
@@ -145,7 +127,6 @@ export const Glossary = ({ glossary, role, onClose }: GlossaryProps) => {
 
   return (
     <div className="absolute inset-x-0 top-0 bottom-(--bui-bar) bg-(--pb-ink)/75">
-      {/* A tap outside the window closes it */}
       <button
         type="button"
         aria-label="Close the glossary"
@@ -175,9 +156,6 @@ export const Glossary = ({ glossary, role, onClose }: GlossaryProps) => {
                 role="tab"
                 aria-selected={r === pool}
                 className={styles.tab({ active: r === pool })}
-                // A click leaves the focus where it was: on a tab, the arrows
-                // would be the tab list's (Blip UI's keys leave them to it),
-                // and this one moves with the screen's arrows only
                 onMouseDown={event => event.preventDefault()}
                 onClick={() => setPool(r)}
               >
@@ -205,8 +183,6 @@ export const Glossary = ({ glossary, role, onClose }: GlossaryProps) => {
                   />
                 ))}
               </ol>
-              {/* The pool's three closers, apart under their own
-                  heading, in gold */}
               <section
                 aria-labelledby="glossary-mic-drops"
                 className="mt-[calc(var(--px)*10)]"
@@ -237,7 +213,6 @@ export const Glossary = ({ glossary, role, onClose }: GlossaryProps) => {
               ['↑↓', 'scroll'],
               ['Esc', 'close'],
             ]}
-            // Held upright the window fills the stage: the bar's Back
             touch={tall ? 'Back closes it' : 'Tap outside to close'}
           />
         </Window>

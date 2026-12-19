@@ -89,7 +89,6 @@ describe('resultModel', () => {
       { role: 'dev', collected: 1, total: 20, missed: 0 },
       { role: 'designer', collected: 1, total: 20, missed: 1 },
     ]);
-    // The closers are not in the glossary's count
     assert.deepEqual(model.glossary, { collected: 4, total: 60 });
   });
 });

@@ -1,9 +1,3 @@
-/**
- * The four scene loops, built by `.claude/skills/pixel-sprite/scenes/*.mjs`
- * from the snapped renders. `loop1x` is the frames unscaled, for a stage
- * on whole device pixels; `loop` the big export (8x) for a fraction, which
- * the browser only ever scales down; `poster` frame 0 for reduced motion.
- */
 import type { StaticImageData } from 'next/image';
 
 import floorPoster from '../assets/scenes/floor/poster.png';
@@ -33,11 +27,6 @@ export const SCENE_ASSETS: Record<SceneId, SceneAssets> = {
   office: { loop: officeLoop, loop1x: officeLoop1x, poster: officePoster },
 };
 
-/**
- * The loop to show: when a stage pixel is a whole number of device pixels
- * the unscaled frames, which the browser blows up with hard edges and
- * lands exactly on its pixels; else the big export, scaled down smoothly.
- */
 export const loopFor = (
   assets: SceneAssets,
   crisp: boolean,

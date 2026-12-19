@@ -1,7 +1,3 @@
-/**
- * A run: the draw, which slots are beaten, what the player has collected
- * and the numbers for the result card. `save.ts` persists this shape.
- */
 import type { Attempt } from './ai';
 import {
   type Look,
@@ -27,20 +23,11 @@ import { type PairId, type Role, closersOf, deckPool } from './lines';
 export interface RunState {
   role: Role;
   run: Run;
-  /** By slot index, with the best score a win of it got */
   beaten: Record<number, { flawless: boolean; score: number }>;
-  /** Slots lost at least once, by index (a retry is earned) */
   lost: number[];
-  /**
-   * Starts as the role's own pool of the deck and its three closers;
-   * every run starts cold
-   */
   collected: PairId[];
-  /** The boss is beaten */
   finished: boolean;
-  /** Duels played, retries and replays included */
   attempts: number;
-  /** The mode of the last duel played, for the result card */
   mode?: Mode;
   stats: DuelStats;
 }
@@ -63,34 +50,25 @@ export const createRunState = (
   };
 };
 
-/** The slot the roster selects: the first unbeaten one */
 export const nextSlot = (state: RunState): number =>
   state.run.slots.findIndex((_, index) => !state.beaten[index]);
 
-/** The Stakeholder is reachable once every colleague is beaten */
 export const bossUnlocked = (state: RunState): boolean =>
   state.run.slots
     .slice(0, bossIndex(state.run))
     .every((_, index) => state.beaten[index]);
 
-/**
- * A slot is open once the one before it is beaten, so the run goes in
- * order (the first duel is the tutorial, the ramp follows the tiers);
- * a beaten slot stays open for a replay
- */
 export const canPlay = (state: RunState, index: number): boolean =>
   index >= 0 &&
   index < state.run.slots.length &&
   (Boolean(state.beaten[index]) || index === nextSlot(state));
 
-/** How a duel at this slot starts, which sets the opponent's pick order */
 export const attemptFor = (state: RunState, index: number): Attempt => {
   if (state.beaten[index]) return 'replay';
   if (state.lost.includes(index)) return 'retry';
   return 'first';
 };
 
-/** Everything `createDuel` needs for a slot of this run */
 export const duelSetupFor = (
   state: RunState,
   index: number,
@@ -135,7 +113,6 @@ const addStats = (a: DuelStats, b: DuelStats): DuelStats => ({
   speed: a.speed + b.speed,
 });
 
-/** Fold a finished duel back into the run */
 export const recordDuel = <T extends RunState>(
   state: T,
   index: number,
@@ -167,6 +144,5 @@ export const recordDuel = <T extends RunState>(
   };
 };
 
-/** A run's score: the best win of every colleague beaten, added up */
 export const runScore = (state: RunState): number =>
   Object.values(state.beaten).reduce((sum, b) => sum + (b.score ?? 0), 0);

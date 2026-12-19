@@ -14,23 +14,14 @@ import { cn } from './styles.utils';
 const GHOST_KEYS = [GHOST_KEY] as const;
 
 export interface GhostProps {
-  /** Stage x of its cell's left edge on the feet line; in the flow without it */
   x?: number;
-  /** The whisper step: it points from the second one on */
   step?: number;
-  /** Which way it looks: `left`, toward the options under it */
   facing?: Facing;
-  /** 0 to 1: how far out of the black hole it is (`ghostEnter`) */
   enter?: number;
   still?: boolean;
   className?: string;
 }
 
-/**
- * The ghost of the predecessor: a see-through figure that hovers, points
- * at the menu when it whispers, and comes out of (or goes back into) a
- * black hole at its middle, squeezed sideways as it does.
- */
 export const Ghost = ({
   x,
   step = 0,
@@ -56,14 +47,11 @@ export const Ghost = ({
     const cx = width / 2;
     const bottom = height - dy;
     const box = sprite?.meta.cells[cell]?.box;
-    // The middle of the figure: where the hole is
     const midY = box
       ? Math.round(bottom - (height - box.y - box.height / 2))
       : bottom - 28;
     ctx.save();
     if (enter < 1) {
-      // The black hole: a dark disc with a pale rim that the ghost is
-      // drawn out of, or into, squeezed sideways
       const r = Math.round(2 + 5 * (1 - enter));
       for (let yy = -r; yy <= r; yy++) {
         const w = Math.round(Math.sqrt(r * r - yy * yy));

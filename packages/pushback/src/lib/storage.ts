@@ -1,12 +1,5 @@
-/**
- * The two small reads and writes behind the save and the sound switches:
- * `localStorage` when there is one, and JSON that never throws.
- */
-
-/** What the game needs from `localStorage` */
 export type KeyValueStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
-/** The given storage, else `localStorage`, else null (server, blocked) */
 export const storageOrNull = (
   storage?: KeyValueStorage,
 ): KeyValueStorage | null => {
@@ -18,7 +11,6 @@ export const storageOrNull = (
   }
 };
 
-/** What `parse` makes of the text stored under `key`, or `fallback` when storage is missing or throws */
 export const readJson = <T>(
   key: string,
   parse: (raw: string | null) => T,
@@ -34,7 +26,6 @@ export const readJson = <T>(
   }
 };
 
-/** Write `value` as JSON; silently does nothing without storage or on quota */
 export const writeJson = (
   key: string,
   value: unknown,
@@ -44,7 +35,5 @@ export const writeJson = (
   if (!store) return;
   try {
     store.setItem(key, JSON.stringify(value));
-  } catch {
-    // Quota or private mode: the game still plays, it just won't persist
-  }
+  } catch {}
 };
