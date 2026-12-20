@@ -30,6 +30,12 @@ export const TARGET_POSE: Size = { width: 22, height: 14 };
 
 export const SCENE: Size = { width: 480, height: 270 };
 
+/** A model sheet's cell, Pushback's duel size */
+export const REVEAL: Size = { width: 72, height: 112 };
+
+/** The title's logo, until it is drawn the size of Pushback's */
+export const LOGO: Size = { width: 226, height: 77 };
+
 /** Who is a person target somewhere, and how they are found */
 export const TARGET_POSES = {
   boss: 'dozing',
@@ -38,7 +44,10 @@ export const TARGET_POSES = {
   'pm-piet': 'staring at his phone',
 } as const satisfies Partial<Record<PersonId, string>>;
 
-/** Pushback's scenes have no sprite of these, so they are drawn at duel size */
+/**
+ * Pushback's scenes have no sprite of these, so they are drawn new at duel
+ * size; everyone else's reveal sprite is their copied Pushback sheet
+ */
 export const REVEAL_SPRITES = [
   'intern',
   'it',
@@ -75,5 +84,38 @@ export type SpriteName =
   | `floor/${RoomKind}`
   | `wall/${WallPiece}`
   | `scene/${RevealScene}`
-  | `reveal/${(typeof REVEAL_SPRITES)[number]}`
+  | `reveal/${PersonId}`
+  | 'ghost'
   | 'logo';
+
+const SQUARE: Size = { width: CELL, height: CELL };
+
+/** How big a sprite is drawn, so a placeholder takes its place exactly */
+export const sizeOf = (name: SpriteName): Size => {
+  const [kind] = name.split('/');
+  switch (kind) {
+    case 'token':
+      return TOKEN;
+    case 'portrait':
+      return PORTRAIT;
+    case 'target':
+      return TARGET_POSE;
+    case 'object':
+      return TARGET_OBJECT;
+    case 'furniture':
+      return name === 'furniture/meetingTable'
+        ? { width: CELL * 2, height: CELL }
+        : SQUARE;
+    case 'floor':
+    case 'wall':
+      return SQUARE;
+    case 'scene':
+      return SCENE;
+    case 'reveal':
+    case 'ghost':
+      return REVEAL;
+    case 'logo':
+      return LOGO;
+  }
+  throw new Error(`No size for ${name}`);
+};
