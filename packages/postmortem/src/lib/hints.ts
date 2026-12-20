@@ -1,6 +1,7 @@
 import type { Position } from './board';
 import type { Hint, Play, Step, Verdict } from './engine';
 import type { CastId, Incident } from './incident';
+import { linePhrase } from './phrases';
 import type { BoardState } from './play';
 import { clueStatus, culpritOf, roomAt, samePosition } from './rules';
 import { type State, applyDeduction, startState, stepsOnOffer } from './solver';
@@ -127,7 +128,7 @@ export const hintOn = ({ incident, board }: Play): Hint => {
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 const cellName = (incident: Incident, [row, column]: Position) =>
-  `${incident.board.rowNames[row - 1]}, ${incident.board.columnNames[column - 1]}`;
+  `${linePhrase(incident.board.rowNames[row - 1]!)}, ${linePhrase(incident.board.columnNames[column - 1]!)}`;
 
 const cellCount = (n: number) => (n === 1 ? 'one cell' : `${n} cells`);
 
@@ -139,7 +140,7 @@ export const explainStep = (incident: Incident, step: Step): string => {
       : incident.cast.find(member => member.id === id)!.name;
   const quote = step.clue === null ? '' : `${incident.clues[step.clue]!.text} `;
   if (deduction.kind === 'place')
-    return `${quote}${capital(name(deduction.member))} has only one place left: ${cellName(incident, deduction.position)}.`;
+    return `${quote}${capital(name(deduction.member))} has only one place left, ${cellName(incident, deduction.position)}.`;
   const who = name(deduction.member);
   const count = cellCount(step.cells.length);
   switch (step.technique) {
@@ -157,6 +158,6 @@ export const explainStep = (incident: Incident, step: Step): string => {
     case 'lockedPair':
       return `Two people can only use the same two rows or columns, so ${who} cannot.`;
     case 'whatIf':
-      return `If ${who} were at ${cellName(incident, step.cells[0]!)}, the statements could not all be true.`;
+      return `If ${who} were ${cellName(incident, step.cells[0]!)}, the statements could not all be true.`;
   }
 };

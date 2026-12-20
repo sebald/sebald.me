@@ -25,7 +25,9 @@ const roomName = (incident: Incident, id: string) =>
   incident.board.rooms.find(room => room.id === id)!.name;
 
 /** "the window row" reads "in the window row", "by the entrance" as it is */
-const line = (name: string) => (PREPOSITION.test(name) ? name : `in ${name}`);
+/** A row or column name as it reads after "was": "in the back row", "by the left wall" */
+export const linePhrase = (name: string) =>
+  PREPOSITION.test(name) ? name : `in ${name}`;
 
 /**
  * The fixed phrases a statement of this clue must contain, names filled
@@ -47,7 +49,7 @@ export const phrasesOf = (incident: Incident, clue: Clue): string[] => {
         clue.axis === 'row'
           ? incident.board.rowNames
           : incident.board.columnNames;
-      return [`was ${line(names[clue.index - 1]!)}`];
+      return [`was ${linePhrase(names[clue.index - 1]!)}`];
     }
     case 'byWindow':
       return ['was by the window'];

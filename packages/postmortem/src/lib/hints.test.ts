@@ -215,7 +215,7 @@ describe('explain', () => {
       cells: [[1, 2]],
       deduction: { kind: 'exclude', member: id('laptop'), cells: [[1, 2]] },
     });
-    assert.match(sentence, /the window row, the second column/);
+    assert.match(sentence, /were in the window row, in the second column,/);
     assert.match(sentence, /the laptop/i);
   });
 });

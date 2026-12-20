@@ -37,8 +37,8 @@ describe('draftStatement', () => {
         'Jo was in the window row.',
       ],
       [
-        { subject: 'jo', type: 'rowOrColumn', axis: 'row', index: 4 },
-        'Jo was by the entrance.',
+        { subject: 'jo', type: 'rowOrColumn', axis: 'column', index: 1 },
+        'Jo was by the left wall.',
       ],
       [
         { subject: 'jo', type: 'rowOrColumn', axis: 'column', index: 2 },
