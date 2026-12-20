@@ -76,39 +76,53 @@ const WallEdge = ({
   );
 };
 
+const floorStyle = (incident: Incident, room: string): CSSProperties => {
+  const { rooms } = incident.board;
+  const index = rooms.findIndex(each => each.id === room);
+  const kind = rooms[index]?.kind;
+  const floor = kind && artFor(`floor/${kind}`);
+  return floor
+    ? { ...spriteBackground(floor, CELL), backgroundOrigin: 'border-box' }
+    : { background: FLOORS[Math.max(0, index) % FLOORS.length] };
+};
+
 /**
- * The back wall's face, seen from the front: a band one cell tall above
- * row 1, a piece per column, a window over each window cell, on the
- * wall's colour where a piece leaves room. Drawing only: outside the grid, so the cursor, the screen reader and the hints
- * never reach it
+ * The back wall's face, seen from the front, one cell tall above row 1:
+ * each room's own wall standing on its floor, in a darker shade of it,
+ * a skirting line where they meet, a window over each window cell, the
+ * dividers and side walls running up into it. Drawn here, not from
+ * `wall/*`: those pieces are free-standing blocks with their own
+ * pillars and float above the floor. Drawing only: outside the grid, so
+ * the cursor, the screen reader and the hints never reach it
  */
-const BackWall = ({ incident }: { incident: Incident }) => (
-  <div aria-hidden data-slot="back-wall" className="flex">
-    {incident.board.cells[0]!.map(cell => {
-      const piece = cell.window ? 'window' : 'wall';
-      const sprite = artFor(`wall/${piece}`);
-      return (
+const BackWall = ({ incident }: { incident: Incident }) => {
+  const front = incident.board.cells[0]!;
+  return (
+    <div aria-hidden data-slot="back-wall" className="flex">
+      {front.map((cell, i) => (
         <span
           key={cell.position[1]}
-          className="block size-[calc(var(--art)*24)] shadow-[inset_0_calc(var(--art)*-0.5)_0_var(--bui-ink)]"
-          style={
-            sprite
-              ? {
-                  ...spriteBackground(sprite, CELL),
-                  backgroundColor: 'var(--bui-neutral-shade)',
-                }
-              : {
-                  background:
-                    piece === 'window'
-                      ? 'var(--bui-info-light)'
-                      : 'var(--bui-neutral)',
-                }
-          }
-        />
-      );
-    })}
-  </div>
-);
+          className="relative block size-[calc(var(--art)*24)]"
+          style={floorStyle(incident, cell.room)}
+        >
+          <span className="absolute inset-0 bg-(--bui-ink) opacity-40" />
+          {cell.window && (
+            <span className="absolute inset-x-[calc(var(--art)*4)] top-[calc(var(--art)*5)] h-[calc(var(--art)*10)] border-[length:var(--art)] border-(--bui-neutral-light) bg-[linear-gradient(160deg,var(--bui-info-light)_0_45%,var(--bui-info)_45%)] shadow-[0_0_0_calc(var(--art)*0.5)_var(--bui-ink)] before:absolute before:inset-y-0 before:left-1/2 before:w-[calc(var(--art)*1)] before:-translate-x-1/2 before:bg-(--bui-neutral-light) before:content-['']" />
+          )}
+          <span className="absolute inset-x-0 bottom-0 h-[calc(var(--art)*2)] bg-(--bui-neutral-shade) shadow-[inset_0_calc(var(--art)*0.5)_0_var(--bui-ink)]" />
+          <WallEdge side="top" between={false} glass={false} />
+          {i === 0 && <WallEdge side="left" between={false} glass={false} />}
+          {i === front.length - 1 && (
+            <WallEdge side="right" between={false} glass={false} />
+          )}
+          {i > 0 && front[i - 1]!.room !== cell.room && (
+            <WallEdge side="left" between glass={false} />
+          )}
+        </span>
+      ))}
+    </div>
+  );
+};
 
 interface FloorPlanProps {
   incident: Incident;
@@ -312,13 +326,11 @@ export const FloorPlan = ({
   onPress,
   onLongPress,
 }: FloorPlanProps) => {
-  const { size, cells, rooms } = incident.board;
+  const { size, cells } = incident.board;
   const art = useArtPixel(usePixels().tall ? TALL_CELL : CELL, CELL);
   const plan = useRef<HTMLDivElement>(null);
   useOnDevicePixels(plan);
   const castById = new Map(incident.cast.map(member => [member.id, member]));
-  const roomById = new Map(rooms.map(room => [room.id, room]));
-  const roomIndex = new Map(rooms.map((room, i) => [room.id, i]));
   const taken = [...board.placements.values()];
   const standing = new Map(
     [...board.placements].map(([id, at]) => [`${at[0]},${at[1]}`, id]),
@@ -341,19 +353,9 @@ export const FloorPlan = ({
             cells[r - 1]?.[c - 1]?.room ?? null;
           const wall = (r: number, c: number) =>
             roomAt(r, c) !== null && roomAt(r, c) !== cell.room;
-          const kind = roomById.get(cell.room)?.kind;
-          const floor = kind && artFor(`floor/${kind}`);
           const style: CSSProperties = {
             ...artUnit(art),
-            ...(floor
-              ? {
-                  ...spriteBackground(floor, CELL),
-                  backgroundOrigin: 'border-box',
-                }
-              : {
-                  background:
-                    FLOORS[(roomIndex.get(cell.room) ?? 0) % FLOORS.length],
-                }),
+            ...floorStyle(incident, cell.room),
           };
           const edges: { side: Side; between: boolean; glass: boolean }[] = [
             ...(wall(row - 1, column)
