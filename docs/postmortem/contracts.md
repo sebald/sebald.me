@@ -65,7 +65,7 @@ Each lands as its own pull request against `main`, with Blip UI's docs page, sto
 
 ### Sound provider
 
-Pushback's chip synthesizer moves into Blip UI. Each component owns its sound, next to it.
+Pushback's chip synthesizer moves into Blip UI. Each component owns its sound, next to it (`picker/picker.sounds.ts`); the guide is Blip UI's "Guides/Sound" page.
 
 ```ts
 /** What happened, as today, plus the new moments */
@@ -82,14 +82,48 @@ type FeedbackEvent =
   | 'open'
   | 'close';
 
-/** A sound as data: chip channels and notes, no audio files */
+/** useFeedback()'s play: the text and who speaks it are for `type` only */
+type Feedback = (event: FeedbackEvent, text?: string, voice?: Voice) => void;
+
+/** One note on the NES's channels, `at` seconds into its sound */
+type ChipNote =
+  | {
+      channel: 'pulse';
+      at: number;
+      duty: 0.125 | 0.25 | 0.5;
+      midi: number;
+      seconds: number;
+      volume: number;
+      slideTo?: number;
+      vibrato?: number;
+    }
+  | {
+      channel: 'triangle';
+      at: number;
+      midi: number;
+      seconds: number;
+      volume: number;
+      slideTo?: number;
+    }
+  | {
+      channel: 'noise';
+      at: number;
+      seconds: number;
+      volume: number;
+      rate: number;
+      metal?: boolean;
+    };
+
+/** A sound as data: chip notes, no audio files; `duck` dips the music under it */
 interface Effect {
-  /* Pushback's EFFECTS entry shape */
+  notes: readonly ChipNote[];
+  duck?: { depth: number; ms: number };
 }
 
-/** Pitch and timbre per speaker, for `type` */
+/** A speaker's blip a letter: the notes, each pitched note raised by the letter's step of `lilt` */
 interface Voice {
-  /* Pushback's BlipVoice parameters */
+  notes: readonly ChipNote[];
+  lilt?: readonly number[];
 }
 
 interface SoundSettings {
@@ -100,21 +134,36 @@ interface SoundSettings {
 interface SoundProviderProps {
   /** localStorage key for the settings, outside the game's save: 'postmortem:sound' */
   storageKey: string;
-  /** Replace one of the kit's sounds, or silence it with null */
-  overrides?: Partial<Record<FeedbackEvent, Effect | null>>;
+  /** Replace one of the kit's sounds, or silence it with null; `type` is the voice of a line that names none */
+  overrides?: Partial<
+    Record<Exclude<FeedbackEvent, 'type'>, Effect | null> & {
+      type: Voice | null;
+    }
+  >;
   children: ReactNode;
 }
 
-/** The game's own effects and music, as data passed in */
+/** The game's own effects and music, as data passed in (`Piece` is Blip UI's music notation, moved from Pushback) */
 declare function useSound(): {
   effect(effect: Effect): void;
-  music(piece: Piece | null): void;
+  music(piece: Piece | null, options?: { quiet?: boolean }): void;
+  /** Stop the music at once */
+  cut(): void;
+  /** Bring in the music's tracks up to this layer */
+  layers(layer: number): void;
+  /** Silence the music while the game is paused */
+  pause(paused: boolean): void;
   settings: SoundSettings;
   setSettings(next: SoundSettings): void;
+  /** All off, or back on as it was, as M does */
+  toggle(): void;
 };
 ```
 
-`Typewriter` gets a `voice?: Voice` prop. `FeedbackProvider` stays until Pushback has moved over, then goes (migrate callers, then delete).
+- Sound and music start off; the audio is made on the player's first key or tap. The provider takes M (mute) on every screen, except while typing in a field.
+- Settings read the name Pushback stored the sound switch under (`effects`), so its players keep their choice.
+- A sound that could repeat is asked for on the part: `sound` on `Typewriter`, `Timer` and `Stamp`. `Dialog` plays `open` and `close`, a notification `notify`.
+- `Typewriter` gets a `voice?: Voice` prop. `FeedbackProvider` stays until Pushback has moved over, then goes (migrate callers, then delete).
 
 ### Keyboard grid
 
