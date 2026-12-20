@@ -3,6 +3,7 @@ import { CHEAT_CODE } from '@sebald/postmortem/lib/cheats';
 import { type Action, act, emptyBoard } from '@sebald/postmortem/lib/play';
 import { keepBoard, startIncident } from '@sebald/postmortem/lib/progress';
 
+import { BUILT } from '../server';
 import {
   cell,
   choose,
@@ -71,6 +72,8 @@ const solutionShown = (page: Page) =>
   screen(page, 'Board').getByRole('gridcell', { name: /, solution: / });
 
 test.describe('the cheat, where the host allows it (the dev server)', () => {
+  test.skip(BUILT, 'a production build has no cheats');
+
   test('shows each person faded where the solution puts them, and hides them again', async ({
     page,
   }) => {
@@ -118,5 +121,18 @@ test.describe('the cheat, where the host allows it (the dev server)', () => {
     expect(types).not.toContain('incident:resolve');
     expect(types).not.toContain('onboarding:finish');
     expect(types.filter(type => type === 'screen').length).toBe(2);
+  });
+});
+
+test.describe('the cheat in a production build', () => {
+  test.skip(!BUILT, 'the dev server has cheats');
+
+  test('the code does nothing', async ({ page }) => {
+    await onBoard(page, started);
+    await peek(page);
+    await expect(
+      page.locator('[aria-live]').filter({ hasText: 'Solution shown' }),
+    ).toHaveCount(0);
+    await expect(solutionShown(page)).toHaveCount(0);
   });
 });
