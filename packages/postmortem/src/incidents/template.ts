@@ -12,6 +12,7 @@ import { NAMES, PEOPLE, isPerson } from '../lib/cast';
 import {
   CLUE_TIERS,
   CastIdSchema,
+  type Clue,
   type ClueType,
   IncidentFileSchema,
   checkCast,
@@ -27,8 +28,7 @@ const furnitureTypes = Object.keys(FURNITURE) as [
 
 /**
  * Words after a comma at the end of a statement that add no fact: "Bo was
- * beside the fridge, as always". Without `when` it fits any clue but the
- * negations; with it, only clues that match every filter it names
+ * beside the fridge, as always". Where it may go is `tailFits`
  */
 export const TailSchema = z.strictObject({
   text: z
@@ -47,6 +47,34 @@ export const TailSchema = z.strictObject({
 });
 
 export type Tail = z.infer<typeof TailSchema>;
+
+const NEGATIONS: readonly ClueType[] = [
+  'notInRoom',
+  'notBesideFurniture',
+  'differentRoomFrom',
+];
+
+/**
+ * Whether a tail may end this clue's statement: every filter of its `when`
+ * matches, and a negation only when its `types` names it, since "Bo was not
+ * in the kitchen, as always" says the opposite of the gag
+ */
+export const tailFits = ({ when }: Tail, clue: Clue, board: Board): boolean => {
+  const typeFits = when?.types
+    ? when.types.includes(clue.type)
+    : !NEGATIONS.includes(clue.type);
+  if (!typeFits) return false;
+  if (when?.rooms) {
+    const room =
+      'room' in clue && clue.room !== null
+        ? board.rooms.find(({ id }) => id === clue.room)
+        : undefined;
+    if (!room || !when.rooms.includes(room.kind)) return false;
+  }
+  if (when?.furniture)
+    return 'furniture' in clue && when.furniture.includes(clue.furniture);
+  return true;
+};
 
 /** The characters' running gags, `src/incidents/tails.json` */
 export const TailsFileSchema = z.partialRecord(
@@ -138,14 +166,15 @@ export const parseTemplate = (json: unknown): TemplateResult => {
   const room = board.rooms.find(({ id }) => id === file.crimeRoom);
   if (!room)
     errors.push(`crimeRoom: room "${file.crimeRoom}" is not on the board`);
-  const cast = new Map(file.cast.map(member => [member.id, member]));
+  const cast = new Map<string, (typeof file.cast)[number]>(
+    file.cast.map(member => [member.id, member]),
+  );
   for (const id of Object.keys(file.tails ?? {}))
-    if (!cast.has(id as never))
-      errors.push(`tails: "${id}" is not in the cast`);
+    if (!cast.has(id)) errors.push(`tails: "${id}" is not in the cast`);
   if (errors.length > 0) return { ok: false, errors };
 
   const target = cast.get(file.target)!;
-  const name = (id: typeof file.target) => {
+  const name = (id: string) => {
     const member = cast.get(id)!;
     return member.name ?? NAMES[member.character];
   };

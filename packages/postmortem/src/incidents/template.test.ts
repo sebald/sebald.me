@@ -2,10 +2,16 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { PEOPLE } from '../lib/cast';
-import { parseIncident } from '../lib/incident';
+import { type Clue, parseIncident } from '../lib/incident';
 import inc000 from './inc-000.json' with { type: 'json' };
 import { TAILS_FILE, TEMPLATE_FILES } from './index';
-import { type Template, parseTails, parseTemplate } from './template';
+import {
+  type Tail,
+  type Template,
+  parseTails,
+  parseTemplate,
+  tailFits,
+} from './template';
 import inc001 from './templates/inc-001.json' with { type: 'json' };
 
 const parsed = (json: unknown): Template => {
@@ -155,6 +161,76 @@ describe('parseTails', () => {
         'dev-bo': [{ text: 'as always', when: { rooms: ['kitchen'] } }],
       }).ok,
       true,
+    );
+  });
+});
+
+describe('tailFits', () => {
+  const { board } = parsed(inc001);
+  const clue = (fields: object) =>
+    ({ subject: 'bo', text: 'x', ...fields }) as Clue;
+
+  it('keeps a tail without a condition off the negations', () => {
+    const tail: Tail = { text: 'a biscuit in each hand' };
+    assert.equal(
+      tailFits(tail, clue({ type: 'inRoom', room: 'M' }), board),
+      true,
+    );
+    for (const negation of [
+      { type: 'notInRoom', room: 'K' },
+      { type: 'notBesideFurniture', furniture: 'fridge' },
+      { type: 'differentRoomFrom', other: 'jo' },
+    ])
+      assert.equal(tailFits(tail, clue(negation), board), false);
+  });
+
+  it('keeps a tail with only a furniture filter off the negations', () => {
+    const tail: Tail = {
+      text: 'labelling the labels',
+      when: { furniture: ['fridge'] },
+    };
+    assert.equal(
+      tailFits(
+        tail,
+        clue({ type: 'besideFurniture', furniture: 'fridge' }),
+        board,
+      ),
+      true,
+    );
+    assert.equal(
+      tailFits(
+        tail,
+        clue({ type: 'notBesideFurniture', furniture: 'fridge' }),
+        board,
+      ),
+      false,
+    );
+    assert.equal(
+      tailFits(
+        tail,
+        clue({ type: 'besideFurniture', furniture: 'plant' }),
+        board,
+      ),
+      false,
+    );
+  });
+
+  it('puts a tail on a negation its types name, in the rooms it names', () => {
+    const tail: Tail = {
+      text: 'for once',
+      when: { types: ['notInRoom'], rooms: ['kitchen'] },
+    };
+    assert.equal(
+      tailFits(tail, clue({ type: 'notInRoom', room: 'K' }), board),
+      true,
+    );
+    assert.equal(
+      tailFits(tail, clue({ type: 'notInRoom', room: 'M' }), board),
+      false,
+    );
+    assert.equal(
+      tailFits(tail, clue({ type: 'inRoom', room: 'K' }), board),
+      false,
     );
   });
 });
