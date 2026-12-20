@@ -38,7 +38,10 @@ export const TARGET_POSES = {
   'pm-piet': 'staring at his phone',
 } as const satisfies Partial<Record<PersonId, string>>;
 
-/** Pushback's scenes have no sprite of these, so they are drawn at duel size */
+/**
+ * Pushback's scenes have no sprite of these, so they are drawn new at duel
+ * size; everyone else's reveal sprite is their copied Pushback sheet
+ */
 export const REVEAL_SPRITES = [
   'intern',
   'it',
@@ -75,5 +78,6 @@ export type SpriteName =
   | `floor/${RoomKind}`
   | `wall/${WallPiece}`
   | `scene/${RevealScene}`
-  | `reveal/${(typeof REVEAL_SPRITES)[number]}`
+  | `reveal/${PersonId}`
+  | 'ghost'
   | 'logo';

@@ -686,7 +686,7 @@ Postmortem copies Pushback’s setup in the repo wherever it can, so both games 
 - Page at `src/app/(page)/lab/postmortem`, with a `TrackedGame` client wrapper, a lab entry in `src/lib/lab.ts` (title, blurb, bento tiles for the home page) and Open Graph and Twitter images, all like Pushback’s page.
 - Scripts: `pnpm postmortem:generate` for drafts. Package changes get a changeset, as the repo requires.
 
-* **Copied art.** Postmortem copies the Pushback art it uses (character sheets, the 4 room scenes, the ghost, the sprite loader) into its own `src/assets` and owns those copies, so it can adjust them and no change in Pushback can break it. Sharing art between the games can come after version 1.0. Sound is not copied: it moves into Blip UI (see Sound).
+* **Copied art.** Postmortem copies the Pushback art it uses (character sheets, the 4 room scenes, the ghost, the sprite loader) into its own `src/assets` and owns those copies, so it can adjust them and no change in Pushback can break it. The ten copied character sheets are those characters’ reveal sprites; the ghost’s sheet shows it beside the board for hints. Sharing art between the games can come after version 1.0. Sound is not copied: it moves into Blip UI (see Sound).
 * **Site wiring:** the root `package.json` depends on `@sebald/postmortem`, `src/css/styles.css` imports its styles, and the package brings its own `tall:` and `touch:` variants and `cn` helper, with no `@/` imports. The palette goes on the stage as `--bui-*` values.
 
 ### Saving
