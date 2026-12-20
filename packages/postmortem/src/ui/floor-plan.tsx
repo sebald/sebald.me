@@ -45,6 +45,8 @@ interface FloorPlanProps {
   flashing: readonly CastId[];
   /** Every placed figure wears its name, not only the selected one */
   allNames: boolean;
+  /** The figure the player just placed: it drops in where it stands */
+  landed: CastId | null;
   /** The person under the pointer, or null when it leaves them */
   onLook: (member: CastId | null) => void;
   active: GridPosition;
@@ -115,22 +117,36 @@ const FurnitureArt = ({
 // (#425)
 const SEAT_LIFT = 4;
 
+const BREATH_MS = 2000;
+
+/**
+ * When a figure breathes in its cycle, spread by its place in the cast so
+ * the room doesn't breathe as one
+ */
+const breathDelay = (index: number, size: number) =>
+  `${-Math.round((index * BREATH_MS) / Math.max(size, 1))}ms`;
+
 /**
  * Someone on the board: their painted figure, sitting on a seat and
  * standing anywhere else, feet on the cell's bottom edge; a target object
  * its own painting; the tag where there is no art yet. The selected one
- * stands on a ring
+ * stands on a ring. A person breathes; one just placed drops in with a
+ * bounce. Both move the whole sprite, whatever art it is
  */
 const Figure = ({
   member,
   tag,
   seated,
   selected,
+  landing,
+  breath,
 }: {
   member: CastMember;
   tag: string | undefined;
   seated: boolean;
   selected: boolean;
+  landing: boolean;
+  breath: string;
 }) => {
   const { character } = member;
   const person = isPerson(character);
@@ -143,6 +159,7 @@ const Figure = ({
         aria-hidden
         data-selected={selected || undefined}
         className={cn(
+          landing && 'animate-figure-land motion-reduce:animate-none',
           'relative flex size-[calc(var(--px)*16)] items-center justify-center rounded-full bg-(--bui-paper) text-[length:calc(var(--px)*8)] text-(--bui-paper-foreground) tall:size-[calc(var(--px)*32)] tall:text-[length:calc(var(--px)*14)]',
           'data-selected:shadow-[0_0_0_calc(var(--px)*1)_var(--bui-primary)]',
         )}
@@ -167,14 +184,27 @@ const Figure = ({
       )}
       <span
         aria-hidden
-        className="absolute left-1/2 -translate-x-1/2"
+        className={cn(
+          'absolute left-1/2 -translate-x-1/2',
+          landing && 'animate-figure-land motion-reduce:animate-none',
+        )}
         style={{
           width: artPx(width),
           height: artPx(sprite.box.height * (width / sprite.box.width)),
           bottom: artPx(lift),
-          ...spriteBackground(sprite, width),
         }}
-      />
+      >
+        <span
+          className={cn(
+            'block size-full',
+            person && 'animate-figure-breathe motion-reduce:animate-none',
+          )}
+          style={{
+            ...spriteBackground(sprite, width),
+            animationDelay: person ? breath : undefined,
+          }}
+        />
+      </span>
     </>
   );
 };
@@ -211,6 +241,7 @@ export const FloorPlan = ({
   lit,
   flashing,
   allNames,
+  landed,
   onLook,
   active,
   onActiveChange,
@@ -341,6 +372,11 @@ export const FloorPlan = ({
                     tag={tags.get(who)}
                     seated={piece !== null && FURNITURE[piece.type].seat}
                     selected={who === selected}
+                    landing={who === landed}
+                    breath={breathDelay(
+                      incident.cast.findIndex(member => member.id === who),
+                      incident.cast.length,
+                    )}
                   />
                 )}
                 {who !== null && (allNames || who === selected) && (
