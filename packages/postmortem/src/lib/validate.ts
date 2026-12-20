@@ -1,5 +1,6 @@
 import { FURNITURE, type Position } from './board';
 import type { Clue, ClueType, Incident } from './incident';
+import { statementFault } from './phrases';
 import { rateRecord } from './rating';
 import {
   clueStatus,
@@ -92,6 +93,8 @@ export const validate = (incident: Incident): readonly string[] => {
       faults.push(`clues: ${id} has ${count} statements, at most 2`);
   }
   incident.clues.forEach((clue, i) => {
+    const wording = statementFault(incident, clue);
+    if (wording) faults.push(`clues[${i}]: ${wording}`);
     if (givesCulpritAway(incident, clue))
       faults.push(`clues[${i}]: gives the culprit rule away`);
   });
