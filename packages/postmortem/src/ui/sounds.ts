@@ -5,7 +5,7 @@ import {
   PATTERNS,
   type Piece,
   type Voice,
-} from '@sebald/blip-ui';
+} from '@sebald/blip-ui/sound';
 
 import type { Action } from '../lib/play';
 
@@ -122,9 +122,8 @@ const OFFICE_TUNE = [
 ].join(' ');
 
 /**
- * The board's calm office loop: an electric piano over a held pad and a
- * slow walking bass at 84 beats a minute, so it sits under thinking.
- * The tune comes in on the second layer, never more than that
+ * The board's calm office loop: a soft arpeggio over a held pad and a
+ * slow walking bass at 84 beats a minute, so it sits under thinking
  */
 export const OFFICE_LOOP: Piece = {
   name: 'Postmortem, the board',
@@ -135,11 +134,11 @@ export const OFFICE_LOOP: Piece = {
     { chip: 'fm', voice: 'pad', pattern: PATTERNS.hold(55), layer: 0 },
     { chip: 'fm', voice: 'bass', pattern: PATTERNS.walk(36), layer: 0 },
     {
-      chip: 'fm',
-      voice: 'epiano',
-      pattern: PATTERNS.stabs(60, [0, 6, 10]),
+      chip: 'psg',
+      voice: 'arp',
+      pattern: PATTERNS.arp(72, 2),
       layer: 0,
-      velocity: 0.6,
+      velocity: 0.45,
     },
     {
       chip: 'fm',
