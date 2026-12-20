@@ -72,6 +72,21 @@ describe('act', () => {
   });
 });
 
+describe('narrow', () => {
+  it('sets one person’s marks to exactly these cells, without toggling', () => {
+    const cells = [at(1, 1), at(2, 2)];
+    const state = run(
+      { kind: 'mark', member: jo, position: at(1, 1) },
+      { kind: 'mark', member: jo, position: at(4, 4) },
+      { kind: 'cross', position: at(3, 3) },
+      { kind: 'narrow', member: jo, cells },
+      { kind: 'narrow', member: jo, cells },
+    );
+    assert.deepEqual(state.marks.get(jo), cells);
+    assert.deepEqual(state.crossed, [[3, 3]]);
+  });
+});
+
 describe('history', () => {
   it('undoes and redoes every action; a new one drops the redo', () => {
     const place = (member: CastId, column: number): Action => ({

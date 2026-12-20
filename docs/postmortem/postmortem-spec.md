@@ -451,9 +451,10 @@ If the board holds a wrong placement, the next hint says so first (“Something 
 Hint details:
 
 - A step that uses no statement (blocked cells, last cell, locked pair) lights up its cells instead.
-- A step that only rules cells out is done by writing X marks.
+- A step that only rules cells out is done by writing notes: X marks when it rules them out for everyone; when it rules them out for one person, that person’s marks on the cells still open to them (or, if the player already marked some, by dropping the ruled out ones). Hints never write a mark on an X.
 - Hints work from placements; they ignore notes, but never contradict them.
 - A wrong board that breaks no single statement gets “Someone is in the wrong place”, with the row or room highlighted.
+- An X on a cell where someone is gets “One of your X marks is wrong”, with its room highlighted, before any new deduction.
 - On a full, correct board the hint points to File postmortem.
 - A hint counts once, however many of its levels are opened.
 

@@ -101,7 +101,7 @@ describe('validate', () => {
           subject: 'intern',
           type: 'notInRoom',
           room: 'K',
-          text: '.',
+          text: 'The Intern was not in the kitchen.',
         } as File['clues'][number]);
       }),
       '',
@@ -141,6 +141,30 @@ describe('validate', () => {
         addClue({ subject: 'intern', type: 'roomCount', room: 'R', count: 2 }),
       ),
       /gives the culprit rule away/,
+    );
+  });
+
+  it('needs a solve without guessing at the stated severity', () => {
+    assert.match(
+      faults(file => {
+        file.severity = 'SEV-2';
+      }),
+      /severity: rates onboarding, the file says SEV-2/,
+    );
+    assert.match(
+      faults(file => {
+        file.clues = [file.clues[0]!];
+      }),
+      /the step solver gets stuck/,
+    );
+  });
+
+  it('holds every statement to its type’s fixed phrases', () => {
+    assert.match(
+      faults(file => {
+        file.clues[0]!.text = 'IT was near the IT corner.';
+      }),
+      /clues\[0\]: "IT was near the IT corner\." needs one of "was in the IT corner"/,
     );
   });
 });

@@ -1,5 +1,7 @@
 import { FURNITURE, type Position } from './board';
 import type { Clue, ClueType, Incident } from './incident';
+import { statementFault } from './phrases';
+import { rateRecord } from './rating';
 import {
   clueStatus,
   culpritOf,
@@ -8,6 +10,7 @@ import {
   roomAt,
 } from './rules';
 import { findSolutions } from './solutions';
+import { solveFrom } from './solver';
 
 const GIVEAWAY_TYPES: readonly ClueType[] = [
   'aloneWith',
@@ -72,6 +75,16 @@ export const validate = (incident: Incident): readonly string[] => {
       );
     if (findSolutions(incident, 2).length > 1)
       faults.push('clues: the puzzle has more than one solution');
+    const record = solveFrom(incident, new Map());
+    if (!record.solved)
+      faults.push('clues: the step solver gets stuck, it needs guessing');
+    else {
+      const { severity } = rateRecord(incident, record);
+      if (severity !== incident.severity)
+        faults.push(
+          `severity: rates ${severity}, the file says ${incident.severity}`,
+        );
+    }
   }
   for (const { id } of incident.cast) {
     const count = incident.clues.filter(clue => clue.subject === id).length;
@@ -80,6 +93,8 @@ export const validate = (incident: Incident): readonly string[] => {
       faults.push(`clues: ${id} has ${count} statements, at most 2`);
   }
   incident.clues.forEach((clue, i) => {
+    const wording = statementFault(incident, clue);
+    if (wording) faults.push(`clues[${i}]: ${wording}`);
     if (givesCulpritAway(incident, clue))
       faults.push(`clues[${i}]: gives the culprit rule away`);
   });
