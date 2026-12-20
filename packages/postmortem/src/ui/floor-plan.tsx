@@ -117,29 +117,14 @@ const FurnitureArt = ({
 // (#425)
 const SEAT_LIFT = 4;
 
-// Players found a figure moving every second annoying (#441): each one
-// stands still and bobs once in a long while, at an interval of its own
-// between 8 and 15 seconds, so two seldom move together
-const IDLE_MS = { least: 8000, spread: 7000 };
-
-/**
- * When a figure stirs while it stands idle, by its place in the cast: how
- * often, and where in that wait it starts
- */
-const idleTiming = (index: number): CSSProperties => {
-  const every = IDLE_MS.least + ((index * 2917) % IDLE_MS.spread);
-  return {
-    animationDuration: `${every}ms`,
-    animationDelay: `${-((index * 3779) % every)}ms`,
-  };
-};
-
 /**
  * Someone on the board: their painted figure, sitting on a seat and
  * standing anywhere else, feet on the cell's bottom edge; a target object
  * its own painting; the tag where there is no art yet. The selected one
- * stands on a ring. A person stirs now and then; one just placed drops in with a
- * bounce. Both move the whole sprite, whatever art it is
+ * stands on a ring. One just placed drops in with a bounce, its box
+ * moved whatever art is in it. An idle figure stands still: players
+ * found a bob every few seconds annoying (#441); the sprite's own box
+ * inside is where a character's idle frames go once the art has them
  */
 const Figure = ({
   member,
@@ -147,14 +132,12 @@ const Figure = ({
   seated,
   selected,
   landing,
-  breath,
 }: {
   member: CastMember;
   tag: string | undefined;
   seated: boolean;
   selected: boolean;
   landing: boolean;
-  breath: CSSProperties;
 }) => {
   const { character } = member;
   const person = isPerson(character);
@@ -203,14 +186,8 @@ const Figure = ({
         }}
       >
         <span
-          className={cn(
-            'block size-full',
-            person && 'animate-figure-breathe motion-reduce:animate-none',
-          )}
-          style={{
-            ...spriteBackground(sprite, width),
-            ...(person ? breath : {}),
-          }}
+          className="block size-full"
+          style={spriteBackground(sprite, width)}
         />
       </span>
     </>
@@ -381,9 +358,6 @@ export const FloorPlan = ({
                     seated={piece !== null && FURNITURE[piece.type].seat}
                     selected={who === selected}
                     landing={who === landed}
-                    breath={idleTiming(
-                      incident.cast.findIndex(member => member.id === who),
-                    )}
                   />
                 )}
                 {who !== null && (allNames || who === selected) && (

@@ -11,20 +11,10 @@
 }
 
 @theme {
-  /* At the spec's 8 frames a second: a figure idle the whole wait but
-     its last twentieth, 3 to 6 frames up (each figure sets its own wait,
-     8 to 15 s), and a drop, a landing and a one-pixel bounce, 3 frames,
-     so a placed figure answers fast. `--art` is a stage pixel of the art, two of
-     its pixels (`MIN_DENSITY`), each on whole device pixels: a breath
-     and the bounce move one */
-  @keyframes figure-breathe {
-    95% {
-      translate: 0 calc(var(--art) * -0.5);
-    }
-  }
-
-  --animate-figure-breathe: figure-breathe 12s steps(1) infinite;
-
+  /* At the spec's 8 frames a second: a drop, a landing and a one-pixel
+     bounce, 3 frames, so a placed figure answers fast. `--art` is a stage
+     pixel of the art, two of its pixels (`MIN_DENSITY`), each on whole
+     device pixels: the bounce moves one */
   @keyframes figure-land {
     0% {
       translate: 0 calc(var(--art) * -4);
