@@ -50,7 +50,7 @@ const solutionFaults = (incident: Incident): string[] => {
   return faults;
 };
 
-const givesCulpritAway = (incident: Incident, clue: Clue) => {
+export const givesCulpritAway = (incident: Incident, clue: Clue) => {
   if (!GIVEAWAY_TYPES.includes(clue.type)) return false;
   const { board, solution, target } = incident;
   const targetRoom = roomAt(board, solution.get(target)!);
