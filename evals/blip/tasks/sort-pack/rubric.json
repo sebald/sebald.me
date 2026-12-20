@@ -10,17 +10,17 @@
   ],
   "statements": [
     {
+      "id": "by-name",
+      "kind": "feature",
+      "text": "On name, the pack lists Herb, Lamp Oil, Leather Cap, Rope and Tonic, in that order.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "stocked@wide"
+    },
+    {
       "id": "by-count",
       "kind": "feature",
       "text": "Sorted by count, the order is Tonic (4), Herb (3), Rope (2), then Lamp Oil and Leather Cap (1 each, in name order).",
-      "unstated": false,
-      "from": "diff",
-      "url": "stocked"
-    },
-    {
-      "id": "kept",
-      "kind": "feature",
-      "text": "What the pack screen did before still works: the list, the counts and the description of the current item, by the keys and by a tap.",
       "unstated": false,
       "from": "diff",
       "url": "stocked"
