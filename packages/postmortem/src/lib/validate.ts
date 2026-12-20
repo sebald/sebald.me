@@ -1,5 +1,6 @@
 import { FURNITURE, type Position } from './board';
 import type { Clue, ClueType, Incident } from './incident';
+import { rateRecord } from './rating';
 import {
   clueStatus,
   culpritOf,
@@ -8,6 +9,7 @@ import {
   roomAt,
 } from './rules';
 import { findSolutions } from './solutions';
+import { solveFrom } from './solver';
 
 const GIVEAWAY_TYPES: readonly ClueType[] = [
   'aloneWith',
@@ -72,6 +74,16 @@ export const validate = (incident: Incident): readonly string[] => {
       );
     if (findSolutions(incident, 2).length > 1)
       faults.push('clues: the puzzle has more than one solution');
+    const record = solveFrom(incident, new Map());
+    if (!record.solved)
+      faults.push('clues: the step solver gets stuck, it needs guessing');
+    else {
+      const { severity } = rateRecord(incident, record);
+      if (severity !== incident.severity)
+        faults.push(
+          `severity: rates ${severity}, the file says ${incident.severity}`,
+        );
+    }
   }
   for (const { id } of incident.cast) {
     const count = incident.clues.filter(clue => clue.subject === id).length;

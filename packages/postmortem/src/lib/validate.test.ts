@@ -143,4 +143,19 @@ describe('validate', () => {
       /gives the culprit rule away/,
     );
   });
+
+  it('needs a solve without guessing at the stated severity', () => {
+    assert.match(
+      faults(file => {
+        file.severity = 'SEV-2';
+      }),
+      /severity: rates onboarding, the file says SEV-2/,
+    );
+    assert.match(
+      faults(file => {
+        file.clues = [file.clues[0]!];
+      }),
+      /the step solver gets stuck/,
+    );
+  });
 });
