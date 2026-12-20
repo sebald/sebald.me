@@ -20,10 +20,17 @@ export const Face = ({
   member,
   size = 'small',
   initials: shown = initials(member.name),
+  textless = false,
 }: {
   member: CastMember;
   size?: Size;
   initials?: string;
+  /**
+   * Initials drawn by CSS, not as text: inside a control whose visible
+   * name is written beside the face, so speech input and the control's
+   * name agree (WCAG 2.5.3)
+   */
+  textless?: boolean;
 }) => {
   const sprite = isPerson(member.character)
     ? artFor(`portrait/${member.character}`)
@@ -33,7 +40,14 @@ export const Face = ({
       {sprite ? (
         <SpriteImage sprite={sprite} size={PORTRAIT_SIZES[size]} />
       ) : (
-        <PortraitFallback>{shown}</PortraitFallback>
+        <PortraitFallback
+          data-initials={textless ? shown : undefined}
+          className={
+            textless ? 'before:content-[attr(data-initials)]' : undefined
+          }
+        >
+          {textless ? null : shown}
+        </PortraitFallback>
       )}
     </Portrait>
   );

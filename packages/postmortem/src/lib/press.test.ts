@@ -13,6 +13,7 @@ import { type Action, act, emptyBoard } from './play';
 import {
   cellLabel,
   clueCells,
+  litText,
   crossCell,
   nextUnplaced,
   pressCell,
@@ -262,5 +263,25 @@ describe('statementsFor', () => {
       statementsFor(incident, null).map(({ index }) => index),
       [0, 1, 2, 3],
     );
+  });
+});
+
+describe('litText', () => {
+  it('names a whole room by its name', () => {
+    assert.equal(
+      litText(incident, [at(1, 1), at(1, 2), at(2, 1), at(2, 2)]),
+      'Lit: kitchen.',
+    );
+  });
+
+  it('names loose cells by their row and column, after the rooms', () => {
+    assert.equal(
+      litText(incident, [at(2, 3), at(1, 1), at(1, 2), at(2, 1), at(2, 2)]),
+      'Lit: kitchen; the second row, in the third column.',
+    );
+  });
+
+  it('says nothing when nothing is lit', () => {
+    assert.equal(litText(incident, []), '');
   });
 });
