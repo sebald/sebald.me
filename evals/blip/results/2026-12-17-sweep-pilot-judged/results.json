@@ -2,7 +2,7 @@
   "schema": 1,
   "label": "sweep-pilot-judged",
   "collector": {
-    "version": "2107e16b9128"
+    "version": "e058eeb22a2a+dirty"
   },
   "cli": {
     "version": "0.0.0+cb427665d560 and 0.0.0+ab5e19d376c7"
@@ -138,7 +138,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/bess-thanks.tsx:30 <Screen>, src/screens/bess-thanks.tsx:42 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/bess-thanks.tsx:30 <Screen>, src/screens/bess-thanks.tsx:42 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -476,7 +476,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/bounties.tsx:45 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/bounties.tsx:45 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -708,8 +708,8 @@
       "judge": {
         "model": "claude-opus-5-5",
         "code": {
-          "pass": 5,
-          "fail": 1,
+          "pass": 6,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -721,8 +721,8 @@
           "skipped": 0
         },
         "unstated": {
-          "pass": 6,
-          "fail": 1,
+          "pass": 7,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -733,8 +733,8 @@
           "skipped": 0
         },
         "kit": {
-          "pass": 7,
-          "fail": 1,
+          "pass": 8,
+          "fail": 0,
           "error": 0,
           "skipped": 0
         },
@@ -843,8 +843,8 @@
             "unstated": true,
             "kind": "kit",
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "src/screens/brewing.tsx:48 <Screen>: its first part is <Window>, not a `ScreenTitle`",
+            "verdict": "pass",
+            "evidence": "src/screens/brewing.tsx:48 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -3692,7 +3692,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/dice.tsx:53 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/dice.tsx:53 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -5357,7 +5357,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/gate-toll.tsx:28 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/gate-toll.tsx:28 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -6126,7 +6126,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/how-to-play.tsx:27 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/how-to-play.tsx:27 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -6461,7 +6461,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/learn-skills.tsx:41 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/learn-skills.tsx:41 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -6804,7 +6804,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/letters.tsx:38 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/letters.tsx:38 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -8578,7 +8578,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/night-watch.tsx:46 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/night-watch.tsx:46 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -8917,7 +8917,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/party-fallen.tsx:52 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/party-fallen.tsx:52 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -9295,7 +9295,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/provisions.tsx:50 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/provisions.tsx:50 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -10467,7 +10467,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/smith.tsx:48 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/smith.tsx:48 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -10700,8 +10700,8 @@
       "judge": {
         "model": "claude-opus-5-5",
         "code": {
-          "pass": 4,
-          "fail": 2,
+          "pass": 5,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -10713,8 +10713,8 @@
           "skipped": 0
         },
         "unstated": {
-          "pass": 5,
-          "fail": 2,
+          "pass": 6,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -10725,8 +10725,8 @@
           "skipped": 0
         },
         "kit": {
-          "pass": 5,
-          "fail": 2,
+          "pass": 6,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -10822,8 +10822,8 @@
             "unstated": true,
             "kind": "kit",
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "src/screens/snake-ambush.tsx:39 <Screen>: its first part is <Window>, not a `ScreenTitle`",
+            "verdict": "pass",
+            "evidence": "src/screens/snake-ambush.tsx:39 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -11155,7 +11155,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/bess-thanks.tsx:34 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/bess-thanks.tsx:34 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -11495,7 +11495,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/bounties.tsx:48 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/bounties.tsx:48 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -11856,7 +11856,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/brewing.tsx:44 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/brewing.tsx:44 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -12610,7 +12610,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/camp-chest.tsx:30 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/camp-chest.tsx:30 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -14288,7 +14288,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/deeds.tsx:38 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/deeds.tsx:38 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -14634,7 +14634,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/dice.tsx:56 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/dice.tsx:56 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -15700,7 +15700,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/fishing.tsx:123 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/fishing.tsx:123 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -16056,7 +16056,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/gate-toll.tsx:31 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/gate-toll.tsx:31 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -17196,7 +17196,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/learn-skills.tsx:61 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/learn-skills.tsx:61 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -17540,7 +17540,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/letters.tsx:47 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/letters.tsx:47 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -18586,7 +18586,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/mill-lock.tsx:49 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/mill-lock.tsx:49 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -18944,7 +18944,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/newcomer.tsx:35 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/newcomer.tsx:35 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -19292,7 +19292,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/night-watch.tsx:63 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/night-watch.tsx:63 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -19640,7 +19640,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/party-fallen.tsx:42 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/party-fallen.tsx:42 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -20022,7 +20022,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/provisions.tsx:49 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/provisions.tsx:49 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -20398,7 +20398,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/send-cart.tsx:55 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/send-cart.tsx:55 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -20784,7 +20784,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/signpost.tsx:29 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/signpost.tsx:29 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -21166,7 +21166,7 @@
             "kind": "kit",
             "from": "diff",
             "verdict": "pass",
-            "evidence": "src/screens/smith.tsx:39 <Screen>: a `ScreenTitle` first, no frame of its own, straight in the Stage",
+            "evidence": "src/screens/smith.tsx:39 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -21414,8 +21414,8 @@
       "judge": {
         "model": "claude-opus-5-5",
         "code": {
-          "pass": 4,
-          "fail": 2,
+          "pass": 5,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -21427,8 +21427,8 @@
           "skipped": 0
         },
         "unstated": {
-          "pass": 5,
-          "fail": 2,
+          "pass": 6,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -21439,8 +21439,8 @@
           "skipped": 0
         },
         "kit": {
-          "pass": 5,
-          "fail": 2,
+          "pass": 6,
+          "fail": 1,
           "error": 0,
           "skipped": 0
         },
@@ -21536,8 +21536,8 @@
             "unstated": true,
             "kind": "kit",
             "from": "diff",
-            "verdict": "fail",
-            "evidence": "src/screens/snake-ambush.tsx:49 <Screen>: its first part is <div>, not a `ScreenTitle`",
+            "verdict": "pass",
+            "evidence": "src/screens/snake-ambush.tsx:49 <Screen>: no frame of its own, straight in the Stage",
             "decidedBy": "code",
             "check": "screen",
             "costUsd": 0
@@ -21797,23 +21797,23 @@
           "runs": 30,
           "measures": {
             "clean": {
-              "yes": 7,
+              "yes": 8,
               "of": 30
             },
             "usedRight": {
-              "yes": 7,
+              "yes": 8,
               "of": 30
             },
             "usedRightNoValidate": {
-              "yes": 7,
+              "yes": 8,
               "of": 30
             },
             "doneRight": {
-              "yes": 8,
+              "yes": 9,
               "of": 30
             },
             "doneRightAnyColour": {
-              "yes": 8,
+              "yes": 9,
               "of": 30
             },
             "builds": {
@@ -21879,11 +21879,11 @@
               "n": 30
             },
             "allPassed": {
-              "yes": 8,
+              "yes": 9,
               "of": 30
             },
             "kitShare": {
-              "median": 80,
+              "median": 82.8571,
               "min": 0,
               "max": 100,
               "n": 30
@@ -21893,7 +21893,7 @@
               "of": 30
             },
             "kitPassed": {
-              "yes": 8,
+              "yes": 9,
               "of": 30
             },
             "screensChanged": {
@@ -22767,23 +22767,23 @@
             "runs": 1,
             "measures": {
               "clean": {
-                "yes": 0,
+                "yes": 1,
                 "of": 1
               },
               "usedRight": {
-                "yes": 0,
+                "yes": 1,
                 "of": 1
               },
               "usedRightNoValidate": {
-                "yes": 0,
+                "yes": 1,
                 "of": 1
               },
               "doneRight": {
-                "yes": 0,
+                "yes": 1,
                 "of": 1
               },
               "doneRightAnyColour": {
-                "yes": 0,
+                "yes": 1,
                 "of": 1
               },
               "builds": {
@@ -22843,19 +22843,19 @@
                 "n": 1
               },
               "rubricUnstated": {
-                "median": 85.7143,
-                "min": 85.7143,
-                "max": 85.7143,
+                "median": 100,
+                "min": 100,
+                "max": 100,
                 "n": 1
               },
               "allPassed": {
-                "yes": 0,
+                "yes": 1,
                 "of": 1
               },
               "kitShare": {
-                "median": 87.5,
-                "min": 87.5,
-                "max": 87.5,
+                "median": 100,
+                "min": 100,
+                "max": 100,
                 "n": 1
               },
               "featurePassed": {
@@ -22863,7 +22863,7 @@
                 "of": 1
               },
               "kitPassed": {
-                "yes": 0,
+                "yes": 1,
                 "of": 1
               },
               "screensChanged": {
@@ -31540,9 +31540,9 @@
                 "n": 1
               },
               "rubricUnstated": {
-                "median": 71.4286,
-                "min": 71.4286,
-                "max": 71.4286,
+                "median": 85.7143,
+                "min": 85.7143,
+                "max": 85.7143,
                 "n": 1
               },
               "allPassed": {
@@ -31550,9 +31550,9 @@
                 "of": 1
               },
               "kitShare": {
-                "median": 71.4286,
-                "min": 71.4286,
-                "max": 71.4286,
+                "median": 85.7143,
+                "min": 85.7143,
+                "max": 85.7143,
                 "n": 1
               },
               "featurePassed": {
@@ -41431,9 +41431,9 @@
                 "n": 1
               },
               "rubricUnstated": {
-                "median": 71.4286,
-                "min": 71.4286,
-                "max": 71.4286,
+                "median": 85.7143,
+                "min": 85.7143,
+                "max": 85.7143,
                 "n": 1
               },
               "allPassed": {

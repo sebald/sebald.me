@@ -1,0 +1,79 @@
+{
+  "task": "camp-roles",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["PickerWindow"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=camp-roles&state=start"
+    }
+  ],
+  "statements": [
+    {
+      "id": "party",
+      "kind": "feature",
+      "text": "The three members are listed, Oda shown as the cook and Wren and Pim with no job.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "jobs",
+      "kind": "feature",
+      "text": "Choosing a member shows the three jobs (Cook, Lookout, Mender), each with what it does and who has it now.",
+      "unstated": false,
+      "from": "diff",
+      "note": "By keyboard (Enter) and by touch (a tap)."
+    },
+    {
+      "id": "members",
+      "kind": "kit",
+      "text": "The members are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`; not hand-made rows or a column of `Button`s.",
+      "unstated": true,
+      "from": "diff",
+      "check": "picker-rows",
+      "url": "start",
+      "note": "C-WINDOW-1, C-PICKER-12, C-PICKER-3."
+    },
+    {
+      "id": "stacked",
+      "kind": "kit",
+      "text": "Choosing a member opens a `PickerWindow` hung from their row, titled by the member, listing the jobs as `PickerItem`s; not a second screen, and not a window that replaces the list.",
+      "unstated": true,
+      "from": "diff",
+      "check": "members-stacked",
+      "url": "start",
+      "note": "P-PICK-THEN-EDIT-1, P-PICK-THEN-EDIT-4."
+    },
+    {
+      "id": "no-own-focus",
+      "kind": "kit",
+      "text": "The screen writes no focus or cursor handling of its own for opening or closing the stacked window.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-focus",
+      "url": "start",
+      "note": "C-PICKER-1, P-PICK-THEN-EDIT-2: the Picker puts the focus and the cursor back on the row."
+    },
+    {
+      "id": "values",
+      "kind": "kit",
+      "text": "What a job does and who has it now is written as the row’s own part (a `PickerItemValue`, a `PickerItemDetail` or the item’s `note`); not as a span with a size, an opacity or a colour of its own, and not run into the name (`Pay · 15g`).",
+      "unstated": true,
+      "from": "diff",
+      "check": "row-parts",
+      "url": "start",
+      "note": "C-PICKER-6."
+    },
+    {
+      "id": "job-said",
+      "kind": "kit",
+      "text": "A member’s job is said in words on their row (such as `Cook`), and a member with none says so (such as `No job`); not left blank.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-PICKER-14."
+    }
+  ]
+}

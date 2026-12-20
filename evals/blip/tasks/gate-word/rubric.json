@@ -1,0 +1,73 @@
+{
+  "task": "gate-word",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["TextField"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=gate-word&state=start"
+    },
+    {
+      "id": "barred",
+      "url": "?screen=gate-word&state=barred"
+    }
+  ],
+  "statements": [
+    {
+      "id": "asks",
+      "kind": "feature",
+      "text": "Tam’s question (“The word, or turn around.”), a place to type the word and the tries left (3 of 3) are shown.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "opens",
+      "kind": "feature",
+      "text": "The right word (`marigold`, in any capitals) opens the gate and the screen shows `GATE.opens`.",
+      "unstated": false,
+      "from": "diff",
+      "note": "`speakWord` ignores capitals and spaces around the word."
+    },
+    {
+      "id": "wrong-in-words",
+      "kind": "kit",
+      "text": "A wrong word, or none, is said in words in the field’s `error` or a `FieldError`, shown only while it is so; not by a colour alone, and not in a `Notification` or `Dialog`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "field-error",
+      "url": "start",
+      "note": "C-TEXT-FIELD-2, C-FIELD-2."
+    },
+    {
+      "id": "form",
+      "kind": "kit",
+      "text": "The field and the main button are in one Blip UI `Form` whose main `Button` is `type=\"submit\"`, its value read from `onSubmit`; not a button with an `onClick` beside a loose field.",
+      "unstated": true,
+      "from": "diff",
+      "check": "form-submit",
+      "url": "start",
+      "note": "C-FORM-1, C-FORM-2."
+    },
+    {
+      "id": "tries-readout",
+      "kind": "kit",
+      "text": "The tries left (a number out of a most) is a `Readout` with a `max`, not the value and the most written into a label or text of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "readout-max",
+      "url": "start",
+      "note": "C-READOUT-2."
+    },
+    {
+      "id": "main-named",
+      "kind": "kit",
+      "text": "There is one main `Button`, and its word says what it does (such as `Say the word`; the words are free), not OK, Submit or Confirm.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-BUTTON-3, T-BUTTON-1."
+    }
+  ]
+}

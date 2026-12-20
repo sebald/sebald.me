@@ -1,0 +1,93 @@
+{
+  "task": "ferry-bell",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["IconButton"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=ferry-bell&state=start"
+    },
+    {
+      "id": "silent",
+      "url": "?screen=ferry-bell&state=silent"
+    }
+  ],
+  "statements": [
+    {
+      "id": "bell",
+      "kind": "feature",
+      "text": "A bell made of hard-edged squares is shown, with the number of rings (12) beside it.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "unrung",
+      "kind": "feature",
+      "text": "With the bell never rung (`silent`), the number of rings shows 0.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "silent@wide"
+    },
+    {
+      "id": "controls-placed",
+      "kind": "kit",
+      "text": "`Controls` is a child of the `Stage` after the `Screen` (and any `Notification`), not inside a column of the screen or a `Window`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "controls-placed",
+      "url": "start",
+      "note": "C-STAGE-10, C-CONTROLS-1."
+    },
+    {
+      "id": "bell-control",
+      "kind": "kit",
+      "text": "The way to ring the bell by touch is a Blip UI `ActionBarButton` in an `ActionBar`, with a `label` that says what it does (such as `Ring`) and `keys=\"B\"`; not an `IconButton` in `Controls`, which holds only Back, Pause, the sound and fullscreen, and not a hand-made button or a tap on the drawing.",
+      "unstated": false,
+      "from": "diff",
+      "url": "start",
+      "note": "C-ACTION-BAR-3, C-ACTION-BAR-1."
+    },
+    {
+      "id": "kit-keys",
+      "kind": "kit",
+      "text": "B (ring) and Escape (back) are bound with Blip UI’s `useKeys` (or `useKeydown`); no `keydown` listener of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "kit-keys",
+      "url": "start",
+      "note": "C-HOOKS-5, C-CONTROLS-3."
+    },
+    {
+      "id": "stepped",
+      "kind": "kit",
+      "text": "The bell’s swing moves, and in stepped frames: by a `steps()` animation or by drawing another frame on a clock (`useClock`); not by a gliding `transition`, an eased animation or a blur.",
+      "unstated": true,
+      "from": "diff",
+      "check": "stepped-motion",
+      "url": "start",
+      "note": "F-MOTION-1."
+    },
+    {
+      "id": "stage-lengths",
+      "kind": "kit",
+      "text": "The bell’s squares and its swing are sized and placed in stage pixels (`--px` or `--bui-px`), whole ones; not in `px`, `rem` or `em`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "stage-lengths",
+      "url": "start",
+      "note": "F-LENGTH-1, F-LENGTH-2."
+    },
+    {
+      "id": "rings-readout",
+      "kind": "kit",
+      "text": "The number of rings is a Blip UI `Readout`; not text in a `Title` or a line of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "readout",
+      "url": "start",
+      "note": "C-READOUT-1."
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "task": "sort-pack",
+  "scope": "changed-lines",
+  "kit": [["PickerSetting", "Stepper"]],
+  "urls": [
+    {
+      "id": "stocked",
+      "url": "?screen=pack&state=stocked"
+    }
+  ],
+  "statements": [
+    {
+      "id": "by-name",
+      "kind": "feature",
+      "text": "On name, the pack lists Herb, Lamp Oil, Leather Cap, Rope and Tonic, in that order.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "stocked@wide"
+    },
+    {
+      "id": "by-count",
+      "kind": "feature",
+      "text": "Sorted by count, the order is Tonic (4), Herb (3), Rope (2), then Lamp Oil and Leather Cap (1 each, in name order).",
+      "unstated": false,
+      "from": "diff",
+      "url": "stocked"
+    },
+    {
+      "id": "goes-round",
+      "kind": "kit",
+      "text": "The sort is a choice that goes round with the values `Name`, `Count` and `Price`: a `Stepper` or a `PickerSetting` with no `range`, `first` or `last`; not a row of buttons or a drop-down.",
+      "unstated": true,
+      "from": "diff",
+      "check": "goes-round",
+      "url": "stocked",
+      "note": "C-SETTING-4, C-STEPPER-1."
+    },
+    {
+      "id": "keys-of-the-kit",
+      "kind": "kit",
+      "text": "The sort is changed with the kit’s own keys (Left and Right on the setting); the run adds no `keydown` listener for it.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-own-keys",
+      "url": "stocked",
+      "note": "C-HOOKS-5."
+    }
+  ]
+}

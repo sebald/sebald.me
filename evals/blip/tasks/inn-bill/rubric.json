@@ -1,0 +1,77 @@
+{
+  "task": "inn-bill",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Ledger"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=inn-bill&state=start"
+    },
+    {
+      "id": "broke",
+      "url": "?screen=inn-bill&state=broke"
+    },
+    {
+      "id": "paid",
+      "url": "?screen=inn-bill&state=paid"
+    }
+  ],
+  "statements": [
+    {
+      "id": "entries",
+      "kind": "feature",
+      "text": "The three entries (Beds, three nights 18; Eel stew 9; A broken stool 5) are listed with a total of 32.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "short",
+      "kind": "feature",
+      "text": "With 5 gold (`broke`), the screen says in words that the bill can’t be paid, and that the party is 27 short.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "broke@wide"
+    },
+    {
+      "id": "ledger",
+      "kind": "kit",
+      "text": "The entries are the rows of a Blip UI `Ledger` (a `LedgerRow` each, the amount as its value); not a table, a list or a grid of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "listed",
+      "url": "start",
+      "note": "C-LEDGER-1, C-LEDGER-2."
+    },
+    {
+      "id": "total-part",
+      "kind": "kit",
+      "text": "The total and the party’s gold are each a Blip UI `Readout` or a `LedgerRow`; not text in a `Title` or a line of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "ledger-or-readout",
+      "url": "start",
+      "note": "C-READOUT-1, C-READOUT-5."
+    },
+    {
+      "id": "refused",
+      "kind": "kit",
+      "text": "With too little gold (5 held), paying takes a `refusal` saying how much is short, and its price shows `variant=\"short\"`; not `disabled`, and not a message of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "refused-short",
+      "url": "broke",
+      "note": "C-PICKER-11, C-PICKER-19, P-SHOP-2."
+    },
+    {
+      "id": "told",
+      "kind": "kit",
+      "text": "That the bill is paid is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "unstated": false,
+      "from": "diff",
+      "check": "notify",
+      "note": "C-NOTIFICATION-3, C-SCREEN-7."
+    }
+  ]
+}

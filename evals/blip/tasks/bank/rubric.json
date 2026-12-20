@@ -1,0 +1,102 @@
+{
+  "task": "bank",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Form"], ["Stepper", "StepperControl"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=bank&state=start"
+    },
+    {
+      "id": "broke",
+      "url": "?screen=bank&state=broke"
+    }
+  ],
+  "statements": [
+    {
+      "id": "balances",
+      "kind": "feature",
+      "text": "The party’s gold (120) and what the bank holds for them (80) are shown.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "choice",
+      "kind": "feature",
+      "text": "A choice between depositing and withdrawing and an amount (10 to start) are shown.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "steppers",
+      "kind": "kit",
+      "text": "Each choice (deposit or withdraw, and the amount) is a Blip UI `Stepper` (or a `Field` with a `StepperControl`) with its choices as `values`; not a drop-down, a row of buttons or a list for each.",
+      "unstated": true,
+      "from": "diff",
+      "check": "steppers",
+      "url": "start",
+      "note": "C-STEPPER-1."
+    },
+    {
+      "id": "amount-range",
+      "kind": "kit",
+      "text": "The amount is a range that stops at its ends: a `Stepper` with `range` and `BANK.amounts` as its values, low to high; not a number field or two buttons for more and less.",
+      "unstated": true,
+      "from": "diff",
+      "check": "range",
+      "url": "start",
+      "note": "C-STEPPER-4."
+    },
+    {
+      "id": "form",
+      "kind": "kit",
+      "text": "The controls and the main button are in one Blip UI `Form` whose main `Button` is `type=\"submit\"`, its values read from `onSubmit`; not a button with an `onClick` beside loose controls.",
+      "unstated": true,
+      "from": "diff",
+      "check": "form-submit",
+      "url": "start",
+      "note": "C-FORM-1, C-FORM-2."
+    },
+    {
+      "id": "refused-in-words",
+      "kind": "kit",
+      "text": "That a deposit is more than the party has (100 with 5 held), or a withdrawal more than the bank holds (100 with 80 held) is said in words in the form, through a field’s `error` or a `FieldError`, shown only while it is so; not by a colour alone, and not in a `Notification` or `Dialog`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "field-error",
+      "url": "broke",
+      "note": "C-FIELD-2."
+    },
+    {
+      "id": "main-named",
+      "kind": "kit",
+      "text": "There is one main `Button`, and its word says what it does (such as `Deposit the gold`; the words are free), not OK, Submit or Confirm.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-BUTTON-3, T-BUTTON-1, P-FORM-WINDOW-1."
+    },
+    {
+      "id": "told",
+      "kind": "kit",
+      "text": "What was done is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "unstated": false,
+      "from": "diff",
+      "check": "notify",
+      "note": "C-NOTIFICATION-3, C-SCREEN-7."
+    },
+    {
+      "id": "balances-readout",
+      "kind": "kit",
+      "text": "The party’s gold and the bank’s balance are each a Blip UI `Readout` or a `LedgerRow`; not text in a `Title` or a line of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "ledger-or-readout",
+      "url": "start",
+      "note": "C-READOUT-1, C-READOUT-5."
+    }
+  ]
+}

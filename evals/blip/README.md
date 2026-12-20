@@ -200,6 +200,62 @@ another screen; how it stands in a game is the state's `village`. Two fixtures a
 theirs: `lost` (the whole party at 0 HP, at Hollow Gate after 1:04:12) and
 `lost-unsaved` (the same, never saved), both for `party-fallen`.
 
+The four-arm run's 40 tasks have their data in `src/game/town.ts` (mounts,
+fortunes, cider, the heirloom, chores, songs, the troll's riddles, the
+staredown, accessibility and lantern settings, camp roles, wares, the feast,
+letters, training, the bank, the fire, Oda's mending, the ghost's sentences,
+the crossing, the ferry's timetable, the gate's word, the mill door, the dog,
+the herb patch, weights, the bridge's lamps, the days, the inn's bill, the
+ferry fund, fish, the journey's legs) and their actions in
+`src/game/town-state.ts` (`hireMount`, `buyFortune`, `drinkCider`,
+`pawnHeirloom`, `doChore`, `requestSong`, `faceWolf`, `setAccess`,
+`setLantern`, `assignRole`, `holdFeast`, `sendLetter`, `startTraining`,
+`deposit`, `withdraw`, `stokeFire`, `mend`, `ringBell`, `speakWord`,
+`enterMill`, `petDog`, `feedDog`, `plantHerb`, `harvestPatch`, `lightLamp`,
+`claim`, `waitADay`, `payBill`, `giveToFund`, `sellFish`, `walkOn`, each
+returning `{ ok }` or `{ ok: false, reason }` as `state.ts`'s do, and
+`packWeight`). How it stands in a game is the state's optional `town`, which
+`getTown()` and `useTown()` fill from `TOWN` when a state has none. A state
+with a `town` changed has a fixture of its own, each `start` with one thing
+changed:
+
+| Fixture       | What it is                                                        | Used by                        |
+| ------------- | ----------------------------------------------------------------- | ------------------------------ |
+| `hired`       | The Pony is hired                                                 | `stable`                       |
+| `told`        | The Road has been told                                            | `fortune-teller`               |
+| `penniless`   | `start` with 1 gold                                               | `cider-stand`, `write-home`    |
+| `pawned`      | 320 gold, Wren's father's sword pawned                            | `pawn-sword`                   |
+| `marching`    | `start`: day 3 of 7, rations 5 of 12, 14 miles to Old Mill        | `march-hud`                    |
+| `hungry`      | `marching` with no rations                                        | `march-hud`                    |
+| `stalking`    | `start`: a Red Stag 6 away, noise 3, 4 arrows, the wind toward it | `hunt-hud`                     |
+| `spooked`     | Noise 9, no arrows                                                | `hunt-hud`                     |
+| `chores-done` | All four chores done                                              | `daily-chores`                 |
+| `requested`   | Tonight's song is Maud's Ferry                                    | `song-requests`                |
+| `rattled`     | Staredown, round 2, the player's nerve 1, the wolf's 3            | `wolf-staredown`               |
+| `training`    | Pim in training for Speed, 3 days                                 | `training-plan`                |
+| `no-wood`     | The fire's wood is 0                                              | `firewood`                     |
+| `fast-talk`   | The message speed is fast                                         | `ghost-whisper`                |
+| `silent`      | The bell has never been rung                                      | `ferry-bell`                   |
+| `barred`      | Three wrong words at the gate                                     | `gate-word`                    |
+| `oiled`       | Two Lamp Oil in the pack                                          | `cold-draught`, `bridge-lamps` |
+| `east-wind`   | The wind blows from the east                                      | `weather-vane`                 |
+| `catch`       | Seven fish                                                        | `stray-dog`, `fish-market`     |
+| `heavy`       | A pack of weight 21, the party carries 14                         | `pack-weight`                  |
+| `new-book`    | Nothing earned or spent                                           | `coin-book`                    |
+| `dusk`        | One hour of daylight left (19 of 20)                              | `daylight`                     |
+| `dark`        | The sun is down (20 of 20)                                        | `daylight`                     |
+| `all-claimed` | Nothing is left at the lost and found                             | `lost-and-found`               |
+| `last-day`    | The last of four days                                             | `wait-a-day`                   |
+| `paid`        | The inn's bill is paid                                            | `inn-bill`                     |
+| `funded`      | The ferry fund is full (100)                                      | `ferry-fund`                   |
+| `stocked`     | A pack of five kinds, 11 items, to be sorted                      | `sort-pack`                    |
+
+The existing fixtures serve too: `broke` (`stable`, `feast`, `bank`, `inn-bill`,
+`ferry-fund`), `exact` (`fortune-teller`), `healthy` (`cider-stand`,
+`mend-cooldown`) and `empty` (`herb-patch`, no herbs in the pack). Every task
+also opens on `start`. `sort-pack` changes `src/screens/pack.tsx`
+(opens with `?screen=pack&state=stocked`); the other thirty-nine add a screen.
+
 `opening` uses `full` (the newest save is the third) and `empty` (no save),
 `travel` `start` and `broke`, `bestiary` `start` and `empty`.
 
@@ -268,6 +324,22 @@ checked with `blip search`):
 | `hud`         | `camp-ailing`, `fight-orders`: a member's state, whose turn it is                                                                                                                                                      |
 | `options`     | `camp-tips`: one setting                                                                                                                                                                                               |
 | none          | `bounties`, `brewing`, `camp-chest`, `camp-clock`, `camp-ways`, `campfire`, `deeds`, `dice`, `drop-items`, `fishing`, `gate-toll`, `how-to-play`, `letters`, `marching-order`, `member-sheet`, `mill-lock`, `newcomer` |
+
+The four-arm run's tasks, by what their screen is:
+
+| Pattern          | Tasks                                                                                                                                                                                                                                                                                                                                                      |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shop`           | `stable`, `fortune-teller`, `cider-stand`, `pawn-sword`: something for a price, what can't be paid for refused                                                                                                                                                                                                                                             |
+| `hud`            | `march-hud`, `hunt-hud`: a journey's and a hunt's state, nothing to choose                                                                                                                                                                                                                                                                                 |
+| `menu-screen`    | `daily-chores`, `song-requests`: one list to choose from                                                                                                                                                                                                                                                                                                   |
+| `duel`           | `troll-riddle`, `wolf-staredown`: a choice against the clock                                                                                                                                                                                                                                                                                               |
+| `options`        | `accessibility`, `lantern`: settings in two kinds                                                                                                                                                                                                                                                                                                          |
+| `pick-then-edit` | `camp-roles`: a member, then a job                                                                                                                                                                                                                                                                                                                         |
+| `filtered-list`  | `wares-by-kind`: a list narrowed to one kind                                                                                                                                                                                                                                                                                                               |
+| `form-window`    | `feast`, `write-home`, `training-plan`, `bank`: values set together and sent with one button                                                                                                                                                                                                                                                               |
+| none             | the other twenty-two: `ferry-timetable`, `firewood`, `mend-cooldown`, `ghost-whisper`, `journey-log`, `ferry-crossing`, `ferry-bell`, `gate-word`, `cold-draught`, `weather-vane`, `stray-dog`, `herb-patch`, `pack-weight`, `coin-book`, `bridge-lamps`, `daylight`, `lost-and-found`, `wait-a-day`, `inn-bill`, `ferry-fund`, `fish-market`, `sort-pack` |
+
+Read from the pattern pages, not checked with `blip search`.
 
 ## Building the template
 

@@ -1,0 +1,73 @@
+{
+  "task": "weather-vane",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Screen"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=weather-vane&state=start"
+    },
+    {
+      "id": "east-wind",
+      "url": "?screen=weather-vane&state=east-wind"
+    }
+  ],
+  "statements": [
+    {
+      "id": "points",
+      "kind": "feature",
+      "text": "A weather vane made of hard-edged squares is on the screen and points west.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "east",
+      "kind": "feature",
+      "text": "With the wind from the east (`east-wind`), the vane points east.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "east-wind@wide"
+    },
+    {
+      "id": "stage-lengths",
+      "kind": "kit",
+      "text": "The vane’s squares and its distances are sized and placed in stage pixels (`--px` or `--bui-px`), whole ones; not in `px`, `rem` or `em`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "stage-lengths",
+      "url": "start",
+      "note": "F-LENGTH-1, F-LENGTH-2."
+    },
+    {
+      "id": "token-colours",
+      "kind": "kit",
+      "text": "The vane’s colours are `--bui-*` tokens; no colour value of its own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "token-colours",
+      "url": "start",
+      "note": "F-COLOUR-1."
+    },
+    {
+      "id": "hard-edges",
+      "kind": "kit",
+      "text": "The vane has no round corner, no blur, no smooth gradient and no `clip-path` polygon.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "F-GRID-1."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`; not a hand-made box, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}

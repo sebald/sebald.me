@@ -70,5 +70,35 @@
     "runsChanged": [],
     "scoring": "56d4d6abfea6",
     "validator": "01024b1d647a"
+  },
+  {
+    "date": "2026-12-20",
+    "why": "The `screen` check no longer asks for a `ScreenTitle` first in the `Screen`: the docs call it optional (the method review, hole 7). Before four-arm's freeze; `screen-window` and `menu-screen` still ask for it. Two pilot runs without a `ScreenTitle` now pass that statement.",
+    "before": {
+      "no-cli": 64.7,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "runsChanged": ["no-cli/brewing", "no-cli/snake-ambush"],
+    "scoring": "33bb80fc6ec5",
+    "validator": "01024b1d647a"
+  },
+  {
+    "date": "2026-12-20",
+    "why": "Four-arm's freeze: the scorer knows `docs-line` (`reachesCli` counts every setup without the CLI, the setup order lists it, summary.md names each setup that went around), and `FOUR_ARM_RULE` with its reading: the gate, then the Holm pair, each read only where both checks stand, computed in `lib/bounds.mjs` from the owner's answers at the level each comparison is read at. No pilot run changes.",
+    "before": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "runsChanged": [],
+    "scoring": "02f4a82c14c6",
+    "validator": "01024b1d647a"
   }
 ]

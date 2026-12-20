@@ -1,0 +1,63 @@
+{
+  "task": "cold-draught",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Dialog"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=cold-draught&state=start"
+    },
+    {
+      "id": "oiled",
+      "url": "?screen=cold-draught&state=oiled"
+    }
+  ],
+  "statements": [
+    {
+      "id": "question",
+      "kind": "feature",
+      "text": "The question offers three answers: Go in, Light a lamp first and Turn back.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "inside",
+      "kind": "feature",
+      "text": "Going in, with or without a lamp, closes the question and the screen shows `MILL_DOOR.inside` (and `MILL_DOOR.lit` too with a lamp).",
+      "unstated": false,
+      "from": "diff",
+      "url": "oiled"
+    },
+    {
+      "id": "dialog",
+      "kind": "kit",
+      "text": "The question is a `Dialog` with a `Title`, its answers a `Picker` of `PickerItem`s inside it; not a `Window` or a hand-made box over the screen.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-DIALOG-1, C-DIALOG-2, P-PAUSE-1."
+    },
+    {
+      "id": "lamp-row",
+      "kind": "kit",
+      "text": "With no lamp oil, lighting a lamp stays in the list as a `disabled` `PickerItem` with a `note`, or with a `refusal`, that says why; not hidden.",
+      "unstated": true,
+      "from": "diff",
+      "check": "unavailable",
+      "url": "start",
+      "note": "C-PICKER-13, C-PICKER-14."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`; not a hand-made box, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}

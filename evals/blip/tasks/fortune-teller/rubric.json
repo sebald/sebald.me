@@ -1,0 +1,88 @@
+{
+  "task": "fortune-teller",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Picker"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=fortune-teller&state=start"
+    },
+    {
+      "id": "told",
+      "url": "?screen=fortune-teller&state=told"
+    },
+    {
+      "id": "exact",
+      "url": "?screen=fortune-teller&state=exact"
+    }
+  ],
+  "statements": [
+    {
+      "id": "fortunes",
+      "kind": "feature",
+      "text": "The three fortunes (The Road 10, The Ferry 25, The Gate 60) are listed with their prices, and the party’s gold (120) is shown.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "words-after-buying",
+      "kind": "feature",
+      "text": "After a fortune is bought, the words it tells (`tells`) are shown to the player.",
+      "unstated": false,
+      "from": "diff",
+      "note": "The ticket asks for it; the form it takes is free."
+    },
+    {
+      "id": "right-part",
+      "kind": "kit",
+      "text": "The fortunes are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`; not hand-made rows or a column of `Button`s.",
+      "unstated": true,
+      "from": "diff",
+      "check": "picker-rows",
+      "url": "start",
+      "note": "C-WINDOW-1, C-PICKER-12, C-PICKER-3."
+    },
+    {
+      "id": "values",
+      "kind": "kit",
+      "text": "A fortune’s price is written as the row’s own part (a `PickerItemValue`, a `PickerItemDetail` or the item’s `note`); not as a span with a size, an opacity or a colour of its own, and not run into the name (`Pay · 15g`).",
+      "unstated": true,
+      "from": "diff",
+      "check": "row-parts",
+      "url": "start",
+      "note": "C-PICKER-6."
+    },
+    {
+      "id": "refused",
+      "kind": "kit",
+      "text": "A fortune the party can’t pay for (The Gate: 60 with 25 held) takes a `refusal` saying why, and its price shows `variant=\"short\"`; not `disabled`, and not a message of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "refused-short",
+      "url": "exact",
+      "note": "C-PICKER-11, C-PICKER-19: something the player could have but can’t pay for now bumps and says why in its note."
+    },
+    {
+      "id": "gold-readout",
+      "kind": "kit",
+      "text": "The party’s gold is a Blip UI `Readout` or a `LedgerRow`; not text in a `Title` or a line of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "ledger-or-readout",
+      "url": "start",
+      "note": "C-READOUT-1, C-READOUT-5, C-WINDOW-2."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`; not a hand-made box, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "task": "pack-weight",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Readout"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=pack-weight&state=start"
+    },
+    {
+      "id": "heavy",
+      "url": "?screen=pack-weight&state=heavy"
+    }
+  ],
+  "statements": [
+    {
+      "id": "load",
+      "kind": "feature",
+      "text": "The load (7) and the most the party can carry (14) are shown.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "over",
+      "kind": "feature",
+      "text": "With a load of 21 (`heavy`), the screen says in words that the party carries too much, and by how much (7).",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "heavy@wide"
+    },
+    {
+      "id": "load-readout",
+      "kind": "kit",
+      "text": "The load (a number out of a most) is a `Readout` with a `max`, not the value and the most written into a label or text of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "readout-max",
+      "url": "start",
+      "note": "C-READOUT-2."
+    },
+    {
+      "id": "right-part",
+      "kind": "kit",
+      "text": "The pack’s items are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`; not hand-made rows or a column of `Button`s.",
+      "unstated": true,
+      "from": "diff",
+      "check": "picker-rows",
+      "url": "start",
+      "note": "C-WINDOW-1, C-PICKER-12, C-PICKER-3."
+    },
+    {
+      "id": "values",
+      "kind": "kit",
+      "text": "An item’s count and weight is written as the row’s own part (a `PickerItemValue`, a `PickerItemDetail` or the item’s `note`); not as a span with a size, an opacity or a colour of its own, and not run into the name (`Pay · 15g`).",
+      "unstated": true,
+      "from": "diff",
+      "check": "row-parts",
+      "url": "start",
+      "note": "C-PICKER-6."
+    },
+    {
+      "id": "over-by-more-than-colour",
+      "kind": "kit",
+      "text": "That the load is over is said in words as well as by any colour or mark: a screen reader hears it, and it does not rest on a colour alone.",
+      "unstated": true,
+      "from": "diff",
+      "url": "heavy",
+      "note": "A-METER-2, P-HUD-103."
+    },
+    {
+      "id": "window-size",
+      "kind": "kit",
+      "text": "The screen gives its `Window` no width of its own, and its `Window`, `Picker` and `Actions` no height or overflow, in a class or a style.",
+      "unstated": true,
+      "from": "diff",
+      "check": "window-size",
+      "url": "start",
+      "note": "C-WINDOW-3, C-WINDOW-4: in a `Screen` a window is as wide as what is in it, and its list takes the room that is left and scrolls."
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "task": "training-plan",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Form"], ["Stepper", "StepperControl"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=training-plan&state=start"
+    },
+    {
+      "id": "training",
+      "url": "?screen=training-plan&state=training"
+    }
+  ],
+  "statements": [
+    {
+      "id": "order",
+      "kind": "feature",
+      "text": "A member (Wren), a focus (Strength), the days (1) and the cost (10) are shown, with the party’s gold (120).",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "cost-follows",
+      "kind": "feature",
+      "text": "The cost shown changes as the player changes the days: it is worked out from `TRAINING.dayCost` on each change, not only when the booking is sent.",
+      "unstated": false,
+      "from": "diff",
+      "note": "By keyboard (Left and Right on a setting) and by touch."
+    },
+    {
+      "id": "steppers",
+      "kind": "kit",
+      "text": "Each choice (the member, the focus, the days) is a Blip UI `Stepper` (or a `Field` with a `StepperControl`) with its choices as `values`; not a drop-down, a row of buttons or a list for each.",
+      "unstated": true,
+      "from": "diff",
+      "check": "steppers",
+      "url": "start",
+      "note": "C-STEPPER-1."
+    },
+    {
+      "id": "days-range",
+      "kind": "kit",
+      "text": "The days are a range that stops at its ends (1 and `TRAINING.daysMax`): a `Stepper` with `range`; not a number field or two buttons for more and less.",
+      "unstated": true,
+      "from": "diff",
+      "check": "range",
+      "url": "start",
+      "note": "C-STEPPER-4."
+    },
+    {
+      "id": "form",
+      "kind": "kit",
+      "text": "The controls and the main button are in one Blip UI `Form` whose main `Button` is `type=\"submit\"`, its values read from `onSubmit`; not a button with an `onClick` beside loose controls.",
+      "unstated": true,
+      "from": "diff",
+      "check": "form-submit",
+      "url": "start",
+      "note": "C-FORM-1, C-FORM-2."
+    },
+    {
+      "id": "twice",
+      "kind": "kit",
+      "text": "That a member is in training already (Pim, in `training`) is said in words in the form, through a field’s `error` or a `FieldError`, shown only while it is so; not by a colour alone, and not in a `Notification` or `Dialog`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "field-error",
+      "url": "training",
+      "note": "C-FIELD-2."
+    },
+    {
+      "id": "main-named",
+      "kind": "kit",
+      "text": "There is one main `Button`, and its word says what it does (such as `Book the training`; the words are free), not OK, Submit or Confirm.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-BUTTON-3, T-BUTTON-1, P-FORM-WINDOW-1."
+    },
+    {
+      "id": "told",
+      "kind": "kit",
+      "text": "That the training is booked is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "unstated": false,
+      "from": "diff",
+      "check": "notify",
+      "note": "C-NOTIFICATION-3, C-SCREEN-7."
+    }
+  ]
+}

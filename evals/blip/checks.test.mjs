@@ -414,9 +414,10 @@ const SWEEP = {
       screenOf(
         '<Screen><ScreenTitle>Healer</ScreenTitle><Window>x</Window></Screen>',
       ),
+      // The docs call a `ScreenTitle` optional (2026-12-20, before four-arm's freeze)
+      screenOf('<Screen><Window>x</Window></Screen>'),
     ],
     fail: [
-      screenOf('<Screen><Window>x</Window></Screen>'),
       screenOf(
         '<Screen className="p-4"><ScreenTitle>Healer</ScreenTitle></Screen>',
       ),

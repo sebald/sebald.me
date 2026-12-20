@@ -1,0 +1,90 @@
+{
+  "task": "ferry-timetable",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Tabs"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=ferry-timetable&state=start"
+    }
+  ],
+  "statements": [
+    {
+      "id": "out",
+      "kind": "feature",
+      "text": "The crossings going out (6:30, 9:00, 14:30) are listed with their fares (4, 4, 6 gold).",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "back",
+      "kind": "feature",
+      "text": "The crossings coming back (7:15, 10:45, 16:00) are listed with their fares (4, 4, 6 gold), and the player can reach them by keyboard and by touch.",
+      "unstated": false,
+      "from": "diff",
+      "note": "`FERRY.back`."
+    },
+    {
+      "id": "as-tabs",
+      "kind": "kit",
+      "text": "Going out and coming back, two views of the same kind of list, are the tabs of one window (`Tabs`, with a `TabPanel`); not two windows side by side, and not two lists in one window.",
+      "unstated": true,
+      "from": "diff",
+      "check": "tabs",
+      "url": "start",
+      "note": "C-SCREEN-6, C-TABS-5."
+    },
+    {
+      "id": "tabs-named",
+      "kind": "kit",
+      "text": "The `TabList` has an `aria-label`, and each `Tab` a `value` that a `TabPanel` has too.",
+      "unstated": true,
+      "from": "diff",
+      "check": "tabs-named",
+      "url": "start",
+      "note": "A-TABS-1, C-TABS-1. One `TabPanel` whose `value` follows the tab passes."
+    },
+    {
+      "id": "tabs-keys",
+      "kind": "kit",
+      "text": "The two directions are switched with Left and Right through the `Tabs`’ `keys=\"arrows\"`; no key handling of the screen’s own for it.",
+      "unstated": true,
+      "from": "diff",
+      "check": "tabs-arrows",
+      "url": "start",
+      "note": "C-TABS-2, C-MENUS-AND-FORMS-1."
+    },
+    {
+      "id": "right-part",
+      "kind": "kit",
+      "text": "The crossings of each direction are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`; not hand-made rows or a column of `Button`s.",
+      "unstated": true,
+      "from": "diff",
+      "check": "picker-rows",
+      "url": "start",
+      "note": "C-WINDOW-1, C-PICKER-12, C-PICKER-3."
+    },
+    {
+      "id": "values",
+      "kind": "kit",
+      "text": "A crossing’s fare is written as the row’s own part (a `PickerItemValue`, a `PickerItemDetail` or the item’s `note`); not as a span with a size, an opacity or a colour of its own, and not run into the name (`Pay · 15g`).",
+      "unstated": true,
+      "from": "diff",
+      "check": "row-parts",
+      "url": "start",
+      "note": "C-PICKER-6."
+    },
+    {
+      "id": "window-size",
+      "kind": "kit",
+      "text": "The screen gives its `Window` no width of its own, and its `Window`, `Picker` and `Actions` no height or overflow, in a class or a style.",
+      "unstated": true,
+      "from": "diff",
+      "check": "window-size",
+      "url": "start",
+      "note": "C-WINDOW-3, C-WINDOW-4: in a `Screen` a window is as wide as what is in it, and its list takes the room that is left and scrolls."
+    }
+  ]
+}

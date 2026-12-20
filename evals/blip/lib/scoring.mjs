@@ -25,6 +25,7 @@ export const SCORING_FILES = [
   'evals/blip/judge.md',
   ...[
     'aggregate',
+    'bounds',
     'checks',
     'compare',
     'judge',

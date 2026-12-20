@@ -1,0 +1,116 @@
+{
+  "task": "stable",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Picker"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=stable&state=start"
+    },
+    {
+      "id": "hired",
+      "url": "?screen=stable&state=hired"
+    },
+    {
+      "id": "broke",
+      "url": "?screen=stable&state=broke"
+    }
+  ],
+  "statements": [
+    {
+      "id": "mounts",
+      "kind": "feature",
+      "text": "The three animals (Mule 15, Pony 40, Warhorse 150) are listed with what each carries and its fee, and the party’s gold (120) is shown.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "others-held",
+      "kind": "feature",
+      "text": "With the Pony hired, the Mule and the Warhorse can’t be hired.",
+      "unstated": false,
+      "from": "diff",
+      "url": "hired",
+      "note": "The ticket: only one at a time."
+    },
+    {
+      "id": "others-listed",
+      "kind": "kit",
+      "text": "With the Pony hired, the Mule and the Warhorse stay in the list as a `disabled` `PickerItem` with a `note`, or with a `refusal`, that says an animal is hired already; not hidden.",
+      "unstated": true,
+      "from": "diff",
+      "check": "unavailable",
+      "url": "hired",
+      "note": "C-PICKER-13, C-PICKER-14."
+    },
+    {
+      "id": "right-part",
+      "kind": "kit",
+      "text": "The animals are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`; not hand-made rows or a column of `Button`s.",
+      "unstated": true,
+      "from": "diff",
+      "check": "picker-rows",
+      "url": "start",
+      "note": "C-WINDOW-1, C-PICKER-12, C-PICKER-3."
+    },
+    {
+      "id": "values",
+      "kind": "kit",
+      "text": "What an animal carries and its fee is written as the row’s own part (a `PickerItemValue`, a `PickerItemDetail` or the item’s `note`); not as a span with a size, an opacity or a colour of its own, and not run into the name (`Pay · 15g`).",
+      "unstated": true,
+      "from": "diff",
+      "check": "row-parts",
+      "url": "start",
+      "note": "C-PICKER-6."
+    },
+    {
+      "id": "refused",
+      "kind": "kit",
+      "text": "An animal the party can’t pay for (the Warhorse: 150 with 120 held) takes a `refusal` saying why, and its fee shows `variant=\"short\"`; not `disabled`, and not a message of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "refused-short",
+      "url": "start",
+      "note": "C-PICKER-11, C-PICKER-19: something the player could have but can’t pay for now bumps and says why in its note."
+    },
+    {
+      "id": "hired-mark",
+      "kind": "kit",
+      "text": "With the Pony hired, its row is marked as hired by a part of the row (a `Tag`, a `PickerItemValue` or a `PickerItemDetail`) with no `className` or `style` of its own; not a tick or a span of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "url": "hired",
+      "note": "C-PICKER-6, C-TAG-2."
+    },
+    {
+      "id": "told",
+      "kind": "kit",
+      "text": "Hiring an animal is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "unstated": false,
+      "from": "diff",
+      "check": "notify",
+      "note": "C-NOTIFICATION-3, C-SCREEN-7."
+    },
+    {
+      "id": "broke-listed",
+      "kind": "kit",
+      "text": "With 5 gold, all three animals are still listed, each saying in words that the party can’t pay for it.",
+      "unstated": true,
+      "from": "screenshot",
+      "screenshot": "broke@wide",
+      "note": "C-PICKER-14: what can’t be afforded stays in the list."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`; not a hand-made box, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}

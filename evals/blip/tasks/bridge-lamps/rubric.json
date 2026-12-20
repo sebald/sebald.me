@@ -1,0 +1,82 @@
+{
+  "task": "bridge-lamps",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Picker"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=bridge-lamps&state=start"
+    },
+    {
+      "id": "oiled",
+      "url": "?screen=bridge-lamps&state=oiled"
+    }
+  ],
+  "statements": [
+    {
+      "id": "lamps",
+      "kind": "feature",
+      "text": "The four lamps (West post, Mid-span, East post, Toll hut) are listed, the West post marked as lit and the other three not.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "no-oil",
+      "kind": "feature",
+      "text": "With no lamp oil, each unlit lamp says in words that there is nothing to light it with.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "right-part",
+      "kind": "kit",
+      "text": "The lamps are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`; not hand-made rows or a column of `Button`s.",
+      "unstated": true,
+      "from": "diff",
+      "check": "picker-rows",
+      "url": "start",
+      "note": "C-WINDOW-1, C-PICKER-12, C-PICKER-3."
+    },
+    {
+      "id": "lit-mark",
+      "kind": "kit",
+      "text": "A lit lamp is marked by a part of its row (a `Tag`, a `PickerItemValue` or a `PickerItemDetail`) with no `className` or `style` of its own; not a tick or a span of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-PICKER-6, C-TAG-2."
+    },
+    {
+      "id": "lit-row",
+      "kind": "kit",
+      "text": "A lamp that is lit stays in the list as a `disabled` `PickerItem` with a `note`, or with a `refusal`, that says why; not hidden.",
+      "unstated": true,
+      "from": "diff",
+      "check": "unavailable",
+      "url": "start",
+      "note": "C-PICKER-13, C-PICKER-14."
+    },
+    {
+      "id": "oil-readout",
+      "kind": "kit",
+      "text": "The lamp oil is a Blip UI `Readout`; not text in a `Title` or a line of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "readout",
+      "url": "start",
+      "note": "C-READOUT-1."
+    },
+    {
+      "id": "told",
+      "kind": "kit",
+      "text": "Lighting a lamp is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "unstated": false,
+      "from": "diff",
+      "check": "notify",
+      "note": "C-NOTIFICATION-3, C-SCREEN-7."
+    }
+  ]
+}

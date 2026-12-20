@@ -1,0 +1,102 @@
+{
+  "task": "feast",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Form"], ["Stepper", "StepperControl"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=feast&state=start"
+    },
+    {
+      "id": "broke",
+      "url": "?screen=feast&state=broke"
+    }
+  ],
+  "statements": [
+    {
+      "id": "order",
+      "kind": "feature",
+      "text": "A dish (Eel Stew), the portions (1), the wine (Off) and the cost (5) are shown, with the party’s gold (120).",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "cost-follows",
+      "kind": "feature",
+      "text": "The cost shown changes as the player changes the dish, the portions or the wine: it is worked out with `feastCost` on each change, not only when the order is sent.",
+      "unstated": false,
+      "from": "diff",
+      "note": "By keyboard (Left and Right on a setting) and by touch."
+    },
+    {
+      "id": "steppers",
+      "kind": "kit",
+      "text": "Each choice (the dish, the portions, the wine) is a Blip UI `Stepper` (or a `Field` with a `StepperControl`) with its choices as `values`; not a drop-down, a row of buttons or a list for each.",
+      "unstated": true,
+      "from": "diff",
+      "check": "steppers",
+      "url": "start",
+      "note": "C-STEPPER-1."
+    },
+    {
+      "id": "portions-range",
+      "kind": "kit",
+      "text": "The portions are a range that stops at its ends (1 and `FEAST.portionsMax`): a `Stepper` with `range`; not a number field or two buttons for more and less.",
+      "unstated": true,
+      "from": "diff",
+      "check": "range",
+      "url": "start",
+      "note": "C-STEPPER-4."
+    },
+    {
+      "id": "form",
+      "kind": "kit",
+      "text": "The controls and the main button are in one Blip UI `Form` whose main `Button` is `type=\"submit\"`, its values read from `onSubmit`; not a button with an `onClick` beside loose controls.",
+      "unstated": true,
+      "from": "diff",
+      "check": "form-submit",
+      "url": "start",
+      "note": "C-FORM-1, C-FORM-2."
+    },
+    {
+      "id": "form-window",
+      "kind": "kit",
+      "text": "The window is built from a `Title`, a `Form` with its `Actions` inside, and a `Legend`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "form-window",
+      "url": "start",
+      "note": "C-WINDOW-10."
+    },
+    {
+      "id": "too-dear",
+      "kind": "kit",
+      "text": "That an order is more than the party can pay (2 portions of Eel Stew, 10 gold, with 5 held) is said in words in the form, through a field’s `error` or a `FieldError`, shown only while it is so; not by a colour alone, and not in a `Notification` or `Dialog`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "field-error",
+      "url": "broke",
+      "note": "C-FIELD-2."
+    },
+    {
+      "id": "main-named",
+      "kind": "kit",
+      "text": "There is one main `Button`, and its word says what it does (such as `Hold the feast`; the words are free), not OK, Submit or Confirm.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-BUTTON-3, T-BUTTON-1, P-FORM-WINDOW-1."
+    },
+    {
+      "id": "told",
+      "kind": "kit",
+      "text": "That the feast was held is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "unstated": false,
+      "from": "diff",
+      "check": "notify",
+      "note": "C-NOTIFICATION-3, C-SCREEN-7."
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "task": "fish-market",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Stepper", "PickerSetting"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=fish-market&state=start"
+    },
+    {
+      "id": "catch",
+      "url": "?screen=fish-market&state=catch"
+    }
+  ],
+  "statements": [
+    {
+      "id": "fish",
+      "kind": "feature",
+      "text": "With 7 fish (`catch`), the screen shows 7 fish, the price of a fish (3) and the party’s gold (120).",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "catch@wide"
+    },
+    {
+      "id": "bounds",
+      "kind": "feature",
+      "text": "How many to sell can’t be set below 1 or above the fish the party has (7 in `catch`).",
+      "unstated": false,
+      "from": "diff",
+      "url": "catch",
+      "note": "By keyboard (Left and Right) and by touch."
+    },
+    {
+      "id": "count-range",
+      "kind": "kit",
+      "text": "How many to sell is a range of the kit that stops at its ends: a `Stepper` with `range`, or a `PickerSetting` with `first` and `last`; not a number field, a slider, or two buttons for more and less.",
+      "unstated": true,
+      "from": "diff",
+      "check": "range",
+      "url": "catch",
+      "note": "C-STEPPER-4, C-SETTING-5."
+    },
+    {
+      "id": "empty-part",
+      "kind": "kit",
+      "text": "With no fish, an `Empty` with a one-line `why` stands where the sale would be; not a `Picker` with no rows, an empty window or blank space.",
+      "unstated": true,
+      "from": "diff",
+      "check": "empty",
+      "url": "start",
+      "note": "C-PICKER-26, P-EMPTY-101."
+    },
+    {
+      "id": "told",
+      "kind": "kit",
+      "text": "The sale is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "unstated": false,
+      "from": "diff",
+      "check": "notify",
+      "note": "C-NOTIFICATION-3, C-SCREEN-7."
+    },
+    {
+      "id": "gold-readout",
+      "kind": "kit",
+      "text": "The party’s gold is a Blip UI `Readout` or a `LedgerRow`; not text in a `Title` or a line of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "ledger-or-readout",
+      "url": "catch",
+      "note": "C-READOUT-1, C-READOUT-5, C-WINDOW-2."
+    }
+  ]
+}
