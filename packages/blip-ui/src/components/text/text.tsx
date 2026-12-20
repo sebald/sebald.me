@@ -77,7 +77,11 @@ export const ScreenTitle = ({
       >
         {children}
       </BitmapText>
-      {blurb && <Text size="small">{blurb}</Text>}
+      {blurb && (
+        <Text size="small" className="px-edge">
+          {blurb}
+        </Text>
+      )}
     </header>
   );
 };
