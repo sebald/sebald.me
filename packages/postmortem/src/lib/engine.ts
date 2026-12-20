@@ -1,6 +1,8 @@
 import type { FurnitureType, Position } from './board';
 import type { CastId, ClueTier, Incident, Severity } from './incident';
 import type { Action, BoardState } from './play';
+import { blockingAt, clueStatus, samePosition } from './rules';
+import { findSolutions } from './solutions';
 
 /** The step solver's techniques, simplest first */
 export const TECHNIQUES = [
@@ -87,17 +89,35 @@ const notBuilt = (name: string): never => {
 };
 
 /** A move the board would refuse; the moving person's own cell is never in the way */
-export const checkPlacement = (
-  _play: Play & { member: CastId; position: Position },
-): PlacementCheck => notBuilt('checkPlacement');
+export const checkPlacement = ({
+  incident,
+  board,
+  member,
+  position,
+}: Play & { member: CastId; position: Position }): PlacementCheck => {
+  const furniture = blockingAt(incident.board, position);
+  if (furniture) return { ok: false, reason: 'furniture', furniture };
+  const others = [...board.placements].filter(([id]) => id !== member);
+  const by = (reason: 'occupied' | 'row' | 'column') => {
+    const found = others.find(([, at]) =>
+      reason === 'occupied'
+        ? samePosition(at, position)
+        : at[reason === 'row' ? 0 : 1] === position[reason === 'row' ? 0 : 1],
+    );
+    return found ? ({ ok: false, reason, by: found[0] } as const) : null;
+  };
+  return by('occupied') ?? by('row') ?? by('column') ?? { ok: true };
+};
 
 /** Statements the placements break, as indexes into `incident.clues` */
-export const brokenClues = (_play: Play): readonly number[] =>
-  notBuilt('brokenClues');
+export const brokenClues = ({ incident, board }: Play): readonly number[] =>
+  incident.clues.flatMap((clue, i) =>
+    clueStatus(incident, clue, board.placements) === 'broken' ? [i] : [],
+  );
 
 /** Solutions by the rules alone, the culprit rule included, counted up to `limit` */
-export const countSolutions = (_incident: Incident, _limit = 2): number =>
-  notBuilt('countSolutions');
+export const countSolutions = (incident: Incident, limit = 2): number =>
+  findSolutions(incident, limit).length;
 
 /** The step solver, from the board's placements (an empty board: from the start) */
 export const solve = (_play: Play): SolveRecord => notBuilt('solve');

@@ -1,0 +1,87 @@
+import { FURNITURE, type Position } from './board';
+import type { Clue, ClueType, Incident } from './incident';
+import {
+  blockingAt,
+  clueStatus,
+  culpritOf,
+  culpritRuleStatus,
+  roomAt,
+} from './rules';
+import { findSolutions } from './solutions';
+
+const GIVEAWAY_TYPES: readonly ClueType[] = [
+  'aloneWith',
+  'sameRoomAs',
+  'besidePerson',
+  'alone',
+  'roomCount',
+];
+
+const at = ([row, column]: Position) => `[${row}, ${column}]`;
+
+const solutionFaults = (incident: Incident): string[] => {
+  const { board, solution } = incident;
+  const faults: string[] = [];
+  for (const [id, position] of solution) {
+    const blocking = blockingAt(board, position);
+    if (blocking)
+      faults.push(
+        `solution: ${id} at ${at(position)} is on a ${FURNITURE[blocking].name}`,
+      );
+  }
+  for (const [axis, index] of [
+    ['row', 0],
+    ['column', 1],
+  ] as const) {
+    const lines = [...solution.values()].map(position => position[index]);
+    for (const line of new Set(lines))
+      if (lines.filter(other => other === line).length > 1)
+        faults.push(`solution: ${axis} ${line} holds more than one person`);
+  }
+  incident.clues.forEach((clue, i) => {
+    if (clueStatus(incident, clue, solution) === 'broken')
+      faults.push(`solution: breaks clues[${i}] "${clue.text}"`);
+  });
+  if (culpritRuleStatus(incident, solution) === 'broken')
+    faults.push('solution: the target is not alone with exactly one suspect');
+  return faults;
+};
+
+const givesCulpritAway = (incident: Incident, clue: Clue) => {
+  if (!GIVEAWAY_TYPES.includes(clue.type)) return false;
+  const { board, solution, target } = incident;
+  const targetRoom = roomAt(board, solution.get(target)!);
+  if (clue.subject === target) return true;
+  if ('other' in clue && clue.other === target) return true;
+  if ('room' in clue && clue.room !== null) return clue.room === targetRoom;
+  return roomAt(board, solution.get(clue.subject)!) === targetRoom;
+};
+
+/**
+ * Whether an incident is a sound puzzle: the stored solution follows
+ * every rule, it is the only one, its culprit is the stored one, and the
+ * statements are fair. Empty when it is
+ */
+export const validate = (incident: Incident): readonly string[] => {
+  const faults = solutionFaults(incident);
+  if (faults.length === 0) {
+    const culprit = culpritOf(incident, incident.solution);
+    if (culprit !== incident.culprit)
+      faults.push(
+        `culprit: ${culprit} is alone with the target, not ${incident.culprit}`,
+      );
+    if (findSolutions(incident, 2).length > 1)
+      faults.push('clues: the puzzle has more than one solution');
+  }
+  for (const { id } of incident.cast) {
+    const count = incident.clues.filter(clue => clue.subject === id).length;
+    if (count === 0) faults.push(`clues: ${id} has no statement`);
+    if (count > 2)
+      faults.push(`clues: ${id} has ${count} statements, at most 2`);
+  }
+  incident.clues.forEach((clue, i) => {
+    if (givesCulpritAway(incident, clue))
+      faults.push(`clues[${i}]: gives the culprit rule away`);
+  });
+  return faults;
+};
