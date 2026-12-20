@@ -1,0 +1,153 @@
+import { z } from 'zod';
+
+import type { Position } from './board';
+import { CastIdSchema, type Incident, IncidentIdSchema } from './incident';
+import type { BoardState } from './play';
+import { type KeyValueStorage, readJson, writeJson } from './storage';
+
+export const SAVE_KEY = 'postmortem';
+
+export const SAVE_VERSION = 1;
+
+const PositionSchema = z.tuple([z.int().min(1), z.int().min(1)]).readonly();
+
+/** The board in progress as JSON. Undo history is not kept */
+const SavedBoardSchema = z.object({
+  placements: z.record(CastIdSchema, PositionSchema),
+  crossed: z.array(PositionSchema),
+  marks: z.record(CastIdSchema, z.array(PositionSchema)),
+  ticked: z.array(z.int().min(0)),
+});
+
+export type SavedBoard = z.infer<typeof SavedBoardSchema>;
+
+const RunSchema = z.object({
+  timeMs: z.int().min(0),
+  hints: z.int().min(0),
+  rejected: z.int().min(0),
+});
+
+/** A run: time played, hints used and postmortems rejected */
+export type Run = z.infer<typeof RunSchema>;
+
+const IncidentProgressSchema = z.object({
+  /** The attempt in play; null when none is, or the last one resolved */
+  current: RunSchema.extend({ board: SavedBoardSchema }).nullable(),
+  /** The best resolved run: fewer hints, then faster. Resolved when not null */
+  best: RunSchema.nullable(),
+});
+
+export type IncidentProgress = z.infer<typeof IncidentProgressSchema>;
+
+export const SaveSchema = z.object({
+  version: z.literal(SAVE_VERSION),
+  /**
+   * Day One's checklist. It is done when INC-000 is resolved (its
+   * `best`), so only skipping and the items ticked so far are kept here
+   */
+  onboarding: z.object({
+    skipped: z.boolean(),
+    /** How many checklist items are done, in order */
+    checklist: z.int().min(0),
+  }),
+  incidents: z.partialRecord(IncidentIdSchema, IncidentProgressSchema),
+});
+
+export type Save = z.infer<typeof SaveSchema>;
+
+/**
+ * Lifts a save of version `n` to `n + 1`. Every new version adds one
+ * with a test: progress grows, so an old save is never dropped
+ */
+export type Migration = (previous: unknown) => unknown;
+
+export const MIGRATIONS: Partial<Record<number, Migration>> = {};
+
+export type SaveStorage = KeyValueStorage;
+
+export const emptySave = (): Save => ({
+  version: SAVE_VERSION,
+  onboarding: { skipped: false, checklist: 0 },
+  incidents: {},
+});
+
+const versionOf = (data: unknown): number | null =>
+  typeof data === 'object' &&
+  data !== null &&
+  'version' in data &&
+  typeof data.version === 'number'
+    ? data.version
+    : null;
+
+/**
+ * A stored save, migrated to this version and checked; anything
+ * unreadable is a fresh save, so a broken one never stops the game
+ */
+export const parseSave = (raw: string | null): Save => {
+  if (!raw) return emptySave();
+  let data: unknown;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    return emptySave();
+  }
+  for (
+    let version = versionOf(data);
+    version !== null && version < SAVE_VERSION;
+  ) {
+    const migrate = MIGRATIONS[version];
+    if (!migrate) return emptySave();
+    data = migrate(data);
+    const next = versionOf(data);
+    if (next === null || next <= version) return emptySave();
+    version = next;
+  }
+  const parsed = SaveSchema.safeParse(data);
+  return parsed.success ? parsed.data : emptySave();
+};
+
+export const loadSave = (storage?: SaveStorage): Save =>
+  readJson(SAVE_KEY, parseSave, emptySave(), storage);
+
+export const writeSave = (save: Save, storage?: SaveStorage): void =>
+  writeJson(SAVE_KEY, save, storage);
+
+export const toSaved = (board: BoardState): SavedBoard => ({
+  placements: Object.fromEntries(board.placements) as SavedBoard['placements'],
+  crossed: [...board.crossed],
+  marks: Object.fromEntries(
+    [...board.marks].map(([id, cells]) => [id, [...cells]]),
+  ) as SavedBoard['marks'],
+  ticked: [...board.ticked],
+});
+
+/**
+ * A saved board for this incident, keeping only what still fits it: a
+ * hand edit after the save may have changed the cast, board or clues
+ */
+export const fromSaved = (
+  incident: Incident,
+  saved: SavedBoard,
+): BoardState => {
+  const cast = new Set<string>(incident.cast.map(member => member.id));
+  const size = incident.board.size;
+  const onBoard = ([row, column]: Position) => row <= size && column <= size;
+  return {
+    placements: new Map(
+      Object.entries(saved.placements).flatMap(([id, position]) =>
+        cast.has(id) && onBoard(position)
+          ? [[CastIdSchema.parse(id), position] as const]
+          : [],
+      ),
+    ),
+    crossed: saved.crossed.filter(onBoard),
+    marks: new Map(
+      Object.entries(saved.marks).flatMap(([id, cells]) =>
+        cast.has(id)
+          ? [[CastIdSchema.parse(id), cells.filter(onBoard)] as const]
+          : [],
+      ),
+    ),
+    ticked: new Set(saved.ticked.filter(clue => clue < incident.clues.length)),
+  };
+};

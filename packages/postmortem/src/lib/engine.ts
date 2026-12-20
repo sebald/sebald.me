@@ -1,0 +1,118 @@
+import type { FurnitureType, Position } from './board';
+import type { CastId, ClueTier, Incident, Severity } from './incident';
+import type { Action, BoardState } from './play';
+
+/** The step solver's techniques, simplest first */
+export const TECHNIQUES = [
+  'directClue',
+  'blockedCells',
+  'lastCell',
+  'combinedClue',
+  'lockedPair',
+  'whatIf',
+] as const;
+
+export type Technique = (typeof TECHNIQUES)[number];
+
+/** Why the board refuses a placement: a rule conflict, never a wrong deduction */
+export type Refusal =
+  | { reason: 'furniture'; furniture: FurnitureType }
+  | { reason: 'row' | 'column' | 'occupied'; by: CastId };
+
+export type PlacementCheck = { ok: true } | ({ ok: false } & Refusal);
+
+/** What a step establishes: the actions a hint's third level makes */
+export type Deduction = Extract<Action, { kind: 'place' | 'exclude' }>;
+
+/** One deduction as a person would make it: a ready-made hint */
+export interface Step {
+  technique: Technique;
+  /** The statement it used, an index into `incident.clues`, or null */
+  clue: number | null;
+  /** What lights up on the board when the step has no statement */
+  cells: readonly Position[];
+  deduction: Deduction;
+}
+
+export interface SolveRecord {
+  steps: readonly Step[];
+  /** False when the techniques ran out before the board was full: it needs guessing */
+  solved: boolean;
+}
+
+export interface Rating {
+  severity: Severity;
+  /** The highest clue tier a step used; the severity caps it */
+  tier: ClueTier;
+  hardest: Technique;
+  steps: number;
+  /** Steps where only one deduction was available */
+  narrow: number;
+}
+
+/**
+ * The ghost's next hint. A `step` has three levels: the statement or
+ * cells light up, the reasoning (`explain`), then the step is made
+ * (`stepAction`). `wrong` and `misplaced` have the first two only: the
+ * ghost never moves a person back for the player
+ */
+export type Hint =
+  /** The board breaks this statement; said before any new deduction */
+  | { kind: 'wrong'; clue: number }
+  /** Wrong, but no single statement shows it: the row or room to look at */
+  | { kind: 'misplaced'; cells: readonly Position[] }
+  | { kind: 'step'; step: Step }
+  /** Full and correct: file the postmortem */
+  | { kind: 'file' };
+
+export type Verdict =
+  | { kind: 'incomplete' }
+  | { kind: 'rejected'; because: { kind: 'clue'; clue: number } }
+  /** Every statement holds, but `suspect` is not alone with the target */
+  | { kind: 'rejected'; because: { kind: 'culprit'; suspect: CastId } }
+  | { kind: 'resolved' };
+
+/**
+ * The incident and the board in progress. The engine reads the
+ * placements; it never contradicts the notes (no step places someone on
+ * a crossed cell or ignores a mark), but deduces without them
+ */
+export interface Play {
+  incident: Incident;
+  board: BoardState;
+}
+
+const notBuilt = (name: string): never => {
+  throw new Error(`engine.${name} is not built yet (track A)`);
+};
+
+/** A move the board would refuse; the moving person's own cell is never in the way */
+export const checkPlacement = (
+  _play: Play & { member: CastId; position: Position },
+): PlacementCheck => notBuilt('checkPlacement');
+
+/** Statements the placements break, as indexes into `incident.clues` */
+export const brokenClues = (_play: Play): readonly number[] =>
+  notBuilt('brokenClues');
+
+/** Solutions by the rules alone, the culprit rule included, counted up to `limit` */
+export const countSolutions = (_incident: Incident, _limit = 2): number =>
+  notBuilt('countSolutions');
+
+/** The step solver, from the board's placements (an empty board: from the start) */
+export const solve = (_play: Play): SolveRecord => notBuilt('solve');
+
+export const rate = (_incident: Incident, _record: SolveRecord): Rating =>
+  notBuilt('rate');
+
+export const hint = (_play: Play): Hint => notBuilt('hint');
+
+/** The step's reasoning in one sentence, for the hint's second level */
+export const explain = (_incident: Incident, _step: Step): string =>
+  notBuilt('explain');
+
+export const accuse = (_play: Play & { suspect: CastId }): Verdict =>
+  notBuilt('accuse');
+
+/** The hint's third level: the step, made on the board like a player's own move */
+export const stepAction = (step: Step): Action => step.deduction;

@@ -1,0 +1,163 @@
+# Postmortem: contracts
+
+Phase 1 of the spec (`postmortem-spec.md`, Work packages). This is what the five tracks build against. The game's own contracts are code in `packages/postmortem`; Blip UI's are interface sketches here, because each one lands in Blip UI as a separate pull request against `main` (Track B).
+
+A track changes a contract only together with this file and the spec, and tells the other tracks.
+
+## In the package
+
+| Contract           | Where                                                                                                                | Owner track | State                                                                                         |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------- |
+| Incident schema    | `src/lib/incident.ts` (`IncidentFileSchema`, `Clue`, `CLUE_TIERS`, `TARGET_CLUE_TYPES`, `Incident`, `parseIncident`) | A           | Built: schema, cross-checks, board model                                                      |
+| Board model        | `src/lib/board.ts` (`Position`, `Board`, `FURNITURE` legend, `ROOM_KINDS`)                                           | A           | Built                                                                                         |
+| Cast               | `src/lib/cast.ts` (`PEOPLE`, `OBJECTS`, `NAMES`)                                                                     | A, E        | Built                                                                                         |
+| Reference incident | `src/incidents/inc-000.json`, listed in `src/incidents/index.ts`                                                     | E           | Built; its one solution checked by brute force                                                |
+| Board in progress  | `src/lib/play.ts` (`BoardState`, `Action`, `act`, `History`, `undo`, `redo`)                                         | A, D        | Built: the one place the board changes, for the player's moves and a hint's third level alike |
+| Engine             | `src/lib/engine.ts` (`checkPlacement`, `solve`, `rate`, `hint`, `accuse`, `Step`, `Hint`, `Verdict`, …)              | A           | Signatures only, each throws until Track A builds it; `stepAction` is built                   |
+| Save               | `src/lib/save.ts` (`SaveSchema`, `parseSave`, `MIGRATIONS`, `toSaved`, `fromSaved`)                                  | D           | Built: schema, migration chain, reading and writing, the board to and from JSON               |
+| Events             | `src/lib/events.ts` (`PostmortemEvent`, `POSTMORTEM_EVENT`); the site's `postmortemAnalytics`                        | D           | Types; the site forwards them already                                                         |
+| Art manifest       | `src/assets/manifest.ts` (`CELL`, sizes, `SpriteName`, `FLOOR_STYLES`)                                               | C           | Built                                                                                         |
+| Empty game         | `src/ui/game.tsx`, at `/lab/postmortem`                                                                              | D           | Renders a title stage, sends `screen: title`                                                  |
+| Flow tests         | `tests/game/postmortem/` (helpers, a title smoke test)                                                               | D           | Built                                                                                         |
+
+Some behaviour came forward from the tracks, because two tracks would otherwise each write their own and disagree:
+
+- **`parseIncident`** (planned for A): D needs a real board to draw INC-000. It checks everything a file must be to be read: the schema, grid sizes, letters, connected rooms, neighbouring rooms of different kinds, furniture spans, windows on outer walls, unique names, cast size, unique characters, that only the target may be an object and never Leni, that every id and position exists, that no clue relates someone to themselves, and that the target gets only `TARGET_CLUE_TYPES`. Whether the puzzle is sound (one solution, the right culprit, the severity, the statement phrases, the culprit rule never given away) is Track A's validation, added to `incident.test.ts` as the engine grows.
+- **`act` and the history** (A and D): placing clears the X under the person and that person's marks, picking up returns them to the cast row, X marks, person marks and ticks toggle, and `exclude` writes without toggling. A hint's third level is `act(board, stepAction(step))`, so a hint changes the board exactly as the player would.
+- **The save** (D): its schema, the migration chain and the board's JSON form, so Track A's tests and Track D's screens read the same save.
+
+### Changes to the spec's file format
+
+- **`roomLegend`** replaces `roomNames`: each room letter has a `kind` (which floor it gets, `FLOOR_STYLES`) and a `name` (how statements say it). Two rooms may share a kind unless they are neighbours.
+- **`revealScene`** is new: which of Pushback's four scenes the reveal plays in (spec, Incident casts).
+- **`cast`** entries are `id`, `character` and an optional `name` ("Nadia's yoghurt"); `role` is gone, since `target` already says who the target is, and everyone else is a suspect.
+- **Furniture letters:** `c` chair, `o` office chair, `s` sofa, `b` beanbag, `d` desk, `m` meeting table (two cells side by side), `p` plant, `P` printer, `C` copier, `F` fridge, `K` coffee machine, `W` water cooler, `B` whiteboard, `R` server rack, `f` filing cabinet, `.` floor. Pieces of a two-cell type join with a same-letter neighbour in the same room; every other piece is its own.
+- **Clue parameters:** `rowOrColumn` has `axis` and `index`; `alone` has `room` or `null` ("was alone in a room"); `relativePosition` has `other` and `direction` (`above` is one row nearer the back).
+- **Ids:** furniture pieces are `<type>-<n>` in reading order (`plant-2`); positions are `[row, column]` from 1.
+- **At least one clue.**
+
+### Decisions made here
+
+- **Excluding cells for one person:** a step that rules cells out for everyone writes X marks, as the spec says. One that rules them out for one person only drops that person's marks there, since an X would claim the cell holds nobody at all.
+- **Hint levels:** a `step` hint has three (light up, explain, do it). `wrong` and `misplaced` have two: the ghost points and explains, but never moves a person back for the player.
+- **Hints and notes:** the engine deduces from placements only, and never suggests a step that contradicts a note (a person onto a crossed cell).
+- **Rating** takes the incident as well as the solve record (`rate(incident, record)`), since which clue tiers a severity allows needs the clues. `Rating.tier` is the highest tier used.
+- **Onboarding** is done when INC-000 is resolved. The save keeps only whether it was skipped and how many checklist items are done, so a player who leaves at item 7 resumes there.
+- **Two meeting tables side by side** in one room cannot be told apart in the letter grid, and are refused. Put a cell or a room border between them.
+- **Ticked statements are saved as clue indexes,** so reordering an incident's clues after release unticks them in boards in progress (`fromSaved` drops indexes past the end). Acceptable while incidents are edited before release.
+- **Statement phrases** (the spec's fixed phrases per clue type) are Track A's, in `src/lib`, shared by validation, the generator and `explain`. Track E writes against the spec's table until then. Clue tiers are already fixed in `CLUE_TIERS`.
+
+## Blip UI interfaces (Track B)
+
+Each lands as its own pull request against `main`, with Blip UI's docs page, stories, rules file, tests and changeset. These are the shapes the game builds against; Track B may refine names, then updates this file.
+
+### Sound provider
+
+Pushback's chip synthesizer moves into Blip UI. Each component owns its sound, next to it.
+
+```ts
+/** What happened, as today, plus the new moments */
+type FeedbackEvent =
+  | 'move'
+  | 'confirm'
+  | 'back'
+  | 'bump'
+  | 'tick'
+  | 'ping'
+  | 'type'
+  | 'stamp'
+  | 'notify'
+  | 'open'
+  | 'close';
+
+/** A sound as data: chip channels and notes, no audio files */
+interface Effect {
+  /* Pushback's EFFECTS entry shape */
+}
+
+/** Pitch and timbre per speaker, for `type` */
+interface Voice {
+  /* Pushback's BlipVoice parameters */
+}
+
+interface SoundSettings {
+  sound: boolean;
+  music: boolean;
+}
+
+interface SoundProviderProps {
+  /** localStorage key for the settings, outside the game's save: 'postmortem:sound' */
+  storageKey: string;
+  /** Replace one of the kit's sounds, or silence it with null */
+  overrides?: Partial<Record<FeedbackEvent, Effect | null>>;
+  children: ReactNode;
+}
+
+/** The game's own effects and music, as data passed in */
+declare function useSound(): {
+  effect(effect: Effect): void;
+  music(piece: Piece | null): void;
+  settings: SoundSettings;
+  setSettings(next: SoundSettings): void;
+};
+```
+
+`Typewriter` gets a `voice?: Voice` prop. `FeedbackProvider` stays until Pushback has moved over, then goes (migrate callers, then delete).
+
+### Keyboard grid
+
+A grid with roving focus: one tab stop, arrows move, the screen reader reads it as a grid.
+
+```tsx
+<Grid
+  label="Floor plan"
+  rows={6}
+  columns={6}
+  active={[2, 4]}
+  onActiveChange={setActive}
+>
+  <Grid.Cell
+    row={1}
+    column={1}
+    label="the window row, the left wall, kitchen, fridge"
+    onPress={place}
+    onLongPress={cross}
+  >
+    {/* the game's own drawing */}
+  </Grid.Cell>
+</Grid>
+```
+
+- `active` is controlled (`[row, column]` from 1); arrows stop at the edges.
+- Enter and Space call `onPress`; a long press on touch calls `onLongPress`. Other keys (X, N, 1 to 9) are the game's, through `useKeys`.
+- The kit draws the focus mark; the cell draws nothing for focus itself.
+
+### Action bar
+
+The game's own row of buttons on the tall stage (Undo, Redo, Notes, Hint, Statements, then File postmortem), beside `Controls`.
+
+```tsx
+<ActionBar label="Actions">
+  <ActionBar.Button
+    icon="undo"
+    label="Undo"
+    keys="U"
+    onClick={undo}
+    disabled={!canUndo}
+  />
+  <ActionBar.Toggle
+    icon="notes"
+    label="Notes"
+    keys="N"
+    pressed={notes}
+    onPressedChange={setNotes}
+  />
+</ActionBar>
+```
+
+- New `PixelIcon` names: `undo`, `redo`, `notes`, `hint`, `list`.
+- `keys` shows in `Legend` on a keyboard and is the button's shortcut text; the binding itself is the game's.
+
+### Stamp letters
+
+`Stamp` gains R, T, C, U and V, so it can say ROOT CAUSE and RESOLVED. No change to its props.

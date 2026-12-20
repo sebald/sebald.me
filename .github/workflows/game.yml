@@ -1,6 +1,6 @@
 name: Game
 
-# Plays Pushback through its screens (tests/game): the flows by keys and
+# Plays Pushback and Postmortem through their screens (tests/game): the flows by keys and
 # by touch, and a screenshot of each screen against its baseline. Runs
 # only when the game, Blip UI (its screens are built from the kit), its
 # tests or this workflow change, or by hand.
@@ -9,9 +9,10 @@ on:
     # blip-harness: its task pull requests change the kit the game is built
     # from, so the flows run before they merge, not after on the branch's
     # own pull request into main. Drop it once the branch has merged
-    branches: [main, blip-harness]
+    branches: [main, blip-harness, postmortem]
     paths:
       - 'packages/pushback/**'
+      - 'packages/postmortem/**'
       - 'packages/blip-ui/**'
       - 'tests/game/**'
       - 'playwright.game.config.ts'

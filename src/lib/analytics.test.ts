@@ -5,6 +5,7 @@ import {
   createVisibleClock,
   isOutboundUrl,
   playedSeconds,
+  postmortemAnalytics,
   pushbackAnalytics,
 } from './analytics';
 
@@ -140,5 +141,49 @@ describe('pushbackAnalytics', () => {
   it('keeps the rest in the game', () => {
     assert.equal(pushbackAnalytics({ type: 'screen', name: 'roster' }), null);
     assert.equal(pushbackAnalytics({ type: 'duel:start', ...duel }), null);
+  });
+});
+
+describe('postmortemAnalytics', () => {
+  const info = { incident: 'INC-004', severity: 'SEV-3' } as const;
+
+  it('splits a resolve into the incident and how it went', () => {
+    assert.deepEqual(
+      postmortemAnalytics({
+        type: 'incident:resolve',
+        ...info,
+        timeMs: 372_000,
+        hints: 1,
+        rejected: 0,
+      }),
+      [
+        ['Postmortem Incident', { action: 'resolve', incident: 'INC-004' }],
+        ['Postmortem Solve', { severity: 'SEV-3', hints: 1 }],
+      ],
+    );
+  });
+
+  it('sends every event in two properties or fewer', () => {
+    const calls = [
+      postmortemAnalytics({ type: 'incident:start', ...info, replay: false }),
+      postmortemAnalytics({ type: 'hint:use', ...info, hints: 2 }),
+      postmortemAnalytics({
+        type: 'postmortem:reject',
+        ...info,
+        reason: 'clue',
+      }),
+      postmortemAnalytics({ type: 'onboarding:skip' }),
+      postmortemAnalytics({ type: 'result:share', ...info, method: 'copied' }),
+    ].flat();
+    assert.equal(calls.length, 5);
+    for (const [, properties] of calls)
+      assert.ok(Object.keys(properties ?? {}).length <= 2);
+  });
+
+  it('keeps screens in the game', () => {
+    assert.deepEqual(
+      postmortemAnalytics({ type: 'screen', name: 'board' }),
+      [],
+    );
   });
 });

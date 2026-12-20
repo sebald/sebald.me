@@ -45,6 +45,8 @@ const kit = [...changed].some(f => f.startsWith('packages/blip-ui/'));
 // The game is built from the kit's source: a kit change can break its types
 const pushback =
   kit || [...changed].some(f => f.startsWith('packages/pushback/'));
+const postmortem =
+  kit || [...changed].some(f => f.startsWith('packages/postmortem/'));
 
 const STEPS = [
   {
@@ -65,6 +67,11 @@ const STEPS = [
     name: 'pushback',
     cmd: 'pnpm --filter @sebald/pushback typecheck',
     when: all || pushback,
+  },
+  {
+    name: 'postmortem',
+    cmd: 'pnpm --filter @sebald/postmortem typecheck',
+    when: all || postmortem,
   },
   { name: 'lint', cmd: 'pnpm lint', when: all || code },
   { name: 'unit tests', cmd: 'pnpm test', when: all || code },
