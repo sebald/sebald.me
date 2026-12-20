@@ -1,0 +1,217 @@
+import { type Incident, type IncidentId, SEVERITIES } from './incident';
+import { type BoardState, emptyBoard } from './play';
+import {
+  type IncidentProgress,
+  type Run,
+  type Save,
+  type SavedBoard,
+  toSaved,
+} from './save';
+
+export const DAY_ONE: IncidentId = 'INC-000';
+
+/** The first real incident: every other one opens once it is resolved */
+export const FIRST: IncidentId = 'INC-001';
+
+/** What the list needs of an incident */
+export type Listed = Pick<Incident, 'id' | 'severity'>;
+
+export type IncidentStatus = 'locked' | 'open' | 'resolved';
+
+type Current = NonNullable<IncidentProgress['current']>;
+
+const progressOf = (save: Save, id: IncidentId): IncidentProgress =>
+  save.incidents[id] ?? { current: null, best: null };
+
+const isResolved = (save: Save, id: IncidentId) =>
+  progressOf(save, id).best !== null;
+
+export const onboarded = (save: Save) =>
+  save.onboarding.skipped || isResolved(save, DAY_ONE);
+
+export const statusOf = (save: Save, id: IncidentId): IncidentStatus => {
+  if (isResolved(save, id)) return 'resolved';
+  if (id === DAY_ONE) return 'open';
+  if (id === FIRST) return onboarded(save) ? 'open' : 'locked';
+  return isResolved(save, FIRST) ? 'open' : 'locked';
+};
+
+export const inProgress = (save: Save, id: IncidentId) =>
+  progressOf(save, id).current !== null;
+
+/** By severity, easiest first; within one, by id */
+export const listed = <T extends Listed>(incidents: readonly T[]): T[] =>
+  incidents.toSorted(
+    (a, b) =>
+      SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity) ||
+      (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+  );
+
+/** The easiest open incident not yet resolved; Day One not once skipped */
+export const nextUp = <T extends Listed>(
+  save: Save,
+  incidents: readonly T[],
+): T | null =>
+  listed(incidents).find(
+    ({ id }) =>
+      statusOf(save, id) === 'open' &&
+      !(id === DAY_ONE && save.onboarding.skipped),
+  ) ?? null;
+
+export interface ContinueTarget {
+  id: IncidentId;
+  /** Its board in progress, rather than a fresh start from the briefing */
+  resume: boolean;
+}
+
+/**
+ * The incident played last while its board is in progress, or any board
+ * in progress, or else the next up; null once everything is resolved
+ */
+export const continueTarget = (
+  save: Save,
+  incidents: readonly Listed[],
+): ContinueTarget | null => {
+  const ids = listed(incidents).map(({ id }) => id);
+  const playing =
+    save.last !== null && ids.includes(save.last) && inProgress(save, save.last)
+      ? save.last
+      : ids.find(id => inProgress(save, id));
+  if (playing) return { id: playing, resume: true };
+  const next = nextUp(save, incidents);
+  return next && { id: next.id, resume: false };
+};
+
+const withProgress = (
+  save: Save,
+  id: IncidentId,
+  progress: IncidentProgress,
+): Save => ({ ...save, incidents: { ...save.incidents, [id]: progress } });
+
+const withCurrent = (
+  save: Save,
+  id: IncidentId,
+  change: (current: Current) => Current,
+): Save => {
+  const progress = progressOf(save, id);
+  if (!progress.current) return save;
+  return withProgress(save, id, {
+    ...progress,
+    current: change(progress.current),
+  });
+};
+
+const blank = (): SavedBoard => toSaved(emptyBoard());
+
+/**
+ * A fresh run on an empty board, replacing any in progress; Day One's
+ * checklist starts over with it. A locked incident does not start
+ */
+export const startIncident = (save: Save, id: IncidentId): Save => {
+  if (statusOf(save, id) === 'locked') return save;
+  const started: Save = {
+    ...withProgress(save, id, {
+      ...progressOf(save, id),
+      current: { timeMs: 0, hints: 0, rejected: 0, board: blank() },
+    }),
+    last: id,
+  };
+  return id === DAY_ONE
+    ? { ...started, onboarding: { ...started.onboarding, checklist: 0 } }
+    : started;
+};
+
+/** Day One's checklist items done so far; it only moves forward */
+export const advanceChecklist = (save: Save, done: number): Save =>
+  done > save.onboarding.checklist
+    ? { ...save, onboarding: { ...save.onboarding, checklist: done } }
+    : save;
+
+/** The board cleared; time and what was counted stay, as the spec's reset says */
+export const restartIncident = (save: Save, id: IncidentId): Save =>
+  inProgress(save, id)
+    ? {
+        ...withCurrent(save, id, current => ({ ...current, board: blank() })),
+        last: id,
+      }
+    : startIncident(save, id);
+
+export const keepBoard = (
+  save: Save,
+  id: IncidentId,
+  board: BoardState,
+): Save =>
+  withCurrent(save, id, current => ({ ...current, board: toSaved(board) }));
+
+/** Time on the hidden clock, which runs only while the board is on show */
+export const playFor = (save: Save, id: IncidentId, ms: number): Save =>
+  // NaN or Infinity would be written as null and fail the next read, losing the whole save
+  Number.isFinite(ms) && ms > 0
+    ? withCurrent(save, id, current => ({
+        ...current,
+        timeMs: current.timeMs + Math.round(ms),
+      }))
+    : save;
+
+/** Hints are free in Day One and the yoghurt: the card counts them from INC-002 on */
+export const hintsCount = (id: IncidentId) => id !== DAY_ONE && id !== FIRST;
+
+/** Once per hint, however many of its levels are opened */
+export const countHint = (save: Save, id: IncidentId): Save =>
+  withCurrent(save, id, current => ({ ...current, hints: current.hints + 1 }));
+
+export const countRejection = (save: Save, id: IncidentId): Save =>
+  withCurrent(save, id, current => ({
+    ...current,
+    rejected: current.rejected + 1,
+  }));
+
+/** Fewer hints where they count, then faster; a tie keeps the old best */
+const better = (id: IncidentId, run: Run, best: Run | null): boolean => {
+  if (best === null) return true;
+  if (hintsCount(id) && run.hints !== best.hints) return run.hints < best.hints;
+  return run.timeMs < best.timeMs;
+};
+
+export interface Resolution {
+  save: Save;
+  /** The run just finished, for the result screen, whether or not it is the best */
+  run: Run;
+  best: boolean;
+}
+
+/** Ends the run in play; it becomes the best run when it beats the last best */
+export const resolveIncident = (
+  save: Save,
+  id: IncidentId,
+): Resolution | null => {
+  const { current, best } = progressOf(save, id);
+  if (!current) return null;
+  const { board: _board, ...run } = current;
+  const isBest = better(id, run, best);
+  return {
+    save: withProgress(save, id, { current: null, best: isBest ? run : best }),
+    run,
+    best: isBest,
+  };
+};
+
+/** Day One's board goes with it: it is replayed fresh from the list */
+export const skipOnboarding = (save: Save): Save => {
+  const skipped: Save = {
+    ...save,
+    onboarding: { ...save.onboarding, skipped: true },
+  };
+  const progress = progressOf(save, DAY_ONE);
+  if (!progress.current) return skipped;
+  return {
+    ...withProgress(skipped, DAY_ONE, { ...progress, current: null }),
+    last: save.last === DAY_ONE ? null : save.last,
+  };
+};
+
+/** Anything played or decided yet: a returning player */
+export const hasProgress = (save: Save) =>
+  save.onboarding.skipped ||
+  save.onboarding.checklist > 0 ||
+  Object.keys(save.incidents).length > 0;

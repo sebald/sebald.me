@@ -51,6 +51,8 @@ export const SaveSchema = z.object({
     checklist: z.int().min(0),
   }),
   incidents: z.partialRecord(IncidentIdSchema, IncidentProgressSchema),
+  /** The incident played last, which Continue opens while its board is in progress */
+  last: IncidentIdSchema.nullable().default(null),
 });
 
 export type Save = z.infer<typeof SaveSchema>;
@@ -69,6 +71,7 @@ export const emptySave = (): Save => ({
   version: SAVE_VERSION,
   onboarding: { skipped: false, checklist: 0 },
   incidents: {},
+  last: null,
 });
 
 const versionOf = (data: unknown): number | null =>
