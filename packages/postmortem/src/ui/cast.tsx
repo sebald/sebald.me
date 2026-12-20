@@ -28,7 +28,8 @@ const bare = (name: string) => name.replace(/^the /i, '');
  * the first two where two names share it (Bo and the Boss)
  */
 export const tagsOf = (cast: readonly CastMember[]): Map<string, string> => {
-  const first = (member: CastMember) => bare(member.name).charAt(0).toUpperCase();
+  const first = (member: CastMember) =>
+    bare(member.name).charAt(0).toUpperCase();
   return new Map(
     cast.map(member => {
       const clash = cast.some(

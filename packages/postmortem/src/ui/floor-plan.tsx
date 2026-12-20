@@ -80,8 +80,18 @@ export const FloorPlan = ({
           roomAt(r, c) !== null && roomAt(r, c) !== cell.room;
         const style: CSSProperties = {
           background: FLOORS[(roomIndex.get(cell.room) ?? 0) % FLOORS.length],
-          borderTop: cell.window && row === 1 ? WINDOW : wall(row - 1, column) ? WALL : undefined,
-          borderLeft: cell.window && column === 1 ? WINDOW : wall(row, column - 1) ? WALL : undefined,
+          borderTop:
+            cell.window && row === 1
+              ? WINDOW
+              : wall(row - 1, column)
+                ? WALL
+                : undefined,
+          borderLeft:
+            cell.window && column === 1
+              ? WINDOW
+              : wall(row, column - 1)
+                ? WALL
+                : undefined,
           borderRight: cell.window && column === size ? WINDOW : undefined,
           borderBottom: cell.window && row === size ? WINDOW : undefined,
         };
@@ -158,7 +168,10 @@ export const FloorPlan = ({
                   className="absolute inset-[calc(var(--px)*1)] grid grid-cols-3 grid-rows-2 text-[length:calc(var(--px)*6)] leading-none text-(--bui-text-bright) tall:text-[length:calc(var(--px)*11)]"
                 >
                   {maybes.slice(0, 6).map(member => (
-                    <span key={member.id} className="flex items-center justify-center">
+                    <span
+                      key={member.id}
+                      className="flex items-center justify-center"
+                    >
                       {tags.get(member.id)}
                     </span>
                   ))}

@@ -3,7 +3,12 @@ import { describe, it } from 'node:test';
 
 import inc000 from '../incidents/inc-000.json' with { type: 'json' };
 import type { Position } from './board';
-import { type CastId, CastIdSchema, type Incident, parseIncident } from './incident';
+import {
+  type CastId,
+  CastIdSchema,
+  type Incident,
+  parseIncident,
+} from './incident';
 import { type Action, act, emptyBoard } from './play';
 import {
   cellLabel,
@@ -184,7 +189,10 @@ describe('crossCell', () => {
   });
 
   it('writes no X under a figure or on blocking furniture', () => {
-    assert.equal(crossCell(incident, board(place(jo, at(4, 1))), at(4, 1)), null);
+    assert.equal(
+      crossCell(incident, board(place(jo, at(4, 1))), at(4, 1)),
+      null,
+    );
     assert.equal(crossCell(incident, emptyBoard(), at(1, 1)), null);
   });
 });
@@ -229,7 +237,10 @@ describe('cellLabel', () => {
       { kind: 'mark', member: intern, position: at(3, 4) },
     );
     assert.match(cellLabel(incident, state, at(3, 3)), /, marked empty$/);
-    assert.match(cellLabel(incident, state, at(3, 4)), /, maybe the Intern, Jo$/);
+    assert.match(
+      cellLabel(incident, state, at(3, 4)),
+      /, maybe the Intern, Jo$/,
+    );
   });
 });
 

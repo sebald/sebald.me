@@ -74,7 +74,8 @@ export const pressCell = ({
       refusal: { reason: 'occupied', by: there },
     };
   }
-  if (selected === null) return { kind: 'refuse', refusal: { reason: 'nobody' } };
+  if (selected === null)
+    return { kind: 'refuse', refusal: { reason: 'nobody' } };
   if (notes) {
     if (blockingAt(incident.board, position))
       return { kind: 'refuse', refusal: { reason: 'blocked', position } };
@@ -108,8 +109,7 @@ export const crossCell = (
   board: BoardState,
   position: Position,
 ): Action | null =>
-  standingAt(board, position) !== null ||
-  blockingAt(incident.board, position)
+  standingAt(board, position) !== null || blockingAt(incident.board, position)
     ? null
     : { kind: 'cross', position };
 
@@ -216,12 +216,9 @@ export const clueCells = (
     case 'notBesideFurniture':
       return furnitureCells(incident, clue.furniture);
     case 'rowOrColumn': {
-      const line = Array.from(
-        { length: incident.board.size },
-        (_, i) => i + 1,
-      );
-      return line.map(
-        (n): Position => (clue.axis === 'row' ? [clue.index, n] : [n, clue.index]),
+      const line = Array.from({ length: incident.board.size }, (_, i) => i + 1);
+      return line.map((n): Position =>
+        clue.axis === 'row' ? [clue.index, n] : [n, clue.index],
       );
     }
     case 'byWindow':

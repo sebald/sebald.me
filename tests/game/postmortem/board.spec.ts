@@ -46,10 +46,7 @@ const onBoard = async (page: Parameters<typeof choose>[0], save: Save) => {
 };
 
 const pause = (page: Parameters<typeof choose>[0]) =>
-  press(
-    page,
-    screen(page, 'Board').getByRole('button', { name: /^Pause/ }),
-  );
+  press(page, screen(page, 'Board').getByRole('button', { name: /^Pause/ }));
 
 const action = (page: Parameters<typeof choose>[0], name: string) =>
   screen(page, 'Board')
@@ -64,9 +61,7 @@ test.describe('the board', () => {
     page,
   }) => {
     await onBoard(page, saveWith(placed));
-    await expect(cell(page, incident, IT_CHAIR)).toHaveAccessibleName(
-      /, IT$/,
-    );
+    await expect(cell(page, incident, IT_CHAIR)).toHaveAccessibleName(/, IT$/);
     await expect(castMember(page, 'IT')).toHaveAccessibleName(/placed$/);
   });
 
@@ -75,7 +70,10 @@ test.describe('the board', () => {
   }) => {
     await onBoard(page, saveWith(started));
     await press(page, castMember(page, 'Jo'));
-    await expect(castMember(page, 'Jo')).toHaveAttribute('aria-pressed', 'true');
+    await expect(castMember(page, 'Jo')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     await press(page, cell(page, incident, SOFA));
     await expect(cell(page, incident, SOFA)).toHaveAccessibleName(/, Jo$/);
     await expect(castMember(page, 'the laptop')).toHaveAttribute(
@@ -106,7 +104,10 @@ test.describe('the board', () => {
   }) => {
     await onBoard(page, saveWith(placed));
     await press(page, castMember(page, 'IT'));
-    await expect(castMember(page, 'IT')).toHaveAttribute('aria-pressed', 'true');
+    await expect(castMember(page, 'IT')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     await press(page, cell(page, incident, IT_CHAIR));
     await expect(castMember(page, 'IT')).toHaveAccessibleName(/not placed$/);
     expect((await boardIn(page))?.placements).toEqual({});
@@ -174,7 +175,10 @@ test.describe('the board', () => {
     test.skip(info.project.name === 'phone', 'keys are the desktop’s');
     await onBoard(page, saveWith(started));
     await page.keyboard.press('3');
-    await expect(castMember(page, 'Jo')).toHaveAttribute('aria-pressed', 'true');
+    await expect(castMember(page, 'Jo')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
     await expect(cell(page, incident, SOFA)).toHaveAccessibleName(/, Jo$/);
@@ -199,7 +203,9 @@ test.describe('the board', () => {
     const all = page.getByRole('dialog', { name: 'Statements' });
     await expect(all).toBeVisible();
     await page.keyboard.press('Enter');
-    await expect.poll(async () => (await boardIn(page))?.ticked).toHaveLength(1);
+    await expect
+      .poll(async () => (await boardIn(page))?.ticked)
+      .toHaveLength(1);
     await page.keyboard.press('Escape');
     await expect(all).toBeHidden();
   });

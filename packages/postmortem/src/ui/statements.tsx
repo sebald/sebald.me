@@ -50,7 +50,10 @@ export const StatementLines = ({
   return (
     <ul
       aria-label="Statements"
-      className={cn('m-0 grid list-none content-start gap-related p-0', className)}
+      className={cn(
+        'm-0 grid list-none content-start gap-related p-0',
+        className,
+      )}
     >
       {shown.map(({ clue, index }) => {
         const ticked = board.ticked.has(index);

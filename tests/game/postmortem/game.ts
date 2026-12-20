@@ -1,9 +1,14 @@
-import { type Locator, type Page, expect, test as base } from '@playwright/test';
+import {
+  type Locator,
+  type Page,
+  expect,
+  test as base,
+} from '@playwright/test';
+import type { Position } from '@sebald/postmortem/lib/board';
 import {
   POSTMORTEM_EVENT,
   type PostmortemEvent,
 } from '@sebald/postmortem/lib/events';
-import type { Position } from '@sebald/postmortem/lib/board';
 import { type Incident, parseIncident } from '@sebald/postmortem/lib/incident';
 import {
   SAVE_KEY,
