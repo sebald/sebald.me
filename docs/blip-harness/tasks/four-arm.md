@@ -60,9 +60,10 @@ differs from `no-cli` by both the lookup CLI and a line in `CLAUDE.md`, so a win
 - **A Holm pair, only after the gate wins:** `full` against `docs-line` (more than saying where the docs are)
   and `full` against `no-cli-review` (more than a second look), on kit share. A comparison is shown when its
   interval's lower end is above 0; there is no minimum lead, since these ask whether the harness beats a
-  cheaper help at all, and the lead and the cost per run stand beside it. Of the two, the one with the
-  stronger result (the smaller one-sided bootstrap p) is read at 97.5%; if it is shown, the other is read at
-  95%; if it isn't, neither is shown. The order is fixed in `FOUR_ARM_RULE`.
+  cheaper help at all, and the lead and the cost per run stand beside it. If either comparison's 97.5%
+  interval has its lower end above 0, that one is shown and the other is read at 95%. Otherwise neither is
+  shown. Both are read from the intervals `compare.mjs` already gives, so the scorer doesn't change. The rule
+  is fixed in `FOUR_ARM_RULE`.
 - **Reported, not decided:** `docs-line` against `no-cli`, with its 95% interval. So is every comparison the
   rule didn't reach. An interval that includes 0 is "not shown", never "no difference".
 - **Reported beside every result:** fully right; both measures on the statements that ever failed in this run
@@ -79,9 +80,10 @@ in which the gate wins and that comparison is shown, so it includes the gate's o
 | +17 (the sweep's)                 | 94%       | 38–49% / 66–73% / 90%                | 17% / 41% / 57% / 86%                         |
 | +12                               | 64%       | 34–43% / 54–65% / –                  | 15% / 37% / 48% / 64%                         |
 
-Both shown, with `docs-line` at the gate's lead (the pointer adds nothing): at +17, 17%, 41%, 57% and 86% for
-`no-cli-review` at +5, +8, +10 and +14; at +12, 15%, 37%, 48% and 64%. With the plain reviewer's lead at +8 or below, the likeliest outcome after a won gate is "`docs-line` shown, `no-cli-review` not", and that is a result worth publishing (below). Ranges
-are over the other comparison's lead; the simulation's own noise is about ±2 points.
+Both are shown in 15–17% of rounds if `no-cli-review` trails `full` by +5, and in 64–86% if by +14
+(`docs-line` at the gate's lead). Ranges in the table are over the other comparison's lead; the simulation's
+own noise is about ±2 points, and it moves every run of a setup by the same amount, so it ignores that a
+statement can't pass more than always: near the ceiling, the odds are a little high.
 
 | Result                                                     | What may be said                                                                                                                                   |
 | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -99,16 +101,22 @@ are over the other comparison's lead; the simulation's own noise is about ±2 po
 Both checks of the sweep, now planned in advance, on the label page as it is since 2026-12-19 (no setup, no
 `validate` findings, hashed names).
 
-- **Code's verdicts:** after collect, a tipping run (`tipping.mjs`, as in `2026-12-19-code-check`) names the
-  cells whose wrong verdicts could move the decision; the round is 100 picks weighted to those, by the same
-  hash. The decision stands if the one-sided 95% bound on code's wrong rate in the cell that tips stays below
-  the rate that would bring the lower end to 0. One round, no second.
+Both checks cover every comparison the rule decides: the gate and the two of the Holm pair.
+
+- **Code's verdicts:** after collect, a tipping run (`tipping.mjs`, as in `2026-12-19-code-check`) names, for
+  each of the three comparisons, the cells whose wrong verdicts could move it; the round is 100 picks weighted
+  to those, by the same hash. A comparison stands if the one-sided 95% bound on code's wrong rate in its
+  tipping cell stays below the rate that would bring its lower end to 0. One round, no second.
 - **The judge:** a second reading by another Claude model of every judge pass (`labels.mjs second`), its
-  disagreements settled by the owner blind; the decision stands if the upper bound on how much more often the
-  judge passes wrongly in `full` than in `no-cli` stays below the rate that tips.
+  disagreements settled by the owner blind. A comparison stands if the upper bound on how much more often the
+  judge passes wrongly in `full` than in the setup it's compared with stays below the rate that tips it.
+  Known limit: the second reader (`claude-sonnet-5-5`) is the agent's model, so it may share the agent's
+  blind spots where the judge (`claude-opus-5-5`) doesn't; a second reader of another family isn't
+  available here.
 - **The owner's own round:** 40 statements by hash across setups, answered cold before either check, so
   agreement with the judge and with code is measured on statements not picked for a disagreement.
-- If a check fails, the decision is "not read", and the write-up says so with the numbers.
+- If a check fails for a comparison, that comparison is "not read", and the write-up says so with the numbers.
+  A failed check on the gate leaves the pair undecided too.
 
 ## Runs and their failures
 
@@ -122,7 +130,11 @@ Both checks of the sweep, now planned in advance, on the label page as it is sin
 
 1. **Free:** this document and `docs-line`; the subagent writes the 40 tasks and rubrics; the owner reviews
    them; the scorer taught `docs-line` (a logged change, "Changing what scores a run": `reachesCli` counts
-   every setup without the CLI, and the setup order lists it); the freeze and the tag.
-2. **Priced with `--dry` and asked:** the 480 runs.
-3. **Priced and asked:** the judge's answers and the second reading.
-4. **Free:** the owner's rounds, the result, the write-up.
+   every setup without the CLI, and the setup order lists it).
+2. **Priced with `--dry` and asked:** one smoke run each of `no-cli-review` and `docs-line` on one old sweep
+   task (not one of the 40), to prove the plain reviewer's hold hook fires and the docs line reaches the
+   agent. It tests the plumbing and tunes nothing: not scored, not labelled, its results not committed.
+3. **Free:** the freeze (`FOUR_ARM_RULE`) and the tag.
+4. **Priced with `--dry` and asked:** the 480 runs.
+5. **Priced and asked:** the judge's answers and the second reading.
+6. **Free:** the owner's rounds, the result, the write-up.
