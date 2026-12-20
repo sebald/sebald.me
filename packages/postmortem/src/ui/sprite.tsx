@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+
 import type { Sprite } from '../assets/art';
 import { PORTRAIT } from '../assets/manifest';
 
@@ -7,33 +9,37 @@ interface SpriteImageProps {
   size: number;
 }
 
-const px = (n: number) => `calc(var(--px) * ${n})`;
+export const px = (n: number) => `calc(var(--px) * ${n})`;
 
 /**
- * One box of an image, scaled smooth to `size` stage pixels wide (the
- * art is painted at several image pixels per stage pixel): the image is
- * the background, moved so only the box shows
+ * `sprite` as a background `width` stage pixels wide, scaled smooth (the
+ * art is painted at several image pixels per stage pixel) and moved so
+ * only its box shows
  */
-export const SpriteImage = ({
-  sprite: { image, box },
-  size,
-}: SpriteImageProps) => {
-  const k = size / box.width;
-  return (
-    <span
-      aria-hidden
-      data-slot="sprite"
-      className="block"
-      style={{
-        width: px(size),
-        height: px(box.height * k),
-        backgroundImage: `url(${image.src})`,
-        backgroundSize: `${px(image.width * k)} ${px(image.height * k)}`,
-        backgroundPosition: `${px(-box.x * k)} ${px(-box.y * k)}`,
-      }}
-    />
-  );
+export const spriteBackground = (
+  { image, box }: Sprite,
+  width: number,
+): CSSProperties => {
+  const k = width / box.width;
+  return {
+    backgroundImage: `url(${image.src})`,
+    backgroundSize: `${px(image.width * k)} ${px(image.height * k)}`,
+    backgroundPosition: `${px(-box.x * k)} ${px(-box.y * k)}`,
+  };
 };
+
+export const SpriteImage = ({ sprite, size }: SpriteImageProps) => (
+  <span
+    aria-hidden
+    data-slot="sprite"
+    className="block"
+    style={{
+      width: px(size),
+      height: px(sprite.box.height * (size / sprite.box.width)),
+      ...spriteBackground(sprite, size),
+    }}
+  />
+);
 
 /** Blip UI's `Portrait` sizes, in stage pixels */
 export const PORTRAIT_SIZES = {
