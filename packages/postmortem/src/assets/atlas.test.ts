@@ -33,10 +33,11 @@ const EXPECTED: AtlasSprite[] = [
   ...PEOPLE.flatMap(id =>
     TOKEN_POSES.map(pose => `token/${id}/${pose}` as const),
   ),
+  ...[...PEOPLE, 'ghost' as const].map(id => `portrait/${id}` as const),
 ];
 
 describe('atlases', () => {
-  it('has a box for every furniture, floor, wall and token name, and no other', () => {
+  it('has a box for every furniture, floor, wall, token and portrait name, and no other', () => {
     const names = Object.values(ATLAS_BOXES).flatMap(boxes =>
       Object.keys(boxes),
     );

@@ -26,6 +26,8 @@ const RENDERS = {
   'figures-2': 'figures-2b.png',
   'figures-3': 'figures-3b.png',
   'figures-4': 'figures-4.png',
+  'portraits-1': 'portraits-1.png',
+  'portraits-2': 'portraits-2.png',
 };
 
 const here = path => fileURLToPath(new URL(path, import.meta.url));
@@ -33,7 +35,7 @@ const here = path => fileURLToPath(new URL(path, import.meta.url));
 // Gemini spaces figures evenly across the render instead of keeping to the
 // guide boxes, so a figure is found by its opaque pixels: each row of the
 // render splits into as many runs of opaque columns as it has figures.
-const findFigures = async (render, rows, perRow) => {
+const findFigures = async (render, rows, columns, count) => {
   const { data, info } = await sharp(render)
     .ensureAlpha()
     .raw()
@@ -42,6 +44,7 @@ const findFigures = async (render, rows, perRow) => {
   const found = [];
   const band = info.height / rows;
   for (let row = 0; row < rows; row++) {
+    const perRow = Math.min(columns, count - row * columns);
     const top = Math.round(row * band);
     const bottom = Math.round((row + 1) * band);
     const filled = [];
@@ -125,7 +128,7 @@ const cut = async (sheet, render) => {
   const source = here(`../sources/originals/${render}`);
   const pieces = squares(SHEETS[sheet]);
   const figures = SHEETS[sheet].cell
-    ? await findFigures(source, rows, columns)
+    ? await findFigures(source, rows, columns, pieces.length)
     : undefined;
   let at = 0;
   for (const [index, piece] of pieces.entries()) {

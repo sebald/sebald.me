@@ -208,3 +208,50 @@ or signatures.
 ```
 
 The cut finds the table by its opaque pixels, like a figure, so it need not keep to the box.
+
+## 5. Portraits (`portraits-1`, `portraits-2`)
+
+Attach the guide canvas (`node scripts/canvas.mjs portraits-1|portraits-2 <out.png>`) and a reference sheet laid out the same way: each character's painted standing figure from the atlas, upscaled, in the square their portrait goes in. For `portraits-2` also attach Pushback's ghost sheet, for the ghost's looks only.
+
+```text
+The first attached image is a guide canvas: two rows of grey squares on
+a transparent background. Paint one character portrait into each square:
+head and shoulders, cut off at the chest by the square's bottom edge,
+the face big and filling most of the square, for the dialogue portraits
+of an office puzzle game. Afterwards the grey square lines must be gone:
+nothing of them may remain.
+
+The second attached image shows the same characters as small full-body
+figures already painted for this game, in the same places as the
+squares. Each portrait is that character, close up: the same face,
+skin, hair, glasses, clothes and colours, so a player recognises them
+at once. Same painted style too.
+
+[portraits-2 only:] The third attached image shows the ghost (square 7)
+in an old pixel-art style: use it ONLY for the ghost's looks, never for
+its pixel style. The ghost has no full-body figure in the second image.
+
+View: at eye level, facing us, turned very slightly to one side, a
+friendly neutral expression with their own character. Every portrait at
+the same scale: the top of the head just inside the top of the square,
+shoulders as wide as the square, chest cut off by the square's bottom
+edge. Light from the top left.
+
+Squares, top row left to right, then bottom row:
+[one line per character: name, role, then looks]
+
+Style: NOT pixel art. A smooth, clean digital painting of big solid
+shapes, like the second image: no visible pixels or grid, a soft dark
+outline, two or three shades per material, clear readable features
+(eyes, eyebrows, mouth) because each portrait is shown very small, no
+texture noise, no grain, no blur, no glow. Isolated on a transparent
+background, no backdrop, no frame. No text, letters, numbers, logos or
+signatures.
+```
+
+The looks per character:
+
+- `portraits-1`: Jo (dark brown skin, short dark curly hair with a clip, teal-and-white striped top, orange lanyard), Piet (balding, grey moustache, glasses, mustard vest, checked shirt, tie, lanyard), Nadia (silver-grey bob with a fringe, dark green blazer, cream top), Sam (black short hair, blue hoodie, headphones round the neck), Lena (freckles, red high ponytail, olive jacket, black T-shirt, headphones), Bo (grey messy hair, full grey beard, brown cardigan, flannel shirt), Ines (black top bun, round glasses, gold earrings, black turtleneck), Theo (short black flat-top, glasses, camel jacket, white T-shirt).
+- `portraits-2`: Kim (short bleached-blonde hair, small earrings, black turtleneck), the Boss (heavy-set, short grey hair, pink round face, grey suit, black tie), the Intern (black hair, eager smile, oversized navy blazer, lanyard), IT (short beard, tired eyes, grey hoodie, bag strap), the Agile Coach (curly hair in a bun, round glasses, mustard cardigan, striped shirt, a sticky note), Leni (fawn pug, black face, red collar), the ghost (pale glowing cyan, bald, sly half-smile, collared shirt and lanyard, see-through at the edges).
+
+The cut finds each portrait by its opaque pixels, like a figure, and sets it on its square's bottom edge.

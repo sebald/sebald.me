@@ -10,6 +10,7 @@ export type AtlasSprite = Extract<
   | `floor/${string}`
   | `wall/${string}`
   | `token/${string}`
+  | `portrait/${string}`
 >;
 
 /** Where each sprite sits in its atlas, as `scripts/cut.mjs` wrote it */

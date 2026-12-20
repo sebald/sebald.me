@@ -89,7 +89,41 @@ SHEETS['furniture-upright'] = {
   pieces: [['furniture/meetingTable-upright', 1]],
 };
 
-Object.assign(SHEETS, FIGURES);
+// Portraits, head and shoulders, four a row; found by their opaque pixels
+// like the figures.
+const PORTRAIT = { width: 28, height: 28 };
+
+const portraits = names => ({
+  ...RENDER,
+  columns: 4,
+  rows: 2,
+  cell: PORTRAIT,
+  pieces: names.map(name => [`portrait/${name}`, 1]),
+});
+
+export const PORTRAITS = {
+  'portraits-1': portraits([
+    'pm-jo',
+    'pm-piet',
+    'pm-nadia',
+    'dev-sam',
+    'dev-lena',
+    'dev-bo',
+    'designer-ines',
+    'designer-theo',
+  ]),
+  'portraits-2': portraits([
+    'designer-kim',
+    'boss',
+    'intern',
+    'it',
+    'agile-coach',
+    'leni',
+    'ghost',
+  ]),
+};
+
+Object.assign(SHEETS, FIGURES, PORTRAITS);
 
 /** Each piece's box on the render, in reading order */
 export const squares = ({

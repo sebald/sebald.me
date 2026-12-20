@@ -8,6 +8,8 @@ import figures4 from './atlas/figures-4.webp';
 import floors from './atlas/floors.webp';
 import furnitureUpright from './atlas/furniture-upright.webp';
 import furniture from './atlas/furniture.webp';
+import portraits1 from './atlas/portraits-1.webp';
+import portraits2 from './atlas/portraits-2.webp';
 import type { SpriteName } from './manifest';
 
 export interface Rect {
@@ -69,6 +71,8 @@ const IMAGES: Record<AtlasName, StaticImageData> = {
   'figures-2': figures2,
   'figures-3': figures3,
   'figures-4': figures4,
+  'portraits-1': portraits1,
+  'portraits-2': portraits2,
 };
 
 const sprites = (atlas: AtlasName): Partial<Record<AtlasSprite, Sprite>> =>
