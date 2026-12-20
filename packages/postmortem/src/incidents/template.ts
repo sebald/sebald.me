@@ -48,21 +48,23 @@ export const TailSchema = z.strictObject({
 
 export type Tail = z.infer<typeof TailSchema>;
 
-const NEGATIONS: readonly ClueType[] = [
+/**
+ * Clues a tail goes on only when its `types` names them: a negation says the
+ * opposite of the gag ("Bo was not in the kitchen, as always"), and a room
+ * count is not about its subject ("Exactly two people were in the kitchen")
+ */
+const NAMED_ONLY: readonly ClueType[] = [
   'notInRoom',
   'notBesideFurniture',
   'differentRoomFrom',
+  'roomCount',
 ];
 
-/**
- * Whether a tail may end this clue's statement: every filter of its `when`
- * matches, and a negation only when its `types` names it, since "Bo was not
- * in the kitchen, as always" says the opposite of the gag
- */
+/** Whether a tail may end this clue's statement: every filter of its `when` matches */
 export const tailFits = ({ when }: Tail, clue: Clue, board: Board): boolean => {
   const typeFits = when?.types
     ? when.types.includes(clue.type)
-    : !NEGATIONS.includes(clue.type);
+    : !NAMED_ONLY.includes(clue.type);
   if (!typeFits) return false;
   if (when?.rooms) {
     const room =

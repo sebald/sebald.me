@@ -610,7 +610,7 @@ Postmortem writes like Pushback: dry, short, and about situations everyone with 
 
 Every character has one trait that comes back across incidents, in statements, intros and reveals. A trait colours the wording but never decides guilt: Bo near the fridge is a joke, not evidence.
 
-The tails that carry a trait live in `src/incidents/tails.json`, by character, and a template adds tails for its own target. A tail can name the clue types, room kinds and furniture it fits, and goes on a “not” statement only when it names that type, so “Bo was not in the kitchen, as always” cannot happen. The generator offers the tails that fit, and the hand edit picks one.
+The tails that carry a trait live in `src/incidents/tails.json`, by character, and a template adds tails for its own target. A tail can name the clue types, room kinds and furniture it fits, and goes on a “not” statement or a room count only when it names that type, so “Bo was not in the kitchen, as always” cannot happen. The generator offers the tails that fit, and the hand edit picks one.
 
 | Character       | Trait                                         |
 | --------------- | --------------------------------------------- |

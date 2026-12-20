@@ -170,7 +170,7 @@ describe('tailFits', () => {
   const clue = (fields: object) =>
     ({ subject: 'bo', text: 'x', ...fields }) as Clue;
 
-  it('keeps a tail without a condition off the negations', () => {
+  it('keeps a tail without a condition off negations and room counts', () => {
     const tail: Tail = { text: 'a biscuit in each hand' };
     assert.equal(
       tailFits(tail, clue({ type: 'inRoom', room: 'M' }), board),
@@ -180,6 +180,7 @@ describe('tailFits', () => {
       { type: 'notInRoom', room: 'K' },
       { type: 'notBesideFurniture', furniture: 'fridge' },
       { type: 'differentRoomFrom', other: 'jo' },
+      { type: 'roomCount', room: 'K', count: 2 },
     ])
       assert.equal(tailFits(tail, clue(negation), board), false);
   });
