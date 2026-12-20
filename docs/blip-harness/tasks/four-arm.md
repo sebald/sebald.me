@@ -173,6 +173,16 @@ Both checks cover every comparison the rule decides: the gate and the two of the
    reworded), so the run uses the kit as it is published. No statement's note cites a rule #420 added or
    changed; `ferry-bell`'s bell became an `ActionBarButton` (C-ACTION-BAR-3) and its ticket a button to ring it,
    and the template was typecheck'd and built once more on the packed merged kit.
+
+   Note 2026-12-20 (docs only, the tag stays): `stray-dog`, `firewood` and `wait-a-day` keep their statements
+   that want a `PickerItem` for the action row. In these three tasks the ticket asks the screen to say why an
+   action can't be done, and only a `PickerItem` carries that reason, as its note or its refusal (C-PICKER-11,
+   C-PICKER-13, C-PICKER-14); an `ActionBarButton` can only be disabled (C-ACTION-BAR-2). `ferry-bell` has
+   nothing to refuse, so its action is an `ActionBar` (C-ACTION-BAR-3). If a run builds one of the three rows
+   as an `ActionBar` anyway, it fails that statement; that error falls more on `full` than on `no-cli` (only
+   `full` is steered to the kit's newest parts), so it makes the gate conservative. Known limit, named in the
+   write-up.
+
 4. **Priced with `--dry` and asked:** the 480 runs.
 5. **Priced and asked:** the judge's answers and the second reading.
 6. **Free:** the owner's rounds, the result, the write-up.
