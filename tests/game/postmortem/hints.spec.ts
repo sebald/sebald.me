@@ -58,6 +58,9 @@ test.describe('hints', () => {
     await expect(ghost(page)).toBeVisible();
     const nudge = (await ghost(page).textContent()) ?? '';
     await expect(ghost(page)).toContainText(/Look at/);
+    await expect(
+      page.locator('[aria-live]').filter({ hasText: /Lit: / }),
+    ).toBeAttached();
     await expect
       .poll(events)
       .toContainEqual(

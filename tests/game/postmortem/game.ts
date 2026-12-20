@@ -176,11 +176,17 @@ export const cell = (page: Page, incident: Incident, [row, column]: Position) =>
     ),
   });
 
-/** A face in the cast row, by the member's name */
+/** The name the cast row shows: "the Intern" as "Intern" */
+const shown = (name: string) => {
+  const bare = name.replace(/^the /i, '');
+  return bare.charAt(0).toUpperCase() + bare.slice(1);
+};
+
+/** A face in the cast row, by the member's name as the row shows it */
 export const castMember = (page: Page, name: string) =>
   screen(page, 'Board')
     .getByRole('group', { name: 'Cast' })
-    .getByRole('button', { name: new RegExp(`^${escape(name)},`) });
+    .getByRole('button', { name: new RegExp(`^${escape(shown(name))},`) });
 
 interface HandedOn {
   shared?: string;

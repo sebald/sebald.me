@@ -36,6 +36,7 @@ import {
   cellLabel,
   clueCells,
   crossCell,
+  litText,
   nextUnplaced,
   pressCell,
   refusalText,
@@ -199,10 +200,13 @@ const Play = ({
     hear(moment, next.present);
   };
 
+  const withLit = (text: string, lit: readonly Position[]) =>
+    [text, litText(incident, lit)].filter(Boolean).join(' ');
+
   const hint = () => {
     if (ghost?.level === 1) {
       setGhost({ ...ghost, level: 2 });
-      announce(ghost.view.explanation);
+      announce(withLit(ghost.view.explanation, ghost.view.lit));
       if (!ghost.view.action) hear({ kind: 'hint', finished: true });
       return;
     }
@@ -219,7 +223,7 @@ const Play = ({
     setGhost({ view, level: 1 });
     sound.effect(SOUNDS.hint);
     if (view.clue !== null) setFocus(view.clue);
-    announce(view.nudge);
+    announce(withLit(view.nudge, view.lit));
   };
 
   const make = (action: Action) =>

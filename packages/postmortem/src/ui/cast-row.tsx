@@ -45,50 +45,55 @@ export const CastRow = ({
         const placed = board.placements.has(member.id);
         const target = member.id === incident.target;
         return (
-          <button
+          <div
             key={member.id}
-            type="button"
-            aria-pressed={member.id === selected}
-            aria-keyshortcuts={i < 9 ? String(i + 1) : undefined}
-            aria-label={`${member.name}${target ? ', the target' : ''}, ${placed ? 'placed' : 'not placed'}`}
-            onClick={() => onSelect(member.id)}
-            onPointerEnter={() => onLook(member.id)}
-            onPointerLeave={() => onLook(null)}
-            onFocus={() => onLook(member.id)}
-            onBlur={() => onLook(null)}
-            className={cn(
-              'group relative flex w-[calc(var(--px)*25)] cursor-pointer flex-col items-center gap-[calc(var(--px)*1)] text-(--bui-text) outline-none tall:w-[calc(var(--px)*40)]',
-              'hover:text-(--bui-text-bright) aria-pressed:text-(--bui-text-bright) focus-visible:text-(--bui-text-bright)',
-            )}
+            className="flex w-[calc(var(--px)*25)] flex-col items-center gap-[calc(var(--px)*1)] tall:w-[calc(var(--px)*40)]"
           >
-            <span
+            <button
+              type="button"
+              aria-pressed={member.id === selected}
+              aria-keyshortcuts={i < 9 ? String(i + 1) : undefined}
+              aria-label={`${shortName(member.name)}${target ? ', the target' : ''}, ${placed ? 'placed' : 'not placed'}`}
+              onClick={() => onSelect(member.id)}
+              onPointerEnter={() => onLook(member.id)}
+              onPointerLeave={() => onLook(null)}
+              onFocus={() => onLook(member.id)}
+              onBlur={() => onLook(null)}
               className={cn(
-                'relative',
-                'group-aria-pressed:shadow-[0_0_0_calc(var(--px)*1)_var(--bui-primary)]',
-                placed && 'opacity-50',
+                'group relative flex w-full cursor-pointer flex-col items-center gap-[calc(var(--px)*1)] text-(--bui-text) outline-none',
+                'hover:text-(--bui-text-bright) aria-pressed:text-(--bui-text-bright) focus-visible:text-(--bui-text-bright)',
               )}
             >
-              <Face
-                member={member}
-                size={tall ? 'medium' : 'small'}
-                initials={tags.get(member.id)}
-              />
-              {flashing.includes(member.id) && (
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 animate-bui-blink shadow-[0_0_0_calc(var(--px)*2)_var(--bui-text-bright)] [--blink-low:0] [animation-iteration-count:3] motion-reduce:animate-none"
+              <span
+                aria-hidden
+                className={cn(
+                  'relative',
+                  'group-aria-pressed:shadow-[0_0_0_calc(var(--px)*1)_var(--bui-primary)]',
+                  placed && 'opacity-50',
+                )}
+              >
+                <Face
+                  member={member}
+                  size={tall ? 'medium' : 'small'}
+                  initials={tags.get(member.id)}
+                  textless
                 />
-              )}
-            </span>
-            <span
-              aria-hidden
-              className={cn(
-                'text-center text-[0.8em] leading-[1.1] text-balance',
-                placed && 'text-(--bui-muted)',
-              )}
-            >
-              {shortName(member.name)}
-            </span>
+                {flashing.includes(member.id) && (
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 animate-bui-blink shadow-[0_0_0_calc(var(--px)*2)_var(--bui-text-bright)] [--blink-low:0] [animation-iteration-count:3] motion-reduce:animate-none"
+                  />
+                )}
+              </span>
+              <span
+                className={cn(
+                  'text-center text-[0.8em] leading-[1.1] text-balance',
+                  placed && 'text-(--bui-muted)',
+                )}
+              >
+                {shortName(member.name)}
+              </span>
+            </button>
             <span
               aria-hidden
               className="flex gap-[0.5ch] text-[0.7em] leading-none text-(--bui-muted)"
@@ -99,7 +104,7 @@ export const CastRow = ({
               )}
               {target && <span>◆</span>}
             </span>
-          </button>
+          </div>
         );
       })}
     </div>

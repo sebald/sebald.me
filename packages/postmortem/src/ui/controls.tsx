@@ -54,8 +54,7 @@ export const Controls = ({ escape }: ControlsProps) => {
       <IconToggle
         icon="soundOff"
         pressedIcon="soundOn"
-        label="Sound off"
-        pressedLabel="Sound on"
+        label="Sound"
         aria-label="Sound (M)"
         pressed={settings.sound || settings.music}
         onPressedChange={toggle}

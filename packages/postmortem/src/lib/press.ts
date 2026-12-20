@@ -183,6 +183,27 @@ export const cellLabel = (
   return parts.join(', ');
 };
 
+/**
+ * The lit cells for a screen reader, who cannot see the light: each room
+ * lit whole by its name, the cells left over by row and column
+ */
+export const litText = (
+  incident: Incident,
+  lit: readonly Position[],
+): string => {
+  if (lit.length === 0) return '';
+  const { rooms, rowNames, columnNames } = incident.board;
+  const isLit = (cell: Position) =>
+    lit.some(other => samePosition(other, cell));
+  const whole = rooms.filter(room => room.cells.every(isLit));
+  const covered = (cell: Position) =>
+    whole.some(room => room.cells.some(other => samePosition(other, cell)));
+  const loose = lit
+    .filter(cell => !covered(cell))
+    .map(([row, column]) => `${rowNames[row - 1]}, ${columnNames[column - 1]}`);
+  return `Lit: ${[...whole.map(room => room.name), ...loose].join('; ')}.`;
+};
+
 const roomCells = (incident: Incident, room: string) =>
   incident.board.rooms.find(r => r.id === room)?.cells ?? [];
 
