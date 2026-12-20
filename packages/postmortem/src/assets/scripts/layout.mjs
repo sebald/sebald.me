@@ -52,33 +52,6 @@ export const SHEETS = {
   },
 };
 
-const TOKEN = { width: 16, height: 22 };
-
-// Board figures, at most four people a render: standing on the top row, sitting below,
-// each in a box shaped like a token.
-const figures = people => ({
-  ...RENDER,
-  columns: people.length,
-  rows: 2,
-  cell: TOKEN,
-  pieces: [
-    ...people.map(id => [`token/${id}/standing`, 1]),
-    ...people.map(id => [`token/${id}/sitting`, 1]),
-  ],
-});
-
-export const FIGURES = {
-  'figures-1': figures(['pm-jo', 'pm-piet', 'pm-nadia', 'dev-sam']),
-  'figures-2': figures([
-    'dev-lena',
-    'dev-bo',
-    'designer-ines',
-    'designer-theo',
-  ]),
-  'figures-3': figures(['designer-kim', 'boss', 'intern', 'it']),
-  'figures-4': figures(['agile-coach', 'leni']),
-};
-
 // The meeting table again, turned to stand along a column: one tall piece,
 // found by its opaque pixels like a figure.
 SHEETS['furniture-upright'] = {
@@ -88,42 +61,6 @@ SHEETS['furniture-upright'] = {
   cell: { width: 24, height: 48 },
   pieces: [['furniture/meetingTable-upright', 1]],
 };
-
-// Portraits, head and shoulders, four a row; found by their opaque pixels
-// like the figures.
-const PORTRAIT = { width: 28, height: 28 };
-
-const portraits = names => ({
-  ...RENDER,
-  columns: 4,
-  rows: 2,
-  cell: PORTRAIT,
-  pieces: names.map(name => [`portrait/${name}`, 1]),
-});
-
-export const PORTRAITS = {
-  'portraits-1': portraits([
-    'pm-jo',
-    'pm-piet',
-    'pm-nadia',
-    'dev-sam',
-    'dev-lena',
-    'dev-bo',
-    'designer-ines',
-    'designer-theo',
-  ]),
-  'portraits-2': portraits([
-    'designer-kim',
-    'boss',
-    'intern',
-    'it',
-    'agile-coach',
-    'leni',
-    'ghost',
-  ]),
-};
-
-Object.assign(SHEETS, FIGURES, PORTRAITS);
 
 /** Each piece's box on the render, in reading order */
 export const squares = ({
