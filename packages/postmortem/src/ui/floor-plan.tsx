@@ -56,10 +56,14 @@ const LINE = 'calc(var(--art)*0.5)';
 const BACK = 'calc(var(--art)*-0.5)';
 
 /**
- * A wall along one side of a cell, seen from above: between two rooms it
- * straddles the line, so both rooms show half; on the outside of the
- * board it stays inside the cell. A window in it is a strip of glass, a
- * door (or the entrance) a gap with the wall's ends closed either side
+ * A wall along one side of a cell, seen from above. A cell draws a wall
+ * between rooms before its furniture, so what stands in the cell stands
+ * in front of it, and the board's outline after, as its edge. A wall running side to side straddles the line between two rooms:
+ * the half over the room behind it is drawn later, in front of that
+ * row, as it should be. A wall running front to back stays inside the
+ * cell, or the later cell would draw it over its neighbour's furniture.
+ * A window in it is a strip of glass, a door (or the entrance) a gap
+ * with the wall's ends closed either side
  */
 const WallEdge = ({
   side,
@@ -76,7 +80,7 @@ const WallEdge = ({
   face?: boolean;
 }) => {
   const along = side === 'top' || side === 'bottom';
-  const offset = between ? -WALL_THICK / 2 : 0;
+  const offset = between && along ? -WALL_THICK / 2 : 0;
   const jamb = (CELL - DOOR) / 2;
   const pieces: { from: number; to: number; cap?: 'start' | 'end' }[] = door
     ? [
@@ -187,7 +191,7 @@ const WALL_TINTS: Record<RoomKind, readonly [plaster: string, panel: string]> =
 // A diamond lattice of single pixels, one tile every 6 art px, so the
 // wainscot reads as panelling, not as floor
 const WAINSCOT = `url("data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6 6" shape-rendering="crispEdges"><rect x="2" y="1" width="1" height="1" fill="#000" fill-opacity=".2"/><rect x="2" y="0" width="1" height="1" fill="#fff" fill-opacity=".3"/><rect x="5" y="4" width="1" height="1" fill="#000" fill-opacity=".2"/><rect x="5" y="3" width="1" height="1" fill="#fff" fill-opacity=".3"/></svg>',
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6 6" shape-rendering="crispEdges"><rect x="2" y="1" width="1" height="1" fill="#000" fill-opacity=".35"/><rect x="2" y="0" width="1" height="1" fill="#fff" fill-opacity=".45"/><rect x="5" y="4" width="1" height="1" fill="#000" fill-opacity=".35"/><rect x="5" y="3" width="1" height="1" fill="#fff" fill-opacity=".45"/></svg>',
 )}")`;
 
 const at = (top: number, height: number): CSSProperties => ({
@@ -689,6 +693,11 @@ export const FloorPlan = ({
                     )}
                   />
                 )}
+                {edges
+                  .filter(edge => edge.between)
+                  .map(edge => (
+                    <WallEdge key={`${edge.side}-${edge.between}`} {...edge} />
+                  ))}
                 {piece &&
                   (artFor(`furniture/${piece.type}`) ? (
                     <FurnitureArt piece={piece} position={position} />
@@ -713,9 +722,11 @@ export const FloorPlan = ({
                     className="absolute inset-0 bg-[repeating-linear-gradient(45deg,var(--bui-dim)_0_calc(var(--px)*1),transparent_0_calc(var(--px)*4))] opacity-50"
                   />
                 )}
-                {edges.map(edge => (
-                  <WallEdge key={`${edge.side}-${edge.between}`} {...edge} />
-                ))}
+                {edges
+                  .filter(edge => !edge.between)
+                  .map(edge => (
+                    <WallEdge key={`${edge.side}-${edge.between}`} {...edge} />
+                  ))}
                 {crossed && (
                   <span
                     aria-hidden
