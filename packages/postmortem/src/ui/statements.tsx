@@ -35,7 +35,7 @@ export interface Pointing {
 }
 
 const NAME_STYLE =
-  'whitespace-nowrap data-highlight:bg-(--bui-info) data-highlight:text-(--bui-ink) data-highlight:shadow-[0_0_0_calc(var(--px)*1)_var(--bui-info)]';
+  'whitespace-nowrap underline-offset-[0.2em] data-highlight:text-(--bui-text-bright) data-highlight:underline data-highlight:decoration-solid data-highlight:decoration-[length:var(--px)]';
 
 /**
  * A statement's text with a small bare face before each person it names,
@@ -106,7 +106,7 @@ export const StatementText = ({
         }
         className={cn(
           NAME_STYLE,
-          'cursor-pointer underline decoration-dotted underline-offset-[0.2em] outline-none',
+          'cursor-pointer underline decoration-dotted outline-none',
         )}
       >
         <InlineFace member={member} />
