@@ -581,7 +581,7 @@ Pixel art at two art pixels per stage pixel: the sizes above are stage pixels, a
 
 At 8 frames per second like Pushback, and every motion, the typewriter and the hint blink included, has a still version when the system asks for reduced motion (Blip UI’s `useReducedMotion`).
 
-- **Idle:** tokens breathe in 2 frames.
+- **Idle:** tokens stand still. Later, once the look D art is settled, each character gets an occasional idle animation of a few sprite frames (the Boss checks his wristwatch), never a bob of the whole sprite, which players found distracting.
 - **Place:** the token drops into the cell with a one-pixel bounce; row and column fade to grey.
 - **Refuse:** a 3-frame shake and the reason in a `Notification`.
 - **Hint:** the named statement and cells blink twice.
