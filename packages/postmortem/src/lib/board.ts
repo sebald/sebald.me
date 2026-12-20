@@ -110,4 +110,8 @@ export interface Board {
   rowNames: readonly string[];
   /** Left to right, as "was {column name}" reads: "by the left wall" */
   columnNames: readonly string[];
+  /** Openings in the walls between rooms, each the two cells it joins; decoration only */
+  doors: readonly (readonly [Position, Position])[];
+  /** The gap in the front wall, a cell in the last row; decoration only */
+  entrance: Position;
 }

@@ -332,6 +332,10 @@ describe('countSolutions', () => {
     const fourRooms = (placements: Record<string, Position>) =>
       incident(file => {
         file.board.rooms = ['KKII', 'KKII', 'RRSS', 'RRSS'];
+        file.board.doors.push([
+          [4, 2],
+          [4, 3],
+        ]);
         (file.board.roomLegend as Record<string, object>).S = {
           kind: 'hallway',
           name: 'hallway',
