@@ -5,7 +5,8 @@
 // `<person>-standing.png`, `<person>-sitting.png` or `<person>-portrait.png`;
 // furniture is in `sources/pixel/furniture`, one `<type>.png` each, and floors
 // in `sources/pixel/floors`, one `<room kind>.png` each, a 48 by 48 tile that
-// repeats with no seam (spec, Floors and walls).
+// repeats with no seam (spec, Floors and walls), and target objects in
+// `sources/pixel/objects`, one `<object>.png` each.
 //   node src/assets/scripts/pixel.mjs
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -27,6 +28,8 @@ const CELL = { width: 24, height: 24 };
 const SNAPPED = here('../sources/pixel/snapped/');
 const FURNITURE = here('../sources/pixel/furniture/');
 const FLOORS = here('../sources/pixel/floors/');
+const OBJECTS = here('../sources/pixel/objects/');
+const TARGET_OBJECT = { width: 16, height: 16 };
 
 // Placed in its box bottom-centred, so figures stand on the cell's floor.
 const snapped = async (file, size, dir = SNAPPED) => {
@@ -151,11 +154,24 @@ const floors = await Promise.all(
     ]),
 );
 
+const objects = await Promise.all(
+  (await readdir(OBJECTS))
+    .filter(f => f.endsWith('.png'))
+    .sort()
+    .map(async f => [
+      {
+        name: `object/${f.replace(/\.png$/, '')}`,
+        ...(await snapped(f, TARGET_OBJECT, OBJECTS)),
+      },
+    ]),
+);
+
 const drawn = {
   'pixel-figures': await atlas('pixel-figures', figures),
   'pixel-portraits': await atlas('pixel-portraits', portraits),
   'pixel-furniture': await atlas('pixel-furniture', furniture),
   'pixel-floors': await atlas('pixel-floors', floors),
+  'pixel-objects': await atlas('pixel-objects', objects),
 };
 const names = new Set(Object.values(drawn).flatMap(Object.keys));
 

@@ -87,3 +87,7 @@ not filled. No people. No text, letters, numbers, logos or signatures.
 ```
 
 Reroll on: a floor tile with shading toward its edges (it shows as a grid on the board), a wall taller than a third of its square, a floor tile that is not seen from above, square lines left over.
+
+## 4. Target objects, look D (`sources/pixel/objects`)
+
+Three objects a render, one chat each, 16:9. Attach a guide canvas with three 672-pixel squares (32 art pixels of 21), the mockup D board, Jo's figures and three finished furniture pieces (desk, fridge, copier) as the reference for clean flat colour. The prompt asks for one bold object a square, instantly recognisable at small size, on the square's bottom edge: the laptop, the yoghurt, production (a small glowing box, not a rack), the in-tray, the coffee pot, the rolled roadmap, and the main branch, drawn literally as a tree branch with a gold crown tag. Each square is snapped at grid 21 and trimmed to its opaque pixels, at most 32 by 32.

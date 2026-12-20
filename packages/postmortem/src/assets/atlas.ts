@@ -11,9 +11,10 @@ export type AtlasSprite = Extract<
   | `wall/${string}`
   | `token/${string}`
   | `portrait/${string}`
+  | `object/${string}`
 >;
 
-/** Where each sprite sits in its atlas, as `scripts/cut.mjs` wrote it */
+/** Where each sprite sits in its atlas, as `scripts/pixel.mjs` and `scripts/cut.mjs` wrote it */
 export const ATLAS_BOXES: Record<
   AtlasName,
   Partial<Record<AtlasSprite, Rect>>

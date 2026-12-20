@@ -5,6 +5,7 @@ import floors from './atlas/floors.webp';
 import pixelFigures from './atlas/pixel-figures.webp';
 import pixelFloors from './atlas/pixel-floors.webp';
 import pixelFurniture from './atlas/pixel-furniture.webp';
+import pixelObjects from './atlas/pixel-objects.webp';
 import pixelPortraits from './atlas/pixel-portraits.webp';
 import type { SpriteName } from './manifest';
 
@@ -67,6 +68,7 @@ const IMAGES: Record<AtlasName, StaticImageData> = {
   'pixel-portraits': pixelPortraits,
   'pixel-furniture': pixelFurniture,
   'pixel-floors': pixelFloors,
+  'pixel-objects': pixelObjects,
 };
 
 const sprites = (atlas: AtlasName): Partial<Record<AtlasSprite, Sprite>> =>
