@@ -59,6 +59,17 @@ describe('parseIncident', () => {
       window: false,
     });
     assert.equal(board.cells[0]![0]!.window, true);
+    assert.deepEqual(board.doors, [
+      [
+        [2, 1],
+        [3, 1],
+      ],
+      [
+        [2, 3],
+        [3, 3],
+      ],
+    ]);
+    assert.deepEqual(board.entrance, [4, 3]);
     assert.deepEqual(
       cast.map(member => member.name),
       ['IT', 'the Intern', 'Jo', 'the laptop'],
@@ -137,6 +148,54 @@ describe('parseIncident', () => {
           file.board.windows = [[2, 2]];
         }),
         /\[2, 2\] is not on an outer wall/,
+      ],
+      [
+        edit(file => {
+          file.board.doors[0] = [
+            [2, 1],
+            [3, 2],
+          ];
+        }),
+        /board.doors: \[2, 1\] and \[3, 2\] are not neighbours/,
+      ],
+      [
+        edit(file => {
+          file.board.doors[0] = [
+            [1, 1],
+            [1, 2],
+          ];
+        }),
+        /board.doors: \[1, 1\] and \[1, 2\] are both in room "K"/,
+      ],
+      [
+        edit(file => {
+          file.board.doors[0] = [
+            [4, 1],
+            [5, 1],
+          ];
+        }),
+        /board.doors: \[5, 1\] is off the board/,
+      ],
+      [
+        edit(file => {
+          file.board.doors.push([
+            [3, 1],
+            [2, 1],
+          ]);
+        }),
+        /board.doors: the door at \[3, 1\] and \[2, 1\] is listed twice/,
+      ],
+      [
+        edit(file => {
+          file.board.entrance = [3, 2];
+        }),
+        /board.entrance: \[3, 2\] is not in the front row/,
+      ],
+      [
+        edit(file => {
+          file.board.doors.pop();
+        }),
+        /board.doors: room "I" cannot be reached from the entrance/,
       ],
     ] as const;
     for (const [file, error] of faults) assert.match(errorsOf(file), error);
