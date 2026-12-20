@@ -8,65 +8,27 @@ What is new here: board art is tiny (a cell is 24 stage pixels), so it is asked 
 
 Save each render to `sources/originals/<name>.png` (or `.jpeg` if Gemini returns an opaque one) and say so; the cut, the contact sheet and the review follow.
 
-## 1. Furniture (`furniture-sheet`)
+## 1. Furniture, look D (`sources/pixel/furniture`)
 
-Attach only `sources/canvas-furniture.png`. No style reference: a reference pulls its own grid and layout with it.
-
-```text
-The attached image is a guide canvas: a row of grey squares on a
-transparent background. Paint one piece of office furniture into each
-square, so that the piece sits in the square the way it would stand on
-one floor tile of a game board. Afterwards the grey square lines must be
-gone: nothing of them may remain.
-
-The view, the same for every piece: seen from high above and slightly
-from the front, like the interiors of a 16-bit top-down role-playing
-game. You see each piece's top surface and a little of its front face.
-Every piece fills its square's width with a small margin; tall pieces
-(fridge, server rack, whiteboard, water cooler, copier) show more of
-their front and reach the top of their square, but never leave it.
-Light from the top left for every piece, the same light everywhere.
-
-Top row, left to right:
-1. a plain office desk with a closed laptop on it
-2. an office chair on wheels, its seat facing us
-3. a plain wooden chair, its seat facing us
-4. a small two-seat sofa in muted teal fabric
-5. a beanbag in mustard yellow
-6. a leafy potted plant in a terracotta pot
-7. a grey metal filing cabinet with three drawers
-8. a desktop printer on a low stand
-Bottom row, left to right:
-9. a big office copier
-10. a tall white fridge
-11. a coffee machine on a small counter
-12. a water cooler with a blue bottle on top
-13. a whiteboard on a stand, blank, with a marker tray
-14. a black server rack with small green lights
-15. in the wide last box spanning two squares: one meeting table,
-    twice as long as it is deep, plain wood, nothing on it
-
-Style: NOT pixel art. A smooth, clean digital painting with no visible
-pixels, no pixel grid and no dithering. Every piece is painted as big
-solid filled shapes with crisp edges, never as line drawing: no ink
-lines, no thin strokes. Two or three clear shades per material,
-cel-style shading, strong contrast between top and front, no texture
-noise, no grain, no soft blur, no glow. No detail smaller than a
-twelfth of a square: leave small things out rather than paint them
-small. Muted office colours: grey-blue metal, warm light wood, off-white
-plastic, a few accents. Isolated on a transparent background, no floor,
-no shadow, no frame. No people. No text, letters, numbers, logos, signs
-with writing, UI, borders or signatures.
-```
-
-The first render came out too flat, mostly fronts. The one kept (`furniture-sheet-steep`) came from this follow-up in the same chat, and it sets the angle every figure copies:
+Two pieces a render, one chat each, 16:9. Attach in this order: a guide canvas with two 1008-pixel squares (one board cell at the figures' pixel size: 48 art pixels of 21 render pixels), the mockup D board as the look reference, and Jo's figures (`pm-jo-standing` and `-sitting` at 21 render pixels an art pixel) as the pixel-size reference. The meeting table gets a canvas with one 2 by 1 cell rectangle, the upright one a 9:16 canvas with a 1 by 2 rectangle and the kept wide table as a further reference.
 
 ```text
-Same sheet again, but seen much steeper from above: mostly the top
-surface of every piece, with only a thin strip of its front face below.
+The first attached image is a guide canvas: two grey square outlines on a
+transparent background, each square is one floor cell of a game board. The
+second image shows the game's look: a pixel-art office board with furniture
+and people. The third image shows Jo, a character, at EXACTLY the pixel size
+I need. Paint ONE piece of office furniture inside each square, in exactly
+the look of the second image and with the same size of square pixels as Jo
+in the third image: chunky square pixels, soft darker outlines, flat colour
+with one shade, light from the top left, seen from high above and slightly
+from the front like a classic top-down RPG, so you see mostly the top and a
+little of the front. Each piece is about as wide as its square, sits on the
+square's bottom edge and stays inside its square. LEFT square: {piece}.
+RIGHT square: {piece}. Remove the grey outlines. Transparent background, no
+floor, no cast shadow, no text, no letters, no people.
 ```
 
-Reroll on: a piece outside its square or across a square line, two pieces swapped, any square line left over, writing on the whiteboard or the copier, a different angle for some pieces (one seen flat from the front, one from straight above).
+Gemini places the pieces where it likes rather than in the squares, so they are found by their opaque columns, snapped at grid 21 and trimmed to their pixels; a piece one or a few art pixels too big for its box loses the rows or columns most like their neighbour. Reroll on uneven pixels (a pitch far from 21 in `snap.mjs`'s report), a desk with a laptop on it (the laptop is a target), or writing on the whiteboard.
 
 ## 2. Floors and walls (`floors-sheet`)
 

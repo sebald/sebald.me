@@ -6,28 +6,6 @@
 const RENDER = { width: 2720, height: 1530 };
 
 export const SHEETS = {
-  furniture: {
-    ...RENDER,
-    columns: 8,
-    rows: 2,
-    pieces: [
-      ['furniture/desk', 1],
-      ['furniture/officeChair', 1],
-      ['furniture/chair', 1],
-      ['furniture/sofa', 1],
-      ['furniture/beanbag', 1],
-      ['furniture/plant', 1],
-      ['furniture/filingCabinet', 1],
-      ['furniture/printer', 1],
-      ['furniture/copier', 1],
-      ['furniture/fridge', 1],
-      ['furniture/coffeeMachine', 1],
-      ['furniture/waterCooler', 1],
-      ['furniture/whiteboard', 1],
-      ['furniture/serverRack', 1],
-      ['furniture/meetingTable', 2],
-    ],
-  },
   floors: {
     ...RENDER,
     columns: 8,
@@ -50,16 +28,6 @@ export const SHEETS = {
       ['wall/entrance', 1],
     ],
   },
-};
-
-// The meeting table again, turned to stand along a column: one tall piece,
-// found by its opaque pixels like a figure.
-SHEETS['furniture-upright'] = {
-  ...RENDER,
-  columns: 1,
-  rows: 1,
-  cell: { width: 24, height: 48 },
-  pieces: [['furniture/meetingTable-upright', 1]],
 };
 
 /** Each piece's box on the render, in reading order */

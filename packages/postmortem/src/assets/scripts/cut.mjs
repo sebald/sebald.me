@@ -20,9 +20,7 @@ const FLOOR_INSET = 8;
 
 // The render each atlas is cut from: the one the user picked of each sheet.
 const RENDERS = {
-  furniture: 'furniture-sheet-steep.png',
   floors: 'floors-sheet-steep.png',
-  'furniture-upright': 'meeting-table-upright.png',
 };
 
 const here = path => fileURLToPath(new URL(path, import.meta.url));
