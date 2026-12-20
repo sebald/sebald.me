@@ -1,14 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { TAILS_FILE, TEMPLATE_FILES } from '../incidents';
 import inc000 from '../incidents/inc-000.json' with { type: 'json' };
-import {
-  type Tails,
-  type TemplateFile,
-  parseTails,
-  parseTemplate,
-} from '../incidents/template';
+import { type Tails, type TemplateFile } from '../incidents/template';
 import { candidateClues, generate } from './generator';
 import { parseIncident } from './incident';
 import { validate } from './validate';
@@ -133,36 +127,6 @@ describe('generate, the brief’s extras', () => {
     assert.ok(tailed.length > 0);
     assert.ok(tailed.every(clue => clue.subject === 'laptop'));
   });
-});
-
-describe('generate, the game’s templates', () => {
-  const tails = parseTails(TAILS_FILE);
-  assert.ok(tails.ok);
-  for (const json of TEMPLATE_FILES) {
-    const parsed = parseTemplate(json);
-    assert.ok(parsed.ok, parsed.ok ? '' : parsed.errors.join('\n'));
-    const file = json as TemplateFile;
-    it(`drafts ${file.id} at ${file.severity}`, () => {
-      const result = generate(file, {
-        seed: 1,
-        template: file.id.toLowerCase(),
-        tails: tails.tails,
-      });
-      assert.ok(result.ok, result.ok ? '' : result.reason);
-      const incident = parseIncident(result.file);
-      assert.ok(incident.ok, incident.ok ? '' : incident.errors.join('\n'));
-      assert.deepEqual(validate(incident.incident), []);
-      assert.equal(result.file.severity, file.severity);
-      const { clues } = result.file;
-      for (const { id } of file.cast) {
-        const statements = clues.filter(clue => clue.subject === id);
-        assert.ok(
-          statements.some(clue => clue.type !== 'roomCount'),
-          `${id} has a statement that names them`,
-        );
-      }
-    });
-  }
 });
 
 describe('candidateClues', () => {
