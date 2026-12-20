@@ -2,7 +2,8 @@
 // and writes each picture's box into `atlas/boxes.json`, taking the name away
 // from any painted atlas that had it. Each file is one picture Gemini painted
 // and `snap.mjs` brought to its grid, one pixel per art pixel, named
-// `<person>-standing.png`, `<person>-sitting.png` or `<person>-portrait.png`.
+// `<person>-standing.png`, `<person>-sitting.png` or `<person>-portrait.png`;
+// furniture is in `sources/pixel/furniture`, one `<type>.png` each.
 //   node src/assets/scripts/pixel.mjs
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -20,12 +21,14 @@ const DENSITY = 2;
 // One see-through pixel between pictures, so drawing a box never bleeds a
 // neighbour's edge in when the browser samples at a box's border.
 const GAP = 1;
+const CELL = { width: 24, height: 24 };
 const SNAPPED = here('../sources/pixel/snapped/');
+const FURNITURE = here('../sources/pixel/furniture/');
 
 // Placed in its box bottom-centred, so figures stand on the cell's floor.
-const snapped = async (file, size) => {
+const snapped = async (file, size, dir = SNAPPED) => {
   const box = { width: size.width * DENSITY, height: size.height * DENSITY };
-  const { data, info } = await sharp(`${SNAPPED}${file}`)
+  const { data, info } = await sharp(`${dir}${file}`)
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
@@ -111,9 +114,32 @@ for (const id of people) {
   }
 }
 
+// The meeting table covers two cells, in a row or down a column.
+const furnitureSize = name =>
+  name === 'meetingTable'
+    ? { width: CELL.width * 2, height: CELL.height }
+    : name === 'meetingTable-upright'
+      ? { width: CELL.width, height: CELL.height * 2 }
+      : CELL;
+const furniture = await Promise.all(
+  (await readdir(FURNITURE))
+    .filter(f => f.endsWith('.png'))
+    .sort()
+    .map(async f => {
+      const type = f.replace(/\.png$/, '');
+      return [
+        {
+          name: `furniture/${type}`,
+          ...(await snapped(f, furnitureSize(type), FURNITURE)),
+        },
+      ];
+    }),
+);
+
 const drawn = {
   'pixel-figures': await atlas('pixel-figures', figures),
   'pixel-portraits': await atlas('pixel-portraits', portraits),
+  'pixel-furniture': await atlas('pixel-furniture', furniture),
 };
 const names = new Set(Object.values(drawn).flatMap(Object.keys));
 

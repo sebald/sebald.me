@@ -2,9 +2,8 @@ import type { StaticImageData } from 'next/image';
 
 import { ATLAS_BOXES, type AtlasName, type AtlasSprite } from './atlas';
 import floors from './atlas/floors.webp';
-import furnitureUpright from './atlas/furniture-upright.webp';
-import furniture from './atlas/furniture.webp';
 import pixelFigures from './atlas/pixel-figures.webp';
+import pixelFurniture from './atlas/pixel-furniture.webp';
 import pixelPortraits from './atlas/pixel-portraits.webp';
 import type { SpriteName } from './manifest';
 
@@ -62,11 +61,10 @@ export const GHOST_CELLS = { hover: [0, 1], point: 2 } as const;
 
 /** The art there is, by name. A name missing here is drawn as a placeholder */
 const IMAGES: Record<AtlasName, StaticImageData> = {
-  furniture,
-  'furniture-upright': furnitureUpright,
   floors,
   'pixel-figures': pixelFigures,
   'pixel-portraits': pixelPortraits,
+  'pixel-furniture': pixelFurniture,
 };
 
 const sprites = (atlas: AtlasName): Partial<Record<AtlasSprite, Sprite>> =>
