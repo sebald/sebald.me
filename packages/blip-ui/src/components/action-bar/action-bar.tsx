@@ -53,6 +53,7 @@ export const ActionBar = ({
     <ActionBarLayout value={layout}>
       <ControlsLayout value={tall ? 'bar' : 'corner'}>
         <div
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a fieldset is for form fields, and these are actions
           role="group"
           data-slot="action-bar"
           data-layout={layout}
