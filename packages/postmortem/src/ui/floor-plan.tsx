@@ -1,7 +1,7 @@
 'use client';
 
 import { Grid, GridCell, type GridPosition, usePixels } from '@sebald/blip-ui';
-import { type CSSProperties, useRef } from 'react';
+import { type CSSProperties, Fragment, useRef } from 'react';
 
 import { artFor } from '../assets/art';
 import { CELL, TALL_CELL, TARGET_OBJECT, TOKEN } from '../assets/manifest';
@@ -37,6 +37,10 @@ const FLOORS = [
 // thick enough to read as a wall, thin enough to leave the cell its art
 const WALL_THICK = 2;
 
+// The front of a wall running side to side, seen from above and the front:
+// short, so it reads as standing up without hiding the cell behind it
+const WALL_FACE = 3;
+
 type Side = 'top' | 'right' | 'bottom' | 'left';
 
 // A door, and the entrance, leave half the cell's wall open in its middle
@@ -57,11 +61,14 @@ const WallEdge = ({
   between,
   glass,
   door = false,
+  face = false,
 }: {
   side: Side;
   between: boolean;
   glass: boolean;
   door?: boolean;
+  /** A wall running side to side also shows its front, under its top */
+  face?: boolean;
 }) => {
   const along = side === 'top' || side === 'bottom';
   const offset = between ? -WALL_THICK / 2 : 0;
@@ -82,31 +89,57 @@ const WallEdge = ({
           ? `inset ${cap === 'start' ? LINE : BACK} 0 0 ${INK}`
           : `inset 0 ${cap === 'start' ? LINE : BACK} 0 ${INK}`,
       );
+    const span = {
+      left: artPx(from),
+      width: artPx(to - from),
+    };
+    const frontLines = [`inset 0 ${BACK} 0 ${INK}`];
+    if (cap)
+      frontLines.push(`inset ${cap === 'start' ? LINE : BACK} 0 0 ${INK}`);
+    const top = side === 'bottom' && face ? { bottom: artPx(WALL_FACE) } : {};
     return (
-      <span
-        key={from}
-        aria-hidden
-        data-slot="wall"
-        className={cn(
-          'pointer-events-none absolute',
-          glass ? 'bg-(--bui-info-light)' : 'bg-(--bui-neutral-light)',
+      <Fragment key={from}>
+        <span
+          aria-hidden
+          data-slot="wall"
+          className={cn(
+            'pointer-events-none absolute',
+            glass ? 'bg-(--bui-info-light)' : 'bg-(--bui-neutral-light)',
+          )}
+          style={{
+            [side]: artPx(offset),
+            boxShadow: lines.join(','),
+            ...(along
+              ? { ...span, height: artPx(WALL_THICK) }
+              : {
+                  top: artPx(from),
+                  height: artPx(to - from),
+                  width: artPx(WALL_THICK),
+                }),
+            ...top,
+          }}
+        />
+        {along && face && (
+          <span
+            aria-hidden
+            data-slot="wall-face"
+            className={cn(
+              'pointer-events-none absolute',
+              glass
+                ? 'bg-[linear-gradient(var(--bui-info-light),var(--bui-info))]'
+                : 'bg-[linear-gradient(var(--bui-paper),var(--bui-paper-shade))]',
+            )}
+            style={{
+              ...span,
+              height: artPx(WALL_FACE),
+              boxShadow: frontLines.join(','),
+              ...(side === 'bottom'
+                ? { bottom: 0 }
+                : { top: artPx(offset + WALL_THICK) }),
+            }}
+          />
         )}
-        style={{
-          [side]: artPx(offset),
-          boxShadow: lines.join(','),
-          ...(along
-            ? {
-                left: artPx(from),
-                width: artPx(to - from),
-                height: artPx(WALL_THICK),
-              }
-            : {
-                top: artPx(from),
-                height: artPx(to - from),
-                width: artPx(WALL_THICK),
-              }),
-        }}
-      />
+      </Fragment>
     );
   });
 };
@@ -122,9 +155,25 @@ const floorStyle = (incident: Incident, room: string): CSSProperties => {
 };
 
 /**
- * The back wall's face, seen from the front, one cell tall above row 1:
- * each room's own wall standing on its floor, in a darker shade of it,
- * a skirting line where they meet, a window over each window cell, the
+ * A window set into the back wall, seen from the front: a frame with
+ * depth (its reveal shaded at the top and the left, where the light
+ * from the front-left doesn't reach), glass with a highlight, a sill
+ * casting a small shadow
+ */
+const WallWindow = () => (
+  <>
+    <span className="absolute inset-x-[calc(var(--art)*4)] top-[calc(var(--art)*5)] h-[calc(var(--art)*10)] bg-(--bui-neutral-light) shadow-[0_0_0_calc(var(--art)*0.5)_var(--bui-ink)]">
+      <span className="absolute inset-[calc(var(--art)*1)] bg-[linear-gradient(115deg,transparent_0_30%,rgb(255_255_255/0.6)_30%_40%,transparent_40%),linear-gradient(var(--bui-info-light),var(--bui-info))] shadow-[inset_calc(var(--art)*1)_calc(var(--art)*1.5)_0_var(--bui-neutral-shade)] before:absolute before:inset-y-0 before:left-1/2 before:w-(--art) before:-translate-x-1/2 before:bg-(--bui-neutral-light) before:content-['']" />
+    </span>
+    <span className="absolute inset-x-[calc(var(--art)*3)] top-[calc(var(--art)*15)] h-[calc(var(--art)*1.5)] bg-(--bui-neutral-light) shadow-[0_0_0_calc(var(--art)*0.5)_var(--bui-ink),0_calc(var(--art)*1.5)_0_rgb(11_13_22/0.2)]" />
+  </>
+);
+
+/**
+ * The back wall, one cell tall above row 1: an upright plaster face
+ * seen from the front, darkening toward the floor, its top seen from
+ * above as a cap, a skirting board where it meets the floor (whose
+ * shadow row 1 draws), a window set into it over each window cell, the
  * dividers and side walls running up into it. Drawn here, not from
  * `wall/*`: those pieces are free-standing blocks with their own
  * pillars and float above the floor. Drawing only: outside the grid, so
@@ -137,15 +186,11 @@ const BackWall = ({ incident }: { incident: Incident }) => {
       {front.map((cell, i) => (
         <span
           key={cell.position[1]}
-          className="relative block size-[calc(var(--art)*24)]"
-          style={floorStyle(incident, cell.room)}
+          className="relative block size-[calc(var(--art)*24)] bg-[linear-gradient(var(--bui-paper)_20%,var(--bui-paper-shade))]"
         >
-          <span className="absolute inset-0 bg-(--bui-ink) opacity-40" />
-          {cell.window && (
-            <span className="absolute inset-x-[calc(var(--art)*4)] top-[calc(var(--art)*5)] h-[calc(var(--art)*10)] border-[length:var(--art)] border-(--bui-neutral-light) bg-[linear-gradient(160deg,var(--bui-info-light)_0_45%,var(--bui-info)_45%)] shadow-[0_0_0_calc(var(--art)*0.5)_var(--bui-ink)] before:absolute before:inset-y-0 before:left-1/2 before:w-[calc(var(--art)*1)] before:-translate-x-1/2 before:bg-(--bui-neutral-light) before:content-['']" />
-          )}
-          <span className="absolute inset-x-0 bottom-0 h-[calc(var(--art)*2)] bg-(--bui-neutral-shade) shadow-[inset_0_calc(var(--art)*0.5)_0_var(--bui-ink)]" />
-          <WallEdge side="top" between={false} glass={false} />
+          {cell.window && <WallWindow />}
+          <span className="absolute inset-x-0 bottom-0 h-[calc(var(--art)*2.5)] bg-(--bui-neutral) shadow-[inset_0_calc(var(--art)*0.5)_0_var(--bui-ink)]" />
+          <span className="absolute inset-x-0 top-0 h-[calc(var(--art)*3)] bg-(--bui-neutral-light) shadow-[inset_0_calc(var(--art)*-0.5)_0_var(--bui-ink),inset_0_calc(var(--art)*0.5)_0_var(--bui-ink)]" />
           {i === 0 && <WallEdge side="left" between={false} glass={false} />}
           {i === front.length - 1 && (
             <WallEdge side="right" between={false} glass={false} />
@@ -403,6 +448,7 @@ export const FloorPlan = ({
             between: boolean;
             glass: boolean;
             door?: boolean;
+            face?: boolean;
           }[] = [
             ...(wall(row - 1, column)
               ? [
@@ -411,6 +457,7 @@ export const FloorPlan = ({
                     between: true,
                     glass: false,
                     door: door(row - 1, column),
+                    face: true,
                   },
                 ]
               : []),
@@ -437,6 +484,7 @@ export const FloorPlan = ({
                     between: false,
                     glass: cell.window,
                     door: samePosition(incident.board.entrance, position),
+                    face: true,
                   },
                 ]
               : []),
@@ -501,6 +549,12 @@ export const FloorPlan = ({
                   <span
                     aria-hidden
                     className="absolute inset-0 bg-[repeating-linear-gradient(45deg,var(--bui-dim)_0_calc(var(--px)*1),transparent_0_calc(var(--px)*4))] opacity-50"
+                  />
+                )}
+                {row === 1 && (
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[calc(var(--art)*4)] bg-[linear-gradient(rgb(11_13_22/0.35),transparent)]"
                   />
                 )}
                 {edges.map(edge => (
