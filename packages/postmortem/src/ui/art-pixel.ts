@@ -1,27 +1,53 @@
 interface Fit {
   /** The room for the art, in stage pixels */
   space: number;
-  /** The art's own size, in its pixels */
+  /** The art's size, in stage pixels at the board's own scale */
   art: number;
   /** CSS pixels per stage pixel */
   scale: number;
   /** Device pixels per CSS pixel */
   dpr: number;
+  /** Art pixels per stage pixel of `art` (`MIN_DENSITY`) */
+  density: number;
+  /**
+   * How much of the art the frame around may cut off rather than snap
+   * it down a whole step, as a fraction of its width
+   * @default 0
+   */
+  crop?: number;
 }
 
 /**
- * CSS pixels per art pixel: as large as fits `art` into `space`, snapped
- * down to a whole number of device pixels, so every art pixel is the same
- * size on screen. The tall stage's scale is a fraction on most phones (it
- * sets its text by the reader), so a stage pixel alone would draw art
- * pixels 2 and 3 device pixels wide by turns. A 1x screen keeps the
- * fraction, as Blip UI's `crispScale` does: snapping there only shrinks
+ * CSS pixels per stage pixel of the art: as large as fits `art` into
+ * `space`, snapped down so that each of its `density` art pixels covers
+ * a whole number of device pixels, at least one, and every art pixel is
+ * the same size on screen. The tall stage's scale is a fraction on most
+ * phones (it sets its text by the reader), and a 1x screen's often is:
+ * without the snap, art pixels would come out 2 and 3 device pixels wide
+ * by turns. The art may come out smaller than its room for it
  */
-export const artPixel = ({ space, art, scale, dpr }: Fit): number => {
-  const fit = (space * scale) / art;
-  if (dpr <= 1) return fit;
-  return Math.max(1, Math.floor(fit * dpr + 1e-6)) / dpr;
+export const artPixel = ({
+  space,
+  art,
+  scale,
+  dpr,
+  density,
+  crop = 0,
+}: Fit): number => {
+  const devices = (space * scale * dpr) / (art * density);
+  const up = Math.ceil(devices - 1e-6);
+  const whole = devices >= up * (1 - crop) - 1e-6 ? up : Math.floor(devices);
+  return (Math.max(1, whole) * density) / dpr;
 };
+
+/**
+ * Whether a sprite scaled to `k` stage pixels per image pixel draws each
+ * image pixel over whole device pixels on `artPixel`'s grid: pixel art
+ * at `density`, or a whole multiple. Painted art, with more image pixels,
+ * is drawn smooth
+ */
+export const onArtGrid = (k: number, density: number) =>
+  Number.isInteger(Math.round(k * density * 1e6) / 1e6);
 
 /**
  * How far to move a box that starts at `position` (CSS pixels) onto the
