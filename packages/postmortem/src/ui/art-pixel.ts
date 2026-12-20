@@ -22,9 +22,12 @@ interface Fit {
  * `space`, snapped down so that each of its `density` art pixels covers
  * a whole number of device pixels, at least one, and every art pixel is
  * the same size on screen. The tall stage's scale is a fraction on most
- * phones (it sets its text by the reader), and a 1x screen's often is:
- * without the snap, art pixels would come out 2 and 3 device pixels wide
- * by turns. The art may come out smaller than its room for it
+ * phones (it sets its text by the reader): without the snap, art pixels
+ * would come out 2 and 3 device pixels wide by turns. The art may come
+ * out smaller than its room for it. A 1x screen keeps the fraction: its
+ * steps are a whole device pixel, so a board snapped there drew at two
+ * thirds of its size (#444), and the user chose the size over even
+ * pixels
  */
 export const artPixel = ({
   space,
@@ -34,6 +37,7 @@ export const artPixel = ({
   density,
   crop = 0,
 }: Fit): number => {
+  if (dpr <= 1) return (space * scale) / art;
   const devices = (space * scale * dpr) / (art * density);
   const up = Math.ceil(devices - 1e-6);
   const whole = devices >= up * (1 - crop) - 1e-6 ? up : Math.floor(devices);
