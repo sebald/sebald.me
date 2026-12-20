@@ -1,0 +1,141 @@
+{
+  "id": "INC-005",
+  "title": "The Last Coffee",
+  "severity": "SEV-3",
+  "intro": "The coffee pot is empty and nobody refilled it. The machine was descaled with oat milk.",
+  "reveal": "Oat milk is a valid descaling strategy. I iterated.",
+  "revealScene": "floor",
+  "board": {
+    "rooms": ["OOOOMM", "OOOOMM", "OOOOMM", "KKLLLP", "KKLLLP", "KKLLLL"],
+    "furniture": ["dodoB.", "....mc", "dodomc", "K.sb.c", "...pb.", "cF..sp"],
+    "roomLegend": {
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
+      }
+    },
+    "rowNames": [
+      "the back row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the front row"
+    ],
+    "columnNames": [
+      "by the left wall",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "by the right wall"
+    ],
+    "windows": [
+      [1, 2],
+      [1, 4],
+      [1, 6],
+      [5, 1]
+    ]
+  },
+  "cast": [
+    {
+      "id": "coach",
+      "character": "agile-coach"
+    },
+    {
+      "id": "leni",
+      "character": "leni"
+    },
+    {
+      "id": "bo",
+      "character": "dev-bo"
+    },
+    {
+      "id": "ines",
+      "character": "designer-ines"
+    },
+    {
+      "id": "theo",
+      "character": "designer-theo"
+    },
+    {
+      "id": "pot",
+      "character": "coffee-pot"
+    }
+  ],
+  "target": "pot",
+  "culprit": "coach",
+  "clues": [
+    {
+      "subject": "theo",
+      "type": "relativePosition",
+      "other": "ines",
+      "direction": "right",
+      "text": "Theo was exactly one column right of Ines."
+    },
+    {
+      "subject": "bo",
+      "type": "besideFurniture",
+      "furniture": "plant",
+      "text": "Bo was beside a plant, a biscuit in each hand."
+    },
+    {
+      "subject": "coach",
+      "type": "notBesideFurniture",
+      "furniture": "coffeeMachine",
+      "text": "The Agile Coach was not beside the coffee machine."
+    },
+    {
+      "subject": "ines",
+      "type": "aloneWith",
+      "other": "theo",
+      "text": "Ines was alone with Theo."
+    },
+    {
+      "subject": "leni",
+      "type": "besideFurniture",
+      "furniture": "whiteboard",
+      "text": "Leni was beside the whiteboard, snoring."
+    },
+    {
+      "subject": "pot",
+      "type": "notInRoom",
+      "room": "O",
+      "text": "The coffee pot was not in the open space."
+    },
+    {
+      "subject": "bo",
+      "type": "alone",
+      "room": null,
+      "text": "Bo was alone in a room."
+    }
+  ],
+  "solution": {
+    "pot": [4, 2],
+    "coach": [6, 1],
+    "leni": [1, 6],
+    "bo": [5, 5],
+    "ines": [2, 3],
+    "theo": [3, 4]
+  },
+  "generator": {
+    "seed": 2,
+    "template": "inc-005"
+  }
+}

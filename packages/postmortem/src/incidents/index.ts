@@ -1,21 +1,29 @@
 import inc000 from './inc-000.json' with { type: 'json' };
+import inc001 from './inc-001.json' with { type: 'json' };
+import inc002 from './inc-002.json' with { type: 'json' };
+import inc003 from './inc-003.json' with { type: 'json' };
+import inc004 from './inc-004.json' with { type: 'json' };
+import inc005 from './inc-005.json' with { type: 'json' };
+import inc006 from './inc-006.json' with { type: 'json' };
+import inc007 from './inc-007.json' with { type: 'json' };
+import inc008 from './inc-008.json' with { type: 'json' };
+import inc009 from './inc-009.json' with { type: 'json' };
+import inc010 from './inc-010.json' with { type: 'json' };
 import tails from './tails.json' with { type: 'json' };
-import inc001 from './templates/inc-001.json' with { type: 'json' };
-import inc002 from './templates/inc-002.json' with { type: 'json' };
-import inc003 from './templates/inc-003.json' with { type: 'json' };
-import inc004 from './templates/inc-004.json' with { type: 'json' };
-import inc005 from './templates/inc-005.json' with { type: 'json' };
-import inc006 from './templates/inc-006.json' with { type: 'json' };
-import inc007 from './templates/inc-007.json' with { type: 'json' };
-import inc008 from './templates/inc-008.json' with { type: 'json' };
-import inc009 from './templates/inc-009.json' with { type: 'json' };
-import inc010 from './templates/inc-010.json' with { type: 'json' };
+import template001 from './templates/inc-001.json' with { type: 'json' };
+import template002 from './templates/inc-002.json' with { type: 'json' };
+import template003 from './templates/inc-003.json' with { type: 'json' };
+import template004 from './templates/inc-004.json' with { type: 'json' };
+import template005 from './templates/inc-005.json' with { type: 'json' };
+import template006 from './templates/inc-006.json' with { type: 'json' };
+import template007 from './templates/inc-007.json' with { type: 'json' };
+import template008 from './templates/inc-008.json' with { type: 'json' };
+import template009 from './templates/inc-009.json' with { type: 'json' };
+import template010 from './templates/inc-010.json' with { type: 'json' };
 
 /** Every incident file in the game, in order; read with `parseIncident` */
-export const INCIDENT_FILES: readonly unknown[] = [inc000];
-
-/** The generator's floor plan templates, in order; read with `parseTemplate` */
-export const TEMPLATE_FILES: readonly unknown[] = [
+export const INCIDENT_FILES: readonly unknown[] = [
+  inc000,
   inc001,
   inc002,
   inc003,
@@ -26,6 +34,20 @@ export const TEMPLATE_FILES: readonly unknown[] = [
   inc008,
   inc009,
   inc010,
+];
+
+/** The generator's floor plan templates, in order; read with `parseTemplate` */
+export const TEMPLATE_FILES: readonly unknown[] = [
+  template001,
+  template002,
+  template003,
+  template004,
+  template005,
+  template006,
+  template007,
+  template008,
+  template009,
+  template010,
 ];
 
 /** The characters' running gags; read with `parseTails` */

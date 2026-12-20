@@ -1,0 +1,143 @@
+{
+  "id": "INC-002",
+  "title": "Who Broke Prod?",
+  "severity": "SEV-4",
+  "intro": "Production went down at 16:57 on a Friday. The last deploy went out at 16:55.",
+  "reveal": "It was a one-word copy change. On a Friday. So what?",
+  "revealScene": "floor",
+  "board": {
+    "rooms": ["SSOOOO", "SSOOOO", "SSOOOO", "MMMOOK", "MMMPKK", "MMMPKK"],
+    "furniture": ["R.dodo", ".R...p", "R.dodo", "cmm.PF", "c.cc.K", "B....."],
+    "roomLegend": {
+      "S": {
+        "kind": "serverRoom",
+        "name": "server room"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      }
+    },
+    "rowNames": [
+      "the back row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the front row"
+    ],
+    "columnNames": [
+      "by the left wall",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "by the right wall"
+    ],
+    "windows": [
+      [1, 3],
+      [1, 4],
+      [1, 5],
+      [1, 6],
+      [3, 6]
+    ]
+  },
+  "cast": [
+    {
+      "id": "piet",
+      "character": "pm-piet"
+    },
+    {
+      "id": "sam",
+      "character": "dev-sam"
+    },
+    {
+      "id": "lena",
+      "character": "dev-lena"
+    },
+    {
+      "id": "theo",
+      "character": "designer-theo"
+    },
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "production",
+      "character": "production"
+    }
+  ],
+  "target": "production",
+  "culprit": "piet",
+  "clues": [
+    {
+      "subject": "sam",
+      "type": "besideFurniture",
+      "furniture": "desk",
+      "text": "Sam was beside a desk, saying it works for him."
+    },
+    {
+      "subject": "lena",
+      "type": "roomCount",
+      "room": "M",
+      "count": 1,
+      "text": "Exactly one person was in the meeting room."
+    },
+    {
+      "subject": "theo",
+      "type": "besideFurniture",
+      "furniture": "officeChair",
+      "text": "Theo was beside an office chair."
+    },
+    {
+      "subject": "piet",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 1,
+      "text": "Piet was in the back row."
+    },
+    {
+      "subject": "it",
+      "type": "alone",
+      "room": "K",
+      "text": "IT had the kitchen to themselves."
+    },
+    {
+      "subject": "lena",
+      "type": "besideFurniture",
+      "furniture": "meetingTable",
+      "text": "Lena was beside the meeting table, label maker in hand."
+    },
+    {
+      "subject": "production",
+      "type": "notInRoom",
+      "room": "K",
+      "text": "Production was not in the kitchen."
+    }
+  ],
+  "solution": {
+    "production": [2, 1],
+    "piet": [1, 2],
+    "sam": [3, 6],
+    "lena": [5, 3],
+    "theo": [4, 4],
+    "it": [6, 5]
+  },
+  "generator": {
+    "seed": 2,
+    "template": "inc-002"
+  }
+}
