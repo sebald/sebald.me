@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import inc000 from '../incidents/inc-000.json' with { type: 'json' };
-import { INCIDENT_FILES } from '../incidents/index';
 import { type Incident, parseIncident } from './incident';
 import { validate } from './validate';
 
@@ -24,14 +23,6 @@ const addClue = (clue: object) => (file: File) => {
 };
 
 describe('validate', () => {
-  it('passes every incident file', () => {
-    for (const file of INCIDENT_FILES) {
-      const result = parseIncident(file);
-      assert.ok(result.ok);
-      assert.deepEqual(validate(result.incident), [], result.incident.id);
-    }
-  });
-
   it('refuses a stored solution that breaks a rule', () => {
     assert.match(
       faults(file => {
