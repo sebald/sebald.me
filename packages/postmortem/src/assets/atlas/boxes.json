@@ -192,12 +192,6 @@
     }
   },
   "figures-1": {
-    "token/pm-jo/standing": {
-      "x": 0,
-      "y": 0,
-      "width": 64,
-      "height": 88
-    },
     "token/pm-piet/standing": {
       "x": 64,
       "y": 0,
@@ -213,12 +207,6 @@
     "token/dev-sam/standing": {
       "x": 192,
       "y": 0,
-      "width": 64,
-      "height": 88
-    },
-    "token/pm-jo/sitting": {
-      "x": 0,
-      "y": 88,
       "width": 64,
       "height": 88
     },
@@ -368,12 +356,6 @@
     }
   },
   "portraits-1": {
-    "portrait/pm-jo": {
-      "x": 0,
-      "y": 0,
-      "width": 112,
-      "height": 112
-    },
     "portrait/pm-piet": {
       "x": 112,
       "y": 0,
@@ -459,6 +441,28 @@
       "y": 112,
       "width": 112,
       "height": 112
+    }
+  },
+  "pixel-figures": {
+    "token/pm-jo/standing": {
+      "x": 0,
+      "y": 0,
+      "width": 32,
+      "height": 44
+    },
+    "token/pm-jo/sitting": {
+      "x": 0,
+      "y": 45,
+      "width": 32,
+      "height": 44
+    }
+  },
+  "pixel-portraits": {
+    "portrait/pm-jo": {
+      "x": 0,
+      "y": 0,
+      "width": 48,
+      "height": 48
     }
   }
 }

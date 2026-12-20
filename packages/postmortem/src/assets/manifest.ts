@@ -6,10 +6,11 @@ import type { RevealScene } from '../lib/incident';
 export const CELL = 24;
 
 /**
- * Art is painted, not pixel art: each image holds at least this many of its
- * own pixels per stage pixel, and is drawn smooth at its size below
+ * Art is pixel art at two image pixels per stage pixel: Gemini paints look D
+ * crude at one (tried with Jo at 16 by 22), right at two. The painted art not
+ * yet redrawn has 4 and is drawn smooth
  */
-export const MIN_DENSITY = 4;
+export const MIN_DENSITY = 2;
 
 /** The tall stage draws the board at twice the cell, for a thumb */
 export const TALL_CELL = CELL * 2;
@@ -26,8 +27,11 @@ export type TokenPose = (typeof TOKEN_POSES)[number];
 /** A small full figure on a cell, in the board's high three-quarter view */
 export const TOKEN: Size = { width: 16, height: 22 };
 
-/** Through Blip UI's `Portrait`: the cast and the ghost */
-export const PORTRAIT: Size = { width: 28, height: 28 };
+/**
+ * Through Blip UI's `Portrait`: the cast and the ghost. 48 by 48 art pixels,
+ * at k 0.5 in the medium frame and k 1 in the large one
+ */
+export const PORTRAIT: Size = { width: 24, height: 24 };
 
 export const TARGET_OBJECT: Size = { width: 16, height: 16 };
 
