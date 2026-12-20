@@ -1,0 +1,95 @@
+{
+  "id": "INC-005",
+  "title": "The Last Coffee",
+  "severity": "SEV-3",
+  "intro": "The coffee pot is empty and nobody refilled it. The machine was descaled with oat milk.",
+  "reveal": "Oat milk is a valid descaling strategy. I iterated.",
+  "revealScene": "floor",
+  "board": {
+    "rooms": ["OOOOMM", "OOOOMM", "OOOOMM", "KKLLLP", "KKLLLP", "KKLLLL"],
+    "furniture": ["dodoB.", "....mc", "dodomc", "K.sb.c", "...pb.", "cF..sp"],
+    "roomLegend": {
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
+      }
+    },
+    "rowNames": [
+      "the back row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the front row"
+    ],
+    "columnNames": [
+      "by the left wall",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "by the right wall"
+    ],
+    "windows": [
+      [1, 2],
+      [1, 4],
+      [1, 6],
+      [5, 1]
+    ]
+  },
+  "cast": [
+    {
+      "id": "coach",
+      "character": "agile-coach"
+    },
+    {
+      "id": "leni",
+      "character": "leni"
+    },
+    {
+      "id": "bo",
+      "character": "dev-bo"
+    },
+    {
+      "id": "ines",
+      "character": "designer-ines"
+    },
+    {
+      "id": "theo",
+      "character": "designer-theo"
+    },
+    {
+      "id": "pot",
+      "character": "coffee-pot"
+    }
+  ],
+  "target": "pot",
+  "culprit": "coach",
+  "crimeRoom": "K",
+  "tails": {
+    "pot": [
+      {
+        "text": "empty, of course"
+      },
+      {
+        "text": "foaming gently"
+      }
+    ]
+  }
+}

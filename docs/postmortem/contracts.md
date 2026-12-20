@@ -6,19 +6,20 @@ A track changes a contract only together with this file and the spec, and tells 
 
 ## In the package
 
-| Contract           | Where                                                                                                                | Owner track | State                                                                                         |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------- |
-| Incident schema    | `src/lib/incident.ts` (`IncidentFileSchema`, `Clue`, `CLUE_TIERS`, `TARGET_CLUE_TYPES`, `Incident`, `parseIncident`) | A           | Built: schema, cross-checks, board model                                                      |
-| Board model        | `src/lib/board.ts` (`Position`, `Board`, `FURNITURE` legend, `ROOM_KINDS`)                                           | A           | Built                                                                                         |
-| Cast               | `src/lib/cast.ts` (`PEOPLE`, `OBJECTS`, `NAMES`)                                                                     | A, E        | Built                                                                                         |
-| Reference incident | `src/incidents/inc-000.json`, listed in `src/incidents/index.ts`                                                     | E           | Built; its one solution checked by brute force                                                |
-| Board in progress  | `src/lib/play.ts` (`BoardState`, `Action`, `act`, `History`, `undo`, `redo`)                                         | A, D        | Built: the one place the board changes, for the player's moves and a hint's third level alike |
-| Engine             | `src/lib/engine.ts` (`checkPlacement`, `solve`, `rate`, `hint`, `accuse`, `Step`, `Hint`, `Verdict`, …)              | A           | Signatures only, each throws until Track A builds it; `stepAction` is built                   |
-| Save               | `src/lib/save.ts` (`SaveSchema`, `parseSave`, `MIGRATIONS`, `toSaved`, `fromSaved`)                                  | D           | Built: schema, migration chain, reading and writing, the board to and from JSON               |
-| Events             | `src/lib/events.ts` (`PostmortemEvent`, `POSTMORTEM_EVENT`); the site's `postmortemAnalytics`                        | D           | Types; the site forwards them already                                                         |
-| Art manifest       | `src/assets/manifest.ts` (`CELL`, sizes, `SpriteName`, `FLOOR_STYLES`)                                               | C           | Built                                                                                         |
-| Empty game         | `src/ui/game.tsx`, at `/lab/postmortem`                                                                              | D           | Renders a title stage, sends `screen: title`                                                  |
-| Flow tests         | `tests/game/postmortem/` (helpers, a title smoke test)                                                               | D           | Built                                                                                         |
+| Contract           | Where                                                                                                                                                                                                   | Owner track | State                                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------- |
+| Incident schema    | `src/lib/incident.ts` (`IncidentFileSchema`, `Clue`, `CLUE_TIERS`, `TARGET_CLUE_TYPES`, `Incident`, `parseIncident`, `parseBoard`, `checkCast`)                                                         | A           | Built: schema, cross-checks, board model; `parseBoard` and `checkCast` shared with templates                     |
+| Board model        | `src/lib/board.ts` (`Position`, `Board`, `FURNITURE` legend, `ROOM_KINDS`)                                                                                                                              | A           | Built                                                                                                            |
+| Cast               | `src/lib/cast.ts` (`PEOPLE`, `OBJECTS`, `NAMES`)                                                                                                                                                        | A, E        | Built                                                                                                            |
+| Reference incident | `src/incidents/inc-000.json`, listed in `src/incidents/index.ts`                                                                                                                                        | E           | Built; its one solution checked by brute force                                                                   |
+| Templates          | `src/incidents/template.ts` (`TemplateFileSchema`, `parseTemplate`, `TailSchema`, `parseTails`); `src/incidents/templates/inc-0XX.json`, `src/incidents/tails.json`, listed in `src/incidents/index.ts` | E           | Built: INC-001 to INC-010, each checked like an incident board and proven fillable; the generator (A) reads them |
+| Board in progress  | `src/lib/play.ts` (`BoardState`, `Action`, `act`, `History`, `undo`, `redo`)                                                                                                                            | A, D        | Built: the one place the board changes, for the player's moves and a hint's third level alike                    |
+| Engine             | `src/lib/engine.ts` (`checkPlacement`, `solve`, `rate`, `hint`, `accuse`, `Step`, `Hint`, `Verdict`, …)                                                                                                 | A           | Signatures only, each throws until Track A builds it; `stepAction` is built                                      |
+| Save               | `src/lib/save.ts` (`SaveSchema`, `parseSave`, `MIGRATIONS`, `toSaved`, `fromSaved`)                                                                                                                     | D           | Built: schema, migration chain, reading and writing, the board to and from JSON                                  |
+| Events             | `src/lib/events.ts` (`PostmortemEvent`, `POSTMORTEM_EVENT`); the site's `postmortemAnalytics`                                                                                                           | D           | Types; the site forwards them already                                                                            |
+| Art manifest       | `src/assets/manifest.ts` (`CELL`, sizes, `SpriteName`, `FLOOR_STYLES`)                                                                                                                                  | C           | Built                                                                                                            |
+| Empty game         | `src/ui/game.tsx`, at `/lab/postmortem`                                                                                                                                                                 | D           | Renders a title stage, sends `screen: title`                                                                     |
+| Flow tests         | `tests/game/postmortem/` (helpers, a title smoke test)                                                                                                                                                  | D           | Built                                                                                                            |
 
 Some behaviour came forward from the tracks, because two tracks would otherwise each write their own and disagree:
 
@@ -35,6 +36,9 @@ Some behaviour came forward from the tracks, because two tracks would otherwise 
 - **Clue parameters:** `rowOrColumn` has `axis` and `index`; `alone` has `room` or `null` ("was alone in a room"); `relativePosition` has `other` and `direction` (`above` is one row nearer the back).
 - **Ids:** furniture pieces are `<type>-<n>` in reading order (`plant-2`); positions are `[row, column]` from 1.
 - **At least one clue.**
+- **Row and column names** read inside the fixed phrases: a row name after “was in” (“the front row”), a column name after “was” (“by the left wall”). INC-000 follows this.
+- **Templates** (agreed with Track E): an incident file without `clues`, `solution` and `generator`, plus a required `crimeRoom` (a room letter: the generator puts target and culprit there, alone together) and optional `tails` by cast id. The generator copies the shared fields as they are and writes `generator: { seed, template: "inc-0XX" }`. `parseTemplate` runs `parseBoard` and `checkCast`, then checks the crime room, the tails, and that at least one placement puts target and culprit alone in the crime room with the others outside it, one per row and column, an object target on plain floor.
+- **Tails** are `{ text, when? }`; `when` may name clue `types`, room `rooms` (kinds) and `furniture` (types), and every named filter must match. A tail without `when` never goes on `notInRoom`, `notBesideFurniture` or `differentRoomFrom`. The statement with its tail stays under 70 characters (Track A's statement check).
 
 ### Decisions made here
 
@@ -119,7 +123,7 @@ A grid with roving focus: one tab stop, arrows move, the screen reader reads it 
   <Grid.Cell
     row={1}
     column={1}
-    label="the window row, the left wall, kitchen, fridge"
+    label="the window row, by the left wall, kitchen, fridge"
     onPress={place}
     onLongPress={cross}
   >

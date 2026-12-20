@@ -106,8 +106,8 @@ export interface Board {
   cells: readonly (readonly Cell[])[];
   rooms: readonly Room[];
   furniture: readonly Furniture[];
-  /** As statements name them, top to bottom: "the window row" */
+  /** Top to bottom, as "was in {row name}" reads: "the window row" */
   rowNames: readonly string[];
-  /** Left to right: "the left wall" */
+  /** Left to right, as "was {column name}" reads: "by the left wall" */
   columnNames: readonly string[];
 }

@@ -1,0 +1,96 @@
+{
+  "id": "INC-004",
+  "title": "Slide 97",
+  "severity": "SEV-3",
+  "intro": "The Boss fell asleep in the quarterly review, on slide 97. Nobody dares to turn the lights back on.",
+  "reveal": "There were only 97 slides. The appendix was optional.",
+  "revealScene": "meetingRoom",
+  "board": {
+    "rooms": ["MMMMBB", "MMMMBB", "MMMMHH", "HHHHHH", "OOOKKK", "OOOKKK"],
+    "furniture": ["Bcccdo", "cmmcp.", ".cc.W.", "..f..P", "dodFK.", "o.pc.s"],
+    "roomLegend": {
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      },
+      "H": {
+        "kind": "hallway",
+        "name": "hallway"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      }
+    },
+    "rowNames": [
+      "the back row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the front row"
+    ],
+    "columnNames": [
+      "by the left wall",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "by the right wall"
+    ],
+    "windows": [
+      [1, 2],
+      [1, 3],
+      [1, 4],
+      [1, 6],
+      [2, 6]
+    ]
+  },
+  "cast": [
+    {
+      "id": "nadia",
+      "character": "pm-nadia"
+    },
+    {
+      "id": "jo",
+      "character": "pm-jo"
+    },
+    {
+      "id": "piet",
+      "character": "pm-piet"
+    },
+    {
+      "id": "kim",
+      "character": "designer-kim"
+    },
+    {
+      "id": "sam",
+      "character": "dev-sam"
+    },
+    {
+      "id": "boss",
+      "character": "boss"
+    }
+  ],
+  "target": "boss",
+  "culprit": "nadia",
+  "crimeRoom": "M",
+  "tails": {
+    "boss": [
+      {
+        "text": "snoring politely"
+      },
+      {
+        "text": "still on slide 97"
+      }
+    ]
+  }
+}
