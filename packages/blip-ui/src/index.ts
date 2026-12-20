@@ -212,6 +212,13 @@ export {
   type TabsProps,
 } from './components/tabs/tabs';
 export { Tag, type TagProps } from './components/tag/tag';
+export {
+  Grid,
+  GridCell,
+  type GridCellProps,
+  type GridPosition,
+  type GridProps,
+} from './components/grid/grid';
 export { Form, type FormProps } from './components/form/form';
 export {
   FormPage,

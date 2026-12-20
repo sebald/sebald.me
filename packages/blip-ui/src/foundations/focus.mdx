@@ -104,18 +104,21 @@ luminance formula. Window is `--bui-surface`, `#131829`; ink is `--bui-ink`,
 | `Tabs` (`TabPanel`)          | The frame, inside the panel's edge                                                                                                                                                                                                                                                                     | Primary on the window 10.51:1                                                                                   | Pass: frame all round, 3 CSS px                                                                                                                     |
 | `Picker`                     | The row's cursor, in primary, as the keys show it: Tab puts the cursor on the row it reaches                                                                                                                                                                                                           | Primary on the window 10.51:1                                                                                   | Fail: a pointer 3 by 5 px is smaller than the row's perimeter; the change is 10.51:1                                                                |
 | `Dialog`, `Confirm`          | The window takes the focus and shows none: the keys pick, and the cursor of its `Picker` or of its `Button`s is the mark. A `Dialog` has no close button                                                                                                                                               | As the control inside                                                                                           | As the control inside                                                                                                                               |
+| `Grid` (`GridCell`)          | The frame, inside the active cell's edge, over the game's drawing; also at rest while the grid has the keys and the player isn't on touch, so the arrows' start shows                                                                                                                                  | Primary on the game's tiles: the game checks its own art (Pushback's and the default surface, 10.51:1)          | Pass: frame all round, 3 CSS px                                                                                                                     |
 | `Controls`                   | `IconButton`s                                                                                                                                                                                                                                                                                          | As `IconButton`                                                                                                 | As `IconButton`                                                                                                                                     |
 
 ## Exceptions
 
 Where a cursor doesn't fit yet, the control keeps a line or a frame, to
-be redrawn if a screen asks for it. Two kit parts, and Pushback's own:
+be redrawn if a screen asks for it. Three kit parts, and Pushback's own:
 
 - **`Tab`**: a cursor needs 9 stage pixels left of a label and the next tab
   is closer; on a tall stage, where the tabs' art is finer, closer still. It
   keeps `bui-focus-line`
 - **`TabPanel`**: what it marks is a whole window, nothing to point at. It
   keeps `bui-focus`
+- **`GridCell`**: a game's tiles edge to edge, no room for a cursor
+  between them. It keeps `bui-focus`, drawn over the cell
 - **Pushback's role tiles and glossary tabs** (a game's own controls): 8
   apart where the cursor's room asks for 12, and the tile's frame already
   reads as the selection. They use the same `bui-focus` frame, inside the
