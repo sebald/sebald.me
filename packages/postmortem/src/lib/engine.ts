@@ -1,7 +1,7 @@
 import type { FurnitureType, Position } from './board';
 import type { CastId, ClueTier, Incident, Severity } from './incident';
 import type { Action, BoardState } from './play';
-import { blockingAt, clueStatus, samePosition } from './rules';
+import { clueStatus, refusingAt, samePosition } from './rules';
 import { findSolutions } from './solutions';
 
 /** The step solver's techniques, simplest first */
@@ -95,7 +95,7 @@ export const checkPlacement = ({
   member,
   position,
 }: Play & { member: CastId; position: Position }): PlacementCheck => {
-  const furniture = blockingAt(incident.board, position);
+  const furniture = refusingAt(incident, member, position);
   if (furniture) return { ok: false, reason: 'furniture', furniture };
   const others = [...board.placements].filter(([id]) => id !== member);
   const by = (reason: 'occupied' | 'row' | 'column') => {

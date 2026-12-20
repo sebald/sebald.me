@@ -76,6 +76,15 @@ describe('checkPlacement', () => {
     });
   });
 
+  it('keeps a target object on plain floor, a token and no sitter', () => {
+    assert.deepEqual(check({}, 'laptop', [2, 2]), {
+      ok: false,
+      reason: 'furniture',
+      furniture: 'chair',
+    });
+    assert.deepEqual(check({}, 'laptop', [3, 3]), { ok: true });
+  });
+
   it('names who holds the cell, the row or the column', () => {
     assert.deepEqual(check({ it: [3, 3] }, 'jo', [3, 3]), {
       ok: false,
@@ -151,6 +160,26 @@ describe('brokenClues', () => {
     const notPlant = { ...plant, type: 'notBesideFurniture' };
     assert.equal(broken(notPlant, { intern: [3, 2] }), true);
     assert.equal(broken(notPlant, { intern: [3, 4] }), false);
+  });
+
+  it('counts beside a two-cell piece from either cell', () => {
+    const table = incident(file => {
+      file.board.furniture = ['F.d.', '.ccp', '....', 'smm.'];
+      file.clues = [
+        {
+          subject: 'jo',
+          type: 'besideFurniture',
+          furniture: 'meetingTable',
+          text: '.',
+        } as ClueFile,
+      ];
+    });
+    const at = (position: Position) =>
+      brokenClues({ incident: table, board: board({ jo: position }) }).length;
+    assert.equal(at([3, 2]), 0);
+    assert.equal(at([3, 3]), 0);
+    assert.equal(at([4, 4]), 0);
+    assert.equal(at([3, 4]), 1);
   });
 
   it('checks the one-look clues', () => {
@@ -276,6 +305,15 @@ describe('countSolutions', () => {
     assert.equal(countSolutions(loose), 2);
     assert.equal(countSolutions(loose, 1), 1);
     assert.ok(countSolutions(loose, 100) > 2);
+  });
+
+  it('never seats a target object', () => {
+    const seated = withClues(
+      ...pin('laptop', [2, 3]),
+      ...pin('it', [1, 4]),
+      ...pin('jo', [4, 1]),
+    );
+    assert.equal(countSolutions(seated), 0);
   });
 
   it('finds none when the clues contradict each other', () => {

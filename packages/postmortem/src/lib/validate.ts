@@ -1,10 +1,10 @@
 import { FURNITURE, type Position } from './board';
 import type { Clue, ClueType, Incident } from './incident';
 import {
-  blockingAt,
   clueStatus,
   culpritOf,
   culpritRuleStatus,
+  refusingAt,
   roomAt,
 } from './rules';
 import { findSolutions } from './solutions';
@@ -23,7 +23,7 @@ const solutionFaults = (incident: Incident): string[] => {
   const { board, solution } = incident;
   const faults: string[] = [];
   for (const [id, position] of solution) {
-    const blocking = blockingAt(board, position);
+    const blocking = refusingAt(incident, id, position);
     if (blocking)
       faults.push(
         `solution: ${id} at ${at(position)} is on a ${FURNITURE[blocking].name}`,

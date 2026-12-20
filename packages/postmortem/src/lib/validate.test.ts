@@ -48,6 +48,13 @@ describe('validate', () => {
     );
     assert.match(
       faults(file => {
+        file.solution.laptop = [2, 3];
+        file.solution.it = [1, 4];
+      }),
+      /solution: laptop at \[2, 3\] is on a chair/,
+    );
+    assert.match(
+      faults(file => {
         (file.clues[2] as { furniture: string }).furniture = 'chair';
       }),
       /solution: breaks clues\[2\] "Jo was sitting on the sofa\."/,
@@ -115,6 +122,20 @@ describe('validate', () => {
         /gives the culprit rule away/,
         JSON.stringify(clue),
       );
+    for (const fair of [
+      { subject: 'jo', type: 'differentRoomFrom', other: 'laptop' },
+      { subject: 'jo', type: 'alone', room: null },
+      { subject: 'jo', type: 'sameRoomAs', other: 'intern' },
+    ])
+      assert.doesNotMatch(
+        faults(addClue(fair)),
+        /gives the culprit rule away/,
+        JSON.stringify(fair),
+      );
+    assert.match(
+      faults(addClue({ subject: 'it', type: 'alone', room: null })),
+      /gives the culprit rule away/,
+    );
     assert.doesNotMatch(
       faults(
         addClue({ subject: 'intern', type: 'roomCount', room: 'R', count: 2 }),

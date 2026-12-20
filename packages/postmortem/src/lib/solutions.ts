@@ -3,9 +3,9 @@ import type { CastId, Incident } from './incident';
 import {
   type Placements,
   allCells,
-  blockingAt,
   clueStatus,
   culpritRuleStatus,
+  refusingAt,
 } from './rules';
 
 const consistent = (incident: Incident, placements: Placements) =>
@@ -18,13 +18,14 @@ const consistent = (incident: Incident, placements: Placements) =>
 export const openCells = (
   incident: Incident,
 ): ReadonlyMap<CastId, readonly Position[]> => {
-  const free = allCells(incident.board).filter(
-    cell => blockingAt(incident.board, cell) === null,
-  );
   return new Map(
     incident.cast.map(({ id }) => [
       id,
-      free.filter(cell => consistent(incident, new Map([[id, cell]]))),
+      allCells(incident.board).filter(
+        cell =>
+          refusingAt(incident, id, cell) === null &&
+          consistent(incident, new Map([[id, cell]])),
+      ),
     ]),
   );
 };
@@ -32,7 +33,8 @@ export const openCells = (
 /**
  * Backtracking: always places the member with the fewest cells left,
  * dropping cells whose row or column is taken or that break a statement
- * or the culprit rule with the placements so far
+ * or the culprit rule with the placements so far. `from` must follow
+ * the placement rules already, as a board's placements do
  */
 export const findSolutions = (
   incident: Incident,

@@ -7,9 +7,11 @@ import {
   type Position,
   type RoomId,
 } from './board';
+import { isPerson } from './cast';
 import type { CastId, Clue, Incident } from './incident';
+import type { BoardState } from './play';
 
-export type Placements = ReadonlyMap<CastId, Position>;
+export type Placements = BoardState['placements'];
 
 /**
  * What the placements say about a statement or rule: true whatever
@@ -50,6 +52,23 @@ export const blockingAt = (
   return piece && !FURNITURE[piece.type].seat ? piece.type : null;
 };
 
+/**
+ * The piece that keeps `member` off the cell: blocking furniture for
+ * anyone, any furniture for a target object, which stands on plain floor
+ */
+export const refusingAt = (
+  incident: Incident,
+  member: CastId,
+  position: Position,
+): FurnitureType | null => {
+  const blocking = blockingAt(incident.board, position);
+  if (blocking) return blocking;
+  const { character } = incident.cast.find(({ id }) => id === member)!;
+  return isPerson(character)
+    ? null
+    : (furnitureAt(incident.board, position)?.type ?? null);
+};
+
 export const allCells = (board: Board): readonly Position[] =>
   board.cells.flat().map(cell => cell.position);
 
@@ -76,8 +95,7 @@ const OFFSET = {
   right: [0, 1],
 } as const;
 
-const status = (known: boolean, value: boolean): Status =>
-  known ? (value ? 'holds' : 'broken') : 'open';
+const status = (value: boolean): Status => (value ? 'holds' : 'broken');
 
 const occupantsOf = (
   board: Board,
@@ -135,33 +153,32 @@ export const clueStatus = (
   if (!subject) return 'open';
   switch (clue.type) {
     case 'inRoom':
-      return status(true, roomAt(board, subject) === clue.room);
+      return status(roomAt(board, subject) === clue.room);
     case 'notInRoom':
-      return status(true, roomAt(board, subject) !== clue.room);
+      return status(roomAt(board, subject) !== clue.room);
     case 'onFurniture':
-      return status(true, furnitureAt(board, subject)?.type === clue.furniture);
+      return status(furnitureAt(board, subject)?.type === clue.furniture);
     case 'rowOrColumn':
-      return status(true, subject[clue.axis === 'row' ? 0 : 1] === clue.index);
+      return status(subject[clue.axis === 'row' ? 0 : 1] === clue.index);
     case 'byWindow':
-      return status(true, cellAt(board, subject).window);
+      return status(cellAt(board, subject).window);
     case 'besideFurniture':
-      return status(true, besideFurniture(board, subject, clue.furniture));
+      return status(besideFurniture(board, subject, clue.furniture));
     case 'notBesideFurniture':
-      return status(true, !besideFurniture(board, subject, clue.furniture));
+      return status(!besideFurniture(board, subject, clue.furniture));
   }
   const other = placements.get(clue.other);
   if (!other) return 'open';
   switch (clue.type) {
     case 'sameRoomAs':
-      return status(true, roomAt(board, subject) === roomAt(board, other));
+      return status(roomAt(board, subject) === roomAt(board, other));
     case 'differentRoomFrom':
-      return status(true, roomAt(board, subject) !== roomAt(board, other));
+      return status(roomAt(board, subject) !== roomAt(board, other));
     case 'besidePerson':
-      return status(true, beside(board, subject, other));
+      return status(beside(board, subject, other));
     case 'relativePosition': {
       const [rows, columns] = OFFSET[clue.direction];
       return status(
-        true,
         rows !== 0
           ? subject[0] === other[0] + rows
           : subject[1] === other[1] + columns,
@@ -188,7 +205,7 @@ export const culpritRuleStatus = (
   ).filter(id => id !== incident.target).length;
   if (suspects > 1) return 'broken';
   if (placements.size < incident.cast.length) return 'open';
-  return status(true, suspects === 1);
+  return status(suspects === 1);
 };
 
 /** The suspect alone with the target, once the board makes it certain */
