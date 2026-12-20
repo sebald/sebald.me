@@ -179,3 +179,39 @@ export const castMember = (page: Page, name: string) =>
   screen(page, 'Board')
     .getByRole('group', { name: 'Cast' })
     .getByRole('button', { name: new RegExp(`^${escape(name)},`) });
+
+interface HandedOn {
+  shared?: string;
+  copied?: string;
+}
+
+/**
+ * Stand-ins for the share sheet (or none, as on most desktops) and the
+ * clipboard, which record what the game hands them: a real sheet would
+ * wait for a person, and the clipboard needs a permission
+ */
+export const handOn = (page: Page, { sheet }: { sheet: boolean }) =>
+  page.addInitScript(withSheet => {
+    const handed = {} as HandedOn;
+    (window as unknown as { __handed: HandedOn }).__handed = handed;
+    Object.defineProperty(Navigator.prototype, 'share', {
+      value: withSheet
+        ? async ({ text }: ShareData) => {
+            handed.shared = text;
+          }
+        : undefined,
+      configurable: true,
+    });
+    Object.defineProperty(Navigator.prototype, 'clipboard', {
+      value: {
+        writeText: async (text: string) => {
+          handed.copied = text;
+        },
+      },
+      configurable: true,
+    });
+  }, sheet);
+
+/** What `handOn`'s stand-ins were handed */
+export const handedOn = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __handed: HandedOn }).__handed);
