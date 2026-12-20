@@ -40,6 +40,9 @@ import {
   ruleFor,
   rubricsHash,
   SWEEP_REVIEW_RULE,
+  FOUR_ARM_RULE,
+  FOUR_ARM_TASKS,
+  fourArmVerdict,
   SWEEP_RULE,
   SWEEP_TASKS,
   ticketsHash,
@@ -1206,6 +1209,12 @@ describe("the decision rule's measures", () => {
       reaches.value(noCli({ reads: { packed: 0 }, blipCalls: { total: 2 } })),
       true,
     );
+    // The docs line has no CLI either
+    const docsLine = run(() => ({
+      config: 'docs-line',
+      transcript: { reads: { packed: 1 }, blipCalls: { total: 0 } },
+    }));
+    assert.equal(reaches.of(docsLine) && reaches.value(docsLine), true);
     // The others have the CLI: not counted at all
     assert.equal(reaches.of(run(same)), false);
   });
@@ -2064,6 +2073,84 @@ describe('the decision rule (eval-design)', () => {
     assert.equal(read(open).outcome, 'win');
     assert.equal(read({ ...open, minDiff: 0.1 }).outcome, 'no win');
     assert.match(read({ ...open, baseline: 'no-cli' }).why, /runs missing/);
+  });
+
+  it('four-arm: the gate first, then a Holm pair, each read only where its checks stand', () => {
+    assert.equal(FOUR_ARM_RULE.tasks.length, 40);
+    assert.equal(rubricsHash(FOUR_ARM_TASKS), FOUR_ARM_RULE.rubrics);
+    assert.equal(ticketsHash(FOUR_ARM_TASKS), FOUR_ARM_RULE.tickets);
+    for (const task of FOUR_ARM_TASKS)
+      assert.ok(!SWEEP_TASKS.includes(task), task);
+    // Each setup a fixed share in every run
+    const runsOf = shares =>
+      FOUR_ARM_TASKS.flatMap(task =>
+        Object.keys(shares).flatMap(who =>
+          Array.from({ length: 3 }, (_, i) => ({
+            id: `${who}/${task}-${i + 1}`,
+            config: who,
+            task,
+            status: 'complete',
+            share: shares[who],
+          })),
+        ),
+      );
+    const measure = {
+      id: 'kitShare',
+      percent: true,
+      of: () => true,
+      value: run => run.share,
+    };
+    const rule = { ...FOUR_ARM_RULE, scoringLogged: false };
+    const stand = { code: null, judge: null };
+    const all = { 'no-cli': stand, 'docs-line': stand, 'no-cli-review': stand };
+    const read = (shares, checks = all) =>
+      fourArmVerdict(runsOf(shares), { rule, measure, checks });
+
+    const both = read({
+      full: 90,
+      'no-cli': 60,
+      'docs-line': 70,
+      'no-cli-review': 80,
+    });
+    assert.equal(both.gate.outcome, 'win');
+    assert.equal(both.pair['docs-line'].outcome, 'win');
+    assert.equal(both.pair['no-cli-review'].outcome, 'win');
+    assert.ok(Math.abs(both.reported[0].result.diff - 0.1) < 1e-9);
+
+    // A lead under 10 pp doesn't open the gate, and the pair is left undecided
+    const small = read({
+      full: 65,
+      'no-cli': 60,
+      'docs-line': 60,
+      'no-cli-review': 60,
+    });
+    assert.equal(small.gate.outcome, 'no win');
+    assert.match(small.pair['docs-line'].why, /the gate did not win/);
+
+    // No lead over a second look: not shown, the other still shown
+    const one = read({
+      full: 90,
+      'no-cli': 60,
+      'docs-line': 70,
+      'no-cli-review': 90,
+    });
+    assert.equal(one.pair['docs-line'].outcome, 'win');
+    assert.equal(one.pair['no-cli-review'].outcome, 'no win');
+
+    // A check not done or failing leaves that comparison not read
+    const pending = read(
+      { full: 90, 'no-cli': 60, 'docs-line': 70, 'no-cli-review': 80 },
+      { ...all, 'docs-line': { code: null } },
+    );
+    assert.match(pending.pair['docs-line'].why, /judge check is not done/);
+    assert.equal(pending.pair['no-cli-review'].outcome, 'win');
+    const failed = read(
+      { full: 90, 'no-cli': 60, 'docs-line': 70, 'no-cli-review': 80 },
+      { ...all, 'no-cli': { code: 'bound 14% over 9%', judge: null } },
+    );
+    assert.equal(failed.gate.outcome, 'not read');
+    assert.match(failed.gate.why, /code check fails for `no-cli`: bound 14%/);
+    assert.match(failed.pair['no-cli-review'].why, /the gate did not win/);
   });
 
   it('the sweep is read only with 15 spots of each kind answered, at most 3 against the judge', () => {

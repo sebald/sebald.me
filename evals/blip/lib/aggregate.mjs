@@ -6,6 +6,7 @@ import { PLAN_SKILL } from '../run-lib.mjs';
 /** The order the configurations add to one another (spec 3.4) */
 export const CONFIGS = [
   'no-cli',
+  'docs-line',
   'no-cli-review',
   'cli',
   'cli-no-validate',
@@ -15,6 +16,9 @@ export const CONFIGS = [
   'reviewer',
   'full',
 ];
+
+/** The setups without the CLI (`run-lib.mjs` strips it from them) */
+export const NO_CLI = ['no-cli', 'docs-line', 'no-cli-review'];
 
 export const configOrder = names =>
   [...names].sort((a, b) => {
@@ -507,11 +511,11 @@ export const MEASURES = [
     id: 'reachesCli',
     group: '6. It looks things up',
     label:
-      '`no-cli` went around its configuration: the packed package, `dist/cli`, the plugin, the pnpm store or a `blip` that ran',
+      'A setup without the CLI went around its configuration: the packed package, `dist/cli`, the plugin, the pnpm store or a `blip` that ran',
     share: true,
-    // Only the two without the CLI: the others have `dist/cli` and the plugin installed
+    // Only the setups without the CLI: the others have `dist/cli` and the plugin installed
     of: run =>
-      ['no-cli', 'no-cli-review'].includes(run.config) &&
+      NO_CLI.includes(run.config) &&
       typeof run.transcript.reads?.packed === 'number',
     // A `blip` that was not found reached nothing (older records count every call)
     value: run =>

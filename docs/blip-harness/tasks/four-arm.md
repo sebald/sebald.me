@@ -146,7 +146,13 @@ Both checks cover every comparison the rule decides: the gate and the two of the
    It runs before the 40 tasks are written, out of order on purpose: it doesn't depend on them, and a
    broken setup has to be found before the freeze. A fix it calls for is a change before the freeze, in
    its own commit.
-3. **Free:** the freeze (`FOUR_ARM_RULE`) and the tag.
+3. **Free:** the freeze (`FOUR_ARM_RULE`) and the tag. Done 2026-12-20: `FOUR_ARM_RULE` in `lib/rule.mjs` holds
+   the 40 tasks, their rubrics (`7daf3df9fff3`) and tickets (`0e8e0e3cca58`), the judge's model and the
+   rule; `fourArmVerdict` reads it, and summary.md prints it on the label `four-arm`. The checks are
+   written per comparison to `labels/four-arm/checks.json` (`{ "<baseline>": { "code": null | why, "judge":
+   null | why } }`); a check not done leaves its comparison not read. One logged scoring change (scorer
+   `6c0156aa3443`), no pilot run changed. The tag `four-arm-frozen` is on the commit this lands as in
+   `blip-harness`; the kit's tarball is packed from it at the first run and recorded for the label.
 4. **Priced with `--dry` and asked:** the 480 runs.
 5. **Priced and asked:** the judge's answers and the second reading.
 6. **Free:** the owner's rounds, the result, the write-up.

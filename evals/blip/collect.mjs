@@ -33,7 +33,7 @@ import {
   readJsonFiles,
   readSecondAgreement,
 } from './lib/labels.mjs';
-import { ruleFor } from './lib/rule.mjs';
+import { FOUR_ARM_RULE, ruleFor } from './lib/rule.mjs';
 import { writeSummary } from './lib/summary.mjs';
 import { analyseTranscript } from './lib/transcript.mjs';
 import { PACKAGE, analyseTree, checkBuild, collectorEnv } from './lib/tree.mjs';
@@ -212,6 +212,8 @@ export const collect = ({
   // The spot labels a person answered (`labels/<label>/spot/`), for a rule that asks for them
   spots = [],
   rechecks = [],
+  // Four-arm's checks per comparison (`labels/<label>/checks.json`, `fourArmVerdict`)
+  checks = null,
 }) => {
   if (!/^[\w.-]+$/.test(label) || label.startsWith('.')) {
     throw new Error(
@@ -355,6 +357,7 @@ export const collect = ({
       writeups,
       agreement,
       spots: compareSpots(spots, results.runs, rechecks),
+      checks,
     }),
   };
 };
@@ -484,6 +487,12 @@ export const judgeLabel = async ({
   });
 };
 
+/** Four-arm's checks per comparison, written once they are done; none yet is `{}` */
+const checksOf = label => {
+  const file = join(HERE, 'labels', label, 'checks.json');
+  return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
+};
+
 /**
  * The hand labels' agreement with the judge that answered this collect
  * (`model`); a label file that doesn't parse leaves the rule not read, not
@@ -576,6 +585,8 @@ const main = async () => {
         ? readJsonFiles(join(HERE, 'labels', values.label, 'spot'))
         : [],
       rechecks: readJsonFiles(join(HERE, 'labels', values.label, 'recheck')),
+      checks:
+        values.label === FOUR_ARM_RULE.label ? checksOf(values.label) : null,
     });
     const dir = write(done, outRoot, date);
     console.log(

@@ -1,6 +1,6 @@
 # Blip eval: sweep-pilot-judged
 
-Collector `1c418435d4dd+dirty`, Blip CLI `0.0.0+cb427665d560 and 0.0.0+ab5e19d376c7`. 60 runs, 60 results (0 timed out, each a failure on the clean runs). Medians, with the lowest and highest of the repetitions in brackets; a share is runs of the runs it applies to. Layers 1 and 2: the rendered pass is in. The judge is in. `blip validate` is in, with this checkout’s CLI.
+Collector `475eee3f543f+dirty`, Blip CLI `0.0.0+cb427665d560 and 0.0.0+ab5e19d376c7`. 60 runs, 60 results (0 timed out, each a failure on the clean runs). Medians, with the lowest and highest of the repetitions in brackets; a share is runs of the runs it applies to. Layers 1 and 2: the rendered pass is in. The judge is in. `blip validate` is in, with this checkout’s CLI.
 
 ## Runs
 
@@ -356,7 +356,7 @@ Every task together; the interval is 95%, from a bootstrap over tasks and then r
 | no-cli        |    0 (0 to 2) |             |           1 |        0 |       1 |           0 |          1 |          0 |         0 |         1 |        0 |     0 |    0 |          0 |            2 |       1 |         0 |      0 |           0 |            0 |       1 |              0 |            0 |         0 |        0 |           0 |            0 |          0 |         1 |        0 |     0 |            0 |
 | cli           | 6.5 (3 to 13) |        +6.5 |           6 |        9 |       4 |           3 |         11 |          8 |         3 |         7 |        4 |    13 |   10 |          6 |            4 |       8 |         8 |      9 |           9 |            7 |      12 |              3 |            9 |         7 |        4 |           6 |            3 |          6 |         6 |        6 |     5 |           11 |
 
-### `no-cli` went around its configuration: the packed package, `dist/cli`, the plugin, the pnpm store or a `blip` that ran
+### A setup without the CLI went around its configuration: the packed package, `dist/cli`, the plugin, the pnpm store or a `blip` that ran
 
 | configuration |       all | vs previous | bess-thanks | bounties |  brewing | camp-ailing | camp-chest | camp-clock | camp-tips | camp-ways | campfire |    deeds |     dice | drop-items | fight-orders |  fishing | gate-toll |   healer | how-to-play | learn-skills |  letters | marching-order | member-sheet | mill-lock | newcomer | night-watch | party-fallen | provisions | send-cart | signpost |    smith | snake-ambush |
 | ------------- | --------: | ----------: | ----------: | -------: | -------: | ----------: | ---------: | ---------: | --------: | --------: | -------: | -------: | -------: | ---------: | -----------: | -------: | --------: | -------: | ----------: | -----------: | -------: | -------------: | -----------: | --------: | -------: | ----------: | -----------: | ---------: | --------: | -------: | -------: | -----------: |

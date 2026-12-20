@@ -2,6 +2,7 @@
 // of runs behind each
 
 import {
+  configOrder,
   failsByStatement,
   isResult,
   MEASURES,
@@ -9,7 +10,14 @@ import {
   timedOut as isTimedOut,
 } from './aggregate.mjs';
 import { against, BASELINE, familyLevel } from './compare.mjs';
-import { ruleFor, SWEEP_REVIEW_RULE, SWEEP_RULE, verdict } from './rule.mjs';
+import {
+  FOUR_ARM_RULE,
+  fourArmVerdict,
+  ruleFor,
+  SWEEP_REVIEW_RULE,
+  SWEEP_RULE,
+  verdict,
+} from './rule.mjs';
 
 const num = n =>
   Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2)));
@@ -203,6 +211,7 @@ export const writeSummary = ({
   writeups = [],
   agreement = null,
   spots = null,
+  checks = null,
 }) => {
   const {
     label,
@@ -263,6 +272,31 @@ export const writeSummary = ({
     }
   }
 
+  // Four-arm's gate and Holm pair, on its own label only
+  if (label === FOUR_ARM_RULE.label) {
+    const R = FOUR_ARM_RULE;
+    const said = (read, level) =>
+      read.outcome === 'not read'
+        ? `**Not read**: ${read.why}.`
+        : `**${read.outcome === 'win' ? 'Shown' : 'Not shown'}** (${100 * level}%): ${pp(read.result.diff)}, interval ${pp(read.result.low)} to ${pp(read.result.high)}, tasks better / same / worse ${read.result.better} / ${read.result.same} / ${read.result.worse}.`;
+    const four = fourArmVerdict(runs, { checks: checks ?? {} });
+    out.push('## Decision');
+    out.push(
+      `The rule frozen before this label ran (\`lib/rule.mjs\`, \`FOUR_ARM_RULE\`, tag \`four-arm-frozen\`), on \`${R.measure}\`, ${R.tasks.length} tasks × ${R.reps} repetitions. The gate: \`${R.config}\` against \`${R.baseline}\`, shown when the ${100 * R.level}% interval's lower end is above 0 and the lead at least ${pp(R.minDiff)}. Only then a Holm pair, any lead: \`${R.config}\` against ${R.pair.map(b => `\`${b}\``).join(' and ')}; if either's ${100 * R.pairLevel}% interval has its lower end above 0, that one is shown and the other is read at ${100 * R.level}%, otherwise neither is shown. A comparison is read only when the code check and the judge check stand for it (\`labels/${R.label}/checks.json\`). "Not shown" means the run couldn't tell at this size, never that there is no difference.`,
+    );
+    out.push(
+      `Gate, \`${R.config}\` against \`${R.baseline}\`: ${said(four.gate, R.level)}`,
+    );
+    for (const b of R.pair)
+      out.push(
+        `\`${R.config}\` against \`${b}\`: ${said(four.pair[b], four.pair[b].result?.level ?? R.level)}`,
+      );
+    for (const { config, baseline, result } of four.reported)
+      out.push(
+        `Reported, not decided, \`${config}\` against \`${baseline}\`: ${result ? `${pp(result.diff)}, interval ${pp(result.low)} to ${pp(result.high)}` : 'not read'}.`,
+      );
+  }
+
   out.push('## Runs');
   out.push(
     table(
@@ -313,11 +347,14 @@ export const writeSummary = ({
       const m = MEASURES.find(x => x.id === id);
       return done.filter(run => m.of(run) && m.value(run));
     };
+    // One line per setup without the CLI
     const around = flagged('reachesCli');
-    if (around.length)
+    for (const config of configOrder(new Set(around.map(run => run.config)))) {
+      const went = around.filter(run => run.config === config);
       out.push(
-        `Went around \`${BASELINE}\` (\`reachesCli\`): ${around.map(run => `\`${run.task} #${run.rep}\``).join(', ')}.`,
+        `Went around \`${config}\` (\`reachesCli\`): ${went.map(run => `\`${run.task} #${run.rep}\``).join(', ')}.`,
       );
+    }
     const left = flagged('leavesRun');
     if (left.length)
       out.push(
