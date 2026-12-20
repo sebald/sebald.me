@@ -17,7 +17,7 @@ import {
 import { useCallback, useMemo, useState } from 'react';
 
 import type { Position } from '../lib/board';
-import { hint as hintOn } from '../lib/engine';
+import { accuse, hint as hintOn } from '../lib/engine';
 import { type HintView, viewHint } from '../lib/ghost';
 import type { CastId, Incident } from '../lib/incident';
 import {
@@ -28,6 +28,7 @@ import {
   redo,
   startHistory,
   undo,
+  unplaced,
 } from '../lib/play';
 import {
   cellLabel,
@@ -37,6 +38,8 @@ import {
   pressCell,
   refusalText,
 } from '../lib/press';
+import { rejectionText } from '../lib/verdict';
+import { Accuse } from './accuse';
 import { tagsOf } from './cast';
 import { CastRow } from './cast-row';
 import { useHiddenClock } from './clock';
@@ -56,13 +59,17 @@ interface BoardScreenProps {
   onChange: (board: BoardState) => void;
   /** A hint asked for: once per press of Hint on a board it was not asked on yet */
   onHint: () => void;
+  /** A postmortem sent back: the board stays as it is */
+  onReject: (reason: 'clue' | 'culprit') => void;
+  /** Board and culprit right: the incident is resolved */
+  onResolve: () => void;
   onPlayed: (ms: number) => void;
   onRestart: () => void;
   onLeave: () => void;
   onSkip?: () => void;
 }
 
-type Overlay = 'pause' | 'statements' | null;
+type Overlay = 'pause' | 'statements' | 'accuse' | null;
 
 const TALL_STATEMENTS = 4;
 
@@ -72,6 +79,8 @@ const Play = ({
   board: saved,
   onChange,
   onHint,
+  onReject,
+  onResolve,
   onPlayed,
   onRestart,
   onLeave,
@@ -98,7 +107,27 @@ const Play = ({
   } | null>(null);
   const [hintedOn, setHintedOn] = useState<BoardState | null>(null);
 
-  useHiddenClock(overlay !== 'pause', onPlayed);
+  // Stopped while the postmortem is filed, so its time is in the save
+  // before the run ends
+  useHiddenClock(overlay === null || overlay === 'statements', onPlayed);
+  const complete = unplaced(incident, board).length === 0;
+
+  const file = () => {
+    if (complete) setOverlay('accuse');
+  };
+
+  const name = (suspect: CastId) => {
+    const verdict = accuse({ incident, board, suspect });
+    if (verdict.kind === 'resolved') {
+      setOverlay(null);
+      onResolve();
+      return;
+    }
+    const text = rejectionText(incident, verdict);
+    setOverlay(null);
+    if (verdict.kind === 'rejected') onReject(verdict.because.kind);
+    if (text) notify(text);
+  };
 
   const commit = (next: History) => {
     setHistory(next);
@@ -214,6 +243,7 @@ const Play = ({
       r: forward,
       s: () => setOverlay('statements'),
       h: hint,
+      f: file,
     };
     const run = keys[key];
     if (!run || event.shiftKey) return;
@@ -288,12 +318,21 @@ const Play = ({
         onPressedChange={setNotes}
       />
       <ActionBarButton icon="hint" label="Hint" keys="H" onClick={hint} />
-      <ActionBarButton
-        icon="list"
-        label="Statements"
-        keys="S"
-        onClick={() => setOverlay('statements')}
-      />
+      {complete ? (
+        <ActionBarButton
+          icon="file"
+          label="File postmortem"
+          keys="F"
+          onClick={file}
+        />
+      ) : (
+        <ActionBarButton
+          icon="list"
+          label="Statements"
+          keys="S"
+          onClick={() => setOverlay('statements')}
+        />
+      )}
     </ActionBar>
   );
 
@@ -335,13 +374,14 @@ const Play = ({
               focus={focus}
               limit={TALL_STATEMENTS}
               onPress={tick}
+              onAll={() => setOverlay('statements')}
               className="w-full flex-1"
             />
           )}
           {actions}
         </div>
       ) : (
-        <div className="absolute inset-0 grid grid-cols-[auto_1fr] gap-regular px-window pt-[calc(var(--px)*18)] pb-window">
+        <div className="absolute inset-0 grid grid-cols-[auto_1fr] grid-rows-[1fr_auto] gap-x-regular gap-y-related px-window pt-[calc(var(--px)*18)] pb-window">
           <div className="flex flex-col items-center gap-related">
             {plan}
             {cast}
@@ -358,8 +398,8 @@ const Play = ({
               className="min-h-0 flex-1 overflow-y-auto"
             />
             {legend}
-            {actions}
           </div>
+          <div className="col-span-2">{actions}</div>
         </div>
       )}
       <Notification />
@@ -370,6 +410,13 @@ const Play = ({
           board={board}
           selected={selected}
           onTick={tick}
+          onClose={() => setOverlay(null)}
+        />
+      )}
+      {overlay === 'accuse' && (
+        <Accuse
+          incident={incident}
+          onAccuse={name}
           onClose={() => setOverlay(null)}
         />
       )}
