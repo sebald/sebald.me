@@ -4,9 +4,10 @@ import { Grid, GridCell, type GridPosition, usePixels } from '@sebald/blip-ui';
 import type { CSSProperties } from 'react';
 
 import { artFor } from '../assets/art';
-import { CELL, TALL_CELL } from '../assets/manifest';
+import { CELL, TALL_CELL, TARGET_OBJECT, TOKEN } from '../assets/manifest';
 import { FURNITURE, type Furniture, type Position } from '../lib/board';
-import type { CastId, Incident } from '../lib/incident';
+import { isPerson } from '../lib/cast';
+import type { CastId, CastMember, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
 import { cellLabel } from '../lib/press';
 import { blockingAt, furnitureAt, samePosition } from '../lib/rules';
@@ -41,8 +42,8 @@ interface FloorPlanProps {
 
 /**
  * A piece's tile on one of its cells: a two-cell piece shows the part
- * over this cell. The meeting table is painted lying across; standing
- * along a column it is turned
+ * over this cell. A meeting table down a column takes its upright
+ * painting, or the lying one turned until it has one
  */
 const FurnitureArt = ({
   piece,
@@ -57,6 +58,24 @@ const FurnitureArt = ({
   if (!sprite) return null;
   const part = piece.cells.findIndex(at => samePosition(at, position));
   const across = piece.cells.every(([row]) => row === piece.cells[0]![0]);
+  const upright =
+    !across && piece.type === 'meetingTable'
+      ? artFor('furniture/meetingTable-upright')
+      : undefined;
+  if (upright)
+    return (
+      <span aria-hidden className="absolute inset-0 overflow-hidden">
+        <span
+          className="absolute left-0"
+          style={{
+            width: px(cell),
+            height: px(cell * piece.cells.length),
+            top: px(-part * cell),
+            ...spriteBackground(upright, cell),
+          }}
+        />
+      </span>
+    );
   const width = cell * piece.cells.length;
   return (
     <span aria-hidden className="absolute inset-0 overflow-hidden">
@@ -79,13 +98,85 @@ const FurnitureArt = ({
   );
 };
 
+// Track C's cut stands every figure on its cell's bottom edge; a seated
+// pose lands on the seat about 14 image pixels higher at 96-pixel cells
+// (#425)
+const SEAT_LIFT = 3.5;
+
+/**
+ * Someone on the board: their painted figure, sitting on a seat and
+ * standing anywhere else, feet on the cell's bottom edge; a target object
+ * its own painting; the tag where there is no art yet. The selected one
+ * stands on a ring
+ */
+const Figure = ({
+  member,
+  tag,
+  seated,
+  selected,
+  cell,
+}: {
+  member: CastMember;
+  tag: string | undefined;
+  seated: boolean;
+  selected: boolean;
+  cell: number;
+}) => {
+  const scale = cell / CELL;
+  const { character } = member;
+  const person = isPerson(character);
+  const sprite = isPerson(character)
+    ? artFor(`token/${character}/${seated ? 'sitting' : 'standing'}`)
+    : artFor(`object/${character}`);
+  if (!sprite)
+    return (
+      <span
+        aria-hidden
+        data-selected={selected || undefined}
+        className={cn(
+          'relative flex size-[calc(var(--px)*16)] items-center justify-center rounded-full bg-(--bui-paper) text-[length:calc(var(--px)*8)] text-(--bui-paper-foreground) tall:size-[calc(var(--px)*32)] tall:text-[length:calc(var(--px)*14)]',
+          'data-selected:shadow-[0_0_0_calc(var(--px)*1)_var(--bui-primary)]',
+        )}
+      >
+        {tag}
+      </span>
+    );
+  const width = (person ? TOKEN : TARGET_OBJECT).width * scale;
+  const lift = seated ? SEAT_LIFT * scale : 0;
+  return (
+    <>
+      {selected && (
+        <span
+          aria-hidden
+          className="absolute left-1/2 -translate-x-1/2 rounded-[50%] border-(length:--px) border-(--bui-primary)"
+          style={{
+            width: px(width),
+            height: px(6 * scale),
+            bottom: px(lift - 2 * scale),
+          }}
+        />
+      )}
+      <span
+        aria-hidden
+        className="absolute left-1/2 -translate-x-1/2"
+        style={{
+          width: px(width),
+          height: px(sprite.box.height * (width / sprite.box.width)),
+          bottom: px(lift),
+          ...spriteBackground(sprite, width),
+        }}
+      />
+    </>
+  );
+};
+
 const has = (cells: readonly Position[], cell: Position) =>
   cells.some(other => samePosition(other, cell));
 
 /**
- * The incident's floor plan on Blip UI's `Grid`, drawn with placeholders:
- * a floor colour per room, walls where rooms meet, the windows' edge,
- * furniture by its letter, people by their tag. Rows and columns someone
+ * The incident's floor plan on Blip UI's `Grid`: painted floors,
+ * furniture and figures, a placeholder where a piece has no art yet,
+ * walls where rooms meet and the windows' edge. Rows and columns someone
  * holds are hatched, not only dimmed
  */
 export const FloorPlan = ({
@@ -101,6 +192,7 @@ export const FloorPlan = ({
 }: FloorPlanProps) => {
   const { size, cells, rooms } = incident.board;
   const cellSize = usePixels().tall ? TALL_CELL : CELL;
+  const castById = new Map(incident.cast.map(member => [member.id, member]));
   const roomById = new Map(rooms.map(room => [room.id, room]));
   const roomIndex = new Map(rooms.map((room, i) => [room.id, i]));
   const taken = [...board.placements.values()];
@@ -210,16 +302,13 @@ export const FloorPlan = ({
                 </span>
               )}
               {who !== null && (
-                <span
-                  aria-hidden
-                  data-selected={who === selected || undefined}
-                  className={cn(
-                    'relative flex size-[calc(var(--px)*16)] items-center justify-center rounded-full bg-(--bui-paper) text-[length:calc(var(--px)*8)] text-(--bui-paper-foreground) tall:size-[calc(var(--px)*32)] tall:text-[length:calc(var(--px)*14)]',
-                    'data-selected:shadow-[0_0_0_calc(var(--px)*1)_var(--bui-primary)]',
-                  )}
-                >
-                  {tags.get(who)}
-                </span>
+                <Figure
+                  member={castById.get(who)!}
+                  tag={tags.get(who)}
+                  seated={piece !== null && FURNITURE[piece.type].seat}
+                  selected={who === selected}
+                  cell={cellSize}
+                />
               )}
               {who === null && maybes.length > 0 && (
                 <span
