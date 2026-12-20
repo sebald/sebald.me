@@ -27,7 +27,6 @@ export const accuseOn = ({
 const has = (cells: readonly Position[], cell: Position) =>
   cells.some(other => samePosition(other, cell));
 
-/** Whether making the step would show on the board at all */
 const changes = (board: BoardState, step: Step) => {
   const { deduction } = step;
   if (deduction.kind === 'place') return true;
@@ -86,7 +85,7 @@ export const hintOn = ({ incident, board }: Play): Hint => {
         kind: 'step',
         step: {
           ...next,
-          clue: next.clue ?? ledBy.get(member) ?? ledBy.get(null) ?? null,
+          clue: next.clue ?? ledBy.get(member) ?? null,
         },
       };
     if (next.clue !== null) ledBy.set(member, next.clue);
@@ -122,7 +121,7 @@ export const explainStep = (incident: Incident, step: Step): string => {
       if (step.clue !== null)
         return `${quote}That settles whether ${who} can be there.`;
       if (deduction.member === incident.target)
-        return `Nobody could share a room with ${who} there, but the culprit always does.`;
+        return `The culprit is alone with ${who}, and that room cannot hold exactly one suspect.`;
       return `Only ${who} can still fill one of these rows or columns, which rules out ${count} elsewhere.`;
     case 'lockedPair':
       return `Two people can only use the same two rows or columns, so ${who} cannot.`;

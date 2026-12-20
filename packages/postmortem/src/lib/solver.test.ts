@@ -8,7 +8,7 @@ import { countSolutions, hint, stepAction } from './engine';
 import { type CastId, type Incident, parseIncident } from './incident';
 import { act, emptyBoard } from './play';
 import { clueStatus, samePosition } from './rules';
-import { type State, nextStep, solveFrom } from './solver';
+import { type State, solveFrom, stepsOf } from './solver';
 
 type File = typeof inc000;
 
@@ -53,6 +53,7 @@ const state = (
     Object.entries(candidates).map(([name, cells]) => [id(name), cells]),
   ),
   placed: placements(placed),
+  limits: { hardest: 'whatIf', tier: 3 },
 });
 
 describe('the step solver', () => {
@@ -99,7 +100,8 @@ describe('the step solver', () => {
   });
 
   it('finds a locked pair of rows', () => {
-    const step = nextStep(
+    const [step] = stepsOf(
+      'lockedPair',
       incident(),
       state({
         it: [
@@ -120,7 +122,6 @@ describe('the step solver', () => {
           [4, 3],
         ],
       }),
-      ['lockedPair'],
     );
     assert.deepEqual(step?.deduction, {
       kind: 'exclude',
@@ -130,7 +131,8 @@ describe('the step solver', () => {
   });
 
   it('rules out a cell whose assumption runs into a contradiction', () => {
-    const step = nextStep(
+    const [step] = stepsOf(
+      'whatIf',
       incident(file => {
         file.clues = [file.clues[1]!];
       }),
@@ -143,7 +145,6 @@ describe('the step solver', () => {
         jo: [[3, 2]],
         laptop: [[1, 4]],
       }),
-      ['whatIf'],
     );
     assert.deepEqual(step?.deduction, {
       kind: 'exclude',

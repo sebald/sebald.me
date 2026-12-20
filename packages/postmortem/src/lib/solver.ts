@@ -1,6 +1,12 @@
 import type { Position, RoomId } from './board';
 import type { Deduction, Step, Technique } from './engine';
-import { CLUE_TIERS, type CastId, type Clue, type Incident } from './incident';
+import {
+  CLUE_TIERS,
+  type CastId,
+  type Clue,
+  type ClueTier,
+  type Incident,
+} from './incident';
 import {
   type Placements,
   allCells,
@@ -17,11 +23,23 @@ import {
  */
 export const WHAT_IF_DEPTH = 8;
 
+/** The hardest technique and clue tier a solve may use */
+export interface Limits {
+  hardest: Technique;
+  tier: ClueTier;
+}
+
+const NO_LIMITS: Limits = { hardest: 'whatIf', tier: 3 };
+
 /** Where each cast member can still be, and who is placed */
 export interface State {
   candidates: Map<CastId, Position[]>;
   placed: Map<CastId, Position>;
+  limits: Limits;
 }
+
+const usable = (state: State, clue: Clue) =>
+  CLUE_TIERS[clue.type] <= state.limits.tier;
 
 const lineOf = (axis: 'row' | 'column') => (axis === 'row' ? 0 : 1);
 
@@ -37,11 +55,13 @@ const sameLine = (a: Position, b: Position) => a[0] === b[0] || a[1] === b[1];
 export const startState = (
   incident: Incident,
   placements: Placements,
+  limits: Limits = NO_LIMITS,
 ): State => {
   const placed = new Map(placements);
   const taken = [...placed.values()];
   return {
     placed,
+    limits,
     candidates: new Map(
       incident.cast.map(({ id }) => {
         const at = placed.get(id);
@@ -79,7 +99,7 @@ export const applyDeduction = (state: State, deduction: Deduction): State => {
             id,
             cells.filter(cell => !has(deduction.cells, cell)),
           );
-  return { candidates, placed };
+  return { candidates, placed, limits: state.limits };
 };
 
 const exclude = (
@@ -106,7 +126,6 @@ const place = (
   deduction: { kind: 'place', member, position },
 });
 
-/** Where a member could be: their cell if placed, else their candidates */
 const cellsOf = (state: State, id: CastId): readonly Position[] =>
   state.candidates.get(id)!;
 
@@ -121,7 +140,11 @@ const mayBeIn = (incident: Incident, state: State, id: CastId, room: RoomId) =>
 
 const directClue = (incident: Incident, state: State): Step[] =>
   incident.clues.flatMap((clue, i) => {
-    if (CLUE_TIERS[clue.type] !== 1 || state.placed.has(clue.subject))
+    if (
+      CLUE_TIERS[clue.type] !== 1 ||
+      !usable(state, clue) ||
+      state.placed.has(clue.subject)
+    )
       return [];
     const ruledOut = cellsOf(state, clue.subject).filter(
       cell =>
@@ -158,7 +181,7 @@ interface RoomQuota {
 const quotas = (incident: Incident, state: State): RoomQuota[] => {
   const everyone = incident.cast.map(({ id }) => id);
   const fromClues = incident.clues.flatMap((clue, i) =>
-    clue.type === 'roomCount'
+    clue.type === 'roomCount' && usable(state, clue)
       ? [{ clue: i, room: clue.room, count: clue.count, who: everyone }]
       : [],
   );
@@ -302,7 +325,7 @@ const supported = (
 
 const combinedClue = (incident: Incident, state: State): Step[] =>
   incident.clues.flatMap((clue, i) => {
-    if (CLUE_TIERS[clue.type] === 1) return [];
+    if (CLUE_TIERS[clue.type] === 1 || !usable(state, clue)) return [];
     return unplaced(incident, state).flatMap(id => {
       const ruledOut = cellsOf(state, id).filter(
         cell => !supported(incident, state, clue, id, cell),
@@ -359,7 +382,9 @@ export const contradicted = (incident: Incident, state: State): boolean => {
   if (culpritRuleStatus(incident, state.placed) === 'broken') return true;
   if (
     incident.clues.some(
-      clue => clueStatus(incident, clue, state.placed) === 'broken',
+      clue =>
+        usable(state, clue) &&
+        clueStatus(incident, clue, state.placed) === 'broken',
     )
   )
     return true;
@@ -370,7 +395,9 @@ export const contradicted = (incident: Incident, state: State): boolean => {
   });
 };
 
-const SIMPLE: readonly [Technique, typeof directClue][] = [
+type Runner = (incident: Incident, state: State) => Step[];
+
+const SIMPLE: readonly [Technique, Runner][] = [
   ['directClue', directClue],
   ['blockedCells', blockedCells],
   ['lastCell', lastCell],
@@ -378,8 +405,17 @@ const SIMPLE: readonly [Technique, typeof directClue][] = [
   ['lockedPair', lockedPair],
 ];
 
+const ORDER: readonly Technique[] = [...SIMPLE.map(([name]) => name), 'whatIf'];
+
+export const techniqueRank = (technique: Technique) => ORDER.indexOf(technique);
+
+const simpleRunners = (state: State) =>
+  SIMPLE.filter(
+    ([name]) => techniqueRank(name) <= techniqueRank(state.limits.hardest),
+  );
+
 const firstSimple = (incident: Incident, state: State): Step | null => {
-  for (const [, technique] of SIMPLE) {
+  for (const [, technique] of simpleRunners(state)) {
     const [step] = technique(incident, state);
     if (step) return step;
   }
@@ -397,7 +433,8 @@ const leadsToContradiction = (incident: Incident, start: State) => {
   return false;
 };
 
-const whatIf = (incident: Incident, state: State): Step[] => {
+const whatIf: Runner = (incident, state) => {
+  if (state.limits.hardest !== 'whatIf') return [];
   for (const id of unplaced(incident, state))
     for (const cell of cellsOf(state, id)) {
       const assumed = applyDeduction(state, {
@@ -411,54 +448,47 @@ const whatIf = (incident: Incident, state: State): Step[] => {
   return [];
 };
 
-const TECHNIQUES: readonly [Technique, typeof directClue][] = [
-  ...SIMPLE,
-  ['whatIf', whatIf],
-];
-
-/** Every deduction the techniques up to `lockedPair` offer, told apart by what they do */
-export const availableDeductions = (
-  incident: Incident,
-  state: State,
-): number => {
-  const seen = new Set(
-    SIMPLE.flatMap(([, technique]) =>
+/** Deductions on offer without a "what if", told apart by what they do: the rating's narrow path */
+export const availableDeductions = (incident: Incident, state: State): number =>
+  new Set(
+    simpleRunners(state).flatMap(([, technique]) =>
       technique(incident, state).map(step => JSON.stringify(step.deduction)),
     ),
-  );
-  return seen.size;
-};
+  ).size;
 
-/** Every step on offer, simplest technique first; a "what if" only once the others run out */
+/** A "what if" only once the other techniques run out, since it is the costly one */
 export function* stepsOnOffer(
   incident: Incident,
   state: State,
 ): Generator<Step> {
   if (contradicted(incident, state)) return;
-  for (const [, technique] of SIMPLE) yield* technique(incident, state);
+  for (const [, technique] of simpleRunners(state))
+    yield* technique(incident, state);
   yield* whatIf(incident, state);
 }
 
-/** The next step, simplest technique first, or null when they run out */
-export const nextStep = (
+/** One technique's steps alone, whatever simpler ones offer */
+export const stepsOf = (
+  technique: Technique,
   incident: Incident,
   state: State,
-  allowed: readonly Technique[] = TECHNIQUES.map(([name]) => name),
-): Step | null => {
-  if (contradicted(incident, state)) return null;
-  for (const [name, technique] of TECHNIQUES) {
-    if (!allowed.includes(name)) continue;
-    const [step] = technique(incident, state);
-    if (step) return step;
-  }
-  return null;
+): Step[] =>
+  technique === 'whatIf'
+    ? whatIf(incident, state)
+    : SIMPLE.find(([name]) => name === technique)![1](incident, state);
+
+export const nextStep = (incident: Incident, state: State): Step | null => {
+  const [step] = stepsOnOffer(incident, state);
+  return step ?? null;
 };
 
+/** `solved` is false when the techniques run out, or when the placements break a rule or statement */
 export const solveFrom = (
   incident: Incident,
   placements: Placements,
+  limits: Limits = NO_LIMITS,
 ): { steps: Step[]; solved: boolean } => {
-  let state = startState(incident, placements);
+  let state = startState(incident, placements, limits);
   const steps: Step[] = [];
   for (;;) {
     if (state.placed.size === incident.cast.length)

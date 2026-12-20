@@ -46,4 +46,40 @@ describe('rate', () => {
         `${size} ${hardest} ${tier}`,
       );
   });
+
+  it('rates by the easiest solve, whatever order the statements are in', () => {
+    const clues = [
+      { subject: 'intern', type: 'notBesideFurniture', furniture: 'fridge' },
+      { subject: 'jo', type: 'notInRoom', room: 'K' },
+      {
+        subject: 'intern',
+        type: 'relativePosition',
+        other: 'jo',
+        direction: 'right',
+      },
+      { subject: 'intern', type: 'notBesideFurniture', furniture: 'plant' },
+      { subject: 'jo', type: 'inRoom', room: 'R' },
+      { subject: 'laptop', type: 'rowOrColumn', axis: 'row', index: 4 },
+    ].map(clue => ({ ...clue, text: '.' }));
+    const ratingOf = (order: typeof clues) => {
+      const result = parseIncident({
+        ...structuredClone(inc000),
+        clues: order,
+      });
+      assert.ok(result.ok);
+      const inc = result.incident;
+      return rate(inc, solve({ incident: inc, board: emptyBoard() }));
+    };
+    const filed = ratingOf(clues);
+    const tierThreeLast = ratingOf([
+      ...clues.filter(clue => clue.type !== 'relativePosition'),
+      clues[2]!,
+    ]);
+    assert.deepEqual(filed, tierThreeLast);
+    assert.equal(filed.tier, 2);
+  });
+
+  it('refuses to rate a solve that got stuck', () => {
+    assert.throws(() => rate(incident(), { steps: [], solved: false }));
+  });
 });
