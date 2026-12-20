@@ -4,7 +4,7 @@ import { usePixels } from '@sebald/blip-ui';
 
 import type { CastId, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
-import { Face } from './cast';
+import { Face, shortName } from './cast';
 import { cn } from './styles.utils';
 
 interface CastRowProps {
@@ -16,9 +16,10 @@ interface CastRowProps {
 }
 
 /**
- * The cast under the board: press a face (or its number) to pick who the
- * next press on the board is about. Placed people stay in the row, their
- * face dimmed and ticked, so the numbers never shift
+ * The cast under the board, each face over its name, so a statement's
+ * name finds its face: press one (or its number) to pick who the next
+ * press on the board is about. Placed people stay in the row, dimmed and
+ * ticked, so the numbers never shift
  */
 export const CastRow = ({
   incident,
@@ -32,7 +33,7 @@ export const CastRow = ({
     <div
       role="group"
       aria-label="Cast"
-      className="flex flex-wrap justify-center gap-related"
+      className="flex flex-wrap items-start gap-x-[calc(var(--px)*1)] gap-y-related tall:justify-center"
     >
       {incident.cast.map((member, i) => {
         const placed = board.placements.has(member.id);
@@ -46,7 +47,7 @@ export const CastRow = ({
             aria-label={`${member.name}${target ? ', the target' : ''}, ${placed ? 'placed' : 'not placed'}`}
             onClick={() => onSelect(member.id)}
             className={cn(
-              'group relative flex cursor-pointer flex-col items-center gap-[calc(var(--px)*1)] text-(--bui-muted) outline-none',
+              'group relative flex w-[calc(var(--px)*25)] cursor-pointer flex-col items-center gap-[calc(var(--px)*1)] text-(--bui-text) outline-none tall:w-[calc(var(--px)*40)]',
               'hover:text-(--bui-text-bright) aria-pressed:text-(--bui-text-bright) focus-visible:text-(--bui-text-bright)',
             )}
           >
@@ -63,9 +64,24 @@ export const CastRow = ({
                 initials={tags.get(member.id)}
               />
             </span>
-            <span aria-hidden className="text-[0.8em] leading-none">
-              {placed ? '✓' : i < 9 ? i + 1 : ''}
-              {target ? ' ◆' : ''}
+            <span
+              aria-hidden
+              className={cn(
+                'text-center text-[0.8em] leading-[1.1] text-balance',
+                placed && 'text-(--bui-muted)',
+              )}
+            >
+              {shortName(member.name)}
+            </span>
+            <span
+              aria-hidden
+              className="flex gap-[0.5ch] text-[0.7em] leading-none text-(--bui-muted)"
+            >
+              {placed && <span>✓</span>}
+              {!placed && i < 9 && (
+                <span className="touch:hidden">{i + 1}</span>
+              )}
+              {target && <span>◆</span>}
             </span>
           </button>
         );

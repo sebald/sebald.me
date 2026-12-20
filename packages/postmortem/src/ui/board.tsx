@@ -53,7 +53,7 @@ import { SEVERITY_LABELS } from './incidents';
 import { Pause } from './pause';
 import { OFFICE_LOOP, SOUNDS, effectOf } from './sounds';
 import { Stage } from './stage';
-import { StatementLines, StatementsDialog } from './statements';
+import { SelectedHeader, StatementLines, StatementsDialog } from './statements';
 import { useTrack } from './tracking';
 
 interface BoardScreenProps {
@@ -437,6 +437,13 @@ const Play = ({
           {cast}
           {ghostHint ?? buddy}
           {!ghostHint && (
+            <SelectedHeader
+              incident={incident}
+              selected={selected}
+              placed={selected !== null && board.placements.has(selected)}
+            />
+          )}
+          {!ghostHint && (
             <StatementLines
               incident={incident}
               board={board}
@@ -451,14 +458,17 @@ const Play = ({
           {actions}
         </div>
       ) : (
-        <div className="absolute inset-0 grid grid-cols-[auto_1fr] grid-rows-[1fr_auto] gap-x-regular gap-y-related px-window pt-[calc(var(--px)*18)] pb-window">
-          <div className="flex flex-col items-center gap-related">
-            {plan}
-            {cast}
-          </div>
+        <div className="absolute inset-0 grid grid-cols-[auto_1fr] grid-rows-[minmax(0,1fr)_auto] gap-x-regular gap-y-related px-window pt-[calc(var(--px)*18)] pb-window">
+          <div className="self-start">{plan}</div>
           <div className="flex min-h-0 flex-col gap-related">
             {heading}
+            {cast}
             {ghostHint ?? buddy}
+            <SelectedHeader
+              incident={incident}
+              selected={selected}
+              placed={selected !== null && board.placements.has(selected)}
+            />
             <StatementLines
               incident={incident}
               board={board}
