@@ -150,6 +150,8 @@ export const IncidentFileSchema = z.strictObject({
     rowNames: z.array(z.string().min(1)),
     columnNames: z.array(z.string().min(1)),
     windows: z.array(PositionSchema),
+    doors: z.array(z.tuple([PositionSchema, PositionSchema])),
+    entrance: PositionSchema,
   }),
   cast: z
     .array(
@@ -239,6 +241,61 @@ const areas = (positions: readonly Position[]): Position[][] => {
   return found;
 };
 
+const doorFaults = (
+  file: IncidentFile['board'],
+  size: number,
+  errors: string[],
+) => {
+  const roomOf = ([row, column]: Position) => file.rooms[row - 1]![column - 1]!;
+  const seen = new Set<string>();
+  const links = new Map<string, Set<string>>();
+  const link = (from: string, to: string) =>
+    links.set(from, (links.get(from) ?? new Set()).add(to));
+  for (const [a, b] of file.doors) {
+    const off = [a, b].find(cell => !inside(size, cell));
+    if (off) {
+      errors.push(`board.doors: ${at(off)} is off the board`);
+      continue;
+    }
+    if (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) !== 1) {
+      errors.push(`board.doors: ${at(a)} and ${at(b)} are not neighbours`);
+      continue;
+    }
+    if (roomOf(a) === roomOf(b)) {
+      errors.push(
+        `board.doors: ${at(a)} and ${at(b)} are both in room "${roomOf(a)}"`,
+      );
+      continue;
+    }
+    const key = [at(a), at(b)].sort().join();
+    if (seen.has(key))
+      errors.push(
+        `board.doors: the door at ${at(a)} and ${at(b)} is listed twice`,
+      );
+    seen.add(key);
+    link(roomOf(a), roomOf(b));
+    link(roomOf(b), roomOf(a));
+  }
+  const { entrance } = file;
+  if (!inside(size, entrance)) {
+    errors.push(`board.entrance: ${at(entrance)} is off the board`);
+    return;
+  }
+  if (entrance[0] !== size) {
+    errors.push(`board.entrance: ${at(entrance)} is not in the front row`);
+    return;
+  }
+  const reached = [roomOf(entrance)];
+  for (let i = 0; i < reached.length; i++)
+    for (const next of links.get(reached[i]!) ?? [])
+      if (!reached.includes(next)) reached.push(next);
+  for (const room of new Set(file.rooms.join('')))
+    if (!reached.includes(room))
+      errors.push(
+        `board.doors: room "${room}" cannot be reached from the entrance`,
+      );
+};
+
 const LETTERS = new Map(
   furnitureTypes.map(type => [FURNITURE[type].letter as string, type]),
 );
@@ -316,6 +373,7 @@ const buildBoard = (
     if (!inside(size, window) || !outer)
       errors.push(`board.windows: ${at(window)} is not on an outer wall`);
   }
+  doorFaults(file, size, errors);
   if (errors.length > 0) return null;
 
   const furniture: Furniture[] = [];
@@ -369,6 +427,8 @@ const buildBoard = (
     furniture,
     rowNames: file.rowNames,
     columnNames: file.columnNames,
+    doors: file.doors,
+    entrance: file.entrance,
   };
 };
 
