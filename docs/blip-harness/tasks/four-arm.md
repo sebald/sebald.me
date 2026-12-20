@@ -53,8 +53,10 @@ differs from `no-cli` by both the lookup CLI and a line in `CLAUDE.md`, so a win
   change).
 - **No agent pilot.** Each task's start is built once (`template`, typecheck and build, no agent) to prove
   it opens. What the sweep's pilot tuned, nothing tunes here.
-- Frozen together: tasks, rubrics, tickets, the kit's tarball, the scorer (`scoring-log.json`), the judge's
-  prompt and model, in one hash in `lib/rule.mjs` (`FOUR_ARM_RULE`) and a git tag `four-arm-frozen`.
+- Frozen together, in `lib/rule.mjs` (`FOUR_ARM_RULE`) and the git tag `four-arm-frozen`: the tasks' rubrics and
+  tickets (a hash of each), the scorer (`scoring-log.json`'s last entry, whose fingerprint covers the judge's
+  prompt, `judge.md`) and the judge's model. The kit's tarball is packed from the tagged commit at the label's
+  first run and recorded with the label; `run.mjs` refuses any other tarball for it.
 
 ## The rule
 
@@ -163,11 +165,14 @@ Both checks cover every comparison the rule decides: the gate and the two of the
    broken setup has to be found before the freeze. A fix it calls for is a change before the freeze, in
    its own commit.
 3. **Free:** the freeze (`FOUR_ARM_RULE`) and the tag. Done 2026-12-20: `FOUR_ARM_RULE` in `lib/rule.mjs` holds
-   the 40 tasks, their rubrics (`7daf3df9fff3`) and tickets (`0e8e0e3cca58`), the judge's model and the
+   the 40 tasks, their rubrics (`cc55f176de93`) and tickets (`dc94659a2a8f`), the judge's model and the
    rule; `fourArmVerdict` reads it, with both checks computed in `lib/bounds.mjs`, and summary.md prints it on
    the label `four-arm`. One logged scoring change, no pilot run changed. The tag `four-arm-frozen` is on the
    commit this lands as in `blip-harness`; the kit's tarball is packed from it at the first run and recorded
-   for the label.
+   for the label. The freeze sits on top of #420 (main merged in: `ActionBar`, `Grid`, C-STAMP-2 and C-WINDOW-9
+   reworded), so the run uses the kit as it is published. No statement's note cites a rule #420 added or
+   changed; `ferry-bell`'s bell became an `ActionBarButton` (C-ACTION-BAR-3) and its ticket a button to ring it,
+   and the template was typecheck'd and built once more on the packed merged kit.
 4. **Priced with `--dry` and asked:** the 480 runs.
 5. **Priced and asked:** the judge's answers and the second reading.
 6. **Free:** the owner's rounds, the result, the write-up.

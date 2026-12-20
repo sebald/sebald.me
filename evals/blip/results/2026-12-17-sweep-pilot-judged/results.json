@@ -2,7 +2,7 @@
   "schema": 1,
   "label": "sweep-pilot-judged",
   "collector": {
-    "version": "aa891be33e6a+dirty"
+    "version": "e058eeb22a2a+dirty"
   },
   "cli": {
     "version": "0.0.0+cb427665d560 and 0.0.0+ab5e19d376c7"

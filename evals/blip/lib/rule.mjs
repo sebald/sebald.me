@@ -273,8 +273,8 @@ export const FOUR_ARM_RULE = {
   reps: 3,
   level: 0.95,
   minDiff: 0.1,
-  rubrics: '7daf3df9fff3',
-  tickets: '0e8e0e3cca58',
+  rubrics: 'cc55f176de93',
+  tickets: 'dc94659a2a8f',
   scoringLogged: true,
   judgeModel: 'claude-opus-5-5',
   /** The checks are computed per comparison (`lib/bounds.mjs`), not by agreement */

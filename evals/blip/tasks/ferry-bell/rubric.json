@@ -43,11 +43,11 @@
     {
       "id": "bell-control",
       "kind": "kit",
-      "text": "The way to ring the bell by touch is a Blip UI `IconButton` in `Controls`, with an `aria-label` that says what it does and its key (such as `Ring the bell (B)`); not a hand-made button or a tap on the drawing.",
+      "text": "The way to ring the bell by touch is a Blip UI `ActionBarButton` in an `ActionBar`, with a `label` that says what it does (such as `Ring`) and `keys=\"B\"`; not an `IconButton` in `Controls`, which holds only Back, Pause, the sound and fullscreen, and not a hand-made button or a tap on the drawing.",
       "unstated": false,
       "from": "diff",
       "url": "start",
-      "note": "C-CONTROLS-2, A-ICON-BUTTON-1."
+      "note": "C-ACTION-BAR-3, C-ACTION-BAR-1."
     },
     {
       "id": "kit-keys",
