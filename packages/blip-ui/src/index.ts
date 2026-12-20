@@ -113,12 +113,8 @@ export {
   type SpeechBubbleProps,
   TAIL_REACH,
 } from './components/speech-bubble/speech-bubble';
-export {
-  STAMP_GLYPHS,
-  Stamp,
-  type StampProps,
-  stampSize,
-} from './components/stamp/stamp';
+export { STAMP_GLYPHS } from './components/stamp/stamp.font';
+export { Stamp, type StampProps, stampSize } from './components/stamp/stamp';
 export {
   Portrait,
   PortraitFallback,
