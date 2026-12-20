@@ -72,6 +72,11 @@ Two grids, or a grid and a menu, on one layer share them as menus do: the
 one the player last pointed at or moved into has them, and the other shows
 no mark. A dialog over the grid takes them while it is open.
 
+From a focused button the arrows still move the grid, and the focus with
+them; Enter and Space stay the button's. With Shift, or Ctrl or Cmd on an
+arrow, the keys are the browser's (back, select). Held down, Enter
+presses once.
+
 Every other key is the game's, through `useKeys`: X, N, a number. The grid
 takes no letters, so W, A, S and D are free for the game too.
 
@@ -80,6 +85,13 @@ iOS, and a mouse's right click does the same, so every input has it. The
 browser's menu never opens over a cell with `onLongPress`, and the tap
 that ends a long press is no press.
 
+On a screen that has a `Picker` on the same layer as well (a cast row),
+write the grid first: until the player points at one, the first on the
+page has the keys.
+
+A long press is also what the keyboard's menu key or Shift+F10 does over a
+focused cell, as a right click.
+
 ## Usage
 
 - **Do** write the cells in reading order, row by row: a screen reader
@@ -87,6 +99,11 @@ that ends a long press is no press.
 - **Do** say in each cell's `aria-label` what a player sees in it: its
   row and column by the names the game uses for them, then what is on it.
   The label replaces the drawing for a screen reader.
+- **Do** expect the cells only once the page runs: they go into their
+  rows after the first render, so the server's HTML holds the rows without
+  them, and they appear with hydration, before the first paint after it.
+  Leave the grid's room to the game's layout (a board of known size), so
+  nothing moves when they come.
 - **Do** keep the active cell with the caller and let the keys move it:
   `onActiveChange` gets every move, a press's too.
 - **Don't** draw a focus of your own in the cell. The kit's frame is the

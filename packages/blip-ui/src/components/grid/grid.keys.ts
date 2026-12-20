@@ -6,7 +6,7 @@ interface Size {
   columns: number;
 }
 
-type Key = Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey'>;
+type Key = Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'shiftKey'>;
 
 const clamp = (n: number, max: number) => Math.min(Math.max(n, 1), max);
 
@@ -17,15 +17,15 @@ const clamp = (n: number, max: number) => Math.min(Math.max(n, 1), max);
  * loses the player their place (WAI-ARIA's grid pattern stops there too)
  */
 export const stepCell = (
-  { key, ctrlKey, metaKey }: Key,
+  { key, ctrlKey, metaKey, shiftKey }: Key,
   [row, column]: GridPosition,
   { rows, columns }: Size,
 ): GridPosition | null => {
-  const at = (r: number, c: number): GridPosition => [
-    clamp(r, rows),
-    clamp(c, columns),
-  ];
+  const at = (r: number, c: number) => clampCell([r, c], { rows, columns });
   const toCorner = ctrlKey || metaKey;
+  // With Shift, or Ctrl or Cmd on an arrow, the browser's own keys: back,
+  // select, the next word
+  if (shiftKey || (toCorner && key !== 'Home' && key !== 'End')) return null;
   switch (key) {
     case 'ArrowUp':
       return at(row - 1, column);
@@ -43,3 +43,9 @@ export const stepCell = (
       return null;
   }
 };
+
+/** Brings a cell's place back inside a grid of this size */
+export const clampCell = (
+  [row, column]: GridPosition,
+  { rows, columns }: Size,
+): GridPosition => [clamp(row, rows), clamp(column, columns)];

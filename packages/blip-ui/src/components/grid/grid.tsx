@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent,
   type ReactNode,
   createContext,
@@ -15,7 +14,7 @@ import { createPortal } from 'react-dom';
 import { useKeyScope, useKeydown } from '../../hooks/key-layer';
 import { useInputKind } from '../../hooks/use-input-kind';
 import { useFeedback } from '../../providers/feedback';
-import { type GridPosition, stepCell } from './grid.keys';
+import { type GridPosition, clampCell, stepCell } from './grid.keys';
 import { grid } from './grid.styles';
 import { useLongPress } from './use-long-press';
 
@@ -39,14 +38,37 @@ const cellAt = (root: HTMLElement | null, [row, column]: GridPosition) =>
 const same = (a: GridPosition, b: GridPosition) =>
   a[0] === b[0] && a[1] === b[1];
 
-/** The focus is somewhere that answers keys itself: a button, a field */
-const focusElsewhere = () => {
+/**
+ * Nothing has the focus, or only the stage: Enter and Space are the
+ * grid's. A focused button presses itself on them, and must not press a
+ * cell too (the arrows are the grid's from a button all the same)
+ */
+const focusFree = () => {
   const focused = document.activeElement;
   return (
-    !!focused &&
-    focused !== document.body &&
-    !(focused as HTMLElement).matches('[data-slot=stage]')
+    !focused ||
+    focused === document.body ||
+    (focused as HTMLElement).matches('[data-slot=stage]')
   );
+};
+
+/**
+ * A portal adds its cell at the end of its row, so a cell mounted later
+ * (a new `key`) would come after its neighbours: put each row back in
+ * column order, the order a screen reader reads, while the picture
+ * follows `gridColumn` either way
+ */
+const sortRows = (rows: HTMLElement[]) => {
+  for (const row of rows) {
+    const cells = [...row.children] as HTMLElement[];
+    const column = (cell: HTMLElement) => Number(cell.dataset.column);
+    if (
+      cells.every((cell, i) => i === 0 || column(cells[i - 1]!) < column(cell))
+    )
+      continue;
+    for (const cell of cells.toSorted((a, b) => column(a) - column(b)))
+      row.append(cell);
+  }
 };
 
 export interface GridProps {
@@ -80,18 +102,19 @@ export const Grid = ({
   'aria-label': label,
   rows,
   columns,
-  active,
+  active: asked,
   onActiveChange,
   children,
   className,
 }: GridProps) => {
+  const active = clampCell(asked, { rows, columns });
   const play = useFeedback();
   const ref = useRef<HTMLDivElement>(null);
   const rowRefs = useRef<HTMLDivElement[]>([]);
   const [rowElements, setRowElements] = useState<HTMLDivElement[]>([]);
   const { holds, resting } = useKeyScope('menu', ref);
   const touch = useInputKind() === 'touch';
-  const followFocus = useRef(false);
+  const followFocus = useRef<GridPosition | null>(null);
 
   // The cells go into their rows through portals, which need the rows
   // first: they are there after this render, before it is painted
@@ -101,22 +124,30 @@ export const Grid = ({
   }, [rows]);
 
   useLayoutEffect(() => {
+    if (ref.current) sortRows(rowRefs.current.slice(0, rows));
+  });
+
+  const [row, column] = active;
+  useLayoutEffect(() => {
     const root = ref.current;
-    if (!followFocus.current && !root?.contains(document.activeElement)) return;
-    followFocus.current = false;
-    cellAt(root, active)?.focus({ preventScroll: true });
-  }, [active]);
+    const asked = followFocus.current;
+    followFocus.current = null;
+    const follow =
+      (asked && same(asked, [row, column])) ||
+      root?.contains(document.activeElement);
+    if (follow) cellAt(root, [row, column])?.focus({ preventScroll: true });
+  }, [row, column]);
 
   const activate = (at: GridPosition) => {
     if (!same(at, active)) onActiveChange(at);
   };
 
-  const onKey = (event: KeyboardEvent | ReactKeyboardEvent) => {
-    if (event.altKey) return;
+  const onKey = (event: KeyboardEvent) => {
+    if (event.altKey || event.defaultPrevented || event.isComposing) return;
     const next = stepCell(event, active, { rows, columns });
     if (next) {
       event.preventDefault();
-      followFocus.current = true;
+      followFocus.current = next;
       if (same(next, active)) {
         cellAt(ref.current, active)?.focus({ preventScroll: true });
         return;
@@ -125,14 +156,18 @@ export const Grid = ({
       onActiveChange(next);
       return;
     }
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      cellAt(ref.current, active)?.click();
-    }
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    // Held down, a key repeats: one press, not a place and a pick up
+    // thirty times a second
+    if (!event.repeat) cellAt(ref.current, active)?.click();
   };
 
   useKeydown(event => {
-    if (!holds() || focusElsewhere()) return;
+    if (!holds()) return;
+    const pressKey = event.key === 'Enter' || event.key === ' ';
+    if (pressKey && !focusFree()) return;
     onKey(event);
   });
 
@@ -151,7 +186,7 @@ export const Grid = ({
         gridTemplateColumns: `repeat(${columns}, auto)`,
         gridTemplateRows: `repeat(${rows}, auto)`,
       }}
-      onKeyDown={onKey}
+      onKeyDown={event => onKey(event.nativeEvent)}
     >
       {Array.from({ length: rows }, (_, i) => (
         <div

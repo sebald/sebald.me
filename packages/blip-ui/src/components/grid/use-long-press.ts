@@ -50,7 +50,9 @@ export const useLongPress = (onLongPress: (() => void) | undefined) => {
     handlers: {
       onPointerDown: (event: PointerEvent) => {
         fired.current = false;
-        if (!onLongPress || event.pointerType === 'mouse') return;
+        stop();
+        if (!onLongPress || event.pointerType === 'mouse' || !event.isPrimary)
+          return;
         from.current = { x: event.clientX, y: event.clientY };
         timer.current = setTimeout(long, LONG_PRESS_MS);
       },

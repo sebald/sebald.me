@@ -143,4 +143,38 @@ test.describe('a grid', () => {
       cell(page, 'the third row, the left wall, seated'),
     ).toBeVisible();
   });
+
+  test('takes the arrows from a focused button, and leaves it its Enter', async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      const button = document.createElement('button');
+      button.textContent = 'Undo';
+      document.body.append(button);
+      button.focus();
+    });
+    await page.keyboard.press('Enter');
+    await expect(cell(page, 'the window row, the left wall')).toBeVisible();
+    await page.keyboard.press('ArrowRight');
+    expect(await focused(page)).toBe('the window row, the second seat');
+  });
+
+  test('presses once while Enter is held', async ({ page }) => {
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.down('Enter');
+    for (let i = 0; i < 3; i++) await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    await expect(
+      cell(page, 'the window row, the second seat, seated'),
+    ).toBeVisible();
+  });
+
+  test('leaves an arrow with Ctrl, Cmd or Shift to the browser', async ({
+    page,
+  }) => {
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Shift+ArrowRight');
+    await page.keyboard.press('ControlOrMeta+ArrowDown');
+    expect(await focused(page)).toBe('the window row, the second seat');
+  });
 });
