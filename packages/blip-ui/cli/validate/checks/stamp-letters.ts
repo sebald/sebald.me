@@ -1,7 +1,8 @@
+import { STAMP_GLYPHS } from '../../../src/components/stamp/stamp.font.ts';
 import type { Check } from '../check.ts';
 import { at, blip, textOf } from '../helpers.ts';
 
-const LETTERS = new Set('ADEFHILNOPSW ');
+const LETTERS = new Set(`${STAMP_GLYPHS} `);
 
 /** C-STAMP-2: a `Stamp` word with a letter its font does not draw */
 export default {
@@ -17,7 +18,7 @@ export default {
         ? [
             at(
               el,
-              `"${word}" has ${missing.join(' ')}, which the stamp’s font does not draw: only A D E F H I L N O P S W and the space.`,
+              `"${word}" has ${missing.join(' ')}, which the stamp’s font does not draw: only ${[...STAMP_GLYPHS].join(' ')} and the space.`,
             ),
           ]
         : [];
