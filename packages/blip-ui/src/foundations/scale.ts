@@ -1,3 +1,4 @@
+/** The native size of a stage, in stage pixels */
 /**
  * The pure side of the stage: how big a stage pixel is on a screen. The
  * stage is one pixel grid (`NATIVE`, 320 by 214 unless a game says
@@ -5,8 +6,6 @@
  * below that. Nothing here touches the DOM, so it runs under the Node test
  * runner.
  */
-
-/** The native size of a stage, in stage pixels */
 export interface Native {
   width: number;
   height: number;
@@ -53,6 +52,14 @@ export const scaleFor = (
   native: Native = NATIVE,
 ): number => Math.min(max, width / native.width, height / native.height);
 
+/**
+ * The scale snapped down so that a stage pixel is a whole number of
+ * device pixels: in halves on a 2x screen, in thirds on a 3x one. Then
+ * nothing is ever resampled, whatever the window. A 1x screen keeps the
+ * fraction (snapping there would only shrink the game), and so does a
+ * scale that would fall under `min` (`MIN_SCALE`; the tall stage, which
+ * sets its text by the reader, takes `TALL_MIN_SCALE`).
+ */
 /**
  * The scale snapped down so that a stage pixel is a whole number of
  * device pixels: in halves on a 2x screen, in thirds on a 3x one. Then

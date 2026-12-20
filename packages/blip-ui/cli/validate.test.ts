@@ -1,9 +1,3 @@
-/**
- * `blip validate` end to end, on files in a temp folder: the changed lines
- * of a git repository, `rules.off`, a file that does not parse, and the
- * time a 200-line file takes. The rules come from the sidecars, so no pack
- * step is needed.
- */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -64,7 +58,6 @@ const events = (cwd: string) =>
     .split('\n')
     .map(line => JSON.parse(line) as Record<string, unknown>);
 
-/** Two Dialogs without a Title, each its own element */
 const TWO_DIALOGS = `import { Content, Dialog } from '@sebald/blip-ui';
 
 export const Both = () => (
@@ -82,7 +75,6 @@ export const Both = () => (
 const git = (cwd: string, ...args: string[]) =>
   execFileSync('git', args, { cwd, stdio: 'ignore' });
 
-/** A repository with the files committed */
 const repo = (files: Record<string, string>) => {
   const cwd = folder();
   git(cwd, 'init', '-q');
@@ -132,10 +124,8 @@ describe('blip validate', () => {
 );
 `;
     const cwd = repo({ 'panel.tsx': panel });
-    // An edit inside the div: the template's colour is not the edit's fault
     writeFileSync(join(cwd, 'panel.tsx'), panel.replace('Hi', 'Hello'));
     assert.deepEqual(validate(cwd, ['panel.tsx'], 'HEAD').result.findings, []);
-    // A colour written on a changed line is
     writeFileSync(
       join(cwd, 'panel.tsx'),
       panel.replace('<p>Hi</p>', '<p className="text-white">Hi</p>'),
@@ -169,7 +159,6 @@ export const Menu = () => (
 );
 `;
     const cwd = repo({ 'menu.tsx': menu });
-    // The only control removed, the guard dropped: neither class line changes
     writeFileSync(
       join(cwd, 'menu.tsx'),
       menu

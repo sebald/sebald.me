@@ -1,7 +1,6 @@
 import type { Check, Fault } from '../check.ts';
 import { tokensOf } from '../context.ts';
 
-/** Stopped, or hidden, under reduced motion */
 const GUARD = /(?:^|:)motion-reduce:(?:animate-none|hidden)$/;
 
 /**

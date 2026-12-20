@@ -11,10 +11,8 @@ import { dirname, join } from 'node:path';
 
 import type { Finding } from './findings.ts';
 
-/** `all`, or the changed lines (1-based, of the file as it is now) */
 export type Changed = 'all' | Set<number>;
 
-/** `--changed-since` names a revision a file's repository doesn't have */
 export class UnknownRevision extends Error {
   constructor(ref: string, root: string) {
     super(`unknown revision ${ref} in ${root}`);
@@ -29,7 +27,6 @@ const git = (cwd: string, args: string[]) =>
     stdio: ['ignore', 'pipe', 'ignore'],
   });
 
-/** The new side's lines of a `-U0` diff's hunks */
 export const hunkLines = (diff: string) => {
   const lines = new Set<number>();
   for (const match of diff.matchAll(/^@@ -\S+ \+(\d+)(?:,(\d+))? @@/gm)) {
@@ -56,10 +53,6 @@ const headerPath = (raw: string) => {
     );
 };
 
-/**
- * Each file's hunks in one diff, by absolute path: the new side's `+++`,
- * or `rename to` for a file moved and not changed (which has no hunks)
- */
 export const lineSets = (diff: string, root: string) => {
   const byFile = new Map<string, Set<number>>();
   for (const section of diff.split(/^diff --git /m).slice(1)) {
@@ -71,7 +64,6 @@ export const lineSets = (diff: string, root: string) => {
   return byFile;
 };
 
-/** The repository a folder is in, or null */
 const rootOf = (dir: string) => {
   try {
     return git(dir, ['rev-parse', '--show-toplevel']).trim();
@@ -80,7 +72,6 @@ const rootOf = (dir: string) => {
   }
 };
 
-/** The old paths of the files that were renamed since `ref`, among `paths` */
 const renamedFrom = (root: string, ref: string, paths: Set<string>) => {
   const fields = git(root, ['diff', '-M', '--name-status', '-z', ref]).split(
     '\0',
@@ -97,7 +88,6 @@ const renamedFrom = (root: string, ref: string, paths: Set<string>) => {
   return from;
 };
 
-/** One repository's tracked files' changed lines, by real path */
 const changedIn = (root: string, ref: string, files: Iterable<string>) => {
   try {
     git(root, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]);
@@ -112,7 +102,6 @@ const changedIn = (root: string, ref: string, files: Iterable<string>) => {
   );
   if (tracked.size === 0) return new Map<string, Set<number>>();
   // The old path of a moved file goes in the pathspec too, or git can't
-  // pair the move and counts every line as new
   const pathspec = [...tracked, ...renamedFrom(root, ref, tracked)];
   const hunks = lineSets(
     git(root, [
@@ -130,7 +119,6 @@ const changedIn = (root: string, ref: string, files: Iterable<string>) => {
     ]),
     root,
   );
-  // A tracked file without a hunk did not change
   return new Map(
     [...tracked].map(file => [file, hunks.get(file) ?? new Set<number>()]),
   );

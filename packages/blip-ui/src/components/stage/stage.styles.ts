@@ -1,6 +1,5 @@
 import { cva } from '../../utils/styles';
 
-/** The stage's parts */
 export const stage = {
   root: cva({
     base: [
@@ -15,7 +14,6 @@ export const stage = {
       'touch-manipulation [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]',
     ],
   }),
-  /** What shows instead of the stage on a phone held sideways */
   turned: cva({
     base: 'grid min-h-[60svh] place-content-center gap-2 bg-(--bui-ground) p-6 text-center text-sm text-(--bui-text)',
   }),
@@ -30,8 +28,6 @@ export const stage = {
     base: [
       'absolute inset-x-0 animate-bui-enter motion-reduce:animate-none',
       'data-settled:transition-[top,height] data-settled:duration-250 data-settled:ease-bui-out motion-reduce:transition-none',
-      // A legend on the stage itself: the bottom right corner; held
-      // upright, centred over the bar of controls
       '*:data-[slot=legend]:absolute *:data-[slot=legend]:right-regular *:data-[slot=legend]:bottom-regular *:data-[slot=legend]:text-right',
       'tall:*:data-[slot=legend]:inset-x-regular tall:*:data-[slot=legend]:bottom-[calc(var(--bui-bar)+--theme(--spacing-regular))] tall:*:data-[slot=legend]:text-center',
     ],

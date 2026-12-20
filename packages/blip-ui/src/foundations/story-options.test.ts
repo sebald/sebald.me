@@ -12,12 +12,10 @@ import { describe, it } from 'node:test';
  * fail when a story's list differs from the prop's, so a value added or
  * dropped in one shows up in the other.
  */
-
 const ROOT = join(import.meta.dirname, '../components');
 
 const files = readdirSync(ROOT, { recursive: true, encoding: 'utf8' });
 
-/** The strings in a list written out: `'a', 'b'` */
 const literals = (list: string) =>
   [...list.matchAll(/'([^']*)'/g)].map(match => match[1]!);
 
@@ -27,13 +25,6 @@ const literals = (list: string) =>
  */
 const DERIVED = new Set(['Object.keys(ICONS) as IconName[]', 'NAMES']);
 
-/**
- * Every control with options in a story file: its prop (on the line, or
- * the nearest less indented `prop: {` above) and the options written out,
- * or `undefined` where they are one of `DERIVED`. Throws on any other
- * expression, so no control is skipped without a reason.
- */
-/** A control's prop and its options, `undefined` where they are derived */
 type Control = { prop: string | undefined; options: string[] | undefined };
 
 const storyOptions = (file: string): Control[] => {
@@ -62,7 +53,6 @@ const storyOptions = (file: string): Control[] => {
   });
 };
 
-/** Each union a prop of that name has in the folder's components */
 const propUnions = (folder: string, prop: string) => {
   const declaration = new RegExp(
     `\\n\\s+${prop}\\?:\\s*(?:\\|\\s*)?('[^']*'(?:\\s*\\|\\s*'[^']*')*);`,
@@ -81,7 +71,6 @@ const propUnions = (folder: string, prop: string) => {
     .map(match => literals(match[1]!));
 };
 
-/** The `@default` a prop of that name has in the folder's components */
 const propDefaults = (folder: string, prop: string) => {
   const declaration = new RegExp(
     `@default '([^']*)'\\s*\\*/\\s*${prop}\\?:`,
@@ -97,10 +86,6 @@ const propDefaults = (folder: string, prop: string) => {
     .map(match => match[1]!);
 };
 
-/**
- * The `Overview` story's source, and the lists written out in the file
- * that it maps over (`VARIANTS.flatMap(…)`)
- */
 const overview = (file: string) => {
   const source = readFileSync(join(ROOT, file), 'utf8');
   const start = source.indexOf('export const Overview');
@@ -146,7 +131,6 @@ describe('story options', () => {
             `${file} offers ${prop} as [${options}], the prop takes [${union}]`,
           );
       });
-      // What the visual tests compare: every value in the Overview
       const shown = overview(file);
       if (shown && !LOOK_ALIKE.has(`${file} ${prop}`))
         it(`${file}: ${prop} in the Overview`, () => {

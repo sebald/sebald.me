@@ -1,14 +1,7 @@
-/*
- * Blip UI's styles, for the host's Tailwind entry to import after
- * `tailwindcss`: the tokens, the classes in the kit's files, its
- * variants, utilities and motion.
- */
 @source './';
 @import './tokens.css';
 
-/* Inside a stage held upright, which is tall (`Pixels`, `data-layout`) */
 @custom-variant tall (&:where([data-layout=tall] *));
-/* A touch screen without a mouse */
 @custom-variant touch (@media (hover: none) and (pointer: coarse));
 
 /* The keyboard's focus mark: the primary colour, one --bui-px thick, drawn
@@ -32,7 +25,6 @@
   text-underline-offset: calc(var(--bui-px) * 2);
 }
 
-/* What can't be used right now, everywhere in the kit: faded and grey */
 @utility bui-disabled {
   opacity: 0.4;
   filter: saturate(0);
@@ -52,7 +44,6 @@
       calc(var(--bui-px) * 2) / var(--bui-px) var(--bui-px);
   background-repeat: no-repeat;
 }
-/* The cursor held: its back edge and its point, the rest open */
 @utility bui-point-right-hollow {
   background:
     linear-gradient(currentColor 0 0) 0 0 / var(--bui-px)
@@ -103,11 +94,7 @@
   text-box: normal;
 }
 
-/*
- * The kit's motion, two kinds (`building-components.mdx`, Motion):
- * a UI element moves smoothly, by a transition on the curves below;
- * art moves like a sprite, by stepped keyframes, in whole pixels.
- */
+/* Not `screen`, which would take over `h-screen` */
 /* The spacing roles (`foundations/pixel.ts` SPACING, `spacing.mdx`), in
    stage pixels: `gap-related`, `p-window`, `--theme(--spacing-cursor)`. Inline,
    so --bui-px is the stage's where the class is used. Not `screen`, which
@@ -129,13 +116,9 @@
 }
 
 @theme {
-  /* The curves for a UI element: out for what enters, leaves or answers
-     the player, in-out for what moves across the stage */
   --ease-bui-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-bui-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
-  /* The arcade blink, half a second on, half off, no fade; how low it
-     goes is --blink-low (0.6 by default, 0 for a full blink) */
   @keyframes bui-blink {
     0%,
     100% {
@@ -148,7 +131,6 @@
 
   --animate-bui-blink: bui-blink 1s steps(1) infinite;
 
-  /* A screen coming in: up from the ground's dark in four steps */
   @keyframes bui-enter {
     from {
       opacity: 0;
@@ -160,9 +142,6 @@
 
   --animate-bui-enter: bui-enter 160ms steps(4, jump-end) both;
 
-  /* Something shown at once after its delay, which the game sets
-     (`animation-delay`): a letter of a line, a menu once its window
-     has grown */
   @keyframes bui-appear {
     from {
       opacity: 0;
@@ -174,8 +153,6 @@
 
   --animate-bui-appear: bui-appear 10ms steps(1) both;
 
-  /* The stage jolted by a hit, in whole pixels, smaller each time; the
-     game holds it back to the moment it lands (`animation-delay`) */
   @keyframes bui-shake {
     0% {
       translate: calc(var(--px, 2px) * -3) var(--px, 2px);
@@ -196,7 +173,6 @@
 
   --animate-bui-shake: bui-shake 200ms steps(1) both;
 
-  /* The stage knocked down a pixel by a landing */
   @keyframes bui-thud {
     0% {
       translate: 0 var(--px, 2px);
@@ -208,8 +184,6 @@
 
   --animate-bui-thud: bui-thud 120ms steps(1) both;
 
-  /* A flash over the stage, one frame and gone; the element is the
-     flash, in the colour it is given */
   @keyframes bui-flash {
     from {
       opacity: 0.85;

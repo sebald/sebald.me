@@ -4,14 +4,12 @@ import { commandRows, table } from '../help.ts';
 import type { Io } from '../io.ts';
 import { oneLine } from '../search.ts';
 
-/** The commands as the index lists them, from their definitions */
 const COMMANDS = [
   ['blip', 'this index'],
   ...commandRows(),
   ['blip --help', 'the commands, their exit codes; blip <command> --help'],
 ] as const;
 
-/** The page to read before building a screen */
 const START = 'menus-and-forms';
 
 /**
@@ -46,7 +44,6 @@ export const indexCommand = (docs: Docs, json: boolean, io: Io) => {
     return 0;
   }
   const lines = ['Blip UI: look up its docs before building with it', ''];
-  // Where a screen's input starts: menus, forms and the keys
   if (docs.manifest.pages.some(page => page.id === START))
     lines.push(`Building a screen? Start with blip docs ${START}`, '');
   lines.push('Commands', ...table(COMMANDS));

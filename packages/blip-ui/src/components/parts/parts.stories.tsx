@@ -24,12 +24,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The three parts in a window, which places them */
 export const Default: Story = {
   render: args => <InAWindow {...args} />,
 };
 
-/** The same parts in a window (the only one with Actions), a tab's panel, and on their own */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (

@@ -6,10 +6,6 @@ import { PALETTE } from './palette';
 import { px } from './stage';
 import { cn } from './styles.utils';
 
-/**
- * A four-point sparkle, nine pixels across with its ink line: `*` the
- * spark's white, `+` light gold, `#` ink, so it reads over a light wall
- */
 const SPARKLE = [
   '....#....',
   '...#*#...',
@@ -28,10 +24,6 @@ const SPARKLE_FILL: Record<string, string> = {
   '#': PALETTE.ink,
 };
 
-/**
- * Where the sparkles go off round a flawless call, as shares of the
- * title's box, and when after it has landed
- */
 const SPARKLES = [
   { x: -0.04, y: 0.1, delay: 520 },
   { x: 1.02, y: 0.05, delay: 640 },
@@ -64,18 +56,10 @@ const Sparkle = ({ style }: { style: CSSProperties }) => (
   </svg>
 );
 
-/** When the flawless line's letters come in, after the title has landed */
 const LINE = { from: 380, each: 50 } as const;
 
-/** When the lost title's letters sag, after it has landed, one by one */
 const SAG = { from: 650, each: 90 } as const;
 
-/**
- * How a duel ended: `win`, `flawless` (YOU WIN with a line of FLAWLESS
- * under it and sparkles), `lose`, or `offline` (lost to the Stakeholder:
- * OFFLINE in place of YOU LOSE, their `Let's take this offline.` as the
- * word the run ends on)
- */
 export type Call = 'win' | 'flawless' | 'lose' | 'offline';
 
 export interface RoundCallProps {
@@ -84,17 +68,6 @@ export interface RoundCallProps {
   style?: CSSProperties;
 }
 
-/**
- * The end of a duel called the way a fighting game calls the round, over
- * the room in one line above the duellists' heads (BitmapText's
- * `medium`): YOU WIN in gold slamming in from three times its size, the
- * stage jolting as it lands; YOU LOSE in grey dropping in from above,
- * landing with a thud, its letters then sagging one after the other;
- * OFFLINE the same way when the Stakeholder wins. A flawless win adds
- * FLAWLESS beside it, a letter at a time, and sparkles.
- * Position it from outside by its centre; under reduced motion it is
- * there at once and stays still.
- */
 export const RoundCall = ({ call, className, style }: RoundCallProps) => {
   if (call === 'lose' || call === 'offline') {
     return (
@@ -105,8 +78,6 @@ export const RoundCall = ({ call, className, style }: RoundCallProps) => {
         )}
         style={style}
       >
-        {/* Its letters sag one after the other once it has landed, every
-            other one twice as far (in the SVG's own units, stage pixels) */}
         <BitmapText
           variant="neutral"
           size="medium"
@@ -140,7 +111,6 @@ export const RoundCall = ({ call, className, style }: RoundCallProps) => {
       </BitmapText>
       {call === 'flawless' && (
         <>
-          {/* A letter at a time */}
           <BitmapText
             variant="spark"
             className={cn(

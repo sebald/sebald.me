@@ -1,24 +1,3 @@
-/**
- * `pnpm --filter @sebald/blip-ui test:spec [spec ...] [--changed] [--no-build]`
- *
- * The kit's behaviour specs (everything in tests/visual except
- * `stories.spec`, the Linux-only screenshots) against a static Storybook
- * build, locally: builds Storybook once (about 15 s), then runs the first
- * project with no retries and the line reporter, in the installed Chrome on
- * a Mac (playwright.config.ts). No dev server, no temp config.
- *
- * - `spec ...`: only those specs, by name (`picker-name`, or a prefix:
- *   `picker` runs every `picker*`), with or without `.spec.ts`
- * - `--changed`: the specs of the changed component and pattern folders
- *   (the branch against `origin/blip-harness`, then `origin/main`, plus the
- *   working tree): `src/components/<x>/` and `src/patterns/<x>/` run
- *   `<x>*.spec.ts`, and `picker` also its dependents. A changed spec runs
- *   itself. Something shared (tokens, styles, stage, hooks, utils,
- *   providers, parts, index.ts, .storybook), a helper of the specs or the
- *   config, a folder no spec is named for, or no base to compare with: all
- *   of them. Docs alone: none
- * - `--no-build`: reuse the build in `storybook-static`
- */
 import { spawnSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -101,7 +80,6 @@ if (flag('--changed')) {
     if (!file.startsWith(prefix)) continue;
     const rel = file.slice(prefix.length);
     if (rel.includes('__screenshots__/')) continue;
-    // A spec runs itself; its helpers and the config run every spec
     const spec = rel.match(/^tests\/visual\/([^/]+)\.spec\.ts$/);
     if (spec) {
       if (SPECS.includes(spec[1])) found.add(spec[1]);
@@ -116,7 +94,6 @@ if (flag('--changed')) {
       why.push(rel);
       continue;
     }
-    // Text, docs and examples draw nothing the specs read
     if (
       rel.endsWith('.mdx') ||
       /\.(test|stories)\./.test(rel) ||
@@ -184,7 +161,6 @@ process.exit(
       '--reporter=line',
       ...picked.map(s => `tests/visual/${s}.spec.ts`),
     ],
-    // The build is made: the config's web server only serves it
     { BLIP_SPEC_BUILT: '1' },
   ),
 );

@@ -1,13 +1,7 @@
-/**
- * What a Blip component takes, from the manifest: its own props and, when
- * it passes the rest to a native element, that element's attributes.
- */
 import type { ManifestExport } from '../build/manifest.ts';
 
-/** Every element takes these, whatever its props say */
 const ALWAYS = new Set(['children', 'key', 'ref']);
 
-/** The attributes a native (HTML or SVG) element takes, besides `aria-*`, `data-*` and `on*` */
 const HTML = new Set(
   (
     'id className style title role tabIndex hidden lang dir slot translate draggable ' +
@@ -23,10 +17,6 @@ const HTML = new Set(
 
 export type Accepts = (prop: string) => boolean;
 
-/**
- * Whether a component takes a prop, or `undefined` when the manifest can't
- * say (its rest goes to another component, a Base UI part)
- */
 export const acceptsOf = (entry: ManifestExport): Accepts | undefined => {
   if (!entry.props) return undefined;
   const own = new Set(entry.props.map(p => p.name));

@@ -2,13 +2,6 @@ import { type Page, expect, test } from '@playwright/test';
 
 import { cursorRoom, escapes } from './layout';
 
-/**
- * A menu's items built from parts (`PickerItemDetail`, `PickerItemValue`,
- * `Tag`), as a player and a screen reader get them: each part
- * read as its own word, a disabled item dimmed with its parts, the cursor
- * on the name's line, and nothing cut off at any of the shots. No
- * screenshots, so it runs on any system
- */
 const story = (id: string, scale: number, layout: string) =>
   `/iframe.html?id=components-picker--${id}&viewMode=story&globals=scale:${scale};layout:${layout}`;
 
@@ -35,7 +28,6 @@ const SHOTS = [
   },
 ];
 
-/** The note of the row the cursor starts on, where it has one */
 const FIRST_NOTE: Record<string, string | undefined> = {
   'quest-log': "Maud's ferry rope snapped",
   'shop-wares': 'Heals a little.',
@@ -62,14 +54,12 @@ test('a disabled item dims its parts with its name', async ({ page }) => {
   const label = page
     .locator('[data-slot=picker-item][data-id=tent] [data-cursor-target]')
     .first();
-  // The parts sit in the dimmed label, not beside it
   await expect(label.locator('[data-slot=picker-item-value]')).toHaveText(
     '55g',
   );
   await expect(label.locator('[data-slot=picker-item-detail]')).toHaveText(
     'Sold out',
   );
-  // `bui-disabled`, after the label's short fade
   await expect
     .poll(() => label.evaluate(el => Number(getComputedStyle(el).opacity)))
     .toBeCloseTo(0.4, 2);
@@ -98,11 +88,6 @@ test('the cursor points at the name, not between its lines', async ({
   expect(Math.abs(middle(cursor) - middle(name))).toBeLessThan(2);
 });
 
-/**
- * Gives the Lantern row a longer name and measures it: how many lines the
- * name takes, how far the mark and value sit from its last line, and
- * whether the row's text stays inside its window
- */
 const lantern = (page: Page, name: string) =>
   page
     .locator('[data-slot=picker-item][data-id=lantern]')
@@ -147,7 +132,6 @@ test('a long name wraps like text: its mark and value on its last line', async (
 
 test('a word longer than the window breaks inside it', async ({ page }) => {
   await page.goto(story('shop-wares', 3, 'wide'));
-  // A window narrower than the word
   await page
     .locator('[data-slot=window]')
     .first()
@@ -164,7 +148,6 @@ test('a loud item’s detail keeps the quiet weight', async ({ page }) => {
       '[data-slot=picker-item][data-id=ferry] [data-slot=picker-item-detail]',
     )
     .first();
-  // An accent item's blinking call is bold (`Text variant="call"`)
   const weight = await detail.evaluate(el => {
     el.parentElement!.style.fontWeight = '600';
     return getComputedStyle(el).fontWeight;
@@ -179,7 +162,6 @@ for (const shot of SHOTS)
       await page.goto(story(id, shot.scale, shot.layout));
       await page.locator('[data-slot=picker]').waitFor();
       await page.evaluate(() => document.fonts.ready);
-      // The first row's note is out where it has one, so its room counts
       const note = FIRST_NOTE[id];
       if (note)
         await expect(page.locator('p', { hasText: note })).toBeInViewport();

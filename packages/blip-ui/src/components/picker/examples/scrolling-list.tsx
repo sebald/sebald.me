@@ -13,7 +13,6 @@ const noop = () => {};
  */
 export function ScrollingList() {
   const pixels = usePixels();
-  // Upright the window spans the stage and shows more rows
   return (
     <Pixels
       {...pixels}

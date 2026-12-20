@@ -2,11 +2,6 @@ import { expect, test } from '@playwright/test';
 
 import { cursorRoom, escapes } from './layout';
 
-/**
- * A Portrait as a player and a screen reader get it: an image when named,
- * hidden when not, its state in `data-state`, placed by a Line through its
- * slot, and nothing cut off. No screenshots, so it runs on any system
- */
 const story = (id: string, scale = 3, layout = 'wide') =>
   `/iframe.html?id=components-portrait--${id}&viewMode=story&globals=scale:${scale};layout:${layout}`;
 

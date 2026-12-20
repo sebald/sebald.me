@@ -8,7 +8,6 @@ import { Window } from '../window/window';
 import { NewRun } from './examples/new-run';
 import { Field, FieldDescription, FieldError, FieldLabel } from './field';
 
-/** A piece of stage, wide enough for a field's text at 1x too, its form rows 8 in */
 const Stage = ({ children }: { children: ReactNode }) => {
   const pixels = usePixels();
   return (
@@ -26,7 +25,6 @@ const Stage = ({ children }: { children: ReactNode }) => {
   );
 };
 
-/** A game puts its fields in a window's content, so the stories do */
 const InWindow = ({ children }: { children: ReactNode }) => (
   <Stage>
     <Window>
@@ -52,7 +50,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A label, a control and a description; `disabled` dims them together */
 export const Default: Story = {
   decorators: [
     Story => (
@@ -70,11 +67,6 @@ export const Default: Story = {
   ),
 };
 
-/**
- * The words a field can have, as rows of one window: a label alone, with a
- * description, with the characters left, with an error, with all three,
- * and disabled
- */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   decorators: [
@@ -119,7 +111,6 @@ export const Overview: Story = {
   ),
 };
 
-/** A form window: a `TextField` and a `Field` composed by hand, their labels in one column */
 export const NewRunForm: Story = {
   parameters: { controls: { disable: true } },
   decorators: [

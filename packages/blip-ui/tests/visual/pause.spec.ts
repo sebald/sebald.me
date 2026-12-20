@@ -1,16 +1,8 @@
 import { type Page, expect, test } from '@playwright/test';
 
-/**
- * The pause pattern's keys, run against its example: Esc opens the pause
- * over the camp and closes it (Resume), the cursor starts on Resume, the
- * controls open over it and Esc closes only them, and leaving the run
- * asks first with the safe answer selected. No screenshots, so it runs on
- * any system
- */
 const story = (id = 'pause-menu', globals = 'scale:3') =>
   `/iframe.html?id=patterns-pause--${id}&viewMode=story&globals=${globals}`;
 
-/** The row the cursor is on in the top menu, by its name (the row's first line) */
 const current = (page: Page) =>
   page
     .locator('[data-slot=picker-item]:has([aria-current=true])')
@@ -83,7 +75,7 @@ test.describe('the pause pattern', () => {
   }) => {
     await page.goto(story());
     await expect(pause(page)).toBeVisible();
-    await page.keyboard.press('ArrowUp'); // Leave the run, the last row
+    await page.keyboard.press('ArrowUp');
     expect(await current(page)).toBe('Leave the run');
     await page.keyboard.press('Enter');
     const ask = page.getByRole('alertdialog', { name: 'Leave the run?' });
@@ -93,7 +85,6 @@ test.describe('the pause pattern', () => {
     await expect(ask).toBeHidden();
     await expect(pause(page)).toBeVisible();
     expect(await count(page, 'left')).toBe(0);
-    // Asked again and answered: the run ends and the pause with it
     await page.keyboard.press('Enter');
     await expect(ask).toBeVisible();
     await page.keyboard.press('ArrowDown');

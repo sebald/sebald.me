@@ -1,9 +1,3 @@
-/**
- * A parsed file as the checks see it: its JSX elements with Blip's names
- * resolved through the imports, the class strings and inline styles on
- * them, and helpers to read attributes. Built once per file from Oxc's
- * ESTree AST (`oxc-parser`, spec Q1); a check only reads it.
- */
 import { parseSync } from 'oxc-parser';
 
 import { utilityOf } from '../../src/foundations/classes.ts';
@@ -11,7 +5,6 @@ import type { Manifest } from '../build/manifest.ts';
 
 export const PACKAGE = '@sebald/blip-ui';
 
-/** Any ESTree node: a check reads the fields it knows */
 // oxlint-disable-next-line typescript/no-explicit-any
 export type Node = { type: string; start: number; end: number } & Record<
   string,
@@ -20,41 +13,29 @@ export type Node = { type: string; start: number; end: number } & Record<
 
 export interface Element {
   node: Node;
-  /** Blip's export name when imported from the package, else the tag or identifier as written */
   name: string;
-  /** Imported from `@sebald/blip-ui` */
   blip: boolean;
-  /** The nearest enclosing element, through fragments, expressions and callbacks */
   parent: Element | null;
-  /** Its attributes by name; a spread is in `spread` */
   attrs: Map<string, Node>;
-  /** It has a `{...props}`, so an attribute it lacks may come from there */
   spread: boolean;
 }
 
 export interface ClassString {
-  /** The string as written (a template's static parts joined by a space) */
   value: string;
-  /** The literal it came from */
   node: Node;
-  /** The element whose `className` holds it, or the `cn()`/`cva()` call */
   owner: Node;
   element: Element | null;
 }
 
 export interface StyleEntry {
   key: string;
-  /** The value's node: a literal, a template or anything else */
   value: Node;
-  /** A literal's value, a template without expressions as its text */
   literal: string | number | undefined;
-  /** The whole property, for its position */
   node: Node;
   element: Element;
 }
 
 export interface ImportEntry {
-  /** The name exported by the package (`*` for a namespace) */
   imported: string;
   local: string;
   node: Node;
@@ -66,27 +47,18 @@ export interface Context {
   source: string;
   program: Node;
   manifest: Manifest | null;
-  /** Every JSX element, in source order */
   elements: Element[];
-  /** Every import specifier, of any module */
   imports: ImportEntry[];
   classes: ClassString[];
   styles: StyleEntry[];
-  /** Every string literal and template quasi, outside imports */
   strings: { value: string; node: Node }[];
-  /** Every call expression, with its callee as text (`useKeys`, `a.b`) */
   calls: { callee: string; node: Node }[];
-  /** Elements inside `el`, at any depth */
   descendants: (el: Element) => Element[];
-  /** `el`'s enclosing elements, nearest first */
   ancestors: (el: Element) => Element[];
-  /** An attribute's static value: a string, number or boolean; `true` for a bare one; `undefined` when absent or computed */
   value: (el: Element, name: string) => string | number | boolean | undefined;
-  /** 1-based line of an offset */
   lineOf: (offset: number) => number;
 }
 
-/** Calls whose string arguments are classes */
 const CLASS_CALLS = new Set([
   'cn',
   'cva',
@@ -103,7 +75,6 @@ const isNode = (value: unknown): value is Node =>
   value !== null &&
   typeof (value as Node).type === 'string';
 
-/** Visits every node below `node`, parents first, with the path of ancestors */
 export const walk = (
   node: Node,
   visit: (node: Node, parents: readonly Node[]) => void | false,
@@ -121,7 +92,6 @@ export const walk = (
   parents.pop();
 };
 
-/** `a.b.c` for a member chain, the name for an identifier, else '' */
 export const nameOf = (node: Node | null | undefined): string => {
   if (!node) return '';
   if (node.type === 'Identifier' || node.type === 'JSXIdentifier')
@@ -135,7 +105,6 @@ export const nameOf = (node: Node | null | undefined): string => {
   return '';
 };
 
-/** A literal's value, a template without expressions as its text */
 export const staticValue = (
   node: Node | null | undefined,
 ): string | number | boolean | undefined => {
@@ -163,7 +132,6 @@ export const staticValue = (
   return undefined;
 };
 
-/** The string literals and template parts below a node, each with its text */
 const stringsIn = (node: Node) => {
   const found: { value: string; node: Node }[] = [];
   walk(node, n => {
@@ -182,7 +150,6 @@ const stringsIn = (node: Node) => {
           .join(' '),
         node: n,
       });
-    // A template's parts are its own; an expression inside it is walked on
   });
   return found;
 };
@@ -268,7 +235,6 @@ export const parse = (
   const styles: StyleEntry[] = [];
   const strings: { value: string; node: Node }[] = [];
   const calls: { callee: string; node: Node }[] = [];
-  /** The nearest element on a path of ancestors */
   const enclosing = (parents: readonly Node[]) => {
     for (let i = parents.length - 1; i >= 0; i--) {
       const element = byNode.get(parents[i]!);
@@ -291,7 +257,6 @@ export const parse = (
       calls.push({ callee, node });
       if (CLASS_CALLS.has(callee.split('.').at(-1)!)) {
         const element = enclosing(parents);
-        // A `cn()` inside a `className` is collected with that attribute
         const inClassName = parents.some(
           p => p.type === 'JSXAttribute' && nameOf(p.name) === 'className',
         );
@@ -380,7 +345,6 @@ export const parse = (
   };
 };
 
-/** The classes in a class string, each with its utility */
 export const tokensOf = (value: string) =>
   value
     .split(/\s+/)

@@ -6,10 +6,8 @@ import type { Rule } from '../rules.ts';
 import { closestPage } from '../search.ts';
 import { sectionNames, sectionOf } from '../section.ts';
 
-/** `C-DIALOG-1`: what a rule id looks like */
 const RULE_ID = /^[a-z]-[a-z][a-z0-9-]*-\d+$/i;
 
-/** A rule as text: the rule, its page's reasoning, its fix */
 const ruleText = (rule: Rule, docs: Docs) => {
   const markdown = docs.pages.some(page => page.id === rule.page)
     ? docs.markdown(rule.page)

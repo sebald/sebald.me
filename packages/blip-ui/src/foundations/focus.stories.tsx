@@ -18,10 +18,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * Every control in a tab's panel, to Tab through: each shows the mark
- * (foundations/focus.mdx). Looked at by hand, so no visual test takes it
- */
 export const Overview: Story = {
   tags: ['no-vrt'],
   parameters: { controls: { disable: true } },
@@ -32,7 +28,6 @@ export const Overview: Story = {
           <Tab value="controls">Controls</Tab>
           <Tab value="menu">Menu</Tab>
         </TabList>
-        {/* A tab's panel is drawn as a window: its parts go straight in */}
         <TabPanel value="controls">
           <Content>
             <Form>

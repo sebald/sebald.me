@@ -16,6 +16,7 @@ type Track = (event: PushbackEvent | null) => void;
 
 const TrackContext = createContext<Track>(() => {});
 
+// A state updater may be run twice by React
 /**
  * Tell the host about a moment (`PushbackEvent`); `null` is nothing, so a
  * builder that finds nothing to say can be passed as it is. Call it from
@@ -25,7 +26,6 @@ export const useTrack = (): Track => useContext(TrackContext);
 
 interface TrackingProviderProps {
   onEvent?: (event: PushbackEvent) => void;
-  /** Where the DOM event (`PUSHBACK_EVENT`) is dispatched; it bubbles */
   target: RefObject<HTMLElement | null>;
   children: ReactNode;
 }

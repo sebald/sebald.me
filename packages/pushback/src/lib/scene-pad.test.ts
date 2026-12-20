@@ -39,7 +39,6 @@ describe('padBox', () => {
 });
 
 describe('padPixels', () => {
-  // A 2x2 image with one channel: a b / c d
   const img = Buffer.from([1, 2, 3, 4]);
 
   it('repeats the edge columns and rows into the padding', () => {

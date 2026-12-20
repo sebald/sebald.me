@@ -1,16 +1,9 @@
-/**
- * Hidden objects in a pixel scene, in the style of the point-and-click
- * adventures the scenes are drawn after: hovering shows the object's name,
- * clicking shows a remark about it. Written in native pixels of the scene
- * (`at: [x, y, width, height]`), so they can be read off `native.png`.
- */
 export interface HotspotInput {
   name: string;
   remark: string;
   at: [x: number, y: number, width: number, height: number];
 }
 
-/** A hotspot positioned in percent of the scene, ready to render */
 export type Hotspot = Omit<HotspotInput, 'at'> & {
   left: number;
   top: number;
@@ -22,7 +15,6 @@ export type Hotspot = Omit<HotspotInput, 'at'> & {
 const percent = (value: number, total: number) =>
   Math.round((value / total) * 10_000) / 100;
 
-/** Position hotspots in a scene of `width` x `height` native pixels */
 export const toHotspots = (
   spots: HotspotInput[],
   { width, height }: { width: number; height: number },
@@ -36,7 +28,6 @@ export const toHotspots = (
     height: percent(h, height),
   }));
 
-/** Width and height of a PNG, read from its header */
 export const pngSize = (data: Uint8Array) => {
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
   return { width: view.getUint32(16), height: view.getUint32(20) };

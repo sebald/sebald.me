@@ -1,8 +1,3 @@
-/**
- * The transitions in a file, as the three motion checks read them: per
- * element or `cn()` call by `transitionOf` (the kit's own rule), and the
- * `transition` shorthands of inline styles
- */
 import { type Transition, transitionOf } from '../../src/foundations/motion.ts';
 import type { ClassString, Context } from './context.ts';
 import { tokensOf } from './context.ts';
@@ -27,7 +22,6 @@ export const transitionsOf = (
   });
 };
 
-/** The inline styles with a `transition` shorthand */
 export const styleTransitions = (context: Context) =>
   context.styles.filter(
     s =>

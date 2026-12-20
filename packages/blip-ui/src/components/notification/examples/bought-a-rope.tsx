@@ -52,7 +52,6 @@ function Wares() {
           />
         </Window>
       </Screen>
-      {/* Over the stage's bottom edge, after the Screen */}
       <Notification />
       <Controls show="always">
         <IconButton

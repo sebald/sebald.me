@@ -10,7 +10,6 @@ import { BoughtARope as BoughtARopeExample } from './examples/bought-a-rope';
 import { NewsInTurn as NewsInTurnExample } from './examples/news-in-turn';
 import { Notification, NotificationProvider, useNotify } from './notification';
 
-/** A window for the notification to sit under: what a buy left in the pack */
 const Pack = () => (
   <Window>
     <Title>Pack</Title>
@@ -22,7 +21,6 @@ const Pack = () => (
   </Window>
 );
 
-/** A story's notification, already there: says its words once it is mounted. Only for a story to have a picture; a game calls `notify` from a handler */
 const Says = ({ words }: { words: string }) => {
   const notify = useNotify();
   useEffect(() => notify(words), [notify, words]);
@@ -39,7 +37,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The toast on the stage's bottom edge, under a window */
 export const Default: Story = {
   decorators: onAStage,
   render: args => (
@@ -53,7 +50,6 @@ export const Default: Story = {
   ),
 };
 
-/** Nothing to say, which draws nothing, and a message */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -73,7 +69,6 @@ export const Overview: Story = {
   ),
 };
 
-/** Buying a ware puts a toast on the stage's edge; the next key takes it away */
 export const BoughtARope: Story = {
   name: 'Bought a Rope',
   parameters: { controls: { disable: true } },

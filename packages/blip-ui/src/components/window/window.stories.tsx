@@ -28,18 +28,15 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/** With the control hints along the bottom: the keys, or the one line for touch */
 export const WithLegend: Story = {
   render: args => <WithLegendExample {...args} />,
 };
 
-/** The same legend on the stage itself: the stage puts it in its bottom right corner */
 export const OnTheStage: Story = {
   parameters: { controls: { disable: true } },
   render: () => <OnTheStageExample />,
 };
 
-/** A window that is a menu: its title names the list, for a screen reader too */
 export const AMenu: Story = {
   parameters: { controls: { disable: true } },
   render: () => <AMenuExample />,

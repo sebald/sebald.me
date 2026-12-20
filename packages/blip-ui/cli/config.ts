@@ -1,13 +1,11 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** `blip.config.json` in the working directory (spec 2.7); both keys optional */
 export interface Config {
   rules: { off: string[] };
   reviewer: boolean;
 }
 
-/** What a project without `blip.config.json`, or without a key, gets */
 export const DEFAULT_CONFIG: Readonly<Config> = {
   rules: { off: [] },
   reviewer: true,

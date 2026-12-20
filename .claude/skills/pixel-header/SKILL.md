@@ -113,6 +113,12 @@ the top and bottom 15 percent expendable. Tell the user to pick 16:9 and to
 switch off the visible watermark in Gemini's settings if the account allows it
 (the snap step can patch it out otherwise).
 
+Nano Banana 3 (December 2026) matches the series with the same prompt: it
+downloads a 2720x1530 JPEG that snaps to a clean 8.5px grid, 319 pixels wide.
+Generate one image per chat and one at a time; several in parallel fail with
+a "tool call limit" or a plain error. Check the model picker before sending,
+it sometimes falls back to a lighter model that fails the same way.
+
 If the result is still too fine, a follow-up in the same chat usually helps:
 "Redraw this at half the resolution: pixels twice as big, fewer details,
 simpler shapes, like the attached reference."

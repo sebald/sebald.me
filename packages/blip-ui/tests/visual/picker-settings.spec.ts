@@ -2,14 +2,6 @@ import { expect, test } from '@playwright/test';
 
 import { SHOTS, cursorRoom, escapes, story } from './layout';
 
-/**
- * Settings among other rows, as the player sees them: the settings of one
- * list share a label column, each value right after it (on a phone's
- * stage too, where the window spans it), and Back and a plain item keep
- * the whole row; a stepper in a window's rows does the same. Nothing is
- * cut off and every cursor keeps its room. No screenshots, so it runs on
- * any system
- */
 for (const shot of SHOTS) {
   test(`settings and items share a label column at ${shot.name}`, async ({
     page,
@@ -27,7 +19,6 @@ for (const shot of SHOTS) {
           .querySelector(`[data-id=${id}] [data-cursor-target]`)!
           .getBoundingClientRect();
       return {
-        // The name's right edge and the value's left edge, per setting
         names: settings.map(
           el => el.previousElementSibling!.getBoundingClientRect().right,
         ),
@@ -50,10 +41,8 @@ for (const shot of SHOTS) {
     expect(Math.abs(values[0]! - (Math.max(...names) + 4 * px))).toBeLessThan(
       1.5,
     );
-    // Back and a plain item keep the whole row: past the value, to one edge
     expect(back.right).toBeGreaterThan(measured.valueRight);
     expect(Math.abs(back.right - credits.right)).toBeLessThan(1);
-    // Nothing cut off, every cursor with its room
     expect(await escapes(page)).toEqual([]);
     expect(await cursorRoom(page)).toEqual([]);
   });

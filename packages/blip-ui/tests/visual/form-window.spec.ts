@@ -1,16 +1,8 @@
 import { type Page, expect, test } from '@playwright/test';
 
-/**
- * The form window pattern's keys, run against its example: a name, three
- * steppers and two buttons, with no key code of the example's own. Up and
- * Down move the rows and wrap, Left and Right step a choice or move along
- * the buttons, Enter sends, Esc lets go of a field and is Back, Tab is the
- * browser's. No screenshots, so it runs on any system
- */
 const story =
   '/iframe.html?id=patterns-form-window--form-window&viewMode=story&globals=scale:3';
 
-/** What has the focus: a field's or stepper's label, or a button's words */
 const focused = (page: Page) =>
   page.evaluate(() => {
     const active = document.activeElement as HTMLElement | null;
@@ -23,7 +15,6 @@ const focused = (page: Page) =>
     return label?.trim() ?? active.tagName;
   });
 
-/** The value a stepper shows */
 const value = (page: Page, name: string) =>
   page.locator(`input[type=hidden][name=${name}]`).inputValue();
 
@@ -76,7 +67,6 @@ test.describe('the form window pattern', () => {
     await page.keyboard.press('ArrowLeft');
     await page.keyboard.press('ArrowLeft');
     expect(await value(page, 'class')).toBe('Sage');
-    // Still on the row: Left and Right never leave it
     expect(await focused(page)).toBe('Class');
   });
 
@@ -172,7 +162,6 @@ test.describe('the form window pattern', () => {
           document.scrollingElement!.clientHeight,
       ),
     ).toBe(true);
-    // At the end already, End moves nothing, and the page stays put
     await page.keyboard.press('End');
     expect(await caret()).toEqual([4, 4]);
     expect(await scrolled()).toBe(0);
@@ -180,11 +169,9 @@ test.describe('the form window pattern', () => {
     expect(await caret()).toEqual([0, 0]);
     await page.keyboard.press('Shift+End');
     expect(await caret()).toEqual([0, 4]);
-    // From the end, Shift+Home selects back to the start
     await page.keyboard.press('End');
     await page.keyboard.press('Shift+Home');
     expect(await caret()).toEqual([0, 4]);
-    // From the middle the caret's place is the anchor, either way
     await page.keyboard.press('Home');
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowRight');

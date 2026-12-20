@@ -1,8 +1,3 @@
-/**
- * The sheet validator: the cut sheets under `packages/pushback/src/assets/
- * sheets/` have the cells, the sizes and the palettes the game expects,
- * Reads the PNGs with the sharp that ships with Next, like the scripts.
- */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -17,7 +12,6 @@ const sharp = createRequire(require.resolve('next/package.json'))('sharp');
 
 const SHEETS = resolve(import.meta.dirname, '../assets/sheets');
 
-/** The idle figure is this tall, on a 72 by 112 cell (the spec's range) */
 const FIGURE_HEIGHT = { min: 70, max: 85 };
 
 /**
@@ -33,13 +27,11 @@ const TALL: Partial<Record<(typeof SHEET_IDS)[number], number>> = {
   'pm-nadia': 87,
 };
 
-/** `features.mjs` finds these on every model sheet */
 const hasFeatures = (m: SheetMeta) =>
   m.features !== undefined &&
   m.features.mouth !== null &&
   m.features.talkMouth !== null;
 
-/** `sheet.mjs` quantises to this many colours */
 const PALETTE = 32;
 
 const meta = (id: string): SheetMeta =>
@@ -76,7 +68,6 @@ describe('model sheets', () => {
           idle.height <= (TALL[id] ?? FIGURE_HEIGHT.max),
         `idle figure is ${idle.height} px`,
       );
-      // Every pose stands on the cell's bottom row
       for (const { box } of m.cells)
         assert.equal(box.y + box.height, LAYOUT.cell.height);
       const { data, width, height } = await pixels(id);
@@ -87,10 +78,8 @@ describe('model sheets', () => {
   }
 });
 
-/** The feet rows of `anchorOffsets` (`cells.mjs`) */
 const FEET_ROWS = 6;
 
-/** The mean x of the visible pixels in the lowest rows of a cell's box */
 const feetCentre = (
   data: Buffer,
   stride: number,
@@ -108,7 +97,6 @@ const feetCentre = (
   return sum / count;
 };
 
-/** The furthest a pose steps, forward (+) and back (-): the mic-drop taunt, the flinch */
 const steps = (pose: Pose) => {
   const all = [
     poseOffset(pose, 10_000, 1).dx,
@@ -173,7 +161,6 @@ describe('the ghost sheet', () => {
     assert.equal(m.count, 3);
     for (const { box, clipped } of m.cells) {
       assert.equal(clipped, false);
-      // Built at --scale 0.5: it floats at the shoulder, not in the line-up
       assert.ok(box.height >= 45 && box.height <= 60, String(box.height));
     }
     const { width } = await pixels('ghost');

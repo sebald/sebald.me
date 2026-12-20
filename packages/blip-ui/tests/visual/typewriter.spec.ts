@@ -1,11 +1,5 @@
 import { type Page, expect, test } from '@playwright/test';
 
-/**
- * A line typing on its own, as a player gets it: letter by letter at a
- * readable pace, the whole line at a press, the next one at the press
- * after, and all of it at once under reduced motion. No screenshots, so it
- * runs on any system
- */
 const STORY =
   '/iframe.html?id=components-typewriter--running&viewMode=story&globals=scale:3;layout:wide';
 const FIRST = "Let's take this offline and circle back next sprint.";
@@ -14,7 +8,6 @@ const SECOND = 'Per my last email, the ball is in your court.';
 const open = async (page: Page, reducedMotion: 'reduce' | 'no-preference') => {
   await page.emulateMedia({ reducedMotion });
   await page.goto(STORY);
-  // The typed part: the rest of the line is unseen
   return () =>
     page.locator('[data-slot="typewriter"]').evaluate(el =>
       [...el.childNodes]

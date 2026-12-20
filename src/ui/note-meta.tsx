@@ -1,14 +1,10 @@
 import { cva } from '@/lib/styles.utils';
 import { Text } from '@/ui/text';
 
-// Styles
-// ---------------
 const styles = cva({
   base: ['pt-3'],
 });
 
-// Helpers
-// ---------------
 const formatDate = (date: Date | string) =>
   new Date(date).toLocaleDateString('en-US', {
     year: 'numeric',
@@ -17,16 +13,12 @@ const formatDate = (date: Date | string) =>
     timeZone: 'UTC',
   });
 
-// Props
-// ---------------
 interface NoteMetaProps {
   date?: Date | string;
   minutes: number;
   className?: string;
 }
 
-// Component
-// ---------------
 export const NoteMeta = ({ date, minutes, className }: NoteMetaProps) => (
   <Text variant="muted" size="caption" className={styles({ className })}>
     {date && (

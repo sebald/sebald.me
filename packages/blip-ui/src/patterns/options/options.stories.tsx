@@ -13,13 +13,11 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Leaving counted on the page, for the keys tests */
 const leave = () => {
   const root = document.documentElement;
   root.dataset.left = String(Number(root.dataset.left ?? 0) + 1);
 };
 
-/** The options under tabs, a kind on each, the buttons in one place */
 export const GameOptions: Story = {
   name: 'Under tabs',
   // A screen on a whole stage has no room for its words at 1x, which a
@@ -28,7 +26,6 @@ export const GameOptions: Story = {
   render: () => <GameOptionsExample onLeave={leave} />,
 };
 
-/** A menu of kinds, and the settings of the one picked beside it */
 export const OptionsMenu: Story = {
   name: 'Menu and settings',
   tags: ['no-vrt-1x'],

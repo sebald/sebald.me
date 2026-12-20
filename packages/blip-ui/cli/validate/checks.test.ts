@@ -1,10 +1,3 @@
-/**
- * Every check against its two fixtures (`fixtures/<check>/`): `fault.tsx`
- * yields exactly the findings its `// expect: <rule> @ <line>` comments name,
- * `clean.tsx` yields none of that check's. The rules come from the sidecars,
- * the manifest from `src/index.ts` and the props snapshot, so no pack step is
- * needed.
- */
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

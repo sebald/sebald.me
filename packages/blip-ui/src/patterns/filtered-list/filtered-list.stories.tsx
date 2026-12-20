@@ -12,7 +12,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A shop's wares in columns, a filter and a search under them */
 export const BrowseWares: Story = {
   name: 'Browse wares',
   // A screen on a whole stage has no room for its words at 1x, which a
@@ -30,14 +29,12 @@ export const BrowseWares: Story = {
   ),
 };
 
-/** The search step: its window hung from the Search row over the menu */
 export const BrowseWaresSearching: Story = {
   name: 'Browse wares, searching',
   tags: ['no-vrt-1x'],
   render: () => <BrowseWaresExample query="oil" searching />,
 };
 
-/** Narrowed by a search: the title and the position say what it shows */
 export const BrowseWaresFound: Story = {
   name: 'Browse wares, found',
   tags: ['no-vrt-1x'],

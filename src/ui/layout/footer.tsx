@@ -106,8 +106,6 @@ const Legal = () => (
 // Pages are prerendered, so this is the build year
 const year = new Date().getFullYear();
 
-// Component
-// ---------------
 export const Footer = () => (
   <footer className="mx-auto w-content pt-36 pb-8 text-mist-400">
     <Divider />

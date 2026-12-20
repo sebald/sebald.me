@@ -4,7 +4,6 @@ export const siteUrl =
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : 'http://localhost:3000');
 
-// Used for the site's meta description and the RSS feed
 export const siteDescription =
   'Notes by Sebastian Sebald on modernizing long-lived software, design systems and building products around the people who use them.';
 

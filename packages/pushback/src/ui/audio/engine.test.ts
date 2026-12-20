@@ -3,7 +3,6 @@ import { test } from 'node:test';
 
 import { SOUND_KEY } from '../../lib/audio/settings';
 
-/** Any node: every property is a callable, settable stand-in */
 const node = (): any =>
   new Proxy(function () {}, {
     get: (_, key) =>
@@ -13,7 +12,6 @@ const node = (): any =>
   });
 
 let made = 0;
-/** The state a new context starts in */
 let startState = 'running';
 class FakeContext {
   state = startState;
@@ -52,7 +50,6 @@ g.URL.revokeObjectURL = () => {};
 
 const stored = () => JSON.parse(store.get(SOUND_KEY) ?? 'null');
 
-/** A fresh page: the engine's state is per module, so load it anew */
 const load = async () => {
   made = 0;
   startState = 'running';
@@ -63,7 +60,6 @@ const load = async () => {
   >;
 };
 
-/** One keydown: the arm listener and the M key's, in either order */
 const press = (
   engine: typeof import('./engine'),
   order: 'arm-first' | 'key-first',

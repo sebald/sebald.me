@@ -14,38 +14,28 @@ import type { RunState } from './run';
 /** The card in units: 400 by 210, three canvas pixels each, 1200 by 630 */
 export const CARD = { width: 400, height: 210, unit: 3 } as const;
 
-/** The head square's pixels (24) at this many units each */
 const FACE_SCALE = 3;
 const FACE = 24 * FACE_SCALE;
 
-/** The logo at one canvas pixel a pixel of its sheet (226 by 77), in units */
 const LOGO_BOX = { width: 226 / CARD.unit, height: 77 / CARD.unit };
 
-/** A colour by what it says, mapped to the palette where it is drawn */
 export type CardTone = 'gold' | 'red' | 'steel' | 'heading' | 'muted';
 
 export type CardPart =
-  /** The corner office behind everything, dimmed */
   | { kind: 'room' }
-  /** The window the card sits in */
   | { kind: 'panel'; x: number; y: number; width: number; height: number }
-  /** The player's face, framed */
   | { kind: 'face'; x: number; y: number; size: number }
   | {
       kind: 'text';
-      /** What it is, for the tests and the overlay */
       name: string;
       text: string;
       x: number;
       y: number;
-      /** Units a letter pixel, BitmapText's sizes */
       scale: 1 | 2 | 3;
       tone: CardTone;
-      /** Its box, in units */
       width: number;
       height: number;
     }
-  /** The dots from a label to its value, the ledger's leader */
   | { kind: 'leader'; x: number; y: number; width: number }
   | { kind: 'logo'; x: number; y: number };
 
@@ -55,13 +45,10 @@ export interface CardInput {
 }
 
 interface TextAt {
-  /** The anchor, in units: the left edge, the right or the centre */
   x: number;
   y: number;
-  /** Units a letter pixel; 1 by default */
   scale?: 1 | 2 | 3;
   tone: CardTone;
-  /** Which side of the text `x` is; the left by default */
   align?: 'left' | 'right' | 'centre';
 }
 
@@ -86,14 +73,12 @@ const text = (
   };
 };
 
-/** Where everything goes, top to bottom, in units */
 const PANEL = { x: 10, y: 10, width: 380, height: 190 } as const;
 const LEFT = { x: 26, y: 28 } as const;
 const RIGHT = { x: 124, y: 28, end: 236 } as const;
 const GLOSSARY = { x: 256, end: 374 } as const;
 const ROW = 13;
 
-/** The card for a run: everything on it, in the order it is drawn */
 export const resultCard = ({ run, glossary }: CardInput): CardPart[] => {
   const model = resultModel(run, glossary);
   const name = LOOKS[run.role][run.look].name;
@@ -103,7 +88,6 @@ export const resultCard = ({ run, glossary }: CardInput): CardPart[] => {
   );
   const faceCentre = LEFT.x + FACE / 2;
   const ledgerTop = RIGHT.y + 70;
-  // The number to beat, the largest thing on the card
   const score = text('score', formatScore(model.score), {
     x: RIGHT.x,
     y: RIGHT.y + 36,
@@ -205,7 +189,6 @@ export const resultCard = ({ run, glossary }: CardInput): CardPart[] => {
   ];
 };
 
-/** A part's box in units, for the bounds check and the overlay */
 export const partBox = (
   part: CardPart,
 ): { x: number; y: number; width: number; height: number } | null => {

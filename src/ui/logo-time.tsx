@@ -78,10 +78,6 @@ const BG_PATH = `M0 0h${DITHER_GRID}v${DITHER_GRID}h-${DITHER_GRID}`;
 const FILL_TRANSITION = { transition: 'fill 2s linear' } as const;
 
 interface TimeLogoProps {
-  /**
-   * Fractional hour in [0, 24). Overrides live Berlin time — useful for
-   * debugging and previewing specific hours.
-   */
   hour?: number;
   size?: number;
   className?: string;
@@ -109,7 +105,6 @@ export const TimeLogo = ({
   const center = DITHER_GRID / 2;
 
   return (
-    // Decorative, hidden from assistive technology
     <svg
       aria-hidden
       xmlns="http://www.w3.org/2000/svg"

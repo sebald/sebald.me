@@ -11,11 +11,8 @@ import { Card } from '@/ui/card';
 import { Link } from '@/ui/link';
 import { Text } from '@/ui/text';
 
-// Styles
-// ---------------
 const styles = {
   root: cva({
-    // Reply and navigation are separate things, keep them apart
     base: ['grid gap-16 pt-16 sm:gap-20'],
   }),
   nav: cva({
@@ -30,7 +27,6 @@ const styles = {
       },
     },
   }),
-  // Calmer than the note title, brightens with its arrow on hover
   title: cva({
     base: [
       'text-sm font-medium text-foreground',
@@ -39,9 +35,6 @@ const styles = {
   }),
 };
 
-// Bubble
-// ---------------
-// Looks like the round icon link, but the link is the element around it
 const Bubble = ({ children }: { children: ReactNode }) => (
   <span
     aria-hidden
@@ -51,8 +44,6 @@ const Bubble = ({ children }: { children: ReactNode }) => (
   </span>
 );
 
-// Reply
-// ---------------
 const Reply = ({ linkedin }: { linkedin?: string }) => (
   <Card
     href={linkedin ?? socialLinks.linkedin}
@@ -60,7 +51,6 @@ const Reply = ({ linkedin }: { linkedin?: string }) => (
     variant="flat"
     className="flex items-center gap-4"
   >
-    {/* Same size as the social icons in the footer */}
     <ChatCircleIcon
       size={28}
       aria-hidden
@@ -68,7 +58,6 @@ const Reply = ({ linkedin }: { linkedin?: string }) => (
     />
     <Text as="span" className="grow text-pretty">
       Thanks for reading. If this sparked a thought, I’d like to hear it.{' '}
-      {/* Styled like a text link, the card itself is the link */}
       <span className="font-medium whitespace-nowrap text-link underline decoration-link/15 underline-offset-3 transition-colors duration-150 group-hover:decoration-link/75">
         {linkedin ? 'Reply on LinkedIn' : 'Write me on LinkedIn'}
       </span>
@@ -76,8 +65,6 @@ const Reply = ({ linkedin }: { linkedin?: string }) => (
   </Card>
 );
 
-// Neighbour
-// ---------------
 interface NoteLink {
   url: string;
   title: string;
@@ -129,18 +116,13 @@ const Neighbour = ({ note, direction }: NeighbourProps) => {
   );
 };
 
-// Props
-// ---------------
 interface NoteEndProps {
-  /** The LinkedIn post that shares the note */
   linkedin?: string;
   newer?: NoteLink;
   older?: NoteLink;
   className?: string;
 }
 
-// Component
-// ---------------
 export const NoteEnd = ({
   linkedin,
   newer,

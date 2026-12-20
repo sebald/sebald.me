@@ -1,20 +1,10 @@
 import type { BentoLayout } from '@/ui/bento';
 
-/**
- * The lab: things that are more code than prose. Games, demos and
- * interactive examples that a note can point to when it needs more than
- * text. One entry per folder under `src/app/(page)/lab/<slug>`.
- */
 export interface LabEntry {
   slug: string;
   title: string;
   blurb: string;
-  /**
-   * The pictures under the title on the home page: a bento layout and its
-   * four tiles in reading order, under `public/`, each cut to its cell
-   */
   bento?: { layout: BentoLayout; tiles: readonly string[] };
-  /** Slug of the note this entry belongs to, if any */
   note?: string;
 }
 

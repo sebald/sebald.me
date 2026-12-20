@@ -14,8 +14,6 @@ import { styles as cardStyles } from './card';
 import { style as headlineStyle } from './headline';
 import { style as textStyle } from './text';
 
-// Styles
-// ---------------
 export const styles = {
   trigger: buttonStyles,
   backdrop: cva({
@@ -30,9 +28,7 @@ export const styles = {
   viewport: cva({
     base: [
       'z-100',
-      // Scroll container for dialogs taller than the viewport
       'fixed inset-0 flex items-start justify-center overflow-y-auto py-4',
-      // Let clicks pass through to the page (non-modal dialogs)
       'pointer-events-none',
     ],
     variants: {
@@ -120,14 +116,10 @@ export const styles = {
   }),
 };
 
-// Context
-// ---------------
 // Base UI renders the backdrop regardless of `modal`, so the popup needs to
 // know whether to render one. Defaults to `true`, same as Base UI.
 const ModalContext = createContext<PrimitiveRootProps['modal']>(true);
 
-// Dialog.Root
-// ---------------
 const DialogRoot = ({
   children,
   modal = true,
@@ -140,17 +132,12 @@ const DialogRoot = ({
   </ModalContext.Provider>
 );
 
-// Dialog
-// ---------------
 export interface DialogContentProps
   extends
     ComponentProps<typeof Primitive.Popup>,
     VariantProps<typeof styles.popup>,
     VariantProps<typeof styles.content> {
   showCloseButton?: boolean;
-  /**
-   * Accessible name of the close button (it only shows an icon)
-   */
   closeLabel?: string;
 }
 
@@ -197,8 +184,6 @@ const DialogContent = ({
   );
 };
 
-// Dialog.Title
-// ---------------
 const DialogTitle = ({
   children,
   className,
@@ -212,8 +197,6 @@ const DialogTitle = ({
   </Primitive.Title>
 );
 
-// Dialog.Description
-// ---------------
 const DialogDescription = ({
   children,
   className,
@@ -227,8 +210,6 @@ const DialogDescription = ({
   </Primitive.Description>
 );
 
-// Dialog.Body
-// ---------------
 const DialogBody = ({
   children,
   className,
@@ -239,8 +220,6 @@ const DialogBody = ({
   </div>
 );
 
-// Dialog.Actions
-// ---------------
 const DialogActions = ({
   children,
   className,
@@ -251,8 +230,6 @@ const DialogActions = ({
   </div>
 );
 
-// Dialog.Trigger
-// ---------------
 export interface DialogTriggerProps
   extends
     ComponentProps<typeof Primitive.Trigger>,
@@ -272,8 +249,6 @@ const DialogTrigger = ({
   </Primitive.Trigger>
 );
 
-// Dialog.Close
-// ---------------
 export interface DialogCloseProps
   extends
     ComponentProps<typeof Primitive.Close>,
@@ -293,8 +268,6 @@ const DialogClose = ({
   </Primitive.Close>
 );
 
-// Dialog API
-// ---------------
 export const Dialog = Object.assign(DialogContent, {
   Root: DialogRoot,
   Title: DialogTitle,

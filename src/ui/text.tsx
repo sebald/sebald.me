@@ -1,8 +1,6 @@
 import type { VariantProps } from '@/lib/styles.utils';
 import { cva } from '@/lib/styles.utils';
 
-// Styles
-// ---------------
 export const style = cva({
   base: 'leading-relaxed',
   variants: {
@@ -28,16 +26,12 @@ export const style = cva({
   },
 });
 
-// Props
-// ---------------
 interface TextProps extends VariantProps<typeof style> {
   children: React.ReactNode;
   as?: 'p' | 'span' | 'div';
   className?: string;
 }
 
-// Component
-// ---------------
 export const Text = ({
   variant,
   size,

@@ -14,7 +14,6 @@ import { cva } from '../../utils/styles';
 export const stepper = {
   root: cva({
     base: [
-      // On the value's baseline, so it lines up with the label beside it
       'group/stepper flex min-w-0 cursor-pointer items-baseline justify-start gap-regular outline-none select-none',
       'text-(--bui-dim) focus-visible:text-(--bui-text-bright)',
       // A thumb's target, 44 CSS pixels high, half of what the line lacks
@@ -30,7 +29,6 @@ export const stepper = {
       'aria-disabled:pointer-events-none aria-disabled:bui-disabled',
     ],
   }),
-  /** The step arrows, centred on the line, either side of the value. Hidden at rest where there is a pointer */
   step: cva({
     base: [
       'self-center',
@@ -38,13 +36,6 @@ export const stepper = {
       'group-hover/stepper:opacity-100 group-focus-visible/stepper:opacity-100',
     ],
   }),
-  /**
-   * The value, centred in the room of the longest of its values
-   * (`--bui-value-chars`), so the arrows stay put as it changes and stand
-   * by it. It starts right after its label, in a window's control
-   * column, where a text field's line starts. The stepper itself still
-   * takes the whole column, so a tap anywhere on the row reaches it
-   */
   value: cva({
     base: 'min-w-[calc(var(--bui-value-chars,6)*1ch)] text-center text-(--bui-text-bright)',
   }),

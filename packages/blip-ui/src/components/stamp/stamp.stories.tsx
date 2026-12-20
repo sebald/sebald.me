@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { OnAFace as OnAFaceExample } from './examples/on-a-face';
 import { Stamp } from './stamp';
+import { STAMP_GLYPHS } from './stamp.font';
 
 const meta = {
   title: 'Components/Stamp',
@@ -20,13 +21,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** One stamp through the controls */
 export const Default: Story = {};
 
 const VARIANTS = ['danger', 'primary'] as const;
 const WORDS = ['DONE', 'SHIPPED', 'FLAWLESS'] as const;
 
-/** Every variant on a few words: the tilt grows with the word's length */
+/** Each variant at three lengths, and every letter of the font */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -45,11 +45,12 @@ export const Overview: Story = {
           <Stamp key={`${variant}-${word}`} word={word} variant={variant} />
         )),
       ])}
+      <span className="text-[0.75em] text-(--bui-dim)">letters</span>
+      <Stamp word={STAMP_GLYPHS} className="col-span-3" />
     </div>
   ),
 };
 
-/** On a face, the inside darkened so the word reads */
 export const OnAFace: Story = {
   parameters: { controls: { disable: true } },
   render: () => <OnAFaceExample />,

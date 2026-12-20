@@ -21,10 +21,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Every prop through the controls: a number and its label */
 export const Default: Story = {};
 
-/** A number alone, and one out of a maximum, in the states a game has them */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -44,7 +42,6 @@ export const Overview: Story = {
   ),
 };
 
-/** Gold, HP and MP, with buttons to change them: each change is said to a screen reader */
 export const PartyStatus: Story = {
   parameters: { controls: { disable: true } },
   render: () => <PartyStatusExample />,

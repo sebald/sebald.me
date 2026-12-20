@@ -1,7 +1,3 @@
-/**
- * Reads the sidecars and the checks from disk and builds `rules.json`'s
- * content. Pack step only.
- */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
@@ -10,14 +6,12 @@ import { type Sidecar, parseSidecar } from './sidecar.ts';
 
 const SUFFIX = '.blip-rules.yaml';
 
-/** Every sidecar under `src/`, by file name */
 export const loadSidecars = (src: string): Sidecar[] =>
   readdirSync(src, { recursive: true, encoding: 'utf8' })
     .filter(file => file.endsWith(SUFFIX))
     .sort((a, b) => basename(a).localeCompare(basename(b)))
     .map(file => parseSidecar(readFileSync(join(src, file), 'utf8'), file));
 
-/** The names of the checks, `cli/validate/checks/<name>.ts` */
 export const loadCheckNames = (root: string) => {
   const dir = join(root, 'cli', 'validate', 'checks');
   if (!existsSync(dir)) return new Set<string>();

@@ -17,7 +17,6 @@ import {
 import { duelSetupFor } from './run';
 import { type Save, emptySave, finishDuel, startRun } from './save';
 
-/** A duel at a slot of the save's run, played to its end, won or lost */
 const playDuel = (save: Save, index: number, win: boolean): DuelState => {
   let s = createDuel(
     duelSetupFor(save.run!, index, {
@@ -128,7 +127,6 @@ describe('events', () => {
     assert.equal(event.role, 'dev');
     assert.equal(event.attempts, boss + 1);
     assert.ok(event.score > 0);
-    // A replay after it finishes nothing new
     assert.equal(
       runFinished(
         finished,

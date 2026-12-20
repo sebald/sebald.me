@@ -28,55 +28,27 @@ import { SHEETS } from './sheets';
 import { Stage, TALL_BAR, px } from './stage';
 import { cn, cva } from './styles.utils';
 
-/**
- * The portrait is the sheet's head square at twice its pixels; held
- * upright, at three times, with the room the standing figure leaves
- */
 const PORTRAIT_SCALE = { wide: 2, tall: 3 } as const;
 
-/** The stamp sits this far above the tile's bottom edge, over the chin */
 const STAMP_BOTTOM = 6;
 
-/**
- * Where things sit on the stage, in stage pixels: the grid and the
- * column of the chosen one, 12 apart, centred across the stage and
- * between the title and the legend
- */
 const PLACE = {
-  /**
-   * The grid of faces: left edge, top, and the gaps between tiles, wider
-   * between the roles than between a role's two looks so each column
-   * reads as a pair
-   */
   grid: { x: 10, y: 40, gap: { column: 10, row: 4 } },
-  /** The frame around a tile, and the ink line outside it */
   frame: 2,
-  /** The chosen one's column (name and line), left edge and width */
   column: { x: 198, width: 112 },
-  /** The figure's feet, this far below the grid's top */
   feet: 104,
 } as const;
 
-/**
- * Held upright: no standing figure, the faces larger instead, the grid
- * centred across the stage and the name and line under it, the whole
- * group centred in the rows between the title and the legend over the
- * bar (`tallTop`)
- */
 const TALL_PLACE = {
   ...PLACE,
   grid: { ...PLACE.grid, x: 36, y: 0 },
   column: { x: 24, width: 272 },
-  /** The name and line, this far below the grid's top */
   caption: 186,
-  /** The group's height: the line's two rows of text and the button */
   height: 290,
-  /** The title's rows, and the legend's over the bar */
   above: 44,
   below: 18,
 } as const;
 
-/** Where the tall group starts: centred in what the title and bar leave */
 const tallTop = (rows: number, scale: number) =>
   Math.max(
     TALL_PLACE.above,
@@ -95,7 +67,6 @@ const styles = {
   tile: cva({
     base: 'group relative block cursor-pointer bg-(--pb-fill) outline-none focus-visible:bui-focus',
   }),
-  /** The face, dimmed unless chosen; the stamp over it stays lit */
   face: cva({
     // Lit at once: the arrows move the choice, list navigation, which
     // doesn't animate
@@ -117,26 +88,16 @@ const styles = {
 };
 
 interface SelectScreenProps {
-  /** The roles the Stakeholder signed off, with the look that did it */
   shipped: Partial<Record<Role, Look>>;
   onConfirm: (role: Role, look: Look) => void;
   onBack: () => void;
 }
 
-/**
- * The six faces in a grid, a column per role and a row per look, the
- * way a fighting game shows its roster; the chosen one stands beside
- * the grid, breathing, with a line about them under their name. The
- * look that shipped a role wears a SHIPPED stamp across its face.
- * Left and right move across the roles, up and down between the looks,
- * Enter (or a second tap on the face) plays.
- */
 export const SelectScreen = ({
   shipped,
   onConfirm,
   onBack,
 }: SelectScreenProps) => {
-  // One cursor over the grid: a column per role, a row per look
   const [cursor, setCursor] = useState({ column: 0, row: 0 });
   const role = ROLES[cursor.column]!;
   const look: Look = cursor.row === 0 ? 'a' : 'b';
@@ -194,12 +155,10 @@ export const SelectScreen = ({
 
   return (
     <Stage label="Pushback, pick a role">
-      {/* The corner office, dimmed, behind the roster */}
       <Backdrop />
 
       <ScreenTitle>Pick a role</ScreenTitle>
 
-      {/* The grid: a column per role, a row per look */}
       <div>
         {ROLES.map((r, column) => (
           <span key={r}>
@@ -240,7 +199,6 @@ export const SelectScreen = ({
                     boxShadow: `0 0 0 ${px(place.frame)} ${frame}, 0 0 0 ${px(place.frame + 1)} ${PALETTE.ink}`,
                   }}
                   onClick={() => {
-                    // The picker's sounds: a confirm to play, the cursor to move
                     effect(active ? 'confirm' : 'cursor');
                     if (active) onConfirm(r, l);
                     else setCursor({ column, row });
@@ -252,8 +210,6 @@ export const SelectScreen = ({
                       scale={portraitScale}
                     />
                   </span>
-                  {/* The look that shipped the role: the stamp across
-                      the lower face */}
                   {stamped && (
                     <Stamp
                       word="SHIPPED"
@@ -276,7 +232,6 @@ export const SelectScreen = ({
         ))}
       </div>
 
-      {/* The chosen one, standing; held upright the faces are enough */}
       {!tall && (
         <Character
           key={sheet}

@@ -7,20 +7,8 @@ import { useFeedback } from '../../providers/feedback';
 import { cn } from '../../utils/styles';
 import { timer } from './timer.styles';
 
-/** The blink once the fast part is gone: there, gone, a beat each (ms) */
 const BLINK_MS = 500;
 
-/**
- * The stopwatch, pixel for pixel, in an ink outline (`K`, the ground, so
- * it holds against a window): a wide primary crown on a short stem (`Y`
- * lit, `W` its glint, `G` the colour, `O` shade), a danger-coloured case
- * so it is seen at once, lit on the upper left like a window's frame (`L`
- * lit, `C` case, `D` shade) with a dark rim inside (`R`), and the paper
- * face (`F`) sunk in it, its top and left edge in the rim's shadow (`S`),
- * where the time left is a wedge. On the face the hand at twelve (`H`)
- * on its pin (`P`), and dots for the hours (`T`) at twelve, three, six
- * and nine.
- */
 const WATCH = [
   '.......KKKKK.......',
   '......KYWGGGK......',
@@ -53,7 +41,6 @@ export const TIMER_SIZE = {
   height: WATCH.length * DOT,
 } as const;
 
-/** The face's centre, the pin */
 const PIN = { x: 9, y: 14 } as const;
 
 const COLOURS: Record<string, string> = {
@@ -71,7 +58,6 @@ const COLOURS: Record<string, string> = {
   T: 'var(--bui-ink)',
 };
 
-/** The map's pixels, each with its angle clockwise from twelve */
 const PIXELS = WATCH.flatMap((row, y) =>
   [...row].flatMap((cell, x) =>
     cell === '.'
@@ -100,10 +86,8 @@ const pixelRect = (x: number, y: number, colour: string) => (
 
 const isFace = ({ cell }: { cell: string }) => cell === 'F' || cell === 'S';
 
-/** The face's pixels, which the time left colours */
 const FACE = PIXELS.filter(isFace);
 
-/** The rest of the watch, which never changes: built once */
 const CASE = PIXELS.filter(pixel => !isFace(pixel)).map(({ x, y, cell }) =>
   pixelRect(x, y, COLOURS[cell]!),
 );
@@ -168,7 +152,6 @@ export const Timer = ({
   const phase =
     share > warnAt ? 'fast' : share > criticalAt ? 'warning' : 'critical';
   const blinking = phase !== 'fast' && !paused;
-  // Which blink it is on since the fast part ran out, -1 before
   const beat =
     phase === 'fast'
       ? -1
@@ -216,7 +199,6 @@ export const Timer = ({
       }}
       {...props}
     >
-      {/* The watch blinks, the time left on it stays */}
       <g
         className={timer.watch({ blinking })}
         style={{ animationDuration: `${BLINK_MS}ms` }}

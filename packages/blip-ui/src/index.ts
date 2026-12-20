@@ -1,4 +1,3 @@
-// Foundations
 export {
   type Font,
   type Glyph,
@@ -45,7 +44,6 @@ export {
   tallFor,
 } from './foundations/scale';
 
-// Providers
 export { Announcer, useAnnounce } from './providers/announcer';
 export {
   type Feedback,
@@ -62,7 +60,6 @@ export {
   usePixels,
 } from './providers/pixels';
 
-// Hooks
 export {
   canFullscreen,
   fullscreenFits,
@@ -92,7 +89,6 @@ export {
 } from './hooks/use-time-readout';
 export { type Scroll, overflows, useScroll } from './hooks/use-scroll';
 
-// Components
 export {
   BitmapText,
   type BitmapTextProps,
@@ -117,12 +113,8 @@ export {
   type SpeechBubbleProps,
   TAIL_REACH,
 } from './components/speech-bubble/speech-bubble';
-export {
-  STAMP_GLYPHS,
-  Stamp,
-  type StampProps,
-  stampSize,
-} from './components/stamp/stamp';
+export { STAMP_GLYPHS } from './components/stamp/stamp.font';
+export { Stamp, type StampProps, stampSize } from './components/stamp/stamp';
 export {
   Portrait,
   PortraitFallback,
@@ -216,6 +208,21 @@ export {
   type TabsProps,
 } from './components/tabs/tabs';
 export { Tag, type TagProps } from './components/tag/tag';
+export {
+  Grid,
+  GridCell,
+  type GridCellProps,
+  type GridPosition,
+  type GridProps,
+} from './components/grid/grid';
+export {
+  ActionBar,
+  ActionBarButton,
+  type ActionBarButtonProps,
+  type ActionBarProps,
+  ActionBarToggle,
+  type ActionBarToggleProps,
+} from './components/action-bar/action-bar';
 export { Form, type FormProps } from './components/form/form';
 export {
   FormPage,
@@ -253,5 +260,4 @@ export {
   type WindowProps,
 } from './components/window/window';
 
-// Utilities
 export { cn, cva, type VariantProps } from './utils/styles';

@@ -18,8 +18,6 @@ export const rounded = (
   unit = '--px',
   edges: 'all' | 'top' = 'all',
 ) => {
-  // From the left edge up to the top edge, round the top left corner,
-  // the bottom row's step first
   const topLeft = [
     [0, steps.length],
     ...steps

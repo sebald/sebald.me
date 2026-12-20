@@ -1,10 +1,8 @@
 import type { Page } from '@playwright/test';
 
-/** A story's own page at a scale and layout, as the visual tests open it */
 export const story = (id: string, scale: number, layout: string) =>
   `/iframe.html?id=${id}&viewMode=story&globals=scale:${scale};layout:${layout}`;
 
-/** The shots a behaviour spec runs at: the wide stage at 3x, and the phone's, upright */
 export const SHOTS = [
   {
     name: '3x',
@@ -45,7 +43,6 @@ export const escapes = (
       const root = document.querySelector(selector);
       if (!root) return [];
       const box = root.getBoundingClientRect();
-      // How far `inner` reaches past `outer` on its farthest side
       const overhang = (inner: DOMRect, outer: DOMRect) =>
         Math.max(
           outer.left - inner.left,
@@ -94,8 +91,6 @@ export const escapes = (
         // A modal dialog's backdrop from Base UI: fixed over the whole
         // viewport to catch a tap outside, and it draws nothing
         if (el.matches('[data-base-ui-inert]')) continue;
-        // A part of the kit cut off inside the story never shows: a window
-        // past the stage's edge. The outermost part only
         if (el.hasAttribute('data-slot') && !cut?.contains(el)) {
           const fault = cutBy(rect, el.parentElement);
           if (fault) {
@@ -103,7 +98,6 @@ export const escapes = (
             found.push(`${el.getAttribute('data-slot')} ${fault}`);
           }
         }
-        // What shows of it, clipped by every ancestor that clips
         let { left, top, right, bottom } = rect;
         for (
           let up = el.parentElement;
@@ -125,7 +119,6 @@ export const escapes = (
         if (by > 1) found.push(`${label(el, 60)} by ${Math.round(by)}px`);
         if (found.length >= max) break;
       }
-      // Text cut off inside the story (a stage too small for its words)
       for (const node of [...root.querySelectorAll('*')].flatMap(el => [
         ...el.childNodes,
       ])) {
@@ -174,7 +167,6 @@ export const cursorRoom = (
       const cursors = [...root.querySelectorAll('[data-slot="cursor"]')].filter(
         c => c.parentElement && shown(c.parentElement),
       );
-      // What a cursor points at: its target, or its host's content box
       const target = (cursor: Element) => {
         const host = cursor.parentElement!;
         const t = host.matches('[data-cursor-target]')
@@ -207,9 +199,6 @@ export const cursorRoom = (
           );
           continue;
         }
-        // The nearest thing on the cursor's side, in its row: another
-        // cursor's target, or anything else that shows (text, a field, an
-        // icon), outside the control the cursor belongs to
         let near = Infinity;
         let what = '';
         const consider = (o: DOMRect, label: string) => {

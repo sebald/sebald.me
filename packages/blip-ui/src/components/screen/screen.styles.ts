@@ -4,9 +4,6 @@ import type { ScreenProps } from './screen';
 export const screen = {
   root: cva({
     base: [
-      // Fills the stage's layer, a column. `--s-bottom` keeps the content
-      // clear of the bar of controls (0 on the wide stage); `--s-top` is
-      // where a screen's title starts, in stage pixels as the title's own
       'absolute inset-0 flex min-h-0 flex-col gap-regular',
       '[--s-bottom:calc(var(--bui-bar)+--theme(--spacing-edge))] [--s-top:calc(var(--px)*8)]',
       'p-edge pb-(--s-bottom)',
@@ -27,24 +24,11 @@ export const screen = {
     ],
     variants: {
       variant: {
-        /**
-         * A column from the top down. Its windows (and tabs) are as wide as
-         * what is in them and centred on the stage, under its title if it
-         * has one; held upright, as wide as the stage, for a thumb
-         */
         default: [
           '*:data-[slot=window]:self-center *:data-[slot=tabs]:self-center',
           'tall:*:data-[slot=window]:w-full tall:*:data-[slot=tabs]:w-full',
         ],
-        /** One group in the middle, its text centred */
         centered: 'items-center justify-center text-center',
-        /**
-         * Two windows: side by side on the wide stage, each as wide and as
-         * tall as what is in it, at most the room under the title; upright,
-         * one above the other as the column has them, as wide as the stage.
-         * Each keeps its own title, legend and keys, and its list scrolls
-         * in its own room
-         */
         split: [
           // A third, flexible column takes the room the two leave, so the
           // title spans the stage and is centred on it, and a longer title

@@ -16,17 +16,13 @@ export const iconButton = {
       'disabled:cursor-default disabled:bui-disabled',
     ],
     variants: {
-      /** Where it is, from `Controls`: never set by hand */
       layout: {
-        /** Icon only, in a corner of the wide stage */
         corner: 'p-control hover:brightness-125',
-        /** In the bar along the bottom, with its label beside the icon */
         bar: 'gap-2 px-cursor-clear text-[0.85em] whitespace-nowrap text-(--bui-muted) active:text-(--bui-text-bright)',
       },
     },
     defaultVariants: { layout: 'corner' },
   }),
-  /** The cursor, shown with the focus; where it sits follows the layout */
   cursor: cva({
     base: [
       'pointer-events-none absolute top-1/2 -translate-y-1/2',
@@ -35,9 +31,7 @@ export const iconButton = {
     ],
     variants: {
       layout: {
-        /** Three pixels left of the icon it sits beside */
         corner: 'right-[calc(100%+--theme(--spacing-cursor))]',
-        /** In the left padding, three pixels from the first content */
         bar: 'left-0',
       },
     },

@@ -13,7 +13,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Heroes to pick from, then a form window renaming the one picked */
 export const NameAHero: Story = {
   name: 'Rename a hero',
   // A screen on a whole stage has no room for its words at 1x, which a
@@ -31,7 +30,6 @@ export const NameAHero: Story = {
   ),
 };
 
-/** The second step: Mira picked, its window stacked over the menu */
 export const NameAHeroEditing: Story = {
   name: 'Rename a hero, editing',
   tags: ['no-vrt-1x'],

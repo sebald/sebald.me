@@ -1,9 +1,3 @@
-/**
- * From a file's source to findings (spec 2.5): parse it, run every check a
- * rule names (the rules in `rules.off` left out), and turn each fault into a
- * finding with its rule's severity, fix and reference, its anchor's lines
- * and a fingerprint that stays the same while the code around it moves.
- */
 import { createHash } from 'node:crypto';
 
 import type { Manifest } from '../build/manifest.ts';
@@ -23,17 +17,9 @@ export interface Finding {
   message: string;
   fix: string;
   ref: string;
-  /** The lines of the element it is about */
   anchor: { start: number; end: number };
-  /**
-   * Which lines a change must touch to report it with `--changed-since`: its
-   * own (`line`..`endLine`), for a fault in what is written there (a class, a
-   * style, a prop), or any of its element's (`anchor`), for a fault in the
-   * element as a whole (a `Dialog` without a `Title`)
-   */
   scope: 'own' | 'element';
   fingerprint: string;
-  /** How often it was reported before (from the event log) */
   attempts: number;
 }
 
@@ -59,7 +45,6 @@ export const plan = (
     .map(check => ({ check, rules: byCheck.get(check.name)! }));
 };
 
-/** The name of the function a node is in, or `<module>` */
 const enclosingFunction = (context: Context, node: Node) => {
   let name = '<module>';
   let best = -1;
@@ -214,7 +199,6 @@ export const checkSource = (
   return { file, ok: true, findings, off: suppressed };
 };
 
-/** A finding as the agent reads it */
 export const formatFinding = (finding: Finding) =>
   [
     `${finding.file}:${finding.line}:${finding.column}  ${finding.severity}  ${finding.rule}`,

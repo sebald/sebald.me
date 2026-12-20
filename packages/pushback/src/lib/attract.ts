@@ -18,16 +18,12 @@ import { ROLES, type Role, deckPool } from './lines';
 import { Rng, seedRng } from './random';
 import { PLAYER_SHEETS } from './sprites';
 
-/** Seconds of nothing on the title screen before the demo starts */
 export const ATTRACT_AFTER_MS = 20_000;
 
-/** How the demo's player waits before picking, so the menu can be seen */
 export const DEMO_PICK_MS = 1600;
 
-/** The demo's player answers right this often */
 export const DEMO_ACCURACY = 0.7;
 
-/** Once the duel is over, this long before the title returns */
 export const DEMO_END_MS = 3000;
 
 export interface Demo {
@@ -35,12 +31,6 @@ export interface Demo {
   setup: DuelSetup;
 }
 
-/**
- * A demo duel from a seed: a role and a look at random, against a
- * colleague of another role who is not on the player's sheet, at the
- * second tier (five options, a tired opponent in a few exchanges), with
- * both pools known so the demo answers and attacks well.
- */
 export const demoFor = (seed: number): Demo => {
   const rng = new Rng(seedRng(seed));
   const role = rng.shuffle([...ROLES])[0]!;

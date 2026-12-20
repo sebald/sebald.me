@@ -1,9 +1,3 @@
-/**
- * The four scene loops, built by `.claude/skills/pixel-sprite/scenes/*.mjs`
- * from the snapped renders. `loop1x` is the frames unscaled, for a stage
- * on whole device pixels; `loop` the big export (8x) for a fraction, which
- * the browser only ever scales down; `poster` frame 0 for reduced motion.
- */
 import type { StaticImageData } from 'next/image';
 
 import floorPoster from '../assets/scenes/floor/poster.png';

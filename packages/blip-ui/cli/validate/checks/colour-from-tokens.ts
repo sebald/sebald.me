@@ -6,12 +6,10 @@ const PALETTE =
 const PROPERTY =
   'bg|text|border(?:-[xytrblse])?|outline|ring|ring-offset|fill|stroke|from|via|to|shadow|decoration|divide|accent|caret|placeholder';
 
-/** A colour of its own in a class: `bg-red-500`, `text-white`, `border-[#f00]` */
 const OWN_COLOUR = new RegExp(
   `^(?:${PROPERTY})-(?:(?:${PALETTE})-\\d{2,3}|white|black|\\[(?:#|rgba?\\(|hsla?\\(|oklch\\(|oklab\\(|lab\\(|lch\\(|color\\()[^\\]]*\\])(?:/\\d+)?$`,
 );
 
-/** A colour value in a style: hex, a colour function or a named colour */
 const COLOUR_VALUE =
   /#[\da-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\(|^(?:white|black|red|green|blue|yellow|orange|purple|pink|gray|grey|gold)$/i;
 const COLOUR_KEY =

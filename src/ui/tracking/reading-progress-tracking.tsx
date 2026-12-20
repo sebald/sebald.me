@@ -9,8 +9,6 @@ import {
   trackEvent,
 } from '@/lib/analytics';
 
-// Config
-// ---------------
 /**
  * Share of the estimated reading time that has to pass (with the tab
  * visible) before reaching the end counts as "read".
@@ -19,12 +17,8 @@ const MIN_READ_FACTOR = 0.5;
 
 type Milestone = AnalyticsEvents['Read Progress']['milestone'];
 
-// Component
-// ---------------
 export interface ReadingProgressTrackingProps extends PropsWithChildren {
-  /** Sent with every event, usually the page URL. */
   note: string;
-  /** Estimated reading time in minutes. */
   minutes: number;
 }
 
@@ -62,7 +56,6 @@ export const ReadingProgressTracking = ({
       trackEvent('Read Progress', { milestone, note });
     };
 
-    // Wait for the remaining visible time, the timer pauses while hidden
     const checkRead = () => {
       clearTimeout(readTimer);
       readTimer = undefined;
