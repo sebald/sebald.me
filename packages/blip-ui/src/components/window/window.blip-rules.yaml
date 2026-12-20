@@ -59,7 +59,7 @@ rules:
     web: neutral
     markers: [review]
   - id: C-WINDOW-9
-    text: Put no IconButton or IconToggle in a Window, Dialog, TabPanel, Content or Actions; icons live only in Controls.
+    text: Put no IconButton, IconToggle or ActionBar in a Window, Dialog, TabPanel, Content or Actions; icons live only in Controls and an ActionBar.
     web: contradicts
     markers: [review]
     source: docs/blip-harness/research/forms-and-navigation.md

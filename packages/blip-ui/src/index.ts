@@ -219,6 +219,14 @@ export {
   type GridPosition,
   type GridProps,
 } from './components/grid/grid';
+export {
+  ActionBar,
+  ActionBarButton,
+  type ActionBarButtonProps,
+  type ActionBarProps,
+  ActionBarToggle,
+  type ActionBarToggleProps,
+} from './components/action-bar/action-bar';
 export { Form, type FormProps } from './components/form/form';
 export {
   FormPage,
