@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { cheatsOn } from '@/lib/cheats.utils';
 import { PageToolbar } from '@/ui/page-toolbar';
 
 import { TrackedGame } from './game';
@@ -23,7 +24,7 @@ const PostmortemPage = () => (
       <h1 id="postmortem-title" className="sr-only">
         {title}
       </h1>
-      <TrackedGame />
+      <TrackedGame cheats={cheatsOn()} />
     </section>
   </>
 );
