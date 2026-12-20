@@ -7,6 +7,7 @@ import {
   type ClueType,
   type Incident,
   type IncidentFile,
+  SEVERITIES,
   type Severity,
   TARGET_CLUE_TYPES,
   parseIncident,
@@ -110,16 +111,29 @@ const placeCast = (
       .filter(c => roomAt(board, c) === roomAt(board, t) && !sameLine(t, c))
       .map(c => [t, c] as const),
   );
-  if (pairs.length === 0) return null;
-  const [t, c] = pick(next, pairs);
-  const room = roomAt(board, t);
-  const placed = new Map<CastId, Position>([
-    [target, t],
-    [culprit, c],
-  ]);
   const rest = shell.suspects
     .map(member => member.id)
     .filter(id => id !== culprit);
+  for (const [t, c] of shuffled(next, pairs)) {
+    const placed = new Map<CastId, Position>([
+      [target, t],
+      [culprit, c],
+    ]);
+    if (fillRest(shell, placed, rest, roomAt(board, t), next)) return placed;
+  }
+  return null;
+};
+
+const fillRest = (
+  shell: Incident,
+  placed: Map<CastId, Position>,
+  rest: readonly CastId[],
+  room: string,
+  next: Random,
+): boolean => {
+  const { board } = shell;
+  const free = (id: CastId) =>
+    allCells(board).filter(cell => refusingAt(shell, id, cell) === null);
   const fill = (i: number): boolean => {
     if (i === rest.length) return true;
     const id = rest[i]!;
@@ -135,7 +149,7 @@ const placeCast = (
     }
     return false;
   };
-  return fill(0) ? placed : null;
+  return fill(0);
 };
 
 const everyClue = (incident: Incident): Omit<Clue, 'text'>[] => {
@@ -212,12 +226,27 @@ const withClues = (incident: Incident, clues: readonly Clue[]): Incident => ({
   clues,
 });
 
+/**
+ * Solutions still open that a new statement must rule out at least one of,
+ * so no statement is spent on nothing; 50 keeps a pick fast on 6×6
+ */
+const RIVALS = 50;
+
+const sameSolution = (
+  a: ReadonlyMap<CastId, Position>,
+  b: ReadonlyMap<CastId, Position>,
+) =>
+  [...a].every(([id, at]) => {
+    const other = b.get(id)!;
+    return other[0] === at[0] && other[1] === at[1];
+  });
+
 const unique = (incident: Incident) => findSolutions(incident, 2).length === 1;
 
 const statementsOf = (clues: readonly Clue[], id: CastId) =>
   clues.filter(clue => clue.subject === id).length;
 
-/** Spec steps 4 and 5: clues until the solution is the only one, then trim */
+/** Spec step 4: clues until the solution is the only one, a statement for everyone */
 const pickClues = (
   incident: Incident,
   candidates: readonly Clue[],
@@ -232,8 +261,14 @@ const pickClues = (
   };
   const open = () =>
     pool.filter(clue => statementsOf(clues, clue.subject) < MAX_STATEMENTS);
-  while (!unique(withClues(incident, clues))) {
-    const available = open();
+  for (;;) {
+    const others = findSolutions(withClues(incident, clues), RIVALS).filter(
+      solution => !sameSolution(solution, incident.solution),
+    );
+    if (others.length === 0) break;
+    const cuts = (clue: Clue) =>
+      others.some(other => clueStatus(incident, clue, other) === 'broken');
+    const available = open().filter(cuts);
     if (available.length === 0) return null;
     const fresh = available.filter(c => statementsOf(clues, c.subject) === 0);
     take((fresh.length > 0 ? fresh : available)[0]!);
@@ -244,13 +279,63 @@ const pickClues = (
     if (!clue) return null;
     take(clue);
   }
+  return clues;
+};
+
+/** A draft's place in `SEVERITIES`, past the end when it needs guessing */
+const hardness = (incident: Incident, clues: readonly Clue[]) => {
+  const drafted = withClues(incident, clues);
+  const record = solveFrom(drafted, new Map());
+  return record.solved
+    ? SEVERITIES.indexOf(rateRecord(drafted, record).severity)
+    : SEVERITIES.length;
+};
+
+/** Statements tried per easing step: a solve each, so a draft stays under a second */
+const EASE_TRIES = 30;
+
+/**
+ * Spec steps 5 and 6: a draft too hard for its severity gets the statement
+ * that eases it, then statements go while the solution stays the only one
+ * and the draft no harder than asked; trimming alone overshoots to SEV-1
+ */
+const tune = (
+  incident: Incident,
+  candidates: readonly Clue[],
+  picked: readonly Clue[],
+  severity: Severity,
+  next: Random,
+): Clue[] | null => {
+  const goal = SEVERITIES.indexOf(severity);
+  let clues = [...picked];
+  let current = hardness(incident, clues);
+  while (current > goal) {
+    const open = shuffled(
+      next,
+      candidates.filter(
+        clue =>
+          !clues.includes(clue) &&
+          statementsOf(clues, clue.subject) < MAX_STATEMENTS,
+      ),
+    ).slice(0, EASE_TRIES);
+    const eased = open
+      .map(clue => ({ clue, rank: hardness(incident, [...clues, clue]) }))
+      .filter(({ rank }) => rank < current)
+      .sort((a, b) => b.rank - a.rank)[0];
+    if (!eased) return null;
+    clues = [...clues, eased.clue];
+    current = eased.rank;
+  }
   for (const clue of shuffled(next, clues)) {
     if (statementsOf(clues, clue.subject) < 2) continue;
     const without = clues.filter(other => other !== clue);
-    if (unique(withClues(incident, without)))
-      clues.splice(clues.indexOf(clue), 1);
+    if (!unique(withClues(incident, without))) continue;
+    const rank = hardness(incident, without);
+    if (rank > goal) continue;
+    clues = without;
+    current = rank;
   }
-  return clues;
+  return current === goal ? clues : null;
 };
 
 const tailFits = (tail: Tail, clue: Clue) => {
@@ -302,15 +387,11 @@ const draft = (
   const candidates = candidateClues(solved).filter(clue =>
     allowed.includes(CLUE_TIERS[clue.type]),
   );
-  const clues = pickClues(solved, candidates, next);
-  if (!clues)
+  const picked = pickClues(solved, candidates, next);
+  if (!picked)
     return { ok: false, reason: 'the clues ran out before one solution' };
-  const incident = withClues(solved, clues);
-  const record = solveFrom(incident, new Map());
-  if (!record.solved) return { ok: false, reason: 'needs guessing' };
-  const { severity } = rateRecord(incident, record);
-  if (severity !== brief.severity)
-    return { ok: false, reason: `rates ${severity}` };
+  const clues = tune(solved, candidates, picked, brief.severity, next);
+  if (!clues) return { ok: false, reason: `does not rate ${brief.severity}` };
   return {
     ok: true,
     file: {
