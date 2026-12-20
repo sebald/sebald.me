@@ -3,6 +3,7 @@ import type { StaticImageData } from 'next/image';
 import type { PersonId } from '../lib/cast';
 import type { RevealScene } from '../lib/incident';
 import type { REVEAL_SPRITES, SpriteName } from './manifest';
+import { portraitBox } from './portrait';
 import floorPoster from './scenes/floor/poster.png';
 import floorLoop1x from './scenes/floor/scene-1x.webp';
 import floorLoop from './scenes/floor/scene.webp';
@@ -119,10 +120,16 @@ export const POSE_CELL = {
 /** The ghost's sheet: two hover frames, then pointing */
 export const GHOST_CELLS = { hover: [0, 1], point: 2 } as const;
 
+const portrait = ({ image, meta }: Sheet): Sprite => ({
+  image,
+  box: portraitBox(meta),
+});
+
 export type Copied =
   | `reveal/${Exclude<PersonId, (typeof REVEAL_SPRITES)[number]>}`
   | 'ghost'
-  | `scene/${RevealScene}`;
+  | `scene/${RevealScene}`
+  | `portrait/${Exclude<PersonId, (typeof REVEAL_SPRITES)[number]> | 'ghost'}`;
 
 /**
  * The art there is, by name. A name missing here is drawn as a
@@ -142,6 +149,17 @@ export const ART: { readonly [N in SpriteName]?: ArtFor<N> } & Readonly<
   'reveal/designer-kim': { image: kim, meta: kimMeta },
   'reveal/boss': { image: boss, meta: bossMeta },
   ghost: { image: ghost, meta: ghostMeta },
+  'portrait/pm-jo': portrait({ image: jo, meta: joMeta }),
+  'portrait/pm-piet': portrait({ image: piet, meta: pietMeta }),
+  'portrait/pm-nadia': portrait({ image: nadia, meta: nadiaMeta }),
+  'portrait/dev-sam': portrait({ image: sam, meta: samMeta }),
+  'portrait/dev-lena': portrait({ image: lena, meta: lenaMeta }),
+  'portrait/dev-bo': portrait({ image: bo, meta: boMeta }),
+  'portrait/designer-ines': portrait({ image: ines, meta: inesMeta }),
+  'portrait/designer-theo': portrait({ image: theo, meta: theoMeta }),
+  'portrait/designer-kim': portrait({ image: kim, meta: kimMeta }),
+  'portrait/boss': portrait({ image: boss, meta: bossMeta }),
+  'portrait/ghost': portrait({ image: ghost, meta: ghostMeta }),
   'scene/office': {
     loop: officeLoop,
     loop1x: officeLoop1x,
