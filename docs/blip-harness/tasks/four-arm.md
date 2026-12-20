@@ -90,7 +90,9 @@ in which the gate wins and that comparison is shown, so it includes the gate's o
 Both are shown in 15–17% of rounds if `no-cli-review` trails `full` by +5, and in 64–86% if by +14
 (`docs-line` at the gate's lead). Ranges in the table are over the other comparison's lead; the simulation's
 own noise is about ±2 points, and it moves every run of a setup by the same amount, so it ignores that a
-statement can't pass more than always: near the ceiling, the odds are a little high.
+statement can't pass more than always: near the ceiling, the odds are a little high. The runs it draws from
+are the sweep's, which had one feature gate per task; the 40 tasks have two, so a few more runs score 0 and
+the real odds are likely a little lower than the table (2026-12-20, before the freeze).
 
 | Result                                                     | What may be said                                                                                                                                   |
 | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
