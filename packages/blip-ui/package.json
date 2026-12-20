@@ -9,6 +9,7 @@
   ],
   "exports": {
     ".": "./src/index.ts",
+    "./sound": "./src/sound/index.ts",
     "./styles.css": {
       "style": "./src/styles.css",
       "default": "./src/styles.css"
@@ -27,6 +28,10 @@
       ".": {
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
+      },
+      "./sound": {
+        "types": "./dist/sound/index.d.ts",
+        "default": "./dist/sound/index.js"
       },
       "./styles.css": {
         "style": "./dist/styles.css",

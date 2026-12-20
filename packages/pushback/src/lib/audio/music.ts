@@ -1,5 +1,3 @@
-import { type BarChord, PATTERNS, type Piece } from '@sebald/blip-ui';
-
 /**
  * The soundtrack: six pieces in one key family and on one tempo grid,
  * chosen from two rounds of playable proposals. The title, YOU WIN and
@@ -10,6 +8,8 @@ import { type BarChord, PATTERNS, type Piece } from '@sebald/blip-ui';
  * YOU WIN at 144, half as fast again. The duel has a loop per room, one
  * groove in four moods: the open-plan floor's is the original.
  */
+import { type BarChord, PATTERNS, type Piece } from '@sebald/blip-ui/sound';
+
 import type { SceneId } from '../characters';
 
 const NIGHT_TUNE =
