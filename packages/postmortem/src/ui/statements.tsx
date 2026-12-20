@@ -81,7 +81,7 @@ export const StatementLines = ({
           </li>
         );
       })}
-      {onAll && (
+      {onAll && shown.length < incident.clues.length && (
         <li>
           <button
             type="button"

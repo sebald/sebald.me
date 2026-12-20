@@ -92,10 +92,12 @@ test.describe('the postmortem', () => {
   }, info) => {
     test.skip(info.project.name !== 'phone', 'the desktop lists them all');
     await onBoard(page, saveWith(placedAt(SOLVED)));
-    await press(
-      page,
-      screen(page, 'Board').getByRole('button', { name: /^All statements/ }),
-    );
+    const more = screen(page, 'Board').getByRole('button', {
+      name: /^All statements/,
+    });
+    await expect(more).toHaveCount(0);
+    await press(page, castMember(page, 'Jo'));
+    await press(page, more);
     const all = page.getByRole('dialog', { name: 'Statements' });
     await expect(all).toBeVisible();
     await choose(page, 'Back');
