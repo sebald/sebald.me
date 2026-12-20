@@ -60,6 +60,11 @@ describe('the save', () => {
     );
   });
 
+  it('reads a save written before it knew the incident played last', () => {
+    const { last: _last, ...before } = emptySave();
+    assert.deepEqual(parseSave(JSON.stringify(before)), emptySave());
+  });
+
   it('has a migration for every older version', () => {
     for (let version = 1; version < SAVE_VERSION; version++)
       assert.ok(MIGRATIONS[version], `no migration from version ${version}`);
