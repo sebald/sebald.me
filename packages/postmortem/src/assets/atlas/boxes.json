@@ -452,5 +452,49 @@
       "width": 48,
       "height": 48
     }
+  },
+  "pixel-objects": {
+    "object/coffee-pot": {
+      "x": 0,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/inbox": {
+      "x": 33,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/laptop": {
+      "x": 66,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/main-branch": {
+      "x": 99,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/production": {
+      "x": 132,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/roadmap": {
+      "x": 165,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    },
+    "object/yoghurt": {
+      "x": 198,
+      "y": 0,
+      "width": 32,
+      "height": 32
+    }
   }
 }

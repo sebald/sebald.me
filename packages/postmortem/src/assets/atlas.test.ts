@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { FURNITURE, ROOM_KINDS } from '../lib/board';
-import { PEOPLE } from '../lib/cast';
+import { OBJECTS, PEOPLE } from '../lib/cast';
 import { ATLAS_BOXES, type AtlasSprite } from './atlas';
 import { MIN_DENSITY, sizeOf, TOKEN_POSES, type WallPiece } from './manifest';
 
@@ -34,10 +34,11 @@ const EXPECTED: AtlasSprite[] = [
     TOKEN_POSES.map(pose => `token/${id}/${pose}` as const),
   ),
   ...[...PEOPLE, 'ghost' as const].map(id => `portrait/${id}` as const),
+  ...OBJECTS.map(id => `object/${id}` as const),
 ];
 
 describe('atlases', () => {
-  it('has a box for every furniture, floor, wall, token and portrait name, and no other', () => {
+  it('has a box for every furniture, floor, wall, token, portrait and object name, and no other', () => {
     const names = Object.values(ATLAS_BOXES).flatMap(boxes =>
       Object.keys(boxes),
     );
