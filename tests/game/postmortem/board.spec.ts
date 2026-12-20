@@ -65,6 +65,19 @@ test.describe('the board', () => {
     await expect(castMember(page, 'IT')).toHaveAccessibleName(/placed$/);
   });
 
+  test('shows every name in the cast row, and whose statements are up', async ({
+    page,
+  }) => {
+    await onBoard(page, saveWith(started));
+    const castRow = screen(page, 'Board').getByRole('group', { name: 'Cast' });
+    for (const name of ['IT', 'Intern', 'Jo', 'Laptop'])
+      await expect(castRow.getByText(name, { exact: true })).toBeVisible();
+    await press(page, castMember(page, 'Jo'));
+    await expect(
+      screen(page, 'Board').getByText('Jo · placing', { exact: true }),
+    ).toBeVisible();
+  });
+
   test('places the selected person, then selects the next one', async ({
     page,
   }) => {

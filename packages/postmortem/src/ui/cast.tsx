@@ -59,6 +59,38 @@ export const lineStart = (name: string) =>
 
 const bare = (name: string) => name.replace(/^the /i, '');
 
+/** A name where room is short, as statements name them without "the": "Agile Coach" */
+export const shortName = (name: string) => lineStart(bare(name));
+
+const FACE_EM = 1.1;
+
+/**
+ * A cast member's head at the size of the text it sits in, for the
+ * statements that name them; nothing for an object or where there is no
+ * portrait yet, since the name is there anyway
+ */
+export const InlineFace = ({ member }: { member: CastMember }) => {
+  const sprite = isPerson(member.character)
+    ? artFor(`portrait/${member.character}`)
+    : undefined;
+  if (!sprite) return null;
+  const { image, box } = sprite;
+  const em = (n: number) => `${(n * FACE_EM) / box.width}em`;
+  return (
+    <span
+      aria-hidden
+      className="mr-[0.25em] inline-block overflow-hidden align-[-0.2em]"
+      style={{
+        width: em(box.width),
+        height: em(box.height),
+        backgroundImage: `url(${image.src})`,
+        backgroundSize: `${em(image.width)} ${em(image.height)}`,
+        backgroundPosition: `${em(-box.x)} ${em(-box.y)}`,
+      }}
+    />
+  );
+};
+
 /**
  * Each member's tag on the board and in the notes: the first letter of
  * a person's name or of an object's last word (the yoghurt, not Nadia's),

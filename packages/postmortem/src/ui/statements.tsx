@@ -10,10 +10,74 @@ import {
   Title,
 } from '@sebald/blip-ui';
 
-import type { CastId, Incident } from '../lib/incident';
+import type { CastId, CastMember, Clue, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
 import { statementsFor } from '../lib/press';
+import { InlineFace, lineStart } from './cast';
 import { cn } from './styles.utils';
+
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * A statement's text with a small face before each person it names, the
+ * first time only (IT was in the IT corner), so the link from the name to
+ * the cast row works both ways
+ */
+export const StatementText = ({
+  incident,
+  clue,
+}: {
+  incident: Incident;
+  clue: Clue;
+}) => {
+  const named = [clue.subject, 'other' in clue ? clue.other : null]
+    .map(id => incident.cast.find(member => member.id === id))
+    .filter((member): member is CastMember => member !== undefined);
+  if (named.length === 0) return clue.text;
+  const pattern = new RegExp(
+    `(${named
+      .flatMap(({ name }) => [name, lineStart(name)])
+      .map(escape)
+      .join('|')})`,
+  );
+  const faced = new Set<CastMember>();
+  return clue.text.split(pattern).map((part, i) => {
+    const member = named.find(
+      ({ name }) => part === name || part === lineStart(name),
+    );
+    if (!member || i % 2 === 0 || faced.has(member)) return part;
+    faced.add(member);
+    return (
+      <span key={i} className="whitespace-nowrap">
+        <InlineFace member={member} />
+        {part}
+      </span>
+    );
+  });
+};
+
+/** Who is selected, over their statements: the face and the name, never the face alone */
+export const SelectedHeader = ({
+  incident,
+  selected,
+  placed,
+}: {
+  incident: Incident;
+  selected: CastId | null;
+  placed: boolean;
+}) => {
+  const member = incident.cast.find(({ id }) => id === selected);
+  if (!member) return null;
+  return (
+    <p className="m-0 w-full text-(--bui-text-bright)">
+      <InlineFace member={member} />
+      {lineStart(member.name)}
+      <span className="text-(--bui-muted)">
+        {placed ? ' · placed' : ' · placing'}
+      </span>
+    </p>
+  );
+};
 
 interface StatementLinesProps {
   incident: Incident;
@@ -76,7 +140,9 @@ export const StatementLines = ({
               <span aria-hidden className="w-[1ch] shrink-0">
                 {ticked ? '✓' : '·'}
               </span>
-              <span className={cn(ticked && 'line-through')}>{clue.text}</span>
+              <span className={cn(ticked && 'line-through')}>
+                <StatementText incident={incident} clue={clue} />
+              </span>
             </button>
           </li>
         );
@@ -122,7 +188,8 @@ export const StatementsDialog = ({
             id={`clue-${index}`}
             onSelect={() => onTick(index)}
           >
-            {`${board.ticked.has(index) ? '✓' : '·'} ${clue.text}`}
+            {board.ticked.has(index) ? '✓ ' : '· '}
+            <StatementText incident={incident} clue={clue} />
           </PickerItem>
         ))}
         <PickerGroup>
