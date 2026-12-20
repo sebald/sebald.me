@@ -27,6 +27,7 @@ const ALL: SpriteName[] = [
   ...Object.keys(FURNITURE).map(
     type => `furniture/${type as keyof typeof FURNITURE}` as const,
   ),
+  'furniture/meetingTable-upright',
   ...ROOM_KINDS.map(kind => `floor/${kind}` as const),
   ...WALLS.map(piece => `wall/${piece}` as const),
   ...REVEAL_SCENES.map(scene => `scene/${scene}` as const),
@@ -50,5 +51,9 @@ describe('sizeOf', () => {
         { width: CELL * cells, height: CELL },
         type,
       );
+    assert.deepEqual(sizeOf('furniture/meetingTable-upright'), {
+      width: CELL,
+      height: CELL * 2,
+    });
   });
 });
