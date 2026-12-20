@@ -5,7 +5,12 @@ import { type CSSProperties, Fragment, useRef } from 'react';
 
 import { artFor } from '../assets/art';
 import { CELL, TALL_CELL, TARGET_OBJECT, TOKEN } from '../assets/manifest';
-import { FURNITURE, type Furniture, type Position } from '../lib/board';
+import {
+  FURNITURE,
+  type Furniture,
+  type Position,
+  type RoomKind,
+} from '../lib/board';
 import { isPerson } from '../lib/cast';
 import { solutionAt } from '../lib/cheats';
 import type { CastId, CastMember, Incident } from '../lib/incident';
@@ -154,30 +159,131 @@ const floorStyle = (incident: Incident, room: string): CSSProperties => {
     : { background: FLOORS[Math.max(0, index) % FLOORS.length] };
 };
 
+// The back wall, top to bottom: 20 art px above row 1, then 12 more behind
+// row 1's furniture (the wall carries on down to the floor in the middle
+// of the cell, as in a dollhouse cutaway). Cap 0–3, plaster, a dado rail
+// at 15, a wainscot below it, a skirting board 29–32
+const WALL_ABOVE = 20;
+const WALL_INTO = 12;
+const WALL_HEIGHT = WALL_ABOVE + WALL_INTO;
+
+// Plaster and wainscot per room, taken from each room's look D floor so a
+// room's wall and floor belong together
+const WALL_TINTS: Record<RoomKind, readonly [plaster: string, panel: string]> =
+  {
+    meetingRoom: ['#cfd6e2', '#7f93b3'],
+    openSpace: ['#dcdcd6', '#8c8f99'],
+    lounge: ['#e6d6c8', '#a7785e'],
+    kitchen: ['#ecdcb4', '#c89a5a'],
+    reception: ['#efe3c9', '#b48a5a'],
+    bossOffice: ['#d9cdb8', '#7a6249'],
+    designStudio: ['#e3d4e8', '#9a78a8'],
+    phoneBooth: ['#cfe0da', '#6f9c8c'],
+    hallway: ['#e2e0da', '#9a958a'],
+    itCorner: ['#d3d9de', '#5f6b78'],
+    serverRoom: ['#c9ced6', '#4f5866'],
+  };
+
+// A diamond lattice of single pixels, one tile every 6 art px, so the
+// wainscot reads as panelling, not as floor
+const WAINSCOT = `url("data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6 6" shape-rendering="crispEdges"><rect x="2" y="1" width="1" height="1" fill="#000" fill-opacity=".2"/><rect x="2" y="0" width="1" height="1" fill="#fff" fill-opacity=".3"/><rect x="5" y="4" width="1" height="1" fill="#000" fill-opacity=".2"/><rect x="5" y="3" width="1" height="1" fill="#fff" fill-opacity=".3"/></svg>',
+)}")`;
+
+const at = (top: number, height: number): CSSProperties => ({
+  top: artPx(top),
+  height: artPx(height),
+});
+
 /**
- * A window set into the back wall, seen from the front: a frame with
- * depth (its reveal shaded at the top and the left, where the light
- * from the front-left doesn't reach), glass with a highlight, a sill
- * casting a small shadow
+ * A window high in the plaster, above where furniture reaches, seen
+ * face-on: a frame whose inner reveal is shaded at the top and the left,
+ * sky in the glass with a diagonal glint, a mullion, a sill wider than
+ * the frame with its shadow under it
  */
 const WallWindow = () => (
   <>
-    <span className="absolute inset-x-[calc(var(--art)*4)] top-[calc(var(--art)*5)] h-[calc(var(--art)*10)] bg-(--bui-neutral-light) shadow-[0_0_0_calc(var(--art)*0.5)_var(--bui-ink)]">
-      <span className="absolute inset-[calc(var(--art)*1)] bg-[linear-gradient(115deg,transparent_0_30%,rgb(255_255_255/0.6)_30%_40%,transparent_40%),linear-gradient(var(--bui-info-light),var(--bui-info))] shadow-[inset_calc(var(--art)*1)_calc(var(--art)*1.5)_0_var(--bui-neutral-shade)] before:absolute before:inset-y-0 before:left-1/2 before:w-(--art) before:-translate-x-1/2 before:bg-(--bui-neutral-light) before:content-['']" />
+    <span
+      className="absolute bg-[#e9edf2] shadow-[inset_calc(var(--art)*-1)_calc(var(--art)*-1)_0_#9aa3b2]"
+      style={{ left: artPx(5), width: artPx(14), ...at(4, 9) }}
+    >
+      <span
+        className="absolute overflow-hidden bg-[linear-gradient(#8fd0f5,#cfeefc)] shadow-[inset_var(--art)_var(--art)_0_rgb(40_60_90/0.45)]"
+        style={{ inset: artPx(1.5) }}
+      >
+        <span className="absolute inset-0 bg-[linear-gradient(135deg,transparent_calc(50%-var(--art)*0.5),rgb(255_255_255/0.8)_calc(50%-var(--art)*0.5)_calc(50%+var(--art)*0.5),transparent_calc(50%+var(--art)*0.5))]" />
+        <span
+          className="absolute inset-y-0 left-1/2 -translate-x-1/2 bg-[#e9edf2]"
+          style={{ width: artPx(1) }}
+        />
+      </span>
     </span>
-    <span className="absolute inset-x-[calc(var(--art)*3)] top-[calc(var(--art)*15)] h-[calc(var(--art)*1.5)] bg-(--bui-neutral-light) shadow-[0_0_0_calc(var(--art)*0.5)_var(--bui-ink),0_calc(var(--art)*1.5)_0_rgb(11_13_22/0.2)]" />
+    <span
+      className="absolute bg-[#f7f4ee] shadow-[0_var(--art)_0_rgb(0_0_0/0.22)]"
+      style={{ left: artPx(4), width: artPx(16), ...at(13, 1.5) }}
+    />
   </>
 );
 
+/** One column of the back wall, all 32 art px of it; the band and row 1 each show their part */
+const WallFace = ({
+  kind,
+  window,
+  offset,
+}: {
+  kind: RoomKind | undefined;
+  window: boolean;
+  offset: number;
+}) => {
+  const [plaster, panel] = WALL_TINTS[kind ?? 'hallway'];
+  return (
+    <span
+      aria-hidden
+      className="pointer-events-none absolute inset-x-0"
+      style={{
+        top: artPx(offset),
+        height: artPx(WALL_HEIGHT),
+        background: plaster,
+      }}
+    >
+      <span
+        className="absolute inset-x-0 bg-[linear-gradient(transparent,rgb(0_0_0/0.12))]"
+        style={at(3, WALL_HEIGHT - 3)}
+      />
+      <span
+        className="absolute inset-x-0"
+        style={{
+          ...at(17, 12),
+          backgroundColor: panel,
+          backgroundImage: WAINSCOT,
+          backgroundSize: `${artPx(6)} ${artPx(6)}`,
+        }}
+      />
+      <span className="absolute inset-x-0 bg-[#f6f2ea]" style={at(15, 1)} />
+      <span
+        className="absolute inset-x-0 bg-[rgb(0_0_0/0.18)]"
+        style={at(16, 1)}
+      />
+      <span className="absolute inset-x-0 bg-[#8a7a66]" style={at(29, 3)} />
+      <span className="absolute inset-x-0 bg-[#b8a88f]" style={at(29, 1)} />
+      <span className="absolute inset-x-0 bg-[#f3efe6]" style={at(0, 3)} />
+      <span className="absolute inset-x-0 bg-white" style={at(0, 1)} />
+      <span className="absolute inset-x-0 bg-[#7b7f8c]" style={at(2.5, 0.5)} />
+      {window && <WallWindow />}
+    </span>
+  );
+};
+
+const kindOf = (incident: Incident, room: string) =>
+  incident.board.rooms.find(each => each.id === room)?.kind;
+
 /**
- * The back wall, one cell tall above row 1: an upright plaster face
- * seen from the front, darkening toward the floor, its top seen from
- * above as a cap, a skirting board where it meets the floor (whose
- * shadow row 1 draws), a window set into it over each window cell, the
- * dividers and side walls running up into it. Drawn here, not from
- * `wall/*`: those pieces are free-standing blocks with their own
- * pillars and float above the floor. Drawing only: outside the grid, so
- * the cursor, the screen reader and the hints never reach it
+ * The back wall above row 1, its upper 20 art px; row 1 draws the rest
+ * behind its furniture (`BackWallBelow`). Dividers and side walls run up
+ * into it. Drawn in code, not from `wall/*`: those pieces are
+ * free-standing blocks with their own pillars and float above the floor.
+ * Drawing only: outside the grid, so the cursor, the screen reader and
+ * the hints never reach it
  */
 const BackWall = ({ incident }: { incident: Incident }) => {
   const front = incident.board.cells[0]!;
@@ -186,11 +292,14 @@ const BackWall = ({ incident }: { incident: Incident }) => {
       {front.map((cell, i) => (
         <span
           key={cell.position[1]}
-          className="relative block size-[calc(var(--art)*24)] bg-[linear-gradient(var(--bui-paper)_20%,var(--bui-paper-shade))]"
+          className="relative block w-[calc(var(--art)*24)] overflow-hidden"
+          style={{ height: artPx(WALL_ABOVE) }}
         >
-          {cell.window && <WallWindow />}
-          <span className="absolute inset-x-0 bottom-0 h-[calc(var(--art)*2.5)] bg-(--bui-neutral) shadow-[inset_0_calc(var(--art)*0.5)_0_var(--bui-ink)]" />
-          <span className="absolute inset-x-0 top-0 h-[calc(var(--art)*3)] bg-(--bui-neutral-light) shadow-[inset_0_calc(var(--art)*-0.5)_0_var(--bui-ink),inset_0_calc(var(--art)*0.5)_0_var(--bui-ink)]" />
+          <WallFace
+            kind={kindOf(incident, cell.room)}
+            window={cell.window}
+            offset={0}
+          />
           {i === 0 && <WallEdge side="left" between={false} glass={false} />}
           {i === front.length - 1 && (
             <WallEdge side="right" between={false} glass={false} />
@@ -203,6 +312,41 @@ const BackWall = ({ incident }: { incident: Incident }) => {
     </div>
   );
 };
+
+/**
+ * The back wall's lower part in a row 1 cell, behind its furniture: the
+ * wainscot and skirting, the skirting's shadow on the floor, and under a
+ * window the light it lets in
+ */
+const BackWallBelow = ({
+  kind,
+  window,
+}: {
+  kind: RoomKind | undefined;
+  window: boolean;
+}) => (
+  <>
+    <span
+      aria-hidden
+      className="pointer-events-none absolute inset-x-0 top-0 overflow-hidden"
+      style={{ height: artPx(WALL_INTO) }}
+    >
+      <WallFace kind={kind} window={false} offset={-WALL_ABOVE} />
+    </span>
+    <span
+      aria-hidden
+      className="pointer-events-none absolute inset-x-0 bg-[rgb(0_0_0/0.18)]"
+      style={at(WALL_INTO, 2)}
+    />
+    {window && (
+      <span
+        aria-hidden
+        className="pointer-events-none absolute bg-[#fff6c8] opacity-20 [clip-path:polygon(0_0,58%_0,100%_100%,33%_100%)]"
+        style={{ left: artPx(5), width: artPx(20), ...at(WALL_INTO + 2, 10) }}
+      />
+    )}
+  </>
+);
 
 interface FloorPlanProps {
   incident: Incident;
@@ -472,19 +616,18 @@ export const FloorPlan = ({
                 ]
               : []),
             ...(column === 1
-              ? [{ side: 'left' as const, between: false, glass: cell.window }]
+              ? [{ side: 'left' as const, between: false, glass: false }]
               : []),
             ...(column === size
-              ? [{ side: 'right' as const, between: false, glass: cell.window }]
+              ? [{ side: 'right' as const, between: false, glass: false }]
               : []),
             ...(row === size
               ? [
                   {
                     side: 'bottom' as const,
                     between: false,
-                    glass: cell.window,
+                    glass: false,
                     door: samePosition(incident.board.entrance, position),
-                    face: true,
                   },
                 ]
               : []),
@@ -527,6 +670,25 @@ export const FloorPlan = ({
                 )}
                 style={style}
               >
+                {row === 1 && (
+                  <BackWallBelow
+                    kind={kindOf(incident, cell.room)}
+                    window={cell.window}
+                  />
+                )}
+                {cell.window && row > 1 && (
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'pointer-events-none absolute inset-0 from-[rgb(255_246_200/0.3)] from-0% to-transparent to-35%',
+                      column === 1
+                        ? 'bg-linear-to-r'
+                        : column === size
+                          ? 'bg-linear-to-l'
+                          : 'bg-linear-to-t',
+                    )}
+                  />
+                )}
                 {piece &&
                   (artFor(`furniture/${piece.type}`) ? (
                     <FurnitureArt piece={piece} position={position} />
@@ -549,12 +711,6 @@ export const FloorPlan = ({
                   <span
                     aria-hidden
                     className="absolute inset-0 bg-[repeating-linear-gradient(45deg,var(--bui-dim)_0_calc(var(--px)*1),transparent_0_calc(var(--px)*4))] opacity-50"
-                  />
-                )}
-                {row === 1 && (
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute inset-x-0 top-0 h-[calc(var(--art)*4)] bg-[linear-gradient(rgb(11_13_22/0.35),transparent)]"
                   />
                 )}
                 {edges.map(edge => (
