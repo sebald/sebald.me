@@ -72,14 +72,14 @@ export const Briefing = ({
             >
               {incident.suspects.map(member => (
                 <li key={member.id} className="flex items-center gap-related">
-                  <Face member={member} />
+                  <Face member={member} size="medium" />
                   <span>{lineStart(member.name)}</span>
                 </li>
               ))}
             </ul>
             {target && (
               <p className="m-0 flex items-center gap-related">
-                <Face member={target} />
+                <Face member={target} size="medium" />
                 <span>Target: {target.name}</span>
               </p>
             )}

@@ -42,7 +42,7 @@ export const ChecklistBubble = ({
         <span className="text-(--bui-text-bright)">{item.title}</span>
       </h3>
       <SpeechBubble className="w-full">
-        <GhostFace size="small" />
+        <GhostFace size="medium" />
         {line}
         {!aside && item.how && (
           <>
