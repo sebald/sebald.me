@@ -60,7 +60,9 @@
   --animate-call-sparkle: call-sparkle 360ms steps(3) both;
 }
 
-[data-stage] {
+/* Only Pushback's stages: the site loads this file on every page, and
+   another game's stage has no --pb-* colours to map */
+[data-game='pushback'] [data-stage] {
   /* The site's Fira Code (`next/font` names it, so the kit's default
      can't find it by name) */
   --bui-font: var(--font-mono), ui-monospace, monospace;

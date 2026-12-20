@@ -6,7 +6,7 @@ import type {
   PropsWithChildren,
   ReactNode,
 } from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { NATIVE, fontSizeFor } from '../../foundations/scale';
 import { Announcer } from '../../providers/announcer';
@@ -125,15 +125,36 @@ export const Stage = ({
   // centres the stage in the viewport
   const centre = () =>
     root?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  // Scrolling while a press is down moves what was pressed away from the
+  // pointer, and the press ends on something else: no click. So focus
+  // that arrives with a press centres once the press and its click are over
+  const press = useRef<{ centre: boolean } | null>(null);
   const onFocus = (event: FocusEvent<HTMLElement>) => {
     if (fixed) return;
     const from = event.relatedTarget as Node | null;
-    if (!from || !root?.contains(from)) centre();
+    if (from && root?.contains(from)) return;
+    if (press.current) press.current.centre = true;
+    else centre();
+  };
+  const onPointerDownCapture = () => {
+    if (fixed) return;
+    const current = { centre: false };
+    press.current = current;
+    const end = () => {
+      window.removeEventListener('pointerup', end, true);
+      window.removeEventListener('pointercancel', end, true);
+      if (press.current === current) press.current = null;
+      // A task later: the click comes after `pointerup` in the same one
+      if (current.centre) setTimeout(centre);
+    };
+    window.addEventListener('pointerup', end, true);
+    window.addEventListener('pointercancel', end, true);
   };
   const onPointerDown = () => {
     if (fixed) return;
     const active = document.activeElement;
-    if (!active || !root?.contains(active)) root?.focus();
+    if (!active || !root?.contains(active))
+      root?.focus({ preventScroll: true });
   };
   const ask = fixed
     ? null
@@ -179,6 +200,7 @@ export const Stage = ({
       className={stage.root({ className })}
       style={style}
       onFocus={onFocus}
+      onPointerDownCapture={onPointerDownCapture}
       onPointerDown={onPointerDown}
     >
       {/* The full stage, its top rows above the section when cropped;
