@@ -1,8 +1,9 @@
 // Cuts the Gemini renders in `sources/originals` into the atlases in `atlas/`,
 // smoothly scaled to DENSITY image pixels per stage pixel, and writes each
-// piece's box to `atlas/boxes.json`.
+// piece's box to `atlas/boxes.json`. Only for the painted art not yet
+// redrawn in look D; `pixel.mjs` places the pieces that are.
 //   node src/assets/scripts/cut.mjs
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
@@ -175,10 +176,24 @@ const cut = async (sheet, render) => {
   return boxes;
 };
 
+// The pixel atlases (`scripts/pixel.mjs`) are kept, and a picture they draw
+// is left out of the painted ones.
+const previous = JSON.parse(
+  await readFile(here('../atlas/boxes.json'), 'utf8'),
+);
+const pixel = Object.fromEntries(
+  Object.entries(previous).filter(([sheet]) => sheet.startsWith('pixel-')),
+);
+const drawn = new Set(Object.values(pixel).flatMap(Object.keys));
 const boxes = {};
 for (const [sheet, render] of Object.entries(RENDERS)) {
-  boxes[sheet] = await cut(sheet, render);
+  boxes[sheet] = Object.fromEntries(
+    Object.entries(await cut(sheet, render)).filter(
+      ([name]) => !drawn.has(name),
+    ),
+  );
 }
+Object.assign(boxes, pixel);
 await writeFile(
   here('../atlas/boxes.json'),
   `${JSON.stringify(boxes, null, 2)}\n`,
