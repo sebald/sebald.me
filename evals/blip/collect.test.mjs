@@ -31,6 +31,7 @@ import {
   isResult,
   reachLine,
 } from './lib/aggregate.mjs';
+import { lower, tippingRate, upper } from './lib/bounds.mjs';
 import { against } from './lib/compare.mjs';
 import {
   DESIGN_RULE,
@@ -2075,82 +2076,190 @@ describe('the decision rule (eval-design)', () => {
     assert.match(read({ ...open, baseline: 'no-cli' }).why, /runs missing/);
   });
 
-  it('four-arm: the gate first, then a Holm pair, each read only where its checks stand', () => {
-    assert.equal(FOUR_ARM_RULE.tasks.length, 40);
-    assert.equal(rubricsHash(FOUR_ARM_TASKS), FOUR_ARM_RULE.rubrics);
-    assert.equal(ticketsHash(FOUR_ARM_TASKS), FOUR_ARM_RULE.tickets);
-    for (const task of FOUR_ARM_TASKS)
-      assert.ok(!SWEEP_TASKS.includes(task), task);
-    // Each setup a fixed share in every run
-    const runsOf = shares =>
-      FOUR_ARM_TASKS.flatMap(task =>
-        Object.keys(shares).flatMap(who =>
-          Array.from({ length: 3 }, (_, i) => ({
-            id: `${who}/${task}-${i + 1}`,
-            config: who,
-            task,
-            status: 'complete',
-            share: shares[who],
-          })),
+  describe('four-arm', () => {
+    // 20 kit statements by code and `judged` by the judge, all passed, and one
+    // feature statement by the judge; `kit` code passes per setup, a number or
+    // `(task index, rep) => number`
+    const K = 20;
+    const runOf = (config, task, rep, kitPass, judged) => {
+      const statements = [
+        { id: 'f', kind: 'feature', verdict: 'pass', decidedBy: 'judge' },
+        ...Array.from({ length: judged }, (_, i) => ({
+          id: `j${i}`,
+          kind: 'kit',
+          verdict: 'pass',
+          decidedBy: 'judge',
+        })),
+        ...Array.from({ length: K }, (_, i) => ({
+          id: `k${i}`,
+          kind: 'kit',
+          verdict: i < kitPass ? 'pass' : 'fail',
+          decidedBy: 'code',
+        })),
+      ];
+      return {
+        id: `${config}/${task}-${rep}`,
+        config,
+        task,
+        status: 'complete',
+        judge: {
+          statements,
+          feature: { pass: 1, fail: 0 },
+          kit: { pass: kitPass + judged, fail: K - kitPass },
+        },
+      };
+    };
+    const runsOf = (kit, judged = 0) =>
+      FOUR_ARM_TASKS.flatMap((task, t) =>
+        Object.entries(kit).flatMap(([config, n]) =>
+          [1, 2, 3].map(rep =>
+            runOf(
+              config,
+              task,
+              rep,
+              typeof n === 'function' ? n(t, rep) : n,
+              judged,
+            ),
+          ),
         ),
       );
     const measure = {
       id: 'kitShare',
       percent: true,
       of: () => true,
-      value: run => run.share,
+      value: run =>
+        run.judge.feature.fail
+          ? 0
+          : (100 * run.judge.kit.pass) /
+            (run.judge.kit.pass + run.judge.kit.fail),
     };
+    /** The owner's answers on code's verdicts, all agreeing with code but `wrong` of `full`'s passes */
+    const codeAnswers = (runs, wrong = 0) =>
+      ['full', 'no-cli', 'docs-line', 'no-cli-review'].flatMap(config =>
+        runs
+          .filter(run => run.config === config)
+          .flatMap(run =>
+            run.judge.statements
+              .filter(s => s.decidedBy === 'code')
+              .filter(s =>
+                config === 'full' ? s.verdict === 'pass' : s.verdict === 'fail',
+              )
+              .map(s => ({
+                run: run.id,
+                id: s.id,
+                pass: s.verdict === 'pass',
+              })),
+          )
+          .slice(0, config === 'full' ? 300 : 100)
+          .map((a, i) =>
+            config === 'full' && i < wrong ? { ...a, pass: false } : a,
+          ),
+      );
     const rule = { ...FOUR_ARM_RULE, scoringLogged: false };
-    const stand = { code: null, judge: null };
-    const all = { 'no-cli': stand, 'docs-line': stand, 'no-cli-review': stand };
-    const read = (shares, checks = all) =>
-      fourArmVerdict(runsOf(shares), { rule, measure, checks });
+    const read = (runs, answers) =>
+      fourArmVerdict(runs, { rule, measure, answers, draws: 4, samples: 500 });
+    // `no-cli-review` a little ahead of `full`'s 90%: clears 95%, not 97.5%
+    const review = (t, rep) => ((t + rep) % 3 === 0 ? 20 : t % 2 ? 16 : 17);
 
-    const both = read({
-      full: 90,
-      'no-cli': 60,
-      'docs-line': 70,
-      'no-cli-review': 80,
+    it('is frozen: 40 fresh tasks, their rubrics and tickets by hash', () => {
+      assert.equal(FOUR_ARM_RULE.tasks.length, 40);
+      assert.equal(rubricsHash(FOUR_ARM_TASKS), FOUR_ARM_RULE.rubrics);
+      assert.equal(ticketsHash(FOUR_ARM_TASKS), FOUR_ARM_RULE.tickets);
+      for (const task of FOUR_ARM_TASKS)
+        assert.ok(!SWEEP_TASKS.includes(task), task);
+      assert.deepEqual(
+        [FOUR_ARM_RULE.level, FOUR_ARM_RULE.pairLevel],
+        [0.95, 0.975],
+      );
     });
-    assert.equal(both.gate.outcome, 'win');
-    assert.equal(both.pair['docs-line'].outcome, 'win');
-    assert.equal(both.pair['no-cli-review'].outcome, 'win');
-    assert.ok(Math.abs(both.reported[0].result.diff - 0.1) < 1e-9);
 
-    // A lead under 10 pp doesn't open the gate, and the pair is left undecided
-    const small = read({
-      full: 65,
-      'no-cli': 60,
-      'docs-line': 60,
-      'no-cli-review': 60,
+    it('gives exact one-sided 95% bounds', () => {
+      assert.ok(Math.abs(upper(0, 59) - 0.0495) < 0.001);
+      assert.ok(Math.abs(upper(2, 65) - 0.094) < 0.001);
+      assert.equal(lower(0, 20), 0);
+      assert.equal(upper(0, 0), 1);
     });
-    assert.equal(small.gate.outcome, 'no win');
-    assert.match(small.pair['docs-line'].why, /the gate did not win/);
 
-    // No lead over a second look: not shown, the other still shown
-    const one = read({
-      full: 90,
-      'no-cli': 60,
-      'docs-line': 70,
-      'no-cli-review': 90,
+    it('tips the gate at a lower rate with its +10 pp bar than without', () => {
+      const runs = runsOf({ full: 18, 'no-cli': 12 });
+      const at = minDiff =>
+        tippingRate(runs, {
+          measure,
+          config: 'full',
+          baseline: 'no-cli',
+          level: 0.95,
+          minDiff,
+          cell: { by: 'code', config: 'full', verdict: 'pass' },
+          draws: 4,
+          samples: 500,
+        });
+      // 90% against 60%: about a third of full's passes turned ends any lead, about a fifth the +10 pp
+      assert.ok(
+        at(0.1) < at(0) && at(0.1) > 0.15 && at(0) < 0.4,
+        `${at(0.1)} ${at(0)}`,
+      );
     });
-    assert.equal(one.pair['docs-line'].outcome, 'win');
-    assert.equal(one.pair['no-cli-review'].outcome, 'no win');
 
-    // A check not done or failing leaves that comparison not read
-    const pending = read(
-      { full: 90, 'no-cli': 60, 'docs-line': 70, 'no-cli-review': 80 },
-      { ...all, 'docs-line': { code: null } },
-    );
-    assert.match(pending.pair['docs-line'].why, /judge check is not done/);
-    assert.equal(pending.pair['no-cli-review'].outcome, 'win');
-    const failed = read(
-      { full: 90, 'no-cli': 60, 'docs-line': 70, 'no-cli-review': 80 },
-      { ...all, 'no-cli': { code: 'bound 14% over 9%', judge: null } },
-    );
-    assert.equal(failed.gate.outcome, 'not read');
-    assert.match(failed.gate.why, /code check fails for `no-cli`: bound 14%/);
-    assert.match(failed.pair['no-cli-review'].why, /the gate did not win/);
+    it('decides nothing while a check is not done, or when the gate’s check fails', () => {
+      const runs = runsOf(
+        { full: 18, 'no-cli': 12, 'docs-line': 15, 'no-cli-review': 15 },
+        20,
+      );
+      const pending = read(runs, { code: null, settle: [] });
+      assert.equal(pending.gate.outcome, 'not read');
+      assert.match(pending.gate.why, /code round is not done/);
+      assert.match(pending.pair['docs-line'].why, /the gate did not win/);
+      // 120 of 300 of full's passes wrong: far above the ~20% that tips the gate
+      const failed = read(runs, { code: codeAnswers(runs, 120), settle: [] });
+      assert.equal(failed.gate.outcome, 'not read');
+      assert.match(
+        failed.gate.why,
+        /code check fails for `no-cli` at 95%: 120 of 300 wrong/,
+      );
+      assert.equal(failed.pair['no-cli-review'].outcome, 'not read');
+    });
+
+    it('a comparison shown at 97.5% opens 95% for the other, whose checks are then computed at 95%', () => {
+      const runs = runsOf(
+        { full: 18, 'no-cli': 12, 'docs-line': 15, 'no-cli-review': review },
+        20,
+      );
+      const four = read(runs, { code: codeAnswers(runs), settle: [] });
+      assert.equal(four.gate.outcome, 'win');
+      assert.equal(four.pair['docs-line'].outcome, 'win');
+      assert.equal(four.pair['docs-line'].result.level, 0.975);
+      assert.equal(four.pair['no-cli-review'].result.level, 0.95);
+      // Its lead is so thin that the checks at 95% don't stand
+      assert.equal(four.pair['no-cli-review'].outcome, 'not read');
+      assert.match(four.pair['no-cli-review'].why, /at 95%/);
+      // Reported only: 35 of 40 kit statements against 32 of 40
+      assert.ok(Math.abs(four.reported[0].result.diff - 0.075) < 1e-9);
+    });
+
+    it('a comparison clear at 97.5% but not at its tipped rate is not read, and opens nothing', () => {
+      const runs = runsOf({
+        full: 18,
+        'no-cli': 12,
+        'docs-line': 17,
+        'no-cli-review': review,
+      });
+      const four = read(runs, { code: codeAnswers(runs), settle: [] });
+      assert.equal(four.gate.outcome, 'win');
+      const docs = four.pair['docs-line'];
+      assert.ok(docs.result.low > 0 && docs.result.level === 0.975);
+      assert.equal(docs.outcome, 'not read');
+      assert.match(docs.why, /judge check fails for `docs-line` at 97.5%/);
+      assert.ok(docs.judge.excess >= docs.judge.rate);
+      // The other stays at 97.5%, where it is not shown, though 95% would show it
+      const other = four.pair['no-cli-review'];
+      assert.equal(other.outcome, 'no win');
+      assert.equal(other.result.level, 0.975);
+      const at95 = verdict(runs, {
+        rule: { ...rule, baseline: 'no-cli-review', minDiff: 0 },
+        measure,
+      });
+      assert.equal(at95.outcome, 'win');
+    });
   });
 
   it('the sweep is read only with 15 spots of each kind answered, at most 3 against the judge', () => {

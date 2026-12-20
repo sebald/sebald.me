@@ -212,8 +212,8 @@ export const collect = ({
   // The spot labels a person answered (`labels/<label>/spot/`), for a rule that asks for them
   spots = [],
   rechecks = [],
-  // Four-arm's checks per comparison (`labels/<label>/checks.json`, `fourArmVerdict`)
-  checks = null,
+  // The owner's answers four-arm's checks read (`answersIn`, `fourArmVerdict`)
+  fourArm = null,
 }) => {
   if (!/^[\w.-]+$/.test(label) || label.startsWith('.')) {
     throw new Error(
@@ -357,7 +357,7 @@ export const collect = ({
       writeups,
       agreement,
       spots: compareSpots(spots, results.runs, rechecks),
-      checks,
+      fourArm,
     }),
   };
 };
@@ -487,10 +487,26 @@ export const judgeLabel = async ({
   });
 };
 
-/** Four-arm's checks per comparison, written once they are done; none yet is `{}` */
-const checksOf = label => {
-  const file = join(HERE, 'labels', label, 'checks.json');
-  return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
+/**
+ * The owner's answers four-arm's checks read (`FOUR_ARM_RULE.answers`): a
+ * folder's labels, its `-recheck` folder's answer counting where there is one,
+ * as `[{ run, id, pass }]`; null while the folder is missing or a label in it
+ * is unanswered
+ */
+const answersIn = (label, folder) => {
+  const dir = join(HERE, 'labels', label, folder);
+  if (!existsSync(dir)) return null;
+  const byName = new Map();
+  for (const one of [folder, `${folder}-recheck`])
+    for (const file of readJsonFiles(join(HERE, 'labels', label, one)))
+      byName.set(file.name, file);
+  const answers = [];
+  for (const { run, statements } of byName.values())
+    for (const { id, pass } of statements) {
+      if (typeof pass !== 'boolean') return null;
+      answers.push({ run, id, pass });
+    }
+  return answers;
 };
 
 /**
@@ -585,8 +601,13 @@ const main = async () => {
         ? readJsonFiles(join(HERE, 'labels', values.label, 'spot'))
         : [],
       rechecks: readJsonFiles(join(HERE, 'labels', values.label, 'recheck')),
-      checks:
-        values.label === FOUR_ARM_RULE.label ? checksOf(values.label) : null,
+      fourArm:
+        values.label === FOUR_ARM_RULE.label
+          ? {
+              code: answersIn(values.label, FOUR_ARM_RULE.answers.code),
+              settle: answersIn(values.label, FOUR_ARM_RULE.answers.settle),
+            }
+          : null,
     });
     const dir = write(done, outRoot, date);
     console.log(

@@ -65,12 +65,18 @@ differs from `no-cli` by both the lookup CLI and a line in `CLAUDE.md`, so a win
   part"). A win is the 95% interval's lower end above 0 and the lead at least +10 pp, as in the sweep. If it
   doesn't win, nothing else is decided.
 - **A Holm pair, only after the gate wins:** `full` against `docs-line` (more than saying where the docs are)
-  and `full` against `no-cli-review` (more than a second look), on kit share. A comparison is shown when its
-  interval's lower end is above 0; there is no minimum lead, since these ask whether the harness beats a
-  cheaper help at all, and the lead and the cost per run stand beside it. If either comparison's 97.5%
-  interval has its lower end above 0, that one is shown and the other is read at 95%. Otherwise neither is
-  shown. Both are read from the intervals `compare.mjs` already gives, so the scorer doesn't change. The rule
-  is fixed in `FOUR_ARM_RULE`.
+  and `full` against `no-cli-review` (more than a second look), on kit share, with no minimum lead, since these
+  ask whether the harness beats a cheaper help at all; the lead and the cost per run stand beside it. Written
+  out in full (2026-12-20, before the freeze):
+  - Each pair comparison is shown on its own if its 97.5% interval's lower end is above 0 and its checks
+    stand.
+  - Only a shown comparison (interval and checks) opens the 95% level for the other.
+  - If a comparison clears 97.5% but a check fails, it is "not read", and the other is still read at 97.5%,
+    not at 95%.
+  - The gate as written: if its checks fail, nothing is decided.
+
+  The intervals are `compare.mjs`'s; the rule is fixed in `FOUR_ARM_RULE` and read by `fourArmVerdict`.
+
 - **Reported, not decided:** `docs-line` against `no-cli`, with its 95% interval. So is every comparison the
   rule didn't reach. An interval that includes 0 is "not shown", never "no difference".
 - **Reported beside every result:** fully right; both measures on the statements that ever failed in this run
@@ -112,16 +118,26 @@ Both checks of the sweep, now planned in advance, on the label page as it is sin
 
 Both checks cover every comparison the rule decides: the gate and the two of the Holm pair.
 
-- **Code's verdicts:** after collect, a tipping run (`tipping.mjs`, as in `2026-12-19-code-check`) names, for
-  each of the three comparisons, the cells whose wrong verdicts could move it; the round is 100 picks weighted
-  to those, by the same hash. A comparison stands if the one-sided 95% bound on code's wrong rate in its
-  tipping cell stays below the rate that would bring its lower end to 0. One round, no second.
+- **Both are code** (`lib/bounds.mjs`, 2026-12-20, before the freeze): computed from the runs and the owner's
+  answers alone, so only the answers are by hand. Each check compares an upper bound on a rate of wrong
+  verdicts with the comparison's **tipping rate**: the share of a cell's verdicts that, turned the other way,
+  stops the comparison winning at the level and bar it is read at (the gate at 95% with its +10 pp, the pair
+  at 97.5%, or 95% once opened). The rate is the mean over 10 draws of which verdicts turn, each statement's
+  draw the same at every rate, found by halving to within 0.1%.
+- **Code's verdicts:** of the two cells whose wrong verdicts could make the lead (code's passes in `full`,
+  code's fails in the setup compared), the one that tips at the lower rate. The comparison stands if the
+  exact one-sided 95% upper bound on code's wrong rate there, by the owner's answers in
+  `labels/four-arm/code-check/` (a second look in `code-check-recheck/` counting), is below its tipping rate;
+  a cell with no answers doesn't stand. The round is 100 picks weighted to those cells, by the same hash. One
+  round, no second.
 - **The judge:** a second reading by another Claude model of every judge pass (`labels.mjs second`), its
-  disagreements settled by the owner blind. A comparison stands if the upper bound on how much more often the
-  judge passes wrongly in `full` than in the setup it's compared with stays below the rate that tips it.
-  Known limit: the second reader (`claude-sonnet-5-5`) is the agent's model, so it may share the agent's
-  blind spots where the judge (`claude-opus-5-5`) doesn't; a second reader of another family isn't
-  available here.
+  disagreements settled by the owner blind in `labels/four-arm/settle/`; a judge pass not settled against it
+  counts as right. The comparison stands if the upper bound on how much more often the judge passes wrongly
+  in `full` than in the setup compared (`full`'s upper bound minus the other's lower) is below the tipping
+  rate of the judge's passes in `full`. Known limit: the second reader (`claude-sonnet-5-5`) is the agent's
+  model, so it may share the agent's blind spots where the judge (`claude-opus-5-5`) doesn't; a second
+  reader of another family isn't available here.
+- A check whose answers are missing, or have one unanswered, leaves its comparison not read.
 - **The owner's own round:** 40 statements by hash across setups, answered cold before either check, so
   agreement with the judge and with code is measured on statements not picked for a disagreement.
 - If a check fails for a comparison, that comparison is "not read", and the write-up says so with the numbers.
@@ -148,11 +164,10 @@ Both checks cover every comparison the rule decides: the gate and the two of the
    its own commit.
 3. **Free:** the freeze (`FOUR_ARM_RULE`) and the tag. Done 2026-12-20: `FOUR_ARM_RULE` in `lib/rule.mjs` holds
    the 40 tasks, their rubrics (`7daf3df9fff3`) and tickets (`0e8e0e3cca58`), the judge's model and the
-   rule; `fourArmVerdict` reads it, and summary.md prints it on the label `four-arm`. The checks are
-   written per comparison to `labels/four-arm/checks.json` (`{ "<baseline>": { "code": null | why, "judge":
-   null | why } }`); a check not done leaves its comparison not read. One logged scoring change (scorer
-   `6c0156aa3443`), no pilot run changed. The tag `four-arm-frozen` is on the commit this lands as in
-   `blip-harness`; the kit's tarball is packed from it at the first run and recorded for the label.
+   rule; `fourArmVerdict` reads it, with both checks computed in `lib/bounds.mjs`, and summary.md prints it on
+   the label `four-arm`. One logged scoring change, no pilot run changed. The tag `four-arm-frozen` is on the
+   commit this lands as in `blip-harness`; the kit's tarball is packed from it at the first run and recorded
+   for the label.
 4. **Priced with `--dry` and asked:** the 480 runs.
 5. **Priced and asked:** the judge's answers and the second reading.
 6. **Free:** the owner's rounds, the result, the write-up.

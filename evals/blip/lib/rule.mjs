@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { isResult, MEASURES } from './aggregate.mjs';
+import { codeCheck, judgeCheck } from './bounds.mjs';
 import { against, BASELINE } from './compare.mjs';
 import { unlogged } from './scoring.mjs';
 
@@ -245,14 +246,22 @@ export const FOUR_ARM_TASKS = [
 
 /**
  * Four-arm's decision (docs/blip-harness/tasks/four-arm.md), frozen before any
- * of its runs with the tag `four-arm-frozen`. The gate: `full` against
- * `no-cli` on kit share, a win at 95% with a lead of at least 10 pp. Only after
- * the gate wins, a Holm pair on the same measure, any lead: `full` against
- * `docs-line` and against `no-cli-review`. If either's 97.5% interval has its
- * lower end above 0, that one is shown and the other is read at 95%; otherwise
- * neither is shown. `docs-line` against `no-cli` is reported, never decided.
- * The judge is checked by a bound per comparison, not by agreement
- * (`fourArmVerdict`'s `checks`). The kit's tarball is packed from the tag at
+ * of its runs with the tag `four-arm-frozen`, on kit share:
+ *
+ * - The gate: `full` against `no-cli`, a win when the 95% interval's lower end
+ *   is above 0 and the lead at least 10 pp, and both checks stand at that level
+ *   and bar. If a check fails, or the gate doesn't win, nothing else is decided.
+ * - The Holm pair, only after the gate wins, any lead: `full` against
+ *   `docs-line` and against `no-cli-review`. Each is shown on its own if its
+ *   97.5% interval's lower end is above 0 and its checks, computed at 97.5%,
+ *   stand. Only a shown comparison (interval and checks) opens 95% for the
+ *   other, whose checks are then computed at 95%. One that clears 97.5% but
+ *   fails a check is not read, and the other stays at 97.5%.
+ * - Reported, never decided: `docs-line` against `no-cli`, its 95% interval.
+ *
+ * The checks (`lib/bounds.mjs`) are computed from the runs and the owner's
+ * answers (`answers`), each tipping rate at the level and bar its comparison
+ * is read at (`fourArmVerdict`). The kit's tarball is packed from the tag at
  * the first run and recorded for the label by `run.mjs`
  */
 export const FOUR_ARM_RULE = {
@@ -268,8 +277,10 @@ export const FOUR_ARM_RULE = {
   tickets: '0e8e0e3cca58',
   scoringLogged: true,
   judgeModel: 'claude-opus-5-5',
-  /** The checks are read per comparison (`checks`), not by agreement */
+  /** The checks are computed per comparison (`lib/bounds.mjs`), not by agreement */
   judgeCheck: 'bound',
+  /** The owner's answers the checks read, in `labels/four-arm/` (a second look in `<folder>-recheck`) */
+  answers: { code: 'code-check', settle: 'settle' },
   /** Asked only once the gate wins, against `config`, Holm across the two */
   pair: ['docs-line', 'no-cli-review'],
   /** The first of the pair must clear this level, the other then `level` */
@@ -279,40 +290,60 @@ export const FOUR_ARM_RULE = {
 };
 
 /**
- * Why a comparison's checks don't let it be read, or null when both stand.
- * `checks[baseline]` is `{ code, judge }`, each null when that check stands or
- * why it doesn't; a check not done yet leaves the comparison not read
- */
-const checksOf = (checks, baseline) => {
-  const done = checks?.[baseline];
-  const why = ['code', 'judge'].map(name =>
-    done?.[name] === undefined
-      ? `the ${name} check is not done for \`${baseline}\``
-      : done[name] &&
-        `the ${name} check fails for \`${baseline}\`: ${done[name]}`,
-  );
-  return why.filter(Boolean).join('; ') || null;
-};
-
-/**
- * `FOUR_ARM_RULE` read on its label's runs: the gate, then the pair, each
- * `win`, `no win` or `not read` with why; a comparison whose checks fail is
- * not read, and a gate not won leaves the pair undecided. A comparison of the
- * pair opens the 95% level for the other only when it is shown at 97.5% and
- * its checks stand
+ * `FOUR_ARM_RULE` read on its label's runs. `answers` are the owner's, the
+ * only part by hand: `code`, the code round's (its second look counting), and
+ * `settle`, where the second reading disagreed with the judge, each
+ * `[{ run, id, pass }]`, or null while not done.
+ *
+ * - The gate: `config` against `baseline` at `level` with the lead at least
+ *   `minDiff`, then both checks (`lib/bounds.mjs`) at that level and bar. If
+ *   either fails, or the gate doesn't win, nothing else is decided.
+ * - The pair, any lead: each is shown on its own if its `pairLevel` interval's
+ *   lower end is above 0 and its checks, computed at `pairLevel`, stand. One
+ *   that clears `pairLevel` but fails a check is not read.
+ * - Only a shown comparison opens `level` for the other: that one is then read
+ *   at `level`, its checks computed at `level`. Without a shown one, the other
+ *   stays at `pairLevel`.
  */
 export const fourArmVerdict = (
   runs,
-  { checks = {}, rule = FOUR_ARM_RULE, measure } = {},
+  {
+    answers = { code: null, settle: null },
+    rule = FOUR_ARM_RULE,
+    measure = MEASURES.find(m => m.id === rule.measure),
+    draws,
+    samples,
+  } = {},
 ) => {
+  const mine = runs.filter(r => isResult(r) && rule.tasks.includes(r.task));
   const read = (baseline, level, minDiff) => {
     const one = verdict(runs, {
       rule: { ...rule, baseline, level, minDiff },
       measure,
     });
     if (one.outcome !== 'win') return one;
-    const why = checksOf(checks, baseline);
-    return why ? { outcome: 'not read', why, result: one.result } : one;
+    const comparison = {
+      measure,
+      config: rule.config,
+      baseline,
+      level,
+      minDiff,
+      draws,
+      samples,
+    };
+    const code = codeCheck(mine, answers.code, comparison);
+    const judge = judgeCheck(mine, answers.settle, comparison);
+    const why = [code, judge]
+      .map(
+        (c, i) =>
+          c.why &&
+          `the ${i ? 'judge' : 'code'} check fails for \`${baseline}\` at ${100 * level}%: ${c.why}`,
+      )
+      .filter(Boolean)
+      .join('; ');
+    return why
+      ? { outcome: 'not read', why, result: one.result, code, judge }
+      : { ...one, code, judge };
   };
   const gate = read(rule.baseline, rule.level, rule.minDiff);
   const reported = rule.reported.map(([config, baseline]) => ({
@@ -342,13 +373,9 @@ export const fourArmVerdict = (
   const pair = Object.fromEntries(
     rule.pair.map(b => [
       b,
-      first[b].outcome === 'win'
-        ? first[b]
-        : opens
-          ? read(b, rule.level, 0)
-          : first[b].outcome === 'not read'
-            ? first[b]
-            : { ...first[b], outcome: 'no win' },
+      first[b].outcome === 'no win' && opens
+        ? read(b, rule.level, 0)
+        : first[b],
     ]),
   );
   return { gate, pair, reported };
