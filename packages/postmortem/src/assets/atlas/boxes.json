@@ -193,270 +193,267 @@
   },
   "figures-1": {},
   "figures-2": {},
-  "figures-3": {
-    "token/designer-kim/standing": {
-      "x": 0,
-      "y": 0,
-      "width": 64,
-      "height": 88
-    },
-    "token/intern/standing": {
-      "x": 128,
-      "y": 0,
-      "width": 64,
-      "height": 88
-    },
-    "token/it/standing": {
-      "x": 192,
-      "y": 0,
-      "width": 64,
-      "height": 88
-    },
-    "token/designer-kim/sitting": {
-      "x": 0,
-      "y": 88,
-      "width": 64,
-      "height": 88
-    },
-    "token/intern/sitting": {
-      "x": 128,
-      "y": 88,
-      "width": 64,
-      "height": 88
-    },
-    "token/it/sitting": {
-      "x": 192,
-      "y": 88,
-      "width": 64,
-      "height": 88
-    }
-  },
-  "figures-4": {
+  "figures-3": {},
+  "figures-4": {},
+  "portraits-1": {},
+  "portraits-2": {},
+  "pixel-figures": {
     "token/agile-coach/standing": {
       "x": 0,
       "y": 0,
-      "width": 64,
-      "height": 88
+      "width": 32,
+      "height": 44
     },
     "token/agile-coach/sitting": {
       "x": 0,
-      "y": 88,
-      "width": 64,
-      "height": 88
-    }
-  },
-  "portraits-1": {},
-  "portraits-2": {
-    "portrait/designer-kim": {
-      "x": 0,
-      "y": 0,
-      "width": 112,
-      "height": 112
+      "y": 45,
+      "width": 32,
+      "height": 44
     },
-    "portrait/intern": {
-      "x": 224,
-      "y": 0,
-      "width": 112,
-      "height": 112
-    },
-    "portrait/it": {
-      "x": 336,
-      "y": 0,
-      "width": 112,
-      "height": 112
-    },
-    "portrait/agile-coach": {
-      "x": 0,
-      "y": 112,
-      "width": 112,
-      "height": 112
-    },
-    "portrait/ghost": {
-      "x": 224,
-      "y": 112,
-      "width": 112,
-      "height": 112
-    }
-  },
-  "pixel-figures": {
     "token/boss/standing": {
-      "x": 0,
+      "x": 33,
       "y": 0,
       "width": 32,
       "height": 44
     },
     "token/boss/sitting": {
-      "x": 0,
+      "x": 33,
       "y": 45,
       "width": 32,
       "height": 44
     },
     "token/designer-ines/standing": {
-      "x": 33,
+      "x": 66,
       "y": 0,
       "width": 32,
       "height": 44
     },
     "token/designer-ines/sitting": {
-      "x": 33,
+      "x": 66,
+      "y": 45,
+      "width": 32,
+      "height": 44
+    },
+    "token/designer-kim/standing": {
+      "x": 99,
+      "y": 0,
+      "width": 32,
+      "height": 44
+    },
+    "token/designer-kim/sitting": {
+      "x": 99,
       "y": 45,
       "width": 32,
       "height": 44
     },
     "token/designer-theo/standing": {
-      "x": 66,
+      "x": 132,
       "y": 0,
       "width": 32,
       "height": 44
     },
     "token/designer-theo/sitting": {
-      "x": 66,
+      "x": 132,
       "y": 45,
       "width": 32,
       "height": 44
     },
     "token/dev-bo/standing": {
-      "x": 99,
+      "x": 165,
       "y": 0,
       "width": 32,
       "height": 44
     },
     "token/dev-bo/sitting": {
-      "x": 99,
+      "x": 165,
       "y": 45,
       "width": 32,
       "height": 44
     },
     "token/dev-lena/standing": {
-      "x": 132,
+      "x": 198,
       "y": 0,
       "width": 32,
       "height": 44
     },
     "token/dev-lena/sitting": {
-      "x": 132,
+      "x": 198,
       "y": 45,
       "width": 32,
       "height": 44
     },
     "token/dev-sam/standing": {
-      "x": 165,
+      "x": 231,
       "y": 0,
       "width": 32,
       "height": 44
     },
     "token/dev-sam/sitting": {
-      "x": 165,
+      "x": 231,
+      "y": 45,
+      "width": 32,
+      "height": 44
+    },
+    "token/intern/standing": {
+      "x": 264,
+      "y": 0,
+      "width": 32,
+      "height": 44
+    },
+    "token/intern/sitting": {
+      "x": 264,
+      "y": 45,
+      "width": 32,
+      "height": 44
+    },
+    "token/it/standing": {
+      "x": 297,
+      "y": 0,
+      "width": 32,
+      "height": 44
+    },
+    "token/it/sitting": {
+      "x": 297,
       "y": 45,
       "width": 32,
       "height": 44
     },
     "token/leni/standing": {
-      "x": 198,
+      "x": 330,
       "y": 0,
       "width": 32,
       "height": 44
     },
     "token/leni/sitting": {
-      "x": 198,
+      "x": 330,
       "y": 45,
       "width": 32,
       "height": 44
     },
     "token/pm-jo/standing": {
-      "x": 231,
+      "x": 363,
       "y": 0,
       "width": 32,
       "height": 44
     },
     "token/pm-jo/sitting": {
-      "x": 231,
+      "x": 363,
       "y": 45,
       "width": 32,
       "height": 44
     },
     "token/pm-nadia/standing": {
-      "x": 264,
+      "x": 396,
       "y": 0,
       "width": 32,
       "height": 44
     },
     "token/pm-nadia/sitting": {
-      "x": 264,
+      "x": 396,
       "y": 45,
       "width": 32,
       "height": 44
     },
     "token/pm-piet/standing": {
-      "x": 297,
+      "x": 429,
       "y": 0,
       "width": 32,
       "height": 44
     },
     "token/pm-piet/sitting": {
-      "x": 297,
+      "x": 429,
       "y": 45,
       "width": 32,
       "height": 44
     }
   },
   "pixel-portraits": {
-    "portrait/boss": {
+    "portrait/agile-coach": {
       "x": 0,
       "y": 0,
       "width": 48,
       "height": 48
     },
-    "portrait/designer-ines": {
+    "portrait/boss": {
       "x": 49,
       "y": 0,
       "width": 48,
       "height": 48
     },
-    "portrait/designer-theo": {
+    "portrait/designer-ines": {
       "x": 98,
       "y": 0,
       "width": 48,
       "height": 48
     },
-    "portrait/dev-bo": {
+    "portrait/designer-kim": {
       "x": 147,
       "y": 0,
       "width": 48,
       "height": 48
     },
-    "portrait/dev-lena": {
+    "portrait/designer-theo": {
       "x": 196,
       "y": 0,
       "width": 48,
       "height": 48
     },
-    "portrait/dev-sam": {
+    "portrait/dev-bo": {
       "x": 245,
       "y": 0,
       "width": 48,
       "height": 48
     },
-    "portrait/leni": {
+    "portrait/dev-lena": {
       "x": 294,
       "y": 0,
       "width": 48,
       "height": 48
     },
-    "portrait/pm-jo": {
+    "portrait/dev-sam": {
       "x": 343,
       "y": 0,
       "width": 48,
       "height": 48
     },
-    "portrait/pm-nadia": {
+    "portrait/ghost": {
       "x": 392,
       "y": 0,
       "width": 48,
       "height": 48
     },
-    "portrait/pm-piet": {
+    "portrait/intern": {
       "x": 441,
+      "y": 0,
+      "width": 48,
+      "height": 48
+    },
+    "portrait/it": {
+      "x": 490,
+      "y": 0,
+      "width": 48,
+      "height": 48
+    },
+    "portrait/leni": {
+      "x": 539,
+      "y": 0,
+      "width": 48,
+      "height": 48
+    },
+    "portrait/pm-jo": {
+      "x": 588,
+      "y": 0,
+      "width": 48,
+      "height": 48
+    },
+    "portrait/pm-nadia": {
+      "x": 637,
+      "y": 0,
+      "width": 48,
+      "height": 48
+    },
+    "portrait/pm-piet": {
+      "x": 686,
       "y": 0,
       "width": 48,
       "height": 48

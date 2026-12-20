@@ -88,15 +88,18 @@ const people = [
 const figures = [];
 const portraits = [];
 for (const id of people) {
-  // Standing above sitting, as the atlas test asks of every figure.
-  figures.push(
-    await Promise.all(
-      ['standing', 'sitting'].map(async pose => ({
-        name: `token/${id}/${pose}`,
-        ...(await snapped(`${id}-${pose}.png`, TOKEN)),
-      })),
-    ),
-  );
+  // Standing above sitting, as the atlas test asks of every figure. The
+  // ghost has a portrait only: its figure is the reveal's, drawn later.
+  if (files.includes(`${id}-standing.png`)) {
+    figures.push(
+      await Promise.all(
+        ['standing', 'sitting'].map(async pose => ({
+          name: `token/${id}/${pose}`,
+          ...(await snapped(`${id}-${pose}.png`, TOKEN)),
+        })),
+      ),
+    );
+  }
   // A batch may land a person's figures before their portrait.
   if (files.includes(`${id}-portrait.png`)) {
     portraits.push([
