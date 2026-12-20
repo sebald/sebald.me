@@ -11,7 +11,6 @@ import type { CastId, CastMember, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
 import { cellLabel } from '../lib/press';
 import { blockingAt, furnitureAt, samePosition } from '../lib/rules';
-import { shortName } from './cast';
 import { px, spriteBackground } from './sprite';
 import { cn } from './styles.utils';
 
@@ -171,24 +170,6 @@ const Figure = ({
   );
 };
 
-/**
- * Who a figure is, under its feet: shown for the selected one and the
- * cell under the cursor or the pointer, since a tag on every figure would
- * cover the board
- */
-const NameTag = ({ name, shown }: { name: string; shown: boolean }) => (
-  <span
-    aria-hidden
-    data-shown={shown || undefined}
-    className={cn(
-      'pointer-events-none absolute bottom-0 left-1/2 z-10 hidden -translate-x-1/2 bg-(--bui-ink)/85 px-[calc(var(--px)*1)] text-[length:calc(var(--px)*7)] leading-[1.2] whitespace-nowrap text-(--bui-text-bright) tall:text-[length:calc(var(--px)*11)]',
-      'data-shown:block in-data-current:block in-[[data-slot=grid-cell]:hover]:block',
-    )}
-  >
-    {name}
-  </span>
-);
-
 const has = (cells: readonly Position[], cell: Position) =>
   cells.some(other => samePosition(other, cell));
 
@@ -327,12 +308,6 @@ export const FloorPlan = ({
                   seated={piece !== null && FURNITURE[piece.type].seat}
                   selected={who === selected}
                   cell={cellSize}
-                />
-              )}
-              {who !== null && (
-                <NameTag
-                  name={shortName(castById.get(who)!.name)}
-                  shown={who === selected}
                 />
               )}
               {who === null && maybes.length > 0 && (

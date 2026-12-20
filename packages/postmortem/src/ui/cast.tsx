@@ -79,7 +79,7 @@ export const InlineFace = ({ member }: { member: CastMember }) => {
   return (
     <span
       aria-hidden
-      className="mr-[0.25em] inline-block overflow-hidden align-[-0.2em] shadow-[0_0_0_var(--px)_var(--bui-frame-dim)]"
+      className="mr-[0.25em] inline-block overflow-hidden align-[-0.2em]"
       style={{
         width: em(box.width),
         height: em(box.height),
