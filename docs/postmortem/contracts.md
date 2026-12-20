@@ -121,26 +121,27 @@ A grid with roving focus: one tab stop, arrows move, the screen reader reads it 
 
 ```tsx
 <Grid
-  label="Floor plan"
+  aria-label="Floor plan"
   rows={6}
   columns={6}
   active={[2, 4]}
   onActiveChange={setActive}
 >
-  <Grid.Cell
+  <GridCell
     row={1}
     column={1}
-    label="the window row, by the left wall, kitchen, fridge"
+    aria-label="the window row, by the left wall, kitchen, fridge"
     onPress={place}
     onLongPress={cross}
   >
     {/* the game's own drawing */}
-  </Grid.Cell>
+  </GridCell>
 </Grid>
 ```
 
-- `active` is controlled (`[row, column]` from 1); arrows stop at the edges.
-- Enter and Space call `onPress`; a long press on touch calls `onLongPress`. Other keys (X, N, 1 to 9) are the game's, through `useKeys`.
+- Names follow the kit: flat exports (`GridCell`, `ActionBarButton`, `ActionBarToggle`, as `TabList`/`Tab`), and `aria-label` for a name only assistive technology hears. `ActionBarButton`'s `label` stays: it is shown.
+- `active` is controlled (`[row, column]` from 1, type `GridPosition`); arrows stop at the edges.
+- Enter and Space call `onPress`; a long press on touch, or a right click, calls `onLongPress`. A press makes the cell active first. Other keys (X, N, 1 to 9) are the game's, through `useKeys`.
 - The kit draws the focus mark; the cell draws nothing for focus itself.
 
 ### Action bar
@@ -148,15 +149,15 @@ A grid with roving focus: one tab stop, arrows move, the screen reader reads it 
 The game's own row of buttons on the tall stage (Undo, Redo, Notes, Hint, Statements, then File postmortem), beside `Controls`.
 
 ```tsx
-<ActionBar label="Actions">
-  <ActionBar.Button
+<ActionBar aria-label="Actions">
+  <ActionBarButton
     icon="undo"
     label="Undo"
     keys="U"
     onClick={undo}
     disabled={!canUndo}
   />
-  <ActionBar.Toggle
+  <ActionBarToggle
     icon="notes"
     label="Notes"
     keys="N"
