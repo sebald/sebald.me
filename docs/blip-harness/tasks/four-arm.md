@@ -134,6 +134,9 @@ Both checks cover every comparison the rule decides: the gate and the two of the
 2. **Priced with `--dry` and asked:** one smoke run each of `no-cli-review` and `docs-line` on one old sweep
    task (not one of the 40), to prove the plain reviewer's hold hook fires and the docs line reaches the
    agent. It tests the plumbing and tunes nothing: not scored, not labelled, its results not committed.
+   It runs before the 40 tasks are written, out of order on purpose: it doesn't depend on them, and a
+   broken setup has to be found before the freeze. A fix it calls for is a change before the freeze, in
+   its own commit.
 3. **Free:** the freeze (`FOUR_ARM_RULE`) and the tag.
 4. **Priced with `--dry` and asked:** the 480 runs.
 5. **Priced and asked:** the judge's answers and the second reading.
