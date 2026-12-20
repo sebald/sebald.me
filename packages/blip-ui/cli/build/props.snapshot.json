@@ -133,6 +133,7 @@
         "values": [
           "back",
           "exitFullscreen",
+          "file",
           "fullscreen",
           "hint",
           "list",

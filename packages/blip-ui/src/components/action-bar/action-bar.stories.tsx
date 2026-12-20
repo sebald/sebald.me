@@ -21,7 +21,7 @@ const Every = ({ last = 'statements' }: { last?: 'statements' | 'file' }) => (
     {last === 'statements' ? (
       <ActionBarButton icon="list" label="Statements" keys="S" />
     ) : (
-      <ActionBarButton icon="list" label="File postmortem" keys="F" />
+      <ActionBarButton icon="file" label="File postmortem" keys="F" />
     )}
   </ActionBar>
 );
