@@ -1,6 +1,6 @@
 // The guide canvas a tile sheet is painted on: square outlines on a
 // transparent 16:9 image the size Nano Banana 3 renders (2720 by 1530), one
-// square per piece. Gemini paints one piece into each square, and `tiles.mjs`
+// square per piece. Gemini paints one piece into each square, and `cut.mjs`
 // cuts the same squares out of the render, so every piece of a sheet shares
 // one scale and one light.
 //

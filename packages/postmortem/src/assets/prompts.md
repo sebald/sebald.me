@@ -117,3 +117,64 @@ not filled. No people. No text, letters, numbers, logos or signatures.
 ```
 
 Reroll on: a floor tile with shading toward its edges (it shows as a grid on the board), a wall taller than a third of its square, a floor tile that is not seen from above, square lines left over.
+
+## 3. Board figures (`figures-1` to `figures-4`)
+
+Four people a render (the last one two), one chat each. Attach in this order: `sources/canvas-figures.png` (or `canvas-figures-pair.png` for the last one), the angle reference (the chair, office chair, sofa and desk cut from `furniture-sheet-steep`), the first kept figure render as the style reference (from the second render on), then each person's Pushback sheet from `packages/pushback/src/assets/sources`, in column order. The Intern, IT, the Agile Coach and Leni have no sheet; the prompt describes them.
+
+```text
+The first attached image is a guide canvas: two rows of 4 tall grey
+boxes on a transparent background. Paint one small full-body character
+into each box, for a top-down office puzzle game. Afterwards the grey
+box lines must be gone: nothing of them may remain.
+
+The second attached image shows furniture from the same game. Paint
+every character in exactly that view and light: seen steeply from high
+above and slightly from the front, so you see much of the top of the
+head and shoulders and the body shortened by the view, light from the
+top left.
+
+The third attached image shows four characters already painted for this
+game. Match them exactly: the same style, scale, proportions, outline,
+shading and view.
+
+The remaining attached images are model sheets in a pixel-art style,
+one per character, in the order listed below. Use them ONLY for each
+character's looks: face, hair, skin, clothes and colours. Do NOT copy
+their pixel style or their front-on view.
+
+Columns, left to right, one character each:
+1. … (model sheet, or a description)
+
+Top row: each character standing, relaxed, facing us, feet at the
+bottom of the box.
+Bottom row: the same character clearly seated on an invisible chair
+seat, seen from above and in front, thighs pointing towards us and
+shortened by the view, feet on the floor, each in a pose of their own
+(below). Paint no chair or anything under them.
+
+Style: NOT pixel art. A smooth, clean digital painting of big solid
+shapes, exactly like the third image: no visible pixels or grid, a soft
+dark outline, two or three shades per material, no texture noise, no
+grain, no blur, no glow. Isolated on a transparent background. No text,
+letters, numbers, logos or signatures.
+```
+
+Each person sits their own way, so the board doesn't show 14 copies of one pose. When a render came back with identical sitting poses, this follow-up in the same chat fixed it:
+
+```text
+Keep the top row exactly as it is, and keep every character's looks,
+scale and view. Redo only the bottom row so the four sit differently,
+each in a pose of their own, all still clearly seated on an invisible
+chair seat, facing us, thighs pointing towards us and shortened by the
+view, feet at the bottom of the box, no chair painted:
+1. Jo: leaning back relaxed, arms crossed, one ankle on the other knee.
+2. Piet: upright and a little stiff, hands folded on his belly.
+…
+```
+
+The poses used: Jo leaning back with her arms crossed, Piet with his hands folded, Nadia with her legs crossed and a laptop on her lap, Sam slouched in his headphones, Lena with a labelled lunch box, Bo eating crisps, Ines with one leg tucked under and a tablet, Theo with his chin on his hand, Kim under a stack of papers, the Boss leaning back with his hands behind his head, the Intern on the edge of the seat with a coffee, IT typing on a laptop on his knees, the Agile Coach holding up a sticky note. Leni lies asleep.
+
+Gemini spaces the figures evenly across the render rather than inside the boxes, so `scripts/cut.mjs` finds each figure by its opaque pixels and stands it on the bottom of its cell, every figure of a render at one scale.
+
+Reroll on: a different view from the furniture, a figure cut off at the box edge, a character who doesn't look like their sheet, a chair painted under a sitting figure.

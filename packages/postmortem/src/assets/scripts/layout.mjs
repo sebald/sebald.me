@@ -52,10 +52,51 @@ export const SHEETS = {
   },
 };
 
+const TOKEN = { width: 16, height: 22 };
+
+// Board figures, at most four people a render: standing on the top row, sitting below,
+// each in a box shaped like a token.
+const figures = people => ({
+  ...RENDER,
+  columns: people.length,
+  rows: 2,
+  cell: TOKEN,
+  pieces: [
+    ...people.map(id => [`token/${id}/standing`, 1]),
+    ...people.map(id => [`token/${id}/sitting`, 1]),
+  ],
+});
+
+export const FIGURES = {
+  'figures-1': figures(['pm-jo', 'pm-piet', 'pm-nadia', 'dev-sam']),
+  'figures-2': figures([
+    'dev-lena',
+    'dev-bo',
+    'designer-ines',
+    'designer-theo',
+  ]),
+  'figures-3': figures(['designer-kim', 'boss', 'intern', 'it']),
+  'figures-4': figures(['agile-coach', 'leni']),
+};
+
+Object.assign(SHEETS, FIGURES);
+
 /** Each piece's box on the render, in reading order */
-export const squares = ({ width, height, columns, rows, pieces }) => {
-  const side = Math.floor(Math.min(width / columns, height / rows));
-  const left = Math.round((width - side * columns) / 2);
+export const squares = ({
+  width,
+  height,
+  columns,
+  rows,
+  pieces,
+  cell = { width: 1, height: 1 },
+}) => {
+  const scale = Math.min(
+    width / (columns * cell.width),
+    height / (rows * cell.height),
+  );
+  const w = Math.floor(cell.width * scale);
+  const side = Math.floor(cell.height * scale);
+  const left = Math.round((width - w * columns) / 2);
   const top = Math.round((height - side * rows) / 2);
   const boxes = [];
   let at = 0;
@@ -64,9 +105,9 @@ export const squares = ({ width, height, columns, rows, pieces }) => {
     const row = Math.floor(at / columns);
     boxes.push({
       name,
-      x: left + column * side,
+      x: left + column * w,
       y: top + row * side,
-      width: side * cells,
+      width: w * cells,
       height: side,
     });
     at += cells;

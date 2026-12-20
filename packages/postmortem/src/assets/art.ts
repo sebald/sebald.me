@@ -1,9 +1,13 @@
 import type { StaticImageData } from 'next/image';
 
+import { ATLAS_BOXES, type AtlasName, type AtlasSprite } from './atlas';
+import figures1 from './atlas/figures-1.webp';
+import figures2 from './atlas/figures-2.webp';
+import figures3 from './atlas/figures-3.webp';
+import figures4 from './atlas/figures-4.webp';
+import floors from './atlas/floors.webp';
+import furniture from './atlas/furniture.webp';
 import type { SpriteName } from './manifest';
-import { TILE_BOXES, type TileName } from './tiles';
-import floors from './tiles/floors.webp';
-import furniture from './tiles/furniture.webp';
 
 export interface Rect {
   x: number;
@@ -56,18 +60,27 @@ export const POSE_CELL = {
 export const GHOST_CELLS = { hover: [0, 1], point: 2 } as const;
 
 /** The art there is, by name. A name missing here is drawn as a placeholder */
-const tiles = (
-  image: StaticImageData,
-  boxes: Partial<Record<TileName, Rect>>,
-): Partial<Record<TileName, Sprite>> =>
+const IMAGES: Record<AtlasName, StaticImageData> = {
+  furniture,
+  floors,
+  'figures-1': figures1,
+  'figures-2': figures2,
+  'figures-3': figures3,
+  'figures-4': figures4,
+};
+
+const sprites = (atlas: AtlasName): Partial<Record<AtlasSprite, Sprite>> =>
   Object.fromEntries(
-    Object.entries(boxes).map(([name, box]) => [name, { image, box }]),
+    Object.entries(ATLAS_BOXES[atlas]).map(([name, box]) => [
+      name,
+      { image: IMAGES[atlas], box },
+    ]),
   );
 
-export const ART: { readonly [N in SpriteName]?: ArtFor<N> } = {
-  ...tiles(furniture, TILE_BOXES.furniture),
-  ...tiles(floors, TILE_BOXES.floors),
-};
+export const ART: { readonly [N in SpriteName]?: ArtFor<N> } = Object.assign(
+  {},
+  ...(Object.keys(IMAGES) as AtlasName[]).map(sprites),
+);
 
 export const artFor = <N extends SpriteName>(name: N): ArtFor<N> | undefined =>
   ART[name];
