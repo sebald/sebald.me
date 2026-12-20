@@ -1,10 +1,28 @@
 'use client';
 
-import { Announcer, Stage, Text } from '@sebald/blip-ui';
-import { useEffect, useRef } from 'react';
+import { Announcer, Stage as BlipStage, Text } from '@sebald/blip-ui';
+import dynamic from 'next/dynamic';
+import { useRef } from 'react';
 
 import type { PostmortemEvent } from '../lib/events';
-import { TrackingProvider, useTrack } from './tracking';
+import { Stage } from './stage';
+import { TrackingProvider } from './tracking';
+
+// The game reads `localStorage` on mount, which the server has not;
+// `ssr: false` is only allowed in a Client Component, hence this wrapper
+const Postmortem = dynamic(
+  () => import('./postmortem').then(module => module.Postmortem),
+  {
+    ssr: false,
+    loading: () => (
+      <Stage name="Loading">
+        <BlipStage.Center>
+          <Text>Loading…</Text>
+        </BlipStage.Center>
+      </Stage>
+    ),
+  },
+);
 
 export interface GameProps {
   /**
@@ -15,18 +33,6 @@ export interface GameProps {
   onEvent?: (event: PostmortemEvent) => void;
 }
 
-const Title = () => {
-  const track = useTrack();
-  useEffect(() => track({ type: 'screen', name: 'title' }), [track]);
-  return (
-    <Stage label="Postmortem, Title">
-      <Stage.Center>
-        <Text>Postmortem</Text>
-      </Stage.Center>
-    </Stage>
-  );
-};
-
 /** The game, in the element that goes fullscreen */
 export const Game = ({ onEvent }: GameProps) => {
   const root = useRef<HTMLDivElement>(null);
@@ -34,7 +40,7 @@ export const Game = ({ onEvent }: GameProps) => {
     <div ref={root} data-fullscreen-root>
       <TrackingProvider onEvent={onEvent} target={root}>
         <Announcer>
-          <Title />
+          <Postmortem />
         </Announcer>
       </TrackingProvider>
     </div>

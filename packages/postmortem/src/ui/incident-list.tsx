@@ -1,0 +1,130 @@
+'use client';
+
+import {
+  Actions,
+  Legend,
+  Picker,
+  PickerGroup,
+  PickerItem,
+  PickerItemValue,
+  Screen,
+  ScreenTitle,
+  Tab,
+  TabList,
+  TabPanel,
+  Tabs,
+  Tag,
+  Title,
+  useKeys,
+} from '@sebald/blip-ui';
+import { useMemo, useState } from 'react';
+
+import type { Incident, IncidentId } from '../lib/incident';
+import { inProgress, listed, nextUp, statusOf } from '../lib/progress';
+import type { Save } from '../lib/save';
+import { Controls } from './controls';
+import { INCIDENTS, SEVERITY_LABELS } from './incidents';
+import { Stage } from './stage';
+
+const SHOW = ['All', 'Open', 'Resolved'] as const;
+type Show = (typeof SHOW)[number];
+
+interface IncidentListProps {
+  save: Save;
+  onOpen: (id: IncidentId) => void;
+  onBack: () => void;
+}
+
+const lockedNote = (incident: Incident) =>
+  incident.id === 'INC-001'
+    ? 'Opens once Day One is resolved or skipped.'
+    : 'Opens once INC-001 is resolved.';
+
+/** The ticket queue: every incident by severity, next up marked */
+export const IncidentList = ({ save, onOpen, onBack }: IncidentListProps) => {
+  const [show, setShow] = useState<Show>('All');
+  useKeys(useMemo(() => ({ Escape: onBack }), [onBack]));
+
+  const all = listed(INCIDENTS);
+  const next = nextUp(save, INCIDENTS);
+  const resolved = all.filter(({ id }) => statusOf(save, id) === 'resolved');
+  const shown = all.filter(({ id }) => {
+    const status = statusOf(save, id);
+    if (show === 'Open') return status === 'open';
+    if (show === 'Resolved') return status === 'resolved';
+    return true;
+  });
+
+  return (
+    <Stage name="Incidents">
+      <Screen>
+        <ScreenTitle blurb={`${resolved.length} of ${all.length} resolved.`}>
+          Incidents
+        </ScreenTitle>
+        <Tabs
+          keys="arrows"
+          value={show}
+          onValueChange={value => setShow(value as Show)}
+        >
+          <TabList aria-label="Show">
+            {SHOW.map(value => (
+              <Tab key={value} value={value}>
+                {value}
+              </Tab>
+            ))}
+          </TabList>
+          <TabPanel value={show}>
+            <Title>Queue</Title>
+            <Actions>
+              <Picker columns={['Incident', 'Severity']} initial={next?.id}>
+                {shown.map(incident => {
+                  const status = statusOf(save, incident.id);
+                  const playing = inProgress(save, incident.id);
+                  return (
+                    <PickerItem
+                      key={incident.id}
+                      id={incident.id}
+                      disabled={status === 'locked'}
+                      note={
+                        status === 'locked'
+                          ? lockedNote(incident)
+                          : playing
+                            ? `Board in progress. ${incident.intro}`
+                            : incident.intro
+                      }
+                      onSelect={() => onOpen(incident.id)}
+                    >
+                      {`${incident.id} ${incident.title}`}
+                      {status === 'resolved' && (
+                        <Tag variant="done">Resolved</Tag>
+                      )}
+                      {incident.id === next?.id && <Tag>Next</Tag>}
+                      <PickerItemValue>
+                        {SEVERITY_LABELS[incident.severity]}
+                      </PickerItemValue>
+                    </PickerItem>
+                  );
+                })}
+                <PickerGroup pinned="bottom">
+                  <PickerItem id="back" variant="back" onSelect={onBack}>
+                    Back
+                  </PickerItem>
+                </PickerGroup>
+              </Picker>
+            </Actions>
+            <Legend
+              keys={[
+                ['↑↓', 'choose'],
+                ['←→', 'show'],
+                ['Enter', 'open'],
+                ['Esc', 'back'],
+              ]}
+              touch="Tap an incident or a tab"
+            />
+          </TabPanel>
+        </Tabs>
+      </Screen>
+      <Controls escape={{ kind: 'back', onPress: onBack }} />
+    </Stage>
+  );
+};
