@@ -1,0 +1,150 @@
+{
+  "id": "INC-009",
+  "title": "The Roadmap Heist",
+  "severity": "SEV-1",
+  "intro": "The Q3 roadmap vanished from the whiteboard the night before the board meeting. Only “Q3” is left.",
+  "reveal": "I didn’t steal it. I redesigned it. It’s on a mood board.",
+  "revealScene": "meetingRoom",
+  "board": {
+    "rooms": ["BBMMMM", "BBMMMM", "OOODDD", "OOODDD", "KKODDD", "KKOOOO"],
+    "furniture": ["doB..p", "f.cmmc", "do.B..", "dop.b.", "FK.d.p", "c.P..W"],
+    "roomLegend": {
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      }
+    },
+    "rowNames": [
+      "the back row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the front row"
+    ],
+    "columnNames": [
+      "by the left wall",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "by the right wall"
+    ],
+    "windows": [
+      [1, 4],
+      [1, 5],
+      [3, 6],
+      [4, 6]
+    ]
+  },
+  "cast": [
+    {
+      "id": "theo",
+      "character": "designer-theo"
+    },
+    {
+      "id": "piet",
+      "character": "pm-piet"
+    },
+    {
+      "id": "boss",
+      "character": "boss"
+    },
+    {
+      "id": "kim",
+      "character": "designer-kim"
+    },
+    {
+      "id": "leni",
+      "character": "leni"
+    },
+    {
+      "id": "roadmap",
+      "character": "roadmap"
+    }
+  ],
+  "target": "roadmap",
+  "culprit": "theo",
+  "clues": [
+    {
+      "subject": "boss",
+      "type": "relativePosition",
+      "other": "leni",
+      "direction": "above",
+      "text": "The Boss was exactly one row above Leni."
+    },
+    {
+      "subject": "kim",
+      "type": "notInRoom",
+      "room": "B",
+      "text": "Kim was not in the Boss’s office."
+    },
+    {
+      "subject": "theo",
+      "type": "relativePosition",
+      "other": "roadmap",
+      "direction": "below",
+      "text": "Theo was exactly one row below the Q3 roadmap."
+    },
+    {
+      "subject": "leni",
+      "type": "relativePosition",
+      "other": "kim",
+      "direction": "right",
+      "text": "Leni was exactly one column right of Kim, snoring."
+    },
+    {
+      "subject": "boss",
+      "type": "inRoom",
+      "room": "M",
+      "text": "The Boss was in the meeting room."
+    },
+    {
+      "subject": "leni",
+      "type": "differentRoomFrom",
+      "other": "boss",
+      "text": "Leni was not in the same room as the Boss."
+    },
+    {
+      "subject": "piet",
+      "type": "notBesideFurniture",
+      "furniture": "officeChair",
+      "text": "Piet was not beside an office chair."
+    },
+    {
+      "subject": "roadmap",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 5,
+      "text": "The Q3 roadmap was in the fifth column, all arrows and no dates."
+    }
+  ],
+  "solution": {
+    "roadmap": [3, 5],
+    "theo": [4, 6],
+    "piet": [5, 3],
+    "boss": [1, 4],
+    "kim": [6, 1],
+    "leni": [2, 2]
+  },
+  "generator": {
+    "seed": 2,
+    "template": "inc-009"
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "id": "INC-003",
+  "title": "Reply All",
+  "severity": "SEV-3",
+  "intro": "Someone replied to the 2,000-person welcome mail with “Thanks!”. The company inbox has not recovered.",
+  "reveal": "Everyone else said thanks too. Eventually.",
+  "revealScene": "floor",
+  "board": {
+    "rooms": ["MMMKKK", "MMMKKK", "OOOOOP", "OOOOOP", "RRROOO", "RRRRRR"],
+    "furniture": ["BmmFK.", "ccc.cW", "d.d.dc", "o.o.o.", "s.pdo.", ".do..p"],
+    "roomLegend": {
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
+      },
+      "R": {
+        "kind": "reception",
+        "name": "reception"
+      }
+    },
+    "rowNames": [
+      "the back row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the front row"
+    ],
+    "columnNames": [
+      "by the left wall",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "by the right wall"
+    ],
+    "windows": [
+      [1, 6],
+      [3, 1],
+      [4, 1],
+      [6, 4],
+      [6, 5]
+    ]
+  },
+  "cast": [
+    {
+      "id": "intern",
+      "character": "intern"
+    },
+    {
+      "id": "nadia",
+      "character": "pm-nadia"
+    },
+    {
+      "id": "bo",
+      "character": "dev-bo"
+    },
+    {
+      "id": "ines",
+      "character": "designer-ines"
+    },
+    {
+      "id": "coach",
+      "character": "agile-coach"
+    },
+    {
+      "id": "inbox",
+      "character": "inbox"
+    }
+  ],
+  "target": "inbox",
+  "culprit": "intern",
+  "clues": [
+    {
+      "subject": "intern",
+      "type": "relativePosition",
+      "other": "ines",
+      "direction": "left",
+      "text": "The Intern was exactly one column left of Ines."
+    },
+    {
+      "subject": "ines",
+      "type": "onFurniture",
+      "furniture": "chair",
+      "text": "Ines was sitting on a chair."
+    },
+    {
+      "subject": "nadia",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 3,
+      "text": "Nadia was in the third row."
+    },
+    {
+      "subject": "coach",
+      "type": "besideFurniture",
+      "furniture": "waterCooler",
+      "text": "The Agile Coach was beside the water cooler, leaving sticky notes."
+    },
+    {
+      "subject": "inbox",
+      "type": "byWindow",
+      "text": "The company inbox was by the window, 1,999 unread."
+    },
+    {
+      "subject": "intern",
+      "type": "notBesideFurniture",
+      "furniture": "plant",
+      "text": "The Intern was not beside a plant."
+    },
+    {
+      "subject": "bo",
+      "type": "aloneWith",
+      "other": "nadia",
+      "text": "Bo was alone with Nadia, a biscuit in each hand."
+    }
+  ],
+  "solution": {
+    "inbox": [6, 5],
+    "intern": [5, 1],
+    "nadia": [3, 4],
+    "bo": [4, 3],
+    "ines": [2, 2],
+    "coach": [1, 6]
+  },
+  "generator": {
+    "seed": 1,
+    "template": "inc-003"
+  }
+}

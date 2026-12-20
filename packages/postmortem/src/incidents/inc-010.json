@@ -1,0 +1,142 @@
+{
+  "id": "INC-010",
+  "title": "Out of Office",
+  "severity": "SEV-1",
+  "intro": "Piet’s holiday was cancelled on the last day before it. The auto-reply was already on.",
+  "reveal": "The security training was due today. It’s mandatory.",
+  "revealScene": "office",
+  "board": {
+    "rooms": ["IIOOBB", "IIOOBB", "IIOOOO", "OOOOKK", "RRRRKK", "RRRRKK"],
+    "furniture": ["R.d.do", ".o..p.", "R.d.dp", "P...FK", "s.p..c", ".do.W."],
+    "roomLegend": {
+      "I": {
+        "kind": "itCorner",
+        "name": "IT corner"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "R": {
+        "kind": "reception",
+        "name": "reception"
+      }
+    },
+    "rowNames": [
+      "the back row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the front row"
+    ],
+    "columnNames": [
+      "by the left wall",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "by the right wall"
+    ],
+    "windows": [
+      [1, 3],
+      [1, 4],
+      [1, 6],
+      [2, 6]
+    ]
+  },
+  "cast": [
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "jo",
+      "character": "pm-jo"
+    },
+    {
+      "id": "boss",
+      "character": "boss"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
+    },
+    {
+      "id": "bo",
+      "character": "dev-bo"
+    },
+    {
+      "id": "piet",
+      "character": "pm-piet"
+    }
+  ],
+  "target": "piet",
+  "culprit": "it",
+  "clues": [
+    {
+      "subject": "intern",
+      "type": "relativePosition",
+      "other": "piet",
+      "direction": "right",
+      "text": "The Intern was exactly one column right of Piet."
+    },
+    {
+      "subject": "it",
+      "type": "notInRoom",
+      "room": "B",
+      "text": "IT was not in the Boss’s office."
+    },
+    {
+      "subject": "piet",
+      "type": "inRoom",
+      "room": "I",
+      "text": "Piet was in the IT corner, deploy button within reach."
+    },
+    {
+      "subject": "bo",
+      "type": "alone",
+      "room": "B",
+      "text": "Bo had the Boss’s office to themselves, a biscuit in each hand."
+    },
+    {
+      "subject": "jo",
+      "type": "relativePosition",
+      "other": "boss",
+      "direction": "right",
+      "text": "Jo was exactly one column right of the Boss."
+    },
+    {
+      "subject": "intern",
+      "type": "notInRoom",
+      "room": "I",
+      "text": "The Intern was not in the IT corner."
+    },
+    {
+      "subject": "boss",
+      "type": "notInRoom",
+      "room": "O",
+      "text": "The Boss was not in the open space."
+    }
+  ],
+  "solution": {
+    "piet": [3, 2],
+    "it": [2, 1],
+    "jo": [5, 5],
+    "boss": [6, 4],
+    "intern": [4, 3],
+    "bo": [1, 6]
+  },
+  "generator": {
+    "seed": 1,
+    "template": "inc-010"
+  }
+}
