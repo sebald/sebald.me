@@ -9,7 +9,6 @@ import {
   Picker,
   PickerGroup,
   PickerItem,
-  STAMP_GLYPHS,
   Screen,
   ScreenTitle,
   Stamp,
@@ -32,10 +31,6 @@ import { Stage } from './stage';
 const ROOT_CAUSE = 'ROOT CAUSE';
 
 const STAMP_BOTTOM = 2;
-
-/** Until Blip UI's stamp has every letter of it (#414) it is written out instead */
-const stampable = (word: string) =>
-  [...word.replace(/ /g, '')].every(letter => STAMP_GLYPHS.includes(letter));
 
 interface ResultProps {
   incident: Incident;
@@ -75,16 +70,14 @@ export const Result = ({
             <figure className="m-0 flex items-center gap-related">
               <div className="relative shrink-0">
                 <Face member={culprit} size="large" />
-                {stampable(ROOT_CAUSE) && (
-                  <Stamp
-                    word={ROOT_CAUSE}
-                    className="absolute"
-                    style={{
-                      left: `calc(var(--px) * ${(PORTRAIT_SIZES.large - stampSize(ROOT_CAUSE).width) / 2})`,
-                      bottom: `calc(var(--px) * ${STAMP_BOTTOM})`,
-                    }}
-                  />
-                )}
+                <Stamp
+                  word={ROOT_CAUSE}
+                  className="absolute"
+                  style={{
+                    left: `calc(var(--px) * ${(PORTRAIT_SIZES.large - stampSize(ROOT_CAUSE).width) / 2})`,
+                    bottom: `calc(var(--px) * ${STAMP_BOTTOM})`,
+                  }}
+                />
               </div>
               <blockquote className="m-0">
                 <p className="m-0">“{incident.reveal}”</p>
@@ -93,15 +86,7 @@ export const Result = ({
                 </figcaption>
               </blockquote>
             </figure>
-            <p
-              className={
-                stampable(ROOT_CAUSE)
-                  ? 'sr-only'
-                  : 'm-0 text-(--bui-danger-light)'
-              }
-            >
-              {ROOT_CAUSE}
-            </p>
+            <p className="sr-only">{ROOT_CAUSE}</p>
             <Ledger>
               <LedgerRow label="Incident">{incident.id}</LedgerRow>
               <LedgerRow label="Severity">

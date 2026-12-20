@@ -8,8 +8,6 @@ import {
   Notification,
   NotificationProvider,
   type GridPosition,
-  ICONS,
-  type IconName,
   useAnnounce,
   useKeydown,
   useKeys,
@@ -72,9 +70,6 @@ interface BoardScreenProps {
 }
 
 type Overlay = 'pause' | 'statements' | 'accuse' | null;
-
-/** Track B's `file` icon (#415) once Blip UI has it, the list until then */
-const FILE_ICON = ('file' in ICONS ? 'file' : 'list') as IconName;
 
 const TALL_STATEMENTS = 4;
 
@@ -325,7 +320,7 @@ const Play = ({
       <ActionBarButton icon="hint" label="Hint" keys="H" onClick={hint} />
       {complete ? (
         <ActionBarButton
-          icon={FILE_ICON}
+          icon="file"
           label="File postmortem"
           keys="F"
           onClick={file}
