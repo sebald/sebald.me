@@ -74,7 +74,7 @@ test.describe('an action bar', () => {
   });
 
   test('the keys show the cursor; Space presses', async ({ page }) => {
-    for (const _ of ['Undo', 'Redo', 'Notes', 'Hint'])
+    for (let presses = 0; presses < 4; presses++)
       await page.keyboard.press('Tab');
     const hint = button(page, 'Hint');
     await expect(hint).toBeFocused();
