@@ -36,14 +36,20 @@ import { IncidentList } from './incident-list';
 import { INCIDENTS, incidentById } from './incidents';
 import { Result } from './result';
 import { TitleScreen } from './title';
-import { useTrack } from './tracking';
+import { Untracked, useTrack } from './tracking';
 
 type Screen =
   | { name: 'title' }
   | { name: 'incidents' }
   | { name: 'briefing'; id: IncidentId; from: 'title' | 'incidents' }
   | { name: 'board'; id: IncidentId }
-  | { name: 'result'; id: IncidentId; run: Run; best: boolean };
+  | {
+      name: 'result';
+      id: IncidentId;
+      run: Run;
+      best: boolean;
+      assisted: boolean;
+    };
 
 /** The screens and the save: every change is written at once */
 export const Postmortem = () => {
@@ -59,7 +65,9 @@ export const Postmortem = () => {
 
   const [screen, setScreen] = useState<Screen>({ name: 'title' });
   const track = useTrack();
+  const [peeked, setPeeked] = useState<IncidentId | null>(null);
 
+  const assistedResult = screen.name === 'result' && screen.assisted;
   const opened = useRef(false);
   const lastShown = useRef<ScreenName | null>(null);
   useEffect(() => {
@@ -69,8 +77,9 @@ export const Postmortem = () => {
     }
     if (screen.name === lastShown.current) return;
     lastShown.current = screen.name;
+    if (assistedResult) return;
     track({ type: 'screen', name: screen.name });
-  }, [screen.name, track]);
+  }, [screen.name, assistedResult, track]);
 
   const toTitle = useCallback(() => setScreen({ name: 'title' }), []);
   const toIncidents = useCallback(() => setScreen({ name: 'incidents' }), []);
@@ -143,57 +152,71 @@ export const Postmortem = () => {
       const current = save.incidents[screen.id]?.current;
       if (!incident || !current) return null;
       const id = incident.id;
+      const assisted = peeked === id;
       return (
-        <BoardScreen
-          key={id}
-          incident={incident}
-          board={fromSaved(incident, current.board)}
-          onChange={board => update(saved => keepBoard(saved, id, board))}
-          onHint={() => {
-            update(saved => countHint(saved, id));
-            track({
-              type: 'hint:use',
-              incident: id,
-              severity: incident.severity,
-              hints: saveRef.current.incidents[id]?.current?.hints ?? 0,
-            });
-          }}
-          onReject={reason => {
-            update(saved => countRejection(saved, id));
-            track({
-              type: 'postmortem:reject',
-              incident: id,
-              severity: incident.severity,
-              reason,
-            });
-          }}
-          onResolve={() => {
-            const resolution = resolveIncident(saveRef.current, id);
-            if (!resolution) return;
-            update(() =>
-              id === DAY_ONE
-                ? advanceChecklist(resolution.save, CHECKLIST.length)
-                : resolution.save,
-            );
-            const { run, best } = resolution;
-            track({
-              type: 'incident:resolve',
-              incident: id,
-              severity: incident.severity,
-              timeMs: run.timeMs,
-              hints: run.hints,
-              rejected: run.rejected,
-            });
-            if (id === DAY_ONE) track({ type: 'onboarding:finish' });
-            setScreen({ name: 'result', id, run, best });
-          }}
-          onPlayed={ms => update(saved => playFor(saved, id, ms))}
-          onRestart={() => update(saved => restartIncident(saved, id))}
-          onLeave={toIncidents}
-          onSkip={id === DAY_ONE ? skip : undefined}
-          checklist={id === DAY_ONE ? save.onboarding.checklist : undefined}
-          onChecklist={done => update(saved => advanceChecklist(saved, done))}
-        />
+        <Untracked when={assisted}>
+          <BoardScreen
+            key={id}
+            incident={incident}
+            board={fromSaved(incident, current.board)}
+            onChange={board => update(saved => keepBoard(saved, id, board))}
+            onHint={() => {
+              update(saved => countHint(saved, id));
+              if (!assisted)
+                track({
+                  type: 'hint:use',
+                  incident: id,
+                  severity: incident.severity,
+                  hints: saveRef.current.incidents[id]?.current?.hints ?? 0,
+                });
+            }}
+            onReject={reason => {
+              update(saved => countRejection(saved, id));
+              if (!assisted)
+                track({
+                  type: 'postmortem:reject',
+                  incident: id,
+                  severity: incident.severity,
+                  reason,
+                });
+            }}
+            onResolve={() => {
+              const resolution = resolveIncident(saveRef.current, id);
+              if (!resolution) return;
+              if (assisted) {
+                const { run } = resolution;
+                setScreen({ name: 'result', id, run, best: false, assisted });
+                return;
+              }
+              update(() =>
+                id === DAY_ONE
+                  ? advanceChecklist(resolution.save, CHECKLIST.length)
+                  : resolution.save,
+              );
+              const { run, best } = resolution;
+              track({
+                type: 'incident:resolve',
+                incident: id,
+                severity: incident.severity,
+                timeMs: run.timeMs,
+                hints: run.hints,
+                rejected: run.rejected,
+              });
+              if (id === DAY_ONE) track({ type: 'onboarding:finish' });
+              setScreen({ name: 'result', id, run, best, assisted });
+            }}
+            onPlayed={ms => update(saved => playFor(saved, id, ms))}
+            onRestart={() => {
+              setPeeked(null);
+              update(saved => restartIncident(saved, id));
+            }}
+            onPeek={() => setPeeked(id)}
+            onLeave={toIncidents}
+            onSkip={id === DAY_ONE ? skip : undefined}
+            checklist={id === DAY_ONE ? save.onboarding.checklist : undefined}
+            onChecklist={done => update(saved => advanceChecklist(saved, done))}
+          />
+        </Untracked>
       );
     }
     case 'result': {
@@ -204,14 +227,17 @@ export const Postmortem = () => {
           ? incidentById(FIRST)!
           : nextUp(save, INCIDENTS);
       return (
-        <Result
-          incident={incident}
-          run={screen.run}
-          best={screen.best}
-          next={next ?? null}
-          onNext={() => next && brief(next.id, 'incidents')}
-          onIncidents={toIncidents}
-        />
+        <Untracked when={screen.assisted}>
+          <Result
+            incident={incident}
+            run={screen.run}
+            best={screen.best}
+            assisted={screen.assisted}
+            next={next ?? null}
+            onNext={() => next && brief(next.id, 'incidents')}
+            onIncidents={toIncidents}
+          />
+        </Untracked>
       );
     }
   }

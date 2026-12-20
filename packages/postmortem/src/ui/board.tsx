@@ -18,6 +18,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { Position } from '../lib/board';
+import { typeCheat } from '../lib/cheats';
 import { CHECKLIST, type Moment, advance, litFor } from '../lib/checklist';
 import { accuse, hint as hintOn } from '../lib/engine';
 import { type HintView, viewHint } from '../lib/ghost';
@@ -45,6 +46,7 @@ import { rejectionText } from '../lib/verdict';
 import { Accuse } from './accuse';
 import { lineStart, tagsOf } from './cast';
 import { CastRow } from './cast-row';
+import { useCheats, useHold } from './cheats';
 import { ChecklistBubble } from './checklist';
 import { useHiddenClock } from './clock';
 import { Controls } from './controls';
@@ -61,6 +63,7 @@ import {
   StatementLines,
   StatementsDialog,
 } from './statements';
+import { cn } from './styles.utils';
 import { useTrack } from './tracking';
 
 interface BoardScreenProps {
@@ -76,6 +79,8 @@ interface BoardScreenProps {
   onResolve: () => void;
   onPlayed: (ms: number) => void;
   onRestart: () => void;
+  /** The solution was shown (`GameProps.cheats`) */
+  onPeek?: () => void;
   onLeave: () => void;
   onSkip?: () => void;
   /** Day One only: how many onboarding checklist items are done */
@@ -108,6 +113,7 @@ const Play = ({
   onResolve,
   onPlayed,
   onRestart,
+  onPeek,
   onLeave,
   onSkip,
   checklist,
@@ -307,6 +313,25 @@ const Play = ({
     true,
   );
 
+  const cheats = useCheats();
+  const [peeking, setPeeking] = useState(false);
+  const typed = useRef('');
+  const togglePeek = () => {
+    if (!peeking) onPeek?.();
+    announce(peeking ? 'Solution hidden' : 'Solution shown');
+    setPeeking(!peeking);
+  };
+  useKeydown(
+    event => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const next = typeCheat(typed.current, event.key);
+      typed.current = next.typed;
+      if (next.done) togglePeek();
+    },
+    cheats && overlay === null,
+  );
+  const titleHold = useHold(cheats ? togglePeek : undefined);
+
   useKeydown(event => {
     if (event.altKey || event.isComposing) return;
     const command = event.ctrlKey || event.metaKey;
@@ -418,6 +443,7 @@ const Play = ({
         flashing={flashing}
         allNames={allNames}
         landed={landed}
+        showSolution={peeking}
         onLook={lookFrom('board')}
         active={active}
         onActiveChange={look}
@@ -484,7 +510,13 @@ const Play = ({
   );
 
   const heading = (
-    <h2 className="m-0 flex gap-[1ch] text-[1em] font-normal text-(--bui-heading)">
+    <h2
+      {...titleHold}
+      className={cn(
+        'm-0 flex gap-[1ch] text-[1em] font-normal text-(--bui-heading)',
+        titleHold.className,
+      )}
+    >
       <span>{incident.id}</span>
       <span className="text-(--bui-text-bright)">{incident.title}</span>
       <span className="text-(--bui-muted)">
@@ -596,6 +628,7 @@ const Play = ({
             setHistory(fresh);
             setSelected(nextUnplaced(incident, fresh.present, null));
             setFocus(null);
+            setPeeking(false);
             onRestart();
           }}
           onLeave={onLeave}

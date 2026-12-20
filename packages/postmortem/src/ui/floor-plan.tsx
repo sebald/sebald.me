@@ -7,6 +7,7 @@ import { artFor } from '../assets/art';
 import { CELL, TALL_CELL, TARGET_OBJECT, TOKEN } from '../assets/manifest';
 import { FURNITURE, type Furniture, type Position } from '../lib/board';
 import { isPerson } from '../lib/cast';
+import { solutionAt } from '../lib/cheats';
 import type { CastId, CastMember, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
 import { cellLabel } from '../lib/press';
@@ -47,6 +48,8 @@ interface FloorPlanProps {
   allNames: boolean;
   /** The figure the player just placed: it drops in where it stands */
   landed: CastId | null;
+  /** Where the solution puts everyone, faded under the player's figures (`GameProps.cheats`) */
+  showSolution: boolean;
   /** The person under the pointer, or null when it leaves them */
   onLook: (member: CastId | null) => void;
   active: GridPosition;
@@ -242,6 +245,7 @@ export const FloorPlan = ({
   flashing,
   allNames,
   landed,
+  showSolution,
   onLook,
   active,
   onActiveChange,
@@ -315,12 +319,20 @@ export const FloorPlan = ({
           const maybes = incident.cast.filter(member =>
             has(board.marks.get(member.id) ?? [], position),
           );
+          const answer = showSolution
+            ? solutionAt(incident, position)
+            : undefined;
           return (
             <GridCell
               key={`${row}-${column}`}
               row={row}
               column={column}
-              aria-label={cellLabel(incident, board, position)}
+              aria-label={[
+                cellLabel(incident, board, position),
+                answer && `solution: ${answer.name}`,
+              ]
+                .filter(Boolean)
+                .join(', ')}
               onPress={() => onPress(position)}
               onLongPress={() => onLongPress(position)}
             >
@@ -364,6 +376,21 @@ export const FloorPlan = ({
                     className="relative text-[length:calc(var(--px)*14)] text-(--bui-danger-light) tall:text-[length:calc(var(--px)*28)]"
                   >
                     ×
+                  </span>
+                )}
+                {answer && (
+                  <span
+                    aria-hidden
+                    className="absolute inset-0 flex items-center justify-center opacity-40"
+                  >
+                    <Figure
+                      member={answer}
+                      tag={tags.get(answer.id)}
+                      seated={piece !== null && FURNITURE[piece.type].seat}
+                      selected={false}
+                      landing={false}
+                      breath="0ms"
+                    />
                   </span>
                 )}
                 {who !== null && (

@@ -63,3 +63,23 @@ export const TrackingProvider = ({
 
   return <TrackContext value={track}>{children}</TrackContext>;
 };
+
+const untracked: Track = () => {};
+
+/**
+ * `children` tell the host nothing while `when` holds: a board played
+ * with the solution shown. Always the same element, so turning it on
+ * keeps the board as it is
+ */
+export const Untracked = ({
+  when,
+  children,
+}: {
+  when: boolean;
+  children: ReactNode;
+}) => {
+  const track = useTrack();
+  return (
+    <TrackContext value={when ? untracked : track}>{children}</TrackContext>
+  );
+};

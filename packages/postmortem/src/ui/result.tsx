@@ -46,6 +46,8 @@ interface ResultProps {
   run: Run;
   /** Whether this run is now the incident's best */
   best: boolean;
+  /** Solved with the solution shown (`GameProps.cheats`): nothing was saved */
+  assisted?: boolean;
   /** The incident to go on with, if any */
   next: Incident | null;
   onNext: () => void;
@@ -61,6 +63,7 @@ export const Result = ({
   incident,
   run,
   best,
+  assisted = false,
   next,
   onNext,
   onIncidents,
@@ -110,7 +113,9 @@ export const Result = ({
   return (
     <Stage name="Result">
       <Screen>
-        <ScreenTitle blurb={`${incident.id}, resolved`}>
+        <ScreenTitle
+          blurb={`${incident.id}, ${assisted ? 'solution shown' : 'resolved'}`}
+        >
           {incident.title}
         </ScreenTitle>
         <Window>
@@ -153,7 +158,13 @@ export const Result = ({
                 </LedgerRow>
               )}
             </Ledger>
-            {best && <p className="m-0 text-(--bui-text-bright)">Best run.</p>}
+            {assisted ? (
+              <p className="m-0 text-(--bui-text-bright)">
+                Solution shown: not saved.
+              </p>
+            ) : (
+              best && <p className="m-0 text-(--bui-text-bright)">Best run.</p>
+            )}
           </Content>
           <Actions>
             <Picker>
