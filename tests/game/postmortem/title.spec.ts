@@ -5,6 +5,7 @@ import {
   expect,
   open,
   openWith,
+  press,
   recordEvents,
   saveWith,
   screen,
@@ -20,6 +21,15 @@ test.describe('the title', () => {
       type: 'game:open',
       returning: false,
     });
+  });
+
+  test('the first press on a menu line picks it', async ({ page }) => {
+    await open(page);
+    await press(
+      page,
+      screen(page, 'Title').getByRole('button', { name: 'Incidents' }),
+    );
+    await expect(screen(page, 'Incidents')).toBeVisible();
   });
 
   test('offers Start on a first visit, Continue once there is progress', async ({

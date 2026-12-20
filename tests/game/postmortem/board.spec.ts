@@ -1,12 +1,17 @@
+import type { Position } from '@sebald/postmortem/lib/board';
 import { act, emptyBoard } from '@sebald/postmortem/lib/play';
 import { keepBoard, startIncident } from '@sebald/postmortem/lib/progress';
 import type { Save } from '@sebald/postmortem/lib/save';
 
 import {
+  castMember,
+  cell,
   choose,
   dayOne,
   expect,
+  longPress,
   openWith,
+  press,
   recordEvents,
   saveWith,
   screen,
@@ -15,38 +20,201 @@ import {
 } from './game';
 
 const incident = dayOne();
-const [first] = incident.cast;
+const member = (id: string) => incident.cast.find(m => m.id === id)!;
+const it_ = member('it');
+const jo = member('jo');
+const intern = member('intern');
+
+const SOFA: Position = [4, 1];
+const IT_CHAIR: Position = [2, 3];
+const FRIDGE: Position = [1, 1];
+const FLOOR: Position = [3, 3];
+
+const started = (save: Save) => startIncident(save, 'INC-000');
 
 const placed = (save: Save) =>
   keepBoard(
     startIncident(save, 'INC-000'),
     'INC-000',
-    act(emptyBoard(), { kind: 'place', member: first!.id, position: [1, 1] }),
+    act(emptyBoard(), { kind: 'place', member: it_.id, position: IT_CHAIR }),
   );
 
+const onBoard = async (page: Parameters<typeof choose>[0], save: Save) => {
+  await openWith(page, save);
+  await choose(page, 'Continue');
+  await expect(screen(page, 'Board')).toBeVisible();
+};
+
 const pause = (page: Parameters<typeof choose>[0]) =>
+  press(page, screen(page, 'Board').getByRole('button', { name: /^Pause/ }));
+
+const action = (page: Parameters<typeof choose>[0], name: string) =>
   screen(page, 'Board')
-    .getByRole('button', { name: /^Pause/ })
-    .click();
+    .getByRole('group', { name: 'Actions' })
+    .getByRole('button', { name: new RegExp(`${name}$`) });
+
+const boardIn = async (page: Parameters<typeof choose>[0]) =>
+  (await storedSave(page)).incidents['INC-000']?.current?.board;
 
 test.describe('the board', () => {
   test('Continue resumes the board in progress from the save', async ({
     page,
   }) => {
-    await openWith(page, saveWith(placed));
-    await choose(page, 'Continue');
-    const board = screen(page, 'Board');
-    await expect(board).toBeVisible();
-    const cell = `${incident.board.rowNames[0]}, ${incident.board.columnNames[0]}`;
-    await expect(board.getByRole('list', { name: 'Cast' })).toContainText(cell);
+    await onBoard(page, saveWith(placed));
+    await expect(cell(page, incident, IT_CHAIR)).toHaveAccessibleName(/, IT$/);
+    await expect(castMember(page, 'IT')).toHaveAccessibleName(/placed$/);
+  });
+
+  test('places the selected person, then selects the next one', async ({
+    page,
+  }) => {
+    await onBoard(page, saveWith(started));
+    await press(page, castMember(page, 'Jo'));
+    await expect(castMember(page, 'Jo')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await press(page, cell(page, incident, SOFA));
+    await expect(cell(page, incident, SOFA)).toHaveAccessibleName(/, Jo$/);
+    await expect(castMember(page, 'the laptop')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect((await boardIn(page))?.placements).toEqual({ jo: SOFA });
+  });
+
+  test('refuses a move the rules forbid, and says why', async ({ page }) => {
+    await onBoard(page, saveWith(placed));
+    await press(page, castMember(page, 'the Intern'));
+    await press(page, cell(page, incident, FRIDGE));
+    await expect(
+      screen(page, 'Board').getByText('Nobody sits on a fridge.'),
+    ).toBeVisible();
+    await press(page, cell(page, incident, [2, 1]));
+    await expect(
+      screen(page, 'Board').getByText('IT is already in this row.'),
+    ).toBeVisible();
+    expect(Object.keys((await boardIn(page))?.placements ?? {})).toEqual([
+      it_.id,
+    ]);
+  });
+
+  test('picks a placed person up and puts them back in the cast row', async ({
+    page,
+  }) => {
+    await onBoard(page, saveWith(placed));
+    await press(page, castMember(page, 'IT'));
+    await expect(castMember(page, 'IT')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await press(page, cell(page, incident, IT_CHAIR));
+    await expect(castMember(page, 'IT')).toHaveAccessibleName(/not placed$/);
+    expect((await boardIn(page))?.placements).toEqual({});
+  });
+
+  test('undoes and redoes a move', async ({ page }) => {
+    await onBoard(page, saveWith(started));
+    await expect(action(page, 'Undo')).toHaveAttribute('aria-disabled', 'true');
+    await press(page, castMember(page, 'Jo'));
+    await press(page, cell(page, incident, SOFA));
+    await press(page, action(page, 'Undo'));
+    await expect(cell(page, incident, SOFA)).not.toHaveAccessibleName(/, Jo$/);
+    expect((await boardIn(page))?.placements).toEqual({});
+    await press(page, action(page, 'Redo'));
+    await expect(cell(page, incident, SOFA)).toHaveAccessibleName(/, Jo$/);
+  });
+
+  test('takes notes: an X by a long press, a maybe with Notes on', async ({
+    page,
+  }) => {
+    await onBoard(page, saveWith(placed));
+    await longPress(page, cell(page, incident, FLOOR));
+    await expect(cell(page, incident, FLOOR)).toHaveAccessibleName(
+      /, marked empty$/,
+    );
+
+    await press(page, castMember(page, 'the Intern'));
+    await press(page, action(page, 'Notes'));
+    await expect(action(page, 'Notes')).toHaveAttribute('aria-pressed', 'true');
+    await press(page, cell(page, incident, [3, 2]));
+    await expect(cell(page, incident, [3, 2])).toHaveAccessibleName(
+      /, maybe the Intern$/,
+    );
+    const board = await boardIn(page);
+    expect(board?.crossed).toEqual([FLOOR]);
+    expect(board?.marks).toEqual({ [intern.id]: [[3, 2]] });
+  });
+
+  test('ticks a statement off, in the list and over the board', async ({
+    page,
+  }) => {
+    await onBoard(page, saveWith(placed));
+    await press(page, castMember(page, 'Jo'));
+    const [line] = incident.clues
+      .map((clue, index) => ({ clue, index }))
+      .filter(({ clue }) => clue.subject === jo.id);
+    const statement = screen(page, 'Board')
+      .getByRole('list', { name: 'Statements' })
+      .getByRole('button', { name: line!.clue.text });
+    await press(page, statement);
+    await expect(statement).toHaveAttribute('aria-pressed', 'true');
+    expect((await boardIn(page))?.ticked).toEqual([line!.index]);
+
+    await press(page, action(page, 'Statements'));
+    const all = page.getByRole('dialog', { name: 'Statements' });
+    await expect(all).toBeVisible();
+    await expect(all.getByRole('button', { name: /^·|^✓/ })).toHaveCount(
+      incident.clues.length,
+    );
+    await choose(page, 'Back');
+    await expect(all).toBeHidden();
+  });
+
+  test('plays by keys alone', async ({ page }, info) => {
+    test.skip(info.project.name === 'phone', 'keys are the desktop’s');
+    await onBoard(page, saveWith(started));
+    await page.keyboard.press('3');
+    await expect(castMember(page, 'Jo')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(cell(page, incident, SOFA)).toHaveAccessibleName(/, Jo$/);
+
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('x');
+    await expect(cell(page, incident, FLOOR)).toHaveAccessibleName(
+      /, marked empty$/,
+    );
+    await page.keyboard.press('u');
+    await expect(cell(page, incident, FLOOR)).not.toHaveAccessibleName(
+      /, marked empty$/,
+    );
+    await page.keyboard.press('ControlOrMeta+Shift+z');
+    await expect(cell(page, incident, FLOOR)).toHaveAccessibleName(
+      /, marked empty$/,
+    );
+
+    await page.keyboard.press('s');
+    const all = page.getByRole('dialog', { name: 'Statements' });
+    await expect(all).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect
+      .poll(async () => (await boardIn(page))?.ticked)
+      .toHaveLength(1);
+    await page.keyboard.press('Escape');
+    await expect(all).toBeHidden();
   });
 
   test('pauses, and restarting asks first and clears the board', async ({
     page,
   }) => {
     const events = await recordEvents(page);
-    await openWith(page, saveWith(placed));
-    await choose(page, 'Continue');
+    await onBoard(page, saveWith(placed));
     await pause(page);
     const paused = page.getByRole('dialog', { name: 'Paused' });
     await expect(paused).toBeVisible();
@@ -58,26 +226,25 @@ test.describe('the board', () => {
     });
     await ask.getByRole('button', { name: 'Restart', exact: true }).click();
     await expect(paused).toBeHidden();
-    const save = await storedSave(page);
-    expect(save.incidents['INC-000']?.current?.board.placements).toEqual({});
+    expect((await boardIn(page))?.placements).toEqual({});
+    await expect(cell(page, incident, IT_CHAIR)).not.toHaveAccessibleName(
+      /, IT$/,
+    );
   });
 
   test('leaves for the incident list, keeping the board', async ({ page }) => {
-    await openWith(page, saveWith(placed));
-    await choose(page, 'Continue');
+    await onBoard(page, saveWith(placed));
     await pause(page);
     await choose(page, 'Leave');
     await expect(screen(page, 'Incidents')).toBeVisible();
-    const save = await storedSave(page);
-    expect(
-      Object.keys(save.incidents['INC-000']?.current?.board.placements ?? {}),
-    ).toEqual([first!.id]);
+    expect(Object.keys((await boardIn(page))?.placements ?? {})).toEqual([
+      it_.id,
+    ]);
   });
 
   test('skips Day One from the pause', async ({ page }) => {
     const events = await recordEvents(page);
-    await openWith(page, saveWith(placed));
-    await choose(page, 'Continue');
+    await onBoard(page, saveWith(placed));
     await pause(page);
     await choose(page, 'Skip Day One');
     await page

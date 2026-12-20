@@ -10,6 +10,7 @@ import {
   continueTarget,
   hasProgress,
   inProgress,
+  keepBoard,
   playFor,
   restartIncident,
   skipOnboarding,
@@ -133,6 +134,7 @@ export const Postmortem = () => {
           key={id}
           incident={incident}
           board={fromSaved(incident, current.board)}
+          onChange={board => update(saved => keepBoard(saved, id, board))}
           onPlayed={ms => update(saved => playFor(saved, id, ms))}
           onRestart={() => update(saved => restartIncident(saved, id))}
           onLeave={toIncidents}

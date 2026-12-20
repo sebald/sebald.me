@@ -20,3 +20,26 @@ export const Face = ({ member }: { member: CastMember }) => (
 /** A name that starts a line: "The Intern" */
 export const lineStart = (name: string) =>
   name.charAt(0).toUpperCase() + name.slice(1);
+
+const bare = (name: string) => name.replace(/^the /i, '');
+
+/**
+ * Each member's tag on the board and in the notes: the first letter, or
+ * the first two where two names share it (Bo and the Boss)
+ */
+export const tagsOf = (cast: readonly CastMember[]): Map<string, string> => {
+  const first = (member: CastMember) =>
+    bare(member.name).charAt(0).toUpperCase();
+  return new Map(
+    cast.map(member => {
+      const clash = cast.some(
+        other => other.id !== member.id && first(other) === first(member),
+      );
+      const name = bare(member.name);
+      return [
+        member.id,
+        clash ? name.slice(0, 2).toUpperCase() : first(member),
+      ];
+    }),
+  );
+};
