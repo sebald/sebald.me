@@ -39,41 +39,76 @@ const WALL_THICK = 2;
 
 type Side = 'top' | 'right' | 'bottom' | 'left';
 
+// A door, and the entrance, leave half the cell's wall open in its middle
+const DOOR = 12;
+
+const INK = 'var(--bui-ink)';
+const LINE = 'calc(var(--art)*0.5)';
+const BACK = 'calc(var(--art)*-0.5)';
+
 /**
  * A wall along one side of a cell, seen from above: between two rooms it
  * straddles the line, so both rooms show half; on the outside of the
- * board it stays inside the cell. A window in it is a strip of glass
+ * board it stays inside the cell. A window in it is a strip of glass, a
+ * door (or the entrance) a gap with the wall's ends closed either side
  */
 const WallEdge = ({
   side,
   between,
   glass,
+  door = false,
 }: {
   side: Side;
   between: boolean;
   glass: boolean;
+  door?: boolean;
 }) => {
   const along = side === 'top' || side === 'bottom';
   const offset = between ? -WALL_THICK / 2 : 0;
-  return (
-    <span
-      aria-hidden
-      data-slot="wall"
-      className={cn(
-        'pointer-events-none absolute',
+  const jamb = (CELL - DOOR) / 2;
+  const pieces: { from: number; to: number; cap?: 'start' | 'end' }[] = door
+    ? [
+        { from: 0, to: jamb, cap: 'end' },
+        { from: CELL - jamb, to: CELL, cap: 'start' },
+      ]
+    : [{ from: 0, to: CELL }];
+  return pieces.map(({ from, to, cap }) => {
+    const lines = along
+      ? [`inset 0 ${LINE} 0 ${INK}`, `inset 0 ${BACK} 0 ${INK}`]
+      : [`inset ${LINE} 0 0 ${INK}`, `inset ${BACK} 0 0 ${INK}`];
+    if (cap)
+      lines.push(
         along
-          ? 'shadow-[inset_0_calc(var(--art)*0.5)_0_var(--bui-ink),inset_0_calc(var(--art)*-0.5)_0_var(--bui-ink)]'
-          : 'shadow-[inset_calc(var(--art)*0.5)_0_0_var(--bui-ink),inset_calc(var(--art)*-0.5)_0_0_var(--bui-ink)]',
-        glass ? 'bg-(--bui-info-light)' : 'bg-(--bui-neutral-light)',
-      )}
-      style={{
-        [side]: artPx(offset),
-        ...(along
-          ? { left: 0, right: 0, height: artPx(WALL_THICK) }
-          : { top: 0, bottom: 0, width: artPx(WALL_THICK) }),
-      }}
-    />
-  );
+          ? `inset ${cap === 'start' ? LINE : BACK} 0 0 ${INK}`
+          : `inset 0 ${cap === 'start' ? LINE : BACK} 0 ${INK}`,
+      );
+    return (
+      <span
+        key={from}
+        aria-hidden
+        data-slot="wall"
+        className={cn(
+          'pointer-events-none absolute',
+          glass ? 'bg-(--bui-info-light)' : 'bg-(--bui-neutral-light)',
+        )}
+        style={{
+          [side]: artPx(offset),
+          boxShadow: lines.join(','),
+          ...(along
+            ? {
+                left: artPx(from),
+                width: artPx(to - from),
+                height: artPx(WALL_THICK),
+              }
+            : {
+                top: artPx(from),
+                height: artPx(to - from),
+                width: artPx(WALL_THICK),
+              }),
+        }}
+      />
+    );
+  });
 };
 
 const floorStyle = (incident: Incident, room: string): CSSProperties => {
@@ -357,12 +392,37 @@ export const FloorPlan = ({
             ...artUnit(art),
             ...floorStyle(incident, cell.room),
           };
-          const edges: { side: Side; between: boolean; glass: boolean }[] = [
+          const door = (r: number, c: number) =>
+            incident.board.doors.some(
+              ([a, b]) =>
+                (samePosition(a, position) && samePosition(b, [r, c])) ||
+                (samePosition(b, position) && samePosition(a, [r, c])),
+            );
+          const edges: {
+            side: Side;
+            between: boolean;
+            glass: boolean;
+            door?: boolean;
+          }[] = [
             ...(wall(row - 1, column)
-              ? [{ side: 'top' as const, between: true, glass: false }]
+              ? [
+                  {
+                    side: 'top' as const,
+                    between: true,
+                    glass: false,
+                    door: door(row - 1, column),
+                  },
+                ]
               : []),
             ...(wall(row, column - 1)
-              ? [{ side: 'left' as const, between: true, glass: false }]
+              ? [
+                  {
+                    side: 'left' as const,
+                    between: true,
+                    glass: false,
+                    door: door(row, column - 1),
+                  },
+                ]
               : []),
             ...(column === 1
               ? [{ side: 'left' as const, between: false, glass: cell.window }]
@@ -376,6 +436,7 @@ export const FloorPlan = ({
                     side: 'bottom' as const,
                     between: false,
                     glass: cell.window,
+                    door: samePosition(incident.board.entrance, position),
                   },
                 ]
               : []),
