@@ -4,8 +4,10 @@ import { describe, it } from 'node:test';
 import inc000 from '../incidents/inc-000.json' with { type: 'json' };
 import type { Position } from './board';
 import type { Step } from './engine';
+import { countSolutions, hint, stepAction } from './engine';
 import { type CastId, type Incident, parseIncident } from './incident';
-import { samePosition } from './rules';
+import { act, emptyBoard } from './play';
+import { clueStatus, samePosition } from './rules';
 import { type State, nextStep, solveFrom } from './solver';
 
 type File = typeof inc000;
@@ -148,5 +150,93 @@ describe('the step solver', () => {
       member: 'intern',
       cells: [[3, 2]],
     });
+  });
+
+  it('stays sound on random unique puzzles, and its hints reach the solution', () => {
+    const base = incident();
+    const ids = ['it', 'intern', 'jo', 'laptop'];
+    const rooms = ['K', 'I', 'R'];
+    const all: object[] = ids.flatMap(subject => [
+      ...rooms.flatMap(room => [
+        { subject, type: 'inRoom', room },
+        { subject, type: 'notInRoom', room },
+        { subject, type: 'alone', room },
+        ...[0, 1, 2, 3].map(count => ({
+          subject,
+          type: 'roomCount',
+          room,
+          count,
+        })),
+      ]),
+      { subject, type: 'byWindow' },
+      { subject, type: 'alone', room: null },
+      ...[1, 2, 3, 4].flatMap(index => [
+        { subject, type: 'rowOrColumn', axis: 'row', index },
+        { subject, type: 'rowOrColumn', axis: 'column', index },
+      ]),
+      ...['chair', 'sofa', 'desk', 'plant', 'fridge'].flatMap(furniture => [
+        { subject, type: 'besideFurniture', furniture },
+        { subject, type: 'notBesideFurniture', furniture },
+      ]),
+      ...ids
+        .filter(other => other !== subject)
+        .flatMap(other => [
+          ...[
+            'sameRoomAs',
+            'differentRoomFrom',
+            'besidePerson',
+            'aloneWith',
+          ].map(type => ({ subject, type, other })),
+          ...['above', 'below', 'left', 'right'].map(direction => ({
+            subject,
+            type: 'relativePosition',
+            other,
+            direction,
+          })),
+        ]),
+    ]);
+    const truths = all
+      .map(clue => ({ ...clue, text: '.' }))
+      .filter(clue => {
+        const result = parseIncident({
+          ...structuredClone(inc000),
+          clues: [clue],
+        });
+        return (
+          result.ok &&
+          clueStatus(base, result.incident.clues[0]!, base.solution) === 'holds'
+        );
+      });
+    let seed = 7;
+    const random = () =>
+      (seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31;
+    let checked = 0;
+    for (let n = 0; n < 300; n++) {
+      const clues = Array.from(
+        { length: 1 + Math.floor(random() * 5) },
+        () => truths[Math.floor(random() * truths.length)],
+      );
+      const inc = incident(file => {
+        file.clues = clues as File['clues'];
+      });
+      if (countSolutions(inc) !== 1) continue;
+      checked++;
+      const record = solveFrom(inc, new Map());
+      assert.equal(record.solved, true, JSON.stringify(clues));
+      assertSound(inc, record.steps);
+      let board = emptyBoard();
+      for (let i = 0; i < 40; i++) {
+        const next = hint({ incident: inc, board });
+        if (next.kind === 'file') break;
+        assert.equal(next.kind, 'step', JSON.stringify(clues));
+        if (next.kind === 'step') board = act(board, stepAction(next.step));
+      }
+      assert.equal(
+        board.placements.size,
+        inc.cast.length,
+        JSON.stringify(clues),
+      );
+    }
+    assert.ok(checked > 20, `only ${checked} unique puzzles`);
   });
 });
