@@ -3,6 +3,15 @@ import {
   POSTMORTEM_EVENT,
   type PostmortemEvent,
 } from '@sebald/postmortem/lib/events';
+import { type Incident, parseIncident } from '@sebald/postmortem/lib/incident';
+import {
+  SAVE_KEY,
+  type Save,
+  emptySave,
+  parseSave,
+} from '@sebald/postmortem/lib/save';
+
+import inc000 from '../../../packages/postmortem/src/incidents/inc-000.json' with { type: 'json' };
 
 /**
  * Postmortem played through its screens, by what a player and a screen
@@ -65,3 +74,68 @@ export const recordEvents = async (page: Page) => {
           .__postmortemEvents,
     );
 };
+
+/** The game opened on a save, as a returning player's: written before the page loads */
+export const openWith = async (page: Page, save: Save) => {
+  await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [
+    SAVE_KEY,
+    JSON.stringify(save),
+  ] as const);
+  await open(page);
+};
+
+/**
+ * Open the game on its title and bring it into view, as a player does
+ * first: a press on the stage's ground centres it. Blip UI's `Stage`
+ * centres on the press itself, so a first press on a menu line would
+ * scroll the line from under the pointer and be lost
+ */
+export const open = async (page: Page) => {
+  await page.goto(PATH);
+  const title = screen(page, 'Title');
+  await expect(title).toBeVisible();
+  const touch = await page.evaluate(
+    () => matchMedia('(pointer: coarse)').matches,
+  );
+  if (touch) await title.tap({ position: { x: 4, y: 4 } });
+  else await title.click({ position: { x: 4, y: 4 } });
+  await expect(title).toBeFocused();
+};
+
+/** The save as it is after the player has done these, built by the game's own functions */
+export const saveWith = (...steps: ((save: Save) => Save)[]): Save =>
+  steps.reduce((save, step) => step(save), emptySave());
+
+/**
+ * A line of a menu or a dialog, by its name, as a player picks it: a tap
+ * on the phone; on the desktop the arrows bring the cursor to it
+ * (`aria-current`) and Enter picks it
+ */
+export const choose = async (page: Page, name: string | RegExp) => {
+  const line = page.getByRole('button', {
+    name,
+    exact: typeof name === 'string',
+  });
+  await expect(line).toBeEnabled();
+  const touch = await page.evaluate(
+    () => matchMedia('(pointer: coarse)').matches,
+  );
+  if (touch) return line.tap();
+  for (let i = 0; i < 12; i++) {
+    if ((await line.getAttribute('aria-current')) === 'true') break;
+    await page.keyboard.press('ArrowDown');
+  }
+  await expect(line).toHaveAttribute('aria-current', 'true');
+  await page.keyboard.press('Enter');
+};
+
+/** INC-000 as the game reads it, for names the screens take from the board */
+export const dayOne = (): Incident => {
+  const result = parseIncident(inc000);
+  if (!result.ok) throw new Error(result.errors.join('\n'));
+  return result.incident;
+};
+
+/** The save as the game last wrote it */
+export const storedSave = (page: Page) =>
+  page.evaluate(key => localStorage.getItem(key), SAVE_KEY).then(parseSave);

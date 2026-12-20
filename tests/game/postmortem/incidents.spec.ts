@@ -1,0 +1,60 @@
+import type { Page } from '@playwright/test';
+import {
+  resolveIncident,
+  startIncident,
+} from '@sebald/postmortem/lib/progress';
+import type { Save } from '@sebald/postmortem/lib/save';
+
+import { choose, expect, openWith, saveWith, screen, test } from './game';
+
+const dayOneResolved = (save: Save) =>
+  resolveIncident(startIncident(save, 'INC-000'), 'INC-000')?.save ?? save;
+
+/** A tab of the list, picked like a line: tapped, or clicked until it is the one shown */
+const showTab = async (page: Page, name: string) => {
+  const tab = screen(page, 'Incidents').getByRole('tab', { name });
+  await expect(async () => {
+    await tab.click();
+    await expect(tab).toHaveAttribute('aria-selected', 'true', {
+      timeout: 500,
+    });
+  }).toPass();
+};
+
+test.describe('the incident list', () => {
+  test('lists Day One as next up on a first visit', async ({ page }) => {
+    await openWith(page, saveWith());
+    await choose(page, 'Incidents');
+    const list = screen(page, 'Incidents');
+    await expect(list).toBeVisible();
+    await expect(
+      list.getByRole('button', { name: /^INC-000 Day One Next/ }),
+    ).toBeVisible();
+    await expect(list.getByText('0 of 1 resolved.')).toBeVisible();
+  });
+
+  test('marks a resolved incident and filters by it', async ({ page }) => {
+    await openWith(page, saveWith(dayOneResolved));
+    await choose(page, 'Incidents');
+    const list = screen(page, 'Incidents');
+    await expect(
+      list.getByRole('button', { name: /^INC-000 Day One Resolved/ }),
+    ).toBeVisible();
+
+    await showTab(page, 'Open');
+    await expect(list.getByRole('button', { name: /^INC-000/ })).toBeHidden();
+    await showTab(page, 'Resolved');
+    await expect(list.getByRole('button', { name: /^INC-000/ })).toBeVisible();
+  });
+
+  test('opens an incident on its briefing and goes back', async ({ page }) => {
+    await openWith(page, saveWith());
+    await choose(page, 'Incidents');
+    await choose(page, /^INC-000 Day One/);
+    await expect(screen(page, 'Briefing')).toBeVisible();
+    await choose(page, 'Back');
+    await expect(screen(page, 'Incidents')).toBeVisible();
+    await choose(page, 'Back');
+    await expect(screen(page, 'Title')).toBeVisible();
+  });
+});

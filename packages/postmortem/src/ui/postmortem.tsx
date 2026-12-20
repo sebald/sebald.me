@@ -1,0 +1,144 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import type { ScreenName } from '../lib/events';
+import type { IncidentId } from '../lib/incident';
+import {
+  DAY_ONE,
+  FIRST,
+  continueTarget,
+  hasProgress,
+  inProgress,
+  playFor,
+  restartIncident,
+  skipOnboarding,
+  startIncident,
+  statusOf,
+} from '../lib/progress';
+import { type Save, fromSaved, loadSave, writeSave } from '../lib/save';
+import { BoardScreen } from './board';
+import { Briefing } from './briefing';
+import { IncidentList } from './incident-list';
+import { INCIDENTS, incidentById } from './incidents';
+import { TitleScreen } from './title';
+import { useTrack } from './tracking';
+
+type Screen =
+  | { name: 'title' }
+  | { name: 'incidents' }
+  | { name: 'briefing'; id: IncidentId; from: 'title' | 'incidents' }
+  | { name: 'board'; id: IncidentId };
+
+/** The screens and the save: every change is written at once */
+export const Postmortem = () => {
+  const [save, setSave] = useState<Save>(loadSave);
+  const saveRef = useRef(save);
+  const update = useCallback((change: (save: Save) => Save) => {
+    const next = change(saveRef.current);
+    if (next === saveRef.current) return;
+    saveRef.current = next;
+    writeSave(next);
+    setSave(next);
+  }, []);
+
+  const [screen, setScreen] = useState<Screen>({ name: 'title' });
+  const track = useTrack();
+
+  const opened = useRef(false);
+  const lastShown = useRef<ScreenName | null>(null);
+  useEffect(() => {
+    if (!opened.current) {
+      opened.current = true;
+      track({ type: 'game:open', returning: hasProgress(saveRef.current) });
+    }
+    if (screen.name === lastShown.current) return;
+    lastShown.current = screen.name;
+    track({ type: 'screen', name: screen.name });
+  }, [screen.name, track]);
+
+  const toTitle = useCallback(() => setScreen({ name: 'title' }), []);
+  const toIncidents = useCallback(() => setScreen({ name: 'incidents' }), []);
+
+  const brief = (id: IncidentId, from: 'title' | 'incidents') =>
+    setScreen({ name: 'briefing', id, from });
+
+  const start = (id: IncidentId) => {
+    const incident = incidentById(id);
+    if (!incident) return;
+    track({
+      type: 'incident:start',
+      incident: id,
+      severity: incident.severity,
+      replay: statusOf(saveRef.current, id) === 'resolved',
+    });
+    update(current => startIncident(current, id));
+    setScreen({ name: 'board', id });
+  };
+
+  const skip = () => {
+    track({ type: 'onboarding:skip' });
+    update(skipOnboarding);
+    if (incidentById(FIRST)) brief(FIRST, 'incidents');
+    else toIncidents();
+  };
+
+  switch (screen.name) {
+    case 'title': {
+      const target = continueTarget(save, INCIDENTS);
+      return (
+        <TitleScreen
+          start={hasProgress(save) ? 'continue' : 'start'}
+          done={target === null}
+          onContinue={() => {
+            if (!target) return;
+            if (target.resume) setScreen({ name: 'board', id: target.id });
+            else brief(target.id, 'title');
+          }}
+          onIncidents={toIncidents}
+        />
+      );
+    }
+    case 'incidents':
+      return (
+        <IncidentList
+          save={save}
+          onOpen={id => brief(id, 'incidents')}
+          onBack={toTitle}
+        />
+      );
+    case 'briefing': {
+      const incident = incidentById(screen.id);
+      if (!incident) return null;
+      const back = screen.from === 'title' ? toTitle : toIncidents;
+      return (
+        <Briefing
+          key={incident.id}
+          incident={incident}
+          playing={inProgress(save, incident.id)}
+          resolved={statusOf(save, incident.id) === 'resolved'}
+          onStart={() => start(incident.id)}
+          onContinue={() => setScreen({ name: 'board', id: incident.id })}
+          onBack={back}
+        />
+      );
+    }
+    case 'board': {
+      const incident = incidentById(screen.id);
+      const current = save.incidents[screen.id]?.current;
+      if (!incident || !current) return null;
+      const id = incident.id;
+      return (
+        <BoardScreen
+          key={id}
+          incident={incident}
+          board={fromSaved(incident, current.board)}
+          onPlayed={ms => update(saved => playFor(saved, id, ms))}
+          onRestart={() => update(saved => restartIncident(saved, id))}
+          onLeave={toIncidents}
+          onSkip={id === DAY_ONE ? skip : undefined}
+        />
+      );
+    }
+  }
+};
