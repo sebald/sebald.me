@@ -33,7 +33,6 @@ import {
 } from '../lib/lines';
 import { SHEET_IDS } from '../lib/sprites';
 import { STAGE, TITLE_VIEW } from '../lib/stage';
-import { effect } from './audio/engine';
 import { Controls } from './controls';
 import { endMask } from './dither';
 import { Room } from './frame';
@@ -43,6 +42,7 @@ import { preloadSprites } from './sheets';
 import { Stage, TALL_BAR, px } from './stage';
 import { cn } from './styles.utils';
 import { useTrack } from './tracking';
+import { useSfx } from './use-sound';
 
 interface TitleScreenProps {
   start?: 'splash' | 'menu';
@@ -139,6 +139,7 @@ export const TitleScreen = ({
   onAttract,
   glossary,
 }: TitleScreenProps) => {
+  const effect = useSfx();
   const [view, setView] = useState<TitleView>(start);
   const [returned, setReturned] = useState<string>();
   const close = useCallback(() => {
