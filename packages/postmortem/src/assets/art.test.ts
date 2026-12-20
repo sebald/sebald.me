@@ -7,7 +7,8 @@ import { describe, it } from 'node:test';
 import { PEOPLE } from '../lib/cast';
 import { REVEAL_SCENES } from '../lib/incident';
 import type { SheetMeta } from './art';
-import { REVEAL, REVEAL_SPRITES, SCENE } from './manifest';
+import { PORTRAIT, REVEAL, REVEAL_SPRITES, SCENE } from './manifest';
+import { portraitBox } from './portrait';
 
 const require = createRequire(import.meta.url);
 const sharp = createRequire(require.resolve('next/package.json'))('sharp');
@@ -62,6 +63,30 @@ describe('sheets copied from Pushback', () => {
       height: m.cell.height,
     });
   });
+});
+
+const topRow = async (id: string, cell: SheetMeta['cell']) => {
+  const { data, info } = await sharp(join(ASSETS, 'sheets', `${id}.png`))
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  for (let y = 0; y < cell.height; y++)
+    for (let x = 0; x < cell.width; x++)
+      if (data[(y * info.width + x) * 4 + 3] > 0) return y;
+  throw new Error(`${id} is empty`);
+};
+
+describe('portraits cut from the copied sheets', () => {
+  for (const id of [...COPIED, 'ghost']) {
+    it(`${id}: the whole head, inside the idle cell`, async () => {
+      const m = meta(id);
+      const box = portraitBox(m);
+      assert.deepEqual({ width: box.width, height: box.height }, PORTRAIT);
+      assert.ok(box.x >= 0 && box.x + box.width <= m.cell.width, 'x');
+      assert.ok(box.y >= 0 && box.y + box.height <= m.cell.height, 'y');
+      assert.ok(box.y < (await topRow(id, m.cell)), 'room above the head');
+    });
+  }
 });
 
 describe('reveal scenes', () => {
