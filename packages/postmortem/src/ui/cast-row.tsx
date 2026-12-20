@@ -1,9 +1,10 @@
 'use client';
 
-import { Portrait, PortraitFallback, usePixels } from '@sebald/blip-ui';
+import { usePixels } from '@sebald/blip-ui';
 
 import type { CastId, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
+import { Face } from './cast';
 import { cn } from './styles.utils';
 
 interface CastRowProps {
@@ -56,9 +57,11 @@ export const CastRow = ({
                 placed && 'opacity-50',
               )}
             >
-              <Portrait size={tall ? 'medium' : 'small'}>
-                <PortraitFallback>{tags.get(member.id)}</PortraitFallback>
-              </Portrait>
+              <Face
+                member={member}
+                size={tall ? 'medium' : 'small'}
+                initials={tags.get(member.id)}
+              />
             </span>
             <span aria-hidden className="text-[0.8em] leading-none">
               {placed ? '✓' : i < 9 ? i + 1 : ''}

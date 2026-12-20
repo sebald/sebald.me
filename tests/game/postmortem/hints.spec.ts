@@ -1,0 +1,126 @@
+import type { Page } from '@playwright/test';
+import type { Position } from '@sebald/postmortem/lib/board';
+import { CastIdSchema } from '@sebald/postmortem/lib/incident';
+import { act, emptyBoard } from '@sebald/postmortem/lib/play';
+import { keepBoard, startIncident } from '@sebald/postmortem/lib/progress';
+import type { Save } from '@sebald/postmortem/lib/save';
+
+import {
+  choose,
+  expect,
+  openWith,
+  press,
+  recordEvents,
+  saveWith,
+  screen,
+  storedSave,
+  test,
+} from './game';
+
+const started = (save: Save) => startIncident(save, 'INC-000');
+
+const withJoAt = (position: Position) => (save: Save) =>
+  keepBoard(
+    startIncident(save, 'INC-000'),
+    'INC-000',
+    act(emptyBoard(), {
+      kind: 'place',
+      member: CastIdSchema.parse('jo'),
+      position,
+    }),
+  );
+
+const onBoard = async (page: Page, save: Save) => {
+  await openWith(page, save);
+  await choose(page, 'Continue');
+  await expect(screen(page, 'Board')).toBeVisible();
+};
+
+const ask = (page: Page) =>
+  press(
+    page,
+    screen(page, 'Board')
+      .getByRole('group', { name: 'Actions' })
+      .getByRole('button', { name: /Hint$/ }),
+  );
+
+const ghost = (page: Page) =>
+  screen(page, 'Board').getByRole('region', { name: 'Hint' });
+
+const current = async (page: Page) =>
+  (await storedSave(page)).incidents['INC-000']?.current;
+
+test.describe('hints', () => {
+  test('the ghost nudges, explains, then makes the step', async ({ page }) => {
+    const events = await recordEvents(page);
+    await onBoard(page, saveWith(started));
+    await ask(page);
+    await expect(ghost(page)).toBeVisible();
+    const nudge = (await ghost(page).textContent()) ?? '';
+    await expect(ghost(page)).toContainText(/Look at/);
+    await expect
+      .poll(events)
+      .toContainEqual(
+        expect.objectContaining({ type: 'hint:use', incident: 'INC-000' }),
+      );
+
+    await press(page, ghost(page).getByRole('button', { name: /^Explain/ }));
+    await expect
+      .poll(async () => ((await ghost(page).textContent()) ?? '').length)
+      .toBeGreaterThan(nudge.length);
+
+    const before = (await current(page))?.board;
+    await press(page, ghost(page).getByRole('button', { name: /^Do it/ }));
+    await expect(ghost(page)).toBeHidden();
+    await expect
+      .poll(async () => (await current(page))?.board)
+      .not.toEqual(before);
+    expect((await current(page))?.hints).toBe(1);
+  });
+
+  test('a hint counts once, however often it is opened on one board', async ({
+    page,
+  }) => {
+    const events = await recordEvents(page);
+    await onBoard(page, saveWith(started));
+    await ask(page);
+    await press(page, ghost(page).getByRole('button', { name: /^Close/ }));
+    await expect(ghost(page)).toBeHidden();
+    await ask(page);
+    await expect(ghost(page)).toBeVisible();
+    expect((await current(page))?.hints).toBe(1);
+    const used = (await events()).filter(event => event.type === 'hint:use');
+    expect(used).toHaveLength(1);
+  });
+
+  test('a wrong board is pointed out first, and left to the player', async ({
+    page,
+  }) => {
+    await onBoard(page, saveWith(withJoAt([3, 1])));
+    await ask(page);
+    await expect(ghost(page)).toContainText(
+      'Something on the board does not fit Jo’s statement.',
+    );
+    await press(page, ghost(page).getByRole('button', { name: /^Explain/ }));
+    await expect(ghost(page)).toContainText('Jo was sitting on the sofa.');
+    await expect(
+      ghost(page).getByRole('button', { name: /^Do it/ }),
+    ).toHaveCount(0);
+  });
+
+  test('H opens the hint and goes on, Esc closes it before pausing', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name === 'phone', 'keys are the desktop’s');
+    await onBoard(page, saveWith(started));
+    await page.keyboard.press('h');
+    await expect(ghost(page)).toBeVisible();
+    await page.keyboard.press('h');
+    await expect(
+      ghost(page).getByRole('button', { name: /^Do it/ }),
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(ghost(page)).toBeHidden();
+    await expect(page.getByRole('dialog', { name: 'Paused' })).toBeHidden();
+  });
+});

@@ -1,0 +1,66 @@
+'use client';
+
+import { SpeechBubble } from '@sebald/blip-ui';
+
+import type { HintView } from '../lib/ghost';
+import { GhostFace } from './cast';
+import { cn } from './styles.utils';
+
+export type HintLevel = 1 | 2;
+
+interface GhostHintProps {
+  view: HintView;
+  level: HintLevel;
+  onExplain: () => void;
+  onDo: () => void;
+  onClose: () => void;
+  className?: string;
+}
+
+const line = cn(
+  'cursor-pointer text-(--bui-text) outline-none',
+  'hover:text-(--bui-text-bright) focus-visible:text-(--bui-text-bright)',
+);
+
+/**
+ * The ghost beside the board with a hint in its bubble: the nudge, then
+ * a press further the reasoning, then for a step the step done (H goes
+ * one level on, Esc closes it)
+ */
+export const GhostHint = ({
+  view,
+  level,
+  onExplain,
+  onDo,
+  onClose,
+  className,
+}: GhostHintProps) => (
+  <section
+    aria-label="Hint"
+    className={cn('flex flex-col items-start gap-related', className)}
+  >
+    <SpeechBubble className="w-full">
+      <GhostFace size="small" />
+      {view.nudge}
+      {level === 2 && ` ${view.explanation}`}
+    </SpeechBubble>
+    <div className="flex gap-[2ch]">
+      {level === 1 && (
+        <button type="button" className={line} onClick={onExplain}>
+          Explain
+          <span className="touch:hidden"> (H)</span>
+        </button>
+      )}
+      {level === 2 && view.action && (
+        <button type="button" className={line} onClick={onDo}>
+          Do it
+          <span className="touch:hidden"> (H)</span>
+        </button>
+      )}
+      <button type="button" className={line} onClick={onClose}>
+        Close
+        <span className="touch:hidden"> (Esc)</span>
+      </button>
+    </div>
+  </section>
+);

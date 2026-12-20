@@ -8,6 +8,7 @@ import {
   DAY_ONE,
   FIRST,
   continueTarget,
+  countHint,
   hasProgress,
   inProgress,
   keepBoard,
@@ -135,6 +136,15 @@ export const Postmortem = () => {
           incident={incident}
           board={fromSaved(incident, current.board)}
           onChange={board => update(saved => keepBoard(saved, id, board))}
+          onHint={() => {
+            update(saved => countHint(saved, id));
+            track({
+              type: 'hint:use',
+              incident: id,
+              severity: incident.severity,
+              hints: saveRef.current.incidents[id]?.current?.hints ?? 0,
+            });
+          }}
           onPlayed={ms => update(saved => playFor(saved, id, ms))}
           onRestart={() => update(saved => restartIncident(saved, id))}
           onLeave={toIncidents}
