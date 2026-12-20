@@ -35,7 +35,8 @@ const { values, positionals } = parseArgs({
 });
 
 const wantsOne = positionals.length === 1 && !values.check;
-const wantsAll = positionals.length === 0 && values.check && !values.write;
+const wantsAll =
+  positionals.length === 0 && values.check && !values.write && !values.force;
 if (values.help || !(wantsOne || wantsAll)) fail(usage);
 
 // mulberry32 keeps 32 bits of the seed, so a larger one repeats a smaller one's draft
