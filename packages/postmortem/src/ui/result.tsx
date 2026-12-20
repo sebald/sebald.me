@@ -17,20 +17,28 @@ import {
   Window,
   useKeys,
 } from '@sebald/blip-ui';
+import { useRef, useState, useSyncExternalStore } from 'react';
 
 import type { Incident } from '../lib/incident';
 import { hintsCount } from '../lib/progress';
 import type { Run } from '../lib/save';
+import { shareText } from '../lib/share';
 import { formatTime } from '../lib/verdict';
 import { Face } from './cast';
 import { Controls } from './controls';
 import { SEVERITY_LABELS } from './incidents';
 import { PORTRAIT_SIZES } from './sprite';
 import { Stage } from './stage';
+import { useTrack } from './tracking';
 
 const ROOT_CAUSE = 'ROOT CAUSE';
 
 const STAMP_BOTTOM = 2;
+
+const noChange = () => () => {};
+
+const canShareText = () =>
+  typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
 interface ResultProps {
   incident: Incident;
@@ -58,6 +66,46 @@ export const Result = ({
 }: ResultProps) => {
   const culprit = incident.cast.find(member => member.id === incident.culprit)!;
   useKeys({ Escape: onIncidents });
+  const track = useTrack();
+  // Read on the client only, so the server's render hydrates with the same menu
+  const sheet = useSyncExternalStore(noChange, canShareText, () => false);
+  const [sent, setSent] = useState<'shared' | 'copied' | null>(null);
+  // One share at a time: a second press while a sheet is open would fail
+  const busy = useRef(false);
+  const handed = (method: 'shared' | 'copied') => {
+    setSent(method);
+    track({
+      type: 'result:share',
+      method,
+      incident: incident.id,
+      severity: incident.severity,
+    });
+  };
+  const copy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      handed('copied');
+    } catch {
+      setSent(null);
+    }
+  };
+  const share = async () => {
+    if (busy.current) return;
+    busy.current = true;
+    const text = shareText(incident, run);
+    try {
+      if (!sheet) return await copy(text);
+      try {
+        await navigator.share({ text });
+        handed('shared');
+      } catch (error) {
+        if (!(error instanceof DOMException && error.name === 'AbortError'))
+          await copy(text);
+      }
+    } finally {
+      busy.current = false;
+    }
+  };
   return (
     <Stage name="Result">
       <Screen>
@@ -108,6 +156,15 @@ export const Result = ({
                 </PickerItem>
               )}
               <PickerGroup>
+                <PickerItem id="share" onSelect={share}>
+                  {sent === 'shared'
+                    ? 'Shared'
+                    : sent === 'copied'
+                      ? 'Copied'
+                      : sheet
+                        ? 'Share…'
+                        : 'Copy result'}
+                </PickerItem>
                 <PickerItem id="incidents" onSelect={onIncidents}>
                   Incidents
                 </PickerItem>

@@ -1,0 +1,90 @@
+import type { Page } from '@playwright/test';
+import { type Action, act, emptyBoard } from '@sebald/postmortem/lib/play';
+import { keepBoard, startIncident } from '@sebald/postmortem/lib/progress';
+
+import {
+  choose,
+  dayOne,
+  expect,
+  handOn,
+  handedOn,
+  openWith,
+  press,
+  recordEvents,
+  saveWith,
+  screen,
+  test,
+} from './game';
+
+const incident = dayOne();
+
+const solved = saveWith(save =>
+  keepBoard(
+    startIncident(save, 'INC-000'),
+    'INC-000',
+    [...incident.solution]
+      .map(([member, position]): Action => ({
+        kind: 'place',
+        member,
+        position,
+      }))
+      .reduce(act, emptyBoard()),
+  ),
+);
+
+const toResult = async (page: Page) => {
+  await openWith(page, solved);
+  await choose(page, 'Continue');
+  await press(
+    page,
+    screen(page, 'Board').getByRole('button', { name: /File postmortem$/ }),
+  );
+  await choose(page, 'IT');
+  await expect(screen(page, 'Result')).toBeVisible();
+};
+
+const TEXT =
+  /^Postmortem INC-000 Day One, onboarding, resolved in \d+:\d\d\nsebald\.me\/lab\/postmortem$/;
+
+test.describe('the result handed on', () => {
+  test('copied where there is no share sheet', async ({ page }) => {
+    await handOn(page, { sheet: false });
+    const events = await recordEvents(page);
+    await toResult(page);
+    await choose(page, 'Copy result');
+    await expect(
+      screen(page, 'Result').getByRole('button', { name: 'Copied' }),
+    ).toBeVisible();
+    expect((await handedOn(page)).copied).toMatch(TEXT);
+    await expect.poll(events).toContainEqual(
+      expect.objectContaining({
+        type: 'result:share',
+        method: 'copied',
+        incident: 'INC-000',
+      }),
+    );
+  });
+
+  test('handed to the share sheet, with no Copy beside it', async ({
+    page,
+  }) => {
+    await handOn(page, { sheet: true });
+    const events = await recordEvents(page);
+    await toResult(page);
+    await expect(
+      screen(page, 'Result').getByRole('button', { name: 'Copy result' }),
+    ).toHaveCount(0);
+    await choose(page, 'Share…');
+    await expect(
+      screen(page, 'Result').getByRole('button', { name: 'Shared' }),
+    ).toBeVisible();
+    const handed = await handedOn(page);
+    expect(handed.shared).toMatch(TEXT);
+    expect(handed.copied).toBeUndefined();
+    await expect
+      .poll(events)
+      .toContainEqual(
+        expect.objectContaining({ type: 'result:share', method: 'shared' }),
+      );
+  });
+});
