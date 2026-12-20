@@ -42,7 +42,7 @@ import {
 } from '../lib/press';
 import { rejectionText } from '../lib/verdict';
 import { Accuse } from './accuse';
-import { tagsOf } from './cast';
+import { lineStart, tagsOf } from './cast';
 import { CastRow } from './cast-row';
 import { ChecklistBubble } from './checklist';
 import { useHiddenClock } from './clock';
@@ -50,10 +50,16 @@ import { Controls } from './controls';
 import { FloorPlan } from './floor-plan';
 import { GhostHint, type HintLevel } from './ghost';
 import { SEVERITY_LABELS } from './incidents';
+import { useShowNames, setShowNames } from './names';
 import { Pause } from './pause';
 import { OFFICE_LOOP, SOUNDS, effectOf } from './sounds';
 import { Stage } from './stage';
-import { SelectedHeader, StatementLines, StatementsDialog } from './statements';
+import {
+  type Pointing,
+  SelectedHeader,
+  StatementLines,
+  StatementsDialog,
+} from './statements';
 import { useTrack } from './tracking';
 
 interface BoardScreenProps {
@@ -77,6 +83,17 @@ interface BoardScreenProps {
 }
 
 type Overlay = 'pause' | 'statements' | 'accuse' | null;
+
+/**
+ * Who the player is looking at, and from where: a name in a statement
+ * flashes that person on the board (or their face, before they are
+ * placed); a face in the cast row flashes their figure; a figure on the
+ * board only lights up its names
+ */
+interface Looking {
+  members: readonly CastId[];
+  from: 'statement' | 'cast' | 'board';
+}
 
 const TALL_STATEMENTS = 4;
 
@@ -121,6 +138,9 @@ const Play = ({
   // before the next render
   const doneRef = useRef(checklist);
   const [aside, setAside] = useState<string | null>(null);
+  const [looking, setLooking] = useState<Looking | null>(null);
+  const [onGrid, setOnGrid] = useState(false);
+  const allNames = useShowNames();
 
   const { music, pause: hush } = sound;
   useEffect(() => {
@@ -209,6 +229,7 @@ const Play = ({
     incident.cast.find(member => member.id === id)!.name;
 
   const press = (position: Position) => {
+    setLooking(null);
     const result = pressCell({ incident, board, selected, notes, position });
     switch (result.kind) {
       case 'select':
@@ -237,6 +258,7 @@ const Play = ({
   };
 
   const select = (member: CastId) => {
+    setLooking(null);
     setSelected(member);
     const lines = incident.clues.findIndex(clue => clue.subject === member);
     setFocus(lines >= 0 ? lines : null);
@@ -302,12 +324,50 @@ const Play = ({
       s: () => setOverlay('statements'),
       h: hint,
       f: file,
+      l: () => setShowNames(!allNames),
     };
     const run = keys[key];
     if (!run || event.shiftKey) return;
     event.preventDefault();
     run();
   }, overlay === null);
+
+  const occupant = (position: GridPosition) =>
+    [...board.placements].find(
+      ([, at]) => at[0] === position[0] && at[1] === position[1],
+    )?.[0] ?? null;
+  const onActive = onGrid ? occupant(active) : null;
+  const seen: Looking | null =
+    looking ?? (onActive ? { members: [onActive], from: 'board' } : null);
+  const highlight = new Set<CastId>([
+    ...(seen?.members ?? []),
+    ...(selected === null ? [] : [selected]),
+  ]);
+  const flashing =
+    seen && seen.from !== 'board'
+      ? seen.members.filter(member => board.placements.has(member))
+      : [];
+  const facesFlashing =
+    seen?.from === 'statement'
+      ? seen.members.filter(member => !board.placements.has(member))
+      : [];
+  const whereIs = (member: CastId) => {
+    const at = board.placements.get(member);
+    if (!at) return 'not placed';
+    const { rowNames, columnNames } = incident.board;
+    return `${rowNames[at[0] - 1]}, ${columnNames[at[1] - 1]}`;
+  };
+  const pointing: Pointing = {
+    highlight,
+    whereIs,
+    onPoint: (member, pressed) => {
+      setLooking(member ? { members: [member], from: 'statement' } : null);
+      if (member && pressed)
+        announce(`${lineStart(nameOf(member))}: ${whereIs(member)}`);
+    },
+  };
+  const lookFrom = (from: Looking['from']) => (member: CastId | null) =>
+    setLooking(member ? { members: [member], from } : null);
 
   const lit = ghost
     ? ghost.view.lit
@@ -338,17 +398,22 @@ const Play = ({
   );
 
   const plan = (
-    <FloorPlan
-      incident={incident}
-      board={board}
-      tags={tags}
-      selected={selected}
-      lit={lit}
-      active={active}
-      onActiveChange={look}
-      onPress={press}
-      onLongPress={cross}
-    />
+    <div onFocus={() => setOnGrid(true)} onBlur={() => setOnGrid(false)}>
+      <FloorPlan
+        incident={incident}
+        board={board}
+        tags={tags}
+        selected={selected}
+        lit={lit}
+        flashing={flashing}
+        allNames={allNames}
+        onLook={lookFrom('board')}
+        active={active}
+        onActiveChange={look}
+        onPress={press}
+        onLongPress={cross}
+      />
+    </div>
   );
 
   const cast = (
@@ -357,7 +422,9 @@ const Play = ({
       board={board}
       tags={tags}
       selected={selected}
+      flashing={facesFlashing}
       onSelect={select}
+      onLook={lookFrom('cast')}
     />
   );
 
@@ -423,6 +490,7 @@ const Play = ({
         ['1–9', 'person'],
         ['X', 'empty'],
         ['H', 'hint'],
+        ['L', 'names'],
       ]}
       touch="Tap to place, hold to mark empty"
     />
@@ -450,7 +518,11 @@ const Play = ({
               selected={selected}
               focus={focus}
               limit={TALL_STATEMENTS}
+              pointing={pointing}
               onPress={tick}
+              onFocusPeople={members =>
+                setLooking(members ? { members, from: 'statement' } : null)
+              }
               onAll={() => setOverlay('statements')}
               className="w-full flex-1"
             />
@@ -474,7 +546,11 @@ const Play = ({
               board={board}
               selected={selected}
               focus={focus}
+              pointing={pointing}
               onPress={tick}
+              onFocusPeople={members =>
+                setLooking(members ? { members, from: 'statement' } : null)
+              }
               className="min-h-0 flex-1 overflow-y-auto"
             />
             {legend}

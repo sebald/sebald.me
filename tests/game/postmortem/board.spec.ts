@@ -78,6 +78,57 @@ test.describe('the board', () => {
     ).toBeVisible();
   });
 
+  test('a name in a statement says where that person is, and a press on it ticks nothing', async ({
+    page,
+  }) => {
+    await onBoard(page, saveWith(placed));
+    await press(page, castMember(page, 'IT'));
+    const statements = screen(page, 'Board').getByRole('list', {
+      name: 'Statements',
+    });
+    const [row, column] = IT_CHAIR;
+    const itName = statements.getByRole('button', { name: /^IT: / }).first();
+    await expect(itName).toHaveAccessibleName(
+      `IT: ${incident.board.rowNames[row - 1]}, ${incident.board.columnNames[column - 1]}`,
+    );
+    await press(page, castMember(page, 'Jo'));
+    await press(
+      page,
+      statements.getByRole('button', { name: 'Jo: not placed' }).first(),
+    );
+    await expect(
+      page.locator('[aria-live]').filter({ hasText: 'Jo: not placed' }),
+    ).toBeAttached();
+    await expect(
+      statements.getByRole('button', { name: 'Jo was sitting on the sofa.' }),
+    ).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('turns names on the board on and off, by L or in Options', async ({
+    page,
+  }, { project }) => {
+    await onBoard(page, saveWith(placed));
+    await pause(page);
+    await choose(page, 'Options');
+    const names = page
+      .getByRole('dialog', { name: 'Options' })
+      .getByRole('button', { name: /^Names on the board/ });
+    await expect(names).toContainText('Off');
+    await choose(page, /^Names on the board/);
+    await expect(names).toContainText('On');
+    expect(
+      await page.evaluate(() => localStorage.getItem('postmortem:names')),
+    ).toBe('on');
+    if (project.name === 'phone') return;
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Paused' })).toBeHidden();
+    await page.keyboard.press('l');
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem('postmortem:names')))
+      .toBe('off');
+  });
+
   test('places the selected person, then selects the next one', async ({
     page,
   }) => {

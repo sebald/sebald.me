@@ -12,7 +12,11 @@ interface CastRowProps {
   board: BoardState;
   tags: ReadonlyMap<string, string>;
   selected: CastId | null;
+  /** People a statement points at who are not on the board yet: their faces flash */
+  flashing: readonly CastId[];
   onSelect: (member: CastId) => void;
+  /** The person under the pointer or the keyboard's focus, or null when it leaves */
+  onLook: (member: CastId | null) => void;
 }
 
 /**
@@ -26,7 +30,9 @@ export const CastRow = ({
   board,
   tags,
   selected,
+  flashing,
   onSelect,
+  onLook,
 }: CastRowProps) => {
   const { tall } = usePixels();
   return (
@@ -46,6 +52,10 @@ export const CastRow = ({
             aria-keyshortcuts={i < 9 ? String(i + 1) : undefined}
             aria-label={`${member.name}${target ? ', the target' : ''}, ${placed ? 'placed' : 'not placed'}`}
             onClick={() => onSelect(member.id)}
+            onPointerEnter={() => onLook(member.id)}
+            onPointerLeave={() => onLook(null)}
+            onFocus={() => onLook(member.id)}
+            onBlur={() => onLook(null)}
             className={cn(
               'group relative flex w-[calc(var(--px)*25)] cursor-pointer flex-col items-center gap-[calc(var(--px)*1)] text-(--bui-text) outline-none tall:w-[calc(var(--px)*40)]',
               'hover:text-(--bui-text-bright) aria-pressed:text-(--bui-text-bright) focus-visible:text-(--bui-text-bright)',
@@ -63,6 +73,12 @@ export const CastRow = ({
                 size={tall ? 'medium' : 'small'}
                 initials={tags.get(member.id)}
               />
+              {flashing.includes(member.id) && (
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 animate-bui-blink shadow-[0_0_0_calc(var(--px)*2)_var(--bui-text-bright)] [--blink-low:0] [animation-iteration-count:3] motion-reduce:animate-none"
+                />
+              )}
             </span>
             <span
               aria-hidden

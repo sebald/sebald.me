@@ -16,12 +16,15 @@ import {
   useSound,
 } from '@sebald/blip-ui';
 
+import { setShowNames, useShowNames } from './names';
+
 const SWITCH = ['Off', 'On'];
 
-/** Sound, music and fullscreen; motion follows the system's setting */
+/** Sound, music, names on the board and fullscreen; motion follows the system's setting */
 export const Options = ({ onClose }: { onClose: () => void }) => {
   const { settings: sound, setSettings } = useSound();
   const full = useFullscreen();
+  const names = useShowNames();
   const flip = (key: keyof SoundSettings) =>
     setSettings({ ...sound, [key]: !sound[key] });
   const switchFor = (
@@ -47,6 +50,16 @@ export const Options = ({ onClose }: { onClose: () => void }) => {
         <Picker>
           {switchFor('sound', 'Sound', 'M mutes everything, anywhere.')}
           {switchFor('music', 'Music')}
+          <PickerSetting
+            id="names"
+            value={names ? 'On' : 'Off'}
+            values={SWITCH}
+            note="A name under every placed figure. L on the board."
+            onSelect={() => setShowNames(!names)}
+            onStep={() => setShowNames(!names)}
+          >
+            Names on the board
+          </PickerSetting>
           {canFullscreen() && (
             <PickerSetting
               id="fullscreen"

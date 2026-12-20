@@ -11,6 +11,7 @@ import type { CastId, CastMember, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
 import { cellLabel } from '../lib/press';
 import { blockingAt, furnitureAt, samePosition } from '../lib/rules';
+import { shortName } from './cast';
 import { px, spriteBackground } from './sprite';
 import { cn } from './styles.utils';
 
@@ -34,6 +35,12 @@ interface FloorPlanProps {
   selected: CastId | null;
   /** Cells a statement or a hint points at */
   lit: readonly Position[];
+  /** Figures a name in a statement or a face in the cast row points at: their cells flash */
+  flashing: readonly CastId[];
+  /** Every placed figure wears its name, not only the selected one */
+  allNames: boolean;
+  /** The person under the pointer, or null when it leaves them */
+  onLook: (member: CastId | null) => void;
   active: GridPosition;
   onActiveChange: (active: GridPosition) => void;
   onPress: (position: Position) => void;
@@ -170,6 +177,21 @@ const Figure = ({
   );
 };
 
+/**
+ * Who a figure is, along the bottom of its own cell and never past it, so
+ * it covers no other cell's furniture
+ */
+const NameTag = ({ name }: { name: string }) => (
+  <span
+    aria-hidden
+    className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center overflow-hidden"
+  >
+    <span className="max-w-full bg-(--bui-ink)/85 px-[calc(var(--px)*0.5)] text-center text-[length:calc(var(--px)*5)] leading-[1.15] break-words text-(--bui-text-bright) tall:text-[length:calc(var(--px)*9)]">
+      {name}
+    </span>
+  </span>
+);
+
 const has = (cells: readonly Position[], cell: Position) =>
   cells.some(other => samePosition(other, cell));
 
@@ -185,6 +207,9 @@ export const FloorPlan = ({
   tags,
   selected,
   lit,
+  flashing,
+  allNames,
+  onLook,
   active,
   onActiveChange,
   onPress,
@@ -261,6 +286,8 @@ export const FloorPlan = ({
           >
             <span
               data-lit={has(lit, position) || undefined}
+              onPointerEnter={who === null ? undefined : () => onLook(who)}
+              onPointerLeave={who === null ? undefined : () => onLook(null)}
               className={cn(
                 'relative flex size-[calc(var(--px)*24)] items-center justify-center tall:size-[calc(var(--px)*48)]',
                 'data-lit:shadow-[inset_0_0_0_calc(var(--px)*2)_var(--bui-info)]',
@@ -308,6 +335,15 @@ export const FloorPlan = ({
                   seated={piece !== null && FURNITURE[piece.type].seat}
                   selected={who === selected}
                   cell={cellSize}
+                />
+              )}
+              {who !== null && (allNames || who === selected) && (
+                <NameTag name={shortName(castById.get(who)!.name)} />
+              )}
+              {who !== null && flashing.includes(who) && (
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 z-10 animate-bui-blink shadow-[inset_0_0_0_calc(var(--px)*2)_var(--bui-text-bright)] [--blink-low:0] [animation-iteration-count:3] motion-reduce:animate-none"
                 />
               )}
               {who === null && maybes.length > 0 && (

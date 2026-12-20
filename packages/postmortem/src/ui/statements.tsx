@@ -18,21 +18,45 @@ import { cn } from './styles.utils';
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+/** The people a statement names: its subject, and whoever it relates them to */
+export const namedIn = (incident: Incident, clue: Clue): CastMember[] =>
+  [clue.subject, 'other' in clue ? clue.other : null]
+    .map(id => incident.cast.find(member => member.id === id))
+    .filter((member): member is CastMember => member !== undefined);
+
+/** Pointing at people from a statement, and where they stand for a screen reader */
+export interface Pointing {
+  /** Whose names stand out: the selected person, or whoever is looked at */
+  highlight: ReadonlySet<CastId>;
+  /** Where someone is on the board, for their name's label: "the window row, by the left wall" */
+  whereIs: (member: CastId) => string;
+  /** A name pressed, under the pointer, or null when it leaves */
+  onPoint: (member: CastId | null, touch: boolean) => void;
+}
+
+const NAME_STYLE =
+  'whitespace-nowrap underline-offset-[0.2em] data-highlight:text-(--bui-text-bright) data-highlight:underline data-highlight:decoration-solid data-highlight:decoration-[length:var(--px)]';
+
 /**
- * A statement's text with a small face before each person it names, the
- * first time only (IT was in the IT corner), so the link from the name to
- * the cast row works both ways
+ * A statement's text with a small bare face before each person it names,
+ * the first time only (IT was in the IT corner). With `pointing`, each of
+ * those names is a control: a press or the pointer on it flashes that
+ * person on the board, and the selected person's names stand out, so the
+ * link works both ways. Out of the Tab order: the statement's own button
+ * points at everyone it names when it takes the focus
  */
 export const StatementText = ({
   incident,
   clue,
+  pointing,
+  highlight = pointing?.highlight,
 }: {
   incident: Incident;
   clue: Clue;
+  pointing?: Pointing;
+  highlight?: ReadonlySet<CastId>;
 }) => {
-  const named = [clue.subject, 'other' in clue ? clue.other : null]
-    .map(id => incident.cast.find(member => member.id === id))
-    .filter((member): member is CastMember => member !== undefined);
+  const named = namedIn(incident, clue);
   if (named.length === 0) return clue.text;
   const pattern = new RegExp(
     `(${named
@@ -45,13 +69,49 @@ export const StatementText = ({
     const member = named.find(
       ({ name }) => part === name || part === lineStart(name),
     );
-    if (!member || i % 2 === 0 || faced.has(member)) return part;
+    if (!member || i % 2 === 0 || faced.has(member))
+      return pointing ? (
+        // The tick button reads the whole statement; here only the names speak
+        <span key={i} aria-hidden>
+          {part}
+        </span>
+      ) : (
+        part
+      );
     faced.add(member);
+    const lit = highlight?.has(member.id) || undefined;
+    if (!pointing)
+      return (
+        <span key={i} data-highlight={lit} className={NAME_STYLE}>
+          <InlineFace member={member} />
+          {part}
+        </span>
+      );
     return (
-      <span key={i} className="whitespace-nowrap">
+      <button
+        key={i}
+        type="button"
+        tabIndex={-1}
+        data-highlight={lit}
+        aria-label={`${part}: ${pointing.whereIs(member.id)}`}
+        onClick={event => {
+          event.stopPropagation();
+          pointing.onPoint(member.id, true);
+        }}
+        onPointerEnter={event =>
+          event.pointerType === 'mouse' && pointing.onPoint(member.id, false)
+        }
+        onPointerLeave={event =>
+          event.pointerType === 'mouse' && pointing.onPoint(null, false)
+        }
+        className={cn(
+          NAME_STYLE,
+          'cursor-pointer underline decoration-dotted outline-none',
+        )}
+      >
         <InlineFace member={member} />
         {part}
-      </span>
+      </button>
     );
   });
 };
@@ -87,7 +147,10 @@ interface StatementLinesProps {
   focus: number | null;
   /** Only the selected person's, at most this many (the tall stage) */
   limit?: number;
+  pointing: Pointing;
   onPress: (clue: number) => void;
+  /** The statement's button took the keyboard's focus (its people), or lost it (null) */
+  onFocusPeople: (members: CastId[] | null) => void;
   /** Opens every statement: the way in once File postmortem takes the action bar's slot */
   onAll?: () => void;
   className?: string;
@@ -95,7 +158,9 @@ interface StatementLinesProps {
 
 /**
  * Witness statements as a list: a press ticks one off (or back on) and
- * lights up the place it names. The selected person's come first
+ * lights up the place it names. The selected person's come first. Each
+ * line is one Tab stop, its tick button, named by the statement; the rest
+ * of the line ticks it too for a pointer or a finger
  */
 export const StatementLines = ({
   incident,
@@ -103,7 +168,9 @@ export const StatementLines = ({
   selected,
   focus,
   limit,
+  pointing,
   onPress,
+  onFocusPeople,
   onAll,
   className,
 }: StatementLinesProps) => {
@@ -125,25 +192,41 @@ export const StatementLines = ({
       {shown.map(({ clue, index }) => {
         const ticked = board.ticked.has(index);
         return (
-          <li key={index}>
+          // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- the tick button inside is the way for keys and screen readers; the rest of the line is only a bigger target for a finger
+          <li
+            key={index}
+            data-focus={focus === index || undefined}
+            data-ticked={ticked || undefined}
+            onClick={() => onPress(index)}
+            className={cn(
+              'flex cursor-pointer gap-[1ch] text-(--bui-text)',
+              'hover:text-(--bui-text-bright) has-focus-visible:text-(--bui-text-bright) data-focus:text-(--bui-text-bright)',
+              'data-ticked:text-(--bui-dim)',
+            )}
+          >
             <button
               type="button"
               aria-pressed={ticked}
-              data-focus={focus === index || undefined}
-              onClick={() => onPress(index)}
-              className={cn(
-                'flex w-full cursor-pointer gap-[1ch] text-left text-(--bui-text) outline-none',
-                'hover:text-(--bui-text-bright) focus-visible:text-(--bui-text-bright) data-focus:text-(--bui-text-bright)',
-                'aria-pressed:text-(--bui-dim)',
-              )}
+              aria-label={clue.text}
+              onClick={event => {
+                event.stopPropagation();
+                onPress(index);
+              }}
+              onFocus={() =>
+                onFocusPeople(namedIn(incident, clue).map(({ id }) => id))
+              }
+              onBlur={() => onFocusPeople(null)}
+              className="w-[1ch] shrink-0 cursor-pointer self-start outline-none"
             >
-              <span aria-hidden className="w-[1ch] shrink-0">
-                {ticked ? '✓' : '·'}
-              </span>
-              <span className={cn(ticked && 'line-through')}>
-                <StatementText incident={incident} clue={clue} />
-              </span>
+              <span aria-hidden>{ticked ? '✓' : '·'}</span>
             </button>
+            <span className={cn(ticked && 'line-through')}>
+              <StatementText
+                incident={incident}
+                clue={clue}
+                pointing={pointing}
+              />
+            </span>
           </li>
         );
       })}
@@ -189,7 +272,11 @@ export const StatementsDialog = ({
             onSelect={() => onTick(index)}
           >
             {board.ticked.has(index) ? '✓ ' : '· '}
-            <StatementText incident={incident} clue={clue} />
+            <StatementText
+              incident={incident}
+              clue={clue}
+              highlight={selected === null ? undefined : new Set([selected])}
+            />
           </PickerItem>
         ))}
         <PickerGroup>

@@ -12,6 +12,7 @@ import {
 } from '@sebald/blip-ui';
 import { useState } from 'react';
 
+import { Options } from './options';
 import { Rules } from './rules';
 import { useTrack } from './tracking';
 
@@ -23,7 +24,7 @@ interface PauseProps {
   onSkip?: () => void;
 }
 
-type Asking = 'rules' | 'restart' | 'skip' | null;
+type Asking = 'rules' | 'options' | 'restart' | 'skip' | null;
 
 /** Over the board: the clock stands still while it is open */
 export const Pause = ({ onResume, onRestart, onLeave, onSkip }: PauseProps) => {
@@ -46,6 +47,15 @@ export const Pause = ({ onResume, onRestart, onLeave, onSkip }: PauseProps) => {
             }}
           >
             How to play
+          </PickerItem>
+          <PickerItem
+            id="options"
+            onSelect={() => {
+              track({ type: 'screen', name: 'options' });
+              setAsking('options');
+            }}
+          >
+            Options
           </PickerItem>
           <PickerItem id="restart" onSelect={() => setAsking('restart')}>
             Restart incident
@@ -71,6 +81,7 @@ export const Pause = ({ onResume, onRestart, onLeave, onSkip }: PauseProps) => {
         touch="Tap a line"
       />
       {asking === 'rules' && <Rules onClose={close} />}
+      {asking === 'options' && <Options onClose={close} />}
       {asking === 'restart' && (
         <Confirm
           title="Restart the incident?"
