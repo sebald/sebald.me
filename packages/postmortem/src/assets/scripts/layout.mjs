@@ -79,6 +79,16 @@ export const FIGURES = {
   'figures-4': figures(['agile-coach', 'leni']),
 };
 
+// The meeting table again, turned to stand along a column: one tall piece,
+// found by its opaque pixels like a figure.
+SHEETS['furniture-upright'] = {
+  ...RENDER,
+  columns: 1,
+  rows: 1,
+  cell: { width: 24, height: 48 },
+  pieces: [['furniture/meetingTable-upright', 1]],
+};
+
 Object.assign(SHEETS, FIGURES);
 
 /** Each piece's box on the render, in reading order */

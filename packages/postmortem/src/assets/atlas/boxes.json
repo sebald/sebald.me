@@ -183,6 +183,14 @@
       "height": 96
     }
   },
+  "furniture-upright": {
+    "furniture/meetingTable-upright": {
+      "x": 0,
+      "y": 0,
+      "width": 96,
+      "height": 192
+    }
+  },
   "figures-1": {
     "token/pm-jo/standing": {
       "x": 0,

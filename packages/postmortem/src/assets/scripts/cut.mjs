@@ -21,6 +21,7 @@ const FLOOR_INSET = 8;
 const RENDERS = {
   furniture: 'furniture-sheet-steep.png',
   floors: 'floors-sheet-steep.png',
+  'furniture-upright': 'meeting-table-upright.png',
   'figures-1': 'figures-1c.png',
   'figures-2': 'figures-2b.png',
   'figures-3': 'figures-3b.png',

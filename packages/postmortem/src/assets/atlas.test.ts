@@ -20,6 +20,7 @@ const EXPECTED: AtlasSprite[] = [
   ...(Object.keys(FURNITURE) as (keyof typeof FURNITURE)[]).map(
     type => `furniture/${type}` as const,
   ),
+  'furniture/meetingTable-upright',
   ...ROOM_KINDS.map(kind => `floor/${kind}` as const),
   ...WALLS.map(piece => `wall/${piece}` as const),
   ...PEOPLE.flatMap(id =>

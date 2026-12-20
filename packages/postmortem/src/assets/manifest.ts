@@ -76,6 +76,7 @@ export type SpriteName =
   | `target/${keyof typeof TARGET_POSES}`
   | `object/${ObjectId}`
   | `furniture/${FurnitureType}`
+  | 'furniture/meetingTable-upright'
   | `floor/${RoomKind}`
   | `wall/${WallPiece}`
   | `scene/${RevealScene}`
@@ -98,9 +99,13 @@ export const sizeOf = (name: SpriteName): Size => {
     case 'object':
       return TARGET_OBJECT;
     case 'furniture':
-      return name === 'furniture/meetingTable'
-        ? { width: CELL * 2, height: CELL }
-        : SQUARE;
+      if (name === 'furniture/meetingTable') {
+        return { width: CELL * 2, height: CELL };
+      }
+      if (name === 'furniture/meetingTable-upright') {
+        return { width: CELL, height: CELL * 2 };
+      }
+      return SQUARE;
     case 'floor':
     case 'wall':
       return SQUARE;

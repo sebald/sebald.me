@@ -6,6 +6,7 @@ import figures2 from './atlas/figures-2.webp';
 import figures3 from './atlas/figures-3.webp';
 import figures4 from './atlas/figures-4.webp';
 import floors from './atlas/floors.webp';
+import furnitureUpright from './atlas/furniture-upright.webp';
 import furniture from './atlas/furniture.webp';
 import type { SpriteName } from './manifest';
 
@@ -62,6 +63,7 @@ export const GHOST_CELLS = { hover: [0, 1], point: 2 } as const;
 /** The art there is, by name. A name missing here is drawn as a placeholder */
 const IMAGES: Record<AtlasName, StaticImageData> = {
   furniture,
+  'furniture-upright': furnitureUpright,
   floors,
   'figures-1': figures1,
   'figures-2': figures2,
