@@ -8,6 +8,11 @@ import { cva } from '../../utils/styles';
  * first `cursor-column` in, so every button's cursor has its room
  * (`foundations/focus.mdx`).
  *
+ * Held upright a label too long for its share (File postmortem) wraps
+ * onto a second line rather than push the bar past the stage, and a
+ * toggle's lamp hangs right of its icon, where the label leaves room, so
+ * icon and label stay centred.
+ *
  * Focus is the menus' cursor three pixels left of the icon. A toggle's
  * state is its lamp, hollow while off and filled while on: a shape, not
  * only a colour (WCAG 1.4.1), and not yellow, which is the cursor's.
@@ -27,11 +32,11 @@ export const actionBar = {
     base: [
       'group relative flex min-h-11 cursor-pointer items-center justify-center text-(--bui-muted) outline-none',
       'hover:text-(--bui-text-bright) active:text-(--bui-text-bright) aria-pressed:text-(--bui-text-bright)',
-      'disabled:cursor-default disabled:bui-disabled disabled:hover:text-(--bui-muted)',
+      'aria-disabled:cursor-default aria-disabled:bui-disabled aria-disabled:hover:text-(--bui-muted) aria-disabled:active:text-(--bui-muted)',
     ],
     variants: {
       layout: {
-        bar: 'min-w-11 flex-col gap-related text-[0.85em] whitespace-nowrap',
+        bar: 'min-w-11 flex-col gap-related text-center text-[0.85em]',
         row: 'gap-related whitespace-nowrap',
       },
     },
@@ -49,8 +54,15 @@ export const actionBar = {
   key: cva({ base: 'text-(--bui-text)' }),
   lamp: cva({
     base: [
-      'size-[calc(var(--bui-px)*3)] border-(length:--bui-px) border-current',
+      'size-[calc(var(--bui-px)*3)] shrink-0 border-(length:--bui-px) border-current',
       'group-aria-pressed:bg-current',
     ],
+    variants: {
+      layout: {
+        bar: 'absolute top-1/2 left-[calc(100%+--theme(--spacing-related))] -translate-y-1/2',
+        row: '',
+      },
+    },
+    defaultVariants: { layout: 'row' },
   }),
 };

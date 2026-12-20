@@ -5,7 +5,7 @@ import { Pixels } from '../../providers/pixels';
 import { ActionBar, ActionBarButton, ActionBarToggle } from './action-bar';
 import { BoardActions as BoardActionsExample } from './examples/board-actions';
 
-const Every = () => (
+const Every = ({ last = 'statements' }: { last?: 'statements' | 'file' }) => (
   <ActionBar aria-label="Actions">
     <ActionBarButton icon="undo" label="Undo" keys="U" />
     <ActionBarButton icon="redo" label="Redo" keys="R" disabled />
@@ -17,7 +17,11 @@ const Every = () => (
       onPressedChange={() => {}}
     />
     <ActionBarButton icon="hint" label="Hint" keys="H" />
-    <ActionBarButton icon="list" label="Statements" keys="S" />
+    {last === 'statements' ? (
+      <ActionBarButton icon="list" label="Statements" keys="S" />
+    ) : (
+      <ActionBarButton icon="list" label="File postmortem" keys="F" />
+    )}
   </ActionBar>
 );
 
@@ -61,7 +65,8 @@ export const Default: Story = {
 /**
  * Every icon and state, a button, a disabled one and a toggle that is on,
  * side by side as on the wide stage and across a phone held upright, where
- * each button takes its share of the width, its icon over its label
+ * each button takes its share of the width, its icon over its label; and
+ * held upright with a long label, which wraps
  */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
@@ -74,6 +79,13 @@ export const Overview: Story = {
         className="w-[320px] border-t border-(--bui-frame-dim) bg-(--bui-ground)"
       >
         <Every />
+      </Pixels>
+      <Pixels
+        scale={1}
+        tall
+        className="w-[320px] border-t border-(--bui-frame-dim) bg-(--bui-ground)"
+      >
+        <Every last="file" />
       </Pixels>
     </div>
   ),

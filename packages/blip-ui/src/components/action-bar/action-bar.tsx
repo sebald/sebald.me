@@ -2,8 +2,6 @@
 
 import {
   type ButtonHTMLAttributes,
-  type MouseEvent,
-  type PointerEvent,
   type ReactNode,
   createContext,
   use,
@@ -15,10 +13,6 @@ import { ControlsLayout } from '../controls/controls';
 import { type IconName } from '../pixel-icon/icons';
 import { PixelIcon } from '../pixel-icon/pixel-icon';
 import { actionBar } from './action-bar.styles';
-
-// A tap on an action is not a tap on the screen behind it, as with
-// `IconButton`
-const keep = (event: PointerEvent) => event.stopPropagation();
 
 type Layout = 'bar' | 'row';
 
@@ -51,6 +45,7 @@ export const ActionBar = ({
   const layout: Layout = tall ? 'bar' : 'row';
   return (
     <ActionBarLayout value={layout}>
+      {/* `PixelIcon` takes its dot from it: a thumb's size on the tall stage */}
       <ControlsLayout value={tall ? 'bar' : 'corner'}>
         <div
           // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a fieldset is for form fields, and these are actions
@@ -69,7 +64,7 @@ export const ActionBar = ({
 
 export interface ActionBarButtonProps extends Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
-  'children' | 'aria-label' | 'aria-keyshortcuts'
+  'children' | 'aria-label' | 'type' | 'slot'
 > {
   /** Which icon, by name */
   icon: IconName;
@@ -77,38 +72,76 @@ export interface ActionBarButtonProps extends Omit<
   label: string;
   /**
    * The key the game binds to it ("U"), shown before the label on the
-   * wide stage for a keyboard and given to assistive technology
-   * (`aria-keyshortcuts`)
+   * wide stage for a keyboard and, unless `aria-keyshortcuts` says more
+   * ("U Control+Z Meta+Z"), given to assistive technology
    */
   keys?: string;
+  /**
+   * While the action can't be done (nothing to undo): dimmed, a press
+   * does nothing, and it keeps the focus, so a keyboard player who just
+   * used it up stays in the bar (`aria-disabled`)
+   */
+  disabled?: boolean;
 }
 
-const Face = ({
+type ActionProps = ActionBarButtonProps & {
+  kind: 'action-bar-button' | 'action-bar-toggle';
+  lamp?: boolean;
+};
+
+const Action = ({
+  kind,
   icon,
   label,
   keys,
-  lamp,
-}: Pick<ActionBarButtonProps, 'icon' | 'label' | 'keys'> & {
-  lamp?: boolean;
-}) => {
+  lamp = false,
+  disabled = false,
+  className,
+  onClick,
+  onPointerDown,
+  'aria-keyshortcuts': shortcuts = keys,
+  ...props
+}: ActionProps) => {
+  const layout = use(ActionBarLayout);
   const touch = useInputKind() === 'touch';
-  const wide = use(ActionBarLayout) === 'row';
   return (
-    <>
+    <button
+      {...props}
+      type="button"
+      data-slot={kind}
+      aria-keyshortcuts={shortcuts}
+      aria-disabled={disabled || undefined}
+      className={actionBar.button({ layout, className })}
+      // A tap on an action is not a tap on the board behind it, as with
+      // `IconButton`
+      onPointerDown={event => {
+        event.stopPropagation();
+        onPointerDown?.(event);
+      }}
+      onClick={event => {
+        event.stopPropagation();
+        if (!disabled) onClick?.(event);
+      }}
+    >
       <span data-cursor-target className={actionBar.icon()}>
         <span aria-hidden data-slot="cursor" className={actionBar.cursor()} />
         <PixelIcon icon={icon} />
+        {lamp && layout === 'bar' && (
+          <span aria-hidden className={actionBar.lamp({ layout })} />
+        )}
       </span>
       <span className={actionBar.label()}>
-        {lamp && <span aria-hidden className={actionBar.lamp()} />}
-        {keys && wide && !touch && (
+        {lamp && layout === 'row' && (
+          <span aria-hidden className={actionBar.lamp({ layout })} />
+        )}
+        {keys && layout === 'row' && !touch && (
           <span aria-hidden className={actionBar.key()}>
             {keys}
           </span>
         )}
         {label}
       </span>
-    </>
+    </button>
   );
 };
 
@@ -116,33 +149,9 @@ const Face = ({
  * One action of an `ActionBar`: its icon and its label, and its key on a
  * keyboard. Disabled while the action can't be done (nothing to undo).
  */
-export const ActionBarButton = ({
-  icon,
-  label,
-  keys,
-  className,
-  type = 'button',
-  onClick,
-  ...props
-}: ActionBarButtonProps) => {
-  const layout = use(ActionBarLayout);
-  return (
-    <button
-      type={type}
-      data-slot="action-bar-button"
-      aria-keyshortcuts={keys}
-      className={actionBar.button({ layout, className })}
-      onPointerDown={keep}
-      onClick={(event: MouseEvent<HTMLButtonElement>) => {
-        event.stopPropagation();
-        onClick?.(event);
-      }}
-      {...props}
-    >
-      <Face icon={icon} label={label} keys={keys} />
-    </button>
-  );
-};
+export const ActionBarButton = (props: ActionBarButtonProps) => (
+  <Action kind="action-bar-button" {...props} />
+);
 
 export interface ActionBarToggleProps extends Omit<
   ActionBarButtonProps,
@@ -159,30 +168,15 @@ export interface ActionBarToggleProps extends Omit<
  * Its lamp is filled while it is on; its label stays the same.
  */
 export const ActionBarToggle = ({
-  icon,
-  label,
-  keys,
   pressed,
   onPressedChange,
-  className,
   ...props
-}: ActionBarToggleProps) => {
-  const layout = use(ActionBarLayout);
-  return (
-    <button
-      type="button"
-      data-slot="action-bar-toggle"
-      aria-keyshortcuts={keys}
-      aria-pressed={pressed}
-      className={actionBar.button({ layout, className })}
-      onPointerDown={keep}
-      onClick={event => {
-        event.stopPropagation();
-        onPressedChange(!pressed);
-      }}
-      {...props}
-    >
-      <Face icon={icon} label={label} keys={keys} lamp />
-    </button>
-  );
-};
+}: ActionBarToggleProps) => (
+  <Action
+    kind="action-bar-toggle"
+    lamp
+    aria-pressed={pressed}
+    onClick={() => onPressedChange(!pressed)}
+    {...props}
+  />
+);

@@ -52,14 +52,39 @@ test.describe('an action bar', () => {
     await expect(button(page, 'Undo')).toContainText('U');
   });
 
-  test('a disabled action takes neither a click nor the focus', async ({
+  test('a disabled action does nothing and keeps the focus', async ({
     page,
   }) => {
-    await expect(button(page, 'Redo')).toBeDisabled();
+    const undo = button(page, 'Undo');
+    await expect(button(page, 'Redo')).toHaveAttribute('aria-disabled', 'true');
     await page.keyboard.press('Tab');
-    await expect(button(page, 'Undo')).toBeFocused();
+    await expect(undo).toBeFocused();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    await expect(status(page)).toContainText('0 moves');
+    await expect(undo).toHaveAttribute('aria-disabled', 'true');
+    await expect(undo).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(status(page)).toContainText('0 moves');
     await page.keyboard.press('Tab');
-    await expect(button(page, 'Notes')).toBeFocused();
+    await expect(button(page, 'Redo')).toBeFocused();
+    // Playwright waits for an aria-disabled button to turn enabled
+    await undo.click({ force: true });
+    await expect(status(page)).toContainText('0 moves');
+  });
+
+  test('the keys show the cursor; Space presses', async ({ page }) => {
+    for (const _ of ['Undo', 'Redo', 'Notes', 'Hint'])
+      await page.keyboard.press('Tab');
+    const hint = button(page, 'Hint');
+    await expect(hint).toBeFocused();
+    await expect(hint.locator('[data-slot=cursor]')).toHaveCSS('opacity', '1');
+    await expect(button(page, 'Undo').locator('[data-slot=cursor]')).toHaveCSS(
+      'opacity',
+      '0',
+    );
+    await page.keyboard.press('Space');
+    await expect(status(page)).toContainText('1 hints');
   });
 
   test("a click and the game's key do the same", async ({ page }) => {
@@ -84,17 +109,16 @@ test.describe('an action bar', () => {
     );
   });
 
-  test('a click stays with the button', async ({ page }) => {
-    const reached = await page.evaluate(() => {
+  test('a click stays with the button, a toggle too', async ({ page }) => {
+    await page.evaluate(() => {
       const seen: string[] = [];
       document.addEventListener('click', () => seen.push('click'));
       document.addEventListener('pointerdown', () => seen.push('pointerdown'));
-      (window as unknown as { seen: string[] }).seen = seen;
-      return seen.length;
+      Object.assign(window, { seen });
     });
-    expect(reached).toBe(0);
     await button(page, 'Hint').click();
-    await expect(status(page)).toContainText('1 hints');
+    await button(page, 'Notes').click();
+    await expect(status(page)).toContainText('notes on, 1 hints');
     expect(
       await page.evaluate(() => (window as unknown as { seen: string[] }).seen),
     ).toEqual([]);
@@ -124,11 +148,39 @@ test.describe('on a phone held upright', () => {
       element => element.parentElement!.clientWidth,
     );
     expect(barBox!.width).toBeGreaterThanOrEqual(parentWidth - 1);
+    expect(
+      await bar.evaluate(element => element.scrollWidth),
+    ).toBeLessThanOrEqual(await bar.evaluate(element => element.clientWidth));
     for (const name of ['Undo', 'Redo', 'Notes', 'Hint']) {
       const box = await button(page, name).boundingBox();
       expect(box!.width, name).toBeGreaterThanOrEqual(44);
       expect(box!.height, name).toBeGreaterThanOrEqual(44);
     }
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe('five across a phone held upright', () => {
+  test.use({ viewport: { width: 402, height: 714 } });
+
+  test('a long label wraps and every button stays inside the bar', async ({
+    page,
+  }) => {
+    await page.goto(
+      `/iframe.html?id=components-actionbar--overview&viewMode=story&globals=scale:${402 / 320};layout:tall`,
+    );
+    const bars = page.locator('[data-slot=action-bar][data-layout=bar]');
+    await expect(bars).not.toHaveCount(0);
+    for (const bar of await bars.all()) {
+      const box = (await bar.boundingBox())!;
+      for (const action of await bar.getByRole('button').all()) {
+        const own = (await action.boundingBox())!;
+        expect(own.x).toBeGreaterThanOrEqual(box.x - 0.5);
+        expect(own.x + own.width).toBeLessThanOrEqual(box.x + box.width + 0.5);
+      }
+    }
+    await expect(
+      page.getByRole('button', { name: 'File postmortem' }).first(),
+    ).toBeVisible();
   });
 });
