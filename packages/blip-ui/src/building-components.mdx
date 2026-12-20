@@ -107,8 +107,9 @@ Learned from React Aria and Marigold, which do the same with slots.
   `<IconButton slot="leave">` goes where `Controls` puts what leaves the
   screen (the start), the rest to the end. The rule lives in one parent,
   not in every screen.
-- **Icons live only in `Controls`.** An `IconButton` or `IconToggle` goes
-  in the screen's corners or the tall bar, never in a Window, Dialog,
+- **Icons live only in `Controls` and an `ActionBar`.** An `IconButton` or
+  `IconToggle` goes in the screen's corners or the tall bar, a game's own
+  actions with their labels in an `ActionBar`; never in a Window, Dialog,
   TabPanel, `Content` or `Actions`, a menu row or a line of text.
 - **Context for what a child must know to behave.** Where CSS can't do it,
   the parent tells its children through context, never through a prop the

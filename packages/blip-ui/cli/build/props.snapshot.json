@@ -134,9 +134,14 @@
           "back",
           "exitFullscreen",
           "fullscreen",
+          "hint",
+          "list",
+          "notes",
           "pause",
+          "redo",
           "soundOff",
-          "soundOn"
+          "soundOn",
+          "undo"
         ],
         "default": null,
         "required": true,

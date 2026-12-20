@@ -202,10 +202,11 @@ export const focusTakes = (event: KeyboardEvent) => {
   if (!target?.closest) return false;
   if (target.closest('input,textarea,select,[contenteditable=true]'))
     return true;
-  // A focused stepper steps on Enter and Space itself
+  // A focused stepper steps on Enter and Space itself, a grid's cell
+  // presses on them
   if (
     (event.key === 'Enter' || event.key === ' ') &&
-    target.closest('[role=switch],[data-slot=stepper]')
+    target.closest('[role=switch],[data-slot=stepper],[role=gridcell]')
   )
     return true;
   const widget = target.closest<HTMLElement>(SELECTOR);
