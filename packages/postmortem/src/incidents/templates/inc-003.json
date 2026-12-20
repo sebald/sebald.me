@@ -2,7 +2,7 @@
   "id": "INC-003",
   "title": "Reply All",
   "severity": "SEV-3",
-  "intro": "Someone replied to the 2,000-person welcome mail with “Thanks!”. To everyone.",
+  "intro": "Someone replied to the 2,000-person welcome mail with “Thanks!”. The company inbox has not recovered.",
   "reveal": "Everyone else said thanks too. Eventually.",
   "revealScene": "floor",
   "board": {
