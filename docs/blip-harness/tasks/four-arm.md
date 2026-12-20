@@ -179,8 +179,7 @@ Both checks cover every comparison the rule decides: the gate and the two of the
    action can't be done, and only a `PickerItem` carries that reason, as its note or its refusal (C-PICKER-11,
    C-PICKER-13, C-PICKER-14); an `ActionBarButton` can only be disabled (C-ACTION-BAR-2). `ferry-bell` has
    nothing to refuse, so its action is an `ActionBar` (C-ACTION-BAR-3). If a run builds one of the three rows
-   as an `ActionBar` anyway, it fails that statement; that error falls more on `full` than on `no-cli` (only
-   `full` is steered to the kit's newest parts), so it makes the gate conservative. Known limit, named in the
+   as an `ActionBar` anyway, it fails that statement; that error falls more on `full` than on `no-cli`, so it makes the gate conservative. Known limit, named in the
    write-up.
 
 4. **Priced with `--dry` and asked:** the 480 runs.
