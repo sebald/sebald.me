@@ -1,16 +1,19 @@
 'use client';
 
-import { Grid, GridCell, type GridPosition } from '@sebald/blip-ui';
+import { Grid, GridCell, type GridPosition, usePixels } from '@sebald/blip-ui';
 import type { CSSProperties } from 'react';
 
-import { FURNITURE, type Position } from '../lib/board';
+import { artFor } from '../assets/art';
+import { CELL, TALL_CELL } from '../assets/manifest';
+import { FURNITURE, type Furniture, type Position } from '../lib/board';
 import type { CastId, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
 import { cellLabel } from '../lib/press';
 import { blockingAt, furnitureAt, samePosition } from '../lib/rules';
+import { px, spriteBackground } from './sprite';
 import { cn } from './styles.utils';
 
-/** Placeholder floors until Track C's tiles: neighbouring rooms differ */
+/** Floors for a room without its tile: neighbouring rooms differ */
 const FLOORS = [
   'var(--bui-surface-shade)',
   'var(--bui-neutral-shade)',
@@ -36,6 +39,46 @@ interface FloorPlanProps {
   onLongPress: (position: Position) => void;
 }
 
+/**
+ * A piece's tile on one of its cells: a two-cell piece shows the part
+ * over this cell. The meeting table is painted lying across; standing
+ * along a column it is turned
+ */
+const FurnitureArt = ({
+  piece,
+  position,
+  cell,
+}: {
+  piece: Furniture;
+  position: Position;
+  cell: number;
+}) => {
+  const sprite = artFor(`furniture/${piece.type}`);
+  if (!sprite) return null;
+  const part = piece.cells.findIndex(at => samePosition(at, position));
+  const across = piece.cells.every(([row]) => row === piece.cells[0]![0]);
+  const width = cell * piece.cells.length;
+  return (
+    <span aria-hidden className="absolute inset-0 overflow-hidden">
+      <span
+        className="absolute origin-top-left"
+        style={{
+          width: px(width),
+          height: px(cell),
+          ...(across
+            ? { left: px(-part * cell), top: 0 }
+            : {
+                left: px(cell),
+                top: px(-part * cell),
+                transform: 'rotate(90deg)',
+              }),
+          ...spriteBackground(sprite, width),
+        }}
+      />
+    </span>
+  );
+};
+
 const has = (cells: readonly Position[], cell: Position) =>
   cells.some(other => samePosition(other, cell));
 
@@ -57,6 +100,8 @@ export const FloorPlan = ({
   onLongPress,
 }: FloorPlanProps) => {
   const { size, cells, rooms } = incident.board;
+  const cellSize = usePixels().tall ? TALL_CELL : CELL;
+  const roomById = new Map(rooms.map(room => [room.id, room]));
   const roomIndex = new Map(rooms.map((room, i) => [room.id, i]));
   const taken = [...board.placements.values()];
   const standing = new Map(
@@ -78,8 +123,15 @@ export const FloorPlan = ({
           cells[r - 1]?.[c - 1]?.room ?? null;
         const wall = (r: number, c: number) =>
           roomAt(r, c) !== null && roomAt(r, c) !== cell.room;
+        const kind = roomById.get(cell.room)?.kind;
+        const floor = kind && artFor(`floor/${kind}`);
         const style: CSSProperties = {
-          background: FLOORS[(roomIndex.get(cell.room) ?? 0) % FLOORS.length],
+          ...(floor
+            ? spriteBackground(floor, cellSize)
+            : {
+                background:
+                  FLOORS[(roomIndex.get(cell.room) ?? 0) % FLOORS.length],
+              }),
           borderTop:
             cell.window && row === 1
               ? WINDOW
@@ -123,24 +175,31 @@ export const FloorPlan = ({
               )}
               style={style}
             >
+              {piece &&
+                (artFor(`furniture/${piece.type}`) ? (
+                  <FurnitureArt
+                    piece={piece}
+                    position={position}
+                    cell={cellSize}
+                  />
+                ) : (
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'absolute flex items-center justify-center text-[length:calc(var(--px)*7)] tall:text-[length:calc(var(--px)*12)]',
+                      blocking
+                        ? 'inset-[calc(var(--px)*3)] bg-(--bui-frame-dim) text-(--bui-text)'
+                        : 'inset-x-[calc(var(--px)*5)] bottom-[calc(var(--px)*2)] h-[calc(var(--px)*6)] border-(length:--px) border-(--bui-frame-dim) tall:h-[calc(var(--px)*12)]',
+                    )}
+                  >
+                    {blocking ? FURNITURE[piece.type].letter.toUpperCase() : ''}
+                  </span>
+                ))}
               {greyed && (
                 <span
                   aria-hidden
                   className="absolute inset-0 bg-[repeating-linear-gradient(45deg,var(--bui-dim)_0_calc(var(--px)*1),transparent_0_calc(var(--px)*4))] opacity-50"
                 />
-              )}
-              {piece && (
-                <span
-                  aria-hidden
-                  className={cn(
-                    'absolute flex items-center justify-center text-[length:calc(var(--px)*7)] tall:text-[length:calc(var(--px)*12)]',
-                    blocking
-                      ? 'inset-[calc(var(--px)*3)] bg-(--bui-frame-dim) text-(--bui-text)'
-                      : 'inset-x-[calc(var(--px)*5)] bottom-[calc(var(--px)*2)] h-[calc(var(--px)*6)] border-(length:--px) border-(--bui-frame-dim) tall:h-[calc(var(--px)*12)]',
-                  )}
-                >
-                  {blocking ? FURNITURE[piece.type].letter.toUpperCase() : ''}
-                </span>
               )}
               {crossed && (
                 <span
@@ -172,7 +231,9 @@ export const FloorPlan = ({
                       key={member.id}
                       className="flex items-center justify-center"
                     >
-                      {tags.get(member.id)}
+                      <span className="bg-(--bui-ink)/80 px-[calc(var(--px)*0.5)]">
+                        {tags.get(member.id)}
+                      </span>
                     </span>
                   ))}
                 </span>
