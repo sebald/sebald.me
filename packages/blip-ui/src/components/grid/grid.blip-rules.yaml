@@ -1,0 +1,36 @@
+page: grid
+rules:
+  - id: C-GRID-1
+    text: Keep the active cell with the caller and set it from onActiveChange, which every arrow, Home, End and press calls.
+    web: neutral
+    markers: [review]
+    fix: |
+      const [active, setActive] = useState<GridPosition>([1, 1]);
+      <Grid aria-label="Floor plan" rows={6} columns={6} active={active} onActiveChange={setActive}>…</Grid>
+  - id: C-GRID-2
+    text: Draw nothing for the focus in a GridCell; the kit's frame is the mark.
+    web: contradicts
+    markers: [review]
+  - id: C-GRID-3
+    text: Bind the game's other keys (X, N, a number) with useKeys; the grid takes only the arrows, Home, End, Enter and Space.
+    web: neutral
+    markers: [review]
+  - id: C-GRID-4
+    text: Put no button or link inside a GridCell; the cell is the control and what it holds is a picture.
+    web: aligns
+    markers: [review]
+    source: https://www.w3.org/WAI/ARIA/apg/patterns/grid/
+  - id: A-GRID-1
+    text: Name each GridCell with an aria-label of its row and column, by the names the game uses, and everything on it.
+    web: aligns
+    markers: [review]
+    source: https://www.w3.org/WAI/ARIA/apg/patterns/grid/
+  - id: A-GRID-2
+    text: Write the cells in reading order, row by row, the order a screen reader goes through them.
+    web: aligns
+    markers: [review]
+when-not:
+  - text: A list of choices the player goes down is a Picker.
+    use: picker
+  - text: A row of tabs that switch what a window shows is Tabs.
+    use: tabs
