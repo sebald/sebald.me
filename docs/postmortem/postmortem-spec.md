@@ -182,6 +182,8 @@ The puzzle is a pure TypeScript library inside the game’s package (`packages/p
 - **Room:** an id, a name (“Kitchen”) and its cells. Rooms are connected areas of any shape.
 - **Furniture:** a type and an instance id. Large pieces cover several cells (a meeting table over 2 cells is one instance), so a clue like “beside the meeting table” means beside any of its cells.
 - **Window cells:** cells along an outer wall can be marked as windows, which allows clues like “by the window”.
+- **Doors:** an opening in the wall between two neighbouring cells of different rooms, listed in the file as the pair of cells. Every room can be reached from the entrance through doors. Decoration only: no clue names a door, and the solver and generator ignore them.
+- **Entrance:** one cell on the front wall (the last row) where the building opens to the outside, drawn as a gap in the front wall. Decoration only, like doors. Doors as clues (“was by the door”) are a later, separate decision.
 
 ### Office furniture
 
@@ -361,7 +363,7 @@ Each incident is one JSON file in the package (`src/incidents/inc-001.json`), so
 
 This is INC-000 in full, the hand-made reference file. Positions are \[row, column\], counted from 1, with row 1 the back row. Furniture letters: `F` fridge, `d` desk, `c` chair, `p` plant, `s` sofa, `.` floor; the full legend lives in the library. The solution was checked by brute force: it is the only one, even without using the culprit rule, so on Day One the rule is needed only at the accusation. The two plants teach “walls matter”: the reception cell under the IT corner’s plant is not beside it.
 
-The full schema has these fields: `id`, `title`, `severity`, `intro`, `reveal`, `revealScene`; `board` with two separate letter grids (`rooms` and `furniture`), `roomLegend` (each room's kind and name), `rowNames`, `columnNames` and `windows`; `cast` (ids, characters, an optional name for this incident), `target` and `culprit`, everyone but the target being a suspect; `clues`, each with `subject`, `type`, parameters and `text`; `solution`; an optional `rules` list (after the MVP); and `generator` (seed, template). INC-000 is written by hand first, as the complete reference file for the schema and the tests.
+The full schema has these fields: `id`, `title`, `severity`, `intro`, `reveal`, `revealScene`; `board` with two separate letter grids (`rooms` and `furniture`), `roomLegend` (each room's kind and name), `rowNames`, `columnNames`, `windows`, `doors` (pairs of neighbouring cells in different rooms) and `entrance` (one cell in the front row); `cast` (ids, characters, an optional name for this incident), `target` and `culprit`, everyone but the target being a suspect; `clues`, each with `subject`, `type`, parameters and `text`; `solution`; an optional `rules` list (after the MVP); and `generator` (seed, template). INC-000 is written by hand first, as the complete reference file for the schema and the tests.
 
 ### Validation
 
@@ -557,8 +559,8 @@ The exact signature hues are set with the first batch on the board and written i
 
 Also needed:
 
-- **Window and entrance tiles**, for the clues that name them.
-- **Walls:** the board is seen from high above and slightly from the front, so the back wall shows its face: a band one cell tall above row 1, one piece per column (wall, window over a window cell in row 1, door or entrance). Side walls, the front wall and walls between rooms are thick edges in wall colours, seen from above; a window on them is a strip of glass in that edge. Where the band sits in each layout, and the row and column labels skipping it, is the board’s (Track D).
+- **Window tiles**, for the clues that name them.
+- **Walls:** the board is seen from high above and slightly from the front, so the back wall shows its face, one cell tall above row 1. It is part of the rooms, never a separate strip: each room’s back wall stands directly on that room’s floor, in a darker shade of the room, with a skirting line where wall meets floor; walls between rooms and the outer side walls run up into it and join it at the corners. A window over a window cell in row 1 sits in that wall. Side walls, the front wall and walls between rooms are thick edges in wall colours, seen from above; a window on them is a strip of glass in that edge, a door a gap in it, the entrance a gap in the front wall. The back wall’s place in each layout, and the row and column labels skipping it, are the board’s (Track D).
 - **One pose per person target** that fits both a seat and a floor cell: the Boss dozing, Kim behind a paper stack, the Agile Coach slumped over sticky notes, Piet staring at his phone.
 - **Object targets get no reveal sheet:** they appear as their icon enlarged on the result card.
 - **The Intern gets a sheet of its own** (Pushback draws it with Jo’s sheet). The Boss looks like Pushback’s Stakeholder.
