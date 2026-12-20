@@ -13,6 +13,7 @@ import {
   Screen,
   ScreenTitle,
   Stamp,
+  stampSize,
   Title,
   Window,
   useKeys,
@@ -25,9 +26,12 @@ import { formatTime } from '../lib/verdict';
 import { Face } from './cast';
 import { Controls } from './controls';
 import { SEVERITY_LABELS } from './incidents';
+import { PORTRAIT_SIZES } from './sprite';
 import { Stage } from './stage';
 
 const ROOT_CAUSE = 'ROOT CAUSE';
+
+const STAMP_BOTTOM = 2;
 
 /** Until Blip UI's stamp has every letter of it (#414) it is written out instead */
 const stampable = (word: string) =>
@@ -68,15 +72,20 @@ export const Result = ({
         <Window>
           <Title>Postmortem</Title>
           <Content>
-            <div className="flex items-center gap-regular">
-              {stampable(ROOT_CAUSE) ? (
-                <Stamp word={ROOT_CAUSE} aria-label={ROOT_CAUSE} />
-              ) : (
-                <p className="m-0 text-(--bui-danger-light)">{ROOT_CAUSE}</p>
-              )}
-            </div>
             <figure className="m-0 flex items-center gap-related">
-              <Face member={culprit} size="medium" />
+              <div className="relative shrink-0">
+                <Face member={culprit} size="large" />
+                {stampable(ROOT_CAUSE) && (
+                  <Stamp
+                    word={ROOT_CAUSE}
+                    className="absolute"
+                    style={{
+                      left: `calc(var(--px) * ${(PORTRAIT_SIZES.large - stampSize(ROOT_CAUSE).width) / 2})`,
+                      bottom: `calc(var(--px) * ${STAMP_BOTTOM})`,
+                    }}
+                  />
+                )}
+              </div>
               <blockquote className="m-0">
                 <p className="m-0">“{incident.reveal}”</p>
                 <figcaption className="text-(--bui-muted)">
@@ -84,6 +93,15 @@ export const Result = ({
                 </figcaption>
               </blockquote>
             </figure>
+            <p
+              className={
+                stampable(ROOT_CAUSE)
+                  ? 'sr-only'
+                  : 'm-0 text-(--bui-danger-light)'
+              }
+            >
+              {ROOT_CAUSE}
+            </p>
             <Ledger>
               <LedgerRow label="Incident">{incident.id}</LedgerRow>
               <LedgerRow label="Severity">

@@ -145,7 +145,7 @@ test.describe('the postmortem', () => {
     await expect(
       result.getByText(incident.reveal, { exact: false }),
     ).toBeVisible();
-    await expect(result.getByText('ROOT CAUSE')).toBeVisible();
+    await expect(result.getByText('ROOT CAUSE')).toBeAttached();
     await expect(result.getByText('Time')).toBeVisible();
     await expect.poll(events).toContainEqual(
       expect.objectContaining({
