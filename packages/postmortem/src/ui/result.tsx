@@ -28,7 +28,7 @@ import { formatTime } from '../lib/verdict';
 import { Face } from './cast';
 import { Controls } from './controls';
 import { SEVERITY_LABELS } from './incidents';
-import { PORTRAIT_SIZES } from './sprite';
+import { PORTRAIT_PADDING, PORTRAIT_SIZES } from './sprite';
 import { Stage } from './stage';
 import { useTrack } from './tracking';
 
@@ -129,7 +129,7 @@ export const Result = ({
                   sound
                   className="absolute"
                   style={{
-                    left: `calc(var(--px) * ${(PORTRAIT_SIZES.large - stampSize(ROOT_CAUSE).width) / 2})`,
+                    left: `calc(var(--px) * ${(PORTRAIT_SIZES.large + 2 * PORTRAIT_PADDING - stampSize(ROOT_CAUSE).width) / 2})`,
                     bottom: `calc(var(--px) * ${STAMP_BOTTOM})`,
                   }}
                 />

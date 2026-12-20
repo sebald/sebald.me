@@ -6,12 +6,13 @@ import {
   type RefObject,
   useLayoutEffect,
   useRef,
+  useState,
   useSyncExternalStore,
 } from 'react';
 
 import type { Sprite } from '../assets/art';
-import { PORTRAIT } from '../assets/manifest';
-import { artPixel, snapOffset } from './art-pixel';
+import { MIN_DENSITY, PORTRAIT } from '../assets/manifest';
+import { artPixel, onArtGrid, snapOffset } from './art-pixel';
 
 interface SpriteImageProps {
   sprite: Sprite;
@@ -21,17 +22,17 @@ interface SpriteImageProps {
 
 export const px = (n: number) => `calc(var(--px) * ${n})`;
 
-/** Lengths in the art's own pixels, `--art` CSS pixels each (`useArtPixel`) */
+/** Lengths in stage pixels of the art, `--art` CSS pixels each (`useArtPixel`) */
 export const artPx = (n: number) => `calc(var(--art) * ${n})`;
 
 /** Sets `--art` (`useArtPixel`) for the lengths `artPx` gives inside */
 export const artUnit = (art: string) => ({ '--art': art }) as CSSProperties;
 
 /**
- * `sprite` as a background `width` art pixels wide, moved so only its box
- * shows. Art drawn 1:1 (a box as big as its size) is scaled by whole
- * pixels, without smoothing; art still painted at several image pixels
- * per art pixel is scaled down smooth
+ * `sprite` as a background `width` stage pixels of art wide (`artPx`),
+ * moved so only its box shows. Pixel art, whose image pixels land on
+ * `--art`'s grid of whole device pixels (`onArtGrid`), is drawn
+ * pixelated; painted art, with more image pixels, is scaled down smooth
  */
 export const spriteBackground = (
   { image, box }: Sprite,
@@ -42,20 +43,34 @@ export const spriteBackground = (
     backgroundImage: `url(${image.src})`,
     backgroundSize: `${artPx(image.width * k)} ${artPx(image.height * k)}`,
     backgroundPosition: `${artPx(-box.x * k)} ${artPx(-box.y * k)}`,
-    imageRendering: Number.isInteger(k) ? 'pixelated' : undefined,
+    imageRendering: onArtGrid(k, MIN_DENSITY) ? 'pixelated' : undefined,
   };
 };
 
 /**
- * A portrait's art in a frame `size` stage pixels square, centred, each
- * of its pixels a whole number of device pixels (`useArtPixel`)
+ * A portrait's art in a frame `size` stage pixels square, or as large as
+ * the frame turns out (the tall stage draws Blip UI's frames larger),
+ * centred, each of its pixels a whole number of device pixels
+ * (`artPixel`)
  */
 export const SpriteImage = ({ sprite, size }: SpriteImageProps) => {
-  const art = useArtPixel(size, PORTRAIT.width);
+  const frame = useRef<HTMLSpanElement>(null);
+  const width = useWidth(frame);
+  const { scale } = usePixels();
+  const dpr = useDevicePixelRatio();
+  const art = `${artPixel({
+    space: width ?? size * scale,
+    art: PORTRAIT.width,
+    scale: 1,
+    dpr,
+    density: MIN_DENSITY,
+    crop: FACE_CROP,
+  })}px`;
   const box = useRef<HTMLSpanElement>(null);
   useOnDevicePixels(box);
   return (
     <span
+      ref={frame}
       aria-hidden
       data-slot="sprite"
       className="flex size-full items-center justify-center"
@@ -76,11 +91,34 @@ export const SpriteImage = ({ sprite, size }: SpriteImageProps) => {
   );
 };
 
-/** Blip UI's `Portrait` sizes, in stage pixels */
+/** `ref`'s width in CSS pixels as laid out, or null before it is */
+const useWidth = (ref: RefObject<HTMLElement | null>) => {
+  const [width, setWidth] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const observer = new ResizeObserver(([entry]) =>
+      setWidth(entry!.contentRect.width || null),
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [ref]);
+  return width;
+};
+
+// A face has room around it in its art: the frame may cut a sixteenth,
+// 3 of 48 art pixels, rather than halve it on a phone, whose small frame
+// gives 1.9 device pixels an art pixel
+const FACE_CROP = 1 / 16;
+
+/** Blip UI's `Portrait` padding, in stage pixels */
+export const PORTRAIT_PADDING = 2;
+
+/** The room for the art in Blip UI's `Portrait` sizes, inside its padding, in stage pixels */
 export const PORTRAIT_SIZES = {
-  small: 20,
+  small: 16,
   medium: PORTRAIT.width,
-  large: 44,
+  large: 48,
 } as const;
 
 const subscribe = (onChange: () => void) => {
@@ -107,12 +145,12 @@ const useDevicePixelRatio = () =>
 
 /**
  * `artPixel` on the stage around, as a CSS length for `--art`: the art,
- * `art` pixels wide, in `space` stage pixels
+ * `art` stage pixels wide at `MIN_DENSITY`, in `space` stage pixels
  */
 export const useArtPixel = (space: number, art: number): string => {
   const { scale } = usePixels();
   const dpr = useDevicePixelRatio();
-  return `${artPixel({ space, art, scale, dpr })}px`;
+  return `${artPixel({ space, art, scale, dpr, density: MIN_DENSITY })}px`;
 };
 
 /**
@@ -129,8 +167,8 @@ export const useOnDevicePixels = (ref: RefObject<HTMLElement | null>) => {
     const measure = () => {
       const dpr = window.devicePixelRatio || 1;
       const rect = element.getBoundingClientRect();
-      const x = dpr > 1 ? snapOffset(rect.left - shift.current.x, dpr) : 0;
-      const y = dpr > 1 ? snapOffset(rect.top - shift.current.y, dpr) : 0;
+      const x = snapOffset(rect.left - shift.current.x, dpr);
+      const y = snapOffset(rect.top - shift.current.y, dpr);
       if (x === shift.current.x && y === shift.current.y) return;
       shift.current = { x, y };
       element.style.translate = x || y ? `${x}px ${y}px` : '';

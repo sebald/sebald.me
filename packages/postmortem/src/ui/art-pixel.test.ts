@@ -1,28 +1,71 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { artPixel, snapOffset } from './art-pixel';
+import { artPixel, onArtGrid, snapOffset } from './art-pixel';
 
 describe('artPixel', () => {
-  it('is the stage pixel where that is whole already: the wide board on a 2x screen', () => {
-    assert.equal(artPixel({ space: 24, art: 24, scale: 3, dpr: 2 }), 3);
+  it('is the stage pixel where its art pixels are whole already: the wide board on a 2x screen', () => {
+    // 3 CSS, 6 device pixels a stage pixel: 3 for each of 2 art pixels
+    assert.equal(
+      artPixel({ space: 24, art: 24, scale: 3, dpr: 2, density: 2 }),
+      3,
+    );
   });
 
-  it('snaps down to whole device pixels: the tall board on a 402-wide phone', () => {
-    // 48 stage pixels at 1.25 hold 24 art pixels of 2.5 CSS, 7.5 device pixels
-    assert.equal(artPixel({ space: 48, art: 24, scale: 1.25, dpr: 3 }), 7 / 3);
+  it('snaps down to whole device pixels an art pixel: the tall board on a 402-wide phone', () => {
+    // 48 stage pixels at 1.25625 hold 24 of 2.5 CSS, 7.5 device pixels:
+    // 3 device pixels for each of 2 art pixels
+    assert.equal(
+      artPixel({ space: 48, art: 24, scale: 1.25625, dpr: 3, density: 2 }),
+      2,
+    );
+  });
+
+  it('snaps on a 1x screen too, to 1 or 2 device pixels an art pixel', () => {
+    assert.equal(
+      artPixel({ space: 24, art: 24, scale: 2.25, dpr: 1, density: 2 }),
+      2,
+    );
+    assert.equal(
+      artPixel({ space: 24, art: 24, scale: 4, dpr: 1, density: 2 }),
+      4,
+    );
   });
 
   it('fits art larger than its frame: a 24-pixel face in the 20-pixel frame', () => {
-    assert.equal(artPixel({ space: 20, art: 24, scale: 3, dpr: 2 }), 2.5);
+    assert.equal(
+      artPixel({ space: 20, art: 24, scale: 3, dpr: 2, density: 2 }),
+      2,
+    );
   });
 
-  it('keeps the fraction on a 1x screen, as the stage does', () => {
-    assert.equal(artPixel({ space: 24, art: 24, scale: 2.5, dpr: 1 }), 2.5);
+  it('rounds up where the frame cuts off no more than `crop`: a face in the phone’s small frame', () => {
+    // 30.2 CSS pixels at 3x hold 48 art pixels of 1.89 device pixels: 2
+    // each cut 5.4 device pixels of 96, under a sixteenth
+    const face = { space: 30.2, art: 24, scale: 1, dpr: 3, density: 2 };
+    assert.equal(artPixel(face), 2 / 3);
+    assert.equal(artPixel({ ...face, crop: 1 / 16 }), 4 / 3);
+    assert.equal(artPixel({ ...face, space: 28, crop: 1 / 16 }), 2 / 3);
   });
 
-  it('is never under one device pixel', () => {
-    assert.equal(artPixel({ space: 4, art: 24, scale: 1, dpr: 2 }), 0.5);
+  it('is never under one device pixel an art pixel', () => {
+    assert.equal(
+      artPixel({ space: 4, art: 24, scale: 1, dpr: 2, density: 2 }),
+      1,
+    );
+  });
+});
+
+describe('onArtGrid', () => {
+  it('takes pixel art at the density and whole multiples of it', () => {
+    assert.equal(onArtGrid(0.5, 2), true);
+    assert.equal(onArtGrid(1, 2), true);
+    assert.equal(onArtGrid(16 / 32, 2), true);
+  });
+
+  it('leaves painted art, with more image pixels, smooth', () => {
+    assert.equal(onArtGrid(0.25, 2), false);
+    assert.equal(onArtGrid(16 / 70, 2), false);
   });
 });
 

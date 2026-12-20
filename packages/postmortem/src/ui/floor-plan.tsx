@@ -120,21 +120,14 @@ const FurnitureArt = ({
 // (#425)
 const SEAT_LIFT = 4;
 
-const BREATH_MS = 2000;
-
-/**
- * When a figure breathes in its cycle, spread by its place in the cast so
- * the room doesn't breathe as one
- */
-const breathDelay = (index: number, size: number) =>
-  `${-Math.round((index * BREATH_MS) / Math.max(size, 1))}ms`;
-
 /**
  * Someone on the board: their painted figure, sitting on a seat and
  * standing anywhere else, feet on the cell's bottom edge; a target object
  * its own painting; the tag where there is no art yet. The selected one
- * stands on a ring. A person breathes; one just placed drops in with a
- * bounce. Both move the whole sprite, whatever art it is
+ * stands on a ring. One just placed drops in with a bounce, its box
+ * moved whatever art is in it. An idle figure stands still: players
+ * found a bob every few seconds annoying (#441); the sprite's own box
+ * inside is where a character's idle frames go once the art has them
  */
 const Figure = ({
   member,
@@ -142,14 +135,12 @@ const Figure = ({
   seated,
   selected,
   landing,
-  breath,
 }: {
   member: CastMember;
   tag: string | undefined;
   seated: boolean;
   selected: boolean;
   landing: boolean;
-  breath: string;
 }) => {
   const { character } = member;
   const person = isPerson(character);
@@ -198,14 +189,8 @@ const Figure = ({
         }}
       >
         <span
-          className={cn(
-            'block size-full',
-            person && 'animate-figure-breathe motion-reduce:animate-none',
-          )}
-          style={{
-            ...spriteBackground(sprite, width),
-            animationDelay: person ? breath : undefined,
-          }}
+          className="block size-full"
+          style={spriteBackground(sprite, width)}
         />
       </span>
     </>
@@ -400,10 +385,6 @@ export const FloorPlan = ({
                     seated={piece !== null && FURNITURE[piece.type].seat}
                     selected={who === selected}
                     landing={who === landed}
-                    breath={breathDelay(
-                      incident.cast.findIndex(member => member.id === who),
-                      incident.cast.length,
-                    )}
                   />
                 )}
                 {who !== null && (allNames || who === selected) && (

@@ -11,18 +11,10 @@
 }
 
 @theme {
-  /* At the spec's 8 frames a second: a breath held 8 frames each way,
-     and a drop, a landing and a one-pixel bounce, 3 frames, so a placed
-     figure answers fast. In art pixels (`--art`), which rest on whole
-     device pixels */
-  @keyframes figure-breathe {
-    50% {
-      translate: 0 calc(var(--art) * -1);
-    }
-  }
-
-  --animate-figure-breathe: figure-breathe 2s steps(1) infinite;
-
+  /* At the spec's 8 frames a second: a drop, a landing and a one-pixel
+     bounce, 3 frames, so a placed figure answers fast. `--art` is a stage
+     pixel of the art, two of its pixels (`MIN_DENSITY`), each on whole
+     device pixels: the bounce moves one */
   @keyframes figure-land {
     0% {
       translate: 0 calc(var(--art) * -4);
@@ -31,7 +23,7 @@
       translate: 0 0;
     }
     66.667% {
-      translate: 0 calc(var(--art) * -1);
+      translate: 0 calc(var(--art) * -0.5);
     }
     100% {
       translate: 0 0;
