@@ -30,7 +30,13 @@ floor, no cast shadow, no text, no letters, no people.
 
 Gemini places the pieces where it likes rather than in the squares, so they are found by their opaque columns, snapped at grid 21 and trimmed to their pixels; a piece one or a few art pixels too big for its box loses the rows or columns most like their neighbour. Reroll on uneven pixels (a pitch far from 21 in `snap.mjs`'s report), a desk with a laptop on it (the laptop is a target), or writing on the whiteboard.
 
-## 2. Floors and walls (`floors-sheet`)
+## 2. Floors, look D (`sources/pixel/floors`)
+
+Two floors a render, one chat each, 16:9. Attach a guide canvas with two 1260-pixel squares (60 art pixels of 21), the mockup D board and Jo's figures, as for furniture. The prompt asks for each square filled edge to edge with one calm, low-contrast floor texture, seen straight from above, at Jo's pixel size, that repeats past every edge, with no border, light gradient or objects.
+
+Each square is snapped at grid 21 and the 48 by 48 window kept whose next column and row look most like its first: an even texture (carpet, concrete) then repeats with no seam. Gemini's tile grout and floorboards come at a spacing that does not divide 48, so for the tiled and wooden floors the dark lines are taken out and drawn again: grout every 24 art pixels, boards 8 high with one staggered joint each. Every floor is checked laid out 4 by 4.
+
+## 3. Walls (`floors-sheet`, painted, to be redrawn)
 
 Attach only `sources/canvas-floors.png`. In the same chat as the kept furniture render, so the light and colours carry over, but as a new message with the new canvas.
 
