@@ -14,6 +14,9 @@ export const CONFIGS = {
     plainReview: true,
     plugin: null,
   },
+  // `no-cli` plus one line in CLAUDE.md saying where the package's docs are
+  // (four-arm): what pointing at the docs does without the CLI
+  'docs-line': { built: true, cli: false, docsLine: true, plugin: null },
   cli: { built: true, cli: true, plugin: null },
   // The CLI without `validate` (eval-design): what checking its own work adds
   'cli-no-validate': { built: true, cli: true, validate: false, plugin: null },
@@ -101,7 +104,7 @@ export const probeLine = text => {
 };
 
 // The project's CLAUDE.md (Q10): the same paragraph in every configuration,
-// one more line from `cli` on.
+// one more line from `cli` on, and in `docs-line` one naming the docs' folder.
 export const claudeMd = config => {
   const lines = [
     '# Ford',
@@ -116,6 +119,12 @@ export const claudeMd = config => {
     '',
     '`?screen=<name>&state=<fixture>` opens a screen from `src/screens/index.ts` on a game state from `src/game/data.ts` (`FIXTURES`). `?screen=camp&state=start` is the default.',
   ];
+  if (CONFIGS[config].docsLine) {
+    lines.push(
+      '',
+      "Blip UI's docs and examples: `node_modules/@sebald/blip-ui/docs`",
+    );
+  }
   if (CONFIGS[config].cli) {
     lines.push(
       '',

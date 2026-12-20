@@ -1,0 +1,143 @@
+---
+status: todo # todo | doing | done
+step: N
+depends: [sweep]
+pr:
+---
+
+# `four-arm`: Four setups on fresh tasks, with the checks fixed before the runs
+
+**Problem.** The [`sweep`](sweep.md) found `full` ahead of `no-cli` (kit share +17.0, 6.9 to 27.9), but its
+decision stays not read (Option B): the tasks were tuned on a pilot, the hand checks of the judge and of code
+were designed after the results, and `full` is a bundle. Nothing in it says whether the docs alone would do,
+which matters because `validate`, the hook and the reviewer cost the most to build and keep. The review of
+PR #186 (2026-12-19) adds that `full` might only win by looking twice.
+
+**Outcome.** One run on 40 tasks nobody has run an agent on, in four setups, read by a rule written here first,
+with the hand checks of the judge and of code planned before any run and their sizes fixed in advance. The
+result is published either way.
+
+Decided 2026-12-20 with the owner; nothing below changes once the first paid run has started.
+
+## The setups
+
+All four are in `CONFIGS` (`evals/blip/run-lib.mjs`); `docs-line` was added for this run (2026-12-20), with a
+unit test and no agent pilot.
+
+| Setup           | What the agent has                                                                                        | What it answers                                  |
+| --------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `no-cli`        | The kit, its code and its docs folder; no CLI, no line about the docs                                     | The baseline                                     |
+| `docs-line`     | `no-cli` plus one line in `CLAUDE.md`: "Blip UI's docs and examples: `node_modules/@sebald/blip-ui/docs`" | Does telling the agent where the docs are do it? |
+| `no-cli-review` | `no-cli` plus a plain reviewer that knows only the request and the package's docs                         | Does a second look alone do it?                  |
+| `full`          | The CLI, `validate`, the edit hook and Blip's reviewer                                                    | The whole harness, as the sweep ran it           |
+
+`docs-line` differs from `no-cli` by one line and nothing else: the docs are in every setup's install, only
+the pointer is new. `cli-no-validate` was the first choice for "the docs alone" and is left out, because it
+differs from `no-cli` by both the lookup CLI and a line in `CLAUDE.md`, so a win couldn't say which helped.
+`full` against `docs-line` asks whether the harness beats simply saying where the docs are.
+
+## The tasks
+
+- **40 fresh tasks**, written by a subagent that is shown the template, the kit's docs, the ticket style of
+  [`sweep-tasks`](sweep-tasks.md) and the README's "Writing a statement", and never any result, transcript,
+  label or setup name of an earlier round. Its brief is committed with the tasks.
+- **Rubrics** are read against the eight rules of "Writing a statement" and reviewed by the owner, line by
+  line, before they are frozen. The kit statements use the existing checks of `lib/checks.mjs` where one
+  fits; a new check is written and tested before the freeze, never after a run.
+- **No agent pilot.** Each task's start is built once (`template`, typecheck and build, no agent) to prove
+  it opens. What the sweep's pilot tuned, nothing tunes here.
+- Frozen together: tasks, rubrics, tickets, the kit's tarball, the scorer (`scoring-log.json`), the judge's
+  prompt and model, in one hash in `lib/rule.mjs` (`FOUR_ARM_RULE`) and a git tag `four-arm-frozen`.
+
+## The rule
+
+- **Size:** 40 tasks × 3 repetitions × 4 setups = 480 runs, the label `four-arm`. From the sweep's spread,
+  40 × 3 gives each comparison an interval of about ±9 pp. The size is the owner's to change before the first
+  run, never after.
+- **The gate:** `full` against `no-cli` on kit share (statements of kind `kit`, the claim "uses the right
+  part"). A win is the 95% interval's lower end above 0 and the lead at least +10 pp, as in the sweep. If it
+  doesn't win, nothing else is decided.
+- **A Holm pair, only after the gate wins:** `full` against `docs-line` (more than saying where the docs are)
+  and `full` against `no-cli-review` (more than a second look), on kit share. A comparison is shown when its
+  interval's lower end is above 0; there is no minimum lead, since these ask whether the harness beats a
+  cheaper help at all, and the lead and the cost per run stand beside it. If either comparison's 97.5%
+  interval has its lower end above 0, that one is shown and the other is read at 95%. Otherwise neither is
+  shown. Both are read from the intervals `compare.mjs` already gives, so the scorer doesn't change. The rule
+  is fixed in `FOUR_ARM_RULE`.
+- **Reported, not decided:** `docs-line` against `no-cli`, with its 95% interval. So is every comparison the
+  rule didn't reach. An interval that includes 0 is "not shown", never "no difference".
+- **Reported beside every result:** fully right; both measures on the statements that ever failed in this run
+  as well as on all; the cost and time per run of each setup.
+
+**The odds** (`node evals/blip/power-four-arm.mjs`, 500 simulated rounds, 2026-12-20). The leads are
+guesses: the sweep found +17 for `full` against `no-cli`, likely high; `cli-no-validate` added +3 over
+`no-cli` in the eval-design pilot (10 tasks), so the docs line probably adds less; Blip's own reviewer added
++7 inside `full`, and a plain reviewer probably recovers part of that. Each figure is the chance of a round
+in which the gate wins and that comparison is shown, so it includes the gate's odds.
+
+| True lead of `full` over `no-cli` | Gate wins | Shown: `docs-line` at +9 / +12 / +17 | Shown: `no-cli-review` at +5 / +8 / +10 / +14 |
+| --------------------------------- | --------- | ------------------------------------ | --------------------------------------------- |
+| +17 (the sweep's)                 | 94%       | 38–49% / 66–73% / 90%                | 17% / 41% / 57% / 86%                         |
+| +12                               | 64%       | 34–43% / 54–65% / –                  | 15% / 37% / 48% / 64%                         |
+
+Both are shown in 15–17% of rounds if `no-cli-review` trails `full` by +5, and in 64–86% if by +14
+(`docs-line` at the gate's lead). Ranges in the table are over the other comparison's lead; the simulation's
+own noise is about ±2 points, and it moves every run of a setup by the same amount, so it ignores that a
+statement can't pass more than always: near the ceiling, the odds are a little high.
+
+| Result                                                     | What may be said                                                                                                                                   |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The gate doesn't win                                       | The sweep's lead didn't hold on fresh tasks at this size. Nothing else is decided; every comparison is reported with its interval, no claim        |
+| The gate wins, neither of the pair shown                   | The harness makes the code use the right parts more often than no help. Whether it beats saying where the docs are, or a second look, is not shown |
+| The gate wins, `docs-line` shown, `no-cli-review` not      | `full` beats `no-cli` and the docs line; more than a second look is not shown                                                                      |
+| The gate wins, `no-cli-review` shown, `docs-line` not      | `full` beats `no-cli` and a plain second look; more than saying where the docs are is not shown                                                    |
+| The gate wins, both shown                                  | `full` beats `no-cli`, the docs line and a plain second look: Blip's tools add something neither a pointer nor a second look gives                 |
+| Any of these, `docs-line` against `no-cli` (reported only) | Its lead and interval, as an estimate of what the pointer alone does; never "the docs don't help" from an interval that includes 0                 |
+
+"Not shown" always means the run couldn't tell at this size, never that there is no difference.
+
+## The checks, fixed before the runs
+
+Both checks of the sweep, now planned in advance, on the label page as it is since 2026-12-19 (no setup, no
+`validate` findings, hashed names).
+
+Both checks cover every comparison the rule decides: the gate and the two of the Holm pair.
+
+- **Code's verdicts:** after collect, a tipping run (`tipping.mjs`, as in `2026-12-19-code-check`) names, for
+  each of the three comparisons, the cells whose wrong verdicts could move it; the round is 100 picks weighted
+  to those, by the same hash. A comparison stands if the one-sided 95% bound on code's wrong rate in its
+  tipping cell stays below the rate that would bring its lower end to 0. One round, no second.
+- **The judge:** a second reading by another Claude model of every judge pass (`labels.mjs second`), its
+  disagreements settled by the owner blind. A comparison stands if the upper bound on how much more often the
+  judge passes wrongly in `full` than in the setup it's compared with stays below the rate that tips it.
+  Known limit: the second reader (`claude-sonnet-5-5`) is the agent's model, so it may share the agent's
+  blind spots where the judge (`claude-opus-5-5`) doesn't; a second reader of another family isn't
+  available here.
+- **The owner's own round:** 40 statements by hash across setups, answered cold before either check, so
+  agreement with the judge and with code is measured on statements not picked for a disagreement.
+- If a check fails for a comparison, that comparison is "not read", and the write-up says so with the numbers.
+  A failed check on the gate leaves the pair undecided too.
+
+## Runs and their failures
+
+- Every run counts once. A run is run again only when it failed for a reason outside the agent (a crashed
+  machine, an API error before the first edit, the subscription's limit), each named in the results with its
+  cause. No run is dropped for what the agent did.
+- **Provenance in `results.json`:** the model's id, Claude Code's version, the dates of the first and last
+  run, the tarball's and the rule's hash.
+
+## Steps, each asked for before it costs
+
+1. **Free:** this document and `docs-line`; the subagent writes the 40 tasks and rubrics; the owner reviews
+   them; the scorer taught `docs-line` (a logged change, "Changing what scores a run": `reachesCli` counts
+   every setup without the CLI, and the setup order lists it).
+2. **Priced with `--dry` and asked:** one smoke run each of `no-cli-review` and `docs-line` on one old sweep
+   task (not one of the 40), to prove the plain reviewer's hold hook fires and the docs line reaches the
+   agent. It tests the plumbing and tunes nothing: not scored, not labelled, its results not committed.
+   It runs before the 40 tasks are written, out of order on purpose: it doesn't depend on them, and a
+   broken setup has to be found before the freeze. A fix it calls for is a change before the freeze, in
+   its own commit.
+3. **Free:** the freeze (`FOUR_ARM_RULE`) and the tag.
+4. **Priced with `--dry` and asked:** the 480 runs.
+5. **Priced and asked:** the judge's answers and the second reading.
+6. **Free:** the owner's rounds, the result, the write-up.

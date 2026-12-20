@@ -86,6 +86,19 @@ test('the command line carries the spec 3.3 flags, the same tools twice', () => 
   assert.ok(!args.includes('--plugin-dir'));
 });
 
+test('docs-line is no-cli with one line naming the docs folder', () => {
+  const line =
+    "Blip UI's docs and examples: `node_modules/@sebald/blip-ui/docs`";
+  assert.equal(
+    claudeMd('docs-line'),
+    claudeMd('no-cli').replace(/\n$/, `\n\n${line}\n`),
+  );
+  assert.ok(!claudeMd('docs-line').includes('pnpm exec blip'));
+  assert.deepEqual(strippedPaths('docs-line'), strippedPaths('no-cli'));
+  assert.ok(!claudeMd('no-cli').includes('blip-ui/docs'));
+  assert.ok(!claudeMd('full').includes('blip-ui/docs'));
+});
+
 test('CLAUDE.md names the command from cli on, not before', () => {
   assert.ok(!claudeMd('no-cli').includes('pnpm exec blip'));
   assert.ok(claudeMd('cli').includes('pnpm exec blip'));
@@ -104,6 +117,7 @@ test('CLAUDE.md names the command from cli on, not before', () => {
     [
       'no-cli',
       'no-cli-review',
+      'docs-line',
       'cli',
       'cli-no-validate',
       'cli-hook',
