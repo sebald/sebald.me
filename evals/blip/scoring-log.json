@@ -55,5 +55,20 @@
     "runsChanged": [],
     "scoring": "e5285d2651e2",
     "validator": "99b340d1ad2a"
+  },
+  {
+    "date": "2026-12-20",
+    "why": "Merging main into blip-harness: main deleted comments in the CLI (#388, #390), Stamp draws five more letters and C-STAMP-2 names them (#414), ActionBar and its rules (#402). How a run is scored did not change.",
+    "before": {
+      "no-cli": 64.7,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 64.7,
+      "cli": 81.1
+    },
+    "runsChanged": [],
+    "scoring": "56d4d6abfea6",
+    "validator": "01024b1d647a"
   }
 ]

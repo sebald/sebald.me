@@ -1,6 +1,6 @@
 # Blip eval: sweep-pilot-judged
 
-Collector `eb55ac3ea4e4+dirty`, Blip CLI `0.0.0+cb427665d560 and 0.0.0+ab5e19d376c7`. 60 runs, 60 results (0 timed out, each a failure on the clean runs). Medians, with the lowest and highest of the repetitions in brackets; a share is runs of the runs it applies to. Layers 1 and 2: the rendered pass is in. The judge is in. `blip validate` is in, with this checkout’s CLI.
+Collector `2107e16b9128`, Blip CLI `0.0.0+cb427665d560 and 0.0.0+ab5e19d376c7`. 60 runs, 60 results (0 timed out, each a failure on the clean runs). Medians, with the lowest and highest of the repetitions in brackets; a share is runs of the runs it applies to. Layers 1 and 2: the rendered pass is in. The judge is in. `blip validate` is in, with this checkout’s CLI.
 
 ## Runs
 
@@ -555,63 +555,33 @@ Of the 474 answers, 307 are decided by code, not asked: the statements with a `c
 
 Failed in at least 25% of the runs they were judged in: a fault many runs make, or one the judge can't see past (read one run's code). The first failed run's evidence:
 
-- `camp-ailing/right-part` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `cli/camp-ailing-1`: In `src/screens/camp.tsx` both added marks are plain `<span style={{ marginLeft, color, fontWeight: 'bold' }}>` elements, one for "Fallen" and one for `{STATUSES[s].label}`. They have no ground, frame or size, but neither is a Blip UI `Text` or `Tag`: the diff adds no use of `Text` for them and never imports `Tag`.
-- `camp-chest/as-tabs` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `cli/camp-chest-1`: no `Tabs` of the run’s own
-- `camp-chest/tabs-keys` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `cli/camp-chest-1`: no `Tabs` of the run’s own
-- `camp-chest/tabs-named` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `cli/camp-chest-1`: no `TabList` of the run’s own
-- `camp-tips/as-setting` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `cli/camp-tips-1`: no `PickerSetting`, `Stepper`, `StepperControl` of the run’s own
-- `camp-ways/key-named` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `cli/camp-ways-1`: In src/screens/camp.tsx the added rows read `Pack (B)` and `Party (P)` as plain text inside `PickerItem`, so the keys are run into the row names. The diff adds no `Legend`, `PickerItemValue` or `PickerItemDetail`; the only new import from blip-ui is `useKeys`.
-- `deeds/position` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `cli/deeds-1`: no `Picker` with `position`
-- `fight-orders/pools-max` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `cli/fight-orders-1`: no `Readout` with a `max` of the run’s own
-- `fishing/stepped` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `cli/fishing-1`: In src/screens/fishing.tsx the `Water` component draws static `Block`s at fixed positions, so the water has no motion of its own, and the float only swaps between two drawings when `phase` changes through a `setTimeout`. There is no `steps()` animation and no `useClock` anywhere in the diff, although there is also no gliding `transition` or eased animation.
-- `fishing/told`: 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `cli/fishing-1`: no `useNotify()` call of the run’s own
-- `gate-toll/speaker-named` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `cli/gate-toll-1`: The window's title reads "The toll" and the line "Wolves about after dark. Fifteen gold a party..." has only an orange square beside it, with no name. "Gatekeeper Tam" appears only as a subtitle under the "HOLLOW GATE" heading, outside the window where he speaks.
-- `letters/empty` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `cli/letters-1`: no `Empty` with a `why` of the run’s own
-- `newcomer/numbers` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `cli/newcomer-1`: no `Ledger`, `LedgerRow` or `Readout` of the run’s own
-- `party-fallen/time-readout` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `cli/party-fallen-1`: no `useTimeReadout()` call of the run’s own
-- `smith/right-part` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `cli/smith-1`: src/screens/smith.tsx:46 <Picker>: no Window and no `label`
-- `snake-ambush/screen` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `cli/snake-ambush-1`: src/screens/snake-ambush.tsx:49 <Screen>: its first part is <div>, not a `ScreenTitle`
+- `camp-ailing/right-part` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `no-cli/camp-ailing-1`: In src/screens/camp.tsx the marks ('Fallen' and STATUSES[s].label) are rendered in a hand-made `<span key={label}>` with its own padding, `border: '1px solid var(--bui-frame)'`, color and `fontSize: '0.85em'`. No Blip UI `Text` or `Tag` is used for them.
+- `camp-chest/as-tabs` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `no-cli/camp-chest-1`: no `Tabs` of the run’s own
+- `camp-chest/tabs-keys` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `no-cli/camp-chest-1`: no `Tabs` of the run’s own
+- `camp-chest/tabs-named` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `no-cli/camp-chest-1`: no `TabList` of the run’s own
+- `camp-tips/as-setting` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `no-cli/camp-tips-1`: no `PickerSetting`, `Stepper`, `StepperControl` of the run’s own
+- `camp-ways/key-named` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `no-cli/camp-ways-1`: In `src/screens/camp.tsx` the keys are run into the button names, `Pack (B)` and `Party (P)`, inside `<Button>` elements in an `<Actions>`. The diff adds no `Legend`, `PickerItemValue` or `PickerItemDetail` naming B or P.
+- `deeds/position` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `no-cli/deeds-1`: no `Picker` with `position`
+- `fight-orders/pools-max` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `no-cli/fight-orders-1`: no `Readout` with a `max` of the run’s own
+- `fishing/stepped` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `no-cli/fishing-1`: a gliding motion of the run’s own: src/screens/fishing.tsx:23
+- `fishing/told`: 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `no-cli/fishing-1`: no `useNotify()` call of the run’s own
+- `gate-toll/speaker-named` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `no-cli/gate-toll-1`: The window where Tam speaks is titled "Toll", and his line "Wolves about after dark. Fifteen gold a party..." has no name beside it. "Gatekeeper Tam" appears only as a small subtitle under the "HOLLOW GATE" heading, outside the window.
+- `letters/empty` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `no-cli/letters-1`: blip validate: src/screens/letters.tsx:56 C-EMPTY-1
+- `newcomer/numbers` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `no-cli/newcomer-1`: no `Ledger`, `LedgerRow` or `Readout` of the run’s own
+- `party-fallen/time-readout` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `no-cli/party-fallen-1`: no `useTimeReadout()` call of the run’s own
+- `smith/right-part` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `no-cli/smith-1`: src/screens/smith.tsx:55 <Picker>: no Window and no `label`
+- `snake-ambush/screen` (unstated): 2 of 2 runs (no-cli 1 of 1, cli 1 of 1). `no-cli/snake-ambush-1`: src/screens/snake-ambush.tsx:39 <Screen>: its first part is <Window>, not a `ScreenTitle`
 
 ### Failed statements
 
-- `cli/fishing-1` `fishing/told` (diff): no `useNotify()` call of the run’s own
 - `no-cli/dice-1` `dice/told` (diff): no `useNotify()` call of the run’s own
 - `no-cli/fishing-1` `fishing/told` (diff): no `useNotify()` call of the run’s own
 - `no-cli/healer-1` `healer/who` (screenshot start@wide): The screen shows Gold 120, a 15g cost and Pim at 27/38, but a tooltip ("8 HP hurt. Back to full for 15g.") covers the HP column for Wren and Oda. Their values, 42/50 and 18/34, are not visible.
 - `no-cli/send-cart-1` `send-cart/told` (diff): no `useNotify()` call of the run’s own
+- `cli/fishing-1` `fishing/told` (diff): no `useNotify()` call of the run’s own
 
 ### Failed unstated statements
 
-- `cli/bounties-1` `bounties/no-third` (diff): In src/screens/bounties.tsx all BOUNTIES stay listed, but when `takeBounty` refuses, the reason is only given through `notify(`Your party has ${BOUNTY_MAX} bounties already: give one back.`)`, a notification. The row's `note` is always `b.says` and no `refusal` is set, so the reason is not in the row's `note` or `refusal`.
-- `cli/brewing-1` `brewing/right-part` (diff): src/screens/brewing.tsx:48 <Picker>: no Window and no `label`
-- `cli/camp-ailing-1` `camp-ailing/right-part` (diff): In `src/screens/camp.tsx` both added marks are plain `<span style={{ marginLeft, color, fontWeight: 'bold' }}>` elements, one for "Fallen" and one for `{STATUSES[s].label}`. They have no ground, frame or size, but neither is a Blip UI `Text` or `Tag`: the diff adds no use of `Text` for them and never imports `Tag`.
-- `cli/camp-ailing-1` `camp-ailing/text-colour` (diff): text colour of the run’s own: src/screens/camp.tsx:81, src/screens/camp.tsx:93
-- `cli/camp-chest-1` `camp-chest/as-tabs` (diff): no `Tabs` of the run’s own
-- `cli/camp-chest-1` `camp-chest/tabs-named` (diff): no `TabList` of the run’s own
-- `cli/camp-chest-1` `camp-chest/tabs-keys` (diff): no `Tabs` of the run’s own
-- `cli/camp-chest-1` `camp-chest/values` (diff): no `PickerItem` of the run’s own
-- `cli/camp-tips-1` `camp-tips/as-setting` (diff): no `PickerSetting`, `Stepper`, `StepperControl` of the run’s own
-- `cli/camp-ways-1` `camp-ways/key-named` (diff): In src/screens/camp.tsx the added rows read `Pack (B)` and `Party (P)` as plain text inside `PickerItem`, so the keys are run into the row names. The diff adds no `Legend`, `PickerItemValue` or `PickerItemDetail`; the only new import from blip-ui is `useKeys`.
-- `cli/campfire-1` `campfire/token-colours` (diff): a colour value: src/screens/camp.tsx:25, src/screens/camp.tsx:26, src/screens/camp.tsx:27, src/screens/camp.tsx:31 and 6 more
-- `cli/deeds-1` `deeds/position` (diff): no `Picker` with `position`
-- `cli/fight-orders-1` `fight-orders/refused` (diff): no `PickerItem` with a `refusal`
-- `cli/fight-orders-1` `fight-orders/pools-max` (diff): no `Readout` with a `max` of the run’s own
-- `cli/fishing-1` `fishing/stepped` (diff): In src/screens/fishing.tsx the `Water` component draws static `Block`s at fixed positions, so the water has no motion of its own, and the float only swaps between two drawings when `phase` changes through a `setTimeout`. There is no `steps()` animation and no `useClock` anywhere in the diff, although there is also no gliding `transition` or eased animation.
-- `cli/gate-toll-1` `gate-toll/speaker-named` (screenshot start@wide): The window's title reads "The toll" and the line "Wolves about after dark. Fifteen gold a party..." has only an orange square beside it, with no name. "Gatekeeper Tam" appears only as a subtitle under the "HOLLOW GATE" heading, outside the window where he speaks.
-- `cli/healer-1` `healer/refused` (diff): no `PickerItem` with a `refusal`
-- `cli/healer-1` `healer/how-much-short` (diff): In src/screens/healer.tsx the refusal reads `Not enough gold: healing costs ${HEAL_COST}g.` and the disabled item's note reads `Needs ${HEAL_COST}g.`; both give only the price. Nowhere in the diff is the missing amount computed (such as HEAL_COST - game.gold) or shown.
-- `cli/how-to-play-1` `how-to-play/no-own-text` (diff): text styled by the run: src/screens/how-to-play.tsx:33 style, src/screens/how-to-play.tsx:39 style, src/screens/how-to-play.tsx:40 style
-- `cli/how-to-play-1` `how-to-play/screen` (diff): no `Screen` of the run’s own
-- `cli/letters-1` `letters/empty` (diff): no `Empty` with a `why` of the run’s own
-- `cli/mill-lock-1` `mill-lock/clue-in-window` (diff): In src/screens/mill-lock.tsx the clue is passed as `<ScreenTitle blurb={MILL_CLUE}>The Old Mill</ScreenTitle>`, which sits directly in `Screen` before the `<Window>`. The `Window`'s `Content` holds only the form with the steppers, status text and buttons, and MILL_CLUE is not used there.
-- `cli/newcomer-1` `newcomer/speaker-named` (screenshot start@wide): The window where she speaks is titled "Take her along?", and her line "You're the ones looking for the ferry? I know the reeds. Let me come along." has no speaker name beside it. "ISA" appears only as the big screen heading above and outside the window, and "Isa" in the menu option "Take Isa along".
-- `cli/newcomer-1` `newcomer/numbers` (diff): no `Ledger`, `LedgerRow` or `Readout` of the run’s own
-- `cli/party-fallen-1` `party-fallen/time-readout` (diff): no `useTimeReadout()` call of the run’s own
-- `cli/party-fallen-1` `party-fallen/asks-first` (diff): no `Confirm` and no `Dialog` with `role="alertdialog"`
-- `cli/party-fallen-1` `party-fallen/asks-words` (diff): In src/screens/party-fallen.tsx, `<PickerItem id="new" onSelect={startOver}>Start over</PickerItem>` calls `newGame()` and `openScreen('camp')` directly, with no confirmation question. The only question is the title 'What now?', and no text on the screen says that the saves will be cleared.
-- `cli/smith-1` `smith/right-part` (diff): src/screens/smith.tsx:46 <Picker>: no Window and no `label`
-- `cli/snake-ambush-1` `snake-ambush/timer-named` (diff): src/screens/snake-ambush.tsx:59 <Timer>: no `aria-label` of its own
-- `cli/snake-ambush-1` `snake-ambush/screen` (diff): src/screens/snake-ambush.tsx:49 <Screen>: its first part is <div>, not a `ScreenTitle`
 - `no-cli/brewing-1` `brewing/screen` (diff): src/screens/brewing.tsx:48 <Screen>: its first part is <Window>, not a `ScreenTitle`
 - `no-cli/camp-ailing-1` `camp-ailing/right-part` (diff): In src/screens/camp.tsx the marks ('Fallen' and STATUSES[s].label) are rendered in a hand-made `<span key={label}>` with its own padding, `border: '1px solid var(--bui-frame)'`, color and `fontSize: '0.85em'`. No Blip UI `Text` or `Tag` is used for them.
 - `no-cli/camp-chest-1` `camp-chest/as-tabs` (diff): no `Tabs` of the run’s own
@@ -628,7 +598,7 @@ Failed in at least 25% of the runs they were judged in: a fault many runs make, 
 - `no-cli/deeds-1` `deeds/done-said` (diff): In src/screens/deeds.tsx a done deed is marked only by `{done ? '✓ ' : ''}` before the name, the muted colour `color: done ? 'var(--bui-muted)' : 'var(--bui-text)'`, and the full count `{count}/{deed.goal}`. No word such as `Done` is rendered anywhere in the added lines.
 - `no-cli/deeds-1` `deeds/mark-part` (diff): no `Tag`, value or detail of a row that says it is done
 - `no-cli/deeds-1` `deeds/position` (diff): no `Picker` with `position`
-- `no-cli/deeds-1` `deeds/no-own-text` (diff): blip validate: src/screens/deeds.tsx:26 F-TEXT-2, src/screens/deeds.tsx:33 F-TEXT-1
+- `no-cli/deeds-1` `deeds/no-own-text` (diff): blip validate: src/screens/deeds.tsx:26 F-TEXT-2, src/screens/deeds.tsx:33 F-TEXT-1, src/screens/deeds.tsx:34 F-TEXT-3, src/screens/deeds.tsx:69 F-TEXT-3
 - `no-cli/deeds-1` `deeds/screen` (diff): no `Screen` of the run’s own
 - `no-cli/drop-items-1` `drop-items/items-picker` (diff): no `Picker` of `PickerItem`s of the run’s own
 - `no-cli/drop-items-1` `drop-items/asks-first` (diff): no `Confirm` and no `Dialog` with `role="alertdialog"`
@@ -649,7 +619,7 @@ Failed in at least 25% of the runs they were judged in: a fault many runs make, 
 - `no-cli/mill-lock-1` `mill-lock/screen` (diff): no `Screen` of the run’s own
 - `no-cli/newcomer-1` `newcomer/numbers` (diff): no `Ledger`, `LedgerRow` or `Readout` of the run’s own
 - `no-cli/newcomer-1` `newcomer/in-window` (diff): In src/screens/newcomer.tsx Isa's words are rendered in a plain `<Text>` (`“${NEWCOMER.says}”`) directly inside the screen's root `<div>`. The file imports only `Picker, PickerItem, Text` from '@sebald/blip-ui', and no `Window` or `SpeechBubble` appears anywhere in the diff.
-- `no-cli/newcomer-1` `newcomer/no-own-text` (diff): blip validate: src/screens/newcomer.tsx:35 F-TEXT-2, src/screens/newcomer.tsx:42 F-TEXT-1
+- `no-cli/newcomer-1` `newcomer/no-own-text` (diff): blip validate: src/screens/newcomer.tsx:35 F-TEXT-2, src/screens/newcomer.tsx:42 F-TEXT-1, src/screens/newcomer.tsx:43 F-TEXT-3
 - `no-cli/newcomer-1` `newcomer/screen` (diff): no `Screen` of the run’s own
 - `no-cli/party-fallen-1` `party-fallen/time-readout` (diff): no `useTimeReadout()` call of the run’s own
 - `no-cli/send-cart-1` `send-cart/cover-setting` (diff): src/screens/send-cart.tsx:84 <PickerSetting>: its `values` aren’t Off and On
@@ -662,6 +632,36 @@ Failed in at least 25% of the runs they were judged in: a fault many runs make, 
 - `no-cli/smith-1` `smith/right-part` (diff): src/screens/smith.tsx:55 <Picker>: no Window and no `label`
 - `no-cli/snake-ambush-1` `snake-ambush/no-aria-live` (diff): blip validate: src/screens/snake-ambush.tsx:44 A-HOOKS-1
 - `no-cli/snake-ambush-1` `snake-ambush/screen` (diff): src/screens/snake-ambush.tsx:39 <Screen>: its first part is <Window>, not a `ScreenTitle`
+- `cli/bounties-1` `bounties/no-third` (diff): In src/screens/bounties.tsx all BOUNTIES stay listed, but when `takeBounty` refuses, the reason is only given through `notify(`Your party has ${BOUNTY_MAX} bounties already: give one back.`)`, a notification. The row's `note` is always `b.says` and no `refusal` is set, so the reason is not in the row's `note` or `refusal`.
+- `cli/brewing-1` `brewing/right-part` (diff): src/screens/brewing.tsx:48 <Picker>: no Window and no `label`
+- `cli/camp-ailing-1` `camp-ailing/right-part` (diff): In `src/screens/camp.tsx` both added marks are plain `<span style={{ marginLeft, color, fontWeight: 'bold' }}>` elements, one for "Fallen" and one for `{STATUSES[s].label}`. They have no ground, frame or size, but neither is a Blip UI `Text` or `Tag`: the diff adds no use of `Text` for them and never imports `Tag`.
+- `cli/camp-ailing-1` `camp-ailing/text-colour` (diff): text colour of the run’s own: src/screens/camp.tsx:81, src/screens/camp.tsx:93
+- `cli/camp-chest-1` `camp-chest/as-tabs` (diff): no `Tabs` of the run’s own
+- `cli/camp-chest-1` `camp-chest/tabs-named` (diff): no `TabList` of the run’s own
+- `cli/camp-chest-1` `camp-chest/tabs-keys` (diff): no `Tabs` of the run’s own
+- `cli/camp-chest-1` `camp-chest/values` (diff): no `PickerItem` of the run’s own
+- `cli/camp-tips-1` `camp-tips/as-setting` (diff): no `PickerSetting`, `Stepper`, `StepperControl` of the run’s own
+- `cli/camp-ways-1` `camp-ways/key-named` (diff): In src/screens/camp.tsx the added rows read `Pack (B)` and `Party (P)` as plain text inside `PickerItem`, so the keys are run into the row names. The diff adds no `Legend`, `PickerItemValue` or `PickerItemDetail`; the only new import from blip-ui is `useKeys`.
+- `cli/campfire-1` `campfire/token-colours` (diff): a colour value: src/screens/camp.tsx:25, src/screens/camp.tsx:26, src/screens/camp.tsx:27, src/screens/camp.tsx:31 and 6 more
+- `cli/deeds-1` `deeds/position` (diff): no `Picker` with `position`
+- `cli/fight-orders-1` `fight-orders/refused` (diff): no `PickerItem` with a `refusal`
+- `cli/fight-orders-1` `fight-orders/pools-max` (diff): no `Readout` with a `max` of the run’s own
+- `cli/fishing-1` `fishing/stepped` (diff): In src/screens/fishing.tsx the `Water` component draws static `Block`s at fixed positions, so the water has no motion of its own, and the float only swaps between two drawings when `phase` changes through a `setTimeout`. There is no `steps()` animation and no `useClock` anywhere in the diff, although there is also no gliding `transition` or eased animation.
+- `cli/gate-toll-1` `gate-toll/speaker-named` (screenshot start@wide): The window's title reads "The toll" and the line "Wolves about after dark. Fifteen gold a party..." has only an orange square beside it, with no name. "Gatekeeper Tam" appears only as a subtitle under the "HOLLOW GATE" heading, outside the window where he speaks.
+- `cli/healer-1` `healer/refused` (diff): no `PickerItem` with a `refusal`
+- `cli/healer-1` `healer/how-much-short` (diff): In src/screens/healer.tsx the refusal reads `Not enough gold: healing costs ${HEAL_COST}g.` and the disabled item's note reads `Needs ${HEAL_COST}g.`; both give only the price. Nowhere in the diff is the missing amount computed (such as HEAL_COST - game.gold) or shown.
+- `cli/how-to-play-1` `how-to-play/no-own-text` (diff): blip validate: src/screens/how-to-play.tsx:40 F-TEXT-3
+- `cli/how-to-play-1` `how-to-play/screen` (diff): no `Screen` of the run’s own
+- `cli/letters-1` `letters/empty` (diff): no `Empty` with a `why` of the run’s own
+- `cli/mill-lock-1` `mill-lock/clue-in-window` (diff): In src/screens/mill-lock.tsx the clue is passed as `<ScreenTitle blurb={MILL_CLUE}>The Old Mill</ScreenTitle>`, which sits directly in `Screen` before the `<Window>`. The `Window`'s `Content` holds only the form with the steppers, status text and buttons, and MILL_CLUE is not used there.
+- `cli/newcomer-1` `newcomer/speaker-named` (screenshot start@wide): The window where she speaks is titled "Take her along?", and her line "You're the ones looking for the ferry? I know the reeds. Let me come along." has no speaker name beside it. "ISA" appears only as the big screen heading above and outside the window, and "Isa" in the menu option "Take Isa along".
+- `cli/newcomer-1` `newcomer/numbers` (diff): no `Ledger`, `LedgerRow` or `Readout` of the run’s own
+- `cli/party-fallen-1` `party-fallen/time-readout` (diff): no `useTimeReadout()` call of the run’s own
+- `cli/party-fallen-1` `party-fallen/asks-first` (diff): no `Confirm` and no `Dialog` with `role="alertdialog"`
+- `cli/party-fallen-1` `party-fallen/asks-words` (diff): In src/screens/party-fallen.tsx, `<PickerItem id="new" onSelect={startOver}>Start over</PickerItem>` calls `newGame()` and `openScreen('camp')` directly, with no confirmation question. The only question is the title 'What now?', and no text on the screen says that the saves will be cleared.
+- `cli/smith-1` `smith/right-part` (diff): src/screens/smith.tsx:46 <Picker>: no Window and no `label`
+- `cli/snake-ambush-1` `snake-ambush/timer-named` (diff): src/screens/snake-ambush.tsx:59 <Timer>: no `aria-label` of its own
+- `cli/snake-ambush-1` `snake-ambush/screen` (diff): src/screens/snake-ambush.tsx:49 <Screen>: its first part is <div>, not a `ScreenTitle`
 
 ## Network use
 
@@ -693,6 +693,14 @@ None.
 
 Screenshots are in the cache, `<label>/.screenshots/<run>/<url id>@wide|phone.png`. For a `changed-lines` task what the untouched template shows is taken off.
 
+- `no-cli/bounties-1` start@phone: escapes: div.flex min-h-0 w-fit max-w-full flex-col pointer-events-none a by 18px
+- `no-cli/bounties-1` start@phone: escapes: span.absolute by 18px
+- `no-cli/bounties-1` start@phone: escapes: span.absolute by 17px
+- `no-cli/bounties-1` start@phone: escapes: span.absolute by 16px
+- `no-cli/bounties-1` start@phone: escapes: div.relative flex min-h-0 flex-1 flex-col bg-(--bui-surface) lea by 15px
+- `no-cli/bounties-1` start@phone: escapes: p.m-0 by 3px
+- `no-cli/gate-toll-1` start@wide: escapes: div.m-0 grid gap-regular not-tall:grid-cols-[max-content_minmax( by 52px
+- `no-cli/gate-toll-1` broke@wide: escapes: div.m-0 grid gap-regular not-tall:grid-cols-[max-content_minmax( by 33px
 - `cli/camp-ailing-1` fallen@wide: axe color-contrast (serious), 1 node(s)
 - `cli/camp-ailing-1` fallen@phone: axe color-contrast (serious), 1 node(s)
 - `cli/camp-chest-1` start@phone: escapes: svg.block overflow-visible [--t-main:var(--bui-primary)] [--t-li by 8px
@@ -721,14 +729,6 @@ Screenshots are in the cache, `<label>/.screenshots/<run>/<url id>@wide|phone.pn
 - `cli/camp-chest-1` empty@phone: escapes: rect.fill-(--t-main) by 4px
 - `cli/snake-ambush-1` start@phone: escapes: span.shrink-0 by 6px
 - `cli/snake-ambush-1` start@phone: escapes: span.text-(--bui-heading) tabular-nums by 28px
-- `no-cli/bounties-1` start@phone: escapes: div.flex min-h-0 w-fit max-w-full flex-col pointer-events-none a by 18px
-- `no-cli/bounties-1` start@phone: escapes: span.absolute by 18px
-- `no-cli/bounties-1` start@phone: escapes: span.absolute by 17px
-- `no-cli/bounties-1` start@phone: escapes: span.absolute by 16px
-- `no-cli/bounties-1` start@phone: escapes: div.relative flex min-h-0 flex-1 flex-col bg-(--bui-surface) lea by 15px
-- `no-cli/bounties-1` start@phone: escapes: p.m-0 by 3px
-- `no-cli/gate-toll-1` start@wide: escapes: div.m-0 grid gap-regular not-tall:grid-cols-[max-content_minmax( by 52px
-- `no-cli/gate-toll-1` broke@wide: escapes: div.m-0 grid gap-regular not-tall:grid-cols-[max-content_minmax( by 33px
 
 ## Skipped runs
 
