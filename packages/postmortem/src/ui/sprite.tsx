@@ -10,8 +10,9 @@ interface SpriteImageProps {
 const px = (n: number) => `calc(var(--px) * ${n})`;
 
 /**
- * One box of a sheet, drawn with hard edges and scaled to `size` stage
- * pixels: the sheet is the background, moved so only the box shows
+ * One box of an image, scaled smooth to `size` stage pixels wide (the
+ * art is painted at several image pixels per stage pixel): the image is
+ * the background, moved so only the box shows
  */
 export const SpriteImage = ({
   sprite: { image, box },
@@ -22,7 +23,7 @@ export const SpriteImage = ({
     <span
       aria-hidden
       data-slot="sprite"
-      className="block [image-rendering:pixelated]"
+      className="block"
       style={{
         width: px(size),
         height: px(box.height * k),

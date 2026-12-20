@@ -40,14 +40,18 @@ export const Face = ({
 };
 
 /** The ghost, who gives the hints */
-export const GhostFace = ({ size = 'medium' }: { size?: Size }) => (
-  <Portrait size={size}>
-    <SpriteImage
-      sprite={artFor('portrait/ghost')}
-      size={PORTRAIT_SIZES[size]}
-    />
-  </Portrait>
-);
+export const GhostFace = ({ size = 'medium' }: { size?: Size }) => {
+  const sprite = artFor('portrait/ghost');
+  return (
+    <Portrait size={size}>
+      {sprite ? (
+        <SpriteImage sprite={sprite} size={PORTRAIT_SIZES[size]} />
+      ) : (
+        <PortraitFallback>G</PortraitFallback>
+      )}
+    </Portrait>
+  );
+};
 
 /** A name that starts a line: "The Intern" */
 export const lineStart = (name: string) =>
