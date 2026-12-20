@@ -1,0 +1,256 @@
+import { FURNITURE, type Position } from './board';
+import { type Refusal, checkPlacement } from './engine';
+import type { CastId, Clue, Incident } from './incident';
+import type { Action, BoardState } from './play';
+import { blockingAt, furnitureAt, samePosition } from './rules';
+
+/** What a press on a cell comes to, before anything changes */
+export type Press =
+  /** A placed figure becomes the selected person */
+  | { kind: 'select'; member: CastId }
+  /** A move or a note; `select` is who is selected after it */
+  | { kind: 'act'; action: Action; select: CastId | null }
+  | { kind: 'refuse'; refusal: PressRefusal };
+
+export type PressRefusal =
+  | Refusal
+  /** A press on free floor with nobody selected */
+  | { reason: 'nobody' }
+  /** A note on a cell where nobody can be */
+  | { reason: 'blocked'; position: Position };
+
+export interface PressInput {
+  incident: Incident;
+  board: BoardState;
+  selected: CastId | null;
+  /** Notes on: a press toggles the selected person's mark */
+  notes: boolean;
+  position: Position;
+}
+
+const standingAt = (board: BoardState, position: Position) =>
+  [...board.placements].find(([, at]) => samePosition(at, position))?.[0] ??
+  null;
+
+/** The cast member after `member` still to place, in cast order, wrapping round */
+export const nextUnplaced = (
+  incident: Incident,
+  board: BoardState,
+  member: CastId | null,
+): CastId | null => {
+  const ids = incident.cast.map(({ id }) => id);
+  const from = member === null ? -1 : ids.indexOf(member);
+  for (let step = 1; step <= ids.length; step++) {
+    const id = ids[(from + step) % ids.length]!;
+    if (id !== member && !board.placements.has(id)) return id;
+  }
+  return null;
+};
+
+/**
+ * The spec's placing table: a figure is selected or picked up, a free
+ * cell takes the selected person or refuses them with the reason. With
+ * notes on, a press on a free cell toggles the selected person's mark
+ */
+export const pressCell = ({
+  incident,
+  board,
+  selected,
+  notes,
+  position,
+}: PressInput): Press => {
+  const there = standingAt(board, position);
+  if (there !== null) {
+    if (there === selected)
+      return {
+        kind: 'act',
+        action: { kind: 'pickUp', member: there },
+        select: there,
+      };
+    if (selected === null || board.placements.has(selected) || notes)
+      return { kind: 'select', member: there };
+    return {
+      kind: 'refuse',
+      refusal: { reason: 'occupied', by: there },
+    };
+  }
+  if (selected === null) return { kind: 'refuse', refusal: { reason: 'nobody' } };
+  if (notes) {
+    if (blockingAt(incident.board, position))
+      return { kind: 'refuse', refusal: { reason: 'blocked', position } };
+    return {
+      kind: 'act',
+      action: { kind: 'mark', member: selected, position },
+      select: selected,
+    };
+  }
+  const check = checkPlacement({
+    incident,
+    board,
+    member: selected,
+    position,
+  });
+  if (!check.ok) {
+    const { ok: _ok, ...refusal } = check;
+    return { kind: 'refuse', refusal };
+  }
+  const moving = board.placements.has(selected);
+  return {
+    kind: 'act',
+    action: { kind: 'place', member: selected, position },
+    select: moving ? selected : nextUnplaced(incident, board, selected),
+  };
+};
+
+/** An X on a cell, or off it: never where someone stands or nobody can be */
+export const crossCell = (
+  incident: Incident,
+  board: BoardState,
+  position: Position,
+): Action | null =>
+  standingAt(board, position) !== null ||
+  blockingAt(incident.board, position)
+    ? null
+    : { kind: 'cross', position };
+
+const nameOf = (incident: Incident, id: CastId) =>
+  incident.cast.find(member => member.id === id)!.name;
+
+/** "the Intern" at the start of a sentence: "The Intern" */
+export const sentenceName = (name: string) =>
+  name.charAt(0).toUpperCase() + name.slice(1);
+
+const article = (name: string) => (/^[aeiou]/.test(name) ? 'an' : 'a');
+
+/** Why the board said no, in one short sentence */
+export const refusalText = (
+  incident: Incident,
+  refusal: PressRefusal,
+): string => {
+  switch (refusal.reason) {
+    case 'nobody':
+      return 'Pick someone from the cast first.';
+    case 'blocked': {
+      const piece = furnitureAt(incident.board, refusal.position)!;
+      return `Nobody can be on ${article(FURNITURE[piece.type].name)} ${FURNITURE[piece.type].name}.`;
+    }
+    case 'furniture': {
+      const { name, seat } = FURNITURE[refusal.furniture];
+      return seat
+        ? `The ${name} is for people.`
+        : `Nobody sits on ${article(name)} ${name}.`;
+    }
+    case 'occupied':
+      return `${sentenceName(nameOf(incident, refusal.by))} is already there.`;
+    case 'row':
+      return `${sentenceName(nameOf(incident, refusal.by))} is already in this row.`;
+    case 'column':
+      return `${sentenceName(nameOf(incident, refusal.by))} is already in this column.`;
+    default: {
+      const unhandled: never = refusal;
+      return unhandled;
+    }
+  }
+};
+
+/**
+ * A cell as a screen reader hears it: its row and column as statements
+ * name them, its room, its furniture, then who or what is on it
+ */
+export const cellLabel = (
+  incident: Incident,
+  board: BoardState,
+  position: Position,
+): string => {
+  const { rowNames, columnNames, rooms } = incident.board;
+  const [row, column] = position;
+  const cell = incident.board.cells[row - 1]![column - 1]!;
+  const parts = [
+    rowNames[row - 1]!,
+    columnNames[column - 1]!,
+    rooms.find(room => room.id === cell.room)!.name,
+  ];
+  const piece = furnitureAt(incident.board, position);
+  if (piece) parts.push(FURNITURE[piece.type].name);
+  if (cell.window) parts.push('window');
+  const there = standingAt(board, position);
+  if (there !== null) parts.push(nameOf(incident, there));
+  else {
+    if (board.crossed.some(at => samePosition(at, position)))
+      parts.push('marked empty');
+    const maybe = incident.cast.filter(member =>
+      board.marks.get(member.id)?.some(at => samePosition(at, position)),
+    );
+    if (maybe.length > 0)
+      parts.push(`maybe ${maybe.map(member => member.name).join(', ')}`);
+  }
+  return parts.join(', ');
+};
+
+const roomCells = (incident: Incident, room: string) =>
+  incident.board.rooms.find(r => r.id === room)?.cells ?? [];
+
+const furnitureCells = (incident: Incident, type: string) =>
+  incident.board.furniture
+    .filter(piece => piece.type === type)
+    .flatMap(piece => piece.cells);
+
+/**
+ * What lights up while a statement is selected: the room, the furniture,
+ * the line or the windows it names. Statements about people relate them
+ * to each other and name no place, so nothing lights up for them
+ */
+export const clueCells = (
+  incident: Incident,
+  clue: Clue,
+): readonly Position[] => {
+  switch (clue.type) {
+    case 'inRoom':
+    case 'notInRoom':
+    case 'roomCount':
+      return roomCells(incident, clue.room);
+    case 'alone':
+      return clue.room === null ? [] : roomCells(incident, clue.room);
+    case 'onFurniture':
+    case 'besideFurniture':
+    case 'notBesideFurniture':
+      return furnitureCells(incident, clue.furniture);
+    case 'rowOrColumn': {
+      const line = Array.from(
+        { length: incident.board.size },
+        (_, i) => i + 1,
+      );
+      return line.map(
+        (n): Position => (clue.axis === 'row' ? [clue.index, n] : [n, clue.index]),
+      );
+    }
+    case 'byWindow':
+      return incident.board.cells
+        .flat()
+        .filter(cell => cell.window)
+        .map(cell => cell.position);
+    case 'sameRoomAs':
+    case 'differentRoomFrom':
+    case 'besidePerson':
+    case 'relativePosition':
+    case 'aloneWith':
+      return [];
+    default: {
+      const unhandled: never = clue;
+      return unhandled;
+    }
+  }
+};
+
+/** The incident's statements, the selected person's first, each with its index */
+export const statementsFor = (
+  incident: Incident,
+  selected: CastId | null,
+): readonly { clue: Clue; index: number }[] => {
+  const all = incident.clues.map((clue, index) => ({ clue, index }));
+  if (selected === null) return all;
+  return [
+    ...all.filter(({ clue }) => clue.subject === selected),
+    ...all.filter(({ clue }) => clue.subject !== selected),
+  ];
+};

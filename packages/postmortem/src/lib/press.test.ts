@@ -1,0 +1,255 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import inc000 from '../incidents/inc-000.json' with { type: 'json' };
+import type { Position } from './board';
+import { type CastId, CastIdSchema, type Incident, parseIncident } from './incident';
+import { type Action, act, emptyBoard } from './play';
+import {
+  cellLabel,
+  clueCells,
+  crossCell,
+  nextUnplaced,
+  pressCell,
+  refusalText,
+  statementsFor,
+} from './press';
+
+const parsed = parseIncident(inc000);
+if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
+const incident: Incident = parsed.incident;
+
+const id = (name: string): CastId => CastIdSchema.parse(name);
+const it_ = id('it');
+const intern = id('intern');
+const jo = id('jo');
+const laptop = id('laptop');
+
+const at = (row: number, column: number): Position => [row, column];
+
+const board = (...actions: Action[]) => actions.reduce(act, emptyBoard());
+
+const place = (member: CastId, position: Position): Action => ({
+  kind: 'place',
+  member,
+  position,
+});
+
+const press = (
+  position: Position,
+  selected: CastId | null,
+  state = emptyBoard(),
+  notes = false,
+) => pressCell({ incident, board: state, selected, notes, position });
+
+describe('pressCell', () => {
+  it('places the selected person and selects the next one still to place', () => {
+    assert.deepEqual(press(at(2, 3), it_), {
+      kind: 'act',
+      action: place(it_, at(2, 3)),
+      select: intern,
+    });
+  });
+
+  it('skips people already placed and wraps round the cast', () => {
+    const state = board(place(it_, at(2, 3)), place(jo, at(4, 1)));
+    assert.deepEqual(press(at(1, 4), laptop, state), {
+      kind: 'act',
+      action: place(laptop, at(1, 4)),
+      select: intern,
+    });
+  });
+
+  it('selects nobody once the last person is placed', () => {
+    const state = board(
+      place(it_, at(2, 3)),
+      place(jo, at(4, 1)),
+      place(laptop, at(1, 4)),
+    );
+    const result = press(at(3, 2), intern, state);
+    assert.equal(result.kind === 'act' && result.select, null);
+  });
+
+  it('moves a placed person and keeps them selected', () => {
+    const state = board(place(it_, at(2, 3)));
+    assert.deepEqual(press(at(2, 2), it_, state), {
+      kind: 'act',
+      action: place(it_, at(2, 2)),
+      select: it_,
+    });
+  });
+
+  it('picks up the selected person from their own cell', () => {
+    const state = board(place(it_, at(2, 3)));
+    assert.deepEqual(press(at(2, 3), it_, state), {
+      kind: 'act',
+      action: { kind: 'pickUp', member: it_ },
+      select: it_,
+    });
+  });
+
+  it('selects a figure when nobody, or someone placed, is selected', () => {
+    const state = board(place(it_, at(2, 3)), place(jo, at(4, 1)));
+    assert.deepEqual(press(at(2, 3), null, state), {
+      kind: 'select',
+      member: it_,
+    });
+    assert.deepEqual(press(at(2, 3), jo, state), {
+      kind: 'select',
+      member: it_,
+    });
+  });
+
+  it('refuses someone unplaced on a taken cell', () => {
+    const state = board(place(it_, at(2, 3)));
+    assert.deepEqual(press(at(2, 3), jo, state), {
+      kind: 'refuse',
+      refusal: { reason: 'occupied', by: it_ },
+    });
+  });
+
+  it('refuses blocking furniture, and a taken row or column', () => {
+    assert.deepEqual(press(at(2, 4), jo), {
+      kind: 'refuse',
+      refusal: { reason: 'furniture', furniture: 'plant' },
+    });
+    const state = board(place(it_, at(2, 3)));
+    assert.deepEqual(press(at(2, 1), jo, state), {
+      kind: 'refuse',
+      refusal: { reason: 'row', by: it_ },
+    });
+    assert.deepEqual(press(at(3, 3), jo, state), {
+      kind: 'refuse',
+      refusal: { reason: 'column', by: it_ },
+    });
+  });
+
+  it('refuses a target object on a seat', () => {
+    assert.deepEqual(press(at(2, 2), laptop), {
+      kind: 'refuse',
+      refusal: { reason: 'furniture', furniture: 'chair' },
+    });
+  });
+
+  it('asks for someone first on free floor with nobody selected', () => {
+    assert.deepEqual(press(at(3, 3), null), {
+      kind: 'refuse',
+      refusal: { reason: 'nobody' },
+    });
+  });
+
+  it('toggles the selected person’s mark with notes on, even in a taken row', () => {
+    const state = board(place(it_, at(2, 3)));
+    assert.deepEqual(press(at(2, 1), jo, state, true), {
+      kind: 'act',
+      action: { kind: 'mark', member: jo, position: at(2, 1) },
+      select: jo,
+    });
+  });
+
+  it('writes no mark where nobody can be', () => {
+    assert.deepEqual(press(at(2, 4), jo, emptyBoard(), true), {
+      kind: 'refuse',
+      refusal: { reason: 'blocked', position: at(2, 4) },
+    });
+  });
+
+  it('selects a figure with notes on instead of refusing', () => {
+    const state = board(place(it_, at(2, 3)));
+    assert.deepEqual(press(at(2, 3), jo, state, true), {
+      kind: 'select',
+      member: it_,
+    });
+  });
+});
+
+describe('nextUnplaced', () => {
+  it('follows the cast order from the given person', () => {
+    assert.equal(nextUnplaced(incident, emptyBoard(), null), it_);
+    assert.equal(nextUnplaced(incident, emptyBoard(), jo), laptop);
+    assert.equal(nextUnplaced(incident, emptyBoard(), laptop), it_);
+  });
+});
+
+describe('crossCell', () => {
+  it('toggles an X on free floor and on a seat', () => {
+    assert.deepEqual(crossCell(incident, emptyBoard(), at(3, 3)), {
+      kind: 'cross',
+      position: at(3, 3),
+    });
+    assert.deepEqual(crossCell(incident, emptyBoard(), at(2, 2)), {
+      kind: 'cross',
+      position: at(2, 2),
+    });
+  });
+
+  it('writes no X under a figure or on blocking furniture', () => {
+    assert.equal(crossCell(incident, board(place(jo, at(4, 1))), at(4, 1)), null);
+    assert.equal(crossCell(incident, emptyBoard(), at(1, 1)), null);
+  });
+});
+
+describe('refusalText', () => {
+  it('says why in one sentence, names first', () => {
+    assert.equal(
+      refusalText(incident, { reason: 'furniture', furniture: 'plant' }),
+      'Nobody sits on a plant.',
+    );
+    assert.equal(
+      refusalText(incident, { reason: 'furniture', furniture: 'chair' }),
+      'The chair is for people.',
+    );
+    assert.equal(
+      refusalText(incident, { reason: 'row', by: intern }),
+      'The Intern is already in this row.',
+    );
+    assert.equal(
+      refusalText(incident, { reason: 'blocked', position: at(1, 1) }),
+      'Nobody can be on a fridge.',
+    );
+  });
+});
+
+describe('cellLabel', () => {
+  it('reads the place as statements name it, then what is on it', () => {
+    assert.equal(
+      cellLabel(incident, emptyBoard(), at(1, 1)),
+      'the window row, by the left wall, kitchen, fridge, window',
+    );
+    assert.equal(
+      cellLabel(incident, board(place(jo, at(4, 1))), at(4, 1)),
+      'the front row, by the left wall, reception, sofa, Jo',
+    );
+  });
+
+  it('reads notes: an X and the maybes', () => {
+    const state = board(
+      { kind: 'cross', position: at(3, 3) },
+      { kind: 'mark', member: jo, position: at(3, 4) },
+      { kind: 'mark', member: intern, position: at(3, 4) },
+    );
+    assert.match(cellLabel(incident, state, at(3, 3)), /, marked empty$/);
+    assert.match(cellLabel(incident, state, at(3, 4)), /, maybe the Intern, Jo$/);
+  });
+});
+
+describe('clueCells', () => {
+  it('lights the room, the furniture or the windows a statement names', () => {
+    const [inRoom, byWindow, onSofa, besidePlant] = incident.clues;
+    assert.equal(clueCells(incident, inRoom!).length, 4);
+    assert.equal(clueCells(incident, byWindow!).length, 4);
+    assert.deepEqual(clueCells(incident, onSofa!), [[4, 1]]);
+    assert.equal(clueCells(incident, besidePlant!).length, 2);
+  });
+});
+
+describe('statementsFor', () => {
+  it('puts the selected person’s statements first', () => {
+    const order = statementsFor(incident, jo).map(({ index }) => index);
+    assert.deepEqual(order, [2, 0, 1, 3]);
+    assert.deepEqual(
+      statementsFor(incident, null).map(({ index }) => index),
+      [0, 1, 2, 3],
+    );
+  });
+});

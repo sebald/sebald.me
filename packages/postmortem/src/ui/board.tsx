@@ -1,105 +1,350 @@
 'use client';
 
 import {
-  Content,
-  Screen,
-  ScreenTitle,
-  Title,
-  Window,
+  ActionBar,
+  ActionBarButton,
+  ActionBarToggle,
+  Legend,
+  Notification,
+  NotificationProvider,
+  type GridPosition,
+  useAnnounce,
+  useKeydown,
   useKeys,
+  useNotify,
+  usePixels,
 } from '@sebald/blip-ui';
 import { useCallback, useMemo, useState } from 'react';
 
 import type { Position } from '../lib/board';
-import type { Incident } from '../lib/incident';
-import type { BoardState } from '../lib/play';
-import { lineStart } from './cast';
+import type { CastId, Incident } from '../lib/incident';
+import {
+  type Action,
+  type BoardState,
+  type History,
+  record,
+  redo,
+  startHistory,
+  undo,
+} from '../lib/play';
+import {
+  cellLabel,
+  clueCells,
+  crossCell,
+  nextUnplaced,
+  pressCell,
+  refusalText,
+} from '../lib/press';
+import { tagsOf } from './cast';
+import { CastRow } from './cast-row';
 import { useHiddenClock } from './clock';
 import { Controls } from './controls';
+import { FloorPlan } from './floor-plan';
 import { SEVERITY_LABELS } from './incidents';
 import { Pause } from './pause';
 import { Stage } from './stage';
+import { StatementLines, StatementsDialog } from './statements';
 import { useTrack } from './tracking';
 
 interface BoardScreenProps {
   incident: Incident;
   board: BoardState;
+  /** Every change to the board, to keep in the save */
+  onChange: (board: BoardState) => void;
   onPlayed: (ms: number) => void;
   onRestart: () => void;
   onLeave: () => void;
   onSkip?: () => void;
 }
 
-const where = (incident: Incident, [row, column]: Position) =>
-  `${incident.board.rowNames[row - 1]}, ${incident.board.columnNames[column - 1]}`;
+type Overlay = 'pause' | 'statements' | null;
 
-/**
- * Where the board goes: the first join builds it (placing, notes,
- * statements, hints, the accusation). Until then it shows the board in
- * progress from the save, and runs the hidden clock and the pause
- */
-export const BoardScreen = ({
+const TALL_STATEMENTS = 4;
+
+/** The board inside its stage, where `useNotify` and `useAnnounce` reach */
+const Play = ({
   incident,
-  board,
+  board: saved,
+  onChange,
   onPlayed,
   onRestart,
   onLeave,
   onSkip,
 }: BoardScreenProps) => {
-  const [paused, setPaused] = useState(false);
-  useHiddenClock(!paused, onPlayed);
+  const { tall } = usePixels();
+  const notify = useNotify();
+  const announce = useAnnounce();
   const track = useTrack();
+  const tags = useMemo(() => tagsOf(incident.cast), [incident.cast]);
+
+  const [history, setHistory] = useState<History>(() => startHistory(saved));
+  const board = history.present;
+  const [selected, setSelected] = useState<CastId | null>(() =>
+    nextUnplaced(incident, saved, null),
+  );
+  const [notes, setNotes] = useState(false);
+  const [active, setActive] = useState<GridPosition>([1, 1]);
+  const [focus, setFocus] = useState<number | null>(null);
+  const [overlay, setOverlay] = useState<Overlay>(null);
+
+  useHiddenClock(overlay !== 'pause', onPlayed);
+
+  const commit = (next: History) => {
+    setHistory(next);
+    onChange(next.present);
+  };
+
+  const make = (action: Action) => commit(record(history, action));
+
+  const nameOf = (id: CastId) =>
+    incident.cast.find(member => member.id === id)!.name;
+
+  const press = (position: Position) => {
+    const result = pressCell({ incident, board, selected, notes, position });
+    switch (result.kind) {
+      case 'select':
+        setSelected(result.member);
+        announce(`${nameOf(result.member)} selected`);
+        return;
+      case 'refuse':
+        notify(refusalText(incident, result.refusal));
+        return;
+      case 'act': {
+        const next = record(history, result.action);
+        commit(next);
+        setSelected(result.select);
+        if (result.action.kind !== 'mark')
+          announce(cellLabel(incident, next.present, position));
+      }
+    }
+  };
+
+  const cross = (position: Position) => {
+    const action = crossCell(incident, board, position);
+    if (!action) return;
+    make(action);
+    announce(cellLabel(incident, record(history, action).present, position));
+  };
+
+  const select = (member: CastId) => {
+    setSelected(member);
+    const lines = incident.clues.findIndex(clue => clue.subject === member);
+    setFocus(lines >= 0 ? lines : null);
+  };
+
+  const tick = (clue: number) => {
+    make({ kind: 'tick', clue });
+    setFocus(clue);
+    announce(
+      `${board.ticked.has(clue) ? 'Unticked' : 'Ticked'}: ${incident.clues[clue]!.text}`,
+    );
+  };
+
+  const back = () => commit(undo(history));
+  const forward = () => commit(redo(history));
+
   const pause = useCallback(() => {
     track({ type: 'screen', name: 'pause' });
-    setPaused(true);
+    setOverlay('pause');
   }, [track]);
   useKeys(
     useMemo(() => ({ Escape: pause }), [pause]),
-    !paused,
+    overlay === null,
     true,
   );
 
+  useKeydown(event => {
+    if (event.altKey || event.isComposing) return;
+    const command = event.ctrlKey || event.metaKey;
+    const key = event.key.toLowerCase();
+    if (command) {
+      if (key !== 'z') return;
+      event.preventDefault();
+      if (event.shiftKey) forward();
+      else back();
+      return;
+    }
+    const digit = Number(event.key);
+    if (Number.isInteger(digit) && digit >= 1 && digit <= 9) {
+      const member = incident.cast[digit - 1];
+      if (!member) return;
+      event.preventDefault();
+      select(member.id);
+      return;
+    }
+    const keys: Record<string, () => void> = {
+      x: () => cross(active),
+      n: () => setNotes(on => !on),
+      u: back,
+      r: forward,
+      s: () => setOverlay('statements'),
+    };
+    const run = keys[key];
+    if (!run || event.shiftKey) return;
+    event.preventDefault();
+    run();
+  }, overlay === null);
+
+  const lit = focus === null ? [] : clueCells(incident, incident.clues[focus]!);
+
+  const plan = (
+    <FloorPlan
+      incident={incident}
+      board={board}
+      tags={tags}
+      selected={selected}
+      lit={lit}
+      active={active}
+      onActiveChange={setActive}
+      onPress={press}
+      onLongPress={cross}
+    />
+  );
+
+  const cast = (
+    <CastRow
+      incident={incident}
+      board={board}
+      tags={tags}
+      selected={selected}
+      onSelect={select}
+    />
+  );
+
+  const actions = (
+    <ActionBar aria-label="Actions">
+      <ActionBarButton
+        icon="undo"
+        label="Undo"
+        keys="U"
+        aria-keyshortcuts="U Control+Z Meta+Z"
+        disabled={history.past.length === 0}
+        onClick={back}
+      />
+      <ActionBarButton
+        icon="redo"
+        label="Redo"
+        keys="R"
+        aria-keyshortcuts="R Shift+Control+Z Shift+Meta+Z"
+        disabled={history.future.length === 0}
+        onClick={forward}
+      />
+      <ActionBarToggle
+        icon="notes"
+        label="Notes"
+        keys="N"
+        pressed={notes}
+        onPressedChange={setNotes}
+      />
+      <ActionBarButton
+        icon="list"
+        label="Statements"
+        keys="S"
+        onClick={() => setOverlay('statements')}
+      />
+    </ActionBar>
+  );
+
+  const heading = (
+    <h2 className="m-0 flex gap-[1ch] text-[1em] font-normal text-(--bui-heading)">
+      <span>{incident.id}</span>
+      <span className="text-(--bui-text-bright)">{incident.title}</span>
+      <span className="text-(--bui-muted)">
+        {SEVERITY_LABELS[incident.severity]}
+      </span>
+    </h2>
+  );
+
+  const legend = (
+    <Legend
+      keys={[
+        ['←↑↓→', 'move'],
+        ['Enter', 'place'],
+        ['1–9', 'person'],
+        ['X', 'empty'],
+      ]}
+      touch="Tap to place, hold to mark empty"
+    />
+  );
+
   return (
-    <Stage name="Board">
-      <Screen>
-        <ScreenTitle
-          blurb={`${incident.id}, ${SEVERITY_LABELS[incident.severity]}`}
-        >
-          {incident.title}
-        </ScreenTitle>
-        <Window>
-          <Title>Board</Title>
-          <Content>
-            <p className="m-0">The floor plan comes with the first join.</p>
-            <ul
-              aria-label="Cast"
-              className="m-0 grid list-none gap-related p-0"
-            >
-              {incident.cast.map(member => {
-                const at = board.placements.get(member.id);
-                return (
-                  <li key={member.id}>
-                    {lineStart(member.name)}:{' '}
-                    {at ? where(incident, at) : 'not placed'}
-                  </li>
-                );
-              })}
-            </ul>
-          </Content>
-        </Window>
-      </Screen>
+    <>
+      {tall ? (
+        <div className="absolute inset-0 flex flex-col items-center gap-regular px-window pt-window pb-[calc(var(--bui-bar)+var(--px)*4)]">
+          {heading}
+          {plan}
+          {cast}
+          <StatementLines
+            incident={incident}
+            board={board}
+            selected={selected}
+            focus={focus}
+            limit={TALL_STATEMENTS}
+            onPress={tick}
+            className="w-full flex-1"
+          />
+          {actions}
+        </div>
+      ) : (
+        <div className="absolute inset-0 grid grid-cols-[auto_1fr] gap-regular px-window pt-[calc(var(--px)*18)] pb-window">
+          <div className="flex flex-col items-center gap-related">
+            {plan}
+            {cast}
+          </div>
+          <div className="flex min-h-0 flex-col gap-related">
+            {heading}
+            <StatementLines
+              incident={incident}
+              board={board}
+              selected={selected}
+              focus={focus}
+              onPress={tick}
+              className="min-h-0 flex-1 overflow-y-auto"
+            />
+            {legend}
+            {actions}
+          </div>
+        </div>
+      )}
+      <Notification />
       <Controls escape={{ kind: 'pause', onPress: pause }} />
-      {paused && (
+      {overlay === 'statements' && (
+        <StatementsDialog
+          incident={incident}
+          board={board}
+          selected={selected}
+          onTick={tick}
+          onClose={() => setOverlay(null)}
+        />
+      )}
+      {overlay === 'pause' && (
         <Pause
-          onResume={() => setPaused(false)}
+          onResume={() => setOverlay(null)}
           onRestart={() => {
-            setPaused(false);
+            setOverlay(null);
+            const fresh = startHistory();
+            setHistory(fresh);
+            setSelected(nextUnplaced(incident, fresh.present, null));
+            setFocus(null);
             onRestart();
           }}
           onLeave={onLeave}
           onSkip={onSkip}
         />
       )}
-    </Stage>
+    </>
   );
 };
+
+/**
+ * The board: the floor plan, the cast under it and the statements, the
+ * game's own actions, and the hidden clock, which stops while paused or
+ * hidden. Every move goes to the save as it is made
+ */
+export const BoardScreen = (props: BoardScreenProps) => (
+  <Stage name="Board">
+    <NotificationProvider>
+      <Play {...props} />
+    </NotificationProvider>
+  </Stage>
+);
