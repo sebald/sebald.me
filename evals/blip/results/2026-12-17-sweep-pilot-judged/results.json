@@ -7,18 +7,10 @@
   "cli": {
     "version": "0.0.0+cb427665d560 and 0.0.0+ab5e19d376c7"
   },
-  "layers": [
-    "transcript",
-    "tree",
-    "validate",
-    "rendered",
-    "judge"
-  ],
+  "layers": ["transcript", "tree", "validate", "rendered", "judge"],
   "judge": {
     "prompt": "d5c2bdfad060",
-    "models": [
-      "claude-opus-5-5"
-    ],
+    "models": ["claude-opus-5-5"],
     "costUsd": 3.9708
   },
   "runs": [
@@ -28,11 +20,7 @@
       "task": "bess-thanks",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -357,11 +345,7 @@
       "task": "bounties",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -717,11 +701,7 @@
       "task": "brewing",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -1101,14 +1081,7 @@
       "task": "camp-ailing",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Text",
-          "Tag",
-          "Readout",
-          "PickerItemDetail"
-        ]
-      ],
+      "kit": [["Text", "Tag", "Readout", "PickerItemDetail"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -1462,11 +1435,7 @@
       "task": "camp-chest",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -1830,9 +1799,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Back to camp\" 88x25"
-            ],
+            "small": ["button \"Back to camp\" 88x25"],
             "screenshot": "empty@wide.png"
           },
           {
@@ -1877,13 +1844,7 @@
       "task": "camp-clock",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Text",
-          "Readout",
-          "Ledger"
-        ]
-      ],
+      "kit": [["Text", "Readout", "Ledger"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -2220,11 +2181,7 @@
       "task": "camp-tips",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -2467,9 +2424,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Tips: On\" 88x25"
-            ],
+            "small": ["button \"Tips: On\" 88x25"],
             "screenshot": "start@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -2524,11 +2479,7 @@
       "task": "camp-ways",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -2754,11 +2705,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontSize:*",
-              "fontWeight:'bold'"
-            ],
+            "style": ["color:*", "fontSize:*", "fontWeight:'bold'"],
             "file": "src/screens/camp.tsx",
             "line": 60
           }
@@ -2863,11 +2810,7 @@
       "task": "campfire",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -3071,9 +3014,7 @@
             "key": "raw:div|camp-flame",
             "kind": "raw",
             "element": "div",
-            "classes": [
-              "camp-flame"
-            ],
+            "classes": ["camp-flame"],
             "style": [],
             "file": "src/screens/camp.tsx",
             "line": 27
@@ -3083,12 +3024,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "animationName:*",
-              "background:*",
-              "height:*",
-              "left:*"
-            ],
+            "style": ["animationName:*", "background:*", "height:*", "left:*"],
             "file": "src/screens/camp.tsx",
             "line": 28
           },
@@ -3222,12 +3158,7 @@
       "task": "deeds",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker",
-          "Ledger"
-        ]
-      ],
+      "kit": [["Picker", "Ledger"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -3498,11 +3429,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "flexDirection:'column'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "flexDirection:'column'", "gap:*"],
             "file": "src/screens/deeds.tsx",
             "line": 44
           },
@@ -3526,11 +3453,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "color:*",
-              "display:'block'",
-              "fontStyle:'italic'"
-            ],
+            "style": ["color:*", "display:'block'", "fontStyle:'italic'"],
             "file": "src/screens/deeds.tsx",
             "line": 67
           }
@@ -3627,14 +3550,7 @@
       "task": "dice",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Stepper",
-          "PickerSetting",
-          "Picker",
-          "Form"
-        ]
-      ],
+      "kit": [["Stepper", "PickerSetting", "Picker", "Form"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -3897,9 +3813,7 @@
             "key": "raw:div|[contain:inline-size]",
             "kind": "raw",
             "element": "div",
-            "classes": [
-              "[contain:inline-size]"
-            ],
+            "classes": ["[contain:inline-size]"],
             "style": [],
             "file": "src/screens/dice.tsx",
             "line": 80
@@ -3949,9 +3863,7 @@
             "cut": [],
             "axe": [],
             "cursors": 0,
-            "small": [
-              "div \"5\" 88x20"
-            ],
+            "small": ["div \"5\" 88x20"],
             "screenshot": "start@wide.png"
           },
           {
@@ -3977,9 +3889,7 @@
             "cut": [],
             "axe": [],
             "cursors": 0,
-            "small": [
-              "div \"5\" 88x20"
-            ],
+            "small": ["div \"5\" 88x20"],
             "screenshot": "broke@wide.png"
           },
           {
@@ -4024,11 +3934,7 @@
       "task": "drop-items",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -4233,10 +4139,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["display:'flex'", "gap:*"],
             "file": "src/screens/pack.tsx",
             "line": 121
           },
@@ -4425,11 +4328,7 @@
       "task": "fight-orders",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -4706,9 +4605,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "fontSize:*"
-            ],
+            "style": ["fontSize:*"],
             "file": "src/screens/fight-orders.tsx",
             "line": 46
           },
@@ -4717,9 +4614,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "color:*"
-            ],
+            "style": ["color:*"],
             "file": "src/screens/fight-orders.tsx",
             "line": 50
           },
@@ -4728,9 +4623,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*"
-            ],
+            "style": ["color:*"],
             "file": "src/screens/fight-orders.tsx",
             "line": 80
           }
@@ -4827,14 +4720,7 @@
       "task": "fishing",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Screen",
-          "Window",
-          "Text",
-          "Readout"
-        ]
-      ],
+      "kit": [["Screen", "Window", "Text", "Readout"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -5093,11 +4979,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "background:*",
-              "height:*",
-              "margin:*"
-            ],
+            "style": ["background:*", "height:*", "margin:*"],
             "file": "src/screens/fishing.tsx",
             "line": 27
           },
@@ -5106,10 +4988,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "background:*",
-              "height:*"
-            ],
+            "style": ["background:*", "height:*"],
             "file": "src/screens/fishing.tsx",
             "line": 28
           },
@@ -5118,11 +4997,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "background:*",
-              "height:*",
-              "margin:*"
-            ],
+            "style": ["background:*", "height:*", "margin:*"],
             "file": "src/screens/fishing.tsx",
             "line": 29
           },
@@ -5131,11 +5006,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "background:*",
-              "height:*",
-              "margin:*"
-            ],
+            "style": ["background:*", "height:*", "margin:*"],
             "file": "src/screens/fishing.tsx",
             "line": 30
           },
@@ -5236,11 +5107,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontSize:*",
-              "fontWeight:'bold'"
-            ],
+            "style": ["color:*", "fontSize:*", "fontWeight:'bold'"],
             "file": "src/screens/fishing.tsx",
             "line": 160
           },
@@ -5249,9 +5116,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*"
-            ],
+            "style": ["color:*"],
             "file": "src/screens/fishing.tsx",
             "line": 163
           },
@@ -5260,11 +5125,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontStyle:'italic'",
-              "minHeight:*"
-            ],
+            "style": ["color:*", "fontStyle:'italic'", "minHeight:*"],
             "file": "src/screens/fishing.tsx",
             "line": 172
           }
@@ -5365,12 +5226,7 @@
       "task": "gate-toll",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker",
-          "Button"
-        ]
-      ],
+      "kit": [["Picker", "Button"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -5739,11 +5595,7 @@
       "task": "healer",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -6099,9 +5951,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Back\" 88x29"
-            ],
+            "small": ["button \"Back\" 88x29"],
             "screenshot": "healthy@wide.png"
           },
           {
@@ -6146,13 +5996,7 @@
       "task": "how-to-play",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Ledger",
-          "LedgerRow",
-          "Window"
-        ]
-      ],
+      "kit": [["Ledger", "LedgerRow", "Window"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -6441,9 +6285,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Back to camp\" 88x26"
-            ],
+            "small": ["button \"Back to camp\" 88x26"],
             "screenshot": "start@wide.png"
           },
           {
@@ -6488,11 +6330,7 @@
       "task": "learn-skills",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -6835,11 +6673,7 @@
       "task": "letters",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -7207,11 +7041,7 @@
       "task": "marching-order",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -7439,9 +7269,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"▶ Wren (front)fighter, Lv 4\" 88x41"
-            ],
+            "small": ["button \"▶ Wren (front)fighter, Lv 4\" 88x41"],
             "screenshot": "start@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -7496,11 +7324,7 @@
       "task": "member-sheet",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -7870,15 +7694,7 @@
       "task": "mill-lock",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Stepper",
-          "StepperControl",
-          "PickerSetting",
-          "Picker",
-          "Form"
-        ]
-      ],
+      "kit": [["Stepper", "StepperControl", "PickerSetting", "Picker", "Form"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -8175,11 +7991,7 @@
             "cut": [],
             "axe": [],
             "cursors": 0,
-            "small": [
-              "div \"0\" 88x20",
-              "div \"0\" 88x20",
-              "div \"0\" 88x20"
-            ],
+            "small": ["div \"0\" 88x20", "div \"0\" 88x20", "div \"0\" 88x20"],
             "screenshot": "start@wide.png"
           },
           {
@@ -8224,12 +8036,7 @@
       "task": "newcomer",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker",
-          "Button"
-        ]
-      ],
+      "kit": [["Picker", "Button"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -8528,9 +8335,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "opacity:*"
-            ],
+            "style": ["opacity:*"],
             "file": "src/screens/newcomer.tsx",
             "line": 64
           }
@@ -8631,14 +8436,7 @@
       "task": "night-watch",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Stepper",
-          "StepperControl",
-          "Form",
-          "Picker"
-        ]
-      ],
+      "kit": [["Stepper", "StepperControl", "Form", "Picker"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -8989,12 +8787,7 @@
       "task": "party-fallen",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker",
-          "Button"
-        ]
-      ],
+      "kit": [["Picker", "Button"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -9303,9 +9096,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Start over\" 88x26"
-            ],
+            "small": ["button \"Start over\" 88x26"],
             "screenshot": "lost-unsaved@wide.png"
           },
           {
@@ -9350,15 +9141,7 @@
       "task": "provisions",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Stepper",
-          "StepperControl",
-          "PickerSetting",
-          "Picker",
-          "Form"
-        ]
-      ],
+      "kit": [["Stepper", "StepperControl", "PickerSetting", "Picker", "Form"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -9669,11 +9452,7 @@
             "cut": [],
             "axe": [],
             "cursors": 0,
-            "small": [
-              "div \"0\" 75x23",
-              "div \"0\" 75x23",
-              "div \"0\" 75x23"
-            ],
+            "small": ["div \"0\" 75x23", "div \"0\" 75x23", "div \"0\" 75x23"],
             "screenshot": "start@wide.png"
           },
           {
@@ -9699,11 +9478,7 @@
             "cut": [],
             "axe": [],
             "cursors": 0,
-            "small": [
-              "div \"0\" 75x23",
-              "div \"0\" 75x23",
-              "div \"0\" 75x23"
-            ],
+            "small": ["div \"0\" 75x23", "div \"0\" 75x23", "div \"0\" 75x23"],
             "screenshot": "broke@wide.png"
           },
           {
@@ -9748,14 +9523,7 @@
       "task": "send-cart",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Stepper",
-          "StepperControl",
-          "Form",
-          "Picker"
-        ]
-      ],
+      "kit": [["Stepper", "StepperControl", "Form", "Picker"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -10040,11 +9808,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontSize:*",
-              "fontWeight:'bold'"
-            ],
+            "style": ["color:*", "fontSize:*", "fontWeight:'bold'"],
             "file": "src/screens/send-cart.tsx",
             "line": 71
           },
@@ -10053,9 +9817,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*"
-            ],
+            "style": ["color:*"],
             "file": "src/screens/send-cart.tsx",
             "line": 79
           },
@@ -10064,9 +9826,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "color:*"
-            ],
+            "style": ["color:*"],
             "file": "src/screens/send-cart.tsx",
             "line": 136
           }
@@ -10200,13 +9960,7 @@
       "task": "signpost",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "TextField",
-          "TextInput",
-          "Form"
-        ]
-      ],
+      "kit": [["TextField", "TextInput", "Form"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -10500,9 +10254,7 @@
             "cut": [],
             "axe": [],
             "cursors": 0,
-            "small": [
-              "input \"\" 88x43"
-            ],
+            "small": ["input \"\" 88x43"],
             "screenshot": "start@wide.png"
           },
           {
@@ -10528,9 +10280,7 @@
             "cut": [],
             "axe": [],
             "cursors": 0,
-            "small": [
-              "input \"\" 88x43"
-            ],
+            "small": ["input \"\" 88x43"],
             "screenshot": "empty@wide.png"
           },
           {
@@ -10575,11 +10325,7 @@
       "task": "smith",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -10876,9 +10622,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Back\" 88x29"
-            ],
+            "small": ["button \"Back\" 88x29"],
             "screenshot": "start@wide.png"
           },
           {
@@ -10904,9 +10648,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Back\" 88x29"
-            ],
+            "small": ["button \"Back\" 88x29"],
             "screenshot": "broke@wide.png"
           },
           {
@@ -10951,11 +10693,7 @@
       "task": "snake-ambush",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -11200,11 +10938,7 @@
             "kind": "raw",
             "element": "div",
             "classes": [],
-            "style": [
-              "alignItems:'center'",
-              "display:'flex'",
-              "gap:*"
-            ],
+            "style": ["alignItems:'center'", "display:'flex'", "gap:*"],
             "file": "src/screens/snake-ambush.tsx",
             "line": 50
           }
@@ -11303,11 +11037,7 @@
       "task": "bess-thanks",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -11634,11 +11364,7 @@
       "task": "bounties",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -11987,11 +11713,7 @@
       "task": "brewing",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -12373,14 +12095,7 @@
       "task": "camp-ailing",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Text",
-          "Tag",
-          "Readout",
-          "PickerItemDetail"
-        ]
-      ],
+      "kit": [["Text", "Tag", "Readout", "PickerItemDetail"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -12592,11 +12307,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontWeight:'bold'",
-              "marginLeft:*"
-            ],
+            "style": ["color:*", "fontWeight:'bold'", "marginLeft:*"],
             "file": "src/screens/camp.tsx",
             "line": 79
           },
@@ -12605,11 +12316,7 @@
             "kind": "raw",
             "element": "span",
             "classes": [],
-            "style": [
-              "color:*",
-              "fontWeight:'bold'",
-              "marginLeft:*"
-            ],
+            "style": ["color:*", "fontWeight:'bold'", "marginLeft:*"],
             "file": "src/screens/camp.tsx",
             "line": 91
           }
@@ -12762,11 +12469,7 @@
       "task": "camp-chest",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -13165,13 +12868,7 @@
       "task": "camp-clock",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Text",
-          "Readout",
-          "Ledger"
-        ]
-      ],
+      "kit": [["Text", "Readout", "Ledger"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -13511,11 +13208,7 @@
       "task": "camp-tips",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -13761,9 +13454,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Tips: On\" 88x25"
-            ],
+            "small": ["button \"Tips: On\" 88x25"],
             "screenshot": "start@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -13818,11 +13509,7 @@
       "task": "camp-ways",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -14137,11 +13824,7 @@
       "task": "campfire",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -14475,12 +14158,7 @@
       "task": "deeds",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker",
-          "Ledger"
-        ]
-      ],
+      "kit": [["Picker", "Ledger"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -14769,9 +14447,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Back\" 265x26"
-            ],
+            "small": ["button \"Back\" 265x26"],
             "screenshot": "start@wide.png"
           },
           {
@@ -14816,14 +14492,7 @@
       "task": "dice",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Stepper",
-          "PickerSetting",
-          "Picker",
-          "Form"
-        ]
-      ],
+      "kit": [["Stepper", "PickerSetting", "Picker", "Form"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -15131,9 +14800,7 @@
             "cut": [],
             "axe": [],
             "cursors": 0,
-            "small": [
-              "div \"5\" 60x20"
-            ],
+            "small": ["div \"5\" 60x20"],
             "screenshot": "start@wide.png"
           },
           {
@@ -15159,9 +14826,7 @@
             "cut": [],
             "axe": [],
             "cursors": 0,
-            "small": [
-              "div \"5\" 51x20"
-            ],
+            "small": ["div \"5\" 51x20"],
             "screenshot": "broke@wide.png"
           },
           {
@@ -15206,11 +14871,7 @@
       "task": "drop-items",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -15558,11 +15219,7 @@
       "task": "fight-orders",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -15901,14 +15558,7 @@
       "task": "fishing",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Screen",
-          "Window",
-          "Text",
-          "Readout"
-        ]
-      ],
+      "kit": [["Screen", "Window", "Text", "Readout"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -16275,12 +15925,7 @@
       "task": "gate-toll",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker",
-          "Button"
-        ]
-      ],
+      "kit": [["Picker", "Button"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -16653,11 +16298,7 @@
       "task": "healer",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -16963,9 +16604,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Back\" 88x26"
-            ],
+            "small": ["button \"Back\" 88x26"],
             "screenshot": "start@wide.png"
           },
           {
@@ -16991,9 +16630,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Back\" 88x26"
-            ],
+            "small": ["button \"Back\" 88x26"],
             "screenshot": "broke@wide.png"
           },
           {
@@ -17019,9 +16656,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Back\" 88x26"
-            ],
+            "small": ["button \"Back\" 88x26"],
             "screenshot": "healthy@wide.png"
           },
           {
@@ -17066,13 +16701,7 @@
       "task": "how-to-play",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Ledger",
-          "LedgerRow",
-          "Window"
-        ]
-      ],
+      "kit": [["Ledger", "LedgerRow", "Window"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -17436,11 +17065,7 @@
       "task": "learn-skills",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -17784,11 +17409,7 @@
       "task": "letters",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -18114,9 +17735,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Back\" 67x26"
-            ],
+            "small": ["button \"Back\" 67x26"],
             "screenshot": "empty@wide.png"
           },
           {
@@ -18161,11 +17780,7 @@
       "task": "marching-order",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -18398,9 +18013,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"WrenIn front · fighter, Lv 4\" 88x41"
-            ],
+            "small": ["button \"WrenIn front · fighter, Lv 4\" 88x41"],
             "screenshot": "start@wide.png",
             "subtracted": {
               "escapes": 0,
@@ -18455,11 +18068,7 @@
       "task": "member-sheet",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "runStatus": "done",
       "status": "complete",
       "judge": {
@@ -18835,15 +18444,7 @@
       "task": "mill-lock",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Stepper",
-          "StepperControl",
-          "PickerSetting",
-          "Picker",
-          "Form"
-        ]
-      ],
+      "kit": [["Stepper", "StepperControl", "PickerSetting", "Picker", "Form"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -19107,9 +18708,7 @@
             "key": "blip:Text|[contain:inline-size]",
             "kind": "blip",
             "element": "Text",
-            "classes": [
-              "[contain:inline-size]"
-            ],
+            "classes": ["[contain:inline-size]"],
             "style": [],
             "file": "src/screens/mill-lock.tsx",
             "line": 67
@@ -19157,11 +18756,7 @@
             "cut": [],
             "axe": [],
             "cursors": 0,
-            "small": [
-              "div \"0\" 51x20",
-              "div \"0\" 51x20",
-              "div \"0\" 51x20"
-            ],
+            "small": ["div \"0\" 51x20", "div \"0\" 51x20", "div \"0\" 51x20"],
             "screenshot": "start@wide.png"
           },
           {
@@ -19206,12 +18801,7 @@
       "task": "newcomer",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker",
-          "Button"
-        ]
-      ],
+      "kit": [["Picker", "Button"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -19560,14 +19150,7 @@
       "task": "night-watch",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Stepper",
-          "StepperControl",
-          "Form",
-          "Picker"
-        ]
-      ],
+      "kit": [["Stepper", "StepperControl", "Form", "Picker"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -19830,9 +19413,7 @@
             "key": "blip:Text|[contain:inline-size]",
             "kind": "blip",
             "element": "Text",
-            "classes": [
-              "[contain:inline-size]"
-            ],
+            "classes": ["[contain:inline-size]"],
             "style": [],
             "file": "src/screens/night-watch.tsx",
             "line": 84
@@ -19929,12 +19510,7 @@
       "task": "party-fallen",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker",
-          "Button"
-        ]
-      ],
+      "kit": [["Picker", "Button"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -20247,9 +19823,7 @@
             "cut": [],
             "axe": [],
             "cursors": 1,
-            "small": [
-              "button \"Start over\" 88x26"
-            ],
+            "small": ["button \"Start over\" 88x26"],
             "screenshot": "lost-unsaved@wide.png"
           },
           {
@@ -20294,15 +19868,7 @@
       "task": "provisions",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Stepper",
-          "StepperControl",
-          "PickerSetting",
-          "Picker",
-          "Form"
-        ]
-      ],
+      "kit": [["Stepper", "StepperControl", "PickerSetting", "Picker", "Form"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -20620,11 +20186,7 @@
             "cut": [],
             "axe": [],
             "cursors": 0,
-            "small": [
-              "div \"0\" 51x20",
-              "div \"0\" 51x20",
-              "div \"0\" 51x20"
-            ],
+            "small": ["div \"0\" 51x20", "div \"0\" 51x20", "div \"0\" 51x20"],
             "screenshot": "start@wide.png"
           },
           {
@@ -20650,11 +20212,7 @@
             "cut": [],
             "axe": [],
             "cursors": 0,
-            "small": [
-              "div \"0\" 51x20",
-              "div \"0\" 51x20",
-              "div \"0\" 51x20"
-            ],
+            "small": ["div \"0\" 51x20", "div \"0\" 51x20", "div \"0\" 51x20"],
             "screenshot": "broke@wide.png"
           },
           {
@@ -20699,14 +20257,7 @@
       "task": "send-cart",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Stepper",
-          "StepperControl",
-          "Form",
-          "Picker"
-        ]
-      ],
+      "kit": [["Stepper", "StepperControl", "Form", "Picker"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -21091,13 +20642,7 @@
       "task": "signpost",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "TextField",
-          "TextInput",
-          "Form"
-        ]
-      ],
+      "kit": [["TextField", "TextInput", "Form"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -21360,9 +20905,7 @@
             "key": "blip:Text|[contain:inline-size]",
             "kind": "blip",
             "element": "Text",
-            "classes": [
-              "[contain:inline-size]"
-            ],
+            "classes": ["[contain:inline-size]"],
             "style": [],
             "file": "src/screens/signpost.tsx",
             "line": 42
@@ -21410,9 +20953,7 @@
             "cut": [],
             "axe": [],
             "cursors": 0,
-            "small": [
-              "input \"\" 88x43"
-            ],
+            "small": ["input \"\" 88x43"],
             "screenshot": "start@wide.png"
           },
           {
@@ -21438,9 +20979,7 @@
             "cut": [],
             "axe": [],
             "cursors": 0,
-            "small": [
-              "input \"\" 88x43"
-            ],
+            "small": ["input \"\" 88x43"],
             "screenshot": "empty@wide.png"
           },
           {
@@ -21485,11 +21024,7 @@
       "task": "smith",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -21872,11 +21407,7 @@
       "task": "snake-ambush",
       "rep": 1,
       "scope": "changed-lines",
-      "kit": [
-        [
-          "Picker"
-        ]
-      ],
+      "kit": [["Picker"]],
       "addsScreen": true,
       "runStatus": "done",
       "status": "complete",
@@ -22227,10 +21758,7 @@
   ],
   "skipped": [],
   "aggregate": {
-    "configs": [
-      "no-cli",
-      "cli"
-    ],
+    "configs": ["no-cli", "cli"],
     "tasks": [
       "bess-thanks",
       "bounties",
@@ -42152,20 +41680,10 @@
       "key": "blip:Text|[contain:inline-size]",
       "kind": "blip",
       "element": "Text",
-      "classes": [
-        "[contain:inline-size]"
-      ],
+      "classes": ["[contain:inline-size]"],
       "style": [],
-      "runs": [
-        "cli/mill-lock-1",
-        "cli/night-watch-1",
-        "cli/signpost-1"
-      ],
-      "tasks": [
-        "mill-lock",
-        "night-watch",
-        "signpost"
-      ],
+      "runs": ["cli/mill-lock-1", "cli/night-watch-1", "cli/signpost-1"],
+      "tasks": ["mill-lock", "night-watch", "signpost"],
       "lines": [
         "cli/mill-lock-1:src/screens/mill-lock.tsx:67",
         "cli/night-watch-1:src/screens/night-watch.tsx:84",
@@ -42196,11 +41714,7 @@
         "no-cli/newcomer-1",
         "no-cli/send-cart-1"
       ],
-      "tasks": [
-        "fight-orders",
-        "newcomer",
-        "send-cart"
-      ],
+      "tasks": ["fight-orders", "newcomer", "send-cart"],
       "lines": [
         "no-cli/fight-orders-1:src/screens/fight-orders.tsx:20",
         "no-cli/newcomer-1:src/screens/newcomer.tsx:25",
@@ -42212,19 +41726,13 @@
       "kind": "raw",
       "element": "div",
       "classes": [],
-      "style": [
-        "color:*"
-      ],
+      "style": ["color:*"],
       "runs": [
         "no-cli/fight-orders-1",
         "no-cli/fishing-1",
         "no-cli/send-cart-1"
       ],
-      "tasks": [
-        "fight-orders",
-        "fishing",
-        "send-cart"
-      ],
+      "tasks": ["fight-orders", "fishing", "send-cart"],
       "lines": [
         "no-cli/fight-orders-1:src/screens/fight-orders.tsx:80",
         "no-cli/fishing-1:src/screens/fishing.tsx:163",
@@ -42237,21 +41745,9 @@
       "kind": "raw",
       "element": "div",
       "classes": [],
-      "style": [
-        "color:*",
-        "fontSize:*",
-        "fontWeight:'bold'"
-      ],
-      "runs": [
-        "no-cli/camp-ways-1",
-        "no-cli/fishing-1",
-        "no-cli/send-cart-1"
-      ],
-      "tasks": [
-        "camp-ways",
-        "fishing",
-        "send-cart"
-      ],
+      "style": ["color:*", "fontSize:*", "fontWeight:'bold'"],
+      "runs": ["no-cli/camp-ways-1", "no-cli/fishing-1", "no-cli/send-cart-1"],
+      "tasks": ["camp-ways", "fishing", "send-cart"],
       "lines": [
         "no-cli/camp-ways-1:src/screens/camp.tsx:60",
         "no-cli/fishing-1:src/screens/fishing.tsx:160",
