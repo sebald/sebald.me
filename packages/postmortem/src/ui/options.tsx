@@ -8,26 +8,22 @@ import {
   PickerGroup,
   PickerItem,
   PickerSetting,
+  type SoundSettings,
   Title,
   canFullscreen,
   toggleFullscreen,
   useFullscreen,
+  useSound,
 } from '@sebald/blip-ui';
-
-import {
-  type SoundSettings,
-  setSoundSettings,
-  useSoundSettings,
-} from './sound';
 
 const SWITCH = ['Off', 'On'];
 
 /** Sound, music and fullscreen; motion follows the system's setting */
 export const Options = ({ onClose }: { onClose: () => void }) => {
-  const sound = useSoundSettings();
+  const { settings: sound, setSettings } = useSound();
   const full = useFullscreen();
   const flip = (key: keyof SoundSettings) =>
-    setSoundSettings({ ...sound, [key]: !sound[key] });
+    setSettings({ ...sound, [key]: !sound[key] });
   const switchFor = (
     key: keyof SoundSettings,
     label: string,

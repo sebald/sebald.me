@@ -12,9 +12,10 @@ import {
   useKeydown,
   useKeys,
   useNotify,
+  useSound,
   usePixels,
 } from '@sebald/blip-ui';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { Position } from '../lib/board';
 import { CHECKLIST, type Moment, advance, litFor } from '../lib/checklist';
@@ -50,6 +51,7 @@ import { FloorPlan } from './floor-plan';
 import { GhostHint, type HintLevel } from './ghost';
 import { SEVERITY_LABELS } from './incidents';
 import { Pause } from './pause';
+import { OFFICE_LOOP, SOUNDS, effectOf } from './sounds';
 import { Stage } from './stage';
 import { StatementLines, StatementsDialog } from './statements';
 import { useTrack } from './tracking';
@@ -97,6 +99,7 @@ const Play = ({
   const notify = useNotify();
   const announce = useAnnounce();
   const track = useTrack();
+  const sound = useSound();
   const tags = useMemo(() => tagsOf(incident.cast), [incident.cast]);
 
   const [history, setHistory] = useState<History>(() => startHistory(saved));
@@ -118,6 +121,13 @@ const Play = ({
   // before the next render
   const doneRef = useRef(checklist);
   const [aside, setAside] = useState<string | null>(null);
+
+  const { music, pause: hush } = sound;
+  useEffect(() => {
+    music(OFFICE_LOOP);
+    return () => music(null);
+  }, [music]);
+  useEffect(() => hush(overlay === 'pause'), [hush, overlay]);
 
   const hear = (moment?: Moment, on: BoardState = board) => {
     if (doneRef.current === undefined) return;
@@ -142,12 +152,14 @@ const Play = ({
   const name = (suspect: CastId) => {
     const verdict = accuse({ incident, board, suspect });
     if (verdict.kind === 'resolved') {
+      sound.effect(SOUNDS.solved);
       setOverlay(null);
       onResolve();
       return;
     }
     const text = rejectionText(incident, verdict);
     setOverlay(null);
+    sound.effect(SOUNDS.rejected);
     if (verdict.kind === 'rejected') onReject(verdict.because.kind);
     if (text) notify(text);
     if (text && done !== undefined)
@@ -159,6 +171,7 @@ const Play = ({
   };
 
   const commit = (next: History, moment?: Moment) => {
+    if (moment?.kind === 'act') sound.effect(effectOf(moment.action));
     setHistory(next);
     setGhost(null);
     setAside(null);
@@ -184,6 +197,7 @@ const Play = ({
       onHint();
     }
     setGhost({ view, level: 1 });
+    sound.effect(SOUNDS.hint);
     if (view.clue !== null) setFocus(view.clue);
     announce(view.nudge);
   };
@@ -202,6 +216,7 @@ const Play = ({
         announce(`${nameOf(result.member)} selected`);
         return;
       case 'refuse':
+        sound.effect(SOUNDS.refuse);
         notify(refusalText(incident, result.refusal));
         hear({ kind: 'refuse', refusal: result.refusal });
         return;
@@ -236,9 +251,15 @@ const Play = ({
   };
 
   const back = () => {
-    if (history.past.length > 0) commit(undo(history), { kind: 'undo' });
+    if (history.past.length === 0) return;
+    sound.effect(SOUNDS.pickUp);
+    commit(undo(history), { kind: 'undo' });
   };
-  const forward = () => commit(redo(history));
+  const forward = () => {
+    if (history.future.length === 0) return;
+    sound.effect(SOUNDS.place);
+    commit(redo(history));
+  };
 
   const pause = useCallback(() => {
     track({ type: 'screen', name: 'pause' });

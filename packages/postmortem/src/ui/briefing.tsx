@@ -61,7 +61,9 @@ export const Briefing = ({
           <Title>Briefing</Title>
           <Content>
             <p className="m-0">
-              <Typewriter aria-hidden>{incident.intro}</Typewriter>
+              <Typewriter aria-hidden sound>
+                {incident.intro}
+              </Typewriter>
               <span className="sr-only">{incident.intro}</span>
             </p>
             <ul
