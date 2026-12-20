@@ -173,6 +173,37 @@ Both checks cover every comparison the rule decides: the gate and the two of the
    reworded), so the run uses the kit as it is published. No statement's note cites a rule #420 added or
    changed; `ferry-bell`'s bell became an `ActionBarButton` (C-ACTION-BAR-3) and its ticket a button to ring it,
    and the template was typecheck'd and built once more on the packed merged kit.
-4. **Priced with `--dry` and asked:** the 480 runs.
+
+   Note 2026-12-20 (docs only, the tag stays): `stray-dog`, `firewood` and `wait-a-day` keep their statements
+   that want a `PickerItem` for the action row. In these three tasks the ticket asks the screen to say why an
+   action can't be done, and only a `PickerItem` carries that reason, as its note or its refusal (C-PICKER-11,
+   C-PICKER-13, C-PICKER-14); an `ActionBarButton` can only be disabled (C-ACTION-BAR-2). `ferry-bell` has
+   nothing to refuse, so its action is an `ActionBar` (C-ACTION-BAR-3). If a run builds one of the three rows
+   as an `ActionBar` anyway, it fails that statement; that error falls more on `full` than on `no-cli`, so it makes the gate conservative. Known limit, named in the
+   write-up.
+
+4. **Priced with `--dry` and asked:** the 480 runs, about $110 by the sweep's and the smoke runs' costs.
+
+   Note 2026-12-20 (docs only, the tag stays): the runs go in four batches of the rule's tasks in its order,
+   all four setups side by side in each, under the one label `four-arm`, each started from a worktree at
+   `four-arm-frozen` (so the tarball recorded at the first batch is packed from the tag):
+   1. accessibility, bank, bridge-lamps, camp-roles, cider-stand, coin-book, cold-draught, daily-chores,
+      daylight, feast
+   2. ferry-bell, ferry-crossing, ferry-fund, ferry-timetable, firewood, fish-market, fortune-teller, gate-word,
+      ghost-whisper, herb-patch
+   3. hunt-hud, inn-bill, journey-log, lantern, lost-and-found, march-hud, mend-cooldown, pack-weight,
+      pawn-sword, song-requests
+   4. sort-pack, stable, stray-dog, training-plan, troll-riddle, wait-a-day, wares-by-kind, weather-vane,
+      wolf-staredown, write-home
+   - All four batches or none: a label with fewer than 480 runs is never collected, judged or reported as a
+     result.
+   - Nothing is scored between batches. After each, only: done, runs failed and why, runs redone, cost, Claude
+     Code's version and the model id the runs used.
+   - Claude Code's version stays as the label recorded it (`run.mjs` refuses a change; `--accept-baseline` is
+     not used), and the model id each run used (the one its transcript names, not the alias) stays the same.
+     If either changes between batches, the run stops and the owner is asked.
+   - Each batch's start and end dates are recorded here. If a batch would start more than 14 days after the
+     first began, the run stops and the owner is asked.
+
 5. **Priced and asked:** the judge's answers and the second reading.
 6. **Free:** the owner's rounds, the result, the write-up.
