@@ -17,6 +17,8 @@ import {
 import { useCallback, useMemo, useState } from 'react';
 
 import type { Position } from '../lib/board';
+import { hint as hintOn } from '../lib/engine';
+import { type HintView, viewHint } from '../lib/ghost';
 import type { CastId, Incident } from '../lib/incident';
 import {
   type Action,
@@ -40,6 +42,7 @@ import { CastRow } from './cast-row';
 import { useHiddenClock } from './clock';
 import { Controls } from './controls';
 import { FloorPlan } from './floor-plan';
+import { GhostHint, type HintLevel } from './ghost';
 import { SEVERITY_LABELS } from './incidents';
 import { Pause } from './pause';
 import { Stage } from './stage';
@@ -51,6 +54,8 @@ interface BoardScreenProps {
   board: BoardState;
   /** Every change to the board, to keep in the save */
   onChange: (board: BoardState) => void;
+  /** A hint asked for: once per press of Hint on a board it was not asked on yet */
+  onHint: () => void;
   onPlayed: (ms: number) => void;
   onRestart: () => void;
   onLeave: () => void;
@@ -66,6 +71,7 @@ const Play = ({
   incident,
   board: saved,
   onChange,
+  onHint,
   onPlayed,
   onRestart,
   onLeave,
@@ -86,12 +92,38 @@ const Play = ({
   const [active, setActive] = useState<GridPosition>([1, 1]);
   const [focus, setFocus] = useState<number | null>(null);
   const [overlay, setOverlay] = useState<Overlay>(null);
+  const [ghost, setGhost] = useState<{
+    view: HintView;
+    level: HintLevel;
+  } | null>(null);
+  const [hintedOn, setHintedOn] = useState<BoardState | null>(null);
 
   useHiddenClock(overlay !== 'pause', onPlayed);
 
   const commit = (next: History) => {
     setHistory(next);
+    setGhost(null);
     onChange(next.present);
+  };
+
+  const hint = () => {
+    if (ghost?.level === 1) {
+      setGhost({ ...ghost, level: 2 });
+      announce(ghost.view.explanation);
+      return;
+    }
+    if (ghost?.level === 2 && ghost.view.action) {
+      make(ghost.view.action);
+      return;
+    }
+    const view = viewHint(incident, hintOn({ incident, board }));
+    if (hintedOn !== board) {
+      setHintedOn(board);
+      onHint();
+    }
+    setGhost({ view, level: 1 });
+    if (view.clue !== null) setFocus(view.clue);
+    announce(view.nudge);
   };
 
   const make = (action: Action) => commit(record(history, action));
@@ -146,8 +178,12 @@ const Play = ({
     track({ type: 'screen', name: 'pause' });
     setOverlay('pause');
   }, [track]);
+  const escape = useCallback(() => {
+    if (ghost) setGhost(null);
+    else pause();
+  }, [ghost, pause]);
   useKeys(
-    useMemo(() => ({ Escape: pause }), [pause]),
+    useMemo(() => ({ Escape: escape }), [escape]),
     overlay === null,
     true,
   );
@@ -177,6 +213,7 @@ const Play = ({
       u: back,
       r: forward,
       s: () => setOverlay('statements'),
+      h: hint,
     };
     const run = keys[key];
     if (!run || event.shiftKey) return;
@@ -184,7 +221,22 @@ const Play = ({
     run();
   }, overlay === null);
 
-  const lit = focus === null ? [] : clueCells(incident, incident.clues[focus]!);
+  const lit = ghost
+    ? ghost.view.lit
+    : focus === null
+      ? []
+      : clueCells(incident, incident.clues[focus]!);
+
+  const ghostHint = ghost && (
+    <GhostHint
+      view={ghost.view}
+      level={ghost.level}
+      onExplain={hint}
+      onDo={hint}
+      onClose={() => setGhost(null)}
+      className={tall ? 'w-full flex-1' : undefined}
+    />
+  );
 
   const plan = (
     <FloorPlan
@@ -235,6 +287,7 @@ const Play = ({
         pressed={notes}
         onPressedChange={setNotes}
       />
+      <ActionBarButton icon="hint" label="Hint" keys="H" onClick={hint} />
       <ActionBarButton
         icon="list"
         label="Statements"
@@ -261,6 +314,7 @@ const Play = ({
         ['Enter', 'place'],
         ['1–9', 'person'],
         ['X', 'empty'],
+        ['H', 'hint'],
       ]}
       touch="Tap to place, hold to mark empty"
     />
@@ -273,15 +327,17 @@ const Play = ({
           {heading}
           {plan}
           {cast}
-          <StatementLines
-            incident={incident}
-            board={board}
-            selected={selected}
-            focus={focus}
-            limit={TALL_STATEMENTS}
-            onPress={tick}
-            className="w-full flex-1"
-          />
+          {ghostHint ?? (
+            <StatementLines
+              incident={incident}
+              board={board}
+              selected={selected}
+              focus={focus}
+              limit={TALL_STATEMENTS}
+              onPress={tick}
+              className="w-full flex-1"
+            />
+          )}
           {actions}
         </div>
       ) : (
@@ -292,6 +348,7 @@ const Play = ({
           </div>
           <div className="flex min-h-0 flex-col gap-related">
             {heading}
+            {ghostHint}
             <StatementLines
               incident={incident}
               board={board}
