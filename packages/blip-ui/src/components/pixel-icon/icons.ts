@@ -10,7 +10,8 @@ export type IconName =
   | 'redo'
   | 'notes'
   | 'hint'
-  | 'list';
+  | 'list'
+  | 'file';
 
 /**
  * The icons as data, pixel for pixel (`PixelIcon` draws them at `DOT`),
@@ -18,7 +19,8 @@ export type IconName =
  * outline (`K`), lit on top (`Y`), the face (`G`), in shade below (`O`).
  * The speaker has two waves beside it (`W`), or a red cross (`X`) when the
  * sound is off. Undo and redo are a hooked arrow, each the other's mirror;
- * notes a pencil, hint a bulb, list a page of lines, for an `ActionBar`.
+ * notes a pencil, hint a bulb, list a page of lines, for an `ActionBar`;
+ * file a form with its corner folded and a red stamp (`X`) on it, filed.
  */
 export const ICONS = {
   soundOn: [
@@ -170,6 +172,20 @@ export const ICONS = {
     'KKK.KKKKKKKKK',
     'KOK.KOOOOOOOK',
     'KKK.KKKKKKKKK',
+  ],
+  file: [
+    'KKKKKKKK...',
+    'KYYYYYYKK..',
+    'KYGGGGGOOK.',
+    'KYGGGGGGOOK',
+    'KYGKKKKKGOK',
+    'KYGGGGGGGOK',
+    'KYGKKKKGGOK',
+    'KYGGGGGGGOK',
+    'KYGGXXXXGOK',
+    'KYGGXXXXGOK',
+    'KOOOOOOOOOK',
+    'KKKKKKKKKKK',
   ],
 } as const satisfies Record<IconName, readonly string[]>;
 
