@@ -36,7 +36,7 @@ const onBoard = async (page: Parameters<typeof choose>[0], save: Save) => {
   await expect(screen(page, 'Board')).toBeVisible();
 };
 
-/** What moves in `target`: looping, like a breath, or once, like a landing */
+/** What moves in `target`: looping, or once, like a landing */
 const motion = (target: Locator) =>
   target.evaluate(element =>
     element
@@ -47,17 +47,17 @@ const motion = (target: Locator) =>
   );
 
 test.describe('motion on the board', () => {
-  test('placed figures breathe, and only a figure just placed drops in', async ({
+  test('placed figures stand still, and only a figure just placed drops in', async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await onBoard(page, saveWith(placed));
-    expect(await motion(cell(page, incident, IT_CHAIR))).toEqual(['loop']);
+    expect(await motion(cell(page, incident, IT_CHAIR))).toEqual([]);
     await press(page, castMember(page, 'Jo'));
     await press(page, cell(page, incident, SOFA));
     await expect(cell(page, incident, SOFA)).toHaveAccessibleName(/, Jo$/);
-    expect(await motion(cell(page, incident, SOFA))).toContain('once');
-    expect(await motion(cell(page, incident, IT_CHAIR))).toEqual(['loop']);
+    expect(await motion(cell(page, incident, SOFA))).toEqual(['once']);
+    expect(await motion(cell(page, incident, IT_CHAIR))).toEqual([]);
   });
 
   test('with reduced motion nothing on the board moves', async ({ page }) => {
