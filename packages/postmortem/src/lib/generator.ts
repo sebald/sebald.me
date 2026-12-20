@@ -1,10 +1,21 @@
-import { FURNITURE, type FurnitureType, type Position } from './board';
+import {
+  type Tail,
+  type Tails,
+  type TemplateFile,
+  tailFits,
+} from '../incidents/template';
+import {
+  type Board,
+  FURNITURE,
+  type FurnitureType,
+  type Position,
+} from './board';
+import { isPerson } from './cast';
 import {
   CLUE_TIERS,
   type CastId,
   type Clue,
   type ClueTier,
-  type ClueType,
   type Incident,
   type IncidentFile,
   SEVERITIES,
@@ -18,33 +29,6 @@ import { allCells, clueStatus, refusingAt, roomAt } from './rules';
 import { findSolutions } from './solutions';
 import { solveFrom } from './solver';
 import { givesCulpritAway } from './validate';
-
-/** A running gag after a statement's comma: adds no fact (spec, Statements) */
-export interface Tail {
-  text: string;
-  /** Only on statements of these types, naming these rooms or furniture */
-  when?: {
-    types?: readonly ClueType[];
-    rooms?: readonly string[];
-    furniture?: readonly FurnitureType[];
-  };
-}
-
-/**
- * A floor plan template (Track E's `src/incidents/templates`): an incident
- * file without clues, solution and generator, the room where target and
- * culprit meet, and the tails each cast member's statements may carry
- */
-export type Brief = Omit<IncidentFile, 'clues' | 'solution' | 'generator'> & {
-  crimeRoom: string;
-  tails?: Readonly<Record<string, readonly Tail[]>>;
-};
-
-const NEGATIONS: readonly ClueType[] = [
-  'notInRoom',
-  'notBesideFurniture',
-  'differentRoomFrom',
-];
 
 export type Generated =
   | { ok: true; file: IncidentFile }
@@ -338,33 +322,24 @@ const tune = (
   return current === goal ? clues : null;
 };
 
-const tailFits = (tail: Tail, clue: Clue) => {
-  const { when } = tail;
-  if (clue.type === 'roomCount') return false;
-  if (!when) return !NEGATIONS.includes(clue.type);
-  if (when.types && !when.types.includes(clue.type)) return false;
-  if (when.rooms && !('room' in clue && when.rooms.includes(clue.room ?? '')))
-    return false;
-  if (
-    when.furniture &&
-    !('furniture' in clue && when.furniture.includes(clue.furniture))
-  )
-    return false;
-  return true;
-};
-
-const withTail = (clue: Clue, tails: readonly Tail[], next: Random): Clue => {
+const withTail = (
+  clue: Clue,
+  tails: readonly Tail[],
+  board: Board,
+  next: Random,
+): Clue => {
   const fitting = tails
-    .filter(tail => tailFits(tail, clue))
+    .filter(tail => tailFits(tail, clue, board))
     .map(tail => `${clue.text.slice(0, -1)}, ${tail.text}.`)
     .filter(text => text.length < STATEMENT_LENGTH);
   return fitting.length > 0 ? { ...clue, text: pick(next, fitting) } : clue;
 };
 
 const draft = (
-  { crimeRoom, tails = {}, ...brief }: Brief,
+  { crimeRoom, tails: own = {}, ...brief }: TemplateFile,
   seed: number,
   template: string,
+  tails: Tails,
 ): Generated => {
   const next = random(seed);
   const shell = parseIncident({
@@ -396,7 +371,16 @@ const draft = (
     ok: true,
     file: {
       ...brief,
-      clues: clues.map(clue => withTail(clue, tails[clue.subject] ?? [], next)),
+      clues: clues.map(clue => {
+        const member = brief.cast.find(({ id }) => id === clue.subject)!;
+        const fitting = [
+          ...(isPerson(member.character)
+            ? (tails[member.character] ?? [])
+            : []),
+          ...(own[member.id] ?? []),
+        ];
+        return withTail(clue, fitting, solved.board, next);
+      }),
       solution: Object.fromEntries(solution) as IncidentFile['solution'],
       generator: { seed, template },
     },
@@ -404,16 +388,22 @@ const draft = (
 };
 
 /**
- * Drafts an incident from a brief (spec, Generator): from `seed` on, the
- * first seed whose draft is sound and rates the brief's severity
+ * Drafts an incident from a floor plan template read by `parseTemplate`
+ * (spec, Generator): from `seed` on, the first seed whose draft is sound
+ * and rates the template's severity. Statements carry the characters'
+ * `tails` (`parseTails`) and the template's own
  */
 export const generate = (
-  brief: Brief,
-  { seed, template }: { seed: number; template: string },
+  file: TemplateFile,
+  {
+    seed,
+    template,
+    tails = {},
+  }: { seed: number; template: string; tails?: Tails },
 ): Generated => {
   let last: Generated = { ok: false, reason: 'no attempt' };
   for (let n = 0; n < ATTEMPTS; n++) {
-    last = draft(brief, seed + n, template);
+    last = draft(file, seed + n, template, tails);
     if (last.ok) return last;
   }
   return {

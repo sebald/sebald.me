@@ -1,8 +1,15 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { TAILS_FILE, TEMPLATE_FILES } from '../incidents';
 import inc000 from '../incidents/inc-000.json' with { type: 'json' };
-import { type Brief, candidateClues, generate } from './generator';
+import {
+  type Tails,
+  type TemplateFile,
+  parseTails,
+  parseTemplate,
+} from '../incidents/template';
+import { candidateClues, generate } from './generator';
 import { parseIncident } from './incident';
 import { validate } from './validate';
 
@@ -13,7 +20,7 @@ const {
   ...brief
 } = inc000;
 
-const dayOne = { ...brief, crimeRoom: 'I' } as unknown as Brief;
+const dayOne = { ...brief, crimeRoom: 'I' } as unknown as TemplateFile;
 
 describe('generate', () => {
   it('drafts a sound incident from a brief', () => {
@@ -46,7 +53,7 @@ describe('generate', () => {
 describe('generate, the brief’s extras', () => {
   it('puts target and culprit in the crime room', () => {
     for (const seed of [1, 2, 3]) {
-      const result = generate({ ...dayOne, crimeRoom: 'R' } as Brief, {
+      const result = generate({ ...dayOne, crimeRoom: 'R' } as TemplateFile, {
         seed,
         template: 'day-one',
       });
@@ -57,26 +64,22 @@ describe('generate, the brief’s extras', () => {
     }
   });
 
-  it('adds a running-gag tail where its conditions fit, never to a "not"', () => {
-    const tails = {
-      jo: [{ text: 'as always' }],
+  it('adds a character’s running-gag tail where it fits, never to a "not" or a count', () => {
+    const tails: Tails = {
+      'pm-jo': [{ text: 'as always' }],
       intern: [{ text: 'thanking everyone', when: { types: ['inRoom'] } }],
     };
     for (const seed of [1, 2, 3, 4, 5, 6]) {
-      const result = generate({ ...dayOne, tails } as Brief, {
-        seed,
-        template: 'day-one',
-      });
+      const result = generate(dayOne, { seed, template: 'day-one', tails });
       assert.ok(result.ok);
       const parsed = parseIncident(result.file);
       assert.ok(parsed.ok);
       assert.deepEqual(validate(parsed.incident), []);
       for (const clue of result.file.clues) {
-        const tailed = clue.text.endsWith(', as always.');
         if (clue.subject === 'jo')
           assert.equal(
-            tailed,
-            !/^(notInRoom|notBesideFurniture|differentRoomFrom)$/.test(
+            clue.text.endsWith(', as always.'),
+            !/^(notInRoom|notBesideFurniture|differentRoomFrom|roomCount)$/.test(
               clue.type,
             ),
             clue.text,
@@ -90,6 +93,46 @@ describe('generate, the brief’s extras', () => {
       }
     }
   });
+
+  it('adds the template’s own tails for a cast member too', () => {
+    const own = {
+      ...dayOne,
+      tails: { laptop: [{ text: 'still in its box' }] },
+    };
+    const result = generate(own, { seed: 1, template: 'day-one' });
+    assert.ok(result.ok);
+    const laptop = result.file.clues.filter(
+      clue => clue.subject === 'laptop' && clue.type !== 'roomCount',
+    );
+    assert.ok(laptop.length > 0);
+    for (const clue of laptop)
+      if (!/^not|^different/.test(clue.type))
+        assert.match(clue.text, /, still in its box\.$/);
+    assert.equal('tails' in result.file, false);
+    assert.equal('crimeRoom' in result.file, false);
+  });
+});
+
+describe('generate, the game’s templates', () => {
+  const tails = parseTails(TAILS_FILE);
+  assert.ok(tails.ok);
+  for (const json of TEMPLATE_FILES) {
+    const parsed = parseTemplate(json);
+    assert.ok(parsed.ok, parsed.ok ? '' : parsed.errors.join('\n'));
+    const file = json as TemplateFile;
+    it(`drafts ${file.id} at ${file.severity}`, () => {
+      const result = generate(file, {
+        seed: 1,
+        template: file.id.toLowerCase(),
+        tails: tails.tails,
+      });
+      assert.ok(result.ok, result.ok ? '' : result.reason);
+      const incident = parseIncident(result.file);
+      assert.ok(incident.ok, incident.ok ? '' : incident.errors.join('\n'));
+      assert.deepEqual(validate(incident.incident), []);
+      assert.equal(result.file.severity, file.severity);
+    });
+  }
 });
 
 describe('candidateClues', () => {
