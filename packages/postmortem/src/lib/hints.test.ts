@@ -3,9 +3,10 @@ import { describe, it } from 'node:test';
 
 import inc000 from '../incidents/inc-000.json' with { type: 'json' };
 import type { Position } from './board';
-import { accuse, explain, hint, stepAction } from './engine';
+import { type Step, accuse, explain, hint, stepAction } from './engine';
 import { type CastId, parseIncident } from './incident';
 import { type BoardState, act, emptyBoard } from './play';
+import { allCells } from './rules';
 
 const incident = (() => {
   const result = parseIncident(inc000);
@@ -102,15 +103,99 @@ describe('hint', () => {
     assert.ok(next.kind === 'step' && next.step.clue !== null);
   });
 
-  it('never places someone on a crossed cell', () => {
-    const next = hint({ incident, board: board({}, [[4, 1]]) });
+  it('points at the room of an X on someone’s cell before any step', () => {
+    const result = hint({ incident, board: board({}, [[4, 1]]) });
+    assert.equal(result.kind, 'wrongNote');
     assert.ok(
-      !(
-        next.kind === 'step' &&
-        next.step.deduction.kind === 'place' &&
-        next.step.deduction.member === 'jo'
-      ),
+      result.kind === 'wrongNote' &&
+        result.cells.some(([row, column]) => row === 4 && column === 1),
     );
+  });
+
+  it('never places someone on a crossed cell', () => {
+    const crossed: Position[] = [[4, 2]];
+    let state = board({}, crossed);
+    for (let n = 0; n < 20; n++) {
+      const next = hint({ incident, board: state });
+      if (next.kind !== 'step') break;
+      const { deduction } = next.step;
+      assert.ok(
+        !(
+          deduction.kind === 'place' &&
+          crossed.some(
+            ([row, column]) =>
+              row === deduction.position[0] && column === deduction.position[1],
+          )
+        ),
+      );
+      state = act(state, stepAction(next.step));
+    }
+  });
+});
+
+const steps = (start: BoardState) => {
+  const found: Step[] = [];
+  let state = start;
+  for (let n = 0; n < 30; n++) {
+    const next = hint({ incident, board: state });
+    if (next.kind !== 'step') break;
+    found.push(next.step);
+    state = act(state, stepAction(next.step));
+  }
+  return found;
+};
+
+const holds = (cells: readonly Position[], [row, column]: Position) =>
+  cells.some(cell => cell[0] === row && cell[1] === column);
+
+describe('hint, ruling out cells for one person', () => {
+  it('writes that person’s maybes on the cells still open to them', () => {
+    const narrows = steps(emptyBoard()).filter(
+      step => step.deduction.kind === 'narrow',
+    );
+    assert.ok(narrows.length > 0);
+    for (const step of narrows) {
+      assert.ok(step.deduction.kind === 'narrow');
+      const { member, cells } = step.deduction;
+      assert.ok(holds(cells, incident.solution.get(member)!));
+      assert.ok(step.cells.every(cell => !holds(cells, cell)));
+    }
+  });
+
+  it('never marks a crossed cell', () => {
+    const crossed: Position[] = [
+      [1, 1],
+      [2, 2],
+    ];
+    for (const { deduction } of steps(board({}, crossed)))
+      if (deduction.kind === 'narrow')
+        assert.ok(crossed.every(cell => !holds(deduction.cells, cell)));
+  });
+
+  it('only drops marks a player already made', () => {
+    const first = steps(emptyBoard()).find(
+      step => step.deduction.kind === 'narrow',
+    );
+    assert.ok(first && first.deduction.kind === 'narrow');
+    const { member } = first.deduction;
+    let state: BoardState = {
+      ...emptyBoard(),
+      marks: new Map([[member, allCells(incident.board)]]),
+    };
+    let narrowed = 0;
+    for (let n = 0; n < 30; n++) {
+      const next = hint({ incident, board: state });
+      if (next.kind !== 'step') break;
+      const { deduction } = next.step;
+      if (deduction.kind === 'narrow' && deduction.member === member) {
+        const before = state.marks.get(member)!;
+        assert.ok(deduction.cells.every(cell => holds(before, cell)));
+        assert.ok(deduction.cells.length < before.length);
+        narrowed++;
+      }
+      state = act(state, stepAction(next.step));
+    }
+    assert.ok(narrowed > 0);
   });
 });
 

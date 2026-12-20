@@ -25,7 +25,7 @@ A track changes a contract only together with this file and the spec, and tells 
 Some behaviour came forward from the tracks, because two tracks would otherwise each write their own and disagree:
 
 - **`parseIncident`** (planned for A): D needs a real board to draw INC-000. It checks everything a file must be to be read: the schema, grid sizes, letters, connected rooms, neighbouring rooms of different kinds, furniture spans, windows on outer walls, unique names, cast size, unique characters, that only the target may be an object and never Leni, that every id and position exists, that no clue relates someone to themselves, and that the target gets only `TARGET_CLUE_TYPES`. Whether the puzzle is sound (one solution, the right culprit, the severity, the statement phrases, the culprit rule never given away) is Track A's validation, added to `incident.test.ts` as the engine grows.
-- **`act` and the history** (A and D): placing clears the X under the person and that person's marks, picking up returns them to the cast row, X marks, person marks and ticks toggle, and `exclude` writes without toggling. A hint's third level is `act(board, stepAction(step))`, so a hint changes the board exactly as the player would.
+- **`act` and the history** (A and D): placing clears the X under the person and that person's marks, picking up returns them to the cast row, X marks, person marks and ticks toggle, `exclude` writes without toggling, and `narrow` sets one person's marks to exactly the cells given. A hint's third level is `act(board, stepAction(step))`, so a hint changes the board exactly as the player would.
 - **The save** (D): its schema, the migration chain and the board's JSON form, so Track A's tests and Track D's screens read the same save.
 
 ### Changes to the spec's file format
@@ -44,7 +44,9 @@ Some behaviour came forward from the tracks, because two tracks would otherwise 
 ### Decisions made here
 
 - **Excluding cells for one person:** a step that rules cells out for everyone writes X marks, as the spec says. One that rules them out for one person only drops that person's marks there, since an X would claim the cell holds nobody at all.
-- **Hint levels:** a `step` hint has three (light up, explain, do it). `wrong` and `misplaced` have two: the ghost points and explains, but never moves a person back for the player.
+- **Hint levels:** a `step` hint has three (light up, explain, do it). `wrong`, `misplaced` and `wrongNote` have two: the ghost points and explains, but never moves a person back or clears a note for the player.
+- **Hint order:** `wrong` (a broken statement), `misplaced` (a person on the wrong cell), `wrongNote` (an X on someone's cell), `file`, then `step`.
+- **Steps that rule cells out:** for everyone, the third level crosses them (`exclude`, member null). For one person it writes their marks (`narrow`): on the cells still open to them and not crossed, or, once the player marked some, the marks minus the ruled out cells. A step the board already shows is skipped, so a hint always changes the board.
 - **Hints and notes:** the engine deduces from placements only, and never suggests a step that contradicts a note (a person onto a crossed cell).
 - **Rating** takes the incident as well as the solve record (`rate(incident, record)`), since which clue tiers a severity allows needs the clues. `Rating.tier` is the highest tier used.
 - **Onboarding** is done when INC-000 is resolved. The save keeps only whether it was skipped and how many checklist items are done, so a player who leaves at item 7 resumes there.

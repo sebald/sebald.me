@@ -91,6 +91,14 @@ export const applyDeduction = (state: State, deduction: Deduction): State => {
           ? [deduction.position]
           : cells.filter(cell => !samePosition(cell, deduction.position)),
       );
+  } else if (deduction.kind === 'narrow') {
+    if (!placed.has(deduction.member))
+      candidates.set(
+        deduction.member,
+        candidates
+          .get(deduction.member)!
+          .filter(cell => has(deduction.cells, cell)),
+      );
   } else
     for (const [id, cells] of candidates)
       if (deduction.member === null || deduction.member === id)

@@ -26,15 +26,22 @@ export type Refusal =
 
 export type PlacementCheck = { ok: true } | ({ ok: false } & Refusal);
 
-/** What a step establishes: the actions a hint's third level makes */
-export type Deduction = Extract<Action, { kind: 'place' | 'exclude' }>;
+/**
+ * What a step establishes: the actions a hint's third level makes. The
+ * solver rules cells out with `exclude`; a hint turns one that concerns a
+ * single person into `narrow`, that person's maybes on the cells still open
+ */
+export type Deduction = Extract<
+  Action,
+  { kind: 'place' | 'exclude' | 'narrow' }
+>;
 
 /** One deduction as a person would make it: a ready-made hint */
 export interface Step {
   technique: Technique;
   /** The statement it used, an index into `incident.clues`, or null */
   clue: number | null;
-  /** What lights up on the board when the step has no statement */
+  /** What lights up on the board when the step has no statement: the cells it places on or rules out */
   cells: readonly Position[];
   deduction: Deduction;
 }
@@ -58,14 +65,16 @@ export interface Rating {
 /**
  * The ghost's next hint. A `step` has three levels: the statement or
  * cells light up, the reasoning (`explain`), then the step is made
- * (`stepAction`). `wrong` and `misplaced` have the first two only: the
- * ghost never moves a person back for the player
+ * (`stepAction`). `wrong`, `misplaced` and `wrongNote` have the first two
+ * only: the ghost never moves a person back or clears a note for the player
  */
 export type Hint =
   /** The board breaks this statement; said before any new deduction */
   | { kind: 'wrong'; clue: number }
   /** Wrong, but no single statement shows it: the row or room to look at */
   | { kind: 'misplaced'; cells: readonly Position[] }
+  /** An X sits on someone's cell: the room to look at */
+  | { kind: 'wrongNote'; cells: readonly Position[] }
   | { kind: 'step'; step: Step }
   /** Full and correct: file the postmortem */
   | { kind: 'file' };

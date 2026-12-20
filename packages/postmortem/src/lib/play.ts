@@ -45,7 +45,9 @@ export type Action =
   | { kind: 'mark'; member: CastId; position: Position }
   | { kind: 'tick'; clue: number }
   /** Rule cells out without toggling: `member` null crosses them, else drops that member's marks there */
-  | { kind: 'exclude'; member: CastId | null; cells: readonly Position[] };
+  | { kind: 'exclude'; member: CastId | null; cells: readonly Position[] }
+  /** Set one person's marks to exactly these cells: a hint that rules cells out for them alone */
+  | { kind: 'narrow'; member: CastId; cells: readonly Position[] };
 
 const toggle = (cells: readonly Position[], cell: Position) =>
   has(cells, cell) ? without(cells, cell) : [...cells, cell];
@@ -100,6 +102,11 @@ export const act = (state: BoardState, action: Action): BoardState => {
         member,
         (state.marks.get(member) ?? []).filter(cell => !has(cells, cell)),
       );
+      return { ...state, marks };
+    }
+    case 'narrow': {
+      const marks = new Map(state.marks);
+      marks.set(action.member, action.cells);
       return { ...state, marks };
     }
     default: {
