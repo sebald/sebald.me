@@ -277,7 +277,11 @@ const doorFaults = (
     link(roomOf(b), roomOf(a));
   }
   const { entrance } = file;
-  if (!inside(size, entrance) || entrance[0] !== size) {
+  if (!inside(size, entrance)) {
+    errors.push(`board.entrance: ${at(entrance)} is off the board`);
+    return;
+  }
+  if (entrance[0] !== size) {
     errors.push(`board.entrance: ${at(entrance)} is not in the front row`);
     return;
   }

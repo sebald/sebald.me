@@ -193,6 +193,12 @@ describe('parseIncident', () => {
       ],
       [
         edit(file => {
+          file.board.entrance = [4, 5];
+        }),
+        /board.entrance: \[4, 5\] is off the board/,
+      ],
+      [
+        edit(file => {
           file.board.doors.pop();
         }),
         /board.doors: room "I" cannot be reached from the entrance/,
