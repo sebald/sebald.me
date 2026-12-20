@@ -52,6 +52,38 @@ export {
   useFeedback,
 } from './providers/feedback';
 export {
+  type Sound,
+  type SoundOverrides,
+  SoundProvider,
+  type SoundProviderProps,
+  useSound,
+} from './providers/sound';
+export {
+  type ChipNote,
+  type Duck,
+  type Effect,
+  LILT,
+  type Voice,
+} from './sound/effect';
+export { type MusicOptions } from './sound/engine';
+export {
+  type BarChord,
+  CHIP,
+  PATTERNS,
+  type Pattern,
+  type Piece,
+  STEPS_PER_BAR,
+  type Track,
+  chordOf,
+  compile,
+  fitsChip,
+  hz,
+  lineSteps,
+  midiOf,
+  parseLine,
+} from './sound/notes';
+export { type SoundSettings } from './sound/settings';
+export {
   DEFAULT_PIXELS,
   Pixels,
   PixelsContext,
