@@ -224,6 +224,9 @@ export const arm = () => {
   window.addEventListener('pointerdown', onGesture, true);
   window.addEventListener('keydown', onGesture, true);
   armed++;
+  // A screen's music asked for before this (its effect runs before its
+  // parent's) starts now, when audio was made on an earlier visit
+  apply();
   return () => {
     armed--;
     window.removeEventListener('pointerdown', onGesture, true);
@@ -315,7 +318,10 @@ export interface MusicOptions {
   quiet?: boolean;
 }
 
-/** Play a piece from its start, crossfading from the one before; null stops */
+/**
+ * Play a piece from its start, crossfading from the one before; null
+ * stops. The same object again plays on; it is told apart by identity
+ */
 export const music = (piece: Piece | null, options: MusicOptions = {}) => {
   wanted = piece;
   quiet = options.quiet ?? false;

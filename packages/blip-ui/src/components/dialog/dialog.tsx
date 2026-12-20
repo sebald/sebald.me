@@ -114,7 +114,10 @@ export const Dialog = ({
           (details.reason === 'escape-key' ||
             details.reason === 'outside-press')
         ) {
+          // Only for the close this dismissal makes: a parent that keeps
+          // the dialog open (to confirm first) leaves no flag behind
           backedOut.current = true;
+          setTimeout(() => (backedOut.current = false));
           play('back');
         }
         setInner(next);

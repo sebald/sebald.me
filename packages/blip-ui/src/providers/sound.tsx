@@ -58,17 +58,32 @@ export interface SoundProviderProps {
 /** What plays when sound is switched back on: the kit's `confirm`, or the game's */
 const HeardContext = createContext<Effect | null>(KIT_SOUNDS.confirm);
 
+/**
+ * Where M is a letter being typed: a field that takes text. A slider, a
+ * switch or a button keeps M for muting
+ */
+const TYPED_IN = [
+  'textarea',
+  '[contenteditable]',
+  '[role=textbox]',
+  ...['text', 'search', 'email', 'number', 'password', 'url', 'tel'].map(
+    type => `input[type=${type}]`,
+  ),
+  'input:not([type])',
+].join(', ');
+
 const editable = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
-  (target.isContentEditable ||
-    target.matches('input, textarea, select, [contenteditable]'));
+  (target.isContentEditable || target.matches(TYPED_IN));
 
 /**
  * The kit's sound for a game: makes the audio when the player first
  * presses a key or taps (the only moment a browser allows), keeps the
  * sound and music switches under `storageKey`, plays every component's
  * sound through `useFeedback()`, and mutes and unmutes on M, except while
- * the player types in a field. Wrap the game once, around its stage.
+ * the player types in a field. Wrap the game once, around its stage: the
+ * switches live in one place for the page, so a second provider with
+ * another key takes them over for both.
  */
 export const SoundProvider = ({
   storageKey,
@@ -123,7 +138,11 @@ export const SoundProvider = ({
 export interface Sound {
   /** Play one of the game's own effects */
   effect: (sound: Effect) => void;
-  /** Play a piece from its start, crossfading from the one before; null stops */
+  /**
+   * Play a piece from its start, crossfading from the one before; null
+   * stops. The same piece again plays on: pass one object (a module
+   * constant, or memoised), since a new one each render starts over
+   */
   music: (piece: Piece | null, options?: MusicOptions) => void;
   /** Stop the music at once, for a sound that must stand alone */
   cut: () => void;

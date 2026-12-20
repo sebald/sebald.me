@@ -82,7 +82,10 @@ export const NotificationProvider = ({
   useAnyKey(() => {
     if (fresh.current) return;
     const next = queue[1];
-    if (next) announce(next.text);
+    if (next) {
+      announce(next.text);
+      play('notify');
+    }
     setQueue(queue.slice(1));
   }, message !== null);
   const value = useMemo(() => ({ notify, message }), [notify, message]);
