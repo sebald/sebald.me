@@ -2,7 +2,8 @@
 
 import { Portrait, PortraitFallback } from '@sebald/blip-ui';
 
-import { artFor } from '../assets/art';
+import { type Sprite, artFor } from '../assets/art';
+import { PORTRAIT, TARGET_OBJECT } from '../assets/manifest';
 import { isPerson } from '../lib/cast';
 import type { CastMember } from '../lib/incident';
 import { PORTRAIT_SIZES, SpriteImage } from './sprite';
@@ -13,8 +14,25 @@ const initials = (name: string) =>
 type Size = keyof typeof PORTRAIT_SIZES;
 
 /**
- * A cast member's face: their portrait from the art, or their initials
- * where it has none yet (the Intern, IT, the Agile Coach, Leni, objects)
+ * What draws a member's face: a person's portrait, an object's own
+ * sprite (`TARGET_OBJECT` wide), or nothing while the art has none
+ */
+const faceArt = ({
+  character,
+}: CastMember): { sprite: Sprite; width: number } | undefined => {
+  const sprite = isPerson(character)
+    ? artFor(`portrait/${character}`)
+    : artFor(`object/${character}`);
+  if (!sprite) return undefined;
+  return {
+    sprite,
+    width: isPerson(character) ? PORTRAIT.width : TARGET_OBJECT.width,
+  };
+};
+
+/**
+ * A cast member's face: their portrait from the art, an object's own
+ * sprite, or their initials where the art has none yet
  */
 export const Face = ({
   member,
@@ -32,13 +50,15 @@ export const Face = ({
    */
   textless?: boolean;
 }) => {
-  const sprite = isPerson(member.character)
-    ? artFor(`portrait/${member.character}`)
-    : undefined;
+  const art = faceArt(member);
   return (
     <Portrait size={size}>
-      {sprite ? (
-        <SpriteImage sprite={sprite} size={PORTRAIT_SIZES[size]} />
+      {art ? (
+        <SpriteImage
+          sprite={art.sprite}
+          width={art.width}
+          size={PORTRAIT_SIZES[size]}
+        />
       ) : (
         <PortraitFallback
           data-initials={textless ? shown : undefined}
@@ -79,16 +99,14 @@ export const shortName = (name: string) => lineStart(bare(name));
 const FACE_EM = 1.1;
 
 /**
- * A cast member's head at the size of the text it sits in, for the
- * statements that name them; nothing for an object or where there is no
- * portrait yet, since the name is there anyway
+ * A cast member's head, or an object, at the size of the text it sits
+ * in, for the statements that name them; nothing where the art has none
+ * yet, since the name is there anyway
  */
 export const InlineFace = ({ member }: { member: CastMember }) => {
-  const sprite = isPerson(member.character)
-    ? artFor(`portrait/${member.character}`)
-    : undefined;
-  if (!sprite) return null;
-  const { image, box } = sprite;
+  const art = faceArt(member);
+  if (!art) return null;
+  const { image, box } = art.sprite;
   const em = (n: number) => `${(n * FACE_EM) / box.width}em`;
   return (
     <span
