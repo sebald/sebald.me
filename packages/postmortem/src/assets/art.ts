@@ -1,6 +1,9 @@
 import type { StaticImageData } from 'next/image';
 
 import type { SpriteName } from './manifest';
+import { TILE_BOXES, type TileName } from './tiles';
+import floors from './tiles/floors.webp';
+import furniture from './tiles/furniture.webp';
 
 export interface Rect {
   x: number;
@@ -53,7 +56,18 @@ export const POSE_CELL = {
 export const GHOST_CELLS = { hover: [0, 1], point: 2 } as const;
 
 /** The art there is, by name. A name missing here is drawn as a placeholder */
-export const ART: { readonly [N in SpriteName]?: ArtFor<N> } = {};
+const tiles = (
+  image: StaticImageData,
+  boxes: Partial<Record<TileName, Rect>>,
+): Partial<Record<TileName, Sprite>> =>
+  Object.fromEntries(
+    Object.entries(boxes).map(([name, box]) => [name, { image, box }]),
+  );
+
+export const ART: { readonly [N in SpriteName]?: ArtFor<N> } = {
+  ...tiles(furniture, TILE_BOXES.furniture),
+  ...tiles(floors, TILE_BOXES.floors),
+};
 
 export const artFor = <N extends SpriteName>(name: N): ArtFor<N> | undefined =>
   ART[name];
