@@ -9,20 +9,30 @@ import {
   FIRST,
   continueTarget,
   countHint,
+  countRejection,
   hasProgress,
   inProgress,
   keepBoard,
+  nextUp,
   playFor,
+  resolveIncident,
   restartIncident,
   skipOnboarding,
   startIncident,
   statusOf,
 } from '../lib/progress';
-import { type Save, fromSaved, loadSave, writeSave } from '../lib/save';
+import {
+  type Run,
+  type Save,
+  fromSaved,
+  loadSave,
+  writeSave,
+} from '../lib/save';
 import { BoardScreen } from './board';
 import { Briefing } from './briefing';
 import { IncidentList } from './incident-list';
 import { INCIDENTS, incidentById } from './incidents';
+import { Result } from './result';
 import { TitleScreen } from './title';
 import { useTrack } from './tracking';
 
@@ -30,7 +40,8 @@ type Screen =
   | { name: 'title' }
   | { name: 'incidents' }
   | { name: 'briefing'; id: IncidentId; from: 'title' | 'incidents' }
-  | { name: 'board'; id: IncidentId };
+  | { name: 'board'; id: IncidentId }
+  | { name: 'result'; id: IncidentId; run: Run; best: boolean };
 
 /** The screens and the save: every change is written at once */
 export const Postmortem = () => {
@@ -145,10 +156,53 @@ export const Postmortem = () => {
               hints: saveRef.current.incidents[id]?.current?.hints ?? 0,
             });
           }}
+          onReject={reason => {
+            update(saved => countRejection(saved, id));
+            track({
+              type: 'postmortem:reject',
+              incident: id,
+              severity: incident.severity,
+              reason,
+            });
+          }}
+          onResolve={() => {
+            const resolution = resolveIncident(saveRef.current, id);
+            if (!resolution) return;
+            update(() => resolution.save);
+            const { run, best } = resolution;
+            track({
+              type: 'incident:resolve',
+              incident: id,
+              severity: incident.severity,
+              timeMs: run.timeMs,
+              hints: run.hints,
+              rejected: run.rejected,
+            });
+            if (id === DAY_ONE) track({ type: 'onboarding:finish' });
+            setScreen({ name: 'result', id, run, best });
+          }}
           onPlayed={ms => update(saved => playFor(saved, id, ms))}
           onRestart={() => update(saved => restartIncident(saved, id))}
           onLeave={toIncidents}
           onSkip={id === DAY_ONE ? skip : undefined}
+        />
+      );
+    }
+    case 'result': {
+      const incident = incidentById(screen.id);
+      if (!incident) return null;
+      const next =
+        screen.id === DAY_ONE && incidentById(FIRST)
+          ? incidentById(FIRST)!
+          : nextUp(save, INCIDENTS);
+      return (
+        <Result
+          incident={incident}
+          run={screen.run}
+          best={screen.best}
+          next={next ?? null}
+          onNext={() => next && brief(next.id, 'incidents')}
+          onIncidents={toIncidents}
         />
       );
     }

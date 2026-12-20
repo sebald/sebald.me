@@ -24,6 +24,8 @@ interface StatementLinesProps {
   /** Only the selected person's, at most this many (the tall stage) */
   limit?: number;
   onPress: (clue: number) => void;
+  /** Opens every statement: the way in once File postmortem takes the action bar's slot */
+  onAll?: () => void;
   className?: string;
 }
 
@@ -38,6 +40,7 @@ export const StatementLines = ({
   focus,
   limit,
   onPress,
+  onAll,
   className,
 }: StatementLinesProps) => {
   const all = statementsFor(incident, selected);
@@ -78,6 +81,17 @@ export const StatementLines = ({
           </li>
         );
       })}
+      {onAll && (
+        <li>
+          <button
+            type="button"
+            onClick={onAll}
+            className="cursor-pointer text-(--bui-muted) outline-none hover:text-(--bui-text-bright) focus-visible:text-(--bui-text-bright)"
+          >
+            All statements ({incident.clues.length})
+          </button>
+        </li>
+      )}
     </ul>
   );
 };

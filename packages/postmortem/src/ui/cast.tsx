@@ -60,22 +60,27 @@ export const lineStart = (name: string) =>
 const bare = (name: string) => name.replace(/^the /i, '');
 
 /**
- * Each member's tag on the board and in the notes: the first letter, or
- * the first two where two names share it (Bo and the Boss)
+ * Each member's tag on the board and in the notes: the first letter of
+ * a person's name or of an object's last word (the yoghurt, not Nadia's),
+ * longer where two would read the same (Bo and the Boss: BO, BOS)
  */
 export const tagsOf = (cast: readonly CastMember[]): Map<string, string> => {
-  const first = (member: CastMember) =>
-    bare(member.name).charAt(0).toUpperCase();
+  const base = (member: CastMember) =>
+    (isPerson(member.character)
+      ? bare(member.name)
+      : (member.name.split(' ').at(-1) ?? member.name)
+    ).toUpperCase();
   return new Map(
     cast.map(member => {
-      const clash = cast.some(
-        other => other.id !== member.id && first(other) === first(member),
-      );
-      const name = bare(member.name);
-      return [
-        member.id,
-        clash ? name.slice(0, 2).toUpperCase() : first(member),
-      ];
+      const own = base(member);
+      const others = cast.filter(other => other.id !== member.id).map(base);
+      let n = 1;
+      while (
+        n < own.length &&
+        others.some(other => other.slice(0, n) === own.slice(0, n))
+      )
+        n++;
+      return [member.id, own.slice(0, n)];
     }),
   );
 };
