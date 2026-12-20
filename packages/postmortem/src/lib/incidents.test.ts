@@ -3,7 +3,10 @@ import { describe, it } from 'node:test';
 
 import { INCIDENT_FILES, TEMPLATE_FILES } from '../incidents';
 import { type TemplateFile, parseTemplate } from '../incidents/template';
-import type { IncidentFile } from './incident';
+import { countSolutions, rate, solve } from './engine';
+import { type IncidentFile, parseIncident } from './incident';
+import { emptyBoard } from './play';
+import { validate } from './validate';
 
 const templates = new Map(
   TEMPLATE_FILES.map(json => {
@@ -14,6 +17,22 @@ const templates = new Map(
 const generated = (INCIDENT_FILES as IncidentFile[]).filter(
   file => file.generator !== null,
 );
+
+describe('the shipped incidents, against the engine', () => {
+  for (const json of INCIDENT_FILES) {
+    const { id } = json as IncidentFile;
+    it(`${id} is sound, solvable without guessing and rated as filed`, () => {
+      const parsed = parseIncident(json);
+      assert.ok(parsed.ok, parsed.ok ? '' : parsed.errors.join('\n'));
+      const { incident } = parsed;
+      assert.deepEqual(validate(incident), []);
+      assert.equal(countSolutions(incident), 1);
+      const record = solve({ incident, board: emptyBoard() });
+      assert.ok(record.solved, 'the step solver gets stuck');
+      assert.equal(rate(incident, record).severity, incident.severity);
+    });
+  }
+});
 
 describe('the game’s templates', () => {
   for (const json of TEMPLATE_FILES) {
