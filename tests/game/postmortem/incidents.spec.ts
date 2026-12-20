@@ -5,6 +5,7 @@ import {
 } from '@sebald/postmortem/lib/progress';
 import type { Save } from '@sebald/postmortem/lib/save';
 
+import { INCIDENT_FILES } from '../../../packages/postmortem/src/incidents/index';
 import { choose, expect, openWith, saveWith, screen, test } from './game';
 
 const dayOneResolved = (save: Save) =>
@@ -30,7 +31,9 @@ test.describe('the incident list', () => {
     await expect(
       list.getByRole('button', { name: /^INC-000 Day One Next/ }),
     ).toBeVisible();
-    await expect(list.getByText('0 of 1 resolved.')).toBeVisible();
+    await expect(
+      list.getByText(`0 of ${INCIDENT_FILES.length} resolved.`),
+    ).toBeVisible();
   });
 
   test('marks a resolved incident and filters by it', async ({ page }) => {
