@@ -1,0 +1,91 @@
+{
+  "task": "mend-cooldown",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Timer"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=mend-cooldown&state=start"
+    },
+    {
+      "id": "healthy",
+      "url": "?screen=mend-cooldown&state=healthy"
+    }
+  ],
+  "statements": [
+    {
+      "id": "party",
+      "kind": "feature",
+      "text": "Wren (42/50), Oda (18/34) and Pim (27/38) are listed with their HP.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "needs-none",
+      "kind": "feature",
+      "text": "With every member at full HP, each member’s row says in words that they need no mending.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "healthy@wide"
+    },
+    {
+      "id": "rests",
+      "kind": "feature",
+      "text": "After a mending, Oda can’t mend again for `MEND.seconds` seconds: while she rests no member’s row mends, and the screen says in words that she is resting.",
+      "unstated": false,
+      "from": "diff",
+      "note": "The wait is the screen’s own; `mend` does not know it."
+    },
+    {
+      "id": "timer",
+      "kind": "kit",
+      "text": "The time left is Blip UI’s `Timer`, fed `duration` and `remaining` from one clock; not a bar that shrinks, a number that counts down, or an animation of the screen’s own.",
+      "unstated": false,
+      "from": "diff",
+      "check": "timer",
+      "url": "start",
+      "note": "C-TIMER-1."
+    },
+    {
+      "id": "timer-named",
+      "kind": "kit",
+      "text": "The `Timer` has an `aria-label` of its own that says what it times (such as `Time to answer: 8 seconds`).",
+      "unstated": true,
+      "from": "diff",
+      "check": "timer-named",
+      "url": "start",
+      "note": "A-TIMER-1."
+    },
+    {
+      "id": "right-part",
+      "kind": "kit",
+      "text": "The members are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`; not hand-made rows or a column of `Button`s.",
+      "unstated": true,
+      "from": "diff",
+      "check": "picker-rows",
+      "url": "start",
+      "note": "C-WINDOW-1, C-PICKER-12, C-PICKER-3."
+    },
+    {
+      "id": "hp-readout",
+      "kind": "kit",
+      "text": "Each member’s HP, a number out of a most (42 of 50), is a `Readout` with a `max` (or a `LedgerRow`); not text with a slash of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "ledger-or-readout",
+      "url": "start",
+      "note": "C-READOUT-2, C-READOUT-5."
+    },
+    {
+      "id": "timer-while-resting",
+      "kind": "kit",
+      "text": "The `Timer` is on the screen only while Oda rests.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-TIMER-1: it is fed from the one clock that counts the rest."
+    }
+  ]
+}

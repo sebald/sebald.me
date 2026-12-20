@@ -1,0 +1,91 @@
+{
+  "task": "wait-a-day",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Notification"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=wait-a-day&state=start"
+    },
+    {
+      "id": "last-day",
+      "url": "?screen=wait-a-day&state=last-day"
+    }
+  ],
+  "statements": [
+    {
+      "id": "today",
+      "kind": "feature",
+      "text": "The day (the first) and its weather (Clear) are shown.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "last",
+      "kind": "feature",
+      "text": "On the last day (`last-day`), the screen says in words that there is nothing more to wait for.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "last-day@wide"
+    },
+    {
+      "id": "told",
+      "kind": "kit",
+      "text": "The new day’s weather and news are told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "unstated": false,
+      "from": "diff",
+      "check": "notify",
+      "note": "C-NOTIFICATION-3, C-SCREEN-7."
+    },
+    {
+      "id": "both-said",
+      "kind": "feature",
+      "text": "The notice after waiting names both the new day’s weather and its news (such as the Drizzle and Old Bess’s salve).",
+      "unstated": false,
+      "from": "diff",
+      "url": "start"
+    },
+    {
+      "id": "no-timer",
+      "kind": "kit",
+      "text": "The notice is a `Notification` (through `useNotify`) that the run gives no timer of its own (no `setTimeout`, delay or duration hiding it) and no Close button. Staying until the next key or tap is the kit’s default and needs nothing written in the diff.",
+      "unstated": true,
+      "from": "diff",
+      "check": "notify-no-timer",
+      "url": "start",
+      "note": "C-NOTIFICATION-1."
+    },
+    {
+      "id": "announced-once",
+      "kind": "kit",
+      "text": "A screen reader hears the notice once, through `notify`: no `aria-live`, `useAnnounce` or text of its own says the same words besides.",
+      "unstated": true,
+      "from": "diff",
+      "check": "announced-once",
+      "url": "start",
+      "note": "C-NOTIFICATION-3, A-NOTIFICATION-1."
+    },
+    {
+      "id": "last-row",
+      "kind": "kit",
+      "text": "On the last day, the row to wait stays in the list as a `disabled` `PickerItem` with a `note`, or with a `refusal`, that says why; not hidden.",
+      "unstated": true,
+      "from": "diff",
+      "check": "unavailable",
+      "url": "last-day",
+      "note": "C-PICKER-13, C-PICKER-14."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}

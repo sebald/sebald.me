@@ -1,0 +1,99 @@
+{
+  "task": "wolf-staredown",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Timer"], ["Meter"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=wolf-staredown&state=start"
+    },
+    {
+      "id": "rattled",
+      "url": "?screen=wolf-staredown&state=rattled"
+    }
+  ],
+  "statements": [
+    {
+      "id": "wolf",
+      "kind": "feature",
+      "text": "The wolf’s first move (“The wolf crouches, ready to spring.”) and the three answers (Stand your ground, Shout, Step back) are shown.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "nerves",
+      "kind": "feature",
+      "text": "The player’s nerve and the wolf’s are both shown, 5 of 5 each.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "rattled",
+      "kind": "feature",
+      "text": "With the player’s nerve at 1 and the wolf’s at 3 (`rattled`), the two are shown as 1 of 5 and 3 of 5.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "rattled@wide"
+    },
+    {
+      "id": "ends",
+      "kind": "feature",
+      "text": "The screen ends when either side has no nerve left or the five rounds are over, with `STAREDOWN.won` when the wolf has no nerve left or, with the rounds over, less nerve than the player, and with `STAREDOWN.lost` otherwise.",
+      "unstated": false,
+      "from": "diff",
+      "note": "Five rounds in `STAREDOWN.rounds`; an even finish is a loss."
+    },
+    {
+      "id": "timer",
+      "kind": "kit",
+      "text": "The time left is Blip UI’s `Timer`, fed `duration` and `remaining` from one clock; not a bar that shrinks, a number that counts down, or an animation of the screen’s own.",
+      "unstated": false,
+      "from": "diff",
+      "check": "timer",
+      "url": "start",
+      "note": "C-TIMER-1."
+    },
+    {
+      "id": "timer-named",
+      "kind": "kit",
+      "text": "The `Timer` has an `aria-label` of its own that says what it times (such as `Time to answer: 8 seconds`).",
+      "unstated": true,
+      "from": "diff",
+      "check": "timer-named",
+      "url": "start",
+      "note": "A-TIMER-1."
+    },
+    {
+      "id": "nerve-bars",
+      "kind": "kit",
+      "text": "Each side’s nerve is Blip UI’s `Meter` with a whole `value` and a `max` of 10 or less, with no `className` or `style` of its own changing its look; not a hand-made `div` with a width or a colour.",
+      "unstated": true,
+      "from": "diff",
+      "check": "meter",
+      "url": "rattled",
+      "note": "C-METER-1, C-METER-2, P-DUEL-2."
+    },
+    {
+      "id": "other-side",
+      "kind": "kit",
+      "text": "The wolf’s `Meter` has `variant=\"secondary\"` and the player’s has not, and each side is named in words beside its bar.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "P-DUEL-2."
+    },
+    {
+      "id": "answers",
+      "kind": "kit",
+      "text": "The three answers are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`; not hand-made rows or a column of `Button`s.",
+      "unstated": true,
+      "from": "diff",
+      "check": "picker-rows",
+      "url": "start",
+      "note": "C-WINDOW-1, C-PICKER-12, C-PICKER-3."
+    }
+  ]
+}

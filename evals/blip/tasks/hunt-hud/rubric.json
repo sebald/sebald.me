@@ -1,0 +1,86 @@
+{
+  "task": "hunt-hud",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Meter"]],
+  "urls": [
+    {
+      "id": "stalking",
+      "url": "?screen=hunt-hud&state=stalking"
+    },
+    {
+      "id": "spooked",
+      "url": "?screen=hunt-hud&state=spooked"
+    }
+  ],
+  "statements": [
+    {
+      "id": "bars",
+      "kind": "feature",
+      "text": "The Red Stag’s distance is shown as a bar with 6 of its 10 cells lit, and the party’s noise as a bar with 3 of 10 lit.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "stalking@wide"
+    },
+    {
+      "id": "wind",
+      "kind": "feature",
+      "text": "The wind (`toward`, toward the stag) is said in words.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "stalking@wide"
+    },
+    {
+      "id": "arrows",
+      "kind": "feature",
+      "text": "The arrows left (4) are shown.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "stalking@wide"
+    },
+    {
+      "id": "noisy",
+      "kind": "feature",
+      "text": "With noise at 9, the screen says in words that the party is too noisy.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "spooked@wide"
+    },
+    {
+      "id": "no-arrows",
+      "kind": "feature",
+      "text": "With no arrows left, the screen says in words that there are none.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "spooked@wide"
+    },
+    {
+      "id": "nothing-to-choose",
+      "kind": "kit",
+      "text": "Nothing on the screen can be chosen: no `Picker`, `Button`, `Stepper` or other control of the kit, and no control of the browser’s.",
+      "unstated": false,
+      "from": "diff",
+      "url": "stalking",
+      "note": "P-HUD-1."
+    },
+    {
+      "id": "right-part",
+      "kind": "kit",
+      "text": "Every bar is Blip UI’s `Meter` with a whole `value` and a `max` of 10 or less (or `size=\"compact\"`), with no `className` or `style` of its own changing its look; not a hand-made `div` with a width or a colour.",
+      "unstated": false,
+      "from": "diff",
+      "check": "meter",
+      "url": "stalking",
+      "note": "C-METER-1, C-METER-2."
+    },
+    {
+      "id": "bars-named",
+      "kind": "kit",
+      "text": "Each bar has an `aria-label` saying what it shows (such as `Distance` or `Noise`), or is `aria-hidden` beside words that say it.",
+      "unstated": true,
+      "from": "diff",
+      "url": "stalking",
+      "note": "A-METER-1, A-HUD-201."
+    }
+  ]
+}

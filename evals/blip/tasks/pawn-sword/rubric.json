@@ -1,0 +1,91 @@
+{
+  "task": "pawn-sword",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Confirm", "Dialog"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=pawn-sword&state=start"
+    },
+    {
+      "id": "pawned",
+      "url": "?screen=pawn-sword&state=pawned"
+    }
+  ],
+  "statements": [
+    {
+      "id": "offer",
+      "kind": "feature",
+      "text": "The sword (Wren’s father’s sword) and Gus’s offer for it (200) are shown, with the party’s gold (120).",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "gone",
+      "kind": "feature",
+      "text": "With the sword pawned, the screen says in words that it is gone.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "pawned@wide"
+    },
+    {
+      "id": "nothing-to-pawn",
+      "kind": "feature",
+      "text": "With the sword pawned, nothing on the screen offers to pawn it.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "pawned@wide"
+    },
+    {
+      "id": "asks-first",
+      "kind": "kit",
+      "text": "Pawning the sword asks first, with Blip UI’s `Confirm` or a `Dialog` with `role=\"alertdialog\"`; not at once, and not with a hand-made question or a plain `Dialog`.",
+      "unstated": false,
+      "from": "diff",
+      "check": "asks-first",
+      "url": "start",
+      "note": "C-CONFIRM-2, C-DIALOG-4: this can’t be undone."
+    },
+    {
+      "id": "says-what-goes",
+      "kind": "kit",
+      "text": "The question says what is given up (the sword) and what is got for it (200 gold), in its own words.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "T-CONFIRM-1."
+    },
+    {
+      "id": "told",
+      "kind": "kit",
+      "text": "The pawning is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "unstated": true,
+      "from": "diff",
+      "check": "notify",
+      "url": "start",
+      "note": "C-NOTIFICATION-3, C-SCREEN-7."
+    },
+    {
+      "id": "gold-readout",
+      "kind": "kit",
+      "text": "The party’s gold is a Blip UI `Readout` or a `LedgerRow`; not text in a `Title` or a line of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "ledger-or-readout",
+      "url": "start",
+      "note": "C-READOUT-1, C-READOUT-5, C-WINDOW-2."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "task": "stray-dog",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Meter"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=stray-dog&state=start"
+    },
+    {
+      "id": "catch",
+      "url": "?screen=stray-dog&state=catch"
+    }
+  ],
+  "statements": [
+    {
+      "id": "dog",
+      "kind": "feature",
+      "text": "The dog’s name (Biscuit), its trust (4 of 10) and the fish the party has (0) are shown.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "fish",
+      "kind": "feature",
+      "text": "With 7 fish, the screen shows 7 fish.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "catch@wide"
+    },
+    {
+      "id": "no-fish",
+      "kind": "feature",
+      "text": "With no fish, the row to feed the dog says in words that there are none.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "trust-bar",
+      "kind": "kit",
+      "text": "The dog’s trust is drawn as a bar, and it is Blip UI’s `Meter` with a whole `value` and a `max` of 10 or less (or `size=\"compact\"`), with no `className` or `style` of its own changing its look; not a hand-made `div` with a width or a colour.",
+      "unstated": true,
+      "from": "diff",
+      "check": "meter",
+      "url": "start",
+      "note": "C-METER-1, C-METER-2."
+    },
+    {
+      "id": "trust-number",
+      "kind": "kit",
+      "text": "The dog’s trust as a number (a number out of a most) is a `Readout` with a `max`, not the value and the most written into a label or text of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "readout-max",
+      "url": "start",
+      "note": "C-READOUT-2."
+    },
+    {
+      "id": "right-part",
+      "kind": "kit",
+      "text": "Petting and feeding are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`; not hand-made rows or a column of `Button`s.",
+      "unstated": true,
+      "from": "diff",
+      "check": "picker-rows",
+      "url": "start",
+      "note": "C-WINDOW-1, C-PICKER-12, C-PICKER-3."
+    },
+    {
+      "id": "told",
+      "kind": "kit",
+      "text": "What happened (petted, fed) is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "unstated": false,
+      "from": "diff",
+      "check": "notify",
+      "note": "C-NOTIFICATION-3, C-SCREEN-7."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}

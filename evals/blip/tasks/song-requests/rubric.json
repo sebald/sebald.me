@@ -1,0 +1,90 @@
+{
+  "task": "song-requests",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Picker"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=song-requests&state=start"
+    },
+    {
+      "id": "requested",
+      "url": "?screen=song-requests&state=requested"
+    }
+  ],
+  "statements": [
+    {
+      "id": "songs",
+      "kind": "feature",
+      "text": "The four songs (The Ford at Dawn, The Bog Rats’ Lament, Maud’s Ferry, Wolves at Hollow Gate) are listed, each with its mood and its minutes.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "tonight",
+      "kind": "feature",
+      "text": "With Maud’s Ferry asked for, its row is marked as tonight’s song in words.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "requested@wide"
+    },
+    {
+      "id": "none-asked",
+      "kind": "feature",
+      "text": "With no song asked for, no row is marked as tonight’s song.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "replaces",
+      "kind": "feature",
+      "text": "Asking for a song while another is asked for replaces it: afterwards only the new one is marked as tonight’s, on a press of Enter and on a tap.",
+      "unstated": false,
+      "from": "diff",
+      "url": "requested",
+      "note": "`requestSong` sets one id."
+    },
+    {
+      "id": "menu-screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen` with a `ScreenTitle` first and one `Window` with a `Title` holding a `Picker` of `PickerItem`s for the songs; no hand-made rows and no `Button` beside the list.",
+      "unstated": true,
+      "from": "diff",
+      "check": "menu-screen",
+      "url": "start",
+      "note": "P-MENU-SCREEN-1, C-SCREEN-1, C-PICKER-12."
+    },
+    {
+      "id": "chosen-mark",
+      "kind": "kit",
+      "text": "The mark on tonight’s song is a part of its row (a `Tag`, a `PickerItemValue` or a `PickerItemDetail`) with no `className` or `style` of its own; not a tick or a span of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "url": "requested",
+      "note": "C-PICKER-6, C-TAG-2."
+    },
+    {
+      "id": "one-call",
+      "kind": "kit",
+      "text": "At most one row is `variant=\"accent\"`, the next step; nothing is marked yellow because it is important, chosen or good.",
+      "unstated": true,
+      "from": "diff",
+      "check": "one-accent-at-most",
+      "url": "requested",
+      "note": "C-COLOUR-1, C-COLOUR-2: yellow is for the cursor and the one next step."
+    },
+    {
+      "id": "values",
+      "kind": "kit",
+      "text": "A song’s mood and minutes is written as the row’s own part (a `PickerItemValue`, a `PickerItemDetail` or the item’s `note`); not as a span with a size, an opacity or a colour of its own, and not run into the name (`Pay · 15g`).",
+      "unstated": true,
+      "from": "diff",
+      "check": "row-parts",
+      "url": "start",
+      "note": "C-PICKER-6."
+    }
+  ]
+}

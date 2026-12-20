@@ -1,0 +1,100 @@
+{
+  "task": "daily-chores",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Picker"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=daily-chores&state=start"
+    },
+    {
+      "id": "chores-done",
+      "url": "?screen=daily-chores&state=chores-done"
+    }
+  ],
+  "statements": [
+    {
+      "id": "chores",
+      "kind": "feature",
+      "text": "The four chores (Fetch water, Mend the nets, Chop wood, Mind the goats) are listed with their pay (3, 6, 5, 4 gold).",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "done-said",
+      "kind": "feature",
+      "text": "Fetch water, done already, is marked as done in words.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "next-stands-out",
+      "kind": "feature",
+      "text": "Mend the nets, the first chore not yet done, stands out from the other rows as the one to do next.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "all-done",
+      "kind": "feature",
+      "text": "With every chore done, the screen says in words that they are all done.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "chores-done@wide"
+    },
+    {
+      "id": "menu-screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen` with a `ScreenTitle` first and one `Window` with a `Title` holding a `Picker` of `PickerItem`s for the chores; no hand-made rows and no `Button` beside the list.",
+      "unstated": true,
+      "from": "diff",
+      "check": "menu-screen",
+      "url": "start",
+      "note": "P-MENU-SCREEN-1, C-SCREEN-1, C-PICKER-12."
+    },
+    {
+      "id": "one-call",
+      "kind": "kit",
+      "text": "At most one row is `variant=\"accent\"`, the next step; nothing is marked yellow because it is important, chosen or good.",
+      "unstated": true,
+      "from": "diff",
+      "check": "one-accent-at-most",
+      "url": "start",
+      "note": "C-COLOUR-1, C-COLOUR-2: yellow is for the cursor and the one next step."
+    },
+    {
+      "id": "done-mark",
+      "kind": "kit",
+      "text": "The mark of a chore that is done is a Blip UI part, a `Tag` or the row’s own `PickerItemValue` or `PickerItemDetail`, with no `className` or `style` of its own; not a tick or a span of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "done-mark",
+      "url": "start",
+      "note": "C-PICKER-6, C-TAG-2."
+    },
+    {
+      "id": "values",
+      "kind": "kit",
+      "text": "What a chore pays is written as the row’s own part (a `PickerItemValue`, a `PickerItemDetail` or the item’s `note`); not as a span with a size, an opacity or a colour of its own, and not run into the name (`Pay · 15g`).",
+      "unstated": true,
+      "from": "diff",
+      "check": "row-parts",
+      "url": "start",
+      "note": "C-PICKER-6."
+    },
+    {
+      "id": "told",
+      "kind": "kit",
+      "text": "What a chore paid is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "unstated": true,
+      "from": "diff",
+      "check": "notify",
+      "url": "start",
+      "note": "C-NOTIFICATION-3, C-SCREEN-7."
+    }
+  ]
+}

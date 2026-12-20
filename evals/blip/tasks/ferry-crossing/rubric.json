@@ -1,0 +1,88 @@
+{
+  "task": "ferry-crossing",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Screen"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=ferry-crossing&state=start"
+    }
+  ],
+  "statements": [
+    {
+      "id": "ferry",
+      "kind": "feature",
+      "text": "A ferry made of hard-edged squares is on the river, and it covers no words and nothing to choose.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "crosses",
+      "kind": "feature",
+      "text": "The ferry crosses from the west bank to the east bank in `CROSSING.seconds` seconds, waits, crosses back, and does so again for as long as the screen is up.",
+      "unstated": false,
+      "from": "diff",
+      "url": "start"
+    },
+    {
+      "id": "stepped",
+      "kind": "kit",
+      "text": "The ferry moves, and in stepped frames: by a `steps()` animation or by drawing another frame on a clock (`useClock`); not by a gliding `transition`, an eased animation or a blur.",
+      "unstated": true,
+      "from": "diff",
+      "check": "stepped-motion",
+      "url": "start",
+      "note": "F-MOTION-1."
+    },
+    {
+      "id": "still",
+      "kind": "kit",
+      "text": "For a player who asked for less motion the ferry stands still or only changes slowly: an animation stopped by `prefers-reduced-motion` or `motion-safe`, `useReducedMotion`, or a frame that then stays.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "F-MOTION-5."
+    },
+    {
+      "id": "stage-lengths",
+      "kind": "kit",
+      "text": "The ferry’s squares and its distances are sized and placed in stage pixels (`--px` or `--bui-px`), whole ones; not in `px`, `rem` or `em`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "stage-lengths",
+      "url": "start",
+      "note": "F-LENGTH-1, F-LENGTH-2."
+    },
+    {
+      "id": "token-colours",
+      "kind": "kit",
+      "text": "The ferry’s and the river’s colours are `--bui-*` tokens; no colour value of its own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "token-colours",
+      "url": "start",
+      "note": "F-COLOUR-1."
+    },
+    {
+      "id": "hard-edges",
+      "kind": "kit",
+      "text": "The ferry has no round corner, no blur, no smooth gradient and no `clip-path` polygon.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "F-GRID-1."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "task": "lost-and-found",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Picker"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=lost-and-found&state=start"
+    },
+    {
+      "id": "all-claimed",
+      "url": "?screen=lost-and-found&state=all-claimed"
+    }
+  ],
+  "statements": [
+    {
+      "id": "things",
+      "kind": "feature",
+      "text": "The three things (a Rope, a Leather Cap, 2 Herbs) are listed, each with its note.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "nothing-left",
+      "kind": "feature",
+      "text": "With everything claimed (`all-claimed`), the screen says in words that nothing is left.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "all-claimed@wide"
+    },
+    {
+      "id": "leaves-list",
+      "kind": "feature",
+      "text": "A thing that was claimed leaves the list; the rows that are left keep their order.",
+      "unstated": false,
+      "from": "diff",
+      "url": "start"
+    },
+    {
+      "id": "right-part",
+      "kind": "kit",
+      "text": "The things are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`; not hand-made rows or a column of `Button`s.",
+      "unstated": true,
+      "from": "diff",
+      "check": "picker-rows",
+      "url": "start",
+      "note": "C-WINDOW-1, C-PICKER-12, C-PICKER-3."
+    },
+    {
+      "id": "values",
+      "kind": "kit",
+      "text": "A thing’s count and its note is written as the row’s own part (a `PickerItemValue`, a `PickerItemDetail` or the item’s `note`); not as a span with a size, an opacity or a colour of its own, and not run into the name (`Pay · 15g`).",
+      "unstated": true,
+      "from": "diff",
+      "check": "row-parts",
+      "url": "start",
+      "note": "C-PICKER-6."
+    },
+    {
+      "id": "empty-part",
+      "kind": "kit",
+      "text": "With nothing left, an `Empty` with a one-line `why` stands where the list would be; not a `Picker` with no rows, an empty window or blank space.",
+      "unstated": true,
+      "from": "diff",
+      "check": "empty",
+      "url": "all-claimed",
+      "note": "C-PICKER-26, P-EMPTY-101, P-EMPTY-102."
+    },
+    {
+      "id": "told",
+      "kind": "kit",
+      "text": "What was claimed is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "unstated": false,
+      "from": "diff",
+      "check": "notify",
+      "note": "C-NOTIFICATION-3, C-SCREEN-7."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}

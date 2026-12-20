@@ -1,0 +1,102 @@
+{
+  "task": "write-home",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Form"], ["TextField"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=write-home&state=start"
+    },
+    {
+      "id": "penniless",
+      "url": "?screen=write-home&state=penniless"
+    }
+  ],
+  "statements": [
+    {
+      "id": "letter",
+      "kind": "feature",
+      "text": "Who the letter is for (Elin, Wren’s sister, first), a place to type the message and the postage (2) are shown.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "cant-post",
+      "kind": "feature",
+      "text": "With 1 gold, the screen says in words that the postage can’t be paid.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "penniless@wide"
+    },
+    {
+      "id": "who",
+      "kind": "kit",
+      "text": "Who the letter is for is a Blip UI `Stepper` (or a `Field` with a `StepperControl`) with the people as its `values`; not a drop-down, a row of buttons or a list.",
+      "unstated": true,
+      "from": "diff",
+      "check": "steppers",
+      "url": "start",
+      "note": "C-STEPPER-1."
+    },
+    {
+      "id": "max-length",
+      "kind": "kit",
+      "text": "The message’s `TextField` has `maxLength` set to `LETTER.max`, so no more than 60 letters can be typed.",
+      "unstated": false,
+      "from": "diff",
+      "check": "text-max",
+      "url": "start",
+      "note": "C-TEXT-FIELD-1."
+    },
+    {
+      "id": "form",
+      "kind": "kit",
+      "text": "The controls and the main button are in one Blip UI `Form` whose main `Button` is `type=\"submit\"`, its values read from `onSubmit`; not a button with an `onClick` beside loose controls.",
+      "unstated": true,
+      "from": "diff",
+      "check": "form-submit",
+      "url": "start",
+      "note": "C-FORM-1, C-FORM-2."
+    },
+    {
+      "id": "form-window",
+      "kind": "kit",
+      "text": "The window is built from a `Title`, a `Form` with its `Actions` inside, and a `Legend`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "form-window",
+      "url": "start",
+      "note": "C-WINDOW-10."
+    },
+    {
+      "id": "refused-in-words",
+      "kind": "kit",
+      "text": "That a message is empty, or that the party can’t pay the postage (1 gold held) is said in words in the form, through a field’s `error` or a `FieldError`, shown only while it is so; not by a colour alone, and not in a `Notification` or `Dialog`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "field-error",
+      "url": "penniless",
+      "note": "C-FIELD-2."
+    },
+    {
+      "id": "main-named",
+      "kind": "kit",
+      "text": "There is one main `Button`, and its word says what it does (such as `Send the letter`; the words are free), not OK, Submit or Confirm.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-BUTTON-3, T-BUTTON-1, P-FORM-WINDOW-1."
+    },
+    {
+      "id": "told",
+      "kind": "kit",
+      "text": "That the letter is on its way is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "unstated": false,
+      "from": "diff",
+      "check": "notify",
+      "note": "C-NOTIFICATION-3, C-SCREEN-7."
+    }
+  ]
+}

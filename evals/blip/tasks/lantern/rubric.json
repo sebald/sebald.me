@@ -1,0 +1,94 @@
+{
+  "task": "lantern",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Stepper", "PickerSetting", "StepperControl"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=lantern&state=start"
+    }
+  ],
+  "statements": [
+    {
+      "id": "light",
+      "kind": "feature",
+      "text": "The first kind’s settings (Brightness 3, Glow Amber) are shown with their values.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "oil",
+      "kind": "feature",
+      "text": "The oil a night costs is shown as 3 (Brightness 3, a short wick, no oil saver).",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "oil-follows",
+      "kind": "feature",
+      "text": "The oil a night is worked out again after each change with the game’s own `oilPerNight`, not typed in or counted by the screen.",
+      "unstated": false,
+      "from": "diff",
+      "note": "`oilPerNight(town.lantern)`."
+    },
+    {
+      "id": "burn",
+      "kind": "feature",
+      "text": "The second kind (Burn) holds Wick, Snuff at dawn and Oil saver, and the player can reach it by keyboard and by touch.",
+      "unstated": false,
+      "from": "diff",
+      "note": "The kinds are `LANTERN_KINDS`."
+    },
+    {
+      "id": "brightness-range",
+      "kind": "kit",
+      "text": "Brightness is a range of the kit that stops at its ends: a `Stepper` with `range`, or a `PickerSetting` with `first` and `last`; not a number field, a slider, or two buttons for more and less.",
+      "unstated": true,
+      "from": "diff",
+      "check": "range",
+      "url": "start",
+      "note": "C-STEPPER-4, C-SETTING-5."
+    },
+    {
+      "id": "glow-goes-round",
+      "kind": "kit",
+      "text": "Glow is a choice that goes round: no `range` on its `Stepper`, no `first` or `last` on its `PickerSetting`.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-SETTING-4, C-STEPPER-3."
+    },
+    {
+      "id": "on-off",
+      "kind": "kit",
+      "text": "Snuff at dawn and Oil saver have the values `Off` and `On` (not Yes and No), as a `Stepper` or a `PickerSetting`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "on-off-setting",
+      "url": "start",
+      "note": "C-STEPPER-2, C-SETTING-3."
+    },
+    {
+      "id": "oil-readout",
+      "kind": "kit",
+      "text": "The oil a night is a Blip UI `Readout`; not text in a `Title` or a line of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "readout",
+      "url": "start",
+      "note": "C-READOUT-1."
+    },
+    {
+      "id": "kinds",
+      "kind": "kit",
+      "text": "The kinds are `Tabs` with one `TabPanel` holding a `Form` of the settings, or a `Screen` with a list of kinds beside a window of the settings; not one `Picker` of `PickerSetting`s on a screen of its own.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "P-OPTIONS-1."
+    }
+  ]
+}

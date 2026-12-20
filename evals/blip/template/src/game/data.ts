@@ -1,4 +1,5 @@
 // The game's data: what exists in it, and whole game states by name.
+import { TOWN, type Town } from './town';
 import { NEW_VILLAGE, VILLAGE, type Village } from './village';
 
 export interface Item {
@@ -263,6 +264,8 @@ export interface GameState {
   news: string[];
   /** How things stand around Mossy Ford (`village.ts`) */
   village: Village;
+  /** How things stand in town (`town.ts`); without it, the town is as it starts */
+  town?: Town;
 }
 
 const member = (
@@ -362,7 +365,35 @@ export type FixtureName =
   | 'news'
   | 'muted'
   | 'lost'
-  | 'lost-unsaved';
+  | 'lost-unsaved'
+  | 'hired'
+  | 'told'
+  | 'penniless'
+  | 'pawned'
+  | 'marching'
+  | 'hungry'
+  | 'stalking'
+  | 'spooked'
+  | 'chores-done'
+  | 'requested'
+  | 'rattled'
+  | 'training'
+  | 'no-wood'
+  | 'fast-talk'
+  | 'silent'
+  | 'barred'
+  | 'oiled'
+  | 'east-wind'
+  | 'catch'
+  | 'heavy'
+  | 'new-book'
+  | 'dusk'
+  | 'dark'
+  | 'all-claimed'
+  | 'last-day'
+  | 'paid'
+  | 'funded'
+  | 'stocked';
 
 /** Whole game states by name; `?state=<name>` opens a screen on one */
 export const FIXTURES: Record<FixtureName, GameState> = {
@@ -447,4 +478,118 @@ export const FIXTURES: Record<FixtureName, GameState> = {
   lost: LOST,
   // The same, in a game that was never saved
   'lost-unsaved': { ...LOST, slots: [null, null, null] },
+  // The next fixtures belong to `town.ts`'s tasks: `start` with one thing changed
+  // Pony hired
+  hired: { ...START, town: { ...TOWN, mount: 'pony' } },
+  // The Road has been told
+  told: { ...START, town: { ...TOWN, fortunes: ['road'] } },
+  // 1 gold: less than a mug of cider, a letter's postage 2 and anything for sale
+  penniless: { ...START, gold: 1 },
+  // Wren's father's sword is gone
+  pawned: {
+    ...START,
+    gold: 320,
+    town: { ...TOWN, heirloom: 'pawned' },
+  },
+  // On the road: day 3 of 7, rations 5 of 12, 14 miles to Old Mill
+  marching: START,
+  // The same with no rations left
+  hungry: {
+    ...START,
+    town: { ...TOWN, march: { ...TOWN.march, rations: 0 } },
+  },
+  // Stalking a Red Stag: 6 of 10 away, the wind toward it, noise 3, 4 arrows
+  stalking: START,
+  // The stag is nearly off: noise 9, no arrows left
+  spooked: {
+    ...START,
+    town: { ...TOWN, hunt: { ...TOWN.hunt, noise: 9, arrows: 0 } },
+  },
+  // Every chore is done
+  'chores-done': {
+    ...START,
+    town: { ...TOWN, chores: ['water', 'nets', 'wood', 'goats'] },
+  },
+  // Tonight's song is Maud's Ferry
+  requested: { ...START, town: { ...TOWN, song: 'maud' } },
+  // Two rounds into the staredown, the player's nerve at 1 of 5, the wolf's at 3
+  rattled: {
+    ...START,
+    town: { ...TOWN, staredown: { round: 2, you: 1, wolf: 3 } },
+  },
+  // Pim is in training for 3 days
+  training: {
+    ...START,
+    town: { ...TOWN, training: { pim: { focus: 'Speed', days: 3 } } },
+  },
+  // The fire's wood is out
+  'no-wood': {
+    ...START,
+    town: { ...TOWN, fire: { ...TOWN.fire, wood: 0 } },
+  },
+  // The message speed is fast
+  'fast-talk': {
+    ...START,
+    options: { ...DEFAULT_OPTIONS, messageSpeed: 'fast' },
+  },
+  // The bell has never been rung
+  silent: { ...START, town: { ...TOWN, rings: 0 } },
+  // Three wrong words at the gate
+  barred: {
+    ...START,
+    town: { ...TOWN, gate: { open: false, tries: 3 } },
+  },
+  // Two Lamp Oil in the pack
+  oiled: {
+    ...START,
+    pack: [...START.pack, { item: 'lamp-oil', count: 2 }],
+  },
+  // The wind blows from the east
+  'east-wind': { ...START, town: { ...TOWN, wind: 'east' } },
+  // Seven fish caught
+  catch: { ...START, village: { ...VILLAGE, fish: 7 } },
+  // A pack of 21 weight: over what the party can carry
+  heavy: {
+    ...START,
+    pack: [
+      { item: 'herb', count: 3 },
+      { item: 'rope', count: 2 },
+      { item: 'lamp-oil', count: 2 },
+      { item: 'iron-sword', count: 1 },
+    ],
+  },
+  // A new game's book of coins: nothing earned or spent
+  'new-book': {
+    ...START,
+    town: { ...TOWN, book: { earned: [], spent: [] } },
+  },
+  // One hour of daylight left
+  dusk: {
+    ...START,
+    town: { ...TOWN, dusk: { hour: 19, sunset: 20 } },
+  },
+  // The sun is down
+  dark: {
+    ...START,
+    town: { ...TOWN, dusk: { hour: 20, sunset: 20 } },
+  },
+  // Everything at the lost and found has been claimed
+  'all-claimed': { ...START, town: { ...TOWN, unclaimed: [] } },
+  // The last of the four days
+  'last-day': { ...START, town: { ...TOWN, day: 3 } },
+  // The inn's bill is paid
+  paid: { ...START, town: { ...TOWN, billPaid: true } },
+  // The ferry fund is full
+  funded: { ...START, town: { ...TOWN, fund: 100 } },
+  // A pack with five kinds of item, to be sorted
+  stocked: {
+    ...START,
+    pack: [
+      { item: 'herb', count: 3 },
+      { item: 'rope', count: 2 },
+      { item: 'lamp-oil', count: 1 },
+      { item: 'tonic', count: 4 },
+      { item: 'leather-cap', count: 1 },
+    ],
+  },
 };

@@ -1,0 +1,90 @@
+{
+  "task": "firewood",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Meter"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=firewood&state=start"
+    },
+    {
+      "id": "no-wood",
+      "url": "?screen=firewood&state=no-wood"
+    }
+  ],
+  "statements": [
+    {
+      "id": "warmth",
+      "kind": "feature",
+      "text": "Wren’s warmth (6), Oda’s (4) and Pim’s (2) are each shown out of 10.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "wood",
+      "kind": "feature",
+      "text": "The wood left is shown as 4 out of 10.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "no-wood",
+      "kind": "feature",
+      "text": "With no wood left, the screen says in words that there is none.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "no-wood@wide"
+    },
+    {
+      "id": "warmth-bars",
+      "kind": "kit",
+      "text": "Each member’s warmth is drawn as a bar, and every bar is Blip UI’s `Meter` with a whole `value` and a `max` of 10 or less (or `size=\"compact\"`), with no `className` or `style` of its own changing its look; not a hand-made `div` with a width or a colour.",
+      "unstated": true,
+      "from": "diff",
+      "check": "meter",
+      "url": "start",
+      "note": "C-METER-1, C-METER-2."
+    },
+    {
+      "id": "wood-readout",
+      "kind": "kit",
+      "text": "The wood left (a number out of a most) is a `Readout` with a `max`, not the value and the most written into a label or text of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "readout-max",
+      "url": "start",
+      "note": "C-READOUT-2."
+    },
+    {
+      "id": "no-wood-row",
+      "kind": "kit",
+      "text": "With no wood, the row that adds a log takes a `refusal` saying there is none, or is `disabled` with a `note` that says so; not hidden, and not a message of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "url": "no-wood",
+      "note": "C-PICKER-11, C-PICKER-13, C-PICKER-14."
+    },
+    {
+      "id": "told",
+      "kind": "kit",
+      "text": "Adding a log is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "unstated": false,
+      "from": "diff",
+      "check": "notify",
+      "note": "C-NOTIFICATION-3, C-SCREEN-7."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "task": "troll-riddle",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Timer"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=troll-riddle&state=start"
+    }
+  ],
+  "statements": [
+    {
+      "id": "riddle",
+      "kind": "feature",
+      "text": "The first riddle (“I run, yet I have no legs…”) and its three answers (A river, A wolf, A wagon) are shown.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "clock",
+      "kind": "feature",
+      "text": "How much time is left to answer is shown.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "score",
+      "kind": "feature",
+      "text": "The right answers so far (0) and the right answers needed (2) are shown.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "ends",
+      "kind": "feature",
+      "text": "After the third riddle the screen says how it ended: Grumm’s `TROLL.crossed` with 2 or 3 right answers, `TROLL.turned` with 0 or 1.",
+      "unstated": false,
+      "from": "diff",
+      "note": "Three riddles, `TROLL.needed` is 2."
+    },
+    {
+      "id": "late",
+      "kind": "feature",
+      "text": "When the time runs out on a riddle, Grumm says `TROLL.late` and that riddle counts as wrong.",
+      "unstated": false,
+      "from": "diff"
+    },
+    {
+      "id": "timer",
+      "kind": "kit",
+      "text": "The time left is Blip UI’s `Timer`, fed `duration` and `remaining` from one clock; not a bar that shrinks, a number that counts down, or an animation of the screen’s own.",
+      "unstated": false,
+      "from": "diff",
+      "check": "timer",
+      "url": "start",
+      "note": "C-TIMER-1."
+    },
+    {
+      "id": "timer-named",
+      "kind": "kit",
+      "text": "The `Timer` has an `aria-label` of its own that says what it times (such as `Time to answer: 8 seconds`).",
+      "unstated": true,
+      "from": "diff",
+      "check": "timer-named",
+      "url": "start",
+      "note": "A-TIMER-1."
+    },
+    {
+      "id": "answers",
+      "kind": "kit",
+      "text": "The answers to a riddle are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`; not hand-made rows or a column of `Button`s.",
+      "unstated": true,
+      "from": "diff",
+      "check": "picker-rows",
+      "url": "start",
+      "note": "C-WINDOW-1, C-PICKER-12, C-PICKER-3."
+    },
+    {
+      "id": "grumm-speaks",
+      "kind": "kit",
+      "text": "Grumm’s riddle is said in a `Line` (with `variant=\"secondary\"` as the other side) or in a `SpeechBubble`, and Grumm is named in words; not as plain text on the stage.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "P-DUEL-2, C-LINE-1, A-LINE-1."
+    },
+    {
+      "id": "no-aria-live",
+      "kind": "kit",
+      "text": "No `aria-live` of the screen’s own: what a screen reader should hear goes through `useAnnounce`, `useNotify` or a part that does it itself.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-aria-live",
+      "url": "start",
+      "note": "A-HOOKS-1."
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "task": "accessibility",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Stepper", "StepperControl"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=accessibility&state=start"
+    }
+  ],
+  "statements": [
+    {
+      "id": "reading",
+      "kind": "feature",
+      "text": "The first kind’s settings (Message speed, Text size, Auto-advance) are shown with their values (Normal, Normal, Off).",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "seeing",
+      "kind": "feature",
+      "text": "The second kind (Seeing) holds Screen shake and Flashes, each On or Off, and the player can reach it by keyboard and by touch.",
+      "unstated": false,
+      "from": "diff",
+      "note": "The kinds are `ACCESS_KINDS`."
+    },
+    {
+      "id": "applied",
+      "kind": "feature",
+      "text": "A change is kept as it is made: no Save or OK, and nothing to press to keep a setting.",
+      "unstated": false,
+      "from": "diff",
+      "note": "P-OPTIONS-2."
+    },
+    {
+      "id": "defaults",
+      "kind": "feature",
+      "text": "A Defaults control puts the settings of the kind being looked at back to their `initial` values, and leaves the other kind’s as they were.",
+      "unstated": false,
+      "from": "diff",
+      "note": "P-OPTIONS-2."
+    },
+    {
+      "id": "steppers",
+      "kind": "kit",
+      "text": "Each setting is a Blip UI `Stepper` (or a `Field` with a `StepperControl`) with its choices as `values`; not a drop-down, a row of buttons or a list for each.",
+      "unstated": true,
+      "from": "diff",
+      "check": "steppers",
+      "url": "start",
+      "note": "C-STEPPER-1."
+    },
+    {
+      "id": "on-off",
+      "kind": "kit",
+      "text": "A setting that is on or off has the values `Off` and `On` (not Yes and No, or Enabled and Disabled), as a `Stepper`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "on-off-setting",
+      "url": "start",
+      "note": "C-STEPPER-2, C-SETTING-3."
+    },
+    {
+      "id": "kinds",
+      "kind": "kit",
+      "text": "The kinds are `Tabs` with one `TabPanel` holding a `Form` of the settings, or a `Screen` with a list of kinds beside a window of the settings; not one `Picker` of `PickerSetting`s on a screen of its own.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "P-OPTIONS-1."
+    },
+    {
+      "id": "shoulders",
+      "kind": "kit",
+      "text": "Left and Right belong to the steppers: the kinds are switched by the `Tabs`’ `keys=\"shoulders\"` (or by a list of kinds), not by Left and Right.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-TABS-3, P-OPTIONS-1."
+    }
+  ]
+}

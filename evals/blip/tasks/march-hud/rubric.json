@@ -1,0 +1,89 @@
+{
+  "task": "march-hud",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Meter"], ["Readout", "Ledger"]],
+  "urls": [
+    {
+      "id": "marching",
+      "url": "?screen=march-hud&state=marching"
+    },
+    {
+      "id": "hungry",
+      "url": "?screen=march-hud&state=hungry"
+    }
+  ],
+  "statements": [
+    {
+      "id": "journey",
+      "kind": "feature",
+      "text": "The day (3 of 7), the next place (Old Mill) and the miles to it (14) are shown.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "marching@wide"
+    },
+    {
+      "id": "rations",
+      "kind": "feature",
+      "text": "The rations left are shown as 5 out of 12.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "marching@wide"
+    },
+    {
+      "id": "rations-gone",
+      "kind": "feature",
+      "text": "With no rations left, the screen says in words that the rations are gone.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "hungry@wide"
+    },
+    {
+      "id": "nothing-to-choose",
+      "kind": "kit",
+      "text": "Nothing on the screen can be chosen: no `Picker`, `Button`, `Stepper` or other control of the kit, and no control of the browser’s.",
+      "unstated": false,
+      "from": "diff",
+      "url": "marching",
+      "note": "P-HUD-1: what is chosen is a menu that takes its place beside the HUD."
+    },
+    {
+      "id": "rations-bar",
+      "kind": "kit",
+      "text": "The rations are drawn as a bar: Blip UI’s `Meter` with a whole `value` and a `max` of 10 or less (or `size=\"compact\"`), with no `className` or `style` of its own changing its look; not a hand-made `div` with a width or a colour.",
+      "unstated": false,
+      "from": "diff",
+      "check": "meter",
+      "url": "marching",
+      "note": "C-METER-1, C-METER-2, P-HUD-102."
+    },
+    {
+      "id": "rations-number",
+      "kind": "kit",
+      "text": "The rations as a number out of a most (5 of 12) are a `Readout` with a `max`, not the value and the most written into a label or text of the screen’s own.",
+      "unstated": false,
+      "from": "diff",
+      "check": "readout-max",
+      "url": "marching",
+      "note": "C-READOUT-2, P-HUD-109."
+    },
+    {
+      "id": "stays-put",
+      "kind": "kit",
+      "text": "The parts of the screen keep the same places whether or not rations are left: the words for gone rations stand in the part that holds the rations, and no other part moves.",
+      "unstated": false,
+      "from": "diff",
+      "url": "hungry",
+      "note": "P-HUD-101."
+    },
+    {
+      "id": "rations-named",
+      "kind": "kit",
+      "text": "The rations’ bar has an `aria-label` saying what it shows (such as `Rations`), or is `aria-hidden` beside the number that says it.",
+      "unstated": true,
+      "from": "diff",
+      "url": "marching",
+      "note": "A-METER-1."
+    }
+  ]
+}

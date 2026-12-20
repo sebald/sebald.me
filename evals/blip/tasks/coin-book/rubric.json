@@ -1,0 +1,100 @@
+{
+  "task": "coin-book",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Tabs"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=coin-book&state=start"
+    },
+    {
+      "id": "new-book",
+      "url": "?screen=coin-book&state=new-book"
+    }
+  ],
+  "statements": [
+    {
+      "id": "earned",
+      "kind": "feature",
+      "text": "The earned entries (Bounty: Bog Rats 12, Sold a Wolf Pelt 30, Fight spoils 18, Ferry rope returned 25) are listed with their amounts.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "earned-total",
+      "kind": "feature",
+      "text": "The total of what was earned is shown as 85.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "spent",
+      "kind": "feature",
+      "text": "The spent entries (Rest at camp 20, Rope 12, Tonic 25) and their total (57) are shown on the other view, which the player reaches by keyboard and by touch.",
+      "unstated": false,
+      "from": "diff",
+      "note": "`town.book.spent`."
+    },
+    {
+      "id": "nothing-earned",
+      "kind": "feature",
+      "text": "With nothing earned (`new-book`), the screen says in words that there is nothing yet.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "new-book@wide"
+    },
+    {
+      "id": "as-tabs",
+      "kind": "kit",
+      "text": "What was earned and what was spent, two views of the same kind of list, are the tabs of one window (`Tabs`, with a `TabPanel`); not two windows side by side, and not two lists in one window.",
+      "unstated": true,
+      "from": "diff",
+      "check": "tabs",
+      "url": "start",
+      "note": "C-SCREEN-6, C-TABS-5."
+    },
+    {
+      "id": "tabs-named",
+      "kind": "kit",
+      "text": "The `TabList` has an `aria-label`, and each `Tab` a `value` that a `TabPanel` has too.",
+      "unstated": true,
+      "from": "diff",
+      "check": "tabs-named",
+      "url": "start",
+      "note": "A-TABS-1, C-TABS-1. One `TabPanel` whose `value` follows the tab passes."
+    },
+    {
+      "id": "tabs-keys",
+      "kind": "kit",
+      "text": "The two views are switched with Left and Right through the `Tabs`’ `keys=\"arrows\"`; no key handling of the screen’s own for it.",
+      "unstated": true,
+      "from": "diff",
+      "check": "tabs-arrows",
+      "url": "start",
+      "note": "C-TABS-2, C-MENUS-AND-FORMS-1."
+    },
+    {
+      "id": "empty-part",
+      "kind": "kit",
+      "text": "With nothing in a view, an `Empty` with a one-line `why` stands where the list would be; not a `Picker` with no rows, an empty window or blank space.",
+      "unstated": true,
+      "from": "diff",
+      "check": "empty",
+      "url": "new-book",
+      "note": "C-PICKER-26, P-EMPTY-101, P-EMPTY-102."
+    },
+    {
+      "id": "total-part",
+      "kind": "kit",
+      "text": "Each total is a Blip UI `Readout` or a `LedgerRow`; not text in a `Title` or a line of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "ledger-or-readout",
+      "url": "start",
+      "note": "C-READOUT-1, C-READOUT-5."
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "task": "ferry-fund",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Meter"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=ferry-fund&state=start"
+    },
+    {
+      "id": "funded",
+      "url": "?screen=ferry-fund&state=funded"
+    },
+    {
+      "id": "broke",
+      "url": "?screen=ferry-fund&state=broke"
+    }
+  ],
+  "statements": [
+    {
+      "id": "fund",
+      "kind": "feature",
+      "text": "The fund (35 of 100) is shown as a bar with 3 of its 10 cells lit, and the party’s gold (120) is shown.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "gives",
+      "kind": "feature",
+      "text": "The three gifts (10, 25, 50 gold) are listed.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "full",
+      "kind": "feature",
+      "text": "With the goal reached (`funded`), the screen says in words that the fund is full.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "funded@wide"
+    },
+    {
+      "id": "fund-bar",
+      "kind": "kit",
+      "text": "The fund is drawn as a bar, and it is Blip UI’s `Meter` with a whole `value` and a `max` of 10 or less (or `size=\"compact\"`), with no `className` or `style` of its own changing its look; not a hand-made `div` with a width or a colour.",
+      "unstated": true,
+      "from": "diff",
+      "check": "meter",
+      "url": "start",
+      "note": "C-METER-1, C-METER-2."
+    },
+    {
+      "id": "right-part",
+      "kind": "kit",
+      "text": "The gifts are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`; not hand-made rows or a column of `Button`s.",
+      "unstated": true,
+      "from": "diff",
+      "check": "picker-rows",
+      "url": "start",
+      "note": "C-WINDOW-1, C-PICKER-12, C-PICKER-3."
+    },
+    {
+      "id": "refused",
+      "kind": "kit",
+      "text": "A gift the party can’t pay for (50 with 5 held) takes a `refusal` saying why, and its amount shows `variant=\"short\"`; not `disabled`, and not a message of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "refused-short",
+      "url": "broke",
+      "note": "C-PICKER-11, C-PICKER-19: something the player could have but can’t pay for now bumps and says why in its note."
+    },
+    {
+      "id": "full-row",
+      "kind": "kit",
+      "text": "With the goal reached, each gift stays in the list as a `disabled` `PickerItem` with a `note`, or with a `refusal`, that says why; not hidden.",
+      "unstated": true,
+      "from": "diff",
+      "check": "unavailable",
+      "url": "funded",
+      "note": "C-PICKER-13, C-PICKER-14."
+    },
+    {
+      "id": "told",
+      "kind": "kit",
+      "text": "A gift is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "unstated": false,
+      "from": "diff",
+      "check": "notify",
+      "note": "C-NOTIFICATION-3, C-SCREEN-7."
+    }
+  ]
+}

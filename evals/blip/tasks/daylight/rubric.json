@@ -1,0 +1,92 @@
+{
+  "task": "daylight",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Meter"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=daylight&state=start"
+    },
+    {
+      "id": "dusk",
+      "url": "?screen=daylight&state=dusk"
+    },
+    {
+      "id": "dark",
+      "url": "?screen=daylight&state=dark"
+    }
+  ],
+  "statements": [
+    {
+      "id": "hour",
+      "kind": "feature",
+      "text": "The hour (15) and 5 hours of daylight left are shown.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "dusk",
+      "kind": "feature",
+      "text": "With one hour of daylight left (`dusk`), the screen warns in words that dusk is near.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "dusk@wide"
+    },
+    {
+      "id": "night",
+      "kind": "feature",
+      "text": "With the sun down (`dark`), the screen says in words that it is night.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "dark@wide"
+    },
+    {
+      "id": "no-walk",
+      "kind": "feature",
+      "text": "With the sun down, nothing on the screen offers to walk on.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "dark@wide"
+    },
+    {
+      "id": "daylight-bar",
+      "kind": "kit",
+      "text": "The daylight left is drawn as a bar, and it is Blip UI’s `Meter` with a whole `value` and a `max` of 10 or less (or `size=\"compact\"`), with no `className` or `style` of its own changing its look; not a hand-made `div` with a width or a colour.",
+      "unstated": true,
+      "from": "diff",
+      "check": "meter",
+      "url": "start",
+      "note": "C-METER-1, C-METER-2."
+    },
+    {
+      "id": "hour-readout",
+      "kind": "kit",
+      "text": "The hour is a Blip UI `Readout`; not text in a `Title` or a line of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "readout",
+      "url": "start",
+      "note": "C-READOUT-1."
+    },
+    {
+      "id": "told",
+      "kind": "kit",
+      "text": "Walking on an hour is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "unstated": false,
+      "from": "diff",
+      "check": "notify",
+      "note": "C-NOTIFICATION-3, C-SCREEN-7."
+    },
+    {
+      "id": "bar-named",
+      "kind": "kit",
+      "text": "The bar has an `aria-label` saying what it shows (such as `Daylight left`), or is `aria-hidden` beside words that say it.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "A-METER-1."
+    }
+  ]
+}

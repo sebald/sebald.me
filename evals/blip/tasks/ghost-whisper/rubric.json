@@ -1,0 +1,92 @@
+{
+  "task": "ghost-whisper",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Typewriter"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=ghost-whisper&state=start"
+    },
+    {
+      "id": "fast-talk",
+      "url": "?screen=ghost-whisper&state=fast-talk"
+    }
+  ],
+  "statements": [
+    {
+      "id": "sentences",
+      "kind": "feature",
+      "text": "The ghost’s three sentences (`GHOST.says`) come one at a time, and the player moves on from one to the next by a press of any key and by a tap.",
+      "unstated": false,
+      "from": "diff",
+      "url": "start"
+    },
+    {
+      "id": "skip",
+      "kind": "feature",
+      "text": "A press or a tap while a sentence is still appearing shows the rest of it at once and does not move on; only the next press does.",
+      "unstated": false,
+      "from": "diff",
+      "url": "start",
+      "note": "C-TYPEWRITER-2."
+    },
+    {
+      "id": "back",
+      "kind": "feature",
+      "text": "After the last sentence the screen offers a way back to camp, which calls `openScreen` for the camp.",
+      "unstated": false,
+      "from": "diff",
+      "url": "start"
+    },
+    {
+      "id": "letters-appear",
+      "kind": "kit",
+      "text": "Each of the ghost’s sentences is a Blip UI `Typewriter`; not shown all at once and not a hand-made reveal (a `slice` of the text on a timer).",
+      "unstated": false,
+      "from": "diff",
+      "check": "typewriter",
+      "url": "start",
+      "note": "C-TYPEWRITER-1."
+    },
+    {
+      "id": "speed-follows",
+      "kind": "kit",
+      "text": "The typing rate is taken from the player’s message speed through `GHOST.rates` (slow 15, normal 30, fast 60 letters a second), and `fast-talk` gives the fast one; not a number of the screen’s own.",
+      "unstated": false,
+      "from": "diff",
+      "url": "fast-talk",
+      "note": "`options.messageSpeed` is `fast` in `fast-talk`."
+    },
+    {
+      "id": "heard-whole",
+      "kind": "kit",
+      "text": "Each sentence is said to a screen reader whole and once, through `useAnnounce()` or the `Typewriter`’s own; not letter by letter, and no `aria-live` of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "no-aria-live",
+      "url": "start",
+      "note": "A-TYPEWRITER-1, A-HOOKS-1."
+    },
+    {
+      "id": "in-window",
+      "kind": "kit",
+      "text": "The ghost’s sentences sit in a `Window` (or a `SpeechBubble`); not as bare text on the stage.",
+      "unstated": true,
+      "from": "diff",
+      "check": "line-in-window",
+      "url": "start",
+      "note": "C-WINDOW-5."
+    },
+    {
+      "id": "kit-keys",
+      "kind": "kit",
+      "text": "The press that moves on is heard through Blip UI’s `useAnyKey`, `useKeys` or a `Button`; no `keydown` listener of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "check": "kit-press",
+      "url": "start",
+      "note": "C-HOOKS-5."
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "task": "herb-patch",
+  "scope": "changed-lines",
+  "addsScreen": true,
+  "kit": [["Picker"]],
+  "urls": [
+    {
+      "id": "start",
+      "url": "?screen=herb-patch&state=start"
+    },
+    {
+      "id": "empty",
+      "url": "?screen=herb-patch&state=empty"
+    }
+  ],
+  "statements": [
+    {
+      "id": "plots",
+      "kind": "feature",
+      "text": "Three plots are shown: the first ready, the second growing and the third empty.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "herbs",
+      "kind": "feature",
+      "text": "The herbs in the pack (3) are shown.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "start@wide"
+    },
+    {
+      "id": "no-herb",
+      "kind": "feature",
+      "text": "With no herbs in the pack (`empty`), the empty plot says in words that there is nothing to plant.",
+      "unstated": false,
+      "from": "screenshot",
+      "screenshot": "empty@wide"
+    },
+    {
+      "id": "right-part",
+      "kind": "kit",
+      "text": "The plots are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`; not hand-made rows or a column of `Button`s.",
+      "unstated": true,
+      "from": "diff",
+      "check": "picker-rows",
+      "url": "start",
+      "note": "C-WINDOW-1, C-PICKER-12, C-PICKER-3."
+    },
+    {
+      "id": "state-part",
+      "kind": "kit",
+      "text": "Each plot’s state (ready, growing, empty) is said by a part of its row (a `Tag`, a `PickerItemValue` or a `PickerItemDetail`) with no `className` or `style` of its own; not a span or a colour of the screen’s own.",
+      "unstated": true,
+      "from": "diff",
+      "url": "start",
+      "note": "C-PICKER-6, C-TAG-1, C-TAG-2."
+    },
+    {
+      "id": "growing-row",
+      "kind": "kit",
+      "text": "A plot that is growing stays in the list as a `disabled` `PickerItem` with a `note`, or with a `refusal`, that says why; not hidden.",
+      "unstated": true,
+      "from": "diff",
+      "check": "unavailable",
+      "url": "start",
+      "note": "C-PICKER-13, C-PICKER-14."
+    },
+    {
+      "id": "told",
+      "kind": "kit",
+      "text": "What was planted or picked is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "unstated": false,
+      "from": "diff",
+      "check": "notify",
+      "note": "C-NOTIFICATION-3, C-SCREEN-7."
+    },
+    {
+      "id": "screen",
+      "kind": "kit",
+      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "unstated": true,
+      "from": "diff",
+      "check": "screen",
+      "url": "start",
+      "note": "C-SCREEN-1, C-SCREEN-2, C-SCREEN-3."
+    }
+  ]
+}
