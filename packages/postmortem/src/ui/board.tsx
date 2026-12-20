@@ -113,8 +113,7 @@ const Play = ({
         const next = record(history, result.action);
         commit(next);
         setSelected(result.select);
-        if (result.action.kind !== 'mark')
-          announce(cellLabel(incident, next.present, position));
+        announce(cellLabel(incident, next.present, position));
       }
     }
   };

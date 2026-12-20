@@ -37,7 +37,7 @@ export const tagsOf = (cast: readonly CastMember[]): Map<string, string> => {
       const name = bare(member.name);
       return [
         member.id,
-        clash ? name.charAt(0).toUpperCase() + name.charAt(1) : first(member),
+        clash ? name.slice(0, 2).toUpperCase() : first(member),
       ];
     }),
   );

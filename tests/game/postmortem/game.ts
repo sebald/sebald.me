@@ -1,8 +1,9 @@
-import { type Page, expect, test as base } from '@playwright/test';
+import { type Locator, type Page, expect, test as base } from '@playwright/test';
 import {
   POSTMORTEM_EVENT,
   type PostmortemEvent,
 } from '@sebald/postmortem/lib/events';
+import type { Position } from '@sebald/postmortem/lib/board';
 import { type Incident, parseIncident } from '@sebald/postmortem/lib/incident';
 import {
   SAVE_KEY,
@@ -84,22 +85,10 @@ export const openWith = async (page: Page, save: Save) => {
   await open(page);
 };
 
-/**
- * Open the game on its title and bring it into view, as a player does
- * first: a press on the stage's ground centres it. Blip UI's `Stage`
- * centres on the press itself, so a first press on a menu line would
- * scroll the line from under the pointer and be lost
- */
+/** Open the game on its title, as a player arrives: the first press goes straight to a menu line */
 export const open = async (page: Page) => {
   await page.goto(PATH);
-  const title = screen(page, 'Title');
-  await expect(title).toBeVisible();
-  const touch = await page.evaluate(
-    () => matchMedia('(pointer: coarse)').matches,
-  );
-  if (touch) await title.tap({ position: { x: 4, y: 4 } });
-  else await title.click({ position: { x: 4, y: 4 } });
-  await expect(title).toBeFocused();
+  await expect(screen(page, 'Title')).toBeVisible();
 };
 
 /** The save as it is after the player has done these, built by the game's own functions */
@@ -139,3 +128,49 @@ export const dayOne = (): Incident => {
 /** The save as the game last wrote it */
 export const storedSave = (page: Page) =>
   page.evaluate(key => localStorage.getItem(key), SAVE_KEY).then(parseSave);
+
+/** Whether the page runs under a finger (the phone project) */
+export const touching = (page: Page) =>
+  page.evaluate(() => matchMedia('(pointer: coarse)').matches);
+
+/** A press as the player makes it: a tap on the phone, a click on the desktop */
+export const press = async (page: Page, target: Locator) =>
+  (await touching(page)) ? target.tap() : target.click();
+
+/**
+ * A long press: a finger resting on it (Chrome's own touch events, which
+ * Playwright's tap cannot hold), or a right click under a mouse
+ */
+export const longPress = async (page: Page, target: Locator) => {
+  if (!(await touching(page))) return target.click({ button: 'right' });
+  const box = await target.boundingBox();
+  if (!box) throw new Error('nothing to press');
+  const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [point],
+  });
+  await page.waitForTimeout(700);
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchEnd',
+    touchPoints: [],
+  });
+  await cdp.detach();
+};
+
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** A cell of the floor plan, by the row and column names statements use */
+export const cell = (page: Page, incident: Incident, [row, column]: Position) =>
+  screen(page, 'Board').getByRole('gridcell', {
+    name: new RegExp(
+      `^${escape(incident.board.rowNames[row - 1]!)}, ${escape(incident.board.columnNames[column - 1]!)},`,
+    ),
+  });
+
+/** A face in the cast row, by the member's name */
+export const castMember = (page: Page, name: string) =>
+  screen(page, 'Board')
+    .getByRole('group', { name: 'Cast' })
+    .getByRole('button', { name: new RegExp(`^${escape(name)},`) });

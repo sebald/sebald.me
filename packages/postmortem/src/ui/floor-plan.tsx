@@ -116,7 +116,7 @@ export const FloorPlan = ({
               {greyed && (
                 <span
                   aria-hidden
-                  className="absolute inset-0 bg-[repeating-linear-gradient(45deg,var(--bui-ink)_0_calc(var(--px)*1),transparent_0_calc(var(--px)*4))] opacity-60"
+                  className="absolute inset-0 bg-[repeating-linear-gradient(45deg,var(--bui-dim)_0_calc(var(--px)*1),transparent_0_calc(var(--px)*4))] opacity-50"
                 />
               )}
               {piece && (
