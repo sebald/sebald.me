@@ -23,12 +23,6 @@ const RENDERS = {
   furniture: 'furniture-sheet-steep.png',
   floors: 'floors-sheet-steep.png',
   'furniture-upright': 'meeting-table-upright.png',
-  'figures-1': 'figures-1c.png',
-  'figures-2': 'figures-2b.png',
-  'figures-3': 'figures-3b.png',
-  'figures-4': 'figures-4.png',
-  'portraits-1': 'portraits-1.png',
-  'portraits-2': 'portraits-2.png',
 };
 
 const here = path => fileURLToPath(new URL(path, import.meta.url));
