@@ -148,6 +148,8 @@ export const press = async (page: Page, target: Locator) =>
  */
 export const longPress = async (page: Page, target: Locator) => {
   if (!(await touching(page))) return target.click({ button: 'right' });
+  // Touched where it is on screen, so it has to be there
+  await target.scrollIntoViewIfNeeded();
   const box = await target.boundingBox();
   if (!box) throw new Error('nothing to press');
   const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };

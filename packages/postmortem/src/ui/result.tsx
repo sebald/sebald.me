@@ -18,8 +18,9 @@ import {
   useKeys,
 } from '@sebald/blip-ui';
 
+import { CHECKLIST } from '../lib/checklist';
 import type { Incident } from '../lib/incident';
-import { hintsCount } from '../lib/progress';
+import { DAY_ONE, hintsCount } from '../lib/progress';
 import type { Run } from '../lib/save';
 import { formatTime } from '../lib/verdict';
 import { Face } from './cast';
@@ -97,6 +98,11 @@ export const Result = ({
                 {hintsCount(incident.id) ? run.hints : 'free'}
               </LedgerRow>
               <LedgerRow label="Rejected">{run.rejected}</LedgerRow>
+              {incident.id === DAY_ONE && (
+                <LedgerRow label="Checklist">
+                  {`${CHECKLIST.length}/${CHECKLIST.length} done`}
+                </LedgerRow>
+              )}
             </Ledger>
             {best && <p className="m-0 text-(--bui-text-bright)">Best run.</p>}
           </Content>
