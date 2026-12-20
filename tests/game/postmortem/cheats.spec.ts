@@ -60,11 +60,15 @@ const peek = async (page: Page) => {
     type: 'touchStart',
     touchPoints: [point],
   });
-  await page.waitForTimeout(1700);
+  await page.waitForTimeout(2500);
   await cdp.send('Input.dispatchTouchEvent', {
     type: 'touchEnd',
     touchPoints: [],
   });
+  // The touch has ended in the page before the next one starts
+  await page.evaluate(
+    () => new Promise(done => requestAnimationFrame(() => done(null))),
+  );
   await cdp.detach();
 };
 

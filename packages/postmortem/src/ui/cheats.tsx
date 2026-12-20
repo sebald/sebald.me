@@ -43,6 +43,6 @@ export const useHold = (onHold: (() => void) | undefined) => {
     onPointerLeave: stop,
     onPointerCancel: stop,
     onContextMenu: (event: MouseEvent) => event.preventDefault(),
-    className: 'select-none [-webkit-touch-callout:none]',
+    className: 'touch-none select-none [-webkit-touch-callout:none]',
   };
 };
