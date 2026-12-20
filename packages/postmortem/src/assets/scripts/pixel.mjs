@@ -97,12 +97,15 @@ for (const id of people) {
       })),
     ),
   );
-  portraits.push([
-    {
-      name: `portrait/${id}`,
-      ...(await snapped(`${id}-portrait.png`, PORTRAIT)),
-    },
-  ]);
+  // A batch may land a person's figures before their portrait.
+  if (files.includes(`${id}-portrait.png`)) {
+    portraits.push([
+      {
+        name: `portrait/${id}`,
+        ...(await snapped(`${id}-portrait.png`, PORTRAIT)),
+      },
+    ]);
+  }
 }
 
 const drawn = {
