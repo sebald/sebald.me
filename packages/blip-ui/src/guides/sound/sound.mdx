@@ -1,0 +1,160 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+
+import { Rules } from '../../../.storybook/blocks';
+import * as SoundStories from './sound.stories';
+
+<Meta title="Guides/Sound" />
+
+# Sound
+
+Blip UI plays its own sounds. A `Picker` clicks as the cursor moves, a
+`Dialog` opens with two notes up, a `Stamp` thuds, a `Typewriter` blips as
+its line types on. A game wraps its stage in one `SoundProvider` and every
+part used in it makes its sound, with nothing more to bring.
+
+Every sound is made in code on a chip of three channels, as the NES had
+them: two pulses, a triangle and noise for the effects, and the Mega
+Drive's FM, squares and drum samples for music. No audio files. The
+provider owns the audio, the volume, and the Sound and Music switches,
+kept under a key the game names.
+
+<Canvas of={SoundStories.SoundSwitches} />
+
+## The provider
+
+```tsx
+<SoundProvider storageKey="postmortem:sound">
+  <Stage>…</Stage>
+</SoundProvider>
+```
+
+- **Nothing plays until the player turns it on.** Both switches start off.
+  A browser lets sound start only on a key or a tap, so the provider makes
+  the audio on the player's first one, never before.
+- **`storageKey`** keeps the switches in the browser, apart from the
+  game's save: erasing a save keeps them.
+- **M** turns everything off, or back on as it was, on every screen,
+  except while the player types in a field. The first M after sound was
+  switched on but not heard yet only starts it: the player pressed M to
+  get sound.
+- **Everything waits** while the tab is hidden, and the music fades out when the
+  provider goes.
+
+## The kit's sounds
+
+Each part owns its sound, kept next to it in its folder
+(`picker/picker.sounds.ts`). A part reports what happened through
+`useFeedback()`, and the provider plays it:
+
+| Event           | Played by                                                    | Sounds like                          |
+| --------------- | ------------------------------------------------------------ | ------------------------------------ |
+| `move`          | the cursor in a `Picker`, `Form`, `Tabs`, `Grid`, `Stepper`  | a thin tick                          |
+| `confirm`       | a pick, a field sent                                         | two notes up                         |
+| `back`          | Esc, Back, a dialog dismissed                                | two notes down                       |
+| `bump`          | something that can't be picked, a stepper at its end         | a low buzz sliding down              |
+| `tick`, `ping`  | a `Timer` with `sound`: its seconds, its warning             | a metal click; a high ring           |
+| `type`          | a `Typewriter` with `sound`, a `TextField` as it is typed in | the speaker's voice, a blip a letter |
+| `stamp`         | a `Stamp` with `sound`, as it comes down                     | a low thud, the music dipping        |
+| `notify`        | a notification as it appears                                 | two thin notes up a fifth            |
+| `open`, `close` | a `Dialog`                                                   | two quick notes up; the same down    |
+
+A sound that could repeat is asked for on the part (`sound` on a
+`Typewriter`, a `Timer`, a `Stamp`): the one that lands, not each of a
+list of results.
+
+## Voices
+
+A `Typewriter` speaks in a voice: chip notes played for each letter, every
+pitched note raised by the letter's step of its `lilt`, so a line has a
+tune and a word always sounds the same. Give each speaker their own:
+
+```tsx
+const GHOST: Voice = {
+  notes: [
+    { channel: 'triangle', at: 0, midi: 86, seconds: 0.05, volume: 0.12 },
+    { channel: 'noise', at: 0, seconds: 0.05, volume: 0.03, rate: 0.8 },
+  ],
+};
+
+<Typewriter sound voice={GHOST}>
+  Welcome aboard.
+</Typewriter>;
+```
+
+A line without a voice takes the game's (`overrides.type`), else the kit's
+short, hollow blip.
+
+## A game's own sounds
+
+A game's effects and music are its own data, never the kit's: an `Effect`
+is chip notes, a `Piece` the music's chords and tracks. `useSound()` plays
+them:
+
+```tsx
+const SOLVED: Effect = {
+  notes: [
+    {
+      channel: 'pulse',
+      at: 0,
+      duty: 0.25,
+      midi: 75,
+      seconds: 0.08,
+      volume: 0.15,
+    },
+    {
+      channel: 'pulse',
+      at: 0.08,
+      duty: 0.25,
+      midi: 79,
+      seconds: 0.4,
+      volume: 0.16,
+    },
+  ],
+  duck: { depth: 0.6, ms: 600 },
+};
+
+const { effect, music, cut, layers, pause } = useSound();
+effect(SOLVED);
+music(OFFICE_LOOP, { quiet: true });
+```
+
+| From `useSound()`         | Does                                                                                            |
+| ------------------------- | ----------------------------------------------------------------------------------------------- |
+| `effect(sound)`           | plays an `Effect`; its `duck` dips the music under it                                           |
+| `music(piece, { quiet })` | plays a piece from its start, crossfading; `null` stops; `quiet` halves it under something said |
+| `cut()`                   | stops the music at once, for a sound that must stand alone                                      |
+| `layers(n)`               | brings in the piece's tracks up to layer `n`, as a fight heats up                               |
+| `pause(paused)`           | silences the music while the game is paused                                                     |
+| `settings`, `setSettings` | the Sound and Music switches, for an options screen                                             |
+| `toggle()`                | all off, or back on as it was, as M does                                                        |
+
+## Music
+
+A `Piece` is a loop of bars: its `chords`, a `bpm`, and `tracks` on the
+Mega Drive's chips, each a melody (`line`, note names and `-` to hold, `.`
+to rest), a `PATTERNS` accompaniment over the chords (`pump`, `walk`,
+`arp`, `hold`, …), or drums (`x` a hit, `.` a rest), a sixteenth a step.
+A track's `layer` (0 to 2) is when `layers(n)` brings it in. `once` plays it
+through a single time, for a jingle.
+
+`compile(piece)` turns it into steps and says which channels it takes;
+`fitsChip` checks it fits the chip (`CHIP`: six FM channels, the sixth for
+the drum samples, three squares, one noise), as a test of the game's music
+should. `midiOf('C4')`, `hz(midi)`, `chordOf('Cm7')`, `parseLine`,
+`lineSteps` and `STEPS_PER_BAR` read the notation; `LILT` is the step a
+voice takes by the letter when it brings no lilt of its own.
+
+## Changing the kit's sounds
+
+`overrides` puts a sound of the game's in place of one of the kit's, or
+silences it with `null`. Override, never play a second sound over the
+kit's:
+
+```tsx
+<SoundProvider
+  storageKey="pushback-sound"
+  overrides={{ stamp: null, open: null, close: null, type: null }}
+>
+```
+
+<Rules for="sound" />

@@ -1,0 +1,157 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+const SOUND_KEY = 'game:sound';
+
+let started = 0;
+
+const node = (): any =>
+  new Proxy(function () {}, {
+    get: (_, key) =>
+      key === 'then'
+        ? undefined
+        : key === 'value'
+          ? 0
+          : key === Symbol.toPrimitive
+            ? () => 0
+            : key === 'start'
+              ? () => void started++
+              : node(),
+    set: () => true,
+    apply: () => node(),
+  });
+
+let made = 0;
+let startState = 'running';
+class FakeContext {
+  state = startState;
+  sampleRate = 44100;
+  currentTime = 0;
+  destination = node();
+  audioWorklet = undefined;
+  constructor() {
+    made++;
+    return new Proxy(this, {
+      get: (target, key, receiver) =>
+        key in target ? Reflect.get(target, key, receiver) : node(),
+    });
+  }
+  resume = async () => {};
+  suspend = async () => {};
+}
+
+const store = new Map<string, string>();
+const listeners: Record<string, ((e: Event) => void)[]> = {};
+const g = globalThis as any;
+g.window = {
+  AudioContext: FakeContext,
+  addEventListener: (type: string, fn: (e: Event) => void) =>
+    (listeners[type] ??= []).push(fn),
+  removeEventListener: () => {},
+};
+g.AudioContext = FakeContext;
+g.document = { hidden: false, addEventListener: () => {} };
+g.localStorage = {
+  getItem: (k: string) => store.get(k) ?? null,
+  setItem: (k: string, v: string) => void store.set(k, v),
+};
+g.URL.createObjectURL = () => 'blob:x';
+g.URL.revokeObjectURL = () => {};
+
+const stored = () => JSON.parse(store.get(SOUND_KEY) ?? 'null');
+
+const load = async () => {
+  made = 0;
+  startState = 'running';
+  store.clear();
+  for (const k of Object.keys(listeners)) delete listeners[k];
+  const engine = (await import(
+    `./engine.ts?${Math.random()}`
+  )) as typeof import('./engine');
+  engine.setStorageKey(SOUND_KEY);
+  return engine;
+};
+
+const press = (
+  engine: typeof import('./engine'),
+  order: 'arm-first' | 'key-first',
+) => {
+  const event = { key: 'm' } as unknown as Event;
+  const arm = listeners.keydown![0]!;
+  const onKey = () => engine.muteKey(event);
+  for (const fn of order === 'arm-first' ? [arm, onKey] : [onKey, arm])
+    fn(event);
+};
+
+for (const order of ['arm-first', 'key-first'] as const) {
+  test(`first M with stored sound on starts it and keeps it on (${order})`, async () => {
+    const engine = await load();
+    store.set(SOUND_KEY, JSON.stringify({ sound: true, music: true }));
+    engine.arm();
+    assert.equal(made, 0);
+    press(engine, order);
+    assert.equal(made, 1, 'the key makes the context');
+    assert.deepEqual(engine.getSettings(), { sound: true, music: true });
+    assert.equal(store.get(SOUND_KEY), '{"sound":true,"music":true}');
+  });
+
+  test(`M once audio is running toggles it off (${order})`, async () => {
+    const engine = await load();
+    store.set(SOUND_KEY, JSON.stringify({ sound: true, music: true }));
+    engine.arm();
+    press(engine, order);
+    press(engine, order);
+    assert.deepEqual(engine.getSettings(), { sound: false, music: false });
+    assert.deepEqual(stored(), { sound: false, music: false });
+  });
+}
+
+test('M while a context exists but is not running starts it, not mutes it', async () => {
+  const engine = await load();
+  store.set(SOUND_KEY, JSON.stringify({ sound: false, music: true }));
+  startState = 'suspended';
+  engine.arm();
+  listeners.pointerdown![0]!({ type: 'pointerdown' } as unknown as Event);
+  assert.equal(made, 1, 'a tap made the context, which did not run');
+  engine.muteKey({ key: 'm' } as unknown as Event);
+  assert.deepEqual(engine.getSettings(), { sound: false, music: true });
+});
+
+test('the pause silences the music, whatever is said over it', async () => {
+  const { musicLevel } = await load();
+  assert.equal(musicLevel({ paused: true, quiet: false }), 0);
+  assert.equal(musicLevel({ paused: true, quiet: true }), 0);
+  assert.equal(musicLevel({ paused: false, quiet: true }), 0.5);
+  assert.equal(musicLevel({ paused: false, quiet: false }), 1);
+});
+
+test('each game keeps its switches under its own key', async () => {
+  const engine = await load();
+  store.set('other:sound', JSON.stringify({ sound: true, music: false }));
+  engine.setSettings({ sound: false, music: true });
+  assert.deepEqual(stored(), { sound: false, music: true });
+  engine.setStorageKey('other:sound');
+  assert.deepEqual(engine.getSettings(), { sound: true, music: false });
+});
+
+test('turned back on, the sound plays what says it worked', async () => {
+  const engine = await load();
+  engine.arm();
+  engine.setSettings({ sound: true, music: false });
+  engine.toggle();
+  started = 0;
+  engine.toggle({
+    notes: [
+      {
+        channel: 'pulse',
+        at: 0,
+        duty: 0.25,
+        midi: 83,
+        seconds: 0.05,
+        volume: 0.2,
+      },
+    ],
+  });
+  assert.deepEqual(engine.getSettings(), { sound: true, music: false });
+  assert.equal(started, 1, 'its one note started');
+});

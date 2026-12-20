@@ -1,7 +1,10 @@
-import type { SVGAttributes } from 'react';
+'use client';
+
+import { type SVGAttributes, useEffect, useEffectEvent } from 'react';
 
 import { glyphOf } from '../../foundations/bitmap';
 import { px } from '../../foundations/pixel';
+import { useFeedback } from '../../providers/feedback';
 import { STAMP_FONT } from './stamp.font';
 import { stamp } from './stamp.styles';
 
@@ -76,6 +79,12 @@ export interface StampProps extends Omit<
    * @default 'danger'
    */
   variant?: 'danger' | 'primary';
+  /**
+   * Play `stamp` through `useFeedback()` when it comes down: for the one
+   * that lands, not each of a list of results
+   * @default false
+   */
+  sound?: boolean;
 }
 
 /**
@@ -87,10 +96,16 @@ export interface StampProps extends Omit<
 export const Stamp = ({
   word,
   variant,
+  sound = false,
   className,
   style,
   ...props
 }: StampProps) => {
+  const play = useFeedback();
+  const land = useEffectEvent(() => play('stamp'));
+  useEffect(() => {
+    if (sound) land();
+  }, [sound]);
   const { pixels, width, height } = draw(word.toUpperCase());
   return (
     <svg

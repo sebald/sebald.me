@@ -15,6 +15,7 @@ import {
 import { CORNERS, rounded } from '../../foundations/corners';
 import { useAnyKey } from '../../hooks/use-any-key';
 import { useAnnounce } from '../../providers/announcer';
+import { useFeedback } from '../../providers/feedback';
 import { WINDOW_FILL } from '../window/window';
 import { notification } from './notification.styles';
 
@@ -57,6 +58,7 @@ export const NotificationProvider = ({
   children,
 }: NotificationProviderProps) => {
   const announce = useAnnounce();
+  const play = useFeedback();
   const [queue, setQueue] = useState<readonly Message[]>([]);
   const lastId = useRef(0);
   // A message made by the very press that clears (a second buy on Enter)
@@ -72,14 +74,18 @@ export const NotificationProvider = ({
       // Said once, politely, by the stage's live region, each when it
       // shows; the message itself is not live
       announce(texts[0]!);
+      play('notify');
     },
-    [announce],
+    [announce, play],
   );
   const message = queue[0] ?? null;
   useAnyKey(() => {
     if (fresh.current) return;
     const next = queue[1];
-    if (next) announce(next.text);
+    if (next) {
+      announce(next.text);
+      play('notify');
+    }
     setQueue(queue.slice(1));
   }, message !== null);
   const value = useMemo(() => ({ notify, message }), [notify, message]);
