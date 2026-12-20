@@ -233,7 +233,7 @@ export const Postmortem = () => {
             run={screen.run}
             best={screen.best}
             assisted={screen.assisted}
-            next={next ?? null}
+            next={screen.assisted ? null : (next ?? null)}
             onNext={() => next && brief(next.id, 'incidents')}
             onIncidents={toIncidents}
           />

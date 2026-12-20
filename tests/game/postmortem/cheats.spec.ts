@@ -118,6 +118,12 @@ test.describe('the cheat, where the host allows it (the dev server)', () => {
     await expect(screen(page, 'Result')).toContainText(
       'Solution shown: not saved.',
     );
+    await expect(
+      screen(page, 'Result').getByRole('button', { name: /^Next/ }),
+    ).toHaveCount(0);
+    await expect(
+      screen(page, 'Result').getByRole('button', { name: 'Incidents' }),
+    ).toBeVisible();
     const save = await storedSave(page);
     expect(save.incidents['INC-000']?.best ?? null).toBeNull();
     expect(save.incidents['INC-000']?.current).not.toBeNull();
