@@ -48,8 +48,9 @@ export const nextUnplaced = (
 };
 
 /**
- * The spec's placing table: a figure is selected or picked up, a free
- * cell takes the selected person or refuses them with the reason. With
+ * The spec's placing table: a figure is selected, or picked up when it
+ * is the selected one; a free cell takes the selected person or refuses
+ * them with the reason. With
  * notes on, a press on a free cell toggles the selected person's mark
  */
 export const pressCell = ({
@@ -67,12 +68,7 @@ export const pressCell = ({
         action: { kind: 'pickUp', member: there },
         select: there,
       };
-    if (selected === null || board.placements.has(selected) || notes)
-      return { kind: 'select', member: there };
-    return {
-      kind: 'refuse',
-      refusal: { reason: 'occupied', by: there },
-    };
+    return { kind: 'select', member: there };
   }
   if (selected === null)
     return { kind: 'refuse', refusal: { reason: 'nobody' } };

@@ -105,11 +105,11 @@ describe('pressCell', () => {
     });
   });
 
-  it('refuses someone unplaced on a taken cell', () => {
+  it('selects a figure even while someone unplaced is selected', () => {
     const state = board(place(it_, at(2, 3)));
     assert.deepEqual(press(at(2, 3), jo, state), {
-      kind: 'refuse',
-      refusal: { reason: 'occupied', by: it_ },
+      kind: 'select',
+      member: it_,
     });
   });
 

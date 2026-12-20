@@ -390,9 +390,9 @@ The player always works with one selected cast member and the board; there is no
 
 | Selected        | Player taps                      | Result                                                                     |
 | --------------- | -------------------------------- | -------------------------------------------------------------------------- |
-| Nobody          | A placed figure                  | That person is selected                                                    |
+| Anyone          | Someone else's figure            | That person is selected                                                    |
 | Unplaced person | A free cell (crossed out or not) | Placed there; an X on that cell goes. The next unplaced person is selected |
-| Unplaced person | A blocked, greyed or taken cell  | Refused, with the reason                                                   |
+| Unplaced person | A blocked or greyed cell         | Refused, with the reason                                                   |
 | Placed person   | Their own figure                 | Picked up: back in the cast row, still selected                            |
 | Placed person   | Another free cell                | Moved there                                                                |
 
