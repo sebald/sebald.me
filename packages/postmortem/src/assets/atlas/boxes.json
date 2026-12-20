@@ -1,96 +1,5 @@
 {
-  "furniture": {
-    "furniture/desk": {
-      "x": 0,
-      "y": 0,
-      "width": 96,
-      "height": 96
-    },
-    "furniture/officeChair": {
-      "x": 96,
-      "y": 0,
-      "width": 96,
-      "height": 96
-    },
-    "furniture/chair": {
-      "x": 192,
-      "y": 0,
-      "width": 96,
-      "height": 96
-    },
-    "furniture/sofa": {
-      "x": 288,
-      "y": 0,
-      "width": 96,
-      "height": 96
-    },
-    "furniture/beanbag": {
-      "x": 384,
-      "y": 0,
-      "width": 96,
-      "height": 96
-    },
-    "furniture/plant": {
-      "x": 480,
-      "y": 0,
-      "width": 96,
-      "height": 96
-    },
-    "furniture/filingCabinet": {
-      "x": 576,
-      "y": 0,
-      "width": 96,
-      "height": 96
-    },
-    "furniture/printer": {
-      "x": 672,
-      "y": 0,
-      "width": 96,
-      "height": 96
-    },
-    "furniture/copier": {
-      "x": 0,
-      "y": 96,
-      "width": 96,
-      "height": 96
-    },
-    "furniture/fridge": {
-      "x": 96,
-      "y": 96,
-      "width": 96,
-      "height": 96
-    },
-    "furniture/coffeeMachine": {
-      "x": 192,
-      "y": 96,
-      "width": 96,
-      "height": 96
-    },
-    "furniture/waterCooler": {
-      "x": 288,
-      "y": 96,
-      "width": 96,
-      "height": 96
-    },
-    "furniture/whiteboard": {
-      "x": 384,
-      "y": 96,
-      "width": 96,
-      "height": 96
-    },
-    "furniture/serverRack": {
-      "x": 480,
-      "y": 96,
-      "width": 96,
-      "height": 96
-    },
-    "furniture/meetingTable": {
-      "x": 576,
-      "y": 96,
-      "width": 192,
-      "height": 96
-    }
-  },
+  "furniture": {},
   "floors": {
     "floor/meetingRoom": {
       "x": 0,
@@ -183,14 +92,7 @@
       "height": 96
     }
   },
-  "furniture-upright": {
-    "furniture/meetingTable-upright": {
-      "x": 0,
-      "y": 0,
-      "width": 96,
-      "height": 192
-    }
-  },
+  "furniture-upright": {},
   "pixel-figures": {
     "token/agile-coach/standing": {
       "x": 0,
@@ -448,6 +350,104 @@
     },
     "portrait/pm-piet": {
       "x": 686,
+      "y": 0,
+      "width": 48,
+      "height": 48
+    }
+  },
+  "pixel-furniture": {
+    "furniture/beanbag": {
+      "x": 0,
+      "y": 0,
+      "width": 48,
+      "height": 48
+    },
+    "furniture/chair": {
+      "x": 49,
+      "y": 0,
+      "width": 48,
+      "height": 48
+    },
+    "furniture/coffeeMachine": {
+      "x": 98,
+      "y": 0,
+      "width": 48,
+      "height": 48
+    },
+    "furniture/copier": {
+      "x": 147,
+      "y": 0,
+      "width": 48,
+      "height": 48
+    },
+    "furniture/desk": {
+      "x": 196,
+      "y": 0,
+      "width": 48,
+      "height": 48
+    },
+    "furniture/filingCabinet": {
+      "x": 245,
+      "y": 0,
+      "width": 48,
+      "height": 48
+    },
+    "furniture/fridge": {
+      "x": 294,
+      "y": 0,
+      "width": 48,
+      "height": 48
+    },
+    "furniture/meetingTable-upright": {
+      "x": 343,
+      "y": 0,
+      "width": 48,
+      "height": 96
+    },
+    "furniture/meetingTable": {
+      "x": 392,
+      "y": 0,
+      "width": 96,
+      "height": 48
+    },
+    "furniture/officeChair": {
+      "x": 489,
+      "y": 0,
+      "width": 48,
+      "height": 48
+    },
+    "furniture/plant": {
+      "x": 538,
+      "y": 0,
+      "width": 48,
+      "height": 48
+    },
+    "furniture/printer": {
+      "x": 587,
+      "y": 0,
+      "width": 48,
+      "height": 48
+    },
+    "furniture/serverRack": {
+      "x": 636,
+      "y": 0,
+      "width": 48,
+      "height": 48
+    },
+    "furniture/sofa": {
+      "x": 685,
+      "y": 0,
+      "width": 48,
+      "height": 48
+    },
+    "furniture/waterCooler": {
+      "x": 734,
+      "y": 0,
+      "width": 48,
+      "height": 48
+    },
+    "furniture/whiteboard": {
+      "x": 783,
       "y": 0,
       "width": 48,
       "height": 48
