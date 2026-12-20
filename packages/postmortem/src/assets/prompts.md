@@ -81,33 +81,3 @@ not filled. No people. No text, letters, numbers, logos or signatures.
 ```
 
 Reroll on: a floor tile with shading toward its edges (it shows as a grid on the board), a wall taller than a third of its square, a floor tile that is not seen from above, square lines left over.
-
-## 3. Upright meeting table (`meeting-table-upright`)
-
-For a meeting table that stands along a column. Attach a guide canvas with one tall box, twice as tall as wide (2720 × 1530, box 696 × 1396 centred), and the cut-out `furniture/meetingTable` from `furniture-sheet-steep` as the second image.
-
-```text
-The first attached image is a guide canvas: one tall grey box, twice as
-tall as it is wide, on a transparent background. The second image is a
-meeting table from the same game, seen lying across. Paint the same
-meeting table again into the tall box, but turned a quarter turn so that
-its long side runs from the top of the box to the bottom: the same plain
-warm light wood, the same colours, outline weight and cel-style shading,
-the same light from the top left. The view stays the same as the second
-image: seen from high above and slightly from the front, like the
-interiors of a 16-bit top-down role-playing game, so you see mostly the
-table's long top surface, only a thin strip of its short front edge at
-the bottom, and its legs at the four corners (the two front legs below
-the front edge). The table fills the box's width with a small margin and
-nearly its full height, but never leaves it. Nothing on the table.
-Afterwards the grey box line must be gone: nothing of it may remain.
-
-Style: NOT pixel art. A smooth, clean digital painting with no visible
-pixels, no pixel grid and no dithering, big solid filled shapes with
-crisp edges, two or three clear shades per material, no texture noise,
-no grain, no blur, no glow. Isolated on a transparent background, no
-floor, no shadow, no frame. No people. No text, letters, numbers, logos
-or signatures.
-```
-
-The cut finds the table by its opaque pixels, like a figure, so it need not keep to the box.
