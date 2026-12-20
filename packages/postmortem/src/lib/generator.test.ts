@@ -39,6 +39,26 @@ describe('generate', () => {
     assert.deepEqual(a, b);
   });
 
+  it('names the seed that reproduces its draft', () => {
+    const first = generate(dayOne, { seed: 40, template: 'day-one' });
+    assert.ok(first.ok);
+    const seed = first.file.generator!.seed;
+    assert.deepEqual(generate(dayOne, { seed, template: 'day-one' }), first);
+  });
+
+  it('gives up with a reason when no seed works', () => {
+    const seated = {
+      ...dayOne,
+      board: { ...dayOne.board, furniture: ['F.cc', '.ccc', '....', 'sp..'] },
+    };
+    const result = generate(seated, { seed: 1, template: 'day-one' });
+    assert.equal(result.ok, false);
+    assert.match(
+      !result.ok ? result.reason : '',
+      /^no draft in \d+ seeds from 1, last: room I cannot hold/,
+    );
+  });
+
   it('puts the culprit alone with the target', () => {
     for (const seed of [2, 3, 4]) {
       const result = generate(dayOne, { seed, template: 'day-one' });
@@ -64,34 +84,36 @@ describe('generate, the brief’s extras', () => {
     }
   });
 
-  it('adds a character’s running-gag tail where it fits, never to a "not" or a count', () => {
+  it('adds one of a character’s running-gag tails where it fits, never to a "not" or a count', () => {
     const tails: Tails = {
       'pm-jo': [{ text: 'as always' }],
       intern: [{ text: 'thanking everyone', when: { types: ['inRoom'] } }],
     };
+    let tailed = 0;
     for (const seed of [1, 2, 3, 4, 5, 6]) {
       const result = generate(dayOne, { seed, template: 'day-one', tails });
       assert.ok(result.ok);
       const parsed = parseIncident(result.file);
       assert.ok(parsed.ok);
       assert.deepEqual(validate(parsed.incident), []);
-      for (const clue of result.file.clues) {
-        if (clue.subject === 'jo')
-          assert.equal(
-            clue.text.endsWith(', as always.'),
-            !/^(notInRoom|notBesideFurniture|differentRoomFrom|roomCount)$/.test(
-              clue.type,
-            ),
-            clue.text,
-          );
-        if (clue.subject === 'intern')
-          assert.equal(
-            /thanking everyone/.test(clue.text),
-            clue.type === 'inRoom',
-            clue.text,
-          );
-      }
+      const jo = result.file.clues.filter(
+        clue => clue.subject === 'jo' && clue.text.endsWith(', as always.'),
+      );
+      assert.ok(
+        jo.length <= 1,
+        'one tail per character, so the gag never repeats',
+      );
+      tailed += jo.length;
+      for (const clue of jo)
+        assert.doesNotMatch(
+          clue.type,
+          /^(notInRoom|notBesideFurniture|differentRoomFrom|roomCount)$/,
+        );
+      for (const clue of result.file.clues)
+        if (clue.subject === 'intern' && /thanking everyone/.test(clue.text))
+          assert.equal(clue.type, 'inRoom', clue.text);
     }
+    assert.ok(tailed > 0);
   });
 
   it('adds the template’s own tails for a cast member too', () => {
@@ -99,17 +121,17 @@ describe('generate, the brief’s extras', () => {
       ...dayOne,
       tails: { laptop: [{ text: 'still in its box' }] },
     };
-    const result = generate(own, { seed: 1, template: 'day-one' });
-    assert.ok(result.ok);
-    const laptop = result.file.clues.filter(
-      clue => clue.subject === 'laptop' && clue.type !== 'roomCount',
-    );
-    assert.ok(laptop.length > 0);
-    for (const clue of laptop)
-      if (!/^not|^different/.test(clue.type))
-        assert.match(clue.text, /, still in its box\.$/);
-    assert.equal('tails' in result.file, false);
-    assert.equal('crimeRoom' in result.file, false);
+    const tailed = [1, 2, 3, 4].flatMap(seed => {
+      const result = generate(own, { seed, template: 'day-one' });
+      assert.ok(result.ok);
+      assert.equal('tails' in result.file, false);
+      assert.equal('crimeRoom' in result.file, false);
+      return result.file.clues.filter(clue =>
+        clue.text.endsWith(', still in its box.'),
+      );
+    });
+    assert.ok(tailed.length > 0);
+    assert.ok(tailed.every(clue => clue.subject === 'laptop'));
   });
 });
 

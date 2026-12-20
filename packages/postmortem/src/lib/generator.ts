@@ -28,13 +28,12 @@ import { rateRecord } from './rating';
 import { allCells, clueStatus, refusingAt, roomAt } from './rules';
 import { findSolutions } from './solutions';
 import { solveFrom } from './solver';
-import { givesCulpritAway } from './validate';
+import { givesCulpritAway, validate } from './validate';
 
 export type Generated =
   | { ok: true; file: IncidentFile }
   | { ok: false; reason: string };
 
-/** The tiers a severity's statements may use */
 const TIERS: Record<Severity, readonly ClueTier[]> = {
   onboarding: [1],
   'SEV-4': [1, 2],
@@ -322,17 +321,38 @@ const tune = (
   return current === goal ? clues : null;
 };
 
-const withTail = (
+const tailed = (
   clue: Clue,
   tails: readonly Tail[],
   board: Board,
-  next: Random,
-): Clue => {
-  const fitting = tails
+): readonly string[] =>
+  tails
     .filter(tail => tailFits(tail, clue, board))
     .map(tail => `${clue.text.slice(0, -1)}, ${tail.text}.`)
     .filter(text => text.length < STATEMENT_LENGTH);
-  return fitting.length > 0 ? { ...clue, text: pick(next, fitting) } : clue;
+
+/**
+ * One tailed statement per cast member, so a gag never repeats in an
+ * incident; the hand edit may move it or pick another (spec, Statements)
+ */
+const withTails = (
+  clues: readonly Clue[],
+  tailsOf: (id: CastId) => readonly Tail[],
+  board: Board,
+  next: Random,
+): Clue[] => {
+  const result = [...clues];
+  for (const id of new Set(clues.map(clue => clue.subject))) {
+    const options = result.flatMap((clue, i) =>
+      clue.subject === id
+        ? tailed(clue, tailsOf(id), board).map(text => ({ i, text }))
+        : [],
+    );
+    if (options.length === 0) continue;
+    const { i, text } = pick(next, options);
+    result[i] = { ...result[i]!, text };
+  }
+  return result;
 };
 
 const draft = (
@@ -367,24 +387,24 @@ const draft = (
     return { ok: false, reason: 'the clues ran out before one solution' };
   const clues = tune(solved, candidates, picked, brief.severity, next);
   if (!clues) return { ok: false, reason: `does not rate ${brief.severity}` };
-  return {
-    ok: true,
-    file: {
-      ...brief,
-      clues: clues.map(clue => {
-        const member = brief.cast.find(({ id }) => id === clue.subject)!;
-        const fitting = [
-          ...(isPerson(member.character)
-            ? (tails[member.character] ?? [])
-            : []),
-          ...(own[member.id] ?? []),
-        ];
-        return withTail(clue, fitting, solved.board, next);
-      }),
-      solution: Object.fromEntries(solution) as IncidentFile['solution'],
-      generator: { seed, template },
-    },
+  const tailsOf = (id: CastId) => {
+    const member = brief.cast.find(member => member.id === id)!;
+    return [
+      ...(isPerson(member.character) ? (tails[member.character] ?? []) : []),
+      ...(own[member.id] ?? []),
+    ];
   };
+  const file: IncidentFile = {
+    ...brief,
+    clues: withTails(clues, tailsOf, solved.board, next),
+    solution: Object.fromEntries(solution) as IncidentFile['solution'],
+    generator: { seed, template },
+  };
+  const parsed = parseIncident(file);
+  const faults = parsed.ok ? validate(parsed.incident) : parsed.errors;
+  return faults.length > 0
+    ? { ok: false, reason: faults.join('; ') }
+    : { ok: true, file };
 };
 
 /**
@@ -403,11 +423,11 @@ export const generate = (
 ): Generated => {
   let last: Generated = { ok: false, reason: 'no attempt' };
   for (let n = 0; n < ATTEMPTS; n++) {
-    last = draft(file, seed + n, template, tails);
+    last = draft(file, (seed + n) >>> 0, template, tails);
     if (last.ok) return last;
   }
   return {
     ok: false,
-    reason: `no draft in ${ATTEMPTS} seeds, last: ${last.reason}`,
+    reason: `no draft in ${ATTEMPTS} seeds from ${seed}, last: ${last.reason}`,
   };
 };
