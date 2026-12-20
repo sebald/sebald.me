@@ -1,7 +1,7 @@
 'use client';
 
 import { Grid, GridCell, type GridPosition, usePixels } from '@sebald/blip-ui';
-import type { CSSProperties } from 'react';
+import { type CSSProperties, useRef } from 'react';
 
 import { artFor } from '../assets/art';
 import { CELL, TALL_CELL, TARGET_OBJECT, TOKEN } from '../assets/manifest';
@@ -12,7 +12,13 @@ import type { BoardState } from '../lib/play';
 import { cellLabel } from '../lib/press';
 import { blockingAt, furnitureAt, samePosition } from '../lib/rules';
 import { shortName } from './cast';
-import { px, spriteBackground } from './sprite';
+import {
+  artPx,
+  artUnit,
+  spriteBackground,
+  useArtPixel,
+  useOnDevicePixels,
+} from './sprite';
 import { cn } from './styles.utils';
 
 /** Floors for a room without its tile: neighbouring rooms differ */
@@ -55,12 +61,11 @@ interface FloorPlanProps {
 const FurnitureArt = ({
   piece,
   position,
-  cell,
 }: {
   piece: Furniture;
   position: Position;
-  cell: number;
 }) => {
+  const cell = CELL;
   const sprite = artFor(`furniture/${piece.type}`);
   if (!sprite) return null;
   const part = piece.cells.findIndex(at => samePosition(at, position));
@@ -75,9 +80,9 @@ const FurnitureArt = ({
         <span
           className="absolute left-0"
           style={{
-            width: px(cell),
-            height: px(cell * piece.cells.length),
-            top: px(-part * cell),
+            width: artPx(cell),
+            height: artPx(cell * piece.cells.length),
+            top: artPx(-part * cell),
             ...spriteBackground(upright, cell),
           }}
         />
@@ -89,13 +94,13 @@ const FurnitureArt = ({
       <span
         className="absolute origin-top-left"
         style={{
-          width: px(width),
-          height: px(cell),
+          width: artPx(width),
+          height: artPx(cell),
           ...(across
-            ? { left: px(-part * cell), top: 0 }
+            ? { left: artPx(-part * cell), top: 0 }
             : {
-                left: px(cell),
-                top: px(-part * cell),
+                left: artPx(cell),
+                top: artPx(-part * cell),
                 transform: 'rotate(90deg)',
               }),
           ...spriteBackground(sprite, width),
@@ -108,7 +113,7 @@ const FurnitureArt = ({
 // Track C's cut stands every figure on its cell's bottom edge; a seated
 // pose lands on the seat about 14 image pixels higher at 96-pixel cells
 // (#425)
-const SEAT_LIFT = 3.5;
+const SEAT_LIFT = 4;
 
 /**
  * Someone on the board: their painted figure, sitting on a seat and
@@ -121,15 +126,12 @@ const Figure = ({
   tag,
   seated,
   selected,
-  cell,
 }: {
   member: CastMember;
   tag: string | undefined;
   seated: boolean;
   selected: boolean;
-  cell: number;
 }) => {
-  const scale = cell / CELL;
   const { character } = member;
   const person = isPerson(character);
   const sprite = isPerson(character)
@@ -148,8 +150,8 @@ const Figure = ({
         {tag}
       </span>
     );
-  const width = (person ? TOKEN : TARGET_OBJECT).width * scale;
-  const lift = seated ? SEAT_LIFT * scale : 0;
+  const width = (person ? TOKEN : TARGET_OBJECT).width;
+  const lift = seated ? SEAT_LIFT : 0;
   return (
     <>
       {selected && (
@@ -157,9 +159,9 @@ const Figure = ({
           aria-hidden
           className="absolute left-1/2 -translate-x-1/2 rounded-[50%] border-(length:--px) border-(--bui-primary)"
           style={{
-            width: px(width),
-            height: px(6 * scale),
-            bottom: px(lift - 2 * scale),
+            width: artPx(width),
+            height: artPx(6),
+            bottom: artPx(lift - 2),
           }}
         />
       )}
@@ -167,9 +169,9 @@ const Figure = ({
         aria-hidden
         className="absolute left-1/2 -translate-x-1/2"
         style={{
-          width: px(width),
-          height: px(sprite.box.height * (width / sprite.box.width)),
-          bottom: px(lift),
+          width: artPx(width),
+          height: artPx(sprite.box.height * (width / sprite.box.width)),
+          bottom: artPx(lift),
           ...spriteBackground(sprite, width),
         }}
       />
@@ -216,7 +218,9 @@ export const FloorPlan = ({
   onLongPress,
 }: FloorPlanProps) => {
   const { size, cells, rooms } = incident.board;
-  const cellSize = usePixels().tall ? TALL_CELL : CELL;
+  const art = useArtPixel(usePixels().tall ? TALL_CELL : CELL, CELL);
+  const plan = useRef<HTMLDivElement>(null);
+  useOnDevicePixels(plan);
   const castById = new Map(incident.cast.map(member => [member.id, member]));
   const roomById = new Map(rooms.map(room => [room.id, room]));
   const roomIndex = new Map(rooms.map((room, i) => [room.id, i]));
@@ -226,147 +230,150 @@ export const FloorPlan = ({
   );
 
   return (
-    <Grid
-      aria-label="Floor plan"
-      rows={size}
-      columns={size}
-      active={active}
-      onActiveChange={onActiveChange}
-    >
-      {cells.flat().map(cell => {
-        const position = cell.position;
-        const [row, column] = position;
-        const roomAt = (r: number, c: number) =>
-          cells[r - 1]?.[c - 1]?.room ?? null;
-        const wall = (r: number, c: number) =>
-          roomAt(r, c) !== null && roomAt(r, c) !== cell.room;
-        const kind = roomById.get(cell.room)?.kind;
-        const floor = kind && artFor(`floor/${kind}`);
-        const style: CSSProperties = {
-          ...(floor
-            ? spriteBackground(floor, cellSize)
-            : {
-                background:
-                  FLOORS[(roomIndex.get(cell.room) ?? 0) % FLOORS.length],
-              }),
-          borderTop:
-            cell.window && row === 1
-              ? WINDOW
-              : wall(row - 1, column)
-                ? WALL
-                : undefined,
-          borderLeft:
-            cell.window && column === 1
-              ? WINDOW
-              : wall(row, column - 1)
-                ? WALL
-                : undefined,
-          borderRight: cell.window && column === size ? WINDOW : undefined,
-          borderBottom: cell.window && row === size ? WINDOW : undefined,
-        };
-        const who = standing.get(`${row},${column}`) ?? null;
-        const piece = furnitureAt(incident.board, position);
-        const blocking = blockingAt(incident.board, position) !== null;
-        const greyed =
-          who === null &&
-          !blocking &&
-          taken.some(at => at[0] === row || at[1] === column);
-        const crossed = has(board.crossed, position);
-        const maybes = incident.cast.filter(member =>
-          has(board.marks.get(member.id) ?? [], position),
-        );
-        return (
-          <GridCell
-            key={`${row}-${column}`}
-            row={row}
-            column={column}
-            aria-label={cellLabel(incident, board, position)}
-            onPress={() => onPress(position)}
-            onLongPress={() => onLongPress(position)}
-          >
-            <span
-              data-lit={has(lit, position) || undefined}
-              onPointerEnter={who === null ? undefined : () => onLook(who)}
-              onPointerLeave={who === null ? undefined : () => onLook(null)}
-              className={cn(
-                'relative flex size-[calc(var(--px)*24)] items-center justify-center tall:size-[calc(var(--px)*48)]',
-                'data-lit:shadow-[inset_0_0_0_calc(var(--px)*2)_var(--bui-info)]',
-              )}
-              style={style}
+    <div ref={plan} className="w-max">
+      <Grid
+        aria-label="Floor plan"
+        rows={size}
+        columns={size}
+        active={active}
+        onActiveChange={onActiveChange}
+      >
+        {cells.flat().map(cell => {
+          const position = cell.position;
+          const [row, column] = position;
+          const roomAt = (r: number, c: number) =>
+            cells[r - 1]?.[c - 1]?.room ?? null;
+          const wall = (r: number, c: number) =>
+            roomAt(r, c) !== null && roomAt(r, c) !== cell.room;
+          const kind = roomById.get(cell.room)?.kind;
+          const floor = kind && artFor(`floor/${kind}`);
+          const style: CSSProperties = {
+            ...artUnit(art),
+            ...(floor
+              ? {
+                  ...spriteBackground(floor, CELL),
+                  backgroundOrigin: 'border-box',
+                }
+              : {
+                  background:
+                    FLOORS[(roomIndex.get(cell.room) ?? 0) % FLOORS.length],
+                }),
+            borderTop:
+              cell.window && row === 1
+                ? WINDOW
+                : wall(row - 1, column)
+                  ? WALL
+                  : undefined,
+            borderLeft:
+              cell.window && column === 1
+                ? WINDOW
+                : wall(row, column - 1)
+                  ? WALL
+                  : undefined,
+            borderRight: cell.window && column === size ? WINDOW : undefined,
+            borderBottom: cell.window && row === size ? WINDOW : undefined,
+          };
+          const who = standing.get(`${row},${column}`) ?? null;
+          const piece = furnitureAt(incident.board, position);
+          const blocking = blockingAt(incident.board, position) !== null;
+          const greyed =
+            who === null &&
+            !blocking &&
+            taken.some(at => at[0] === row || at[1] === column);
+          const crossed = has(board.crossed, position);
+          const maybes = incident.cast.filter(member =>
+            has(board.marks.get(member.id) ?? [], position),
+          );
+          return (
+            <GridCell
+              key={`${row}-${column}`}
+              row={row}
+              column={column}
+              aria-label={cellLabel(incident, board, position)}
+              onPress={() => onPress(position)}
+              onLongPress={() => onLongPress(position)}
             >
-              {piece &&
-                (artFor(`furniture/${piece.type}`) ? (
-                  <FurnitureArt
-                    piece={piece}
-                    position={position}
-                    cell={cellSize}
-                  />
-                ) : (
-                  <span
-                    aria-hidden
-                    className={cn(
-                      'absolute flex items-center justify-center text-[length:calc(var(--px)*7)] tall:text-[length:calc(var(--px)*12)]',
-                      blocking
-                        ? 'inset-[calc(var(--px)*3)] bg-(--bui-frame-dim) text-(--bui-text)'
-                        : 'inset-x-[calc(var(--px)*5)] bottom-[calc(var(--px)*2)] h-[calc(var(--px)*6)] border-(length:--px) border-(--bui-frame-dim) tall:h-[calc(var(--px)*12)]',
-                    )}
-                  >
-                    {blocking ? FURNITURE[piece.type].letter.toUpperCase() : ''}
-                  </span>
-                ))}
-              {greyed && (
-                <span
-                  aria-hidden
-                  className="absolute inset-0 bg-[repeating-linear-gradient(45deg,var(--bui-dim)_0_calc(var(--px)*1),transparent_0_calc(var(--px)*4))] opacity-50"
-                />
-              )}
-              {crossed && (
-                <span
-                  aria-hidden
-                  className="relative text-[length:calc(var(--px)*14)] text-(--bui-danger-light) tall:text-[length:calc(var(--px)*28)]"
-                >
-                  ×
-                </span>
-              )}
-              {who !== null && (
-                <Figure
-                  member={castById.get(who)!}
-                  tag={tags.get(who)}
-                  seated={piece !== null && FURNITURE[piece.type].seat}
-                  selected={who === selected}
-                  cell={cellSize}
-                />
-              )}
-              {who !== null && (allNames || who === selected) && (
-                <NameTag name={shortName(castById.get(who)!.name)} />
-              )}
-              {who !== null && flashing.includes(who) && (
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 z-10 animate-bui-blink shadow-[inset_0_0_0_calc(var(--px)*2)_var(--bui-text-bright)] [--blink-low:0] [animation-iteration-count:3] motion-reduce:animate-none"
-                />
-              )}
-              {who === null && maybes.length > 0 && (
-                <span
-                  aria-hidden
-                  className="absolute inset-[calc(var(--px)*1)] grid grid-cols-3 grid-rows-2 text-[length:calc(var(--px)*6)] leading-none text-(--bui-text-bright) tall:text-[length:calc(var(--px)*11)]"
-                >
-                  {maybes.slice(0, 6).map(member => (
+              <span
+                data-lit={has(lit, position) || undefined}
+                onPointerEnter={who === null ? undefined : () => onLook(who)}
+                onPointerLeave={who === null ? undefined : () => onLook(null)}
+                className={cn(
+                  'relative flex size-[calc(var(--art)*24)] items-center justify-center',
+                  'data-lit:shadow-[inset_0_0_0_calc(var(--px)*2)_var(--bui-info)]',
+                )}
+                style={style}
+              >
+                {piece &&
+                  (artFor(`furniture/${piece.type}`) ? (
+                    <FurnitureArt piece={piece} position={position} />
+                  ) : (
                     <span
-                      key={member.id}
-                      className="flex items-center justify-center"
+                      aria-hidden
+                      className={cn(
+                        'absolute flex items-center justify-center text-[length:calc(var(--px)*7)] tall:text-[length:calc(var(--px)*12)]',
+                        blocking
+                          ? 'inset-[calc(var(--px)*3)] bg-(--bui-frame-dim) text-(--bui-text)'
+                          : 'inset-x-[calc(var(--px)*5)] bottom-[calc(var(--px)*2)] h-[calc(var(--px)*6)] border-(length:--px) border-(--bui-frame-dim) tall:h-[calc(var(--px)*12)]',
+                      )}
                     >
-                      <span className="bg-(--bui-ink)/80 px-[calc(var(--px)*0.5)]">
-                        {tags.get(member.id)}
-                      </span>
+                      {blocking
+                        ? FURNITURE[piece.type].letter.toUpperCase()
+                        : ''}
                     </span>
                   ))}
-                </span>
-              )}
-            </span>
-          </GridCell>
-        );
-      })}
-    </Grid>
+                {greyed && (
+                  <span
+                    aria-hidden
+                    className="absolute inset-0 bg-[repeating-linear-gradient(45deg,var(--bui-dim)_0_calc(var(--px)*1),transparent_0_calc(var(--px)*4))] opacity-50"
+                  />
+                )}
+                {crossed && (
+                  <span
+                    aria-hidden
+                    className="relative text-[length:calc(var(--px)*14)] text-(--bui-danger-light) tall:text-[length:calc(var(--px)*28)]"
+                  >
+                    ×
+                  </span>
+                )}
+                {who !== null && (
+                  <Figure
+                    member={castById.get(who)!}
+                    tag={tags.get(who)}
+                    seated={piece !== null && FURNITURE[piece.type].seat}
+                    selected={who === selected}
+                  />
+                )}
+                {who !== null && (allNames || who === selected) && (
+                  <NameTag name={shortName(castById.get(who)!.name)} />
+                )}
+                {who !== null && flashing.includes(who) && (
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 z-10 animate-bui-blink shadow-[inset_0_0_0_calc(var(--px)*2)_var(--bui-text-bright)] [--blink-low:0] [animation-iteration-count:3] motion-reduce:animate-none"
+                  />
+                )}
+                {who === null && maybes.length > 0 && (
+                  <span
+                    aria-hidden
+                    className="absolute inset-[calc(var(--px)*1)] grid grid-cols-3 grid-rows-2 text-[length:calc(var(--px)*6)] leading-none text-(--bui-text-bright) tall:text-[length:calc(var(--px)*11)]"
+                  >
+                    {maybes.slice(0, 6).map(member => (
+                      <span
+                        key={member.id}
+                        className="flex items-center justify-center"
+                      >
+                        <span className="bg-(--bui-ink)/80 px-[calc(var(--px)*0.5)]">
+                          {tags.get(member.id)}
+                        </span>
+                      </span>
+                    ))}
+                  </span>
+                )}
+              </span>
+            </GridCell>
+          );
+        })}
+      </Grid>
+    </div>
   );
 };
