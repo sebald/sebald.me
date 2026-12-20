@@ -567,7 +567,7 @@ const Play = ({
                 setLooking(members ? { members, from: 'statement' } : null)
               }
               onAll={() => setOverlay('statements')}
-              className="w-full flex-1"
+              className="min-h-0 w-full flex-1 overflow-y-auto"
             />
           )}
           {actions}
