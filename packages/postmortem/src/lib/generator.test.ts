@@ -153,6 +153,14 @@ describe('generate, the game’s templates', () => {
       assert.ok(incident.ok, incident.ok ? '' : incident.errors.join('\n'));
       assert.deepEqual(validate(incident.incident), []);
       assert.equal(result.file.severity, file.severity);
+      const { clues } = result.file;
+      for (const { id } of file.cast) {
+        const statements = clues.filter(clue => clue.subject === id);
+        assert.ok(
+          statements.some(clue => clue.type !== 'roomCount'),
+          `${id} has a statement that names them`,
+        );
+      }
     });
   }
 });

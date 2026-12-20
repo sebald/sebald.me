@@ -28,7 +28,7 @@ import { rateRecord } from './rating';
 import { allCells, clueStatus, refusingAt, roomAt } from './rules';
 import { findSolutions } from './solutions';
 import { solveFrom } from './solver';
-import { givesCulpritAway, validate } from './validate';
+import { givesCulpritAway, namesSubject, validate } from './validate';
 
 export type Generated =
   | { ok: true; file: IncidentFile }
@@ -229,6 +229,20 @@ const unique = (incident: Incident) => findSolutions(incident, 2).length === 1;
 const statementsOf = (clues: readonly Clue[], id: CastId) =>
   clues.filter(clue => clue.subject === id).length;
 
+const named = (clues: readonly Clue[], id: CastId) =>
+  clues.some(clue => namesSubject(clue, id));
+
+/**
+ * Room for one more statement about the clue's subject: at most one room
+ * count each, which leaves a place for a statement that names them
+ */
+const fits = (clues: readonly Clue[], clue: Clue) =>
+  statementsOf(clues, clue.subject) < MAX_STATEMENTS &&
+  (clue.type !== 'roomCount' ||
+    !clues.some(
+      other => other.subject === clue.subject && other.type === 'roomCount',
+    ));
+
 /** Spec step 4: clues until the solution is the only one, a statement for everyone */
 const pickClues = (
   incident: Incident,
@@ -242,8 +256,7 @@ const pickClues = (
     clues.push(clue);
     pool = pool.filter(other => other !== clue);
   };
-  const open = () =>
-    pool.filter(clue => statementsOf(clues, clue.subject) < MAX_STATEMENTS);
+  const open = () => pool.filter(clue => fits(clues, clue));
   for (;;) {
     const others = findSolutions(withClues(incident, clues), RIVALS).filter(
       solution => !sameSolution(solution, incident.solution),
@@ -257,8 +270,8 @@ const pickClues = (
     take((fresh.length > 0 ? fresh : available)[0]!);
   }
   for (const id of ids) {
-    if (statementsOf(clues, id) > 0) continue;
-    const clue = open().find(c => c.subject === id);
+    if (named(clues, id)) continue;
+    const clue = open().find(c => namesSubject(c, id));
     if (!clue) return null;
     take(clue);
   }
@@ -295,11 +308,7 @@ const tune = (
   while (current > goal) {
     const open = shuffled(
       next,
-      candidates.filter(
-        clue =>
-          !clues.includes(clue) &&
-          statementsOf(clues, clue.subject) < MAX_STATEMENTS,
-      ),
+      candidates.filter(clue => !clues.includes(clue) && fits(clues, clue)),
     ).slice(0, EASE_TRIES);
     const eased = open
       .map(clue => ({ clue, rank: hardness(incident, [...clues, clue]) }))
@@ -312,6 +321,7 @@ const tune = (
   for (const clue of shuffled(next, clues)) {
     if (statementsOf(clues, clue.subject) < 2) continue;
     const without = clues.filter(other => other !== clue);
+    if (!named(without, clue.subject)) continue;
     if (!unique(withClues(incident, without))) continue;
     const rank = hardness(incident, without);
     if (rank > goal) continue;

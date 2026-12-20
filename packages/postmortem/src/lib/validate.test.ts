@@ -108,6 +108,31 @@ describe('validate', () => {
     );
   });
 
+  it('never leaves a room count as someone’s only statement', () => {
+    const roomCount = {
+      subject: 'jo',
+      type: 'roomCount',
+      room: 'K',
+      count: 0,
+      text: 'Nobody was in the kitchen.',
+    } as File['clues'][number];
+    assert.match(
+      faults(file => {
+        file.clues = [
+          ...file.clues.filter(clue => clue.subject !== 'jo'),
+          roomCount,
+        ];
+      }),
+      /jo's only statement is a room count, which does not name them/,
+    );
+    assert.doesNotMatch(
+      faults(file => {
+        file.clues.push(roomCount);
+      }),
+      /only statement/,
+    );
+  });
+
   it('refuses clues that give the culprit rule away', () => {
     const giveaways = [
       { subject: 'jo', type: 'sameRoomAs', other: 'laptop' },

@@ -1,5 +1,5 @@
 import { FURNITURE, type Position } from './board';
-import type { Clue, ClueType, Incident } from './incident';
+import type { CastId, Clue, ClueType, Incident } from './incident';
 import { statementFault } from './phrases';
 import { rateRecord } from './rating';
 import {
@@ -50,6 +50,10 @@ const solutionFaults = (incident: Incident): string[] => {
   return faults;
 };
 
+/** A room count's statement leaves its subject unnamed ("Nobody was in the kitchen") */
+export const namesSubject = (clue: Clue, id: CastId) =>
+  clue.subject === id && clue.type !== 'roomCount';
+
 export const givesCulpritAway = (incident: Incident, clue: Clue) => {
   if (!GIVEAWAY_TYPES.includes(clue.type)) return false;
   const { board, solution, target } = incident;
@@ -91,6 +95,10 @@ export const validate = (incident: Incident): readonly string[] => {
     if (count === 0) faults.push(`clues: ${id} has no statement`);
     if (count > 2)
       faults.push(`clues: ${id} has ${count} statements, at most 2`);
+    if (count > 0 && !incident.clues.some(clue => namesSubject(clue, id)))
+      faults.push(
+        `clues: ${id}'s only statement is a room count, which does not name them`,
+      );
   }
   incident.clues.forEach((clue, i) => {
     const wording = statementFault(incident, clue);
