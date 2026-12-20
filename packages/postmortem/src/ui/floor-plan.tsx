@@ -374,7 +374,6 @@ export const FloorPlan = ({
                       seated={piece !== null && FURNITURE[piece.type].seat}
                       selected={false}
                       landing={false}
-                      breath="0ms"
                     />
                   </span>
                 )}
