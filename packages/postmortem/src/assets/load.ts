@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { artFor, type SheetMeta } from './art';
-import type { SpriteName } from './manifest';
-
-export type SheetName = Extract<SpriteName, `reveal/${string}` | 'ghost'>;
+import { artFor, type SheetMeta, type SheetName } from './art';
 
 /** A sheet drawn once onto a canvas, to copy cells and paste mouths from */
 export interface LoadedSheet {
@@ -19,7 +16,10 @@ export const loadImage = (src: string): Promise<HTMLImageElement> => {
     pending = new Promise((resolve, reject) => {
       const image = new Image();
       image.onload = () => resolve(image);
-      image.onerror = () => reject(new Error(`Could not load ${src}`));
+      image.onerror = () => {
+        images.delete(src);
+        reject(new Error(`Could not load ${src}`));
+      };
       image.src = src;
     });
     images.set(src, pending);
@@ -49,11 +49,17 @@ export const loadSheet = (name: SheetName): Promise<LoadedSheet> => {
   if (done) return Promise.resolve(done);
   let pending = building.get(name);
   if (!pending) {
-    pending = build(name).then(sheet => {
-      sheets.set(name, sheet);
-      building.delete(name);
-      return sheet;
-    });
+    pending = build(name).then(
+      sheet => {
+        sheets.set(name, sheet);
+        building.delete(name);
+        return sheet;
+      },
+      (error: unknown) => {
+        building.delete(name);
+        throw error;
+      },
+    );
     building.set(name, pending);
   }
   return pending;
@@ -63,11 +69,15 @@ export const preloadSheets = (names: Iterable<SheetName>) => {
   for (const name of names) loadSheet(name).catch(() => {});
 };
 
-/** The sheets loaded so far; a missing one is still loading or has no art */
+/**
+ * The sheets loaded so far; a missing one is still loading, or has no art
+ * when `artFor` has none for it
+ */
 export const useSheets = (
   names: readonly SheetName[],
 ): Partial<Record<SheetName, LoadedSheet>> => {
   const [, setReady] = useState(0);
+  const key = names.join();
   useEffect(() => {
     let live = true;
     for (const name of names) {
@@ -79,7 +89,8 @@ export const useSheets = (
     return () => {
       live = false;
     };
-  }, [names]);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- keyed by the names, so an inline array does not rerun it
+  }, [key]);
   const ready: Partial<Record<SheetName, LoadedSheet>> = {};
   for (const name of names) ready[name] = sheets.get(name);
   return ready;

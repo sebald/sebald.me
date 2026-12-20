@@ -74,7 +74,10 @@ export interface Sheet {
   meta: SheetMeta;
 }
 
-/** One picture: the box of `image` it takes up */
+/**
+ * One picture: the box of `image` it takes up. A token's breathing is made
+ * in code from this one frame, as Pushback's idle is
+ */
 export interface Sprite {
   image: StaticImageData;
   box: Rect;
@@ -98,7 +101,12 @@ export type ArtFor<N extends SpriteName> = N extends `scene/${string}`
     ? Sheet
     : Sprite;
 
-/** A model sheet's cells, left to right */
+export type SheetName = Extract<SpriteName, `reveal/${string}` | 'ghost'>;
+
+/**
+ * A model sheet's cells, left to right. `features` (the talking mouth) is
+ * missing on a sheet whose figure never talks: Leni's
+ */
 export const POSE_CELL = {
   idle: 0,
   talk: 1,
@@ -111,7 +119,7 @@ export const POSE_CELL = {
 /** The ghost's sheet: two hover frames, then pointing */
 export const GHOST_CELLS = { hover: [0, 1], point: 2 } as const;
 
-type Copied =
+export type Copied =
   | `reveal/${Exclude<PersonId, (typeof REVEAL_SPRITES)[number]>}`
   | 'ghost'
   | `scene/${RevealScene}`;
@@ -160,5 +168,8 @@ export const ART: { readonly [N in SpriteName]?: ArtFor<N> } & Readonly<
   },
 };
 
-export const artFor = <N extends SpriteName>(name: N): ArtFor<N> | undefined =>
-  ART[name] as ArtFor<N> | undefined;
+export function artFor<N extends Copied>(name: N): ArtFor<N>;
+export function artFor<N extends SpriteName>(name: N): ArtFor<N> | undefined;
+export function artFor(name: SpriteName) {
+  return ART[name];
+}

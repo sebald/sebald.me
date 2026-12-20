@@ -7,7 +7,7 @@ import { describe, it } from 'node:test';
 import { PEOPLE } from '../lib/cast';
 import { REVEAL_SCENES } from '../lib/incident';
 import type { SheetMeta } from './art';
-import { REVEAL_SPRITES, SCENE } from './manifest';
+import { REVEAL, REVEAL_SPRITES, SCENE } from './manifest';
 
 const require = createRequire(import.meta.url);
 const sharp = createRequire(require.resolve('next/package.json'))('sharp');
@@ -20,6 +20,17 @@ const meta = (id: string): SheetMeta =>
 const size = async (file: string) => {
   const { width, height } = await sharp(file).metadata();
   return { width, height };
+};
+
+const assertInside = (m: SheetMeta) => {
+  for (const [i, { box }] of m.cells.entries())
+    assert.ok(
+      box.x >= 0 &&
+        box.y >= 0 &&
+        box.x + box.width <= m.cell.width &&
+        box.y + box.height <= m.cell.height,
+      `cell ${i}`,
+    );
 };
 
 const COPIED = PEOPLE.filter(
@@ -43,7 +54,9 @@ describe('sheets copied from Pushback', () => {
 
   it('ghost: three cells, hover, hover, point', async () => {
     const m = meta('ghost');
+    assert.deepEqual(m.cell, REVEAL);
     assert.equal(m.count, 3);
+    assertInside(m);
     assert.deepEqual(await size(join(ASSETS, 'sheets', 'ghost.png')), {
       width: m.cell.width * 3,
       height: m.cell.height,
@@ -55,6 +68,10 @@ describe('reveal scenes', () => {
   const rooms: Record<string, number> = JSON.parse(
     readFileSync(join(ASSETS, 'scenes', 'rooms.json'), 'utf8'),
   );
+
+  it('has a factor for each scene and nothing else', () => {
+    assert.deepEqual(Object.keys(rooms).sort(), [...REVEAL_SCENES].sort());
+  });
 
   for (const scene of REVEAL_SCENES) {
     it(`${scene}: a loop, its 1x frames, a poster and a factor`, async () => {
