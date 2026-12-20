@@ -20,7 +20,7 @@ const GIVEAWAY_TYPES: readonly ClueType[] = [
 const at = ([row, column]: Position) => `[${row}, ${column}]`;
 
 const solutionFaults = (incident: Incident): string[] => {
-  const { board, solution } = incident;
+  const { solution } = incident;
   const faults: string[] = [];
   for (const [id, position] of solution) {
     const blocking = refusingAt(incident, id, position);
