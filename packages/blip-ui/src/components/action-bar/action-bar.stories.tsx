@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { onAStage } from '../../../.storybook/stage';
+import { TALL_MIN_SCALE } from '../../foundations/scale';
 import { Pixels } from '../../providers/pixels';
 import { ActionBar, ActionBarButton, ActionBarToggle } from './action-bar';
 import { BoardActions as BoardActionsExample } from './examples/board-actions';
@@ -28,6 +29,9 @@ const Every = ({ last = 'statements' }: { last?: 'statements' | 'file' }) => (
 const meta = {
   title: 'Components/ActionBar',
   component: ActionBar,
+  // The wide row has no room for its words on a stage at 1x, which a game
+  // never shows (under `MIN_SCALE`, 2.25)
+  tags: ['no-vrt-1x'],
   decorators: [
     Story => (
       <div className="p-edge">
@@ -64,7 +68,8 @@ export const Default: Story = {
 
 /**
  * Every icon and state, a button, a disabled one and a toggle that is on,
- * side by side as on the wide stage and across a phone held upright, where
+ * side by side as on the wide stage and across the narrowest phone held
+ * upright (320 stage pixels at `TALL_MIN_SCALE`), where
  * each button takes its share of the width, its icon over its label; and
  * held upright with a long label, which wraps
  */
@@ -74,16 +79,16 @@ export const Overview: Story = {
     <div className="flex flex-col items-start gap-section">
       <Every />
       <Pixels
-        scale={1}
+        scale={TALL_MIN_SCALE}
         tall
-        className="w-[320px] border-t border-(--bui-frame-dim) bg-(--bui-ground)"
+        className="w-[352px] border-t border-(--bui-frame-dim) bg-(--bui-ground)"
       >
         <Every />
       </Pixels>
       <Pixels
-        scale={1}
+        scale={TALL_MIN_SCALE}
         tall
-        className="w-[320px] border-t border-(--bui-frame-dim) bg-(--bui-ground)"
+        className="w-[352px] border-t border-(--bui-frame-dim) bg-(--bui-ground)"
       >
         <Every last="file" />
       </Pixels>

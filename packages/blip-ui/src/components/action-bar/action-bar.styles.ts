@@ -13,7 +13,10 @@ import { cva } from '../../utils/styles';
  * toggle's lamp hangs right of its icon, where the label leaves room, so
  * icon and label stay centred.
  *
- * Focus is the menus' cursor three pixels left of the icon. A toggle's
+ * Focus is the menus' cursor three pixels left of the icon. Held upright
+ * a button is at least 56 CSS pixels wide, so the next one's cursor, at a
+ * thumb's size, has its room: half the 20 pixel icon, the cursor's 9 and
+ * its 9 to the icon, twice that clear, half the next icon. A toggle's
  * state is its lamp, hollow while off and filled while on: a shape, not
  * only a colour (WCAG 1.4.1), and not yellow, which is the cursor's.
  */
@@ -36,7 +39,7 @@ export const actionBar = {
     ],
     variants: {
       layout: {
-        bar: 'min-w-11 flex-col gap-related text-center text-[0.85em]',
+        bar: 'min-w-14 flex-col gap-related text-center text-[0.85em]',
         row: 'gap-related whitespace-nowrap',
       },
     },
