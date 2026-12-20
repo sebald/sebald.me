@@ -48,7 +48,6 @@ export { Announcer, useAnnounce } from './providers/announcer';
 export {
   type Feedback,
   type FeedbackEvent,
-  FeedbackProvider,
   useFeedback,
 } from './providers/feedback';
 export {

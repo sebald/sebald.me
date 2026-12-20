@@ -1,3 +1,5 @@
+import { type BarChord, PATTERNS, type Piece } from '@sebald/blip-ui';
+
 /**
  * The soundtrack: six pieces in one key family and on one tempo grid,
  * chosen from two rounds of playable proposals. The title, YOU WIN and
@@ -9,7 +11,6 @@
  * groove in four moods: the open-plan floor's is the original.
  */
 import type { SceneId } from '../characters';
-import { type BarChord, PATTERNS, type Piece } from './notes';
 
 const NIGHT_TUNE =
   'G4 - - - - - - - C5 - - - D5 - Eb5 - C5 - - - - - - - . . . . Ab4 - C5 - Bb4 - - - - - - - G4 - - - Bb4 - Eb5 - D5 - - - - - - - - - - - . . . . G5 - - - - - - - Eb5 - - - F5 - G5 - Ab5 - - - G5 - - - Eb5 - - - C5 - - - F5 - - - Eb5 - - - C5 - - - Ab4 - - - B4 - - - D5 - - - G5 - - - - - - -';

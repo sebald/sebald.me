@@ -43,9 +43,7 @@ which would hear the keys of a screen under a dialog.
 A game hears the kit's sounds by wrapping its stage in a `SoundProvider`
 (see [Sound](?path=/docs/guides-sound--docs)): every `useFeedback()` event
 plays the sound the part owns, or the game's override of it. Without a
-provider nothing plays. `FeedbackProvider` (`play(event, text?, voice?)`)
-still works for a game that brings every sound itself, until Pushback has
-moved to the provider. `Pixels` (the stage's own provider) and `Announcer` (the live
+provider nothing plays. `Pixels` (the stage's own provider) and `Announcer` (the live
 region `useAnnounce()` speaks through) are in a `Stage` already; outside one
 `prefersReducedMotion()` (in a render `useReducedMotion()`), `isFullscreen()`
 and `fullscreenFits()` answer without a hook. The scale belongs to the stage and

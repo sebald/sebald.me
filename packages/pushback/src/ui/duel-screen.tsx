@@ -3,7 +3,6 @@
 import {
   Confirm,
   FLOOR,
-  FeedbackProvider,
   Heading,
   Ledger,
   LedgerRow,
@@ -22,12 +21,15 @@ import {
   useReducedMotion,
   useAnnounce,
   useAnyKey,
+  useFeedback,
   useKeys,
   useScale,
+  useSound,
 } from '@sebald/blip-ui';
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useMemo,
   useReducer,
@@ -37,6 +39,7 @@ import {
 
 import { DEMO_END_MS, DEMO_PICK_MS, demoAction } from '../lib/attract';
 import { duelCue } from '../lib/audio/music';
+import { MUSIC } from '../lib/audio/music';
 import {
   GHOST,
   buddyLine,
@@ -81,17 +84,6 @@ import {
   typingDuration,
   viewFor,
 } from '../lib/stage';
-import type { BlipVoice } from './audio/effects';
-import {
-  cut,
-  effect,
-  getSettings,
-  music,
-  setMomentum,
-  setPaused as setMusicPaused,
-  speak,
-  toggleSound,
-} from './audio/engine';
 import { Burst } from './burst';
 import { Character } from './character';
 import { Controls } from './controls';
@@ -101,10 +93,11 @@ import { Frame } from './frame';
 import { Ghost } from './ghost';
 import { Hud } from './hud';
 import { type Call, RoundCall } from './round-call';
+import { VOICES, type VoiceName } from './sounds';
 import { TALL_BAR, px } from './stage';
 import { cn, cva } from './styles.utils';
 import { useTrack } from './tracking';
-import { feedback, useMusic, useSoundSettings, voiced } from './use-sound';
+import { useMusic, useSfx } from './use-sound';
 
 const DEMO_LABEL_Y = 44;
 
@@ -233,7 +226,16 @@ export const DuelScreen = ({
   } | null>(null);
   const reduced = useReducedMotion();
   const { crop, tall, rows, scale: shownScale } = useScale();
-  const sound = useSoundSettings();
+  const {
+    settings: sound,
+    music,
+    cut,
+    layers,
+    pause: setMusicPaused,
+    toggle: toggleSound,
+  } = useSound();
+  const effect = useSfx();
+  const feedback = useFeedback();
 
   const stateRef = useRef(state);
   const clockRef = useRef(clock);
@@ -365,7 +367,7 @@ export const DuelScreen = ({
           ? {}
           : { Enter: confirm, ' ': confirm }),
       }),
-      [paused, step?.kind, confirm, track],
+      [paused, step?.kind, confirm, track, effect],
     ),
     !demo && pause !== 'leave',
     true,
@@ -676,22 +678,25 @@ export const DuelScreen = ({
         }),
   );
   useEffect(() => {
-    if (!demo) setMomentum(state.momentum.player);
-  }, [demo, state.momentum.player]);
+    if (!demo) layers(state.momentum.player);
+  }, [demo, layers, state.momentum.player]);
   useEffect(() => {
     if (demo) return;
     setMusicPaused(paused);
     return () => setMusicPaused(false);
-  }, [demo, paused]);
+  }, [demo, paused, setMusicPaused]);
   useEffect(() => {
     if (!blow) return;
     cut();
     effect('hit');
-  }, [blow]);
-  useEffect(() => {
-    if (!called) return;
-    if (getSettings().music) music(won ? 'win' : 'lose');
+  }, [blow, cut, effect]);
+  // The music switch as it is when the duel is called, not again on a flip
+  const jingle = useEffectEvent((won: boolean) => {
+    if (sound.music) music(MUSIC[won ? 'win' : 'lose']);
     else effect(won ? 'win' : 'lose');
+  });
+  useEffect(() => {
+    if (called) jingle(won);
   }, [called, won]);
   const flinching =
     !demo &&
@@ -707,36 +712,34 @@ export const DuelScreen = ({
     if (!flinching) return;
     effect('hit');
     if (fastCounter) effect('fast');
-  }, [flinching, fastCounter, state.exchanges]);
+  }, [flinching, fastCounter, state.exchanges, effect]);
   const micDropSaid =
     !demo && burstShown && step?.kind === 'line' && step.speaker === thrower;
   useEffect(() => {
     if (micDropSaid) effect('micDrop');
-  }, [micDropSaid, state.exchanges]);
-  const opponentVoice: BlipVoice =
+  }, [micDropSaid, state.exchanges, effect]);
+  const opponentVoice: VoiceName =
     character.role === 'boss' ? 'boss' : character.role;
-  const voice: BlipVoice | null =
+  const voice: VoiceName | null =
     step?.kind === 'line'
       ? step.speaker === 'player'
         ? state.setup.role
         : opponentVoice
       : null;
-  const lineFeedback = useMemo(
-    () => (voice ? voiced(voice) : feedback),
-    [voice],
-  );
   const typed = (sizing: boolean) =>
     step?.kind === 'line' ? (
-      <FeedbackProvider play={lineFeedback}>
-        <Typewriter typed={typedLength} sound={!demo && !sizing}>
-          {step.text}
-        </Typewriter>
-      </FeedbackProvider>
+      <Typewriter
+        typed={typedLength}
+        sound={!demo && !sizing}
+        voice={voice ? VOICES[voice] : undefined}
+      >
+        {step.text}
+      </Typewriter>
     ) : null;
   const ghostSpeaks = !demo && Boolean(bubble);
   useEffect(() => {
-    if (ghostSpeaks && ghostLine) speak('ghost', ghostLine);
-  }, [ghostSpeaks, ghostLine]);
+    if (ghostSpeaks && ghostLine) feedback('type', ghostLine, VOICES.ghost);
+  }, [ghostSpeaks, ghostLine, feedback]);
 
   const promptLine =
     state.phase === 'attack' ? prompt(state) : showsHint(state) ? HINT : null;
@@ -1040,7 +1043,7 @@ export const DuelScreen = ({
               </PickerItem>
               <PickerSetting
                 id="sound"
-                value={sound.music || sound.effects ? 'On' : 'Off'}
+                value={sound.music || sound.sound ? 'On' : 'Off'}
                 values={['Off', 'On']}
                 onSelect={toggleSound}
                 onStep={toggleSound}
