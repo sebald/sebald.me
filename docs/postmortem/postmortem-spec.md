@@ -373,7 +373,7 @@ A test (`pnpm test`, which CI already runs) loads every incident file and fails 
 - Exactly one suspect is alone with the target, and it is the stored culprit.
 - The step solver solves it without guessing, and its rating matches the stated severity.
 - The cast has exactly as many members as the board has rows, the target is not a suspect, and Leni is never the target.
-- Every cast member has 1 or 2 statements, every statement uses one of its type’s fixed phrases, and no clue gives the culprit rule away.
+- Every cast member has 1 or 2 statements, at least one of which names them (a room count does not, so it is never someone’s only statement), every statement uses one of its type’s fixed phrases, and no clue gives the culprit rule away.
 
 So a hand edit that breaks an incident fails the build, the same way a changed screen fails Pushback’s checks.
 
