@@ -1,0 +1,88 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import { Rules } from '../../../.storybook/blocks';
+import * as ActionBarStories from './action-bar.stories';
+
+<Meta of={ActionBarStories} />
+
+# ActionBar
+
+A game's own row of actions, the ones that belong to its screen and not to
+every screen: Undo, Redo, Notes, Hint. `ActionBarButton` does something,
+`ActionBarToggle` is on or off. [Controls](?path=/docs/components-controls--docs)
+keeps what every screen has, Back or Pause and the game's switches; an
+action bar sits with the screen's content, under the board or beside it,
+where the game puts it.
+
+<Canvas of={ActionBarStories.Default} />
+<Controls of={ActionBarStories.Default} />
+
+## Anatomy
+
+1. **Icon**, a [PixelIcon](?path=/docs/components-pixelicon--docs) at a thumb's size on the tall stage, at the stage's pixels on the wide one
+2. **Key**, the key the game binds to it, before the label, on the wide stage for a keyboard only
+3. **Label**, always shown: an action bar's icons are new to a player, so the word says what they do
+4. **Lamp**, a toggle's state: hollow while off, filled while on
+
+<Canvas of={ActionBarStories.Overview} />
+
+## Layouts
+
+It has no variant: the stage sets its look, so the same JSX works in both.
+
+| Stage | Looks like                                                                                                   |
+| ----- | ------------------------------------------------------------------------------------------------------------ |
+| Wide  | Side by side, icon beside label, a cursor's room between them and before the first                           |
+| Tall  | Across the width, each button its label's width and a share of the rest, icon over label, 44 CSS pixels high |
+
+## Usage
+
+The bar knows no keys. The game binds them with `useKeys`, and `keys` only
+shows each one and gives it to assistive technology (`aria-keyshortcuts`),
+so the same action answers the key and the tap. Disable a button while its
+action can't be done (nothing to undo) rather than hide it: the row keeps
+its shape, and a player learns where each action is. A toggle's label
+stays the same in both states; the lamp and `aria-pressed` say whether it
+is on. Five buttons fit a phone held upright with their labels; past that,
+the labels crowd.
+
+<Rules for="action-bar" />
+
+```tsx
+useKeys({ u: undo, n: () => setNotes(!notes) });
+
+<ActionBar aria-label="Actions">
+  <ActionBarButton
+    icon="undo"
+    label="Undo"
+    keys="U"
+    disabled={!canUndo}
+    onClick={undo}
+  />
+  <ActionBarToggle
+    icon="notes"
+    label="Notes"
+    keys="N"
+    pressed={notes}
+    onPressedChange={setNotes}
+  />
+</ActionBar>;
+```
+
+<Canvas of={ActionBarStories.BoardActions} />
+
+## Input
+
+A tap stays with the button: `pointerdown` and `click` do not bubble, so
+pressing it does not also tap the board behind it. The key before a label
+shows only on the wide stage, while the last input was a keyboard or a
+pointer: never under a finger, and not across a phone held upright, where
+the labels need the room.
+
+## Accessibility
+
+- A group (`role="group"`) named by its `aria-label`, of native `<button>`s named by their visible label
+- `keys` sets `aria-keyshortcuts`; a toggle sets `aria-pressed`
+- Its state is the lamp's shape, not only a colour (WCAG 1.4.1), and not yellow, which is the cursor's
+- Focus (`foundations/focus.mdx`) shows for the keyboard only (`:focus-visible`): the menus' cursor, 3 pixels left of the icon, as on an `IconButton`. On the wide stage the buttons sit a cursor's room apart for it; on the tall one the icon is centred in a share of at least 44 CSS pixels, so the cursor has its room. The button does not grow
+- At least 44 CSS pixels to touch (WCAG 2.5.5), whatever the scale
