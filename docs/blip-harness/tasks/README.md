@@ -28,7 +28,7 @@ Tasks in one row can run in parallel. A row starts when the rows it depends on a
 | K    | [`gap-drafts`](gap-drafts.md)                                                                                                                                                           | J                                                               |
 | L    | [`sweep`](sweep.md)                                                                                                                                                                     | D, E, J, [`patterns`](patterns.md), `sweep-tasks`, `web-tags`   |
 | M    | [`reviewer-rendered`](reviewer-rendered.md) (right after v1)                                                                                                                            | L                                                               |
-| N    | [`four-arm`](four-arm.md): four setups on 30 fresh tasks, the checks fixed before the runs                                                                                              | L                                                               |
+| N    | [`four-arm`](four-arm.md): four setups on 40 fresh tasks, the checks fixed before the runs                                                                                              | L                                                               |
 
 **For the article (2026-12-15).** The post is written once the harness is proven or disproven
 ([`../article.md`](../article.md), "The plan to done"). Its scope, in order:
