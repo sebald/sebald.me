@@ -121,6 +121,7 @@ export const Result = ({
                 <Face member={culprit} size="large" />
                 <Stamp
                   word={ROOT_CAUSE}
+                  sound
                   className="absolute"
                   style={{
                     left: `calc(var(--px) * ${(PORTRAIT_SIZES.large - stampSize(ROOT_CAUSE).width) / 2})`,

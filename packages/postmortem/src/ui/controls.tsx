@@ -8,9 +8,8 @@ import {
   toggleFullscreen,
   useFullscreen,
   usePixels,
+  useSound,
 } from '@sebald/blip-ui';
-
-import { setSoundSettings, useSoundSettings } from './sound';
 
 const ESCAPE_LABELS = { back: 'Back', pause: 'Pause' } as const;
 
@@ -31,7 +30,7 @@ interface ControlsProps {
 export const Controls = ({ escape }: ControlsProps) => {
   const { tall } = usePixels();
   const full = useFullscreen();
-  const sound = useSoundSettings();
+  const { settings, toggle } = useSound();
   return (
     <BlipControls show="always">
       {escape && (
@@ -58,8 +57,8 @@ export const Controls = ({ escape }: ControlsProps) => {
         label="Sound off"
         pressedLabel="Sound on"
         aria-label="Sound (M)"
-        pressed={sound.sound || sound.music}
-        onPressedChange={on => setSoundSettings({ sound: on, music: on })}
+        pressed={settings.sound || settings.music}
+        onPressedChange={toggle}
       />
     </BlipControls>
   );

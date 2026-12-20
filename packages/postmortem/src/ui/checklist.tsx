@@ -1,9 +1,11 @@
 'use client';
 
-import { SpeechBubble } from '@sebald/blip-ui';
+import { SpeechBubble, useFeedback } from '@sebald/blip-ui';
+import { useEffect } from 'react';
 
 import { CHECKLIST } from '../lib/checklist';
 import { GhostFace } from './cast';
+import { GHOST_VOICE } from './sounds';
 import { cn } from './styles.utils';
 
 interface ChecklistBubbleProps {
@@ -24,6 +26,11 @@ export const ChecklistBubble = ({
   className,
 }: ChecklistBubbleProps) => {
   const item = CHECKLIST[done];
+  const line = aside ?? item?.say;
+  const play = useFeedback();
+  useEffect(() => {
+    if (line) play('type', line, GHOST_VOICE);
+  }, [line, play]);
   if (!item) return null;
   return (
     <section
@@ -36,7 +43,7 @@ export const ChecklistBubble = ({
       </h3>
       <SpeechBubble className="w-full">
         <GhostFace size="small" />
-        {aside ?? item.say}
+        {line}
         {!aside && item.how && (
           <>
             <span className="touch:hidden"> {item.how.keys}</span>

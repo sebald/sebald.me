@@ -1,11 +1,23 @@
 'use client';
 
-import { Announcer, Stage as BlipStage, Text } from '@sebald/blip-ui';
+import {
+  Announcer,
+  Stage as BlipStage,
+  SoundProvider,
+  Text,
+} from '@sebald/blip-ui';
 import dynamic from 'next/dynamic';
 import { useRef } from 'react';
 
 import type { PostmortemEvent } from '../lib/events';
 import { Stage } from './stage';
+
+const SOUND_KEY = 'postmortem:sound';
+
+// Every notification the game shows comes with an effect of its own (a
+// refusal, a rejected postmortem), and the kit's sound guide says to
+// replace a kit sound, never play a second one over it
+const OVERRIDES = { notify: null };
 import { TrackingProvider } from './tracking';
 
 // The game reads `localStorage` on mount, which the server has not;
@@ -39,9 +51,11 @@ export const Game = ({ onEvent }: GameProps) => {
   return (
     <div ref={root} data-fullscreen-root>
       <TrackingProvider onEvent={onEvent} target={root}>
-        <Announcer>
-          <Postmortem />
-        </Announcer>
+        <SoundProvider storageKey={SOUND_KEY} overrides={OVERRIDES}>
+          <Announcer>
+            <Postmortem />
+          </Announcer>
+        </SoundProvider>
       </TrackingProvider>
     </div>
   );
