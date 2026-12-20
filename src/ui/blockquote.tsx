@@ -1,7 +1,5 @@
 import { cva } from '@/lib/styles.utils';
 
-// Styles
-// ---------------
 const style = {
   quote: cva({
     base: ['border-l-4 border-mist-600', 'pl-4 py-3', 'text-mist-400 italic'],
@@ -11,8 +9,6 @@ const style = {
   }),
 };
 
-// Props
-// ---------------
 interface BlockquoteProps {
   children: React.ReactNode;
   cite?: string;
@@ -20,8 +16,6 @@ interface BlockquoteProps {
   className?: string;
 }
 
-// Component
-// ---------------
 export const Blockquote = ({
   children,
   cite,

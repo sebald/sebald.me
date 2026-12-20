@@ -15,7 +15,6 @@ import { TextField } from '../text-field';
  */
 export function NameHero() {
   const [started, setStarted] = useState('');
-  // A new key empties the field: Clear
   const [round, setRound] = useState(0);
   return (
     <Window>

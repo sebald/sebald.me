@@ -10,12 +10,10 @@ import { PartsContext, type PartsValue } from '../parts/parts';
 import { WindowFrame } from '../window/window';
 import { dialog as styles } from './dialog.styles';
 
-/** What its content says, as Base UI's description (a `div`, it may hold a list) */
 const Description = (props: object) => (
   <BaseDialog.Description render={<div />} {...props} />
 );
 
-/** Its title names it and its content describes it, through Base UI's parts */
 const PARTS: PartsValue = { title: BaseDialog.Title, content: Description };
 
 export interface DialogProps {
@@ -76,7 +74,6 @@ export const Dialog = ({
     if (shown) openedAt.current = performance.now();
   }, [shown]);
 
-  // The stage it covers (once it is there); outside any, the page
   const stage = useStage();
 
   return (

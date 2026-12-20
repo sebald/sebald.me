@@ -9,8 +9,6 @@ import { Footer } from '@/ui/layout/footer';
 import { Toaster } from '@/ui/toast';
 import { OutboundLinkTracking } from '@/ui/tracking/outbound-link-tracking';
 
-// Meta
-// ---------------
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
@@ -41,8 +39,6 @@ export const metadata: Metadata = {
   },
 };
 
-// Layout
-// ---------------
 const Layout = async ({ children }: LayoutProps<'/'>) => (
   <html
     lang="en"

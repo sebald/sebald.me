@@ -2,19 +2,10 @@ import { type Page, expect, test } from '@playwright/test';
 
 import { cursorRoom, escapes } from './layout';
 
-/**
- * The options pattern's keys, run against its example: pages of steppers
- * under tabs (Sound, Display, Game). Q and E turn the page, the focus on
- * the same row; the arrows move through the rows and step them, a volume
- * stopping at its ends; each change counts at once, Defaults puts the
- * page back, Back and Esc leave. The window keeps its size as the pages
- * turn. No screenshots, so it runs on any system
- */
 const story = (globals = 'scale:3', id = 'game-options') =>
   `/iframe.html?id=patterns-options--${id}&viewMode=story&globals=${globals}`;
 
 const tab = (page: Page) => page.locator('[role=tab][aria-selected=true]');
-/** The focused row's label, or the focused button's name */
 const focused = (page: Page) =>
   page.evaluate(() => {
     const active = document.activeElement as HTMLElement | null;
@@ -38,7 +29,6 @@ test.describe('the options pattern', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto(story());
     await page.locator('[data-slot=stepper]').first().waitFor();
-    // Into the first page's first row, past the tabs and the panel
     for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
     expect(await focused(page)).toBe('Music');
   });
@@ -67,7 +57,6 @@ test.describe('the options pattern', () => {
     await page.keyboard.press('Home');
     await page.keyboard.press('ArrowLeft');
     await expect(music).toHaveAttribute('aria-valuetext', '0');
-    // Away, two words, flips round
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('ArrowDown');
     const away = value(page, 'Away');
@@ -81,7 +70,7 @@ test.describe('the options pattern', () => {
   test('Q and E turn the page, round at the ends, the focus on the same row', async ({
     page,
   }) => {
-    await page.keyboard.press('ArrowDown'); // Effects, the second row
+    await page.keyboard.press('ArrowDown');
     await page.keyboard.press('e');
     await expect(tab(page)).toHaveText('Display');
     await expect.poll(() => focused(page)).toBe('Shake');
@@ -92,7 +81,6 @@ test.describe('the options pattern', () => {
     await expect(tab(page)).toHaveText('Sound');
     await page.keyboard.press('q');
     await expect(tab(page)).toHaveText('Game');
-    // The arrows stay the rows': Left steps the value, the page stays
     await page.keyboard.press('ArrowLeft');
     await expect(tab(page)).toHaveText('Game');
   });
@@ -100,12 +88,12 @@ test.describe('the options pattern', () => {
   test('a change stays as the pages turn; Defaults puts the page back', async ({
     page,
   }) => {
-    await page.keyboard.press('ArrowLeft'); // Music 6
+    await page.keyboard.press('ArrowLeft');
     await page.keyboard.press('e');
     await page.keyboard.press('q');
     await expect(value(page, 'Music')).toHaveAttribute('aria-valuetext', '6');
-    await page.keyboard.press('ArrowUp'); // Back
-    await page.keyboard.press('ArrowRight'); // Defaults
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowRight');
     expect(await focused(page)).toBe('Defaults');
     await page.keyboard.press('Enter');
     await expect(value(page, 'Music')).toHaveAttribute('aria-valuetext', '7');
@@ -154,7 +142,6 @@ test.describe('the options pattern', () => {
   }) => {
     for (let i = 0; i < 6; i++) {
       await page.keyboard.press('Tab');
-      // Never on a page not open: outside the tabs, or on the open page
       const where = await page.evaluate(() =>
         document.activeElement!.closest('[inert]') ? 'shut' : 'open',
       );
@@ -172,13 +159,12 @@ test.describe('the options as a menu and settings', () => {
   test('Enter takes the keys into the kind picked, Esc back to the menu, Esc again leaves', async ({
     page,
   }) => {
-    await page.keyboard.press('ArrowDown'); // Display
+    await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
     await expect.poll(() => focused(page)).toBe('Text');
     await expect(
       page.locator('[data-slot=window]').nth(1).locator('[data-slot=title]'),
     ).toHaveText('Display');
-    // The kind open keeps a hollow cursor while its settings have the keys
     await expect(
       page.locator(
         '[data-slot=picker-item][data-id=Display] [data-slot=cursor][data-held]',
@@ -196,7 +182,7 @@ test.describe('the options as a menu and settings', () => {
   test('Enter on the kind already open moves the keys in again; Esc follows where the focus is', async ({
     page,
   }) => {
-    await page.keyboard.press('Enter'); // Sound
+    await page.keyboard.press('Enter');
     await expect.poll(() => focused(page)).toBe('Music');
     // Back to the menu by a click, not Esc: Esc then leaves
     await page.getByRole('button', { name: 'Sound' }).focus();
@@ -232,17 +218,14 @@ test.describe('the options as a menu and settings', () => {
     await page.goto(story('scale:1.25625;layout:tall', 'options-menu'));
     await page.locator('[data-slot=picker]').waitFor();
     await expect(page.locator('[data-slot=window]')).toHaveCount(1);
-    // By keys: Enter in, Esc out, the menu's cursor on its row
-    await page.keyboard.press('ArrowUp'); // Back
-    await page.keyboard.press('ArrowUp'); // Game
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
     await page.keyboard.press('Enter');
     await expect(page.locator('[data-slot=picker]')).toHaveCount(0);
-    // Alone on the screen, the settings name it too, and take the focus
     await expect(page.locator('[data-slot=title]')).toHaveText('Options: Game');
     await expect.poll(() => focused(page)).toBe('Mode');
     await page.keyboard.press('Escape');
     await expect.poll(() => focused(page)).toBe('Game');
-    // By taps: a kind, then the settings' own Back
     await page.getByRole('button', { name: 'Display' }).click();
     await expect.poll(() => focused(page)).toBe('Text');
     await page.getByRole('button', { name: 'Back' }).click();

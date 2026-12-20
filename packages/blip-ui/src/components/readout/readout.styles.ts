@@ -9,7 +9,6 @@ export const readout = {
   root: cva({
     base: 'm-0 inline-flex items-baseline gap-regular',
   }),
-  /** In a `Content`, in its label column (the readout takes its columns) */
   label: cva({ base: 'shrink-0' }),
   value: cva({ base: 'text-(--bui-heading) tabular-nums' }),
 };

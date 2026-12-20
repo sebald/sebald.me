@@ -1,7 +1,3 @@
-/**
- * Serves the built Storybook (`storybook-static`) for the visual tests,
- * without another dependency: `node tests/serve.mjs <port>`
- */
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';

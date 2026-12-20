@@ -3,8 +3,6 @@ import type { CSSProperties } from 'react';
 import type { VariantProps } from '@/lib/styles.utils';
 import { cva } from '@/lib/styles.utils';
 
-// Styles
-// ---------------
 const style = cva({
   base: ['rounded-[1px] border-0'],
   variants: {
@@ -22,15 +20,11 @@ const style = cva({
   },
 });
 
-// Props
-// ---------------
 interface DividerProps extends VariantProps<typeof style> {
   inset?: string | number;
   className?: string;
 }
 
-// Component
-// ---------------
 export const Divider = ({
   variant,
   orientation,

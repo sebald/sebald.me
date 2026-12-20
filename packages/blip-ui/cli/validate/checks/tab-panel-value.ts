@@ -6,7 +6,6 @@ export default {
   name: 'tab-panel-value',
   run: context =>
     blip(context, 'Tabs').flatMap(tabs => {
-      // A nested Tabs checks its own
       const inner = owned(context, tabs).filter(
         el => el.blip && ['Tab', 'TabPanel'].includes(el.name),
       );

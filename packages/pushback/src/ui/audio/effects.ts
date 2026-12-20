@@ -1,8 +1,3 @@
-/**
- * The effects, classic NES chip: two pulses, the triangle and the noise
- * channel, the volume stepped once a frame. The stingers are in the
- * soundtrack's keys, YOU WIN in E flat and YOU LOSE falling to E flat.
- */
 import { nesNoise, nesPulse, nesTriangle } from './synth';
 
 export type Effect =
@@ -18,10 +13,8 @@ export type Effect =
   | 'win'
   | 'lose';
 
-/** Who is talking, for the text blip */
 export type BlipVoice = 'pm' | 'dev' | 'designer' | 'boss' | 'ghost';
 
-/** Dip the music by `depth` (a gain) for `ms` */
 export type Dip = (depth: number, ms: number) => void;
 
 export const EFFECTS: Record<
@@ -37,7 +30,6 @@ export const EFFECTS: Record<
     nesPulse(out, t, 0.25, 88, 0.05, 0.2);
     nesPulse(out, t + 0.05, 0.25, 81, 0.09, 0.2);
   },
-  // A dull bonk: the item is off, the description box says why
   bump: (out, t) => {
     nesPulse(out, t, 0.5, 45, 0.13, 0.18, { slideTo: 41 });
     nesNoise(out, t, 0.04, 0.12, 0.3);
@@ -53,7 +45,6 @@ export const EFFECTS: Record<
     nesPulse(out, t, 0.5, 72, 0.17, 0.15, { slideTo: 40 });
     dip(0.75, 200);
   },
-  // The loudest: a thud, the room's noise, feedback squealing, a fall
   micDrop: (out, t, dip) => {
     nesTriangle(out, t, 50, 0.32, 0.5, 26);
     nesNoise(out, t, 0.7, 0.32, 0.18);
@@ -73,7 +64,6 @@ export const EFFECTS: Record<
     nesPulse(out, t + 0.5, 0.25, 79, 0.4, 0.08, { slideTo: 67 });
     dip(0.55, 900);
   },
-  // The stopwatch: a ping when the fast half is gone, a tick on each blink after
   flash: (out, t) => nesPulse(out, t, 0.125, 93, 0.08, 0.2, { vibrato: 0.03 }),
   tick: (out, t) => {
     nesNoise(out, t, 0.03, 0.22, 1, true);
@@ -105,21 +95,15 @@ export const EFFECTS: Record<
   },
 };
 
-/** Each role's pitch: PM in the middle, Dev low, Designer high */
 const BLIP_BASE: Record<'pm' | 'dev' | 'designer', number> = {
   pm: 72,
   dev: 64,
   designer: 79,
 };
 
-/** A little melody in the letters, so a line is not one note */
 const lilt = (char: string) =>
   [0, 2, 4, 0, -1, 3][char.toLowerCase().charCodeAt(0) % 6]!;
 
-/**
- * One blip for a typed character: a square for the roles, the
- * Stakeholder typing on a phone (clicks), the ghost a breathy whistle
- */
 export const blip = (
   out: AudioNode,
   time: number,

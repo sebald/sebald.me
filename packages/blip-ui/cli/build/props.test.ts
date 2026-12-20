@@ -14,7 +14,6 @@ import { propsSection, propsTable, readProps } from './props.ts';
 
 const PACKAGE = join(import.meta.dirname, '../..');
 
-/** The components whose props the snapshot pins: variants, a role, a required inherited prop, a layout */
 const PINNED = ['Button', 'Dialog', 'IconButton', 'Meter'];
 
 const SNAPSHOT = join(import.meta.dirname, 'props.snapshot.json');

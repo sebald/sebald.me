@@ -1,9 +1,6 @@
 import type { PushbackEvent } from '@sebald/pushback';
 import { track } from '@vercel/analytics';
 
-// Events
-// ---------------
-/** Progress points of `Read Progress` and `Listen Progress`. */
 export const PROGRESS_MILESTONES = [25, 50, 75, 100] as const;
 export type ProgressMilestone = `${(typeof PROGRESS_MILESTONES)[number]}%`;
 
@@ -15,12 +12,7 @@ export type ProgressMilestone = `${(typeof PROGRESS_MILESTONES)[number]}%`;
 export interface AnalyticsEvents {
   Copy: { target: 'url' | 'code' };
   'View Markdown': undefined;
-  /** First play of a note's narration, `note` as in `Read Progress`. */
   Listen: { note: string };
-  /**
-   * Click on a hidden object in a pixel scene (see `src/lib/hotspots.ts`),
-   * once per object and page view.
-   */
   'Look At': { object: string };
   /**
    * Share of a note's narration that was actually played. Skipped parts
@@ -31,11 +23,8 @@ export interface AnalyticsEvents {
     note: string;
   };
   'Outbound Link': { url: string };
-  /** A Pushback run started or shipped (`pushbackAnalytics`), by role */
   'Pushback Run': { action: 'start' | 'finish'; role: string };
-  /** A Pushback duel won, lost or left, by opponent */
   'Pushback Duel': { result: 'won' | 'lost' | 'left'; opponent: string };
-  /** A Pushback result handed on */
   'Pushback Share': { method: 'shared' | 'saved' | 'copied' };
   /**
    * `note` repeats the page URL on purpose: it lets the dashboard break
@@ -49,10 +38,6 @@ export interface AnalyticsEvents {
 
 export type AnalyticsEventName = keyof AnalyticsEvents;
 
-/**
- * Events without properties, these can be passed around by name
- * (e.g. from a server component as a prop).
- */
 export type SimpleAnalyticsEventName = {
   [Name in AnalyticsEventName]: AnalyticsEvents[Name] extends undefined
     ? Name
@@ -66,7 +51,6 @@ export const trackEvent = <Name extends AnalyticsEventName>(
     : [AnalyticsEvents[Name]]
 ) => track(name, properties);
 
-/** An event with its properties, ready for `trackEvent` */
 export type AnalyticsCall = {
   [Name in AnalyticsEventName]: AnalyticsEvents[Name] extends undefined
     ? [Name]
@@ -99,18 +83,11 @@ export const pushbackAnalytics = (
   }
 };
 
-/** Send what `pushbackAnalytics` keeps of a Pushback event */
 export const trackPushback = (event: PushbackEvent) => {
   const call = pushbackAnalytics(event);
   if (call) track(call[0], call[1]);
 };
 
-// Helpers
-// ---------------
-/**
- * Whether a link leaves the site. Only web links count, `mailto:` and
- * friends are ignored.
- */
 export const isOutboundUrl = (url: URL, origin: string) =>
   (url.protocol === 'https:' || url.protocol === 'http:') &&
   url.origin !== origin;
@@ -129,10 +106,6 @@ export const playedSeconds = (
   return total;
 };
 
-/**
- * Stopwatch that only runs while the page is visible. Time is passed in,
- * so it works with `performance.now()` and in tests.
- */
 export const createVisibleClock = (now: number, visible: boolean) => {
   let total = 0;
   let since: number | undefined = visible ? now : undefined;

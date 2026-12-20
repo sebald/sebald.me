@@ -1,8 +1,3 @@
-/**
- * The pure side of the stage: geometry, timing and the script that turns
- * a duel state into what the screen shows. Nothing here touches the DOM
- * or a canvas, so it all runs under the Node test runner.
- */
 import ROOM_FACTORS from '../assets/scenes/rooms.json';
 import type { SceneId } from './characters';
 import { type DuelState, type Side, toLose, toWin } from './duel';
@@ -21,9 +16,6 @@ import {
 } from './lines';
 import { FRAME_MS, type Pose } from './sprites';
 
-// Geometry
-// ---------------
-
 /**
  * The stage is one pixel grid, 320 by 214, shown at 3x (960 by 642) and
  * shrunk as a whole below that. The room band on top shows a window of
@@ -33,13 +25,10 @@ import { FRAME_MS, type Pose } from './sprites';
  */
 export const STAGE = { width: 320, height: 214 } as const;
 
-/** The scene renders, and where their floor meets the feet */
 export const SCENE = { width: 480, height: 270, feet: 230 } as const;
 
-/** A room's light on whoever stands in it: a colour, washed over by `amount` */
 export interface Ambient {
   colour: string;
-  /** From 0, the sheet as drawn, to 1, the colour alone */
   amount: number;
 }
 
@@ -88,17 +77,11 @@ export const TITLE_VIEW = (() => {
   };
 })();
 
-/** Where everything goes, in stage pixels */
 export const LAYOUT = {
-  /** The room band: rows 0 to 133 */
   band: 134,
-  /** Feet line of the duellists */
   feet: 128,
-  /** Sprite cell */
   cell: { width: 72, height: 112 },
-  /** The quiet window under the band */
   panel: { x: 3, y: 136, width: 314, height: 76 },
-  /** Inset of the text inside the panel */
   panelPad: 6,
   /**
    * The shared scale across the top, from one face to the other: as many
@@ -120,29 +103,12 @@ export const LAYOUT = {
    * deliberate exception to whole-pixel art.
    */
   heads: { x: 6, y: 5, scale: 2 / 3, size: 16, gap: 4 },
-  /** Momentum pips after the names */
   pips: { width: 8, height: 5, gap: 2 },
-  /**
-   * The names under the beam, at its ends: a plate this tall, the text
-   * centred in it, the pips beside it on its top edge
-   */
   names: { y: 12, height: 9 },
-  /** Rows the bars take at the top: a window never grows over them */
   hud: 30,
-  /**
-   * The round called at the end of a duel, in the bars' rows once they
-   * have stepped out: `y`, its top; `line`, the pixels between YOU WIN and
-   * the flawless line beside it
-   */
   call: { y: 4, line: 4 },
 } as const;
 
-/**
- * The window of the scene the band shows: 320 of its 480 columns, centred
- * on the duellists unless the stands fix it (`view`), and the rows that put
- * the duellists' feet (the scene's floor line, or the stands' own `feet`)
- * on the stage's feet line. Stage x = scene x − view.x.
- */
 export const viewFor = (stands: {
   left: number;
   right: number;
@@ -157,22 +123,14 @@ export const viewFor = (stands: {
   };
 };
 
-/** One tick of the shared scale */
 export interface Beam {
   x: number;
   y: number;
   width: number;
   height: number;
-  /** Pixels a step of the scale moves the spark */
   step: number;
-  /** Steps across the whole beam: `toWin + toLose` */
   steps: number;
-  /** Where the two beams meet: the gold one ends, the ember one starts */
   spark: number;
-  /**
-   * The column of each notch, the last of a step, so the steps can be
-   * counted: between steps only, none at either end
-   */
   notches: number[];
 }
 
@@ -213,10 +171,6 @@ export const scaleBeam = (options: {
   };
 };
 
-// Timing
-// ---------------
-
-/** Characters per second a line types out at */
 export const TYPING_SPEED = 25;
 
 /**
@@ -228,17 +182,12 @@ export const TYPING_SPEED = 25;
  * poses of a resolved exchange hold long enough to be seen.
  */
 export const PACE = {
-  /** After a line has typed: a base plus a second reading */
   holdBase: 600,
   holdPerChar: 50,
   holdMax: 3200,
-  /** The phrase before a menu: the menu shows it again, so a short hold */
   holdBeforeMenu: 700,
-  /** The taunt and flinch after an exchange */
   resolveBeat: 1500,
-  /** The right counter shown after a miss: the learning moment */
   reveal: 2400,
-  /** Before the end barks */
   endBeat: 800,
 } as const;
 
@@ -248,7 +197,6 @@ export const PACE = {
  */
 export const FLINCH_FLICKER_MS = 1000;
 
-/** How many characters of `text` are visible after `elapsed` ms */
 export const typedChars = (
   elapsed: number,
   text: string,
@@ -256,16 +204,13 @@ export const typedChars = (
 ): number =>
   Math.min(text.length, Math.max(0, Math.floor((elapsed / 1000) * speed)));
 
-/** How long a line takes to type out, in ms */
 export const typingDuration = (text: string, speed = TYPING_SPEED): number =>
   Math.ceil((text.length / speed) * 1000);
 
-/** How long a typed line stays before the next step: read once more */
 export const holdFor = (text: string, hold?: number): number =>
   hold ??
   Math.min(PACE.holdMax, PACE.holdBase + text.length * PACE.holdPerChar);
 
-/** 1 px bob on a period: down on the second half */
 export const bob = (elapsed: number, period = 600): number =>
   Math.floor(elapsed / (period / 2)) % 2 === 0 ? 0 : -1;
 
@@ -285,7 +230,6 @@ export const BREATH = {
   sob: 1600,
 } as const;
 
-/** The rhythm of the hip cut for a pose, or none */
 const breathPeriod = (pose: Pose): number | null => {
   switch (pose) {
     case 'idle':
@@ -301,20 +245,14 @@ const breathPeriod = (pose: Pose): number | null => {
   }
 };
 
-/** 0 on the inhale, 1 (the upper body a pixel down) on the exhale */
 export const breathFrame = (pose: Pose, elapsed: number): 0 | 1 => {
   const period = breathPeriod(pose);
   return period !== null && bob(elapsed, period) !== 0 ? 1 : 0;
 };
 
-// Poses
-// ---------------
-
-/** Vertical bob and horizontal step of a pose at `elapsed` ms into it */
 export const poseOffset = (
   pose: Pose,
   elapsed: number,
-  /** Which way the opponent is: +1 for the left duellist, -1 for the right */
   towards: 1 | -1,
   micDrop = false,
 ): { dx: number; dy: number; lighter: boolean; hidden: boolean } => {
@@ -324,7 +262,6 @@ export const poseOffset = (
       // Breathing is `breathFrame`: the feet stay put
       return { dx: 0, dy: 0, lighter: false, hidden: false };
     case 'taunt': {
-      // Two frames of stepping forward, then hold
       const frames = Math.min(2, Math.floor(elapsed / FRAME_MS) + 1);
       const step = micDrop ? 4 : 2;
       return {
@@ -335,8 +272,6 @@ export const poseOffset = (
       };
     }
     case 'flinch': {
-      // The first frame flashes, then the figure flickers: every other
-      // frame missing, for a second
       const frame = Math.floor(elapsed / FRAME_MS);
       return {
         dx: -towards * 2,
@@ -352,10 +287,6 @@ export const poseOffset = (
   }
 };
 
-// Script
-// ---------------
-
-/** What the dialogue box does at one point of the duel */
 export type Step =
   | { kind: 'line'; speaker: Side; text: string; hold?: number }
   | { kind: 'reveal'; text: string; ms: number }
@@ -363,7 +294,6 @@ export type Step =
   | { kind: 'menu' }
   | { kind: 'wait' };
 
-/** The counter text of a pair id, or the fallback */
 export const counterText = (picked: PairId | 'fallback' | null): string =>
   picked === null
     ? ''
@@ -371,16 +301,9 @@ export const counterText = (picked: PairId | 'fallback' | null): string =>
       ? FALLBACK
       : pairById(picked).counter;
 
-/** The phrase text of a regular or boss phrase */
 export const phraseText = (id: PairId | BossPairId): string =>
   isBossPairId(id) ? bossPairById(id).phrase : pairById(id).phrase;
 
-/**
- * The steps the screen plays for the duel's current phase, in order. When
- * the last one is done the screen dispatches `begin` (after `intro`) or
- * `continue` (after `resolve`), shows the menu (`attack`, `defend`) or
- * waits for the player (`end`).
- */
 export const scriptFor = (state: DuelState): Step[] => {
   const { exchange, outcome } = state;
   switch (state.phase) {
@@ -467,7 +390,6 @@ export const scriptFor = (state: DuelState): Step[] => {
   }
 };
 
-/** The pose of each duellist for a step of the script */
 export const posesFor = (
   state: DuelState,
   step: Step | undefined,
@@ -484,7 +406,6 @@ export const posesFor = (
   }
   if (step.kind === 'line') {
     const talk = { ...idle, [step.speaker]: 'talk' as Pose };
-    // A mic drop is thrown in the taunt pose
     if (
       state.exchange?.micDrop &&
       state.exchange.by === step.speaker &&
@@ -506,7 +427,6 @@ export const posesFor = (
   return idle;
 };
 
-/** The scale and a side's momentum in words, for the live region */
 export const barsLabel = (state: DuelState, side: Side): string => {
   const { scale } = state;
   const lead =

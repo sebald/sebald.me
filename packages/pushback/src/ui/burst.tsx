@@ -10,25 +10,16 @@ import { cn } from './styles.utils';
 
 const BURST_KEYS = [BURST_KEY] as const;
 
-/** The burst sheet's cells */
 export const BURST_CELLS = { small: 0, big: 1, popped: 2 } as const;
 
 export interface BurstProps {
-  /** Stage x and y of the cell's top left; inline without them */
   x?: number;
   y?: number;
-  /** The resting cell: the burst, or the popped one */
   cell?: number;
-  /** Pulse between the burst and its big beat every frame */
   pulse?: boolean;
   className?: string;
 }
 
-/**
- * The mic-drop burst: a comic starburst with the words in it, from its
- * sheet, pulsing between its two beats while the phrase is thrown and
- * popped when it is countered.
- */
 export const Burst = ({
   x,
   y,

@@ -1,0 +1,30 @@
+page: action-bar
+rules:
+  - id: C-ACTION-BAR-1
+    text: Bind each action's key with useKeys and give the same key to its button's keys; the bar binds nothing.
+    web: neutral
+    markers: [review]
+    fix: |
+      useKeys({ u: undo });
+      <ActionBarButton icon="undo" label="Undo" keys="U" onClick={undo} />
+  - id: C-ACTION-BAR-2
+    text: Disable a button whose action can't be done now (nothing to undo); never hide it.
+    web: aligns
+    markers: [review]
+  - id: C-ACTION-BAR-3
+    text: Put only a screen's own actions in an ActionBar; Back, Pause, the sound and fullscreen go in Controls.
+    web: neutral
+    markers: [review]
+  - id: C-ACTION-BAR-4
+    text: Keep an action bar to five buttons, so their labels fit a phone held upright.
+    web: neutral
+    markers: [review]
+  - id: A-ACTION-BAR-1
+    text: Keep an ActionBarToggle's label the same in both states; the lamp and aria-pressed say whether it is on.
+    web: aligns
+    markers: [review]
+when-not:
+  - text: Back, Pause, the sound or fullscreen is an IconButton in Controls.
+    use: controls
+  - text: A window's or a dialog's choice (Continue, Retry) is a Button.
+    use: button

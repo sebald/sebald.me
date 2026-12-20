@@ -10,7 +10,6 @@ import { Legend, Window } from '../window/window';
 import { KindsOfSettings as KindsOfSettingsExample } from './examples/kinds-of-settings';
 import { FormPage, FormPages } from './form-pages';
 
-/** A piece of stage, wide enough for a form's words at 1x too */
 const Stage = ({ children }: { children: ReactNode }) => {
   const pixels = usePixels();
   return (
@@ -44,7 +43,6 @@ const meta = {
   component: FormPages,
   args: { value: 'Sound', children: null },
   argTypes: {
-    // The open page by its name: Sound or Display
     value: { control: 'text' },
     children: { control: false },
   },
@@ -60,10 +58,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * Two pages of a form, one open: switch `value` and the window keeps its
- * size, the button after the pages its place
- */
 export const Default: Story = {
   render: ({ value }) => (
     <Window>
@@ -96,7 +90,6 @@ export const Default: Story = {
   ),
 };
 
-/** The kind picked in the form itself: the rows under it change, nothing moves */
 export const KindsOfSettings: Story = {
   name: 'Kinds of settings',
   parameters: { controls: { disable: true } },

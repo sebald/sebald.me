@@ -1,10 +1,3 @@
-/**
- * One section of a page: the `##` heading whose text is the name (or starts
- * with it, so `props` finds "Props" and `usage` "Usage and rules") up to the
- * next `##`. Its `###` parts come with it. Headings inside code fences are
- * not headings.
- */
-
 interface Heading {
   line: number;
   level: number;
@@ -30,13 +23,11 @@ const headings = (lines: readonly string[]): Heading[] => {
   return found;
 };
 
-/** The `##` sections' names, in order */
 export const sectionNames = (markdown: string) =>
   headings(markdown.split('\n'))
     .filter(heading => heading.level === 2)
     .map(heading => heading.text);
 
-/** The section's markdown, or null when the page has none by that name */
 export const sectionOf = (markdown: string, name: string): string | null => {
   const lines = markdown.split('\n');
   const all = headings(lines);

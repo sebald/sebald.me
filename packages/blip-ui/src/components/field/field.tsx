@@ -13,25 +13,16 @@ import {
 import { text as textStyles } from '../text/text.styles';
 import { field as styles } from './field.styles';
 
-/** How much more a control takes, as it tells its field */
 export interface FieldCount {
-  /** The most characters it takes */
   max: number;
-  /** How many it holds now */
   length: number;
 }
 
 interface FieldValue {
-  /** The control's limit and how full it is, or `null` for none */
   count: (count: FieldCount | null) => void;
-  /** An error came (`1`) or went (`-1`) */
   error: (change: 1 | -1) => void;
 }
 
-/**
- * What a `Field` hears from what is in it: the control says how many
- * characters it holds, an error that it is there. `null` outside a field
- */
 export const FieldContext = createContext<FieldValue | null>(null);
 
 export interface FieldProps {

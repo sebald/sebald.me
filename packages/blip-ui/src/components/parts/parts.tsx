@@ -32,17 +32,8 @@ export interface PartsValue {
 /** The parts' context; a container that wires its parts provides it */
 export const PartsContext = createContext<PartsValue | null>(null);
 
-/**
- * The id of the `Title` that names the container a part is in, for a
- * list in it to take as its name (`Picker`); `undefined` outside one, and
- * in a `Content`, where a Title is only a heading
- */
 export const TitleIdContext = createContext<string | undefined>(undefined);
 
-/**
- * The ids of the lines that say why a list is empty (`Empty`), for the
- * list in it to be described by; `undefined` elsewhere
- */
 export const DescribedByContext = createContext<string | undefined>(undefined);
 
 /**

@@ -38,7 +38,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Typing on its own at `rate`; under reduced motion, the whole line at once */
 export const Default: Story = {};
 
 const POINTS = [
@@ -47,10 +46,6 @@ const POINTS = [
   { name: 'typed out', typed: LINE.length },
 ] as const;
 
-/**
- * A line at fixed points of its typing, each in a box that keeps its size:
- * the rest of the line holds its room (what the visual tests compare)
- */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -69,7 +64,6 @@ export const Overview: Story = {
   ),
 };
 
-/** Dialogue typing on its own: a press skips, the next moves on */
 export const Running: Story = {
   tags: ['no-vrt'],
   parameters: { controls: { disable: true } },

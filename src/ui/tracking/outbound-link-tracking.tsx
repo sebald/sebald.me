@@ -4,11 +4,6 @@ import { useEffect } from 'react';
 
 import { isOutboundUrl, trackEvent } from '@/lib/analytics';
 
-/**
- * Tracks clicks on links that leave the site. A single document listener
- * covers every link (footer, MDX content, …) without turning `Link` into
- * a client component. Mount once, near the root.
- */
 export const OutboundLinkTracking = () => {
   useEffect(() => {
     const handle = (event: MouseEvent) => {

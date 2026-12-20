@@ -32,9 +32,7 @@ const HEROES: Hero[] = [
 const noop = () => {};
 
 export interface NameAHeroProps {
-  /** A hero whose window is open at first, by id: the story of the second step */
   editing?: string;
-  /** Where the menu's Back and Esc go: the screen before, as the game says */
   onLeave?: () => void;
 }
 
@@ -50,7 +48,6 @@ export function NameAHero({
   onLeave: leave = noop,
 }: NameAHeroProps) {
   const [heroes, setHeroes] = useState(HEROES);
-  // The hero being renamed; its window is open while it is set
   const [editing, setEditing] = useState(initial);
   const hero = heroes.find(each => each.id === editing);
   const close = () => setEditing(undefined);

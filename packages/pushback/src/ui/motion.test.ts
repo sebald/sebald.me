@@ -4,13 +4,6 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-/**
- * The game moves by Blip UI's rule (`building-components.mdx`, Motion):
- * its UI smoothly, by transitions on the kit's curves; its art like the
- * sprites, by stepped keyframes. These tests read the UI's sources and
- * the game's keyframes.
- */
-
 const UI = import.meta.dirname;
 
 /** The art that glides on purpose, and why */

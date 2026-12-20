@@ -11,17 +11,10 @@ import { cva } from '@/lib/styles.utils';
 import { playTap } from '@/lib/tap';
 import { useImagesSettled } from '@/ui/use-images-settled';
 
-// Styles
-// ---------------
 const style = {
   root: cva({
-    base: [
-      'group relative w-full overflow-hidden',
-      // Placeholder until the image is revealed
-      'bg-mist-800',
-    ],
+    base: ['group relative w-full overflow-hidden', 'bg-mist-800'],
   }),
-  // Positioned, so the `fill` image inside can size to it
   picture: cva({
     base: [
       'absolute inset-0',
@@ -43,8 +36,6 @@ const style = {
       'group/scene absolute inset-0 hidden cursor-crosshair pointer-fine:block',
     ],
   }),
-  // Rises softly as soon as the pointer enters the scene, so the sentence
-  // line has something to sit on
   scrim: cva({
     base: [
       'pointer-events-none absolute inset-x-0 bottom-0 h-1/4 min-h-12 ui-scrim [--scrim-strength:0.75]',
@@ -76,36 +67,18 @@ const style = {
   }),
 };
 
-// Config
-// ---------------
 // How long a remark lingers after the pointer leaves its object, so a small
 // slip of the hand doesn't cut it off (ms)
 const LINGER = 1000;
 
-// Props
-// ---------------
 export interface PixelImageProps {
-  /**
-   * Pixel art pre-scaled by a whole number with nearest-neighbour (to at
-   * least 1440px wide), usually an animated WebP
-   */
   src: string;
-  /**
-   * Still frame shown instead of `src` for reduced motion, the animation is
-   * then never downloaded
-   */
   poster: string;
   aspect: string;
-  /**
-   * Hidden objects: hover names them, click remarks on them (mouse and
-   * trackpad only)
-   */
   hotspots?: Hotspot[];
   className?: string;
 }
 
-// Component
-// ---------------
 export const PixelImage = ({
   src,
   poster,
@@ -114,10 +87,8 @@ export const PixelImage = ({
   className,
 }: PixelImageProps) => {
   const [loaded, handleSettled] = useImagesSettled(1);
-  // Name of the object under the pointer
   const [hovered, setHovered] = useState<string>();
   const [remarked, setRemarked] = useState<Hotspot>();
-  // Ends the remark once the pointer has left its object
   const silence = useRef<ReturnType<typeof setTimeout>>(undefined);
   const looked = useRef(new Set<string>());
 

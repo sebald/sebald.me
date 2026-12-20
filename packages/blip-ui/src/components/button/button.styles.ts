@@ -34,7 +34,6 @@ export const button = {
       '[--b-px:var(--bui-px)]',
       'group relative cursor-pointer border-0 bg-transparent p-0 align-middle outline-none',
       'disabled:cursor-default disabled:bui-disabled',
-      // Pressed, a key goes a step darker with the shade along its top
       '[--b-rest:inset_0_var(--b-px)_0_var(--b-light),inset_0_calc(var(--b-px)*-1)_0_var(--b-shade)]',
       '[--b-face-down:color-mix(in_srgb,var(--b-face),var(--b-shade)_55%)] [--b-down:inset_0_var(--b-px)_0_var(--b-shade)]',
     ],
@@ -66,7 +65,6 @@ export const button = {
           '[--b-shade:color-mix(in_srgb,var(--b-face),var(--bui-surface-shade)_55%)]',
           '[--b-text:var(--bui-text-bright)] [--b-word:var(--bui-text)] [--b-lit:var(--bui-text-selected)]',
         ],
-        /** What can't be undone: the key, in the danger colour */
         destructive: [
           '[--b-face:var(--bui-danger)] [--b-light:var(--bui-danger-light)] [--b-shade:var(--bui-danger-shade)]',
           '[--b-text:var(--bui-danger-foreground)] [--b-word:var(--bui-danger-light)] [--b-lit:var(--bui-danger-light)]',
@@ -76,17 +74,11 @@ export const button = {
         /** A thumb's height, 44 CSS pixels at least */
         default:
           '[--b-height:--spacing(11)] [--b-inline:--theme(--spacing-control-x)] text-[1em]',
-        /** Dense menus where a pointer aims */
         small:
           '[--b-height:--spacing(8)] [--b-inline:--theme(--spacing-control-x)] text-[0.85em]',
       } satisfies Record<NonNullable<ButtonProps['size']>, ClassValue>,
       look: {
-        /** The boxed key: ink, face and bevel */
         key: 'inline-block',
-        /**
-         * Its word alone, among a window's choices: no box, the word in
-         * the variant's colour, white on hover and focus, as a menu row
-         */
         word: [
           'inline-flex min-h-(--b-height) min-w-11 items-center text-(--b-word)',
           'enabled:hover:text-(--b-lit) focus-visible:text-(--b-lit)',
@@ -95,7 +87,6 @@ export const button = {
     },
     defaultVariants: { variant: 'primary', size: 'default', look: 'key' },
   }),
-  /** The cursor: a stepped triangle as a Picker's, 3 seen pixels from the face or the word */
   cursor: cva({
     base: [
       'pointer-events-none absolute top-1/2 -translate-y-1/2',
@@ -104,14 +95,12 @@ export const button = {
     ],
     variants: {
       look: {
-        /** The ink is one pixel between the cursor and the face */
         key: 'right-[calc(100%+--theme(--spacing-cursor)-var(--b-px))]',
         word: 'right-[calc(100%+--theme(--spacing-cursor))]',
       },
     },
     defaultVariants: { look: 'key' },
   }),
-  /** The ink line round the key */
   ink: cva({ base: 'block bg-(--bui-ink) p-(--b-px)' }),
   face: cva({
     base: [

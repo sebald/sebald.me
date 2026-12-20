@@ -74,18 +74,14 @@ const WARES: Ware[] = [
   { id: 'oil', name: 'Lamp oil', price: 6, owned: 4, note: 'For the lantern.' },
 ];
 
-/** What the list shows: every ware, or those on sale */
 const SHOW = ['All', 'Sale'] as const;
 type Show = (typeof SHOW)[number];
 
 const noop = () => {};
 
 export interface BrowseWaresProps {
-  /** The wares found by a search at first: the story of a narrowed list */
   query?: string;
-  /** Opens with the search window up: the story of the search step */
   searching?: boolean;
-  /** Where the menu's Back and Esc go: the screen before, as the game says */
   onLeave?: () => void;
 }
 
@@ -114,7 +110,6 @@ export function BrowseWares({
       (show === 'All' || ware.sale) &&
       ware.name.toLowerCase().includes(query.toLowerCase()),
   );
-  // The title names the list and the name searched; the tab says the rest
   const title = query ? `Wares: ${query}` : 'Wares';
   const buy = (ware: Ware) => {
     setGold(left => left - ware.price);
@@ -200,7 +195,6 @@ export function BrowseWares({
                   <Content>
                     <Form
                       onSubmit={data => {
-                        // Blank shows every ware again
                         setQuery(String(data.get('query')).trim());
                         setAsking(false);
                       }}
@@ -216,8 +210,6 @@ export function BrowseWares({
                       </TextField>
                       <Actions>
                         <Button type="submit">Search</Button>
-                        {/* Only while there is a search to clear: every
-                            ware again in one press */}
                         {query && (
                           <Button
                             variant="secondary"

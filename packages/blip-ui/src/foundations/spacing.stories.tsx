@@ -18,7 +18,6 @@ const GROUPS: { name: string; roles: SpacingRole[] }[] = [
   },
 ];
 
-/** Every role as a bar of its length in stage pixels, the cursor's in the primary colour */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (

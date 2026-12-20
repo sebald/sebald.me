@@ -133,10 +133,16 @@
         "values": [
           "back",
           "exitFullscreen",
+          "file",
           "fullscreen",
+          "hint",
+          "list",
+          "notes",
           "pause",
+          "redo",
           "soundOff",
-          "soundOn"
+          "soundOn",
+          "undo"
         ],
         "default": null,
         "required": true,

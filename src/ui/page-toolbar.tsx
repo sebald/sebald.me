@@ -4,8 +4,6 @@ import type { PropsWithChildren } from 'react';
 import { cva } from '@/lib/styles.utils';
 import { Link } from '@/ui/link';
 
-// Styles
-// ---------------
 const styles = {
   root: cva({
     base: [
@@ -22,8 +20,6 @@ const styles = {
   }),
 };
 
-// PageToolbar
-// ---------------
 export const PageToolbar = ({ children }: PropsWithChildren) => (
   <nav aria-label="Article navigation" className={styles.root()}>
     <div className={styles.back()}>

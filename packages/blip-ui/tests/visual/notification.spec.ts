@@ -1,13 +1,5 @@
 import { type Page, expect, test } from '@playwright/test';
 
-/**
- * A notification, as a player and a screen reader get it: it comes with a
- * buy, stays until the player's next key or tap, shows only the latest, is
- * said once, and lies over the stage off the cursor's row and clear of the
- * corner controls and the bar, on the wide stage and the tall one: at the
- * bottom edge, or the top one when the bottom would cover the cursor. No screenshots, so it
- * runs on any system
- */
 const story = (scale: number, layout: string) =>
   `/iframe.html?id=components-notification--bought-a-rope&viewMode=story&globals=scale:${scale};layout:${layout}`;
 
@@ -36,7 +28,6 @@ const open = async (page: Page, where = WIDE) => {
   await page.evaluate(() => document.fonts.ready);
 };
 
-/** The message, the one line that shows */
 const said = (page: Page, words: string | RegExp = /./) =>
   page.locator('[data-slot=notification] p').filter({ hasText: words });
 
@@ -50,10 +41,8 @@ test('a buy says so, and it stays until the next key or tap; only the latest sho
   // A modifier alone is not moving on
   await page.keyboard.press('Shift');
   await expect(said(page, 'Bought a Rope')).toBeVisible();
-  // The cursor moves: it goes
   await page.keyboard.press('ArrowDown');
   await expect(said(page)).toHaveCount(0);
-  // The next buy replaces, never stacks; a tap takes it away
   await page.keyboard.press('Enter');
   await expect(said(page, 'Bought a Tonic for 25g.')).toBeVisible();
   await page.keyboard.press('Enter');
@@ -94,7 +83,6 @@ interface Box {
 const overlaps = (a: Box, b: Box) =>
   a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
-/** Where everything a message must keep clear of is, in CSS pixels */
 const layout = (page: Page) =>
   page.evaluate(() => {
     const box = (el: Element): Box => {
@@ -140,15 +128,12 @@ for (const where of [WIDE, SMALLEST, TALL, TALL_1X]) {
         bottom: at.row.bottom + room,
       }),
     ).toBe(false);
-    // Over the stage's bottom edge, inside the stage
     expect(at.message.top).toBeGreaterThan(
       (at.stage.top + at.stage.bottom) / 2,
     );
     expect(at.message.bottom).toBeLessThanOrEqual(at.stage.bottom);
     expect(at.message.left).toBeGreaterThanOrEqual(at.stage.left);
     expect(at.message.right).toBeLessThanOrEqual(at.stage.right);
-    // Clear of every control: above the bar on the tall stage, below the
-    // corners on the wide one
     for (const control of at.controls)
       expect(overlaps(at.message, control)).toBe(false);
     if (where.layout === 'tall')
@@ -160,8 +145,6 @@ for (const where of [WIDE, SMALLEST, TALL, TALL_1X]) {
     page,
   }) => {
     await open(page, where);
-    // The window low on the stage, its wares its last rows: the bottom edge
-    // is where the cursor is
     await page.evaluate(() => {
       document.querySelector<HTMLElement>(
         '[data-slot=screen]',
@@ -218,7 +201,6 @@ test("on the phone it stands on a picker's note, so neither hides the other", as
     };
   });
   expect(overlaps(at.message, at.note)).toBe(false);
-  // On it, not somewhere above it
   expect(Math.abs(at.message.bottom - at.note.top)).toBeLessThan(1);
 });
 

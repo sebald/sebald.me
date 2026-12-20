@@ -9,8 +9,6 @@ import type { ComponentProps } from 'react';
 
 import { cva, mergeClassName } from '@/lib/styles.utils';
 
-// Styles
-// ---------------
 export const styles = {
   positioner: cva({
     base: ['z-100'],
@@ -30,15 +28,10 @@ export const styles = {
   }),
 };
 
-// Tooltip.Provider
-// ---------------
-// Groups tooltips, once one is open its neighbours open without delay
 const TooltipProvider = ({ children, ...props }: PrimitiveProviderProps) => (
   <Primitive.Provider {...props}>{children}</Primitive.Provider>
 );
 
-// Tooltip.Root
-// ---------------
 const TooltipRoot = ({ children, ...props }: PrimitiveRootProps) => (
   <Primitive.Root {...props}>{children}</Primitive.Root>
 );
@@ -58,8 +51,6 @@ const TooltipTrigger = ({ children, ...props }: TooltipTriggerProps) => (
   <Primitive.Trigger {...props}>{children}</Primitive.Trigger>
 );
 
-// Tooltip (Popup)
-// ---------------
 export interface TooltipPopupProps extends ComponentProps<
   typeof Primitive.Popup
 > {
@@ -93,8 +84,6 @@ const TooltipPopup = ({
   </Primitive.Portal>
 );
 
-// Tooltip API
-// ---------------
 export const Tooltip = Object.assign(TooltipPopup, {
   Provider: TooltipProvider,
   Root: TooltipRoot,

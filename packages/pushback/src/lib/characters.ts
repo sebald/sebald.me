@@ -1,8 +1,3 @@
-/**
- * The cast, the slot table and the run draw. A character is a face, a
- * name, three intro barks and a sheet; it throws from its whole pool.
- * Difficulty is not on the character but on the slot in the run.
- */
 import {
   BOSS_ANSWERS,
   type PairId,
@@ -32,7 +27,6 @@ export interface Character {
   id: CharacterId;
   name: string;
   role: Role | 'boss';
-  /** The intro barks, one per encounter in turn (`inTurn`) */
   intros: readonly string[];
   /**
    * The sheet the character is drawn from, as Gemini drew it: one of its
@@ -185,15 +179,9 @@ export const characterById = (id: CharacterId): Character => {
 
 export const STAKEHOLDER = characterById('stakeholder');
 
-/** A small stable number per character, to salt the run seed with */
 const characterSalt = (id: CharacterId): number =>
   [...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
 
-/**
- * Everything a character throws and answers in a run: its own pool of
- * the deck plus the `knows` foreign pairs of the deck, picked by the
- * run's seed so a retry meets the same colleague.
- */
 export const repertoireFor = (
   character: Character,
   deck: readonly PairId[],
@@ -207,7 +195,6 @@ export const repertoireFor = (
   return [...own, ...rng.sample(foreign, character.knows)];
 };
 
-/** The scene a role's duels play in */
 export const SCENE_OF: Record<Role | 'boss', SceneId> = {
   dev: 'floor',
   pm: 'meeting',
@@ -225,35 +212,19 @@ export const SCENE_OF: Record<Role | 'boss', SceneId> = {
 export interface Stands {
   left: number;
   right: number;
-  /** The scene row the feet stand on; the floor line, 230, without it */
   feet?: number;
-  /**
-   * The scene column the band starts at, when it is not centred on the
-   * duellists: a stand moved without moving the room
-   */
   view?: number;
 }
 
 export const STANDS: Record<SceneId, Stands> = {
-  // The desk islands at the edges, the shelf with the build light between
   floor: { left: 117, right: 277, feet: 233 },
-  // The table between the two, against the whiteboard
   meeting: { left: 127, right: 287, feet: 234 },
-  // A step forward, clear of the printer on the left and the desk on the
-  // right
   studio: { left: 128, right: 275, feet: 242 },
-  // The desk between the player and the Stakeholder, who stands at its
-  // right end
   office: { left: 116, right: 297, feet: 232 },
 };
 
-// Player looks
-// ---------------
-
-/** The two looks of a playable role; each is its own model sheet */
 export type Look = 'a' | 'b';
 
-/** A look's name, and the line about the person under them on the select */
 export const LOOKS: Record<
   Role,
   Record<Look, { name: string; quip: string }>
@@ -290,22 +261,14 @@ export const LOOKS: Record<
   },
 };
 
-// Slots
-// ---------------
-
 export type Tier = 1 | 2 | 3 | 'boss';
 
 export interface Slot {
   tier: Tier;
-  /** AI accuracy on foreign pools before fatigue; its own pool starts at `sure` */
   accuracy: number;
-  /** AI accuracy on its own pool before fatigue, 1 if not given */
   sure?: number;
-  /** Counter options on defence */
   menu: number;
-  /** Where the decoys come from */
   decoys: 'any' | 'two' | 'same' | 'all';
-  /** The silence bar runs on defence (its length follows the menu's text) */
   silence: boolean;
 }
 
@@ -332,13 +295,8 @@ export const SLOTS: readonly Slot[] = [
   BOSS_SLOT,
 ];
 
-// The deck
-// ---------------
-
-/** Pairs of each pool in a run's deck */
 export const DECK_PER_POOL = 8;
 
-/** Of those, pairs whose counter answers a boss phrase, so the boss has lines */
 export const DECK_BOSS_ANSWERS = 2;
 
 /**
@@ -359,9 +317,6 @@ export const drawDeck = (rng: Rng): PairId[] =>
     return pool.filter(id => drawn.has(id));
   });
 
-// Rules
-// ---------------
-
 export interface Rules {
   /**
    * The shared scale: it starts in the middle and every won exchange
@@ -369,20 +324,13 @@ export interface Rules {
    * this many steps to their side.
    */
   reach: number;
-  /** Steps the player must push the Stakeholder */
   bossReach: number;
-  /** Steps the Stakeholder needs: misses push, counters push back */
   bossMisses: number;
-  /** Momentum steps until the mic drop is available */
   momentum: number;
-  /** Momentum lost on a lost exchange: all of it, or this many steps */
   momentumLoss: 'all' | number;
   micDrop: {
-    /** Steps a mic drop moves the scale, landed or countered */
     worth: number;
-    /** Counter options the defender gets */
     menu: number;
-    /** Factor on the silence bar's length */
     silence: number;
   };
   /**
@@ -395,7 +343,6 @@ export interface Rules {
     wordsPerSecond: number;
     share: number;
   };
-  /** Phrases in the player's hand */
   hand: number;
   /**
    * The opponent runs out of comebacks: the chance to counter anything,
@@ -403,14 +350,12 @@ export interface Rules {
    * duellists would otherwise trade their own defences for ever.
    */
   fatigue: number;
-  /** Counter options added to every menu, the boss's included */
   menuExtra: number;
   /**
    * The silence bar runs where the slot has one; off, nobody is rushed
    * and every won defence counts as fast
    */
   timer: boolean;
-  /** Factor on a duel's score: what the mode is worth */
   score: number;
 }
 
@@ -458,11 +403,9 @@ export const MODES: Record<Mode, { buddy: boolean; rules: Rules }> = {
   },
 };
 
-/** The mode after this one on the title's switch */
 export const nextMode = (mode: Mode): Mode =>
   MODE_ORDER[(MODE_ORDER.indexOf(mode) + 1) % MODE_ORDER.length]!;
 
-/** The mode a step left or right of this one, round past the ends */
 export const stepMode = (mode: Mode, step: 1 | -1): Mode =>
   MODE_ORDER[
     (MODE_ORDER.indexOf(mode) + step + MODE_ORDER.length) % MODE_ORDER.length
@@ -474,10 +417,6 @@ export const MODE_LABELS: Record<Mode, string> = {
   hard: 'Hard',
 };
 
-// Runs
-// ---------------
-
-/** The order a role meets the others in: own, then the two foreign ones */
 export const roleOrder = (role: Role): Role[] => {
   const index = ROLES.indexOf(role);
   return [role, ROLES[(index + 1) % 3]!, ROLES[(index + 2) % 3]!];
@@ -490,13 +429,10 @@ export interface RunSlot {
 
 export interface Run {
   seed: number;
-  /** The lines in play: `DECK_PER_POOL` pairs of each pool */
   deck: PairId[];
-  /** The colleagues, then the boss last */
   slots: RunSlot[];
 }
 
-/** The boss is the last slot */
 export const bossIndex = (run: Run): number => run.slots.length - 1;
 
 /**

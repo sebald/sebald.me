@@ -7,7 +7,6 @@ import { Window } from '../window/window';
 import { GameOptions } from './examples/game-options';
 import { Stepper } from './stepper';
 
-/** A piece of stage, its form rows 8 in */
 const Stage = ({ children }: { children: ReactNode }) => {
   const pixels = usePixels();
   return (
@@ -25,7 +24,6 @@ const Stage = ({ children }: { children: ReactNode }) => {
   );
 };
 
-/** A game puts its steppers in a window, so the stories do */
 const InWindow = ({ children }: { children: ReactNode }) => (
   <Stage>
     <Window>
@@ -56,12 +54,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Two values, at the first: a tap, Left, Right, Enter or Space flips it */
 export const Default: Story = {
   decorators: [Story => <InWindow>{Story()}</InWindow>],
 };
 
-/** Two values and more, with a description, an error, and disabled */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   decorators: [Story => <InWindow>{Story()}</InWindow>],
@@ -92,7 +88,6 @@ export const Overview: Story = {
   ),
 };
 
-/** A game's options as a form: the rows, then the buttons, all by the arrows */
 export const Options: Story = {
   parameters: { controls: { disable: true } },
   decorators: [Story => <Stage>{Story()}</Stage>],

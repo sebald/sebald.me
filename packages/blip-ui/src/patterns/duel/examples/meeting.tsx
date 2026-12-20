@@ -22,7 +22,6 @@ export function Meeting() {
         >
           Can we circle back on that after lunch?
         </SpeechBubble>
-        {/* A frozen moment: `paused`, fixed time and meter values. Drive them from the duel's state */}
         <Timer duration={10000} remaining={4000} paused />
       </div>
       <div className="mt-auto grid grid-cols-[3fr_2fr] gap-section tall:grid-cols-1">

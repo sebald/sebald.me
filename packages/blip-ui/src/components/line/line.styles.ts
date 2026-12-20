@@ -7,12 +7,10 @@ export const line = {
     base: 'm-0 flex items-start gap-related',
     variants: { past: { true: 'text-(--bui-muted)' } },
   }),
-  // The words, with a portrait among them at their start
   text: cva({ base: PORTRAIT_PLACE }),
   mark: cva({
     base: 'mt-[0.4em] inline-block size-[0.55em] shrink-0',
     variants: {
-      /** Whose mark: the gold of the side the screen is about, the ember of the other */
       variant: {
         primary: 'bg-(--bui-primary)',
         secondary: 'bg-(--bui-secondary)',

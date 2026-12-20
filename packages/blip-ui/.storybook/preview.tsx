@@ -4,10 +4,6 @@ import { themes } from 'storybook/theming';
 import { Pixels } from '../src/providers/pixels';
 import './preview.css';
 
-/**
- * Every story on a stage pixel: the scale and the layout picked in the
- * toolbar, 3x and wide unless a story says otherwise
- */
 const withPixels: Decorator = (Story, { globals }) => (
   <Pixels
     scale={Number(globals.scale ?? 3)}
@@ -56,7 +52,6 @@ const preview: Preview = {
     docs: { theme: themes.dark },
     controls: { expanded: true },
     a11y: { test: 'error' },
-    // The pages to read first on top, then what a game is built from
     options: {
       storySort: {
         order: [

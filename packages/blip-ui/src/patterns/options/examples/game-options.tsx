@@ -11,7 +11,6 @@ import { ScreenTitle } from '../../../components/text/text';
 import { Legend } from '../../../components/window/window';
 import { useKeys } from '../../../hooks/use-keys';
 
-/** A volume, low to high: a range, which stops at its ends */
 const VOLUME = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
 const SWITCH = ['Off', 'On'];
 
@@ -19,7 +18,6 @@ interface Setting {
   name: string;
   label: string;
   values: readonly string[];
-  /** What a new player has, which Defaults puts back */
   initial: string;
   range?: boolean;
   description?: string;
@@ -90,18 +88,15 @@ const KINDS: { name: string; settings: Setting[] }[] = [
   },
 ];
 
-/** Each setting's value as a new player has it */
 const initial = (settings: Setting[]) =>
   Object.fromEntries(settings.map(setting => [setting.name, setting.initial]));
 
-/** A kind's settings, by its name */
 const settingsOf = (kind: string) =>
   KINDS.find(each => each.name === kind)?.settings ?? [];
 
 const noop = () => {};
 
 export interface GameOptionsProps {
-  /** Where Back and Esc go: the screen before, as the game says */
   onLeave?: () => void;
 }
 
@@ -120,7 +115,6 @@ export function GameOptions({ onLeave = noop }: GameOptionsProps) {
   );
   const set = (name: string, value: string) =>
     setOptions(all => ({ ...all, [name]: value }));
-  // Defaults: the open kind's settings as a new player has them
   const reset = () =>
     setOptions(all => ({ ...all, ...initial(settingsOf(kind)) }));
   useKeys({ Escape: onLeave });

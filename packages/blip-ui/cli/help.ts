@@ -1,8 +1,3 @@
-/**
- * `blip --help` and `blip <command> --help`, from the command definitions
- * (`spec.ts`): short, flags as they are typed, one example that runs. The
- * pages are the index's (`blip` alone), not the help's
- */
 import { EXIT_CODES, SPECS, type Spec } from './spec.ts';
 
 interface FlagParam {
@@ -45,7 +40,6 @@ export const table = (rows: readonly (readonly [string, string])[]) => {
   return rows.map(([left, right]) => `  ${left.padEnd(width)}  ${right}`);
 };
 
-/** The commands, one row each: `blip <command> <words> [flags]`, what it does */
 export const commandRows = () =>
   SPECS.filter(spec => !spec.hidden).map(
     spec => [usageOf(spec), spec.brief] as const,

@@ -33,20 +33,15 @@ describe('bars', () => {
     const even = scaleBeam({ scale: 0, toWin: 3, toLose: 3 });
     assert.equal(even.steps, 6);
     assert.equal(even.width, 6 * even.step);
-    // Between the faces in the corners, as wide as whole steps allow
     assert.equal(even.step, 44);
-    // Centred on the stage, the spark in the middle
     assert.equal(even.x * 2 + even.width, 320);
     assert.equal(even.spark, 160);
 
-    // Two steps ahead: the gold beam is two steps longer
     const ahead = scaleBeam({ scale: 2, toWin: 3, toLose: 3 });
     assert.equal(ahead.spark, 160 + 2 * ahead.step);
-    // At the win the spark is at the far end
     const won = scaleBeam({ scale: 3, toWin: 3, toLose: 3 });
     assert.equal(won.spark, won.x + won.width);
 
-    // The Stakeholder: further to push, the start off centre toward them
     const boss = scaleBeam({ scale: 0, toWin: 4, toLose: 3 });
     assert.equal(boss.steps, 7);
     assert.equal(boss.spark, boss.x + 3 * boss.step);
@@ -59,7 +54,6 @@ describe('bars', () => {
     ] as const) {
       const beam = scaleBeam({ scale: 0, toWin, toLose });
       assert.equal(beam.notches.length, beam.steps - 1);
-      // The last column of each step but the last
       assert.deepEqual(
         beam.notches,
         Array.from(
@@ -75,7 +69,6 @@ describe('bars', () => {
   it('gives the name plates a whole number of rows, as tall as the pips or taller', () => {
     assert.ok(Number.isInteger(LAYOUT.names.height));
     assert.ok(LAYOUT.names.height >= LAYOUT.pips.height);
-    // Clear of the round's call and inside the bars' rows
     assert.ok(LAYOUT.names.y + LAYOUT.names.height <= LAYOUT.hud);
   });
 });
@@ -90,7 +83,6 @@ describe('typing', () => {
 
   it('holds a line long enough to read it once more, capped', () => {
     assert.ok(holdFor('Hi.') < holdFor('A much longer line of dialogue.'));
-    // Seventy characters, the line limit: about 3.5 s at 20 a second
     assert.ok(holdFor('x'.repeat(70)) >= 3000);
     assert.equal(holdFor('x'.repeat(500)), PACE.holdMax);
     assert.equal(holdFor('x'.repeat(500), 700), 700);
@@ -239,7 +231,6 @@ describe('scriptFor', () => {
     assert.equal(steps.at(-1)?.kind, 'wait');
     const bark = steps.find(step => step.kind === 'line');
     assert.equal((bark as { text: string }).text, PLAYER_BARKS.pm.win[0]);
-    // Held from the beat through the bark to the wait
     for (const step of steps)
       assert.deepEqual(posesFor(s, step), {
         player: 'win',
@@ -266,7 +257,6 @@ describe('barsLabel', () => {
 });
 
 describe('the round call', () => {
-  // BitmapText's sizes, in stage pixels a letter pixel
   const MEDIUM = 3;
   const DEFAULT = 2;
 
@@ -287,7 +277,6 @@ describe('the round call', () => {
     );
     const bottom = LAYOUT.call.y + height;
     assert.ok(bottom <= LAYOUT.hud, `the call ends at row ${bottom}`);
-    // The tallest head the sheets allow (`sheets.test.ts`)
     assert.ok(bottom <= LAYOUT.feet - 96, `the call ends at row ${bottom}`);
   });
 });
@@ -295,7 +284,6 @@ describe('the round call', () => {
 describe('viewFor', () => {
   it('centres the window on the duellists and puts the floor on the feet line', () => {
     assert.deepEqual(viewFor({ left: 124, right: 284 }), { x: 80, y: 102 });
-    // Clamped to the render
     assert.equal(viewFor({ left: 0, right: 60 }).x, 0);
     assert.equal(viewFor({ left: 400, right: 408 }).x, 160);
     assert.equal(viewFor({ left: 145, right: 297, view: 101 }).x, 101);
@@ -318,15 +306,12 @@ describe('the office behind the title', () => {
   });
 
   it("leaves the stage's last 14 rows to the floor colour", () => {
-    // A taller or shorter room changes this: look at the title again
     assert.equal(STAGE.height - TITLE_VIEW.rows, 14);
   });
 });
 
 describe('roomBox', () => {
-  // The first frame of a scene's 1x loop, raw RGB
   const frame = async (scene: SceneId) => {
-    // sharp comes with Next, as in the scene scripts
     const local = createRequire(import.meta.url);
     const sharp = createRequire(local.resolve('next/package.json'))(
       'sharp',
@@ -364,7 +349,6 @@ describe('roomBox', () => {
       const right = box.x + box.width - 1;
       const bottom = box.y + box.height - 1;
       const same = (a: number[], b: number[]) => a.join() === b.join();
-      // Round the room, every pixel repeats the room's nearest edge pixel
       for (let y = 0; y < height; y++)
         for (let x = 0; x < width; x++) {
           if (x >= box.x && x <= right && y >= box.y && y <= bottom) continue;
@@ -377,9 +361,6 @@ describe('roomBox', () => {
             `${x},${y} is not padding: the room is larger than rooms.json says`,
           );
         }
-      // And the room reaches its box: its outer rows and columns differ
-      // from the ones a few pixels in somewhere (a render's own padding,
-      // two rows at most from `scene.mjs`, stays within that)
       const IN = 3;
       const differs = (
         n: number,
@@ -415,9 +396,6 @@ describe('roomBox', () => {
         );
     });
 
-    // What a smooth shrink leaves on an edge: a pixel whose colour lies
-    // between its two different neighbours in a row or a column, on every
-    // channel and clearly on one (`settleEdges` in `shrink.mjs`)
     it(`gives the ${scene} room hard edges`, async () => {
       const box = roomBox(scene);
       const { at } = await frame(scene);
@@ -433,7 +411,6 @@ describe('roomBox', () => {
       };
       let meetings = 0;
       let soft = 0;
-      // Along the rows, then down the columns
       for (const dx of [1, 0] as const) {
         const outer = dx ? box.height : box.width;
         const inner = dx ? box.width : box.height;

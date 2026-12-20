@@ -26,7 +26,6 @@ export const Stage = ({ children }: { children: ReactNode }) => {
   );
 };
 
-/** On a stage of its own, for the stories that show one screen */
 export const onAStage: Decorator[] = [
   Story => (
     <Stage>

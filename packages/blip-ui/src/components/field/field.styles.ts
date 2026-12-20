@@ -15,7 +15,6 @@ export const field = {
       'group/field grid min-w-0 items-baseline gap-x-regular',
       'grid-cols-[minmax(0,1fr)_auto]',
       "[grid-template-areas:'label_label'_'control_control'_'description_count'_'error_count']",
-      // The control is whatever is not one of the words
       '*:[grid-area:control]',
       '*:data-[slot=field-label]:[grid-area:label]',
       '*:data-[slot=field-label]:mb-related',
@@ -25,8 +24,6 @@ export const field = {
       '*:data-[slot=field-error]:mt-related',
       '*:data-[slot=field-count]:[grid-area:count]',
       '*:data-[slot=field-count]:mt-related',
-      // A stepper's row is a setting's: name and value on one line, its
-      // words under the row; in a label column the container's areas apply
       "has-[>[data-slot=stepper]]:[grid-template-areas:'label_control'_'description_description'_'error_error']",
       'has-[>[data-slot=stepper]]:*:data-[slot=field-label]:mb-0',
       // A stepper's words sit right under its row, a line's leading
@@ -41,16 +38,9 @@ export const field = {
       'has-[>[data-slot=stepper]]:*:data-[slot=field-error]:relative',
     ],
   }),
-  /** The name, in the window's bright text; what the cursor points at */
   label: cva({
     base: 'relative text-(--bui-text-bright) data-[disabled]:bui-disabled',
   }),
-  /**
-   * The menus' cursor, 3 stage pixels left of the label, while the control
-   * has the keys' focus (the field's focus mark, `foundations/focus.mdx`).
-   * Under a finger there is no cursor, as on a menu: the caret and the
-   * control's own mark show the focus
-   */
   cursor: cva({
     base: [
       'pointer-events-none absolute top-1/2 right-[calc(100%+--theme(--spacing-cursor))] -translate-y-1/2',
@@ -58,7 +48,6 @@ export const field = {
       'opacity-0 [@media(hover:hover),(pointer:fine)]:group-has-[:focus-visible]/field:opacity-100',
     ],
   }),
-  /** What is wrong, in words and red */
   error: cva({ base: 'm-0 text-[0.85em] text-(--bui-danger-light)' }),
   /**
    * Muted, full or not: a hint, never yellow, which says "look here"

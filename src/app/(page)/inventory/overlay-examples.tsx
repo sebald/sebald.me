@@ -80,7 +80,6 @@ export const OverlayExamples = () => (
       <Tooltip>A short hint for a control</Tooltip>
     </Tooltip.Root>
 
-    {/* Grouped: once one tooltip is open, its neighbours open instantly */}
     <Tooltip.Provider>
       <div className="flex items-center gap-4">
         {[

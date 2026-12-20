@@ -12,19 +12,11 @@ import {
   type RefObject,
 } from 'react';
 
-/**
- * The open layers, the top one last. Keys go to the top one only: a
- * dialog over a menu takes them from it while it is open.
- */
 const stack: symbol[] = [];
 
 /** The layer a part is in; `null` is the screen under every dialog */
 export const KeyLayerContext = createContext<symbol | null>(null);
 
-/**
- * Whether what is inside is in reach: false on a tab's page not open,
- * there but unseen. A menu or a form there takes no keys
- */
 export const ReachContext = createContext(true);
 
 /**
@@ -57,10 +49,6 @@ export const useKeyLayer = (open: boolean) => {
   return layer;
 };
 
-/**
- * The menus listening on one layer, in the order they mounted, and the
- * one the player last pointed at or focused within
- */
 interface Scope {
   members: HTMLElement[];
   claimed: HTMLElement | null;
@@ -78,13 +66,11 @@ const scopeOf = (kind: string) => {
   return created;
 };
 
-/** The kinds of keys a part can share a layer for */
 export type KeyKind = 'menu' | 'tabs';
 
 /** `Node.DOCUMENT_POSITION_FOLLOWING`, which is not there outside a page */
 const FOLLOWING = 4;
 
-/** Who to tell when the keys change hands */
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach(listener => listener());
 const subscribe = (listener: () => void) => {
@@ -94,7 +80,6 @@ const subscribe = (listener: () => void) => {
   };
 };
 
-/** Take part in a layer's keys; the returned function leaves again */
 export const joinKeyScope = (
   kind: KeyKind,
   layer: symbol | null,
@@ -124,7 +109,6 @@ export const joinKeyScope = (
   };
 };
 
-/** Whether the keys on a layer are this element's right now */
 export const holdsKeys = (
   kind: KeyKind,
   layer: symbol | null,
@@ -139,7 +123,6 @@ export const holdsKeys = (
   return (scope.claimed ?? first) === element;
 };
 
-/** In the scope and without the keys: another has them */
 export const restsInScope = (
   kind: KeyKind,
   layer: symbol | null,
@@ -167,7 +150,6 @@ export const useKeyScope = (
   active = true,
 ) => {
   const layer = useContext(KeyLayerContext);
-  // Out of reach (a tab's page not open), it is in no scope
   const inReach = useContext(ReachContext);
   const joined = active && inReach;
   useLayoutEffect(() => {
@@ -190,11 +172,9 @@ export const useKeyScope = (
   return { holds, resting };
 };
 
-/** The keys a focused widget moves along a row with, and down a column */
 const ROW = new Set(['ArrowLeft', 'ArrowRight', 'Home', 'End']);
 const COLUMN = new Set(['ArrowUp', 'ArrowDown', 'Home', 'End']);
 
-/** Widgets that move with the arrows when they have the focus, and which way by default */
 const WIDGETS: Record<string, 'row' | 'column' | 'both'> = {
   tablist: 'row',
   toolbar: 'row',
@@ -222,10 +202,11 @@ export const focusTakes = (event: KeyboardEvent) => {
   if (!target?.closest) return false;
   if (target.closest('input,textarea,select,[contenteditable=true]'))
     return true;
-  // A focused stepper steps on Enter and Space itself
+  // A focused stepper steps on Enter and Space itself, a grid's cell
+  // presses on them
   if (
     (event.key === 'Enter' || event.key === ' ') &&
-    target.closest('[role=switch],[data-slot=stepper]')
+    target.closest('[role=switch],[data-slot=stepper],[role=gridcell]')
   )
     return true;
   const widget = target.closest<HTMLElement>(SELECTOR);
@@ -252,10 +233,6 @@ export const LINE =
   'input:not([type]), input[type=text], input[type=search], input[type=email], input[type=tel], input[type=url], input[type=password]';
 
 export interface KeydownOptions {
-  /**
-   * Keys heard even while the focus is in a single line of text, which
-   * has no use for them: a form's Up and Down, its Enter
-   */
   fromLine?: string[];
 }
 

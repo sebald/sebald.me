@@ -6,12 +6,6 @@
 export const isToggle = (values: readonly string[]) =>
   values.length === 2 && values[0] === 'Off' && values[1] === 'On';
 
-/**
- * Where a key takes a stepper at `at` of `count` values: Left back, Right,
- * Enter and Space on, round past the ends, or, for a `range`, stopping
- * there (the value it is at); Home and End to them. `null` for a key that
- * is not its own, or with nothing to step to
- */
 export const stepTo = (
   key: string,
   at: number,

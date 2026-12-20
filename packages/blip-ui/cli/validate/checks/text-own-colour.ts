@@ -2,7 +2,6 @@ import type { Check } from '../check.ts';
 import { tokensOf } from '../context.ts';
 import { at, blip } from '../helpers.ts';
 
-/** `text-*` that is not a size, an alignment, wrapping or overflow */
 const NOT_COLOUR =
   /^text-(?:xs|sm|base|lg|\d?xl|left|center|right|justify|start|end|wrap|nowrap|balance|pretty|clip|ellipsis|\[[\d.]+(?:em|rem|px|%)\]|\(length:.*\))$/;
 

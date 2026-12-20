@@ -5,14 +5,22 @@ export type IconName =
   | 'back'
   | 'pause'
   | 'fullscreen'
-  | 'exitFullscreen';
+  | 'exitFullscreen'
+  | 'undo'
+  | 'redo'
+  | 'notes'
+  | 'hint'
+  | 'list'
+  | 'file';
 
 /**
  * The icons as data, pixel for pixel (`PixelIcon` draws them at `DOT`),
  * in the primary colour so they are found on the dark ground: an ink
  * outline (`K`), lit on top (`Y`), the face (`G`), in shade below (`O`).
  * The speaker has two waves beside it (`W`), or a red cross (`X`) when the
- * sound is off.
+ * sound is off. Undo and redo are a hooked arrow, each the other's mirror;
+ * notes a pencil, hint a bulb, list a page of lines, for an `ActionBar`;
+ * file a form with its corner folded and a red stamp (`X`) on it, filed.
  */
 export const ICONS = {
   soundOn: [
@@ -71,7 +79,6 @@ export const ICONS = {
     'KOOK..KOOK',
     'KKKK..KKKK',
   ],
-  // Four corners pointing out, and pointing in to leave
   fullscreen: [
     'KKKKK...KKKKK',
     'KYYYK...KYYYK',
@@ -102,9 +109,86 @@ export const ICONS = {
     '..KOK...KOK..',
     '..KOK...KOK..',
   ],
+  undo: [
+    '.....K.......',
+    '....KYK......',
+    '...KYGK......',
+    '..KYGGKKKKK..',
+    '.KYGGGYYYYYK.',
+    'KGGGGGGGGGGGK',
+    '.KOGGGOOOOGGK',
+    '..KOGGKKKKGOK',
+    '...KOGK..KGOK',
+    '....KOK..KGOK',
+    '.....K...KKKK',
+  ],
+  redo: [
+    '.......K.....',
+    '......KYK....',
+    '......KGYK...',
+    '..KKKKKGGYK..',
+    '.KYYYYYGGGYK.',
+    'KGGGGGGGGGGGK',
+    'KGGOOOOGGGOK.',
+    'KGOKKKKGGOK..',
+    'KGOK..KGOK...',
+    'KGOK..KOK....',
+    'KKKK...K.....',
+  ],
+  notes: [
+    '........KK.',
+    '.......KYYK',
+    '......KYGGK',
+    '.....KYGGOK',
+    '....KYGGOK.',
+    '...KYGGOK..',
+    '..KYGGOK...',
+    '.KWYGOK....',
+    '.KWWOK.....',
+    'KKKKK......',
+  ],
+  hint: [
+    '..KKKKK..',
+    '.KYYYYYK.',
+    'KYYGGGGGK',
+    'KYGGGGGGK',
+    'KYGGGGGOK',
+    'KGGGGGGOK',
+    '.KGGGGOK.',
+    '..KGGOK..',
+    '..KKKKK..',
+    '..KOOOK..',
+    '..KKKKK..',
+  ],
+  list: [
+    'KKK.KKKKKKKKK',
+    'KYK.KYYYYYYYK',
+    'KKK.KKKKKKKKK',
+    '.............',
+    'KKK.KKKKKKKKK',
+    'KGK.KGGGGGGGK',
+    'KKK.KKKKKKKKK',
+    '.............',
+    'KKK.KKKKKKKKK',
+    'KOK.KOOOOOOOK',
+    'KKK.KKKKKKKKK',
+  ],
+  file: [
+    'KKKKKKKK...',
+    'KYYYYYYKK..',
+    'KYGGGGGOOK.',
+    'KYGGGGGGOOK',
+    'KYGKKKKKGOK',
+    'KYGGGGGGGOK',
+    'KYGKKKKGGOK',
+    'KYGGGGGGGOK',
+    'KYGGXXXXGOK',
+    'KYGGXXXXGOK',
+    'KOOOOOOOOOK',
+    'KKKKKKKKKKK',
+  ],
 } as const satisfies Record<IconName, readonly string[]>;
 
-/** The colour role of each letter in an icon's rows */
 export const ICON_COLOURS: Record<string, string> = {
   K: 'var(--bui-ground)',
   Y: 'var(--bui-primary-light)',

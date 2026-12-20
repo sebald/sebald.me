@@ -20,8 +20,6 @@ import { formatDuration } from '@/lib/string.utils';
 import { cva } from '@/lib/styles.utils';
 import { Button } from '@/ui/button';
 
-// Config
-// ---------------
 const RATES = [1, 1.25, 1.5, 0.75] as const;
 const SKIP_SECONDS = 15;
 /**
@@ -30,15 +28,10 @@ const SKIP_SECONDS = 15;
  */
 const MILESTONE_TOLERANCE = 0.01;
 
-// Helpers
-// ---------------
-/** Jumps to a position, clamped to the narration. */
 const seekTo = (el: HTMLAudioElement, seconds: number) => {
   el.currentTime = Math.min(Math.max(seconds, 0), el.duration || seconds);
 };
 
-// Styles
-// ---------------
 const styles = {
   listen: cva({
     base: [
@@ -56,7 +49,6 @@ const styles = {
       // Close alone in the corner, speed next to the time it changes, so
       // close isn't hit by accident
       '[grid-template-areas:"play_title_close"_"play_progress_rate"]',
-      // Slide in from below on open
       'transition-[translate,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
       'starting:translate-y-4 starting:opacity-0',
       'motion-reduce:transition-none',
@@ -115,22 +107,16 @@ const styles = {
   }),
 };
 
-// Props
-// ---------------
 export interface NarrationPlayerProps {
-  /** URL of the narration, see `narrationUrl`. */
   src: string;
-  /** Note title, shown in the bar and on the lock screen. */
   title: string;
-  /**
-   * Sent with the `Listen` and `Listen Progress` events, usually the page
-   * URL. Without it nothing is tracked (e.g. the inventory's example).
-   */
   note?: string;
 }
 
-// Component
-// ---------------
+/**
+ * `play()` runs inside the click handler, Safari refuses to start audio
+ * outside of one.
+ */
 /**
  * Toolbar button that reads the note aloud. Pressing it docks a player bar
  * to the bottom of the screen, which stays while scrolling.
@@ -144,7 +130,6 @@ export interface NarrationPlayerProps {
  */
 export const NarrationPlayer = ({ src, title, note }: NarrationPlayerProps) => {
   const audio = useRef<HTMLAudioElement>(null);
-  // Events already sent, each one goes out once per mount
   const sent = useRef(new Set<'listen' | ProgressMilestone>());
   const [open, setOpen] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -196,7 +181,6 @@ export const NarrationPlayer = ({ src, title, note }: NarrationPlayerProps) => {
     setRate(next);
   };
 
-  // Lock screen, media keys and headphone buttons
   useEffect(() => {
     if (!open || !('mediaSession' in navigator)) return;
     const session = navigator.mediaSession;
@@ -205,7 +189,6 @@ export const NarrationPlayer = ({ src, title, note }: NarrationPlayerProps) => {
       artist: 'Sebastian Sebald',
       album: 'sebald.me',
     });
-    // `timeupdate` keeps the displayed time in sync after these
     const skip = (seconds: number) => () => {
       if (audio.current)
         seekTo(audio.current, audio.current.currentTime + seconds);
@@ -236,7 +219,6 @@ export const NarrationPlayer = ({ src, title, note }: NarrationPlayerProps) => {
 
   return (
     <>
-      {/* Labelled, an icon alone doesn't say what will happen */}
       <Button variant="icon" onClick={toggle} className={styles.listen()}>
         {open ? (
           <ToggleIcon weight="bold" aria-hidden />
@@ -246,7 +228,6 @@ export const NarrationPlayer = ({ src, title, note }: NarrationPlayerProps) => {
         {playing ? 'Pause' : open ? 'Resume' : 'Listen'}
       </Button>
 
-      {/* The note on the page is the transcript */}
       {/* oxlint-disable-next-line jsx-a11y/media-has-caption */}
       <audio
         ref={audio}

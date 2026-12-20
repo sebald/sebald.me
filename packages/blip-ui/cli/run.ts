@@ -12,10 +12,8 @@ import { commandHelp, rootHelp } from './help.ts';
 import type { Args, Io } from './io.ts';
 import { type Context, type Flags, SPECS, type Spec } from './spec.ts';
 
-/** Exit code when blip itself fails: a command threw */
 const CRASHED = 3;
 
-/** The flags by `Args`' names: `changed-since` as `changedSince` */
 const asArgs = (flags: Flags) =>
   Object.fromEntries(
     Object.entries(flags).map(([name, value]) => [
@@ -59,7 +57,6 @@ const routes = buildRouteMap({
 
 const application = buildApplication(routes, {
   name: 'blip',
-  // A word that starts with a dash goes after `--`: blip search -- -webkit
   scanner: {
     caseStyle: 'original',
     allowArgumentEscapeSequence: true,
@@ -67,13 +64,11 @@ const application = buildApplication(routes, {
   determineExitCode: () => CRASHED,
 });
 
-/** A stream that hands Stricli's lines to `io`, which adds its own newline */
 const lines = (write: (text: string) => void) => ({
   write: (text: string) => write(text.replace(/\n$/, '')),
   getColorDepth: () => 1,
 });
 
-/** Runs one `blip` call and returns its exit code */
 export const run = async (argv: readonly string[], io: Io): Promise<number> => {
   // `--json` is taken anywhere before `--`, and goes after the command for
   // Stricli
@@ -106,7 +101,6 @@ export const run = async (argv: readonly string[], io: Io): Promise<number> => {
     );
     return 2;
   }
-  // `blip` and `blip --json` print the index: the docs' list of pages
   if (words.length === 0 && tail.length === 0)
     return (await import('./commands/index.ts')).indexCommand(docs, asJson, io);
   const context: Context = {
@@ -121,7 +115,6 @@ export const run = async (argv: readonly string[], io: Io): Promise<number> => {
   );
   const code = context.process.exitCode ?? 0;
   if (code >= 0) return code;
-  // Stricli's own: an unknown command or flag, a flag without its value
   io.err('blip --help lists the commands.');
   return 2;
 };

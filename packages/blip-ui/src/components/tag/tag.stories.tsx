@@ -21,10 +21,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** One tag through the controls */
 export const Default: Story = {};
 
-/** Every variant, beside the name it marks */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -41,7 +39,6 @@ export const Overview: Story = {
   ),
 };
 
-/** On a tab: the tab gives it its room */
 export const InATab: Story = {
   name: 'In a tab',
   parameters: { controls: { disable: true } },

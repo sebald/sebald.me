@@ -9,7 +9,6 @@ import { Legend, Window } from '../window/window';
 import { HeroSheet } from './examples/hero-sheet';
 import { Form } from './form';
 
-/** A piece of stage, wide enough for a field's text at 1x too */
 const Stage = ({ children }: { children: ReactNode }) => {
   const pixels = usePixels();
   return (
@@ -57,7 +56,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Two fields and a row of buttons; Down moves through them and round */
 export const Default: Story = {
   render: args => (
     <Window>
@@ -80,7 +78,6 @@ export const Default: Story = {
   ),
 };
 
-/** The rows a form holds: fields with words and an error, a disabled one, and buttons */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -113,7 +110,6 @@ export const Overview: Story = {
   ),
 };
 
-/** Naming a hero: no key code of the game's own, the form moves its rows */
 export const NamingAHero: Story = {
   parameters: { controls: { disable: true } },
   render: () => <HeroSheet />,

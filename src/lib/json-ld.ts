@@ -10,17 +10,11 @@ export const serializeJsonLd = (data: object) =>
 interface ArticleJsonLdInput {
   title: string;
   description: string;
-  /** Path of the note, e.g. `/notes/slug` */
   url: string;
-  /** Path of the link preview image */
   image: string;
   date?: Date | string;
 }
 
-/**
- * Structured data for a note, so search engines know its title, author,
- * date and image
- */
 export const articleJsonLd = (
   { title, description, url, image, date }: ArticleJsonLdInput,
   base: string = siteUrl,

@@ -38,7 +38,6 @@ import { useTrack } from './tracking';
 import { useMusic, useMuteKey, useSoundArm } from './use-sound';
 
 type Screen =
-  /** `start`: what the title opens on (the menu, back from the demo) */
   | { name: 'title'; start?: 'splash' | 'menu' }
   | { name: 'attract'; seed: number }
   | { name: 'select' }
@@ -46,7 +45,6 @@ type Screen =
   | { name: 'duel'; index: number; seed: number }
   | { name: 'result' };
 
-/** The screens, the save and the duel */
 export const Pushback = () => {
   const [loaded] = useState(loadSave);
   const [save, setSave] = useState<Save>(() => loaded ?? emptySave());
@@ -55,8 +53,6 @@ export const Pushback = () => {
 
   useEffect(() => writeSave(save), [save]);
 
-  // What the player sees, for the host: a screen without a run shows
-  // the select, and the demo is nobody's
   const shown: ScreenName | null =
     screen.name === 'attract'
       ? null
@@ -77,9 +73,6 @@ export const Pushback = () => {
     track({ type: 'screen', name: shown });
   }, [shown, track, loaded]);
 
-  // The title's music through the menus, the select and the roster, a
-  // little quieter under the demo, which is still the title; the duel
-  // picks its own
   useSoundArm();
   useMuteKey();
   useMusic(
@@ -103,7 +96,6 @@ export const Pushback = () => {
   );
   const toSelect = useCallback(() => setScreen({ name: 'select' }), []);
 
-  // A role picked is a new run: it replaces the one in play
   const confirmRole = (role: Role, look: Look) => {
     track(runStarted(save, role, look));
     setSave(startRun(save, role, look));

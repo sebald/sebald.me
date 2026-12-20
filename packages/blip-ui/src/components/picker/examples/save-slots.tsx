@@ -19,7 +19,6 @@ const noop = () => {};
  */
 export function SaveSlots() {
   return (
-    // Upright the note goes under the window: room for it below
     <Screen>
       <Window>
         <Title>Load</Title>

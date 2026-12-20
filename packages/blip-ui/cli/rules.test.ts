@@ -140,7 +140,6 @@ describe('reasoningOf', () => {
   });
 });
 
-/** A docs folder with a dialog page, its rules and a speech-bubble page */
 const setup = () => {
   const root = mkdtempSync(join(tmpdir(), 'blip-rules-'));
   const docsDir = join(root, 'docs');

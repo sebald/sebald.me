@@ -42,7 +42,6 @@ describe('save', () => {
     const hard = setMode(save, 'hard');
     assert.deepEqual(hard, emptySave('hard'));
     assert.equal(hasProgress(hard), false);
-    // A glossary alone is progress too
     assert.ok(hasProgress(emptySave('easy', ['pm-1'])));
   });
 
@@ -51,7 +50,6 @@ describe('save', () => {
     assert.ok(openRun(save));
     assert.deepEqual(resetSave(save), emptySave('hard'));
     assert.equal(openRun(resetSave(save)), null);
-    // A stamp alone is progress too
     assert.ok(hasProgress({ ...emptySave(), shipped: { dev: 'a' } }));
   });
 
@@ -128,14 +126,12 @@ describe('save', () => {
     }
     save = finishDuel(save, 0, duel);
     assert.ok(save.run?.beaten[0]);
-    // The glossary records what the duel collected, once each
     assert.deepEqual(save.glossary, duel.collected);
     assert.deepEqual(finishDuel(save, 0, duel).glossary, duel.collected);
     assert.equal(save.run?.attempts, 1);
     assert.equal(save.run?.look, 'a');
     assert.deepEqual(save.shipped, {});
     assert.equal(finishDuel(emptySave(), 0, duel).run, null);
-    // A finished run ships its role with its look, and is not continued
     const done = finishDuel(
       { ...save, run: { ...save.run!, finished: true } },
       0,

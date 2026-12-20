@@ -4,14 +4,11 @@ import type { VariantProps } from '@/lib/styles.utils';
 import { cva } from '@/lib/styles.utils';
 import { Link } from '@/ui/link';
 
-// Styles
-// ---------------
 export const styles = cva({
   base: [],
   variants: {
     variant: {
       panel: 'ui-panel',
-      // No glass, a plain fill like the secondary button
       flat: 'rounded-2xl bg-mist-500/15',
     },
     inset: {
@@ -21,7 +18,6 @@ export const styles = cva({
       normal: 'p-6',
       relaxed: 'p-8',
     },
-    // Set by `href`, the whole card is the link
     interactive: {
       true: ['group block', 'transition-colors duration-150'],
       false: '',
@@ -38,18 +34,13 @@ export const styles = cva({
   },
 });
 
-// Props
-// ---------------
 export interface CardProps
   extends PropsWithChildren, Omit<VariantProps<typeof styles>, 'interactive'> {
-  /** Turns the whole card into a link */
   href?: string;
   target?: string;
   className?: string;
 }
 
-// Component
-// ---------------
 export const Card = ({
   children,
   variant,
