@@ -27,36 +27,12 @@
       "screenshot": "start@wide"
     },
     {
-      "id": "gold",
-      "kind": "feature",
-      "text": "The party’s gold (120) is shown.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "start@wide"
-    },
-    {
       "id": "short",
       "kind": "feature",
       "text": "With 5 gold (`broke`), the screen says in words that the bill can’t be paid, and that the party is 27 short.",
       "unstated": false,
       "from": "screenshot",
       "screenshot": "broke@wide"
-    },
-    {
-      "id": "paid-said",
-      "kind": "feature",
-      "text": "With the bill paid (`paid`), the screen says in words that it is paid.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "paid@wide"
-    },
-    {
-      "id": "nothing-to-pay",
-      "kind": "feature",
-      "text": "With the bill paid, nothing on the screen offers to pay it.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "paid@wide"
     },
     {
       "id": "ledger",

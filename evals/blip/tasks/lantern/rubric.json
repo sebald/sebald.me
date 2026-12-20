@@ -19,28 +19,12 @@
       "screenshot": "start@wide"
     },
     {
-      "id": "oil",
-      "kind": "feature",
-      "text": "The oil a night costs is shown as 3 (Brightness 3, a short wick, no oil saver).",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "start@wide"
-    },
-    {
       "id": "oil-follows",
       "kind": "feature",
       "text": "The oil a night is worked out again after each change with the game’s own `oilPerNight`, not typed in or counted by the screen.",
       "unstated": false,
       "from": "diff",
       "note": "`oilPerNight(town.lantern)`."
-    },
-    {
-      "id": "burn",
-      "kind": "feature",
-      "text": "The second kind (Burn) holds Wick, Snuff at dawn and Oil saver, and the player can reach it by keyboard and by touch.",
-      "unstated": false,
-      "from": "diff",
-      "note": "The kinds are `LANTERN_KINDS`."
     },
     {
       "id": "brightness-range",

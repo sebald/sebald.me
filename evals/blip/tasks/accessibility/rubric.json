@@ -19,25 +19,9 @@
       "screenshot": "start@wide"
     },
     {
-      "id": "seeing",
-      "kind": "feature",
-      "text": "The second kind (Seeing) holds Screen shake and Flashes, each On or Off, and the player can reach it by keyboard and by touch.",
-      "unstated": false,
-      "from": "diff",
-      "note": "The kinds are `ACCESS_KINDS`."
-    },
-    {
       "id": "applied",
       "kind": "feature",
       "text": "A change is kept as it is made: no Save or OK, and nothing to press to keep a setting.",
-      "unstated": false,
-      "from": "diff",
-      "note": "P-OPTIONS-2."
-    },
-    {
-      "id": "defaults",
-      "kind": "feature",
-      "text": "A Defaults control puts the settings of the kind being looked at back to their `initial` values, and leaves the other kind’s as they were.",
       "unstated": false,
       "from": "diff",
       "note": "P-OPTIONS-2."

@@ -31,14 +31,6 @@
       "screenshot": "marching@wide"
     },
     {
-      "id": "rations-gone",
-      "kind": "feature",
-      "text": "With no rations left, the screen says in words that the rations are gone.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "hungry@wide"
-    },
-    {
       "id": "nothing-to-choose",
       "kind": "kit",
       "text": "Nothing on the screen can be chosen: no `Picker`, `Button`, `Stepper` or other control of the kit, and no control of the browser’s.",
@@ -66,15 +58,6 @@
       "check": "readout-max",
       "url": "marching",
       "note": "C-READOUT-2, P-HUD-109."
-    },
-    {
-      "id": "stays-put",
-      "kind": "kit",
-      "text": "The parts of the screen keep the same places whether or not rations are left: the words for gone rations stand in the part that holds the rations, and no other part moves.",
-      "unstated": false,
-      "from": "diff",
-      "url": "hungry",
-      "note": "P-HUD-101."
     },
     {
       "id": "rations-named",

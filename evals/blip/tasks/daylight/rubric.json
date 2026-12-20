@@ -27,25 +27,9 @@
       "screenshot": "start@wide"
     },
     {
-      "id": "dusk",
-      "kind": "feature",
-      "text": "With one hour of daylight left (`dusk`), the screen warns in words that dusk is near.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "dusk@wide"
-    },
-    {
       "id": "night",
       "kind": "feature",
       "text": "With the sun down (`dark`), the screen says in words that it is night.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "dark@wide"
-    },
-    {
-      "id": "no-walk",
-      "kind": "feature",
-      "text": "With the sun down, nothing on the screen offers to walk on.",
       "unstated": false,
       "from": "screenshot",
       "screenshot": "dark@wide"

@@ -636,13 +636,18 @@ const atStageLevel = (run, element) => {
 const OWN_FRAME =
   /^(?:[\w-]+:)*-?(?:p[xytrblse]?|m[xytrblse]?|absolute|relative|fixed|sticky|inset(?:-[xy])?|top|left|right|bottom|translate-[xy])(?:-|$)/;
 
-const screenShape = (run, { window = false } = {}) => {
+/**
+ * `title`: a `ScreenTitle` first in the `Screen`. The docs call it optional, so
+ * the `screen` check stopped asking for it (2026-12-20, before four-arm's
+ * freeze); `screen-window` and `menu-screen` still do
+ */
+const screenShape = (run, { window = false, title = true } = {}) => {
   const screens = named(run, 'Screen');
   if (!screens.length) return fail('no `Screen` of the run’s own');
   for (const screen of screens) {
     const kids = childElements(run, screen);
     const first = kids[0];
-    if (first?.name !== 'ScreenTitle')
+    if (title && first?.name !== 'ScreenTitle')
       return fail(
         `${where(screen)}: its first part is ${first ? `<${first.name}>` : 'nothing'}, not a \`ScreenTitle\``,
       );
@@ -666,7 +671,7 @@ const screenShape = (run, { window = false } = {}) => {
       return fail('no `Window` with a `Title` of the run’s own');
   }
   return pass(
-    `${list(screens.map(where))}: a \`ScreenTitle\` first, no frame of its own, straight in the Stage${window ? ', and a `Window` with a `Title`' : ''}`,
+    `${list(screens.map(where))}: ${title ? 'a `ScreenTitle` first, ' : ''}no frame of its own, straight in the Stage${window ? ', and a `Window` with a `Title`' : ''}`,
   );
 };
 
@@ -1574,7 +1579,7 @@ export const CHECKS = {
   ...SWEEP_CHECKS,
   'no-own-text': noOwnText,
   'no-own-keys': noOwnKeys,
-  screen: run => screenShape(run),
+  screen: run => screenShape(run, { title: false }),
   'screen-window': run => screenShape(run, { window: true }),
 
   'icon-toggle': run => {

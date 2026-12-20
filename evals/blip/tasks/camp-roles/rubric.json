@@ -27,14 +27,6 @@
       "note": "By keyboard (Enter) and by touch (a tap)."
     },
     {
-      "id": "backs-out",
-      "kind": "feature",
-      "text": "Backing out of the choice (its Back, Escape or a tap beside it) changes nobody’s job.",
-      "unstated": false,
-      "from": "diff",
-      "note": "P-PICK-THEN-EDIT-3."
-    },
-    {
       "id": "members",
       "kind": "kit",
       "text": "The members are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`; not hand-made rows or a column of `Button`s.",

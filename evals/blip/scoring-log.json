@@ -55,5 +55,20 @@
     "runsChanged": [],
     "scoring": "e5285d2651e2",
     "validator": "99b340d1ad2a"
+  },
+  {
+    "date": "2026-12-20",
+    "why": "The `screen` check no longer asks for a `ScreenTitle` first in the `Screen`: the docs call it optional (the method review, hole 7). Before four-arm's freeze; `screen-window` and `menu-screen` still ask for it. Two pilot runs without a `ScreenTitle` now pass that statement.",
+    "before": {
+      "no-cli": 64.7,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "runsChanged": ["no-cli/brewing", "no-cli/snake-ambush"],
+    "scoring": "b7e64dc42af4",
+    "validator": "99b340d1ad2a"
   }
 ]

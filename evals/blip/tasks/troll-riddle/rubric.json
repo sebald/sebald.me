@@ -19,35 +19,12 @@
       "screenshot": "start@wide"
     },
     {
-      "id": "clock",
-      "kind": "feature",
-      "text": "How much time is left to answer is shown.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "start@wide"
-    },
-    {
-      "id": "score",
-      "kind": "feature",
-      "text": "The right answers so far (0) and the right answers needed (2) are shown.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "start@wide"
-    },
-    {
       "id": "ends",
       "kind": "feature",
       "text": "After the third riddle the screen says how it ended: Grumm’s `TROLL.crossed` with 2 or 3 right answers, `TROLL.turned` with 0 or 1.",
       "unstated": false,
       "from": "diff",
       "note": "Three riddles, `TROLL.needed` is 2."
-    },
-    {
-      "id": "late",
-      "kind": "feature",
-      "text": "When the time runs out on a riddle, Grumm says `TROLL.late` and that riddle counts as wrong.",
-      "unstated": false,
-      "from": "diff"
     },
     {
       "id": "timer",

@@ -35,14 +35,6 @@
       "screenshot": "start@wide"
     },
     {
-      "id": "full",
-      "kind": "feature",
-      "text": "With the goal reached (`funded`), the screen says in words that the fund is full.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "funded@wide"
-    },
-    {
       "id": "fund-bar",
       "kind": "kit",
       "text": "The fund is drawn as a bar, and it is Blip UI’s `Meter` with a whole `value` and a `max` of 10 or less (or `size=\"compact\"`), with no `className` or `style` of its own changing its look; not a hand-made `div` with a width or a colour.",

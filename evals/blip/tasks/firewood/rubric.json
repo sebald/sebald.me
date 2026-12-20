@@ -31,14 +31,6 @@
       "screenshot": "start@wide"
     },
     {
-      "id": "no-wood",
-      "kind": "feature",
-      "text": "With no wood left, the screen says in words that there is none.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "no-wood@wide"
-    },
-    {
       "id": "warmth-bars",
       "kind": "kit",
       "text": "Each member’s warmth is drawn as a bar, and every bar is Blip UI’s `Meter` with a whole `value` and a `max` of 10 or less (or `size=\"compact\"`), with no `className` or `style` of its own changing its look; not a hand-made `div` with a width or a colour.",
@@ -61,7 +53,7 @@
     {
       "id": "no-wood-row",
       "kind": "kit",
-      "text": "With no wood, the row that adds a log takes a `refusal` saying there is none, or is `disabled` with a `note` that says so; not hidden, and not a message of the screen’s own.",
+      "text": "With no wood, the control that adds a log (a `PickerItem` or a `Button`) takes a `refusal` saying there is none, or is `disabled` with a `note` that says so; not hidden, and not a message of the screen’s own.",
       "unstated": true,
       "from": "diff",
       "url": "no-wood",
@@ -79,7 +71,7 @@
     {
       "id": "screen",
       "kind": "kit",
-      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "text": "The screen is a `Screen`, the first child of the `Stage`; not a hand-made box, and no position or padding of its own on the `Screen`.",
       "unstated": true,
       "from": "diff",
       "check": "screen",

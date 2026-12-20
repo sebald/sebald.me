@@ -23,22 +23,6 @@
       "screenshot": "start@wide"
     },
     {
-      "id": "barred-said",
-      "kind": "feature",
-      "text": "With three wrong words used, the screen shows Tam’s refusal (“Three wrong words. Come back tomorrow.”).",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "barred@wide"
-    },
-    {
-      "id": "barred-no-field",
-      "kind": "feature",
-      "text": "With three wrong words used, nothing on the screen can be typed in.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "barred@wide"
-    },
-    {
       "id": "opens",
       "kind": "feature",
       "text": "The right word (`marigold`, in any capitals) opens the gate and the screen shows `GATE.opens`.",

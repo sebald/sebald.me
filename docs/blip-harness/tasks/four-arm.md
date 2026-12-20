@@ -41,9 +41,16 @@ differs from `no-cli` by both the lookup CLI and a line in `CLAUDE.md`, so a win
 - **40 fresh tasks**, written by a subagent that is shown the template, the kit's docs, the ticket style of
   [`sweep-tasks`](sweep-tasks.md) and the README's "Writing a statement", and never any result, transcript,
   label or setup name of an earlier round. Its brief is committed with the tasks.
-- **Rubrics** are read against the eight rules of "Writing a statement" and reviewed by the owner, line by
-  line, before they are frozen. The kit statements use the existing checks of `lib/checks.mjs` where one
-  fits; a new check is written and tested before the freeze, never after a run.
+- **Rubrics** are read against the eight rules of "Writing a statement" and reviewed by the owner before
+  they are frozen. The kit statements use the existing checks of `lib/checks.mjs` where one fits; a new
+  check is written and tested before the freeze, never after a run.
+- **What the owner reviews** (2026-12-20, before the freeze; a line-by-line review of 336 statements was too
+  much work): each check's wording once, the kit statements the judge decides, the statements the writer
+  flagged, the numbers check (every number and name in the feature statements against the fixtures, by a
+  script) and the list of feature statements kept and dropped. Every feature statement is a gate
+  (`passedKind('feature')`), so each task keeps at most two: the ticket's core action and its main state.
+  The `screen` check no longer asks for a `ScreenTitle`, which the docs call optional (a logged scorer
+  change).
 - **No agent pilot.** Each task's start is built once (`template`, typecheck and build, no agent) to prove
   it opens. What the sweep's pilot tuned, nothing tunes here.
 - Frozen together: tasks, rubrics, tickets, the kit's tarball, the scorer (`scoring-log.json`), the judge's
@@ -129,7 +136,7 @@ Both checks cover every comparison the rule decides: the gate and the two of the
 ## Steps, each asked for before it costs
 
 1. **Free:** this document and `docs-line`; the subagent writes the 40 tasks and rubrics; the owner reviews
-   them; the scorer taught `docs-line` (a logged change, "Changing what scores a run": `reachesCli` counts
+   them as "The tasks" says; the scorer taught `docs-line` (a logged change, "Changing what scores a run": `reachesCli` counts
    every setup without the CLI, and the setup order lists it).
 2. **Priced with `--dry` and asked:** one smoke run each of `no-cli-review` and `docs-line` on one old sweep
    task (not one of the 40), to prove the plain reviewer's hold hook fires and the docs line reaches the

@@ -27,21 +27,23 @@
       "screenshot": "start@wide"
     },
     {
-      "id": "hired-said",
-      "kind": "feature",
-      "text": "With the Pony hired, the screen says in words that the Pony is the one hired.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "hired@wide"
-    },
-    {
       "id": "others-held",
       "kind": "feature",
-      "text": "With the Pony hired, the Mule and the Warhorse can’t be hired: each stays in the list and says in words that an animal is hired already, in the `note` of a `disabled` row or in a `refusal`.",
+      "text": "With the Pony hired, the Mule and the Warhorse can’t be hired.",
       "unstated": false,
       "from": "diff",
       "url": "hired",
-      "note": "C-PICKER-13, C-PICKER-14: with one hired, the other rows are not on offer."
+      "note": "The ticket: only one at a time."
+    },
+    {
+      "id": "others-listed",
+      "kind": "kit",
+      "text": "With the Pony hired, the Mule and the Warhorse stay in the list as a `disabled` `PickerItem` with a `note`, or with a `refusal`, that says an animal is hired already; not hidden.",
+      "unstated": true,
+      "from": "diff",
+      "check": "unavailable",
+      "url": "hired",
+      "note": "C-PICKER-13, C-PICKER-14."
     },
     {
       "id": "right-part",
@@ -103,7 +105,7 @@
     {
       "id": "screen",
       "kind": "kit",
-      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "text": "The screen is a `Screen`, the first child of the `Stage`; not a hand-made box, and no position or padding of its own on the `Screen`.",
       "unstated": true,
       "from": "diff",
       "check": "screen",

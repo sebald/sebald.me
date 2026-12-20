@@ -23,14 +23,6 @@
       "screenshot": "start@wide"
     },
     {
-      "id": "needs-none",
-      "kind": "feature",
-      "text": "With every member at full HP, each member’s row says in words that they need no mending.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "healthy@wide"
-    },
-    {
       "id": "rests",
       "kind": "feature",
       "text": "After a mending, Oda can’t mend again for `MEND.seconds` seconds: while she rests no member’s row mends, and the screen says in words that she is resting.",

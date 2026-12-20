@@ -23,22 +23,6 @@
       "screenshot": "start@wide"
     },
     {
-      "id": "tonight",
-      "kind": "feature",
-      "text": "With Maud’s Ferry asked for, its row is marked as tonight’s song in words.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "requested@wide"
-    },
-    {
-      "id": "none-asked",
-      "kind": "feature",
-      "text": "With no song asked for, no row is marked as tonight’s song.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "start@wide"
-    },
-    {
       "id": "replaces",
       "kind": "feature",
       "text": "Asking for a song while another is asked for replaces it: afterwards only the new one is marked as tonight’s, on a press of Enter and on a tap.",

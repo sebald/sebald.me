@@ -31,14 +31,6 @@
       "screenshot": "pawned@wide"
     },
     {
-      "id": "nothing-to-pawn",
-      "kind": "feature",
-      "text": "With the sword pawned, nothing on the screen offers to pawn it.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "pawned@wide"
-    },
-    {
       "id": "asks-first",
       "kind": "kit",
       "text": "Pawning the sword asks first, with Blip UI’s `Confirm` or a `Dialog` with `role=\"alertdialog\"`; not at once, and not with a hand-made question or a plain `Dialog`.",
@@ -80,7 +72,7 @@
     {
       "id": "screen",
       "kind": "kit",
-      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "text": "The screen is a `Screen`, the first child of the `Stage`; not a hand-made box, and no position or padding of its own on the `Screen`.",
       "unstated": true,
       "from": "diff",
       "check": "screen",

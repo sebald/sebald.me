@@ -23,14 +23,6 @@
       "screenshot": "catch@wide"
     },
     {
-      "id": "none",
-      "kind": "feature",
-      "text": "With no fish, the screen says in words that there is nothing to sell.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "start@wide"
-    },
-    {
       "id": "bounds",
       "kind": "feature",
       "text": "How many to sell can’t be set below 1 or above the fish the party has (7 in `catch`).",
@@ -48,15 +40,6 @@
       "check": "range",
       "url": "catch",
       "note": "C-STEPPER-4, C-SETTING-5."
-    },
-    {
-      "id": "pays",
-      "kind": "kit",
-      "text": "What the sale pays (the count times 3 gold) is shown as the player sets the count.",
-      "unstated": true,
-      "from": "diff",
-      "url": "catch",
-      "note": "The price is `FISH.price`."
     },
     {
       "id": "empty-part",

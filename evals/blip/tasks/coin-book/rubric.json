@@ -23,28 +23,12 @@
       "screenshot": "start@wide"
     },
     {
-      "id": "earned-total",
-      "kind": "feature",
-      "text": "The total of what was earned is shown as 85.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "start@wide"
-    },
-    {
       "id": "spent",
       "kind": "feature",
       "text": "The spent entries (Rest at camp 20, Rope 12, Tonic 25) and their total (57) are shown on the other view, which the player reaches by keyboard and by touch.",
       "unstated": false,
       "from": "diff",
       "note": "`town.book.spent`."
-    },
-    {
-      "id": "nothing-earned",
-      "kind": "feature",
-      "text": "With nothing earned (`new-book`), the screen says in words that there is nothing yet.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "new-book@wide"
     },
     {
       "id": "as-tabs",

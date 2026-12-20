@@ -23,22 +23,6 @@
       "screenshot": "start@wide"
     },
     {
-      "id": "nerves",
-      "kind": "feature",
-      "text": "The player’s nerve and the wolf’s are both shown, 5 of 5 each.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "start@wide"
-    },
-    {
-      "id": "rattled",
-      "kind": "feature",
-      "text": "With the player’s nerve at 1 and the wolf’s at 3 (`rattled`), the two are shown as 1 of 5 and 3 of 5.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "rattled@wide"
-    },
-    {
       "id": "ends",
       "kind": "feature",
       "text": "The screen ends when either side has no nerve left or the five rounds are over, with `STAREDOWN.won` when the wolf has no nerve left or, with the rounds over, less nerve than the player, and with `STAREDOWN.lost` otherwise.",

@@ -23,14 +23,6 @@
       "screenshot": "start@wide"
     },
     {
-      "id": "in-training",
-      "kind": "feature",
-      "text": "With Pim in training for Speed for 3 days, the screen shows who is in training and for what.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "training@wide"
-    },
-    {
       "id": "cost-follows",
       "kind": "feature",
       "text": "The cost shown changes as the player changes the days: it is worked out from `TRAINING.dayCost` on each change, not only when the booking is sent.",

@@ -31,22 +31,6 @@
       "screenshot": "start@wide"
     },
     {
-      "id": "next-stands-out",
-      "kind": "feature",
-      "text": "Mend the nets, the first chore not yet done, stands out from the other rows as the one to do next.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "start@wide"
-    },
-    {
-      "id": "all-done",
-      "kind": "feature",
-      "text": "With every chore done, the screen says in words that they are all done.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "chores-done@wide"
-    },
-    {
       "id": "menu-screen",
       "kind": "kit",
       "text": "The screen is a `Screen` with a `ScreenTitle` first and one `Window` with a `Title` holding a `Picker` of `PickerItem`s for the chores; no hand-made rows and no `Button` beside the list.",

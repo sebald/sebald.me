@@ -77,7 +77,7 @@
     {
       "id": "screen",
       "kind": "kit",
-      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "text": "The screen is a `Screen`, the first child of the `Stage`; not a hand-made box, and no position or padding of its own on the `Screen`.",
       "unstated": true,
       "from": "diff",
       "check": "screen",

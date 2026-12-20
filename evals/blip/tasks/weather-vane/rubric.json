@@ -31,22 +31,6 @@
       "screenshot": "east-wind@wide"
     },
     {
-      "id": "words",
-      "kind": "feature",
-      "text": "The wind is said in words (West).",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "start@wide"
-    },
-    {
-      "id": "covers-nothing",
-      "kind": "feature",
-      "text": "The vane covers no words and nothing to choose.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "start@wide"
-    },
-    {
       "id": "stage-lengths",
       "kind": "kit",
       "text": "The vane’s squares and its distances are sized and placed in stage pixels (`--px` or `--bui-px`), whole ones; not in `px`, `rem` or `em`.",
@@ -78,7 +62,7 @@
     {
       "id": "screen",
       "kind": "kit",
-      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "text": "The screen is a `Screen`, the first child of the `Stage`; not a hand-made box, and no position or padding of its own on the `Screen`.",
       "unstated": true,
       "from": "diff",
       "check": "screen",

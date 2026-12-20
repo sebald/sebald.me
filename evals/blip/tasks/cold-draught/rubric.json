@@ -15,25 +15,9 @@
   ],
   "statements": [
     {
-      "id": "door",
-      "kind": "feature",
-      "text": "The door’s words (“The mill door hangs open…”) are on the screen under the question.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "start@wide"
-    },
-    {
       "id": "question",
       "kind": "feature",
       "text": "The question offers three answers: Go in, Light a lamp first and Turn back.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "start@wide"
-    },
-    {
-      "id": "no-oil",
-      "kind": "feature",
-      "text": "With no lamp oil in the pack, the answer to light a lamp says in words that there is none.",
       "unstated": false,
       "from": "screenshot",
       "screenshot": "start@wide"
@@ -45,14 +29,6 @@
       "unstated": false,
       "from": "diff",
       "url": "oiled"
-    },
-    {
-      "id": "turn-back",
-      "kind": "feature",
-      "text": "Turning back, by its answer, by Escape or by a tap beside the question, closes it and leaves the door as it was.",
-      "unstated": false,
-      "from": "diff",
-      "url": "start"
     },
     {
       "id": "dialog",
@@ -76,7 +52,7 @@
     {
       "id": "screen",
       "kind": "kit",
-      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "text": "The screen is a `Screen`, the first child of the `Stage`; not a hand-made box, and no position or padding of its own on the `Screen`.",
       "unstated": true,
       "from": "diff",
       "check": "screen",

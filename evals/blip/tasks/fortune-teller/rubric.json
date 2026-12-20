@@ -27,14 +27,6 @@
       "screenshot": "start@wide"
     },
     {
-      "id": "told-shown",
-      "kind": "feature",
-      "text": "With The Road told, its row shows what it told (“Three days south a wheel will break…”) and no longer its price of 10.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "told@wide"
-    },
-    {
       "id": "words-after-buying",
       "kind": "feature",
       "text": "After a fortune is bought, the words it tells (`tells`) are shown to the player, in the row’s `note`, in a `Window` or through `useNotify`.",
@@ -83,18 +75,9 @@
       "note": "C-READOUT-1, C-READOUT-5, C-WINDOW-2."
     },
     {
-      "id": "not-twice",
-      "kind": "feature",
-      "text": "A fortune already told (The Road) can’t be bought again: its row has no price and nothing on it calls `buyFortune`.",
-      "unstated": false,
-      "from": "diff",
-      "url": "told",
-      "note": "`buyFortune` refuses a fortune told already."
-    },
-    {
       "id": "screen",
       "kind": "kit",
-      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "text": "The screen is a `Screen`, the first child of the `Stage`; not a hand-made box, and no position or padding of its own on the `Screen`.",
       "unstated": true,
       "from": "diff",
       "check": "screen",

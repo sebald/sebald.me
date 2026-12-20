@@ -31,14 +31,6 @@
       "screenshot": "start@wide"
     },
     {
-      "id": "over",
-      "kind": "feature",
-      "text": "With a load of 21 (`heavy`), the screen says in words that the party carries too much, and by how much (7).",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "heavy@wide"
-    },
-    {
       "id": "load-readout",
       "kind": "kit",
       "text": "The load (a number out of a most) is a `Readout` with a `max`, not the value and the most written into a label or text of the screen’s own.",

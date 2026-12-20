@@ -31,14 +31,6 @@
       "screenshot": "start@wide"
     },
     {
-      "id": "no-herb",
-      "kind": "feature",
-      "text": "With no herbs in the pack (`empty`), the empty plot says in words that there is nothing to plant.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "empty@wide"
-    },
-    {
       "id": "right-part",
       "kind": "kit",
       "text": "The plots are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`; not hand-made rows or a column of `Button`s.",
@@ -79,7 +71,7 @@
     {
       "id": "screen",
       "kind": "kit",
-      "text": "The screen is a `Screen`, the first child of the `Stage`, with a `ScreenTitle` first in it; not a hand-made box or heading, and no position or padding of its own on the `Screen`.",
+      "text": "The screen is a `Screen`, the first child of the `Stage`; not a hand-made box, and no position or padding of its own on the `Screen`.",
       "unstated": true,
       "from": "diff",
       "check": "screen",

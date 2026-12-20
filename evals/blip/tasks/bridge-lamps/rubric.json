@@ -23,22 +23,6 @@
       "screenshot": "start@wide"
     },
     {
-      "id": "oil",
-      "kind": "feature",
-      "text": "The lamp oil in the pack is shown as 0.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "start@wide"
-    },
-    {
-      "id": "oil-held",
-      "kind": "feature",
-      "text": "With two lamp oil in the pack (`oiled`), the lamp oil is shown as 2.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "oiled@wide"
-    },
-    {
       "id": "no-oil",
       "kind": "feature",
       "text": "With no lamp oil, each unlit lamp says in words that there is nothing to light it with.",

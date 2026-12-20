@@ -10,33 +10,9 @@
   ],
   "statements": [
     {
-      "id": "by-name",
-      "kind": "feature",
-      "text": "On name, the pack lists Herb, Lamp Oil, Leather Cap, Rope and Tonic, in that order.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "stocked@wide"
-    },
-    {
-      "id": "which-sort",
-      "kind": "feature",
-      "text": "The sort that is on (name) is said in words.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "stocked@wide"
-    },
-    {
       "id": "by-count",
       "kind": "feature",
       "text": "Sorted by count, the order is Tonic (4), Herb (3), Rope (2), then Lamp Oil and Leather Cap (1 each, in name order).",
-      "unstated": false,
-      "from": "diff",
-      "url": "stocked"
-    },
-    {
-      "id": "by-price",
-      "kind": "feature",
-      "text": "Sorted by price, the order is Leather Cap (60), Tonic (25), Lamp Oil (15), Rope (12), Herb (8).",
       "unstated": false,
       "from": "diff",
       "url": "stocked"

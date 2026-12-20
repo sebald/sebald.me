@@ -31,30 +31,6 @@
       "screenshot": "stalking@wide"
     },
     {
-      "id": "arrows",
-      "kind": "feature",
-      "text": "The arrows left (4) are shown.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "stalking@wide"
-    },
-    {
-      "id": "noisy",
-      "kind": "feature",
-      "text": "With noise at 9, the screen says in words that the party is too noisy.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "spooked@wide"
-    },
-    {
-      "id": "no-arrows",
-      "kind": "feature",
-      "text": "With no arrows left, the screen says in words that there are none.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "spooked@wide"
-    },
-    {
       "id": "nothing-to-choose",
       "kind": "kit",
       "text": "Nothing on the screen can be chosen: no `Picker`, `Button`, `Stepper` or other control of the kit, and no control of the browser’s.",

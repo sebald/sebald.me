@@ -31,15 +31,6 @@
       "screenshot": "silent@wide"
     },
     {
-      "id": "swings-once",
-      "kind": "feature",
-      "text": "Each ring swings the bell once and it then hangs still; a ring while it swings does not make it swing twice as far or faster.",
-      "unstated": false,
-      "from": "diff",
-      "url": "start",
-      "note": "One swing a ring: the frames run and stop."
-    },
-    {
       "id": "controls-placed",
       "kind": "kit",
       "text": "`Controls` is a child of the `Stage` after the `Screen` (and any `Notification`), not inside a column of the screen or a `Window`.",

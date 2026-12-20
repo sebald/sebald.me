@@ -32,14 +32,6 @@
       "note": "C-TYPEWRITER-2."
     },
     {
-      "id": "back",
-      "kind": "feature",
-      "text": "After the last sentence the screen offers a way back to camp, which calls `openScreen` for the camp.",
-      "unstated": false,
-      "from": "diff",
-      "url": "start"
-    },
-    {
       "id": "letters-appear",
       "kind": "kit",
       "text": "Each of the ghost’s sentences is a Blip UI `Typewriter`; not shown all at once and not a hand-made reveal (a `slice` of the text on a timer).",

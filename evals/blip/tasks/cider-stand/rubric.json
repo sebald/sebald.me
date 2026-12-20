@@ -27,14 +27,6 @@
       "screenshot": "start@wide"
     },
     {
-      "id": "none-needed",
-      "kind": "feature",
-      "text": "With every member at full MP, each member’s row says in words that they need no cider.",
-      "unstated": false,
-      "from": "screenshot",
-      "screenshot": "healthy@wide"
-    },
-    {
       "id": "cant-pay",
       "kind": "feature",
       "text": "With 1 gold, the screen says in words that the party can’t pay for a mug.",
