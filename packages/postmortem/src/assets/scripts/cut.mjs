@@ -62,6 +62,14 @@ const findFigures = async (render, rows, perRow) => {
     if (figures.length !== perRow) {
       throw new Error(`${render}: row ${row} has ${figures.length} figures`);
     }
+    // A wide run left over is a figure's part that came loose (a tail, a cup)
+    // or a figure too many: dropping it would cut the figure short.
+    const loose = runs.slice(perRow).find(run => run.right - run.left > 16);
+    if (loose) {
+      throw new Error(
+        `${render}: row ${row} has a loose part at x ${loose.left}-${loose.right}`,
+      );
+    }
     for (const { left, right } of figures) {
       let y0 = bottom;
       let y1 = top;
