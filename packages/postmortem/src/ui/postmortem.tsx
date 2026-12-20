@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { CHECKLIST } from '../lib/checklist';
 import type { ScreenName } from '../lib/events';
 import type { IncidentId } from '../lib/incident';
 import {
   DAY_ONE,
   FIRST,
   continueTarget,
+  advanceChecklist,
   countHint,
   countRejection,
   hasProgress,
@@ -168,7 +170,11 @@ export const Postmortem = () => {
           onResolve={() => {
             const resolution = resolveIncident(saveRef.current, id);
             if (!resolution) return;
-            update(() => resolution.save);
+            update(() =>
+              id === DAY_ONE
+                ? advanceChecklist(resolution.save, CHECKLIST.length)
+                : resolution.save,
+            );
             const { run, best } = resolution;
             track({
               type: 'incident:resolve',
@@ -185,6 +191,8 @@ export const Postmortem = () => {
           onRestart={() => update(saved => restartIncident(saved, id))}
           onLeave={toIncidents}
           onSkip={id === DAY_ONE ? skip : undefined}
+          checklist={id === DAY_ONE ? save.onboarding.checklist : undefined}
+          onChecklist={done => update(saved => advanceChecklist(saved, done))}
         />
       );
     }

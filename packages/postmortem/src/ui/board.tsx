@@ -14,9 +14,10 @@ import {
   useNotify,
   usePixels,
 } from '@sebald/blip-ui';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import type { Position } from '../lib/board';
+import { CHECKLIST, type Moment, advance, litFor } from '../lib/checklist';
 import { accuse, hint as hintOn } from '../lib/engine';
 import { type HintView, viewHint } from '../lib/ghost';
 import type { CastId, Incident } from '../lib/incident';
@@ -42,6 +43,7 @@ import { rejectionText } from '../lib/verdict';
 import { Accuse } from './accuse';
 import { tagsOf } from './cast';
 import { CastRow } from './cast-row';
+import { ChecklistBubble } from './checklist';
 import { useHiddenClock } from './clock';
 import { Controls } from './controls';
 import { FloorPlan } from './floor-plan';
@@ -67,6 +69,9 @@ interface BoardScreenProps {
   onRestart: () => void;
   onLeave: () => void;
   onSkip?: () => void;
+  /** Day One only: how many onboarding checklist items are done */
+  checklist?: number;
+  onChecklist?: (done: number) => void;
 }
 
 type Overlay = 'pause' | 'statements' | 'accuse' | null;
@@ -85,6 +90,8 @@ const Play = ({
   onRestart,
   onLeave,
   onSkip,
+  checklist,
+  onChecklist,
 }: BoardScreenProps) => {
   const { tall } = usePixels();
   const notify = useNotify();
@@ -106,6 +113,22 @@ const Play = ({
     level: HintLevel;
   } | null>(null);
   const [hintedOn, setHintedOn] = useState<BoardState | null>(null);
+  const [done, setDone] = useState(checklist);
+  // Several moments can come from one press (a look, then a refusal)
+  // before the next render
+  const doneRef = useRef(checklist);
+  const [aside, setAside] = useState<string | null>(null);
+
+  const hear = (moment?: Moment, on: BoardState = board) => {
+    if (doneRef.current === undefined) return;
+    const next = advance(incident, on, doneRef.current, moment);
+    if (next === doneRef.current) return;
+    doneRef.current = next;
+    setDone(next);
+    onChecklist?.(next);
+    const item = CHECKLIST[next];
+    if (item) announce(`Onboarding: ${item.title}. ${item.say}`);
+  };
 
   // Stopped while the postmortem is filed, so its time is in the save
   // before the run ends
@@ -127,22 +150,32 @@ const Play = ({
     setOverlay(null);
     if (verdict.kind === 'rejected') onReject(verdict.because.kind);
     if (text) notify(text);
+    if (text && done !== undefined)
+      setAside(
+        verdict.kind === 'rejected' && verdict.because.kind === 'clue'
+          ? `${text} Fix the board until every statement holds, then file again.`
+          : `${text} Look for the one person alone in a room with the target.`,
+      );
   };
 
-  const commit = (next: History) => {
+  const commit = (next: History, moment?: Moment) => {
     setHistory(next);
     setGhost(null);
+    setAside(null);
     onChange(next.present);
+    hear(moment, next.present);
   };
 
   const hint = () => {
     if (ghost?.level === 1) {
       setGhost({ ...ghost, level: 2 });
       announce(ghost.view.explanation);
+      if (!ghost.view.action) hear({ kind: 'hint', finished: true });
       return;
     }
     if (ghost?.level === 2 && ghost.view.action) {
       make(ghost.view.action);
+      hear({ kind: 'hint', finished: true });
       return;
     }
     const view = viewHint(incident, hintOn({ incident, board }));
@@ -155,7 +188,8 @@ const Play = ({
     announce(view.nudge);
   };
 
-  const make = (action: Action) => commit(record(history, action));
+  const make = (action: Action) =>
+    commit(record(history, action), { kind: 'act', action });
 
   const nameOf = (id: CastId) =>
     incident.cast.find(member => member.id === id)!.name;
@@ -169,10 +203,11 @@ const Play = ({
         return;
       case 'refuse':
         notify(refusalText(incident, result.refusal));
+        hear({ kind: 'refuse', refusal: result.refusal });
         return;
       case 'act': {
         const next = record(history, result.action);
-        commit(next);
+        commit(next, { kind: 'act', action: result.action });
         setSelected(result.select);
         announce(cellLabel(incident, next.present, position));
       }
@@ -200,7 +235,9 @@ const Play = ({
     );
   };
 
-  const back = () => commit(undo(history));
+  const back = () => {
+    if (history.past.length > 0) commit(undo(history), { kind: 'undo' });
+  };
   const forward = () => commit(redo(history));
 
   const pause = useCallback(() => {
@@ -253,9 +290,20 @@ const Play = ({
 
   const lit = ghost
     ? ghost.view.lit
-    : focus === null
-      ? []
-      : clueCells(incident, incident.clues[focus]!);
+    : focus !== null
+      ? clueCells(incident, incident.clues[focus]!)
+      : done !== undefined
+        ? litFor(incident, done)
+        : [];
+
+  const look = (position: GridPosition) => {
+    setActive(position);
+    hear({ kind: 'look', position });
+  };
+
+  const buddy = done !== undefined && (
+    <ChecklistBubble done={done} aside={aside} />
+  );
 
   const ghostHint = ghost && (
     <GhostHint
@@ -276,7 +324,7 @@ const Play = ({
       selected={selected}
       lit={lit}
       active={active}
-      onActiveChange={setActive}
+      onActiveChange={look}
       onPress={press}
       onLongPress={cross}
     />
@@ -366,7 +414,8 @@ const Play = ({
           {heading}
           {plan}
           {cast}
-          {ghostHint ?? (
+          {ghostHint ?? buddy}
+          {!ghostHint && (
             <StatementLines
               incident={incident}
               board={board}
@@ -388,7 +437,7 @@ const Play = ({
           </div>
           <div className="flex min-h-0 flex-col gap-related">
             {heading}
-            {ghostHint}
+            {ghostHint ?? buddy}
             <StatementLines
               incident={incident}
               board={board}

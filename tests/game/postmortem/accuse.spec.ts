@@ -113,6 +113,7 @@ test.describe('the postmortem', () => {
     await expect(
       screen(page, 'Board').getByText(
         'Rejected: the board breaks “Jo was sitting on the sofa.”',
+        { exact: true },
       ),
     ).toBeVisible();
     await expect
@@ -133,6 +134,7 @@ test.describe('the postmortem', () => {
     await expect(
       screen(page, 'Board').getByText(
         'Rejected: The Intern was not alone with the laptop.',
+        { exact: true },
       ),
     ).toBeVisible();
     expect((await current(page))?.rejected).toBe(1);
