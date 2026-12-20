@@ -1,7 +1,3 @@
-/**
- * The opponent's choices and the player's menus, all seeded through an
- * `Rng` so a duel replays identically under the same seed.
- */
 import type { Slot, Tier } from './characters';
 import {
   type BossPairId,
@@ -18,18 +14,11 @@ import {
 } from './lines';
 import type { Rng } from './random';
 
-/** How a duel started; sets the opponent's pick order */
 export type Attempt = 'first' | 'retry' | 'replay';
 
-/** The counter that answers a phrase */
 export const answerTo = (phrase: PairId | BossPairId): PairId =>
   isBossPairId(phrase) ? bossPairById(phrase).answeredBy : phrase;
 
-/**
- * The defender's menu: the right counter plus decoys, shuffled. Decoys
- * come from the deck's pools the slot allows; "two" is the phrase's own
- * pool plus one other, picked per exchange.
- */
 export const buildMenu = (
   phrase: PairId | BossPairId,
   decoys: Slot['decoys'],
@@ -75,7 +64,6 @@ export const aiAnswers = (
   return rng.chance((known ? sure : accuracy) - fatigue);
 };
 
-/** A wrong counter from the phrase's pool in the deck, for the opponent's miss */
 export const aiWrongCounter = (
   phrase: PairId,
   rng: Rng,
@@ -100,7 +88,6 @@ export const aiPick = (
     collected: readonly PairId[];
     thrown: readonly PairId[];
     attempt: Attempt;
-    /** How many phrases the opponent threw already in this duel */
     turn: number;
   },
   rng: Rng,
@@ -128,7 +115,6 @@ export const aiDropsMic = (
   tier: Tier,
   options: {
     momentumFull: boolean;
-    /** Steps the opponent still needs to win */
     remaining: number;
     worth: number;
   },
@@ -137,10 +123,6 @@ export const aiDropsMic = (
   options.momentumFull &&
   (tier !== 3 || options.worth >= options.remaining);
 
-/**
- * The opponent's closer when it drops the mic: one of its role's three
- * it has not thrown this duel, any of them once all are used.
- */
 export const aiCloser = (
   role: Role,
   thrown: readonly PairId[],
@@ -151,10 +133,6 @@ export const aiCloser = (
   return rng.pick(fresh.length > 0 ? fresh : all)!;
 };
 
-/**
- * The player's hand: up to `size` collected pool phrases not yet spent.
- * The closers are never in it; the one on offer stands beside it.
- */
 export const drawHand = (
   collected: readonly PairId[],
   spent: readonly PairId[],

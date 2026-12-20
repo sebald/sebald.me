@@ -1,7 +1,6 @@
 import { type ClassValue, cva } from '../../utils/styles';
 import type { TagProps } from './tag';
 
-/** A word set beside a name: smaller and bold, in its own colour */
 export const tag = {
   root: cva({
     // Inline, in the name's line: a line under the name (a tab's focus)

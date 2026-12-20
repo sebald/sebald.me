@@ -30,7 +30,6 @@ export const recordEvent = (
   event: { event: string } & Record<string, unknown>,
 ) => recordEvents(cwd, env, [event]);
 
-/** The events logged so far in the working directory; none when there is no log */
 export const readEvents = (cwd: string): Record<string, unknown>[] => {
   let text: string;
   try {

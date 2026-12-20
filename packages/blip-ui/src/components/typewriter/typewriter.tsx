@@ -42,10 +42,8 @@ export interface TypewriterProps extends Omit<
   sound?: boolean;
 }
 
-/** What both modes pass on to the line */
 type LineProps = Omit<TypewriterProps, 'rate' | 'skipped' | 'onDone' | 'typed'>;
 
-/** The line so far, the rest holding its room unseen */
 const Shown = ({
   children,
   typed,
@@ -78,7 +76,6 @@ const Shown = ({
   );
 };
 
-/** Types its line on its own clock, one character a step, and stops */
 const Typing = ({
   rate = 30,
   skipped = false,

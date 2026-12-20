@@ -7,7 +7,6 @@ import { ControlsLayout } from '../controls/controls';
 import { ICONS, ICON_COLOURS, type IconName } from './icons';
 import { pixelIcon } from './pixel-icon.styles';
 
-/** CSS pixels per icon pixel on the tall stage's bar, where a thumb sets the size */
 const BAR_DOT = 1.5;
 
 export interface PixelIconProps {

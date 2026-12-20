@@ -63,10 +63,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Click a tab or an arrow, or arrow keys on a focused tab; set `keys` for left and right (or Q and E) from anywhere */
 export const Default: Story = {};
 
-/** The active tab, an idle one and a disabled one side by side */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (

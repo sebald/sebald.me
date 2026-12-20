@@ -46,7 +46,7 @@ export const Game = ({ onEvent }: GameProps) => {
   return (
     <div
       ref={root}
-      // The element that goes fullscreen (Blip UI's `toggleFullscreen`)
+      data-game="pushback"
       data-fullscreen-root
       className="[&:fullscreen]:flex [&:fullscreen]:flex-col [&:fullscreen]:justify-center [&:fullscreen]:overflow-y-auto [&:fullscreen]:bg-(--pb-bg)"
       style={{ ['--pb-bg' as string]: PALETTE.bg }}

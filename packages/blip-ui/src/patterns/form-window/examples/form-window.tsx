@@ -19,7 +19,6 @@ import { useKeys } from '../../../hooks/use-keys';
  */
 export function FormWindow() {
   const [started, setStarted] = useState('');
-  // A real screen goes back here: the Back button and Esc do the same
   const back = () => setStarted('');
   useKeys({ Escape: back });
   return (

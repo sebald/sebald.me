@@ -7,12 +7,8 @@ import { Article } from '@/ui/layout/article';
 import { getMDXComponents } from '@/ui/mdx';
 import { PageToolbar } from '@/ui/page-toolbar';
 
-// Config
-// ---------------
 export const generateStaticParams = async () => miscSource.generateParams();
 
-// Meta
-// ---------------
 export const generateMetadata = async (
   props: PageProps<'/[...slug]'>,
 ): Promise<Metadata> => {
@@ -33,8 +29,6 @@ export const generateMetadata = async (
   };
 };
 
-// Page
-// ---------------
 const Page = async (props: PageProps<'/[...slug]'>) => {
   const params = await props.params;
   const page = miscSource.getPage(params.slug);

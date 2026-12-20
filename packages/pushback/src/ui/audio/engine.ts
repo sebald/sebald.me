@@ -1,9 +1,3 @@
-/**
- * The sound of the game, one per page: the switches, one AudioContext
- * made on the first key or tap after sound is on (never before), the
- * music playing the cue the screen asks for, and the effects. Suspended
- * while the tab is hidden. Everything is a no-op until then.
- */
 import { MUSIC, type Cue } from '../../lib/audio/music';
 import { type Schedule, compile } from '../../lib/audio/notes';
 import {
@@ -18,14 +12,11 @@ import { filterOf, gainOf, voiceOf } from './synth';
 /** The grit: fewer bits, a lower rate, the 9-bit DAC's ladder at low volume */
 const GRIT = 0.6;
 
-/** How long one piece fades out before the next starts, in seconds */
 const FADE = 0.25;
 
-/** How far ahead the notes are scheduled, and how often */
 const LOOKAHEAD = 0.14;
 const TICK_MS = 25;
 
-/** The grit stage as a worklet, loaded from a Blob so it needs no file */
 const CRUSH = `registerProcessor('pushback-crush', class extends AudioWorkletProcessor {
   static get parameterDescriptors() { return [
     { name: 'bits', defaultValue: 16 }, { name: 'hold', defaultValue: 1 }, { name: 'ladder', defaultValue: 0 }
@@ -53,7 +44,6 @@ const CRUSH = `registerProcessor('pushback-crush', class extends AudioWorkletPro
 interface Playing {
   cue: Cue;
   schedule: Schedule;
-  /** A gain per track: the momentum layers */
   tracks: GainNode[];
   level: GainNode;
   timer: ReturnType<typeof setInterval>;
@@ -61,11 +51,8 @@ interface Playing {
 
 interface Graph {
   ctx: AudioContext;
-  /** Where the pieces go in: then the grit, the lowpass, the levels */
   chip: GainNode;
-  /** Quieter for the demo and the pause */
   musicLevel: GainNode;
-  /** Dipped by the big effects and the blips */
   duck: GainNode;
   effects: GainNode;
   reverb: AudioBuffer;
@@ -74,18 +61,15 @@ interface Graph {
 let graph: Graph | null = null;
 let settings: SoundSettings | null = null;
 const listeners = new Set<() => void>();
-/** The cue the screen asks for; `null` is silence */
 let wanted: Cue | null = null;
 let playing: Playing | null = null;
 let momentum = 0;
-/** The game is on the page: only then do its screens make sound */
 let armed = 0;
 let quiet = false;
 let paused = false;
 
 const hasWindow = () => typeof window !== 'undefined';
 
-/** Whether this browser can play anything at all */
 export const canPlay = () => hasWindow() && 'AudioContext' in window;
 
 export const getSettings = (): SoundSettings => {
@@ -99,10 +83,6 @@ export const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 
-/**
- * Change the switches. Called from a key or a tap, so turning sound on
- * may make the context here.
- */
 export const setSettings = (next: SoundSettings) => {
   settings = next;
   writeSound(next);
@@ -111,13 +91,8 @@ export const setSettings = (next: SoundSettings) => {
   apply();
 };
 
-/** The switches as they were before the last mute, to come back to */
 let unmuted: SoundSettings | null = null;
 
-/**
- * Mute or unmute: anything on turns all off, remembering what was on;
- * all off turns back on what was, or both. The speaker and the M key.
- */
 export const toggleSound = () => {
   const current = getSettings();
   const on = current.music || current.effects;
@@ -126,7 +101,6 @@ export const toggleSound = () => {
   if (!on && getSettings().effects) effect('confirm');
 };
 
-/** A gated reverb's impulse: a short flat burst cut off hard */
 const gatedImpulse = (ctx: AudioContext) => {
   const length = Math.floor(ctx.sampleRate * 0.2);
   const buffer = ctx.createBuffer(2, length, ctx.sampleRate);
@@ -174,9 +148,7 @@ const build = (): Graph => {
       chip.disconnect();
       chip.connect(crush).connect(lowpass);
     })
-    .catch(() => {
-      // No worklet: the music plays without the grit
-    })
+    .catch(() => {})
     .finally(() => URL.revokeObjectURL(blob));
   const effects = gainOf(ctx, 0.9);
   effects.connect(master);
@@ -221,11 +193,6 @@ export const muteKey = (event: Event) => {
   madeBy = null;
 };
 
-/**
- * The game is on the page: its screens may now make sound, and the first
- * key or tap once sound is on makes the context (it can only be made in
- * one). Returns the cleanup, which stops the music when the game goes.
- */
 export const arm = () => {
   if (!hasWindow()) return () => {};
   const onGesture = (event: Event) => {
@@ -253,7 +220,6 @@ const fadeOut = (piece: Playing, seconds: number) => {
   setTimeout(() => piece.level.disconnect(), (seconds + 3) * 1000);
 };
 
-/** Start a piece at `start`: its notes scheduled a little ahead, looped, or once */
 const start = (cue: Cue, at: number): Playing => {
   const { ctx, chip, reverb } = graph!;
   const piece = MUSIC[cue];
@@ -299,10 +265,6 @@ const start = (cue: Cue, at: number): Playing => {
   return { cue, schedule, tracks, level, timer };
 };
 
-/**
- * How loud the music plays: silent while the game is paused, half while
- * something is said over it (`quiet`), else full
- */
 export const musicLevel = ({
   paused,
   quiet,
@@ -311,7 +273,6 @@ export const musicLevel = ({
   quiet: boolean;
 }) => (paused ? 0 : quiet ? 0.5 : 1);
 
-/** Play what is wanted, if the switches and the context allow it */
 const apply = () => {
   if (!graph) return;
   const cue = armed && getSettings().music ? wanted : null;
@@ -328,22 +289,15 @@ const apply = () => {
 };
 
 export interface MusicOptions {
-  /** A little quieter: the title's music under the demo */
   quiet?: boolean;
 }
 
-/**
- * The cue this screen wants. The same cue keeps playing across screens;
- * another fades the old one out and starts after it, so nothing cuts or
- * overlaps. A jingle plays once and stays the cue until the next.
- */
 export const music = (cue: Cue | null, options: MusicOptions = {}) => {
   wanted = cue;
   quiet = options.quiet ?? false;
   apply();
 };
 
-/** Stop the music at once: the deciding blow's hit-stop is silent */
 export const cut = () => {
   wanted = null;
   if (playing && graph) {
@@ -352,7 +306,6 @@ export const cut = () => {
   }
 };
 
-/** The momentum layers of the duel and the boss: 0 to 2 */
 export const setMomentum = (value: number) => {
   momentum = value;
   if (!playing || !graph) return;
@@ -366,7 +319,6 @@ export const setMomentum = (value: number) => {
   );
 };
 
-/** The pause: the music falls silent and comes back where it is on resume; the pause menu's effects still play */
 export const setPaused = (value: boolean) => {
   paused = value;
   apply();
@@ -384,13 +336,11 @@ const dip = (depth: number, ms: number) => {
 
 const effectsOn = () => graph !== null && armed > 0 && getSettings().effects;
 
-/** An effect, when effects are on */
 export const effect = (name: Effect) => {
   if (!effectsOn()) return;
   EFFECTS[name](graph!.effects, graph!.ctx.currentTime + 0.01, dip);
 };
 
-/** The blip for the characters just typed: one a step, so it never chatters */
 export const speak = (voice: BlipVoice, typed: string) => {
   const char = [...typed].reverse().find(c => /\p{L}/u.test(c));
   if (!char || !effectsOn()) return;

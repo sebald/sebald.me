@@ -29,12 +29,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** One portrait through the controls */
 export const Default: Story = {};
 
 const SIZES = ['small', 'medium', 'large'] as const;
 
-/** Every size at rest, speaking and fallen */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -73,7 +71,6 @@ export const Overview: Story = {
   ),
 };
 
-/** A conversation in a window, each speaker's portrait at the start of their line */
 export const SpeakerLine: Story = {
   parameters: { controls: { disable: true } },
   decorators: [
@@ -86,7 +83,6 @@ export const SpeakerLine: Story = {
   render: () => <SpeakerLineExample />,
 };
 
-/** Party members in readout windows: one picture with its initials as a fallback, one fallen */
 export const PartyCard: Story = {
   parameters: { controls: { disable: true } },
   render: () => <PartyCardExample />,

@@ -1,14 +1,3 @@
-/**
- * Balance check: a modelled player plays full runs against the slot
- * table and the numbers come out as a table. Run it with
- * `pnpm pushback:simulate [runs] [recall] [guess]` (`MODE=easy` or `MODE=hard` for
- * that mode's rules).
- *
- * The player answers a collected pair correctly with `recall` and fast
- * with `speed`; an uncollected pair is a reasoned guess with `guess`
- * against obvious decoys (any pool) and a blind guess otherwise. On
- * attack it prefers a foreign phrase and drops the mic when it can.
- */
 import {
   bossIndex,
   DECK_PER_POOL,
@@ -23,11 +12,8 @@ import { Rng, seedRng } from './random';
 import { type RunState, createRunState, duelSetupFor, recordDuel } from './run';
 
 export interface PlayerModel {
-  /** Chance to answer a collected pair correctly */
   recall: number;
-  /** Chance that a correct answer comes before the silence bar is half full */
   speed: number;
-  /** Chance to reason out an uncollected pair against any-pool decoys */
   guess: number;
 }
 
@@ -71,13 +57,11 @@ const guessChance = (slot: Slot, menu: number, model: PlayerModel) => {
   }
 };
 
-/** Mic drops seen in a duel, by who dropped them */
 export interface DuelTally {
   player: number;
   opponent: number;
 }
 
-/** One duel, played by the model; returns the finished state */
 export const playDuel = (
   run: RunState,
   index: number,
@@ -113,7 +97,6 @@ export const playDuel = (
     } else if (s.phase === 'attack') {
       const foreign = s.hand.filter(id => !known.has(id));
       const phrase = rng.pick(foreign.length > 0 ? foreign : s.hand)!;
-      // The modelled player drops the mic whenever a closer is on offer
       if (s.closer && !s.boss) tally.player++;
       s = reduce(s, { type: 'throw', phrase: s.closer ?? phrase });
     } else {
@@ -129,7 +112,6 @@ export interface SlotReport {
   retryWins: number;
   retryPlays: number;
   attempts: number;
-  /** Over every duel played in the slot */
   exchanges: number;
   longest: number;
   micDropsPlayer: number;
@@ -147,7 +129,6 @@ export interface Report {
   duelsPerRun: number;
 }
 
-/** Play `runs` seeded runs as one role, retrying each slot until it is beaten */
 export const simulate = (
   role: Role,
   runs: number,

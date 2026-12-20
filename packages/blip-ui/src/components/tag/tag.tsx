@@ -21,9 +21,6 @@ export interface TagProps {
  */
 export const Tag = ({ variant, className, children }: TagProps) => (
   <span data-slot="tag" className={styles.root({ variant, className })}>
-    {/* The space a screen reader reads between the name and the tag:
-        none is written before it, and the gap the eye sees is the
-        container's margin */}
     <span className="sr-only"> </span>
     {children}
   </span>

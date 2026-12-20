@@ -86,7 +86,6 @@ export const StepperControl = ({
   const name = field.name ?? nameProp;
   const toggle = isToggle(values);
 
-  // A value it does not have shows and sends the first: say so while building
   useEffect(() => {
     if (building() && current !== undefined && !values.includes(current))
       console.error(
@@ -96,7 +95,6 @@ export const StepperControl = ({
 
   const go = (index: number | null) => {
     if (disabled || index === null) return;
-    // A range pushed past its end stays, and says so
     if (index === at) {
       if (range) play('bump');
       return;
@@ -105,9 +103,7 @@ export const StepperControl = ({
     setInner(values[index]!);
     onValueChange?.(values[index]!);
   };
-  /** On to the next value, as a tap */
   const forward = () => go(stepTo('ArrowRight', at, values.length, range));
-  /** A tap on the value: on, or for a range by the arrow it is nearer */
   const tap = (event: MouseEvent<HTMLDivElement>) => {
     const value = valueRef.current?.getBoundingClientRect();
     if (range && value && event.clientX < value.left + value.width / 2)

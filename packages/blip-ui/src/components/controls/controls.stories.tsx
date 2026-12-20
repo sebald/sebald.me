@@ -4,7 +4,6 @@ import { Pixels } from '../../providers/pixels';
 import { IconButton, IconToggle } from '../icon-button/icon-button';
 import { Controls } from './controls';
 
-/** The usual two groups: Back at the start, fullscreen and the sound at the end */
 const Groups = () => (
   <>
     <IconButton slot="leave" icon="back" label="Back" aria-label="Back (Esc)" />
@@ -73,7 +72,6 @@ export const Default: Story = {
   ),
 };
 
-/** Both layouts side by side: the corners of the wide stage, the tall bar; the same JSX in each */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   // Held upright there are no corners, only the bar: the wide frame

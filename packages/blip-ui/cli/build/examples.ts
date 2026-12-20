@@ -1,41 +1,26 @@
-/**
- * Examples: `.tsx` files in an `examples/` folder next to a page (spec 2.3).
- * Stories import them, and the pack step copies them to `docs/examples/`
- * with their imports rewritten to the package's name, so the file reads as
- * consumer code. A story that renders one is how a `<Canvas>` finds its
- * source.
- */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 
 export interface ExampleFile {
-  /** `dialog/options`: the page and the file's name */
   id: string;
   page: string;
-  /** Path under `src/` */
   path: string;
-  /** Path of the copy, relative to `docs/` */
   file: string;
   title: string;
-  /** What its doc comment says, on one line */
   summary: string;
-  /** The source, imports rewritten */
   source: string;
 }
 
-/** The page and name of an example by its path under `src/`, or null */
 export const exampleAt = (path: string) => {
   const match = /(?:^|\/)([^/]+)\/examples\/([^/]+)\.tsx$/.exec(path);
   return match ? { page: match[1]!, name: match[2]! } : null;
 };
 
-/** `in-a-window` is "In a window" */
 export const humanize = (name: string) => {
   const text = name.replaceAll('-', ' ');
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
 
-/** The doc comment of the exported component, on one line */
 export const summaryOfExample = (source: string) => {
   const comment = /\/\*\*([\s\S]*?)\*\/\s*export\s+function\b/.exec(source)?.[1];
   return (comment ?? '')
@@ -47,11 +32,6 @@ export const summaryOfExample = (source: string) => {
 
 const IMPORT = /^import\s+(type\s+)?([^'";]*?)\s+from\s+'([^']+)';\n/gm;
 
-/**
- * The source with every relative import turned into one import from the
- * package. Throws on a relative import that is not a named import of
- * something `src/index.ts` exports, which a consumer could not write.
- */
 export const rewriteImports = (
   source: string,
   path: string,
@@ -102,10 +82,6 @@ export const rewriteImports = (
   );
 };
 
-/**
- * The example a story renders: the story's block in its file, and the
- * `./examples/…` import whose local name it uses as a tag
- */
 export const exampleOfStory = (
   storiesSource: string,
   storiesPath: string,
@@ -129,10 +105,6 @@ export const exampleOfStory = (
   return null;
 };
 
-/**
- * Every example under `src`, as `blip examples` serves it: its imports
- * rewritten to `packageName`, sorted by id
- */
 export const collectExamples = (
   src: string,
   exported: Set<string>,

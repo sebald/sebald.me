@@ -1,11 +1,9 @@
-/** The numbers as a player reads them: `1,200`, the same in every locale */
 export const LOCALE = 'en-US';
 
 const formatter = new Intl.NumberFormat(LOCALE);
 
 export const formatNumber = (value: number) => formatter.format(value);
 
-/** How a value is said, with and without a `max`: `HP 42 of 50`, `Gold 120` */
 const say = (label: string, value: number, max?: number) =>
   max === undefined
     ? `${label} ${formatNumber(value)}`

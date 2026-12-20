@@ -45,31 +45,18 @@ import { cn } from './styles.utils';
 import { useTrack } from './tracking';
 
 interface TitleScreenProps {
-  /** What it opens on: the splash, or the menu (back from the demo) */
   start?: 'splash' | 'menu';
   mode: Mode;
   onMode: (mode: Mode) => void;
-  /** Pick a role for a new run; with a run in play, it asks first */
   onStart: () => void;
-  /** Back to the run in play; off while there is none */
   onContinue: () => void;
-  /** The run in play, unfinished, for the Continue line */
   running?: { role: Role; beaten: number; slots: number };
-  /** What is in the save, for what the options' Erase save deletes */
   save: SaveSummary;
-  /** Every pair collected in any run, for the glossary */
   glossary: readonly PairId[];
-  /** Delete everything but the mode, from the options */
   onErase: () => void;
-  /** Nobody has touched anything for a while: play the demo */
   onAttract?: () => void;
 }
 
-/**
- * How the game works, behind `How to play` in the menu, five lines: the
- * exchange, the scale, momentum and the mic drop, the collecting, and
- * what the three modes change.
- */
 const HOW_TO = [
   'A colleague throws a phrase. Pick the reply that answers it before the bar runs out.',
   'Every exchange you win pushes the shared scale your way. Three steps past the middle and the duel is yours.',
@@ -82,11 +69,6 @@ const HOW_TO = [
 const FICTION =
   'All characters are fictional. Any resemblance to actual persons or teams is coincidental.';
 
-/**
- * How it works, in a window over the dimmed room in place of the logo
- * and the menu: a lot of text, so it gets the stage to itself and the
- * full text size, centred, growing both ways where the lines wrap.
- */
 const HowTo = ({ legend }: { legend: ReactNode }) => (
   <div className="absolute inset-x-0 top-0 bottom-(--bui-bar) flex items-center justify-center bg-(--pb-bg)/60 p-[calc(var(--px)*6)]">
     <Window className="w-full">
@@ -122,7 +104,6 @@ const Call = ({ children }: { children: string }) => {
   );
 };
 
-/** The logo's native size: the render cut on its pixel grid, keyed and trimmed */
 const LOGO_NATIVE = { width: 226, height: 77 } as const;
 
 /**
@@ -133,50 +114,19 @@ const LOGO_NATIVE = { width: 226, height: 77 } as const;
  */
 const LOGO = { width: 282, height: 96 } as const;
 
-/**
- * Where the logo sits: on the splash, the logo and the call to play
- * under it centred on the stage; with the menu open, near the top with
- * the menu under it
- */
 const LOGO_TOP = { splash: 44, menu: 14 } as const;
 
-/** The call to play, in the rows under the logo */
 const CALL = { top: LOGO_TOP.splash + LOGO.height + 4, height: 22 } as const;
 
-/** The menu's window, under the logo */
 const MENU_TOP = LOGO_TOP.menu + LOGO.height + 6;
 
-/**
- * Held upright, the room is a header the logo sits in, both staying put
- * when the menu opens: the menu's window goes under the room, over the
- * rows where it fades into the dark
- */
 const TALL = { logo: 52, menu: STAGE.height - 18, fade: 48 } as const;
 
-/**
- * Under the office's last row, to the stage's bottom: the floor's darkest
- * flat colour, as the room's own pixels would go on
- */
 const FLOOR = '#131623';
-/** The room's last rows, dithered into the floor's colour */
 const FLOOR_FADE = 8;
 
-/**
- * What the title shows: the splash, the menu, or what the menu opened
- * (How to play, Options, the glossary, the question before a new run)
- */
 type TitleView = 'splash' | 'menu' | 'how' | 'options' | 'glossary' | 'confirm';
 
-/**
- * The start screen: the corner office at night fills the whole stage,
- * dimmed a little, the logo over it and an arcade line blinking under
- * it. Any key or a tap opens the menu: the logo slides up and a small
- * window under it holds the menu, so the title is the start screen with
- * its menu open, not a second screen. The menu: `Start`, which asks
- * first with a run in play; `Continue` under it, off without one;
- * `How to play`, how the game works; and `Options`, the mode and
- * erasing the save.
- */
 export const TitleScreen = ({
   start = 'splash',
   mode,
@@ -190,23 +140,17 @@ export const TitleScreen = ({
   glossary,
 }: TitleScreenProps) => {
   const [view, setView] = useState<TitleView>(start);
-  // The item the cursor goes back to, once the menu is shown again: the
-  // one whose view was closed (How to play, Options, Glossary are named
-  // as their items)
   const [returned, setReturned] = useState<string>();
   const close = useCallback(() => {
     setReturned(view);
     setView('menu');
   }, [view]);
   const open = view !== 'splash';
-  // How to play, Options and the glossary are screens to the host
   const track = useTrack();
   const show = (next: 'how' | 'options' | 'glossary') => {
     track({ type: 'screen', name: next });
     setView(next);
   };
-  // How to play and the options take the menu's place; the glossary and
-  // the question before a new run go over it
   const over = view === 'how' || view === 'options';
   const covered = over || view === 'glossary';
   // Any key or a tap goes back (on the tap's click, so the rest of it
@@ -217,7 +161,6 @@ export const TitleScreen = ({
     close();
   }, view === 'how');
   const kind = useInputKind();
-  // The call to play, said on the splash as well as blinking
   const call = kind === 'touch' ? 'Tap to play' : 'Press Enter to play';
   const say = useAnnounce();
   useEffect(() => {
@@ -229,7 +172,6 @@ export const TitleScreen = ({
   // Pick a role and the first duel open on drawn figures and faces
   useEffect(() => preloadSprites(SHEET_IDS), []);
 
-  // Attract mode: a key or a tap resets the clock, silence starts the demo
   useIdle(ATTRACT_AFTER_MS, () => onAttract?.(), Boolean(onAttract));
 
   // The splash: any key or a tap opens the menu (Blip UI's any key: on
@@ -246,10 +188,6 @@ export const TitleScreen = ({
 
   return (
     <Stage label="Pushback, title">
-      {/* The corner office at night, one room pixel a stage pixel (so it
-          is as crisp as the duel's band), dimmed a little, its floor run on
-          to the stage's bottom; held upright, the stage's first 214 rows,
-          fading into the dark */}
       <div
         aria-hidden
         className="absolute inset-x-0 top-0 overflow-hidden"
@@ -333,7 +271,6 @@ export const TitleScreen = ({
             >
               Start
             </PickerItem>
-            {/* Only with a run to go back to: a role picked starts one */}
             {running && (
               <PickerItem id="continue" onSelect={onContinue}>
                 Continue
@@ -395,8 +332,6 @@ export const TitleScreen = ({
           {FICTION}
         </p>
       )}
-      {/* The sound: the speaker in the corner, or the bar held upright,
-          which stays under what is open and has its Back */}
       {(tall || !covered) && (
         <Controls
           speaker="always"

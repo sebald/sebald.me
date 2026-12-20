@@ -28,7 +28,6 @@ const noop = () => {};
  */
 export function MenuAndForm() {
   const [sound, setSound] = useState(true);
-  // Esc is the screen's back, the same as each window's Back
   useKeys({ Escape: noop });
   return (
     <Screen variant="split">

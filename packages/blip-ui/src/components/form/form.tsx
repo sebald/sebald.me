@@ -124,7 +124,6 @@ export const Form = ({
     { fromLine: ['ArrowUp', 'ArrowDown', 'Enter'] },
   );
 
-  // Remember the row the focus was last in
   useEffect(() => {
     const root = ref.current;
     if (!root) return;
@@ -135,7 +134,6 @@ export const Form = ({
     return () => root.removeEventListener('focusin', remember);
   }, []);
 
-  // A window is a menu or a form: say so while building one
   useEffect(() => {
     if (!building()) return;
     if (ref.current?.querySelector('[data-slot=picker]'))

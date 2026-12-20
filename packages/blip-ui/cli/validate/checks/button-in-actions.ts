@@ -7,7 +7,6 @@ export default {
   run: context =>
     blip(context, 'Button')
       .filter(el => {
-        // The nearest Actions, Window or Dialog decides
         const around = nearest(el, 'Actions', 'Window', 'Dialog');
         return around !== null && around.name !== 'Actions';
       })

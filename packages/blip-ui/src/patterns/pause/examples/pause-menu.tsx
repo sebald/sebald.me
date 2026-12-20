@@ -17,11 +17,9 @@ import { Heading, Text } from '../../../components/text/text';
 import { Legend } from '../../../components/window/window';
 import { useKeys } from '../../../hooks/use-keys';
 
-/** A volume, low to high: a range, which stops at its ends */
 const VOLUME = Array.from({ length: 11 }, (_, i) => String(i));
 const SPEED = ['Slow', 'Normal', 'Fast'];
 
-/** A step along `values`: a range stops at its ends, a choice goes round */
 const step = (
   values: readonly string[],
   value: string,
@@ -36,13 +34,9 @@ const step = (
 const noop = () => {};
 
 export interface PauseMenuProps {
-  /** Opens paused: the screen under the pause menu is the camp */
   paused?: boolean;
-  /** The game stops its clock here, and its sounds */
   onPause?: () => void;
-  /** And carries on from here */
   onResume?: () => void;
-  /** The run is over: the game takes the player to its title */
   onLeaveRun?: () => void;
 }
 

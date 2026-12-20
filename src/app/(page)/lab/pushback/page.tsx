@@ -6,12 +6,8 @@ import { PageToolbar } from '@/ui/page-toolbar';
 
 import { TrackedGame } from './game';
 
-// Config
-// ---------------
 export const revalidate = false;
 
-// Meta
-// ---------------
 const entry = labEntry('pushback')!;
 
 export const metadata: Metadata = {

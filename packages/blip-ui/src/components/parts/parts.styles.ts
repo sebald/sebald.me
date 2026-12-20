@@ -1,20 +1,12 @@
 import { cva } from '../../utils/styles';
 import { text } from '../text/text.styles';
 
-/**
- * How a column of form rows places them, `Content`'s and a `Form`'s
- * (inside a `Content`) alike, so a form's rows look as the window's own
- */
 export const rows = [
-  // Every row spans the columns; a field and a readout take them over
-  // (below), the rest is a row of its own across them
   '*:col-span-full *:data-[slot=empty]:*:col-span-full',
   // Form rows start 8 in, a cursor column as a Picker's and Actions':
   // a focused field's cursor has room left of its label, and the
   // names line up with a menu's labels and the buttons
   '*:data-[slot=field]:ml-cursor-column *:data-[slot=readout]:ml-cursor-column *:data-[slot=ledger]:ml-cursor-column *:data-[slot=meter]:ml-cursor-column',
-  // A readout's name in the label column, its number where the controls
-  // start, as a field's value; upright, its number at the row's end
   'not-tall:*:data-[slot=readout]:grid not-tall:*:data-[slot=readout]:grid-cols-subgrid',
   'tall:*:data-[slot=readout]:flex tall:*:data-[slot=readout]:justify-between',
   // A field in it has its label in the column, the words under the
@@ -47,20 +39,12 @@ export const stepperRows = [
   "tall:[&:is([data-slot=content]:has([data-slot=stepper]),[data-slot=content]:has([data-slot=stepper])_*)]:*:data-[slot=field]:has-[>[data-slot=stepper]]:[grid-template-areas:'label_control_control'_'label_description_count'_'label_error_count'_'label_._.']",
   'tall:[&:is([data-slot=content]:has([data-slot=stepper]),[data-slot=content]:has([data-slot=stepper])_*)]:*:data-[slot=field]:has-[>[data-slot=stepper]]:grid-rows-[auto_auto_auto_minmax(0,1fr)]',
 ];
-/** A container inside such a `Content` passes its columns on */
 export const stepperColumns =
   'tall:[&:is([data-slot=content]:has([data-slot=stepper]),[data-slot=content]:has([data-slot=stepper])_*)]:grid-cols-subgrid';
 
-/** The parts' own look; where they sit is the container's */
 export const parts = {
-  /** A heading's look */
   title: cva({
-    base: [
-      text.heading(),
-      // A tag after the name (a turn, a state) has its room here, as in a
-      // menu row or a tab
-      '*:data-[slot=tag]:ml-related',
-    ],
+    base: [text.heading(), '*:data-[slot=tag]:ml-related'],
   }),
   /**
    * Three columns the rows in it share (a `Field` and a `Readout` take

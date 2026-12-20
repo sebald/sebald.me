@@ -11,28 +11,23 @@
 import type { SceneId } from '../characters';
 import { type BarChord, PATTERNS, type Piece } from './notes';
 
-/** The title's tune, a sixteenth per token over eight bars */
 const NIGHT_TUNE =
   'G4 - - - - - - - C5 - - - D5 - Eb5 - C5 - - - - - - - . . . . Ab4 - C5 - Bb4 - - - - - - - G4 - - - Bb4 - Eb5 - D5 - - - - - - - - - - - . . . . G5 - - - - - - - Eb5 - - - F5 - G5 - Ab5 - - - G5 - - - Eb5 - - - C5 - - - F5 - - - Eb5 - - - C5 - - - Ab4 - - - B4 - - - D5 - - - G5 - - - - - - -';
 
-/** The duel's tune, eight bars of funk */
 const FUNK_TUNE =
   '. . E5 - G5 - . A5 - - B5 - . . . . . . . . A5 - G5 - E5 - D5 - E5 - - - . . E5 - G5 - . A5 - - B5 - D6 - B5 - C#6 - - - A5 - - - . . . . . . . . G5 - - - E5 - G5 - B5 - - - A5 - G5 - F#5 - - - D5 - F#5 - A5 - - - G5 - F#5 - E5 - - - C5 - E5 - G5 - - - F#5 - E5 - D#5 - - - F#5 - - - B5 - - - - - - -';
 
 const BOSS_TUNE =
   'F5 - - F5 - - Ab5 - - C6 - - Bb5 - Ab5 - F5 - - - - - . . Db5 - Eb5 - F5 - Ab5 - G5 - - G5 - - Bb5 - - Eb6 - - Db6 - C6 - C6 - - - - - - - E5 - G5 - Bb5 - C6 - F6 - - Eb6 - - C6 - - Ab5 - - Bb5 - C6 - Db6 - - C6 - - Ab5 - F5 - - - Ab5 - Bb5 - Bb5 - - Ab5 - - F5 - Db5 - - - F5 - Ab5 - G5 - - - E5 - - - C5 - - - . . . .';
 
-/** YOU WIN climbs to G, the result's first note */
 const WIN_TUNE =
   'Eb5 - G5 - Bb5 - Eb6 - - - D6 - Eb6 - F6 - G6 - - - - - - - - - - - . . . .';
 
-/** YOU LOSE falls a semitone at a time to E flat, the result's third */
 const LOSE_TUNE =
   'G5 - - - F#5 - - - F5 - - - E5 - - - Eb5 - - - - - - - - - - - . . . .';
 
 const NIGHT: BarChord[] = ['Cm', 'Ab', 'Eb', 'Bb', 'Cm', 'Ab', 'Fm', 'G'];
 
-/** The duel's chords: C dorian, the funk tune a third down from its E */
 const DUSK: BarChord[] = [
   'Cm7',
   'F7',
@@ -44,10 +39,8 @@ const DUSK: BarChord[] = [
   'G7',
 ];
 
-/** Eight bars from one bar of sixteen sixteenths each, so a short bar is easy to see */
 const bars = (...bar: string[]) => bar.join(' ');
 
-/** The meeting room: short repeated notes on the quarters, an agenda read out */
 const MEETING_TUNE = bars(
   'G4 - - . G4 - - . Bb4 - - . G4 - Eb4 -',
   'C5 - - - - - . . Bb4 - G4 - . . . .',
@@ -59,7 +52,6 @@ const MEETING_TUNE = bars(
   'B4 - - - - - D5 - - - B4 - G4 - . .',
 );
 
-/** The design studio: long, airy notes with room between them */
 const STUDIO_TUNE = bars(
   'G4 - - - - - - - Bb4 - - - - - C5 -',
   'D5 - - - - - - - - - A4 - - - F4 -',
@@ -71,7 +63,6 @@ const STUDIO_TUNE = bars(
   'D5 - - - - - Bb4 - - - F4 - - - . .',
 );
 
-/** The corner office: slow, low and sparse, a phrase to a bar or two */
 const OFFICE_TUNE = bars(
   'C5 - - - - - - - G4 - - - - - Bb4 -',
   'C5 - - - Bb4 - - - G4 - - - . . . .',
@@ -83,7 +74,6 @@ const OFFICE_TUNE = bars(
   'B4 - - - D5 - - - F5 - - - D5 - . .',
 );
 
-/** The meeting room's chords: C dorian, staying on the one for a bar before it moves */
 const MEETING: BarChord[] = [
   'Cm7',
   'Cm7',
@@ -95,7 +85,6 @@ const MEETING: BarChord[] = [
   'G7',
 ];
 
-/** The studio's: drifting down from E flat, away from the one */
 const STUDIO: BarChord[] = [
   'Ebmaj7',
   'Dm7',
@@ -107,7 +96,6 @@ const STUDIO: BarChord[] = [
   'Bb7',
 ];
 
-/** The office's: two bars to a chord at the start, the weight on the low end */
 const OFFICE: BarChord[] = [
   'Cm7',
   'Cm7',
@@ -132,7 +120,6 @@ export type Cue =
   | 'lose'
   | 'result';
 
-/** The duel loop of each room (the boss's fight opens on the office's) */
 export const DUEL_CUES: Record<SceneId, Cue> = {
   floor: 'duel',
   meeting: 'duelMeeting',
@@ -157,7 +144,6 @@ export const duelCue = ({
   boss ? (exchangesWon > 0 ? 'boss' : DUEL_CUES.office) : DUEL_CUES[scene];
 
 export const MUSIC: Record<Cue, Piece> = {
-  // Dark: a synth lead and FM pads over a half-time beat, the snare on three
   title: {
     name: 'Title',
     bpm: 96,
@@ -218,7 +204,6 @@ export const MUSIC: Record<Cue, Piece> = {
         layer: 0,
         velocity: 0.55,
       },
-      // The tune, low and mellow, under the text
       {
         chip: 'fm',
         voice: 'mellow',
@@ -236,8 +221,6 @@ export const MUSIC: Record<Cue, Piece> = {
       },
     ],
   },
-  // The meeting room: the same groove held in, a walking bass and comping
-  // on the offbeats, the kit dry and square
   duelMeeting: {
     name: 'Duel, the meeting room',
     bpm: 96,
@@ -287,9 +270,6 @@ export const MUSIC: Record<Cue, Piece> = {
       },
     ],
   },
-  // The design studio: warm and hazy, focus music. A lazy bass under the
-  // chords held as a soft wash, the kick lazy and the hats on the offbeats,
-  // the tune an octave down
   duelStudio: {
     name: 'Duel, the design studio',
     bpm: 96,
@@ -341,8 +321,6 @@ export const MUSIC: Record<Cue, Piece> = {
       },
     ],
   },
-  // The corner office at night: half-time, a held pad over long low roots,
-  // the title's kit grown into the groove
   duelOffice: {
     name: 'Duel, the corner office',
     bpm: 96,
@@ -392,7 +370,6 @@ export const MUSIC: Record<Cue, Piece> = {
       },
     ],
   },
-  // The one intense fight
   boss: {
     name: 'Boss',
     bpm: 144,
@@ -416,7 +393,6 @@ export const MUSIC: Record<Cue, Piece> = {
       { chip: 'noise', drums: { hat: 'xxxxxxxxxxxxxxxx' }, layer: 0 },
       { chip: 'fm', voice: 'pad', pattern: PATTERNS.hold(55), layer: 1 },
       { chip: 'psg', voice: 'arp', pattern: PATTERNS.arp(77), layer: 2 },
-      // The tune again an octave up, a sixteenth late
       {
         chip: 'psg',
         voice: 'lead',
@@ -499,7 +475,6 @@ export const MUSIC: Record<Cue, Piece> = {
       },
     ],
   },
-  // Quiet enough to read the ledger over; it opens on G
   result: {
     name: 'Result',
     bpm: 96,

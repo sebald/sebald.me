@@ -8,7 +8,6 @@
  * 70 characters, no names, and a counter has to read as a reply even out
  * of context (the decoy menus and the boss depend on that).
  */
-
 export type Role = 'pm' | 'dev' | 'designer';
 export const ROLES: readonly Role[] = ['pm', 'dev', 'designer'];
 
@@ -18,7 +17,6 @@ export const ROLE_LABELS: Record<Role, string> = {
   designer: 'Designer',
 };
 
-/** A phrase and the one counter that answers it */
 export interface Pair {
   id: PairId;
   role: Role;
@@ -26,27 +24,20 @@ export interface Pair {
   counter: string;
 }
 
-/** Prefix of a pool's pair ids (`pm-1`, `dev-1`, `des-1`) */
 export const POOL_PREFIX = { pm: 'pm', dev: 'dev', designer: 'des' } as const;
 type PoolPrefix = (typeof POOL_PREFIX)[Role];
 
-/** A pair of a pool: the twenty regular ones per role */
 export type PoolPairId =
   `${PoolPrefix}-${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20}`;
 
-/** A closer: the three mic-drop lines of a role (`pm-mic-1`) */
 export type CloserId = `${PoolPrefix}-mic-${1 | 2 | 3}`;
 
-/** Anything with a phrase and a counter: a pool pair or a closer */
 export type PairId = PoolPairId | CloserId;
 
-/** Pairs per pool */
 export const POOL_SIZE = 20;
 
-/** Closers per role */
 export const CLOSERS_PER_ROLE = 3;
 
-/** A boss phrase, answered by a regular counter */
 export interface BossPair {
   id: BossPairId;
   phrase: string;
@@ -391,7 +382,6 @@ export const CLOSERS: readonly Pair[] = [
   ]),
 ];
 
-/** The pairs whose counters answer a boss phrase; a run's deck keeps some of each pool */
 export const BOSS_ANSWERS: ReadonlySet<PairId> = new Set(
   BOSS_PAIRS.map(pair => pair.answeredBy),
 );
@@ -421,54 +411,35 @@ export const isPairId = (id: unknown): id is PairId =>
 export const isCloserId = (id: string): id is CloserId =>
   closerIndex.has(id as CloserId);
 
-/** The pairs of one pool (the closers are not in it) */
 export const poolOf = (role: Role): Pair[] =>
   PAIRS.filter(pair => pair.role === role);
 
-/** The three closers of a role */
 export const closersOf = (role: Role): Pair[] =>
   CLOSERS.filter(pair => pair.role === role);
 
-/** The pool pairs among some ids: what the glossary counts */
 export const poolPairs = (ids: readonly PairId[]): PoolPairId[] =>
   ids.filter((id): id is PoolPairId => !isCloserId(id));
 
-/** The ids of one pool within a run's deck, in the deck's order */
 export const deckPool = (deck: readonly PairId[], role: Role): PairId[] =>
   deck.filter(id => pairById(id).role === role);
 
-/** The pool a phrase belongs to; a boss phrase counts as its counter's */
 export const poolOfPhrase = (id: PairId | BossPairId): Role =>
   isBossPairId(id)
     ? pairById(bossPairById(id).answeredBy).role
     : pairById(id).role;
 
-// Barks and fallbacks
-// ---------------
-
-/** Spoken by the defender when the silence bar runs out; counts as a miss */
 export const FALLBACK = "Uh… that's a good point.";
 
-/** Shown on the first exchange of a run */
 export const HINT = 'Pick the reply that answers it.';
 
-/** Above the options, what the menu is for */
 export const MENU_PROMPTS = {
   attack: 'Your turn. Pick a phrase to throw.',
-  /** A closer is on offer: the gold line */
   micDrop: 'Full momentum. The gold line drops the mic.',
   defend: 'Pick your counter.',
 } as const;
 
-/** The Stakeholder's line when the player interrupts with a mic drop */
 export const OFFLINE = "Let's take this offline.";
 
-/**
- * The onboarding buddy: the ghost of the player's predecessor in the
- * role. It appears when the player hesitates on defence and whispers
- * the reply by dimming the wrong counters; the line is the dig that comes
- * with the help. One per appearance, in turn.
- */
 export const BUDDY_BARKS: readonly string[] = [
   'Let me help you, new hire.',
   'I had this one on my second day.',
@@ -476,17 +447,11 @@ export const BUDDY_BARKS: readonly string[] = [
   "I'm not haunting you. I'm onboarding you.",
 ];
 
-/** The buddy, when the player misses after the whisper */
 export const BUDDY_MISS_BARK = 'I dimmed them. I literally dimmed them.';
 
-/**
- * The line of a list whose turn it is: intros and barks rotate with the
- * duel's `encounter`, so a replay doesn't open with the same words
- */
 export const inTurn = (lines: readonly string[], encounter = 0): string =>
   lines[Math.abs(encounter) % lines.length]!;
 
-/** The player's line at the end of a duel, picked in turn */
 export const PLAYER_BARKS: Record<
   Role,
   { win: readonly string[]; lose: readonly string[] }
@@ -536,14 +501,12 @@ export const PLAYER_BARKS: Record<
   },
 };
 
-/** The Stakeholder loses; keyed to the player's role (the ending) */
 export const BOSS_LOSE_BARKS: Record<Role, string> = {
   pm: 'Fine. Put it in the next steering deck. I used to write those.',
   dev: 'Fine. Put it in the next steering deck. I used to review those.',
   designer: 'Fine. Put it in the next steering deck. I used to draw those.',
 };
 
-/** The Stakeholder wins; keyed to the pool of the last missed counter, picked in turn */
 export const BOSS_WIN_BARKS: Record<Role, readonly string[]> = {
   pm: ['Have you aligned this with product?', 'Did product sign off on this?'],
   dev: [
@@ -553,26 +516,17 @@ export const BOSS_WIN_BARKS: Record<Role, readonly string[]> = {
   designer: ['Has design seen this?', 'Did design approve this?'],
 };
 
-/**
- * The verdict over the end of a duel, the heading of its window: two or
- * three words, the way a court calls it, picked in turn
- */
 export const VERDICTS = {
   win: ['Point taken.', 'Motion carried.', 'Fair point.', 'Ship it.'],
   flawless: ['No notes.', 'Not a scratch.', 'Clean sweep.'],
   lose: ['Overruled.', 'Back to drafts.', 'Parked for now.', 'Request denied.'],
 } as const;
 
-/**
- * The verdict over the run, the result screen's heading: the Stakeholder
- * signing off or taking it offline, picked in turn by the duels played
- */
 export const RUN_VERDICTS = {
   shipped: ['Signed off.', 'Green light.', 'Approved as is.'],
   offline: ["Let's circle back.", 'Not this quarter.', 'Deprioritised.'],
 } as const;
 
-/** Every line that can appear in the dialogue box, for the length check */
 export const allLines = (): string[] => [
   ...[...PAIRS, ...CLOSERS].flatMap(pair => [pair.phrase, pair.counter]),
   ...BOSS_PAIRS.map(pair => pair.phrase),

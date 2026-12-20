@@ -24,7 +24,7 @@ import { LOOKS, MODES, MODE_LABELS } from '../lib/characters';
 import { type PairId, ROLE_LABELS, RUN_VERDICTS, inTurn } from '../lib/lines';
 import { formatScore, resultCardText, resultModel } from '../lib/result';
 import type { SavedRun } from '../lib/save';
-import { PLAYER_SHEETS } from '../lib/sprites';
+import { PLAYER_SHEETS, type SheetId } from '../lib/sprites';
 import { LAYOUT } from '../lib/stage';
 import { Controls, useBack } from './controls';
 import { Portrait } from './portrait';
@@ -34,23 +34,29 @@ import { useTrack } from './tracking';
 
 interface ResultScreenProps {
   run: SavedRun;
-  /** The save's glossary, across runs */
   glossary: readonly PairId[];
   onBack: () => void;
-  /** Pick a role for the next run; once the Stakeholder is beaten */
   onNewRun?: () => void;
 }
 
-/** For a value that never changes while the page is open */
 const noChange = () => () => {};
 
-/** The portrait at three times its pixels, a frame around it */
-const PORTRAIT_SCALE = 3;
+const PORTRAIT_SCALE = { wide: 3, tall: 2 };
 
-/**
- * A pool's meter, compact held upright: twenty cells at a phone's
- * floor are wider than the window. The count follows it in words.
- */
+const RunPortrait = ({ sheet }: { sheet: SheetId }) => {
+  const { tall } = usePixels();
+  return (
+    <span
+      className="block bg-(--pb-frame-inner)"
+      style={{
+        boxShadow: `0 0 0 ${px(2)} var(--pb-frame), 0 0 0 ${px(3)} var(--pb-ink)`,
+      }}
+    >
+      <Portrait sheet={sheet} scale={PORTRAIT_SCALE[tall ? 'tall' : 'wide']} />
+    </span>
+  );
+};
+
 const PoolMeter = ({ value, max }: { value: number; max: number }) => {
   const { tall } = usePixels();
   return (
@@ -63,15 +69,6 @@ const PoolMeter = ({ value, max }: { value: number; max: number }) => {
   );
 };
 
-/**
- * The end of a run as an RPG status screen, one window filling the
- * stage: the face, the name and the role on the left, the result, the
- * score with the mode's factor and the run's numbers with dot leaders
- * on the right, and below, apart, the glossary by pool,
- * a meter of the pool's twenty pairs each, so the gaps show. The
- * verdict heads the numbers in the duel end's letters. Copy puts the
- * text card on the clipboard; Share or Save image hands over its picture.
- */
 export const ResultScreen = ({
   run,
   glossary,
@@ -141,25 +138,12 @@ export const ResultScreen = ({
           left: px(panel.x),
           top: px(panel.x),
           width: px(panel.width),
-          // Held upright, down to the bar of controls
           bottom: `calc(var(--bui-bar) + ${px(panel.x)})`,
         }}
       >
-        {/* Held upright, the portrait beside the verdict and the score, the
-            ledger under both across the window */}
         <div className="flex gap-[calc(var(--px)*10)] px-[calc(var(--px)*2)] pt-[calc(var(--px)*2)] tall:grid tall:grid-cols-[auto_1fr] tall:gap-x-[calc(var(--px)*14)] tall:gap-y-[calc(var(--px)*5)]">
           <div className="grid shrink-0 content-start justify-items-center gap-[calc(var(--px)*3)] tall:row-span-2">
-            <span
-              className="block bg-(--pb-frame-inner)"
-              style={{
-                boxShadow: `0 0 0 ${px(2)} var(--pb-frame), 0 0 0 ${px(3)} var(--pb-ink)`,
-              }}
-            >
-              <Portrait
-                sheet={PLAYER_SHEETS[run.role][run.look]}
-                scale={PORTRAIT_SCALE}
-              />
-            </span>
+            <RunPortrait sheet={PLAYER_SHEETS[run.role][run.look]} />
             <div className="mt-[calc(var(--px)*2)] grid justify-items-center tall:mt-[calc(var(--px)*4)]">
               <Heading>{name}</Heading>
               <Text>{ROLE_LABELS[run.role]}</Text>
@@ -201,14 +185,16 @@ export const ResultScreen = ({
         </div>
 
         <div className="mt-[calc(var(--px)*12)] px-[calc(var(--px)*2)]">
-          {/* Held upright, a pool is its name and count, then its meter
-              across the window, then what was missed */}
-          <dl className="m-0 grid grid-cols-[auto_auto_1fr_auto] items-center gap-x-[calc(var(--px)*5)] gap-y-[calc(var(--px)*2)] tall:grid-flow-row-dense tall:grid-cols-[1fr_auto]">
+          {/* Held upright, a pool is its name, what was missed and its
+              count, then its meter across the window: the meter's cells
+              are a fixed width, so nothing sits beside it, and the list
+              under it keeps its rows on a phone */}
+          <dl className="m-0 grid grid-cols-[auto_auto_1fr_auto] items-center gap-x-[calc(var(--px)*5)] gap-y-[calc(var(--px)*2)] tall:grid-flow-row-dense tall:grid-cols-[auto_1fr_auto]">
             <div className="contents">
-              <dt className="col-span-2 mb-[calc(var(--px)*1)] font-semibold text-(--pb-heading) tall:col-span-1">
+              <dt className="col-span-2 mb-[calc(var(--px)*1)] font-semibold text-(--pb-heading) tall:col-span-2">
                 Glossary
               </dt>
-              <dd className="col-span-2 m-0 mb-[calc(var(--px)*1)] font-semibold text-(--pb-heading) tabular-nums tall:col-span-1">
+              <dd className="col-span-2 m-0 mb-[calc(var(--px)*1)] font-semibold text-(--pb-heading) tabular-nums tall:col-span-1 tall:col-start-3 tall:text-right">
                 {model.glossary.collected}/{model.glossary.total}
               </dd>
             </div>
@@ -218,10 +204,10 @@ export const ResultScreen = ({
                 <dd className="m-0 flex tall:col-span-full">
                   <PoolMeter value={pool.collected} max={pool.total} />
                 </dd>
-                <dd className="m-0 text-(--pb-heading) tabular-nums">
+                <dd className="m-0 text-(--pb-heading) tabular-nums tall:col-start-3 tall:text-right">
                   {pool.collected}/{pool.total}
                 </dd>
-                <dd className="m-0 text-right tall:col-span-full tall:-mt-[calc(var(--px)*2)]">
+                <dd className="m-0 text-right tall:col-start-2">
                   <Text size="small">
                     {pool.missed === 0
                       ? 'none missed'
@@ -240,7 +226,6 @@ export const ResultScreen = ({
             size */}
         <div className="mt-auto flex justify-end px-[calc(var(--px)*2)] pt-[calc(var(--px)*4)] tall:min-h-0 tall:flex-col">
           <Picker label="Result" className="w-[14em] tall:w-full">
-            {/* A share sheet can copy too: it takes the copy's place */}
             {sharing ? (
               <PickerItem id="share" onSelect={share}>
                 {sent === 'shared' ? 'Shared' : 'Share…'}

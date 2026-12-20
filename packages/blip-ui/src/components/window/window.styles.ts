@@ -8,16 +8,11 @@ export const window = {
   // it would take: `min-h-0` lets it, and its menu takes the cut by
   // scrolling
   root: cva({ base: 'relative flex min-h-0 w-fit max-w-full flex-col' }),
-  // The ink and the frame's rings, each a pixel further in
   ring: cva({ base: 'absolute' }),
   body: cva({
     base: [
       'relative flex min-h-0 flex-1 flex-col bg-(--bui-surface) leading-[1.35] text-(--bui-text)',
       'p-window',
-      // The parts by their slot: room under a title and above what can
-      // be done, a section's above its buttons, so they read as the
-      // window's choices, not one more row; a legend along the bottom
-      // edge, right aligned, apart from what is above it
       '[&>[data-slot=title]+*]:mt-regular',
       '*:data-[slot=actions]:mt-regular *:data-[slot=actions]:has-[>[data-slot=button]]:mt-section',
       '*:data-[slot=legend]:mt-auto *:data-[slot=legend]:pt-regular *:data-[slot=legend]:text-right',

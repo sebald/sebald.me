@@ -12,7 +12,6 @@ export const timer = {
       },
     },
   }),
-  /** The wedge's colours by phase: the face and its part in the rim's shadow */
   phase: {
     fast: { main: 'var(--bui-info)', shade: 'var(--bui-info-shade)' },
     warning: {

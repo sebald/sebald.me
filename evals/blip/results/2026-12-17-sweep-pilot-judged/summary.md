@@ -1,6 +1,6 @@
 # Blip eval: sweep-pilot-judged
 
-Collector `0667467c05f8+dirty`, Blip CLI `0.0.0+cb427665d560 and 0.0.0+ab5e19d376c7`. 60 runs, 60 results (0 timed out, each a failure on the clean runs). Medians, with the lowest and highest of the repetitions in brackets; a share is runs of the runs it applies to. Layers 1 and 2: the rendered pass is in. The judge is in. `blip validate` is in, with this checkout’s CLI.
+Collector `aa891be33e6a+dirty`, Blip CLI `0.0.0+cb427665d560 and 0.0.0+ab5e19d376c7`. 60 runs, 60 results (0 timed out, each a failure on the clean runs). Medians, with the lowest and highest of the repetitions in brackets; a share is runs of the runs it applies to. Layers 1 and 2: the rendered pass is in. The judge is in. `blip validate` is in, with this checkout’s CLI.
 
 ## Runs
 

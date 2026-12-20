@@ -36,7 +36,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Every prop through the controls */
 export const Default: Story = {};
 
 const VARIANTS = ['primary', 'secondary'] as const;
@@ -48,7 +47,6 @@ const STATES = [
   { name: 'blinking', value: 5, blink: true },
 ] as const;
 
-/** Every variant and size in every state, side by side */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (

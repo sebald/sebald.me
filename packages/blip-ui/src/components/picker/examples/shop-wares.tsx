@@ -21,7 +21,6 @@ const noop = () => {};
  */
 export function ShopWares() {
   return (
-    // Upright the note goes under the window: room for it below
     <Screen>
       <Window>
         <Title>Wares</Title>
@@ -53,7 +52,6 @@ export function ShopWares() {
               Rope
               <PickerItemValue variant="short">45g</PickerItemValue>
             </PickerItem>
-            {/* Not on offer at all: dimmed, its parts with it */}
             <PickerItem
               id="tent"
               disabled

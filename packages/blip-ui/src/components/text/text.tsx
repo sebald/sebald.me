@@ -37,7 +37,6 @@ export const Heading = ({
   );
 };
 
-/** Where a screen's title sits: its top, in stage pixels */
 const TITLE_TOP = 8;
 
 /** Whether a title fits across a stage in `medium` letters, three stage pixels a letter pixel */
@@ -78,7 +77,11 @@ export const ScreenTitle = ({
       >
         {children}
       </BitmapText>
-      {blurb && <Text size="small">{blurb}</Text>}
+      {blurb && (
+        <Text size="small" className="px-edge">
+          {blurb}
+        </Text>
+      )}
     </header>
   );
 };

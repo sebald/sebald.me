@@ -8,7 +8,6 @@ export const revalidate = false;
 
 const NOTES_DIR = resolve(process.cwd(), 'content/notes');
 
-/** Strip `.webp` from the last segment to get page slugs */
 const toPageSlugs = (slug: string[]) => [
   ...slug.slice(0, -1),
   slug.at(-1)!.replace(/\.webp$/, ''),

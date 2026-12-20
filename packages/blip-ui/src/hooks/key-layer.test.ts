@@ -3,7 +3,6 @@ import { describe, it } from 'node:test';
 
 import { focusTakes, holdsKeys, joinKeyScope } from './key-layer.ts';
 
-/** A stand-in for an element: events, and a place on the page */
 class Fake extends EventTarget {
   constructor(private at: number) {
     super();
@@ -100,7 +99,6 @@ describe('keys between menus on one layer', () => {
   });
 });
 
-/** A focused stepper, as `focusTakes` reads it: its slot, role and attributes */
 const stepper = (role: 'switch' | 'slider') => {
   const attributes: Record<string, string> = {
     role,
@@ -130,4 +128,36 @@ describe('a focused stepper', () => {
       for (const key of ['ArrowUp', 'ArrowDown'])
         assert.equal(focusTakes(keyOn(target, key)), false, key);
     });
+});
+
+const gridCell = () => {
+  const attributes: Record<string, string> = { role: 'gridcell' };
+  const grid = {
+    getAttribute: (name: string) => (name === 'role' ? 'grid' : null),
+  };
+  return {
+    getAttribute: (name: string) => attributes[name] ?? null,
+    closest: (selector: string) => {
+      const ones = selector.split(',');
+      if (ones.includes('[role=gridcell]')) return grid;
+      if (ones.includes('[role=grid]')) return grid;
+      return null;
+    },
+  };
+};
+
+describe('a focused grid cell', () => {
+  it('takes every arrow, Enter and Space', () => {
+    const target = gridCell();
+    for (const key of [
+      'ArrowLeft',
+      'ArrowRight',
+      'ArrowUp',
+      'ArrowDown',
+      'Enter',
+      ' ',
+    ])
+      assert.equal(focusTakes(keyOn(target, key)), true, key);
+    assert.equal(focusTakes(keyOn(target, 'x')), false);
+  });
 });

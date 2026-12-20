@@ -8,12 +8,8 @@ import { Article } from '@/ui/layout/article';
 import { PageToolbar } from '@/ui/page-toolbar';
 import { Text } from '@/ui/text';
 
-// Config
-// ---------------
 export const revalidate = false;
 
-// Meta
-// ---------------
 const description =
   'Things that are more code than prose: games, demos and interactive examples.';
 
@@ -29,8 +25,6 @@ export const metadata: Metadata = {
   twitter: twitterDefaults,
 };
 
-// Page
-// ---------------
 const LabPage = () => (
   <>
     <PageToolbar />

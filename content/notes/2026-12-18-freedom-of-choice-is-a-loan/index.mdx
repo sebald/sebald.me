@@ -1,0 +1,108 @@
+---
+title: Freedom of Choice Is a Loan
+description: Choosing your own goals sounds like freedom. For our design system team it meant carrying every risk alone and spending colleagues' trust before we had earned it. Here is how we paid that back.
+topics: [design-systems, platform-teams, strategy]
+linkedin: https://www.linkedin.com/posts/sebastian-sebald_you-get-to-pick-your-own-goals-must-be-share-7539735882334027776-VAy7/
+image:
+  src: ./scene.webp
+  poster: ./poster.png
+  hotspots:
+    - name: cash box
+      remark: Pay now, cross later. Or was it the other way round?
+      at: [20, 80, 16, 12]
+    - name: post
+      remark: Tied to the far bank. The ferry gets a say in how, not where.
+      at: [225, 54, 6, 20]
+    - name: house
+      remark: Somebody over there left the light on. Presumably for me.
+      at: [128, 38, 26, 16]
+    - name: ferry
+      remark: Ready when you are. Not indefinitely.
+      at: [171, 92, 62, 26]
+    - name: reeds
+      remark: Reeds. They bend whichever way the wind says. No opinions, no risk.
+      at: [266, 84, 46, 40]
+date: 2026-12-18
+---
+
+import { LoanFigure, PlansFigure } from './figures';
+
+We kept hearing that our design system team had it easy because we got to pick our own goals. Compared with how product teams work, the remark made sense. In [many companies](https://mindtheproduct.com/how-real-product-teams-make-okrs-work-survey-results), leadership assigns a product team its objectives (often as OKRs) and explains why they matter to the company. Our team got neither. From the outside, that looks like freedom of choice. But it is a loan, and the team pays it back by being right.
+
+Teams whose customers are colleagues ([platform and enabling teams](https://teamtopologies.com/learn)) can end up in this spot. Such a team has a purpose, like consistent interfaces or faster deployments. If nobody breaks that purpose down into goals, the team has to break it down itself. The goals it picks have to fit how the company works and bring benefits colleagues feel in their own work. If the goals turn out wrong, the team takes the blame. A few wrong decisions can be enough to get the team shut down.
+
+## An assigned goal is the company's bet
+
+An assigned goal limits what a team can choose. In return, the company carries part of the risk. The goal is the company's [bet](https://cutle.fish/blog/place-your-bets/), not the team's. If the team delivers what the goal asked for and the outcome falls short, the bet failed, not the team.
+
+In contrast, a team without an assigned goal has to place its own bets. If it has no budget of its own either (our design system started without one), every hour it spends is an hour someone can reasonably ask about. Every choice is the team's alone, and so is every miss.
+
+Platform teams can get something close to an assigned goal, a mandate. With a mandate, leadership decides that other teams must use the platform, and the company has placed the bet. Teams without one feel the difference in their budgets. In a report by [Octopus Deploy](https://octopus.com/blog/adoption-strategies-internal-platforms), teams whose platform was optional were twice as likely to worry about funding cuts as teams whose platform was mandatory.
+
+## Every choice spends credit
+
+A team without an assigned goal lacks more than funding. It has to earn the trust of the colleagues it serves. When a team first asks colleagues to adopt something new, it needs to convince them. Only after several successful deliveries does a similar request get a quick yes. That trust works like [credit](https://en.wikipedia.org/wiki/Idiosyncrasy_credit). A team earns credit by delivering what others need. Each change it asks colleagues to make spends credit.
+
+Every decision the team makes is also a request, because it creates work for colleagues (like adopting a new component or migrating to a changed API). With an assigned goal, the company makes that request together with the team. Without an assigned goal, the team makes it alone. So its first requests spend credit it has not earned yet. That is the loan. The team pays it back by being right (by choosing what others actually need, not by having the better idea).
+
+Freedom of choice is the right to spend that credit. When it runs out, the freedom is gone. And credit drains faster than it builds (trust follows an [asymmetry principle](https://orca.cardiff.ac.uk/9495)). A team can earn credit for months and lose most of it in a few weeks.
+
+<LoanFigure />
+
+You can see credit running low before it is gone. Colleagues stay on old versions and push your changes to next quarter. Some build their own workaround instead of using what you offer (their own component, their own deploy script). That last sign means they have stopped waiting for you.
+
+Our own team once spent this credit too fast. When adoption of our design system picked up, we kept changing it whenever we saw a way to make it easier to use. We underestimated how much work each change meant for the product teams. For us, every change made the system better. For them, it looked reckless. They were already learning a new technology, a new way of working and new components. We were spending credit faster than we earned it. To win back their trust, we now ship every breaking change with a script that updates their code and a guide that coding agents can follow.
+
+## Fix the destination, not the route
+
+If every choice costs credit, every choice has to count. And a choice only counts if it moves you toward something. So the first thing to settle is the destination, where you want to be in three to five years.
+
+The destination is not what the team makes. We did build a design system, but only as a way to get there. Our destination was a version of our product in which colleagues can build good user experiences even if they are not frontend or UX experts. A product that reduces technical debt instead of adding to it. A product that helps its users finish a task instead of offering them a list of features.
+
+Separating the destination from what the team builds is what makes planning backwards possible. The team starts from the destination and works back to what it can do today. Because the destination is an outcome, it can stay fixed while the team stays flexible about how it gets there. Then a daily problem or a sudden opening can move the team closer instead of pulling it off course (an approach called [strategic opportunism](https://trid.trb.org/View/288219)).
+
+Note that this is not the same as being agile. Agile methods help a team walk the route in short steps. Even Scrum's long-term [Product Goal](https://scrumguides.org/scrum-guide.html) describes the team's product, not what that product is for. Without a fixed destination, flexibility turns into drift, and drift spends credit on nothing.
+
+## Small steps pay for the long route
+
+The destination is years away. The team needs credit now. So a fixed destination is not enough. The route also has to be cut into steps you can deliver early and often.
+
+Each step does two jobs. It moves you toward the destination, and it shows colleagues that the team delivers what it promises. Building that trust matters as much as moving forward. Without it, the team never gets far enough to arrive. A plan that pays off only at the end asks for years of trust up front, and a team without an assigned goal does not have that much credit.
+
+<PlansFigure />
+
+Sometimes the fastest way to earn that trust leads away from the destination. A product team needs something now, and what it needs has little to do with where you are heading. Before taking such a detour, ask yourself whether the trust it buys will be worth more later than the weeks it takes now.
+
+If the answer is yes, the detour may be worth it. But a detour is a bet, and whether it pays off only shows later. So also ask how much credit the team can [afford to lose](https://effectuation.org/hubfs/Journal%20Articles/2016/06/affordable_loss_techical_note-1.pdf) if the detour fails. Keep detours small, and prefer ones you can undo ([two-way doors](https://www.aboutamazon.com/company-news/2016-letter-to-shareholders), as Jeff Bezos calls them). If one fails, the team loses some weeks, but not its progress toward the destination.
+
+## Openings don't wait for you
+
+Small steps pay off right away. Some might even pay off a second time, much later.
+
+For us, such a step was integrating the design system into our legacy system. The company planned to move on from that system. But teams still had to work in the legacy system and even added new features to it. We wanted to support them.
+
+Then the company changed course. It decided to keep the legacy system and invest in it again. Customers wanted a better user experience, so that became a priority. Our design system was already set up there, so we were ready on day one. Now people outside the software department saw the screens customers use every day get better, one after another. No planned delivery had earned us that much credit.
+
+[Openings](https://www.apsacademy.gov.au/sites/default/files/2022-04/22-016%20-%20Toolkit-TheoryBites-31Mar22_02_policy%20window.pdf) like this are short. Once a company decides to act, teams start building right away, with or without you. We could not have planned for this one. But we knew where we wanted to end up, so the step was already done when it came. That is strategic opportunism. You cannot plan the opening. You can plan the steps toward your destination.
+
+## Treat your freedom like a loan
+
+A loan is only a problem if you cannot pay it back. What worked for us was trying to be right about what colleagues needed, and to lose little when we were wrong. Here are five lessons that helped us keep up with the payments.
+
+1. Write the destination down as an outcome for people, not as something the team makes. "Colleagues can build good user experiences without being experts" survives a change of tools. "We have a design system" does not.
+2. Cut the route into deliveries small enough to ship often. Each one earns a little credit. Plan the next one before the current one is done.
+3. Spend credit on what colleagues need. Know what each change asks of them, and try to ship the help with it.
+4. Before each detour, ask two questions. Will the trust it buys be worth more than the time it takes? And how much credit can you afford to lose if it fails? Prefer detours you can undo.
+5. Judge each step by your destination, not by today’s plan. Plans change. Your destination does not.
+
+## Where does the loan argument stop?
+
+Seeing freedom as a loan is not an argument against an assigned goal. An assigned goal is a real advantage. The company carries part of the risk, and the team can spend its energy on delivering instead of convincing.
+
+Still, an assigned goal does not take all the risk off product teams. They have less room to choose, and they work toward outcomes they did not always pick. That mix is hard on the people in those teams. In the [demand-control model](https://pmc.ncbi.nlm.nih.gov/articles/PMC2862948) of work stress, demanding work is most likely to harm health when the people doing it have little control over it.
+
+For a team without an assigned goal, the trade-off runs the other way. It has control, but it carries the bet. By that model, product teams have the harder spot.
+
+## The freedom comes last
+
+We did get to choose. But for a long time, a few wrong choices could have gotten the team shut down. We paid the loan back with many small deliveries and one opening we were ready for. Only then could we afford bigger bets, like redesigning core workflows. That is when our freedom of choice became real.

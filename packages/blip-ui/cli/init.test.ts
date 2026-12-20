@@ -65,7 +65,6 @@ const init = async (
   return { code, out: out.join('\n') };
 };
 
-/** Every file under `dir` with its text */
 const snapshot = (dir: string) =>
   Object.fromEntries(
     readdirSync(dir, { recursive: true, withFileTypes: true })

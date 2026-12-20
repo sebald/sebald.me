@@ -17,33 +17,27 @@ import { ROLE_LABELS, type Role } from '../lib/lines';
 import { canPlay, effect, setSettings } from './audio/engine';
 import { useSoundSettings } from './use-sound';
 
-/** What each mode changes, under the list while the cursor is on the mode */
 const MODE_NOTES: Record<Mode, string> = {
   easy: 'A ghost helps you and nothing rushes you. The place to start.',
   normal: 'No ghost. From the second colleague on, a bar times every answer.',
   hard: 'Less time and longer menus to pick from. The score counts double.',
 };
 
-/** The mute key, said once, and why the sound switches are off */
 const SOUND_NOTES = {
   music: undefined,
   effects: 'M mutes everything, anywhere.',
   none: 'This browser cannot play sound here.',
 } as const;
 
-/** What is in the save, for what Erase save says it deletes */
 export interface SaveSummary {
-  /** The role of the run in play, unfinished */
   running?: Role;
   shipped: number;
-  /** Pairs in the glossary */
   lines: number;
 }
 
 const plural = (n: number, one: string, many = `${one}s`) =>
   `${n} ${n === 1 ? one : many}`;
 
-/** What erasing the save throws away, in words: `your run as Dev, 2 shipped roles` */
 const losses = ({ running, shipped, lines }: SaveSummary) =>
   [
     running && `your run as ${ROLE_LABELS[running]}`,
@@ -60,18 +54,10 @@ interface OptionsProps {
   mode: Mode;
   onMode: (mode: Mode) => void;
   save: SaveSummary;
-  /** Delete everything but the mode; only offered with something to delete */
   onErase: () => void;
   onClose: () => void;
 }
 
-/**
- * The settings, away from the title menu: the mode, the music and the
- * effects (off by default, and off where the browser cannot play), and
- * erasing the save, off while there is nothing to erase. Under the list, a line says
- * what the item the cursor is on does (the mode: what it changes). What
- * throws something away asks first and says what goes.
- */
 export const Options = ({
   mode,
   onMode,
@@ -83,16 +69,12 @@ export const Options = ({
   const cancel = () => setAsking(null);
   const progress = save.running !== undefined || losses(save).length > 0;
 
-  // A mode switch with something at stake asks first
   const switchTo = (target: Mode) => {
     if (target === mode) return;
     if (progress) setAsking(target);
     else onMode(target);
   };
 
-  // The sound switches: Enter, a tap, left or right flips one (a choice
-  // goes round, it has no ends); turning effects on says so with the
-  // confirm sound
   const sound = useSoundSettings();
   const playable = canPlay();
   const flip = (key: 'music' | 'effects', on: boolean) => {
@@ -100,7 +82,6 @@ export const Options = ({
     setSettings({ ...sound, [key]: on });
     if (key === 'effects' && on) effect('confirm');
   };
-  /** A sound switch: Enter, a tap, left or right flips it */
   const soundSwitch = (key: 'music' | 'effects', label: string) => (
     <PickerSetting
       id={key}
@@ -116,7 +97,6 @@ export const Options = ({
   );
 
   return (
-    // Escape or a tap outside closes it, as Back does
     <Dialog open onOpenChange={open => !open && onClose()} className="w-[19em]">
       <Title>Options</Title>
       <Picker active={asking === null}>

@@ -24,16 +24,12 @@ import { useKeys } from '../../../hooks/use-keys';
 interface Item {
   id: string;
   name: string;
-  /** What the shop asks; none for what it does not sell */
   price?: number;
-  /** What the shop pays for one */
   sell: number;
   note: string;
-  /** Not on offer at all: the shop has none left */
   soldOut?: boolean;
 }
 
-/** Everything that can be in a pack, the shop's stock first */
 const ITEMS: Item[] = [
   {
     id: 'tonic',
@@ -64,7 +60,6 @@ const ITEMS: Item[] = [
     soldOut: true,
     note: 'Sold out. More come in next week.',
   },
-  // Not in the stock: the shop buys them, and never sells them back
   {
     id: 'charm',
     name: 'Lucky charm',
@@ -81,7 +76,6 @@ const ITEMS: Item[] = [
 
 const STOCK = ITEMS.filter(item => item.price !== undefined);
 
-/** What a pack holds, all told */
 const PACK_SIZE = 10;
 
 type Pack = Record<string, number>;
@@ -95,15 +89,10 @@ type Show = (typeof TABS)[number];
 const noop = () => {};
 
 export interface BuyAndSellProps {
-  /** The player's gold at first */
   gold?: number;
-  /** How many of each the pack holds at first, by item id */
   pack?: Pack;
-  /** The tab open at first */
   show?: Show;
-  /** A notification already up, for a picture of the screen after a buy */
   notice?: string;
-  /** Where Back and Esc go: the screen before, as the game says */
   onLeave?: () => void;
 }
 
@@ -138,9 +127,7 @@ function Shop({
   const [gold, setGold] = useState(initialGold);
   const [pack, setPack] = useState(initialPack);
   const [show, setShow] = useState<Show>(initialShow);
-  // Where the cursor goes when the last of an item is sold and its row goes
   const [after, setAfter] = useState<string>();
-  // The item the shop would not sell back, asked about before it goes
   const [asking, setAsking] = useState<Item | null>(null);
   useKeys({ Escape: onLeave });
 
@@ -157,7 +144,6 @@ function Shop({
   const sell = (item: Item) => {
     setGold(left => left + item.sell);
     setPack(all => ({ ...all, [item.id]: all[item.id]! - 1 }));
-    // The last one sold: the cursor goes to the row after it, or before
     if (pack[item.id] === 1) {
       const at = sellable.indexOf(item);
       setAfter((sellable[at + 1] ?? sellable[at - 1])?.id);
@@ -194,7 +180,6 @@ function Shop({
               <Title>{tab === 'Buy' ? 'Wares' : 'Your pack'}</Title>
               <Actions>
                 {tab === 'Sell' && sellable.length === 0 ? (
-                  // Nothing to pick: say why, and keep a way back
                   <Empty why="Nothing to sell. Your pack is empty.">
                     <Picker>
                       <PickerGroup>
@@ -206,7 +191,6 @@ function Shop({
                   </Empty>
                 ) : (
                   <Picker
-                    // The pack's list starts again once a row went, the cursor on the row after it
                     key={tab === 'Sell' ? `Sell-${sellable.length}` : 'Buy'}
                     initial={tab === 'Sell' ? after : undefined}
                     columns={['Item', 'Price', 'Held']}
@@ -214,7 +198,6 @@ function Shop({
                   >
                     {tab === 'Buy'
                       ? STOCK.map(item => {
-                          // Out of reach for now: refused in words, its price red
                           const short = item.soldOut ? 0 : item.price! - gold;
                           const reason =
                             short > 0
@@ -254,7 +237,6 @@ function Shop({
                             id={item.id}
                             note={item.note}
                             onSelect={() =>
-                              // What the shop does not stock is gone for good
                               item.price === undefined
                                 ? setAsking(item)
                                 : sell(item)
@@ -293,7 +275,6 @@ function Shop({
           ))}
         </Tabs>
       </Screen>
-      {/* The toast, over the stage's bottom edge, after the screen */}
       <Notification />
       {/* Over the stage, not in the screen's column */}
       {asking && (

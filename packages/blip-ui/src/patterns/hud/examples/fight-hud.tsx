@@ -13,7 +13,6 @@ interface Member {
   maxHp: number;
   mp: number;
   maxMp: number;
-  /** In words: `Poisoned`, `Asleep` */
   status?: string[];
 }
 
@@ -47,14 +46,12 @@ const CONDITIONS = [
 const conditionOf = (health: number) =>
   CONDITIONS.find(each => health > each.above) ?? CONDITIONS.at(-1)!;
 
-/** The cells of a bar of `of` for a share of a pool, never none while any is left */
 const cells = (value: number, max: number, of: number) =>
   value <= 0 ? 0 : Math.max(1, Math.round((value / max) * of));
 
 export interface FightHudProps {
   party?: Member[];
   enemies?: Enemy[];
-  /** Whose turn it is, by name */
   turn?: string;
 }
 

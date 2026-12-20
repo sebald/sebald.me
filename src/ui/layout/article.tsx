@@ -7,8 +7,6 @@ import type { HeadlineProps } from '@/ui/headline';
 import { PixelImage } from '@/ui/pixel-image';
 import type { PixelImageProps } from '@/ui/pixel-image';
 
-// Styles
-// ---------------
 const styles = {
   root: cva({
     base: ['flex flex-col'],
@@ -33,8 +31,6 @@ const styles = {
   }),
 };
 
-// Article.Header
-// ---------------
 interface HeaderProps extends PropsWithChildren, AriaAttributes {
   className?: string;
 }
@@ -45,19 +41,14 @@ const Header = ({ children, className, ...ariaProps }: HeaderProps) => (
   </header>
 );
 
-// Article.Title
-// ---------------
 interface TitleProps extends HeadlineProps {}
 
-// `className` goes to the headline, the wrapper only handles layout
 const Title = ({ children, ...props }: TitleProps) => (
   <div className={styles.title()}>
     <Headline {...props}>{children}</Headline>
   </div>
 );
 
-// Article
-// ---------------
 interface ContentProps extends PropsWithChildren, AriaAttributes {
   className?: string;
 }
@@ -68,8 +59,6 @@ const Content = ({ children, className, ...ariaProps }: ContentProps) => (
   </div>
 );
 
-// Article.Image
-// ---------------
 interface ImageSectionProps {
   src: string | Pick<PixelImageProps, 'src' | 'poster' | 'hotspots'>;
   aspect?: string;
@@ -101,7 +90,6 @@ const ImageSection = ({ src, aspect = '5/2' }: ImageSectionProps) => {
         alt=""
         fill
         preload
-        // Content column, max 720px
         sizes="(min-width: 768px) 720px, 100vw"
         className="object-cover"
       />
@@ -109,8 +97,6 @@ const ImageSection = ({ src, aspect = '5/2' }: ImageSectionProps) => {
   );
 };
 
-// Article.Root
-// ---------------
 interface RootProps extends PropsWithChildren, AriaAttributes {
   className?: string;
 }
@@ -121,8 +107,6 @@ const Root = ({ children, className, ...ariaProps }: RootProps) => (
   </article>
 );
 
-// Article API
-// ---------------
 export const Article = Object.assign(Root, {
   Header,
   Title,

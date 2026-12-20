@@ -37,7 +37,6 @@ const sources = (pattern: string, cwd: string) =>
     .filter(file => SOURCE.test(file))
     .sort();
 
-/** The files an argument names: a file, a folder's sources, or a glob */
 const expand = (cwd: string, arg: string): string[] => {
   const path = isAbsolute(arg) ? arg : join(cwd, arg);
   if (existsSync(path)) {

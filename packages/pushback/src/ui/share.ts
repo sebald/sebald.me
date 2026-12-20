@@ -1,9 +1,3 @@
-/**
- * The result card as a picture, drawn in the player's browser on a
- * canvas from the layout in `lib/result-card.ts` and the art the game
- * already has: nothing from the host, no server, no font file. The
- * package's share API (`@sebald/pushback/share`).
- */
 import { type BitmapColours, drawBitmapText } from '@sebald/blip-ui';
 
 import logo from '../assets/sheets/logo.png';
@@ -22,7 +16,6 @@ import { SHEETS, loadImage } from './sheets';
 
 export type { CardInput } from '../lib/result-card';
 
-/** The card's size in canvas pixels */
 export const CARD_SIZE = {
   width: CARD.width * CARD.unit,
   height: CARD.height * CARD.unit,
@@ -61,17 +54,12 @@ const TONES: Record<CardTone, BitmapColours> = {
   },
 };
 
-/** The pictures the card draws from */
 export interface CardImages {
   room: CanvasImageSource;
   sheet: CanvasImageSource;
   logo: CanvasImageSource;
 }
 
-/**
- * The office, the player's sheet and the logo, loaded once and shared
- * (the game's own loader), so a second share or save does no I/O
- */
 export const loadCardImages = async ({
   role,
   look,
@@ -84,7 +72,6 @@ export const loadCardImages = async ({
   return { room, sheet, logo: mark };
 };
 
-/** The office's room inside its padded render, in the poster's pixels */
 const roomCrop = (room: CanvasImageSource) => {
   const box = roomBox('office');
   const k = (room as HTMLImageElement).width / 480;
@@ -113,7 +100,6 @@ const drawRoom = (ctx: CanvasRenderingContext2D, room: CanvasImageSource) => {
     width,
     height,
   );
-  // Dimmed under a vignette, so the card reads over it
   const shade = ctx.createRadialGradient(
     width / 2,
     height / 2,
@@ -129,7 +115,6 @@ const drawRoom = (ctx: CanvasRenderingContext2D, room: CanvasImageSource) => {
   ctx.imageSmoothingEnabled = false;
 };
 
-/** A box in units, as canvas pixels */
 const at = (n: number) => n * CARD.unit;
 
 const drawPart = (
@@ -144,8 +129,6 @@ const drawPart = (
       drawRoom(ctx, images.room);
       return;
     case 'panel': {
-      // The window: an ink line and the frame as borders, then the fill,
-      // which lets the dimmed room through faintly, and a lit row under the top
       const { x, y, width, height } = part;
       const border = (inset: number, colour: string) => {
         const left = at(x) - inset * u;
@@ -169,8 +152,6 @@ const drawPart = (
       return;
     }
     case 'face': {
-      // Framed as on the result screen: the frame's inner colour behind,
-      // two units of frame and one of ink round it
       const { x, y, size } = part;
       ctx.fillStyle = PALETTE.ink;
       ctx.fillRect(
@@ -211,19 +192,16 @@ const drawPart = (
       });
       return;
     case 'leader':
-      // A dot every other unit, as the ledger's dotted leader
       ctx.fillStyle = PALETTE.dim;
       for (let x = part.x; x < part.x + part.width; x += 2)
         ctx.fillRect(at(x), at(part.y), u, u);
       return;
     case 'logo':
-      // At its own pixels, one canvas pixel each
       ctx.drawImage(images.logo, at(part.x), at(part.y));
       return;
   }
 };
 
-/** Draw the card for a run on a 1200 by 630 canvas */
 export const drawResultCard = (
   ctx: CanvasRenderingContext2D,
   input: CardInput,
@@ -237,7 +215,6 @@ export const drawResultCard = (
   for (const part of parts) drawPart(ctx, part, images, head);
 };
 
-/** The card for a run as a PNG */
 export const resultImage = async (input: CardInput): Promise<Blob> => {
   const canvas = document.createElement('canvas');
   canvas.width = CARD_SIZE.width;
@@ -253,13 +230,8 @@ export const resultImage = async (input: CardInput): Promise<Blob> => {
   );
 };
 
-/** The picture's file name, for the share sheet and the download */
 const fileName = ({ run }: CardInput) => `pushback-${run.role}.png`;
 
-/**
- * Whether the device has a share sheet that takes a picture (most phones,
- * some desktops): then `shareResult` hands it over instead of downloading
- */
 export const canShareImage = (): boolean => {
   if (typeof navigator === 'undefined' || !navigator.canShare) return false;
   try {
@@ -271,7 +243,6 @@ export const canShareImage = (): boolean => {
   }
 };
 
-/** Download a picture: a link clicked in the page, its address freed a while after */
 export const download = (blob: Blob, name: string) => {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -285,6 +256,9 @@ export const download = (blob: Blob, name: string) => {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 };
 
+// No text beside the picture: macOS's sheet copies the two as two files,
+// and Slack pastes the picture twice.
+// A share sheet only opens close to the press (Safari's is short).
 /**
  * Share the card: the picture alone through the share sheet where there
  * is one, otherwise downloaded. No text beside it: macOS's sheet copies

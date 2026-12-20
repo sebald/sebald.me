@@ -58,7 +58,6 @@ describe('notes', () => {
     assert.equal(chordAt(chords, 0).root, 0);
     assert.equal(chordAt(chords, 16).root, 5);
     assert.equal(chordAt(chords, 24).root, 7);
-    // and round again
     assert.equal(chordAt(chords, 32).root, 0);
   });
 
@@ -114,7 +113,6 @@ describe('compile', () => {
 
   it('counts the channels a piece holds at once', () => {
     const { channels } = compile(piece);
-    // The lead, and the pad's two notes together
     assert.equal(channels.fm, 3);
     assert.equal(channels.dac, true);
     assert.ok(fitsChip(compile(piece)));

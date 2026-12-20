@@ -8,7 +8,6 @@ import { type Page, expect, test } from '@playwright/test';
  */
 const story = '/iframe.html?id=components-form--naming-a-hero&viewMode=story';
 
-/** What has the focus: a field's name, or a button's words */
 const focused = (page: Page) =>
   page.evaluate(() => {
     const active = document.activeElement as HTMLElement | null;

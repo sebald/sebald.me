@@ -106,13 +106,6 @@ import { cn, cva } from './styles.utils';
 import { useTrack } from './tracking';
 import { feedback, useMusic, useSoundSettings, voiced } from './use-sound';
 
-// Styles
-// ---------------
-
-/**
- * Where the demo is labelled: its top, over the room between the
- * duellists' heads (no duel is called in the demo)
- */
 const DEMO_LABEL_Y = 44;
 
 /**
@@ -161,33 +154,19 @@ const styles = {
   }),
 };
 
-// Screen
-// ---------------
-
 export interface DuelScreenProps {
-  /** A duel at `intro` */
   initial: DuelState;
-  /** The player's look, which picks their sheet */
   look: Look;
   onEnd: (duel: DuelState) => void;
-  /** Leave; in attract mode, any key or a tap */
   onBack: () => void;
-  /**
-   * Who plays: the `player`, or the `demo` (attract mode), where the duel
-   * plays itself, the menus picked after a pause, and any key or tap
-   * leaves (`onBack`); `onEnd` fires a few seconds after the duel is over
-   */
   play?: 'player' | 'demo';
   className?: string;
 }
 
 interface Cursor {
-  /** The script this cursor belongs to; a different key means step 0 */
   key: string;
   index: number;
-  /** Ms into the current step */
   elapsed: number;
-  /** Typing was skipped */
   skipped: boolean;
 }
 
@@ -203,13 +182,11 @@ interface Wrapped {
   before: DuelState;
 }
 
-/** The reducer plus a snapshot of the state before each move (not ticks) */
 const wrapped = (state: Wrapped, action: DuelAction): Wrapped => ({
   duel: reduce(state.duel, action),
   before: action.type === 'tick' ? state.before : state.duel,
 });
 
-/** A key that changes whenever the script does, so the cursor resets */
 const scriptKey = (state: DuelState) =>
   [
     state.phase,
@@ -221,7 +198,6 @@ const scriptKey = (state: DuelState) =>
     state.closer ?? '',
   ].join('|');
 
-/** What the menu is for: attack, attack with a closer on offer, or defend */
 const prompt = (state: DuelState) =>
   state.phase === 'attack'
     ? MENU_PROMPTS[state.closer ? 'micDrop' : 'attack']
@@ -246,24 +222,16 @@ export const DuelScreen = ({
   const [storedCursor, setCursor] = useState<Cursor>(() =>
     atStart(scriptKey(initial)),
   );
-  // The pause: off, its menu, or the question before leaving, which
-  // the menu's Back to the roster asks first
   const [pause, setPause] = useState<'off' | 'menu' | 'leave'>('off');
   const paused = pause !== 'off';
-  // The host hears of a pause and of leaving; the demo is nobody's
   const track = useTrack();
   const [clock, setClock] = useState(0);
-  // The exchange the buddy's whisper started on, for the miss line and
-  // for sending it away afterwards
   const [whisperedOn, setWhisperedOn] = useState<number | null>(null);
-  // The ghost's entrance or exit in progress, by the clock it started at
   const [ghostAnim, setGhostAnim] = useState<{
     since: number;
     leaving: boolean;
   } | null>(null);
   const reduced = useReducedMotion();
-  // The ceiling rows a short window crops: the HUD and the names move down.
-  // Held upright the room and the window sit centred instead (`tallLift`).
   const { crop, tall, rows, scale: shownScale } = useScale();
   const sound = useSoundSettings();
 
@@ -280,7 +248,6 @@ export const DuelScreen = ({
   const rootRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (demo) return;
-    // After the stage has measured itself and taken its size
     const frame = requestAnimationFrame(() => {
       rootRef.current
         ?.closest('[data-stage]')
@@ -314,7 +281,6 @@ export const DuelScreen = ({
     else if (phase === 'resolve') act({ type: 'continue' });
   }, [steps.length, cursor.index, key, act]);
 
-  // One step of the loop: typing, holds, beats, silence ticks
   const onStep = useCallback(
     (ms: number) => {
       setClock(c => c + ms);
@@ -341,7 +307,6 @@ export const DuelScreen = ({
             elapsed >= DEMO_PICK_MS &&
             cursor.elapsed < DEMO_PICK_MS
           ) {
-            // The demo's player (`demoAction`)
             const move = demoAction(s, Math.random);
             if (move) act(move);
           }
@@ -373,7 +338,6 @@ export const DuelScreen = ({
   // a tap on its click, so the rest of it does not land on that menu
   useAnyKey(onBack, demo);
 
-  // Confirm: skip typing, or move on, or leave at the end
   const confirm = useCallback(() => {
     if (!step) return;
     if (step.kind === 'line' && !typingDone) {
@@ -407,10 +371,6 @@ export const DuelScreen = ({
     true,
   );
 
-  // The onboarding buddy
-  // ---------------
-  // How far the whisper has got on this defence: paced by the silence bar
-  // when there is one, by its own clock otherwise
   const buddyOn = state.setup.buddy === true;
   // The ghost helps once a duel: after the exchange it whispered on it
   // leaves, and the counters stop dimming
@@ -424,7 +384,6 @@ export const DuelScreen = ({
           state.silence?.limit ?? null,
         )
       : 0;
-  // A miss after the whisper gets the ghost's own line during the resolve
   const missedAfterWhisper =
     buddyOn &&
     state.phase === 'resolve' &&
@@ -438,8 +397,6 @@ export const DuelScreen = ({
     : missedAfterWhisper
       ? BUDDY_MISS_BARK
       : null;
-  // Out of the black hole when it has something to say, back into it
-  // when it is done
   const ghostWanted = ghostLine !== null;
   useEffect(() => {
     setGhostAnim(previous => {
@@ -465,14 +422,9 @@ export const DuelScreen = ({
     }
   }
 
-  // Frame model
-  // ---------------
   const { character } = state.setup;
   const scene = SCENE_OF[character.role];
   const stands = STANDS[scene];
-  // The mic-drop burst between the duellists: pulsing while the phrase is
-  // thrown (with a flash and a shake of the room) and again when it lands,
-  // popped when it is countered
   const thrower = state.exchange?.micDrop === true ? state.exchange.by : null;
   const burstShown =
     thrower !== null &&
@@ -509,7 +461,6 @@ export const DuelScreen = ({
     opponent: stands.right - view.x,
   };
   const poses = posesFor(state, step);
-  // The ghost's line over its head, once it is out of its hole
   const bubble = ghostShown && ghostLine && enter >= 1;
   const playerSheet = PLAYER_SHEETS[state.setup.role][look];
   const shown =
@@ -552,8 +503,6 @@ export const DuelScreen = ({
     </>
   );
 
-  // Overlay
-  // ---------------
   const typedLength =
     step?.kind === 'line'
       ? typingDone
@@ -561,17 +510,11 @@ export const DuelScreen = ({
         : typedChars(cursor.elapsed, step.text)
       : 0;
 
-  // The defence is one screen: the phrase types out in the window the
-  // counters already stand in, hidden until it has been said, so nothing
-  // moves when the menu opens
   const asking =
     state.phase === 'defend' &&
     state.exchange !== null &&
     (step?.kind === 'line' || step?.kind === 'menu');
 
-  // What the menu offers: the hand on attack (the closer on offer under
-  // it, in gold: throwing it drops the mic), the counters on defence (the
-  // ghost ruling out the wrong ones as it whispers)
   const menu = (() => {
     if (step?.kind !== 'menu' && !asking) return null;
     if (state.phase === 'attack') {
@@ -677,7 +620,6 @@ export const DuelScreen = ({
   const [tallest, setTallest] = useState(TALL_WINDOW);
   if (room && room.need > tallest) setTallest(room.need);
 
-  // The control hints along the window's bottom edge: only what works now
   const legend = demo ? (
     <Legend keys={[['Any key', 'menu']]} touch="Tap for the menu" />
   ) : step?.kind === 'menu' ? (
@@ -694,10 +636,6 @@ export const DuelScreen = ({
     <Legend keys={[['Enter', 'continue']]} touch="Tap to continue" />
   ) : null;
 
-  // The end of the duel: the deciding blow held under a flash, then the
-  // round called over the room, staying through the last lines; the
-  // window then gives the verdict and the numbers. The demo has its own
-  // label where the call would go.
   const won = state.winner === 'player';
   const flawless = isFlawless(state) && state.setup.buddy !== true;
   const call: Call = !won
@@ -716,7 +654,6 @@ export const DuelScreen = ({
 
   // The deciding blow: the flash and the held frame as the end beat starts
   const blow = state.phase === 'end' && step?.kind === 'beat' && !demo;
-  // (once a duel: the screen is mounted afresh for every duel)
   const [released, setReleased] = useState(false);
   const holding = blow && !reduced && !released;
   useEffect(() => {
@@ -729,14 +666,6 @@ export const DuelScreen = ({
     !demo &&
     (step?.kind !== 'beat' || released || reduced);
 
-  // Sound
-  // ---------------
-  // The room's music (the boss's fight opens on the office's and the
-  // boss's piece comes in with the first exchange won), momentum bringing
-  // in its layers and the pause turning it down. The deciding blow cuts it for
-  // the hit-stop; the round's jingle plays with the call, or with the
-  // music off the stinger. The demo leaves the title's music playing and
-  // makes no sound of its own.
   useMusic(
     demo || state.phase === 'end'
       ? undefined
@@ -764,8 +693,6 @@ export const DuelScreen = ({
     if (getSettings().music) music(won ? 'win' : 'lose');
     else effect(won ? 'win' : 'lose');
   }, [called, won]);
-  // A hit when the loser flinches, a sparkle on top for a fast counter
-  // against the stopwatch
   const flinching =
     !demo &&
     state.phase === 'resolve' &&
@@ -781,13 +708,11 @@ export const DuelScreen = ({
     effect('hit');
     if (fastCounter) effect('fast');
   }, [flinching, fastCounter, state.exchanges]);
-  // The mic drop as it is said
   const micDropSaid =
     !demo && burstShown && step?.kind === 'line' && step.speaker === thrower;
   useEffect(() => {
     if (micDropSaid) effect('micDrop');
   }, [micDropSaid, state.exchanges]);
-  // A blip for what each step of the typing adds, in the speaker's voice
   const opponentVoice: BlipVoice =
     character.role === 'boss' ? 'boss' : character.role;
   const voice: BlipVoice | null =
@@ -800,8 +725,6 @@ export const DuelScreen = ({
     () => (voice ? voiced(voice) : feedback),
     [voice],
   );
-  // The line typing out, blipping in the speaker's voice; `sizing` for the
-  // unseen copy that measures the window, which makes no sound
   const typed = (sizing: boolean) =>
     step?.kind === 'line' ? (
       <FeedbackProvider play={lineFeedback}>
@@ -810,13 +733,11 @@ export const DuelScreen = ({
         </Typewriter>
       </FeedbackProvider>
     ) : null;
-  // The ghost, as its bubble appears
   const ghostSpeaks = !demo && Boolean(bubble);
   useEffect(() => {
     if (ghostSpeaks && ghostLine) speak('ghost', ghostLine);
   }, [ghostSpeaks, ghostLine]);
 
-  // What the window says; `sizing` for the unseen copy that measures it
   const promptLine =
     state.phase === 'attack' ? prompt(state) : showsHint(state) ? HINT : null;
   const contents = (sizing: boolean) => (
@@ -842,7 +763,6 @@ export const DuelScreen = ({
           {asking && state.exchange && (
             <Line
               variant="secondary"
-              // Clear of the stopwatch in the corner
               style={{
                 paddingRight: `calc(${px(TIMER_SIZE.width, FLOOR)} + ${px(4)})`,
               }}
@@ -855,18 +775,15 @@ export const DuelScreen = ({
           <div
             className={cn(
               'flex min-h-0 flex-col',
-              // Held upright, more air between the phrase and the answers
               !promptLine &&
                 'mt-[calc(var(--px)*2)] tall:mt-[calc(var(--px)*12+8px)]',
               step?.kind !== 'menu'
                 ? 'invisible'
-                : // A menu that grows the window shows once it has grown
-                  growing &&
+                : growing &&
                     !sizing &&
                     'animate-bui-appear [animation-delay:200ms]',
             )}
           >
-            {/* The prompt sits above the options, with room on both sides */}
             {promptLine && (
               <Text className="my-[calc(var(--px)*4)] tall:mt-[calc(var(--px)*8+8px)] tall:mb-[calc(var(--px)*10)]">
                 {promptLine}
@@ -952,10 +869,8 @@ export const DuelScreen = ({
         )}
       />
 
-      {/* The demo label over the room, where the round is called */}
       {demo && <DemoLabel y={DEMO_LABEL_Y} />}
 
-      {/* The deciding blow's flash, over the room and the bars */}
       {blow && !reduced && (
         <div
           aria-hidden
@@ -975,7 +890,6 @@ export const DuelScreen = ({
         </div>
       )}
 
-      {/* Tap the stage to skip typing or move on; the panel is for the menus */}
       <button
         ref={rootRef}
         type="button"
@@ -1024,8 +938,6 @@ export const DuelScreen = ({
         }
       >
         <Window className="min-h-0 w-full flex-1">
-          {/* The silence bar: a stopwatch in the corner, beside the
-              phrase being answered */}
           {timing && (
             <Timer
               duration={timing.limit}
@@ -1061,8 +973,6 @@ export const DuelScreen = ({
           <span
             className="pointer-events-none absolute"
             style={{
-              // The figure's right edge `corner.right` in from the
-              // window's, its bottom `corner.overlap` down into it
               right: px(
                 GHOST.corner.right -
                   (LAYOUT.cell.width - GHOST.figure.left - GHOST.figure.width),
@@ -1076,16 +986,12 @@ export const DuelScreen = ({
         {bubble && (
           <SpeechBubble
             side="bottom"
-            // The tail over the middle of the figure's head
             offset={
               GHOST.corner.right + GHOST.figure.width / 2 - GHOST.bubble.right
             }
             className="pointer-events-none absolute max-w-[55%] text-balance"
             style={{
               right: px(GHOST.bubble.right),
-              // Above the figure: its top is the cell's height less where
-              // the figure starts in it, over the corner it sinks into,
-              // and the tail hangs below the bubble's edge
               bottom: `calc(100% - ${px(GHOST.corner.overlap)} + ${px(LAYOUT.cell.height - GHOST.figure.top + GHOST.bubble.gap + TAIL_REACH)})`,
             }}
           >
@@ -1094,8 +1000,6 @@ export const DuelScreen = ({
         )}
       </div>
 
-      {/* Escape and M for touch: Pause under the beam on a wide stage, the
-          bar held upright; nothing to pause in the demo */}
       <Controls
         escape={
           demo || paused
@@ -1134,7 +1038,6 @@ export const DuelScreen = ({
               <PickerItem id="resume" onSelect={() => setPause('off')}>
                 Resume
               </PickerItem>
-              {/* The touch version of M, and where a player looks for it */}
               <PickerSetting
                 id="sound"
                 value={sound.music || sound.effects ? 'On' : 'Off'}

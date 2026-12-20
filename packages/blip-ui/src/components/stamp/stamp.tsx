@@ -1,28 +1,9 @@
 import type { SVGAttributes } from 'react';
 
-import { type Font, glyphOf, supported } from '../../foundations/bitmap';
+import { glyphOf } from '../../foundations/bitmap';
 import { px } from '../../foundations/pixel';
+import { STAMP_FONT } from './stamp.font';
 import { stamp } from './stamp.styles';
-
-/** The letters, three by five pixels each, `#` inked */
-const FONT: Font = {
-  A: ['.#.', '#.#', '###', '#.#', '#.#'],
-  D: ['##.', '#.#', '#.#', '#.#', '##.'],
-  E: ['###', '#..', '##.', '#..', '###'],
-  F: ['###', '#..', '##.', '#..', '#..'],
-  H: ['#.#', '#.#', '###', '#.#', '#.#'],
-  I: ['###', '.#.', '.#.', '.#.', '###'],
-  L: ['#..', '#..', '#..', '#..', '###'],
-  N: ['###', '#.#', '#.#', '#.#', '#.#'],
-  O: ['###', '#.#', '#.#', '#.#', '###'],
-  P: ['###', '#.#', '###', '#..', '#..'],
-  S: ['###', '#..', '###', '..#', '###'],
-  W: ['#.#', '#.#', '###', '###', '#.#'],
-  ' ': ['...', '...', '...', '...', '...'],
-};
-
-/** The letters a stamp can say, for the docs */
-export const STAMP_GLYPHS = supported(FONT);
 
 /**
  * The stamp rises a pixel every so many letters, left to right: a tilt
@@ -30,12 +11,10 @@ export const STAMP_GLYPHS = supported(FONT);
  */
 const TILT = 3;
 
-/** The flat stamp's height: the letters, a pixel of air and the frame */
 const BODY = 5 + 4;
 
 type Pixel = { x: number; y: number; part: 'ink' | 'air' };
 
-/** A stamp of `count` letters: its width, and how far its tilt rises */
 const sizeOf = (count: number) => ({
   width: count * 4 - 1 + 4,
   rise: Math.floor((count - 1) / TILT),
@@ -68,7 +47,7 @@ const draw = (word: string) => {
       }
       const column = x - 2;
       const row = y - 2;
-      const letter = glyphOf(FONT, chars[Math.floor(column / 4)] ?? ' ');
+      const letter = glyphOf(STAMP_FONT, chars[Math.floor(column / 4)] ?? ' ');
       const inked =
         row >= 0 &&
         row <= 4 &&

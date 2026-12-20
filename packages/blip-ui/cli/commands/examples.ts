@@ -4,7 +4,6 @@ import { recordEvent } from '../events.ts';
 import type { Args, Io } from '../io.ts';
 import { closestPage, distance, oneLine } from '../search.ts';
 
-/** The list as aligned lines: id, what it shows, the command that prints it */
 const list = (examples: readonly ManifestExample[]) => {
   const width = Math.max(...examples.map(example => example.id.length));
   return examples
@@ -15,7 +14,6 @@ const list = (examples: readonly ManifestExample[]) => {
     .join('\n');
 };
 
-/** The example id nearest to a name that is none, within a plausible edit distance */
 const closestExample = (name: string, examples: readonly ManifestExample[]) => {
   let best: { id: string; cost: number } | null = null;
   for (const { id } of examples) {

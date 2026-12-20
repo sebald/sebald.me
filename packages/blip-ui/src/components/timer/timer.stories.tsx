@@ -41,7 +41,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Set the time left through the controls */
 export const Default: Story = {};
 
 const POINTS = [
@@ -51,10 +50,6 @@ const POINTS = [
   { name: 'zero', remaining: 0 },
 ] as const;
 
-/**
- * The timer at fixed points of its time, paused so nothing blinks: the
- * phases side by side (and what the visual tests compare)
- */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -69,11 +64,6 @@ export const Overview: Story = {
   ),
 };
 
-/**
- * Running down ten seconds, then starting over: it blinks from half on.
- * A live clock, so the visual tests leave it out (`no-vrt`); Overview
- * shows the same phases at fixed points.
- */
 export const Running: Story = {
   tags: ['no-vrt'],
   parameters: { controls: { disable: true } },

@@ -58,6 +58,21 @@
   },
   {
     "date": "2026-12-20",
+    "why": "Merging main into blip-harness: main deleted comments in the CLI (#388, #390), Stamp draws five more letters and C-STAMP-2 names them (#414), ActionBar and its rules (#402). How a run is scored did not change.",
+    "before": {
+      "no-cli": 64.7,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 64.7,
+      "cli": 81.1
+    },
+    "runsChanged": [],
+    "scoring": "56d4d6abfea6",
+    "validator": "01024b1d647a"
+  },
+  {
+    "date": "2026-12-20",
     "why": "The `screen` check no longer asks for a `ScreenTitle` first in the `Screen`: the docs call it optional (the method review, hole 7). Before four-arm's freeze; `screen-window` and `menu-screen` still ask for it. Two pilot runs without a `ScreenTitle` now pass that statement.",
     "before": {
       "no-cli": 64.7,
@@ -68,8 +83,8 @@
       "cli": 81.1
     },
     "runsChanged": ["no-cli/brewing", "no-cli/snake-ambush"],
-    "scoring": "b7e64dc42af4",
-    "validator": "99b340d1ad2a"
+    "scoring": "33bb80fc6ec5",
+    "validator": "01024b1d647a"
   },
   {
     "date": "2026-12-20",
@@ -83,7 +98,7 @@
       "cli": 81.1
     },
     "runsChanged": [],
-    "scoring": "eee49a90d438",
-    "validator": "99b340d1ad2a"
+    "scoring": "bf23f391a90f",
+    "validator": "01024b1d647a"
   }
 ]

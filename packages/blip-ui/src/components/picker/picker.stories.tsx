@@ -32,9 +32,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Arrow keys or W/S move, Enter or Space picks, a tap picks */
 export const Default: Story = {
-  // A menu's width on the stage: 120 stage pixels, all of it upright
   decorators: [
     Story => (
       <div className="w-[calc(var(--px)*120)] max-w-full tall:w-full">
@@ -57,7 +55,6 @@ export const Default: Story = {
   ),
 };
 
-/** Two items with the same props, the cursor on the first */
 const Pair = ({
   name,
   ...props
@@ -108,10 +105,6 @@ export const Overview: Story = {
   ),
 };
 
-/**
- * The usual place of a picker: a title, the list and the keys in a
- * window. The cursor's item has a note, in a window of its own beside it
- */
 export const InAWindow: Story = {
   name: 'In a window',
   parameters: { controls: { disable: true } },
@@ -122,10 +115,6 @@ export const InAWindow: Story = {
   render: () => <InAWindowExample />,
 };
 
-/**
- * Settings among other rows: one label column, each value right after
- * it, an item with a value and Back keeping the whole row
- */
 export const SettingsAndItems: Story = {
   name: 'Settings and items',
   parameters: { controls: { disable: true } },
@@ -134,21 +123,15 @@ export const SettingsAndItems: Story = {
   render: () => <SettingsMenuExample />,
 };
 
-/**
- * More items than fit: the list scrolls with the cursor and a pixel rail
- * beside it shows where it is, an arrow lit at each end with more
- */
 export const ScrollingList: Story = {
   // A window on a whole stage, sized in stage pixels: at 1x, under any
   // game's scale (`MIN_SCALE`, 2.25), its words have no room
   tags: ['no-vrt-1x'],
   name: 'Scrolling list',
   parameters: { controls: { disable: true } },
-  // Upright the window spans the stage and shows more rows
   render: () => <ScrollingListExample />,
 };
 
-/** A Search pinned over a plain list: the cursor starts on the first foe, not on the Search */
 export const SearchOverList: Story = {
   name: 'Search over a list',
   parameters: { controls: { disable: true } },
@@ -157,17 +140,12 @@ export const SearchOverList: Story = {
   render: () => <SearchOverListExample />,
 };
 
-/**
- * Two menus on one screen: Up and Down move the one the player clicked
- * or focused, the first until then; clicking the other hands the keys over
- */
 export const TwoMenus: Story = {
   name: 'Two menus',
   parameters: { controls: { disable: true } },
   render: () => <TwoMenusExample />,
 };
 
-/** An item with parts: its name, a detail line each for who gave it and what to do next, a tag */
 export const QuestLog: Story = {
   name: 'Quest log',
   parameters: { controls: { disable: true } },
@@ -176,7 +154,6 @@ export const QuestLog: Story = {
   render: () => <QuestLogExample />,
 };
 
-/** An item with a value at its end and a detail under its name */
 export const SaveSlots: Story = {
   name: 'Save slots',
   parameters: { controls: { disable: true } },
@@ -185,7 +162,6 @@ export const SaveSlots: Story = {
   render: () => <SaveSlotsExample />,
 };
 
-/** Prices at the rows' end; one out of reach, dimmed with its parts, says what is missing */
 export const ShopWares: Story = {
   name: 'Shop wares',
   parameters: { controls: { disable: true } },
@@ -194,7 +170,6 @@ export const ShopWares: Story = {
   render: () => <ShopWaresExample />,
 };
 
-/** Two values a row, Price and Owned, lined up under the columns' names */
 export const ShopColumns: Story = {
   name: 'Shop in columns',
   parameters: { controls: { disable: true } },
