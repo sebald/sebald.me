@@ -3,7 +3,7 @@ import { Stamp } from '@sebald/blip-ui';
 export const Result = () => (
   <>
     <Stamp word="VICTORY" />
-    <Stamp word="lost" />
+    <Stamp word="lucky" />
   </>
 );
 
