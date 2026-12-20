@@ -5,7 +5,7 @@ rules:
     web: neutral
     markers: [review]
   - id: C-STAMP-2
-    text: Use only the letters A D E F H I L N O P S W and the space in a Stamp's word.
+    text: Use only the letters A C D E F H I L N O P R S T U V W and the space in a Stamp's word.
     web: neutral
     severity: warning
     check: stamp-letters
