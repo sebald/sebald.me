@@ -122,6 +122,7 @@ const Play = ({
 
   const [history, setHistory] = useState<History>(() => startHistory(saved));
   const board = history.present;
+  const [landed, setLanded] = useState<CastId | null>(null);
   const [selected, setSelected] = useState<CastId | null>(() =>
     nextUnplaced(incident, saved, null),
   );
@@ -193,6 +194,11 @@ const Play = ({
 
   const commit = (next: History, moment?: Moment) => {
     if (moment?.kind === 'act') sound.effect(effectOf(moment.action));
+    setLanded(
+      moment?.kind === 'act' && moment.action.kind === 'place'
+        ? moment.action.member
+        : null,
+    );
     setHistory(next);
     setGhost(null);
     setAside(null);
@@ -411,6 +417,7 @@ const Play = ({
         lit={lit}
         flashing={flashing}
         allNames={allNames}
+        landed={landed}
         onLook={lookFrom('board')}
         active={active}
         onActiveChange={look}
