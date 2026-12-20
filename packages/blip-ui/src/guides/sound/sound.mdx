@@ -144,6 +144,16 @@ should. `midiOf('C4')`, `hz(midi)`, `chordOf('Cm7')`, `parseLine`,
 `lineSteps` and `STEPS_PER_BAR` read the notation; `LILT` is the step a
 voice takes by the letter when it brings no lilt of its own.
 
+A test in plain Node imports these from `@sebald/blip-ui/sound`: the
+notation, the `Effect`, `Voice` and `SoundSettings` types, and nothing that
+renders, so no component (and no React) loads with them.
+
+```ts
+import { compile, fitsChip } from '@sebald/blip-ui/sound';
+
+assert.ok(fitsChip(compile(THEME)));
+```
+
 ## Changing the kit's sounds
 
 `overrides` puts a sound of the game's in place of one of the kit's, or
