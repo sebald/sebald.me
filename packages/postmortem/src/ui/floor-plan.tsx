@@ -32,8 +32,83 @@ const FLOORS = [
   'var(--bui-paper-shade)',
 ];
 
-const WALL = 'calc(var(--px) * 1) solid var(--bui-ink)';
-const WINDOW = 'calc(var(--px) * 2) solid var(--bui-info)';
+// A wall seen from above: its top in a light wall colour, outlined dark
+// along its length (each cell's piece meets the next without a seam);
+// thick enough to read as a wall, thin enough to leave the cell its art
+const WALL_THICK = 2;
+
+type Side = 'top' | 'right' | 'bottom' | 'left';
+
+/**
+ * A wall along one side of a cell, seen from above: between two rooms it
+ * straddles the line, so both rooms show half; on the outside of the
+ * board it stays inside the cell. A window in it is a strip of glass
+ */
+const WallEdge = ({
+  side,
+  between,
+  glass,
+}: {
+  side: Side;
+  between: boolean;
+  glass: boolean;
+}) => {
+  const along = side === 'top' || side === 'bottom';
+  const offset = between ? -WALL_THICK / 2 : 0;
+  return (
+    <span
+      aria-hidden
+      data-slot="wall"
+      className={cn(
+        'pointer-events-none absolute',
+        along
+          ? 'shadow-[inset_0_calc(var(--art)*0.5)_0_var(--bui-ink),inset_0_calc(var(--art)*-0.5)_0_var(--bui-ink)]'
+          : 'shadow-[inset_calc(var(--art)*0.5)_0_0_var(--bui-ink),inset_calc(var(--art)*-0.5)_0_0_var(--bui-ink)]',
+        glass ? 'bg-(--bui-info-light)' : 'bg-(--bui-neutral-light)',
+      )}
+      style={{
+        [side]: artPx(offset),
+        ...(along
+          ? { left: 0, right: 0, height: artPx(WALL_THICK) }
+          : { top: 0, bottom: 0, width: artPx(WALL_THICK) }),
+      }}
+    />
+  );
+};
+
+/**
+ * The back wall's face, seen from the front: a band one cell tall above
+ * row 1, a piece per column, a window over each window cell, on the
+ * wall's colour where a piece leaves room. Drawing only: outside the grid, so the cursor, the screen reader and the hints
+ * never reach it
+ */
+const BackWall = ({ incident }: { incident: Incident }) => (
+  <div aria-hidden data-slot="back-wall" className="flex">
+    {incident.board.cells[0]!.map(cell => {
+      const piece = cell.window ? 'window' : 'wall';
+      const sprite = artFor(`wall/${piece}`);
+      return (
+        <span
+          key={cell.position[1]}
+          className="block size-[calc(var(--art)*24)] shadow-[inset_0_calc(var(--art)*-0.5)_0_var(--bui-ink)]"
+          style={
+            sprite
+              ? {
+                  ...spriteBackground(sprite, CELL),
+                  backgroundColor: 'var(--bui-neutral-shade)',
+                }
+              : {
+                  background:
+                    piece === 'window'
+                      ? 'var(--bui-info-light)'
+                      : 'var(--bui-neutral)',
+                }
+          }
+        />
+      );
+    })}
+  </div>
+);
 
 interface FloorPlanProps {
   incident: Incident;
@@ -250,7 +325,8 @@ export const FloorPlan = ({
   );
 
   return (
-    <div ref={plan} className="w-max">
+    <div ref={plan} className="w-max" style={artUnit(art)}>
+      <BackWall incident={incident} />
       <Grid
         aria-label="Floor plan"
         rows={size}
@@ -278,21 +354,30 @@ export const FloorPlan = ({
                   background:
                     FLOORS[(roomIndex.get(cell.room) ?? 0) % FLOORS.length],
                 }),
-            borderTop:
-              cell.window && row === 1
-                ? WINDOW
-                : wall(row - 1, column)
-                  ? WALL
-                  : undefined,
-            borderLeft:
-              cell.window && column === 1
-                ? WINDOW
-                : wall(row, column - 1)
-                  ? WALL
-                  : undefined,
-            borderRight: cell.window && column === size ? WINDOW : undefined,
-            borderBottom: cell.window && row === size ? WINDOW : undefined,
           };
+          const edges: { side: Side; between: boolean; glass: boolean }[] = [
+            ...(wall(row - 1, column)
+              ? [{ side: 'top' as const, between: true, glass: false }]
+              : []),
+            ...(wall(row, column - 1)
+              ? [{ side: 'left' as const, between: true, glass: false }]
+              : []),
+            ...(column === 1
+              ? [{ side: 'left' as const, between: false, glass: cell.window }]
+              : []),
+            ...(column === size
+              ? [{ side: 'right' as const, between: false, glass: cell.window }]
+              : []),
+            ...(row === size
+              ? [
+                  {
+                    side: 'bottom' as const,
+                    between: false,
+                    glass: cell.window,
+                  },
+                ]
+              : []),
+          ];
           const who = standing.get(`${row},${column}`) ?? null;
           const piece = furnitureAt(incident.board, position);
           const blocking = blockingAt(incident.board, position) !== null;
@@ -355,6 +440,9 @@ export const FloorPlan = ({
                     className="absolute inset-0 bg-[repeating-linear-gradient(45deg,var(--bui-dim)_0_calc(var(--px)*1),transparent_0_calc(var(--px)*4))] opacity-50"
                   />
                 )}
+                {edges.map(edge => (
+                  <WallEdge key={`${edge.side}-${edge.between}`} {...edge} />
+                ))}
                 {crossed && (
                   <span
                     aria-hidden
