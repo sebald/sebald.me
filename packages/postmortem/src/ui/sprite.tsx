@@ -18,6 +18,12 @@ interface SpriteImageProps {
   sprite: Sprite;
   /** The room it fills, in stage pixels */
   size: number;
+  /**
+   * The art's width in stage pixels, fitted to the frame as a face is:
+   * an object's (`TARGET_OBJECT`) is narrower than a face's
+   * @default PORTRAIT.width
+   */
+  width?: number;
 }
 
 export const px = (n: number) => `calc(var(--px) * ${n})`;
@@ -53,14 +59,18 @@ export const spriteBackground = (
  * centred, each of its pixels a whole number of device pixels
  * (`artPixel`)
  */
-export const SpriteImage = ({ sprite, size }: SpriteImageProps) => {
+export const SpriteImage = ({
+  sprite,
+  size,
+  width = PORTRAIT.width,
+}: SpriteImageProps) => {
   const frame = useRef<HTMLSpanElement>(null);
-  const width = useWidth(frame);
+  const room = useWidth(frame);
   const { scale } = usePixels();
   const dpr = useDevicePixelRatio();
   const art = `${artPixel({
-    space: width ?? size * scale,
-    art: PORTRAIT.width,
+    space: room ?? size * scale,
+    art: width,
     scale: 1,
     dpr,
     density: MIN_DENSITY,
@@ -80,11 +90,9 @@ export const SpriteImage = ({ sprite, size }: SpriteImageProps) => {
         ref={box}
         className="block shrink-0"
         style={{
-          width: artPx(PORTRAIT.width),
-          height: artPx(
-            PORTRAIT.width * (sprite.box.height / sprite.box.width),
-          ),
-          ...spriteBackground(sprite, PORTRAIT.width),
+          width: artPx(width),
+          height: artPx(width * (sprite.box.height / sprite.box.width)),
+          ...spriteBackground(sprite, width),
         }}
       />
     </span>

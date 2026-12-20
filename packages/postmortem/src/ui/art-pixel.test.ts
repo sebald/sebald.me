@@ -21,14 +21,15 @@ describe('artPixel', () => {
     );
   });
 
-  it('snaps on a 1x screen too, to 1 or 2 device pixels an art pixel', () => {
+  it('keeps the fraction on a 1x screen, so the board keeps its size', () => {
+    // 3 CSS pixels a stage pixel: art pixels of 1.5 device pixels, not 1
     assert.equal(
-      artPixel({ space: 24, art: 24, scale: 2.25, dpr: 1, density: 2 }),
-      2,
+      artPixel({ space: 24, art: 24, scale: 3, dpr: 1, density: 2 }),
+      3,
     );
     assert.equal(
-      artPixel({ space: 24, art: 24, scale: 4, dpr: 1, density: 2 }),
-      4,
+      artPixel({ space: 30.2, art: 24, scale: 1, dpr: 1, density: 2 }),
+      30.2 / 24,
     );
   });
 
