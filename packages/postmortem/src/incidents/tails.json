@@ -1,0 +1,145 @@
+{
+  "pm-jo": [
+    {
+      "text": "for a quick sync"
+    },
+    {
+      "text": "booking a follow-up"
+    }
+  ],
+  "pm-piet": [
+    {
+      "text": "deploy button within reach"
+    },
+    {
+      "text": "it being nearly Friday"
+    }
+  ],
+  "pm-nadia": [
+    {
+      "text": "with a slide for that"
+    },
+    {
+      "text": "clicker in hand"
+    }
+  ],
+  "dev-sam": [
+    {
+      "text": "saying it works for him"
+    },
+    {
+      "text": "where it worked on his machine",
+      "when": {
+        "types": ["inRoom"]
+      }
+    }
+  ],
+  "dev-lena": [
+    {
+      "text": "label maker in hand"
+    },
+    {
+      "text": "labelling the labels",
+      "when": {
+        "furniture": ["fridge"]
+      }
+    }
+  ],
+  "dev-bo": [
+    {
+      "text": "as always",
+      "when": {
+        "types": ["inRoom"],
+        "rooms": ["kitchen"]
+      }
+    },
+    {
+      "text": "as always",
+      "when": {
+        "types": ["besideFurniture"],
+        "furniture": ["fridge", "coffeeMachine", "waterCooler"]
+      }
+    },
+    {
+      "text": "for once",
+      "when": {
+        "types": ["notInRoom"],
+        "rooms": ["kitchen"]
+      }
+    },
+    {
+      "text": "a biscuit in each hand"
+    }
+  ],
+  "designer-ines": [
+    {
+      "text": "one pixel to the left"
+    },
+    {
+      "text": "nudging the furniture into line"
+    }
+  ],
+  "designer-theo": [
+    {
+      "text": "collecting references"
+    },
+    {
+      "text": "still on the mood board"
+    }
+  ],
+  "designer-kim": [
+    {
+      "text": "in feedback round seven"
+    },
+    {
+      "text": "now in round eight"
+    }
+  ],
+  "boss": [
+    {
+      "text": "with one small thing"
+    },
+    {
+      "text": "just quickly"
+    }
+  ],
+  "intern": [
+    {
+      "text": "thanking everyone"
+    },
+    {
+      "text": "thanking it",
+      "when": {
+        "types": ["besideFurniture"]
+      }
+    }
+  ],
+  "it": [
+    {
+      "text": "turning it off and on again"
+    },
+    {
+      "text": "asking if anyone had tried that"
+    }
+  ],
+  "agile-coach": [
+    {
+      "text": "leaving sticky notes"
+    },
+    {
+      "text": "under a layer of sticky notes"
+    }
+  ],
+  "leni": [
+    {
+      "text": "snoring"
+    },
+    {
+      "text": "following a smell",
+      "when": {
+        "types": ["inRoom"],
+        "rooms": ["kitchen"]
+      }
+    }
+  ]
+}

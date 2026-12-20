@@ -169,7 +169,7 @@ The puzzle is a pure TypeScript library inside the game’s package (`packages/p
 
 **Board terms**
 
-- Rows count from the top: row 1 is the back row (the far wall). Each incident names its rows and columns in its file (“the window row”, “by the entrance”); clues use only those names.
+- Rows count from the top: row 1 is the back row (the far wall). Each incident names its rows and columns in its file; clues use only those names. A row name reads after “was in” (“the window row”, “the front row”), a column name after “was” (“by the left wall”, “in the second column”).
 - “Above” and “below” mean a smaller or larger row number; “left” and “right” follow the columns.
 - “By the window” means standing on a window cell. Window cells lie along an outer wall and are listed in the file.
 - Furniture never crosses a room border. Every piece has its own id, so two desks side by side are two pieces.
@@ -263,7 +263,7 @@ The severity of an incident follows from the step solver’s record: the hardest
 
 The generator works offline as a command (`pnpm postmortem:generate`, like `pnpm pushback:simulate`) and writes a draft incident file. It follows the common pipeline for deduction puzzles: build a valid solution first, then pick clues until it is the only solution, then rate it ([how Griductive does it](https://dev.to/_a80b26c075279295b18e9/what-is-griductive-and-how-the-puzzles-are-made-24f5)).
 
-1. **Floor plan.** Take a hand-made floor plan template (rooms, furniture, windows) for the incident.
+1. **Floor plan.** Take the incident’s hand-made template (`src/incidents/templates/inc-001.json`): an incident file without clues, solution and generator, plus `crimeRoom` (where target and culprit meet) and the incident’s own running-gag `tails`. Every field an incident has is copied into the draft as it is.
 2. **Solution.** Take the brief’s cast, target and culprit. Place target and culprit together in one room, then the other suspects at random on free cells, one per row and column, none of them in that room. The random source is seeded, so a seed always gives the same draft.
 3. **Candidate clues.** List every true clue of every type for this solution.
 4. **Pick clues.** Add clues one at a time until the exhaustive solver finds a single solution, preferring clues about people who have none yet and the tiers the severity calls for. Once the solution is unique, any cast member still without a statement gets one, preferring clues that keep the rating; nobody gets more than 2.
@@ -301,13 +301,13 @@ Each incident is one JSON file in the package (`src/incidents/inc-001.json`), so
       "the window row",
       "the second row",
       "the third row",
-      "by the entrance"
+      "the front row"
     ],
     "columnNames": [
-      "the left wall",
-      "the second column",
-      "the third column",
-      "the right wall"
+      "by the left wall",
+      "in the second column",
+      "in the third column",
+      "by the right wall"
     ],
     "windows": [
       [1, 1],
@@ -585,7 +585,7 @@ Postmortem writes like Pushback: dry, short, and about situations everyone with 
 - One sentence, under 70 characters, in past tense, naming people by name.
 - A statement carries exactly the fact of its clue and nothing else. The joke sits in the wording, never in the fact: “Bo was beside the fridge, as always” is fine; “Bo was probably near the fridge” is not.
 - Each clue type has fixed phrases, kept in the library (table below). A test checks that every statement contains one of its type’s phrases with the right names filled in, so a rewrite cannot quietly change the meaning. A running-gag tail after a comma is allowed as long as it adds no fact (“Bo was beside the fridge, as always”).
-- Rows and columns are named by the floor plan (“the window row”, “by the entrance”), never by number.
+- Rows and columns are named by the floor plan (“the window row”, “by the left wall”), never by number.
 
 **Fixed phrases per clue type.** Curly brackets are filled from the incident: rooms, furniture, row and column names, people. Statements are about their subject, in plain past tense.
 
@@ -609,6 +609,8 @@ Postmortem writes like Pushback: dry, short, and about situations everyone with 
 ### Running gags
 
 Every character has one trait that comes back across incidents, in statements, intros and reveals. A trait colours the wording but never decides guilt: Bo near the fridge is a joke, not evidence.
+
+The tails that carry a trait live in `src/incidents/tails.json`, by character, and a template adds tails for its own target. A tail can name the clue types, room kinds and furniture it fits, and goes on a “not” statement or a room count only when it names that type, so “Bo was not in the kitchen, as always” cannot happen. The generator offers the tails that fit, and the hand edit picks one.
 
 | Character       | Trait                                         |
 | --------------- | --------------------------------------------- |
@@ -640,7 +642,7 @@ Each incident is briefed by hand before the generator runs: the floor plan templ
 | ID                               | Rooms                                                                    | Target                                 | Culprit         | Reveal line                                                 |
 | -------------------------------- | ------------------------------------------------------------------------ | -------------------------------------- | --------------- | ----------------------------------------------------------- |
 | INC-000 Day One                  | Reception, IT corner, kitchen (4×4)                                      | The new joiner’s laptop                | IT              | “It’s not missing. It’s being imaged. Since Tuesday.”       |
-| INC-001 The Missing Yoghurt      | Kitchen, meeting room, open space, phone booth, server room, Boss office | Nadia's yoghurt                        | Leni            | Leni says nothing. She is a pug. She regrets nothing.       |
+| INC-001 The Missing Yoghurt      | Kitchen, meeting room, open space, phone booth, server room, Boss office | Nadia's yoghurt                        | Leni            | Leni looks up, yoghurt on her nose. She regrets nothing.    |
 | INC-002 Who Broke Prod?          | Server room, open space, kitchen, meeting room, phone booth              | Production                             | Piet            | “It was a one-word copy change. On a Friday. So what?”      |
 | INC-003 Reply All                | Open space, reception, phone booth, kitchen, meeting room                | The company inbox                      | The Intern      | “Everyone else said thanks too. Eventually.”                |
 | INC-004 Slide 97                 | Meeting room, kitchen, open space, Boss office, hallway                  | The Boss (dozing)                      | Nadia           | “There were only 97 slides. The appendix was optional.”     |

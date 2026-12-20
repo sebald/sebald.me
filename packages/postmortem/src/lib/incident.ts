@@ -372,14 +372,17 @@ const buildBoard = (
   };
 };
 
-const crossCheck = (file: IncidentFile, board: Board, errors: string[]) => {
+/** The cast against the board's size, the target and the culprit */
+export const checkCast = (
+  file: Pick<IncidentFile, 'cast' | 'target' | 'culprit'>,
+  size: BoardSize,
+): string[] => {
+  const errors: string[] = [];
   const ids = file.cast.map(member => member.id);
   const cast = new Set<string>(ids);
   if (cast.size !== ids.length) errors.push('cast: an id is used twice');
-  if (ids.length !== board.size)
-    errors.push(
-      `cast: ${ids.length} members, expected ${board.size}, one per row`,
-    );
+  if (ids.length !== size)
+    errors.push(`cast: ${ids.length} members, expected ${size}, one per row`);
   if (!cast.has(file.target))
     errors.push(`target: "${file.target}" is not in the cast`);
   if (!cast.has(file.culprit))
@@ -398,6 +401,12 @@ const crossCheck = (file: IncidentFile, board: Board, errors: string[]) => {
         `cast: ${member.id} is an object, only the target can be one`,
       );
   }
+  return errors;
+};
+
+const crossCheck = (file: IncidentFile, board: Board, errors: string[]) => {
+  errors.push(...checkCast(file, board.size));
+  const cast = new Set<string>(file.cast.map(member => member.id));
 
   const placed = Object.keys(file.solution);
   if (placed.length !== cast.size || placed.some(id => !cast.has(id)))
@@ -425,6 +434,17 @@ const crossCheck = (file: IncidentFile, board: Board, errors: string[]) => {
   });
 };
 
+export type BoardResult =
+  | { ok: true; board: Board }
+  | { ok: false; errors: string[] };
+
+/** Builds a board from its file form and names each fault of it */
+export const parseBoard = (file: IncidentFile['board']): BoardResult => {
+  const errors: string[] = [];
+  const board = buildBoard(file, errors);
+  return board ? { ok: true, board } : { ok: false, errors };
+};
+
 /**
  * Reads an incident file: the schema, then every letter, id and position
  * checked against the board and the cast. Whether the puzzle is sound
@@ -435,9 +455,10 @@ export const parseIncident = (json: unknown): ParseResult => {
   if (!parsed.success)
     return { ok: false, errors: [z.prettifyError(parsed.error)] };
   const file = parsed.data;
+  const built = parseBoard(file.board);
+  if (!built.ok) return built;
+  const { board } = built;
   const errors: string[] = [];
-  const board = buildBoard(file.board, errors);
-  if (!board) return { ok: false, errors };
   crossCheck(file, board, errors);
   if (errors.length > 0) return { ok: false, errors };
   const cast = file.cast.map(({ id, character, name }) => ({

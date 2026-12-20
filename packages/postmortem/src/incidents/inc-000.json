@@ -17,13 +17,13 @@
       "the window row",
       "the second row",
       "the third row",
-      "by the entrance"
+      "the front row"
     ],
     "columnNames": [
-      "the left wall",
-      "the second column",
-      "the third column",
-      "the right wall"
+      "by the left wall",
+      "in the second column",
+      "in the third column",
+      "by the right wall"
     ],
     "windows": [
       [1, 1],

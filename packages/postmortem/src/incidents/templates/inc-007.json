@@ -1,0 +1,95 @@
+{
+  "id": "INC-007",
+  "title": "Force Push",
+  "severity": "SEV-2",
+  "intro": "Two weeks of work vanished from the main branch overnight. Its history now starts this morning.",
+  "reveal": "My version was more up to date. Mine was the main one.",
+  "revealScene": "floor",
+  "board": {
+    "rooms": ["SSOOOO", "SSOOOO", "KKOOOO", "KKLLMM", "KKLLMM", "LLLLMM"],
+    "furniture": ["RRd.do", ".....p", "F.dodo", "K.s.Bc", "c.bpmm", "s.b.cc"],
+    "roomLegend": {
+      "S": {
+        "kind": "serverRoom",
+        "name": "server room"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      }
+    },
+    "rowNames": [
+      "the back row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the front row"
+    ],
+    "columnNames": [
+      "by the left wall",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "by the right wall"
+    ],
+    "windows": [
+      [1, 4],
+      [1, 6],
+      [3, 6],
+      [6, 1]
+    ]
+  },
+  "cast": [
+    {
+      "id": "sam",
+      "character": "dev-sam"
+    },
+    {
+      "id": "bo",
+      "character": "dev-bo"
+    },
+    {
+      "id": "lena",
+      "character": "dev-lena"
+    },
+    {
+      "id": "piet",
+      "character": "pm-piet"
+    },
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "main",
+      "character": "main-branch"
+    }
+  ],
+  "target": "main",
+  "culprit": "sam",
+  "crimeRoom": "O",
+  "tails": {
+    "main": [
+      {
+        "text": "two weeks lighter"
+      },
+      {
+        "text": "freshly rewritten"
+      }
+    ]
+  }
+}

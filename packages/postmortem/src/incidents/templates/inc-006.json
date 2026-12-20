@@ -1,0 +1,95 @@
+{
+  "id": "INC-006",
+  "title": "Scope Creep",
+  "severity": "SEV-2",
+  "intro": "Kim was found under a stack of change requests on launch day. The stack is still growing.",
+  "reveal": "It was one small thing. Then one more. Then a few.",
+  "revealScene": "studio",
+  "board": {
+    "rooms": ["BBDDDD", "BBDDDD", "OODDDD", "OOOOMM", "KKOOMM", "KKOOMM"],
+    "furniture": ["doB.dp", "p..o.o", "dod.d.", "..odcc", "FK.Pmm", "c.p.cc"],
+    "roomLegend": {
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      },
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      }
+    },
+    "rowNames": [
+      "the back row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the front row"
+    ],
+    "columnNames": [
+      "by the left wall",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "by the right wall"
+    ],
+    "windows": [
+      [1, 4],
+      [1, 5],
+      [2, 6],
+      [3, 6]
+    ]
+  },
+  "cast": [
+    {
+      "id": "boss",
+      "character": "boss"
+    },
+    {
+      "id": "theo",
+      "character": "designer-theo"
+    },
+    {
+      "id": "ines",
+      "character": "designer-ines"
+    },
+    {
+      "id": "nadia",
+      "character": "pm-nadia"
+    },
+    {
+      "id": "lena",
+      "character": "dev-lena"
+    },
+    {
+      "id": "kim",
+      "character": "designer-kim"
+    }
+  ],
+  "target": "kim",
+  "culprit": "boss",
+  "crimeRoom": "D",
+  "tails": {
+    "kim": [
+      {
+        "text": "under the change requests"
+      },
+      {
+        "text": "barely visible"
+      }
+    ]
+  }
+}
