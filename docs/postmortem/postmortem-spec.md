@@ -70,7 +70,7 @@ The puzzle logic parts carry the most risk: an incident without a unique solutio
 | Hosting            | sebald.me repo and sebald.me/lab, like Pushback                                                                                                                                       |
 | Crime and target   | Both: some incidents happen (harmlessly) to a person, others to a stolen or sabotaged object. Settings are stereotypical office and product development situations, played for laughs |
 | Cast               | Pushback’s ten characters plus the Intern, IT, the Agile Coach and Leni the office dog; Pushback’s ghost is the onboarding buddy and gives the hints. All of them are drawn new       |
-| Art style          | Painted art drawn smooth, not pixel art, so small pieces stay recognisable; the UI around it stays Blip UI’s pixel style. No art is taken from Pushback                               |
+| Art style          | Pixel art drawn natively at 1:1 in stage pixels, in look D: big heads, soft coloured outlines, one signature colour per character. The UI is Blip UI’s. No art is taken from Pushback |
 | Grid size          | 4×4 for onboarding, 6×6 for the MVP incidents, 9×9 after the MVP                                                                                                                      |
 | Incident authoring | The author briefs each incident (target, culprit, reveal line); a generator builds the puzzle; drafts are edited by hand where needed                                                 |
 | Language           | English for now                                                                                                                                                                       |
@@ -477,7 +477,7 @@ The result screen is the postmortem of the incident. The clock runs hidden durin
 
 ## Presentation
 
-Postmortem runs on Blip UI’s `Stage`, like Pushback: one pixel grid that scales in whole pixels, a wide layout on desktop and a tall one on a phone held upright. The game’s own art (board, figures, portraits, reveal) is painted, not pixel art: each image holds at least 4 of its own pixels per stage pixel and is drawn smooth at its size in stage pixels. At the stage’s scale a 24 pixel cell would lose a whiteboard’s legs or a water cooler’s tap; painted, every piece stays recognisable. Everything except the board itself comes from Blip UI components, or is composed after Blip UI’s documented patterns (menu screen, filtered list, pause, options), which are guides rather than exported components. Fullscreen is wrapped around the stage by the game, as in Pushback.
+Postmortem runs on Blip UI’s `Stage`, like Pushback: one pixel grid that scales in whole pixels, a wide layout on desktop and a tall one on a phone held upright. The game’s own art (board, figures, portraits, reveal) is pixel art drawn natively at 1:1: one image pixel is one stage pixel, so the stage’s whole-pixel scale keeps it crisp and it shares one pixel grid with Blip UI. It follows look D (see Look): big heads keep a face readable on a 16 by 22 figure, and a signature colour plus one shape per character ties each figure to its portrait. Everything except the board itself comes from Blip UI components, or is composed after Blip UI’s documented patterns (menu screen, filtered list, pause, options), which are guides rather than exported components. Fullscreen is wrapped around the stage by the game, as in Pushback.
 
 ### Screens
 
@@ -506,21 +506,54 @@ A first visit goes Title, then straight into INC-000 Day One; later visits go Ti
 
 ### Cast
 
-The cast takes Pushback’s ten characters (PMs Jo, Piet, Nadia; Devs Sam, Lena, Bo; Designers Ines, Theo, Kim; the Boss) and adds four: the Intern, IT, the Agile Coach, and Leni, the office dog (a pug lady). Leni is a suspect like everyone else and the perfect one for food incidents (INC-001 The Missing Yoghurt), but she is never the target. Her statements are written by others about her (“Leni was snoring in the kitchen”), and her sitting pose is lying down. The onboarding buddy is not a new character: it is Pushback’s ghost, the player’s predecessor. The ghost is never on the board, so it needs no board token. Every one of them is drawn new in the game’s painted style; Pushback’s sheets serve only as reference for how each character looks. The Gemini mockup already drew Jo from her Pushback sheet without being asked, so new poses for existing characters look feasible.
+The cast takes Pushback’s ten characters (PMs Jo, Piet, Nadia; Devs Sam, Lena, Bo; Designers Ines, Theo, Kim; the Boss) and adds four: the Intern, IT, the Agile Coach, and Leni, the office dog (a pug lady). Leni is a suspect like everyone else and the perfect one for food incidents (INC-001 The Missing Yoghurt), but she is never the target. Her statements are written by others about her (“Leni was snoring in the kitchen”), and her sitting pose is lying down. The onboarding buddy is not a new character: it is Pushback’s ghost, the player’s predecessor. The ghost is never on the board, so it needs no board token. Every one of them is drawn new in look D; Pushback’s sheets serve only as reference for how each character looks. The Gemini mockup already drew Jo from her Pushback sheet without being asked, so new poses for existing characters look feasible.
+
+### Look
+
+Look D, chosen from four mockups: heads about half the figure, flat colour with one shade, and outlines in a darker tone of the colour they surround rather than black. Every image uses one palette:
+
+| Role               | Colours                                                                |
+| ------------------ | ---------------------------------------------------------------------- |
+| Ink and paper      | ink `#221f2c`, paper `#f5efe2`                                         |
+| Skin (each a pair) | light `#f2ab92` / `#cf8470`, brown `#8c5536` / `#5e3622`               |
+| Neutrals           | grey `#a4a8b4` / `#6a6e7c`, navy `#343c5c`, fawn `#e6bd84` / `#b58a55` |
+| Signatures         | one per character, below, each with a darker shade for its outline     |
+
+Each character owns one **signature colour** and one **shape**, and both appear on the figure and in the portrait, so a figure is matched to its face by shape as well as by colour, never by colour alone. No two characters in one incident share a signature’s hue family without their shapes differing at a glance. Yellow stays Blip UI’s “look here” colour, so no signature is yellow.
+
+| Character       | Signature colour      | Shape                        |
+| --------------- | --------------------- | ---------------------------- |
+| Jo              | orange lanyard        | curly black hair             |
+| Piet            | lime jumper           | phone in hand                |
+| Nadia           | purple blazer         | headset                      |
+| Sam             | blue hoodie           | headphones round the neck    |
+| Lena            | green shirt           | high ponytail                |
+| Bo              | rust beanie           | the beanie                   |
+| Ines            | pink cardigan         | big round glasses            |
+| Theo            | teal scarf            | the scarf                    |
+| Kim             | sky-blue top          | bun with a pencil through it |
+| the Boss        | red tie               | bald head, round belly       |
+| the Intern      | beige oversized shirt | lanyard badge, backpack      |
+| IT              | charcoal hoodie       | beard, coil of blue cable    |
+| the Agile Coach | mustard sticky notes  | sticky notes on the chest    |
+| Leni            | fawn coat             | a pug, black muzzle          |
+| the ghost       | pale blue glow        | no legs, a wisp instead      |
+
+The exact signature hues are set with the first batch on the board and written into the palette above.
 
 ### Art list
 
-| Asset                             | How many                         | Size (stage pixels)             | Notes                                                                                                                                                                                                                                                                            |
-| --------------------------------- | -------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Board token, standing and sitting | 14 characters × 2 poses          | about 16 by 22                  | Small full figures on a 24 pixel cell, drawn in the board’s own perspective: the same high three-quarter view as furniture and floors (seen from above and slightly from the front, like a classic top-down RPG), so they stand and sit on the board instead of floating over it |
-| Target pose                       | 4 characters                     | about 22 by 14                  | Asleep, snowed under with paper, or dozing in a meeting chair; never hurt                                                                                                                                                                                                        |
-| Portrait                          | 15 (14 characters and the ghost) | 28 by 28 (a Blip Portrait size) | For the cast row and statements, through Blip’s `Portrait`                                                                                                                                                                                                                       |
-| Target objects                    | 7                                | 16 by 16                        | Yoghurt, laptop, prod server (a glowing box, not a rack), inbox, coffee pot, roadmap, main branch; tokens standing on a floor cell                                                                                                                                               |
-| Furniture, three-quarter view     | 11 types                         | 24 per cell                     | From the furniture table; the meeting table covers 2 cells and has a second drawing standing upright, for a table whose two cells run down a column                                                                                                                              |
-| Floors and walls                  | 5 floors, wall and door pieces   | 24 per cell                     | Carpet, tiles, concrete, wood, server-room grid                                                                                                                                                                                                                                  |
-| Reveal scenes                     | 4                                | 480 by 270                      | Office, meeting room, floor and studio, the rooms Pushback’s duels play in, painted new                                                                                                                                                                                          |
-| Reveal sheets                     | 14 characters and the ghost      | 72 by 112 per cell              | Six poses each (idle, talk, taunt, flinch, win, lose); the ghost’s three (hover twice, point), shown beside the board for hints                                                                                                                                                  |
-| Logo                              | 1                                | 226 by 77                       | Postmortem title, the size of Pushback’s logo                                                                                                                                                                                                                                    |
+| Asset                             | How many                         | Size (stage pixels) | Notes                                                                                                                                                                                                                                                                            |
+| --------------------------------- | -------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Board token, standing and sitting | 14 characters × 2 poses          | about 16 by 22      | Small full figures on a 24 pixel cell, drawn in the board’s own perspective: the same high three-quarter view as furniture and floors (seen from above and slightly from the front, like a classic top-down RPG), so they stand and sit on the board instead of floating over it |
+| Target pose                       | 4 characters                     | about 22 by 14      | Asleep, snowed under with paper, or dozing in a meeting chair; never hurt                                                                                                                                                                                                        |
+| Portrait                          | 15 (14 characters and the ghost) | 24 by 24            | One face each, through Blip’s `Portrait`: 1:1 in the medium frame (cast row, statements, briefing, the ghost’s bubble), doubled to 48 in the large frame (result). The small frame shows no game art                                                                             |
+| Target objects                    | 7                                | 16 by 16            | Yoghurt, laptop, prod server (a glowing box, not a rack), inbox, coffee pot, roadmap, main branch; tokens standing on a floor cell                                                                                                                                               |
+| Furniture, three-quarter view     | 11 types                         | 24 per cell         | From the furniture table; the meeting table covers 2 cells and has a second drawing standing upright, for a table whose two cells run down a column                                                                                                                              |
+| Floors and walls                  | 5 floors, wall and door pieces   | 24 per cell         | Carpet, tiles, concrete, wood, server-room grid                                                                                                                                                                                                                                  |
+| Reveal scenes                     | 4                                | 480 by 270          | Office, meeting room, floor and studio, the rooms Pushback’s duels play in, drawn new                                                                                                                                                                                            |
+| Reveal sheets                     | 14 characters and the ghost      | 72 by 112 per cell  | Six poses each (idle, talk, taunt, flinch, win, lose); the ghost’s three (hover twice, point), shown beside the board for hints                                                                                                                                                  |
+| Logo                              | 1                                | 226 by 77           | Postmortem title, the size of Pushback’s logo                                                                                                                                                                                                                                    |
 
 Also needed:
 
@@ -541,7 +574,7 @@ Rooms are told apart by 5 floor styles in colour variants, so neighbouring rooms
 
 ### How the art is made
 
-Like Pushback, with Gemini: it paints each sheet on a transparent background from a guide canvas and reference images, and the repo keeps the guide canvases (`src/assets/sources`) and the cut result; the renders stay out of git (`sources/originals`, ignored). Furniture and floors come first, as one tile sheet per theme so every piece shares the same light and outline, in the high three-quarter view. Every figure sheet is painted with a furniture tile beside it as reference, so figure and board share one angle and one light; a character’s Pushback sheet goes along only for their looks. The scripts in `src/assets/scripts`, written with the first painted batch, cut each sheet into its pieces at the art’s density, smoothly scaled, never snapped to a pixel grid. Nothing is drawn by hand.
+Drawn natively as pixel art at 1:1, not painted and scaled down: each piece is a text grid in `src/assets/sources`, one character per pixel naming a palette colour, and the scripts in `src/assets/scripts` render the grids into the sheets the game loads (indexed PNGs, outlines added from the shape). A changed colour is a change to the palette, not to every image. Figures and furniture are drawn in the same high three-quarter view and light. Gemini only makes mood mockups to choose and check a direction; none of its pixels go into the game. A character’s Pushback sheet serves only as a reference for their looks.
 
 ### Animation
 
@@ -659,7 +692,7 @@ Culprits are spread across the cast, and every role is guilty at least once; Bo,
 
 ### Incident casts
 
-Every incident has as many cast members as its board has rows: 5 suspects plus the target on 6×6, 3 suspects plus the target on 4×4. The culprit is listed first. Each reveal plays in one of four scenes (office, meeting room, floor, studio), the rooms Pushback’s duels play in, painted new.
+Every incident has as many cast members as its board has rows: 5 suspects plus the target on 6×6, 3 suspects plus the target on 4×4. The culprit is listed first. Each reveal plays in one of four scenes (office, meeting room, floor, studio), the rooms Pushback’s duels play in, drawn new.
 
 | ID      | Target            | Suspects (culprit first)                     | Reveal scene |
 | ------- | ----------------- | -------------------------------------------- | ------------ |
@@ -688,7 +721,7 @@ Postmortem copies Pushback’s setup in the repo wherever it can, so both games 
 - Page at `src/app/(page)/lab/postmortem`, with a `TrackedGame` client wrapper, a lab entry in `src/lib/lab.ts` (title, blurb, bento tiles for the home page) and Open Graph and Twitter images, all like Pushback’s page.
 - Scripts: `pnpm postmortem:generate` for drafts. Package changes get a changeset, as the repo requires.
 
-* **No copied art.** Postmortem’s art is all its own and painted (see Presentation), so none of Pushback’s pixel art is copied; only the sprite loader’s pattern is, rewritten for smooth images. Sound is not copied either: it moves into Blip UI (see Sound).
+* **No copied art.** Postmortem’s art is all its own, drawn new in look D (see Presentation), so none of Pushback’s pixel art is copied; only the sprite loader’s pattern is. Sound is not copied either: it moves into Blip UI (see Sound).
 * **Site wiring:** the root `package.json` depends on `@sebald/postmortem`, `src/css/styles.css` imports its styles, and the package brings its own `tall:` and `touch:` variants and `cn` helper, with no `@/` imports. The palette goes on the stage as `--bui-*` values.
 
 ### Saving
@@ -736,7 +769,7 @@ Today every test and check names Pushback only, so Postmortem adds: its own fold
 
 - The step solver also runs in the browser, for hints; on 6×6 it answers instantly. For 9×9 after the MVP it can move into a web worker.
 - Incident files are small JSON and ship with the game; reveal scenes and music load only when first needed.
-- Proposed budget: the first playable screen within about 1 MB of downloads on a phone (sprites as WebP, stored at `MIN_DENSITY` and no more, so a 480 by 270 scene is a 1920 by 1080 image; the reveal sheets load only when a reveal starts).
+- Proposed budget: the first playable screen within about 1 MB of downloads on a phone (sprites as indexed PNG at 1:1, so a 480 by 270 scene is a 480 by 270 image; the reveal sheets load only when a reveal starts).
 
 ### Sharing
 
@@ -836,7 +869,7 @@ The work runs in three phases: a short contract step done in sequence, five trac
 | ------------ | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
 | A Engine     | `packages/postmortem/src/lib` (puzzle)                  | Rules checker, both solvers, rating, incident validation, then the generator                                                                                          | Contracts    |
 | B Blip UI    | `packages/blip-ui`                                      | Sound engine with sounds attached to components, Pushback switched over; keyboard grid; action bar and icons; Stamp letters. Each its own pull request against `main` | Contracts    |
-| C Art        | `packages/postmortem/src/assets`                        | All the game’s art, painted: board figures, portraits, furniture and floor tiles, target icons and poses, reveal sheets and scenes, the logo                          | Art manifest |
+| C Art        | `packages/postmortem/src/assets`                        | All the game’s art, in look D: board figures, portraits, furniture and floor tiles, target icons and poses, reveal sheets and scenes, the logo                        | Art manifest |
 | D Game shell | `packages/postmortem/src/ui` (screens)                  | Title, incident list, briefing, pause, options, saving, progression, against INC-000 and placeholder art                                                              | Contracts    |
 | E Content    | `packages/postmortem/src/incidents` (briefs, templates) | Floor plan templates for INC-001 to INC-010, intros, reveal lines, running-gag tails                                                                                  | Contracts    |
 
