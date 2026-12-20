@@ -3,7 +3,9 @@
 // from any painted atlas that had it. Each file is one picture Gemini painted
 // and `snap.mjs` brought to its grid, one pixel per art pixel, named
 // `<person>-standing.png`, `<person>-sitting.png` or `<person>-portrait.png`;
-// furniture is in `sources/pixel/furniture`, one `<type>.png` each.
+// furniture is in `sources/pixel/furniture`, one `<type>.png` each, and floors
+// in `sources/pixel/floors`, one `<room kind>.png` each, a 48 by 48 tile that
+// repeats with no seam (spec, Floors and walls).
 //   node src/assets/scripts/pixel.mjs
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -24,6 +26,7 @@ const GAP = 1;
 const CELL = { width: 24, height: 24 };
 const SNAPPED = here('../sources/pixel/snapped/');
 const FURNITURE = here('../sources/pixel/furniture/');
+const FLOORS = here('../sources/pixel/floors/');
 
 // Placed in its box bottom-centred, so figures stand on the cell's floor.
 const snapped = async (file, size, dir = SNAPPED) => {
@@ -136,10 +139,23 @@ const furniture = await Promise.all(
     }),
 );
 
+const floors = await Promise.all(
+  (await readdir(FLOORS))
+    .filter(f => f.endsWith('.png'))
+    .sort()
+    .map(async f => [
+      {
+        name: `floor/${f.replace(/\.png$/, '')}`,
+        ...(await snapped(f, CELL, FLOORS)),
+      },
+    ]),
+);
+
 const drawn = {
   'pixel-figures': await atlas('pixel-figures', figures),
   'pixel-portraits': await atlas('pixel-portraits', portraits),
   'pixel-furniture': await atlas('pixel-furniture', furniture),
+  'pixel-floors': await atlas('pixel-floors', floors),
 };
 const names = new Set(Object.values(drawn).flatMap(Object.keys));
 

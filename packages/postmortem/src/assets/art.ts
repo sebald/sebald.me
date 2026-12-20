@@ -3,6 +3,7 @@ import type { StaticImageData } from 'next/image';
 import { ATLAS_BOXES, type AtlasName, type AtlasSprite } from './atlas';
 import floors from './atlas/floors.webp';
 import pixelFigures from './atlas/pixel-figures.webp';
+import pixelFloors from './atlas/pixel-floors.webp';
 import pixelFurniture from './atlas/pixel-furniture.webp';
 import pixelPortraits from './atlas/pixel-portraits.webp';
 import type { SpriteName } from './manifest';
@@ -65,6 +66,7 @@ const IMAGES: Record<AtlasName, StaticImageData> = {
   'pixel-figures': pixelFigures,
   'pixel-portraits': pixelPortraits,
   'pixel-furniture': pixelFurniture,
+  'pixel-floors': pixelFloors,
 };
 
 const sprites = (atlas: AtlasName): Partial<Record<AtlasSprite, Sprite>> =>
