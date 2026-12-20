@@ -40,7 +40,7 @@ export const GhostHint = ({
     className={cn('flex flex-col items-start gap-related', className)}
   >
     <SpeechBubble className="w-full">
-      <GhostFace size="small" />
+      <GhostFace size="medium" />
       {view.nudge}
       {level === 2 && ` ${view.explanation}`}
     </SpeechBubble>

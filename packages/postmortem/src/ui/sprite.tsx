@@ -12,9 +12,9 @@ interface SpriteImageProps {
 export const px = (n: number) => `calc(var(--px) * ${n})`;
 
 /**
- * `sprite` as a background `width` stage pixels wide, scaled smooth (the
- * art is painted at several image pixels per stage pixel) and moved so
- * only its box shows
+ * `sprite` as a background `width` stage pixels wide, moved so only its
+ * box shows. The art is drawn 1:1 in stage pixels, so `width` is its size
+ * times a whole number and it is scaled without smoothing
  */
 export const spriteBackground = (
   { image, box }: Sprite,
@@ -25,6 +25,7 @@ export const spriteBackground = (
     backgroundImage: `url(${image.src})`,
     backgroundSize: `${px(image.width * k)} ${px(image.height * k)}`,
     backgroundPosition: `${px(-box.x * k)} ${px(-box.y * k)}`,
+    imageRendering: 'pixelated',
   };
 };
 
