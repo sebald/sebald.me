@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { artFor, type SheetMeta, type SheetName } from './art';
 
-/** A sheet drawn once onto a canvas, to copy cells and paste mouths from */
+/** A sheet drawn once onto a canvas, to copy cells from */
 export interface LoadedSheet {
   canvas: HTMLCanvasElement;
   meta: SheetMeta;
@@ -39,7 +39,6 @@ const build = async (name: SheetName): Promise<LoadedSheet> => {
   canvas.height = art.meta.cell.height;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('No 2d context');
-  ctx.imageSmoothingEnabled = false;
   ctx.drawImage(image, 0, 0);
   return { canvas, meta: art.meta };
 };

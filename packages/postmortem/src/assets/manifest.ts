@@ -5,6 +5,12 @@ import type { RevealScene } from '../lib/incident';
 /** Board art is drawn for cells this many stage pixels square */
 export const CELL = 24;
 
+/**
+ * Art is painted, not pixel art: each image holds at least this many of its
+ * own pixels per stage pixel, and is drawn smooth at its size below
+ */
+export const MIN_DENSITY = 4;
+
 /** The tall stage draws the board at twice the cell, for a thumb */
 export const TALL_CELL = CELL * 2;
 
@@ -30,10 +36,10 @@ export const TARGET_POSE: Size = { width: 22, height: 14 };
 
 export const SCENE: Size = { width: 480, height: 270 };
 
-/** A model sheet's cell, Pushback's duel size */
+/** A reveal sheet's cell, as tall as Pushback's duel figures */
 export const REVEAL: Size = { width: 72, height: 112 };
 
-/** The title's logo, until it is drawn the size of Pushback's */
+/** The title's logo, the size of Pushback's */
 export const LOGO: Size = { width: 226, height: 77 };
 
 /** Who is a person target somewhere, and how they are found */
@@ -43,17 +49,6 @@ export const TARGET_POSES = {
   'agile-coach': 'slumped over sticky notes',
   'pm-piet': 'staring at his phone',
 } as const satisfies Partial<Record<PersonId, string>>;
-
-/**
- * Pushback's scenes have no sprite of these, so they are drawn new at duel
- * size; everyone else's reveal sprite is their copied Pushback sheet
- */
-export const REVEAL_SPRITES = [
-  'intern',
-  'it',
-  'agile-coach',
-  'leni',
-] as const satisfies readonly PersonId[];
 
 export const FLOOR_STYLES = {
   meetingRoom: { style: 'carpet', variant: 'blue' },
@@ -72,8 +67,8 @@ export const FLOOR_STYLES = {
 export type WallPiece = 'wall' | 'door' | 'window' | 'entrance';
 
 /**
- * Every sprite the game draws, by name. Track C fills each with a sheet;
- * a name here with no sheet is drawn as a placeholder
+ * Every sprite the game draws, by name. Track C fills each with art;
+ * a name here with none yet is drawn as a placeholder
  */
 export type SpriteName =
   | `token/${PersonId}/${TokenPose}`
