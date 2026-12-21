@@ -205,5 +205,22 @@ Both checks cover every comparison the rule decides: the gate and the two of the
    - Each batch's start and end dates are recorded here. If a batch would start more than 14 days after the
      first began, the run stops and the owner is asked.
 
+   Ran 2026-12-20 to 2026-12-21: all 480 done, none failed. Every run used Claude Code 2.1.353 and the model
+   `claude-sonnet-5-5`, in all four batches.
+
+   | Batch | Started (UTC)    | Ended (UTC)      | Redone | Cost   |
+   | ----- | ---------------- | ---------------- | ------ | ------ |
+   | 1     | 2026-12-20 11:55 | 2026-12-20 13:48 | 0      | $26.95 |
+   | 2     | 2026-12-20 13:55 | 2026-12-20 17:28 | 3      | $25.85 |
+   | 3     | 2026-12-20 22:08 | 2026-12-20 23:44 | 0      | $25.08 |
+   | 4     | 2026-12-21 09:15 | 2026-12-21 10:55 | 0      | $25.80 |
+
+   Batch 2's redone runs all came from the subscription's 5-hour usage limit. docs-line/ferry-timetable-3 was
+   stopped by it and redone by `run.mjs` from a fresh copy. no-cli-review/gate-word-3 and full/gate-word-3
+   passed the 30-minute timeout while their requests waited on it. With the owner's yes, their folders were
+   deleted and both were run again. Nothing had been scored, and both re-runs finished in a little over a
+   minute. The cost column is what the finished runs recorded; the two timed-out attempts recorded none. In
+   total about $104.
+
 5. **Priced and asked:** the judge's answers and the second reading.
 6. **Free:** the owner's rounds, the result, the write-up.
