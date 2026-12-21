@@ -153,6 +153,48 @@ Both checks cover every comparison the rule decides: the gate and the two of the
 - **Provenance in `results.json`:** the model's id, Claude Code's version, the dates of the first and last
   run, the tarball's and the rule's hash.
 
+## Replication on Sonnet 5.6 (`four-arm-5-6`)
+
+Added 2026-12-21 with the owner, after four-arm's 480 runs and before any of them was collected, judged or
+looked at; in one commit with `FOUR_ARM_5_6_RULE` in `lib/rule.mjs`. Nothing in four-arm's own rule changes.
+
+- **What changes:** only the agent's model, Sonnet 5.6 (`claude-sonnet-5-6`, the id its transcripts must
+  name; `run.mjs` refuses another `--model` for this label). Four-arm's agent was `claude-sonnet-5-5`.
+- **What stays:** the 40 frozen tasks, their rubrics (`cc55f176de93`) and tickets (`dc94659a2a8f`); the kit's
+  tarball recorded for four-arm (sha256 `ae7cdab36a32…`, packed from `four-arm-frozen`), passed with
+  `--tarball` (`run.mjs` refuses another); the scorer (`scoring-log.json`); the four setups; the judge
+  `claude-opus-5-5` and the second reader `claude-sonnet-5-5`, for both labels.
+- **Claude Code:** 2.1.353 for every agent of four-arm-5-6 (`BLIP_EVAL_CLAUDE`, `agentClaude`; `run.mjs`
+  refuses another), the version all of four-arm ran on. It doesn't know Sonnet 5.6's id but passes it on:
+  a test call on 2026-12-21 warned `unrecognized_model` and the API answered as `claude-sonnet-5-6`. Known
+  limit: what Claude Code sets per model it knows (its cost estimate, and any default it keys to the model)
+  falls back for an unknown id, so "only the model changes" holds for the request, not necessarily for every
+  setting Claude Code derives from it. Claude Code updated itself to 2.1.354, which knows the id, and isn't
+  used.
+- **Judging on one version:** every judge question and second reading of both labels runs on Claude Code
+  2.1.353 (`judgeClaude` in `FOUR_ARM_RULE`, which `FOUR_ARM_5_6_RULE` shares); `collect.mjs --judge` and
+  `labels.mjs second` refuse another, and the results and second readings record it. The same day's test
+  calls on 2.1.353: `claude-opus-5-5` (the judge) and `claude-sonnet-5-5` (the second reader) both answered.
+- **Runs:** the same four batches, 40 × 3 × 4 = 480 runs under the label `four-arm-5-6`, and the same batch
+  rules: all four or none, nothing scored or looked at between batches, after each only done, failed and why,
+  redone, cost, Claude Code's version and the model id. Claude Code's version and the model id stay as the
+  label's first batch recorded them; if either changes between batches, the run stops and the owner is asked.
+  Each batch's dates are recorded here, and if a batch would start more than 14 days after the label's first,
+  the run stops and the owner is asked.
+- **Decided on its own:** each label by the same gate and Holm pair, with its own checks from its own hand
+  rounds (`fourArmVerdict` with the label's rule). A win on one label says nothing about the other.
+- **Reported, never decided** (`FOUR_ARM_ACROSS`): how much `full`'s lead over `no-cli` changes from Sonnet 5.5
+  to 5.6 (four-arm-5-6's lead minus four-arm's), with its 95% interval. An interval that includes 0 is "not
+  shown", never "no difference".
+- **Hand rounds:** four-arm-5-6 gets the same as four-arm, in `labels/four-arm-5-6/`: the cold round of 40
+  statements, the code round of 100 picks, and settling where the second reader disagrees with the judge.
+- **Blind across labels:** the label page shows both labels' items mixed, without the label, the model or the
+  setup, so the owner answers both labels' rounds in the same sittings, in this order: both cold rounds, then
+  both code rounds, then settling. No score, summary or judge's reason of either label is shown before every
+  round of both labels is answered. (The page does this before the first round is served; it is not built
+  yet.)
+- **Order:** judging of either label starts only once both have 480 runs.
+
 ## Steps, each asked for before it costs
 
 1. **Free:** this document and `docs-line`; the subagent writes the 40 tasks and rubrics; the owner reviews
@@ -223,4 +265,7 @@ Both checks cover every comparison the rule decides: the gate and the two of the
    total about $104.
 
 5. **Priced and asked:** the judge's answers and the second reading.
+
+   Note 2026-12-21: not before `four-arm-5-6` has its 480 runs; then both labels, priced together.
+
 6. **Free:** the owner's rounds, the result, the write-up.
