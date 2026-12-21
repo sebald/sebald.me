@@ -23,6 +23,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import { repoLinks } from './lib/isolation.mjs';
+import { fourArmRuleFor } from './lib/rule.mjs';
 import {
   canaryPrompt,
   probeLine,
@@ -235,6 +236,25 @@ if (opts.replay)
       fail(`Nothing to replay: ${sourceOf(r)} is no finished run`);
 const pending = runs.filter(r => r.state !== 'skip');
 const label = readJson(labelFile);
+
+// A four-arm label's agent and kit are part of its rule
+const fourArm = fourArmRuleFor(opts.label);
+if (fourArm?.agentModel && opts.model !== fourArm.agentModel)
+  fail(
+    `Label "${opts.label}" runs the agent on ${fourArm.agentModel} (lib/rule.mjs): pass --model ${fourArm.agentModel}`,
+  );
+if (fourArm?.agentClaude && claudeVersion.split(' ')[0] !== fourArm.agentClaude)
+  fail(
+    `Label "${opts.label}" runs on Claude Code ${fourArm.agentClaude} (lib/rule.mjs), this is ${claudeVersion}: set BLIP_EVAL_CLAUDE to that version`,
+  );
+if (fourArm?.tarball) {
+  const kit =
+    label?.tarball.sha256 ?? (opts.tarball && sha256(resolve(opts.tarball)));
+  if (kit !== fourArm.tarball)
+    fail(
+      `Label "${opts.label}" installs the kit recorded for four-arm (${fourArm.tarball.slice(0, 12)}): pass --tarball with that file`,
+    );
+}
 
 const args = () =>
   claudeArgs({

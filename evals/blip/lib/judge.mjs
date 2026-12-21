@@ -265,6 +265,20 @@ export const judgeArgs = ({ model, system, tools, budget }) => [
   system,
 ];
 
+/** The version of the Claude Code the judge starts (`BLIP_EVAL_CLAUDE`), as `claude --version` prints it */
+export const judgeClaudeVersion = (
+  claude = process.env.BLIP_EVAL_CLAUDE ?? 'claude',
+) => execFileSync(claude, ['--version'], { encoding: 'utf8' }).trim();
+
+/**
+ * Why a four-arm label can't be judged or read a second time on this Claude
+ * Code, or null: its rule pins one version for both (`judgeClaude`)
+ */
+export const wrongJudgeClaude = (rule, version) =>
+  rule?.judgeClaude && version.split(' ')[0] !== rule.judgeClaude
+    ? `Label "${rule.label}" is judged and read a second time on Claude Code ${rule.judgeClaude} (lib/rule.mjs), this is ${version}: set BLIP_EVAL_CLAUDE to that version`
+    : null;
+
 /**
  * Starts the judge once, in a fresh empty folder (with the screenshot as
  * `screenshot.png` when there is one). Resolves with the text of its answer,

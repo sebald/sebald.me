@@ -100,5 +100,20 @@
     "runsChanged": [],
     "scoring": "02f4a82c14c6",
     "validator": "01024b1d647a"
+  },
+  {
+    "date": "2026-12-21",
+    "why": "Four-arm-5-6, written after four-arm's 480 runs and before either label is collected: `FOUR_ARM_5_6_RULE` (four-arm's rule with only the agent's model changed and four-arm's tarball named), `fourArmRuleFor`, which `collect.mjs` and summary.md now use to pick a four-arm label's rule and answers, and `FOUR_ARM_ACROSS`, the difference between the labels that is reported, never decided. No score changes; no pilot run changes. Also the Claude Code version all judging and second readings of both four-arm labels run on (`judgeClaude`, 2.1.353): `collect.mjs --judge` and `labels.mjs second` refuse another and record it.",
+    "before": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "runsChanged": [],
+    "scoring": "b8d746a4066e",
+    "validator": "01024b1d647a"
   }
 ]

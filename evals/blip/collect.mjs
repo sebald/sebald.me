@@ -23,6 +23,8 @@ import { aggregate, candidates } from './lib/aggregate.mjs';
 import {
   DEFAULT_MODEL,
   judgeInfo,
+  judgeClaudeVersion,
+  wrongJudgeClaude,
   judgeRuns,
   rubricOfTask,
   stampOfTask,
@@ -33,7 +35,7 @@ import {
   readJsonFiles,
   readSecondAgreement,
 } from './lib/labels.mjs';
-import { FOUR_ARM_RULE, ruleFor } from './lib/rule.mjs';
+import { fourArmRuleFor, ruleFor } from './lib/rule.mjs';
 import { writeSummary } from './lib/summary.mjs';
 import { analyseTranscript } from './lib/transcript.mjs';
 import { PACKAGE, analyseTree, checkBuild, collectorEnv } from './lib/tree.mjs';
@@ -488,7 +490,7 @@ export const judgeLabel = async ({
 };
 
 /**
- * The owner's answers four-arm's checks read (`FOUR_ARM_RULE.answers`): a
+ * The owner's answers four-arm's checks read (`fourArmRuleFor(label).answers`): a
  * folder's labels, its `-recheck` folder's answer counting where there is one,
  * as `[{ run, id, pass }]`; null while the folder is missing or a label in it
  * is unanswered
@@ -573,6 +575,14 @@ const main = async () => {
       ? await renderRuns({ label: values.label, cache })
       : null;
     const judgeModel = values['judge-model'] ?? DEFAULT_MODEL;
+    const judgeClaude = values.judge ? judgeClaudeVersion() : null;
+    const wrongClaude =
+      judgeClaude &&
+      wrongJudgeClaude(fourArmRuleFor(values.label), judgeClaude);
+    if (wrongClaude) {
+      console.error(wrongClaude);
+      process.exit(1);
+    }
     const judged = values.judge
       ? await judgeLabel({
           label: values.label,
@@ -601,14 +611,20 @@ const main = async () => {
         ? readJsonFiles(join(HERE, 'labels', values.label, 'spot'))
         : [],
       rechecks: readJsonFiles(join(HERE, 'labels', values.label, 'recheck')),
-      fourArm:
-        values.label === FOUR_ARM_RULE.label
-          ? {
-              code: answersIn(values.label, FOUR_ARM_RULE.answers.code),
-              settle: answersIn(values.label, FOUR_ARM_RULE.answers.settle),
-            }
-          : null,
+      fourArm: fourArmRuleFor(values.label)
+        ? {
+            code: answersIn(
+              values.label,
+              fourArmRuleFor(values.label).answers.code,
+            ),
+            settle: answersIn(
+              values.label,
+              fourArmRuleFor(values.label).answers.settle,
+            ),
+          }
+        : null,
     });
+    if (judgeClaude) done.results.judge.claudeVersion = judgeClaude;
     const dir = write(done, outRoot, date);
     console.log(
       `Wrote ${join(dir, 'results.json')} and summary.md (${done.results.runs.length} runs)`,

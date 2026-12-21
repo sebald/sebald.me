@@ -277,6 +277,12 @@ export const FOUR_ARM_RULE = {
   tickets: 'dc94659a2a8f',
   scoringLogged: true,
   judgeModel: 'claude-opus-5-5',
+  /**
+   * The Claude Code version every judge question and second reading of either
+   * four-arm label runs on (`BLIP_EVAL_CLAUDE`), added 2026-12-21 before any of
+   * them: `collect.mjs --judge` and `labels.mjs second` refuse another
+   */
+  judgeClaude: '2.1.353',
   /** The checks are computed per comparison (`lib/bounds.mjs`), not by agreement */
   judgeCheck: 'bound',
   /** The owner's answers the checks read, in `labels/four-arm/` (a second look in `<folder>-recheck`) */
@@ -287,6 +293,50 @@ export const FOUR_ARM_RULE = {
   pairLevel: 0.975,
   /** Reported with its 95% interval, never decided: `[config, baseline]` */
   reported: [['docs-line', BASELINE]],
+};
+
+/**
+ * Four-arm again with the agent on Sonnet 5.6 (docs/blip-harness/tasks/four-arm.md,
+ * "Replication on Sonnet 5.6"), written after four-arm's 480 runs and before
+ * any of them was collected or judged. Only the agent's model changes: the same
+ * 40 tasks, rubrics and tickets (the hashes above), the same kit, passed to
+ * `run.mjs --tarball` from four-arm's label so both labels install one file,
+ * the same scorer, judge, second reader, gate, pair and hand rounds, read in
+ * `labels/four-arm-5-6/`. Each label is decided on its own
+ */
+export const FOUR_ARM_5_6_RULE = {
+  ...FOUR_ARM_RULE,
+  label: 'four-arm-5-6',
+  /** The agent's model (`run.mjs --model`), the id its transcripts must name; four-arm's was `claude-sonnet-5-5` */
+  agentModel: 'claude-sonnet-5-6',
+  /**
+   * The Claude Code version its agents run on (`BLIP_EVAL_CLAUDE`), four-arm's:
+   * it doesn't know the id (it warns `unrecognized_model`) but passes it on,
+   * and the API answers as that model
+   */
+  agentClaude: '2.1.353',
+  /** The sha256 of the kit's tarball recorded for four-arm, packed from `four-arm-frozen` */
+  tarball: 'ae7cdab36a32210c66f7b2ab52156b6971906affdd4a4eb06e8d01f06a1df419',
+};
+
+/** Four-arm's labels, each decided on its own by `fourArmVerdict` */
+export const FOUR_ARM_RULES = [FOUR_ARM_RULE, FOUR_ARM_5_6_RULE];
+
+/** The four-arm rule committed for a label, or null */
+export const fourArmRuleFor = label =>
+  FOUR_ARM_RULES.find(r => r.label === label) ?? null;
+
+/**
+ * Reported, never decided: how much `full`'s lead over `no-cli` changes from
+ * four-arm's agent to four-arm-5-6's (the second label's lead minus the
+ * first's), with its 95% interval, read only once both labels' hand rounds
+ * are answered
+ */
+export const FOUR_ARM_ACROSS = {
+  labels: [FOUR_ARM_RULE.label, FOUR_ARM_5_6_RULE.label],
+  config: FOUR_ARM_RULE.config,
+  baseline: FOUR_ARM_RULE.baseline,
+  level: FOUR_ARM_RULE.level,
 };
 
 /**

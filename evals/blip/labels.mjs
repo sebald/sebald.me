@@ -63,7 +63,9 @@ import { findRuns, latestResults } from './collect.mjs';
 import { failsByStatement, reachLine } from './lib/aggregate.mjs';
 import {
   DEFAULT_MODEL,
+  judgeClaudeVersion,
   judgeRuns,
+  wrongJudgeClaude,
   JudgeStopped,
   loadPrompt,
   rubricOfTask,
@@ -94,7 +96,7 @@ import {
   spotTemplate,
   wrongRatePercent,
 } from './lib/labels.mjs';
-import { ruleFor } from './lib/rule.mjs';
+import { fourArmRuleFor, ruleFor } from './lib/rule.mjs';
 import { changedLines } from './lib/tree.mjs';
 import { isLabelName } from './run-lib.mjs';
 
@@ -385,6 +387,12 @@ const main = async () => {
       throw new Error(
         `--second-model is the judge's model (${model}): a second reading needs another`,
       );
+    const claudeVersion = judgeClaudeVersion();
+    const wrongClaude = wrongJudgeClaude(
+      fourArmRuleFor(values.label),
+      claudeVersion,
+    );
+    if (wrongClaude && !values.dry) throw new Error(wrongClaude);
     const { latest, runs: results } = latestRuns();
     if (!latest)
       throw new Error(
@@ -514,6 +522,7 @@ const main = async () => {
         judgeModel: resultsModel,
         judgeStamp: judgeStampOf(run.task),
         secondModel,
+        claudeVersion,
         statements,
       });
       for (const s of statements) {

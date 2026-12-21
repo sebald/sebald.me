@@ -17,6 +17,7 @@ import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { collect, write, writeupsIn } from './collect.mjs';
+import { wrongJudgeClaude } from './lib/judge.mjs';
 const SKIPPED = ['cli/quests-4', 'cli/quests-5', 'cli/quests-6'];
 /** A summary with its tables' padding taken out, to match a row by its cells */
 const unpad = text => text.replace(/ {2,}/g, ' ');
@@ -41,8 +42,11 @@ import {
   ruleFor,
   rubricsHash,
   SWEEP_REVIEW_RULE,
+  FOUR_ARM_5_6_RULE,
+  FOUR_ARM_ACROSS,
   FOUR_ARM_RULE,
   FOUR_ARM_TASKS,
+  fourArmRuleFor,
   fourArmVerdict,
   SWEEP_RULE,
   SWEEP_TASKS,
@@ -2171,6 +2175,32 @@ describe('the decision rule (eval-design)', () => {
         [FOUR_ARM_RULE.level, FOUR_ARM_RULE.pairLevel],
         [0.95, 0.975],
       );
+    });
+
+    it('four-arm-5-6 changes only the agent and names the kit', () => {
+      const { label, agentModel, agentClaude, tarball, ...rest } =
+        FOUR_ARM_5_6_RULE;
+      const { label: first, ...same } = FOUR_ARM_RULE;
+      assert.equal(label, 'four-arm-5-6');
+      assert.equal(first, 'four-arm');
+      assert.deepEqual(rest, same);
+      assert.equal(agentModel, 'claude-sonnet-5-6');
+      assert.equal(agentClaude, FOUR_ARM_RULE.judgeClaude);
+      assert.equal(FOUR_ARM_5_6_RULE.judgeClaude, '2.1.353');
+      assert.equal(
+        wrongJudgeClaude(FOUR_ARM_5_6_RULE, '2.1.353 (Claude Code)'),
+        null,
+      );
+      assert.match(
+        wrongJudgeClaude(FOUR_ARM_RULE, '2.1.354 (Claude Code)'),
+        /BLIP_EVAL_CLAUDE/,
+      );
+      assert.equal(wrongJudgeClaude(SWEEP_RULE, '2.1.354 (Claude Code)'), null);
+      assert.match(tarball, /^[0-9a-f]{64}$/);
+      assert.equal(fourArmRuleFor('four-arm'), FOUR_ARM_RULE);
+      assert.equal(fourArmRuleFor('four-arm-5-6'), FOUR_ARM_5_6_RULE);
+      assert.equal(fourArmRuleFor('sweep'), null);
+      assert.deepEqual(FOUR_ARM_ACROSS.labels, ['four-arm', 'four-arm-5-6']);
     });
 
     it('gives exact one-sided 95% bounds', () => {

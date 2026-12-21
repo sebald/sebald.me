@@ -11,7 +11,7 @@ import {
 } from './aggregate.mjs';
 import { against, BASELINE, familyLevel } from './compare.mjs';
 import {
-  FOUR_ARM_RULE,
+  fourArmRuleFor,
   fourArmVerdict,
   ruleFor,
   SWEEP_REVIEW_RULE,
@@ -273,18 +273,19 @@ export const writeSummary = ({
   }
 
   // Four-arm's gate and Holm pair, on its own label only
-  if (label === FOUR_ARM_RULE.label) {
-    const R = FOUR_ARM_RULE;
+  const R = fourArmRuleFor(label);
+  if (R) {
     const said = (read, level) =>
       read.outcome === 'not read'
         ? `**Not read**: ${read.why}.`
         : `**${read.outcome === 'win' ? 'Shown' : 'Not shown'}** (${100 * level}%): ${pp(read.result.diff)}, interval ${pp(read.result.low)} to ${pp(read.result.high)}, tasks better / same / worse ${read.result.better} / ${read.result.same} / ${read.result.worse}.`;
     const four = fourArmVerdict(runs, {
+      rule: R,
       answers: fourArm ?? { code: null, settle: null },
     });
     out.push('## Decision');
     out.push(
-      `The rule frozen before this label ran (\`lib/rule.mjs\`, \`FOUR_ARM_RULE\`, tag \`four-arm-frozen\`), on \`${R.measure}\`, ${R.tasks.length} tasks × ${R.reps} repetitions. The gate: \`${R.config}\` against \`${R.baseline}\`, shown when the ${100 * R.level}% interval's lower end is above 0 and the lead at least ${pp(R.minDiff)}. Only then a Holm pair, any lead: \`${R.config}\` against ${R.pair.map(b => `\`${b}\``).join(' and ')}; if either's ${100 * R.pairLevel}% interval has its lower end above 0, that one is shown and the other is read at ${100 * R.level}%, otherwise neither is shown. A comparison is read only when the code check and the judge check (\`lib/bounds.mjs\`), computed at the level it is read at from the owner's answers in \`labels/${R.label}/${R.answers.code}/\` and \`${R.answers.settle}/\`, stand for it. "Not shown" means the run couldn't tell at this size, never that there is no difference.`,
+      `The rule written before this label was collected (\`lib/rule.mjs\`, tasks, rubrics and tickets frozen at the tag \`four-arm-frozen\`), on \`${R.measure}\`, ${R.tasks.length} tasks × ${R.reps} repetitions. The gate: \`${R.config}\` against \`${R.baseline}\`, shown when the ${100 * R.level}% interval's lower end is above 0 and the lead at least ${pp(R.minDiff)}. Only then a Holm pair, any lead: \`${R.config}\` against ${R.pair.map(b => `\`${b}\``).join(' and ')}; if either's ${100 * R.pairLevel}% interval has its lower end above 0, that one is shown and the other is read at ${100 * R.level}%, otherwise neither is shown. A comparison is read only when the code check and the judge check (\`lib/bounds.mjs\`), computed at the level it is read at from the owner's answers in \`labels/${R.label}/${R.answers.code}/\` and \`${R.answers.settle}/\`, stand for it. "Not shown" means the run couldn't tell at this size, never that there is no difference.`,
     );
     out.push(
       `Gate, \`${R.config}\` against \`${R.baseline}\`: ${said(four.gate, R.level)}`,
