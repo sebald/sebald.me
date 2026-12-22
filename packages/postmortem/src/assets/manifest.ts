@@ -51,7 +51,7 @@ export const FURNITURE_SIZE: Record<FurnitureType, Size> = {
   sofa: { width: 20, height: 16 },
   beanbag: { width: 16, height: 12 },
   desk: { width: 20, height: 22 },
-  meetingTable: { width: 42, height: 21 },
+  meetingTable: { width: 39, height: 20 },
   plant: { width: 12, height: 22 },
   printer: { width: 14, height: 19 },
   copier: { width: 18, height: 23 },
@@ -64,7 +64,7 @@ export const FURNITURE_SIZE: Record<FurnitureType, Size> = {
 };
 
 /** The meeting table whose two cells run down a column */
-export const UPRIGHT_TABLE: Size = { width: 20, height: 41 };
+export const UPRIGHT_TABLE: Size = { width: 19, height: 38 };
 
 /** The building around and between the cells. The outer walls stand outside them */
 export const WALLS = {
@@ -106,6 +106,8 @@ export const CLOTHING: Partial<Record<PersonId, `#${string}`>> = {
   boss: '#40424b',
   intern: '#7a8450',
   'agile-coach': '#f0682a',
+  it: '#5d6270',
+  leni: '#c98f5f',
 };
 
 /**

@@ -367,19 +367,33 @@ const glass = (image, x, y, width, height) => {
   }
 };
 
+// Seen from above: the sill shows its top, the lintel stays out of sight
 const backWindow = () => {
   const image = blank(CELL, BACK);
-  rect(image, 9, 9, 30, 28, OUTLINE);
-  rect(image, 10, 10, 28, 26, CREAM);
-  rect(image, 10, 35, 28, 1, CREAM_SHADE);
-  glass(image, 13, 13, 22, 20);
-  rect(image, 13, 13, 22, 1, GLASS_EDGE);
-  rect(image, 13, 13, 1, 20, GLASS_EDGE);
-  rect(image, 23, 13, 2, 20, CREAM);
-  rect(image, 13, 22, 22, 2, CREAM);
-  rect(image, 7, 36, 34, 3, CREAM_LIGHT);
-  rect(image, 7, 39, 34, 1, OUTLINE);
-  rect(image, 8, 40, 34, 2, SHADOW, 0.22);
+  const x = 10;
+  const y = 14;
+  const width = 28;
+  const height = 36;
+  rect(image, x - 1, y - 1, width + 2, height + 2, OUTLINE);
+  rect(image, x, y, width, height, CREAM);
+  rect(image, x, y, width, 1, CREAM_SHADE);
+  rect(image, x + width - 1, y, 1, height, CREAM_SHADE);
+  for (const left of [x + 3, x + 15]) {
+    for (const [top, tall] of [
+      [y + 3, 11],
+      [y + 16, height - 19],
+    ]) {
+      glass(image, left, top, 10, tall);
+      rect(image, left, top, 10, 1, GLASS_EDGE);
+      rect(image, left, top, 1, tall, GLASS_EDGE);
+      rect(image, left, top + tall, 10, 1, CREAM_SHADE);
+    }
+  }
+  const sill = y + height - 1;
+  rect(image, x - 3, sill, width + 6, 5, OUTLINE);
+  rect(image, x - 2, sill, width + 4, 4, CREAM_LIGHT);
+  rect(image, x - 2, sill + 3, width + 4, 1, CREAM_SHADE);
+  rect(image, x - 1, sill + 5, width + 5, 2, SHADOW, 0.2);
   return image;
 };
 

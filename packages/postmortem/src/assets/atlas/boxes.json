@@ -129,65 +129,65 @@
     "token/it/standing": {
       "x": 369,
       "y": 0,
-      "width": 32,
-      "height": 44
+      "width": 40,
+      "height": 64
     },
     "token/it/sitting": {
       "x": 369,
-      "y": 45,
-      "width": 32,
-      "height": 44
+      "y": 65,
+      "width": 40,
+      "height": 64
     },
     "token/leni/standing": {
-      "x": 402,
+      "x": 410,
       "y": 0,
-      "width": 32,
-      "height": 44
+      "width": 40,
+      "height": 64
     },
     "token/leni/sitting": {
-      "x": 402,
-      "y": 45,
-      "width": 32,
-      "height": 44
+      "x": 410,
+      "y": 65,
+      "width": 40,
+      "height": 64
     },
     "token/pm-jo/standing": {
-      "x": 435,
+      "x": 451,
       "y": 0,
       "width": 40,
       "height": 64
     },
     "token/pm-jo/sitting": {
-      "x": 435,
+      "x": 451,
       "y": 65,
       "width": 40,
       "height": 64
     },
     "token/pm-nadia/standing": {
-      "x": 476,
+      "x": 492,
       "y": 0,
       "width": 40,
       "height": 64
     },
     "token/pm-nadia/sitting": {
-      "x": 476,
+      "x": 492,
       "y": 65,
       "width": 40,
       "height": 64
     },
     "token/pm-piet/standing": {
-      "x": 517,
+      "x": 533,
       "y": 0,
       "width": 40,
       "height": 64
     },
     "token/pm-piet/sitting": {
-      "x": 517,
+      "x": 533,
       "y": 65,
       "width": 40,
       "height": 64
     },
     "target/pm-piet": {
-      "x": 517,
+      "x": 533,
       "y": 130,
       "width": 40,
       "height": 64
@@ -331,53 +331,53 @@
     "furniture/meetingTable": {
       "x": 215,
       "y": 0,
-      "width": 84,
-      "height": 42
+      "width": 78,
+      "height": 40
     },
     "furniture/meetingTable-upright": {
-      "x": 300,
+      "x": 294,
       "y": 0,
-      "width": 40,
-      "height": 82
+      "width": 38,
+      "height": 76
     },
     "furniture/officeChair": {
-      "x": 341,
+      "x": 333,
       "y": 0,
       "width": 24,
       "height": 34
     },
     "furniture/plant": {
-      "x": 366,
+      "x": 358,
       "y": 0,
       "width": 24,
       "height": 44
     },
     "furniture/printer": {
-      "x": 391,
+      "x": 383,
       "y": 0,
       "width": 28,
       "height": 38
     },
     "furniture/serverRack": {
-      "x": 420,
+      "x": 412,
       "y": 0,
       "width": 28,
       "height": 64
     },
     "furniture/sofa": {
-      "x": 449,
+      "x": 441,
       "y": 0,
       "width": 40,
       "height": 32
     },
     "furniture/waterCooler": {
-      "x": 490,
+      "x": 482,
       "y": 0,
       "width": 20,
       "height": 50
     },
     "furniture/whiteboard": {
-      "x": 511,
+      "x": 503,
       "y": 0,
       "width": 44,
       "height": 52
@@ -494,50 +494,62 @@
       "width": 14,
       "height": 14
     },
-    "mark/laptop": {
+    "mark/it": {
       "x": 165,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/main-branch": {
+    "mark/laptop": {
       "x": 180,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/pm-jo": {
+    "mark/leni": {
       "x": 195,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/pm-nadia": {
+    "mark/main-branch": {
       "x": 210,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/pm-piet": {
+    "mark/pm-jo": {
       "x": 225,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/production": {
+    "mark/pm-nadia": {
       "x": 240,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/roadmap": {
+    "mark/pm-piet": {
       "x": 255,
       "y": 0,
       "width": 14,
       "height": 14
     },
-    "mark/yoghurt": {
+    "mark/production": {
       "x": 270,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/roadmap": {
+      "x": 285,
+      "y": 0,
+      "width": 14,
+      "height": 14
+    },
+    "mark/yoghurt": {
+      "x": 300,
       "y": 0,
       "width": 14,
       "height": 14

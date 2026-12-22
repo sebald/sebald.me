@@ -53,13 +53,6 @@ const EXPECTED: AtlasSprite[] = [
   ),
 ];
 
-/**
- * IT and Leni are drawn at the size before the board's new look until their
- * new designs are picked. Goes with their old figures
- */
-const previousSize = (name: AtlasSprite): Size | undefined =>
-  /^token\/(it|leni)\//.test(name) ? { width: 16, height: 22 } : undefined;
-
 // The board draws these at their box over MIN_DENSITY, so one with more
 // image pixels would come out larger; the rest is scaled to its size
 const drawnAtItsBox = (name: string) =>
@@ -72,18 +65,12 @@ const fits = (name: string, box: Size, size: Size | undefined) =>
     : box.width >= size.width * MIN_DENSITY) &&
   box.width * size.height === box.height * size.width;
 
-// Named in the manifest, their art still to come
-const AWAITED: AtlasSprite[] = ['mark/it', 'mark/leni'];
-
 describe('atlases', () => {
   it('has a box for every sprite of the board, and no other', () => {
     const names = Object.values(ATLAS_BOXES).flatMap(boxes =>
       Object.keys(boxes),
     );
-    assert.deepEqual(
-      names.sort(),
-      EXPECTED.filter(name => !AWAITED.includes(name)).sort(),
-    );
+    assert.deepEqual(names.sort(), EXPECTED.sort());
   });
 
   for (const [sheet, boxes] of Object.entries(ATLAS_BOXES)) {
@@ -96,11 +83,7 @@ describe('atlases', () => {
         assert.ok(box.x >= 0 && box.y >= 0, name);
         assert.ok(box.x + box.width <= width, name);
         assert.ok(box.y + box.height <= height, name);
-        assert.ok(
-          fits(name, box, sizeOf(name as AtlasSprite)) ||
-            fits(name, box, previousSize(name as AtlasSprite)),
-          name,
-        );
+        assert.ok(fits(name, box, sizeOf(name as AtlasSprite)), name);
       }
     });
 

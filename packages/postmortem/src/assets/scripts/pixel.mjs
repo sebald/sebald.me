@@ -25,17 +25,8 @@ const here = path => fileURLToPath(new URL(path, import.meta.url));
 // neighbour's edge in when the browser samples at a box's border.
 const GAP = 1;
 
-// Still drawn at the size before the board's new look, until their new
-// designs are picked.
-const PREVIOUS = {
-  'token/it/standing': { width: 16, height: 22 },
-  'token/it/sitting': { width: 16, height: 22 },
-  'token/leni/standing': { width: 16, height: 22 },
-  'token/leni/sitting': { width: 16, height: 22 },
-};
-
 const read = async (folder, file, name) => {
-  const stage = PREVIOUS[name] ?? sizeOf(name);
+  const stage = sizeOf(name);
   const size = {
     width: stage.width * MIN_DENSITY,
     height: stage.height * MIN_DENSITY,
