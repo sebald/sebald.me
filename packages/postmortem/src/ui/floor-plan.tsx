@@ -1,7 +1,7 @@
 'use client';
 
 import { Grid, GridCell, type GridPosition, usePixels } from '@sebald/blip-ui';
-import { useRef } from 'react';
+import { type CSSProperties, useMemo, useRef } from 'react';
 
 import { artFor } from '../assets/art';
 import { CELL, TALL_CELL, TARGET_POSES } from '../assets/manifest';
@@ -19,6 +19,14 @@ import { cellLabel } from '../lib/press';
 import { blockingAt, furnitureAt, samePosition } from '../lib/rules';
 import { Building } from './building';
 import { shortName } from './cast';
+import { type Shaker, takenCells } from './mark-layout';
+import {
+  CellNotes,
+  FLASH_LINE,
+  LitCorners,
+  SELECTED_LINE,
+  TAKEN_FILTER,
+} from './marks';
 import {
   artPx,
   artUnit,
@@ -43,6 +51,8 @@ interface FloorPlanProps {
   allNames: boolean;
   /** The figure the player just placed: it drops in where it stands */
   landed: CastId | null;
+  /** What said no to the last press, `press` a number of its own for each, so a second no shakes again */
+  shaking: (Shaker & { press: number }) | null;
   /** Where the solution puts everyone, faded under the player's figures (`GameProps.cheats`) */
   showSolution: boolean;
   /** The person under the pointer, or null when it leaves them */
@@ -60,13 +70,18 @@ const ContactShadow = ({ stand }: { stand: Stand }) =>
       aria-hidden
       className="pointer-events-none absolute rounded-[50%] bg-[rgb(52_40_96/0.26)]"
       style={{
-        left: `calc(50% + ${artPx(1 - stand.width / 2)})`,
-        bottom: artPx(stand.bottom - stand.shadow),
-        width: artPx(stand.width),
-        height: artPx(stand.shadow * 2),
+        left: `calc(50% + ${artPx(1 - stand.shadow.width / 2)})`,
+        bottom: artPx(stand.bottom - stand.shadow.height / 2),
+        width: artPx(stand.shadow.width),
+        height: artPx(stand.shadow.height),
       }}
     />
   );
+
+// Not by a translate class: the animations move `translate` themselves
+const centred = (width: number) => `calc(50% + ${artPx(-width / 2)})`;
+
+const SHAKE = 'animate-refuse motion-reduce:animate-none';
 
 /**
  * A piece of furniture, standing on its cell and as tall as it is: it may
@@ -76,9 +91,15 @@ const ContactShadow = ({ stand }: { stand: Stand }) =>
 const FurnitureArt = ({
   piece,
   position,
+  dark,
+  shake,
 }: {
   piece: Furniture;
   position: Position;
+  /** Every cell it stands on is taken */
+  dark: boolean;
+  /** The press it refuses, or null */
+  shake: number | null;
 }) => {
   const [first, last] = [piece.cells[0]!, piece.cells.at(-1)!];
   const isUpright = first[0] !== last[0];
@@ -100,11 +121,14 @@ const FurnitureArt = ({
     >
       <ContactShadow stand={stand} />
       <span
-        className="absolute left-1/2 -translate-x-1/2"
+        key={shake}
+        className={cn('absolute', shake !== null && SHAKE)}
         style={{
+          left: centred(width),
           width: artPx(width),
           height: artPx(height),
           bottom: artPx(bottom),
+          filter: dark ? TAKEN_FILTER : undefined,
           ...spriteBackground(sprite, width),
         }}
       />
@@ -115,8 +139,8 @@ const FurnitureArt = ({
 /**
  * Someone on the board: their painted figure, sitting on a seat and
  * standing anywhere else, feet on the cell's bottom edge; a target object
- * its own painting; the tag where there is no art yet. The selected one
- * stands on a ring. One just placed drops in with a bounce, its box
+ * its own painting; the tag where there is no art yet. A line around
+ * it says who is selected or pointed at. One just placed drops in with a bounce, its box
  * moved whatever art is in it. An idle figure stands still: players
  * found a bob every few seconds annoying (#441); the sprite's own box
  * inside is where a character's idle frames go once the art has them
@@ -127,7 +151,9 @@ const Figure = ({
   isTarget,
   seat,
   selected,
+  flashing,
   landing,
+  shake,
 }: {
   member: CastMember;
   tag: string | undefined;
@@ -136,7 +162,10 @@ const Figure = ({
   /** What they sit on; standing without one */
   seat: SeatType | null;
   selected: boolean;
+  flashing: boolean;
   landing: boolean;
+  /** The press they refuse, or null */
+  shake: number | null;
 }) => {
   const { character } = member;
   const posed =
@@ -150,16 +179,25 @@ const Figure = ({
         ? (`token/${character}/${seat ? 'sitting' : 'standing'}` as const)
         : (`object/${character}` as const);
   const sprite = artFor(name);
+  const motion =
+    shake !== null
+      ? SHAKE
+      : landing && 'animate-figure-land motion-reduce:animate-none';
+  const line: CSSProperties & Record<'--line-off', string> = {
+    filter: flashing ? FLASH_LINE : selected ? SELECTED_LINE : undefined,
+    '--line-off': selected ? SELECTED_LINE : 'none',
+  };
+  const flash = flashing && 'animate-figure-flash motion-reduce:animate-none';
   if (!sprite)
     return (
       <span
+        key={shake}
         aria-hidden
-        data-selected={selected || undefined}
         className={cn(
-          landing && 'animate-figure-land motion-reduce:animate-none',
+          motion,
           'relative flex size-[calc(var(--px)*16)] items-center justify-center rounded-full bg-(--bui-paper) text-[length:calc(var(--px)*8)] text-(--bui-paper-foreground) tall:size-[calc(var(--px)*32)] tall:text-[length:calc(var(--px)*14)]',
-          'data-selected:shadow-[0_0_0_calc(var(--px)*1)_var(--bui-primary)]',
         )}
+        style={selected || flashing ? line : undefined}
       >
         {tag}
       </span>
@@ -169,33 +207,26 @@ const Figure = ({
   return (
     <>
       <ContactShadow stand={stand} />
-      {selected && (
-        <span
-          aria-hidden
-          className="pointer-events-none absolute left-1/2 -translate-x-1/2 rounded-[50%] border-(length:--px) border-(--bui-primary)"
-          style={{
-            width: artPx(width),
-            height: artPx(6),
-            bottom: artPx(bottom - 2),
-          }}
-        />
-      )}
       <span
+        key={shake}
         aria-hidden
         className={cn(
           // Its head stands in the cell above, whose presses are not its own
-          'pointer-events-none absolute left-1/2 -translate-x-1/2',
-          landing && 'animate-figure-land motion-reduce:animate-none',
+          'pointer-events-none absolute',
+          // The cursor's frame would run across their face
+          'group-focus-visible/cell:z-11 group-data-current/cell:z-11',
+          motion,
         )}
         style={{
+          left: centred(width),
           width: artPx(width),
           height: artPx(height),
           bottom: artPx(bottom),
         }}
       >
         <span
-          className="block size-full"
-          style={spriteBackground(sprite, width)}
+          className={cn('block size-full', flash)}
+          style={{ ...spriteBackground(sprite, width), ...line }}
         />
       </span>
     </>
@@ -209,7 +240,7 @@ const Figure = ({
 const NameTag = ({ name }: { name: string }) => (
   <span
     aria-hidden
-    className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center overflow-hidden"
+    className="pointer-events-none absolute inset-x-0 bottom-0 z-12 flex justify-center overflow-hidden"
   >
     <span className="max-w-full bg-(--bui-ink)/85 px-[calc(var(--px)*0.5)] text-center text-[length:calc(var(--px)*5)] leading-[1.15] break-words text-(--bui-text-bright) tall:text-[length:calc(var(--px)*9)]">
       {name}
@@ -222,8 +253,10 @@ const has = (cells: readonly Position[], cell: Position) =>
 
 /**
  * The incident's floor plan on Blip UI's `Grid`, over its `Building`:
- * furniture and figures, a placeholder where a piece has no art yet. Rows and columns someone
- * holds are hatched, not only dimmed
+ * furniture and figures, a placeholder where a piece has no art yet. Each mark has its own
+ * place (the spec's "Marks on the board"): the rule in the floor's light,
+ * the player's notes in the cell, pointing at its edge, a person as a
+ * line around the figure
  */
 export const FloorPlan = ({
   incident,
@@ -234,6 +267,7 @@ export const FloorPlan = ({
   flashing,
   allNames,
   landed,
+  shaking,
   showSolution,
   onLook,
   active,
@@ -247,7 +281,10 @@ export const FloorPlan = ({
   const plan = useRef<HTMLDivElement>(null);
   useOnDevicePixels(plan);
   const castById = new Map(incident.cast.map(member => [member.id, member]));
-  const taken = [...board.placements.values()];
+  const taken = useMemo(
+    () => takenCells(incident.board, board),
+    [incident, board],
+  );
   const standing = new Map(
     [...board.placements].map(([id, at]) => [`${at[0]},${at[1]}`, id]),
   );
@@ -262,7 +299,7 @@ export const FloorPlan = ({
         height: artPx(building.height),
       }}
     >
-      <Building incident={incident} />
+      <Building incident={incident} taken={taken} lit={lit} />
       <div
         className="absolute"
         style={{ left: artPx(CELLS_AT.x), top: artPx(CELLS_AT.y) }}
@@ -281,10 +318,6 @@ export const FloorPlan = ({
             const piece = furnitureAt(incident.board, position);
             const seat = piece && isSeat(piece.type) ? piece.type : null;
             const blocking = blockingAt(incident.board, position) !== null;
-            const greyed =
-              who === null &&
-              !blocking &&
-              taken.some(at => at[0] === row || at[1] === column);
             const crossed = has(board.crossed, position);
             const maybes = incident.cast.filter(member =>
               has(board.marks.get(member.id) ?? [], position),
@@ -306,7 +339,7 @@ export const FloorPlan = ({
                 onPress={() => onPress(position)}
                 onLongPress={() => onLongPress(position)}
                 // Over what stands in the cell below and reaches into this one
-                className="after:z-10"
+                className="group/cell after:z-10"
               >
                 <span
                   data-lit={has(lit, position) || undefined}
@@ -317,7 +350,17 @@ export const FloorPlan = ({
                 >
                   {piece &&
                     (artFor(`furniture/${piece.type}`) ? (
-                      <FurnitureArt piece={piece} position={position} />
+                      <FurnitureArt
+                        piece={piece}
+                        position={position}
+                        dark={piece.cells.every(at => has(taken, at))}
+                        shake={
+                          shaking?.kind === 'furniture' &&
+                          has(piece.cells, shaking.position)
+                            ? shaking.press
+                            : null
+                        }
+                      />
                     ) : (
                       <span
                         aria-hidden
@@ -333,20 +376,6 @@ export const FloorPlan = ({
                           : ''}
                       </span>
                     ))}
-                  {greyed && (
-                    <span
-                      aria-hidden
-                      className="absolute inset-0 bg-[repeating-linear-gradient(45deg,var(--bui-dim)_0_calc(var(--px)*1),transparent_0_calc(var(--px)*4))] opacity-50"
-                    />
-                  )}
-                  {crossed && (
-                    <span
-                      aria-hidden
-                      className="relative text-[length:calc(var(--px)*14)] text-(--bui-danger-light) tall:text-[length:calc(var(--px)*28)]"
-                    >
-                      ×
-                    </span>
-                  )}
                   {answer && (
                     <span
                       aria-hidden
@@ -358,7 +387,9 @@ export const FloorPlan = ({
                         isTarget={answer.id === incident.target}
                         seat={seat}
                         selected={false}
+                        flashing={false}
                         landing={false}
+                        shake={null}
                       />
                     </span>
                   )}
@@ -369,40 +400,21 @@ export const FloorPlan = ({
                       isTarget={who === incident.target}
                       seat={seat}
                       selected={who === selected}
+                      flashing={flashing.includes(who)}
                       landing={who === landed}
+                      shake={
+                        shaking?.kind === 'figure' && shaking.member === who
+                          ? shaking.press
+                          : null
+                      }
                     />
                   )}
                   {who !== null && (allNames || who === selected) && (
                     <NameTag name={shortName(castById.get(who)!.name)} />
                   )}
-                  {has(lit, position) && (
-                    <span
-                      aria-hidden
-                      className="pointer-events-none absolute inset-0 z-10 shadow-[inset_0_0_0_calc(var(--px)*2)_var(--bui-info)]"
-                    />
-                  )}
-                  {who !== null && flashing.includes(who) && (
-                    <span
-                      aria-hidden
-                      className="pointer-events-none absolute inset-0 z-10 animate-bui-blink shadow-[inset_0_0_0_calc(var(--px)*2)_var(--bui-text-bright)] [--blink-low:0] [animation-iteration-count:3] motion-reduce:animate-none"
-                    />
-                  )}
-                  {who === null && maybes.length > 0 && (
-                    <span
-                      aria-hidden
-                      className="absolute inset-[calc(var(--px)*1)] grid grid-cols-3 grid-rows-2 text-[length:calc(var(--px)*6)] leading-none text-(--bui-text-bright) tall:text-[length:calc(var(--px)*11)]"
-                    >
-                      {maybes.slice(0, 6).map(member => (
-                        <span
-                          key={member.id}
-                          className="flex items-center justify-center"
-                        >
-                          <span className="bg-(--bui-ink)/80 px-[calc(var(--px)*0.5)]">
-                            {tags.get(member.id)}
-                          </span>
-                        </span>
-                      ))}
-                    </span>
+                  {has(lit, position) && <LitCorners />}
+                  {who === null && (crossed || maybes.length > 0) && (
+                    <CellNotes crossed={crossed} maybes={maybes} tags={tags} />
                   )}
                 </span>
               </GridCell>

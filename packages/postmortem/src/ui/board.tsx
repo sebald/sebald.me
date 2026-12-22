@@ -53,7 +53,7 @@ import { Controls } from './controls';
 import { FloorPlan } from './floor-plan';
 import { GhostHint, type HintLevel } from './ghost';
 import { SEVERITY_LABELS } from './incidents';
-import { useShowNames, setShowNames } from './names';
+import { type Shaker, shakerOf } from './mark-layout';
 import { Pause } from './pause';
 import { OFFICE_LOOP, SOUNDS, effectOf } from './sounds';
 import { Stage } from './stage';
@@ -64,6 +64,7 @@ import {
   StatementsDialog,
 } from './statements';
 import { cn } from './styles.utils';
+import { setShowNames, useShowNames } from './switches';
 import { useTrack } from './tracking';
 
 interface BoardScreenProps {
@@ -136,6 +137,9 @@ const Play = ({
   const [history, setHistory] = useState<History>(() => startHistory(saved));
   const board = history.present;
   const [landed, setLanded] = useState<CastId | null>(null);
+  const [shaking, setShaking] = useState<(Shaker & { press: number }) | null>(
+    null,
+  );
   const [selected, setSelected] = useState<CastId | null>(() =>
     nextUnplaced(incident, saved, null),
   );
@@ -212,6 +216,7 @@ const Play = ({
         ? moment.action.member
         : null,
     );
+    setShaking(null);
     setHistory(next);
     setGhost(null);
     setAside(null);
@@ -259,11 +264,18 @@ const Play = ({
         setSelected(result.member);
         announce(`${nameOf(result.member)} selected`);
         return;
-      case 'refuse':
+      case 'refuse': {
+        const shaker = shakerOf(result.refusal, position);
+        // A figure that shakes is no longer landing: it would drop again after
+        setLanded(null);
+        setShaking(
+          last => shaker && { ...shaker, press: (last?.press ?? 0) + 1 },
+        );
         sound.effect(SOUNDS.refuse);
         notify(refusalText(incident, result.refusal));
         hear({ kind: 'refuse', refusal: result.refusal });
         return;
+      }
       case 'act': {
         const next = record(history, result.action);
         commit(next, { kind: 'act', action: result.action });
@@ -411,13 +423,12 @@ const Play = ({
   const lookFrom = (from: Looking['from']) => (member: CastId | null) =>
     setLooking(member ? { members: [member], from } : null);
 
-  const lit = ghost
-    ? ghost.view.lit
-    : focus !== null
-      ? clueCells(incident, incident.clues[focus]!)
-      : done !== undefined
-        ? litFor(incident, done)
-        : [];
+  // The building is drawn again for each new one
+  const lit = useMemo(() => {
+    if (ghost) return ghost.view.lit;
+    if (focus !== null) return clueCells(incident, incident.clues[focus]!);
+    return done === undefined ? [] : litFor(incident, done);
+  }, [ghost, focus, done, incident]);
 
   const look = (position: GridPosition) => {
     setActive(position);
@@ -450,6 +461,7 @@ const Play = ({
         flashing={flashing}
         allNames={allNames}
         landed={landed}
+        shaking={shaking}
         showSolution={peeking}
         onLook={lookFrom('board')}
         active={active}

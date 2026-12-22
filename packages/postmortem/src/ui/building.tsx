@@ -10,9 +10,11 @@ import {
   type SpriteName,
   WALLS,
 } from '../assets/manifest';
-import type { RoomKind } from '../lib/board';
+import type { Position, RoomKind } from '../lib/board';
 import type { Incident } from '../lib/incident';
+import { samePosition } from '../lib/rules';
 import { artPx } from './sprite';
+import { useTakenDots } from './switches';
 import { buildingSize, CELLS_AT, type Wall, wallsOf } from './walls';
 
 const EDGE = '#f4f0e6';
@@ -22,9 +24,18 @@ const GLASS = '#a5dcf7';
 const SHADOW = 'rgb(52 40 96 / 0.22)';
 const SIDE_SHADOW = 'rgb(52 40 96 / 0.16)';
 const SUN = 'rgb(255 250 214 / 0.3)';
+const LIT = 'rgb(143 214 255 / 0.35)';
+
+// Multiplied, so a floor keeps its material and its hue. Measured on the
+// finished floors: about half the light, none near black
+const TAKEN = '#acaebf';
+const TAKEN_PATTERN = '#cfd0dc';
 
 /** One art pixel */
 const LINE = 1 / MIN_DENSITY;
+
+/** The taken floor's weave repeats after this many stage pixels, a part of `CELL` */
+const PATTERN = 4;
 
 interface Box extends Size {
   x: number;
@@ -158,10 +169,42 @@ const drawShadow = ({ block }: Pen, { sprite, ...box }: Wall) => {
     block(SIDE_SHADOW, { ...box, x: box.x + box.width, width: 1 });
 };
 
+/** What the marks do to the floor, under furniture, figures and walls */
+interface FloorMarks {
+  /** Cells of a row or column someone holds */
+  taken: readonly Position[];
+  /** Cells a statement or a hint points at */
+  lit: readonly Position[];
+  /** Taken floor has dots besides being darker */
+  dots: boolean;
+}
+
+/**
+ * Taken floor: less light and, for whoever asks for it (`useTakenDots`),
+ * a quiet weave of art pixels. The weave repeats within a cell, so it runs
+ * on from one to the next
+ */
+const drawTaken = (
+  context: CanvasRenderingContext2D,
+  box: Box,
+  dots: boolean,
+) => {
+  const { block } = pen(context, new Map());
+  context.save();
+  context.globalCompositeOperation = 'multiply';
+  block(TAKEN, box);
+  const step = PATTERN / 2;
+  for (let y = 0; dots && y < box.height; y += step)
+    for (let x = (y / step) % 2 ? step : 0; x < box.width; x += PATTERN)
+      block(TAKEN_PATTERN, { x: box.x + x, y: box.y + y, width: 1, height: 1 });
+  context.restore();
+};
+
 const drawBuilding = (
   context: CanvasRenderingContext2D,
   { board }: Incident,
   images: Images,
+  { taken, lit, dots }: FloorMarks,
 ) => {
   const { size, cells, rooms, entrance } = board;
   const { width, height } = buildingSize(size);
@@ -225,6 +268,17 @@ const drawBuilding = (
     }
   }
 
+  const floorOf = ([row, column]: Position): Box => ({
+    x: CELLS_AT.x + (column - 1) * CELL,
+    y: CELLS_AT.y + (row - 1) * CELL,
+    width: CELL,
+    height: samePosition([row, column], entrance)
+      ? height - CELLS_AT.y - (row - 1) * CELL
+      : CELL,
+  });
+  for (const position of taken) drawTaken(context, floorOf(position), dots);
+  for (const position of lit) draw.block(LIT, floorOf(position));
+
   // Shadows go over the faces, which a wall running front to back shades
   // too, and under the edges
   for (const wall of walls.filter(isFace)) drawWall(draw, wall);
@@ -279,18 +333,25 @@ const SOURCES = [
  * pixel is a fraction of a CSS one (1.14 px on a Pixel 7) neighbouring
  * boxes showed a hairline between them
  */
-export const Building = ({ incident }: { incident: Incident }) => {
+export const Building = ({
+  incident,
+  taken,
+  lit,
+}: Omit<FloorMarks, 'dots'> & { incident: Incident }) => {
+  const dots = useTakenDots();
   const canvas = useRef<HTMLCanvasElement>(null);
+  const loaded = useRef(new Map<string, HTMLImageElement>());
   const { width, height } = buildingSize(incident.board.size);
 
   useLayoutEffect(() => {
     const context = canvas.current?.getContext('2d');
     if (!context) return;
     let live = true;
-    const images = new Map<string, HTMLImageElement>();
-    const draw = () => drawBuilding(context, incident, images);
+    const images = loaded.current;
+    const draw = () =>
+      drawBuilding(context, incident, images, { taken, lit, dots });
     draw();
-    for (const src of SOURCES)
+    for (const src of SOURCES.filter(name => !images.has(name)))
       loadImage(src)
         .then(image => {
           if (!live) return;
@@ -302,7 +363,7 @@ export const Building = ({ incident }: { incident: Incident }) => {
     return () => {
       live = false;
     };
-  }, [incident]);
+  }, [incident, taken, lit, dots]);
 
   return (
     <canvas

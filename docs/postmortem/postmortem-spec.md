@@ -485,18 +485,18 @@ Postmortem runs on Blip UI’s `Stage`, like Pushback: one pixel grid that scale
 
 A first visit goes Title, then straight into INC-000 Day One; later visits go Title, Incidents, Briefing, Board, Postmortem result, and back to Incidents.
 
-| Screen            | What it shows                                                              | Blip UI parts                                           |
-| ----------------- | -------------------------------------------------------------------------- | ------------------------------------------------------- |
-| Title             | Logo, Continue, Incidents, How to play, Options                            | Menu screen pattern, `Picker`                           |
-| Incidents         | The incident list as a ticket queue: ID, title, severity, Open or Resolved | Filtered list pattern, `Tag`                            |
-| Briefing          | The incident’s intro, the cast with portraits, the target                  | `Window`, `Portrait`, `Typewriter`                      |
-| Board             | The floor plan, cast row, statements, bottom bar                           | Game’s own board, `Controls`, `Legend`                  |
-| Statements        | All witness statements, ticked or not                                      | `Window` over the board (tall), column beside it (wide) |
-| Accusation        | Pick the culprit                                                           | `Dialog`, `Picker`                                      |
-| Postmortem result | Reveal scene, ROOT CAUSE stamp, summary card, share                        | `Stamp`, `Ledger`, `Readout`                            |
-| Pause             | Resume, Rules, Restart incident, Leave                                     | Pause pattern                                           |
-| Options           | Sound, music, fullscreen (motion follows the system setting)               | Options pattern, `Setting`                              |
-| How to play       | The rules on one card, also reachable from Pause                           | `Window`                                                |
+| Screen            | What it shows                                                                             | Blip UI parts                                           |
+| ----------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Title             | Logo, Continue, Incidents, How to play, Options                                           | Menu screen pattern, `Picker`                           |
+| Incidents         | The incident list as a ticket queue: ID, title, severity, Open or Resolved                | Filtered list pattern, `Tag`                            |
+| Briefing          | The incident’s intro, the cast with portraits, the target                                 | `Window`, `Portrait`, `Typewriter`                      |
+| Board             | The floor plan, cast row, statements, bottom bar                                          | Game’s own board, `Controls`, `Legend`                  |
+| Statements        | All witness statements, ticked or not                                                     | `Window` over the board (tall), column beside it (wide) |
+| Accusation        | Pick the culprit                                                                          | `Dialog`, `Picker`                                      |
+| Postmortem result | Reveal scene, ROOT CAUSE stamp, summary card, share                                       | `Stamp`, `Ledger`, `Readout`                            |
+| Pause             | Resume, Rules, Restart incident, Leave                                                    | Pause pattern                                           |
+| Options           | Sound, music, names and dots on the board, fullscreen (motion follows the system setting) | Options pattern, `Setting`                              |
+| How to play       | The rules on one card, also reachable from Pause                                          | `Window`                                                |
 
 ### Board layout
 
@@ -518,9 +518,9 @@ Each kind of information has its own place in a cell, so several can show at onc
 | The cell’s edge          | Pointing          | Blue corners and a blue tint for a statement or hint, Blip UI’s yellow frame for the keyboard cursor                                                                                  |
 | A line around the figure | This person       | Yellow while selected, blinking white when a name in a statement or a face in the cast row points at them                                                                             |
 
-- Taken is told by brightness, not by colour alone and not by a pattern: every taken floor is clearly darker than the same floor open, measured on the finished floors, and its material stays recognisable.
+- Taken is told by brightness, never by colour alone. Every taken floor has about half the light of the same floor open (a contrast of 1.9 to 2.1, measured on all eleven finished floors, about the same with red-green blindness simulated), none is brighter than an open floor in another room, and its material stays recognisable. A pattern on top is a switch in Options, “Dots on taken cells”: a quiet weave of dots on the art’s pixel grid, under furniture and figures. It is off, and on from the start only when the system asks for more contrast.
 - Darkening furniture is drawing only: which cells refuse a placement, and what a screen reader hears, stay the same.
-- A tall figure’s head covers the lower middle of the cell above it. An X and person marks stay in the upper two thirds of their cell, all of them, also when a cell holds both an X and six marks.
+- A tall figure’s head covers the lower middle of the cell above it. An X and person marks stand in the middle of their cell and are drawn over that head, so it hides none of them, except while the cursor is on that figure and brings it to the front. Only a second row of faces reaches far enough down to cover some of its hair. Never more than two rows, also when a cell holds both an X and six marks: the X then stands first in line, as small as a face, and the faces of the lower row overlap.
 
 ### Cast
 

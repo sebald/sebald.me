@@ -1,0 +1,202 @@
+import type { CSSProperties } from 'react';
+
+import { artFor } from '../assets/art';
+import { CELL, CLOTHING, MARK, MIN_DENSITY } from '../assets/manifest';
+import { isPerson } from '../lib/cast';
+import type { CastMember } from '../lib/incident';
+import { markSlots, TILE } from './mark-layout';
+import { artPx, spriteBackground } from './sprite';
+
+const INK = '#12141f';
+const PAPER = '#f6f3e8';
+
+/** One art pixel */
+const LINE = 1 / MIN_DENSITY;
+
+type Block = readonly [
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  fill: string,
+];
+
+/** Blocks on a grid of art pixels, `size` of them square, as a background */
+const pixels = (size: number, blocks: readonly Block[]): CSSProperties => ({
+  backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges">${blocks
+      .map(
+        ([x, y, width, height, fill]) =>
+          `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${fill}"/>`,
+      )
+      .join('')}</svg>`,
+  )}")`,
+  backgroundSize: '100% 100%',
+});
+
+/** An X in cream with a line of ink around it, `size` art pixels square */
+const crossOf = (size: number, stroke: number): CSSProperties => {
+  const last = size - stroke - 2;
+  const points = Array.from({ length: last + 1 }, (_, i) => [
+    [i + 1, i + 1],
+    [last + 1 - i, i + 1],
+  ]).flat() as [number, number][];
+  return pixels(size, [
+    ...points.map(([x, y]): Block => [
+      x - 1,
+      y - 1,
+      stroke + 2,
+      stroke + 2,
+      INK,
+    ]),
+    ...points.map(([x, y]): Block => [x, y, stroke, stroke, PAPER]),
+  ]);
+};
+
+const CROSS = 10;
+const CROSS_ALONE = crossOf(CROSS * MIN_DENSITY, 3);
+const CROSS_BESIDE = crossOf(TILE * MIN_DENSITY, 2);
+
+// The stage's letters are 0.6 of their size wide: three have to fit a tile
+const tagSize = (tag = '') => Math.min(5, TILE / (0.6 * tag.length + 0.2));
+
+/** One person on their tile, in the colour of their clothes; an object's is paper */
+const MarkTile = ({
+  member: { character },
+  tag,
+}: {
+  member: CastMember;
+  tag: string | undefined;
+}) => {
+  const sprite = artFor(`mark/${character}`);
+  return (
+    <span
+      className="flex size-full items-center justify-center leading-none"
+      style={{
+        backgroundColor: sprite
+          ? (isPerson(character) && CLOTHING[character]) || PAPER
+          : PAPER,
+        boxShadow: `0 0 0 ${artPx(LINE)} ${INK}`,
+        color: INK,
+        fontSize: artPx(tagSize(tag)),
+      }}
+    >
+      {sprite ? (
+        <span
+          style={{
+            width: artPx(MARK.width),
+            height: artPx(MARK.height),
+            ...spriteBackground(sprite, MARK.width),
+          }}
+        />
+      ) : (
+        tag
+      )}
+    </span>
+  );
+};
+
+/**
+ * What the player noted in a cell: an X, the faces of who may be there,
+ * or both, the X then first in line and no larger than a face. In the
+ * middle of the cell and over the figure below, so nothing hides one
+ */
+export const CellNotes = ({
+  crossed,
+  maybes,
+  tags,
+}: {
+  crossed: boolean;
+  maybes: readonly CastMember[];
+  tags: ReadonlyMap<string, string>;
+}) => {
+  if (crossed && maybes.length === 0)
+    return (
+      <span
+        aria-hidden
+        className="pointer-events-none absolute z-10"
+        style={{
+          left: artPx((CELL - CROSS) / 2),
+          top: artPx((CELL - CROSS) / 2),
+          width: artPx(CROSS),
+          height: artPx(CROSS),
+          ...CROSS_ALONE,
+        }}
+      />
+    );
+  const slots = markSlots(maybes.length + (crossed ? 1 : 0));
+  const place = (index: number): CSSProperties => ({
+    left: artPx(slots[index]!.x),
+    top: artPx(slots[index]!.y),
+    width: artPx(TILE),
+    height: artPx(TILE),
+  });
+  return (
+    <span aria-hidden className="pointer-events-none absolute inset-0 z-10">
+      {maybes.map((member, i) => (
+        <span
+          key={member.id}
+          className="absolute"
+          style={place(i + (crossed ? 1 : 0))}
+        >
+          <MarkTile member={member} tag={tags.get(member.id)} />
+        </span>
+      ))}
+      {crossed && (
+        <span className="absolute" style={{ ...place(0), ...CROSS_BESIDE }} />
+      )}
+    </span>
+  );
+};
+
+const BRACKET = CELL * MIN_DENSITY;
+
+/** Corners of `length` by `thick` art pixels, `inset` from the cell's edge */
+const corners = (
+  inset: number,
+  length: number,
+  thick: number,
+  fill: string,
+): Block[] => {
+  const [near, far] = [inset, BRACKET - inset];
+  return [near, far - length].flatMap(x =>
+    [near, far - length].flatMap((y): Block[] => [
+      [x, y === near ? near : far - thick, length, thick, fill],
+      [x === near ? near : far - thick, y, thick, length, fill],
+    ]),
+  );
+};
+
+const LIT_CORNERS = pixels(BRACKET, [
+  ...corners(1, 12, 4, INK),
+  ...corners(2, 10, 2, '#8fd6ff'),
+]);
+
+/** A statement or a hint points at this cell; its tint is on the floor (`Building`) */
+export const LitCorners = () => (
+  <span
+    aria-hidden
+    className="pointer-events-none absolute inset-0 z-10"
+    style={LIT_CORNERS}
+  />
+);
+
+/** A line around a figure's own shape: a stage pixel of `fill`, then an art pixel of ink */
+const lineAround = (fill: string) => {
+  const ring = (n: number, colour: string) =>
+    [
+      [n, 0],
+      [-n, 0],
+      [0, n],
+      [0, -n],
+    ]
+      .map(([x, y]) => `drop-shadow(${artPx(x!)} ${artPx(y!)} 0 ${colour})`)
+      .join(' ');
+  return `${ring(LINE, fill)} ${ring(LINE, fill)} ${ring(LINE, INK)}`;
+};
+
+export const SELECTED_LINE = lineAround('var(--bui-primary)');
+export const FLASH_LINE = lineAround('#ffffff');
+
+/** Furniture on a taken cell, dimmed as its floor is */
+export const TAKEN_FILTER = 'grayscale(0.3) brightness(0.68)';

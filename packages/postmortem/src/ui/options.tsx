@@ -16,15 +16,21 @@ import {
   useSound,
 } from '@sebald/blip-ui';
 
-import { setShowNames, useShowNames } from './names';
+import {
+  setShowNames,
+  setTakenDots,
+  useShowNames,
+  useTakenDots,
+} from './switches';
 
 const SWITCH = ['Off', 'On'];
 
-/** Sound, music, names on the board and fullscreen; motion follows the system's setting */
+/** Sound, music, names and dots on the board, and fullscreen; motion follows the system's setting */
 export const Options = ({ onClose }: { onClose: () => void }) => {
   const { settings: sound, setSettings } = useSound();
   const full = useFullscreen();
   const names = useShowNames();
+  const dots = useTakenDots();
   const flip = (key: keyof SoundSettings) =>
     setSettings({ ...sound, [key]: !sound[key] });
   const switchFor = (
@@ -59,6 +65,16 @@ export const Options = ({ onClose }: { onClose: () => void }) => {
             onStep={() => setShowNames(!names)}
           >
             Names on the board
+          </PickerSetting>
+          <PickerSetting
+            id="dots"
+            value={dots ? 'On' : 'Off'}
+            values={SWITCH}
+            note="A pattern on rows and columns someone holds."
+            onSelect={() => setTakenDots(!dots)}
+            onStep={() => setTakenDots(!dots)}
+          >
+            Dots on taken cells
           </PickerSetting>
           {canFullscreen() && (
             <PickerSetting

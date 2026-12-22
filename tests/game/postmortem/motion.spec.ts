@@ -22,6 +22,9 @@ const it_ = incident.cast.find(member => member.id === 'it')!;
 
 const SOFA: Position = [4, 1];
 const IT_CHAIR: Position = [2, 3];
+/** Free floor in the row IT holds */
+const IT_ROW: Position = [2, 1];
+const FRIDGE: Position = [1, 1];
 
 const placed = (save: Save) =>
   keepBoard(
@@ -46,6 +49,19 @@ const motion = (target: Locator) =>
       ),
   );
 
+/** How far from the middle of its cell, in CSS pixels, what moved in it comes to rest */
+const restsOffCentre = (target: Locator) =>
+  target.evaluate(async element => {
+    const [animation] = element.getAnimations({ subtree: true });
+    await animation!.finished;
+    const moved = (animation!.effect as KeyframeEffect).target!;
+    const [at, around] = [moved, element].map(box => {
+      const { left, width } = box.getBoundingClientRect();
+      return left + width / 2;
+    });
+    return Math.abs(at! - around!);
+  });
+
 test.describe('motion on the board', () => {
   test('placed figures stand still, and only a figure just placed drops in', async ({
     page,
@@ -57,6 +73,7 @@ test.describe('motion on the board', () => {
     await press(page, cell(page, incident, SOFA));
     await expect(cell(page, incident, SOFA)).toHaveAccessibleName(/, Jo$/);
     expect(await motion(cell(page, incident, SOFA))).toEqual(['once']);
+    expect(await restsOffCentre(cell(page, incident, SOFA))).toBeLessThan(2);
     expect(await motion(cell(page, incident, IT_CHAIR))).toEqual([]);
   });
 
@@ -67,5 +84,41 @@ test.describe('motion on the board', () => {
     await press(page, cell(page, incident, SOFA));
     await expect(cell(page, incident, SOFA)).toHaveAccessibleName(/, Jo$/);
     expect(await motion(screen(page, 'Board'))).toEqual([]);
+  });
+
+  test('what refuses a press shakes: who holds the row, or the furniture', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await onBoard(page, saveWith(placed));
+    await press(page, castMember(page, 'Jo'));
+    const holder = cell(page, incident, IT_CHAIR);
+    const fridge = cell(page, incident, FRIDGE);
+
+    await press(page, cell(page, incident, IT_ROW));
+    await expect(
+      screen(page, 'Board').getByText('IT is already in this row.'),
+    ).toBeVisible();
+    expect(await motion(holder)).toEqual(['once']);
+    expect(await restsOffCentre(holder)).toBeLessThan(2);
+
+    await press(page, fridge);
+    await expect(
+      screen(page, 'Board').getByText('Nobody sits on a fridge.'),
+    ).toBeVisible();
+    expect(await motion(fridge)).toEqual(['once']);
+    expect(await restsOffCentre(fridge)).toBeLessThan(2);
+    expect(await motion(holder)).toEqual([]);
+  });
+
+  test('with reduced motion a refusal only says why', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await onBoard(page, saveWith(placed));
+    await press(page, castMember(page, 'Jo'));
+    await press(page, cell(page, incident, IT_ROW));
+    await expect(
+      screen(page, 'Board').getByText('IT is already in this row.'),
+    ).toBeVisible();
+    expect(await motion(cell(page, incident, IT_CHAIR))).toEqual([]);
   });
 });
