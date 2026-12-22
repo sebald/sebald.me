@@ -71,7 +71,7 @@ const pause = (page: Parameters<typeof choose>[0]) =>
 const action = (page: Parameters<typeof choose>[0], name: string) =>
   screen(page, 'Board')
     .getByRole('group', { name: 'Actions' })
-    .getByRole('button', { name: new RegExp(`${name}$`) });
+    .getByRole('button', { name: new RegExp(`${name}(, \\d+ in all)?$`) });
 
 const boardIn = async (page: Parameters<typeof choose>[0]) =>
   (await storedSave(page)).incidents['INC-000']?.current?.board;
@@ -580,6 +580,35 @@ test.describe('the board', () => {
     for (const [i, corner] of (await corners()).entries())
       // Some 100 of 405 change, none where the desk covers the tape
       expect(await looksDifferent(page, without[i]!, corner, 40)).toBe(true);
+  });
+
+  test('says how many statements there are', async ({ page }, { project }) => {
+    const result = parseIncident(inc001);
+    if (!result.ok) throw new Error(result.errors.join('\n'));
+    const all = result.incident.clues.length;
+    await page.setViewportSize(
+      project.name === 'phone'
+        ? { width: 375, height: 667 }
+        : { width: 770, height: 560 },
+    );
+    await onBoard(
+      page,
+      saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
+    );
+    await press(page, action(page, 'Hint'));
+    await press(
+      page,
+      screen(page, 'Board').getByRole('button', {
+        name:
+          project.name === 'phone'
+            ? `Statements, ${all} in all`
+            : `All statements (${all})`,
+        exact: true,
+      }),
+    );
+    await expect(
+      page.getByRole('dialog', { name: 'Statements' }),
+    ).toBeVisible();
   });
 
   test('ticks a statement off, in the list and over the board', async ({

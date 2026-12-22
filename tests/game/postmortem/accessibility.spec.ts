@@ -59,7 +59,7 @@ const board = (page: Page) => screen(page, 'Board');
 const action = (page: Page, name: string) =>
   board(page)
     .getByRole('group', { name: 'Actions' })
-    .getByRole('button', { name: new RegExp(`${name}$`) });
+    .getByRole('button', { name: new RegExp(`${name}(, \\d+ in all)?$`) });
 
 test.describe('accessibility', () => {
   test('the title, its rules and options', async ({ page }) => {

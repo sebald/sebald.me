@@ -76,14 +76,14 @@ test.describe('the postmortem', () => {
     await onBoard(page, saveWith(placedAt(three)));
     await expect(fileButton(page)).toHaveCount(0);
     await expect(
-      actions(page).getByRole('button', { name: /Statements$/ }),
+      actions(page).getByRole('button', { name: /Statements/ }),
     ).toBeVisible();
 
     await press(page, castMember(page, 'the laptop'));
     await press(page, cell(page, incident, SOLVED.laptop!));
     await expect(fileButton(page)).toBeVisible();
     await expect(
-      actions(page).getByRole('button', { name: /Statements$/ }),
+      actions(page).getByRole('button', { name: /Statements/ }),
     ).toHaveCount(0);
   });
 
