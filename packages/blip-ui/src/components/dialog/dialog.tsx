@@ -15,6 +15,7 @@ import { usePixels, useStage } from '../../providers/pixels';
 import { PartsContext, type PartsValue } from '../parts/parts';
 import { WindowFrame } from '../window/window';
 import { dialog as styles } from './dialog.styles';
+import { useSwallowedPress } from './use-swallowed-press';
 
 const Description = (props: object) => (
   <BaseDialog.Description render={<div />} {...props} />
@@ -93,6 +94,7 @@ export const Dialog = ({
 
   const stage = useStage();
   const { scrolls } = usePixels();
+  useSwallowedPress(shown && scrolls);
 
   return (
     <BaseDialog.Root
