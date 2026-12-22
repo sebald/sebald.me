@@ -19,6 +19,7 @@ import {
   snapOffset,
   wideRoom,
 } from './art-pixel';
+import { SIGN_FONT } from './room-signs';
 import { buildingSize } from './walls';
 
 interface SpriteImageProps {
@@ -208,6 +209,19 @@ export const useBoardPixel = (size: number): string => {
   const whole = fit(TALL_CELL, CELL);
   const width = STAGE_WIDTH * scale;
   return `${boardPixel({ whole, cell: CELL, width, height: rows * scale })}px`;
+};
+
+/** A sign's letters on the wide stage, in the kit's pixels: as high as its small text */
+const WIDE_SIGN_FONT = 4;
+
+/**
+ * How much smaller than drawn the room signs are (`signSize`): on the wide
+ * stage they keep the size of the text beside the board, however large that is
+ */
+export const useSignScale = (size: number): number => {
+  const { tall, scale } = usePixels();
+  const board = parseFloat(useBoardPixel(size));
+  return tall ? 1 : Math.min(1, (WIDE_SIGN_FONT * scale) / (SIGN_FONT * board));
 };
 
 /**

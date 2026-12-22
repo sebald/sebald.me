@@ -39,9 +39,10 @@ export const SIGN_FONT = 5;
 const LETTER = 3;
 const HEIGHT = 6.5;
 
-export const signSize = (kind: RoomKind): Size => ({
-  width: ROOM_SIGNS[kind].name.length * LETTER + 3,
-  height: HEIGHT,
+/** `scale` makes it smaller than drawn: a large board would blow it up */
+export const signSize = (kind: RoomKind, scale = 1): Size => ({
+  width: (ROOM_SIGNS[kind].name.length * LETTER + 3) * scale,
+  height: HEIGHT * scale,
 });
 
 export interface Box extends Size {
@@ -58,9 +59,9 @@ export interface RoomSign extends Box {
 const WALL_HALF = 1.5;
 const STEP = 0.5;
 
-// From the line under the row: on the floor down to the wall's top edge, or
-// on the front wall
-const ON_FLOOR = -8;
+// From the line under the row: the foot of a sign on the floor, at the wall's
+// top edge, or the head of one on the front wall
+const ON_FLOOR = -1.5;
 const ON_FRONT = 0.5;
 
 /** How far two boxes overlap, from side to side and up and down */
@@ -187,7 +188,7 @@ const placesOf = (board: Board, room: RoomId, { width, height }: Size) => {
   return stripsOf(board, room)
     .flatMap(({ row, from, to }) => {
       const isFront = row === board.size;
-      const y = cellBottom(row) + (isFront ? ON_FRONT : ON_FLOOR);
+      const y = cellBottom(row) + (isFront ? ON_FRONT : ON_FLOOR - height);
       return Array.from(
         { length: Math.max(0, Math.floor((to - from - width) / STEP) + 1) },
         (_, step): Box => ({ x: from + step * STEP, y, width, height }),
@@ -220,9 +221,10 @@ export const roomsWithoutSign = (board: Board): RoomId[] =>
 export const roomSignsOf = (
   board: Board,
   people: readonly Position[],
+  scale = 1,
 ): RoomSign[] =>
   board.rooms.flatMap(({ id, kind }) => {
-    const [place] = placesOf(board, id, signSize(kind))
+    const [place] = placesOf(board, id, signSize(kind, scale))
       .map(box => ({ box, hidden: hides(box, people) }))
       .sort((a, b) => a.hidden - b.hidden);
     return place ? [{ room: id, kind, ...place.box }] : [];
