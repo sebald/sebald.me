@@ -137,7 +137,41 @@ export const FLOOR_STYLES = {
   serverRoom: { style: 'serverGrid', variant: 'plain' },
 } as const satisfies Record<RoomKind, { style: string; variant: string }>;
 
-export type WallPiece = 'wall' | 'door' | 'window' | 'entrance';
+/**
+ * The walls' pieces, each a cell long and seamless, so the board repeats
+ * them. Doors between rooms, outlines and shadows are drawn in code. The
+ * order in which they overlap is in contracts.md
+ */
+export const WALL_SIZE = {
+  /** The top edge of a wall running side to side */
+  top: { width: CELL, height: WALLS.top },
+  /** The top edge of one running front to back, an outer wall or a divider */
+  side: { width: WALLS.top, height: CELL },
+  /** Instead of `side`, in a window cell */
+  'side-window': { width: WALLS.top, height: CELL },
+  /** Laid over `wall/back/<room>`, transparent around the window */
+  'back-window': {
+    width: CELL,
+    height: WALLS.back.above + WALLS.back.behind,
+  },
+  /** The front wall, its top edge and its face */
+  front: { width: CELL, height: WALLS.top + WALLS.front },
+  'front-window': { width: CELL, height: WALLS.top + WALLS.front },
+  /** Its gap is transparent: the room's floor runs on under it */
+  'front-entrance': { width: CELL, height: WALLS.top + WALLS.front },
+} as const satisfies Record<string, Size>;
+
+/** A wall's face in the look of the room in front of it, by room */
+export const ROOM_WALL_SIZE = {
+  /** The back wall, skirting included */
+  back: { width: CELL, height: WALLS.back.above + WALLS.back.behind },
+  /** A wall between rooms, in the look of the room below it */
+  inside: { width: CELL, height: WALLS.inside.face },
+} as const satisfies Record<string, Size>;
+
+export type WallPiece = keyof typeof WALL_SIZE;
+
+export type RoomWallPiece = keyof typeof ROOM_WALL_SIZE;
 
 /**
  * Every sprite the game draws, by name. Track C fills each with art;
@@ -153,6 +187,7 @@ export type SpriteName =
   | 'furniture/meetingTable-upright'
   | `floor/${RoomKind}`
   | `wall/${WallPiece}`
+  | `wall/${RoomWallPiece}/${RoomKind}`
   | `scene/${RevealScene}`
   | `reveal/${PersonId}`
   | 'ghost'
@@ -179,8 +214,11 @@ export const sizeOf = (name: SpriteName): Size => {
         ? UPRIGHT_TABLE
         : FURNITURE_SIZE[type as FurnitureType];
     case 'floor':
-    case 'wall':
       return SQUARE;
+    case 'wall':
+      return { ...WALL_SIZE, ...ROOM_WALL_SIZE }[
+        type as WallPiece | RoomWallPiece
+      ];
     case 'scene':
       return SCENE;
     case 'reveal':

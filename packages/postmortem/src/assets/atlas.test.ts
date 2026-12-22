@@ -10,10 +10,11 @@ import {
   CELL,
   CLOTHING,
   MIN_DENSITY,
+  ROOM_WALL_SIZE,
+  WALL_SIZE,
   type Size,
   sizeOf,
   TOKEN_POSES,
-  type WallPiece,
 } from './manifest';
 
 const sharp = createRequire(
@@ -29,15 +30,12 @@ const sharp = createRequire(
   };
 };
 
-const WALLS: WallPiece[] = ['wall', 'door', 'window', 'entrance'];
-
 const EXPECTED: AtlasSprite[] = [
   ...(Object.keys(FURNITURE) as (keyof typeof FURNITURE)[]).map(
     type => `furniture/${type}` as const,
   ),
   'furniture/meetingTable-upright',
   ...ROOM_KINDS.map(kind => `floor/${kind}` as const),
-  ...WALLS.map(piece => `wall/${piece}` as const),
   ...PEOPLE.flatMap(id =>
     TOKEN_POSES.map(pose => `token/${id}/${pose}` as const),
   ),
@@ -63,7 +61,7 @@ const previousSize = (name: AtlasSprite): Size | undefined => {
 // The board draws these at their box over MIN_DENSITY, so one with more
 // image pixels would come out larger; the rest is scaled to its size
 const drawnAtItsBox = (name: string) =>
-  /^(token|object|furniture|mark)\//.test(name);
+  /^(token|object|furniture|mark|wall)\//.test(name);
 
 const fits = (name: string, box: Size, size: Size | undefined) =>
   size !== undefined &&
@@ -72,13 +70,20 @@ const fits = (name: string, box: Size, size: Size | undefined) =>
     : box.width >= size.width * MIN_DENSITY) &&
   box.width * size.height === box.height * size.width;
 
-const MARKS = [...PEOPLE, ...OBJECTS].map(id => `mark/${id}`);
+// Named in the manifest, their art still to come
+const AWAITED: string[] = [
+  ...[...PEOPLE, ...OBJECTS].map(id => `mark/${id}`),
+  ...Object.keys(WALL_SIZE).map(piece => `wall/${piece}`),
+  ...Object.keys(ROOM_WALL_SIZE).flatMap(piece =>
+    ROOM_KINDS.map(room => `wall/${piece}/${room}`),
+  ),
+];
 
 describe('atlases', () => {
-  it('has a box for every furniture, floor, wall, token, portrait and object name, and no other', () => {
+  it('has a box for every furniture, floor, token, portrait and object name, and no other', () => {
     const names = Object.values(ATLAS_BOXES)
       .flatMap(boxes => Object.keys(boxes))
-      .filter(name => !MARKS.includes(name));
+      .filter(name => !AWAITED.includes(name));
     assert.deepEqual([...names].sort(), [...EXPECTED].sort());
   });
 

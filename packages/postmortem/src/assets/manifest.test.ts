@@ -12,10 +12,14 @@ import {
   TARGET_POSES,
   TOKEN,
   TOKEN_POSES,
+  ROOM_WALL_SIZE,
+  type RoomWallPiece,
+  WALL_SIZE,
   type WallPiece,
 } from './manifest';
 
-const WALLS: WallPiece[] = ['wall', 'door', 'window', 'entrance'];
+const PIECES = Object.keys(WALL_SIZE) as WallPiece[];
+const ROOM_PIECES = Object.keys(ROOM_WALL_SIZE) as RoomWallPiece[];
 
 const ALL: SpriteName[] = [
   ...PEOPLE.flatMap(id =>
@@ -32,7 +36,10 @@ const ALL: SpriteName[] = [
   ),
   'furniture/meetingTable-upright',
   ...ROOM_KINDS.map(kind => `floor/${kind}` as const),
-  ...WALLS.map(piece => `wall/${piece}` as const),
+  ...PIECES.map(piece => `wall/${piece}` as const),
+  ...ROOM_PIECES.flatMap(piece =>
+    ROOM_KINDS.map(room => `wall/${piece}/${room}` as const),
+  ),
   ...REVEAL_SCENES.map(scene => `scene/${scene}` as const),
   ...PEOPLE.map(id => `reveal/${id}` as const),
   'ghost',

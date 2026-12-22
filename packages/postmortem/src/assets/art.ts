@@ -1,7 +1,6 @@
 import type { StaticImageData } from 'next/image';
 
 import { ATLAS_BOXES, type AtlasName, type AtlasSprite } from './atlas';
-import floors from './atlas/floors.webp';
 import pixelFigures from './atlas/pixel-figures.webp';
 import pixelFloors from './atlas/pixel-floors.webp';
 import pixelFurniture from './atlas/pixel-furniture.webp';
@@ -63,7 +62,6 @@ export const GHOST_CELLS = { hover: [0, 1], point: 2 } as const;
 
 /** The art there is, by name. A name missing here is drawn as a placeholder */
 const IMAGES: Record<AtlasName, StaticImageData> = {
-  floors,
   'pixel-figures': pixelFigures,
   'pixel-portraits': pixelPortraits,
   'pixel-furniture': pixelFurniture,
