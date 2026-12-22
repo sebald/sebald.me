@@ -132,6 +132,14 @@ describe('boardPixel', () => {
     assert.equal(cellOn(390, 553), 48);
   });
 
+  it('gives a stage as wide as a 412 pixel phone at least 54, at every density', () => {
+    for (const dpr of [2, 2.55, 2.625, 2.75, 3, 3.5, 4]) {
+      const scale = 412 / 320;
+      const whole = artPixel({ space: 48, art: 24, scale, dpr, density: 2 });
+      assert.ok(cellOn(412, 700, whole) >= 54, `${dpr}`);
+    }
+  });
+
   it('never makes a cell smaller than whole device pixels do', () => {
     assert.equal(cellOn(430, 932, 8 / 3), 64);
   });
