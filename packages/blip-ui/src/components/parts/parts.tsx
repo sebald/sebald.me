@@ -27,6 +27,11 @@ export interface PartsValue {
    * a look: the window says what the button is among, the button draws it
    */
   choices?: boolean;
+  /**
+   * What the parts lie on, when it isn't a window's dark fill: a speech
+   * bubble's paper. A `Button`'s word is ink there
+   */
+  ground?: 'paper';
 }
 
 /** The parts' context; a container that wires its parts provides it */
@@ -74,7 +79,11 @@ export const Content = ({ className, children }: PartProps) => {
   return (
     <Tag data-slot="content" className={styles.content({ className })}>
       <TitleIdContext value={undefined}>
-        <PartsContext value={parts?.choices ? { choices: true } : null}>
+        <PartsContext
+          value={
+            parts?.choices ? { choices: true, ground: parts.ground } : null
+          }
+        >
           {children}
         </PartsContext>
       </TitleIdContext>

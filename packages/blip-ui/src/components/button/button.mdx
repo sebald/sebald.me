@@ -26,6 +26,8 @@ choices. The parent decides, the caller does not set it.
 | `key`  | Anywhere outside a window: a title screen, a bare scene, the stage (Play fullscreen), a corner of art | The boxed key below: it needs its own edge to be found on art                                                                                                                  |
 | `word` | In a `Window`, `Dialog` or `TabPanel`: its `Actions`, a form's buttons, anything in its `Content`     | The word, no box, with the menus' cursor left of it; hover and focus turn it `--bui-text-selected` (the destructive word keeps its danger colour; the cursor is its focus cue) |
 
+In a `SpeechBubble` the word lies on paper and is drawn in ink ([On paper](#on-paper)).
+
 Why: in a window the buttons sit among rows (a `Picker`, fields) that are
 words with a cursor, and a box beside them reads as a web button; games
 mark a choice by its cursor and a lit line (Game UI Database, menus and
@@ -48,6 +50,29 @@ As a word, `primary` is `--bui-text-bright`, `secondary` `--bui-text`,
 `destructive` the danger colour, and the touch target keeps both its 44
 CSS pixel height and width (a short word like _OK_ is still 44 × 44; the
 word sits at the left edge, so the cursor stays 3 pixels from it).
+
+### On paper
+
+A `SpeechBubble` tells its buttons that they lie on paper (`ground: 'paper'`
+in `PartsContext`), where the window's colours can't be seen: the lit white
+is 1.11:1 on it, the yellow cursor 1.51:1.
+
+| Part          | On paper                                                                           | Contrast |
+| ------------- | ---------------------------------------------------------------------------------- | -------- |
+| `primary`     | Ink, semibold, a solid underline                                                   | 17.45:1  |
+| `secondary`   | Ink greyed a third of the way to the paper, regular, a dotted underline            | 7.01:1   |
+| `destructive` | `--bui-danger-shade`, semibold, a solid underline                                  | 6.85:1   |
+| Hover, focus  | The underline solid and one `--bui-px` (3 CSS pixels at least) thick, the grey ink | 17.45:1  |
+| Cursor        | Ink, not yellow                                                                    | 17.45:1  |
+
+- **Underlined**, because the words around it are ink on paper too: with no
+  box and no colour left to set it apart, only a line says it can be pressed,
+  as every reader knows from links and as Postmortem marks the names in its
+  statements. In a window a word needs none: it stands in a row of choices
+- **Weight and line tell the two apart**, not the grey alone (WCAG 1.4.1)
+- **The cursor is the primary's inverse** (`foundations/focus.mdx`), and the
+  thick line is its second cue. Both appear in the button's own room, so
+  nothing moves
 
 ## Anatomy
 
@@ -130,7 +155,7 @@ On the `key` look, pressed, the whole face goes a step darker with the shade alo
   `Picker`'s cursor does: it is smaller than the button's perimeter
 - The secondary's letters are 6.47:1 on its face; the face is 1.79:1 to
   the window, so its bevel and its label tell it is a button
-- As a word, only its cursor and its place (in `Actions`, under the content)
+- As a word in a window, only its cursor and its place (in `Actions`, under the content)
   tell it is a choice, as in a menu; the white word on hover and focus (not the destructive one) is a
   second cue
 - Disabled buttons fade and lose their colour, which says that they are
