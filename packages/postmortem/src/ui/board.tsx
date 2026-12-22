@@ -69,6 +69,7 @@ import {
   pressCell,
   refusalText,
 } from '../lib/press';
+import { useBareCell } from './bare-cell';
 import { lineStart, shortName, tagsOf } from './cast';
 import { CastRow } from './cast-row';
 import { useCheats, useHold } from './cheats';
@@ -414,6 +415,8 @@ const Play = ({
       ([, at]) => at[0] === position[0] && at[1] === position[1],
     )?.[0] ?? null;
 
+  const { bare, strip, cover } = useBareCell();
+
   const press = (position: Position) => {
     setLooking(null);
     // The grid reports a look only when the cursor moves, not on the cell it is on
@@ -447,6 +450,8 @@ const Play = ({
       case 'act': {
         const next = record(history, result.action);
         commit(next, { kind: 'act', action: result.action });
+        if (result.action.kind === 'cross') strip(position);
+        else cover();
         setSelected(result.select);
         announce(cellLabel(incident, next.present, position));
       }
@@ -458,6 +463,7 @@ const Play = ({
     const action = crossCell(incident, board, position);
     if (!action) return;
     make(action);
+    strip(position);
     announce(cellLabel(incident, record(history, action).present, position));
   };
 
@@ -769,7 +775,11 @@ const Play = ({
         showSolution={peeking}
         onLook={lookFrom('board')}
         active={active}
-        onActiveChange={look}
+        bare={bare}
+        onActiveChange={position => {
+          cover();
+          look(position);
+        }}
         onPress={press}
         onLongPress={cross}
       />

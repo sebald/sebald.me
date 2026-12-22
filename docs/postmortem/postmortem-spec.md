@@ -440,6 +440,7 @@ The player picks what to put down, a person or the X, then taps where. Both are 
 | The X           | Blocking furniture               | Refused: “Nobody can be here anyway.”                                      |
 
 - **The X is the last item of the cast row.** It stays picked until the player picks a face; the game never switches away from it by itself. The statements stay with the person selected before, since an X usually comes from thinking about someone.
+- **After an X is set or cleared** with a finger or the mouse, the cursor’s yellow corners stay off that cell until the cursor moves or a key is pressed. With the keyboard they stay, or the player would not see where they are.
 - **What is picked** has a thick yellow line and a tip towards the board, so it does not depend on the colour alone.
 - **The names** get the width their longest word needs, so “Production” takes room from “IT”. Between two names there is at least a letter’s width on every phone from 360 pixels on.
 - **The line above the action bar** says what a tap does, where there is room for it: “Tap to place Theo, hold for an X”, “Tap for an X”, “Tap to mark Theo, hold for an X”.

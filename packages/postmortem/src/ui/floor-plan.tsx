@@ -90,6 +90,8 @@ interface FloorPlanProps {
   /** The person under the pointer, or null when it leaves them */
   onLook: (member: CastId | null) => void;
   active: GridPosition;
+  /** The cell that goes without the cursor's tape */
+  bare: Position | null;
   onActiveChange: (active: GridPosition) => void;
   onPress: (position: Position) => void;
   onLongPress: (position: Position) => void;
@@ -461,6 +463,7 @@ export const FloorPlan = ({
   showSolution,
   onLook,
   active,
+  bare,
   onActiveChange,
   onPress,
   onLongPress,
@@ -597,7 +600,11 @@ export const FloorPlan = ({
                   <FloorMark
                     kind="cursor"
                     depth={depth}
-                    className="invisible z-10 group-focus-visible/cell:visible group-data-current/cell:visible"
+                    className={cn(
+                      'invisible z-10',
+                      !(bare && samePosition(bare, position)) &&
+                        'group-focus-visible/cell:visible group-data-current/cell:visible',
+                    )}
                   />
                   {piece &&
                     (artFor(`furniture/${piece.type}`) ? (

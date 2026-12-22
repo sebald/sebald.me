@@ -29,6 +29,7 @@ import {
   screen,
   storedSave,
   test,
+  touching,
 } from './game';
 
 const incident = dayOne();
@@ -686,6 +687,49 @@ test.describe('the board', () => {
     const board = await boardIn(page);
     expect(board?.crossed).toEqual([]);
     expect(board?.placements).toEqual({ it: IT_CHAIR, jo: SOFA });
+  });
+
+  test('leaves an X alone on its cell, but keeps the cursor for the keys', async ({
+    page,
+  }) => {
+    await onBoard(page, saveWith(started));
+    const target = cell(page, incident, FLOOR);
+    /** The cursor's tape comes with the next key, so it was not there before */
+    const tapeComesWithAKey = async () => {
+      await atRest(page);
+      const alone = await target.screenshot();
+      await page.keyboard.press('Shift');
+      await expect
+        .poll(async () =>
+          looksDifferent(page, alone, await target.screenshot()),
+        )
+        .toBe(true);
+    };
+
+    await press(page, castMember(page, 'Empty'));
+    await press(page, target);
+    await expect(target).toHaveAccessibleName(/, marked empty$/);
+    await expect(target).toBeFocused();
+    await tapeComesWithAKey();
+
+    await press(page, castMember(page, 'IT'));
+    await longPress(page, target);
+    await expect(target).not.toHaveAccessibleName(/marked empty/);
+    await longPress(page, target);
+    await expect(target).toHaveAccessibleName(/, marked empty$/);
+    await tapeComesWithAKey();
+
+    // Made with the keys, an X leaves the tape where it is
+    await page.keyboard.press('x');
+    await page.keyboard.press('x');
+    await expect(target).toHaveAccessibleName(/, marked empty$/);
+    await atRest(page);
+    const byKeys = await target.screenshot();
+    await page.keyboard.press('Shift');
+    await atRest(page);
+    expect(await looksDifferent(page, byKeys, await target.screenshot())).toBe(
+      false,
+    );
   });
 
   test('the X and Notes are never on together', async ({ page }) => {
