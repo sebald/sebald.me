@@ -6,7 +6,7 @@ Read this before generating, editing or reviewing an incident, and before changi
 
 The player reads a statement and sees the few cells it leaves. They don't know which one it is yet, but they can already rule others out, and mark those with an **X**. The next statement rules out more. After a few of these, someone has exactly one cell left. That placement rules out a row and a column, and the next person falls.
 
-> “Jo was by the window.” The only two windows are in the back row. We don't know which one, but Jo takes the back row either way, so every other cell in that row gets an X.
+> “Jo was by the window.” The only two windows are in the top row. We don't know which one, but Jo takes the top row either way, so every other cell in that row gets an X.
 
 - Every X and every placement has a reason the player can say out loud.
 - There is always a next step that can be found by looking, never by trying.
@@ -87,7 +87,7 @@ A statement has one reading, and what it names can be found on the board.
 - **Doors are drawn closed**, the entrance too. An open gap looks like the rooms run into each other, or like a cell to stand in, and “beside” and “alone” depend on where a room ends. Doors stay decoration; no statement names one.
 - **Beside** means directly left, right, above or below, in the same room, never diagonal and never through a wall or a door ([Murdoku](https://allthings.how/murdoku-explained-how-the-murder-mystery-sudoku-puzzle-works/) uses the same rule).
 - **By the window** means on a cell that has a window. The window must be clearly on one cell, side windows too.
-- **Row and column:** say it so it can be counted from the picture. “The back row” is the one at the top.
+- **Row and column:** say it so it can be counted from the picture. “The top row”, “the second row”, … “the bottom row”; “the first column”, … “the last column”. Not “back row” or “by the left wall”: a front row can be the first one, and every room has a left wall.
 - **Exactly one column left of** doesn't mean the same row, and never can. Day One or How to play says so once.
 - **Alone** means nobody else in the room, the target included.
 - **Furniture that exists more than once** is “a desk”; “the desk” only if there is one.
@@ -120,9 +120,9 @@ Cells are row, column:
 3. Ines can be at 2,6 or 3,6, both in the last column. The rest of it: **X** (line lock).
 4. The coffee pot can be at 2,2 or 4,2. The rest of the second column: **X** (line lock).
 5. Every place Theo can be shares a line with 2,4: **X** (seen by all).
-6. The back row has one free cell left, 1,4. Someone is there, so the rest of the fourth column: **X** (line's last cells).
+6. The top row has one free cell left, 1,4. Someone is there, so the rest of the fourth column: **X** (line's last cells).
 7. Bo is in the fourth column, and 1,4 is its last cell: **Bo is placed.**
-8. The back row and the fourth column are now taken. Theo has 2,1 and 2,3 left, both in the second row: **X** on the rest of it. Then Ines has one cell left, and the pot, the Coach, Leni and Theo follow, one after the other.
+8. The top row and the fourth column are now taken. Theo has 2,1 and 2,3 left, both in the second row: **X** on the rest of it. Then Ines has one cell left, and the pot, the Coach, Leni and Theo follow, one after the other.
 
 ## Sources and gaps
 

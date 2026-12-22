@@ -169,7 +169,7 @@ The puzzle is a pure TypeScript library inside the game’s package (`packages/p
 
 **Board terms**
 
-- Rows count from the top: row 1 is the back row (the far wall). Each incident names its rows and columns in its file; clues use only those names. A row name reads after “was in” (“the window row”, “the front row”), a column name after “was” (“by the left wall”, “in the second column”).
+- Rows count from the top, columns from the left: row 1 is the top row (the far wall). Each incident names its rows and columns in its file; clues use only those names. A row name reads after “was in” (“the top row”, “the second row”, “the bottom row”), a column name after “was” (“in the first column”, “in the last column”).
 - “Above” and “below” mean a smaller or larger row number; “left” and “right” follow the columns.
 - “By the window” means standing on a window cell. Window cells lie along an outer wall and are listed in the file.
 - Furniture never crosses a room border. Every piece has its own id, so two desks side by side are two pieces.
@@ -212,7 +212,7 @@ Every clue is one of a fixed set of types, each with parameters and a sentence t
 | In room              | “Jo was in the meeting room.”                  | 1    |
 | Not in room          | “Bo was not in the kitchen.”                   | 1    |
 | On furniture         | “Kim was sitting on a chair.”                  | 1    |
-| Row or column        | “Lena was in the back row.”                    | 1    |
+| Row or column        | “Lena was in the top row.”                     | 1    |
 | By the window        | “Theo was by the window.”                      | 1    |
 | Beside furniture     | “Ines was beside a plant.”                     | 2    |
 | Not beside furniture | “Sam was not beside the printer.”              | 2    |
@@ -224,7 +224,7 @@ Every clue is one of a fixed set of types, each with parameters and a sentence t
 | Relative position    | “Jo was in the row just above Sam’s.”          | 3    |
 | Alone with           | “Piet was alone with the Boss.”                | 3    |
 
-Row and column clues use office words, not numbers, where the floor plan allows it (“by the entrance”, “in the back row”). The culprit rule itself is never written as a clue; it is always deduced.
+Row and column clues count from the picture: “in the top row”, “in the second row”, “in the last column”. Office words (“the front row”, “by the left wall”) have two readings: a front row can be the first one, and every room has a left wall. The culprit rule itself is never written as a clue; it is always deduced.
 
 **Clue rules**
 
@@ -669,7 +669,7 @@ Postmortem writes like Pushback: dry, short, and about situations everyone with 
 - One sentence, under 70 characters, in past tense, naming people by name.
 - A statement carries exactly the fact of its clue and nothing else. The joke sits in the wording, never in the fact: “Bo was beside the fridge, as always” is fine; “Bo was probably near the fridge” is not.
 - Each clue type has fixed phrases, kept in the library (table below). A test checks that every statement contains one of its type’s phrases with the right names filled in, so a rewrite cannot quietly change the meaning. A running-gag tail after a comma is allowed as long as it adds no fact (“Bo was beside the fridge, as always”).
-- Rows and columns are named by the floor plan (“the window row”, “by the left wall”), never by number.
+- Rows and columns are named the same on every floor plan: the top row, the second row, … the bottom row; the first column, the second column, … the last column. INC-000 changes with the new Day One.
 
 **Fixed phrases per clue type.** Curly brackets are filled from the incident: rooms, furniture, row and column names, people. Statements are about their subject, in plain past tense.
 
@@ -678,7 +678,7 @@ Postmortem writes like Pushback: dry, short, and about situations everyone with 
 | In room              | was in the {room}                                                                                   | Jo was in the meeting room.                   |
 | Not in room          | was not in the {room}                                                                               | Bo was not in the kitchen.                    |
 | On furniture         | was sitting on {a chair, the sofa}; for Leni: was curled up on {a chair, the sofa}                  | Kim was sitting on a chair.                   |
-| Row or column        | was in {row name}; was {column name}                                                                | Lena was in the back row.                     |
+| Row or column        | was in {row name}; was {column name}                                                                | Lena was in the top row.                      |
 | By the window        | was by the window; was by a window (several window cells)                                           | Theo was by the window.                       |
 | Beside furniture     | was beside {furniture}                                                                              | Ines was beside a plant.                      |
 | Not beside furniture | was not beside the {furniture}; was not beside any {furniture} (several)                            | Sam was not beside the printer.               |
