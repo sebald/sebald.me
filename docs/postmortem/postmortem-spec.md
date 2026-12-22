@@ -610,7 +610,7 @@ Small changes of colour are made on the finished sprite, not by painting it agai
 At 8 frames per second like Pushback, and every motion, the typewriter and the hint blink included, has a still version when the system asks for reduced motion (Blip UI’s `useReducedMotion`).
 
 - **Idle:** tokens stand still. Later, once the figures are settled, each character gets an occasional idle animation of a few sprite frames (the Boss checks his wristwatch), never a bob of the whole sprite, which players found distracting.
-- **Place:** the figure drops into the cell from 10 stage pixels up, touches down in a landing picture of its own (knees bent, or sinking into the seat), bounces once by a stage pixel and stands or sits; row and column darken. Three frames in all. Objects and the target poses have no landing picture and drop as they are. With reduced motion the figure is just there.
+- **Place:** the figure drops into the cell from 10 stage pixels up, touches down in a landing picture of its own (knees bent, or sinking into the seat), bounces once by a stage pixel and stands or sits; row and column darken. Three frames in all. Leni settles in a second landing picture instead of the bounce. Objects and the target poses have no landing picture and drop as they are. With reduced motion the figure is just there.
 - **Refuse:** what stands in the cell shakes for 3 frames, a stage pixel left and right, and the reason shows in a `Notification`; on an empty taken cell the figure that holds its row or column shakes instead.
 - **Hint:** the named statement and cells blink twice.
 - **Rejected postmortem:** the filed card slides back with the failing statement on it.

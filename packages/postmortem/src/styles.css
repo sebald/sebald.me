@@ -23,20 +23,21 @@
       translate: 0 0;
     }
     66.667% {
-      translate: 0 calc(var(--art) * -1);
+      translate: 0 calc(var(--art) * var(--bounce, -1));
     }
     100% {
       translate: 0 0;
     }
   }
 
-  /* The pose makes room for the landing picture while that touches down */
+  /* The pose makes room for the landing picture while that touches down,
+     and for a second one where there is no bounce */
   @keyframes figure-pose {
     33.333% {
       visibility: hidden;
     }
     66.667% {
-      visibility: visible;
+      visibility: var(--bouncing-pose, visible);
     }
   }
 
