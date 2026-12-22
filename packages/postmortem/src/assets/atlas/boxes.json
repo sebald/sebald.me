@@ -818,20 +818,38 @@
       "width": 66,
       "height": 76
     },
-    "ghost/right": {
+    "ghost/no-front": {
       "x": 268,
       "y": 0,
       "width": 66,
       "height": 76
     },
-    "ghost/talk": {
+    "ghost/no-left": {
       "x": 335,
       "y": 0,
       "width": 66,
       "height": 76
     },
-    "ghost/up": {
+    "ghost/no-right": {
       "x": 402,
+      "y": 0,
+      "width": 66,
+      "height": 76
+    },
+    "ghost/right": {
+      "x": 469,
+      "y": 0,
+      "width": 66,
+      "height": 76
+    },
+    "ghost/talk": {
+      "x": 536,
+      "y": 0,
+      "width": 66,
+      "height": 76
+    },
+    "ghost/up": {
+      "x": 603,
       "y": 0,
       "width": 66,
       "height": 76

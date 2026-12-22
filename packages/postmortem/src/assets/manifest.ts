@@ -167,9 +167,29 @@ export const GHOST_POSES = [
   'right',
   'up',
   'down',
+  'no-front',
+  'no-left',
+  'no-right',
 ] as const;
 
 export type GhostPose = (typeof GHOST_POSES)[number];
+
+/**
+ * The ghost shaking its head, 125 ms a step, then resting on `no-front`. With
+ * reduced motion only `GHOST_NO_STILL` shows: to the front it just looks sad
+ */
+export const GHOST_NO = [
+  'no-front',
+  'no-left',
+  'no-left',
+  'no-front',
+  'no-right',
+  'no-right',
+  'no-left',
+  'no-front',
+] as const satisfies readonly GhostPose[];
+
+export const GHOST_NO_STILL = 'no-left' satisfies GhostPose;
 
 /** The ghost that floats over the board: the whole figure, about 28 high, its head's outline in the same place in every pose */
 export const GHOST: Size = { width: 33, height: 38 };

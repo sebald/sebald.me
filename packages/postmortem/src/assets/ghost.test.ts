@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 
 import {
   GHOST,
+  GHOST_NO,
+  GHOST_NO_STILL,
   GHOST_POSES,
   GHOST_TIP,
   type GhostPose,
@@ -20,13 +22,18 @@ const sharp = createRequire(
 const WIDTH = GHOST.width * MIN_DENSITY;
 const HEIGHT = GHOST.height * MIN_DENSITY;
 
-/** Whether a pose paints an art pixel */
-const painted = async (pose: GhostPose) => {
+const pixels = async (pose: GhostPose) => {
   const path = fileURLToPath(
     new URL(`sources/pixel/ghost/${pose}.png`, import.meta.url),
   );
   const data = await sharp(path).ensureAlpha().raw().toBuffer();
   assert.equal(data.length, WIDTH * HEIGHT * 4, pose);
+  return data;
+};
+
+/** Whether a pose paints an art pixel */
+const painted = async (pose: GhostPose) => {
+  const data = await pixels(pose);
   return (x: number, y: number) =>
     x >= 0 && x < WIDTH && y >= 0 && data[(y * WIDTH + x) * 4 + 3] === 255;
 };
@@ -78,5 +85,43 @@ describe('the floating ghost', () => {
         `${direction}: as thin as a finger there`,
       );
     }
+  });
+
+  it('turns only its face for a no, to both sides', async () => {
+    const hover = await pixels('hover-1');
+    const mean = (xs: number[]) =>
+      xs.reduce((sum, x) => sum + x, 0) / xs.length;
+    const face = async (pose: GhostPose) => {
+      const data = await pixels(pose);
+      const [eyes, mouth]: [number[], number[]] = [[], []];
+      for (let at = 0; at < data.length; at += 4) {
+        const [x, y] = [(at / 4) % WIDTH, Math.floor(at / 4 / WIDTH)];
+        if (!data.subarray(at, at + 4).equals(hover.subarray(at, at + 4)))
+          assert.ok(x > 21 && x < 44 && y > 19 && y < 34, `${pose} ${x},${y}`);
+        const ink = data[at + 3] === 255 && data[at]! < 40;
+        if (ink && y > 30) mouth.push(x);
+        else if (ink) {
+          assert.ok(y === 26 || y === 27, `${pose}: closed eyes, ${x},${y}`);
+          eyes.push(x);
+        }
+      }
+      return { eyes: mean(eyes), mouth: mean(mouth) };
+    };
+    const [front, left, right] = await Promise.all(
+      (['no-front', 'no-left', 'no-right'] as const).map(face),
+    );
+    assert.ok(left!.mouth <= front!.mouth - 4);
+    assert.ok(right!.mouth >= front!.mouth + 4);
+    assert.ok(left!.eyes <= front!.eyes - 2);
+    assert.ok(right!.eyes >= front!.eyes + 2);
+  });
+
+  it('shows both sides in the no, and its still picture is a turned one', () => {
+    const shown: readonly GhostPose[] = GHOST_NO;
+    assert.ok(shown.includes('no-left') && shown.includes('no-right'));
+    assert.equal(shown.length, 8);
+    assert.equal(shown.at(-1), 'no-front');
+    assert.ok(shown.includes(GHOST_NO_STILL));
+    assert.notEqual(GHOST_NO_STILL, 'no-front');
   });
 });
