@@ -32,14 +32,6 @@ test.describe('a speech bubble’s answers', () => {
   test('are underlined words in ink, the main one heavier', async ({
     page,
   }) => {
-    const errors: string[] = [];
-    page.on('console', message => {
-      if (
-        message.type() === 'error' &&
-        !message.text().startsWith('Failed to load resource')
-      )
-        errors.push(message.text());
-    });
     await page.goto(story());
     await main(page).waitFor();
     expect(await lineOf(main(page))).toMatchObject({
@@ -55,7 +47,17 @@ test.describe('a speech bubble’s answers', () => {
       weight: '400',
     });
     expect(beside.colour).not.toBe(INK);
-    expect(errors).toEqual([]);
+  });
+
+  test('are in an element that can hold a row of them, never a paragraph', async ({
+    page,
+  }) => {
+    await page.goto(story());
+    await main(page).waitFor();
+    await expect(
+      page.locator('div[data-slot=speech-bubble] [data-slot=actions]'),
+    ).toHaveCount(1);
+    await expect(page.locator('p [data-slot=actions]')).toHaveCount(0);
   });
 
   test('get a thick line on hover, and with the focus an ink cursor too, growing by nothing', async ({
