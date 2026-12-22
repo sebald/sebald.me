@@ -14,8 +14,8 @@ interface CastRowProps {
   selected: CastId | null;
   /** A long hint lies over the names: none, rather than their upper edges */
   nameless?: boolean;
-  /** People a statement points at who are not on the board yet: their faces flash */
-  flashing: readonly CastId[];
+  /** People the statement looked at names */
+  pointed: readonly CastId[];
   onSelect: (member: CastId) => void;
   /** The person under the pointer or the keyboard's focus, or null when it leaves */
   onLook: (member: CastId | null) => void;
@@ -33,7 +33,7 @@ export const CastRow = ({
   tags,
   selected,
   nameless = false,
-  flashing,
+  pointed,
   onSelect,
   onLook,
 }: CastRowProps) => {
@@ -72,7 +72,7 @@ export const CastRow = ({
                 className={cn(
                   'relative',
                   'group-aria-pressed:shadow-[0_0_0_calc(var(--px)*1)_var(--bui-primary)]',
-                  placed && 'opacity-50',
+                  placed && !pointed.includes(member.id) && 'opacity-50',
                 )}
               >
                 <Face
@@ -81,10 +81,11 @@ export const CastRow = ({
                   initials={tags.get(member.id)}
                   textless
                 />
-                {flashing.includes(member.id) && (
+                {pointed.includes(member.id) && (
                   <span
                     aria-hidden
-                    className="pointer-events-none absolute inset-0 animate-bui-blink shadow-[0_0_0_calc(var(--px)*2)_var(--bui-text-bright)] [--blink-low:0] [animation-iteration-count:3] motion-reduce:animate-none"
+                    // Outside the selected person's yellow line, which stays
+                    className="pointer-events-none absolute inset-0 shadow-[0_0_0_calc(var(--px)*1)_var(--bui-text-selected)] group-aria-pressed:shadow-[0_0_0_calc(var(--px)*1)_var(--bui-primary),0_0_0_calc(var(--px)*2)_var(--bui-text-selected)]"
                   />
                 )}
               </span>

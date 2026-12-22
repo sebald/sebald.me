@@ -138,7 +138,7 @@ The checklist, in order:
 1. **Find your way around.** The ghost explains that every cell is in a room and some hold furniture; the player finds a piece of furniture. Not a free cell as well: someone is already selected, so tapping one would place them before item 2 explains it.
 2. **One person per row and column.** The player places the first person, and the row and column darken as taken.
 3. **Furniture.** Desks and plants block a cell, chairs can be sat on; the player tries a desk and is told why it does not work.
-4. **Read a statement.** Selecting IT shows “IT was in the IT corner”; the player places IT and ticks the statement off.
+4. **Read a statement.** Selecting IT shows “IT was in the IT corner”; the player places IT and ticks the statement off. The ghost says how to see a statement’s people and place.
 5. **Pick up and undo.** The player moves a person and takes the move back with Undo.
 6. **Take notes.** The player crosses out cells with X.
 7. **Mark maybes.** The player puts person marks on the cells someone could still use.
@@ -406,8 +406,11 @@ The player always works with one selected cast member and the board; there is no
 
 ### Statements (clues)
 
-- Clues are shown as witness statements, grouped by person: selecting a portrait shows that person’s 1 or 2 statements first.
-- Tapping a statement ticks it off as used. While a statement is selected, the room or furniture it names lights up on the board.
+- Clues are shown as witness statements. Selecting a person moves every statement that names them to the top, on a lighter ground (“About Kim” above them on the desktop).
+- A box in front of each statement ticks it off as used. Ticked and open differ by shape (a tick in the box), not by colour alone, and the text is never struck through. On a phone the area to press is at least 44 by 44 CSS pixels, and no two overlap.
+- Looking at a statement marks the people it names, in the cast row and on the board, and puts a soft light on the room or furniture it names. With a mouse that is pointing at it (a click anywhere on it ticks); on a phone it is a tap on its text, and a second tap ends it; with the keyboard it is focus.
+- Statements carry no faces: the names are underlined, and a comma or full stop never leaves its name.
+- The order holds while a pointer is on the list, so a press never lands on another statement, and a statement with the keyboard’s focus keeps it when it moves.
 - The full list of statements is one tap away (a window over the board on a phone, a column beside it on a wide screen).
 
 ### Undo and reset
@@ -426,7 +429,7 @@ The player always works with one selected cast member and the board; there is no
 | Notes on or off                           | Notes button                    | N                                           |
 | Undo, redo                                | Action bar                      | Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z (also U and R) |
 | Hint                                      | Action bar                      | H                                           |
-| Statements, tick one                      | Action bar, tap statement       | S, then T                                   |
+| Statements, tick one                      | Action bar, tap its box         | S, then T                                   |
 | File postmortem                           | Action bar, once all are placed | F                                           |
 | Sound on or off                           | Blip Controls                   | M (Blip’s mute key)                         |
 | Close window, then pause                  | Back or Pause                   | Esc (closes the top window first)           |
@@ -502,7 +505,7 @@ A first visit goes Title, then straight into INC-000 Day One; later visits go Ti
 
 - Board art is drawn for cells of 24 by 22 stage pixels (`CELL`, `CELL_HEIGHT`): the floor is foreshortened like everything on it, while rows and columns stay straight and equally wide, because players count them. In the tall layout the board is drawn at twice that, 48 by 44 per cell: the cells of a 6×6 take 288 of the stage’s 320 pixel width and those of a 4×4 192, so a cell is at least 48 by 44 CSS pixels on a phone (360 to 390 wide; 64 by 59 on the largest) and easy to tap. In the wide layout cells stay at 24 (a 6×6 building takes 166 of the 214 rows), with the frame not cropped. 9×9 after the MVP gets its own plan (32 per cell on tall, a rework of the wide layout).
 - The building is larger than its cells: with the outer walls and the back wall, a 6×6 board is 150 by 166 stage pixels of art (300 by 332 on the tall stage). Figures are about 28 high in a box of 20 by 32 and furniture has a size per type; both stand 2 above their cell’s bottom edge and may rise into the cell above. The numbers live in the art manifest (see contracts.md).
-- **Tall (phone upright):** incident bar on top (ID, title, severity), the board, the cast row, the statements, the legend and the action bar. The selected person’s statements come first, then the others, only whole ones and only as many as fit; “All statements” opens the rest once File postmortem has taken the button for them. The ghost’s speech bubble takes the statements’ place and grows upwards over the faces if it is long, so the bar never moves. No scrolling. On a short phone (a stage under 620 stage pixels high, such as an iPhone SE) the incident bar, the line naming the selected person and the legend are left out of sight, so statements fit; the names under the faces stay.
+- **Tall (phone upright):** incident bar on top (ID, title, severity), the board, the cast row, the statements, the legend and the action bar. The statements that name the selected person come first, then the others, only whole ones and only as many as fit; “All statements” opens the rest once File postmortem has taken the button for them. The ghost’s speech bubble takes the statements’ place and grows upwards over the faces if it is long, so the bar never moves. No scrolling. On a short phone (a stage under 620 stage pixels high, such as an iPhone SE) the incident bar and the legend are left out of sight, so statements fit; the names under the faces stay.
 - **Wide (desktop and tablet):** board on the left; the incident bar, cast row, ghost and statements in a column on the right; the action bar under both, over the full width; the legend below it at the bottom right.
 - **Action bar:** one place for every control, the same on both layouts: Undo, Redo, Notes, Hint, Statements, Pause, Sound. File postmortem takes the place of Statements once everyone is placed; on a phone it says “File”, so the bar stays one line, and a screen reader still hears “File postmortem”. A key stands behind the name in brackets, “Undo (U)”, and in the legend too, “move (arrows)”. No keys on touch, and none in the bar on a wide stage under 944 CSS pixels, where seven names with keys would take a second line; there the legend and the shortcuts still work.
 - **Phone held sideways:** the game asks to turn the phone upright, like Pushback.
@@ -512,12 +515,12 @@ A first visit goes Title, then straight into INC-000 Day One; later visits go Ti
 
 Each kind of information has its own place in a cell, so several can show at once. All of it is pixel art on the figures’ own grid.
 
-| Place                    | Says              | Drawn as                                                                                                                                                                              |
-| ------------------------ | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The floor’s brightness   | The rule          | Taken rows and columns lose light, except the cells someone stands on. All furniture in them darkens too, so a taken row reads as one; a two-cell piece once both its cells are taken |
-| Something in the cell    | The player’s note | An X as a cream cross with an ink line; person marks as small faces, each on a tile in that person’s main clothing colour                                                             |
-| The floor itself         | Pointing          | Tape: a pale blue sheet for a statement or hint, yellow corners for the keyboard cursor, both under what stands there and only as deep as the floor a wall leaves                     |
-| A line around the figure | This person       | Yellow while selected, blinking white when a statement about them or a face in the cast row points at them                                                                            |
+| Place                    | Says              | Drawn as                                                                                                                                                                                                                          |
+| ------------------------ | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The floor’s brightness   | The rule          | Taken rows and columns lose light, except the cells someone stands on. All furniture in them darkens too, so a taken row reads as one; a two-cell piece once both its cells are taken                                             |
+| Something in the cell    | The player’s note | An X as a cream cross with an ink line; person marks as small faces, each on a tile in that person’s main clothing colour                                                                                                         |
+| The floor itself         | Pointing          | Tape: a pale blue sheet for a hint, yellow corners for the keyboard cursor. A soft warm light for the place a statement names, none while a hint is open. All under what stands there and only as deep as the floor a wall leaves |
+| A line around the figure | This person       | Yellow while selected, white while a statement that names them or their face in the cast row is looked at                                                                                                                         |
 
 - Taken is told by brightness, never by colour alone. Every taken floor has about half the light of the same floor open (a contrast of 1.9 to 2.1, measured on all eleven finished floors, about the same with red-green blindness simulated), none is brighter than an open floor in another room, and its material stays recognisable. A pattern on top is a switch in Options, “Dots on taken cells”: a quiet weave of dots on the art’s pixel grid, under furniture and figures. It is off, and on from the start only when the system asks for more contrast.
 - Darkening furniture is drawing only: which cells refuse a placement, and what a screen reader hears, stay the same.

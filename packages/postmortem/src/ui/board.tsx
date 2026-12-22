@@ -42,8 +42,10 @@ import {
 } from '../lib/play';
 import {
   cellLabel,
+  clueCells,
   crossCell,
   litText,
+  namedIn,
   nextUnplaced,
   pressCell,
   refusalText,
@@ -62,12 +64,7 @@ import { type Shaker, shakerOf } from './mark-layout';
 import { Pause } from './pause';
 import { OFFICE_LOOP, SOUNDS, effectOf } from './sounds';
 import { Stage } from './stage';
-import {
-  type Pointing,
-  SelectedHeader,
-  StatementLines,
-  StatementsDialog,
-} from './statements';
+import { type Pointing, StatementLines, StatementsDialog } from './statements';
 import { cn } from './styles.utils';
 import { setShowNames, useShowNames } from './switches';
 import { useTrack } from './tracking';
@@ -97,14 +94,15 @@ interface BoardScreenProps {
 type Overlay = 'pause' | 'statements' | 'accuse' | null;
 
 /**
- * Who the player is looking at, and from where: a name in a statement
- * flashes that person on the board (or their face, before they are
- * placed); a face in the cast row flashes their figure; a figure on the
- * board only lights up its names
+ * Who the player is looking at, and from where: a statement or a name in it
+ * marks those people on the board and in the cast row; a face in the cast
+ * row marks their figure; a figure on the board only lights up its names
  */
 interface Looking {
   members: readonly CastId[];
   from: 'statement' | 'cast' | 'board';
+  /** The statement looked at, whose place is lit too */
+  clue?: number;
 }
 
 /**
@@ -115,9 +113,8 @@ interface Looking {
 const KEYS_FROM = 2.95;
 
 // A tall stage with fewer rows (a 375 by 667 phone has 569) cannot show the
-// four lines of statements as well as the incident's title and the selected
-// person's name, which the cast row marks anyway: both are left to the
-// screen reader there
+// four lines of statements as well as the incident's title, which is left
+// to the screen reader there
 const SHORT_ROWS = 620;
 
 /** The board inside its stage, where `useNotify` and `useAnnounce` reach */
@@ -156,7 +153,6 @@ const Play = ({
   );
   const [notes, setNotes] = useState(false);
   const [active, setActive] = useState<GridPosition>([1, 1]);
-  const [focus, setFocus] = useState<number | null>(null);
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [ghost, setGhost] = useState<{
     view: HintView;
@@ -254,7 +250,6 @@ const Play = ({
     }
     if (ghost?.level === 2 && ghost.view.action) {
       const next = make(ghost.view.action);
-      setFocus(null);
       hear({ kind: 'hint', finished: true }, next.present);
       return;
     }
@@ -262,8 +257,8 @@ const Play = ({
     const view = viewHint(incident, found);
     onHint(hintKey(board, found));
     setGhost({ view, level: 1 });
+    setLooking(null);
     sound.effect(SOUNDS.hint);
-    if (view.clue !== null) setFocus(view.clue);
     announce(withLit(view.nudge, view.lit));
   };
 
@@ -276,12 +271,6 @@ const Play = ({
   const nameOf = (id: CastId) =>
     incident.cast.find(member => member.id === id)!.name;
 
-  // A statement stays lit only while the person it was read for is selected
-  const pick = (member: CastId | null) => {
-    if (member !== selected) setFocus(null);
-    setSelected(member);
-  };
-
   const press = (position: Position) => {
     setLooking(null);
     // The grid reports a look only when the cursor moves, not on the cell it is on
@@ -289,7 +278,7 @@ const Play = ({
     const result = pressCell({ incident, board, selected, notes, position });
     switch (result.kind) {
       case 'select':
-        pick(result.member);
+        setSelected(result.member);
         announce(`${nameOf(result.member)} selected`);
         return;
       case 'refuse': {
@@ -307,7 +296,7 @@ const Play = ({
       case 'act': {
         const next = record(history, result.action);
         commit(next, { kind: 'act', action: result.action });
-        pick(result.select);
+        setSelected(result.select);
         announce(cellLabel(incident, next.present, position));
       }
     }
@@ -323,13 +312,10 @@ const Play = ({
   const select = (member: CastId) => {
     setLooking(null);
     setSelected(member);
-    const lines = incident.clues.findIndex(clue => clue.subject === member);
-    setFocus(lines >= 0 ? lines : null);
   };
 
   const tick = (clue: number) => {
     make({ kind: 'tick', clue });
-    setFocus(clue);
     announce(
       `${board.ticked.has(clue) ? 'Unticked' : 'Ticked'}: ${incident.clues[clue]!.text}`,
     );
@@ -421,18 +407,13 @@ const Play = ({
   const onActive = onGrid ? occupant(active) : null;
   const seen: Looking | null =
     looking ?? (onActive ? { members: [onActive], from: 'board' } : null);
+  // A statement's own names light up in its line only, not in every other one
   const highlight = new Set<CastId>([
-    ...(seen?.members ?? []),
+    ...(seen && seen.clue === undefined ? seen.members : []),
     ...(selected === null ? [] : [selected]),
   ]);
-  const flashing =
-    seen && seen.from !== 'board'
-      ? seen.members.filter(member => board.placements.has(member))
-      : [];
-  const facesFlashing =
-    seen?.from === 'statement'
-      ? seen.members.filter(member => !board.placements.has(member))
-      : [];
+  const figuresPointed = seen && seen.from !== 'board' ? seen.members : [];
+  const facesPointed = seen?.from === 'statement' ? seen.members : [];
   const whereIs = (member: CastId) => {
     const at = board.placements.get(member);
     if (!at) return 'not placed';
@@ -453,8 +434,14 @@ const Play = ({
   // The building is drawn again for each new one
   const lit = useMemo(() => {
     if (ghost) return ghost.view.lit;
-    return litFor(incident, { done, focus });
-  }, [ghost, focus, done, incident]);
+    return litFor(incident, done);
+  }, [ghost, done, incident]);
+
+  // Under a hint only its own tape lies on the floor
+  const light =
+    ghost || looking?.clue === undefined
+      ? []
+      : clueCells(incident, incident.clues[looking.clue]!);
 
   const look = (position: GridPosition) => {
     setActive(position);
@@ -495,7 +482,8 @@ const Play = ({
         tags={tags}
         selected={selected}
         lit={lit}
-        flashing={flashing}
+        light={light}
+        pointed={figuresPointed}
         allNames={allNames}
         landed={landed}
         shaking={shaking}
@@ -516,7 +504,7 @@ const Play = ({
       board={board}
       tags={tags}
       selected={selected}
-      flashing={facesFlashing}
+      pointed={facesPointed}
       onSelect={select}
       onLook={lookFrom('cast')}
     />
@@ -633,28 +621,30 @@ const Play = ({
     />
   );
 
-  const header = !ghost && (
-    <SelectedHeader
-      incident={incident}
-      selected={selected}
-      placed={selected !== null && board.placements.has(selected)}
-    />
-  );
-
   const statements = (
     <StatementLines
       incident={incident}
       board={board}
       selected={selected}
-      focus={focus}
-      whole={tall}
+      at={looking?.clue ?? null}
+      hinted={ghost?.view.clue ?? null}
       pointing={pointing}
-      onPress={tick}
-      onPeople={members =>
-        setLooking(members ? { members, from: 'statement' } : null)
+      onTick={tick}
+      onLook={clue =>
+        setLooking(
+          clue === null
+            ? null
+            : {
+                clue,
+                from: 'statement',
+                members: namedIn(incident, incident.clues[clue]!).map(
+                  ({ id }) => id,
+                ),
+              },
+        )
       }
-      // File postmortem has taken the bar's way there
-      onAll={complete ? () => setOverlay('statements') : undefined}
+      // On the phone the bar's button leads there, until File takes its slot
+      onAll={!tall || complete ? () => setOverlay('statements') : undefined}
       className="w-full"
     />
   );
@@ -684,9 +674,6 @@ const Play = ({
           ) : (
             buddy
           )}
-          {header && (
-            <div className={short ? 'sr-only' : 'w-full'}>{header}</div>
-          )}
           {!ghostHint && statements}
           <div className="w-full">
             {!short && legend}
@@ -703,7 +690,6 @@ const Play = ({
               // Room for the bubble's tail under the names
               <div className="pt-regular">{ghostHint ?? buddy}</div>
             )}
-            {header}
             {statements}
           </div>
           <div className="col-span-2">{actions}</div>

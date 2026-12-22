@@ -6,6 +6,7 @@ import type { Position } from './board';
 import {
   type CastId,
   CastIdSchema,
+  type Clue,
   type Incident,
   parseIncident,
 } from './incident';
@@ -260,13 +261,35 @@ describe('clueCells', () => {
 });
 
 describe('statementsFor', () => {
-  it('puts the selected person’s statements first', () => {
-    const order = statementsFor(incident, jo).map(({ index }) => index);
-    assert.deepEqual(order, [2, 0, 1, 3]);
+  const lines = (clues: Incident['clues'], selected: CastId | null) =>
+    statementsFor({ ...incident, clues }, selected).map(
+      ({ index, about }) => [index, about] as const,
+    );
+
+  it('puts the statements that name the selected person first', () => {
+    assert.deepEqual(
+      statementsFor(incident, jo).map(({ index }) => index),
+      [2, 0, 1, 3],
+    );
     assert.deepEqual(
       statementsFor(incident, null).map(({ index }) => index),
       [0, 1, 2, 3],
     );
+  });
+
+  it('counts a statement about someone else that relates them to the selected person', () => {
+    const [first, second] = incident.clues;
+    const beside = {
+      type: 'besidePerson',
+      subject: it_,
+      other: jo,
+      text: 'IT was beside Jo.',
+    } as Clue;
+    assert.deepEqual(lines([first!, second!, beside], jo), [
+      [2, true],
+      [0, false],
+      [1, false],
+    ]);
   });
 });
 

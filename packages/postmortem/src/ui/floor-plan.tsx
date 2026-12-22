@@ -23,8 +23,9 @@ import { shortName } from './cast';
 import { type Shaker, takenCells } from './mark-layout';
 import {
   CellNotes,
+  FloorLight,
   FloorMark,
-  FLASH_LINE,
+  POINTED_LINE,
   SELECTED_LINE,
   TAKEN_FILTER,
 } from './marks';
@@ -44,10 +45,12 @@ interface FloorPlanProps {
   board: BoardState;
   tags: ReadonlyMap<string, string>;
   selected: CastId | null;
-  /** Cells a statement or a hint points at */
+  /** Cells a hint or the ghost points at */
   lit: readonly Position[];
-  /** Figures a name in a statement or a face in the cast row points at: their cells flash */
-  flashing: readonly CastId[];
+  /** The place the statement looked at names */
+  light: readonly Position[];
+  /** Figures a name in a statement or a face in the cast row points at */
+  pointed: readonly CastId[];
   /** Every placed figure wears its name, not only the selected one */
   allNames: boolean;
   /** The figure the player just placed: it drops in where it stands */
@@ -154,7 +157,7 @@ const Figure = ({
   isTarget,
   seat,
   selected,
-  flashing,
+  pointed,
   landing,
   shake,
 }: {
@@ -165,7 +168,7 @@ const Figure = ({
   /** What they sit on; standing without one */
   seat: SeatType | null;
   selected: boolean;
-  flashing: boolean;
+  pointed: boolean;
   landing: boolean;
   /** The press they refuse, or null */
   shake: number | null;
@@ -200,11 +203,9 @@ const Figure = ({
     Partial<Record<'--bounce' | '--bouncing-pose', string | number>> = settling
     ? { '--bounce': 0, '--bouncing-pose': 'hidden' }
     : {};
-  const line: CSSProperties & Record<'--line-off', string> = {
-    filter: flashing ? FLASH_LINE : selected ? SELECTED_LINE : undefined,
-    '--line-off': selected ? SELECTED_LINE : 'none',
+  const line: CSSProperties = {
+    filter: pointed ? POINTED_LINE : selected ? SELECTED_LINE : undefined,
   };
-  const flash = flashing && 'animate-figure-flash motion-reduce:animate-none';
   if (!sprite)
     return (
       <span
@@ -214,7 +215,7 @@ const Figure = ({
           motion,
           'relative flex size-[calc(var(--px)*16)] items-center justify-center rounded-full bg-(--bui-paper) text-[length:calc(var(--px)*8)] text-(--bui-paper-foreground) tall:size-[calc(var(--px)*32)] tall:text-[length:calc(var(--px)*14)]',
         )}
-        style={selected || flashing ? line : undefined}
+        style={selected || pointed ? line : undefined}
       >
         {tag}
       </span>
@@ -249,7 +250,7 @@ const Figure = ({
           )}
         >
           <span
-            className={cn('block size-full', flash)}
+            className="block size-full"
             style={{ ...spriteBackground(sprite, width), ...line }}
           />
         </span>
@@ -301,7 +302,8 @@ export const FloorPlan = ({
   tags,
   selected,
   lit,
-  flashing,
+  light,
+  pointed,
   allNames,
   landed,
   shaking,
@@ -399,6 +401,7 @@ export const FloorPlan = ({
                     height: artPx(CELL_HEIGHT),
                   }}
                 >
+                  {has(light, position) && <FloorLight depth={depth} />}
                   {has(lit, position) && (
                     <FloorMark kind="hint" depth={depth} />
                   )}
@@ -446,7 +449,7 @@ export const FloorPlan = ({
                         isTarget={answer.id === incident.target}
                         seat={seat}
                         selected={false}
-                        flashing={false}
+                        pointed={false}
                         landing={false}
                         shake={null}
                       />
@@ -459,7 +462,7 @@ export const FloorPlan = ({
                       isTarget={who === incident.target}
                       seat={seat}
                       selected={who === selected}
-                      flashing={flashing.includes(who)}
+                      pointed={pointed.includes(who)}
                       landing={who === landed}
                       shake={
                         shaking?.kind === 'figure' && shaking.member === who
