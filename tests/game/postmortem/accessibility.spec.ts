@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { type Action, act, emptyBoard } from '@sebald/postmortem/lib/play';
-import { keepBoard, startIncident } from '@sebald/postmortem/lib/progress';
+import { keepBoard } from '@sebald/postmortem/lib/progress';
 
 import {
   castMember,
@@ -14,6 +14,7 @@ import {
   saveWith,
   screen,
   test,
+  startDayOne,
 } from './game';
 
 const AXE = require.resolve('axe-core');
@@ -44,7 +45,7 @@ const incident = dayOne();
 
 const solved = saveWith(save =>
   keepBoard(
-    startIncident(save, 'INC-000'),
+    startDayOne(save),
     'INC-000',
     [...incident.solution]
       .map(([member, position]): Action => ({
@@ -77,7 +78,7 @@ test.describe('accessibility', () => {
   test('the incident list and a briefing', async ({ page }) => {
     await openWith(
       page,
-      saveWith(save => startIncident(save, 'INC-000')),
+      saveWith(save => startDayOne(save)),
     );
     await choose(page, 'Incidents');
     await expect(screen(page, 'Incidents')).toBeVisible();
@@ -90,7 +91,7 @@ test.describe('accessibility', () => {
   test('the board, its hint, the pause and the ending', async ({ page }) => {
     await openWith(
       page,
-      saveWith(save => startIncident(save, 'INC-000')),
+      saveWith(save => startDayOne(save)),
     );
     await choose(page, 'Continue');
     await expect(board(page)).toBeVisible();
@@ -120,7 +121,7 @@ test.describe('accessibility', () => {
   }) => {
     await openWith(
       page,
-      saveWith(save => startIncident(save, 'INC-000')),
+      saveWith(save => startDayOne(save)),
     );
     await choose(page, 'Continue');
     await expect(board(page)).toBeVisible();
@@ -139,7 +140,7 @@ test.describe('accessibility', () => {
     expect(await faults(page)).toEqual([]);
   });
 
-  test('Day One with its checklist', async ({ page }) => {
+  test('Day One with its ghost', async ({ page }) => {
     await open(page);
     await choose(page, 'Start');
     await choose(page, 'Start');

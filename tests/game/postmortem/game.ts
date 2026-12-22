@@ -10,6 +10,7 @@ import {
   type PostmortemEvent,
 } from '@sebald/postmortem/lib/events';
 import { type Incident, parseIncident } from '@sebald/postmortem/lib/incident';
+import { advanceBeats, startIncident } from '@sebald/postmortem/lib/progress';
 import {
   SAVE_KEY,
   type Save,
@@ -19,7 +20,10 @@ import {
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import inc000 from '../../../packages/postmortem/src/incidents/inc-000.json' with { type: 'json' };
+import {
+  DAY_ONE_BEATS,
+  DAY_ONE_FILE,
+} from '../../../packages/postmortem/src/incidents/day-one';
 
 /**
  * What the player has in front of them, kept as proof when `EVIDENCE` names
@@ -125,6 +129,7 @@ export const openWith = async (page: Page, save: Save) => {
 
 /** Open the game on its title, as a player arrives: the first press goes straight to a menu line */
 export const open = async (page: Page) => {
+  centred.delete(page);
   await page.goto(PATH);
   await expect(screen(page, 'Title')).toBeVisible();
 };
@@ -139,6 +144,7 @@ export const saveWith = (...steps: ((save: Save) => Save)[]): Save =>
  * (`aria-current`) and Enter picks it
  */
 export const choose = async (page: Page, name: string | RegExp) => {
+  centred.delete(page);
   const line = page.getByRole('button', {
     name,
     exact: typeof name === 'string',
@@ -158,10 +164,17 @@ export const choose = async (page: Page, name: string | RegExp) => {
 
 /** INC-000 as the game reads it, for names the screens take from the board */
 export const dayOne = (): Incident => {
-  const result = parseIncident(inc000);
+  const result = parseIncident(DAY_ONE_FILE);
   if (!result.ok) throw new Error(result.errors.join('\n'));
   return result.incident;
 };
+
+/**
+ * INC-000 in play with nothing left for its ghost to show: a small board
+ * where everything can be pressed, for flows that are not about Day One
+ */
+export const startDayOne = (save: Save): Save =>
+  advanceBeats(startIncident(save, 'INC-000'), DAY_ONE_BEATS.length);
 
 /** The save as the game last wrote it */
 export const storedSave = (page: Page) =>
@@ -171,9 +184,20 @@ export const storedSave = (page: Page) =>
 export const touching = (page: Page) =>
   page.evaluate(() => matchMedia('(pointer: coarse)').matches);
 
-/** A press as the player makes it: a tap on the phone, a click on the desktop */
-export const press = async (page: Page, target: Locator) =>
-  (await touching(page)) ? target.tap() : target.click();
+/** Pages whose screen on show has had its first press */
+const centred = new WeakSet<Page>();
+
+/**
+ * A press as the player makes it: a tap on the phone, a click on the desktop.
+ * The first on a screen makes the page glide until the stage is in the
+ * middle, some 300 ms in which the next press would land a row off
+ */
+export const press = async (page: Page, target: Locator) => {
+  await ((await touching(page)) ? target.tap() : target.click());
+  if (centred.has(page)) return;
+  centred.add(page);
+  await atRest(page);
+};
 
 /**
  * The page once it has stopped scrolling. The stage centres itself with a

@@ -13,6 +13,7 @@ import {
 const RULES = [
   'Place every member of the cast on the floor plan: exactly one in each row and each column.',
   'Desks, plants and the like hold nobody. Chairs and sofas can be sat on.',
+  'Things are always on the floor, never on a chair or other furniture.',
   'Every statement is true. "Beside" stops at a wall.',
   'The culprit is the one person alone in a room with the target.',
   'Once everyone is in the right place, name the culprit.',

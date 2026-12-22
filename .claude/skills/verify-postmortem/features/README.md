@@ -18,7 +18,7 @@ What a player can do, how to drive it, and what proves it. Read this first, then
 
 - [Play an incident](./play-an-incident.md): from the title to the result and back
 - [The board](./board.md): placing, refusals, notes, undo, statements
-- [Day One](./day-one.md): the onboarding checklist
+- [Day One](./day-one.md): the ghost shows a new player round
 - [Hints](./hints.md): the ghost's nudge, reason and step
 - [Options, sound and the save](./options-and-save.md): what is kept between visits
 
