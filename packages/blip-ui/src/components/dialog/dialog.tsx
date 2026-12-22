@@ -5,7 +5,7 @@ import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 
 import { KeyLayerContext, useKeyLayer } from '../../hooks/key-layer';
 import { useFeedback } from '../../providers/feedback';
-import { useStage } from '../../providers/pixels';
+import { usePixels, useStage } from '../../providers/pixels';
 import { PartsContext, type PartsValue } from '../parts/parts';
 import { WindowFrame } from '../window/window';
 import { dialog as styles } from './dialog.styles';
@@ -75,13 +75,16 @@ export const Dialog = ({
   }, [shown]);
 
   const stage = useStage();
+  const { scrolls } = usePixels();
 
   return (
     <BaseDialog.Root
       open={shown}
       // Modal: the focus stays in it, and a tap anywhere else (a corner
-      // control) only closes it; the page holds still while it is open
-      modal
+      // control) only closes it; the page holds still while it is open,
+      // but not under a stage higher than the window, where the dialog may
+      // reach past the edge
+      modal={scrolls ? 'trap-focus' : true}
       disablePointerDismissal={role === 'alertdialog'}
       onOpenChange={(next, details) => {
         if (
