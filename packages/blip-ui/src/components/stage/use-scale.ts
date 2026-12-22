@@ -70,17 +70,17 @@ const smallViewportHeight = () => {
 /**
  * The scale a stage is shown at. Held upright (the orientation, not a
  * width), the stage is as wide as the window and as tall as its small
- * viewport (`tallFor`). Otherwise 3 wherever it fits with the gutter,
- * below that whatever the window allows, snapped to the screen's device
- * pixels where that keeps the game large enough (`fitFor`,
- * `crispScale`). `fixed` pins the scale (docs, a workbench). The device
- * pixel ratio is read again on resize and when it changes (another
- * screen, a page zoom). With `tallWhenSmall` a window under `MIN_SCALE`
- * gets the tall stage too, but not a phone on its side, and so does one
- * held upright, but no phone, too low for the tall screens. `fill` lets it
- * grow past 3 to that scale (`grownFor`), and the tall one take the whole
- * width. `wholeWindow` gives the wide stage as many stage pixels as the
- * window holds, at the same scale. Called outside a `Stage`, it needs what that `Stage` is given, or
+ * viewport (`tallFor`). Otherwise 3 wherever it fits with the gutter, below
+ * that whatever the window allows, snapped to the screen's device pixels
+ * where that keeps the game large enough (`fitFor`, `crispScale`). `fixed`
+ * pins the scale (docs, a workbench). The device pixel ratio is read again
+ * on resize and when it changes (another screen, a page zoom). With
+ * `tallWhenSmall` a window under `MIN_SCALE` gets the tall stage too, but
+ * not a phone on its side, and so does one held upright, but no phone, too
+ * low for the tall screens. `fill` lets it grow past 3 to that scale
+ * (`grownFor`), and the tall one take the whole width. `wholeWindow` gives
+ * the wide stage as many stage pixels as the window holds, at the same
+ * scale. Called outside a `Stage`, it needs what that `Stage` is given, or
  * the two measure different stages.
  */
 export const useScale = (
