@@ -119,14 +119,6 @@ const boards = (() => {
       const goal = goalOf(beat);
       if (goal?.kind === 'place' || goal?.kind === 'cross')
         state = play(state, goal);
-      if (goal?.kind === 'fits') {
-        const last = incident.cast.find(({ id }) => !state.placements.has(id))!;
-        state = play(state, {
-          kind: 'place',
-          member: last.id,
-          cell: incident.solution.get(last.id)!,
-        });
-      }
       return [beat.id, before] as const;
     }),
   );
@@ -185,7 +177,6 @@ describe('Day One’s beats', () => {
         'thing next',
         'laptop place',
         'alone fits',
-        'who name',
       ],
     );
   });
@@ -207,8 +198,15 @@ describe('Day One’s beats', () => {
     }
   });
 
-  it('end with everyone in the right place', () => {
-    assert.ok(isMet({ kind: 'fits' }, boards.get('who')!));
+  it('leave one person for the last, and then everything fits', () => {
+    const { id } = DAY_ONE_BEATS.at(-1)!;
+    const before = boards.get(id)!;
+    const left = incident.cast.filter(({ id }) => !before.placements.has(id));
+    assert.equal(left.length, 1);
+    const member = left[0]!.id;
+    const cell = incident.solution.get(member)!;
+    const after = play(before, { kind: 'place', member, cell });
+    assert.ok(isMet({ kind: 'fits' }, after));
   });
 
   it('send the player to the desk, which refuses Jo', () => {
