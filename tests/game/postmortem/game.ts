@@ -16,8 +16,33 @@ import {
   emptySave,
   parseSave,
 } from '@sebald/postmortem/lib/save';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
 import inc000 from '../../../packages/postmortem/src/incidents/inc-000.json' with { type: 'json' };
+
+/**
+ * What the player has in front of them, kept as proof when `EVIDENCE` names
+ * a folder: a picture and what a screen reader gets, per project. Every flow
+ * keeps its last screen, `play.spec.ts` each step. Without `EVIDENCE` a flow
+ * only checks (`.claude/skills/verify-postmortem`)
+ */
+export const evidence = async (page: Page, name: string) => {
+  const root = process.env.EVIDENCE;
+  if (!root) return;
+  const folder = join(root, base.info().project.name);
+  await mkdir(folder, { recursive: true });
+  // The whole stage, also where the window shows only a part of it
+  await atRest(page);
+  await page
+    .locator('[data-stage]')
+    .first()
+    .screenshot({ path: join(folder, `${name}.png`) });
+  await writeFile(
+    join(folder, `${name}.aria.yml`),
+    await page.locator('body').ariaSnapshot(),
+  );
+};
 
 /**
  * Postmortem played through its screens, by what a player and a screen
@@ -41,6 +66,14 @@ export const test = base.extend<{ errors: string[] }>({
           errors.push(`${response.status()} ${response.url()}`);
       });
       await run(errors);
+      const { title, titlePath, status } = base.info();
+      const file = titlePath[0]!.replace(/^.*\/|\.spec\.ts$/g, '');
+      // A skipped flow opened nothing to take a picture of
+      if (status !== 'skipped')
+        await evidence(
+          page,
+          `${file}--${title.replace(/[^a-z0-9]+/gi, '-').slice(0, 80)}`,
+        );
       expect(errors, 'no errors in the console').toEqual([]);
     },
     { auto: true },
