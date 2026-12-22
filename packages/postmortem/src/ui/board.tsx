@@ -235,7 +235,7 @@ const Play = ({
   const tags = useMemo(() => tagsOf(incident.cast), [incident.cast]);
 
   const [history, setHistory] = useState<History>(() => {
-    const at = beats === undefined ? null : beatAt(beats, false);
+    const at = beats === undefined ? null : beatAt(beats);
     return historyOf(saved, at && mistakeOn(at, incident, saved));
   });
   const board = history.present;
@@ -249,11 +249,10 @@ const Play = ({
   const doneRef = useRef(beats);
   /** Whether Day One lets them be picked by now */
   const mayPick = (member: CastId) =>
-    doneRef.current === undefined ||
-    canPick(beatAt(doneRef.current, true), member);
+    doneRef.current === undefined || canPick(beatAt(doneRef.current), member);
   const [selected, setSelected] = useState<CastId | null>(() =>
     nextUnplaced(incident, saved, null, member =>
-      canPick(beats === undefined ? null : beatAt(beats, true), member),
+      canPick(beats === undefined ? null : beatAt(beats), member),
     ),
   );
   /** The X is picked instead of a person, who stays `selected` for the statements */
@@ -323,7 +322,7 @@ const Play = ({
   const settled = settledOn === placements;
   const ending: EndingPhase | null =
     named !== null ? 'named' : fits && settled ? 'asking' : null;
-  const beat = done === undefined ? null : beatAt(done, ending !== null);
+  const beat = done === undefined ? null : beatAt(done);
   /**
    * Everyone just got a place: until the ghost speaks nothing but Undo
    * answers, right or wrong, or the difference would tell which it is
@@ -355,7 +354,6 @@ const Play = ({
         announce(wrongText(incident));
       return;
     }
-    hear({ kind: 'fits' });
     sound.effect(SOUNDS.fits);
     announce(questionText(incident));
   });
@@ -524,8 +522,7 @@ const Play = ({
 
   /** From the ref: the press itself may have brought the next beat */
   const idleNote = () => {
-    const now =
-      doneRef.current === undefined ? null : beatAt(doneRef.current, false);
+    const now = doneRef.current === undefined ? null : beatAt(doneRef.current);
     return now?.idle ?? null;
   };
 
@@ -668,7 +665,7 @@ const Play = ({
   const goOn = () => {
     hear({ kind: 'next' });
     // The button stays while the next bubble has it too
-    if (beatAt(doneRef.current ?? 0, false)?.move.kind !== 'next') leaveGhost();
+    if (beatAt(doneRef.current ?? 0)?.move.kind !== 'next') leaveGhost();
   };
   const escape = () => {
     if (ghost) setGhost(null);

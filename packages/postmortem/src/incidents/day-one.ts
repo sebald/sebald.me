@@ -22,10 +22,8 @@ export type BeatGoal =
   | { kind: 'refuse'; furniture: FurnitureType }
   | { kind: 'place'; member: CastId; cell: Position }
   | { kind: 'cross'; cell: Position }
-  /** Everyone is in the right place */
-  | { kind: 'fits' }
-  /** The culprit is named; the ending has its own words for a wrong answer */
-  | { kind: 'name' };
+  /** Everyone is in the right place: the last beat's, from there on the ending has its own words */
+  | { kind: 'fits' };
 
 /**
  * Read off the board, not off the last move: when the beat comes up and
@@ -74,10 +72,9 @@ interface BeatBase {
 }
 
 /**
- * One bubble. The ghost only moves forward: a beat whose `place`, `cross`
- * or `fits` the board already shows when it comes up is passed over, and
- * taking a move back brings no earlier beat back, except that `name` waits
- * behind `fits` again
+ * One bubble. The ghost only moves forward: a beat whose `place` or `cross`
+ * the board already shows when it comes up is passed over, and taking a move
+ * back brings no earlier beat back
  */
 export type Beat = BeatBase &
   (
@@ -391,18 +388,6 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
       strayed(LAPTOP, LAPTOP_CLUE),
       strayed(INTERN, PLANT_CLUE),
     ],
-  },
-  {
-    id: 'who',
-    say: 'Everything fits! So who was alone with the laptop?',
-    how: {
-      keys: 'Press Enter on them, or their number.',
-      touch: 'Tap them.',
-    },
-    targets: [],
-    statements: 4,
-    pickable: [JO, IT, LAPTOP, INTERN],
-    move: { kind: 'do', goal: { kind: 'name' } },
   },
 ];
 
