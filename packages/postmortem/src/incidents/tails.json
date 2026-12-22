@@ -1,7 +1,7 @@
 {
   "pm-jo": [
     {
-      "text": "for a quick sync"
+      "text": "calendar wide open"
     },
     {
       "text": "booking a follow-up"
@@ -9,7 +9,7 @@
   ],
   "pm-piet": [
     {
-      "text": "deploy button within reach"
+      "text": "itching to deploy"
     },
     {
       "text": "it being nearly Friday"
@@ -28,21 +28,15 @@
       "text": "saying it works for him"
     },
     {
-      "text": "where it worked on his machine",
-      "when": {
-        "types": ["inRoom"]
-      }
+      "text": "blaming the cache"
     }
   ],
   "dev-lena": [
     {
-      "text": "label maker in hand"
+      "text": "sorting labels by colour"
     },
     {
-      "text": "labelling the labels",
-      "when": {
-        "furniture": ["fridge"]
-      }
+      "text": "labelling the labels"
     }
   ],
   "dev-bo": [
@@ -61,22 +55,15 @@
       }
     },
     {
-      "text": "for once",
-      "when": {
-        "types": ["notInRoom"],
-        "rooms": ["kitchen"]
-      }
-    },
-    {
       "text": "a biscuit in each hand"
     }
   ],
   "designer-ines": [
     {
-      "text": "one pixel to the left"
+      "text": "counting pixels"
     },
     {
-      "text": "nudging the furniture into line"
+      "text": "squinting at the kerning"
     }
   ],
   "designer-theo": [
@@ -84,50 +71,44 @@
       "text": "collecting references"
     },
     {
-      "text": "still on the mood board"
+      "text": "calling it a mood"
     }
   ],
   "designer-kim": [
     {
-      "text": "in feedback round seven"
+      "text": "awaiting more feedback"
     },
     {
-      "text": "now in round eight"
+      "text": "exporting final_final"
     }
   ],
   "boss": [
     {
-      "text": "with one small thing"
+      "text": "asking for one small thing"
     },
     {
-      "text": "just quickly"
+      "text": "in a hurry"
     }
   ],
   "intern": [
     {
-      "text": "thanking everyone"
+      "text": "saying thanks again"
     },
     {
-      "text": "thanking it",
-      "when": {
-        "types": ["besideFurniture"]
-      }
+      "text": "still being onboarded"
     }
   ],
   "it": [
     {
-      "text": "turning it off and on again"
+      "text": "already rebooting"
     },
     {
-      "text": "asking if anyone had tried that"
+      "text": "suggesting a restart"
     }
   ],
   "agile-coach": [
     {
-      "text": "leaving sticky notes"
-    },
-    {
-      "text": "under a layer of sticky notes"
+      "text": "covered in sticky notes"
     }
   ],
   "leni": [
@@ -135,11 +116,7 @@
       "text": "snoring"
     },
     {
-      "text": "following a smell",
-      "when": {
-        "types": ["inRoom"],
-        "rooms": ["kitchen"]
-      }
+      "text": "wagging politely"
     }
   ]
 }
