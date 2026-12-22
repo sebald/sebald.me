@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import { artFor } from '../assets/art';
 import {
   CELL,
+  CELL_HEIGHT,
   CLOTHING,
   MARK,
   type Marker,
@@ -125,7 +126,7 @@ export const CellNotes = ({
         className="pointer-events-none absolute z-10"
         style={{
           left: artPx((CELL - CROSS) / 2),
-          top: artPx((CELL - CROSS) / 2),
+          top: artPx((CELL_HEIGHT - CROSS) / 2),
           width: artPx(CROSS),
           height: artPx(CROSS),
           ...CROSS_ALONE,

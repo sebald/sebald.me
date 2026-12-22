@@ -5,7 +5,7 @@ import { type CSSProperties, useEffect, useMemo, useRef } from 'react';
 
 import { artFor } from '../assets/art';
 import { loadImage } from '../assets/load';
-import { CELL, TALL_CELL, TARGET_POSES } from '../assets/manifest';
+import { CELL, CELL_HEIGHT, TALL_CELL, TARGET_POSES } from '../assets/manifest';
 import {
   FURNITURE,
   type Furniture,
@@ -392,8 +392,12 @@ export const FloorPlan = ({
                   data-lit={has(lit, position) || undefined}
                   onPointerEnter={who === null ? undefined : () => onLook(who)}
                   onPointerLeave={who === null ? undefined : () => onLook(null)}
-                  className="relative flex size-[calc(var(--art)*24)] items-center justify-center"
-                  style={artUnit(art)}
+                  className="relative flex items-center justify-center"
+                  style={{
+                    ...artUnit(art),
+                    width: artPx(CELL),
+                    height: artPx(CELL_HEIGHT),
+                  }}
                 >
                   {has(lit, position) && (
                     <FloorMark kind="hint" depth={depth} />

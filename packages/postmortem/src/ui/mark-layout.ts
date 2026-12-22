@@ -1,4 +1,4 @@
-import { CELL, MARK, MIN_DENSITY } from '../assets/manifest';
+import { CELL, CELL_HEIGHT, MARK, MIN_DENSITY } from '../assets/manifest';
 import type { Board, Position } from '../lib/board';
 import type { CastId } from '../lib/incident';
 import type { BoardState } from '../lib/play';
@@ -29,7 +29,7 @@ export interface Slot {
 export const markSlots = (count: number): readonly Slot[] => {
   const top = Math.min(count, Math.max(PER_ROW, Math.floor(count / ROWS)));
   const rows = [top, count - top].filter(inRow => inRow > 0);
-  const above = (CELL - rows.length * TILE) / 2;
+  const above = (CELL_HEIGHT - rows.length * TILE) / 2;
   return rows.flatMap((inRow, row) => {
     const step = inRow > PER_ROW ? onArt((CELL - TILE) / (inRow - 1)) : TILE;
     const left = onArt((CELL - (inRow - 1) * step - TILE) / 2);

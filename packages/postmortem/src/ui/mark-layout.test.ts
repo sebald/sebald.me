@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { CELL, MIN_DENSITY } from '../assets/manifest';
+import { CELL, CELL_HEIGHT, MIN_DENSITY } from '../assets/manifest';
 import { act, emptyBoard } from '../lib/play';
 import { INCIDENTS } from './incidents';
 import { markSlots, shakerOf, takenCells, TILE } from './mark-layout';
@@ -10,16 +10,16 @@ const { board, cast } = INCIDENTS[0]!;
 
 describe('markSlots', () => {
   it('centres one, and two rows of three with six', () => {
-    assert.deepEqual(markSlots(1), [{ x: 8, y: 8 }]);
+    assert.deepEqual(markSlots(1), [{ x: 8, y: 7 }]);
     assert.deepEqual(
       markSlots(6).map(({ x, y }) => [x, y]),
       [
-        [0, 4],
-        [8, 4],
-        [16, 4],
-        [0, 12],
-        [8, 12],
-        [16, 12],
+        [0, 3],
+        [8, 3],
+        [16, 3],
+        [0, 11],
+        [8, 11],
+        [16, 11],
       ],
     );
   });
@@ -29,7 +29,7 @@ describe('markSlots', () => {
       const slots = markSlots(count);
       assert.equal(slots.length, count);
       const ys = slots.map(({ y }) => y);
-      assert.equal(Math.min(...ys), CELL - (Math.max(...ys) + TILE));
+      assert.equal(Math.min(...ys), CELL_HEIGHT - (Math.max(...ys) + TILE));
       for (const { x } of slots) {
         assert.ok(x >= 0 && x + TILE <= CELL, `${count}: x ${x}`);
         assert.ok(Number.isInteger(x * MIN_DENSITY));

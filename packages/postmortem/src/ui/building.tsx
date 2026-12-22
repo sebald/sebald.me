@@ -4,6 +4,7 @@ import { ART, artFor, type Sprite } from '../assets/art';
 import { loadImage } from '../assets/load';
 import {
   CELL,
+  CELL_HEIGHT,
   MIN_DENSITY,
   type Size,
   sizeOf,
@@ -25,6 +26,9 @@ const SHADOW = 'rgb(52 40 96 / 0.22)';
 const SIDE_SHADOW = 'rgb(52 40 96 / 0.16)';
 const SUN = 'rgb(255 250 214 / 0.3)';
 
+/** How far a window's light reaches front to back, in stage pixels: under the back and over the front wall, and beside a side wall */
+const SUN_DEPTH = { across: 6, beside: 10 };
+
 // Multiplied, so a floor keeps its material and its hue. Measured on the
 // finished floors: about half the light, none near black
 const TAKEN = '#acaebf';
@@ -33,7 +37,7 @@ const TAKEN_PATTERN = '#cfd0dc';
 /** One art pixel */
 const LINE = 1 / MIN_DENSITY;
 
-/** The taken floor's weave repeats after this many stage pixels, a part of `CELL` */
+/** The taken floor's weave repeats after this many stage pixels, a part of `CELL` but not of `CELL_HEIGHT` */
 const PATTERN = 4;
 
 interface Box extends Size {
@@ -178,8 +182,8 @@ interface FloorMarks {
 
 /**
  * Taken floor: less light and, for whoever asks for it (`useTakenDots`),
- * a quiet weave of art pixels. The weave repeats within a cell, so it runs
- * on from one to the next
+ * a quiet weave of art pixels, counted from the building's first cell, so
+ * it runs on from one to the next
  */
 const drawTaken = (
   context: CanvasRenderingContext2D,
@@ -191,8 +195,13 @@ const drawTaken = (
   context.globalCompositeOperation = 'multiply';
   block(TAKEN, box);
   const step = PATTERN / 2;
+  const before = (box.y - CELLS_AT.y) / step;
   for (let y = 0; dots && y < box.height; y += step)
-    for (let x = (y / step) % 2 ? step : 0; x < box.width; x += PATTERN)
+    for (
+      let x = (before + y / step) % 2 ? step : 0;
+      x < box.width;
+      x += PATTERN
+    )
       block(TAKEN_PATTERN, { x: box.x + x, y: box.y + y, width: 1, height: 1 });
   context.restore();
 };
@@ -205,7 +214,7 @@ const drawBuilding = (
 ) => {
   const { size, cells, rooms, entrance } = board;
   const { width, height } = buildingSize(size);
-  const front = CELLS_AT.y + size * CELL;
+  const front = CELLS_AT.y + size * CELL_HEIGHT;
   const walls = wallsOf(board);
   const draw = pen(context, images);
   const kinds = new Map(rooms.map(room => [room.id, room.kind]));
@@ -214,7 +223,7 @@ const drawBuilding = (
     const name = `floor/${kind}` as const;
     const art = artFor(name);
     if (art) draw.sprite(art, name, x, y);
-    else draw.block(TINTS[kind][0], { x, y, width: CELL, height: CELL });
+    else draw.block(TINTS[kind][0], { x, y, width: CELL, height: CELL_HEIGHT });
   };
 
   context.setTransform(MIN_DENSITY, 0, 0, MIN_DENSITY, 0, 0);
@@ -224,7 +233,7 @@ const drawBuilding = (
   for (const { position, room } of cells.flat()) {
     const [row, column] = position;
     const x = CELLS_AT.x + (column - 1) * CELL;
-    const y = CELLS_AT.y + (row - 1) * CELL;
+    const y = CELLS_AT.y + (row - 1) * CELL_HEIGHT;
     const kind = kinds.get(room)!;
     floor(kind, x, y);
     // The floor runs on through the entrance, whose gap is transparent
@@ -238,40 +247,39 @@ const drawBuilding = (
     if (!window) continue;
     const [row, column] = position;
     const x = CELLS_AT.x + (column - 1) * CELL;
-    const y = CELLS_AT.y + (row - 1) * CELL;
-    // Light falls in as steps of whole pixels, away from its window
-    for (let step = 0; step < 8; step++) {
-      if (row === 1)
-        draw.block(SUN, {
-          x: x + 5 + step,
-          y: y + 14 + step,
-          width: 12,
-          height: 1,
-        });
-      else if (row === size)
-        draw.block(SUN, {
-          x: x + 5 - step / 2,
-          y: front - 1 - step,
-          width: 14,
-          height: 1,
-        });
-      else
+    const y = CELLS_AT.y + (row - 1) * CELL_HEIGHT;
+    // Light falls in as steps of whole pixels, away from its window. Towards
+    // the player it is as foreshortened as the floor's tiles
+    if (row === 1 || row === size)
+      for (let step = 0; step < SUN_DEPTH.across; step++)
+        draw.block(
+          SUN,
+          row === 1
+            ? { x: x + 5 + step, y: y + 14 + step, width: 12, height: 1 }
+            : {
+                x: x + 5 - step / 2,
+                y: front - 1 - step,
+                width: 14,
+                height: 1,
+              },
+        );
+    else
+      for (let step = 0; step < 8; step++)
         draw.block(SUN, {
           x: column === 1 ? x + step : x + CELL - 1 - step,
           y: y + 5 + step / 2,
           width: 1,
-          height: 14,
+          height: SUN_DEPTH.beside,
         });
-    }
   }
 
   const floorOf = ([row, column]: Position): Box => ({
     x: CELLS_AT.x + (column - 1) * CELL,
-    y: CELLS_AT.y + (row - 1) * CELL,
+    y: CELLS_AT.y + (row - 1) * CELL_HEIGHT,
     width: CELL,
     height: samePosition([row, column], entrance)
-      ? height - CELLS_AT.y - (row - 1) * CELL
-      : CELL,
+      ? height - CELLS_AT.y - (row - 1) * CELL_HEIGHT
+      : CELL_HEIGHT,
   });
   for (const position of taken) drawTaken(context, floorOf(position), dots);
 

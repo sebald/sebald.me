@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { CELL, sizeOf, WALLS } from '../assets/manifest';
+import { CELL, CELL_HEIGHT, sizeOf, WALLS } from '../assets/manifest';
 import { INCIDENT_FILES } from '../incidents';
 import { parseIncident } from '../lib/incident';
 import { samePosition } from '../lib/rules';
@@ -21,7 +21,7 @@ describe('buildingSize', () => {
     const front = sizeOf('wall/front').height;
     assert.deepEqual(buildingSize(6), {
       width: side + 6 * CELL + side,
-      height: WALLS.top + WALLS.back.above + 6 * CELL + front,
+      height: WALLS.top + WALLS.back.above + 6 * CELL_HEIGHT + front,
     });
   });
 });
@@ -34,7 +34,7 @@ describe('floorDepth', () => {
           const above = board.cells[r - 1]?.[c];
           assert.equal(
             floorDepth(board, [r + 1, c + 1]),
-            !above ? 12 : above.room === room ? 24 : 15,
+            !above ? 10 : above.room === room ? 22 : 13,
           );
         }
   });
@@ -49,9 +49,10 @@ describe('wallsOf', () => {
         assert.ok(wall.x >= 0 && wall.x + wall.width <= width, name);
         assert.ok(wall.y >= 0 && wall.y + wall.height <= height, name);
         const whole = sizeOf(wall.sprite);
-        const runsDown = whole.height === CELL && whole.width === WALLS.top;
+        const runsDown =
+          whole.height === CELL_HEIGHT && whole.width === WALLS.top;
         const length = runsDown ? wall.height : wall.width;
-        assert.ok(wall.from + length <= CELL, name);
+        assert.ok(wall.from + length <= (runsDown ? CELL_HEIGHT : CELL), name);
       }
     }
   });
@@ -83,7 +84,7 @@ describe('wallsOf', () => {
   it('cuts a door into both sides without shifting the pattern', () => {
     const [[row, column]] = board.doors.find(([a, b]) => a[1] === b[1])!;
     const x = CELLS_AT.x + (column - 1) * CELL;
-    const y = CELLS_AT.y + row * CELL - WALLS.inside.rise;
+    const y = CELLS_AT.y + row * CELL_HEIGHT - WALLS.inside.rise;
     const edge = wallsOf(board).filter(
       wall => wall.sprite === 'wall/top' && wall.y === y,
     );
@@ -101,7 +102,7 @@ describe('wallsOf', () => {
     const kinds = new Map(board.rooms.map(room => [room.id, room.kind]));
     for (const { sprite, x, y } of wallsOf(board)) {
       if (!sprite.startsWith('wall/inside/')) continue;
-      const row = Math.floor((y - CELLS_AT.y) / CELL) + 1;
+      const row = Math.floor((y - CELLS_AT.y) / CELL_HEIGHT) + 1;
       const column = Math.floor((x - CELLS_AT.x) / CELL) + 1;
       const cell = board.cells
         .flat()
@@ -117,12 +118,12 @@ describe('wallsOf', () => {
         if (!window) continue;
         const [row, column] = position;
         const x = CELLS_AT.x + (column - 1) * CELL;
-        const y = CELLS_AT.y + (row - 1) * CELL;
+        const y = CELLS_AT.y + (row - 1) * CELL_HEIGHT;
         const [sprite, atX, atY] =
           row === 1
             ? ['wall/back-window', x, WALLS.top]
             : row === board.size
-              ? ['wall/front-window', x, y + CELL]
+              ? ['wall/front-window', x, y + CELL_HEIGHT]
               : ['wall/side-window', column === 1 ? 0 : x + CELL, y];
         assert.ok(
           walls.some(
@@ -143,7 +144,7 @@ describe('wallsOf', () => {
       for (const wall of upper) {
         assert.equal(wall.y, WALLS.top, id);
         assert.equal(wall.y + wall.height, CELLS_AT.y, id);
-        assert.equal(wall.from + wall.height, CELL, id);
+        assert.equal(wall.from + wall.height, CELL_HEIGHT, id);
       }
     }
   });
@@ -156,9 +157,9 @@ describe('wallsOf', () => {
         doors++;
         const x =
           CELLS_AT.x + (Math.max(a[1], b[1]) - 1) * CELL - WALLS.top / 2;
-        const y = CELLS_AT.y + (a[0] - 1) * CELL;
+        const y = CELLS_AT.y + (a[0] - 1) * CELL_HEIGHT;
         const pieces = wallsOf(board).filter(
-          wall => wall.x === x && wall.y >= y && wall.y < y + CELL,
+          wall => wall.x === x && wall.y >= y && wall.y < y + CELL_HEIGHT,
         );
         assert.deepEqual(
           pieces
@@ -166,7 +167,7 @@ describe('wallsOf', () => {
             .map(wall => [wall.y - y, wall.height, wall.from, wall.cut]),
           [
             [0, 10, 0, 'end'],
-            [19, 5, 19, 'start'],
+            [18, 4, 18, 'start'],
           ],
           id,
         );
