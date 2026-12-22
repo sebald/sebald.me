@@ -34,6 +34,11 @@ export type CharacterId = PersonId | ObjectId;
 export const isPerson = (id: CharacterId): id is PersonId =>
   (PEOPLE as readonly string[]).includes(id);
 
+/** Who cannot talk: the last line of a case they caused describes them, and is no quote */
+const SPEECHLESS: ReadonlySet<CharacterId> = new Set(['leni', ...OBJECTS]);
+
+export const canTalk = (id: CharacterId) => !SPEECHLESS.has(id);
+
 /** How statements and the screens name a character */
 export const NAMES: Record<CharacterId, string> = {
   'pm-jo': 'Jo',
