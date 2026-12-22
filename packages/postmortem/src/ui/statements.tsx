@@ -315,7 +315,7 @@ export const StatementLines = ({
         <button
           type="button"
           onClick={onAll}
-          className="shrink-0 cursor-pointer self-start text-(--bui-muted) outline-none hover:text-(--bui-text-bright) focus-visible:text-(--bui-text-bright) focus-visible:bui-focus-line"
+          className="shrink-0 cursor-pointer self-start text-(--bui-muted) outline-none hover:text-(--bui-text-bright) focus-visible:text-(--bui-text-bright) focus-visible:bui-focus-line tall:min-h-11"
         >
           All statements ({incident.clues.length})
         </button>
