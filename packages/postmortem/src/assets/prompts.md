@@ -106,6 +106,48 @@ If a detail does not fit into these few pixels, leave it out. Do not make the pi
 Style exactly as in the finished pug: warm key light from the top left, dark brown outline one pixel wide, flat clusters with hard edges, one pixel grid for the whole picture, no gradients, no dithering, no floor, no ground shadow, no text. Remove the grey boxes, transparent background.
 ```
 
+## Endings
+
+The four rooms and the culprits' three poses, drawn at one pixel per stage pixel. The open office came first, from a blockout. Its first render mixed pixel sizes, so it was sent back with IT beside it as the measure:
+
+```text
+The first image is a pixel art background of our game. Paint it again as the same picture, same camera, same composition, same colours, with one fault repaired: the objects in it were drawn at different pixel sizes. The blue chair and the plant are made of blocks twice as large as the pixels of the windows and the whiteboard, and the small things on the desks look like stickers from another picture.
+Pixel size, the most important point: the whole picture is exactly 480 by 270 art pixels and every single object uses that same pixel. Outlines are one art pixel wide everywhere: window frames, whiteboard, desks, monitors, chair and plant alike. The second image shows a person who will stand in this room at the same pixel size: the chair, the plant and the desks must be drawn just as finely as this person, with the same amount of shading.
+Changes:
+Desks: remove the rubber duck and the pizza box completely. On each desk stand only a monitor, a keyboard in front of it and one small cream mug, drawn as part of the desk: same outline, same light, same soft shadow on the wood, small enough to be believable beside the keyboard (the mug is 9 art pixels wide and 10 tall). All of them are seen exactly like the desk, from the front and slightly from above, square to the front, nothing turned or tilted. The rest of the desk top is empty wood.
+Chair: same blue office chair seen from behind at the same place and size, redrawn with fine pixels: thin armrests, a clean backrest, a five-star base with small castors.
+Plant: same plant in its terracotta pot at the same place and size, redrawn with fine pixels: narrower leaves with a light and a dark side, a rim on the pot.
+Everything else stays exactly where it is: windows, whiteboard, skirting, floor, light patches. The middle of the floor stays empty. Do not paint the person. No people, no animals.
+Style: production art for a polished modern game with a 16-bit look, by a senior pixel artist. Three tones per material (light, base, shadow), warm key light from the top left, shadows shifted towards blue-violet. Hard edges, no gradients, no dithering, no text, no letters, no logos. Fill the whole 16:9 picture, edge to edge.
+```
+
+The meeting room was painted from a blockout with the open office as reference. For the other two that came out twice as coarse, and asking for a finer copy changed nothing. What worked: redecorate the finished open office, so its own windows and desk set the pixel size. The studio:
+
+```text
+The first image is a finished pixel art background of our game, the open office. Redecorate exactly this picture into another room of the same building: the design studio. The second image is only a rough blockout of where things go in the new room.
+Work as an edit of the first image: same canvas, same camera, same line where wall and floor meet, same light, and above all the SAME pixel size. Each new piece is drawn just as finely as the desk, the windows and the whiteboard in the first image: outlines exactly as thin as theirs, one art pixel, and the picture stays 480 by 270 art pixels. Never draw a piece with thicker outlines or bigger blocks than the window frames of the first image.
+Wall: plain pale pink plaster; dusky pink skirting. Floor: light wooden planks with thin joints, soft window light on it.
+Windows: keep only the last window on the right exactly as drawn, remove the other three.
+In the middle, instead of the whiteboard: a wide cork pin board in a slim wooden frame, on it twelve plain colour cards in calm straight rows, pastel colours, a few with one simple shape.
+Left: keep the wooden desk as drawn, with the same keyboard, no mug, no chair; its monitor is larger and white and shows a few simple coloured shapes. Beside the desk a slim blue square bin with three rolled sheets of white paper standing in it, each with a round opening at the top.
+Right, instead of the desk: a big soft plum-coloured beanbag on the floor. Keep the plant exactly as drawn.
+The middle of the floor stays completely empty. Nothing lies around loose: no mugs, papers or toys except what is named. What stands on a desk belongs to the desk: same outline, same light, same soft shadow, square to the front.
+Style as in the first image: three tones per material (light, base, shadow), warm key light from the top left, shadows shifted towards blue-violet, hard edges, no gradients, no dithering, no specks, no text, no letters, no logos. No people, no animals. Fill the whole 16:9 picture, edge to edge.
+```
+
+A culprit takes one render: a guide canvas with three boxes and lines for chin and hip, and a reference with the portrait, the board figure and one finished colleague. The Boss:
+
+```text
+The first image is a guide canvas with three tall grey boxes on a transparent background. The second image is a reference of our game: on the left the portrait and the small board sprite of the Boss, on the right a finished colleague, IT, only as the reference for size, for how fine the pixels are and for how much shading a sprite has. Paint the Boss: bald head with grey hair at the sides, round belly, charcoal suit, white shirt, red tie, black shoes. Paint this same person three times as a larger full-body sprite, one in each box: same face as in the portrait, same clothes and colours, same stocky proportions with a large head as the colleague has.
+Pixel size, the most important point: exactly as fine as the colleague's pixels, every art pixel a clean square of 12 by 12 image pixels. Each figure is 112 art pixels tall, so the head alone is about 45 art pixels high and an eye 5 or 6 wide. Do not enlarge the small board sprite, draw the person new with this finer grid. The upper line in a box is the chin, the lower line the hip. Feet on the bottom edge of the box, at the same place in all three. Keep inside the box.
+Left box, calm: stands with his hands folded behind his back, belly forward, stern and tired.
+Middle box, making the excuse: talking, thumb and finger of one hand held a tiny bit apart at chest height: just one small thing, mouth open, brows raised innocently, the other hand in the trouser pocket.
+Right box, last word: looks at the watch on his raised wrist, already thinking of the next meeting, brows up.
+Camera: orthographic, slightly from above, from the front. Style exactly as in the reference: production art for a polished modern game with a 16-bit look, by a senior pixel artist. One warm key light from the top left, three tones per material (light, base, shadow), the shadow one connected shape shifted towards blue-violet. No rim light, no glow. Outline one pixel wide, in a dark tone of the colour beside it, not pure black. One pixel grid for the whole picture, hard edges, no gradients, no dithering, no text, no letters, no logos. No floor, no ground shadow. Do not paint the colleague. Remove the grey boxes and lines, transparent background.
+```
+
+By hand afterwards: IT's cable in his last pose is copied from the first, and the studio floor lost its short joints, which leaned as if in perspective.
+
 ## The landing pictures
 
 One render per person: the finished standing and sitting sprites, each with an empty box on its right, 7 art pixels lower than the pose. The cut sprite is snapped to the pose's palette, so no colour flickers between the two. Leni's have no prompt: they are edited by hand from her two poses, same head, only the body and the ears change, because a painted one moved her about too much. Kim's, with her pixel size and heights:

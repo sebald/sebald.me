@@ -123,7 +123,7 @@ export const TARGET_POSE: Size = TOKEN;
 
 export const SCENE: Size = { width: 480, height: 270 };
 
-/** A reveal sheet's cell, as tall as Pushback's duel figures */
+/** A reveal sheet's cell, feet in the middle of its bottom edge; an adult is about 95 high */
 export const REVEAL: Size = { width: 72, height: 112 };
 
 /** The title's logo, the size of Pushback's */
