@@ -121,43 +121,46 @@ export const Result = ({
         <Window>
           <Title>Postmortem</Title>
           <Content>
-            <figure className="m-0 flex items-center gap-related">
-              <div className="relative shrink-0">
-                <Face member={culprit} size="large" />
-                <Stamp
-                  word={ROOT_CAUSE}
-                  sound
-                  className="absolute"
-                  style={{
-                    left: `calc(var(--px) * ${(PORTRAIT_SIZES.large + 2 * PORTRAIT_PADDING - stampSize(ROOT_CAUSE).width) / 2})`,
-                    bottom: `calc(var(--px) * ${STAMP_BOTTOM})`,
-                  }}
-                />
-              </div>
-              <blockquote className="m-0">
-                <p className="m-0">“{incident.reveal}”</p>
-                <figcaption className="text-(--bui-muted)">
-                  {culprit.name}
-                </figcaption>
-              </blockquote>
-            </figure>
-            <p className="sr-only">{ROOT_CAUSE}</p>
-            <Ledger>
-              <LedgerRow label="Incident">{incident.id}</LedgerRow>
-              <LedgerRow label="Severity">
-                {SEVERITY_LABELS[incident.severity]}
-              </LedgerRow>
-              <LedgerRow label="Time">{formatTime(run.timeMs)}</LedgerRow>
-              <LedgerRow label="Hints">
-                {hintsCount(incident.id) ? run.hints : 'free'}
-              </LedgerRow>
-              <LedgerRow label="Rejected">{run.rejected}</LedgerRow>
-              {incident.id === DAY_ONE && (
-                <LedgerRow label="Checklist">
-                  {`${CHECKLIST.length}/${CHECKLIST.length} done`}
+            {/* Side by side on a wide stage, or the menu below has to scroll */}
+            <div className="flex items-center gap-regular *:min-w-0 *:flex-1 tall:flex-col tall:items-stretch">
+              <figure className="m-0 flex items-center gap-related">
+                <div className="relative shrink-0">
+                  <Face member={culprit} size="large" />
+                  <Stamp
+                    word={ROOT_CAUSE}
+                    sound
+                    className="absolute"
+                    style={{
+                      left: `calc(var(--px) * ${(PORTRAIT_SIZES.large + 2 * PORTRAIT_PADDING - stampSize(ROOT_CAUSE).width) / 2})`,
+                      bottom: `calc(var(--px) * ${STAMP_BOTTOM})`,
+                    }}
+                  />
+                </div>
+                <blockquote className="m-0">
+                  <p className="m-0">“{incident.reveal}”</p>
+                  <figcaption className="text-(--bui-muted)">
+                    {culprit.name}
+                  </figcaption>
+                </blockquote>
+                <p className="sr-only">{ROOT_CAUSE}</p>
+              </figure>
+              <Ledger>
+                <LedgerRow label="Incident">{incident.id}</LedgerRow>
+                <LedgerRow label="Severity">
+                  {SEVERITY_LABELS[incident.severity]}
                 </LedgerRow>
-              )}
-            </Ledger>
+                <LedgerRow label="Time">{formatTime(run.timeMs)}</LedgerRow>
+                <LedgerRow label="Hints">
+                  {hintsCount(incident.id) ? run.hints : 'free'}
+                </LedgerRow>
+                <LedgerRow label="Rejected">{run.rejected}</LedgerRow>
+                {incident.id === DAY_ONE && (
+                  <LedgerRow label="Checklist">
+                    {`${CHECKLIST.length}/${CHECKLIST.length} done`}
+                  </LedgerRow>
+                )}
+              </Ledger>
+            </div>
             {assisted ? (
               <p className="m-0 text-(--bui-text-bright)">
                 Solution shown: not saved.
