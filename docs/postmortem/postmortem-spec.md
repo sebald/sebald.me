@@ -207,22 +207,22 @@ The list grows with the incidents; each new type needs a sprite, a name and its 
 
 Every clue is one of a fixed set of types, each with parameters and a sentence template. The engine checks the type; the sentence is what players read and can be rewritten by hand as long as the meaning stays. Clues can be about suspects and about the target. Tier 1 needs one look at the board, tier 2 combines two facts, tier 3 relates people to each other.
 
-| Type                 | Example                                   | Tier |
-| -------------------- | ----------------------------------------- | ---- |
-| In room              | “Jo was in the meeting room.”             | 1    |
-| Not in room          | “Bo was not in the kitchen.”              | 1    |
-| On furniture         | “Kim was sitting on a chair.”             | 1    |
-| Row or column        | “Lena was in the back row.”               | 1    |
-| By the window        | “Theo was by the window.”                 | 1    |
-| Beside furniture     | “Ines was beside a plant.”                | 2    |
-| Not beside furniture | “Sam was not beside the printer.”         | 2    |
-| Room count           | “Exactly two people were in the kitchen.” | 2    |
-| Alone                | “The Intern had a room to themselves.”    | 2    |
-| Same room as         | “Nadia was in the same room as Piet.”     | 3    |
-| Different room from  | “Bo was not in the same room as Lena.”    | 3    |
-| Beside person        | “Kim was right next to Theo.”             | 3    |
-| Relative position    | “Jo was exactly one row above Sam.”       | 3    |
-| Alone with           | “Piet was alone with the Boss.”           | 3    |
+| Type                 | Example                                        | Tier |
+| -------------------- | ---------------------------------------------- | ---- |
+| In room              | “Jo was in the meeting room.”                  | 1    |
+| Not in room          | “Bo was not in the kitchen.”                   | 1    |
+| On furniture         | “Kim was sitting on a chair.”                  | 1    |
+| Row or column        | “Lena was in the back row.”                    | 1    |
+| By the window        | “Theo was by the window.”                      | 1    |
+| Beside furniture     | “Ines was beside a plant.”                     | 2    |
+| Not beside furniture | “Sam was not beside the printer.”              | 2    |
+| Room count           | “Exactly two of the cast were in the kitchen.” | 2    |
+| Alone                | “The Intern had a room to themselves.”         | 2    |
+| Same room as         | “Nadia was in the same room as Piet.”          | 3    |
+| Different room from  | “Bo was not in the same room as Lena.”         | 3    |
+| Beside person        | “Kim was beside Theo.”                         | 3    |
+| Relative position    | “Jo was in the row just above Sam’s.”          | 3    |
+| Alone with           | “Piet was alone with the Boss.”                | 3    |
 
 Row and column clues use office words, not numbers, where the floor plan allows it (“by the entrance”, “in the back row”). The culprit rule itself is never written as a clue; it is always deduced.
 
@@ -668,22 +668,22 @@ Postmortem writes like Pushback: dry, short, and about situations everyone with 
 
 **Fixed phrases per clue type.** Curly brackets are filled from the incident: rooms, furniture, row and column names, people. Statements are about their subject, in plain past tense.
 
-| Clue type            | Allowed phrases                                                                                | Example                                       |
-| -------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| In room              | was in the {room}                                                                              | Jo was in the meeting room.                   |
-| Not in room          | was not in the {room}                                                                          | Bo was not in the kitchen.                    |
-| On furniture         | was sitting on {a chair, the sofa}; for Leni: was curled up on {a chair, the sofa}             | Kim was sitting on a chair.                   |
-| Row or column        | was in {row name}; was {column name}                                                           | Lena was in the back row.                     |
-| By the window        | was by the window                                                                              | Theo was by the window.                       |
-| Beside furniture     | was beside {furniture}; was right next to {furniture}                                          | Ines was beside a plant.                      |
-| Not beside furniture | was not beside {furniture}                                                                     | Sam was not beside the printer.               |
-| Room count           | Exactly {one, two, three} {person, people} {was, were} in the {room}; Nobody was in the {room} | Exactly two people were in the kitchen.       |
-| Alone                | had the {room} to themselves; was alone in a room                                              | The Intern had the phone booth to themselves. |
-| Same room as         | was in the same room as {person}                                                               | Nadia was in the same room as Piet.           |
-| Different room from  | was not in the same room as {person}                                                           | Bo was not in the same room as Lena.          |
-| Beside person        | was right next to {person}; was beside {person}                                                | Kim was right next to Theo.                   |
-| Relative position    | was exactly one row {above, below} {person}; was exactly one column {left, right} of {person}  | Jo was exactly one row above Sam.             |
-| Alone with           | was alone with {person}                                                                        | Piet was alone with the Boss.                 |
+| Clue type            | Allowed phrases                                                                                     | Example                                       |
+| -------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| In room              | was in the {room}                                                                                   | Jo was in the meeting room.                   |
+| Not in room          | was not in the {room}                                                                               | Bo was not in the kitchen.                    |
+| On furniture         | was sitting on {a chair, the sofa}; for Leni: was curled up on {a chair, the sofa}                  | Kim was sitting on a chair.                   |
+| Row or column        | was in {row name}; was {column name}                                                                | Lena was in the back row.                     |
+| By the window        | was by the window; was by a window (several window cells)                                           | Theo was by the window.                       |
+| Beside furniture     | was beside {furniture}                                                                              | Ines was beside a plant.                      |
+| Not beside furniture | was not beside the {furniture}; was not beside any {furniture} (several)                            | Sam was not beside the printer.               |
+| Room count           | Exactly {one, two, three} of the cast {was, were} in the {room}; None of the cast was in the {room} | Exactly two of the cast were in the kitchen.  |
+| Alone                | had the {room} to themselves; was alone in a room                                                   | The Intern had the phone booth to themselves. |
+| Same room as         | was in the same room as {person}                                                                    | Nadia was in the same room as Piet.           |
+| Different room from  | was not in the same room as {person}                                                                | Bo was not in the same room as Lena.          |
+| Beside person        | was beside {person}                                                                                 | Kim was beside Theo.                          |
+| Relative position    | was in the row just {above, below} {person}’s; was in the column just {left, right} of {person}’s   | Jo was in the row just above Sam’s.           |
+| Alone with           | was alone with {person}                                                                             | Piet was alone with the Boss.                 |
 
 ### Running gags
 
