@@ -80,21 +80,7 @@
     }
   }
 
-  /* Caught: two hops, the second one lower */
-  @keyframes figure-caught {
-    0% {
-      translate: 0 calc(var(--art) * -4);
-    }
-    25%,
-    75% {
-      translate: 0 0;
-    }
-    50% {
-      translate: 0 calc(var(--art) * -2);
-    }
-  }
-
-  /* The culprit's room, as its lights come on over the dark building */
+  /* The reveal scene, as its lights come on */
   @keyframes lights-on {
     from {
       opacity: 0;
@@ -104,7 +90,6 @@
   --animate-lights-on: lights-on 375ms steps(3) both;
   --animate-figure-duck: figure-duck 375ms steps(1);
   --animate-figure-duck-pose: figure-duck-pose 375ms steps(1);
-  --animate-figure-caught: figure-caught 500ms steps(1) 375ms;
   --animate-refuse: refuse 375ms steps(1) both;
   --animate-figure-land: figure-land 375ms steps(1) both;
   --animate-figure-pose: figure-pose 375ms steps(1);

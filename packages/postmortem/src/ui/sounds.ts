@@ -9,7 +9,7 @@ import {
 
 import type { Action } from '../lib/play';
 
-const pulse = (
+export const pulse = (
   at: number,
   midi: number,
   seconds: number,
@@ -18,14 +18,14 @@ const pulse = (
   more: { slideTo?: number; vibrato?: number } = {},
 ): ChipNote => ({ channel: 'pulse', at, duty, midi, seconds, volume, ...more });
 
-const triangle = (
+export const triangle = (
   at: number,
   midi: number,
   seconds: number,
   volume: number,
 ): ChipNote => ({ channel: 'triangle', at, midi, seconds, volume });
 
-const noise = (
+export const noise = (
   at: number,
   seconds: number,
   volume: number,
@@ -85,7 +85,21 @@ export const SOUNDS = {
     ],
     duck: { depth: 0.6, ms: 700 },
   },
-  // Pushback's YOU WIN jingle, which the spec reuses for the solve
+  // The late wave: a note a step of the game, one for each column
+  wave: {
+    notes: [60, 64, 67, 72, 76, 79].map((midi, i) =>
+      pulse(i * 0.125, midi, i === 5 ? 0.25 : 0.12, 0.13),
+    ),
+    duck: { depth: 0.6, ms: 900 },
+  },
+  lateHop: {
+    notes: [
+      pulse(0, 60, 0.125, 0.13, 0.25, { slideTo: 67 }),
+      triangle(0.25, 48, 0.25, 0.35),
+    ],
+    duck: { depth: 0.6, ms: 500 },
+  },
+  // Pushback's YOU WIN jingle, for the solve when nothing on the board moves
   solved: {
     notes: [
       ...[75, 79, 82].flatMap((midi, i) => [

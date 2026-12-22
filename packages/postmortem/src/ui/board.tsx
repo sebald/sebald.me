@@ -70,6 +70,7 @@ import {
   refusalText,
 } from '../lib/press';
 import { useAim } from './aim';
+import { answerOf } from './answers';
 import { useBareCell } from './bare-cell';
 import { lineStart, shortName, tagsOf } from './cast';
 import { CastRow } from './cast-row';
@@ -87,8 +88,15 @@ import {
 import { FloorPlan } from './floor-plan';
 import { GhostHint, GhostSays, type HintLevel } from './ghost';
 import { FLIGHT_MS, type GhostMove } from './ghost-moves';
-import { restingSpot, spotBeside } from './ghost-spot';
+import { restingSpot, spotBeside, spotOff } from './ghost-spot';
 import { SEVERITY_LABELS } from './incidents';
+import {
+  ANSWER_AT,
+  idleCandidates,
+  isAnswered,
+  WAVE_SOUNDS_AT,
+  WAVE_STEPS,
+} from './late-wave';
 import { type Shaker, previewOf, shakerOf } from './mark-layout';
 import { Pause } from './pause';
 import { OFFICE_LOOP, SOUNDS, effectOf } from './sounds';
@@ -97,6 +105,7 @@ import { type Pointing, StatementLines, StatementsDialog } from './statements';
 import { cn } from './styles.utils';
 import { setShowNames, useShowNames } from './switches';
 import { useTrack } from './tracking';
+import { useStep } from './use-step';
 
 interface BoardScreenProps {
   incident: Incident;
@@ -293,6 +302,7 @@ const Play = ({
     return () => clearTimeout(timer);
   }, [landing, overlay, placements]);
 
+  const reduced = useReducedMotion();
   const resolved = useRef(false);
   /** When the last press that named someone, or cut the flight to them short, was made */
   const namedAt = useRef(0);
@@ -307,9 +317,26 @@ const Play = ({
   const finishInTime = useEffectEvent(finish);
   useEffect(() => {
     if (named === null) return;
-    const timer = setTimeout(() => finishInTime(), NAMED_MS);
+    const timer = setTimeout(
+      () => finishInTime(),
+      reduced ? NAMED_MS.still : NAMED_MS.wave,
+    );
     return () => clearTimeout(timer);
-  }, [named]);
+  }, [named, reduced]);
+
+  const target = incident.cast.find(({ id }) => id === incident.target)!;
+  const answer = answerOf(target.character);
+  const played = useStep(named !== null && !reduced, WAVE_STEPS);
+  const step = reduced ? ANSWER_AT + (answer?.peak ?? 0) : played;
+  /** The colleague who sits the wave out with the culprit, someone else each time */
+  const [idle, setIdle] = useState<CastId | null>(null);
+  const hearWave = useEffectEvent(() => {
+    if (named === null || reduced) return;
+    if (step === WAVE_SOUNDS_AT.wave) sound.effect(SOUNDS.wave);
+    if (step === WAVE_SOUNDS_AT.hop) sound.effect(SOUNDS.lateHop);
+    if (step === WAVE_SOUNDS_AT.answer && answer) sound.effect(answer.sound);
+  });
+  useEffect(() => hearWave(), [step]);
 
   const isDoubleTap = () =>
     performance.now() - namedAt.current <= SKIP_AFTER_MS;
@@ -321,7 +348,9 @@ const Play = ({
     if (answerBy(incident, board, flight) === 'right') {
       namedAt.current = performance.now();
       setNamed(flight);
-      sound.effect(SOUNDS.solved);
+      const others = idleCandidates(incident, flight);
+      setIdle(others[Math.floor(Math.random() * others.length)] ?? null);
+      if (reduced) sound.effect(SOUNDS.solved);
       announce(namedText(incident, flight));
       return;
     }
@@ -329,7 +358,6 @@ const Play = ({
     sound.effect(SOUNDS.rejected);
     announce(deniedText(incident, flight));
   };
-  const reduced = useReducedMotion();
   const landInTime = useEffectEvent(land);
   useEffect(() => {
     if (flight === null || overlay !== null) return;
@@ -645,7 +673,7 @@ const Play = ({
 
   const lastDenied = denied.at(-1);
   const answered =
-    named !== null
+    named !== null && isAnswered(step)
       ? namedText(incident, named)
       : lastDenied !== undefined && flight === null
         ? deniedText(incident, lastDenied)
@@ -659,12 +687,22 @@ const Play = ({
     const beside = (member: CastId) =>
       spotBeside(size, placements.get(member)!, people);
     if (doubted) return { kind: 'doubt', rest };
-    if (named !== null) return { kind: 'found', to: beside(named) };
+    if (named !== null) {
+      const to = beside(named);
+      const at = placements.get(target.id)!;
+      const off = spotOff(
+        size,
+        to,
+        { at, isObject: !isPerson(target.character) },
+        placements.get(named)!,
+      );
+      return { kind: 'found', to, off, size };
+    }
     if (flight !== null) return { kind: 'point', rest, to: beside(flight) };
     if (lastDenied !== undefined)
       return { kind: 'deny', rest, to: beside(lastDenied) };
     return { kind: 'ask', rest };
-  }, [size, placements, doubted, ending, named, flight, lastDenied]);
+  }, [size, placements, doubted, ending, named, flight, lastDenied, target]);
   const ducking = doubted
     ? duckOnDoubt(incident)
     : ending === 'asking' && flight === null && lastDenied !== undefined
@@ -790,6 +828,7 @@ const Play = ({
         ending={ending}
         denied={denied}
         ducking={ducking}
+        wave={named === null ? null : { step, idle }}
         ghost={move}
         lit={lit}
         light={light}

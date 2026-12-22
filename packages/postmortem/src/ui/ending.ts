@@ -1,5 +1,6 @@
 import type { CastId, Incident } from '../lib/incident';
 import { DUCK_DELAY_MS, STEP_MS } from './ghost-moves';
+import { WAVE_STEPS } from './late-wave';
 
 /** Everything fits: the ghost asks who it was, then the culprit is named */
 export type EndingPhase = 'asking' | 'named';
@@ -16,8 +17,8 @@ export const NOT_THEM = 'it was not them';
  */
 export const SETTLE_MS = 700;
 
-/** The lit room before the scene, unless a press skips it: lights 3 steps, two hops 4, a hold of 7 */
-export const NAMED_MS = 14 * STEP_MS;
+/** From the answer to the scene, unless a press skips it: the late wave, or one still of it to look at */
+export const NAMED_MS = { wave: WAVE_STEPS * STEP_MS, still: 14 * STEP_MS };
 
 /** A second tap right after the answer is the end of a double tap, not a skip */
 export const SKIP_AFTER_MS = 300;
