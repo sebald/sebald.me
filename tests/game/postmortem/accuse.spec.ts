@@ -230,7 +230,10 @@ test.describe('the ending', () => {
     await nameCulprit(page, of.cast.find(({ id }) => id === of.culprit)!.name);
     const result = screen(page, 'Result');
     await expect(result).toBeVisible();
-    await expect(result.getByText('Boards that didn’t fit')).toBeVisible();
+    await expect(
+      result.getByRole('heading', { name: 'Solved!' }),
+    ).toBeVisible();
+    await expect(result).toContainText(/Wrong full boards\s*1(?!\d)/);
     expect((await storedSave(page)).incidents['INC-001']?.best?.misses).toBe(1);
   });
 
@@ -423,7 +426,10 @@ test.describe('the ending', () => {
       ).toBeVisible();
       await expect(result.getByText('ROOT CAUSE')).toBeAttached();
       await expect(result.getByText('Time')).toBeVisible();
-      await expect(result.getByText('Wrong guesses')).toBeVisible();
+      await expect(result.getByText('Wrong person named')).toBeVisible();
+      await expect(
+        result.getByText('It was IT, alone with the laptop in the IT corner.'),
+      ).toBeVisible();
       await expect.poll(events).toContainEqual(
         expect.objectContaining({
           type: 'incident:resolve',
@@ -435,7 +441,7 @@ test.describe('the ending', () => {
       expect(progress?.current).toBeNull();
       expect(progress?.best).not.toBeNull();
 
-      await choose(page, /^Next: INC-001/);
+      await choose(page, 'Next: The Missing Yoghurt');
       await expect(screen(page, 'Briefing')).toBeVisible();
     });
 
@@ -452,5 +458,55 @@ test.describe('the ending', () => {
     await expect(screen(page, 'Result')).toBeVisible({ timeout: 1000 });
     await page.waitForTimeout(300);
     await expect(screen(page, 'Result')).toBeVisible();
+  });
+
+  test('whoever was named wrongly is out, and heard to be', async ({
+    page,
+  }) => {
+    await onBoard(page, saveWith(placedAt(SOLVED)));
+    await asked(page);
+    await nameCulprit(page, 'Jo');
+    await says(page, 'Not Jo.');
+    await expect(castMember(page, 'Jo')).toHaveAccessibleName(
+      /it was not them$/,
+    );
+    await nameCulprit(page, 'Intern');
+    await says(page, 'Not the Intern.');
+    await press(page, castMember(page, 'Jo'));
+    await says(page, 'Not the Intern.');
+    const progress = (await storedSave(page)).incidents['INC-000'];
+    expect(progress?.current?.rejected).toBe(2);
+  });
+
+  test('with motion the answer waits for the ghost, and a press goes on from the scene', async ({
+    page,
+  }, info) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await onBoard(page, saveWith(placedAt(SOLVED)));
+    await asked(page);
+    await press(page, at(page, 'jo'));
+    await says(page, 'Not Jo.');
+    await press(page, at(page, 'it'));
+    await says(page, 'IT! Alone with the laptop the whole time.');
+    const result = screen(page, 'Result');
+    const goOn = result.getByRole('button', { name: 'Go on to the result' });
+    await expect(goOn).toBeVisible();
+    await page.waitForTimeout(400);
+    if (info.project.name === 'phone') await goOn.tap();
+    else await page.keyboard.press('Enter');
+    await expect(
+      result.getByRole('heading', { name: 'Solved!' }),
+    ).toBeVisible();
+    await expect(goOn).toBeHidden();
+  });
+
+  test('the scene goes on to the result by itself', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await onBoard(page, saveWith(placedAt(SOLVED)));
+    await asked(page);
+    await press(page, at(page, 'it'));
+    await expect(
+      screen(page, 'Result').getByText('Wrong person named'),
+    ).toBeVisible({ timeout: 15_000 });
   });
 });

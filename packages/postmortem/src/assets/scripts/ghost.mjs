@@ -1,6 +1,6 @@
 // Builds the ghost that floats over the board from its three painted poses in
-// `sources/pixel/endings`: the same face, talking, and an arm for each
-// direction. Its head keeps its place, so the board swaps poses without a jump.
+// `sources/pixel/endings`: the same face, talking, an arm for each direction,
+// and a face with closed eyes that turns for a "no". Its head keeps its place, so the board swaps poses without a jump.
 //   node src/assets/scripts/ghost.mjs
 import { fileURLToPath } from 'node:url';
 
@@ -15,6 +15,8 @@ const LIGHT = [247, 253, 253, 255];
 const BODY = [228, 239, 246, 255];
 const BLUE = [184, 214, 226, 255];
 const SHADE = [152, 178, 206, 255];
+const INK = [30, 30, 60, 255];
+const COLOURS = { O: OUTLINE, L: LIGHT, F: BODY, B: BLUE, S: SHADE, I: INK };
 
 const source = name =>
   load(
@@ -60,25 +62,25 @@ const turned = (image, clockwise) => {
   return out;
 };
 
-const HAND = (() => {
-  const colours = { O: OUTLINE, L: LIGHT, F: BODY, B: BLUE, S: SHADE };
-  const rows = [
-    '..OOOOOOO....',
-    '.OLLLLLLLOOO.',
-    '.OOOOOOFFFFFO',
-    '.....OSFFFFFO',
-    '.....OLFFFFBO',
-    '.....OSSFFFBO',
-    '......OBBBBO.',
-    '.......OOOO..',
-  ];
-  const image = blank(13, 8);
+const drawn = rows => {
+  const image = blank(rows[0].length, rows.length);
   each(image, (x, y) => {
-    const colour = colours[rows[y][x]];
+    const colour = COLOURS[rows[y][x]];
     if (colour) set(image, x, y, colour);
   });
   return image;
-})();
+};
+
+const HAND = drawn([
+  '..OOOOOOO....',
+  '.OLLLLLLLOOO.',
+  '.OOOOOOFFFFFO',
+  '.....OSFFFFFO',
+  '.....OLFFFFBO',
+  '.....OSSFFFBO',
+  '......OBBBBO.',
+  '.......OOOO..',
+]);
 
 const distance = (points, x, y) =>
   Math.min(
@@ -156,6 +158,26 @@ const pointing = (dy, arm, hand, [handX, handY]) => {
   return paste(image, hand, left + handX, TOP + handY);
 };
 
+const BROW = drawn(['..OO', 'OO..']);
+const LID = drawn(['I...I', '.III.']);
+const CHEEK = drawn(['BBB', 'BBB']);
+const MOUTH = drawn(['.III.', 'I...I']);
+// On the far side of a turned face, narrower towards the edge of the head
+const FAR_BROW = drawn(['.OO', 'O..']);
+const FAR_LID = drawn(['I..I', '.II.']);
+const FAR_CHEEK = drawn(['BB', 'BB']);
+
+/** Eyes closed, each part of the face at its own column: the face turns, the head stays */
+const refusing = ({ brows, lids, cheeks, mouth }) => {
+  const out = framed(hover, 23);
+  for (let y = 20; y < 34; y++)
+    for (let x = 23; x < 42; x++) set(out, x, y, get(hover, 23, 23));
+  for (const [part, x] of brows) paste(out, part, x, 22);
+  for (const [part, x] of lids) paste(out, part, x, 26);
+  for (const [part, x] of cheeks) paste(out, part, x, 30);
+  return paste(out, MOUTH, mouth, 32);
+};
+
 const left = pointing(
   0,
   [
@@ -170,6 +192,51 @@ const poses = {
   'hover-1': framed(hover, 23),
   'hover-2': framed(hoverNext, 24),
   talk: framed(talking, 23),
+  'no-front': refusing({
+    brows: [
+      [BROW, 26],
+      [mirrored(BROW), 37],
+    ],
+    lids: [
+      [LID, 26],
+      [LID, 37],
+    ],
+    cheeks: [
+      [CHEEK, 25],
+      [CHEEK, 39],
+    ],
+    mouth: 31,
+  }),
+  'no-left': refusing({
+    brows: [
+      [FAR_BROW, 23],
+      [mirrored(BROW), 32],
+    ],
+    lids: [
+      [FAR_LID, 22],
+      [LID, 32],
+    ],
+    cheeks: [
+      [FAR_CHEEK, 23],
+      [CHEEK, 34],
+    ],
+    mouth: 26,
+  }),
+  'no-right': refusing({
+    brows: [
+      [BROW, 30],
+      [mirrored(FAR_BROW), 40],
+    ],
+    lids: [
+      [LID, 30],
+      [FAR_LID, 39],
+    ],
+    cheeks: [
+      [CHEEK, 29],
+      [FAR_CHEEK, 42],
+    ],
+    mouth: 35,
+  }),
   left,
   right: mirrored(left),
   up: pointing(
