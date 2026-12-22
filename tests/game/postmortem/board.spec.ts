@@ -345,6 +345,7 @@ test.describe('the board', () => {
     await expect(cell(page, incident, IT_CHAIR)).not.toHaveAccessibleName(
       /, IT$/,
     );
+    await expect(cell(page, incident, FRIDGE)).toBeFocused();
   });
 
   test('leaves for the incident list, keeping the board', async ({ page }) => {

@@ -124,7 +124,8 @@ const Play = ({
   onSkip,
   checklist,
   onChecklist,
-}: BoardScreenProps) => {
+  restarted,
+}: BoardScreenProps & { restarted: boolean }) => {
   const { tall, rows } = usePixels();
   const short = tall && rows < SHORT_ROWS;
   const notify = useNotify();
@@ -157,13 +158,21 @@ const Play = ({
   const [aside, setAside] = useState<string | null>(null);
   const [looking, setLooking] = useState<Looking | null>(null);
   const [onGrid, setOnGrid] = useState(false);
+  const planRef = useRef<HTMLDivElement>(null);
+  // The cell that had the focus went with the old board. A frame later:
+  // the grid mounts its cells one render after itself
+  useEffect(() => {
+    if (!restarted) return;
+    const frame = requestAnimationFrame(() =>
+      planRef.current
+        ?.querySelector<HTMLElement>('[role=gridcell][tabindex="0"]')
+        ?.focus({ preventScroll: true }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [restarted]);
   const allNames = useShowNames();
 
-  const { music, pause: hush } = sound;
-  useEffect(() => {
-    music(OFFICE_LOOP);
-    return () => music(null);
-  }, [music]);
+  const { pause: hush } = sound;
   useEffect(() => hush(overlay === 'pause'), [hush, overlay]);
 
   const hear = (moment?: Moment, on: BoardState = board) => {
@@ -458,7 +467,11 @@ const Play = ({
   );
 
   const plan = (
-    <div onFocus={() => setOnGrid(true)} onBlur={() => setOnGrid(false)}>
+    <div
+      ref={planRef}
+      onFocus={() => setOnGrid(true)}
+      onBlur={() => setOnGrid(false)}
+    >
       <FloorPlan
         incident={incident}
         board={board}
@@ -672,12 +685,18 @@ const Play = ({
  */
 export const BoardScreen = ({ onRestart, ...props }: BoardScreenProps) => {
   const [attempt, setAttempt] = useState(0);
+  const { music } = useSound();
+  useEffect(() => {
+    music(OFFICE_LOOP);
+    return () => music(null);
+  }, [music]);
   return (
     <Stage name="Board">
       <NotificationProvider>
         <Play
           // A restart starts all of the board's state over, the open hint included
           key={attempt}
+          restarted={attempt > 0}
           {...props}
           onRestart={() => {
             onRestart();

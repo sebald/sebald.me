@@ -1,5 +1,5 @@
 import type { Position } from './board';
-import { type Hint, explain, stepAction } from './engine';
+import { type Hint, type Step, explain, stepAction } from './engine';
 import type { CastId, Incident } from './incident';
 import type { Action, BoardState } from './play';
 import { clueCells } from './press';
@@ -19,6 +19,14 @@ export interface HintView {
   action: Action | null;
 }
 
+/** What a step says, without the marks it would write: those follow the player's notes */
+const said = ({ technique, clue, cells, deduction }: Step) => [
+  technique,
+  clue,
+  cells,
+  deduction.member,
+];
+
 /**
  * What makes two hints the same one: what it says and who stands where.
  * Ticks and notes that leave the hint as it was do not make it a new one
@@ -26,7 +34,7 @@ export interface HintView {
 export const hintKey = (board: BoardState, hint: Hint): string =>
   JSON.stringify([
     [...board.placements].toSorted(([a], [b]) => (a < b ? -1 : 1)),
-    hint,
+    hint.kind === 'step' ? said(hint.step) : hint,
   ]);
 
 const nameOf = (incident: Incident, id: CastId) =>
