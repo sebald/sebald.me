@@ -23,6 +23,8 @@ over.
 3. **Tail**, ink rows widening from the tip with the paper inside them. It
    reaches 5 stage pixels (`TAIL_REACH`) past the edge
 4. **Text**, in the paper's foreground colour
+5. **Answers**, only when there are any: an `Actions` after the text, its
+   `Button`s underlined words in ink
 
 ## Tail
 
@@ -36,12 +38,41 @@ centre. The bubble is as wide as what holds it (`className` sets a width).
 
 <Canvas of={SpeechBubbleStories.AboveSpeaker} />
 
+## Answers
+
+When what is said asks something of the player, the answers go in the
+bubble: one or two `Button`s in an `Actions`, after the words.
+
+```tsx
+<SpeechBubble side="bottom" align="start">
+  Finn is in the kitchen, so nobody else can be.
+  <Actions>
+    <Button>Mark Finn’s cells</Button>
+    <Button variant="secondary">Got it</Button>
+  </Actions>
+</SpeechBubble>
+```
+
+<Canvas of={SpeechBubbleStories.WithAnswers} />
+
+The bubble tells its buttons through `PartsContext` that they are choices
+(`choices`) and lie on paper (`ground: 'paper'`), so nothing is set on them.
+A boxed key would weigh more than the line it answers; how the words look
+instead, and why, is on
+[Button](?path=/docs/components-button--docs)'s page.
+
+The cursor needs its room here too, 8 stage pixels before the first word and
+12 between two, and on a phone those are 3 CSS pixels each. _Mark Finn’s
+cells_ beside _Got it_ takes a bubble about 285 CSS pixels wide, 80% of a
+360 pixel phone; in a narrower one the second goes under the first.
+
 ## Usage
 
 The tail reaches 5 stage pixels past the edge, so a bubble at the stage's
 edge has none unless room is left. A bubble that holds more than a line or
-two stops being speech and becomes a window. A control in a bubble
-would be read as part of what the character says. A
+two stops being speech and becomes a window. Any control but an answer (a
+field, a switch, a list) would be read as part of what the character says and
+belongs beside the bubble. A
 [Portrait](?path=/docs/components-portrait--docs) among its children stands at
 the start of the words, placed by its `data-slot`.
 
@@ -49,6 +80,10 @@ the start of the words, placed by its `data-slot`.
 
 ## Accessibility
 
-- A `<p>`: the text is read as any paragraph. The outline, the tail and the
-  shade are `aria-hidden`
-- Text is `--bui-paper-foreground` on `--bui-paper`
+- A `<div>`, not a `<p>`: a paragraph can't hold a row of buttons (the
+  browser would close it before them). The text is read the same, the answers
+  after it as buttons. The outline, the tail and the shade are `aria-hidden`
+- The bubble has no role or name of its own. One that comes up while the
+  player does something else needs a live region or a named section around it,
+  which is the screen's to give
+- Text is `--bui-paper-foreground` on `--bui-paper`, 17.45:1

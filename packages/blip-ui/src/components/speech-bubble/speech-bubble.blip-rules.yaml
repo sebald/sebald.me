@@ -9,13 +9,18 @@ rules:
     web: neutral
     markers: [review]
   - id: C-SPEECH-BUBBLE-3
-    text: Put no controls inside a SpeechBubble.
+    text: Put no control inside a SpeechBubble but the player's answers to it, one or two Buttons in an Actions after the words.
     web: neutral
     severity: warning
     check: speech-bubble-controls
     fix: |
-      <SpeechBubble side="top">Pick one.</SpeechBubble>
-      <Button>Pick</Button>
+      <SpeechBubble side="top">
+        Finn is in the kitchen.
+        <Actions>
+          <Button>Mark it</Button>
+          <Button variant="secondary">Got it</Button>
+        </Actions>
+      </SpeechBubble>
   - id: T-SPEECH-BUBBLE-1
     text: Keep a bubble to a line or two.
     web: neutral

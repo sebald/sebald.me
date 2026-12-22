@@ -1,15 +1,20 @@
+'use client';
+
 import type { CSSProperties, HTMLAttributes } from 'react';
 
 import { CORNERS, rounded } from '../../foundations/corners';
 import { px } from '../../foundations/pixel';
+import { PartsContext, type PartsValue } from '../parts/parts';
 import { speechBubble } from './speech-bubble.styles';
+
+const PARTS: PartsValue = { choices: true, ground: 'paper' };
 
 const TAIL = [0, 1, 2, 3, 4];
 
 /** How far the tail's tip reaches past the bubble's edge, in stage pixels */
 export const TAIL_REACH = TAIL.length;
 
-export interface SpeechBubbleProps extends HTMLAttributes<HTMLParagraphElement> {
+export interface SpeechBubbleProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * The edge the tail sits on: `top` points up to a speaker above, `bottom`
    * down to one below
@@ -34,7 +39,9 @@ export interface SpeechBubbleProps extends HTMLAttributes<HTMLParagraphElement> 
  * ink outline with stepped corners, a row of dithered shade along the
  * bottom and a stair-stepped tail pointing to whoever is speaking. The tail
  * reaches `TAIL_REACH` stage pixels past the edge, leave room for it. A
- * `Portrait` among its children stands at the start of the words.
+ * `Portrait` among its children stands at the start of the words, an
+ * `Actions` under them holds the answers, its `Button`s drawn as words in
+ * ink.
  */
 export const SpeechBubble = ({
   side = 'top',
@@ -47,7 +54,7 @@ export const SpeechBubble = ({
 }: SpeechBubbleProps) => {
   const along = align === 'end' ? 'right' : 'left';
   return (
-    <p
+    <div
       data-slot="speech-bubble"
       className={speechBubble.root({ className })}
       style={style}
@@ -96,7 +103,9 @@ export const SpeechBubble = ({
           }
         />
       ))}
-      <span className={speechBubble.text()}>{children}</span>
-    </p>
+      <div className={speechBubble.text()}>
+        <PartsContext value={PARTS}>{children}</PartsContext>
+      </div>
+    </div>
   );
 };

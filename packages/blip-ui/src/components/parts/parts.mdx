@@ -86,8 +86,9 @@ stretches across the window, so a value sits by its name.
 A new container provides `PartsContext` (what the parts can't know) and
 places the parts by their slot. The value, `PartsValue`, says what the parts
 need: `title` and `content` (the element type that draws them there; an
-`h2` and a `div` when not given) and `choices` (its buttons are among its
-choices). A part's own props are `PartProps`. `NamedByTitle` and
+`h2` and a `div` when not given), `choices` (its buttons are among its
+choices) and `ground` (what they lie on when it isn't a window's dark fill: a
+`SpeechBubble`'s `paper`). A part's own props are `PartProps`. `NamedByTitle` and
 `TitleIdContext`, which make the one id a `Title` wears and a `Picker`
 points at, are internal to the kit: the kit's containers use them, a new one
 is added to the kit with them.
