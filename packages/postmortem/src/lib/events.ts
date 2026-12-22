@@ -1,4 +1,5 @@
 import type { IncidentId, Severity } from './incident';
+import type { Save } from './save';
 
 /** The name of the DOM event, its `detail` the `PostmortemEvent` */
 export const POSTMORTEM_EVENT = 'postmortem:event';
@@ -36,6 +37,17 @@ export type PostmortemEvent =
     } & IncidentInfo)
   | { type: 'onboarding:finish' }
   | { type: 'onboarding:skip' }
-  | ({ type: 'result:share'; method: 'shared' | 'copied' } & IncidentInfo);
+  | ({ type: 'result:share'; method: 'shared' | 'copied' } & IncidentInfo)
+  /** The save erased, with how many incidents it held in progress and resolved */
+  | { type: 'save:erase'; running: number; resolved: number };
 
 export type PostmortemEventType = PostmortemEvent['type'];
+
+export const saveErased = ({ incidents }: Save): PostmortemEvent => {
+  const held = Object.values(incidents);
+  return {
+    type: 'save:erase',
+    running: held.filter(incident => incident?.current).length,
+    resolved: held.filter(incident => incident?.best).length,
+  };
+};
