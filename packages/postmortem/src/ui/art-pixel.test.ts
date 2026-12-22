@@ -2,7 +2,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { LOGO, MIN_DENSITY } from '../assets/manifest';
-import { artPixel, logoPixel, onArtGrid, snapOffset } from './art-pixel';
+import {
+  artPixel,
+  boardPixel,
+  logoPixel,
+  onArtGrid,
+  snapOffset,
+} from './art-pixel';
 
 describe('artPixel', () => {
   it('is the stage pixel where its art pixels are whole already: the wide board on a 2x screen', () => {
@@ -109,5 +115,24 @@ describe('logoPixel', () => {
 
   it('is never less than a device pixel', () => {
     assert.equal(tall(0.5, 1), 1);
+  });
+});
+
+describe('boardPixel', () => {
+  const cellOn = (width: number, height: number, whole = 2) =>
+    boardPixel({ whole, cell: 24, width, height }) * 24;
+
+  it('gives a phone from 390 pixels on cells of 54', () => {
+    assert.equal(cellOn(390, 664), 54);
+    assert.equal(cellOn(402, 714), 54);
+  });
+
+  it('leaves a smaller or lower phone its even art pixels', () => {
+    assert.equal(cellOn(375, 667), 48);
+    assert.equal(cellOn(390, 553), 48);
+  });
+
+  it('never makes a cell smaller than whole device pixels do', () => {
+    assert.equal(cellOn(430, 932, 8 / 3), 64);
   });
 });

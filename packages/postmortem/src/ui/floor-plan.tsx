@@ -36,7 +36,7 @@ import {
   artPx,
   artUnit,
   spriteBackground,
-  useArtPixel,
+  useBoardPixel,
   useOnDevicePixels,
 } from './sprite';
 import { isSeat, type Stand, standOf } from './stand';
@@ -374,7 +374,7 @@ export const FloorPlan = ({
 }: FloorPlanProps) => {
   const { size, cells } = incident.board;
   const building = buildingSize(size);
-  const art = useArtPixel(usePixels().tall ? TALL_CELL : CELL, CELL);
+  const art = useBoardPixel();
   const plan = useRef<HTMLDivElement>(null);
   useOnDevicePixels(plan);
   useEffect(() => {
