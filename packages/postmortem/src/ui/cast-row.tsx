@@ -1,10 +1,8 @@
 'use client';
 
-import { usePixels } from '@sebald/blip-ui';
-
 import type { CastId, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
-import { Face, shortName } from './cast';
+import { FaceTile, shortName } from './cast';
 import { type EndingPhase, NAMES_THEM, NOT_THEM } from './ending';
 import { pointAt } from './floating-ghost';
 import { CrossFace } from './marks';
@@ -43,14 +41,19 @@ interface CastRowProps {
 const SLOT =
   'relative flex w-min min-w-[calc(var(--px)*22)] flex-col items-center tall:min-w-[min(2.75rem,100vw-20rem)]';
 
-/**
- * What the next press on the board puts down: a thick line in place of the
- * tile's own and a tip towards the board, so it does not depend on its colour
- */
-const PICKED = [
-  'after:pointer-events-none after:absolute after:-inset-(--px) after:hidden after:border-[length:calc(var(--px)*2)] after:border-(--bui-primary) group-aria-pressed:after:block tall:after:-inset-[calc(var(--px)*2)] tall:after:border-[length:calc(var(--px)*3)]',
-  'before:absolute before:bottom-[calc(100%+var(--px))] before:left-1/2 before:hidden before:h-[calc(var(--px)*2)] before:w-[calc(var(--px)*6)] before:-translate-x-1/2 before:bg-(--bui-primary) before:[clip-path:polygon(50%_0,100%_100%,0_100%)] group-aria-pressed:before:block tall:before:bottom-[calc(100%+var(--px)*2)] tall:before:h-[calc(var(--px)*4)] tall:before:w-[calc(var(--px)*10)]',
-];
+/** A face's width. On a phone the row takes what its width gives, 42 CSS pixels at 360 and 46 from 393 on */
+const TILE =
+  '[--tile:calc(var(--px)*21)] [--line:max(2px,calc(var(--px)*0.5))] tall:[--tile:min(2.875rem,11.7vw)]';
+
+/** What the next press on the board puts down: a line right at the tile's edge. The name in bold says it without colour */
+const PICKED =
+  'after:pointer-events-none after:absolute after:-inset-(--line) after:hidden after:border-(length:--line) after:border-(--bui-primary) group-aria-pressed:after:block';
+
+/** Key, tick and target mark, between the tile and the name */
+const UNDER_TILE =
+  'pointer-events-none absolute inset-x-0 top-[calc(var(--tile)+var(--px)*1.5)] flex h-[1em] justify-center text-[0.7em] leading-none text-(--bui-muted) tall:top-[calc(var(--tile)+var(--px)*4)]';
+
+const UNDER_TILE_ROOM = 'h-[0.8em] tall:h-[1em]';
 
 /**
  * The cast under the board, each face over its name, so a statement's
@@ -75,12 +78,14 @@ export const CastRow = ({
   onCross,
   onLook,
 }: CastRowProps) => {
-  const { tall } = usePixels();
   return (
     <div
       role="group"
       aria-label="Cast"
-      className="flex items-start justify-between self-stretch tall:-mx-[calc(var(--px)*6)]"
+      className={cn(
+        'flex items-start justify-between self-stretch tall:-mx-[calc(var(--px)*6)]',
+        TILE,
+      )}
     >
       {incident.cast.map((member, i) => {
         const placed = board.placements.has(member.id);
@@ -117,24 +122,19 @@ export const CastRow = ({
                 aria-hidden
                 className={cn('relative', PICKED, !bright && 'opacity-50')}
               >
-                <Face
-                  member={member}
-                  size={tall ? 'medium' : 'small'}
-                  initials={tags.get(member.id)}
-                  textless
-                />
+                <FaceTile member={member} initials={tags.get(member.id)} />
                 {pointed.includes(member.id) && (
                   <span
                     aria-hidden
                     // Outside the picked person's yellow line, which stays
-                    className="pointer-events-none absolute inset-0 shadow-[0_0_0_calc(var(--px)*1)_var(--bui-text-selected)] group-aria-pressed:shadow-[0_0_0_calc(var(--px)*2)_var(--bui-text-selected)] tall:group-aria-pressed:shadow-[0_0_0_calc(var(--px)*3)_var(--bui-text-selected)]"
+                    className="pointer-events-none absolute inset-0 shadow-[0_0_0_var(--line)_var(--bui-text-selected)] group-aria-pressed:shadow-[0_0_0_calc(var(--line)*2)_var(--bui-text-selected)]"
                   />
                 )}
               </span>
-              <span aria-hidden className="h-[0.7em] tall:h-[0.8em]" />
+              <span aria-hidden className={UNDER_TILE_ROOM} />
               <span
                 className={cn(
-                  'text-center text-[0.8em] leading-[1.1] tall:text-[0.72em] text-balance group-focus-visible:bui-focus-line',
+                  'text-center text-[0.8em] leading-[1.1] tall:text-[0.72em] text-balance group-aria-pressed:font-bold group-focus-visible:bui-focus-line',
                   (placed || waits) && 'text-(--bui-muted)',
                   nameless && 'invisible',
                 )}
@@ -143,10 +143,7 @@ export const CastRow = ({
               </span>
             </button>
             {/* Beside the button, not in it: the number is a key, no part of the name */}
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 top-[calc(var(--px)*21)] flex h-[1em] justify-center gap-[0.5ch] text-[0.7em] leading-none text-(--bui-muted) tall:top-[calc(var(--px)*31)]"
-            >
+            <span aria-hidden className={cn(UNDER_TILE, 'gap-[0.5ch]')}>
               {placed && <span>✓</span>}
               {!placed && i < 9 && (
                 <span className="touch:hidden">{i + 1}</span>
@@ -160,7 +157,7 @@ export const CastRow = ({
         data-point={pointAt.button('x')}
         className={cn(
           SLOT,
-          'before:absolute before:top-0 before:left-0 before:h-[calc(var(--px)*20)] before:w-(--px) before:bg-(--bui-frame-dim) tall:before:h-[calc(var(--px)*28)]',
+          'before:absolute before:top-0 before:right-[calc(50%+var(--tile)/2+var(--line)*1.5)] before:h-(--tile) before:w-px before:bg-(--bui-frame-dim)',
         )}
       >
         <button
@@ -174,20 +171,17 @@ export const CastRow = ({
           <span aria-hidden className={cn('relative', PICKED)}>
             <CrossFace />
           </span>
-          <span aria-hidden className="h-[0.7em] tall:h-[0.8em]" />
+          <span aria-hidden className={UNDER_TILE_ROOM} />
           <span
             className={cn(
-              'text-[0.8em] leading-[1.1] tall:text-[0.72em] group-focus-visible:bui-focus-line',
+              'text-[0.8em] leading-[1.1] tall:text-[0.72em] group-aria-pressed:font-bold group-focus-visible:bui-focus-line',
               nameless && 'invisible',
             )}
           >
             Empty
           </span>
         </button>
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-[calc(var(--px)*21)] flex h-[1em] justify-center text-[0.7em] leading-none text-(--bui-muted) touch:hidden tall:top-[calc(var(--px)*31)]"
-        >
+        <span aria-hidden className={cn(UNDER_TILE, 'touch:hidden')}>
           X
         </span>
       </div>

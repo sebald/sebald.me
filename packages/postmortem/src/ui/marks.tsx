@@ -12,6 +12,7 @@ import {
 } from '../assets/manifest';
 import { isPerson } from '../lib/cast';
 import type { CastId, CastMember } from '../lib/incident';
+import { TILE_BOX } from './cast';
 import { CROSS } from './cross';
 import { markSlots, type Preview, TILE } from './mark-layout';
 import { NO_SIGN } from './no-sign';
@@ -137,14 +138,11 @@ const MarkTile = ({
   );
 };
 
-/** The X to pick, the one the board shows, in a frame as large as a face's */
+/** The X to pick, the one the board shows, on a tile as large as a face's */
 export const CrossFace = () => (
-  <span
-    aria-hidden
-    className="flex size-[calc(var(--px)*20)] items-center justify-center bg-(--bui-ink) shadow-[inset_0_0_0_var(--px)_var(--bui-frame-dim)] tall:size-[calc(var(--px)*28)]"
-  >
+  <span aria-hidden className={TILE_BOX}>
     <span
-      className="h-[calc(var(--px)*13)] tall:h-[calc(var(--px)*19)]"
+      className="h-3/5"
       style={{
         aspectRatio: CROSS.alone[0].length / CROSS.alone.length,
         ...CROSS_ALONE,
