@@ -158,6 +158,17 @@ export const GHOST_CELLS = { hover: [0, 1], point: 2 } as const;
 /** The title's logo, 208 by 76 art pixels. The tall stage draws it larger (`logoPixel`) */
 export const LOGO: Size = { width: 104, height: 38 };
 
+/**
+ * The title's background: `wide` fills the wide stage. On the tall one `tall`
+ * hangs from the top, long enough for any phone, and `tall-photos` lies over
+ * it on the stage's bottom edge
+ */
+export const TITLE = {
+  wide: { width: 320, height: 214 },
+  tall: { width: 320, height: 800 },
+  'tall-photos': { width: 320, height: 256 },
+} as const satisfies Record<string, Size>;
+
 /** Who is a person target somewhere, and how they are found */
 export const TARGET_POSES = {
   boss: 'dozing',
@@ -242,7 +253,8 @@ export type SpriteName =
   | `scene/${RevealScene}`
   | `reveal/${PersonId}`
   | 'ghost'
-  | 'logo';
+  | 'logo'
+  | `title/${keyof typeof TITLE}`;
 
 const FLOOR: Size = { width: CELL, height: CELL_HEIGHT };
 
@@ -280,6 +292,8 @@ export const sizeOf = (name: SpriteName): Size => {
       return REVEAL;
     case 'logo':
       return LOGO;
+    case 'title':
+      return TITLE[type as keyof typeof TITLE];
   }
   throw new Error(`No size for ${name}`);
 };

@@ -36,6 +36,9 @@ import {
   type Size,
   type SpriteName,
 } from './manifest';
+import titleTallPhotos from './title/tall-photos.webp';
+import titleTall from './title/tall.webp';
+import titleWide from './title/wide.webp';
 
 export { GHOST_CELLS, POSE_CELL };
 
@@ -153,6 +156,11 @@ export const ART: { readonly [N in SpriteName]?: ArtFor<N> } = Object.assign(
   reveals,
   { ghost: sheet(ghost, Object.values(GHOST_CELLS).flat().length) },
   { logo: picture(logo) },
+  {
+    'title/tall': picture(titleTall),
+    'title/tall-photos': picture(titleTallPhotos),
+    'title/wide': picture(titleWide),
+  },
 );
 
 export const artFor = <N extends SpriteName>(name: N): ArtFor<N> | undefined =>

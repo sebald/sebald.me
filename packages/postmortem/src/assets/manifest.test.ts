@@ -50,6 +50,9 @@ const ALL: SpriteName[] = [
   ...PEOPLE.map(id => `reveal/${id}` as const),
   'ghost',
   'logo',
+  'title/wide',
+  'title/tall',
+  'title/tall-photos',
 ];
 
 describe('sizeOf', () => {

@@ -1,0 +1,643 @@
+// Builds the title's case wall, wide and tall, from the two paintings in
+// `sources/pixel/title`: photos, notes and lamp are cut out of them on their own
+// pixel grid; the cork, the light, the shadows and the thread are drawn here.
+// The paintings' own light came in rings, and their photos hung behind the logo.
+//   node --import tsx src/assets/scripts/title.mjs
+import { fileURLToPath } from 'node:url';
+
+import { TITLE } from '../manifest.ts';
+import { load, sharp } from './image.mjs';
+
+const here = path => fileURLToPath(new URL(path, import.meta.url));
+
+/** How much of the picture gives way to the stage's ground colour */
+const DARK = 0.5;
+const GROUND = [7, 8, 13];
+const CORK = [112, 86, 72];
+const SPECK = [92, 70, 60];
+const THREAD = { light: [200, 62, 62], dark: [150, 44, 50] };
+const PIN = 3.4;
+
+const paintings = {
+  wide: await load(here('../sources/pixel/title/wall-wide.png')),
+  tall: await load(here('../sources/pixel/title/wall-tall.png')),
+};
+
+/**
+ * Corners in the painting's pixels. `window` is the photo inside its frame,
+ * `old` the stretches of painted thread to paint over: from, to, radius and,
+ * on the door's wood, how many rows further down to copy from. The wide
+ * painting's right side lies in shadow, `gain` brings it level with the rest.
+ */
+const PIECES = {
+  chair: {
+    from: 'tall',
+    pin: [39, 300],
+    frame: [
+      [11, 294],
+      [67, 297],
+      [64, 363],
+      [8, 361],
+    ],
+    note: [
+      [52, 356],
+      [73, 354],
+      [77, 374],
+      [56, 377],
+    ],
+    window: [
+      [15, 299],
+      [63, 301],
+      [61, 352],
+      [13, 350],
+    ],
+    old: [
+      [[44, 301], [68, 306], 3],
+      [[44, 303], [68, 318], 3.4],
+      [[46, 350], [49, 364], 3.5],
+    ],
+  },
+  stapler: {
+    from: 'tall',
+    pin: [112, 342],
+    frame: [
+      [80, 340],
+      [139, 336],
+      [143, 380],
+      [84, 385],
+    ],
+    window: [
+      [85, 344],
+      [137, 340],
+      [140, 370],
+      [87, 375],
+    ],
+    old: [
+      [[96, 332], [109, 341], 3.5],
+      [[115, 341], [145, 332], 3.8],
+    ],
+  },
+  mug: {
+    from: 'tall',
+    pin: [168, 324],
+    frame: [
+      [142, 318],
+      [195, 322],
+      [192, 361],
+      [142, 358],
+    ],
+    note: [
+      [160, 355],
+      [182, 356],
+      [179, 378],
+      [157, 376],
+    ],
+    window: [
+      [145, 325],
+      [190, 325],
+      [189, 351],
+      [144, 348],
+    ],
+    old: [
+      [[140, 318], [165, 323], 3.4],
+      [[140, 334], [165, 325], 3.2],
+      [[171, 322], [184, 314], 3],
+      [[159, 345], [152, 362], 3.4],
+    ],
+  },
+  knob: {
+    from: 'tall',
+    pin: [239, 281],
+    frame: [
+      [214, 275],
+      [270, 279],
+      [265, 341],
+      [210, 337],
+    ],
+    note: [
+      [202, 329],
+      [223, 331],
+      [219, 353],
+      [198, 350],
+    ],
+    window: [
+      [218, 279],
+      [266, 282],
+      [262, 330],
+      [213, 327],
+    ],
+    old: [
+      [[208, 298], [235, 283], 3.6, 9],
+      [[239, 270], [239, 277], 3],
+      [[242, 331], [243, 342], 3.5],
+    ],
+  },
+  phone: {
+    from: 'tall',
+    pin: [243, 362],
+    frame: [
+      [217, 360],
+      [268, 358],
+      [271, 397],
+      [219, 400],
+    ],
+    window: [
+      [222, 364],
+      [264, 362],
+      [266, 388],
+      [223, 390],
+    ],
+    old: [
+      [[231, 390], [225, 402], 4.5],
+      [[243, 355], [243, 358], 3],
+    ],
+  },
+  plant: {
+    from: 'tall',
+    pin: [53, 399],
+    frame: [
+      [18, 397],
+      [85, 392],
+      [88, 441],
+      [21, 446],
+    ],
+    note: [
+      [63, 435],
+      [83, 438],
+      [80, 458],
+      [59, 455],
+    ],
+    window: [
+      [22, 401],
+      [81, 396],
+      [83, 430],
+      [25, 435],
+    ],
+    old: [
+      [[69, 405], [90, 414], 3.6],
+      [[52, 390], [53, 395], 3],
+    ],
+  },
+  duck: {
+    from: 'tall',
+    pin: [124, 425],
+    frame: [
+      [100, 419],
+      [155, 424],
+      [151, 466],
+      [96, 460],
+    ],
+    window: [
+      [103, 423],
+      [151, 427],
+      [148, 457],
+      [101, 452],
+    ],
+    old: [
+      [[98, 417], [121, 424], 3.2],
+      [[127, 425], [157, 422], 3.6],
+      [[126, 421], [131, 406], 3],
+    ],
+  },
+  biscuit: {
+    from: 'tall',
+    pin: [219, 416],
+    frame: [
+      [190, 410],
+      [253, 414],
+      [250, 462],
+      [186, 458],
+    ],
+    note: [
+      [165, 435],
+      [186, 432],
+      [190, 453],
+      [168, 456],
+    ],
+    window: [
+      [193, 414],
+      [249, 418],
+      [247, 452],
+      [190, 449],
+    ],
+    old: [
+      [[186, 419], [216, 416], 3.4],
+      [[221, 413], [225, 403], 3],
+    ],
+  },
+  clip: {
+    from: 'wide',
+    gain: 1.23,
+    pin: [377, 14],
+    frame: [
+      [351, 11],
+      [401, 8],
+      [404, 48],
+      [353, 52],
+    ],
+    window: [
+      [355, 16],
+      [398, 13],
+      [400, 38],
+      [357, 41],
+    ],
+    old: [
+      [[349, 14], [374, 14], 2.8],
+      [[380, 14], [406, 20], 3],
+    ],
+  },
+};
+const LAMP = [
+  [44, 0],
+  [48, 0],
+  [49, 5],
+  [53, 8],
+  [54, 14],
+  [60, 18],
+  [67, 23],
+  [71, 31],
+  [70, 33],
+  [56, 35],
+  [27, 35],
+  [21, 32],
+  [23, 27],
+  [30, 19],
+  [40, 15],
+  [40, 7],
+  [44, 4],
+];
+
+/** Art pixels per 32 stage pixels: whole device pixels at 3x, a phone's own 270 */
+const FINENESS = { wide: 48, tall: 27 };
+
+/** Each art pixel's size in the file, so that a browser's own scaling blurs only its edge */
+const ENLARGED = { wide: 2, tall: 3 };
+
+/** How far down the tall wall the photos hang on a phone of 569 rows, which sets their light */
+const TALL_PHOTOS_TOP = 264;
+
+/**
+ * Where each piece hangs, in art pixels. The places of the logo, the menu and
+ * the fiction line stay plain cork (`title.test.ts`). `reach` is how far the
+ * lamp shines. A phone's rows vary, so the tall wall comes in two: cork and
+ * lamp from the top, and the photos, see-through between them, from the bottom.
+ */
+const WALLS = {
+  wide: {
+    fineness: FINENESS.wide,
+    enlarged: ENLARGED.wide,
+    lamp: [14, 0],
+    reach: 350,
+    photos: {
+      stapler: [8, 44],
+      plant: [4, 209],
+      chair: [4, 108],
+      duck: [90, 221],
+      clip: [418, 10],
+      knob: [402, 66],
+      phone: [418, 158],
+      biscuit: [388, 219],
+      mug: [330, 215],
+    },
+    thread: [
+      ['stapler', 'chair', 'plant', 'duck'],
+      ['clip', 'knob', 'phone', 'biscuit', 'mug'],
+    ],
+  },
+  tall: {
+    fineness: FINENESS.tall,
+    enlarged: ENLARGED.tall,
+    lamp: [30, 20],
+    reach: 300,
+    photos: { clip: [192, 26] },
+    thread: [],
+  },
+  'tall-photos': {
+    fineness: FINENESS.tall,
+    enlarged: ENLARGED.tall,
+    lamp: [30, 20 - TALL_PHOTOS_TOP],
+    reach: 300,
+    seeThrough: true,
+    photos: {
+      plant: [14, 83],
+      duck: [90, 93],
+      biscuit: [160, 91],
+      stapler: [80, 36],
+      mug: [140, 20],
+      chair: [10, 12],
+      knob: [186, 8],
+    },
+    thread: [['knob', 'mug', 'stapler', 'chair', 'plant', 'duck', 'biscuit']],
+  },
+};
+
+const inside = ([px, py], corners) =>
+  corners.reduce((is, [x, y], i) => {
+    const [u, v] = corners.at(i - 1);
+    return y > py !== v > py && px < ((u - x) * (py - y)) / (v - y) + x
+      ? !is
+      : is;
+  }, false);
+
+const distance = ([px, py], [ax, ay], [bx, by]) => {
+  const [dx, dy] = [bx - ax, by - ay];
+  const t = ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy);
+  const on = Math.max(0, Math.min(1, t));
+  return Math.hypot(px - ax - on * dx, py - ay - on * dy);
+};
+
+const isThread = ([r, g, b]) =>
+  r > 95 && g < 92 && b < 96 && r - g > 55 && g - b < 9 && b - g < 22;
+const isDark = ([r, g, b]) => r + g + b < 235 && r < 100;
+
+const median = colours =>
+  [0, 1, 2].map(
+    k => colours.map(c => c[k]).sort((a, b) => a - b)[colours.length >> 1],
+  );
+
+/** The corners' box of the painting: `mask` says which pixels are the piece */
+const lift = (painting, outlines, rim) => {
+  const xs = outlines.flat().map(([x]) => x);
+  const ys = outlines.flat().map(([, y]) => y);
+  const left = Math.max(0, Math.min(...xs) - 2);
+  const top = Math.max(0, Math.min(...ys) - 2);
+  const width = Math.min(painting.width, Math.max(...xs) + 3) - left;
+  const height = Math.min(painting.height, Math.max(...ys) + 3) - top;
+  const middle = i => [(i % width) + left + 0.5, ((i / width) | 0) + top + 0.5];
+  const cells = Array.from({ length: width * height }, (_, i) => i);
+  return {
+    left,
+    top,
+    width,
+    height,
+    middle,
+    mask: cells.map(i =>
+      outlines.some(
+        corners =>
+          inside(middle(i), corners) ||
+          corners.some(
+            (a, k) =>
+              distance(middle(i), a, corners[(k + 1) % corners.length]) < rim,
+          ),
+      ),
+    ),
+    pixels: cells.map(i => {
+      const [x, y] = middle(i).map(Math.floor);
+      const at = (y * painting.width + x) * 4;
+      return [...painting.data.subarray(at, at + 3)];
+    }),
+  };
+};
+
+/** Fills painted thread with the nearest clean pixel of its row */
+const dropThread = (piece, pin) => {
+  const { width, pixels, middle } = piece;
+  const bad = pixels.map((colour, i) => {
+    const [x, y] = middle(i).map(Math.floor);
+    return isThread(colour) && Math.hypot(x - pin[0], y - pin[1]) >= PIN;
+  });
+  piece.pixels = pixels.map((colour, i) => {
+    if (!bad[i]) return colour;
+    const x = i % width;
+    const row = i - x;
+    for (let k = 1; k < width; k++) {
+      const before =
+        x - k >= 0 && !bad[i - k] && !bad[Math.max(row, i - k - 1)];
+      const after = x + k < width && !bad[i + k];
+      if (after && (k > 1 || !before))
+        return pixels[i + k + (x + k + 1 < width && !bad[i + k + 1] ? 1 : 0)];
+      if (before) return pixels[i - k];
+    }
+    return colour;
+  });
+};
+
+/** The thread's shadow and its ends on the frame: painted plain again */
+const mend = (piece, { pin, frame, note, window, old }) => {
+  const { width, pixels, middle, mask } = piece;
+  const pick = test => median(pixels.filter((c, i) => test(c, middle(i))));
+  const paper = pick(
+    ([r, , b], at) =>
+      inside(at, frame) && !inside(at, window) && r > 150 && b > 140,
+  );
+  const backdrop = pick(
+    ([r, , b], at) => inside(at, window) && b > r + 12 && r > 50 && r < 110,
+  );
+  piece.pixels = pixels.map((colour, i) => {
+    const at = middle(i);
+    if (Math.hypot(at[0] - 0.5 - pin[0], at[1] - 0.5 - pin[1]) < PIN)
+      return colour;
+    if (note && inside(at, note)) return colour;
+    const stretch = old.findLast(([a, b, r]) => distance(at, a, b) <= r);
+    if (!stretch) return colour;
+    if (!inside(at, frame)) {
+      mask[i] = false;
+      return colour;
+    }
+    if (!inside(at, window)) return paper;
+    const rows = stretch[3];
+    return rows ? pixels[i + rows * width] : backdrop;
+  });
+};
+
+/** Takes the cork's dark rim off, at most five pixels in from the edge */
+const trim = ({ width, height, pixels, mask }) => {
+  const depth = new Uint8Array(width * height);
+  const seen = new Uint8Array(width * height);
+  const next = mask.flatMap((is, i) => {
+    const x = i % width;
+    const edge =
+      x === 0 || x === width - 1 || i < width || i >= width * (height - 1);
+    return !is || edge ? [i] : [];
+  });
+  for (let i = next.shift(); i !== undefined; i = next.shift()) {
+    if (seen[i]) continue;
+    seen[i] = 1;
+    if (mask[i] && !isDark(pixels[i])) continue;
+    const steps = mask[i] ? depth[i] + 1 : 0;
+    mask[i] = false;
+    if (steps > 4) continue;
+    const x = i % width;
+    for (const j of [
+      x ? i - 1 : -1,
+      x < width - 1 ? i + 1 : -1,
+      i - width,
+      i + width,
+    ]) {
+      if (!mask[j] || seen[j] || !isDark(pixels[j])) continue;
+      depth[j] = steps;
+      next.push(j);
+    }
+  }
+};
+
+const cutPhoto = spec => {
+  const { from, gain = 1, pin, frame, note } = spec;
+  const outlines = note ? [frame, note] : [frame];
+  const piece = lift(paintings[from], outlines, 1.1);
+  dropThread(piece, pin);
+  mend(piece, spec);
+  trim(piece);
+  return {
+    ...piece,
+    pixels: piece.pixels.map(c => c.map(v => Math.min(255, v * gain))),
+    pin: [pin[0] - piece.left, pin[1] - piece.top],
+  };
+};
+
+const photos = Object.fromEntries(
+  Object.entries(PIECES).map(([name, spec]) => [name, cutPhoto(spec)]),
+);
+const lampShade = lift(paintings.tall, [LAMP], 0);
+
+const canvas = (width, height) => {
+  const data = new Float32Array(width * height * 3);
+  const cover = new Float32Array(width * height);
+  const on = (x, y) => x >= 0 && y >= 0 && x < width && y < height;
+  const set = (x, y, colour) => {
+    if (!on(x, y)) return;
+    data.set(colour, (y * width + x) * 3);
+    cover[y * width + x] = 1;
+  };
+  const light = (x, y, factors) => {
+    for (let k = 0; k < 3; k++) data[(y * width + x) * 3 + k] *= factors[k];
+  };
+  /** Where nothing is painted yet, the shadow is a see-through black */
+  const shade = (x, y, factor) => {
+    if (!on(x, y)) return;
+    const i = y * width + x;
+    if (cover[i] === 1) light(x, y, [factor, factor, factor]);
+    else cover[i] = 1 - (1 - cover[i]) * factor;
+  };
+  return { data, cover, width, height, set, light, shade };
+};
+
+const eachPixel = ({ width, height, mask }, visit) => {
+  for (let i = 0; i < width * height; i++)
+    if (mask[i]) visit(i % width, (i / width) | 0, i);
+};
+
+/** Cork with a few specks, the same ones on every run */
+const cork = ({ width, height, set }) => {
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < width * height; i++)
+    set(i % width, (i / width) | 0, CORK);
+  for (let k = 0; k < (width * height) / 420; k++) {
+    const i = (random() * width * height) | 0;
+    const pair = random() < 0.4;
+    for (const j of pair ? [i, i + 1] : [i])
+      set(j % width, (j / width) | 0, SPECK);
+  }
+};
+
+const paste = (wall, piece, [left, top]) =>
+  eachPixel(piece, (x, y, i) => wall.set(left + x, top + y, piece.pixels[i]));
+
+const hang = (wall, piece, [left, top]) => {
+  const { width, height, mask } = piece;
+  eachPixel(piece, (px, py) => {
+    const [x, y] = [px + 2, py + 2];
+    if (x < width && y < height && mask[y * width + x]) return;
+    wall.shade(left + x, top + y, 0.62);
+  });
+  paste(wall, piece, [left, top]);
+};
+
+const line = ([ax, ay], [bx, by], visit) => {
+  const steps = Math.max(Math.abs(bx - ax), Math.abs(by - ay));
+  const steep = Math.abs(by - ay) > Math.abs(bx - ax);
+  for (let i = 0; i <= steps; i++)
+    visit(
+      Math.round(ax + ((bx - ax) * i) / steps),
+      Math.round(ay + ((by - ay) * i) / steps),
+      steep ? [1, 0] : [0, 1],
+    );
+};
+
+const tie = (wall, a, b) => {
+  const below = ([x, y]) => [x + 2, y + 2];
+  line(below(a), below(b), (x, y) => wall.shade(x, y, 0.75));
+  line(a, b, (x, y, [dx, dy]) => {
+    wall.set(x, y, THREAD.light);
+    wall.set(x + dx, y + dy, THREAD.dark);
+  });
+};
+
+/** The pin again, on top of the thread tied to it */
+const pinDown = (wall, { pin: [px, py], pixels, width }, [left, top]) => {
+  for (let y = -3; y <= 3; y++)
+    for (let x = -3; x <= 3; x++)
+      if (Math.hypot(x, y) < 3.1)
+        wall.set(
+          left + px + x,
+          top + py + y,
+          pixels[(py + y) * width + px + x],
+        );
+};
+
+/** One continuous falloff: steps would show as rings around the lamp */
+const shine = ({ width, height, light }, [lampX, lampY], reach) => {
+  const [bulbX, bulbY] = [lampX + 27, lampY + 36];
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const drop = (y - bulbY) * (y < bulbY ? 1.5 : 0.95);
+      const far = Math.hypot(x - bulbX, drop) / reach;
+      const warm = Math.max(0, (1 / (1 + (far * 2.6) ** 2) - 0.12) / 0.88);
+      light(x, y, [0.44 + 0.98 * warm, 0.44 + 0.71 * warm, 0.55 + 0.23 * warm]);
+    }
+};
+
+/** Below one step of colour: it breaks up the bands 8 bits leave in so dark a fade */
+const grain = (x, y) => (((x * 7 + y * 13) % 16) / 16 - 0.5) * 0.9;
+
+const develop = ({ data, cover, width }) => {
+  const out = Buffer.alloc(cover.length * 4);
+  cover.forEach((alpha, i) => {
+    for (let k = 0; k < 3; k++) {
+      const dark = data[i * 3 + k] * (1 - DARK) + GROUND[k] * DARK;
+      const shown = Math.round(dark + grain(i % width, (i / width) | 0));
+      out[i * 4 + k] = Math.max(0, Math.min(255, shown));
+    }
+    out[i * 4 + 3] = Math.round(alpha * 255);
+  });
+  return out;
+};
+
+const paint = (
+  width,
+  height,
+  { lamp, reach, photos: places, thread, seeThrough },
+) => {
+  const wall = canvas(width, height);
+  if (!seeThrough) cork(wall);
+  for (const [name, at] of Object.entries(places)) hang(wall, photos[name], at);
+  const pinOf = name => photos[name].pin.map((v, k) => v + places[name][k]);
+  for (const names of thread)
+    names
+      .slice(1)
+      .forEach((name, i) => tie(wall, pinOf(names[i]), pinOf(name)));
+  for (const [name, at] of Object.entries(places))
+    pinDown(wall, photos[name], at);
+  shine(wall, lamp, reach);
+  // The cord goes on up to the picture's edge
+  for (let y = 0; y < lamp[1]; y++)
+    for (let x = 0; x < lampShade.width; x++)
+      if (lampShade.mask[x]) wall.set(lamp[0] + x, y, lampShade.pixels[x]);
+  paste(wall, lampShade, lamp);
+  return develop(wall);
+};
+
+await Promise.all(
+  Object.entries(WALLS).map(([name, wall]) => {
+    const [width, height] = [TITLE[name].width, TITLE[name].height].map(
+      side => (side * wall.fineness) / 32,
+    );
+    return sharp(paint(width, height, wall), {
+      raw: { width, height, channels: 4 },
+    })
+      .resize({ width: width * wall.enlarged, kernel: 'nearest' })
+      .webp({ lossless: true })
+      .toFile(here(`../title/${name}.webp`));
+  }),
+);
