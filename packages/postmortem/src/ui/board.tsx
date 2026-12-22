@@ -423,13 +423,12 @@ const Play = ({
   const lookFrom = (from: Looking['from']) => (member: CastId | null) =>
     setLooking(member ? { members: [member], from } : null);
 
-  const lit = ghost
-    ? ghost.view.lit
-    : focus !== null
-      ? clueCells(incident, incident.clues[focus]!)
-      : done !== undefined
-        ? litFor(incident, done)
-        : [];
+  // The building is drawn again for each new one
+  const lit = useMemo(() => {
+    if (ghost) return ghost.view.lit;
+    if (focus !== null) return clueCells(incident, incident.clues[focus]!);
+    return done === undefined ? [] : litFor(incident, done);
+  }, [ghost, focus, done, incident]);
 
   const look = (position: GridPosition) => {
     setActive(position);

@@ -49,6 +49,19 @@ const motion = (target: Locator) =>
       ),
   );
 
+/** How far from the middle of its cell, in CSS pixels, what moved in it comes to rest */
+const restsOffCentre = (target: Locator) =>
+  target.evaluate(async element => {
+    const [animation] = element.getAnimations({ subtree: true });
+    await animation!.finished;
+    const moved = (animation!.effect as KeyframeEffect).target!;
+    const [at, around] = [moved, element].map(box => {
+      const { left, width } = box.getBoundingClientRect();
+      return left + width / 2;
+    });
+    return Math.abs(at! - around!);
+  });
+
 test.describe('motion on the board', () => {
   test('placed figures stand still, and only a figure just placed drops in', async ({
     page,
@@ -60,6 +73,7 @@ test.describe('motion on the board', () => {
     await press(page, cell(page, incident, SOFA));
     await expect(cell(page, incident, SOFA)).toHaveAccessibleName(/, Jo$/);
     expect(await motion(cell(page, incident, SOFA))).toEqual(['once']);
+    expect(await restsOffCentre(cell(page, incident, SOFA))).toBeLessThan(2);
     expect(await motion(cell(page, incident, IT_CHAIR))).toEqual([]);
   });
 
@@ -86,12 +100,14 @@ test.describe('motion on the board', () => {
       screen(page, 'Board').getByText('IT is already in this row.'),
     ).toBeVisible();
     expect(await motion(holder)).toEqual(['once']);
+    expect(await restsOffCentre(holder)).toBeLessThan(2);
 
     await press(page, fridge);
     await expect(
       screen(page, 'Board').getByText('Nobody sits on a fridge.'),
     ).toBeVisible();
     expect(await motion(fridge)).toEqual(['once']);
+    expect(await restsOffCentre(fridge)).toBeLessThan(2);
     expect(await motion(holder)).toEqual([]);
   });
 

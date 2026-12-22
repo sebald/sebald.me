@@ -57,6 +57,9 @@ const CROSS = 10;
 const CROSS_ALONE = crossOf(CROSS * MIN_DENSITY, 3);
 const CROSS_BESIDE = crossOf(TILE * MIN_DENSITY, 2);
 
+// The stage's letters are 0.6 of their size wide: three have to fit a tile
+const tagSize = (tag = '') => Math.min(5, TILE / (0.6 * tag.length + 0.2));
+
 /** One person on their tile, in the colour of their clothes; an object's is paper */
 const MarkTile = ({
   member: { character },
@@ -75,7 +78,7 @@ const MarkTile = ({
           : PAPER,
         boxShadow: `0 0 0 ${artPx(LINE)} ${INK}`,
         color: INK,
-        fontSize: artPx(5),
+        fontSize: artPx(tagSize(tag)),
       }}
     >
       {sprite ? (

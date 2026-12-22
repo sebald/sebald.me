@@ -78,6 +78,9 @@ const ContactShadow = ({ stand }: { stand: Stand }) =>
     />
   );
 
+// Not by a translate class: the animations move `translate` themselves
+const centred = (width: number) => `calc(50% + ${artPx(-width / 2)})`;
+
 const SHAKE = 'animate-refuse motion-reduce:animate-none';
 
 /**
@@ -119,11 +122,9 @@ const FurnitureArt = ({
       <ContactShadow stand={stand} />
       <span
         key={shake}
-        className={cn(
-          'absolute left-1/2 -translate-x-1/2',
-          shake !== null && SHAKE,
-        )}
+        className={cn('absolute', shake !== null && SHAKE)}
         style={{
+          left: centred(width),
           width: artPx(width),
           height: artPx(height),
           bottom: artPx(bottom),
@@ -211,10 +212,11 @@ const Figure = ({
         aria-hidden
         className={cn(
           // Its head stands in the cell above, whose presses are not its own
-          'pointer-events-none absolute left-1/2 -translate-x-1/2',
+          'pointer-events-none absolute',
           motion,
         )}
         style={{
+          left: centred(width),
           width: artPx(width),
           height: artPx(height),
           bottom: artPx(bottom),
