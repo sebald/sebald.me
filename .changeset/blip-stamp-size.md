@@ -1,5 +1,6 @@
 ---
 '@sebald/blip-ui': patch
+'@sebald/pushback': patch
 ---
 
-`Stamp` takes `size="large"`, twice as big for art drawn at double size; `stampSize(word, size)` gives its room
+`Stamp` reads at a glance: every letter from A to Z, lit from above on a solid ground, the word straight; `size="large"` draws heavy letters 7 pixels tall, a line a word, and `stampSize(word, size)` gives its room

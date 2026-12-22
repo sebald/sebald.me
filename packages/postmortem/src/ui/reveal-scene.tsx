@@ -36,10 +36,11 @@ const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'Tab']);
 export const RootCause = ({ sound }: { sound?: boolean }) => (
   <Stamp
     word={ROOT_CAUSE}
+    size="large"
     sound={sound}
-    className="absolute bottom-[calc(var(--px)*4)]"
+    className="absolute bottom-(--px)"
     style={{
-      left: `calc(50% - var(--px) * ${stampSize(ROOT_CAUSE).width / 2})`,
+      left: `calc(50% - var(--px) * ${Math.floor(stampSize(ROOT_CAUSE, 'large').width / 2)})`,
     }}
   />
 );
