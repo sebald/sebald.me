@@ -19,13 +19,14 @@ import {
   saveWith,
   screen,
   test,
+  startDayOne,
 } from './game';
 
 const incident = dayOne();
 const it = incident.cast.find(({ id }) => id === 'it')!;
 const placed = (save: Save) =>
   keepBoard(
-    startIncident(save, 'INC-000'),
+    startDayOne(save),
     'INC-000',
     act(emptyBoard(), { kind: 'place', member: it.id, position: [2, 3] }),
   );
@@ -80,7 +81,7 @@ test.describe('zoomed to 200%', () => {
 
   test('a refusal and the ghost show in the window', async ({ page }) => {
     await onBoard(page);
-    await cell(page, incident, [2, 2]).focus();
+    await cell(page, incident, [2, 1]).focus();
     await page.keyboard.press('2');
     await page.evaluate(() => window.scrollTo(0, 80));
     await page.keyboard.press('Enter');

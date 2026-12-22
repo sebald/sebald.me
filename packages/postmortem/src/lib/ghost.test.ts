@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { DRAFT_FILES } from '../incidents/drafts';
-import inc000 from '../incidents/inc-000.json' with { type: 'json' };
 import type { Position } from './board';
 import { hint } from './engine';
+import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import { hintKey, viewHint } from './ghost';
 import { type CastId, CastIdSchema, parseIncident } from './incident';
 import { type Action, act, emptyBoard } from './play';

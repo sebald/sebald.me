@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import inc000 from '../incidents/inc-000.json' with { type: 'json' };
 import type { Position } from './board';
+import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import { CastIdSchema, type IncidentId, parseIncident } from './incident';
 import { act, emptyBoard } from './play';
 import {
   type Listed,
-  advanceChecklist,
+  advanceBeats,
   continueTarget,
   countHint,
   countMiss,
@@ -358,12 +358,12 @@ describe('resolving', () => {
 });
 
 describe('Day One', () => {
-  it('remembers how far its checklist got, and starts it over on a fresh board', () => {
+  it('remembers how far its ghost got, and starts it over on a fresh board', () => {
     let save = startIncident(emptySave(), 'INC-000');
-    save = advanceChecklist(save, 7);
-    assert.equal(advanceChecklist(save, 3), save);
-    assert.equal(save.onboarding.checklist, 7);
-    assert.equal(startIncident(save, 'INC-000').onboarding.checklist, 0);
+    save = advanceBeats(save, 7);
+    assert.equal(advanceBeats(save, 3), save);
+    assert.equal(save.onboarding.beats, 7);
+    assert.equal(startIncident(save, 'INC-000').onboarding.beats, 0);
   });
 
   it('counts as progress once begun', () => {
@@ -374,16 +374,16 @@ describe('Day One', () => {
 });
 
 describe('restarting Day One', () => {
-  it('starts its checklist over with the board', () => {
-    const save = advanceChecklist(startIncident(emptySave(), 'INC-000'), 10);
+  it('starts its ghost over with the board', () => {
+    const save = advanceBeats(startIncident(emptySave(), 'INC-000'), 10);
     const restarted = restartIncident(save, 'INC-000');
-    assert.equal(restarted.onboarding.checklist, 0);
+    assert.equal(restarted.onboarding.beats, 0);
   });
 
-  it('leaves the checklist alone when another incident restarts', () => {
+  it('leaves the ghost alone when another incident restarts', () => {
     const save = startIncident(resolved(emptySave(), 'INC-000'), 'INC-001');
-    const done = advanceChecklist(save, 12);
-    assert.equal(restartIncident(done, 'INC-001').onboarding.checklist, 12);
+    const done = advanceBeats(save, 12);
+    assert.equal(restartIncident(done, 'INC-001').onboarding.beats, 12);
   });
 });
 

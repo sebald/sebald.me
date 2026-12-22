@@ -109,15 +109,15 @@ const withCurrent = (
 
 const blank = (): SavedBoard => toSaved(emptyBoard());
 
-/** Day One's checklist follows its board: an empty one starts it over */
-const withFreshChecklist = (save: Save, id: IncidentId): Save =>
+/** Day One's ghost follows its board: an empty one starts it over */
+const withFreshGhost = (save: Save, id: IncidentId): Save =>
   id === DAY_ONE
-    ? { ...save, onboarding: { ...save.onboarding, checklist: 0 } }
+    ? { ...save, onboarding: { ...save.onboarding, beats: 0 } }
     : save;
 
 /**
  * A fresh run on an empty board, replacing any in progress; Day One's
- * checklist starts over with it. A locked incident does not start
+ * ghost starts over with it. A locked incident does not start
  */
 export const startIncident = (
   save: Save,
@@ -140,19 +140,19 @@ export const startIncident = (
     }),
     last: id,
   };
-  return withFreshChecklist(started, id);
+  return withFreshGhost(started, id);
 };
 
-/** Day One's checklist items done so far; it only moves forward */
-export const advanceChecklist = (save: Save, done: number): Save =>
-  done > save.onboarding.checklist
-    ? { ...save, onboarding: { ...save.onboarding, checklist: done } }
+/** How many of Day One's beats are done; the ghost only moves forward */
+export const advanceBeats = (save: Save, done: number): Save =>
+  done > save.onboarding.beats
+    ? { ...save, onboarding: { ...save.onboarding, beats: done } }
     : save;
 
 /** The board cleared; time and what was counted stay, as the spec's reset says */
 export const restartIncident = (save: Save, id: IncidentId): Save =>
   inProgress(save, id)
-    ? withFreshChecklist(
+    ? withFreshGhost(
         {
           ...withCurrent(save, id, current => ({ ...current, board: blank() })),
           last: id,
@@ -269,5 +269,5 @@ export const skipOnboarding = (save: Save): Save => {
 /** Anything played or decided yet: a returning player */
 export const hasProgress = (save: Save) =>
   save.onboarding.skipped ||
-  save.onboarding.checklist > 0 ||
+  save.onboarding.beats > 0 ||
   Object.keys(save.incidents).length > 0;

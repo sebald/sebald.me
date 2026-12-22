@@ -32,6 +32,7 @@ import {
   screen,
   storedSave,
   test,
+  startDayOne,
 } from './game';
 
 const incident = dayOne();
@@ -40,7 +41,7 @@ const placedAt =
   (places: Record<string, Position>) =>
   (save: Save): Save =>
     keepBoard(
-      startIncident(save, 'INC-000'),
+      startDayOne(save),
       'INC-000',
       Object.entries(places)
         .map(([member, position]): Action => ({
@@ -54,10 +55,12 @@ const placedAt =
 const SOLVED = Object.fromEntries(incident.solution);
 
 /** Every row and column held, but Jo is not on the sofa */
-const JO_OFF_THE_SOFA = { ...SOLVED, jo: [3, 2], intern: [4, 1] } as Record<
-  string,
-  Position
->;
+const JO_OFF_THE_SOFA = {
+  ...SOLVED,
+  jo: [3, 2],
+  intern: [4, 3],
+  it: [1, 1],
+} as Record<string, Position>;
 
 const onBoard = async (page: Page, save: Save) => {
   await openWith(page, save);
@@ -75,11 +78,10 @@ const action = (page: Page, name: string) =>
 const QUESTION = 'Everything fits! So who was alone with the laptop?';
 const WRONG = 'Everyone has a place, but something doesn’t fit yet.';
 
-/** Day One's ghost is the checklist's; the other incidents' speaks for itself */
 const says = (page: Page, text: string) =>
   expect(
     board(page)
-      .getByRole('region', { name: /^(Ghost|Onboarding checklist)$/ })
+      .getByRole('region', { name: 'Ghost' })
       .getByText(text, { exact: false }),
   ).toBeVisible();
 

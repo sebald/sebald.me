@@ -23,6 +23,7 @@ import type { CastId, CastMember, Clue, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
 import { namedIn, statementsFor } from '../lib/press';
 import { lineStart } from './cast';
+import { pointAt } from './floating-ghost';
 import { cn } from './styles.utils';
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -282,6 +283,7 @@ export const StatementLines = ({
                 data-about={mine || undefined}
                 data-looked={looked || undefined}
                 data-hinted={hinted === index || undefined}
+                data-point={pointAt.clue(index)}
                 onClick={event => {
                   const { pointerType } = event.nativeEvent as PointerEvent;
                   if (pointerType === 'mouse') onTick(index);

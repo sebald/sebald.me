@@ -2,8 +2,8 @@ import { Stamp } from '@sebald/blip-ui';
 
 export const Result = () => (
   <>
-    <Stamp word="VICTORY" />
-    <Stamp word="lucky" />
+    <Stamp word="LEVEL 2" />
+    <Stamp word="won!" />
   </>
 );
 

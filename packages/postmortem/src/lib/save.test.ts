@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import inc000 from '../incidents/inc-000.json' with { type: 'json' };
+import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import { type Incident, parseIncident } from './incident';
 import { act, emptyBoard } from './play';
 import {
@@ -35,7 +35,7 @@ describe('the save', () => {
     const storage = memory();
     const save: Save = {
       ...emptySave(),
-      onboarding: { skipped: false, checklist: 4 },
+      onboarding: { skipped: false, beats: 4 },
       incidents: {
         'INC-000': {
           current: null,
@@ -78,6 +78,26 @@ describe('the save', () => {
   it('reads a save written before it knew the incident played last', () => {
     const { last: _last, ...before } = emptySave();
     assert.deepEqual(parseSave(JSON.stringify(before)), emptySave());
+  });
+
+  it('starts a half done Day One over from before its new board, and keeps the rest', () => {
+    const run = { timeMs: 9, hints: 1, rejected: 2, misses: 0 };
+    const current = { ...run, board: toSaved(emptyBoard()) };
+    const save = parseSave(
+      JSON.stringify({
+        version: 1,
+        onboarding: { skipped: false, checklist: 7 },
+        incidents: {
+          'INC-000': { current, best: run },
+          'INC-001': { current, best: null },
+        },
+        last: 'INC-001',
+      }),
+    );
+    assert.deepEqual(save.onboarding, { skipped: false, beats: 0 });
+    assert.deepEqual(save.incidents['INC-000'], { current: null, best: run });
+    assert.equal(save.incidents['INC-001']?.current?.timeMs, 9);
+    assert.equal(save.last, 'INC-001');
   });
 
   it('has a migration for every older version', () => {

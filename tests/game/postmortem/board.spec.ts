@@ -30,6 +30,7 @@ import {
   storedSave,
   test,
   touching,
+  startDayOne,
 } from './game';
 
 const incident = dayOne();
@@ -38,23 +39,23 @@ const it_ = member('it');
 const jo = member('jo');
 const intern = member('intern');
 
-const SOFA: Position = [4, 1];
-const IT_CHAIR: Position = [2, 3];
-const FRIDGE: Position = [1, 1];
+const SOFA: Position = [4, 2];
+const IT_CELL: Position = [2, 3];
+const FRIDGE: Position = [1, 2];
 const FLOOR: Position = [3, 3];
 
-const started = (save: Save) => startIncident(save, 'INC-000');
+const started = (save: Save) => startDayOne(save);
 
 const placed = (save: Save) =>
   keepBoard(
-    startIncident(save, 'INC-000'),
+    startDayOne(save),
     'INC-000',
-    act(emptyBoard(), { kind: 'place', member: it_.id, position: IT_CHAIR }),
+    act(emptyBoard(), { kind: 'place', member: it_.id, position: IT_CELL }),
   );
 
 const solved = (save: Save) =>
   keepBoard(
-    startIncident(save, 'INC-000'),
+    startDayOne(save),
     'INC-000',
     [...incident.solution].reduce(
       (board, [id, position]) =>
@@ -104,7 +105,7 @@ test.describe('the board', () => {
     page,
   }) => {
     await onBoard(page, saveWith(placed));
-    await expect(cell(page, incident, IT_CHAIR)).toHaveAccessibleName(/, Uwe$/);
+    await expect(cell(page, incident, IT_CELL)).toHaveAccessibleName(/, Uwe$/);
     await expect(castMember(page, 'Uwe')).toHaveAccessibleName(/placed$/);
   });
 
@@ -112,7 +113,7 @@ test.describe('the board', () => {
     page,
   }) => {
     await onBoard(page, saveWith(placed));
-    const [row, column] = IT_CHAIR;
+    const [row, column] = IT_CELL;
     const above = cell(page, incident, [row - 1, column]);
     const { width, height } = (await above.boundingBox())!;
     const at = { x: width / 2, y: height - 2 };
@@ -146,9 +147,9 @@ test.describe('the board', () => {
     await onBoard(page, saveWith(started));
     await atRest(page);
     const lines = statementLines(page);
-    const first = 'Uwe was in the IT corner.';
+    const first = 'Uwe was by a window.';
     await expect(lines.first()).toHaveText(first);
-    await lines.first().getByText('corner.').hover();
+    await lines.first().getByText('window.').hover();
     await page.mouse.down();
     await page.keyboard.press('3');
     await expect(castMember(page, 'Jo')).toHaveAttribute(
@@ -218,19 +219,19 @@ test.describe('the board', () => {
     await atRest(page);
     const line = statementLines(page).first();
     const box = line.getByRole('button', {
-      name: 'Uwe was in the IT corner.',
+      name: 'Uwe was by a window.',
       exact: true,
     });
-    const figure = cell(page, incident, IT_CHAIR);
+    const figure = cell(page, incident, IT_CELL);
     await page.waitForLoadState('networkidle');
     const plain = await figure.screenshot();
     const pointedAt = async () =>
       looksDifferent(page, plain, await figure.screenshot());
 
-    await line.getByText('corner.').tap();
+    await line.getByText('window.').tap();
     await expect.poll(pointedAt).toBe(true);
     await expect(box).toHaveAttribute('aria-pressed', 'false');
-    await line.getByText('corner.').tap();
+    await line.getByText('window.').tap();
     await expect.poll(pointedAt).toBe(false);
 
     await box.tap();
@@ -403,7 +404,7 @@ test.describe('the board', () => {
     const statements = screen(page, 'Board').getByRole('list', {
       name: 'Statements',
     });
-    const [row, column] = IT_CHAIR;
+    const [row, column] = IT_CELL;
     const itName = statements.getByRole('button', { name: /^Uwe: / }).first();
     await expect(itName).toHaveAccessibleName(
       `Uwe: ${incident.board.rowNames[row - 1]}, ${incident.board.columnNames[column - 1]}`,
@@ -493,13 +494,13 @@ test.describe('the board', () => {
     test.skip(project.name === 'phone', 'a pointer or the keyboard');
     await onBoard(page, saveWith(placed));
     await press(page, castMember(page, 'Jo'));
-    const figure = cell(page, incident, IT_CHAIR);
+    const figure = cell(page, incident, IT_CELL);
     const statements = screen(page, 'Board').getByRole('list', {
       name: 'Statements',
     });
     const line = statements
       .getByRole('listitem')
-      .filter({ hasText: 'Uwe was in the IT corner.' });
+      .filter({ hasText: 'Uwe was by a window.' });
     await page.mouse.move(0, 0);
     await atRest(page);
     // The person's art is in once two pictures in a row are the same
@@ -512,16 +513,14 @@ test.describe('the board', () => {
     const pointedAt = async () =>
       looksDifferent(page, plain, await figure.screenshot());
 
-    await line.getByText('corner.').hover();
+    await line.getByText('window.').hover();
     await expect.poll(pointedAt).toBe(true);
     await page.mouse.move(0, 0);
     await expect.poll(pointedAt).toBe(false);
 
     const unfocused = await line.screenshot();
     await castMember(page, 'the laptop').focus();
-    const tick = line.getByRole('button', {
-      name: 'Uwe was in the IT corner.',
-    });
+    const tick = line.getByRole('button', { name: 'Uwe was by a window.' });
     for (let i = 0; i < 6; i++) {
       await page.keyboard.press('Tab');
       if (await tick.evaluate(e => e === document.activeElement)) break;
@@ -652,7 +651,7 @@ test.describe('the board', () => {
       'aria-pressed',
       'true',
     );
-    await press(page, cell(page, incident, IT_CHAIR));
+    await press(page, cell(page, incident, IT_CELL));
     await expect(castMember(page, 'Uwe')).toHaveAccessibleName(/not placed$/);
     expect((await boardIn(page))?.placements).toEqual({});
   });
@@ -679,7 +678,7 @@ test.describe('the board', () => {
       /marked empty/,
     );
 
-    await press(page, cell(page, incident, IT_CHAIR));
+    await press(page, cell(page, incident, IT_CELL));
     await expect(
       screen(page, 'Board').getByText('Uwe is here. Pick a face to move'),
     ).toBeVisible();
@@ -695,7 +694,7 @@ test.describe('the board', () => {
     await expect(cell(page, incident, SOFA)).toHaveAccessibleName(/, Jo$/);
     const board = await boardIn(page);
     expect(board?.crossed).toEqual([]);
-    expect(board?.placements).toEqual({ it: IT_CHAIR, jo: SOFA });
+    expect(board?.placements).toEqual({ it: IT_CELL, jo: SOFA });
   });
 
   test('shows what a press would put down, and puts nothing down itself', async ({
@@ -703,7 +702,7 @@ test.describe('the board', () => {
   }) => {
     await onBoard(page, saveWith(started));
     await page.waitForLoadState('networkidle');
-    const target = cell(page, incident, IT_CHAIR);
+    const target = cell(page, incident, IT_CELL);
     const label = await target.getAttribute('aria-label');
     const finger = (await touching(page))
       ? await page.context().newCDPSession(page)
@@ -901,7 +900,7 @@ test.describe('the board', () => {
       const px = width / 24;
       return Promise.all(
         [x + 3 * px, x + width - 6 * px].flatMap(left =>
-          [y + height - 13 * px, y + height - 5 * px].map(top =>
+          [y + 2 * px, y + height - 6 * px].map(top =>
             page.screenshot({
               clip: { x: left, y: top, width: 3 * px, height: 5 * px },
             }),
@@ -1035,12 +1034,12 @@ test.describe('the board', () => {
       'aria-pressed',
       'true',
     );
+    await page.keyboard.press('ArrowRight');
     for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
     await expect(cell(page, incident, SOFA)).toHaveAccessibleName(/, Jo$/);
 
     await page.keyboard.press('ArrowUp');
-    await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('x');
     await expect(cell(page, incident, FLOOR)).toHaveAccessibleName(
@@ -1094,10 +1093,10 @@ test.describe('the board', () => {
     await ask.getByRole('button', { name: 'Restart', exact: true }).click();
     await expect(paused).toBeHidden();
     expect((await boardIn(page))?.placements).toEqual({});
-    await expect(cell(page, incident, IT_CHAIR)).not.toHaveAccessibleName(
+    await expect(cell(page, incident, IT_CELL)).not.toHaveAccessibleName(
       /, Uwe$/,
     );
-    await expect(cell(page, incident, FRIDGE)).toBeFocused();
+    await expect(cell(page, incident, [1, 1])).toBeFocused();
   });
 
   test('leaves for the incident list, keeping the board', async ({ page }) => {
