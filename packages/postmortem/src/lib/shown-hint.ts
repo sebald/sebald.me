@@ -1,4 +1,5 @@
 import { FURNITURE, type Position } from './board';
+import type { CharacterId, ObjectId } from './cast';
 import {
   type Hint,
   type SeenStep,
@@ -22,14 +23,8 @@ export interface Figure {
   assumed?: true;
 }
 
-/**
- * A hint as the ghost shows it, in one go: the picture, at most two short
- * sentences on what it shows, and the step to make. The ghost points, so
- * the text names no rows or columns
- */
-export interface ShownHint {
-  /** Which step it is: two that read the same can be about different lines or cells */
-  about: string;
+/** What the ghost shows at once, complete in itself */
+export interface Picture {
   text: string;
   /** Statements that light up, indexes into `incident.clues` */
   clues: readonly number[];
@@ -38,13 +33,23 @@ export interface ShownHint {
   could: readonly Figure[];
   /** Cells the step rules out, for one person or (null) for everyone; without those already crossed */
   out: { member: CastId | null; cells: readonly Position[] } | null;
+}
+
+/**
+ * A hint as the ghost shows it: the picture, at most two short sentences
+ * on what it shows, and the step to make. The ghost points, so the text
+ * names no rows or columns
+ */
+export interface ShownHint extends Picture {
+  /** Which step it is: two that read the same can be about different lines or cells */
+  about: string;
+  /** A “what if” only: what goes wrong, shown in place of the first picture. Both are one hint */
+  next: Picture | null;
   /** Where the people of a broken statement stand: which of them is wrong, nobody can tell */
   amiss: readonly Position[];
   /** Null where the ghost only points: it never undoes the player's moves */
   action: { label: string; make: Action } | null;
 }
-
-type Picture = Omit<ShownHint, 'about' | 'action' | 'amiss'>;
 
 const has = (cells: readonly Position[], cell: Position) =>
   cells.some(other => samePosition(other, cell));
@@ -278,7 +283,7 @@ const seenPicture = (
           ? `nobody could stand in this ${stuck.axis}`
           : `${stuck.kind === 'person' ? name(stuck.member) : 'someone'} would have no cell left`;
       return {
-        text: `Say ${name(member)} stood here. ${rule} ${wrong}.`,
+        text: `${rule} ${wrong}.`,
         clues: [
           ...new Set(
             [...steps.map(step => step.because), stuck].flatMap(cluesOf),
@@ -300,6 +305,21 @@ const seenPicture = (
       return unhandled;
     }
   }
+};
+
+const assumedPicture = (
+  incident: Incident,
+  because: Step['because'],
+): Picture | null => {
+  if (because?.kind !== 'whatIf') return null;
+  const { member, cell } = because;
+  return {
+    text: `Say ${nameOf(incident, member)} stood here.`,
+    clues: [],
+    lit: [cell],
+    could: [{ member, cells: [cell], assumed: true }],
+    out: null,
+  };
 };
 
 /** The step solver's steps have no reason the board shows; they go with the incidents that need them */
@@ -363,14 +383,37 @@ const aboutOf = ({ because, technique, clue, deduction }: Step): string => {
   return [because?.kind ?? 'solver', deduction.kind, whom, ...what()].join(' ');
 };
 
+const SHORT_NAMES: Record<ObjectId, string> = {
+  laptop: 'the laptop',
+  yoghurt: 'the yoghurt',
+  production: 'production',
+  inbox: 'the inbox',
+  'coffee-pot': 'the pot',
+  roadmap: 'the roadmap',
+  'main-branch': 'the branch',
+};
+
+const isObject = (id: CharacterId): id is ObjectId => id in SHORT_NAMES;
+
+const shortNameOf = (incident: Incident, id: CastId) => {
+  const { character, name } = incident.cast.find(member => member.id === id)!;
+  return isObject(character) ? SHORT_NAMES[character] : name;
+};
+
+/** In characters: what fits in one row with “Got it” on a phone 390 px wide */
+const LABEL_LENGTH = 17;
+
 const labelOf = (incident: Incident, { deduction }: Step) => {
   switch (deduction.kind) {
     case 'place':
-      return `Place ${nameOf(incident, deduction.member)}`;
+      return `Place ${shortNameOf(incident, deduction.member)}`;
     case 'exclude':
       return 'Add the X';
-    case 'narrow':
-      return `Mark ${nameOf(incident, deduction.member)}’s cells`;
+    case 'narrow': {
+      const mark = `Mark ${shortNameOf(incident, deduction.member)}`;
+      const full = `${mark}’s cells`;
+      return full.length <= LABEL_LENGTH ? full : mark;
+    }
   }
 };
 
@@ -417,9 +460,28 @@ const pointing = (
   lit,
   could: [],
   out: null,
+  next: null,
   amiss: [],
   action: null,
 });
+
+/** Everything it draws lit, and no X where the player already has one */
+const onto = (board: BoardState, picture: Picture): Picture => {
+  const ruled = (picture.out?.cells ?? []).filter(
+    cell => !has(board.crossed, cell),
+  );
+  const out =
+    picture.out && ruled.length > 0 ? { ...picture.out, cells: ruled } : null;
+  return {
+    ...picture,
+    out,
+    lit: distinct([
+      ...picture.lit,
+      ...picture.could.flatMap(({ cells }) => cells),
+      ...(out?.cells ?? []),
+    ]),
+  };
+};
 
 export const showHint = (
   incident: Incident,
@@ -459,22 +521,12 @@ export const showHint = (
       const picture = step.because
         ? seenPicture(incident, board, step)
         : solverPicture(incident, step);
-      const ruled = (picture.out?.cells ?? []).filter(
-        cell => !has(board.crossed, cell),
-      );
-      const out =
-        picture.out && ruled.length > 0
-          ? { ...picture.out, cells: ruled }
-          : null;
+      const shown = onto(board, picture);
+      const assumed = assumedPicture(incident, step.because);
       return {
         about: aboutOf(step),
-        ...picture,
-        out,
-        lit: distinct([
-          ...picture.lit,
-          ...picture.could.flatMap(({ cells }) => cells),
-          ...(out?.cells ?? []),
-        ]),
+        ...(assumed ?? shown),
+        next: assumed && shown,
         amiss: [],
         action: { label: labelOf(incident, step), make: stepAction(step) },
       };
