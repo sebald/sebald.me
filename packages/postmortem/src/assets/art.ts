@@ -5,6 +5,7 @@ import pixelFigures from './atlas/pixel-figures.webp';
 import pixelFloors from './atlas/pixel-floors.webp';
 import pixelFurniture from './atlas/pixel-furniture.webp';
 import pixelLanding from './atlas/pixel-landing.webp';
+import pixelMarkers from './atlas/pixel-markers.webp';
 import pixelMarks from './atlas/pixel-marks.webp';
 import pixelObjects from './atlas/pixel-objects.webp';
 import pixelPortraits from './atlas/pixel-portraits.webp';
@@ -70,6 +71,7 @@ const IMAGES: Record<AtlasName, StaticImageData> = {
   'pixel-objects': pixelObjects,
   'pixel-landing': pixelLanding,
   'pixel-marks': pixelMarks,
+  'pixel-markers': pixelMarkers,
   'pixel-walls': pixelWalls,
 };
 
