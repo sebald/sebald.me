@@ -193,6 +193,176 @@
       "height": 64
     }
   },
+  "pixel-landing": {
+    "landing/agile-coach/standing/1": {
+      "x": 0,
+      "y": 0,
+      "width": 40,
+      "height": 64
+    },
+    "landing/agile-coach/sitting/1": {
+      "x": 0,
+      "y": 65,
+      "width": 40,
+      "height": 64
+    },
+    "landing/boss/standing/1": {
+      "x": 41,
+      "y": 0,
+      "width": 40,
+      "height": 64
+    },
+    "landing/boss/sitting/1": {
+      "x": 41,
+      "y": 65,
+      "width": 40,
+      "height": 64
+    },
+    "landing/designer-ines/standing/1": {
+      "x": 82,
+      "y": 0,
+      "width": 40,
+      "height": 64
+    },
+    "landing/designer-ines/sitting/1": {
+      "x": 82,
+      "y": 65,
+      "width": 40,
+      "height": 64
+    },
+    "landing/designer-kim/standing/1": {
+      "x": 123,
+      "y": 0,
+      "width": 40,
+      "height": 64
+    },
+    "landing/designer-kim/sitting/1": {
+      "x": 123,
+      "y": 65,
+      "width": 40,
+      "height": 64
+    },
+    "landing/designer-theo/standing/1": {
+      "x": 164,
+      "y": 0,
+      "width": 40,
+      "height": 64
+    },
+    "landing/designer-theo/sitting/1": {
+      "x": 164,
+      "y": 65,
+      "width": 40,
+      "height": 64
+    },
+    "landing/dev-bo/standing/1": {
+      "x": 205,
+      "y": 0,
+      "width": 40,
+      "height": 64
+    },
+    "landing/dev-bo/sitting/1": {
+      "x": 205,
+      "y": 65,
+      "width": 40,
+      "height": 64
+    },
+    "landing/dev-lena/standing/1": {
+      "x": 246,
+      "y": 0,
+      "width": 40,
+      "height": 64
+    },
+    "landing/dev-lena/sitting/1": {
+      "x": 246,
+      "y": 65,
+      "width": 40,
+      "height": 64
+    },
+    "landing/dev-sam/standing/1": {
+      "x": 287,
+      "y": 0,
+      "width": 40,
+      "height": 64
+    },
+    "landing/dev-sam/sitting/1": {
+      "x": 287,
+      "y": 65,
+      "width": 40,
+      "height": 64
+    },
+    "landing/intern/standing/1": {
+      "x": 328,
+      "y": 0,
+      "width": 40,
+      "height": 64
+    },
+    "landing/intern/sitting/1": {
+      "x": 328,
+      "y": 65,
+      "width": 40,
+      "height": 64
+    },
+    "landing/it/standing/1": {
+      "x": 369,
+      "y": 0,
+      "width": 40,
+      "height": 64
+    },
+    "landing/it/sitting/1": {
+      "x": 369,
+      "y": 65,
+      "width": 40,
+      "height": 64
+    },
+    "landing/leni/standing/1": {
+      "x": 410,
+      "y": 0,
+      "width": 40,
+      "height": 64
+    },
+    "landing/leni/sitting/1": {
+      "x": 410,
+      "y": 65,
+      "width": 40,
+      "height": 64
+    },
+    "landing/pm-jo/standing/1": {
+      "x": 451,
+      "y": 0,
+      "width": 40,
+      "height": 64
+    },
+    "landing/pm-jo/sitting/1": {
+      "x": 451,
+      "y": 65,
+      "width": 40,
+      "height": 64
+    },
+    "landing/pm-nadia/standing/1": {
+      "x": 492,
+      "y": 0,
+      "width": 40,
+      "height": 64
+    },
+    "landing/pm-nadia/sitting/1": {
+      "x": 492,
+      "y": 65,
+      "width": 40,
+      "height": 64
+    },
+    "landing/pm-piet/standing/1": {
+      "x": 533,
+      "y": 0,
+      "width": 40,
+      "height": 64
+    },
+    "landing/pm-piet/sitting/1": {
+      "x": 533,
+      "y": 65,
+      "width": 40,
+      "height": 64
+    }
+  },
   "pixel-portraits": {
     "portrait/agile-coach": {
       "x": 0,

@@ -193,6 +193,8 @@ export type RoomWallPiece = keyof typeof ROOM_WALL_SIZE;
  */
 export type SpriteName =
   | `token/${PersonId}/${TokenPose}`
+  /** Touching down: squashed, hair and hems still flying up */
+  | `landing/${PersonId}/${TokenPose}/1`
   | `portrait/${PersonId | 'ghost'}`
   | `target/${keyof typeof TARGET_POSES}`
   | `object/${ObjectId}`
@@ -214,6 +216,7 @@ export const sizeOf = (name: SpriteName): Size => {
   const [kind, type] = name.split('/');
   switch (kind) {
     case 'token':
+    case 'landing':
       return TOKEN;
     case 'portrait':
       return PORTRAIT;

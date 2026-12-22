@@ -3,6 +3,7 @@
 // pixel per art pixel and is padded to its size in `manifest.ts`, bottom
 // centred, so everything stands on its box's bottom edge. By folder:
 //   figures    <person>-standing.png, -sitting.png and -target.png
+//   landing    <person>-standing.png and -sitting.png
 //   portraits  <person>.png
 //   furniture  <type>.png
 //   objects    <object>.png
@@ -110,6 +111,16 @@ const figures = await Promise.all(
   ),
 );
 
+const landing = await Promise.all(
+  people.map(id =>
+    Promise.all(
+      ['standing', 'sitting'].map(pose =>
+        read('landing', `${id}-${pose}`, `landing/${id}/${pose}/1`),
+      ),
+    ),
+  ),
+);
+
 const wallFiles = await filesIn('walls');
 const rooms = await filesIn('floors');
 const walls = [
@@ -121,6 +132,7 @@ const walls = [
 
 const drawn = {
   'pixel-figures': await atlas('pixel-figures', figures),
+  'pixel-landing': await atlas('pixel-landing', landing),
   'pixel-portraits': await atlas(
     'pixel-portraits',
     await single('portraits', 'portrait'),

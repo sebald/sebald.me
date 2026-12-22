@@ -4,6 +4,7 @@ import { ATLAS_BOXES, type AtlasName, type AtlasSprite } from './atlas';
 import pixelFigures from './atlas/pixel-figures.webp';
 import pixelFloors from './atlas/pixel-floors.webp';
 import pixelFurniture from './atlas/pixel-furniture.webp';
+import pixelLanding from './atlas/pixel-landing.webp';
 import pixelMarks from './atlas/pixel-marks.webp';
 import pixelObjects from './atlas/pixel-objects.webp';
 import pixelPortraits from './atlas/pixel-portraits.webp';
@@ -67,6 +68,7 @@ const IMAGES: Record<AtlasName, StaticImageData> = {
   'pixel-furniture': pixelFurniture,
   'pixel-floors': pixelFloors,
   'pixel-objects': pixelObjects,
+  'pixel-landing': pixelLanding,
   'pixel-marks': pixelMarks,
   'pixel-walls': pixelWalls,
 };

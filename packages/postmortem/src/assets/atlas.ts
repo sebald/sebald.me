@@ -10,6 +10,7 @@ export type AtlasSprite = Extract<
   | `floor/${string}`
   | `wall/${string}`
   | `token/${string}`
+  | `landing/${string}`
   | `portrait/${string}`
   | `target/${string}`
   | `object/${string}`

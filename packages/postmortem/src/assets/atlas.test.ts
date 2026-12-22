@@ -39,6 +39,9 @@ const EXPECTED: AtlasSprite[] = [
   ...PEOPLE.flatMap(id =>
     TOKEN_POSES.map(pose => `token/${id}/${pose}` as const),
   ),
+  ...PEOPLE.flatMap(id =>
+    TOKEN_POSES.map(pose => `landing/${id}/${pose}/1` as const),
+  ),
   ...[...PEOPLE, 'ghost' as const].map(id => `portrait/${id}` as const),
   ...OBJECTS.map(id => `object/${id}` as const),
   ...(Object.keys(TARGET_POSES) as (keyof typeof TARGET_POSES)[]).map(
@@ -56,7 +59,7 @@ const EXPECTED: AtlasSprite[] = [
 // The board draws these at their box over MIN_DENSITY, so one with more
 // image pixels would come out larger; the rest is scaled to its size
 const drawnAtItsBox = (name: string) =>
-  /^(token|object|furniture|mark|wall)\//.test(name);
+  /^(token|landing|object|furniture|mark|wall)\//.test(name);
 
 const fits = (name: string, box: Size, size: Size | undefined) =>
   size !== undefined &&
