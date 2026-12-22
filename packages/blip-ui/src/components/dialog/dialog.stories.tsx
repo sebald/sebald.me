@@ -145,5 +145,7 @@ export const Small: Story = {
 
 export const SmallAlert: Story = {
   ...Small,
+  // Read from the source: a spread does not carry them
+  tags: ['no-vrt'],
   render: () => <Presses role="alertdialog" />,
 };
