@@ -111,12 +111,13 @@ export interface StageProps extends PropsWithChildren {
 /**
  * The scaled stage every screen sits in: the native size (320 by 214)
  * times its scale, breaking out of the page column to the viewport's
- * centre, or with `wholeWindow` as large as the window. Held upright it is tall instead: the window's width and the
- * height of its small viewport, `rows` stage pixels down
- * (`data-layout="tall"`, the `tall:` variant), with the text at 17 px or
- * more. Everything inside positions in stage pixels through `--px` and
- * sizes text in em, its origin kept on a whole device pixel (`useSnap`).
- * It provides what it measures through `usePixels`.
+ * centre, or with `wholeWindow` as large as the window. Held upright it is
+ * tall instead: the window's width and the height of its small viewport,
+ * `rows` stage pixels down (`data-layout="tall"`, the `tall:` variant),
+ * with the text at 17 px or more. Everything inside positions in stage
+ * pixels through `--px` and sizes text in em, its origin kept on a whole
+ * device pixel (`useSnap`). It provides what it measures through
+ * `usePixels`.
  */
 export const Stage = ({
   children,
