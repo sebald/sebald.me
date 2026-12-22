@@ -119,4 +119,4 @@ Do not paint a chair or a seat. Camera: orthographic, from high above and slight
 
 ## The floor markers
 
-No prompt: the yellow tape and the blue sheet are drawn by a script straight onto the pixel grid, once for each height.
+No prompt: `scripts/tiles.mjs` draws the yellow tape and the blue sheet straight onto the pixel grid, once for each height.

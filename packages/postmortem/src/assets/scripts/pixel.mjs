@@ -134,7 +134,7 @@ const walls = [
     .map(piece => [[piece]]),
 ];
 
-// Tallest first, so each marker's column reads 24, 15, 12.
+// Tallest first, so each marker's column reads 22, 13, 10.
 const markers = ['cursor', 'hint'];
 const markerFiles = (await filesIn('markers')).reverse();
 
