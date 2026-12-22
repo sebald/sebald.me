@@ -170,7 +170,7 @@ describe('postmortemAnalytics', () => {
       postmortemAnalytics({
         type: 'postmortem:reject',
         ...info,
-        reason: 'clue',
+        reason: 'culprit',
       }),
       postmortemAnalytics({ type: 'onboarding:skip' }),
       postmortemAnalytics({ type: 'result:share', ...info, method: 'copied' }),

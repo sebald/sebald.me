@@ -300,19 +300,14 @@ test.describe('the board', () => {
       .getByRole('group', { name: 'Actions' })
       .getByRole('button');
     const heights = new Map<string, number[]>();
-    for (const [state, save] of [
-      ['started', saveWith(started)],
-      ['solved', saveWith(solved)],
-    ] as const) {
-      await openWith(page, save);
+    for (const save of [started, solved]) {
+      await openWith(page, saveWith(save));
       await choose(page, 'Continue');
       for (const [width, height] of sizes as [number, number][]) {
         await page.setViewportSize({ width, height });
         await expect(actions).toHaveCount(7);
         const last = actions.nth(4);
-        await expect(last).toHaveAccessibleName(
-          state === 'solved' ? /^File postmortem/ : /^Statements/,
-        );
+        await expect(last).toHaveAccessibleName(/^Statements/);
         await expect(async () => {
           const stage = (await screen(page, 'Board').boundingBox())!;
           const boxes = await Promise.all(

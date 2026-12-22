@@ -34,7 +34,7 @@ const RunSchema = z.object({
   rejected: z.int().min(0),
 });
 
-/** A run: time played, hints used and postmortems rejected */
+/** A run: time played, hints used and wrong guesses (`rejected`, the name saves already carry) */
 export type Run = z.infer<typeof RunSchema>;
 
 const IncidentProgressSchema = z.object({

@@ -57,7 +57,7 @@ interface ResultProps {
 /**
  * The incident's postmortem: the culprit and their line under the ROOT
  * CAUSE stamp, then the card with the time, which the hidden clock shows
- * only here, the hints and the rejected postmortems
+ * only here, the hints and the wrong guesses
  */
 export const Result = ({
   incident,
@@ -153,7 +153,7 @@ export const Result = ({
                 <LedgerRow label="Hints">
                   {hintsCount(incident.id) ? run.hints : 'free'}
                 </LedgerRow>
-                <LedgerRow label="Rejected">{run.rejected}</LedgerRow>
+                <LedgerRow label="Wrong guesses">{run.rejected}</LedgerRow>
                 {incident.id === DAY_ONE && (
                   <LedgerRow label="Checklist">
                     {`${CHECKLIST.length}/${CHECKLIST.length} done`}

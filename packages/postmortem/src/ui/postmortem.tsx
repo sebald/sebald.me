@@ -177,14 +177,14 @@ export const Postmortem = () => {
                   hints: saveRef.current.incidents[id]?.current?.hints ?? 0,
                 });
             }}
-            onReject={reason => {
+            onWrongGuess={() => {
               update(saved => countRejection(saved, id));
               if (!assisted)
                 track({
                   type: 'postmortem:reject',
                   incident: id,
                   severity: incident.severity,
-                  reason,
+                  reason: 'culprit',
                 });
             }}
             onResolve={() => {

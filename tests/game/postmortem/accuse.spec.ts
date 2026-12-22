@@ -11,6 +11,7 @@ import {
   choose,
   dayOne,
   expect,
+  longPress,
   openWith,
   press,
   recordEvents,
@@ -51,117 +52,225 @@ const onBoard = async (page: Page, save: Save) => {
   await expect(screen(page, 'Board')).toBeVisible();
 };
 
-const actions = (page: Page) =>
-  screen(page, 'Board').getByRole('group', { name: 'Actions' });
+const board = (page: Page) => screen(page, 'Board');
 
-const fileButton = (page: Page) =>
-  actions(page).getByRole('button', { name: /File postmortem$/ });
+const action = (page: Page, name: string) =>
+  board(page)
+    .getByRole('group', { name: 'Actions' })
+    .getByRole('button', { name: new RegExp(`^${name}`) });
 
-const file = async (page: Page, suspect: string) => {
-  await press(page, fileButton(page));
-  await expect(
-    page.getByRole('dialog', { name: 'File postmortem' }),
+const QUESTION = 'Everything fits! So who was alone with the laptop?';
+const WRONG = 'Everyone has a place, but something doesn’t fit yet.';
+
+/** Day One's ghost is the checklist's; the other incidents' speaks for itself */
+const says = (page: Page, text: string) =>
+  expect(
+    board(page)
+      .getByRole('region', { name: /^(Ghost|Onboarding checklist)$/ })
+      .getByText(text, { exact: false }),
   ).toBeVisible();
-  await choose(page, suspect);
+
+const at = (page: Page, member: string) =>
+  cell(page, incident, SOLVED[member]!);
+
+const asked = async (page: Page) => {
+  await says(page, QUESTION);
+  await expect(at(page, 'intern')).toHaveAccessibleName(/press to name them$/);
 };
 
 const current = async (page: Page) =>
   (await storedSave(page)).incidents['INC-000']?.current;
 
-test.describe('the postmortem', () => {
-  test('File postmortem takes the Statements slot once everyone is placed', async ({
+const heard = (page: Page, text: string) =>
+  expect(
+    page.locator('[aria-live]').filter({ hasText: text }).first(),
+  ).toBeAttached();
+
+test.describe('the ending', () => {
+  test('the goal is on show from the start, and there is no button to file', async ({
     page,
   }) => {
-    const { laptop: _laptop, ...three } = SOLVED;
-    await onBoard(page, saveWith(placedAt(three)));
-    await expect(fileButton(page)).toHaveCount(0);
+    await onBoard(page, saveWith(placedAt({})));
     await expect(
-      actions(page).getByRole('button', { name: /Statements/ }),
+      board(page).getByText('Who was alone with the laptop?', { exact: true }),
     ).toBeVisible();
-
-    await press(page, castMember(page, 'the laptop'));
-    await press(page, cell(page, incident, SOLVED.laptop!));
-    await expect(fileButton(page)).toBeVisible();
-    await expect(
-      actions(page).getByRole('button', { name: /Statements/ }),
-    ).toHaveCount(0);
+    await expect(action(page, 'Statements')).toBeVisible();
+    await expect(board(page).getByRole('button', { name: /File/ })).toHaveCount(
+      0,
+    );
   });
 
-  test('every statement stays one press away on the phone', async ({
-    page,
-  }, info) => {
-    test.skip(info.project.name !== 'phone', 'the desktop lists them all');
-    await onBoard(page, saveWith(placedAt(SOLVED)));
-    const more = screen(page, 'Board').getByRole('button', {
-      name: /^All statements/,
-    });
-    await press(page, castMember(page, 'Jo'));
-    await press(page, more);
-    const all = page.getByRole('dialog', { name: 'Statements' });
-    await expect(all).toBeVisible();
-    await choose(page, 'Back');
-    await expect(all).toBeHidden();
-  });
-
-  test('is sent back when the board breaks a statement, quoting it', async ({
+  test('a full board that does not fit is doubted, without a word on what is wrong', async ({
     page,
   }) => {
-    const events = await recordEvents(page);
     await onBoard(page, saveWith(placedAt(JO_OFF_THE_SOFA)));
-    await file(page, 'IT');
+    await says(page, WRONG);
+    await heard(page, WRONG);
     await expect(
-      screen(page, 'Board').getByText(
-        'Rejected: the board breaks “Jo was sitting on the sofa.”',
-        { exact: true },
-      ),
-    ).toBeVisible();
-    await expect
-      .poll(events)
-      .toContainEqual(
-        expect.objectContaining({ type: 'postmortem:reject', reason: 'clue' }),
-      );
+      board(page).getByRole('region', { name: 'Ghost' }),
+    ).not.toContainText(/Jo|sofa|statement/);
     const run = await current(page);
-    expect(run?.rejected).toBe(1);
-    expect(run?.board.placements).toEqual(JO_OFF_THE_SOFA);
+    expect(run?.rejected).toBe(0);
+    expect(run?.hints).toBe(0);
+
+    await press(
+      page,
+      board(page).getByRole('button', { name: /^Keep looking/ }),
+    );
+    await expect(board(page).getByText(WRONG)).toBeHidden();
+    await press(page, cell(page, incident, JO_OFF_THE_SOFA.jo!));
+    await press(page, cell(page, incident, JO_OFF_THE_SOFA.jo!));
+    await expect(castMember(page, 'Jo')).toHaveAccessibleName(/not placed/);
+    await press(page, cell(page, incident, JO_OFF_THE_SOFA.jo!));
+    await says(page, WRONG);
   });
 
-  test('is sent back when the named suspect was not alone with the target', async ({
+  test('“Show me” is the normal hint and counts as one', async ({ page }) => {
+    await onBoard(page, saveWith(placedAt(JO_OFF_THE_SOFA)));
+    await says(page, WRONG);
+    await press(page, board(page).getByRole('button', { name: /^Show me/ }));
+    await expect(
+      board(page).getByRole('region', { name: 'Hint' }),
+    ).toBeVisible();
+    await expect.poll(async () => (await current(page))?.hints).toBe(1);
+    await press(page, board(page).getByRole('button', { name: /^Close/ }));
+    await expect(board(page).getByText(WRONG)).toBeHidden();
+  });
+
+  test('Escape keeps looking before it pauses', async ({ page }, info) => {
+    test.skip(info.project.name === 'phone', 'a phone has no Escape');
+    await onBoard(page, saveWith(placedAt(JO_OFF_THE_SOFA)));
+    await says(page, WRONG);
+    await page.keyboard.press('Escape');
+    await expect(board(page).getByText(WRONG)).toBeHidden();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Paused' })).toBeVisible();
+  });
+
+  test('the press that places the last one is no answer', async ({ page }) => {
+    // The culprit last: a double press on them would name them
+    const { it, ...three } = SOLVED;
+    await onBoard(page, saveWith(placedAt(three)));
+    await press(page, castMember(page, 'IT'));
+    await press(page, cell(page, incident, it!));
+    await press(page, cell(page, incident, it!));
+    await asked(page);
+    await heard(page, QUESTION);
+    expect((await current(page))?.rejected).toBe(0);
+    expect((await current(page))?.board.placements).toEqual(SOLVED);
+  });
+
+  test('while the ghost asks nobody moves, and only people are answers', async ({
     page,
   }) => {
     await onBoard(page, saveWith(placedAt(SOLVED)));
-    await file(page, 'The Intern');
-    await expect(
-      screen(page, 'Board').getByText(
-        'Rejected: The Intern was not alone with the laptop.',
-        { exact: true },
-      ),
-    ).toBeVisible();
-    expect((await current(page))?.rejected).toBe(1);
+    await asked(page);
+    await expect(action(page, 'Hint')).toBeDisabled();
+    await expect(action(page, 'Notes')).toBeDisabled();
+    await expect(at(page, 'laptop')).not.toHaveAccessibleName(/press to name/);
+    await press(page, at(page, 'laptop'));
+    await press(page, castMember(page, 'the laptop'));
+    await press(page, cell(page, incident, [3, 3]));
+    await longPress(page, cell(page, incident, [3, 3]));
+    await says(page, QUESTION);
+    const run = await current(page);
+    expect(run?.rejected).toBe(0);
+    expect(run?.board.placements).toEqual(SOLVED);
+    expect(run?.board.crossed).toEqual([]);
   });
 
-  test('resolves the incident and shows its postmortem', async ({ page }) => {
+  test('a wrong guess says why, counts once and leaves the question open', async ({
+    page,
+  }) => {
     const events = await recordEvents(page);
     await onBoard(page, saveWith(placedAt(SOLVED)));
-    await file(page, 'IT');
-    const result = screen(page, 'Result');
-    await expect(result).toBeVisible();
-    await expect(
-      result.getByText(incident.reveal, { exact: false }),
-    ).toBeVisible();
-    await expect(result.getByText('ROOT CAUSE')).toBeAttached();
-    await expect(result.getByText('Time')).toBeVisible();
+    await asked(page);
+    const no = 'Not the Intern. The laptop was in another room. Look again!';
+    await press(page, at(page, 'intern'));
+    await says(page, no);
+    await heard(page, no);
+    await press(page, at(page, 'intern'));
+    expect((await current(page))?.rejected).toBe(1);
     await expect.poll(events).toContainEqual(
       expect.objectContaining({
-        type: 'incident:resolve',
-        incident: 'INC-000',
+        type: 'postmortem:reject',
+        reason: 'culprit',
       }),
     );
-    await expect.poll(events).toContainEqual({ type: 'onboarding:finish' });
-    const progress = (await storedSave(page)).incidents['INC-000'];
-    expect(progress?.current).toBeNull();
-    expect(progress?.best).not.toBeNull();
+    await press(page, castMember(page, 'Jo'));
+    await says(page, 'Not Jo.');
+    await expect.poll(async () => (await current(page))?.rejected).toBe(2);
+  });
 
-    await choose(page, /^Next: INC-001/);
-    await expect(screen(page, 'Briefing')).toBeVisible();
+  test('Undo goes back to playing', async ({ page }) => {
+    const { laptop, ...three } = SOLVED;
+    await onBoard(page, saveWith(placedAt(three)));
+    await press(page, castMember(page, 'the laptop'));
+    await press(page, cell(page, incident, laptop!));
+    await asked(page);
+    await press(page, action(page, 'Undo'));
+    await expect(castMember(page, 'the laptop')).toHaveAccessibleName(
+      /not placed$/,
+    );
+    await expect(at(page, 'intern')).not.toHaveAccessibleName(/press to name/);
+    await expect(action(page, 'Hint')).toBeEnabled();
+  });
+
+  for (const by of ['cell', 'face', 'number'] as const)
+    test(`the culprit named by their ${by} resolves the incident`, async ({
+      page,
+    }, info) => {
+      test.skip(
+        by === 'number' && info.project.name === 'phone',
+        'a phone has no number keys',
+      );
+      const events = await recordEvents(page);
+      await onBoard(page, saveWith(placedAt(SOLVED)));
+      await asked(page);
+      if (by === 'cell') await press(page, at(page, 'it'));
+      else if (by === 'face') await press(page, castMember(page, 'IT'));
+      else
+        await page.keyboard.press(
+          String(incident.cast.findIndex(({ id }) => id === 'it') + 1),
+        );
+      await says(page, 'IT! Alone with the laptop the whole time.');
+      await heard(page, 'IT! Alone with the laptop the whole time.');
+      const result = screen(page, 'Result');
+      await expect(result).toBeVisible();
+      await expect(
+        result.getByText(incident.reveal, { exact: false }),
+      ).toBeVisible();
+      await expect(result.getByText('ROOT CAUSE')).toBeAttached();
+      await expect(result.getByText('Time')).toBeVisible();
+      await expect(result.getByText('Wrong guesses')).toBeVisible();
+      await expect.poll(events).toContainEqual(
+        expect.objectContaining({
+          type: 'incident:resolve',
+          incident: 'INC-000',
+        }),
+      );
+      await expect.poll(events).toContainEqual({ type: 'onboarding:finish' });
+      const progress = (await storedSave(page)).incidents['INC-000'];
+      expect(progress?.current).toBeNull();
+      expect(progress?.best).not.toBeNull();
+
+      await choose(page, /^Next: INC-001/);
+      await expect(screen(page, 'Briefing')).toBeVisible();
+    });
+
+  test('a press skips on to the result, and is no press there', async ({
+    page,
+  }, info) => {
+    await onBoard(page, saveWith(placedAt(SOLVED)));
+    await asked(page);
+    await press(page, at(page, 'it'));
+    await says(page, 'IT! Alone with the laptop the whole time.');
+    await page.waitForTimeout(400);
+    if (info.project.name === 'phone') await page.touchscreen.tap(200, 300);
+    else await page.keyboard.press('Enter');
+    await expect(screen(page, 'Result')).toBeVisible({ timeout: 1000 });
+    await page.waitForTimeout(300);
+    await expect(screen(page, 'Result')).toBeVisible();
   });
 });

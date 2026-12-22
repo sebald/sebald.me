@@ -211,7 +211,7 @@ A grid with roving focus: one tab stop, arrows move, the screen reader reads it 
 
 ### Action bar
 
-The game's own row of buttons on the tall stage (Undo, Redo, Notes, Hint, Statements, then File postmortem), beside `Controls`.
+The game's own row of buttons on the tall stage (Undo, Redo, Notes, Hint, Statements), beside `Controls`.
 
 ```tsx
 <ActionBar aria-label="Actions">

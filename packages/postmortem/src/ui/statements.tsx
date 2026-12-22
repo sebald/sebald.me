@@ -158,6 +158,8 @@ interface StatementLinesProps {
   onLook: (clue: number | null) => void;
   /** Opens every statement */
   onAll?: () => void;
+  /** A short phone: the lines closer together, so one still fits whole */
+  tight?: boolean;
   className?: string;
 }
 
@@ -178,6 +180,7 @@ export const StatementLines = ({
   onTick,
   onLook,
   onAll,
+  tight = false,
   className,
 }: StatementLinesProps) => {
   // While a pointer is on the list it keeps its order: a press begun on
@@ -232,7 +235,10 @@ export const StatementLines = ({
           // The click of a tap comes after the finger has left
           onPointerLeave={() => setTimeout(() => setHeld(null))}
           onPointerCancel={() => setHeld(null)}
-          className="m-0 flex min-h-0 list-none flex-col overflow-hidden p-0 leading-[1.65] tall:flex-1"
+          className={cn(
+            'm-0 flex min-h-0 list-none flex-col overflow-hidden p-0 tall:flex-1',
+            tight ? 'leading-[1.3]' : 'leading-[1.65]',
+          )}
         >
           {lines.map(({ clue, index, about: mine }, n) => {
             const ticked = board.ticked.has(index);

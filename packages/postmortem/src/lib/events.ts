@@ -28,7 +28,8 @@ export type PostmortemEvent =
   | ({ type: 'incident:start'; replay: boolean } & IncidentInfo)
   /** Counted once per hint, however many of its levels are opened */
   | ({ type: 'hint:use'; hints: number } & IncidentInfo)
-  | ({ type: 'postmortem:reject'; reason: 'clue' | 'culprit' } & IncidentInfo)
+  /** Someone named who was not the culprit; a board that does not fit is never sent back */
+  | ({ type: 'postmortem:reject'; reason: 'culprit' } & IncidentInfo)
   | ({
       type: 'incident:resolve';
       timeMs: number;

@@ -1,4 +1,5 @@
 import type { Position } from './board';
+import { checkBoard } from './ending';
 import type { Incident } from './incident';
 import type { Action, BoardState } from './play';
 import type { PressRefusal } from './press';
@@ -131,18 +132,26 @@ export const CHECKLIST: readonly ChecklistItem[] = [
   {
     title: 'Rule things out',
     say: 'Whoever is left fits only one cell. Rule out the rest and place everyone.',
-    doneWhen: (incident, board) =>
-      board.placements.size === incident.cast.length,
+    doneWhen: (incident, board) => checkBoard(incident, board) === 'fits',
   },
   {
-    title: 'File the postmortem',
-    say: 'Everyone is placed. File the postmortem and name the culprit: the one person alone in a room with the laptop.',
+    title: 'Name the culprit',
+    say: 'Everything fits! So who was alone with the laptop? Look for the one person in the same room.',
+    how: {
+      keys: 'Press Enter on them, or their number.',
+      touch: 'Tap them.',
+    },
   },
   {
     title: 'Postmortem',
     say: 'Root cause found. That is the job.',
   },
 ];
+
+/** The item at hand while the ghost asks who it was, for a player who did all before it */
+export const NAMING = CHECKLIST.findIndex(
+  ({ title }) => title === 'Name the culprit',
+);
 
 /**
  * How many items are done once `moment` happened on `board`, from

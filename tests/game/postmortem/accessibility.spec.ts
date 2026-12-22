@@ -3,9 +3,11 @@ import { type Action, act, emptyBoard } from '@sebald/postmortem/lib/play';
 import { keepBoard, startIncident } from '@sebald/postmortem/lib/progress';
 
 import {
+  castMember,
   choose,
   dayOne,
   expect,
+  nameCulprit,
   open,
   openWith,
   press,
@@ -85,10 +87,11 @@ test.describe('accessibility', () => {
     expect(await faults(page)).toEqual([]);
   });
 
-  test('the board, its hint, the pause and the accusation', async ({
-    page,
-  }) => {
-    await openWith(page, solved);
+  test('the board, its hint, the pause and the ending', async ({ page }) => {
+    await openWith(
+      page,
+      saveWith(save => startIncident(save, 'INC-000')),
+    );
     await choose(page, 'Continue');
     await expect(board(page)).toBeVisible();
     expect(await faults(page)).toEqual([]);
@@ -101,12 +104,13 @@ test.describe('accessibility', () => {
     await press(page, board(page).getByRole('button', { name: /^Pause/ }));
     expect(await faults(page)).toEqual([]);
     await page.keyboard.press('Escape');
-    await press(
-      page,
-      board(page).getByRole('button', { name: /File postmortem$/ }),
+    await openWith(page, solved);
+    await choose(page, 'Continue');
+    await expect(castMember(page, 'IT')).toHaveAccessibleName(
+      /press to name them$/,
     );
     expect(await faults(page)).toEqual([]);
-    await choose(page, 'IT');
+    await nameCulprit(page, 'IT');
     await expect(screen(page, 'Result')).toBeVisible();
     expect(await faults(page)).toEqual([]);
   });
