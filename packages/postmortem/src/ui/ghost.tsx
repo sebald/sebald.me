@@ -1,6 +1,7 @@
 'use client';
 
-import { SpeechBubble } from '@sebald/blip-ui';
+import { Button, SpeechBubble, useInputKind, usePixels } from '@sebald/blip-ui';
+import type { ReactNode } from 'react';
 
 import type { HintView } from '../lib/ghost';
 import { GhostFace } from './cast';
@@ -17,19 +18,51 @@ interface GhostHintProps {
   className?: string;
 }
 
-const line = cn(
-  'cursor-pointer text-(--bui-text) outline-none',
-  'hover:text-(--bui-text-bright) focus-visible:bui-focus-line focus-visible:text-(--bui-text-bright)',
+/**
+ * The ghost's words by the board, without a tail: it would point at a face
+ * in the cast row, not at the ghost. The kit always
+ * draws one, outside the bubble's box, so the box is all that shows
+ */
+export const Tailless = ({ children }: { children: ReactNode }) => (
+  <SpeechBubble offset={-20} className="w-full [clip-path:inset(0)]">
+    {children}
+  </SpeechBubble>
+);
+
+interface ChoiceProps {
+  label: string;
+  keys: string;
+  /** The one that goes on; the other leaves it at that */
+  main?: boolean;
+  /** `byKeys`: the button had the focus, which goes with it */
+  onClick: (byKeys: boolean) => void;
+}
+
+const Choice = ({ label, keys, main = false, onClick }: ChoiceProps) => {
+  const { tall } = usePixels();
+  const touch = useInputKind() === 'touch';
+  return (
+    <Button
+      variant={main ? 'primary' : 'secondary'}
+      // The statements under it need the room on a low window
+      size={tall || touch ? 'default' : 'small'}
+      // A press by a key or a screen reader has no click count
+      onClick={event => onClick(event.detail === 0)}
+    >
+      {label}
+      {/* The button's face is a flex box, which drops a plain space */}
+      <span className="touch:hidden">{`\u00a0(${keys})`}</span>
+    </Button>
+  );
+};
+
+const Choices = ({ children }: { children: ReactNode }) => (
+  <div className="flex gap-section">{children}</div>
 );
 
 interface GhostSaysProps {
   text: string;
-  /** `byKeys`: the button had the focus, which goes with it */
-  choices?: readonly {
-    label: string;
-    keys: string;
-    onClick: (byKeys: boolean) => void;
-  }[];
+  choices?: readonly ChoiceProps[];
 }
 
 /** What the ghost says about a board on which everyone has a place, while it floats over it (`GhostFigure`) */
@@ -38,22 +71,13 @@ export const GhostSays = ({ text, choices }: GhostSaysProps) => (
     aria-label="Ghost"
     className="flex w-full flex-col items-start gap-related"
   >
-    <SpeechBubble className="w-full">{text}</SpeechBubble>
+    <Tailless>{text}</Tailless>
     {choices && (
-      <div className="flex gap-[2ch]">
-        {choices.map(({ label, keys, onClick }) => (
-          <button
-            key={label}
-            type="button"
-            className={line}
-            // A press by a key or a screen reader has no click count
-            onClick={event => onClick(event.detail === 0)}
-          >
-            {label}
-            <span className="touch:hidden"> ({keys})</span>
-          </button>
+      <Choices>
+        {choices.map(choice => (
+          <Choice key={choice.label} {...choice} />
         ))}
-      </div>
+      </Choices>
     )}
   </section>
 );
@@ -75,28 +99,19 @@ export const GhostHint = ({
     aria-label="Hint"
     className={cn('flex flex-col items-start gap-related', className)}
   >
-    <SpeechBubble className="w-full">
+    <Tailless>
       <GhostFace size="medium" />
       {view.nudge}
       {level === 2 && ` ${view.explanation}`}
-    </SpeechBubble>
-    <div className="flex gap-[2ch]">
+    </Tailless>
+    <Choices>
       {level === 1 && (
-        <button type="button" className={line} onClick={onExplain}>
-          Explain
-          <span className="touch:hidden"> (H)</span>
-        </button>
+        <Choice main label="Explain" keys="H" onClick={onExplain} />
       )}
       {level === 2 && view.action && (
-        <button type="button" className={line} onClick={onDo}>
-          Do it
-          <span className="touch:hidden"> (H)</span>
-        </button>
+        <Choice main label="Do it" keys="H" onClick={onDo} />
       )}
-      <button type="button" className={line} onClick={onClose}>
-        Close
-        <span className="touch:hidden"> (Esc)</span>
-      </button>
-    </div>
+      <Choice label="Close" keys="Esc" onClick={onClose} />
+    </Choices>
   </section>
 );

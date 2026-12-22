@@ -20,7 +20,7 @@ import {
 import { useRef, useState, useSyncExternalStore } from 'react';
 
 import { CHECKLIST } from '../lib/checklist';
-import { outcomeText, solvedText } from '../lib/ending';
+import { lastLine, outcomeText, solvedText } from '../lib/ending';
 import type { Incident } from '../lib/incident';
 import { DAY_ONE, hintsCount, missesCount } from '../lib/progress';
 import type { Run } from '../lib/save';
@@ -158,7 +158,7 @@ const Card = ({
                   <p className="m-0 text-(--bui-text-bright)">
                     {solvedText(incident)}
                   </p>
-                  <p className="m-0 text-(--bui-muted)">“{incident.reveal}”</p>
+                  <p className="m-0 text-(--bui-muted)">{lastLine(incident)}</p>
                 </div>
                 <p className="sr-only">{ROOT_CAUSE}</p>
                 <div className="tall:w-full">

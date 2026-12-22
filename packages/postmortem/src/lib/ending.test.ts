@@ -9,6 +9,7 @@ import {
   crimeRoom,
   deniedText,
   goalText,
+  lastLine,
   namedText,
   outcomeText,
   questionText,
@@ -120,6 +121,16 @@ describe('what the result says', () => {
       solvedText(incident),
       'It was IT, alone with the laptop in the IT corner.',
     );
+  });
+
+  it('quotes the culprit, unless they cannot talk', () => {
+    assert.equal(lastLine(incident), `“${incident.reveal}”`);
+    const cast = incident.cast.map(member =>
+      member.id === incident.culprit
+        ? { ...member, character: 'leni' as const }
+        : member,
+    );
+    assert.equal(lastLine({ ...incident, cast }), incident.reveal);
   });
 
   it('is a first try with nobody wrong named and no wrong board, whatever the hints', () => {

@@ -647,6 +647,7 @@ const Play = ({
       choices={[
         {
           label: 'Show me',
+          main: true,
           keys: 'H',
           onClick: byKeys => {
             hint();

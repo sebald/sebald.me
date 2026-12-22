@@ -1,4 +1,5 @@
 import type { Position } from './board';
+import { canTalk } from './cast';
 import { accuse } from './engine';
 import type { CastId, Incident } from './incident';
 import type { BoardState } from './play';
@@ -72,6 +73,12 @@ export const solvedText = (incident: Incident) => {
   const room = incident.board.rooms.find(other => other.id === id)!;
   return `It was ${nameOf(incident, incident.culprit)}, alone with ${nameOf(incident, incident.target)} in the ${room.name}.`;
 };
+
+/** The incident's last line: a quote only from someone who talks */
+export const lastLine = ({ cast, culprit, reveal }: Incident) =>
+  canTalk(cast.find(({ id }) => id === culprit)!.character)
+    ? `“${reveal}”`
+    : reveal;
 
 /** Hints have a row of their own; Day One counts no wrong boards, so it cannot say */
 export const outcomeText = (

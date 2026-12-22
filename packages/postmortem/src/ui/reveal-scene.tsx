@@ -10,8 +10,11 @@ import {
 } from '@sebald/blip-ui';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
+import { canTalk } from '../lib/cast';
+import { lastLine } from '../lib/ending';
 import type { CastMember, Incident } from '../lib/incident';
 import { SKIP_AFTER_MS } from './ending';
+import { Tailless } from './ghost';
 import { STEP_MS } from './ghost-moves';
 import { Reveal } from './reveal';
 
@@ -88,11 +91,24 @@ export const RevealScene = ({
     part === 'calm'
       ? 'idle'
       : part === 'talk'
-        ? mouthOpen
+        ? mouthOpen || !canTalk(culprit.character)
           ? 'idle'
           : 'talk'
         : 'win';
-  const line = `“${incident.reveal}”`;
+  const talks = canTalk(culprit.character);
+  const line = lastLine(incident);
+  const words =
+    part === 'calm' ? (
+      <span className="invisible">{line}</span>
+    ) : (
+      <Typewriter
+        rate={LETTERS_A_SECOND}
+        sound={talks}
+        onDone={() => setPart('win')}
+      >
+        {line}
+      </Typewriter>
+    );
   return (
     <button
       type="button"
@@ -114,19 +130,13 @@ export const RevealScene = ({
         aria-hidden
         className="block w-[calc(var(--px)*250)] tall:w-full tall:px-window"
       >
-        <SpeechBubble align="start" offset={tall ? 150 : 125}>
-          {part === 'calm' ? (
-            <span className="invisible">{line}</span>
-          ) : (
-            <Typewriter
-              rate={LETTERS_A_SECOND}
-              sound
-              onDone={() => setPart('win')}
-            >
-              {line}
-            </Typewriter>
-          )}
-        </SpeechBubble>
+        {talks ? (
+          <SpeechBubble align="start" offset={tall ? 150 : 125}>
+            {words}
+          </SpeechBubble>
+        ) : (
+          <Tailless>{words}</Tailless>
+        )}
       </span>
     </button>
   );

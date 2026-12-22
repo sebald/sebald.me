@@ -1,10 +1,11 @@
 'use client';
 
-import { SpeechBubble, useFeedback } from '@sebald/blip-ui';
+import { useFeedback } from '@sebald/blip-ui';
 import { useEffect } from 'react';
 
 import { CHECKLIST } from '../lib/checklist';
 import { GhostFace } from './cast';
+import { Tailless } from './ghost';
 import { GHOST_VOICE } from './sounds';
 import { cn } from './styles.utils';
 
@@ -52,7 +53,7 @@ export const ChecklistBubble = ({
           </span>
         </span>
       </h3>
-      <SpeechBubble className="w-full">
+      <Tailless>
         {!floating && <GhostFace size="medium" />}
         {line}
         {!aside && item.how && (
@@ -61,7 +62,7 @@ export const ChecklistBubble = ({
             <span className="hidden touch:inline"> {item.how.touch}</span>
           </>
         )}
-      </SpeechBubble>
+      </Tailless>
     </section>
   );
 };
