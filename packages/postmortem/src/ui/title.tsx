@@ -25,6 +25,7 @@ interface TitleScreenProps {
   done: boolean;
   onContinue: () => void;
   onIncidents: () => void;
+  onErase: () => void;
 }
 
 type View = 'menu' | 'how' | 'options';
@@ -34,6 +35,7 @@ export const TitleScreen = ({
   done,
   onContinue,
   onIncidents,
+  onErase,
 }: TitleScreenProps) => {
   const [view, setView] = useState<View>('menu');
   const track = useTrack();
@@ -81,7 +83,12 @@ export const TitleScreen = ({
       </Screen>
       <Controls />
       {view === 'how' && <Rules onClose={close} />}
-      {view === 'options' && <Options onClose={close} />}
+      {view === 'options' && (
+        <Options
+          onClose={close}
+          save={{ progress: start === 'continue', onErase }}
+        />
+      )}
     </Stage>
   );
 };

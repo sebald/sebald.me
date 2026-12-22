@@ -3,12 +3,14 @@ import { parseIncident } from '@sebald/postmortem/lib/incident';
 import { act, emptyBoard } from '@sebald/postmortem/lib/play';
 import {
   keepBoard,
+  resolveIncident,
   skipOnboarding,
   startIncident,
 } from '@sebald/postmortem/lib/progress';
 import type { Save } from '@sebald/postmortem/lib/save';
 
 import inc001 from '../../../packages/postmortem/src/incidents/inc-001.json' with { type: 'json' };
+import { INCIDENT_FILES } from '../../../packages/postmortem/src/incidents/index';
 import {
   atRest,
   castMember,
@@ -609,6 +611,67 @@ test.describe('the board', () => {
     await expect(
       page.getByRole('dialog', { name: 'Statements' }),
     ).toBeVisible();
+  });
+
+  test('no name on the board breaks a word or leaves its cell', async ({
+    page,
+  }) => {
+    await page.addInitScript(() =>
+      localStorage.setItem('postmortem:names', 'on'),
+    );
+    const incidents = INCIDENT_FILES.map(file => {
+      const result = parseIncident(file);
+      if (!result.ok) throw new Error(result.errors.join('\n'));
+      return result.incident;
+    });
+    // A word of ten letters, and two of seven
+    for (const id of ['INC-002', 'INC-001', 'INC-009']) {
+      const index = incidents.findIndex(one => one.id === id);
+      const large = incidents[index]!;
+      await onBoard(
+        page,
+        saveWith(
+          skipOnboarding,
+          ...incidents.slice(1, index).map(
+            ({ id: before }) =>
+              (save: Save) =>
+                resolveIncident(startIncident(save, before), before)?.save ??
+                save,
+          ),
+          save => startIncident(save, large.id),
+          save =>
+            keepBoard(
+              save,
+              large.id,
+              [...large.solution].reduce(
+                (board, [member, position]) =>
+                  act(board, { kind: 'place', member, position }),
+                emptyBoard(),
+              ),
+            ),
+        ),
+      );
+      const target = large.cast.find(({ id }) => id === large.target)!;
+      const word = target.name.split(' ').at(-1)!;
+      const at = cell(page, large, large.solution.get(target.id)!);
+      const tag = at.getByText(new RegExp(`${word}$`, 'i'));
+      await expect(tag).toBeVisible();
+      const { lines, over } = await tag.evaluate((element, last) => {
+        const text = element.firstChild as Text;
+        const range = document.createRange();
+        range.setStart(text, text.length - last);
+        range.setEnd(text, text.length);
+        const gridcell = element.closest('[role="gridcell"]')!;
+        return {
+          lines: range.getClientRects().length,
+          over:
+            range.getBoundingClientRect().width -
+            gridcell.getBoundingClientRect().width,
+        };
+      }, word.length);
+      expect(lines, word).toBe(1);
+      expect(over, word).toBeLessThanOrEqual(0);
+    }
   });
 
   test('ticks a statement off, in the list and over the board', async ({

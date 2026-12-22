@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { CHECKLIST } from '../lib/checklist';
-import type { ScreenName } from '../lib/events';
+import { type ScreenName, saveErased } from '../lib/events';
 import type { IncidentId } from '../lib/incident';
 import {
   DAY_ONE,
@@ -26,6 +26,7 @@ import {
 import {
   type Run,
   type Save,
+  emptySave,
   fromSaved,
   loadSave,
   writeSave,
@@ -120,6 +121,11 @@ export const Postmortem = () => {
             else brief(target.id, 'title');
           }}
           onIncidents={toIncidents}
+          onErase={() => {
+            track(saveErased(saveRef.current));
+            update(emptySave);
+            setPeeked(null);
+          }}
         />
       );
     }
