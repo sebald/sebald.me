@@ -93,11 +93,10 @@ export const WALLS = {
 export const MARK: Size = { width: 7, height: 7 };
 
 /**
- * What lies on a cell's floor: the keyboard cursor, a cell a statement or
- * hint points at, and one where the selected person cannot go. That last
- * one is quiet, and lies under furniture and figures
+ * What lies on a cell's floor: the keyboard cursor, and a cell a statement
+ * or hint points at
  */
-export const MARKERS = ['cursor', 'hint', 'refused'] as const;
+export const MARKERS = ['cursor', 'hint'] as const;
 
 export type Marker = (typeof MARKERS)[number];
 
