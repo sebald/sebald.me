@@ -410,6 +410,18 @@ describe('shownHintKey', () => {
     assert.ok(checked > 0);
   });
 
+  it('is another one once a “what if” goes wrong in another way', () => {
+    const { before, view } = because('whatIf')[0]!;
+    const next = {
+      ...view.next!,
+      text: 'Then someone would have no cell left.',
+    };
+    assert.notEqual(
+      shownHintKey(before, { ...view, next }),
+      shownHintKey(before, view),
+    );
+  });
+
   it('is another one once someone moved', () => {
     const keyAt = (at: Position) => {
       const board = placing({ jo: at });

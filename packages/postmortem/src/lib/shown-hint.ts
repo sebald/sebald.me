@@ -545,10 +545,11 @@ export const showHint = (
  */
 export const shownHintKey = (
   { placements }: BoardState,
-  { about, text }: ShownHint,
+  { about, text, next }: ShownHint,
 ): string =>
   JSON.stringify([
     [...placements].toSorted(([a], [b]) => (a < b ? -1 : 1)),
     about,
     text,
+    next?.text,
   ]);
