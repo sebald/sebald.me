@@ -397,17 +397,32 @@ export const CODE_QUOTAS = {
     'full fail': 4,
   },
 };
-export const pickCodeRound = (
-  runs,
-  { labelled = {}, taken = new Set(), quota = CODE_QUOTA } = {},
-) => {
-  const verdicts = runs.flatMap(run =>
+// Four-arm's code round, both labels (set 2026-12-22, before any round was
+// picked and before anything was looked at): for each comparison the check
+// reads code's passes in `full` or its fails in the setup compared, whichever
+// tips lower (`lib/bounds.mjs`), so every one of those cells gets answers; the
+// other cells are there only so that a page's look doesn't tell its verdict
+export const FOUR_ARM_CODE_QUOTA = {
+  'full pass': 40,
+  'no-cli fail': 15,
+  'docs-line fail': 15,
+  'no-cli-review fail': 15,
+  'no-cli pass': 5,
+  'docs-line pass': 4,
+  'no-cli-review pass': 3,
+  'full fail': 3,
+};
+
+// `seed` (the label, for four-arm's two) keeps two labels' rounds from picking
+// the same statements on the same run ids; without one the hash is as before
+const verdictsOf = (runs, { labelled, taken, salt, seed, decided }) =>
+  runs.flatMap(run =>
     run.id === labelled[run.task]
       ? []
       : (run.judge?.statements ?? [])
           .filter(
             s =>
-              s.decidedBy === 'code' &&
+              decided(s) &&
               (s.verdict === 'pass' || s.verdict === 'fail') &&
               !taken.has(`${s.key}|${run.id}`),
           )
@@ -419,15 +434,18 @@ export const pickCodeRound = (
             config: run.config,
             kind: s.kind,
             verdict: s.verdict,
-            order: hash(`code|${s.key}|${run.id}`),
+            order: hash(`${salt}|${seed ? `${seed}|` : ''}${s.key}|${run.id}`),
           })),
   );
+
+// Each cell's picks by the hash, spread over the tasks and, while it can be,
+// one per run across all cells
+const pickCells = (verdicts, cells) => {
   const usedRuns = new Set();
   const picks = [];
-  for (const [cell, count] of Object.entries(quota)) {
-    const [config, verdict] = cell.split(' ');
+  for (const [inCell, count] of cells) {
     const pool = verdicts
-      .filter(v => v.config === config && v.verdict === verdict)
+      .filter(inCell)
       .sort((a, b) => (a.order < b.order ? -1 : 1));
     const allTasks = new Set(pool.map(v => v.task));
     const tasks = new Set();
@@ -456,6 +474,59 @@ export const pickCodeRound = (
     }))
     .sort(byKeyAndRun);
 };
+
+export const pickCodeRound = (
+  runs,
+  { labelled = {}, taken = new Set(), quota = CODE_QUOTA, seed } = {},
+) =>
+  pickCells(
+    verdictsOf(runs, {
+      labelled,
+      taken,
+      salt: 'code',
+      seed,
+      decided: s => s.decidedBy === 'code',
+    }),
+    Object.entries(quota).map(([cell, count]) => {
+      const [config, verdict] = cell.split(' ');
+      return [v => v.config === config && v.verdict === verdict, count];
+    }),
+  );
+
+/**
+ * Four-arm's cold round (`labels.mjs round --cold`): `perConfig` statements
+ * of each configuration, whoever decided them and whatever the verdict, by a
+ * hash of `cold|key|run`, spread over the tasks and one per run while it can
+ * be. Answered before either check, so agreement is measured on statements
+ * not picked for a cell or a disagreement. Never the hand-labelled run of a
+ * task nor anything in `taken`
+ */
+export const pickColdRound = (
+  runs,
+  { labelled = {}, taken = new Set(), perConfig = 10, seed } = {},
+) =>
+  pickCells(
+    verdictsOf(runs, {
+      labelled,
+      taken,
+      salt: 'cold',
+      seed,
+      decided: () => true,
+    }),
+    [...new Set(runs.map(run => run.config))]
+      .sort()
+      .map(config => [v => v.config === config, perConfig]),
+  );
+
+/**
+ * A served name for a file of one of several labels (`labels.mjs serve
+ * --mix`): a hash of the label and the file's own name first, then its task
+ * and statement. The page sorts by name, so the hash spreads them: the same
+ * statement in two labels doesn't sit side by side, and neither name tells
+ * which label it is
+ */
+export const mixName = (label, name) =>
+  `${hash(`mix|${label}|${name}`).slice(0, 6)}.${name.split('.').slice(0, 2).join('.')}`;
 
 export const spotName = (
   key,

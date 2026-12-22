@@ -10,7 +10,6 @@ import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 
 import { addedLines, evidenceFor } from './label-evidence.mjs';
-import { readJsonFiles } from './labels.mjs';
 
 const PAGE = readFileSync(
   new URL('./label-page.html', import.meta.url),
@@ -86,39 +85,59 @@ const readBody = req =>
  * label's cache (runs and `.screenshots/`), `tasksDir` the tickets, `diffOf`
  * the run folder's diff of `src/` (`srcDiff`), `runDirOf` a run id's folder,
  * `kitOf` a run id's Blip parts by count (`blipInTree`, or null),
- * `explain` the statements in plain words, by `<task>/<statement>`
+ * `explain` the statements in plain words, by `<task>/<statement>`. With
+ * `sources` instead (`[{ dir, labelDir, runDirOf, kitOf, rename }]`) the
+ * files of several labels on one page, each by its `rename`d name, written
+ * back to its own folder
  */
 export const serveLabels = ({
   dir,
   labelDir,
-  tasksDir,
-  diffOf,
   runDirOf,
   kitOf = () => null,
+  sources = [{ dir, labelDir, runDirOf, kitOf }],
+  tasksDir,
+  diffOf,
   explain = {},
   port,
 }) => {
-  const fileOf = task => join(dir, `${task}.json`);
-  const readTask = task => JSON.parse(readFileSync(fileOf(task), 'utf8'));
+  // Served name -> its source and file, read again on each request: answers
+  // are written while the page is open
+  const index = () => {
+    const files = new Map();
+    for (const source of sources)
+      for (const file of existsSync(source.dir)
+        ? readdirSync(source.dir).filter(name => name.endsWith('.json'))
+        : []) {
+        const own = file.slice(0, -'.json'.length);
+        files.set(source.rename ? source.rename(own) : own, {
+          source,
+          path: join(source.dir, file),
+        });
+      }
+    return new Map([...files].sort(([a], [b]) => (a < b ? -1 : 1)));
+  };
+  const entryOf = task => (SAFE.test(task) ? index().get(task) : undefined);
+  const readTask = entry => JSON.parse(readFileSync(entry.path, 'utf8'));
   const diffs = new Map();
   // A run's game, started the first time its label is opened, on the ports
   // after this one; it stops with this server
   const plays = new Map();
-  const playOf = run => {
-    if (!plays.has(run)) {
-      const dist = join(runDirOf(run), 'dist');
+  const playOf = runDir => {
+    if (!plays.has(runDir)) {
+      const dist = join(runDir, 'dist');
       if (!existsSync(join(dist, 'index.html'))) return null;
       const playPort = port + 1 + plays.size;
       servePlay(dist, playPort);
-      plays.set(run, `http://127.0.0.1:${playPort}/`);
+      plays.set(runDir, `http://127.0.0.1:${playPort}/`);
     }
-    return plays.get(run);
+    return plays.get(runDir);
   };
 
   // The task's screens, one link each: the game's own start is another screen,
   // one of those built by hand without Blip
-  const playsOf = ({ run, task }) => {
-    const play = playOf(run);
+  const playsOf = ({ source }, { run, task }) => {
+    const play = playOf(source.runDirOf(run));
     const rubric = join(tasksDir, task, 'rubric.json');
     if (!play || !existsSync(rubric)) return [];
     return JSON.parse(readFileSync(rubric, 'utf8')).urls.map(({ id, url }) => ({
@@ -130,9 +149,9 @@ export const serveLabels = ({
   // Every picture of a run, to see what the code makes: those taken while
   // playing it (`.played/<run>/<n> <caption>.png`, put there by hand) first,
   // then the collector's, the wide ones before the phone's
-  const picturesOf = run => {
+  const picturesOf = ({ source }, run) => {
     const names = folder => {
-      const path = join(labelDir, folder, ...run.split('/'));
+      const path = join(source.labelDir, folder, ...run.split('/'));
       return existsSync(path)
         ? readdirSync(path)
             .filter(name => name.endsWith('.png'))
@@ -184,13 +203,15 @@ export const serveLabels = ({
         return send(
           res,
           200,
-          readJsonFiles(dir).map(file => ({
-            // A spot label goes by its own name (`labels.mjs serve --spot`)
-            task: file.name ?? file.task,
-            total: file.statements.length,
-            done: file.statements.filter(s => typeof s.pass === 'boolean')
-              .length,
-          })),
+          [...index()].map(([task, entry]) => {
+            const file = readTask(entry);
+            return {
+              task,
+              total: file.statements.length,
+              done: file.statements.filter(s => typeof s.pass === 'boolean')
+                .length,
+            };
+          }),
         );
 
       if (
@@ -199,27 +220,27 @@ export const serveLabels = ({
         SAFE.test(parts[2] ?? '')
       ) {
         const task = parts[2];
-        if (!existsSync(fileOf(task)))
-          return send(res, 404, { error: 'no such task' });
+        const entry = entryOf(task);
+        if (!entry) return send(res, 404, { error: 'no such task' });
         if (req.method === 'POST') {
           const { id, pass } = JSON.parse(await readBody(req));
           if (pass !== true && pass !== false && pass !== null)
             return send(res, 400, { error: 'pass is true, false or null' });
-          const file = readTask(task);
+          const file = readTask(entry);
           const statement = file.statements.find(s => s.id === id);
           if (!statement) return send(res, 404, { error: 'no such statement' });
           statement.pass = pass;
-          writeFileSync(fileOf(task), `${JSON.stringify(file, null, 2)}\n`);
+          writeFileSync(entry.path, `${JSON.stringify(file, null, 2)}\n`);
           return send(res, 200, { ok: true });
         }
-        const file = readTask(task);
-        if (!diffs.has(file.run))
-          diffs.set(file.run, diffOf(runDirOf(file.run)));
+        const file = readTask(entry);
+        const runDir = entry.source.runDirOf(file.run);
+        if (!diffs.has(runDir)) diffs.set(runDir, diffOf(runDir));
         const ticket = join(tasksDir, file.task, 'task.md');
         // Blind: no run name, so the labeller can't tell which configuration
         // made it (`cli/…` or `no-cli/…`); screenshots go by task too, and
         // no validate findings (a run with the CLI has none left)
-        const lines = addedLines(diffs.get(file.run));
+        const lines = addedLines(diffs.get(runDir));
         return send(res, 200, {
           task,
           recheck: file.recheck === true,
@@ -231,22 +252,20 @@ export const serveLabels = ({
                 ? evidenceFor(statement.text, lines)
                 : undefined,
           })),
-          kit: kitOf(file.run),
+          kit: (entry.source.kitOf ?? (() => null))(file.run),
           ticket: existsSync(ticket) ? readFileSync(ticket, 'utf8') : '',
-          diff: diffs.get(file.run),
-          plays: playsOf(file),
-          pictures: picturesOf(file.run).map(p => p.caption),
+          diff: diffs.get(runDir),
+          plays: playsOf(entry, file),
+          pictures: picturesOf(entry, file.run).map(p => p.caption),
         });
       }
 
       // /picture/<task>/<n>: the nth of `pictures`
-      if (
-        parts[0] === 'picture' &&
-        parts.length === 3 &&
-        SAFE.test(parts[1]) &&
-        existsSync(fileOf(parts[1]))
-      ) {
-        const picture = picturesOf(readTask(parts[1]).run)[Number(parts[2])];
+      if (parts[0] === 'picture' && parts.length === 3 && entryOf(parts[1])) {
+        const entry = entryOf(parts[1]);
+        const picture = picturesOf(entry, readTask(entry).run)[
+          Number(parts[2])
+        ];
         return picture
           ? send(res, 200, readFileSync(picture.path), 'image/png')
           : send(res, 404, 'no picture', 'text/plain');
@@ -257,11 +276,12 @@ export const serveLabels = ({
         parts[0] === 'shot' &&
         parts.length === 3 &&
         parts.slice(1).every(p => SAFE.test(p)) &&
-        existsSync(fileOf(parts[1]))
+        entryOf(parts[1])
       ) {
-        const { run } = readTask(parts[1]);
+        const entry = entryOf(parts[1]);
+        const { run } = readTask(entry);
         const path = join(
-          labelDir,
+          entry.source.labelDir,
           '.screenshots',
           ...run.split('/'),
           `${parts[2]}.png`,

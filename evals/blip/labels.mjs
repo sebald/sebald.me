@@ -38,6 +38,13 @@
 //                                                           (`decidedBy: 'code'`): per configuration passes
 //                                                           and fails (CODE_QUOTA), answered blind like the
 //                                                           judge's round
+//   node evals/blip/labels.mjs round --cold --round cold [--label …]  four-arm's cold round: 10 statements
+//                                                           per configuration, whoever decided them, by a
+//                                                           hash, answered before either check
+//   node evals/blip/labels.mjs serve --mix four-arm,four-arm-5-6 --round <folder> | --settle
+//                                                           several labels' rounds on one page, blind to
+//                                                           label and setup; cold first, then code-check,
+//                                                           then settling (it refuses another order)
 //
 // Each label's hand labels are a folder of their own, so one label's check
 // never reads another's
@@ -81,7 +88,10 @@ import {
   pickRechecks,
   pickCodeRound,
   CODE_QUOTAS,
+  pickColdRound,
   pickRound,
+  mixName,
+  FOUR_ARM_CODE_QUOTA,
   recheckTemplate,
   pickSplitSpots,
   pickRun,
@@ -129,6 +139,8 @@ const main = async () => {
       recheck: { type: 'boolean' },
       round: { type: 'string' },
       code: { type: 'boolean' },
+      cold: { type: 'boolean' },
+      mix: { type: 'string' },
       'second-model': { type: 'string', default: SECOND_MODEL },
       'max-usd': { type: 'string', default: '4' },
       count: { type: 'string', default: '6' },
@@ -289,6 +301,73 @@ const main = async () => {
       `# ${labels.task}: ${labels.run}\n\nTicket: evals/blip/tasks/${labels.task}/task.md\nRun folder: ${tilde(run.dir)}\n`,
     );
     console.log(srcDiff(run.dir));
+    return;
+  }
+
+  if (command === 'serve' && values.mix) {
+    // Several labels' rounds on one page, blind to label, model and setup
+    // (four-arm.md, "Replication on Sonnet 5.6"), in a fixed order: every
+    // cold round answered before a code round is served, every code round
+    // before settling
+    const labels = values.mix.split(',');
+    if (labels.length < 2 || !labels.every(isLabelName))
+      throw new Error('--mix takes two or more labels, comma-separated');
+    if (!values.settle && !values.round)
+      throw new Error('`serve --mix` takes --round <folder> or --settle');
+    const folder = values.settle
+      ? values.round
+        ? `${values.round}-settle`
+        : 'settle'
+      : values.round;
+    const answered = name =>
+      labels.every(label => {
+        const files = readJsonFiles(join(HERE, 'labels', label, name));
+        return (
+          files.length > 0 &&
+          files.every(f => f.statements.every(s => typeof s.pass === 'boolean'))
+        );
+      });
+    const before = values.settle
+      ? ['cold', 'code-check']
+      : values.round === 'cold'
+        ? []
+        : ['cold'];
+    const open = before.filter(name => !answered(name));
+    if (open.length)
+      throw new Error(
+        `Answer ${open.join(' and ')} of ${labels.join(' and ')} first (\`serve --mix … --round ${open[0]}\`)`,
+      );
+    const sources = labels.map(label => {
+      const dir = join(HERE, 'labels', label, folder);
+      const runs = findRuns(join(cache, label)).runs;
+      const latest = latestResults(label);
+      const results = latest ? readJson(join(latest, 'results.json')).runs : [];
+      return {
+        dir,
+        labelDir: join(cache, label),
+        runDirOf: id => {
+          const run = runs.find(r => r.id === id);
+          if (!run) throw new Error(`${id} is not in ${label}`);
+          return run.dir;
+        },
+        kitOf: id =>
+          results.find(r => r.id === id)?.tree?.components?.blipInTree ?? null,
+        rename: name => mixName(label, name),
+      };
+    });
+    if (!sources.some(source => readJsonFiles(source.dir).length))
+      throw new Error(`Nothing in ${folder}/ of ${labels.join(' or ')}`);
+    const port = Number(values.port);
+    serveLabels({
+      sources,
+      tasksDir: TASKS,
+      diffOf: srcDiff,
+      explain: readJson(join(HERE, 'explain.json')),
+      port,
+    });
+    console.log(
+      `Labelling ${folder}/ of ${labels.length} labels, mixed, at http://127.0.0.1:${port} (Ctrl-C to stop)`,
+    );
     return;
   }
 
@@ -694,11 +773,27 @@ const main = async () => {
         .filter(f => f.task && f.run && f.statements?.length)
         .flatMap(f => f.statements.map(s => `${f.task}/${s.id}|${f.run}`)),
     );
-    const picks = (values.code ? pickCodeRound : pickRound)(runs, {
-      labelled,
-      taken,
-      quota: CODE_QUOTAS[values.round],
-    });
+    if (values.cold && values.code)
+      throw new Error('`round` takes --cold or --code, not both');
+    const picks = values.cold
+      ? pickColdRound(runs, {
+          labelled,
+          taken,
+          seed: fourArmRuleFor(values.label) ? values.label : undefined,
+        })
+      : (values.code ? pickCodeRound : pickRound)(runs, {
+          labelled,
+          taken,
+          quota:
+            CODE_QUOTAS[values.round] ??
+            (values.code && fourArmRuleFor(values.label)
+              ? FOUR_ARM_CODE_QUOTA
+              : undefined),
+          seed:
+            values.code && fourArmRuleFor(values.label)
+              ? values.label
+              : undefined,
+        });
     const written = picks.filter(pick =>
       writeSpot({
         run: runOnDisk(onDisk, pick.run),
@@ -708,16 +803,16 @@ const main = async () => {
         code: values.code,
       }),
     ).length;
-    // Never what was picked per configuration and verdict for a code round:
-    // whoever answers reads this (the quota is in CODE_QUOTA)
+    // Never what was picked per configuration and verdict for a code or cold
+    // round: whoever answers reads this (the quotas are in lib/labels.mjs)
     const count = {};
-    for (const p of values.code ? [] : picks) {
+    for (const p of values.code || values.cold ? [] : picks) {
       const group = `${p.config} ${p.verdict === 'pass' ? `${p.kind} passes` : 'fails'}`;
       count[group] = (count[group] ?? 0) + 1;
     }
     console.log(
       `${written} new spot labels in ${relative(HERE, SPOTS)}/, from ${relative(HERE, latest)}` +
-        (values.code ? ", of code's verdicts" : ': ') +
+        (values.code ? ", of code's verdicts" : values.cold ? ', cold' : ': ') +
         Object.entries(count)
           .map(([group, n]) => `${n} ${group}`)
           .join(', ') +
@@ -887,7 +982,7 @@ const main = async () => {
   }
 
   console.error(
-    'Usage: node evals/blip/labels.mjs init|show <task>|serve [--spot|--settle|--recheck] [--round <folder>]|judge|recheck|round [--code] --round <folder>|second [--dry] [--round <folder>] [--max-usd 4] [--second-model <m>]|skeptic [--dry] [--max-usd 4]|spot [--split] [--count 6]|compare [--label day-zero] [--cache <dir>] [--model <m>] [--force]',
+    'Usage: node evals/blip/labels.mjs init|show <task>|serve [--spot|--settle|--recheck] [--round <folder>] [--mix <labels>]|judge|recheck|round [--code|--cold] --round <folder>|second [--dry] [--round <folder>] [--max-usd 4] [--second-model <m>]|skeptic [--dry] [--max-usd 4]|spot [--split] [--count 6]|compare [--label day-zero] [--cache <dir>] [--model <m>] [--force]',
   );
   process.exit(2);
 };
