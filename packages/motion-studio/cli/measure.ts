@@ -12,6 +12,10 @@ export interface Measures {
   darkEdge: number;
   /** Pixels that are neither solid nor empty */
   translucent: number;
+  /** Empty pixels closed in by the body */
+  missing: number;
+  /** 0 to 1, how much the drawing looks made of pixels of double size */
+  doubled: number;
   /** How far the body's middle lies outside what stands on the floor */
   offBalance: number;
   /** Empty rows between the body's middle and the floor */
@@ -27,6 +31,62 @@ const LINE = 0.08;
 // Two feet stand at different depths, so the back one ends a few rows higher
 const FOOT_DEPTH = 8;
 
+/** Empty pixels closed in by the body, up to five together: more is a gap that was drawn */
+const missingPixels = ({ width, height, pixels }: Drawing) => {
+  const seen = new Uint8Array(width * height);
+  let missing = 0;
+  for (let start = 0; start < seen.length; start++) {
+    if (seen[start] || pixels[start * 4 + 3]) continue;
+    const open = [start];
+    seen[start] = 1;
+    let outside = false;
+    let size = 0;
+    while (open.length > 0) {
+      const i = open.pop()!;
+      const x = i % width;
+      const y = (i / width) | 0;
+      size++;
+      if (x === 0 || y === 0 || x === width - 1 || y === height - 1)
+        outside = true;
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ]) {
+        const [nx, ny] = [x + dx, y + dy];
+        const next = ny * width + nx;
+        if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+        if (seen[next] || pixels[next * 4 + 3]) continue;
+        seen[next] = 1;
+        open.push(next);
+      }
+    }
+    if (!outside && size <= 5) missing += size;
+  }
+  return missing;
+};
+
+/** 0 when colours change on odd and even lines alike, 1 when only on every second: pixels of double size */
+const doubleSize = ({ width, height, pixels }: Drawing) => {
+  const colour = (x: number, y: number) => {
+    const i = y * width + x;
+    return pixels[i * 4 + 3] ? rgbAt(pixels, i) : -1;
+  };
+  const columns = [0, 0];
+  const rows = [0, 0];
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      if (x > 0 && colour(x, y) !== colour(x - 1, y)) columns[x & 1]++;
+      if (y > 0 && colour(x, y) !== colour(x, y - 1)) rows[y & 1]++;
+    }
+  return (
+    Math.max(...columns) / (columns[0] + columns[1]) +
+    Math.max(...rows) / (rows[0] + rows[1]) -
+    1
+  );
+};
+
 /** Numbers for one drawing, no verdicts. A drawing's pixels never change in place, so they are measured once */
 const known = new WeakMap<Buffer, { hang: number; measures: Measures }>();
 export const measure = (drawing: Drawing): Measures => {
@@ -37,7 +97,8 @@ export const measure = (drawing: Drawing): Measures => {
   return measures;
 };
 
-function count({ width, height, pixels, hang }: Drawing): Measures {
+function count(drawing: Drawing): Measures {
+  const { width, height, pixels, hang } = drawing;
   const size = width * height;
   const on = (i: number) => pixels[i * 4 + 3] > 0;
   const seen = new Map<number, Lab>();
@@ -133,6 +194,8 @@ function count({ width, height, pixels, hang }: Drawing): Measures {
     smudge: faint / Math.max(1, steps) / (Math.max(1, lines) / area),
     darkEdge: dark / edge,
     translucent,
+    missing: missingPixels(drawing),
+    doubled: doubleSize(drawing),
     offBalance: x < from ? from - x : x > to ? x - to : 0,
     gap: Math.max(0, floor - under),
   };

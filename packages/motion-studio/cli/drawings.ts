@@ -1,6 +1,6 @@
-import type { ArtSet, Drawing } from './art-set';
+import type { ArtSet } from './art-set';
 import { isProp } from './art-set';
-import { median, rgbAt } from './colour';
+import { median } from './colour';
 import type { Face } from './face';
 import { FACE_LEFT, faces } from './face';
 import { type Measures, measure } from './measure';
@@ -16,62 +16,6 @@ export interface Finding {
   /** The move and picture it shows in: `jo attack against bo t42` */
   where?: string;
 }
-
-/** Empty pixels closed in by the body, up to five together: more is a gap that was drawn */
-const missingPixels = ({ width, height, pixels }: Drawing) => {
-  const seen = new Uint8Array(width * height);
-  let missing = 0;
-  for (let start = 0; start < seen.length; start++) {
-    if (seen[start] || pixels[start * 4 + 3]) continue;
-    const open = [start];
-    seen[start] = 1;
-    let outside = false;
-    let size = 0;
-    while (open.length > 0) {
-      const i = open.pop()!;
-      const x = i % width;
-      const y = (i / width) | 0;
-      size++;
-      if (x === 0 || y === 0 || x === width - 1 || y === height - 1)
-        outside = true;
-      for (const [dx, dy] of [
-        [1, 0],
-        [-1, 0],
-        [0, 1],
-        [0, -1],
-      ]) {
-        const [nx, ny] = [x + dx, y + dy];
-        const next = ny * width + nx;
-        if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
-        if (seen[next] || pixels[next * 4 + 3]) continue;
-        seen[next] = 1;
-        open.push(next);
-      }
-    }
-    if (!outside && size <= 5) missing += size;
-  }
-  return missing;
-};
-
-/** 0 when colours change on odd and even lines alike, 1 when only on every second: pixels of double size */
-const doubled = ({ width, height, pixels }: Drawing) => {
-  const colour = (x: number, y: number) => {
-    const i = y * width + x;
-    return pixels[i * 4 + 3] ? rgbAt(pixels, i) : -1;
-  };
-  const columns = [0, 0];
-  const rows = [0, 0];
-  for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; x++) {
-      if (x > 0 && colour(x, y) !== colour(x - 1, y)) columns[x & 1]++;
-      if (y > 0 && colour(x, y) !== colour(x, y - 1)) rows[y & 1]++;
-    }
-  return (
-    Math.max(...columns) / (columns[0] + columns[1]) +
-    Math.max(...rows) / (rows[0] + rows[1]) -
-    1
-  );
-};
 
 // Set between Pushback's worst good drawing (1.8 times the cast's) and its
 // weakest noticed one (2.0). A good drawing made later reached 1.89, so the gap
@@ -147,10 +91,9 @@ export function checkDrawings(set: ArtSet): Finding[] {
           m.translucent,
           `${m.translucent} half transparent pixels`,
         );
-      const missing = missingPixels(drawing);
+      const { missing, doubled } = m;
       if (missing > 0) add('holes', missing, `${missing} missing pixels`);
-      const double = doubled(drawing);
-      if (double > 0.5) add('blocky', double, 'pixels of double size');
+      if (doubled > 0.5) add('blocky', doubled, 'pixels of double size');
       const { colour, usual: full, here } = faces[key];
       if (here < full * FACE_LEFT)
         add(

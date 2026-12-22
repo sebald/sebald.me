@@ -56,7 +56,17 @@ const families = (drawings: Drawing[]): Family[] => {
   return found;
 };
 
-type Count = (x0: number, y0: number, x1: number, y1: number) => number[];
+interface Count {
+  (x0: number, y0: number, x1: number, y1: number): number[];
+  /** What a box has in common with `like`. The head search asks this for every place, so it skips colours `like` has none of and allocates nothing */
+  shared(
+    like: number[],
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+  ): number;
+}
 
 /** Summed areas, so any box's colours are counted in one step */
 const counter = (
@@ -82,17 +92,26 @@ const counter = (
           sums[f][y * stride + x + 1] + row[f];
     }
   }
-  return (x0, y0, x1, y1) => {
+  const corners = (x0: number, y0: number, x1: number, y1: number) => {
     const [a, b] = [Math.max(0, x0), Math.min(width, x1)];
-    const [c, d] = [Math.max(0, y0), Math.min(height, y1)];
-    return sums.map(
-      sum =>
-        sum[d * stride + b] -
-        sum[c * stride + b] -
-        sum[d * stride + a] +
-        sum[c * stride + a],
-    );
+    const [c, d] = [Math.max(0, y0) * stride, Math.min(height, y1) * stride];
+    return [d + b, c + b, d + a, c + a] as const;
   };
+  const count = (x0: number, y0: number, x1: number, y1: number) => {
+    const [p, q, r, s] = corners(x0, y0, x1, y1);
+    return sums.map(sum => sum[p] - sum[q] - sum[r] + sum[s]);
+  };
+  const common: Count['shared'] = (like, x0, y0, x1, y1) => {
+    const [p, q, r, s] = corners(x0, y0, x1, y1);
+    let total = 0;
+    for (let f = 0; f < sums.length; f++) {
+      if (like[f] === 0) continue;
+      const sum = sums[f];
+      total += Math.min(like[f], sum[p] - sum[q] - sum[r] + sum[s]);
+    }
+    return total;
+  };
+  return Object.assign(count, { shared: common });
 };
 
 const shared = (a: number[], b: number[]) =>
@@ -141,7 +160,13 @@ export function faces(
       let best = { score: -1, x: 0, y: 0 };
       for (let y = -4; y < drawing.height * 0.62; y++)
         for (let x = -6; x < drawing.width - HEAD.width + 6; x++) {
-          const score = shared(headAt(count, x, y), like.head);
+          const score = count.shared(
+            like.head,
+            x,
+            y,
+            x + HEAD.width,
+            y + HEAD.height,
+          );
           if (score > best.score) best = { score, x, y };
         }
       // A tilted head puts its face a little higher or lower in the box
