@@ -1,93 +1,95 @@
-# Postmortem: Gemini prompt pack
+# Postmortem: Gemini prompts
 
-> Superseded for every piece redrawn in look D: those are painted by Gemini as pixel art, snapped to their grid and placed by `scripts/pixel.mjs` (spec, How the art is made). This pack stays for the painted pieces not yet redrawn.
+The prompts behind the board's sprites, for painting a piece again or adding one. How a sprite gets from here to the board is in the spec (How the art is made); floors and walls have no prompt, `scripts/tiles.mjs` draws them.
 
-Every new image the board needs, one prompt each, in the order they are made. Pushback's rules hold (`.claude/skills/pixel-sprite/prompts.md`, "Before you start"): Nano Banana 3, 16:9, one chat per image, fixes as follow-ups in the same chat, the app's errors retried from the redo menu before the prompt is changed.
+1. Draw the guide canvas with `scripts/guide.mjs`: one box per piece at its real size.
+2. In a new chat with "Create image", attach the guide canvas and, as the last image, finished sprites of the same kind side by side, each art pixel as large as on the guide. Then the prompt.
+3. Copy the result (the menu's Copy keeps the full size and the transparency) into `sources/originals/`, which is not committed.
+4. Cut it with `scripts/cut.mjs`, and take a piece that is a few pixels too big to its box with `scripts/fit.mjs`. Put the sprites into `sources/pixel/<folder>` and run `scripts/pixel.mjs`.
 
-What is new here: board art is tiny (a cell is 24 stage pixels), so it is asked for as a **smooth painting of big solid shapes on a guide canvas**, and `scripts/cut.mjs` scales each piece down smoothly to `MIN_DENSITY` image pixels per stage pixel (never onto a pixel grid: at this size pixel art loses a whiteboard's legs). The canvas holds one square per piece; `scripts/layout.mjs` knows where each square is, so the cut needs no guessing, and every piece of a sheet shares one scale and one light.
+What goes wrong, and what helps:
 
-Save each render to `sources/originals/<name>.png` (or `.jpeg` if Gemini returns an opaque one) and say so; the cut, the contact sheet and the review follow.
+- **A piece comes out too fine or too coarse.** Gemini follows finished sprites on the same canvas, not a number in the prompt. Put two finished sprites on the guide canvas itself, left and right of the empty box, and ask to keep them as they are (Kim's target pose, below).
+- **A single correction in the same chat** keeps the look but loses the pixel size. Use its result as the design reference for a new render.
+- **A change of colour** is made on the finished sprite in code, not by painting it again: the pose stays the same to the pixel.
 
-## 1. Furniture, look D (`sources/pixel/furniture`)
-
-Two pieces a render, one chat each, 16:9. Attach in this order: a guide canvas with two 1008-pixel squares (one board cell at the figures' pixel size: 48 art pixels of 21 render pixels), the mockup D board as the look reference, and Jo's figures (`pm-jo-standing` and `-sitting` at 21 render pixels an art pixel) as the pixel-size reference. The meeting table gets a canvas with one 2 by 1 cell rectangle, the upright one a 9:16 canvas with a 1 by 2 rectangle and the kept wide table as a further reference.
-
-```text
-The first attached image is a guide canvas: two grey square outlines on a
-transparent background, each square is one floor cell of a game board. The
-second image shows the game's look: a pixel-art office board with furniture
-and people. The third image shows Jo, a character, at EXACTLY the pixel size
-I need. Paint ONE piece of office furniture inside each square, in exactly
-the look of the second image and with the same size of square pixels as Jo
-in the third image: chunky square pixels, soft darker outlines, flat colour
-with one shade, light from the top left, seen from high above and slightly
-from the front like a classic top-down RPG, so you see mostly the top and a
-little of the front. Each piece is about as wide as its square, sits on the
-square's bottom edge and stays inside its square. LEFT square: {piece}.
-RIGHT square: {piece}. Remove the grey outlines. Transparent background, no
-floor, no cast shadow, no text, no letters, no people.
-```
-
-Gemini places the pieces where it likes rather than in the squares, so they are found by their opaque columns, snapped at grid 21 and trimmed to their pixels; a piece one or a few art pixels too big for its box loses the rows or columns most like their neighbour. Reroll on uneven pixels (a pitch far from 21 in `snap.mjs`'s report), a desk with a laptop on it (the laptop is a target), or writing on the whiteboard.
-
-## 2. Floors, look D (`sources/pixel/floors`)
-
-Two floors a render, one chat each, 16:9. Attach a guide canvas with two 1260-pixel squares (60 art pixels of 21), the mockup D board and Jo's figures, as for furniture. The prompt asks for each square filled edge to edge with one calm, low-contrast floor texture, seen straight from above, at Jo's pixel size, that repeats past every edge, with no border, light gradient or objects.
-
-Each square is snapped at grid 21 and the 48 by 48 window kept whose next column and row look most like its first: an even texture (carpet, concrete) then repeats with no seam. Gemini's tile grout and floorboards come at a spacing that does not divide 48, so for the tiled and wooden floors the dark lines are taken out and drawn again: grout every 24 art pixels, boards 8 high with one staggered joint each. Every floor is checked laid out 4 by 4.
-
-## 3. Walls (`floors-sheet`, painted, to be redrawn)
-
-Attach only `sources/canvas-floors.png`. In the same chat as the kept furniture render, so the light and colours carry over, but as a new message with the new canvas.
+## Furniture
 
 ```text
-A second guide canvas for the same game board, with the same view and
-the same light from the top left. Paint one square tile into each grey
-square, filling the square completely from edge to edge. Afterwards the
-grey square lines must be gone.
+Image 1 is a guide canvas with 8 pieces of office furniture as plain boxes: the light upper part of a box is the piece's top face seen from above, the dark lower part is its front, a middle grey part is what rises behind or on top of it. Paint each piece into its box at exactly that size, standing on the box's bottom edge. Image 2 is a picture of our finished game board: match its viewing angle, light, line and colours.
 
-Squares 1 to 11 are floor tiles, seen from high above. Each one is a
-pattern that repeats seamlessly when the tile is laid next to copies of
-itself, left, right, up and down: nothing may touch only one edge, no
-light spot, no vignette, no shading toward any edge. Large simple
-pattern, at most four repeats across a tile. Top row, left to right:
-1. carpet, dusty blue, one even colour with no pattern (meeting room)
-2. carpet, mid grey, one even colour with no pattern (open space)
-3. carpet, warm terracotta, one even colour with no pattern (lounge)
-4. ceramic tiles, white with pale grey joints, two by two per square
-   (kitchen)
-5. stone tiles, sand coloured, two by two per square (reception)
-6. wooden planks, dark walnut, running left to right (boss office)
-7. wooden planks, light birch, running left to right (design studio)
-8. wooden planks, plain mid oak, running left to right (phone booth)
-Bottom row, left to right:
-9. smooth concrete, light grey (hallway)
-10. smooth concrete, dark grey (IT corner)
-11. raised floor panels for a server room, dark grey-blue, two by two
-    per square, with a small vent grid in each panel
+Top row, left to right: 1) a plain wooden dining chair seen from the front, slim legs, slatted back; 2) a blue office swivel chair seen from the front, small armrests, five-star base with castors; 3) a teal two-seat sofa, low back; 4) a soft plum-coloured beanbag with a sat-in hollow.
+Bottom row, left to right: 1) a honey-coloured wooden desk, monitor with a dark screen at the back, keyboard in front of it, cream mug, a drawer block on the right; 2) a grey-green steel filing cabinet with three drawers; 3) a compact light grey office printer standing on a low cabinet, paper in the tray; 4) a leafy green plant in a terracotta pot.
 
-Squares 12 to 15 are pieces of a room's back wall, which the board
-draws along the top edge of a floor tile. Each shows a wall face seen
-from slightly in front: the wall fills the top third of its square, and
-the lower two thirds stay transparent. Same plain light grey wall in
-all four, each one a separate piece in its own square, the door and
-the window as large as the square allows.
-12. plain wall
-13. wall with a closed wooden door, the door's top reaching the
-    square's top edge
-14. wall with a window showing a blue evening sky
-15. an entrance: no wall, a dark doormat lying along the square's
-    bottom edge, transparent everywhere else
-
-Style: exactly as the furniture sheet: a smooth, clean digital painting
-of big solid shapes, NOT pixel art, no visible pixels or grid, no ink
-lines, two or three shades per material, no texture noise, no grain, no
-blur, no glow. Isolated on a transparent background where a square is
-not filled. No people. No text, letters, numbers, logos or signatures.
+The sizes are right on purpose: chairs are small, tables are low. Do not enlarge or widen anything.
+Camera, the same for every piece: orthographic, from high above and slightly from the front, exactly as in the board picture. No vanishing point, vertical edges stay vertical, everything faces straight to the front.
+Style, exactly as in the board picture: production sprites for a polished modern game with a 16-bit look, by a senior pixel artist. One warm key light from the top left, three tones per material (light, base, shadow), the shadow one clean connected shape shifted towards blue-violet. No rim light, no glow. Outline one pixel wide, in a dark tone of the colour beside it.
+Pixels: every pixel is a square of exactly 13 by 13 image pixels, all on one grid; flat clusters with hard edges, no gradients, no dithering, no half pixels. Isolated on a transparent background with clear gaps between the pieces: no floor, no wall, no cast shadow on the ground, no text, no letters, no logos. Remove the grey guide boxes.
 ```
 
-Reroll on: a floor tile with shading toward its edges (it shows as a grid on the board), a wall taller than a third of its square, a floor tile that is not seen from above, square lines left over.
+## Sitting figures
 
-## 4. Target objects, look D (`sources/pixel/objects`)
+```text
+Image 1 is a guide canvas with five grey boxes, one per character: paint each figure SITTING, inside its own box, feet on its bottom edge, hair at its top edge. The upper dark line marks the chin, the lower dark line the height of the seat. Image 2 shows the same five characters standing, finished: keep face, hair, clothes, colours and props exactly. Image 3 shows other characters of the set sitting, finished: match the way they sit, the proportions and, above all, EXACTLY the same pixel size.
+Do not draw any chair or seat: only the person, as if the chair were removed. Thighs come towards us, knees bent, both feet at the bottom edge. Every pose is different and fits the person:
+Top row: 1) Nadia, sits very straight, one leg crossed over the other, clipboard on her knee, pointing at it. 2) Lena, leans back, arms crossed, one ankle resting on the other knee, sceptical. 3) Theo, tall and thin, long wine-red coat hanging down at both sides, elbows on his knees, chin on his folded hands.
+Bottom row: 1) Kim, sits upright with the long blue paper roll standing between the knees, both hands on it. 2) the Agile Coach, leans forward, one arm raised with the pink sticky note, the other hand on his knee, big smile.
+Camera: orthographic, from high above and slightly from the front, facing the front, no vanishing point.
+Style, exactly as in the finished sprites: production sprites for a polished modern game with a 16-bit look, by a senior pixel artist. One warm key light from the top left, three tones per material (light, base, shadow), the shadow one clean connected shape shifted towards blue-violet. No rim light, no glow. Outline one pixel wide, in a dark tone of the colour beside it.
+Pixels: every pixel is a square of exactly 10.6 by 10.6 image pixels, a figure is about 54 pixels tall, no finer; all on one grid; flat clusters with hard edges, no gradients, no dithering, no half pixels. Isolated on a transparent background with clear gaps between the pieces: no floor, no wall, no cast shadow, no text, no letters, no logos. Remove the grey guide boxes.
+```
 
-Three objects a render, one chat each, 16:9. Attach a guide canvas with three 672-pixel squares (32 art pixels of 21), the mockup D board, Jo's figures and three finished furniture pieces (desk, fridge, copier) as the reference for clean flat colour. The prompt asks for one bold object a square, instantly recognisable at small size, on the square's bottom edge: the laptop, the yoghurt, production (a small glowing box, not a rack), the in-tray, the coffee pot, the rolled roadmap, and the main branch, drawn literally as a tree branch with a gold crown tag. Each square is snapped at grid 21 and trimmed to its opaque pixels, at most 32 by 32.
+## Target poses
+
+```text
+Image 1 is a guide canvas with four grey boxes, one per character: paint each figure SITTING, inside its own box, feet on its bottom edge. The dark line marks the height of the seat. Image 2 shows finished figures of the same characters: keep face, hair, clothes and colours exactly, and match proportions, line and, above all, EXACTLY the same pixel size.
+Do not draw any chair or desk: only the person and the things named here. These four are harmless office mishaps, never hurt or ill:
+Top row: 1) the Boss, bald, charcoal suit, red tie: dozing, sitting, head sunk on the chest, eyes closed, arms folded on the belly, legs stretched. 2) Kim, black bun with pencil, white dungarees: snowed under, sitting behind a tall crooked stack of white paper on the knees, only eyes, bun and hands visible above and beside it.
+Bottom row: 1) the Agile Coach, brown beard, orange body warmer: slumped forward in the seat, fast asleep, covered in pink, green and blue sticky notes, one on the forehead. 2) Piet, blond mop, lime jumper: sunk deep in the seat, legs apart, phone held very close to the face with both hands, the face lit pale blue by it.
+Camera: orthographic, from high above and slightly from the front, facing the front, no vanishing point.
+Style, exactly as in the finished sprites: production sprites for a polished modern game with a 16-bit look, by a senior pixel artist. One warm key light from the top left, three tones per material (light, base, shadow), the shadow one clean connected shape shifted towards blue-violet. No rim light, no glow. Outline one pixel wide, in a dark tone of the colour beside it.
+Pixels: every pixel is a square of exactly 10.6 by 10.6 image pixels, a figure is about 54 pixels tall, no finer; all on one grid; flat clusters with hard edges, no gradients, no dithering, no half pixels. Isolated on a transparent background with clear gaps between the pieces: no floor, no wall, no cast shadow, no text, no letters, no logos. Remove the grey guide boxes.
+```
+
+## One piece between two finished ones
+
+```text
+Image 1 shows two finished pixel art sprites, Kim on the left and the Boss on the right, with an empty grey box between them. Keep both finished sprites exactly as they are and paint one new sprite into the grey box, filling its full height and width: Kim behind a stack of paper, the design from image 2. The new sprite must use exactly the same pixel size as its two neighbours: every pixel a square of 22 by 22 image pixels, so the whole figure is only 56 pixels tall and 38 pixels wide. Image 2 is painted too finely, so simplify it: the head is as large as the head of Kim on the left, the stack has only 7 or 8 thick sheets and folders, each 3 pixels high, with corners sticking out left and right at different lengths, one folder blue, one coral red. Forehead, worried eyes, black bun and pencil look over the top; one hand holds the stack on each side; below it two short white trouser legs and white shoes. No loose sheet flying off. Hard edges, one grid, no gradients, no chair, no shadow, no text. Remove the grey box, transparent background.
+```
+
+## Portraits
+
+```text
+Image 1 is a guide canvas with six grey squares: paint one PORTRAIT into each, exactly filling it: head and shoulders, seen from the front at eye level, the head filling about three quarters of the height, shoulders cut off straight by the bottom edge of the square. Image 2 shows the same six characters as finished small figures (the last one, the ghost, as an older portrait), in the same order: the portraits are the same characters. Keep face, skin, hair, clothes and colours, so a player matches portrait and figure at a glance. Image 3 shows seven finished portraits of the same set: match their framing, head size, light, line, level of detail and, above all, EXACTLY their pixel size.
+Top row: 1) Theo, tall flat-top hair, long thin face, cream scarf, wine-red coat, hand on his chin, thinking. 2) Kim, black hair in a high bun with a pencil through it, white dungarees over a black T-shirt, the end of a blue paper roll at one shoulder, bright and quick. 3) the Boss, bald head with grey hair at the sides, charcoal suit, white shirt, red tie, tired and stern.
+Bottom row: 1) the Intern, messy light brown hair, cream shirt, straps and top of a big olive backpack behind the shoulders, worried. 2) the Agile Coach, short brown hair and beard, orange body warmer over a white shirt, a pink sticky note held up beside the head, big smile. 3) a friendly little office ghost: pale blue-white, round head, two dark oval eyes, small smile, no legs, the body ending in a wisp at the bottom edge. No glow around it.
+Each head has its own outline: hair, headset, beanie and glasses are large and clear.
+Style, exactly as in the finished sprites: production sprites for a polished modern game with a 16-bit look, by a senior pixel artist. One warm key light from the top left, three tones per material (light, base, shadow), the shadow one clean connected shape shifted towards blue-violet. No rim light, no glow. Outline one pixel wide, in a dark tone of the colour beside it.
+Pixels: every pixel is a square of exactly 13 by 13 image pixels, so a portrait is 48 by 48 pixels, no finer; all on one grid; flat clusters with hard edges, no gradients, no dithering, no half pixels. Isolated on a transparent background with clear gaps between the pieces: no floor, no wall, no cast shadow, no text, no letters, no logos. Remove the grey guide boxes.
+```
+
+## Target objects
+
+```text
+Image 1 is a guide canvas with six boxes: the light part is the object's top seen from above, the dark part its front. Paint one object into each box at that size, standing on its bottom edge. Image 2 shows finished sprites of the same game (the red inbox tray on the left is one of this very set): match their viewing angle, light, line, colours and, above all, EXACTLY the same pixel size.
+These are clues the player looks for on a small board: each must be recognised at once by one simple shape and one strong colour, with large quiet areas and few lines, as calm as the red inbox. Each is only about 28 pixels wide and 28 pixels high.
+Top row: 1) a yoghurt pot: white cup with a wide pink band, foil lid peeled half open, a small spoon sticking out. 2) an open laptop: silver, dark screen with one light blue shape on it. 3) a small server box that is "production": a dark navy box with three large green lamps and a big red round button on top.
+Bottom row: 1) a glass coffee pot with a black handle, half full of dark coffee. 2) a roadmap: a large paper unrolled on a slant, both ends curled, one thick winding blue path with three coloured flags, no writing. 3) a "main branch": a sturdy brown tree branch in a small turquoise pot, forking into two twigs with a few green leaves and one round violet knot at the fork.
+No yellow as a main colour.
+Camera: orthographic, from high above and slightly from the front, no vanishing point, vertical edges stay vertical.
+Style, exactly as in the finished sprites: production sprites for a polished modern game with a 16-bit look, by a senior pixel artist. One warm key light from the top left, three tones per material (light, base, shadow), the shadow one clean connected shape shifted towards blue-violet. No rim light, no glow. Outline one pixel wide, in a dark tone of the colour beside it.
+Pixels: every pixel is a square of exactly 14 by 14 image pixels, all on one grid; flat clusters with hard edges, no gradients, no dithering, no half pixels. Isolated on a transparent background with clear gaps between the pieces: no floor, no wall, no cast shadow, no text, no letters, no logos. Remove the grey guide boxes.
+```
+
+## Person marks
+
+```text
+Image 1 is a guide canvas with twelve grey squares, four per row: paint one tiny HEAD into each, filling the square from edge to edge. Image 2 shows the same twelve characters, in the same order, as finished figures: only hair, face and what is worn on the head, no body, no neck.
+These are map markers, extremely small pixel art: each head is only 14 pixels wide and 14 pixels high, every pixel a square of exactly 28 by 28 image pixels. Do not draw anything finer. Think of a 16 by 16 icon by a master of tiny sprites: big flat shapes, 5 to 7 colours per head, hair or headgear as one clear shape that touches the edges, eyes just one dark pixel each (glasses: two dark rings), mouth at most two pixels.
+Row 1: Jo, huge round dark curls, brown skin. Piet, blond mop down to the eyes. Nadia, silver-grey bob, black headset band over the top and ear cup. Sam, short dark hair, brown skin, big black headphones at both sides.
+Row 2: Lena, red hair with a ponytail sticking out to the left. Bo, rust-red beanie with pompom, grey beard. Ines, long dark straight hair at both sides, big round glasses. Theo, tall dark flat-top taking the upper third, brown skin, cream scarf at the chin.
+Row 3: Kim, black hair with a round bun on top, a pencil through it. The Boss, bald, grey hair only at the sides. The Intern, messy light brown hair, worried brows. The Agile Coach, short brown hair, full brown beard, white smile.
+One warm light from the top left, one darker outline pixel around each head in a dark tone of its colour. All pixels on one grid, hard edges, no gradients, no dithering, no half pixels. Isolated on a transparent background: no tile, no shadow, no text. Remove the grey guide squares.
+```
+
+The marks come out about 20 pixels a side and are taken to 14 with `scripts/fit.mjs`. The objects’ marks are the objects themselves, scaled down and sharpened.

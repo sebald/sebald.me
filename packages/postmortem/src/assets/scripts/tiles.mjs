@@ -1,0 +1,489 @@
+// Draws the floors and walls into `sources/pixel/floors` and `walls`, straight
+// onto the pixel grid: a painted tile never repeats exactly. Everything is in
+// art pixels, and every pattern closes within a cell, so neighbours join with
+// no seam.
+//   node src/assets/scripts/tiles.mjs
+import { fileURLToPath } from 'node:url';
+
+import { blank, save } from './image.mjs';
+
+const CELL = 48;
+const BACK = 64;
+const INSIDE = 16;
+
+const CREAM = [244, 240, 230];
+const CREAM_LIGHT = [255, 253, 246];
+const CREAM_SHADE = [203, 196, 190];
+const CREAM_JOINT = [222, 216, 208];
+const OUTLINE = [92, 84, 112];
+const INK = [44, 38, 62];
+const SHADOW = [52, 40, 96];
+const GLASS = [
+  [222, 243, 250],
+  [200, 232, 246],
+  [150, 205, 232],
+];
+const GLASS_EDGE = [96, 140, 176];
+
+// Lightness, chroma and hue in OKLCH.
+const ROOMS = {
+  meetingRoom: {
+    floor: ['carpet', 0.7, 0.055, 255],
+    wall: ['panels', 0.8, 0.022, 255],
+    skirting: [0.5, 0.05, 258],
+  },
+  openSpace: {
+    floor: ['carpetTile', 0.78, 0.01, 270],
+    wall: ['boards', 0.86, 0.01, 260],
+    skirting: [0.58, 0.02, 265],
+  },
+  lounge: {
+    floor: ['carpet', 0.74, 0.06, 45],
+    wall: ['dots', 0.86, 0.035, 60],
+    skirting: [0.52, 0.07, 40],
+  },
+  kitchen: {
+    floor: ['tile', 0.86, 0.018, 95],
+    wall: ['tiles', 0.82, 0.055, 88],
+    skirting: [0.6, 0.075, 62],
+  },
+  reception: {
+    floor: ['stone', 0.83, 0.035, 82],
+    wall: ['stone', 0.88, 0.03, 75],
+    skirting: [0.6, 0.075, 55],
+  },
+  bossOffice: {
+    floor: ['plank', 0.66, 0.065, 48],
+    wall: ['wood', 0.7, 0.055, 60],
+    skirting: [0.42, 0.06, 45],
+  },
+  designStudio: {
+    floor: ['plank', 0.84, 0.05, 80],
+    wall: ['grain', 0.88, 0.03, 350],
+    skirting: [0.6, 0.07, 350],
+  },
+  phoneBooth: {
+    floor: ['plank', 0.72, 0.07, 66],
+    wall: ['slats', 0.8, 0.045, 165],
+    skirting: [0.52, 0.05, 170],
+  },
+  hallway: {
+    floor: ['concrete', 0.8, 0.008, 100],
+    wall: ['grain', 0.87, 0.022, 110],
+    skirting: [0.6, 0.02, 110],
+  },
+  itCorner: {
+    floor: ['concrete', 0.67, 0.018, 230],
+    wall: ['blocks', 0.74, 0.035, 225],
+    skirting: [0.45, 0.04, 230],
+  },
+  serverRoom: {
+    floor: ['grid', 0.7, 0.022, 210],
+    wall: ['metal', 0.72, 0.02, 250],
+    skirting: [0.42, 0.03, 250],
+  },
+};
+
+const oklch = (lightness, chroma, hue) => {
+  const angle = (hue * Math.PI) / 180;
+  const a = chroma * Math.cos(angle);
+  const b = chroma * Math.sin(angle);
+  const l = (lightness + 0.3963 * a + 0.2158 * b) ** 3;
+  const m = (lightness - 0.1056 * a - 0.0639 * b) ** 3;
+  const s = (lightness - 0.0895 * a - 1.2915 * b) ** 3;
+  return [
+    4.0767 * l - 3.3077 * m + 0.231 * s,
+    -1.2685 * l + 2.6098 * m - 0.3413 * s,
+    -0.0042 * l - 0.7034 * m + 1.7076 * s,
+  ].map(v => {
+    const encoded = v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055;
+    return Math.max(0, Math.min(255, Math.round(255 * encoded)));
+  });
+};
+
+/** The same numbers every run, so a tile only changes when its recipe does */
+const randomFrom = seed => {
+  let state = seed;
+  return below => {
+    state = (state * 16807) % 2147483647;
+    return (state / 2147483647) * below;
+  };
+};
+const whole = Math.floor;
+
+const rect = (image, x, y, width, height, colour, alpha = 1) => {
+  for (let v = y; v < y + height; v++) {
+    for (let u = x; u < x + width; u++) {
+      if (u < 0 || v < 0 || u >= image.width || v >= image.height) continue;
+      const at = (v * image.width + u) * 4;
+      image.data.set([...colour, Math.round(alpha * 255)], at);
+    }
+  }
+};
+
+// Each takes the floor and `tone(d)`, its colour made lighter by `d`.
+const seams = (tile, colour) => {
+  rect(tile, 0, 0, CELL, 1, colour);
+  rect(tile, 0, 0, 1, CELL, colour);
+};
+
+const specks = (tile, tone, random, count, step) => {
+  for (let i = 0; i < count; i++) {
+    const x = 1 + whole(random(CELL - 3));
+    const y = 1 + whole(random(CELL - 2));
+    rect(tile, x, y, 2, 1, tone(random(1) < 0.5 ? step : -step));
+  }
+};
+
+const FLOORS = {
+  carpet: (tile, tone, random) => {
+    specks(tile, tone, random, 30, 0.018);
+    seams(tile, tone(-0.03));
+  },
+  carpetTile: (tile, tone, random) => {
+    specks(tile, tone, random, 26, 0.018);
+    seams(tile, tone(-0.045));
+  },
+  concrete: (tile, tone, random) => {
+    specks(tile, tone, random, 12, 0.014);
+    for (let i = 0; i < 3; i++) {
+      const x = 6 + whole(random(28));
+      const y = 6 + whole(random(34));
+      rect(tile, x, y, 5, 1, tone(-0.018));
+      rect(tile, x + 3, y + 1, 4, 1, tone(-0.018));
+    }
+    seams(tile, tone(-0.05));
+    rect(tile, 1, 1, CELL - 1, 1, tone(0.018));
+  },
+  tile: (tile, tone) => {
+    for (const [i, j] of [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+      [1, 1],
+    ]) {
+      const shade = (i + j) % 2 ? 0.008 : -0.008;
+      const x = i * 24;
+      const y = j * 24;
+      rect(tile, x, y, 24, 24, tone(shade));
+      rect(tile, x, y, 24, 1, tone(-0.06));
+      rect(tile, x, y, 1, 24, tone(-0.06));
+      rect(tile, x + 1, y + 1, 22, 1, tone(shade + 0.025));
+    }
+  },
+  stone: (tile, tone, random) => {
+    seams(tile, tone(-0.065));
+    rect(tile, 1, 1, CELL - 2, 1, tone(0.025));
+    rect(tile, 1, 1, 1, CELL - 2, tone(0.025));
+    for (let i = 0; i < 5; i++) {
+      const x = 4 + whole(random(36));
+      const y = 4 + whole(random(40));
+      rect(tile, x, y, 3, 1, tone(-0.025));
+    }
+  },
+  grid: (tile, tone) => {
+    for (const y of [0, 24]) {
+      for (const x of [0, 24]) {
+        rect(tile, x, y, 24, 1, tone(-0.065));
+        rect(tile, x, y, 1, 24, tone(-0.065));
+        rect(tile, x + 1, y + 1, 22, 1, tone(0.025));
+        for (let hole = 0; hole < 16; hole++) {
+          const u = x + 5 + (hole % 4) * 4;
+          const v = y + 5 + whole(hole / 4) * 4;
+          rect(tile, u, v, 2, 2, tone(-0.03));
+        }
+      }
+    }
+  },
+  plank: (tile, tone) => {
+    const boards = [
+      { shade: 0.008, end: 10 },
+      { shade: -0.012, end: 34 },
+      { shade: 0.004, end: 22 },
+      { shade: -0.006, end: 42 },
+    ];
+    boards.forEach(({ shade, end }, i) => {
+      const x = i * 12;
+      rect(tile, x, 0, 12, CELL, tone(shade));
+      rect(tile, x, 0, 1, CELL, tone(-0.06));
+      rect(tile, x, end, 12, 1, tone(-0.06));
+      rect(tile, x + 4, (end + 9) % (CELL - 8), 1, 8, tone(shade - 0.025));
+      if (i === 0) rect(tile, 0, 0, CELL, 1, tone(-0.022));
+    });
+  },
+};
+
+const floorOf = ({ floor: [pattern, lightness, chroma, hue] }, index) => {
+  const tile = blank(CELL, CELL);
+  const tone = d => oklch(lightness + d, chroma, hue);
+  rect(tile, 0, 0, CELL, CELL, tone(0));
+  FLOORS[pattern](tile, tone, randomFrom(97 + index * 31));
+  return tile;
+};
+
+const grain = ({ face, bottom, tone, random }, count, step) => {
+  for (let i = 0; i < count; i++) {
+    const x = 1 + whole(random(CELL - 4));
+    const y = 3 + whole(random(Math.max(1, bottom - 5)));
+    const width = 2 + whole(random(2));
+    rect(face, x, y, width, 1, tone(random(1) < 0.5 ? step : -step));
+  }
+};
+
+const uprights = ({ face, bottom, tone }, every, dark, light) => {
+  for (let x = 0; x < CELL; x += every) {
+    rect(face, x, 0, 1, bottom, tone(dark));
+    rect(face, x + 1, 0, 1, bottom, tone(light));
+  }
+};
+
+/** Courses of `width` by `height`, every other one moved by half a width */
+const courses = (
+  { face, bottom, tone },
+  { width, height, from, joint, base = 0, chroma = 1, step, shades },
+) => {
+  const across = CELL / width;
+  for (let y = from; y < bottom; y++) {
+    const up = bottom - 1 - y;
+    const row = whole(up / height);
+    for (let x = 0; x < CELL; x++) {
+      const along = (x + (row % 2) * (width / 2)) % CELL;
+      const column = whole(along / width) % across;
+      const shade =
+        ((column * 7 + row * 5 + ((column * row) % 3)) % shades) -
+        (shades - 1) / 2;
+      const isJoint = up % height === height - 1 || along % width === 0;
+      const colour = isJoint ? tone(joint) : tone(base + shade * step, chroma);
+      rect(face, x, y, 1, 1, colour);
+    }
+  }
+};
+
+const WALLS = {
+  grain: wall => grain(wall, wall.tall ? 46 : 12, 0.016),
+  panels: wall => {
+    grain(wall, wall.tall ? 40 : 8, 0.014);
+    uprights(wall, 12, -0.045, 0.03);
+  },
+  boards: wall => {
+    grain(wall, wall.tall ? 40 : 8, 0.014);
+    uprights(wall, 24, -0.05, 0.03);
+  },
+  slats: wall => uprights(wall, 4, -0.075, 0.03),
+  wood: wall => {
+    const { face, bottom, tone, random, tall } = wall;
+    uprights(wall, 12, -0.06, 0.03);
+    for (let i = 0; i < (tall ? 12 : 4); i++) {
+      const x = whole(random(4)) * 12 + 4 + whole(random(5));
+      const y = 3 + whole(random(bottom - 10));
+      rect(face, x, y, 1, Math.min(6, bottom - y - 1), tone(-0.03));
+    }
+  },
+  dots: ({ face, bottom, tone, tall }) => {
+    for (let y = tall ? 5 : 4; y < bottom - 1; y += 6) {
+      for (let x = 0; x < CELL; x += 8) {
+        const u = (x + (whole(y / 6) % 2) * 4 + 2) % CELL;
+        rect(face, u, y, 2, 1, tone(0.04));
+        rect(face, u, y + 1, 2, 1, tone(-0.03));
+      }
+    }
+  },
+  tiles: wall => {
+    const { face, bottom, tone, tall } = wall;
+    // On the back wall they reach half way up, plaster above
+    const from = tall ? bottom - 26 : 2;
+    if (tall) grain(wall, 34, 0.014);
+    courses(wall, {
+      width: 12,
+      height: 6,
+      from,
+      joint: -0.055,
+      base: 0.035,
+      chroma: 0.6,
+      step: 0.007,
+      shades: 5,
+    });
+    if (tall) {
+      rect(face, 0, from - 2, CELL, 2, tone(0.07, 0.5));
+      rect(face, 0, from, CELL, 1, tone(-0.09));
+    }
+  },
+  stone: wall =>
+    courses(wall, {
+      width: 16,
+      height: 5,
+      from: 2,
+      joint: -0.05,
+      step: 0.01,
+      shades: 4,
+    }),
+  blocks: wall =>
+    courses(wall, {
+      width: 24,
+      height: 8,
+      from: 2,
+      joint: -0.05,
+      step: 0.01,
+      shades: 4,
+    }),
+  metal: wall => {
+    const { face, bottom, tone } = wall;
+    uprights(wall, 24, -0.07, 0.04);
+    for (let y = 6; y < bottom; y += 12) {
+      for (const x of [4, 20, 28, 44]) rect(face, x, y, 1, 1, tone(-0.1));
+    }
+  },
+};
+
+const wallOf = ({ wall, skirting }, height, skirtingHeight, index) => {
+  const [pattern, lightness, chroma, hue] = wall;
+  const face = blank(CELL, height);
+  const tone = (d, k = 1) => oklch(lightness + d, chroma * k, hue);
+  const bottom = height - skirtingHeight;
+  rect(face, 0, 0, CELL, height, tone(0));
+  WALLS[pattern]({
+    face,
+    bottom,
+    tone,
+    random: randomFrom(311 + index * 7),
+    tall: height === BACK,
+  });
+  const [light, ...tint] = skirting;
+  rect(face, 0, 0, CELL, 2, tone(-0.045));
+  rect(face, 0, bottom, CELL, skirtingHeight, oklch(light, ...tint));
+  rect(face, 0, bottom, CELL, 1, oklch(light + 0.12, ...tint));
+  rect(face, 0, height - 1, CELL, 1, oklch(light - 0.14, ...tint));
+  return face;
+};
+
+const glass = (image, x, y, width, height) => {
+  for (let v = 0; v < height; v++) {
+    for (let u = 0; u < width; u++) {
+      const band = (u + v) % 14;
+      const [shine, streak, pane] = GLASS;
+      const colour = band < 3 ? shine : band === 5 ? streak : pane;
+      rect(image, x + u, y + v, 1, 1, colour);
+    }
+  }
+};
+
+const backWindow = () => {
+  const image = blank(CELL, BACK);
+  rect(image, 9, 9, 30, 28, OUTLINE);
+  rect(image, 10, 10, 28, 26, CREAM);
+  rect(image, 10, 35, 28, 1, CREAM_SHADE);
+  glass(image, 13, 13, 22, 20);
+  rect(image, 13, 13, 22, 1, GLASS_EDGE);
+  rect(image, 13, 13, 1, 20, GLASS_EDGE);
+  rect(image, 23, 13, 2, 20, CREAM);
+  rect(image, 13, 22, 22, 2, CREAM);
+  rect(image, 7, 36, 34, 3, CREAM_LIGHT);
+  rect(image, 7, 39, 34, 1, OUTLINE);
+  rect(image, 8, 40, 34, 2, SHADOW, 0.22);
+  return image;
+};
+
+const topEdge = image => {
+  rect(image, 0, 0, CELL, 6, CREAM);
+  rect(image, 0, 0, CELL, 1, OUTLINE);
+  rect(image, 0, 1, CELL, 1, CREAM_LIGHT);
+  for (const x of [12, 36]) rect(image, x, 2, 1, 3, CREAM_JOINT);
+  rect(image, 0, 5, CELL, 1, CREAM_SHADE);
+  return image;
+};
+
+const side = () => {
+  const image = blank(6, CELL);
+  rect(image, 0, 0, 6, CELL, CREAM);
+  rect(image, 0, 0, 1, CELL, OUTLINE);
+  rect(image, 5, 0, 1, CELL, OUTLINE);
+  rect(image, 1, 0, 1, CELL, CREAM_LIGHT);
+  rect(image, 4, 0, 1, CELL, CREAM_SHADE);
+  return image;
+};
+
+const sideWindow = () => {
+  const image = side();
+  rect(image, 0, 7, 6, 34, OUTLINE);
+  rect(image, 1, 8, 4, 32, CREAM);
+  glass(image, 2, 9, 2, 30);
+  rect(image, 1, 23, 4, 1, CREAM);
+  return image;
+};
+
+const BRICK = [86, 92, 124];
+const BRICK_JOINT = [76, 81, 112];
+const BRICK_SHADE = [70, 74, 106];
+const PLINTH = [58, 60, 90];
+
+const front = () => {
+  const image = topEdge(blank(CELL, 20));
+  rect(image, 0, 6, CELL, 14, BRICK);
+  rect(image, 0, 6, CELL, 1, OUTLINE);
+  rect(image, 0, 7, CELL, 2, BRICK_SHADE);
+  for (let y = 0; y < 8; y++) {
+    const shift = (whole(y / 4) % 2) * 6;
+    for (let x = 0; x < CELL; x++) {
+      if (y % 4 === 3 || (x + shift) % 12 === 0)
+        rect(image, x, 9 + y, 1, 1, BRICK_JOINT);
+    }
+  }
+  rect(image, 0, 17, CELL, 3, PLINTH);
+  rect(image, 0, 19, CELL, 1, INK);
+  return image;
+};
+
+const frontWindow = () => {
+  const image = front();
+  rect(image, 7, 7, 34, 10, PLINTH);
+  rect(image, 9, 8, 30, 8, CREAM);
+  rect(image, 9, 8, 30, 1, CREAM_SHADE);
+  for (const x of [11, 20, 29]) {
+    for (let v = 0; v < 6; v++) {
+      for (let u = 0; u < 8; u++) {
+        const shine = (u + v) % 9 < 2;
+        const pane = shine ? [170, 206, 226] : [112, 156, 192];
+        rect(image, x + u, 9 + v, 1, 1, v === 0 ? [74, 104, 140] : pane);
+      }
+    }
+  }
+  rect(image, 6, 16, 36, 1, CREAM_LIGHT);
+  rect(image, 6, 17, 36, 1, CREAM_SHADE);
+  rect(image, 7, 18, 36, 1, INK);
+  return image;
+};
+
+const frontEntrance = () => {
+  const image = front();
+  rect(image, 10, 0, 28, 20, [0, 0, 0], 0);
+  rect(image, 9, 0, 1, 20, OUTLINE);
+  rect(image, 38, 0, 1, 20, OUTLINE);
+  rect(image, 16, 2, 16, 8, [112, 74, 74]);
+  rect(image, 17, 3, 14, 6, [142, 94, 86]);
+  rect(image, 10, 19, 28, 1, INK);
+  return image;
+};
+
+const pictures = {
+  'walls/top': topEdge(blank(CELL, 6)),
+  'walls/side': side(),
+  'walls/side-window': sideWindow(),
+  'walls/back-window': backWindow(),
+  'walls/front': front(),
+  'walls/front-window': frontWindow(),
+  'walls/front-entrance': frontEntrance(),
+};
+Object.entries(ROOMS).forEach(([name, room], index) => {
+  pictures[`floors/${name}`] = floorOf(room, index);
+  pictures[`walls/back-${name}`] = wallOf(room, BACK, 8, index);
+  pictures[`walls/inside-${name}`] = wallOf(room, INSIDE, 6, index);
+});
+
+await Promise.all(
+  Object.entries(pictures).map(([name, image]) =>
+    save(
+      image,
+      fileURLToPath(new URL(`../sources/pixel/${name}.png`, import.meta.url)),
+    ),
+  ),
+);

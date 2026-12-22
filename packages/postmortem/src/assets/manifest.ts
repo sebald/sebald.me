@@ -6,9 +6,8 @@ import type { RevealScene } from '../lib/incident';
 export const CELL = 24;
 
 /**
- * Art is pixel art at two image pixels per stage pixel: Gemini paints look D
- * crude at one (tried with Jo at 16 by 22), right at two. The painted art not
- * yet redrawn has 4 and is drawn smooth
+ * Art is pixel art at two image pixels per stage pixel: at one, a figure has
+ * too few pixels for a face (tried with Jo at 16 by 22)
  */
 export const MIN_DENSITY = 2;
 
@@ -94,7 +93,20 @@ export const MARK: Size = { width: 7, height: 7 };
  * not their signature colour (the Boss's suit, not his tie), and never a
  * yellow, the UI's "look here". Filled together with the art
  */
-export const CLOTHING: Partial<Record<PersonId, `#${string}`>> = {};
+export const CLOTHING: Partial<Record<PersonId, `#${string}`>> = {
+  'pm-jo': '#3f8f8b',
+  'pm-piet': '#8fc63f',
+  'pm-nadia': '#8a4a9e',
+  'dev-sam': '#2f6fd6',
+  'dev-lena': '#2f6650',
+  'dev-bo': '#949798',
+  'designer-ines': '#e87f9a',
+  'designer-theo': '#8a2a3c',
+  'designer-kim': '#e9e7ee',
+  boss: '#40424b',
+  intern: '#7a8450',
+  'agile-coach': '#f0682a',
+};
 
 /**
  * Through Blip UI's `Portrait`: the cast and the ghost. 48 by 48 art pixels,
