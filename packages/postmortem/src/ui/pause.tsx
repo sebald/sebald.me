@@ -12,6 +12,8 @@ import {
 } from '@sebald/blip-ui';
 import { useState } from 'react';
 
+import { FIRST } from '../lib/progress';
+import { incidentById } from './incidents';
 import { Options } from './options';
 import { Rules } from './rules';
 import { useTrack } from './tracking';
@@ -107,7 +109,8 @@ export const Pause = ({ onResume, onRestart, onLeave, onSkip }: PauseProps) => {
             onSkip();
           }}
         >
-          The yoghurt opens now. Day One stays in the list to play any time.
+          {incidentById(FIRST)?.title ?? 'The first incident'} opens now. Day
+          One stays in the list to play any time.
         </Confirm>
       )}
     </Dialog>

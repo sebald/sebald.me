@@ -1,8 +1,15 @@
 import { z } from 'zod';
 
 import type { Position } from './board';
-import { CastIdSchema, type Incident, IncidentIdSchema } from './incident';
-import type { BoardState } from './play';
+import { checkPlacement } from './engine';
+import {
+  type CastId,
+  CastIdSchema,
+  type Incident,
+  IncidentIdSchema,
+} from './incident';
+import { type BoardState, emptyBoard } from './play';
+import { blockingAt, refusingAt } from './rules';
 import { type KeyValueStorage, readJson, writeJson } from './storage';
 
 export const SAVE_KEY = 'postmortem';
@@ -32,7 +39,11 @@ export type Run = z.infer<typeof RunSchema>;
 
 const IncidentProgressSchema = z.object({
   /** The attempt in play; null when none is, or the last one resolved */
-  current: RunSchema.extend({ board: SavedBoardSchema }).nullable(),
+  current: RunSchema.extend({
+    board: SavedBoardSchema,
+    /** The hints counted so far (`hintKey`), so asking for one again is free */
+    hinted: z.array(z.string()).default([]),
+  }).nullable(),
   /** The best resolved run: fewer hints, then faster. Resolved when not null */
   best: RunSchema.nullable(),
 });
@@ -125,8 +136,9 @@ export const toSaved = (board: BoardState): SavedBoard => ({
 });
 
 /**
- * A saved board for this incident, keeping only what still fits it: a
- * hand edit after the save may have changed the cast, board or clues
+ * A saved board for this incident, keeping only what its rules still
+ * allow: a hand edit after the save may have changed the cast, board or
+ * clues. Of two people who now clash the first one placed stays
  */
 export const fromSaved = (
   incident: Incident,
@@ -135,21 +147,31 @@ export const fromSaved = (
   const cast = new Set<string>(incident.cast.map(member => member.id));
   const size = incident.board.size;
   const onBoard = ([row, column]: Position) => row <= size && column <= size;
+  const members = <T>(entries: Record<string, T>) =>
+    Object.entries(entries).flatMap(([id, value]) =>
+      cast.has(id) ? [[CastIdSchema.parse(id), value] as const] : [],
+    );
+  const placements = new Map<CastId, Position>();
+  for (const [member, position] of members(saved.placements)) {
+    const board = { ...emptyBoard(), placements };
+    if (
+      onBoard(position) &&
+      checkPlacement({ incident, board, member, position }).ok
+    )
+      placements.set(member, position);
+  }
   return {
-    placements: new Map(
-      Object.entries(saved.placements).flatMap(([id, position]) =>
-        cast.has(id) && onBoard(position)
-          ? [[CastIdSchema.parse(id), position] as const]
-          : [],
-      ),
+    placements,
+    crossed: saved.crossed.filter(
+      cell => onBoard(cell) && !blockingAt(incident.board, cell),
     ),
-    crossed: saved.crossed.filter(onBoard),
     marks: new Map(
-      Object.entries(saved.marks).flatMap(([id, cells]) =>
-        cast.has(id)
-          ? [[CastIdSchema.parse(id), cells.filter(onBoard)] as const]
-          : [],
-      ),
+      members(saved.marks).map(([member, cells]) => [
+        member,
+        cells.filter(
+          cell => onBoard(cell) && !refusingAt(incident, member, cell),
+        ),
+      ]),
     ),
     ticked: new Set(saved.ticked.filter(clue => clue < incident.clues.length)),
   };

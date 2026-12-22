@@ -68,7 +68,6 @@ export const shakerOf = (
   switch (refusal.reason) {
     case 'nobody':
       return null;
-    case 'blocked':
     case 'furniture':
       return { kind: 'furniture', position };
     case 'row':
