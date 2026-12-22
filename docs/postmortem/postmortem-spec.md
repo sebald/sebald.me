@@ -504,12 +504,13 @@ If the board holds a wrong placement, the next hint says so first (“Something 
 Hint details:
 
 - A step that uses no statement (a line’s last cell, a group lock, a “what if”) lights up its cells instead.
+- With the explanation the lit cells become the ones it reasons about, such as the cells left for Jo.
 - A step that only rules cells out is done by writing notes: X marks when it rules them out for everyone; when it rules them out for one person, that person’s marks on the cells still open to them (or, if the player already marked some, by dropping the ruled out ones). Hints never write a mark on an X.
 - Hints read the player’s X marks and person marks. Marks that leave out where the person really is count as a guess and are ignored.
 - A wrong board that breaks no single statement gets “Someone is in the wrong place”, with the row or room highlighted.
 - An X on a cell where someone is gets “One of your X marks is wrong”, with its room highlighted, before any new deduction.
 - On a full, correct board there is no hint: the ghost asks who it was, and Hint and Notes are off.
-- A hint counts once, however many of its levels are opened.
+- A hint counts once, however many of its levels are opened, and again only when someone moved or it says something else. Notes that leave it saying the same don’t count.
 
 ### Accusation
 
