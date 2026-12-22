@@ -151,7 +151,7 @@ const missing = (member: CastId, say: string): BeatMistake => ({
 const JO_MISSING = missing(JO, 'Jo is off the sofa again. Put Jo back first.');
 const IT_MISSING = missing(
   IT,
-  'Uwe is off the board again. Put Uwe back by the window.',
+  'Uwe is off the board again. Put Uwe back first.',
 );
 const LAPTOP_MISSING = missing(
   LAPTOP,
@@ -184,7 +184,7 @@ const IT_AT_THE_WRONG_WINDOW: BeatMistake = {
 
 const PICK_THE_X = 'Pick the X beside the faces first.';
 const CROSS_OUT = {
-  keys: 'Move there and press X, or pick the X beside the faces first.',
+  keys: 'Move there and press X, or pick the X beside the faces, then the cell.',
   touch: 'Pick the X beside the faces, then tap the cell.',
 };
 
@@ -235,7 +235,7 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
     mistakes: [
       {
         when: { kind: 'placed', member: JO },
-        say: 'Yes, Jo fits there. Now the desk: pick Jo again, then the desk.',
+        say: 'Jo fits there. Now pick Jo again, then the desk.',
         target: { kind: 'cast', members: [JO] },
       },
     ],

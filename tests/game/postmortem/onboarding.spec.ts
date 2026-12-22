@@ -170,7 +170,7 @@ test.describe('Day One, “Ask around”', () => {
 
     await openAt(page, 'furniture');
     await placeOn(page, 'jo', [3, 3]);
-    await expect(ghost(page)).toContainText('Now the desk');
+    await expect(ghost(page)).toContainText('Jo fits there.');
     await press(page, cell(page, incident, [4, 4]));
     await note('Pick Jo first.');
     await placeOn(page, 'jo', [4, 4]);
