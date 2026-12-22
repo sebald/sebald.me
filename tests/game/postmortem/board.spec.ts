@@ -893,7 +893,7 @@ test.describe('the board', () => {
       const px = width / 24;
       return Promise.all(
         [x + 3 * px, x + width - 6 * px].flatMap(left =>
-          [y + height - 13 * px, y + height - 5 * px].map(top =>
+          [y + 2 * px, y + height - 6 * px].map(top =>
             page.screenshot({
               clip: { x: left, y: top, width: 3 * px, height: 5 * px },
             }),
