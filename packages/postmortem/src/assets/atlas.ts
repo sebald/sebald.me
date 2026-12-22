@@ -14,6 +14,7 @@ export type AtlasSprite = Extract<
   | `portrait/${string}`
   | `target/${string}`
   | `object/${string}`
+  | `marker/${string}`
   | `mark/${string}`
 >;
 

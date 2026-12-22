@@ -7,6 +7,8 @@ import { REVEAL_SCENES } from '../lib/incident';
 import {
   BASELINE,
   CELL,
+  MARKER_HEIGHTS,
+  MARKERS,
   sizeOf,
   type SpriteName,
   TARGET_POSES,
@@ -31,6 +33,9 @@ const ALL: SpriteName[] = [
   ),
   ...OBJECTS.map(id => `object/${id}` as const),
   ...[...PEOPLE, ...OBJECTS].map(id => `mark/${id}` as const),
+  ...MARKERS.flatMap(marker =>
+    MARKER_HEIGHTS.map(height => `marker/${marker}/${height}` as const),
+  ),
   ...Object.keys(FURNITURE).map(
     type => `furniture/${type as keyof typeof FURNITURE}` as const,
   ),
@@ -52,6 +57,10 @@ describe('sizeOf', () => {
       const { width, height } = sizeOf(name);
       assert.ok(width > 0 && height > 0, name);
     }
+  });
+
+  it('has a marker height for what each wall leaves of a floor', () => {
+    assert.deepEqual([...MARKER_HEIGHTS], [24, 15, 12]);
   });
 
   it('keeps furniture inside its cells from side to side', () => {
