@@ -1,5 +1,4 @@
 import type { Position } from './board';
-import { checkBoard } from './ending';
 import type { Incident } from './incident';
 import type { Action, BoardState } from './play';
 import type { PressRefusal } from './press';
@@ -12,7 +11,9 @@ export type Moment =
   | { kind: 'refuse'; refusal: PressRefusal }
   | { kind: 'undo' }
   /** A hint opened; `finished` once it went as far as it goes */
-  | { kind: 'hint'; finished: boolean };
+  | { kind: 'hint'; finished: boolean }
+  /** The ghost asks who it was: everyone is in the right place */
+  | { kind: 'fits' };
 
 export interface ChecklistItem {
   title: string;
@@ -132,7 +133,9 @@ export const CHECKLIST: readonly ChecklistItem[] = [
   {
     title: 'Rule things out',
     say: 'Whoever is left fits only one cell. Rule out the rest and place everyone.',
-    doneWhen: (incident, board) => checkBoard(incident, board) === 'fits',
+    // Not by the board: that would tell before the ghost does, and before
+    // presses count as answers
+    doneBy: moment => moment.kind === 'fits',
   },
   {
     title: 'Name the culprit',
@@ -148,7 +151,11 @@ export const CHECKLIST: readonly ChecklistItem[] = [
   },
 ];
 
-/** The item at hand while the ghost asks who it was, for a player who did all before it */
+/**
+ * The item at hand while the ghost asks who it was, for a player who did
+ * all before it. Undo leaves the question, so until it is asked again the
+ * item before it is on show
+ */
 export const NAMING = CHECKLIST.findIndex(
   ({ title }) => title === 'Name the culprit',
 );

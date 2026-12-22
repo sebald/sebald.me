@@ -172,7 +172,7 @@ test.describe('Day One’s onboarding checklist', () => {
       ),
     );
     await choose(page, 'Continue');
-    await atItem(page, 11, 'Name the culprit');
+    await atItem(page, 10, 'Rule things out');
     await press(page, board(page).getByRole('button', { name: /^Pause/ }));
     await choose(page, 'Restart incident');
     await page

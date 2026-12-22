@@ -311,6 +311,60 @@ test.describe('the ending', () => {
     await expect.poll(async () => (await current(page))?.rejected).toBe(2);
   });
 
+  test('nothing but the ghost tells a wrong board from a right one', async ({
+    page,
+  }) => {
+    const { laptop, ...three } = SOLVED;
+    const { jo, ...others } = JO_OFF_THE_SOFA;
+    for (const [places, name, last] of [
+      [three, 'the laptop', laptop!],
+      [others, 'Jo', jo!],
+    ] as const) {
+      await onBoard(page, saveWith(placedAt(places)));
+      await press(page, castMember(page, name));
+      await cell(page, incident, last).dispatchEvent('click');
+      const early = await action(page, 'Hint').evaluate(
+        button => button.ariaDisabled,
+      );
+      expect(early).toBeNull();
+      await action(page, 'Hint').dispatchEvent('click');
+      await expect(
+        board(page).getByRole('region', { name: 'Hint' }),
+      ).toBeHidden();
+    }
+  });
+
+  test('the ghost waits while a window is open', async ({ page }, info) => {
+    test.skip(info.project.name === 'phone', 'by keys');
+    const { laptop, ...three } = SOLVED;
+    await onBoard(page, saveWith(placedAt(three)));
+    await press(page, castMember(page, 'the laptop'));
+    await press(page, cell(page, incident, laptop!));
+    await page.keyboard.press('s');
+    const all = page.getByRole('dialog', { name: 'Statements' });
+    await expect(all).toBeVisible();
+    await page.waitForTimeout(1000);
+    await expect(board(page).getByText(QUESTION)).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(all).toBeHidden();
+    await asked(page);
+    await heard(page, QUESTION);
+  });
+
+  test('a choice made by keys leaves the focus on the board', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name === 'phone', 'by keys');
+    await onBoard(page, saveWith(placedAt(JO_OFF_THE_SOFA)));
+    await says(page, WRONG);
+    await board(page)
+      .getByRole('button', { name: /^Keep looking/ })
+      .focus();
+    await page.keyboard.press('Enter');
+    await expect(board(page).getByText(WRONG)).toBeHidden();
+    await expect(board(page).locator('[role=gridcell]:focus')).toHaveCount(1);
+  });
+
   test('Undo goes back to playing', async ({ page }) => {
     const { laptop, ...three } = SOLVED;
     await onBoard(page, saveWith(placedAt(three)));

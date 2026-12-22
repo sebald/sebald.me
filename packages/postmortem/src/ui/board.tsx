@@ -196,6 +196,7 @@ const Play = ({
     planRef.current?.querySelector<HTMLElement>(
       '[role=gridcell][tabindex="0"]',
     );
+  const toCursor = () => cursorCell()?.focus({ preventScroll: true });
   // The cell that had the focus went with the old board, or with the old
   // layout (a page zoomed, a phone turned). A frame later: the grid mounts
   // its cells one render after itself
@@ -204,9 +205,7 @@ const Play = ({
     const relaid = laidOut.current !== tall;
     laidOut.current = tall;
     if (!restarted && !(relaid && onGrid)) return;
-    const frame = requestAnimationFrame(() =>
-      cursorCell()?.focus({ preventScroll: true }),
-    );
+    const frame = requestAnimationFrame(toCursor);
     return () => cancelAnimationFrame(frame);
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- `onGrid` as it was when the layout changed: React sends no blur for a cell that is gone
   }, [restarted, tall]);
@@ -242,19 +241,38 @@ const Play = ({
     keptLookingAt !== placements &&
     ghost === null;
 
+  /**
+   * Everyone just got a place: until the ghost speaks nothing but Undo
+   * answers, right or wrong, or the difference would tell which it is
+   */
+  const landing = check !== 'open' && !settled;
+
+  // As it is made, not once the ghost says so: Undo is quicker
+  const miss = useEffectEvent(onMiss);
+  useEffect(() => {
+    if (check === 'wrong') miss();
+  }, [check, placements]);
+
   const settle = useEffectEvent(() => {
     setSettledOn(placements);
-    if (!fits) onMiss();
-    if (!fits && keptLookingAt === placements) return;
-    // The checklist's ghost types its question, a sound of its own
-    if (!fits || done !== NAMING) sound.effect(SOUNDS.hint);
-    announce(fits ? questionText(incident) : wrongText(incident));
+    if (!fits) {
+      sound.effect(SOUNDS.hint);
+      announce(wrongText(incident));
+      return;
+    }
+    const item = doneRef.current;
+    hear({ kind: 'fits' });
+    // The checklist's ghost types its question, a sound of its own, and
+    // the item coming up is announced with it
+    if (doneRef.current !== NAMING) sound.effect(SOUNDS.hint);
+    if (doneRef.current === item) announce(questionText(incident));
   });
   useEffect(() => {
-    if (check === 'open') return;
+    // Under a window nobody would hear it
+    if (!landing || overlay !== null) return;
     const timer = setTimeout(() => settle(), SETTLE_MS);
     return () => clearTimeout(timer);
-  }, [check, placements]);
+  }, [landing, overlay, placements]);
 
   const resolved = useRef(false);
   const namedAt = useRef(0);
@@ -273,12 +291,13 @@ const Play = ({
     return () => clearTimeout(timer);
   }, [named]);
 
-  /** Whether the press on this person was taken by the ending: from the moment everything fits, nobody moves */
+  /** Whether the press on this person was taken by the ending: once everyone has a place nobody moves until the ghost spoke, and none once everything fits */
   const point = (member: CastId | null): boolean => {
     if (named !== null) {
       skip();
       return true;
     }
+    if (landing) return true;
     if (!fits) return false;
     if (ending !== 'asking' || member === null || member === denied)
       return true;
@@ -316,7 +335,7 @@ const Play = ({
     [text, litText(incident, lit)].filter(Boolean).join(' ');
 
   const hint = () => {
-    if (fits) return;
+    if (landing || fits) return;
     setKeptLookingAt(placements);
     if (ghost?.level === 1) {
       setGhost({ ...ghost, level: 2 });
@@ -385,7 +404,7 @@ const Play = ({
   };
 
   const cross = (position: Position) => {
-    if (fits) return;
+    if (landing || fits) return;
     const action = crossCell(incident, board, position);
     if (!action) return;
     make(action);
@@ -478,7 +497,7 @@ const Play = ({
       }
       const keys: Record<string, () => void> = {
         x: () => cross(active),
-        n: () => !fits && setNotes(on => !on),
+        n: () => !landing && !fits && setNotes(on => !on),
         u: back,
         r: forward,
         s: () => setOverlay('statements'),
@@ -544,18 +563,29 @@ const Play = ({
         ? deniedText(incident, denied)
         : null;
   const picked = ending === null ? selected : (named ?? denied);
-  const buddy = done !== undefined && (
-    <ChecklistBubble done={done} aside={answered} />
+  const itemShown = done === NAMING && ending === null ? NAMING - 1 : done;
+  const buddy = itemShown !== undefined && (
+    <ChecklistBubble done={itemShown} aside={answered} />
   );
   const ghostSays = doubted ? (
     <GhostSays
       text={wrongText(incident)}
       choices={[
-        { label: 'Show me', keys: 'H', onClick: hint },
+        {
+          label: 'Show me',
+          keys: 'H',
+          onClick: byKeys => {
+            hint();
+            if (byKeys) toCursor();
+          },
+        },
         {
           label: 'Keep looking',
           keys: 'Esc',
-          onClick: () => setKeptLookingAt(placements),
+          onClick: byKeys => {
+            setKeptLookingAt(placements);
+            if (byKeys) toCursor();
+          },
         },
       ]}
     />
@@ -689,15 +719,15 @@ const Play = ({
         keys={key('N')}
         aria-keyshortcuts="N"
         pressed={notes}
-        disabled={fits}
-        onPressedChange={setNotes}
+        disabled={ending !== null}
+        onPressedChange={on => !landing && setNotes(on)}
       />
       <ActionBarButton
         icon="hint"
         label="Hint"
         keys={key('H')}
         aria-keyshortcuts="H"
-        disabled={fits}
+        disabled={ending !== null}
         onClick={hint}
       />
       <ActionBarButton
@@ -860,7 +890,7 @@ const Play = ({
             ghostSays || buddy
           )}
           {!ghostHint && !(short && ghostSays) && lines}
-          <div className="w-full">
+          <div className="w-full" inert={named !== null}>
             {!short && legend}
             {actions}
           </div>
@@ -882,7 +912,9 @@ const Play = ({
             )}
             {lines}
           </div>
-          <div className="col-span-2">{actions}</div>
+          <div className="col-span-2" inert={named !== null}>
+            {actions}
+          </div>
           <div className="col-span-2">{legend}</div>
         </div>
       )}

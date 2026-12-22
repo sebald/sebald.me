@@ -167,6 +167,10 @@ describe('the checklist', () => {
     );
     assert.equal(
       advance(incident, solved, at('Rule things out')),
+      at('Rule things out'),
+    );
+    assert.equal(
+      advance(incident, solved, at('Rule things out'), { kind: 'fits' }),
       at('Name the culprit'),
     );
     assert.equal(

@@ -24,7 +24,12 @@ const line = cn(
 
 interface GhostSaysProps {
   text: string;
-  choices?: readonly { label: string; keys: string; onClick: () => void }[];
+  /** `byKeys`: the button had the focus, which goes with it */
+  choices?: readonly {
+    label: string;
+    keys: string;
+    onClick: (byKeys: boolean) => void;
+  }[];
 }
 
 /** What the ghost says about a board on which everyone has a place */
@@ -40,7 +45,13 @@ export const GhostSays = ({ text, choices }: GhostSaysProps) => (
     {choices && (
       <div className="flex gap-[2ch]">
         {choices.map(({ label, keys, onClick }) => (
-          <button key={label} type="button" className={line} onClick={onClick}>
+          <button
+            key={label}
+            type="button"
+            className={line}
+            // A press by a key or a screen reader has no click count
+            onClick={event => onClick(event.detail === 0)}
+          >
             {label}
             <span className="touch:hidden"> ({keys})</span>
           </button>
