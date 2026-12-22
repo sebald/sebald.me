@@ -64,16 +64,16 @@ The puzzle logic parts carry the most risk: an incident without a unique solutio
 
 ## Decisions
 
-| Topic              | Decision                                                                                                                                                                              |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| UI library         | Blip UI from the sebald.me repo                                                                                                                                                       |
-| Hosting            | sebald.me repo and sebald.me/lab, like Pushback                                                                                                                                       |
-| Crime and target   | Both: some incidents happen (harmlessly) to a person, others to a stolen or sabotaged object. Settings are stereotypical office and product development situations, played for laughs |
-| Cast               | Pushback’s ten characters plus the Intern, IT, the Agile Coach and Leni the office dog; Pushback’s ghost is the onboarding buddy and gives the hints. All of them are drawn new       |
-| Art style          | Pixel art at two art pixels per stage pixel, in look D: big heads, soft coloured outlines, one signature colour per character. The UI is Blip UI’s. No art is taken from Pushback     |
-| Grid size          | 4×4 for onboarding, 6×6 for the MVP incidents, 9×9 after the MVP                                                                                                                      |
-| Incident authoring | The author briefs each incident (target, culprit, reveal line); a generator builds the puzzle; drafts are edited by hand where needed                                                 |
-| Language           | English for now                                                                                                                                                                       |
+| Topic              | Decision                                                                                                                                                                                                                          |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| UI library         | Blip UI from the sebald.me repo                                                                                                                                                                                                   |
+| Hosting            | sebald.me repo and sebald.me/lab, like Pushback                                                                                                                                                                                   |
+| Crime and target   | Both: some incidents happen (harmlessly) to a person, others to a stolen or sabotaged object. Settings are stereotypical office and product development situations, played for laughs                                             |
+| Cast               | Pushback’s ten characters plus the Intern, IT, the Agile Coach and Leni the office dog; Pushback’s ghost is the onboarding buddy and gives the hints. All of them are drawn new                                                   |
+| Art style          | Pixel art at two art pixels per stage pixel, like a polished 16-bit game: shaded sprites, soft coloured outlines, one main colour and one silhouette per character (see Look). The UI is Blip UI’s. No art is taken from Pushback |
+| Grid size          | 4×4 for onboarding, 6×6 for the MVP incidents, 9×9 after the MVP                                                                                                                                                                  |
+| Incident authoring | The author briefs each incident (target, culprit, reveal line); a generator builds the puzzle; drafts are edited by hand where needed                                                                                             |
+| Language           | English for now                                                                                                                                                                                                                   |
 
 ## Board rendering
 
@@ -479,7 +479,7 @@ The result screen is the postmortem of the incident. The clock runs hidden durin
 
 ## Presentation
 
-Postmortem runs on Blip UI’s `Stage`, like Pushback: one pixel grid that scales in whole pixels, a wide layout on desktop and a tall one on a phone held upright. The game’s own art (board, figures, portraits, reveal) is pixel art at two image pixels per stage pixel, drawn crisp wherever one art pixel covers a whole number of device pixels; its sizes are in stage pixels, so it lines up with Blip UI’s grid. It follows look D (see Look): big heads keep a face readable on a small figure, and a signature colour plus one shape per character ties each figure to its portrait. Everything except the board itself comes from Blip UI components, or is composed after Blip UI’s documented patterns (menu screen, filtered list, pause, options), which are guides rather than exported components. Fullscreen is wrapped around the stage by the game, as in Pushback.
+Postmortem runs on Blip UI’s `Stage`, like Pushback: one pixel grid that scales in whole pixels, a wide layout on desktop and a tall one on a phone held upright. The game’s own art (board, figures, portraits, reveal) is pixel art at two image pixels per stage pixel, drawn crisp wherever one art pixel covers a whole number of device pixels; its sizes are in stage pixels, so it lines up with Blip UI’s grid. How it looks is set under Look: one main colour and one silhouette per character tie each figure to its portrait. Everything except the board itself comes from Blip UI components, or is composed after Blip UI’s documented patterns (menu screen, filtered list, pause, options), which are guides rather than exported components. Fullscreen is wrapped around the stage by the game, as in Pushback.
 
 ### Screens
 
@@ -524,82 +524,92 @@ Each kind of information has its own place in a cell, so several can show at onc
 
 ### Cast
 
-The cast takes Pushback’s ten characters (PMs Jo, Piet, Nadia; Devs Sam, Lena, Bo; Designers Ines, Theo, Kim; the Boss) and adds four: the Intern, IT, the Agile Coach, and Leni, the office dog (a pug lady). Leni is a suspect like everyone else and the perfect one for food incidents (INC-001 The Missing Yoghurt), but she is never the target. Her statements are written by others about her (“Leni was snoring in the kitchen”), and her sitting pose is lying down. The onboarding buddy is not a new character: it is Pushback’s ghost, the player’s predecessor. The ghost is never on the board, so it needs no board token. Every one of them is drawn new in look D; Pushback’s sheets serve only as reference for how each character looks. The Gemini mockup already drew Jo from her Pushback sheet without being asked, so new poses for existing characters look feasible.
+The cast takes Pushback’s ten characters (PMs Jo, Piet, Nadia; Devs Sam, Lena, Bo; Designers Ines, Theo, Kim; the Boss) and adds four: the Intern, IT, the Agile Coach, and Leni, the office dog (a pug lady). Leni is a suspect like everyone else and the perfect one for food incidents (INC-001 The Missing Yoghurt), but she is never the target. Her statements are written by others about her (“Leni was snoring in the kitchen”), and her sitting pose is lying down. The onboarding buddy is not a new character: it is Pushback’s ghost, the player’s predecessor. The ghost is never on the board, so it needs no board token. Every one of them is drawn new; Pushback’s sheets serve only as reference for how each character looks. The Gemini mockup already drew Jo from her Pushback sheet without being asked, so new poses for existing characters look feasible.
 
 ### Look
 
-Look D, chosen from four mockups: heads about half the figure, flat colour with one shade, and outlines in a darker tone of the colour they surround rather than black. Every image uses one palette:
+The art looks like a polished 16-bit game: clean sprites with real shading, not flat icons. It replaces look D; what carries over is one signature colour and one shape per character, and outlines in a darker tone of the colour they surround rather than black.
 
-| Role               | Colours                                                                |
-| ------------------ | ---------------------------------------------------------------------- |
-| Ink and paper      | ink `#221f2c`, paper `#f5efe2`                                         |
-| Skin (each a pair) | light `#f2ab92` / `#cf8470`, brown `#8c5536` / `#5e3622`               |
-| Neutrals           | grey `#a4a8b4` / `#6a6e7c`, navy `#343c5c`, fawn `#e6bd84` / `#b58a55` |
-| Signatures         | one per character, below, each with a darker shade for its outline     |
+**One camera.** Everything on the board is seen from above and from the front, orthographic: one step of depth is drawn as long as one step of height, uprights stay upright, and nothing shrinks with distance. Every piece shows its top face above its front face. Pieces face straight to the front; people may turn a little.
 
-Each character owns one **signature colour** and one **shape**, and both appear on the figure and in the portrait, so a figure is matched to its face by shape as well as by colour, never by colour alone. No two characters in one incident share a signature’s hue family without their shapes differing at a glance. Yellow stays Blip UI’s “look here” colour, so no signature is yellow.
+**One scale.** A standing adult is the ruler, about 28 stage pixels high with the hip at 12. A seat reaches the hip, a chair’s back the lower chest, a desk the hip, a fridge the head. Furniture keeps its real size within the cell instead of filling it, which leaves floor to see around it.
 
-| Character       | Signature colour      | Shape                        |
-| --------------- | --------------------- | ---------------------------- |
-| Jo              | orange lanyard        | curly black hair             |
-| Piet            | lime jumper           | phone in hand                |
-| Nadia           | purple blazer         | headset                      |
-| Sam             | blue hoodie           | headphones round the neck    |
-| Lena            | green shirt           | high ponytail                |
-| Bo              | rust beanie           | the beanie                   |
-| Ines            | pink cardigan         | big round glasses            |
-| Theo            | teal scarf            | the scarf                    |
-| Kim             | sky-blue top          | bun with a pencil through it |
-| the Boss        | red tie               | bald head, round belly       |
-| the Intern      | beige oversized shirt | lanyard badge, backpack      |
-| IT              | charcoal hoodie       | beard, coil of blue cable    |
-| the Agile Coach | mustard sticky notes  | sticky notes on the chest    |
-| Leni            | fawn coat             | a pug, black muzzle          |
-| the ghost       | pale blue glow        | no legs, a wisp instead      |
+**One light.** It comes from the top left. Every material has three tones (light, base, shadow), and the shadow is one connected shape shifted towards blue-violet. Pieces stand on one soft contact shadow, `rgb(52, 40, 96)` at 26%, slightly to the right. There is no rim light and no glow, since figures move by shifting parts of the sprite and a rim would tear.
 
-The exact signature hues are set with the first batch on the board and written into the palette above.
+**People first.** Figures are the strongest thing on the board. Floors stay between 0.66 and 0.86 in OKLCH lightness, their pattern within 0.02 of the base and their seams within 0.065; wall textures are as quiet. No signature colour is yellow, Blip UI’s “look here” colour.
+
+**Told apart without the face.** On a phone a face is a few millimetres wide, so each character has a silhouette and one large area of colour of their own, on the figure and in the portrait. Where two outlines are close, as with the Boss, Bo and IT, their colours differ in lightness too, so they hold for colour-blind players. A new or changed character is checked beside the other 13 at phone size, as black shapes and in simulated deuteranopia and protanopia.
+
+| Character       | Main colour                     | Shape                                                   | Standing pose                           |
+| --------------- | ------------------------------- | ------------------------------------------------------- | --------------------------------------- |
+| Jo              | teal and cream stripes          | big round curls, orange lanyard                         | chops the air while talking             |
+| Piet            | lime jumper                     | blond mop hanging forward over a phone                  | bent over the phone                     |
+| Nadia           | purple blazer                   | silver bob, headset with a mic boom                     | hand on the hip, clipboard              |
+| Sam             | cobalt blue hoodie              | big headphones on the head                              | both hands in the pouch                 |
+| Lena            | bottle-green shirt              | red ponytail swinging out to one side                   | arms crossed                            |
+| Bo              | light grey jumper               | very wide, rust beanie with a pompom, grey beard        | a biscuit in each hand                  |
+| Ines            | pink cardigan                   | very long hair, round glasses, wide dark skirt          | a large mug in both hands               |
+| Theo            | wine-red coat                   | the tallest and thinnest, flat-top hair, knee-long coat | hand on the chin                        |
+| Kim             | white dungarees                 | high bun with a pencil through it, long blue paper roll | walking, the roll under one arm         |
+| the Boss        | charcoal suit, red tie          | bald head, round belly                                  | looks at his watch                      |
+| the Intern      | cream shirt, olive backpack     | a backpack wider than the shoulders                     | carries a tray of coffee cups           |
+| IT              | black hoodie, bright blue cable | hood up, reddish-brown beard, a coil over the shoulder  | holds the cable                         |
+| the Agile Coach | orange body warmer              | one arm straight up with a pink sticky note             | the arm up                              |
+| Leni            | fawn coat, red collar           | a small pug, black muzzle and ears, curled tail         | sits, head tilted; lies on a seat       |
+| the ghost       | pale blue-white                 | no legs, a wisp instead                                 | portrait and hints only, never on board |
 
 ### Art list
 
-| Asset                             | How many                         | Size (stage pixels) | Notes                                                                                                                                                                                                                                                                            |
-| --------------------------------- | -------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Board token, standing and sitting | 14 characters × 2 poses          | about 16 by 22      | Small full figures on a 24 pixel cell, drawn in the board’s own perspective: the same high three-quarter view as furniture and floors (seen from above and slightly from the front, like a classic top-down RPG), so they stand and sit on the board instead of floating over it |
-| Target pose                       | 4 characters                     | about 22 by 14      | Asleep, snowed under with paper, or dozing in a meeting chair; never hurt                                                                                                                                                                                                        |
-| Portrait                          | 15 (14 characters and the ghost) | 24 by 24            | One face each, 48 by 48 art pixels, through Blip’s `Portrait`: at 24 in the medium frame (cast row, statements, briefing, the ghost’s bubble), at 48 in the large frame (result). The small frame shows no game art                                                              |
-| Target objects                    | 7                                | 16 by 16            | Yoghurt, laptop, prod server (a glowing box, not a rack), inbox, coffee pot, roadmap, main branch; tokens standing on a floor cell                                                                                                                                               |
-| Furniture, three-quarter view     | 11 types                         | 24 per cell         | From the furniture table; the meeting table covers 2 cells and has a second drawing standing upright, for a table whose two cells run down a column                                                                                                                              |
-| Floors and walls                  | 5 floors, wall and door pieces   | 24 per cell         | Carpet, tiles, concrete, wood, server-room grid; each floor tiles without a seam, checked laid out 4 by 4. The back wall is a face, the others are edges (below)                                                                                                                 |
-| Reveal scenes                     | 4                                | 480 by 270          | Office, meeting room, floor and studio, the rooms Pushback’s duels play in, drawn new                                                                                                                                                                                            |
-| Reveal sheets                     | 14 characters and the ghost      | 72 by 112 per cell  | Six poses each (idle, talk, taunt, flinch, win, lose); the ghost’s three (hover twice, point), shown beside the board for hints                                                                                                                                                  |
-| Logo                              | 1                                | 226 by 77           | Postmortem title, the size of Pushback’s logo                                                                                                                                                                                                                                    |
+Every size is a box in stage pixels, set in `manifest.ts`; an image is padded to exactly twice its box and stands on the box’s bottom edge, centred.
 
-Also needed:
+| Asset                        | How many                         | Size               | Notes                                                                                                                                                                                                                    |
+| ---------------------------- | -------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Figure, standing and sitting | 14 characters × 2 poses          | 20 by 32           | About 28 high, Theo a little taller, Leni 14. The sitting one is drawn without a seat, thighs towards the viewer, and each sits in their own way; Leni’s lies down                                                       |
+| Target pose                  | 4 characters                     | 20 by 32           | Sitting, and fit for a floor cell too: the Boss dozing, Kim behind a paper stack, the Agile Coach asleep under sticky notes, Piet lost in his phone; never hurt                                                          |
+| Portrait                     | 15 (14 characters and the ghost) | 24 by 24           | Head and shoulders, 48 by 48 art pixels, through Blip’s `Portrait`: at 24 in the medium frame (cast row, statements, briefing, the ghost’s bubble), at 48 in the large frame (result). The small frame shows no game art |
+| Person and object mark       | 14 characters and 7 objects      | 7 by 7             | Only the head, or the object, drawn for this size; a person’s tile takes their main colour                                                                                                                               |
+| Target object                | 7                                | 16 by 16           | Yoghurt, laptop, production (a box with three green lamps and a red button, not a rack), inbox, coffee pot, roadmap, main branch (a branch in a pot). One shape and one strong colour each, calm inside                  |
+| Furniture                    | 15 types and the upright table   | a box per type     | From the furniture table; the meeting table covers 2 cells and has a second drawing for a table whose two cells run down a column. All wood shares one honey-to-brown family                                             |
+| Floor                        | 11, one per room kind            | 24 by 24           | Repeats with no seam, checked laid out 4 by 4                                                                                                                                                                            |
+| Back wall, inside wall       | 11 each, one per room kind       | 24 by 32, 24 by 8  | The wall’s face with its skirting, in the look of the room in front of it. The pattern repeats within a cell, so neighbours join with no seam                                                                            |
+| Shared wall pieces           | 7                                | see `manifest.ts`  | Top edge, side edge, and side edge with a window; the back wall’s window; the front wall, plain, with a window set into its brick face, and with the entrance                                                            |
+| Reveal scene                 | 4                                | 480 by 270         | Office, meeting room, floor and studio, the rooms Pushback’s duels play in, drawn new                                                                                                                                    |
+| Reveal sheet                 | 14 characters and the ghost      | 72 by 112 per cell | Six poses each (idle, talk, taunt, flinch, win, lose); the ghost’s three (hover twice, point), shown beside the board for hints. Object targets get none: they appear enlarged on the result card                        |
+| Logo                         | 1                                | 226 by 77          | Postmortem title, the size of Pushback’s logo                                                                                                                                                                            |
 
-- **Window tiles**, for the clues that name them.
-- **Walls:** the board is seen from high above and slightly from the front, so the back wall shows its face, one cell tall above row 1. It is part of the rooms, never a separate strip: each room’s back wall stands directly on that room’s floor, in a darker shade of the room, with a skirting line where wall meets floor; walls between rooms and the outer side walls run up into it and join it at the corners. A window over a window cell in row 1 sits in that wall. Side walls, the front wall and walls between rooms are thick edges in wall colours, seen from above; a window on them is a strip of glass in that edge, a door a gap in it, the entrance a gap in the front wall. The back wall’s place in each layout, and the row and column labels skipping it, are the board’s (Track D).
-- **One pose per person target** that fits both a seat and a floor cell: the Boss dozing, Kim behind a paper stack, the Agile Coach slumped over sticky notes, Piet staring at his phone.
-- **Object targets get no reveal sheet:** they appear as their icon enlarged on the result card.
-- **The Intern gets a sheet of its own** (Pushback draws it with Jo’s sheet). The Boss looks like Pushback’s Stakeholder.
+Rooms are told apart by floor and wall together, so neighbouring rooms always differ:
 
-Rooms are told apart by 5 floor styles in colour variants, so neighbouring rooms always differ:
-
-| Floor style | Variants and rooms                                          |
-| ----------- | ----------------------------------------------------------- |
-| Carpet      | blue: meeting room; grey: open space; warm: lounge          |
-| Tiles       | white: kitchen; stone: reception                            |
-| Wood        | dark: Boss office; light: design studio; plain: phone booth |
-| Concrete    | light: hallway; dark: IT corner                             |
-| Server grid | server room                                                 |
+| Room          | Floor                   | Wall                          |
+| ------------- | ----------------------- | ----------------------------- |
+| Meeting room  | blue carpet             | pale blue panels              |
+| Open space    | grey carpet tiles       | light plaster boards          |
+| Lounge        | warm terracotta carpet  | rose, small dots              |
+| Kitchen       | white tiles             | sand, tiled in the lower half |
+| Reception     | sandstone slabs         | pale stone blocks             |
+| Boss office   | dark wood               | wood panelling                |
+| Design studio | light wood              | pale pink plaster             |
+| Phone booth   | plain wood              | green acoustic slats          |
+| Hallway       | light concrete          | pale sage plaster             |
+| IT corner     | dark concrete           | blue-grey blocks              |
+| Server room   | raised floor with vents | riveted metal panels          |
 
 ### How the art is made
 
-Pixel art at two art pixels per stage pixel: the sizes above are stage pixels, and each image has twice as many (a figure 32 by 44, a cell 48 by 48, a portrait 48 by 48, a scene 960 by 540). Gemini paints each piece in look D, on a transparent background, with the approved Jo and the mockup’s Intern, IT and glasses designer as the style reference; `snap.mjs` (the pixel-header skill’s, `.claude/skills/pixel-header/scripts`) then finds the picture’s real pixel grid and turns it into one pixel per art pixel, and the scripts in `src/assets/scripts` cut the snapped pieces into the sheets the game loads. Colours are mapped to the palette above after snapping. Figures and furniture are drawn in the same high three-quarter view and light. Hand-drawn text grids proved too crude at this size and are not used. A character’s Pushback sheet serves only as a reference for their looks.
+Pixel art at two art pixels per stage pixel. Gemini paints figures, furniture, objects and portraits; floors and walls are drawn by a script straight onto the pixel grid, since only that makes them repeat exactly.
+
+1. **Guide canvas.** Each piece gets a plain box of its real size on one sheet: a light part for the top face, a dark one for the front, lines for chin and seat on a figure. Gemini keeps to these sizes far better than to numbers in a prompt.
+2. **Prompt.** It asks for each piece in its box, on a transparent background, with the camera, light and pixel size from Look, and shows finished sprites as the reference for style and pixel size. A sheet has at most about eight pieces; more come out finer or coarser than the rest.
+3. **Cut.** A script finds each piece’s real pixel grid, which is never quite the size asked for, takes one colour per art pixel and merges near-equal colours. A piece is never resampled to fit: it is painted again, or loses single rows or columns where nothing is lost.
+4. **Check.** Size against the scale above, no stray or see-through pixels, and a look at it on a real board at phone and desktop size.
+5. **Pack.** `src/assets/scripts/pixel.mjs` pads each sprite to its box and writes the atlases.
+
+Small changes of colour are made on the finished sprite, not by painting it again, so the pose stays the same to the pixel. The prompts are kept in `src/assets/prompts.md`.
 
 ### Animation
 
 At 8 frames per second like Pushback, and every motion, the typewriter and the hint blink included, has a still version when the system asks for reduced motion (Blip UI’s `useReducedMotion`).
 
-- **Idle:** tokens stand still. Later, once the look D art is settled, each character gets an occasional idle animation of a few sprite frames (the Boss checks his wristwatch), never a bob of the whole sprite, which players found distracting.
+- **Idle:** tokens stand still. Later, once the figures are settled, each character gets an occasional idle animation of a few sprite frames (the Boss checks his wristwatch), never a bob of the whole sprite, which players found distracting.
 - **Place:** the token drops into the cell with a one-pixel bounce; row and column darken.
 - **Refuse:** what stands in the cell shakes for 3 frames, a stage pixel left and right, and the reason shows in a `Notification`; on an empty taken cell the figure that holds its row or column shakes instead.
 - **Hint:** the named statement and cells blink twice.
@@ -740,7 +750,7 @@ Postmortem copies Pushback’s setup in the repo wherever it can, so both games 
 - Page at `src/app/(page)/lab/postmortem`, with a `TrackedGame` client wrapper, a lab entry in `src/lib/lab.ts` (title, blurb, bento tiles for the home page) and Open Graph and Twitter images, all like Pushback’s page.
 - Scripts: `pnpm postmortem:generate` for drafts. Package changes get a changeset, as the repo requires.
 
-* **No copied art.** Postmortem’s art is all its own, drawn new in look D (see Presentation), so none of Pushback’s pixel art is copied; only the sprite loader’s pattern is. Sound is not copied either: it moves into Blip UI (see Sound).
+* **No copied art.** Postmortem’s art is all its own, drawn new (see Presentation), so none of Pushback’s pixel art is copied; only the sprite loader’s pattern is. Sound is not copied either: it moves into Blip UI (see Sound).
 * **Site wiring:** the root `package.json` depends on `@sebald/postmortem`, `src/css/styles.css` imports its styles, and the package brings its own `tall:` and `touch:` variants and `cn` helper, with no `@/` imports. The palette goes on the stage as `--bui-*` values.
 
 ### Saving
@@ -888,7 +898,7 @@ The work runs in three phases: a short contract step done in sequence, five trac
 | ------------ | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
 | A Engine     | `packages/postmortem/src/lib` (puzzle)                  | Rules checker, both solvers, rating, incident validation, then the generator                                                                                          | Contracts    |
 | B Blip UI    | `packages/blip-ui`                                      | Sound engine with sounds attached to components, Pushback switched over; keyboard grid; action bar and icons; Stamp letters. Each its own pull request against `main` | Contracts    |
-| C Art        | `packages/postmortem/src/assets`                        | All the game’s art, in look D: board figures, portraits, furniture and floor tiles, target icons and poses, reveal sheets and scenes, the logo                        | Art manifest |
+| C Art        | `packages/postmortem/src/assets`                        | All the game’s art: board figures, portraits, furniture and floor tiles, target icons and poses, reveal sheets and scenes, the logo                                   | Art manifest |
 | D Game shell | `packages/postmortem/src/ui` (screens)                  | Title, incident list, briefing, pause, options, saving, progression, against INC-000 and placeholder art                                                              | Contracts    |
 | E Content    | `packages/postmortem/src/incidents` (briefs, templates) | Floor plan templates for INC-001 to INC-010, intros, reveal lines, running-gag tails                                                                                  | Contracts    |
 
