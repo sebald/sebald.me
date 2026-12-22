@@ -2,7 +2,7 @@
   "id": "INC-008",
   "title": "Could Have Been an Email",
   "severity": "SEV-2",
-  "intro": "The Agile Coach has been in a meeting about meetings since nine. The agenda just got a second page.",
+  "intro": "Arne has been in a meeting about meetings since nine. The agenda just got a second page.",
   "reveal": "I only added a follow-up to align on the follow-ups.",
   "revealScene": "meetingRoom",
   "board": {

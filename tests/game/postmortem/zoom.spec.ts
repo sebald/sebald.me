@@ -85,7 +85,7 @@ test.describe('zoomed to 200%', () => {
     await page.evaluate(() => window.scrollTo(0, 80));
     await page.keyboard.press('Enter');
     const refusal = screen(page, 'Board').getByText(
-      'IT is already in this row.',
+      'Uwe is already in this row.',
     );
     await expect(refusal).toBeInViewport({ ratio: 0.9 });
 

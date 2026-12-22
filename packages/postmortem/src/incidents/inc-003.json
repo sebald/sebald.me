@@ -111,7 +111,7 @@
       "type": "relativePosition",
       "other": "ines",
       "direction": "left",
-      "text": "The Intern was exactly one column left of Ines."
+      "text": "Finn was exactly one column left of Ines."
     },
     {
       "subject": "ines",
@@ -130,7 +130,7 @@
       "subject": "coach",
       "type": "besideFurniture",
       "furniture": "waterCooler",
-      "text": "The Agile Coach was beside the water cooler, leaving sticky notes."
+      "text": "Arne was beside the water cooler, leaving sticky notes."
     },
     {
       "subject": "inbox",
@@ -141,7 +141,7 @@
       "subject": "intern",
       "type": "notBesideFurniture",
       "furniture": "plant",
-      "text": "The Intern was not beside a plant."
+      "text": "Finn was not beside a plant."
     },
     {
       "subject": "bo",

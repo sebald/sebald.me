@@ -106,11 +106,11 @@ describe('what the ghost says', () => {
     );
     assert.equal(
       deniedText(incident, id('intern')),
-      'Not the Intern. The laptop was in another room. Look again!',
+      'Not Finn. The laptop was in another room. Look again!',
     );
     assert.equal(
       namedText(incident, id('it')),
-      'IT! Alone with the laptop the whole time.',
+      'Uwe! Alone with the laptop the whole time.',
     );
   });
 });
@@ -119,7 +119,7 @@ describe('what the result says', () => {
   it('names who it was, the target and the room', () => {
     assert.equal(
       solvedText(incident),
-      'It was IT, alone with the laptop in the IT corner.',
+      'It was Uwe, alone with the laptop in the IT corner.',
     );
   });
 

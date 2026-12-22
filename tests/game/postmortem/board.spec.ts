@@ -104,8 +104,8 @@ test.describe('the board', () => {
     page,
   }) => {
     await onBoard(page, saveWith(placed));
-    await expect(cell(page, incident, IT_CHAIR)).toHaveAccessibleName(/, IT$/);
-    await expect(castMember(page, 'IT')).toHaveAccessibleName(/placed$/);
+    await expect(cell(page, incident, IT_CHAIR)).toHaveAccessibleName(/, Uwe$/);
+    await expect(castMember(page, 'Uwe')).toHaveAccessibleName(/placed$/);
   });
 
   test('a press just above a cell belongs to the one there, whoever’s head it hits', async ({
@@ -119,7 +119,7 @@ test.describe('the board', () => {
     await press(page, castMember(page, 'Jo'));
     if (test.info().project.use.hasTouch) await above.tap({ position: at });
     else await above.click({ position: at });
-    // On IT they would be selected instead of Jo
+    // On Uwe they would be selected instead of Jo
     await expect(castMember(page, 'Jo')).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -131,7 +131,7 @@ test.describe('the board', () => {
   }) => {
     await onBoard(page, saveWith(started));
     const castRow = screen(page, 'Board').getByRole('group', { name: 'Cast' });
-    for (const name of ['IT', 'Intern', 'Jo', 'Laptop'])
+    for (const name of ['Uwe', 'Finn', 'Jo', 'Laptop'])
       await expect(castRow.getByText(name, { exact: true })).toBeVisible();
     await press(page, castMember(page, 'Jo'));
     await expect(statementLines(page).first()).toHaveText(
@@ -146,7 +146,7 @@ test.describe('the board', () => {
     await onBoard(page, saveWith(started));
     await atRest(page);
     const lines = statementLines(page);
-    const first = 'IT was in the IT corner.';
+    const first = 'Uwe was in the IT corner.';
     await expect(lines.first()).toHaveText(first);
     await lines.first().getByText('corner.').hover();
     await page.mouse.down();
@@ -214,11 +214,11 @@ test.describe('the board', () => {
   }, { project }) => {
     test.skip(project.name !== 'phone', 'a finger');
     await onBoard(page, saveWith(placed));
-    await press(page, castMember(page, 'IT'));
+    await press(page, castMember(page, 'Uwe'));
     await atRest(page);
     const line = statementLines(page).first();
     const box = line.getByRole('button', {
-      name: 'IT was in the IT corner.',
+      name: 'Uwe was in the IT corner.',
       exact: true,
     });
     const figure = cell(page, incident, IT_CHAIR);
@@ -250,17 +250,24 @@ test.describe('the board', () => {
       hasTouch: true,
       baseURL: project.use.baseURL,
     });
-    const reply = INCIDENT_FILES.map(file => parseIncident(file)).flatMap(
-      result =>
-        result.ok && result.incident.id === 'INC-003' ? [result.incident] : [],
-    )[0]!;
+    const incidents = INCIDENT_FILES.map(file => parseIncident(file)).flatMap(
+      result => (result.ok ? [result.incident] : []),
+    );
+    // Bo's statement there is the one that is too long for this phone
+    const last = incidents.find(({ id }) => id === 'INC-010')!;
+    const before = incidents.filter(
+      ({ id }) => id !== 'INC-000' && id < last.id,
+    );
     await openWith(
       page,
       saveWith(
         skipOnboarding,
-        save =>
-          resolveIncident(startIncident(save, 'INC-001'), 'INC-001')!.save,
-        save => startIncident(save, 'INC-003'),
+        ...before.map(
+          ({ id }) =>
+            (save: Save) =>
+              resolveIncident(startIncident(save, id), id)!.save,
+        ),
+        save => startIncident(save, last.id),
       ),
     );
     await choose(page, 'Continue');
@@ -270,19 +277,19 @@ test.describe('the board', () => {
     });
     const cut = () =>
       list.evaluate(ul => ul.scrollHeight - ul.clientHeight > 1);
-    for (const { name } of reply.cast) {
+    for (const { name } of last.cast) {
       await press(page, castMember(page, name));
       const line = list.getByRole('listitem').first();
       await expect(line).toBeVisible();
       await expect(line).toContainText(new RegExp(name, 'i'));
       expect((await list.boundingBox())!.height).toBeGreaterThan(30);
     }
-    await press(page, castMember(page, 'the Agile Coach'));
+    await press(page, castMember(page, 'Bo'));
     await expect.poll(cut).toBe(true);
     await list.evaluate(ul => ul.scrollTo(0, ul.scrollHeight));
     await page.waitForTimeout(300);
     expect(await list.evaluate(ul => ul.scrollTop)).toBeGreaterThan(0);
-    await press(page, castMember(page, 'Nadia'));
+    await press(page, castMember(page, 'Jo'));
     await expect.poll(() => list.evaluate(ul => ul.scrollTop)).toBe(0);
     await page.close();
   });
@@ -392,14 +399,14 @@ test.describe('the board', () => {
     page,
   }) => {
     await onBoard(page, saveWith(placed));
-    await press(page, castMember(page, 'IT'));
+    await press(page, castMember(page, 'Uwe'));
     const statements = screen(page, 'Board').getByRole('list', {
       name: 'Statements',
     });
     const [row, column] = IT_CHAIR;
-    const itName = statements.getByRole('button', { name: /^IT: / }).first();
+    const itName = statements.getByRole('button', { name: /^Uwe: / }).first();
     await expect(itName).toHaveAccessibleName(
-      `IT: ${incident.board.rowNames[row - 1]}, ${incident.board.columnNames[column - 1]}`,
+      `Uwe: ${incident.board.rowNames[row - 1]}, ${incident.board.columnNames[column - 1]}`,
     );
     await press(page, castMember(page, 'Jo'));
     await press(
@@ -492,7 +499,7 @@ test.describe('the board', () => {
     });
     const line = statements
       .getByRole('listitem')
-      .filter({ hasText: 'IT was in the IT corner.' });
+      .filter({ hasText: 'Uwe was in the IT corner.' });
     await page.mouse.move(0, 0);
     await atRest(page);
     // The person's art is in once two pictures in a row are the same
@@ -512,7 +519,9 @@ test.describe('the board', () => {
 
     const unfocused = await line.screenshot();
     await castMember(page, 'the laptop').focus();
-    const tick = line.getByRole('button', { name: 'IT was in the IT corner.' });
+    const tick = line.getByRole('button', {
+      name: 'Uwe was in the IT corner.',
+    });
     for (let i = 0; i < 6; i++) {
       await page.keyboard.press('Tab');
       if (await tick.evaluate(e => e === document.activeElement)) break;
@@ -557,7 +566,7 @@ test.describe('the board', () => {
     page,
   }) => {
     await onBoard(page, saveWith(placed));
-    // In the column IT holds, with nothing on it: only the dots can change it
+    // In the column Uwe holds, with nothing on it: only the dots can change it
     const taken = cell(page, incident, FLOOR);
     await atRest(page);
     // The art is in once two pictures in a row are the same
@@ -620,14 +629,14 @@ test.describe('the board', () => {
 
   test('refuses a move the rules forbid, and says why', async ({ page }) => {
     await onBoard(page, saveWith(placed));
-    await press(page, castMember(page, 'the Intern'));
+    await press(page, castMember(page, 'Finn'));
     await press(page, cell(page, incident, FRIDGE));
     await expect(
       screen(page, 'Board').getByText('Nobody sits on a fridge.'),
     ).toBeVisible();
     await press(page, cell(page, incident, [2, 1]));
     await expect(
-      screen(page, 'Board').getByText('IT is already in this row.'),
+      screen(page, 'Board').getByText('Uwe is already in this row.'),
     ).toBeVisible();
     expect(Object.keys((await boardIn(page))?.placements ?? {})).toEqual([
       it_.id,
@@ -638,13 +647,13 @@ test.describe('the board', () => {
     page,
   }) => {
     await onBoard(page, saveWith(placed));
-    await press(page, castMember(page, 'IT'));
-    await expect(castMember(page, 'IT')).toHaveAttribute(
+    await press(page, castMember(page, 'Uwe'));
+    await expect(castMember(page, 'Uwe')).toHaveAttribute(
       'aria-pressed',
       'true',
     );
     await press(page, cell(page, incident, IT_CHAIR));
-    await expect(castMember(page, 'IT')).toHaveAccessibleName(/not placed$/);
+    await expect(castMember(page, 'Uwe')).toHaveAccessibleName(/not placed$/);
     expect((await boardIn(page))?.placements).toEqual({});
   });
 
@@ -672,7 +681,7 @@ test.describe('the board', () => {
 
     await press(page, cell(page, incident, IT_CHAIR));
     await expect(
-      screen(page, 'Board').getByText('IT is here. Pick a face to move'),
+      screen(page, 'Board').getByText('Uwe is here. Pick a face to move'),
     ).toBeVisible();
     await press(page, cell(page, incident, FRIDGE));
     await expect(
@@ -712,7 +721,7 @@ test.describe('the board', () => {
     await expect(target).toBeFocused();
     await tapeComesWithAKey();
 
-    await press(page, castMember(page, 'IT'));
+    await press(page, castMember(page, 'Uwe'));
     await longPress(page, target);
     await expect(target).not.toHaveAccessibleName(/marked empty/);
     await longPress(page, target);
@@ -814,12 +823,12 @@ test.describe('the board', () => {
       /, marked empty$/,
     );
 
-    await press(page, castMember(page, 'the Intern'));
+    await press(page, castMember(page, 'Finn'));
     await press(page, action(page, 'Notes'));
     await expect(action(page, 'Notes')).toHaveAttribute('aria-pressed', 'true');
     await press(page, cell(page, incident, [3, 2]));
     await expect(cell(page, incident, [3, 2])).toHaveAccessibleName(
-      /, maybe the Intern$/,
+      /, maybe Finn$/,
     );
     const board = await boardIn(page);
     expect(board?.crossed).toEqual([FLOOR]);
@@ -1037,7 +1046,7 @@ test.describe('the board', () => {
     await expect(paused).toBeHidden();
     expect((await boardIn(page))?.placements).toEqual({});
     await expect(cell(page, incident, IT_CHAIR)).not.toHaveAccessibleName(
-      /, IT$/,
+      /, Uwe$/,
     );
     await expect(cell(page, incident, FRIDGE)).toBeFocused();
   });

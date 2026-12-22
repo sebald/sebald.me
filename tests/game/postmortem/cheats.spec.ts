@@ -112,7 +112,7 @@ test.describe('the cheat, where the host allows it (the dev server)', () => {
     await onBoard(page, solved);
     await peek(page);
     await expect(solutionShown(page)).toHaveCount(incident.solution.size);
-    await nameCulprit(page, 'IT');
+    await nameCulprit(page, 'Uwe');
     await expect(screen(page, 'Result')).toBeVisible();
     await expect(screen(page, 'Result')).toContainText(
       'solution shown, not saved',

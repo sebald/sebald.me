@@ -259,7 +259,7 @@ describe('refusalText', () => {
     );
     assert.equal(
       refusalText(incident, { reason: 'row', by: intern }),
-      'The Intern is already in this row.',
+      'Finn is already in this row.',
     );
   });
 });
@@ -283,10 +283,7 @@ describe('cellLabel', () => {
       { kind: 'mark', member: intern, position: at(3, 4) },
     );
     assert.match(cellLabel(incident, state, at(3, 3)), /, marked empty$/);
-    assert.match(
-      cellLabel(incident, state, at(3, 4)),
-      /, maybe the Intern, Jo$/,
-    );
+    assert.match(cellLabel(incident, state, at(3, 4)), /, maybe Finn, Jo$/);
   });
 });
 
@@ -323,7 +320,7 @@ describe('statementsFor', () => {
       type: 'besidePerson',
       subject: it_,
       other: jo,
-      text: 'IT was beside Jo.',
+      text: 'Uwe was beside Jo.',
     } as Clue;
     assert.deepEqual(lines([first!, second!, beside], jo), [
       [2, true],

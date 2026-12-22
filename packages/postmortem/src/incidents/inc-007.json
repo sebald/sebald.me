@@ -105,7 +105,7 @@
       "subject": "piet",
       "type": "differentRoomFrom",
       "other": "it",
-      "text": "Piet was not in the same room as IT."
+      "text": "Piet was not in the same room as Uwe."
     },
     {
       "subject": "lena",
@@ -123,7 +123,7 @@
       "type": "rowOrColumn",
       "axis": "column",
       "index": 1,
-      "text": "IT was by the left wall, turning it off and on again."
+      "text": "Uwe was by the left wall, turning it off and on again."
     },
     {
       "subject": "piet",

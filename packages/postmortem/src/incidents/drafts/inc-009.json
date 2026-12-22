@@ -106,7 +106,7 @@
       "type": "rowOrColumn",
       "axis": "row",
       "index": 1,
-      "text": "The Boss was in the top row, in a hurry."
+      "text": "Walter was in the top row, in a hurry."
     },
     {
       "subject": "kim",
@@ -140,7 +140,7 @@
       "type": "relativePosition",
       "other": "boss",
       "direction": "below",
-      "text": "Piet was in the row just below the Boss’s, it being nearly Friday."
+      "text": "Piet was in the row just below Walter’s, it being nearly Friday."
     },
     {
       "subject": "leni",

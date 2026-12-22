@@ -110,7 +110,7 @@ A quick random search on six of our floor plans (INC-001, 003, 005, 006, 009, 01
 
 An example on INC-005's floor plan, not a shipped incident:
 
-- The Agile Coach was beside the coffee machine.
+- Arne was beside the coffee machine.
 - Leni was curled up on a sofa.
 - Bo was in the fourth column.
 - Ines was beside the meeting table.
