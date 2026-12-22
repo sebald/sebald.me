@@ -1,4 +1,4 @@
-import { FURNITURE, type Position } from './board';
+import { FURNITURE, type FurnitureType, type Position } from './board';
 import { type Refusal, checkPlacement } from './engine';
 import type { CastId, CastMember, Clue, Incident } from './incident';
 import type { Action, BoardState } from './play';
@@ -15,12 +15,18 @@ export type Press =
 export type PressRefusal =
   | Refusal
   /** A press on free floor with nobody selected */
-  | { reason: 'nobody' };
+  | { reason: 'nobody' }
+  /** An X where someone stands */
+  | { reason: 'person'; by: CastId }
+  /** An X where nobody can be anyway */
+  | { reason: 'blocked'; furniture: FurnitureType };
 
 export interface PressInput {
   incident: Incident;
   board: BoardState;
   selected: CastId | null;
+  /** The X is picked, not a person: a press marks the cell empty, or clears it */
+  crossing?: boolean;
   /** Notes on: a press toggles the selected person's mark */
   notes: boolean;
   position: Position;
@@ -55,10 +61,24 @@ export const pressCell = ({
   incident,
   board,
   selected,
+  crossing = false,
   notes,
   position,
 }: PressInput): Press => {
   const there = standingAt(board, position);
+  if (crossing) {
+    // A figure isn't selected by it: the X stays until the player picks a face
+    if (there !== null)
+      return { kind: 'refuse', refusal: { reason: 'person', by: there } };
+    const furniture = blockingAt(incident.board, position);
+    if (furniture)
+      return { kind: 'refuse', refusal: { reason: 'blocked', furniture } };
+    return {
+      kind: 'act',
+      action: { kind: 'cross', position },
+      select: selected,
+    };
+  }
   if (there !== null) {
     if (there === selected)
       return {
@@ -125,6 +145,10 @@ export const refusalText = (
   switch (refusal.reason) {
     case 'nobody':
       return 'Pick someone from the cast first.';
+    case 'person':
+      return `${sentenceName(nameOf(incident, refusal.by))} is here. Pick a face to move someone.`;
+    case 'blocked':
+      return 'Nobody can be here anyway.';
     case 'furniture': {
       const { name, seat } = FURNITURE[refusal.furniture];
       return seat
