@@ -127,30 +127,34 @@ Targets, culprits and reveal lines are in the incident briefs under Content; flo
 
 New players learn the game in two steps: **INC-000 Day One** teaches every rule with guidance, and **INC-001 The Missing Yoghurt** is the first real incident, played alone but with free hints.
 
-**INC-000 Day One.** It is the player’s first day at the company, and their welcome laptop is missing (it was never ready on day one, as usual). The tutorial is presented as the company’s onboarding checklist, and each checklist item teaches one mechanic. Pushback’s ghost (the player’s predecessor) is the onboarding buddy and explains each step in a speech bubble; Blip UI already has portraits, speech bubbles, a typewriter effect and stamps for this.
+**INC-000 Day One, “Ask around”.** It is the player’s first day at the company, and their welcome laptop is missing (it was never ready on day one, as usual). It is a first day more than a lesson: the ghost, who had the desk before, shows the player round, and they ask the others one by one where they were. Each answer is one statement and brings the one rule it takes to use it. At the end the player knows who was alone with the laptop.
 
 - Board: 4×4 with 3 rooms (reception, IT corner, kitchen) and 3 people plus the laptop, so the rules can be seen at a glance.
-- It cannot be failed: wrong moves are explained, not punished.
-- It can be skipped, and replayed from the menu.
+- It solves with the first three techniques of [puzzle-design.md](puzzle-design.md): read a statement, one cell left, line lock. The X is the main tool. One cell is out only because of a wall.
+- The ghost is a whole figure that floats over the screen and points at what it talks about: cells, a statement, a face, a button.
+- **One statement at a time.** Each appears when the ghost gets to it. In every other incident all of them are there from the start.
+- **Two kinds of bubble:** one only explains and has a Next button, the other waits for the player to do something. Any bubble can be closed; the ghost then stays small on the board, a press brings the bubble back, and what it asked for still counts. So no bubble leans on the one before. A step the board already shows is skipped.
+- It cannot be failed: the ghost explains a mistake and nothing is counted. It judges by the statements heard so far, never by the solution, so it gives nothing away.
+- Each person can be picked only once their statement is put to use. Placed earlier, they could stand on the very cell the ghost asks about. Hint is off until all statements are there.
+- It can be skipped from the first bubble (“Skip Day One”, without a question) and from Pause, and replayed.
 
-The checklist, in order:
+The beats, in order; texts, targets and mistakes are in `src/incidents/day-one.ts`:
 
-1. **Find your way around.** The ghost explains that every cell is in a room and some hold furniture; the player finds a piece of furniture. Not a free cell as well: someone is already selected, so tapping one would place them before item 2 explains it.
-2. **One person per row and column.** The player places the first person, and the row and column darken as taken.
-3. **Furniture.** Desks and plants block a cell, chairs can be sat on; the player tries a desk and is told why it does not work.
-4. **Read a statement.** Selecting IT shows “IT was in the IT corner”; the player places IT and ticks the statement off. The ghost says how to see a statement’s people and place.
-5. **Pick up and undo.** The player moves a person and takes the move back with Undo.
-6. **Take notes.** The player crosses out cells with X.
-7. **Mark maybes.** The player puts person marks on the cells someone could still use.
-8. **Walls matter.** A “beside” statement shows that beside stops at a wall.
-9. **Ask the ghost.** The player opens one hint through all three levels.
-10. **Rule things out.** The last person fits only one cell; the player finds it by elimination.
-11. **Name the culprit.** The culprit is the one alone in a room with the target; once everything fits, the ghost asks and the player presses them. After a wrong guess the ghost says why, and asks on.
-12. **Postmortem.** A short reveal scene, the checklist shows every item done, and INC-001 unlocks.
+1. **Your desk.** The player looks for their desk and learns to move.
+2. **What is missing** and **the goal**: the laptop is gone, and someone was alone with it. The laptop counts as one of the cast.
+3. **Furniture.** The player tries to put Jo on the desk, which refuses.
+4. **Read a statement.** “Jo was sitting on the sofa.” There is one sofa, so Jo is placed, and the row and column go dark: one person per row, one per column.
+5. **The first X.** “IT was by a window.” Two cells have one, both in the top row. IT takes that row either way, so its last cell gets an X.
+6. **Beside, and walls.** “The Intern was beside a plant.” The ghost points at a cell that touches a plant through a wall: it does not count.
+7. **The second X.** The Intern’s two cells share a column. The ghost says which cell to cross out, but points only at those two, so the player finds it.
+8. **One cell left.** IT has one window left. Then the laptop: “The laptop was in the IT corner.”
+9. **Alone.** The player places the Intern without help; the ghost points at Hint.
+10. **Who was it?** Everything fits, the ghost asks, and one press on a person is the answer.
+11. **Reveal,** and a word about a missing yoghurt: INC-001 unlocks.
 
-INC-000’s statements are written by hand, not generated, so each one teaches exactly its checklist item; the laptop gets a By the window statement.
+Undo is explained when something goes wrong. Ticking statements off comes in INC-001. Person marks come in the first SEV-2 or SEV-1 the player opens, whichever that is, since after INC-001 every incident is open.
 
-**INC-001 The Missing Yoghurt.** The first full 6×6 incident; the ghost no longer explains each step and only appears when the player asks for a hint. Hints are free and unlimited, and a short rules card can be opened at any time. From INC-002 on, hints stay unlimited but are counted on the postmortem card.
+**INC-001 The Missing Yoghurt.** The first full 6×6 incident; the ghost no longer explains each step. It says at most one line on opening and one after the first placement, and otherwise waits to be asked. Such lines float, never block play, and are said once per player, also to someone who skipped Day One. Hints are free and unlimited, and a short rules card can be opened at any time. From INC-002 on, hints stay unlimited but are counted on the postmortem card.
 
 ## Puzzle logic
 
@@ -297,51 +301,70 @@ Each incident is one JSON file in the package (`src/incidents/inc-001.json`), so
   "revealScene": "floor",
   "board": {
     "rooms": ["KKII", "KKII", "RRRR", "RRRR"],
-    "furniture": ["F.d.", ".ccp", "....", "sp.."],
+    "furniture": [".F..", ".p..", "....", "ps.d"],
     "roomLegend": {
-      "K": { "kind": "kitchen", "name": "kitchen" },
-      "I": { "kind": "itCorner", "name": "IT corner" },
-      "R": { "kind": "reception", "name": "reception" }
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "I": {
+        "kind": "itCorner",
+        "name": "IT corner"
+      },
+      "R": {
+        "kind": "reception",
+        "name": "reception"
+      }
     },
     "rowNames": [
-      "the window row",
+      "the top row",
       "the second row",
       "the third row",
-      "the front row"
+      "the bottom row"
     ],
     "columnNames": [
-      "by the left wall",
+      "in the first column",
       "in the second column",
       "in the third column",
-      "by the right wall"
+      "in the last column"
     ],
     "windows": [
       [1, 1],
-      [1, 2],
-      [1, 3],
-      [1, 4]
-    ]
+      [1, 3]
+    ],
+    "doors": [
+      [
+        [2, 1],
+        [3, 1]
+      ],
+      [
+        [2, 4],
+        [3, 4]
+      ]
+    ],
+    "entrance": [4, 3]
   },
   "cast": [
-    { "id": "it", "character": "it" },
-    { "id": "intern", "character": "intern" },
-    { "id": "jo", "character": "pm-jo" },
-    { "id": "laptop", "character": "laptop" }
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
+    },
+    {
+      "id": "jo",
+      "character": "pm-jo"
+    },
+    {
+      "id": "laptop",
+      "character": "laptop"
+    }
   ],
   "target": "laptop",
   "culprit": "it",
   "clues": [
-    {
-      "subject": "it",
-      "type": "inRoom",
-      "room": "I",
-      "text": "IT was in the IT corner."
-    },
-    {
-      "subject": "laptop",
-      "type": "byWindow",
-      "text": "The laptop was by the window."
-    },
     {
       "subject": "jo",
       "type": "onFurniture",
@@ -349,23 +372,34 @@ Each incident is one JSON file in the package (`src/incidents/inc-001.json`), so
       "text": "Jo was sitting on the sofa."
     },
     {
+      "subject": "it",
+      "type": "byWindow",
+      "text": "IT was by a window."
+    },
+    {
       "subject": "intern",
       "type": "besideFurniture",
       "furniture": "plant",
       "text": "The Intern was beside a plant."
+    },
+    {
+      "subject": "laptop",
+      "type": "inRoom",
+      "room": "I",
+      "text": "The laptop was in the IT corner."
     }
   ],
   "solution": {
-    "laptop": [1, 4],
-    "it": [2, 3],
-    "intern": [3, 2],
-    "jo": [4, 1]
+    "laptop": [2, 4],
+    "it": [1, 3],
+    "intern": [3, 1],
+    "jo": [4, 2]
   },
   "generator": null
 }
 ```
 
-This is INC-000 in full, the hand-made reference file. Positions are \[row, column\], counted from 1, with row 1 the back row. Furniture letters: `F` fridge, `d` desk, `c` chair, `p` plant, `s` sofa, `.` floor; the full legend lives in the library. The solution was checked by brute force: it is the only one, even without using the culprit rule, so on Day One the rule is needed only at the accusation. The two plants teach “walls matter”: the reception cell under the IT corner’s plant is not beside it.
+This is INC-000 in full, the hand-made reference file (`src/incidents/day-one.json` until the new Day One replaces `inc-000.json`). Positions are \[row, column\], counted from 1, with row 1 the top row. Furniture letters: `F` fridge, `d` desk, `p` plant, `s` sofa, `.` floor; the full legend lives in the library. It has one solution, even without using the culprit rule, so on Day One the rule is needed only at the end. The plants teach “walls matter”: 2,3 in the IT corner touches the kitchen’s plant, but not beside it, and without the wall the Intern’s cells would share no line.
 
 The full schema has these fields: `id`, `title`, `severity`, `intro`, `reveal`, `revealScene`; `board` with two separate letter grids (`rooms` and `furniture`), `roomLegend` (each room's kind and name), `rowNames`, `columnNames`, `windows`, `doors` (pairs of neighbouring cells in different rooms) and `entrance` (one cell in the front row); `cast` (ids, characters, an optional name for this incident), `target` and `culprit`, everyone but the target being a suspect; `clues`, each with `subject`, `type`, parameters and `text`; `solution`; an optional `rules` list (after the MVP); and `generator` (seed, template). INC-000 is written by hand first, as the complete reference file for the schema and the tests.
 
@@ -671,6 +705,8 @@ Postmortem writes like Pushback: dry, short, and about situations everyone with 
 - Each clue type has fixed phrases, kept in the library (table below). A test checks that every statement contains one of its type’s phrases with the right names filled in, so a rewrite cannot quietly change the meaning. A running-gag tail after a comma is allowed as long as it adds no fact (“Bo was beside the fridge, as always”).
 - Rows and columns are named the same on every floor plan: the top row, the second row, … the bottom row; the first column, the second column, … the last column. INC-000 changes with the new Day One.
 
+The words for places, and the ones to avoid, are in the [glossary](glossary.md).
+
 **Fixed phrases per clue type.** Curly brackets are filled from the incident: rooms, furniture, row and column names, people. Statements are about their subject, in plain past tense.
 
 | Clue type            | Allowed phrases                                                                                     | Example                                       |
@@ -788,7 +824,7 @@ Postmortem copies Pushback’s setup in the repo wherever it can, so both games 
 - A resolved incident can be played again on a fresh board; its card keeps the best run (time, hints).
 
 * Continue opens the incident in progress, or else the next-up incident.
-* INC-000 can be skipped from its first checklist window and from Pause; after its result comes the briefing of INC-001.
+* INC-000 can be skipped from its first bubble and from Pause; after its result comes the briefing of INC-001.
 * Replaying an incident with a board in progress asks first, because it replaces that board.
 * The best run is the one with fewer hints; on a tie, the faster one.
 * The hidden clock stops on Pause and while the tab is hidden.

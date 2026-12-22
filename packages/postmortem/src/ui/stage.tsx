@@ -44,6 +44,8 @@ export const Stage = ({ name, ...props }: StageProps) => (
     // A page zoomed to 200% makes a laptop's window that small, and nobody
     // who needs the zoom can make it bigger
     tallWhenSmall
+    // The game is the page: 1280 px wide in a big window, a phone's whole width
+    fill={4}
     {...props}
   />
 );
