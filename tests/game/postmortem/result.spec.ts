@@ -46,6 +46,18 @@ const toResult = async (page: Page) => {
 const TEXT =
   /^Postmortem INC-000 Day One, onboarding, resolved in \d+:\d\d\nsebald\.me\/lab\/postmortem$/;
 
+test.describe('the result', () => {
+  test('shows every line of its menu without scrolling', async ({ page }) => {
+    await toResult(page);
+    const lines = screen(page, 'Result')
+      .getByRole('list', { name: 'Postmortem' })
+      .getByRole('button');
+    await expect(lines).toHaveCount(3);
+    for (const line of await lines.all())
+      await expect(line).toBeInViewport({ ratio: 1 });
+  });
+});
+
 test.describe('the result handed on', () => {
   test('copied where there is no share sheet', async ({ page }) => {
     await handOn(page, { sheet: false });
