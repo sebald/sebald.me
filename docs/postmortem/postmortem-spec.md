@@ -134,7 +134,8 @@ New players learn the game in two steps: **INC-000 Day One** teaches every rule 
 - The ghost is a whole figure that floats over the screen and points at what it talks about: cells, a statement, a face, a button.
 - **One statement at a time.** Each appears when the ghost gets to it. In every other incident all of them are there from the start.
 - **Two kinds of bubble:** one only explains and has a Next button, the other waits for the player to do something. Any bubble can be closed; the ghost then stays small on the board, a press brings the bubble back, and what it asked for still counts. So no bubble leans on the one before. A step the board already shows is skipped.
-- It cannot be failed: the ghost explains a mistake and nothing is counted. It judges by the statement at hand or the player’s own X, never by the solution, so it gives nothing away.
+- It cannot be failed: the ghost explains a mistake and nothing is counted. It judges by the statements heard so far, never by the solution, so it gives nothing away.
+- Each person can be picked only once their statement is put to use. Placed earlier, they could stand on the very cell the ghost asks about. Hint is off until all statements are there.
 - It can be skipped from the first bubble (“Skip Day One”, without a question) and from Pause, and replayed.
 
 The beats, in order; texts, targets and mistakes are in `src/incidents/day-one.ts`:

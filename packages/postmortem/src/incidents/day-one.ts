@@ -15,22 +15,32 @@ export type BeatTarget =
   | { kind: 'statement'; clue: number }
   | { kind: 'button'; button: 'hint' | 'undo' };
 
-/** What the player does to finish a beat */
+/** What finishes a beat */
 export type BeatGoal =
   | { kind: 'look'; cell: Position }
+  /** A press refused because of this furniture */
   | { kind: 'refuse'; furniture: FurnitureType }
   | { kind: 'place'; member: CastId; cell: Position }
   | { kind: 'cross'; cell: Position }
-  /** Answers the ghost's question who it was */
+  /** Everyone is in the right place */
+  | { kind: 'fits' }
+  /** The culprit is named; the ending has its own words for a wrong answer */
   | { kind: 'name' };
 
+/**
+ * Read off the board, not off the last move: when the beat comes up and
+ * after every action. A goal that is met comes before any mistake, and of
+ * several mistakes the first counts. Its text stands in for the beat's
+ * until the board no longer shows the mistake
+ */
 export interface BeatMistake {
   when:
-    /** Placed where the statement, an index into `clues`, is false */
+    /** Stands where their statement, an index into `clues`, is false */
     | { kind: 'breaks'; member: CastId; clue: number }
-    /** Placed on a cell the player had crossed out */
-    | { kind: 'onOwnX'; member: CastId }
-    | { kind: 'cross'; cells: readonly Position[] };
+    /** Stands on a cell that the statements so far rule out */
+    | { kind: 'at'; member: CastId; cell: Position }
+    /** One of these cells has an X */
+    | { kind: 'crossed'; cells: readonly Position[] };
   say: string;
   target?: BeatTarget;
 }
@@ -42,12 +52,27 @@ interface BeatBase {
   how?: { keys: string; touch: string };
   /** The ghost points at the first; the others light up with it */
   targets: readonly BeatTarget[];
-  /** How many statements the player has heard, from this beat on */
+  /**
+   * How many statements the player has heard from this beat on: the first
+   * ones of the incident's `clues`. The others are nowhere to be seen, and
+   * Hint is off until all are there, since it reads every one
+   */
   statements: number;
+  /**
+   * Who can be picked from this beat on. Someone placed before their
+   * statement was used could stand on the very cell a later beat asks for
+   */
+  pickable: readonly CastId[];
   /** Offers “Skip Day One” in the bubble */
   skip?: true;
 }
 
+/**
+ * One bubble. The ghost only moves forward: a beat whose `place`, `cross`
+ * or `fits` the board already shows when it comes up is passed over, and
+ * taking a move back brings no earlier beat back, except that `name` waits
+ * behind `fits` again
+ */
 export type Beat = BeatBase &
   (
     | {
@@ -90,8 +115,34 @@ const BESIDE_PLANTS: readonly Position[] = [
 
 const next = { kind: 'next' } as const;
 
-const READ_AGAIN = 'Read it again. Undo takes it back.';
 const UNDO: BeatTarget = { kind: 'button', button: 'undo' };
+
+const strayed = (
+  member: CastId,
+  clue: number,
+  say = 'Read it again. Undo takes it back.',
+): BeatMistake => ({
+  when: { kind: 'breaks', member, clue },
+  say,
+  target: UNDO,
+});
+
+const JO_STRAYED = strayed(
+  JO,
+  SOFA_CLUE,
+  'Read what Jo said again. There is only one sofa. Undo takes it back.',
+);
+const IT_STRAYED = strayed(
+  IT,
+  WINDOW_CLUE,
+  'Read what IT said again. Undo takes it back.',
+);
+/** The Intern's two cells fill the first column, so this window is out */
+const IT_AT_THE_WRONG_WINDOW: BeatMistake = {
+  when: { kind: 'at', member: IT, cell: [1, 1] },
+  say: 'The Intern takes the first column, so IT can’t be in it. Undo takes it back.',
+  target: UNDO,
+};
 
 const CROSS_OUT = {
   keys: 'Move there and press X.',
@@ -102,7 +153,7 @@ const CROSS_OUT = {
  * Day One, “Ask around”: the ghost shows the player round, and each answer
  * is one statement and the one rule it takes to use it. A bubble can be
  * dismissed, so none leans on the one before. A mistake is told against
- * the statement at hand or the player's own X, never against the solution
+ * the statements heard so far, never against the solution
  */
 export const DAY_ONE_BEATS: readonly Beat[] = [
   {
@@ -111,6 +162,7 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
     how: { keys: 'Move with the arrow keys.', touch: 'Tap it.' },
     targets: [],
     statements: 0,
+    pickable: [],
     move: { kind: 'do', goal: { kind: 'look', cell: DESK } },
     skip: true,
   },
@@ -119,13 +171,15 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
     say: 'This is your desk. It came with a laptop. It did yesterday, anyway.',
     targets: [{ kind: 'cells', cells: [DESK] }],
     statements: 0,
+    pickable: [],
     move: next,
   },
   {
     id: 'goal',
-    say: 'Someone was alone with your laptop. Find out where everyone was, and you know who.',
+    say: 'Someone was alone in a room with your laptop. Where was everyone? Then you know who.',
     targets: [{ kind: 'cast', members: [JO, IT, INTERN, LAPTOP] }],
     statements: 0,
+    pickable: [],
     move: next,
   },
   {
@@ -136,6 +190,7 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
       { kind: 'cells', cells: [DESK] },
     ],
     statements: 0,
+    pickable: [JO],
     move: { kind: 'do', goal: { kind: 'refuse', furniture: 'desk' } },
   },
   {
@@ -143,54 +198,55 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
     say: 'A desk fills its cell, a sofa doesn’t. Put Jo where the statement says.',
     targets: [{ kind: 'statement', clue: SOFA_CLUE }],
     statements: 1,
+    pickable: [JO],
     move: { kind: 'do', goal: { kind: 'place', member: JO, cell: [4, 2] } },
-    mistakes: [
-      {
-        when: { kind: 'breaks', member: JO, clue: SOFA_CLUE },
-        say: 'Read it again. There is only one sofa. Undo takes it back.',
-        target: UNDO,
-      },
-    ],
+    mistakes: [JO_STRAYED],
   },
   {
     id: 'lines',
-    say: 'See the dark cells? One person per row, one per column. Those are taken.',
+    say: 'Jo’s row and column go dark. Only one fits in each row and each column.',
     targets: [{ kind: 'lines', of: JO }],
     statements: 1,
+    pickable: [JO],
     move: next,
   },
   {
     id: 'windows',
-    say: 'Now IT. Two cells have a window, both in the top row. We don’t know which.',
+    say: 'Now IT. Two cells have a window, both in the top row. We don’t know which was IT’s.',
     targets: [
       { kind: 'cells', cells: WINDOWS },
       { kind: 'statement', clue: WINDOW_CLUE },
     ],
     statements: 2,
+    pickable: [JO],
     move: next,
   },
   {
     id: 'first-x',
-    say: 'Whichever window it was, IT takes the top row. Nobody else fits there: X this cell.',
+    say: 'Either window puts IT in the top row. Nobody else fits there, so put an X here.',
     how: CROSS_OUT,
     targets: [{ kind: 'cells', cells: [[1, 4]] }],
     statements: 2,
+    pickable: [JO],
     move: { kind: 'do', goal: { kind: 'cross', cell: [1, 4] } },
     mistakes: [
+      JO_STRAYED,
       {
-        when: { kind: 'cross', cells: WINDOWS },
-        say: 'IT could still be there. Take that X off again.',
+        when: { kind: 'crossed', cells: WINDOWS },
+        say: 'IT could still be by that window. Take the X off again.',
+        target: { kind: 'cells', cells: WINDOWS },
       },
     ],
   },
   {
     id: 'beside',
-    say: 'The Intern was beside a plant: left, right, above or below it.',
+    say: 'The Intern was beside a plant. That means left, right, above or below it.',
     targets: [
       { kind: 'cells', cells: PLANTS },
       { kind: 'statement', clue: PLANT_CLUE },
     ],
     statements: 3,
+    pickable: [JO],
     move: next,
   },
   {
@@ -198,70 +254,65 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
     say: 'This cell touches a plant, but there is a wall between them. That isn’t beside.',
     targets: [{ kind: 'cells', cells: [ACROSS_THE_WALL] }],
     statements: 3,
+    pickable: [JO],
     move: next,
   },
   {
     id: 'second-x',
-    say: 'The Intern has two cells left, both in the first column. X where nobody fits now.',
+    say: 'The Intern has two cells left, both in the first column. Put an X where nobody fits now.',
     how: CROSS_OUT,
     targets: [{ kind: 'cells', cells: BESIDE_PLANTS }],
     statements: 3,
+    pickable: [JO],
     move: { kind: 'do', goal: { kind: 'cross', cell: [1, 1] } },
     mistakes: [
+      JO_STRAYED,
       {
-        when: { kind: 'cross', cells: BESIDE_PLANTS },
+        when: { kind: 'crossed', cells: BESIDE_PLANTS },
         say: 'The Intern could still be there. Take that X off again.',
+        target: { kind: 'cells', cells: BESIDE_PLANTS },
       },
     ],
   },
   {
     id: 'one-window',
-    say: 'IT has one window left. Put IT there.',
+    say: 'Look at the windows again. IT has only one left. Put IT there.',
     targets: [{ kind: 'statement', clue: WINDOW_CLUE }],
     statements: 3,
+    pickable: [JO, IT],
     move: { kind: 'do', goal: { kind: 'place', member: IT, cell: [1, 3] } },
-    mistakes: [
-      {
-        when: { kind: 'onOwnX', member: IT },
-        say: 'You put an X on that one. Nobody can be there.',
-        target: UNDO,
-      },
-      {
-        when: { kind: 'breaks', member: IT, clue: WINDOW_CLUE },
-        say: READ_AGAIN,
-        target: UNDO,
-      },
-    ],
+    mistakes: [JO_STRAYED, IT_AT_THE_WRONG_WINDOW, IT_STRAYED],
   },
   {
     id: 'laptop',
-    say: 'The laptop has a place too. It can’t talk, but the inventory list can.',
+    say: 'Laptops can’t talk, but the inventory list can. Put the laptop where it says.',
     targets: [
       { kind: 'statement', clue: LAPTOP_CLUE },
       { kind: 'cast', members: [LAPTOP] },
     ],
     statements: 4,
+    pickable: [JO, IT, LAPTOP],
     move: { kind: 'do', goal: { kind: 'place', member: LAPTOP, cell: [2, 4] } },
     mistakes: [
-      {
-        when: { kind: 'breaks', member: LAPTOP, clue: LAPTOP_CLUE },
-        say: READ_AGAIN,
-        target: UNDO,
-      },
+      JO_STRAYED,
+      IT_AT_THE_WRONG_WINDOW,
+      IT_STRAYED,
+      strayed(LAPTOP, LAPTOP_CLUE),
     ],
   },
   {
     id: 'alone',
-    say: 'One to go. I’ll be quiet. If you get stuck, ask me.',
+    say: 'Only the Intern to go. I’ll be quiet. If you get stuck, ask me.',
     targets: [{ kind: 'button', button: 'hint' }],
     statements: 4,
-    move: { kind: 'do', goal: { kind: 'place', member: INTERN, cell: [3, 1] } },
+    pickable: [JO, IT, LAPTOP, INTERN],
+    move: { kind: 'do', goal: { kind: 'fits' } },
     mistakes: [
-      {
-        when: { kind: 'breaks', member: INTERN, clue: PLANT_CLUE },
-        say: READ_AGAIN,
-        target: UNDO,
-      },
+      JO_STRAYED,
+      IT_AT_THE_WRONG_WINDOW,
+      IT_STRAYED,
+      strayed(LAPTOP, LAPTOP_CLUE),
+      strayed(INTERN, PLANT_CLUE),
     ],
   },
   {
@@ -273,6 +324,7 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
     },
     targets: [],
     statements: 4,
+    pickable: [JO, IT, LAPTOP, INTERN],
     move: { kind: 'do', goal: { kind: 'name' } },
   },
 ];
