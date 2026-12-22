@@ -30,7 +30,7 @@ import { cn, cva } from './styles.utils';
 
 const PORTRAIT_SCALE = { wide: 2, tall: 3 } as const;
 
-const STAMP_BOTTOM = 6;
+const STAMP_BOTTOM = 0;
 
 const PLACE = {
   grid: { x: 10, y: 40, gap: { column: 10, row: 4 } },
@@ -213,12 +213,13 @@ export const SelectScreen = ({
                   {stamped && (
                     <Stamp
                       word="SHIPPED"
+                      size="large"
                       className="absolute"
                       style={{
                         left: px(
                           (tile -
                             place.frame * 2 -
-                            stampSize('SHIPPED').width) /
+                            stampSize('SHIPPED', 'large').width) /
                             2,
                         ),
                         bottom: px(STAMP_BOTTOM),
