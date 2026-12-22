@@ -5,8 +5,9 @@ import { parseIncident } from '../lib/incident';
 import { GHOST_LINES } from './ghost-lines';
 import { INCIDENT_FILES } from './index';
 
-/** Three lines on a phone 375 pixels wide, as in Day One */
-const BUBBLE_LENGTH = 90;
+/** A phone 375 pixels wide; three lines of it, as in Day One */
+const LINE_LENGTH = 30;
+const BUBBLE_LENGTH = 3 * LINE_LENGTH;
 
 const incidents = INCIDENT_FILES.map(file => {
   const parsed = parseIncident(file);
@@ -24,8 +25,10 @@ describe('the ghost’s lines after Day One', () => {
   });
 
   it('fit a phone’s bubble', () => {
-    for (const { say } of GHOST_LINES)
+    for (const { say, how } of GHOST_LINES) {
       assert.ok(say.length < BUBBLE_LENGTH, `${say.length}: ${say}`);
+      if (how) assert.ok(how.touch.length <= LINE_LENGTH, how.touch);
+    }
   });
 
   it('wait for incidents the game has', () => {

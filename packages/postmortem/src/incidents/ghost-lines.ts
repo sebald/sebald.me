@@ -1,12 +1,16 @@
 import type { IncidentId, Severity } from '../lib/incident';
 
-/** What brings a line up. Day One has its own words, so none of them happens there */
+/** What brings a line up. Day One has its own words: nothing done there counts, a replay included */
 export type GhostMoment =
   | { kind: 'openedIncident'; incident: IncidentId }
   /** The first incident of one of these severities */
   | { kind: 'openedSeverity'; severities: readonly Severity[] }
   | { kind: 'placedSomeone' }
-  /** Before the first hint that the result counts, so not in INC-001 */
+  /**
+   * Hint is pressed for one the result would count, so not in INC-001 and
+   * not for one already counted. The line comes instead of the hint and
+   * that press counts nothing: the player can still decide against it
+   */
   | { kind: 'countedHint' }
   | { kind: 'marked' };
 
@@ -19,7 +23,7 @@ export interface GhostLine {
   id: string;
   when: GhostMoment;
   say: string;
-  /** How to do it, where keys and touch differ */
+  /** How to do it, where keys and touch differ: a line of its own under `say` */
   how?: { keys: string; touch: string };
 }
 
