@@ -136,7 +136,7 @@ New players learn the game in two steps: **INC-000 Day One** teaches every rule 
 The checklist, in order:
 
 1. **Find your way around.** The ghost points out rooms and objects; the player taps one of each.
-2. **One person per row and column.** The player places the first person, and the row and column grey out as taken.
+2. **One person per row and column.** The player places the first person, and the row and column darken as taken.
 3. **Furniture.** Desks and plants block a cell, chairs can be sat on; the player tries a desk and is told why it does not work.
 4. **Read a statement.** Selecting IT shows “IT was in the IT corner”; the player places IT and ticks the statement off.
 5. **Pick up and undo.** The player moves a person and takes the move back with Undo.
@@ -386,7 +386,7 @@ The player always works with one selected cast member and the board; there is no
 ### Placing
 
 - Tap a portrait in the cast row to select that person, then tap a cell to place them. Tapping a placed person picks them up again; tapping their cell a second time removes them.
-- Placing a person greys out their row and column for everyone else, the way Murdoku describes the rule. This is bookkeeping, not a hint: it shows only what the rules already say.
+- Placing a person darkens their row and column for everyone else, the way Murdoku describes the rule. This is bookkeeping, not a hint: it shows only what the rules already say.
 - Cells with blocking furniture refuse a placement with a short shake and the reason (“Nobody sits on a plant”).
 - Seated placements show the character sitting; others show them standing.
 
@@ -394,14 +394,14 @@ The player always works with one selected cast member and the board; there is no
 | --------------- | -------------------------------- | -------------------------------------------------------------------------- |
 | Anyone          | Someone else's figure            | That person is selected                                                    |
 | Unplaced person | A free cell (crossed out or not) | Placed there; an X on that cell goes. The next unplaced person is selected |
-| Unplaced person | A blocked or greyed cell         | Refused, with the reason                                                   |
+| Unplaced person | A blocked or taken cell          | Refused, with the reason                                                   |
 | Placed person   | Their own figure                 | Picked up: back in the cast row, still selected                            |
 | Placed person   | Another free cell                | Moved there                                                                |
 
 ### Notes
 
 - An **X** marks a cell as empty for everyone: long press on touch, X on the keyboard. Doing it again removes it.
-- A **person mark** says “maybe this person”: with Notes on, a tap toggles the selected person’s mark. Marks show as initials in a 3 by 2 slot layout inside the cell, readable at board size.
+- A **person mark** says “maybe this person”: with Notes on, a tap toggles the selected person’s mark. Marks show as small faces in a 3 by 2 slot layout inside the cell, each on a tile in the person’s main clothing colour (see Marks on the board).
 - Notes never change on their own, except that placing a person clears that person’s marks.
 
 ### Statements (clues)
@@ -504,7 +504,22 @@ A first visit goes Title, then straight into INC-000 Day One; later visits go Ti
 - **Tall (phone upright):** incident bar on top (ID, title, severity), the board, the cast row, the selected person’s statements (up to 4 lines), and the game’s own action bar: Undo, Redo, Notes, Hint, Statements; File postmortem takes its place once everyone is placed. Blip’s `Controls` keeps only Pause and sound, at most 3 buttons per slot. The ghost’s speech bubble lies over the statement area. No scrolling.
 - **Wide (desktop and tablet):** board on the left, cast row under it, statements in a column on the right, buttons in the corners.
 - **Phone held sideways:** the game asks to turn the phone upright, like Pushback.
-- Rooms are told apart by floor and walls, plus the room name written on its floor once. Greyed rows and columns get a pattern, not only a colour.
+- Rooms are told apart by floor and walls, plus the room name written on its floor once.
+
+#### Marks on the board
+
+Each kind of information has its own place in a cell, so several can show at once. All of it is pixel art on the figures’ own grid.
+
+| Place                    | Says              | Drawn as                                                                                                                                               |
+| ------------------------ | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The floor’s brightness   | The rule          | Taken rows and columns lose light. Blocking furniture in them darkens too, so a taken row reads as one; a two-cell piece once both its cells are taken |
+| Something in the cell    | The player’s note | An X as a cream cross with an ink line; person marks as small faces, each on a tile in that person’s main clothing colour                              |
+| The cell’s edge          | Pointing          | Blue corners and a blue tint for a statement or hint, a full yellow frame for the keyboard cursor                                                      |
+| A line around the figure | This person       | Yellow while selected, blinking white when a name in a statement or a face in the cast row points at them                                              |
+
+- Taken is told by brightness, not by colour alone and not by a pattern: every taken floor is clearly darker than the same floor open, measured on the finished floors, and its material stays recognisable.
+- Darkening furniture is drawing only: which cells refuse a placement, and what a screen reader hears, stay the same.
+- A tall figure’s head covers the lower middle of the cell above it. An X and person marks stay in the upper two thirds of their cell, all of them, also when a cell holds both an X and six marks.
 
 ### Cast
 
@@ -584,8 +599,8 @@ Pixel art at two art pixels per stage pixel: the sizes above are stage pixels, a
 At 8 frames per second like Pushback, and every motion, the typewriter and the hint blink included, has a still version when the system asks for reduced motion (Blip UI’s `useReducedMotion`).
 
 - **Idle:** tokens stand still. Later, once the look D art is settled, each character gets an occasional idle animation of a few sprite frames (the Boss checks his wristwatch), never a bob of the whole sprite, which players found distracting.
-- **Place:** the token drops into the cell with a one-pixel bounce; row and column fade to grey.
-- **Refuse:** a 3-frame shake and the reason in a `Notification`.
+- **Place:** the token drops into the cell with a one-pixel bounce; row and column darken.
+- **Refuse:** what stands in the cell shakes for 3 frames, a stage pixel left and right, and the reason shows in a `Notification`; on an empty taken cell the figure that holds its row or column shakes instead.
 - **Hint:** the named statement and cells blink twice.
 - **Rejected postmortem:** the filed card slides back with the failing statement on it.
 - **Solved:** the board dims, the culprit and target light up, the ROOT CAUSE stamp lands, then the reveal scene.
