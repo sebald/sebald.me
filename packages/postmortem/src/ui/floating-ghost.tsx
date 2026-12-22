@@ -185,7 +185,7 @@ export const FloatingGhost = ({
         data-ghost
         aria-label={label}
         className={cn(
-          'absolute z-30 w-max max-w-[calc(var(--px)*150)] tall:max-w-[calc(var(--px)*256)]',
+          'absolute z-30 w-max max-w-[calc(var(--px)*150)] tall:max-w-[calc(var(--px)*264)]',
           !at && 'invisible',
         )}
         style={{ left: at?.bubble.x ?? 0, top: at?.bubble.y ?? 0 }}
