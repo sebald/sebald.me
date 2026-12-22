@@ -1,7 +1,13 @@
 'use client';
 
 import { Grid, GridCell, type GridPosition } from '@sebald/blip-ui';
-import { type CSSProperties, useEffect, useMemo, useRef } from 'react';
+import {
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useRef,
+} from 'react';
 
 import { artFor } from '../assets/art';
 import { loadImage } from '../assets/load';
@@ -19,6 +25,7 @@ import type { CastId, CastMember, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
 import { cellLabel } from '../lib/press';
 import { blockingAt, furnitureAt, samePosition } from '../lib/rules';
+import type { Picture } from '../lib/shown-hint';
 import { answerOf } from './answers';
 import { Building } from './building';
 import { shortName } from './cast';
@@ -83,7 +90,7 @@ interface FloorPlanProps {
   board: BoardState;
   tags: ReadonlyMap<string, string>;
   selected: CastId | null;
-  /** Cells a hint or the ghost points at */
+  /** Cells the ghost points at in Day One */
   lit: readonly Position[];
   /** The place the statement looked at names */
   light: readonly Position[];
@@ -102,6 +109,12 @@ interface FloorPlanProps {
   /** Every placed figure wears its name, not only the selected one */
   allNames: boolean;
   /** The figure the player just placed: it drops in where it stands */
+  /** The open hint: the board goes dark but for the cells it is about */
+  hint: DrawnHint | null;
+  /** The cursor's tape would be the brightest thing on the dark board */
+  hidesCursor: boolean;
+  /** Notes a hint just wrote: they blink once */
+  fresh: readonly Position[];
   landed: CastId | null;
   /** What said no to the last press, `press` a number of its own for each, so a second no shakes again */
   shaking: (Shaker & { press: number }) | null;
@@ -356,6 +369,114 @@ const Figure = ({
   );
 };
 
+/** An open hint as the board draws it */
+export interface DrawnHint extends Picture {
+  /** Where the people of a broken statement stand */
+  amiss: readonly Position[];
+  /** What a “what if” would leave empty */
+  emptied: readonly Position[];
+}
+
+const AMISS = '#e0483a';
+/** The frames' line, in stage pixels of art */
+const LINE_WIDTH = 1;
+
+/** A line round the cells as one shape: on the sides where the next cell is not among them */
+const outlineOf = (
+  cells: readonly Position[],
+  [row, column]: Position,
+): string => {
+  const sides: [Position, string][] = [
+    [[row - 1, column], `0 ${artPx(LINE_WIDTH)}`],
+    [[row + 1, column], `0 ${artPx(-LINE_WIDTH)}`],
+    [[row, column - 1], `${artPx(LINE_WIDTH)} 0`],
+    [[row, column + 1], `${artPx(-LINE_WIDTH)} 0`],
+  ];
+  return sides
+    .filter(([next]) => !has(cells, next))
+    .map(([, offset]) => `inset ${offset} 0 0 var(--bui-primary)`)
+    .join(', ');
+};
+
+/** A frame in the cell, a line of ink inside it for the light floors */
+const frameOf = (colour: string) =>
+  `inset 0 0 0 ${artPx(LINE_WIDTH)} ${colour}, inset 0 0 0 ${artPx(LINE_WIDTH * 1.5)} ${SIGN_RIM}`;
+
+/**
+ * What the open hint draws on a cell: who could be here, faint and framed;
+ * the X it rules the cell out with; who stands wrong, framed red. In the
+ * second picture of a “what if” only what ends up empty is framed, or the
+ * people in it would look like the answer
+ */
+const HintCell = ({
+  hint,
+  position,
+  figureOf,
+  castById,
+  tags,
+}: {
+  hint: DrawnHint;
+  position: Position;
+  figureOf: (member: CastId) => ReactNode;
+  castById: ReadonlyMap<CastId, CastMember>;
+  tags: ReadonlyMap<string, string>;
+}) => {
+  const here = hint.could.filter(({ cells }) => has(cells, position));
+  const isFollowed = hint.emptied.length > 0;
+  const isAmiss = has(hint.amiss, position);
+  const isAssumed = here.some(({ assumed }) => assumed);
+  const out =
+    !isAssumed && hint.out && has(hint.out.cells, position) ? hint.out : null;
+  // Only their face beside the X: a plain one would rule out whoever else could be here
+  const other =
+    out?.member != null && !hint.could.some(c => c.member === out.member)
+      ? castById.get(out.member)!
+      : null;
+  const faint = out && !other && out.member !== null ? out.member : null;
+  const isFramed = isAmiss || (here.length > 0 && !isFollowed);
+  const frame = isFramed
+    ? frameOf(isAmiss ? AMISS : 'var(--bui-primary)')
+    : has(hint.emptied, position)
+      ? outlineOf(hint.emptied, position)
+      : null;
+  if (!frame && here.length === 0 && !out) return null;
+  return (
+    <span
+      aria-hidden
+      data-slot="hint"
+      className="pointer-events-none absolute inset-0"
+    >
+      {frame && (
+        <span className="absolute inset-0 z-11" style={{ boxShadow: frame }} />
+      )}
+      {here.map(({ member, assumed }, i) => (
+        <span
+          key={member}
+          className={cn(
+            'absolute inset-0 z-11 flex items-center justify-center',
+            !assumed && 'opacity-80',
+          )}
+          // Two at most fit side by side
+          style={{ translate: artPx((i - (here.length - 1) / 2) * 8) }}
+        >
+          {figureOf(member)}
+        </span>
+      ))}
+      {faint !== null && (
+        <span className="absolute inset-0 z-11 flex items-center justify-center opacity-40">
+          {figureOf(faint)}
+        </span>
+      )}
+      {out && (
+        // Over the head of whoever could be in the cell below
+        <span className="absolute inset-0 z-12">
+          <CellNotes crossed maybes={other ? [other] : []} tags={tags} />
+        </span>
+      )}
+    </span>
+  );
+};
+
 /** How wide a letter of the game's typeface is, all the same, in em */
 const LETTER = 0.6;
 
@@ -484,6 +605,9 @@ export const FloorPlan = ({
   ducking,
   wave,
   ghost,
+  hint,
+  hidesCursor,
+  fresh,
   landed,
   shaking,
   showSolution,
@@ -527,20 +651,32 @@ export const FloorPlan = ({
   );
   const signs = useMemo(
     () =>
-      roomSignsOf(incident.board, [...board.placements.values()], signScale),
-    [incident, board, signScale],
+      roomSignsOf(
+        incident.board,
+        [
+          ...board.placements.values(),
+          ...(hint?.could.flatMap(({ cells }) => cells) ?? []),
+        ],
+        signScale,
+      ),
+    [incident, board, signScale, hint],
   );
   // Too dark to read with the lights down, and one alone would point at
   // the answer: the culprit's room gets its sign back with its lights
   const isSignOut = ({ room }: RoomSign) =>
-    ending !== null &&
-    !crimeScene.some(
-      ([row, column]) => cells[row - 1]?.[column - 1]?.room === room,
-    );
+    hint
+      ? !hint.lit.some(
+          ([row, column]) => cells[row - 1]?.[column - 1]?.room === room,
+        )
+      : ending !== null &&
+        !crimeScene.some(
+          ([row, column]) => cells[row - 1]?.[column - 1]?.room === room,
+        );
   const lightsDown = (cells: readonly Position[]) =>
-    lights !== null &&
-    lights !== 'all' &&
-    !cells.some(at => has(crimeScene, at))
+    (hint && !cells.some(at => has(hint.lit, at))) ||
+    (lights !== null &&
+      lights !== 'all' &&
+      !cells.some(at => has(crimeScene, at)))
       ? LIGHTS_DOWN_FILTER
       : undefined;
   const standing = new Map(
@@ -581,7 +717,10 @@ export const FloorPlan = ({
       <div
         className={wave ? undefined : LIGHTS_FADE}
         style={{
-          filter: lights && lights !== 'all' ? LIGHTS_DOWN_FILTER : undefined,
+          filter:
+            hint || (lights && lights !== 'all')
+              ? LIGHTS_DOWN_FILTER
+              : undefined,
         }}
       >
         <Building
@@ -589,6 +728,14 @@ export const FloorPlan = ({
           taken={lights === 'all' ? NONE_TAKEN : taken}
         />
       </div>
+      {hint && hint.lit.length > 0 && (
+        <div
+          className="absolute inset-0"
+          style={{ clipPath: roomShape(hint.lit, size) }}
+        >
+          <Building incident={incident} taken={NONE_TAKEN} />
+        </div>
+      )}
       {crimeScene.length > 0 && (
         <div
           className="absolute inset-0"
@@ -642,7 +789,7 @@ export const FloorPlan = ({
                 pointed={pointed.includes(who)}
                 landing={who === landed}
                 dim={
-                  lights === 'room'
+                  hint || lights === 'room'
                     ? lightsDown([position])
                     : lights === 'down' && denied.includes(who)
                       ? LIGHTS_DOWN_FILTER
@@ -716,6 +863,7 @@ export const FloorPlan = ({
                         'z-10',
                         !aimed && 'invisible',
                         !wave &&
+                          !hidesCursor &&
                           !(bare && samePosition(bare, position)) &&
                           'group-focus-visible/cell:visible group-data-current/cell:visible',
                       )}
@@ -729,6 +877,7 @@ export const FloorPlan = ({
                         dim={
                           lightsDown(piece.cells) ??
                           (ending === null &&
+                          !hint &&
                           piece.cells.every(at => has(taken, at))
                             ? TAKEN_FILTER
                             : undefined)
@@ -816,10 +965,39 @@ export const FloorPlan = ({
                       lift={tagLift(signs, position)}
                     />
                   )}
+                  {hint && (
+                    <HintCell
+                      hint={hint}
+                      position={position}
+                      castById={castById}
+                      tags={tags}
+                      figureOf={member => (
+                        <Figure
+                          member={castById.get(member)!}
+                          tag={tags.get(member)}
+                          isTarget={member === incident.target}
+                          seat={seat}
+                          selected={false}
+                          pointed={false}
+                          landing={false}
+                          shake={null}
+                        />
+                      )}
+                    />
+                  )}
                   {ending === null &&
                     who === null &&
+                    !(
+                      hint &&
+                      [
+                        ...hint.could.flatMap(c => c.cells),
+                        ...(hint.out?.cells ?? []),
+                      ].some(at => samePosition(at, position))
+                    ) &&
                     (crossed || maybes.length > 0) && (
                       <CellNotes
+                        dim={hint !== null}
+                        blinks={has(fresh, position)}
                         crossed={crossed}
                         maybes={maybes}
                         tags={tags}

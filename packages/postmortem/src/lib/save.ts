@@ -46,7 +46,7 @@ const IncidentProgressSchema = z.object({
   /** The attempt in play; null when none is, or the last one resolved */
   current: RunSchema.extend({
     board: SavedBoardSchema,
-    /** The hints counted so far (`hintKey`), so asking for one again is free */
+    /** The hints counted so far (`shownHintKey`), so asking for one again is free */
     hinted: z.array(z.string()).default([]),
     /** The arrangements counted in `misses` (`arrangementKey`), so one made again is not a new one */
     missed: z.array(z.string()).default([]),

@@ -9,27 +9,24 @@ import {
 } from '@sebald/blip-ui';
 import type { ReactNode } from 'react';
 
-import type { HintView } from '../lib/ghost';
-import { GhostFace } from './cast';
-
-export type HintLevel = 1 | 2;
-
-interface GhostHintProps {
-  view: HintView;
-  level: HintLevel;
-  onExplain: () => void;
-  onDo: () => void;
-  onClose: () => void;
-  className?: string;
-}
+import { cn } from './styles.utils';
 
 /**
  * The ghost's words by the board, without a tail: it would point at a face
  * in the cast row, not at the ghost. The kit always
  * draws one, outside the bubble's box, so the box is all that shows
  */
-export const Tailless = ({ children }: { children: ReactNode }) => (
-  <SpeechBubble offset={-20} className="w-full [clip-path:inset(0)]">
+export const Tailless = ({
+  className,
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) => (
+  <SpeechBubble
+    offset={-20}
+    className={cn('w-full [clip-path:inset(0)]', className)}
+  >
     {children}
   </SpeechBubble>
 );
@@ -62,54 +59,39 @@ export const Choice = ({ label, keys, main = false, onClick }: ChoiceProps) => {
   );
 };
 
+/**
+ * The answers under the ghost's words, the first starting where the words
+ * do. The kit sets a row of buttons in by the cursor's room, which a
+ * bubble with answers has at its own edge instead (`useAnswersEdge`)
+ */
+export const Answers = ({ children }: { children: ReactNode }) => (
+  <Actions className="has-[>[data-slot=button]]:pl-0">{children}</Actions>
+);
+
+/** The left edge of a bubble with `Answers`: room for the cursor, which a finger never shows */
+export const useAnswersEdge = () =>
+  useInputKind() === 'touch' ? undefined : 'pl-cursor-column';
+
 interface GhostSaysProps {
   text: string;
   choices?: readonly ChoiceProps[];
 }
 
 /** What the ghost says about a board on which everyone has a place, while it floats over it (`GhostFigure`) */
-export const GhostSays = ({ text, choices }: GhostSaysProps) => (
-  <section aria-label="Ghost" className="w-full">
-    <Tailless>
-      {text}
-      {choices && (
-        <Actions>
-          {choices.map(choice => (
-            <Choice key={choice.label} {...choice} />
-          ))}
-        </Actions>
-      )}
-    </Tailless>
-  </section>
-);
-
-/**
- * The ghost beside the board with a hint in its bubble: the nudge, then
- * a press further the reasoning, then for a step the step done (H goes
- * one level on, Esc closes it)
- */
-export const GhostHint = ({
-  view,
-  level,
-  onExplain,
-  onDo,
-  onClose,
-  className,
-}: GhostHintProps) => (
-  <section aria-label="Hint" className={className}>
-    <Tailless>
-      <GhostFace size="medium" />
-      {view.nudge}
-      {level === 2 && ` ${view.explanation}`}
-      <Actions>
-        {level === 1 && (
-          <Choice main label="Explain" keys="H" onClick={onExplain} />
+export const GhostSays = ({ text, choices }: GhostSaysProps) => {
+  const edge = useAnswersEdge();
+  return (
+    <section aria-label="Ghost" className="w-full">
+      <Tailless className={choices && edge}>
+        {text}
+        {choices && (
+          <Answers>
+            {choices.map(choice => (
+              <Choice key={choice.label} {...choice} />
+            ))}
+          </Answers>
         )}
-        {level === 2 && view.action && (
-          <Choice main label="Do it" keys="H" onClick={onDo} />
-        )}
-        <Choice label="Close" keys="Esc" onClick={onClose} />
-      </Actions>
-    </Tailless>
-  </section>
-);
+      </Tailless>
+    </section>
+  );
+};
