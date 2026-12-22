@@ -11,7 +11,9 @@ export type Moment =
   | { kind: 'refuse'; refusal: PressRefusal }
   | { kind: 'undo' }
   /** A hint opened; `finished` once it went as far as it goes */
-  | { kind: 'hint'; finished: boolean };
+  | { kind: 'hint'; finished: boolean }
+  /** The ghost asks who it was: everyone is in the right place */
+  | { kind: 'fits' };
 
 export interface ChecklistItem {
   title: string;
@@ -131,18 +133,32 @@ export const CHECKLIST: readonly ChecklistItem[] = [
   {
     title: 'Rule things out',
     say: 'Whoever is left fits only one cell. Rule out the rest and place everyone.',
-    doneWhen: (incident, board) =>
-      board.placements.size === incident.cast.length,
+    // Not by the board: that would tell before the ghost does, and before
+    // presses count as answers
+    doneBy: moment => moment.kind === 'fits',
   },
   {
-    title: 'File the postmortem',
-    say: 'Everyone is placed. File the postmortem and name the culprit: the one person alone in a room with the laptop.',
+    title: 'Name the culprit',
+    say: 'Everything fits! So who was alone with the laptop? Look for the one person in the same room.',
+    how: {
+      keys: 'Press Enter on them, or their number.',
+      touch: 'Tap them.',
+    },
   },
   {
     title: 'Postmortem',
     say: 'Root cause found. That is the job.',
   },
 ];
+
+/**
+ * The item at hand while the ghost asks who it was, for a player who did
+ * all before it. Undo leaves the question, so until it is asked again the
+ * item before it is on show
+ */
+export const NAMING = CHECKLIST.findIndex(
+  ({ title }) => title === 'Name the culprit',
+);
 
 /**
  * How many items are done once `moment` happened on `board`, from

@@ -222,6 +222,55 @@ test.describe('the board', () => {
     expect(await pointedAt()).toBe(false);
   });
 
+  test('the selected person’s statement always shows on a short phone, cut and scrolled if need be', async ({
+    browser,
+  }, { project }) => {
+    test.skip(project.name !== 'phone', 'a short phone');
+    // An iPhone SE: its two device pixels a CSS pixel set the board's size
+    const page = await browser.newPage({
+      viewport: { width: 375, height: 553 },
+      deviceScaleFactor: 2,
+      isMobile: true,
+      hasTouch: true,
+      baseURL: project.use.baseURL,
+    });
+    const reply = INCIDENT_FILES.map(file => parseIncident(file)).flatMap(
+      result =>
+        result.ok && result.incident.id === 'INC-003' ? [result.incident] : [],
+    )[0]!;
+    await openWith(
+      page,
+      saveWith(
+        skipOnboarding,
+        save =>
+          resolveIncident(startIncident(save, 'INC-001'), 'INC-001')!.save,
+        save => startIncident(save, 'INC-003'),
+      ),
+    );
+    await choose(page, 'Continue');
+    await expect(screen(page, 'Board')).toBeVisible();
+    const list = screen(page, 'Board').getByRole('list', {
+      name: 'Statements',
+    });
+    const cut = () =>
+      list.evaluate(ul => ul.scrollHeight - ul.clientHeight > 1);
+    for (const { name } of reply.cast) {
+      await press(page, castMember(page, name));
+      const line = list.getByRole('listitem').first();
+      await expect(line).toBeVisible();
+      await expect(line).toContainText(new RegExp(name, 'i'));
+      expect((await list.boundingBox())!.height).toBeGreaterThan(30);
+    }
+    await press(page, castMember(page, 'the Agile Coach'));
+    await expect.poll(cut).toBe(true);
+    await list.evaluate(ul => ul.scrollTo(0, ul.scrollHeight));
+    await page.waitForTimeout(300);
+    expect(await list.evaluate(ul => ul.scrollTop)).toBeGreaterThan(0);
+    await press(page, castMember(page, 'Nadia'));
+    await expect.poll(() => list.evaluate(ul => ul.scrollTop)).toBe(0);
+    await page.close();
+  });
+
   test('a statement’s box is easy to hit with a finger', async ({ page }, {
     project,
   }) => {
@@ -300,19 +349,14 @@ test.describe('the board', () => {
       .getByRole('group', { name: 'Actions' })
       .getByRole('button');
     const heights = new Map<string, number[]>();
-    for (const [state, save] of [
-      ['started', saveWith(started)],
-      ['solved', saveWith(solved)],
-    ] as const) {
-      await openWith(page, save);
+    for (const save of [started, solved]) {
+      await openWith(page, saveWith(save));
       await choose(page, 'Continue');
       for (const [width, height] of sizes as [number, number][]) {
         await page.setViewportSize({ width, height });
         await expect(actions).toHaveCount(7);
         const last = actions.nth(4);
-        await expect(last).toHaveAccessibleName(
-          state === 'solved' ? /^File postmortem/ : /^Statements/,
-        );
+        await expect(last).toHaveAccessibleName(/^Statements/);
         await expect(async () => {
           const stage = (await screen(page, 'Board').boundingBox())!;
           const boxes = await Promise.all(
