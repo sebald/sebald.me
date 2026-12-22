@@ -43,9 +43,10 @@ import {
   waveLands,
   waveLift,
 } from './late-wave';
-import { type Shaker, takenCells } from './mark-layout';
+import { type Preview, type Shaker, takenCells } from './mark-layout';
 import {
   CellNotes,
+  FAINT,
   FloorLight,
   FloorMark,
   LIGHTS_DOWN_FILTER,
@@ -106,6 +107,8 @@ interface FloorPlanProps {
   /** The person under the pointer, or null when it leaves them */
   onLook: (member: CastId | null) => void;
   active: GridPosition;
+  /** What a press on the cell aimed at would do */
+  preview: Preview | null;
   /** The cell that goes without the cursor's tape */
   bare: Position | null;
   onActiveChange: (active: GridPosition) => void;
@@ -212,6 +215,7 @@ const Figure = ({
   duckAfter = null,
   lift = 0,
   squashed = false,
+  overTape = false,
 }: {
   member: CastMember;
   tag: string | undefined;
@@ -236,6 +240,8 @@ const Figure = ({
   lift?: number;
   /** Just touching down from it */
   squashed?: boolean;
+  /** The red tape lies on their cell, or on the one their head is in */
+  overTape?: boolean;
 }) => {
   const { character } = member;
   const name = figureName(character, isTarget, seat);
@@ -297,6 +303,7 @@ const Figure = ({
           'pointer-events-none absolute',
           // The cursor's frame would run across their face
           'group-focus-visible/cell:z-11 group-data-current/cell:z-11',
+          overTape && 'z-11',
           fades && LIGHTS_FADE,
           motion,
         )}
@@ -475,6 +482,7 @@ export const FloorPlan = ({
   showSolution,
   onLook,
   active,
+  preview,
   bare,
   onActiveChange,
   onPress,
@@ -486,12 +494,17 @@ export const FloorPlan = ({
   const plan = useRef<HTMLDivElement>(null);
   useOnDevicePixels(plan);
   useEffect(() => {
-    // A picture first asked for as someone lands would come too late
+    // A picture first asked for as someone lands, or as the player aims, would come too late
     for (const { character } of incident.cast) {
       const art = isPerson(character)
-        ? artFor(`landing/${character}/standing/1`)
-        : undefined;
-      if (art) loadImage(art.image.src).catch(() => {});
+        ? [
+            artFor(`token/${character}/standing`),
+            artFor(`token/${character}/sitting`),
+            artFor(`landing/${character}/standing/1`),
+          ]
+        : [artFor(`object/${character}`)];
+      for (const picture of art)
+        if (picture) loadImage(picture.image.src).catch(() => {});
     }
   }, [incident]);
   const castById = new Map(incident.cast.map(member => [member.id, member]));
@@ -593,9 +606,16 @@ export const FloorPlan = ({
             const seat = piece && isSeat(piece.type) ? piece.type : null;
             const blocking = blockingAt(incident.board, position) !== null;
             const depth = floorDepth(incident.board, position);
-            const crossed = has(board.crossed, position);
-            const maybes = incident.cast.filter(member =>
-              has(board.marks.get(member.id) ?? [], position),
+            const aimed =
+              preview && samePosition(preview.position, position)
+                ? preview
+                : null;
+            const crossed =
+              has(board.crossed, position) || aimed?.kind === 'cross';
+            const maybes = incident.cast.filter(
+              ({ id }) =>
+                has(board.marks.get(id) ?? [], position) ||
+                (aimed?.kind === 'mark' && aimed.member === id),
             );
             const answer = showSolution
               ? solutionAt(incident, position)
@@ -611,6 +631,11 @@ export const FloorPlan = ({
                 selected={who === selected}
                 pointed={pointed.includes(who)}
                 landing={who === landed}
+                overTape={
+                  preview?.kind === 'refuse' &&
+                  preview.position[1] === column &&
+                  [row, row - 1].includes(preview.position[0])
+                }
                 dim={
                   lights === 'room'
                     ? lightsDown([position])
@@ -674,16 +699,21 @@ export const FloorPlan = ({
                   )}
                   {/* In front of the furniture, which would hide its
                       corners; behind notes, names and the figure here */}
-                  <FloorMark
-                    kind="cursor"
-                    depth={depth}
-                    className={cn(
-                      'invisible z-10',
-                      !wave &&
-                        !(bare && samePosition(bare, position)) &&
-                        'group-focus-visible/cell:visible group-data-current/cell:visible',
-                    )}
-                  />
+                  {aimed?.kind === 'refuse' ? (
+                    <FloorMark kind="refused" depth={depth} className="z-10" />
+                  ) : (
+                    <FloorMark
+                      kind="cursor"
+                      depth={depth}
+                      className={cn(
+                        'z-10',
+                        !aimed && 'invisible',
+                        !wave &&
+                          !(bare && samePosition(bare, position)) &&
+                          'group-focus-visible/cell:visible group-data-current/cell:visible',
+                      )}
+                    />
+                  )}
                   {piece &&
                     (artFor(`furniture/${piece.type}`) ? (
                       <FurnitureArt
@@ -737,6 +767,26 @@ export const FloorPlan = ({
                       />
                     </span>
                   )}
+                  {aimed?.kind === 'place' && (
+                    <span
+                      aria-hidden
+                      className={cn(
+                        'pointer-events-none absolute inset-0 z-10 flex items-center justify-center',
+                        FAINT,
+                      )}
+                    >
+                      <Figure
+                        member={castById.get(aimed.member)!}
+                        tag={tags.get(aimed.member)}
+                        isTarget={aimed.member === incident.target}
+                        seat={seat}
+                        selected={false}
+                        pointed={false}
+                        landing={false}
+                        shake={null}
+                      />
+                    </span>
+                  )}
                   {isTarget && answering ? (
                     <TargetAnswer
                       {...answering}
@@ -766,6 +816,7 @@ export const FloorPlan = ({
                         crossed={crossed}
                         maybes={maybes}
                         tags={tags}
+                        preview={aimed}
                       />
                     )}
                 </span>
