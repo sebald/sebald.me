@@ -11,7 +11,8 @@ export type IconName =
   | 'notes'
   | 'hint'
   | 'list'
-  | 'file';
+  | 'file'
+  | 'more';
 
 /**
  * The icons as data, pixel for pixel (`PixelIcon` draws them at `DOT`),
@@ -20,7 +21,8 @@ export type IconName =
  * The speaker has two waves beside it (`W`), or a red cross (`X`) when the
  * sound is off. Undo and redo are a hooked arrow, each the other's mirror;
  * notes a pencil, hint a bulb, list a page of lines, for an `ActionBar`;
- * file a form with its corner folded and a red stamp (`X`) on it, filed.
+ * file a form with its corner folded and a red stamp (`X`) on it, filed;
+ * more three dots, for the menu of what the bar has no room for.
  */
 export const ICONS = {
   soundOn: [
@@ -186,6 +188,12 @@ export const ICONS = {
     'KYGGXXXXGOK',
     'KOOOOOOOOOK',
     'KKKKKKKKKKK',
+  ],
+  more: [
+    'KKKK.KKKK.KKKK',
+    'KYYK.KYYK.KYYK',
+    'KGGK.KGGK.KGGK',
+    'KKKK.KKKK.KKKK',
   ],
 } as const satisfies Record<IconName, readonly string[]>;
 
