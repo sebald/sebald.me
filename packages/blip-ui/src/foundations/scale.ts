@@ -155,6 +155,21 @@ export const tallFor = (
   };
 };
 
+/**
+ * The stage pixels a window holds at a scale, whole ones only and never
+ * fewer than the native size: a screen laid out for that keeps its room in
+ * a window too low for it, and the stage is then higher than the window
+ */
+export const wholeWindowFor = (
+  width: number,
+  height: number,
+  scale: number,
+  native: Native = NATIVE,
+): { columns: number; rows: number } => ({
+  columns: Math.max(native.width, Math.floor(width / scale + 1e-6)),
+  rows: Math.max(native.height, Math.floor(height / scale + 1e-6)),
+});
+
 /** The least a tall screen is laid out for: a phone's rows */
 export const PHONE_ROWS = 640;
 
