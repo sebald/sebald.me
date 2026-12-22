@@ -203,6 +203,67 @@ test.describe('Day One, “Ask around”', () => {
     await expect(page.getByRole('dialog', { name: 'Paused' })).toBeVisible();
   });
 
+  test('leaves the focus on the board when its buttons go', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name === 'phone', 'keys are the desktop’s');
+    await openAt(page, 'goal');
+    const onBoard = () =>
+      expect(board(page).locator('[role=gridcell]:focus')).toHaveCount(1);
+    await ghost(page).getByRole('button', { name: /^Next/ }).focus();
+    await page.keyboard.press('g');
+    await says(page, 'furniture');
+    await onBoard();
+    await ghost(page)
+      .getByRole('button', { name: /^Close/ })
+      .focus();
+    await page.keyboard.press('Escape');
+    await onBoard();
+    await board(page)
+      .getByRole('button', { name: 'Ghost, say it again' })
+      .focus();
+    await page.keyboard.press('Enter');
+    await says(page, 'furniture');
+    await onBoard();
+  });
+
+  test('lets a mistake be undone after coming back to it', async ({ page }) => {
+    await openWith(
+      page,
+      saveWith(
+        save => startIncident(save, 'INC-000'),
+        save =>
+          keepBoard(
+            save,
+            'INC-000',
+            act(emptyBoard(), {
+              kind: 'place',
+              member: incident.cast.find(({ id }) => id === 'jo')!.id,
+              position: [3, 3],
+            }),
+          ),
+        save => advanceBeats(save, beat('sofa')),
+      ),
+    );
+    await choose(page, 'Continue');
+    await expect(ghost(page)).toContainText('There is only one sofa.');
+    await press(page, action(page, 'Undo'));
+    await says(page, 'sofa');
+    expect(
+      (await storedSave(page)).incidents['INC-000']?.current?.board.placements,
+    ).toEqual({});
+  });
+
+  test('tells a screen reader which cell it means', async ({ page }) => {
+    await openAt(page, 'beside', { jo: [4, 2] });
+    await next(page);
+    await expect(
+      page.locator('[aria-live]').filter({
+        hasText: /there is a wall.*Lit: the second row, in the third column/,
+      }),
+    ).toBeAttached();
+  });
+
   test('moves nothing on the screen as it comes and goes', async ({ page }) => {
     await openAt(page, 'sofa');
     await atRest(page);

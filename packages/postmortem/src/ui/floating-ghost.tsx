@@ -138,6 +138,7 @@ export const FloatingGhost = ({
       )}
       <section
         ref={box}
+        data-ghost
         aria-label={label}
         className={cn(
           'absolute z-30 w-max max-w-[calc(var(--px)*150)] tall:max-w-[calc(var(--px)*230)]',
@@ -171,6 +172,7 @@ export const RestingGhost = ({ onCall }: { onCall: () => void }) => {
   return (
     <button
       type="button"
+      data-ghost
       aria-label="Ghost, say it again"
       aria-keyshortcuts="G"
       onClick={onCall}

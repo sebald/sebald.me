@@ -60,6 +60,7 @@ import {
   type Action,
   type BoardState,
   type History,
+  act,
   record,
   redo,
   startHistory,
@@ -165,6 +166,19 @@ const NOTES_ON =
 /** Keys that say nothing on their own, nor move past the ending */
 const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'Tab']);
 
+/**
+ * A saved board has no history, but Day One's ghost says that Undo takes a
+ * mistake back: one the player left with can still be undone
+ */
+const historyOf = (board: BoardState, mistake: BeatMistake | null): History => {
+  if (!mistake || mistake.when.kind === 'crossed') return startHistory(board);
+  const { member } = mistake.when;
+  return {
+    ...startHistory(board),
+    past: [act(board, { kind: 'pickUp', member })],
+  };
+};
+
 const pointedBy = (says: Beat | BeatMistake | null) => {
   if (!says) return [];
   if ('targets' in says) return says.targets;
@@ -223,7 +237,10 @@ const Play = ({
   const touch = useInputKind() === 'touch';
   const tags = useMemo(() => tagsOf(incident.cast), [incident.cast]);
 
-  const [history, setHistory] = useState<History>(() => startHistory(saved));
+  const [history, setHistory] = useState<History>(() => {
+    const at = beats === undefined ? null : beatAt(beats, false);
+    return historyOf(saved, at && mistakeOn(at, incident, saved));
+  });
   const board = history.present;
   const [landed, setLanded] = useState<CastId | null>(null);
   const [shaking, setShaking] = useState<(Shaker & { press: number }) | null>(
@@ -313,9 +330,7 @@ const Play = ({
    */
   const landing = check !== 'open' && !settled;
   const mistake =
-    beat && !landing && ending === null
-      ? mistakeOn(beat, incident, board)
-      : null;
+    beat && ending === null ? mistakeOn(beat, incident, board) : null;
   const doubted =
     check === 'wrong' &&
     settled &&
@@ -505,7 +520,10 @@ const Play = ({
         })
       : null;
 
+  /** What a press came to, read together with what the ghost says next: the kit reads only the last thing said */
+  const reply = useRef('');
   const press = (position: Position) => {
+    reply.current = '';
     setLooking(null);
     // The grid reports a look only when the cursor moves, not on the cell it is on
     hear({ kind: 'look', position });
@@ -552,7 +570,8 @@ const Play = ({
             ? result.select
             : nextUnplaced(incident, next.present, selected, mayPick),
         );
-        announce(cellLabel(incident, next.present, position));
+        reply.current = cellLabel(incident, next.present, position);
+        announce(reply.current);
       }
     }
   };
@@ -564,7 +583,12 @@ const Play = ({
     make(action);
     unaim(position);
     strip(position);
-    announce(cellLabel(incident, record(history, action).present, position));
+    reply.current = cellLabel(
+      incident,
+      record(history, action).present,
+      position,
+    );
+    announce(reply.current);
   };
 
   const select = (member: CastId) => {
@@ -617,19 +641,24 @@ const Play = ({
   // Made again, a mistake is told again
   if (mistake === null && quiet !== null) setQuiet(null);
   const explains = open && mistake === null && beat?.move.kind === 'next';
+  /** A button of the ghost's that goes away takes the focus with it */
+  const leaveGhost = () => {
+    if (document.activeElement?.closest('[data-ghost]')) toCursor();
+  };
   const hushGhost = () => {
+    leaveGhost();
     if (mistake) setQuiet(mistake);
     else setQuietBeat(beat);
   };
   const callGhost = () => {
+    leaveGhost();
     setQuiet(null);
     setQuietBeat(null);
   };
-  const goOn = (byKeys: boolean) => {
+  const goOn = () => {
     hear({ kind: 'next' });
-    const next = beatAt(doneRef.current ?? 0, false);
-    // The button stays only while the next bubble has it too
-    if (byKeys && next?.move.kind !== 'next') toCursor();
+    // The button stays while the next bubble has it too
+    if (beatAt(doneRef.current ?? 0, false)?.move.kind !== 'next') leaveGhost();
   };
   const escape = () => {
     if (ghost) setGhost(null);
@@ -693,7 +722,7 @@ const Play = ({
         s: () => statementCount > 0 && setOverlay('statements'),
         h: hint,
         g: () => {
-          if (explains) goOn(false);
+          if (explains) goOn();
           else if (open) hushGhost();
           else if (talking) callGhost();
         },
@@ -830,15 +859,7 @@ const Play = ({
           {explains ? (
             <Choice key="next" label="Next" keys="G" onClick={goOn} />
           ) : (
-            <Choice
-              key="close"
-              label="Close"
-              keys="Esc"
-              onClick={byKeys => {
-                hushGhost();
-                if (byKeys) toCursor();
-              }}
-            />
+            <Choice key="close" label="Close" keys="Esc" onClick={hushGhost} />
           )}
           {beat?.skip && !mistake && onSkip && (
             <Choice label="Skip Day One" onClick={onSkip} />
@@ -858,9 +879,14 @@ const Play = ({
   const line = open ? says.say : null;
   const tell = useEffectEvent((text: string) => {
     play('type', text, GHOST_VOICE);
-    announce(
-      [text, how && (touch ? how.touch : how.keys)].filter(Boolean).join(' '),
-    );
+    const said = [
+      reply.current && `${reply.current}.`,
+      text,
+      how && (touch ? how.touch : how.keys),
+      litText(incident, lit),
+    ];
+    reply.current = '';
+    announce(said.filter(Boolean).join(' '));
   });
   useEffect(() => {
     if (line) tell(line);
@@ -1153,6 +1179,7 @@ const Play = ({
   );
 
   /** With the statements heard so far: the first ones, so an index stays the same */
+  const shownClue = pointedOut.find(target => target.kind === 'statement');
   const told = useMemo(
     () => ({ ...incident, clues: incident.clues.slice(0, statementCount) }),
     [incident, statementCount],
@@ -1161,13 +1188,10 @@ const Play = ({
     <StatementLines
       incident={told}
       board={board}
-      selected={selected}
+      // The one the ghost points at stays on top, whoever gets picked
+      selected={shownClue ? incident.clues[shownClue.clue]!.subject : selected}
       at={looking?.clue ?? null}
-      hinted={
-        ghost?.view.clue ??
-        pointedOut.find(target => target.kind === 'statement')?.clue ??
-        null
-      }
+      hinted={ghost?.view.clue ?? shownClue?.clue ?? null}
       pointing={pointing}
       onTick={tick}
       onLook={clue =>
