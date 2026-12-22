@@ -233,7 +233,7 @@ test.describe('the ending', () => {
     await expect(
       result.getByRole('heading', { name: 'Solved!' }),
     ).toBeVisible();
-    await expect(result.getByText('Wrong full boards')).toBeVisible();
+    await expect(result).toContainText(/Wrong full boards\s*1(?!\d)/);
     expect((await storedSave(page)).incidents['INC-001']?.best?.misses).toBe(1);
   });
 
