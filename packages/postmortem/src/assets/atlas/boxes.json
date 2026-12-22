@@ -766,19 +766,19 @@
       "x": 588,
       "y": 0,
       "width": 48,
-      "height": 20
+      "height": 22
     },
     "wall/front-entrance": {
       "x": 637,
       "y": 0,
       "width": 48,
-      "height": 20
+      "height": 22
     },
     "wall/front-window": {
       "x": 686,
       "y": 0,
       "width": 48,
-      "height": 20
+      "height": 22
     },
     "wall/side": {
       "x": 735,

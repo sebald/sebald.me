@@ -73,7 +73,7 @@ export const WALLS = {
   /** The back wall's face above row 1, and on down behind row 1's furniture */
   back: { above: 20, behind: 12 },
   /** The front wall's face, under its top edge */
-  front: 7,
+  front: 8,
   /** A wall between rooms: its top starts `rise` above the cell line, its face hangs into the cell below */
   inside: { rise: 2, face: 8 },
   /** The gap a door or the entrance leaves */

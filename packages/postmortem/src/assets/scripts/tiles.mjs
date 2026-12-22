@@ -371,7 +371,7 @@ const glass = (image, x, y, width, height) => {
 const backWindow = () => {
   const image = blank(CELL, BACK);
   const x = 10;
-  const y = 14;
+  const y = 9;
   const width = 28;
   const height = 36;
   rect(image, x - 1, y - 1, width + 2, height + 2, OUTLINE);
@@ -426,55 +426,83 @@ const sideWindow = () => {
 };
 
 const BRICK = [86, 92, 124];
-const BRICK_JOINT = [76, 81, 112];
-const BRICK_SHADE = [70, 74, 106];
+const BRICK_LIGHT = [98, 104, 138];
+const BRICK_SHADE = [72, 77, 108];
 const PLINTH = [58, 60, 90];
 
+const TOP = 6;
+const FRONT = 22;
+
 const front = () => {
-  const image = topEdge(blank(CELL, 20));
-  rect(image, 0, 6, CELL, 14, BRICK);
-  rect(image, 0, 6, CELL, 1, OUTLINE);
-  rect(image, 0, 7, CELL, 2, BRICK_SHADE);
-  for (let y = 0; y < 8; y++) {
-    const shift = (whole(y / 4) % 2) * 6;
+  const image = topEdge(blank(CELL, FRONT));
+  rect(image, 0, TOP, CELL, FRONT - TOP, BRICK);
+  for (let y = 0; y < 13; y++) {
+    const course = whole(y / 5);
     for (let x = 0; x < CELL; x++) {
-      if (y % 4 === 3 || (x + shift) % 12 === 0)
-        rect(image, x, 9 + y, 1, 1, BRICK_JOINT);
+      const along = (x + (course % 2) * 6) % CELL;
+      const lit = y % 5 === 0 && whole(along / 12) === (course * 2 + 1) % 4;
+      if (y % 5 === 4 || along % 12 === 0)
+        rect(image, x, TOP + y, 1, 1, BRICK_SHADE);
+      else if (lit) rect(image, x, TOP + y, 1, 1, BRICK_LIGHT);
     }
   }
-  rect(image, 0, 17, CELL, 3, PLINTH);
-  rect(image, 0, 19, CELL, 1, INK);
+  rect(image, 0, TOP, CELL, 1, OUTLINE);
+  rect(image, 0, TOP + 1, CELL, 2, BRICK_SHADE);
+  rect(image, 0, FRONT - 3, CELL, 3, PLINTH);
+  rect(image, 0, FRONT - 1, CELL, 1, INK);
   return image;
 };
 
+// The glass runs from the cut down into the brick, so it reads as a window
+// from above; some wall stays under the sill, or it would read as a door
 const frontWindow = () => {
   const image = front();
-  rect(image, 7, 7, 34, 10, PLINTH);
-  rect(image, 9, 8, 30, 8, CREAM);
-  rect(image, 9, 8, 30, 1, CREAM_SHADE);
-  for (const x of [11, 20, 29]) {
+  const x = 7;
+  const width = 34;
+  const sill = 13;
+  rect(image, x - 1, 0, width + 2, sill, OUTLINE);
+  rect(image, x, 1, width, sill - 1, CREAM);
+  rect(image, x + 2, 2, width - 4, 3, [176, 220, 240]);
+  rect(image, x + 2, 2, width - 4, 1, GLASS_EDGE);
+  rect(image, x + 16, 2, 2, 3, CREAM);
+  rect(image, x, TOP, width, 1, CREAM_SHADE);
+  for (const [left, shift] of [
+    [x + 2, 2],
+    [x + 18, 9],
+  ]) {
     for (let v = 0; v < 6; v++) {
-      for (let u = 0; u < 8; u++) {
-        const shine = (u + v) % 9 < 2;
-        const pane = shine ? [170, 206, 226] : [112, 156, 192];
-        rect(image, x + u, 9 + v, 1, 1, v === 0 ? [74, 104, 140] : pane);
+      for (let u = 0; u < 14; u++) {
+        const band = (u + v + shift) % 17;
+        const pane = band === 5 ? [158, 200, 222] : [116, 164, 198];
+        const colour = band < 3 ? [190, 222, 236] : pane;
+        rect(image, left + u, TOP + 1 + v, 1, 1, colour);
       }
     }
   }
-  rect(image, 6, 16, 36, 1, CREAM_LIGHT);
-  rect(image, 6, 17, 36, 1, CREAM_SHADE);
-  rect(image, 7, 18, 36, 1, INK);
+  rect(image, x - 2, sill, width + 4, 2, CREAM_LIGHT);
+  rect(image, x - 2, sill + 2, width + 4, 1, CREAM_SHADE);
+  rect(image, x - 1, sill + 3, width + 3, 1, BRICK_SHADE);
   return image;
 };
 
+const POST = [150, 98, 66];
+const POST_LIGHT = [182, 126, 84];
+const POST_DARK = [104, 66, 56];
+
 const frontEntrance = () => {
   const image = front();
-  rect(image, 10, 0, 28, 20, [0, 0, 0], 0);
-  rect(image, 9, 0, 1, 20, OUTLINE);
-  rect(image, 38, 0, 1, 20, OUTLINE);
-  rect(image, 16, 2, 16, 8, [112, 74, 74]);
-  rect(image, 17, 3, 14, 6, [142, 94, 86]);
-  rect(image, 10, 19, 28, 1, INK);
+  rect(image, 10, 0, 28, FRONT, [0, 0, 0], 0);
+  rect(image, 10, TOP, 28, FRONT - TOP, SHADOW, 0.16);
+  rect(image, 10, 1, 2, FRONT - 1, SHADOW, 0.22);
+  for (const x of [6, 38]) {
+    rect(image, x, 0, 4, FRONT, POST_DARK);
+    rect(image, x + 1, 1, 2, TOP - 1, POST_LIGHT);
+    rect(image, x + 1, TOP, 2, FRONT - TOP, POST);
+  }
+  rect(image, 14, 9, 20, 11, [112, 62, 66]);
+  rect(image, 15, 10, 18, 9, [176, 92, 84]);
+  for (let x = 16; x < 32; x += 3) rect(image, x, 12, 1, 5, [146, 74, 74]);
+  rect(image, 6, FRONT - 1, 36, 1, INK);
   return image;
 };
 
