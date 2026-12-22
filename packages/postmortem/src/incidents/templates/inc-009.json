@@ -2,7 +2,7 @@
   "id": "INC-009",
   "title": "The Roadmap Heist",
   "severity": "SEV-1",
-  "intro": "The Q3 roadmap vanished from the whiteboard the night before the board meeting. Only “Q3” is left.",
+  "intro": "The Q3 roadmap vanished from the wall the night before the board meeting. Only “Q3” is left.",
   "reveal": "I didn’t steal it. I redesigned it. It’s on a mood board.",
   "revealScene": "meetingRoom",
   "board": {
@@ -104,10 +104,10 @@
   "tails": {
     "roadmap": [
       {
-        "text": "all arrows and no dates"
+        "text": "no dates on it"
       },
       {
-        "text": "minus Q3"
+        "text": "subject to change"
       }
     ]
   }
