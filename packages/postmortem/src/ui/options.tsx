@@ -13,6 +13,7 @@ import {
   canFullscreen,
   toggleFullscreen,
   useFullscreen,
+  useInputKind,
   useSound,
 } from '@sebald/blip-ui';
 
@@ -29,6 +30,7 @@ const SWITCH = ['Off', 'On'];
 export const Options = ({ onClose }: { onClose: () => void }) => {
   const { settings: sound, setSettings } = useSound();
   const full = useFullscreen();
+  const keys = useInputKind() !== 'touch';
   const names = useShowNames();
   const dots = useTakenDots();
   const flip = (key: keyof SoundSettings) =>
@@ -54,13 +56,17 @@ export const Options = ({ onClose }: { onClose: () => void }) => {
       <Title>Options</Title>
       <Actions>
         <Picker>
-          {switchFor('sound', 'Sound', 'M mutes everything, anywhere.')}
+          {switchFor(
+            'sound',
+            'Sound',
+            keys ? 'M mutes everything, anywhere.' : undefined,
+          )}
           {switchFor('music', 'Music')}
           <PickerSetting
             id="names"
             value={names ? 'On' : 'Off'}
             values={SWITCH}
-            note="A name under every placed figure. L on the board."
+            note={`A name under every placed figure.${keys ? ' L on the board.' : ''}`}
             onSelect={() => setShowNames(!names)}
             onStep={() => setShowNames(!names)}
           >
