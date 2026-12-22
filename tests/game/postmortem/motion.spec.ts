@@ -87,7 +87,9 @@ const pictures = (target: Locator) =>
         .filter(
           style =>
             style.visibility === 'visible' &&
-            style.backgroundImage.includes('url('),
+            style.backgroundImage.includes('url(') &&
+            // The cursor's tape on the floor
+            !style.backgroundImage.includes('markers'),
         )
         .map(({ backgroundImage, backgroundPosition }) => {
           const picture = `${backgroundImage} ${backgroundPosition}`;

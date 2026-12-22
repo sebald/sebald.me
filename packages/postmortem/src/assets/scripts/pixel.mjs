@@ -8,6 +8,7 @@
 //   furniture  <type>.png
 //   objects    <object>.png
 //   marks      <person or object>.png
+//   markers    <cursor or hint>-<height>.png
 //   floors     <room kind>.png
 //   walls      <piece>.png, or <piece>-<room kind>.png for a room's own
 //   node --import tsx src/assets/scripts/pixel.mjs
@@ -133,6 +134,10 @@ const walls = [
     .map(piece => [[piece]]),
 ];
 
+// Tallest first, so each marker's column reads 22, 13, 10.
+const markers = ['cursor', 'hint'];
+const markerFiles = (await filesIn('markers')).reverse();
+
 const drawn = {
   'pixel-figures': await atlas('pixel-figures', figures),
   'pixel-landing': await atlas('pixel-landing', landing),
@@ -149,6 +154,20 @@ const drawn = {
     await single('objects', 'object'),
   ),
   'pixel-marks': await atlas('pixel-marks', await single('marks', 'mark')),
+  'pixel-markers': await atlas(
+    'pixel-markers',
+    await Promise.all(
+      markers.map(marker =>
+        Promise.all(
+          markerFiles
+            .filter(file => file.startsWith(`${marker}-`))
+            .map(file =>
+              read('markers', file, `marker/${file.replace('-', '/')}`),
+            ),
+        ),
+      ),
+    ),
+  ),
   'pixel-floors': await atlas('pixel-floors', await single('floors', 'floor')),
   'pixel-walls': await atlas(
     'pixel-walls',

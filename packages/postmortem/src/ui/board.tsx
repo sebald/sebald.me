@@ -15,13 +15,20 @@ import {
   useSound,
   usePixels,
 } from '@sebald/blip-ui';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import type { Position } from '../lib/board';
 import { typeCheat } from '../lib/cheats';
 import { CHECKLIST, type Moment, advance, litFor } from '../lib/checklist';
 import { accuse, hint as hintOn } from '../lib/engine';
-import { type HintView, viewHint } from '../lib/ghost';
+import { type HintView, hintKey, viewHint } from '../lib/ghost';
 import type { CastId, Incident } from '../lib/incident';
 import {
   type Action,
@@ -35,7 +42,6 @@ import {
 } from '../lib/play';
 import {
   cellLabel,
-  clueCells,
   crossCell,
   litText,
   nextUnplaced,
@@ -49,7 +55,6 @@ import { CastRow } from './cast-row';
 import { useCheats, useHold } from './cheats';
 import { ChecklistBubble } from './checklist';
 import { useHiddenClock } from './clock';
-import { Controls } from './controls';
 import { FloorPlan } from './floor-plan';
 import { GhostHint, type HintLevel } from './ghost';
 import { SEVERITY_LABELS } from './incidents';
@@ -72,8 +77,8 @@ interface BoardScreenProps {
   board: BoardState;
   /** Every change to the board, to keep in the save */
   onChange: (board: BoardState) => void;
-  /** A hint asked for: once per press of Hint on a board it was not asked on yet */
-  onHint: () => void;
+  /** A hint opened, by its `hintKey`: again each time the same one is */
+  onHint: (hint: string) => void;
   /** A postmortem sent back: the board stays as it is */
   onReject: (reason: 'clue' | 'culprit') => void;
   /** Board and culprit right: the incident is resolved */
@@ -102,7 +107,12 @@ interface Looking {
   from: 'statement' | 'cast' | 'board';
 }
 
-const TALL_STATEMENTS = 4;
+/**
+ * The scale from which the bar's seven names with their keys fit one line,
+ * the focus cursor between them. On a smaller wide stage only the names
+ * show, so the bar never takes a second line
+ */
+const KEYS_FROM = 2.95;
 
 // A tall stage with fewer rows (a 375 by 667 phone has 569) cannot show the
 // four lines of statements as well as the incident's title and the selected
@@ -125,8 +135,9 @@ const Play = ({
   onSkip,
   checklist,
   onChecklist,
-}: BoardScreenProps) => {
-  const { tall, rows } = usePixels();
+  restarted,
+}: BoardScreenProps & { restarted: boolean }) => {
+  const { tall, rows, scale } = usePixels();
   const short = tall && rows < SHORT_ROWS;
   const notify = useNotify();
   const announce = useAnnounce();
@@ -151,7 +162,6 @@ const Play = ({
     view: HintView;
     level: HintLevel;
   } | null>(null);
-  const [hintedOn, setHintedOn] = useState<BoardState | null>(null);
   const [done, setDone] = useState(checklist);
   // Several moments can come from one press (a look, then a refusal)
   // before the next render
@@ -159,13 +169,21 @@ const Play = ({
   const [aside, setAside] = useState<string | null>(null);
   const [looking, setLooking] = useState<Looking | null>(null);
   const [onGrid, setOnGrid] = useState(false);
+  const planRef = useRef<HTMLDivElement>(null);
+  // The cell that had the focus went with the old board. A frame later:
+  // the grid mounts its cells one render after itself
+  useEffect(() => {
+    if (!restarted) return;
+    const frame = requestAnimationFrame(() =>
+      planRef.current
+        ?.querySelector<HTMLElement>('[role=gridcell][tabindex="0"]')
+        ?.focus({ preventScroll: true }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [restarted]);
   const allNames = useShowNames();
 
-  const { music, pause: hush } = sound;
-  useEffect(() => {
-    music(OFFICE_LOOP);
-    return () => music(null);
-  }, [music]);
+  const { pause: hush } = sound;
   useEffect(() => hush(overlay === 'pause'), [hush, overlay]);
 
   const hear = (moment?: Moment, on: BoardState = board) => {
@@ -235,33 +253,43 @@ const Play = ({
       return;
     }
     if (ghost?.level === 2 && ghost.view.action) {
-      make(ghost.view.action);
-      hear({ kind: 'hint', finished: true });
+      const next = make(ghost.view.action);
+      setFocus(null);
+      hear({ kind: 'hint', finished: true }, next.present);
       return;
     }
-    const view = viewHint(incident, hintOn({ incident, board }));
-    if (hintedOn !== board) {
-      setHintedOn(board);
-      onHint();
-    }
+    const found = hintOn({ incident, board });
+    const view = viewHint(incident, found);
+    onHint(hintKey(board, found));
     setGhost({ view, level: 1 });
     sound.effect(SOUNDS.hint);
     if (view.clue !== null) setFocus(view.clue);
     announce(withLit(view.nudge, view.lit));
   };
 
-  const make = (action: Action) =>
-    commit(record(history, action), { kind: 'act', action });
+  const make = (action: Action) => {
+    const next = record(history, action);
+    commit(next, { kind: 'act', action });
+    return next;
+  };
 
   const nameOf = (id: CastId) =>
     incident.cast.find(member => member.id === id)!.name;
 
+  // A statement stays lit only while the person it was read for is selected
+  const pick = (member: CastId | null) => {
+    if (member !== selected) setFocus(null);
+    setSelected(member);
+  };
+
   const press = (position: Position) => {
     setLooking(null);
+    // The grid reports a look only when the cursor moves, not on the cell it is on
+    hear({ kind: 'look', position });
     const result = pressCell({ incident, board, selected, notes, position });
     switch (result.kind) {
       case 'select':
-        setSelected(result.member);
+        pick(result.member);
         announce(`${nameOf(result.member)} selected`);
         return;
       case 'refuse': {
@@ -279,7 +307,7 @@ const Play = ({
       case 'act': {
         const next = record(history, result.action);
         commit(next, { kind: 'act', action: result.action });
-        setSelected(result.select);
+        pick(result.select);
         announce(cellLabel(incident, next.present, position));
       }
     }
@@ -414,10 +442,9 @@ const Play = ({
   const pointing: Pointing = {
     highlight,
     whereIs,
-    onPoint: (member, pressed) => {
-      setLooking(member ? { members: [member], from: 'statement' } : null);
-      if (member && pressed)
-        announce(`${lineStart(nameOf(member))}: ${whereIs(member)}`);
+    onPoint: member => {
+      setLooking({ members: [member], from: 'statement' });
+      announce(`${lineStart(nameOf(member))}: ${whereIs(member)}`);
     },
   };
   const lookFrom = (from: Looking['from']) => (member: CastId | null) =>
@@ -426,8 +453,7 @@ const Play = ({
   // The building is drawn again for each new one
   const lit = useMemo(() => {
     if (ghost) return ghost.view.lit;
-    if (focus !== null) return clueCells(incident, incident.clues[focus]!);
-    return done === undefined ? [] : litFor(incident, done);
+    return litFor(incident, { done, focus });
   }, [ghost, focus, done, incident]);
 
   const look = (position: GridPosition) => {
@@ -438,6 +464,13 @@ const Play = ({
   const buddy = done !== undefined && (
     <ChecklistBubble done={done} aside={aside} />
   );
+
+  const hintRef = useRef<HTMLDivElement>(null);
+  const [covered, setCovered] = useState(false);
+  useLayoutEffect(() => {
+    const box = hintRef.current;
+    setCovered(!!box && box.offsetHeight > box.parentElement!.clientHeight);
+  }, [ghost, rows, tall]);
 
   const ghostHint = ghost && (
     <GhostHint
@@ -451,7 +484,11 @@ const Play = ({
   );
 
   const plan = (
-    <div onFocus={() => setOnGrid(true)} onBlur={() => setOnGrid(false)}>
+    <div
+      ref={planRef}
+      onFocus={() => setOnGrid(true)}
+      onBlur={() => setOnGrid(false)}
+    >
       <FloorPlan
         incident={incident}
         board={board}
@@ -474,6 +511,7 @@ const Play = ({
 
   const cast = (
     <CastRow
+      nameless={covered}
       incident={incident}
       board={board}
       tags={tags}
@@ -484,12 +522,21 @@ const Play = ({
     />
   );
 
+  const audible = sound.settings.sound || sound.settings.music;
+  const key = (name: string) => (scale < KEYS_FROM ? undefined : name);
   const actions = (
-    <ActionBar aria-label="Actions">
+    <ActionBar
+      aria-label="Actions"
+      className={
+        tall
+          ? 'h-(--bui-bar) items-center justify-between *:min-w-11 *:flex-initial *:text-[0.72em]'
+          : 'justify-between gap-0 pl-0 text-[0.85em]'
+      }
+    >
       <ActionBarButton
         icon="undo"
         label="Undo"
-        keys="U"
+        keys={key('U')}
         aria-keyshortcuts="U Control+Z Meta+Z"
         disabled={history.past.length === 0}
         onClick={back}
@@ -497,7 +544,7 @@ const Play = ({
       <ActionBarButton
         icon="redo"
         label="Redo"
-        keys="R"
+        keys={key('R')}
         aria-keyshortcuts="R Shift+Control+Z Shift+Meta+Z"
         disabled={history.future.length === 0}
         onClick={forward}
@@ -505,26 +552,52 @@ const Play = ({
       <ActionBarToggle
         icon="notes"
         label="Notes"
-        keys="N"
+        keys={key('N')}
+        aria-keyshortcuts="N"
         pressed={notes}
         onPressedChange={setNotes}
       />
-      <ActionBarButton icon="hint" label="Hint" keys="H" onClick={hint} />
+      <ActionBarButton
+        icon="hint"
+        label="Hint"
+        keys={key('H')}
+        aria-keyshortcuts="H"
+        onClick={hint}
+      />
       {complete ? (
         <ActionBarButton
           icon="file"
-          label="File postmortem"
-          keys="F"
+          // In full it takes a second line, and the bar grows
+          label={tall ? 'File' : 'File postmortem'}
+          aria-label="File postmortem"
+          keys={key('F')}
+          aria-keyshortcuts="F"
           onClick={file}
         />
       ) : (
         <ActionBarButton
           icon="list"
           label="Statements"
-          keys="S"
+          keys={key('S')}
+          aria-keyshortcuts="S"
           onClick={() => setOverlay('statements')}
         />
       )}
+      <ActionBarButton
+        icon="pause"
+        label="Pause"
+        keys={key('Esc')}
+        aria-keyshortcuts="Escape"
+        onClick={pause}
+      />
+      <ActionBarButton
+        icon={audible ? 'soundOn' : 'soundOff'}
+        label="Sound"
+        keys={key('M')}
+        aria-keyshortcuts="M"
+        aria-pressed={audible}
+        onClick={sound.toggle}
+      />
     </ActionBar>
   );
 
@@ -532,14 +605,14 @@ const Play = ({
     <h2
       {...titleHold}
       className={cn(
-        'm-0 flex gap-[1ch] text-[1em] font-normal text-(--bui-heading)',
+        'm-0 text-[1em] font-normal text-balance text-(--bui-heading) tall:text-center',
         titleHold.className,
         short && 'sr-only',
       )}
     >
-      <span>{incident.id}</span>
-      <span className="text-(--bui-text-bright)">{incident.title}</span>
-      <span className="text-(--bui-muted)">
+      <span className="whitespace-nowrap">{incident.id}</span>{' '}
+      <span className="text-(--bui-text-bright)">{incident.title}</span>{' '}
+      <span className="whitespace-nowrap text-(--bui-muted)">
         {SEVERITY_LABELS[incident.severity]}
       </span>
     </h2>
@@ -547,15 +620,42 @@ const Play = ({
 
   const legend = (
     <Legend
+      // The name first, then its key, as on the buttons above it
       keys={[
-        ['←↑↓→', 'move'],
-        ['Enter', 'place'],
-        ['1–9', 'person'],
-        ['X', 'empty'],
-        ['H', 'hint'],
-        ['L', 'names'],
+        ['move', '(arrows)'],
+        ['place', '(Enter)'],
+        ['person', '(1–9)'],
+        ['empty', '(X)'],
+        ['names', '(L)'],
       ]}
+      className="text-right whitespace-nowrap"
       touch="Tap to place, hold to mark empty"
+    />
+  );
+
+  const header = !ghost && (
+    <SelectedHeader
+      incident={incident}
+      selected={selected}
+      placed={selected !== null && board.placements.has(selected)}
+    />
+  );
+
+  const statements = (
+    <StatementLines
+      incident={incident}
+      board={board}
+      selected={selected}
+      focus={focus}
+      whole={tall}
+      pointing={pointing}
+      onPress={tick}
+      onPeople={members =>
+        setLooking(members ? { members, from: 'statement' } : null)
+      }
+      // File postmortem has taken the bar's way there
+      onAll={complete ? () => setOverlay('statements') : undefined}
+      className="w-full"
     />
   );
 
@@ -564,72 +664,53 @@ const Play = ({
       {tall ? (
         <div
           className={cn(
-            'absolute inset-0 flex flex-col items-center px-window pt-window pb-[calc(var(--bui-bar)+var(--px)*4)]',
+            'absolute inset-0 flex flex-col items-center px-window pt-window',
             short ? 'gap-related' : 'gap-regular',
           )}
         >
           {heading}
           {plan}
           {cast}
-          {ghostHint ?? buddy}
-          {!ghostHint && (
-            <div className={short ? 'sr-only' : 'w-full'}>
-              <SelectedHeader
-                incident={incident}
-                selected={selected}
-                placed={selected !== null && board.placements.has(selected)}
-              />
+          {ghostHint ? (
+            // From the bar up, over the faces if it is long: the bar stays put
+            <div className="relative min-h-0 w-full flex-1">
+              <div
+                ref={hintRef}
+                className="absolute inset-x-0 bottom-0 z-20 min-h-full"
+              >
+                {ghostHint}
+              </div>
             </div>
+          ) : (
+            buddy
           )}
-          {!ghostHint && (
-            <StatementLines
-              incident={incident}
-              board={board}
-              selected={selected}
-              focus={focus}
-              limit={TALL_STATEMENTS}
-              pointing={pointing}
-              onPress={tick}
-              onFocusPeople={members =>
-                setLooking(members ? { members, from: 'statement' } : null)
-              }
-              onAll={() => setOverlay('statements')}
-              className="min-h-0 w-full flex-1 overflow-y-auto"
-            />
+          {header && (
+            <div className={short ? 'sr-only' : 'w-full'}>{header}</div>
           )}
-          {actions}
+          {!ghostHint && statements}
+          <div className="w-full">
+            {!short && legend}
+            {actions}
+          </div>
         </div>
       ) : (
-        <div className="absolute inset-0 grid grid-cols-[auto_1fr] grid-rows-[minmax(0,1fr)_auto] gap-x-regular gap-y-related px-window pt-[calc(var(--px)*16)] pb-window">
+        <div className="absolute inset-0 grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto_auto] gap-x-regular gap-y-related px-edge py-window">
           <div className="self-start">{plan}</div>
           <div className="flex min-h-0 flex-col gap-related">
             {heading}
             {cast}
-            {ghostHint ?? buddy}
-            <SelectedHeader
-              incident={incident}
-              selected={selected}
-              placed={selected !== null && board.placements.has(selected)}
-            />
-            <StatementLines
-              incident={incident}
-              board={board}
-              selected={selected}
-              focus={focus}
-              pointing={pointing}
-              onPress={tick}
-              onFocusPeople={members =>
-                setLooking(members ? { members, from: 'statement' } : null)
-              }
-              className="min-h-0 flex-1 overflow-y-auto"
-            />
-            {legend}
+            {(ghostHint || buddy) && (
+              // Room for the bubble's tail under the names
+              <div className="pt-regular">{ghostHint ?? buddy}</div>
+            )}
+            {header}
+            {statements}
           </div>
           <div className="col-span-2">{actions}</div>
+          <div className="col-span-2">{legend}</div>
         </div>
       )}
       <Notification />
-      <Controls escape={{ kind: 'pause', onPress: pause }} />
       {overlay === 'statements' && (
         <StatementsDialog
           incident={incident}
@@ -649,15 +730,7 @@ const Play = ({
       {overlay === 'pause' && (
         <Pause
           onResume={() => setOverlay(null)}
-          onRestart={() => {
-            setOverlay(null);
-            const fresh = startHistory();
-            setHistory(fresh);
-            setSelected(nextUnplaced(incident, fresh.present, null));
-            setFocus(null);
-            setPeeking(false);
-            onRestart();
-          }}
+          onRestart={onRestart}
           onLeave={onLeave}
           onSkip={onSkip}
         />
@@ -671,10 +744,27 @@ const Play = ({
  * game's own actions, and the hidden clock, which stops while paused or
  * hidden. Every move goes to the save as it is made
  */
-export const BoardScreen = (props: BoardScreenProps) => (
-  <Stage name="Board">
-    <NotificationProvider>
-      <Play {...props} />
-    </NotificationProvider>
-  </Stage>
-);
+export const BoardScreen = ({ onRestart, ...props }: BoardScreenProps) => {
+  const [attempt, setAttempt] = useState(0);
+  const { music } = useSound();
+  useEffect(() => {
+    music(OFFICE_LOOP);
+    return () => music(null);
+  }, [music]);
+  return (
+    <Stage name="Board">
+      <NotificationProvider>
+        <Play
+          // A restart starts all of the board's state over, the open hint included
+          key={attempt}
+          restarted={attempt > 0}
+          {...props}
+          onRestart={() => {
+            onRestart();
+            setAttempt(attempt + 1);
+          }}
+        />
+      </NotificationProvider>
+    </Stage>
+  );
+};

@@ -60,6 +60,8 @@ interface Graph {
 let graph: Graph | null = null;
 let key: string | null = null;
 let settings: SoundSettings | null = null;
+/** What M turns back on: the switches as they were when it muted */
+let unmuted: SoundSettings | null = null;
 const listeners = new Set<() => void>();
 let wanted: Piece | null = null;
 let playing: Playing | null = null;
@@ -81,6 +83,7 @@ export const setStorageKey = (next: string) => {
   if (key === next) return;
   key = next;
   settings = null;
+  unmuted = null;
   notify();
 };
 
@@ -104,8 +107,6 @@ export const setSettings = (next: SoundSettings) => {
   if (next.music || next.sound) unlock();
   apply();
 };
-
-let unmuted: SoundSettings | null = null;
 
 /**
  * Everything off, or back on as it was (both on, the first time). Turned

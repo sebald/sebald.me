@@ -20,7 +20,7 @@ import {
 import { useMemo, useState } from 'react';
 
 import type { Incident, IncidentId } from '../lib/incident';
-import { inProgress, listed, nextUp, statusOf } from '../lib/progress';
+import { FIRST, inProgress, listed, nextUp, statusOf } from '../lib/progress';
 import type { Save } from '../lib/save';
 import { Controls } from './controls';
 import { INCIDENTS, SEVERITY_LABELS } from './incidents';
@@ -36,9 +36,9 @@ interface IncidentListProps {
 }
 
 const lockedNote = (incident: Incident) =>
-  incident.id === 'INC-001'
+  incident.id === FIRST
     ? 'Opens once Day One is resolved or skipped.'
-    : 'Opens once INC-001 is resolved.';
+    : `Opens once ${FIRST} is resolved.`;
 
 /** The ticket queue: every incident by severity, next up marked */
 export const IncidentList = ({ save, onOpen, onBack }: IncidentListProps) => {
@@ -96,7 +96,9 @@ export const IncidentList = ({ save, onOpen, onBack }: IncidentListProps) => {
                     >
                       {`${incident.id} ${incident.title}`}
                       {status === 'resolved' && (
-                        <Tag variant="done">Resolved</Tag>
+                        <Tag variant="done" className="inline-block">
+                          Resolved
+                        </Tag>
                       )}
                       {incident.id === next?.id && <Tag>Next</Tag>}
                       <PickerItemValue>

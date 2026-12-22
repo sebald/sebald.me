@@ -210,3 +210,7 @@ Left box: Kim lands standing, on both feet, feet apart, knees clearly bent and p
 Right box: Kim drops onto an invisible seat, sitting as on the left but squashed, back sunk, shoulders pulled up, thighs towards us, knees apart; both hands on the upright blue roll, shoulders pulled up, the hair bun with its pencil bounces UP.
 Do not paint a chair or a seat. Camera: orthographic, from high above and slightly from the front, no vanishing point. Style exactly as in the finished sprites: production sprites for a polished modern game with a 16-bit look, by a senior pixel artist. One warm key light from the top left, three tones per material, shadow shifted towards blue-violet. No rim light, no glow. Outline one pixel wide, in a dark tone of the colour beside it. One pixel grid for the whole picture, hard edges, no gradients, no dithering, no floor, no ground shadow, no text. Remove the grey boxes, transparent background.
 ```
+
+## The floor markers
+
+No prompt: `scripts/tiles.mjs` draws the yellow tape and the blue sheet straight onto the pixel grid, once for each height.

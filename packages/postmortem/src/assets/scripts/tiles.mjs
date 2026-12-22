@@ -1,13 +1,20 @@
-// Draws the floors and walls into `sources/pixel/floors` and `walls`, straight
+// Draws the floors, walls and floor markers into `sources/pixel`, straight
 // onto the pixel grid: a painted tile never repeats exactly. Everything is in
 // art pixels, and every pattern closes within a cell, so neighbours join with
 // no seam.
-//   node src/assets/scripts/tiles.mjs
+//   node --import tsx src/assets/scripts/tiles.mjs
 import { fileURLToPath } from 'node:url';
 
+import {
+  CELL as WIDTH,
+  CELL_HEIGHT,
+  MARKER_HEIGHTS,
+  MIN_DENSITY,
+} from '../manifest.ts';
 import { blank, save } from './image.mjs';
 
-const CELL = 48;
+const CELL = WIDTH * MIN_DENSITY;
+const DEPTH = CELL_HEIGHT * MIN_DENSITY;
 const BACK = 64;
 const INSIDE = 16;
 
@@ -121,104 +128,160 @@ const rect = (image, x, y, width, height, colour, alpha = 1) => {
   }
 };
 
-// Each takes the floor and `tone(d)`, its colour made lighter by `d`.
-const seams = (tile, colour) => {
+// The floor is seen from the same height as everything on it, so what runs
+// away from the player is shorter: a tile 24 wide is 15 deep, and three of
+// them make a cell.
+const ROWS = [0, 1, 2].map(row => Math.round((row * DEPTH) / 3));
+const depthOf = row => (ROWS[row + 1] ?? DEPTH) - ROWS[row];
+
+/** The cell's own edge in full, the tiles within it quieter: players count cells */
+const seams = (tile, colour, quiet) => {
+  for (const y of ROWS) rect(tile, 0, y, CELL, 1, y === 0 ? colour : quiet);
+  rect(tile, CELL / 2, 0, 1, DEPTH, quiet);
   rect(tile, 0, 0, CELL, 1, colour);
-  rect(tile, 0, 0, 1, CELL, colour);
+  rect(tile, 0, 0, 1, DEPTH, colour);
 };
 
 const specks = (tile, tone, random, count, step) => {
   for (let i = 0; i < count; i++) {
     const x = 1 + whole(random(CELL - 3));
-    const y = 1 + whole(random(CELL - 2));
+    const y = 1 + whole(random(DEPTH - 2));
     rect(tile, x, y, 2, 1, tone(random(1) < 0.5 ? step : -step));
   }
 };
 
+const eachTile = draw => {
+  ROWS.forEach((y, row) => {
+    for (const x of [0, 24]) draw(x, y, depthOf(row), (x / 24 + row) % 2);
+  });
+};
+
+// Each takes the floor and `tone(d)`, its colour made lighter by `d`.
 const FLOORS = {
   carpet: (tile, tone, random) => {
-    specks(tile, tone, random, 30, 0.018);
-    seams(tile, tone(-0.03));
+    specks(tile, tone, random, 28, 0.018);
+    seams(tile, tone(-0.03), tone(-0.016));
   },
   carpetTile: (tile, tone, random) => {
-    specks(tile, tone, random, 26, 0.018);
-    seams(tile, tone(-0.045));
+    specks(tile, tone, random, 24, 0.018);
+    seams(tile, tone(-0.045), tone(-0.024));
   },
   concrete: (tile, tone, random) => {
     specks(tile, tone, random, 12, 0.014);
     for (let i = 0; i < 3; i++) {
       const x = 6 + whole(random(28));
-      const y = 6 + whole(random(34));
+      const y = 6 + whole(random(DEPTH - 14));
       rect(tile, x, y, 5, 1, tone(-0.018));
       rect(tile, x + 3, y + 1, 4, 1, tone(-0.018));
     }
-    seams(tile, tone(-0.05));
+    seams(tile, tone(-0.05), tone(-0.026));
     rect(tile, 1, 1, CELL - 1, 1, tone(0.018));
   },
   tile: (tile, tone) => {
-    for (const [i, j] of [
-      [0, 0],
-      [1, 0],
-      [0, 1],
-      [1, 1],
-    ]) {
-      const shade = (i + j) % 2 ? 0.008 : -0.008;
-      const x = i * 24;
-      const y = j * 24;
-      rect(tile, x, y, 24, 24, tone(shade));
-      rect(tile, x, y, 24, 1, tone(-0.06));
-      rect(tile, x, y, 1, 24, tone(-0.06));
+    eachTile((x, y, depth, odd) => {
+      const shade = odd ? 0.008 : -0.008;
+      rect(tile, x, y, 24, depth, tone(shade));
+      rect(tile, x, y, 24, 1, tone(y === 0 ? -0.075 : -0.05));
+      rect(tile, x, y, 1, depth, tone(x === 0 ? -0.075 : -0.05));
       rect(tile, x + 1, y + 1, 22, 1, tone(shade + 0.025));
-    }
+    });
   },
   stone: (tile, tone, random) => {
-    seams(tile, tone(-0.065));
-    rect(tile, 1, 1, CELL - 2, 1, tone(0.025));
-    rect(tile, 1, 1, 1, CELL - 2, tone(0.025));
     for (let i = 0; i < 5; i++) {
       const x = 4 + whole(random(36));
-      const y = 4 + whole(random(40));
+      const y = 4 + whole(random(DEPTH - 8));
       rect(tile, x, y, 3, 1, tone(-0.025));
     }
+    seams(tile, tone(-0.065), tone(-0.035));
+    rect(tile, 1, 1, CELL - 2, 1, tone(0.025));
+    rect(tile, 1, 1, 1, DEPTH - 2, tone(0.025));
   },
   grid: (tile, tone) => {
-    for (const y of [0, 24]) {
-      for (const x of [0, 24]) {
-        rect(tile, x, y, 24, 1, tone(-0.065));
-        rect(tile, x, y, 1, 24, tone(-0.065));
-        rect(tile, x + 1, y + 1, 22, 1, tone(0.025));
-        for (let hole = 0; hole < 16; hole++) {
-          const u = x + 5 + (hole % 4) * 4;
-          const v = y + 5 + whole(hole / 4) * 4;
-          rect(tile, u, v, 2, 2, tone(-0.03));
-        }
+    eachTile((x, y, depth) => {
+      rect(tile, x, y, 24, 1, tone(y === 0 ? -0.08 : -0.055));
+      rect(tile, x, y, 1, depth, tone(x === 0 ? -0.08 : -0.055));
+      rect(tile, x + 1, y + 1, 22, 1, tone(0.025));
+      for (let hole = 0; hole < 12; hole++) {
+        const u = x + 5 + (hole % 4) * 4;
+        const v = y + 4 + whole(hole / 4) * 3;
+        rect(tile, u, v, 2, 1, tone(-0.045));
       }
-    }
+    });
   },
   plank: (tile, tone) => {
+    const half = DEPTH / 2;
     const boards = [
-      { shade: 0.008, end: 10 },
-      { shade: -0.012, end: 34 },
-      { shade: 0.004, end: 22 },
-      { shade: -0.006, end: 42 },
+      { shade: 0.008, end: 5 },
+      { shade: -0.012, end: 16 },
+      { shade: 0.004, end: 10 },
+      { shade: -0.006, end: 20 },
     ];
     boards.forEach(({ shade, end }, i) => {
       const x = i * 12;
-      rect(tile, x, 0, 12, CELL, tone(shade));
-      rect(tile, x, 0, 1, CELL, tone(-0.06));
-      rect(tile, x, end, 12, 1, tone(-0.06));
-      rect(tile, x + 4, (end + 9) % (CELL - 8), 1, 8, tone(shade - 0.025));
-      if (i === 0) rect(tile, 0, 0, CELL, 1, tone(-0.022));
+      rect(tile, x, 0, 12, DEPTH, tone(shade));
+      for (const y of [end, end + half]) {
+        rect(tile, x, y, 12, 1, tone(-0.06));
+        rect(tile, x + 4, (y + 6) % (DEPTH - 6), 1, 5, tone(shade - 0.025));
+      }
+      rect(tile, x, 0, 1, DEPTH, tone(-0.06));
     });
+    rect(tile, 0, 0, CELL, 1, tone(-0.045));
   },
 };
 
 const floorOf = ({ floor: [pattern, lightness, chroma, hue] }, index) => {
-  const tile = blank(CELL, CELL);
+  const tile = blank(CELL, DEPTH);
   const tone = d => oklch(lightness + d, chroma, hue);
-  rect(tile, 0, 0, CELL, CELL, tone(0));
+  rect(tile, 0, 0, CELL, DEPTH, tone(0));
   FLOORS[pattern](tile, tone, randomFrom(97 + index * 31));
   return tile;
+};
+
+// What lies on the floor is foreshortened as the floor is: strips running
+// side to side are thinner than those running away. Both markers carry a
+// light and a dark line, since no single colour reaches 3:1 on every floor
+// (markers.test.ts).
+const TAPE = {
+  light: [255, 226, 140],
+  base: [242, 193, 78],
+  dark: [196, 138, 46],
+  rim: [42, 24, 18],
+};
+const SHEET = {
+  fill: [92, 170, 224],
+  line: [214, 242, 255],
+  rim: [22, 44, 84],
+};
+
+const cursor = height => {
+  const image = blank(CELL, height);
+  const [left, right] = [4, CELL - 5];
+  const [top, bottom] = [height > 40 ? 3 : 2, height - 3];
+  const across = height < 30 ? 10 : 14;
+  const down = height > 40 ? 11 : height > 24 ? 8 : 6;
+  const on = (x, y) => {
+    const u = Math.min(x - left, right - x);
+    const v = Math.min(y - top, bottom - y);
+    return u >= 0 && v >= 0 && u < across && v < down && (u < 4 || v < 3);
+  };
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < CELL; x++) {
+      if (on(x, y)) {
+        const lit = on(x, y - 1) ? TAPE.base : TAPE.light;
+        rect(image, x, y, 1, 1, on(x, y + 1) ? lit : TAPE.dark);
+      } else if (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))
+        rect(image, x, y, 1, 1, TAPE.rim);
+    }
+  }
+  return image;
+};
+
+const hint = height => {
+  const image = blank(CELL, height);
+  rect(image, 2, 1, CELL - 4, height - 2, SHEET.rim);
+  rect(image, 3, 2, CELL - 6, height - 4, SHEET.line);
+  rect(image, 5, 3, CELL - 10, height - 6, SHEET.fill, 0.42);
+  return image;
 };
 
 const grain = ({ face, bottom, tone, random }, count, step) => {
@@ -407,21 +470,22 @@ const topEdge = image => {
 };
 
 const side = () => {
-  const image = blank(6, CELL);
-  rect(image, 0, 0, 6, CELL, CREAM);
-  rect(image, 0, 0, 1, CELL, OUTLINE);
-  rect(image, 5, 0, 1, CELL, OUTLINE);
-  rect(image, 1, 0, 1, CELL, CREAM_LIGHT);
-  rect(image, 4, 0, 1, CELL, CREAM_SHADE);
+  const image = blank(6, DEPTH);
+  rect(image, 0, 0, 6, DEPTH, CREAM);
+  rect(image, 0, 0, 1, DEPTH, OUTLINE);
+  rect(image, 5, 0, 1, DEPTH, OUTLINE);
+  rect(image, 1, 0, 1, DEPTH, CREAM_LIGHT);
+  rect(image, 4, 0, 1, DEPTH, CREAM_SHADE);
   return image;
 };
 
 const sideWindow = () => {
   const image = side();
-  rect(image, 0, 7, 6, 34, OUTLINE);
-  rect(image, 1, 8, 4, 32, CREAM);
-  glass(image, 2, 9, 2, 30);
-  rect(image, 1, 23, 4, 1, CREAM);
+  const long = DEPTH - 14;
+  rect(image, 0, 7, 6, long, OUTLINE);
+  rect(image, 1, 8, 4, long - 2, CREAM);
+  glass(image, 2, 9, 2, long - 4);
+  rect(image, 1, DEPTH / 2 - 1, 4, 1, CREAM);
   return image;
 };
 
@@ -512,6 +576,10 @@ const pictures = {
   'walls/front-window': frontWindow(),
   'walls/front-entrance': frontEntrance(),
 };
+for (const height of MARKER_HEIGHTS) {
+  pictures[`markers/cursor-${height}`] = cursor(height * MIN_DENSITY);
+  pictures[`markers/hint-${height}`] = hint(height * MIN_DENSITY);
+}
 Object.entries(ROOMS).forEach(([name, room], index) => {
   pictures[`floors/${name}`] = floorOf(room, index);
   pictures[`walls/back-${name}`] = wallOf(room, BACK, 8, index);

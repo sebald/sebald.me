@@ -50,6 +50,25 @@ test.describe('the incident list', () => {
     await expect(list.getByRole('button', { name: /^INC-000/ })).toBeVisible();
   });
 
+  test('keeps the word Resolved in one piece beside a long title', async ({
+    page,
+  }) => {
+    const resolved = (save: Save) =>
+      resolveIncident(startIncident(save, 'INC-001'), 'INC-001')?.save ?? save;
+    await openWith(page, saveWith(dayOneResolved, resolved));
+    await choose(page, 'Incidents');
+    const word = screen(page, 'Incidents')
+      .getByRole('button', { name: /^INC-001/ })
+      .getByText('Resolved');
+    const lines = await word.evaluate(element => {
+      const text = [...element.childNodes].at(-1)!;
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      return range.getClientRects().length;
+    });
+    expect(lines).toBe(1);
+  });
+
   test('opens an incident on its briefing and goes back', async ({ page }) => {
     await openWith(page, saveWith());
     await choose(page, 'Incidents');

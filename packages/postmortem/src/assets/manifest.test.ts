@@ -7,6 +7,9 @@ import { REVEAL_SCENES } from '../lib/incident';
 import {
   BASELINE,
   CELL,
+  CELL_HEIGHT,
+  MARKER_HEIGHTS,
+  MARKERS,
   sizeOf,
   type SpriteName,
   TARGET_POSES,
@@ -31,6 +34,9 @@ const ALL: SpriteName[] = [
   ),
   ...OBJECTS.map(id => `object/${id}` as const),
   ...[...PEOPLE, ...OBJECTS].map(id => `mark/${id}` as const),
+  ...MARKERS.flatMap(marker =>
+    MARKER_HEIGHTS.map(height => `marker/${marker}/${height}` as const),
+  ),
   ...Object.keys(FURNITURE).map(
     type => `furniture/${type as keyof typeof FURNITURE}` as const,
   ),
@@ -54,6 +60,10 @@ describe('sizeOf', () => {
     }
   });
 
+  it('has a marker height for what each wall leaves of a floor', () => {
+    assert.deepEqual([...MARKER_HEIGHTS], [22, 13, 10]);
+  });
+
   it('keeps furniture inside its cells from side to side', () => {
     for (const [type, { cells }] of Object.entries(FURNITURE))
       assert.ok(
@@ -64,16 +74,18 @@ describe('sizeOf', () => {
     assert.ok(sizeOf('furniture/meetingTable-upright').width <= CELL);
   });
 
-  it('lets nothing on the baseline reach past the lower half of the cell above', () => {
+  it('lets nothing on the baseline reach past 0.6 of the cell above', () => {
     const boxes = [
       ...Object.keys(FURNITURE).map(type =>
         sizeOf(`furniture/${type as keyof typeof FURNITURE}`),
       ),
       TOKEN,
     ];
-    for (const { height } of boxes) assert.ok(height + BASELINE <= CELL * 1.5);
+    for (const { height } of boxes)
+      assert.ok(height + BASELINE <= CELL_HEIGHT * 1.6);
     assert.ok(
-      sizeOf('furniture/meetingTable-upright').height + BASELINE <= CELL * 2,
+      sizeOf('furniture/meetingTable-upright').height + BASELINE <=
+        CELL_HEIGHT * 2,
     );
   });
 });

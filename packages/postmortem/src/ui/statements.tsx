@@ -8,7 +8,16 @@ import {
   PickerGroup,
   PickerItem,
   Title,
+  useKeydown,
 } from '@sebald/blip-ui';
+import {
+  type RefObject,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import type { CastId, CastMember, Clue, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
@@ -30,8 +39,8 @@ export interface Pointing {
   highlight: ReadonlySet<CastId>;
   /** Where someone is on the board, for their name's label: "the window row, by the left wall" */
   whereIs: (member: CastId) => string;
-  /** A name pressed, under the pointer, or null when it leaves */
-  onPoint: (member: CastId | null, touch: boolean) => void;
+  /** A name pressed */
+  onPoint: (member: CastId) => void;
 }
 
 const NAME_STYLE =
@@ -40,10 +49,10 @@ const NAME_STYLE =
 /**
  * A statement's text with a small bare face before each person it names,
  * the first time only (IT was in the IT corner). With `pointing`, each of
- * those names is a control: a press or the pointer on it flashes that
- * person on the board, and the selected person's names stand out, so the
- * link works both ways. Out of the Tab order: the statement's own button
- * points at everyone it names when it takes the focus
+ * those names is a control: a press on it flashes that person on the
+ * board, and the selected person's names stand out, so the link works
+ * both ways. Out of the Tab order: the statement's own button points at
+ * everyone it names when it takes the focus
  */
 export const StatementText = ({
   incident,
@@ -96,14 +105,8 @@ export const StatementText = ({
         aria-label={`${part}: ${pointing.whereIs(member.id)}`}
         onClick={event => {
           event.stopPropagation();
-          pointing.onPoint(member.id, true);
+          pointing.onPoint(member.id);
         }}
-        onPointerEnter={event =>
-          event.pointerType === 'mouse' && pointing.onPoint(member.id, false)
-        }
-        onPointerLeave={event =>
-          event.pointerType === 'mouse' && pointing.onPoint(null, false)
-        }
         className={cn(
           NAME_STYLE,
           'cursor-pointer underline decoration-dotted outline-none',
@@ -145,13 +148,13 @@ interface StatementLinesProps {
   selected: CastId | null;
   /** The statement that lights up its cells */
   focus: number | null;
-  /** Only the selected person's, at most this many (the tall stage) */
-  limit?: number;
+  /** Never scrolls: only the lines that fit whole, and `onAll` for the rest (the tall stage) */
+  whole?: boolean;
   pointing: Pointing;
   onPress: (clue: number) => void;
-  /** The statement's button took the keyboard's focus (its people), or lost it (null) */
-  onFocusPeople: (members: CastId[] | null) => void;
-  /** Opens every statement: the way in once File postmortem takes the action bar's slot */
+  /** The people of the statement under the pointer or with the keyboard's focus, or null when it leaves */
+  onPeople: (members: CastId[] | null) => void;
+  /** Opens every statement */
   onAll?: () => void;
   className?: string;
 }
@@ -167,81 +170,108 @@ export const StatementLines = ({
   board,
   selected,
   focus,
-  limit,
+  whole = false,
   pointing,
   onPress,
-  onFocusPeople,
+  onPeople,
   onAll,
   className,
 }: StatementLinesProps) => {
-  const all = statementsFor(incident, selected);
-  const shown =
-    limit === undefined
-      ? all
-      : all
-          .filter(({ clue }) => selected === null || clue.subject === selected)
-          .slice(0, limit);
+  const lines = statementsFor(incident, selected);
+  const list = useRef<HTMLUListElement>(null);
+  const [fitting, setFitting] = useState(lines.length);
+  const measure = useCallback(() => {
+    const root = list.current;
+    if (!root) return;
+    const bottom = root.getBoundingClientRect().bottom + 1;
+    const past = [...root.children].findIndex(
+      line => line.getBoundingClientRect().bottom > bottom,
+    );
+    setFitting(past === -1 ? root.children.length : past);
+  }, []);
+  useLayoutEffect(() => {
+    if (whole) measure();
+  });
+  useEffect(() => {
+    if (!whole || !list.current) return;
+    const watch = new ResizeObserver(measure);
+    watch.observe(list.current);
+    return () => watch.disconnect();
+  }, [whole, measure]);
   return (
-    <ul
-      aria-label="Statements"
-      className={cn(
-        'm-0 grid list-none content-start gap-related p-0',
-        className,
-      )}
-    >
-      {shown.map(({ clue, index }) => {
-        const ticked = board.ticked.has(index);
-        return (
-          // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- the tick button inside is the way for keys and screen readers; the rest of the line is only a bigger target for a finger
-          <li
-            key={index}
-            data-focus={focus === index || undefined}
-            data-ticked={ticked || undefined}
-            onClick={() => onPress(index)}
-            className={cn(
-              'flex cursor-pointer gap-[1ch] text-(--bui-text)',
-              'hover:text-(--bui-text-bright) has-focus-visible:text-(--bui-text-bright) data-focus:text-(--bui-text-bright)',
-              'data-ticked:text-(--bui-dim)',
-            )}
-          >
-            <button
-              type="button"
-              aria-pressed={ticked}
-              aria-label={clue.text}
-              onClick={event => {
-                event.stopPropagation();
-                onPress(index);
-              }}
-              onFocus={() =>
-                onFocusPeople(namedIn(incident, clue).map(({ id }) => id))
+    <div className={cn('flex min-h-0 flex-1 flex-col gap-related', className)}>
+      <ul
+        ref={list}
+        aria-label="Statements"
+        className={cn(
+          'm-0 grid min-h-0 flex-1 list-none content-start gap-related p-0',
+          whole ? 'overflow-hidden' : 'overflow-y-auto',
+        )}
+      >
+        {lines.map(({ clue, index }, at) => {
+          const ticked = board.ticked.has(index);
+          const point = () =>
+            onPeople(namedIn(incident, clue).map(({ id }) => id));
+          return (
+            // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- the tick button inside is the way for keys and screen readers; the rest of the line is only a bigger target for a finger
+            <li
+              key={index}
+              data-focus={focus === index || undefined}
+              data-ticked={ticked || undefined}
+              onClick={() => onPress(index)}
+              // A finger's tap ticks the line, it does not look at it
+              onPointerEnter={event => event.pointerType === 'mouse' && point()}
+              onPointerLeave={event =>
+                event.pointerType === 'mouse' && onPeople(null)
               }
-              onBlur={() => onFocusPeople(null)}
-              className="w-[1ch] shrink-0 cursor-pointer self-start outline-none"
+              className={cn(
+                whole && at >= fitting && 'invisible',
+                'group/line flex cursor-pointer gap-[1ch] text-(--bui-text)',
+                'hover:text-(--bui-text-bright) has-focus-visible:text-(--bui-text-bright) data-focus:text-(--bui-text-bright)',
+                'data-ticked:text-(--bui-muted)',
+              )}
             >
-              <span aria-hidden>{ticked ? '✓' : '·'}</span>
-            </button>
-            <span className={cn(ticked && 'line-through')}>
-              <StatementText
-                incident={incident}
-                clue={clue}
-                pointing={pointing}
-              />
-            </span>
-          </li>
-        );
-      })}
-      {onAll && shown.length < incident.clues.length && (
-        <li>
-          <button
-            type="button"
-            onClick={onAll}
-            className="cursor-pointer text-(--bui-muted) outline-none hover:text-(--bui-text-bright) focus-visible:text-(--bui-text-bright)"
-          >
-            All statements ({incident.clues.length})
-          </button>
-        </li>
+              <button
+                type="button"
+                aria-pressed={ticked}
+                aria-label={clue.text}
+                onClick={event => {
+                  event.stopPropagation();
+                  onPress(index);
+                }}
+                onFocus={point}
+                onBlur={() => onPeople(null)}
+                className="w-[1ch] shrink-0 cursor-pointer self-start outline-none"
+              >
+                <span aria-hidden>{ticked ? '✓' : '·'}</span>
+              </button>
+              <span
+                className={cn(
+                  'group-has-[>button:focus-visible]/line:bui-focus-line',
+                  ticked &&
+                    'line-through group-has-[>button:focus-visible]/line:[text-decoration-line:underline_line-through]',
+                )}
+              >
+                <StatementText
+                  incident={incident}
+                  clue={clue}
+                  pointing={pointing}
+                />
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      {whole && onAll && fitting < lines.length && (
+        <button
+          type="button"
+          onClick={onAll}
+          className="cursor-pointer self-start text-(--bui-muted) outline-none hover:text-(--bui-text-bright) focus-visible:text-(--bui-text-bright) focus-visible:bui-focus-line"
+        >
+          All statements ({incident.clues.length})
+        </button>
       )}
-    </ul>
+    </div>
   );
 };
 
@@ -253,46 +283,64 @@ interface StatementsDialogProps {
   onClose: () => void;
 }
 
-/** Every statement, ticked or not, over the board: S, then Enter ticks one */
+/** T ticks the statement the cursor is on, as Enter does. In the dialog, whose keys only its own parts hear */
+const TickKey = ({ list }: { list: RefObject<HTMLDivElement | null> }) => {
+  useKeydown(event => {
+    if (event.key.toLowerCase() !== 't' || event.repeat) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+      return;
+    event.preventDefault();
+    list.current
+      ?.querySelector<HTMLElement>('[data-id^="clue-"] [aria-current=true]')
+      ?.click();
+  });
+  return null;
+};
+
+/** Every statement, ticked or not, over the board: S, then T or Enter ticks one */
 export const StatementsDialog = ({
   incident,
   board,
   selected,
   onTick,
   onClose,
-}: StatementsDialogProps) => (
-  <Dialog open onOpenChange={open => !open && onClose()}>
-    <Title>Statements</Title>
-    <Actions>
-      <Picker>
-        {statementsFor(incident, selected).map(({ clue, index }) => (
-          <PickerItem
-            key={index}
-            id={`clue-${index}`}
-            onSelect={() => onTick(index)}
-          >
-            {board.ticked.has(index) ? '✓ ' : '· '}
-            <StatementText
-              incident={incident}
-              clue={clue}
-              highlight={selected === null ? undefined : new Set([selected])}
-            />
-          </PickerItem>
-        ))}
-        <PickerGroup>
-          <PickerItem id="back" variant="back" onSelect={onClose}>
-            Back
-          </PickerItem>
-        </PickerGroup>
-      </Picker>
-    </Actions>
-    <Legend
-      keys={[
-        ['↑↓', 'choose'],
-        ['Enter', 'tick'],
-        ['Esc', 'back'],
-      ]}
-      touch="Tap a statement to tick it"
-    />
-  </Dialog>
-);
+}: StatementsDialogProps) => {
+  const list = useRef<HTMLDivElement>(null);
+  return (
+    <Dialog open onOpenChange={open => !open && onClose()}>
+      <TickKey list={list} />
+      <Title>Statements</Title>
+      <Actions>
+        <Picker ref={list}>
+          {statementsFor(incident, selected).map(({ clue, index }) => (
+            <PickerItem
+              key={index}
+              id={`clue-${index}`}
+              onSelect={() => onTick(index)}
+            >
+              {board.ticked.has(index) ? '✓ ' : '· '}
+              <StatementText
+                incident={incident}
+                clue={clue}
+                highlight={selected === null ? undefined : new Set([selected])}
+              />
+            </PickerItem>
+          ))}
+          <PickerGroup>
+            <PickerItem id="back" variant="back" onSelect={onClose}>
+              Back
+            </PickerItem>
+          </PickerGroup>
+        </Picker>
+      </Actions>
+      <Legend
+        keys={[
+          ['↑↓', 'choose'],
+          ['T', 'tick'],
+          ['Esc', 'back'],
+        ]}
+        touch="Tap a statement to tick it"
+      />
+    </Dialog>
+  );
+};
