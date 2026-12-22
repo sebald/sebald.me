@@ -62,6 +62,62 @@ const crossOf = (size: number, stroke: number): CSSProperties => {
   ]);
 };
 
+const NO_RED = '#d42a2a';
+
+/**
+ * A "no" sign: a red ring with a line through it from the upper left, in
+ * a line of paper and one of ink, so it shows on every floor and on red
+ * and brown furniture. Between ring and line what is behind it shows
+ */
+const noSignOf = (size: number, stroke: number): CSSProperties => {
+  const middle = size / 2;
+  const outer = middle - 2;
+  const inRed = (x: number, y: number) => {
+    const [dx, dy] = [x + 0.5 - middle, y + 0.5 - middle];
+    const from = Math.hypot(dx, dy);
+    if (from > outer) return false;
+    return from >= outer - stroke || Math.abs(dx - dy) <= stroke * 0.7;
+  };
+  const near = (x: number, y: number, reach: number) => {
+    for (let dy = -reach; dy <= reach; dy++)
+      for (let dx = -reach; dx <= reach; dx++)
+        if (Math.abs(dx) + Math.abs(dy) <= reach && inRed(x + dx, y + dy))
+          return true;
+    return false;
+  };
+  const fillAt = (x: number, y: number) =>
+    inRed(x, y) ? NO_RED : near(x, y, 1) ? PAPER : near(x, y, 2) ? INK : null;
+  const blocks: Block[] = [];
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size;) {
+      const fill = fillAt(x, y);
+      let end = x + 1;
+      while (end < size && fillAt(end, y) === fill) end++;
+      if (fill) blocks.push([x, y, end - x, 1, fill]);
+      x = end;
+    }
+  return pixels(size, blocks);
+};
+
+const NO_SIGN = 17;
+const NO_SIGN_ART = noSignOf(NO_SIGN * MIN_DENSITY, 4);
+
+/** Where the picked person, or the X, cannot go: over everything in the cell */
+export const NoSign = () => (
+  <span
+    aria-hidden
+    data-slot="no-sign"
+    className="pointer-events-none absolute z-13"
+    style={{
+      left: artPx((CELL - NO_SIGN) / 2),
+      top: artPx((CELL_HEIGHT - NO_SIGN) / 2),
+      width: artPx(NO_SIGN),
+      height: artPx(NO_SIGN),
+      ...NO_SIGN_ART,
+    }}
+  />
+);
+
 const CROSS = 10;
 const CROSS_ALONE = crossOf(CROSS * MIN_DENSITY, 3);
 const CROSS_BESIDE = crossOf(TILE * MIN_DENSITY, 2);

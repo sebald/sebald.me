@@ -916,6 +916,35 @@ test.describe('the board', () => {
       expect(await looksDifferent(page, without[i]!, corner, 40)).toBe(true);
   });
 
+  test('a sign says where the picked person cannot go', async ({ page }, {
+    project,
+  }) => {
+    test.skip(project.name === 'phone', 'the mouse');
+    await onBoard(page, saveWith(started));
+    await page.waitForLoadState('networkidle');
+    const middleOf = async (type: string) => {
+      const piece = incident.board.furniture.find(one => one.type === type)!;
+      const target = cell(page, incident, piece.cells[0]!);
+      await atRest(page);
+      const { x, y, width, height } = (await target.boundingBox())!;
+      const clip = {
+        x: x + width / 3,
+        y: y + height / 3,
+        width: width / 3,
+        height: height / 3,
+      };
+      await page.mouse.move(0, 0);
+      const before = await page.screenshot({ clip });
+      await target.hover();
+      const after = await page.screenshot({ clip });
+      return looksDifferent(page, before, after, (width * height) / 60);
+    };
+    await press(page, castMember(page, 'Finn'));
+    expect(await middleOf('desk')).toBe(true);
+    await press(page, action(page, 'Notes'));
+    expect(await middleOf('desk')).toBe(true);
+  });
+
   test('says how many statements there are', async ({ page }, { project }) => {
     const result = parseIncident(inc001);
     if (!result.ok) throw new Error(result.errors.join('\n'));
