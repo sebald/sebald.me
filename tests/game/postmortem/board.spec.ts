@@ -271,6 +271,40 @@ test.describe('the board', () => {
     await page.close();
   });
 
+  test('the cells are larger from a 390 pixel wide phone on, and the board stays on the screen', async ({
+    browser,
+  }, { project }) => {
+    test.skip(project.name !== 'phone', 'phones');
+    for (const [width, height, deviceScaleFactor, cellWidth] of [
+      [375, 667, 2, 48],
+      [390, 553, 3, 48],
+      [390, 664, 3, 54],
+      [393, 660, 2.75, 54],
+      [402, 714, 3, 54],
+    ] as const) {
+      const page = await browser.newPage({
+        viewport: { width, height },
+        deviceScaleFactor,
+        isMobile: true,
+        hasTouch: true,
+        baseURL: project.use.baseURL,
+      });
+      await openWith(
+        page,
+        saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
+      );
+      await choose(page, 'Continue');
+      const cells = screen(page, 'Board').getByRole('gridcell');
+      await expect(cells.first()).toBeVisible();
+      const first = (await cells.first().boundingBox())!;
+      const last = (await cells.last().boundingBox())!;
+      expect(first.width).toBeCloseTo(cellWidth, 0);
+      expect(first.x).toBeGreaterThanOrEqual(0);
+      expect(last.x + last.width).toBeLessThanOrEqual(width);
+      await page.close();
+    }
+  });
+
   test('a statement’s box is easy to hit with a finger', async ({ page }, {
     project,
   }) => {

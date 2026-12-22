@@ -1,0 +1,162 @@
+{
+  "id": "INC-002",
+  "title": "Who Broke Prod?",
+  "severity": "SEV-4",
+  "intro": "Production went down at 16:57 on a Friday. The last deploy went out at 16:55.",
+  "reveal": "It was a one-word copy change. On a Friday. So what?",
+  "revealScene": "floor",
+  "board": {
+    "rooms": ["SSOOOO", "SSOOOO", "SSOOOO", "MMMOOK", "MMMPKK", "MMMPKK"],
+    "furniture": ["R.dodo", ".R...p", "R.dodo", "cmm.PF", "c.cc.K", "B....."],
+    "roomLegend": {
+      "S": {
+        "kind": "serverRoom",
+        "name": "server room"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 3],
+      [1, 4],
+      [1, 5],
+      [1, 6],
+      [3, 6]
+    ],
+    "doors": [
+      [
+        [4, 4],
+        [5, 4]
+      ],
+      [
+        [5, 3],
+        [5, 4]
+      ],
+      [
+        [5, 4],
+        [5, 5]
+      ],
+      [
+        [2, 2],
+        [2, 3]
+      ]
+    ],
+    "entrance": [6, 3]
+  },
+  "cast": [
+    {
+      "id": "piet",
+      "character": "pm-piet"
+    },
+    {
+      "id": "sam",
+      "character": "dev-sam"
+    },
+    {
+      "id": "lena",
+      "character": "dev-lena"
+    },
+    {
+      "id": "theo",
+      "character": "designer-theo"
+    },
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "production",
+      "character": "production"
+    }
+  ],
+  "target": "production",
+  "culprit": "piet",
+  "clues": [
+    {
+      "subject": "piet",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 3,
+      "text": "Piet was in the third row, itching to deploy."
+    },
+    {
+      "subject": "sam",
+      "type": "notBesideFurniture",
+      "furniture": "serverRack",
+      "text": "Sam was not beside any server rack."
+    },
+    {
+      "subject": "lena",
+      "type": "alone",
+      "room": "K",
+      "text": "Lena had the kitchen to themselves, sorting labels by colour."
+    },
+    {
+      "subject": "theo",
+      "type": "besideFurniture",
+      "furniture": "meetingTable",
+      "text": "Theo was beside the meeting table, calling it a mood."
+    },
+    {
+      "subject": "production",
+      "type": "inRoom",
+      "room": "S",
+      "text": "Production was in the server room, glowing faintly."
+    },
+    {
+      "subject": "sam",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 1,
+      "text": "Sam was in the top row, blaming the cache."
+    },
+    {
+      "subject": "it",
+      "type": "besideFurniture",
+      "furniture": "officeChair",
+      "text": "IT was beside an office chair, suggesting a restart."
+    }
+  ],
+  "solution": {
+    "production": [2, 1],
+    "piet": [3, 2],
+    "sam": [1, 6],
+    "lena": [6, 5],
+    "theo": [5, 3],
+    "it": [4, 4]
+  },
+  "generator": {
+    "seed": 231,
+    "template": "inc-002"
+  }
+}

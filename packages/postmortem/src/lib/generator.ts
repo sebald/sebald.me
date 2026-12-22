@@ -16,6 +16,7 @@ import {
   type CastId,
   type Clue,
   type ClueTier,
+  type ClueType,
   type Incident,
   type IncidentFile,
   SEVERITIES,
@@ -23,12 +24,25 @@ import {
   TARGET_CLUE_TYPES,
   parseIncident,
 } from './incident';
+import {
+  type MarkingRecord,
+  type MarkingTechnique,
+  sheetOf,
+  solveByMarking,
+} from './marking';
 import { STATEMENT_LENGTH, draftStatement } from './phrases';
-import { rateRecord } from './rating';
+import {
+  HARDEST,
+  MAX_WHAT_IFS,
+  MIN_CHAIN,
+  MIN_OPENING,
+  chainOf,
+  neededFor,
+  openingOf,
+  playability,
+} from './playable';
 import { allCells, clueStatus, refusingAt, roomAt } from './rules';
-import { findSolutions } from './solutions';
-import { solveFrom } from './solver';
-import { givesCulpritAway, namesSubject, validate } from './validate';
+import { givesCulpritAway, namesSubject, soundness } from './validate';
 
 export type Generated =
   | { ok: true; file: IncidentFile }
@@ -45,8 +59,8 @@ const TIERS: Record<Severity, readonly ClueTier[]> = {
 /** Statements per cast member, at most (spec, Generator step 4) */
 const MAX_STATEMENTS = 2;
 
-/** Seeds tried after the given one before the generator gives up */
-const ATTEMPTS = 200;
+/** Seeds tried, the given one included */
+const TRIES = 100;
 
 /** mulberry32: small, seedable, the same sequence on every machine */
 const random = (seed: number) => {
@@ -204,27 +218,145 @@ export const candidateClues = (incident: Incident): Clue[] =>
     )
     .map(clue => ({ ...clue, text: draftStatement(incident, clue) }));
 
+const NEGATIVE: readonly ClueType[] = [
+  'notInRoom',
+  'notBesideFurniture',
+  'differentRoomFrom',
+];
+
+const isNegative = (clue: Clue) => NEGATIVE.includes(clue.type);
+
+/**
+ * What a draft may say. A room count marks nothing unless the room is
+ * empty, and "a chair" reads as either kind where office chairs stand too
+ */
+const mayDraft = (incident: Incident) => {
+  const twoKinds = incident.board.furniture.some(
+    piece => piece.type === 'officeChair',
+  );
+  return (clue: Clue) =>
+    TIERS[incident.severity].includes(CLUE_TIERS[clue.type]) &&
+    (clue.type !== 'roomCount' || clue.count === 0) &&
+    !(twoKinds && 'furniture' in clue && clue.furniture === 'chair');
+};
+
 const withClues = (incident: Incident, clues: readonly Clue[]): Incident => ({
   ...incident,
   clues,
 });
 
+const placedIn = ({ steps }: MarkingRecord) =>
+  steps.filter(step => step.marks.kind === 'place').length;
+
+/** Before anyone can be placed, X marks are the only sign of getting somewhere */
+const crossedIn = ({ steps }: MarkingRecord) =>
+  steps.reduce(
+    (sum, { marks }) => sum + (marks.kind === 'cross' ? marks.cells.length : 0),
+    0,
+  );
+
+const easierThan = (severity: Severity): MarkingTechnique | null => {
+  const easier = SEVERITIES[SEVERITIES.indexOf(severity) - 1];
+  return easier === undefined || easier === 'onboarding'
+    ? null
+    : HARDEST[easier];
+};
+
 /**
- * Solutions still open that a new statement must rule out at least one of,
- * so no statement is spent on nothing; 50 keeps a pick fast on 6×6
+ * How close statements are to an incident of the severity: how far the
+ * marking solver gets, whether an easier severity's techniques would do,
+ * and whether the start is a chain. Weights found by trying them on the
+ * ten templates
  */
-const RIVALS = 50;
+const closeness = (incident: Incident, clues: readonly Clue[]): number => {
+  const { severity, cast } = incident;
+  const drafted = withClues(incident, clues);
+  const record = solveByMarking(drafted, HARDEST[severity], MAX_WHAT_IFS);
+  const easier = easierThan(severity);
+  const tooEasy =
+    record.solved && easier && solveByMarking(drafted, easier).solved;
+  const opening = openingOf(drafted, HARDEST[severity]);
+  const chain =
+    severity === 'onboarding' ? MIN_CHAIN : chainOf(drafted, record.steps);
+  const unused = record.solved
+    ? clues.length - neededFor(drafted, record.steps).clues.size
+    : 0;
+  return (
+    placedIn(record) * 10 +
+    crossedIn(record) / 2 +
+    (tooEasy ? -15 : 0) +
+    Math.min(chain, MIN_CHAIN) * 16 +
+    Math.min(opening, MIN_OPENING) * 12 -
+    unused * 8 -
+    (clues.length - cast.length) * 2 -
+    Math.max(0, clues.filter(isNegative).length - 1) * 10
+  );
+};
 
-const sameSolution = (
-  a: ReadonlyMap<CastId, Position>,
-  b: ReadonlyMap<CastId, Position>,
-) =>
-  [...a].every(([id, at]) => {
-    const other = b.get(id)!;
-    return other[0] === at[0] && other[1] === at[1];
-  });
+/** Changes tried per draft */
+const CHANGES = 200;
 
-const unique = (incident: Incident) => findSolutions(incident, 2).length === 1;
+/** How large a loss a change may bring at the start, shrinking to none at the end */
+const STEP_BACK = 4;
+
+/** Statements beyond one per person that a draft may start out with */
+const SPARE = 2;
+
+/**
+ * Simulated annealing: a statement for everyone, then one change at a
+ * time, kept when it is better, or a little worse early on, since most
+ * dead ends are two changes away from a way out
+ */
+const pickClues = (
+  incident: Incident,
+  candidates: readonly Clue[],
+  next: Random,
+): Clue[] | null => {
+  const { cast } = incident;
+  // The solver places someone with one cell left first of all, so a
+  // statement that leaves only one breaks the chain by itself. Day One
+  // has no chain, and a 4×4 board needs such statements
+  const leads = candidates.filter(
+    clue =>
+      incident.severity === 'onboarding' ||
+      sheetOf(withClues(incident, [clue])).direct.get(clue.subject)!.cells
+        .length > 1,
+  );
+  const about = (id: CastId) =>
+    leads.filter(clue => clue.subject === id && namesSubject(clue, id));
+  if (cast.some(({ id }) => about(id).length === 0)) return null;
+  let clues = cast.map(({ id }) => pick(next, about(id)));
+  let score = closeness(incident, clues);
+  let best = { clues, score };
+  for (let n = 0; n < CHANGES; n++) {
+    const changed = [...clues];
+    const roll = next();
+    if (roll < 0.15 && clues.length < cast.length + SPARE)
+      changed.push(pick(next, leads));
+    else {
+      const i = Math.floor(next() * changed.length);
+      const { subject } = changed[i]!;
+      if (roll < 0.3 && statementsOf(clues, subject) > 1) changed.splice(i, 1);
+      else changed[i] = pick(next, about(subject));
+    }
+    if (
+      new Set(changed).size < changed.length ||
+      cast.some(
+        ({ id }) =>
+          statementsOf(changed, id) > MAX_STATEMENTS || !named(changed, id),
+      )
+    )
+      continue;
+    const reached = closeness(incident, changed);
+    const patience = STEP_BACK * (1 - n / CHANGES);
+    if (reached < score && next() >= Math.exp((reached - score) / patience))
+      continue;
+    clues = changed;
+    score = reached;
+    if (score > best.score) best = { clues, score };
+  }
+  return best.clues;
+};
 
 const statementsOf = (clues: readonly Clue[], id: CastId) =>
   clues.filter(clue => clue.subject === id).length;
@@ -232,103 +364,62 @@ const statementsOf = (clues: readonly Clue[], id: CastId) =>
 const named = (clues: readonly Clue[], id: CastId) =>
   clues.some(clue => namesSubject(clue, id));
 
-/**
- * Room for one more statement about the clue's subject: at most one room
- * count each, which leaves a place for a statement that names them
- */
-const fits = (clues: readonly Clue[], clue: Clue) =>
-  statementsOf(clues, clue.subject) < MAX_STATEMENTS &&
-  (clue.type !== 'roomCount' ||
-    !clues.some(
-      other => other.subject === clue.subject && other.type === 'roomCount',
-    ));
-
-/** Spec step 4: clues until the solution is the only one, a statement for everyone */
-const pickClues = (
-  incident: Incident,
-  candidates: readonly Clue[],
-  next: Random,
-): Clue[] | null => {
-  const ids = incident.cast.map(member => member.id);
-  let pool = shuffled(next, candidates);
-  const clues: Clue[] = [];
-  const take = (clue: Clue) => {
-    clues.push(clue);
-    pool = pool.filter(other => other !== clue);
-  };
-  const open = () => pool.filter(clue => fits(clues, clue));
-  for (;;) {
-    const others = findSolutions(withClues(incident, clues), RIVALS).filter(
-      solution => !sameSolution(solution, incident.solution),
-    );
-    if (others.length === 0) break;
-    const cuts = (clue: Clue) =>
-      others.some(other => clueStatus(incident, clue, other) === 'broken');
-    const available = open().filter(cuts);
-    if (available.length === 0) return null;
-    const fresh = available.filter(c => statementsOf(clues, c.subject) === 0);
-    take((fresh.length > 0 ? fresh : available)[0]!);
-  }
-  for (const id of ids) {
-    if (named(clues, id)) continue;
-    const clue = open().find(c => namesSubject(c, id));
-    if (!clue) return null;
-    take(clue);
-  }
-  return clues;
+const faultsOf = (incident: Incident) => {
+  const faults = soundness(incident);
+  if (faults.length > 0) return faults;
+  if (incident.clues.filter(isNegative).length > 1)
+    return ['clues: more than one "not" statement'];
+  return playability(incident).faults;
 };
 
-/** A draft's place in `SEVERITIES`, past the end when it needs guessing */
-const hardness = (incident: Incident, clues: readonly Clue[]) => {
-  const drafted = withClues(incident, clues);
-  const record = solveFrom(drafted, new Map());
-  return record.solved
-    ? SEVERITIES.indexOf(rateRecord(drafted, record).severity)
-    : SEVERITIES.length;
+/** Without the second statements it can do without */
+const trimmed = (incident: Incident, clues: readonly Clue[]): Clue[] => {
+  let left = [...clues];
+  for (const clue of clues) {
+    const without = left.filter(other => other !== clue);
+    if (
+      named(without, clue.subject) &&
+      solveByMarking(withClues(incident, without), HARDEST[incident.severity])
+        .solved &&
+      faultsOf(withClues(incident, without)).length === 0
+    )
+      left = without;
+  }
+  return left;
 };
 
-/** Statements tried per easing step: a solve each, so a draft stays under a second */
-const EASE_TRIES = 30;
-
 /**
- * Spec steps 5 and 6: a draft too hard for its severity gets the statement
- * that eases it, then statements go while the solution stays the only one
- * and the draft no harder than asked; trimming alone overshoots to SEV-1
+ * The guide's wishes as one number, to choose between sound drafts: few
+ * and different statements that leave a handful of cells, readings small
+ * enough to see, few cells to note for one person, more than one way on, and a culprit who falls late
  */
-const tune = (
-  incident: Incident,
-  candidates: readonly Clue[],
-  picked: readonly Clue[],
-  severity: Severity,
-  next: Random,
-): Clue[] | null => {
-  const goal = SEVERITIES.indexOf(severity);
-  let clues = [...picked];
-  let current = hardness(incident, clues);
-  while (current > goal) {
-    const open = shuffled(
-      next,
-      candidates.filter(clue => !clues.includes(clue) && fits(clues, clue)),
-    ).slice(0, EASE_TRIES);
-    const eased = open
-      .map(clue => ({ clue, rank: hardness(incident, [...clues, clue]) }))
-      .filter(({ rank }) => rank < current)
-      .sort((a, b) => b.rank - a.rank)[0];
-    if (!eased) return null;
-    clues = [...clues, eased.clue];
-    current = eased.rank;
-  }
-  for (const clue of shuffled(next, clues)) {
-    if (statementsOf(clues, clue.subject) < 2) continue;
-    const without = clues.filter(other => other !== clue);
-    if (!named(without, clue.subject)) continue;
-    if (!unique(withClues(incident, without))) continue;
-    const rank = hardness(incident, without);
-    if (rank > goal) continue;
-    clues = without;
-    current = rank;
-  }
-  return current === goal ? clues : null;
+export const wishes = (incident: Incident): number => {
+  const { clues, cast, culprit } = incident;
+  const { record, open, needed } = playability(incident);
+  const placements = record.steps.flatMap(({ marks }) =>
+    marks.kind === 'place' ? [marks.member] : [],
+  );
+  const readings = record.steps.flatMap(({ because }, i) =>
+    because.kind === 'person' && needed.has(i) ? [because.cells.length] : [],
+  );
+  const noted = record.steps.flatMap(({ marks }, i) =>
+    marks.kind === 'narrow' && needed.has(i) ? [marks.cells.length] : [],
+  );
+  const starts = [...sheetOf(incident).direct.values()].map(
+    ({ cells }) => cells.length,
+  );
+  const lines = clues.filter(clue => clue.type === 'rowOrColumn').length;
+  return (
+    -4 * (clues.length - cast.length) -
+    4 * clues.filter(isNegative).length +
+    new Set(clues.map(clue => clue.type)).size * 2 -
+    Math.max(0, lines - 1) * 2 +
+    starts.filter(n => n >= 2 && n <= 5).length * 2 -
+    readings.reduce((sum, n) => sum + Math.max(0, n - 4), 0) -
+    Math.max(0, Math.max(0, ...noted) - 3) * 2 -
+    open.filter(n => n < 2).length +
+    (placements.indexOf(culprit) / (cast.length - 1)) * 5
+  );
 };
 
 const tailed = (
@@ -388,15 +479,14 @@ const draft = (
       reason: `room ${crimeRoom} cannot hold target and culprit`,
     };
   const solved = { ...shell.incident, solution, clues: [] };
-  const allowed = TIERS[brief.severity];
-  const candidates = candidateClues(solved).filter(clue =>
-    allowed.includes(CLUE_TIERS[clue.type]),
-  );
+  const candidates = candidateClues(solved).filter(mayDraft(solved));
   const picked = pickClues(solved, candidates, next);
-  if (!picked)
-    return { ok: false, reason: 'the clues ran out before one solution' };
-  const clues = tune(solved, candidates, picked, brief.severity, next);
-  if (!clues) return { ok: false, reason: `does not rate ${brief.severity}` };
+  if (!picked) return { ok: false, reason: 'nothing to say about someone' };
+  const found = faultsOf(withClues(solved, picked)).filter(
+    fault => !fault.includes('never used'),
+  );
+  if (found.length > 0) return { ok: false, reason: found.join('; ') };
+  const clues = trimmed(solved, picked);
   const tailsOf = (id: CastId) => {
     const member = brief.cast.find(member => member.id === id)!;
     return [
@@ -411,17 +501,24 @@ const draft = (
     generator: { seed, template },
   };
   const parsed = parseIncident(file);
-  const faults = parsed.ok ? validate(parsed.incident) : parsed.errors;
+  const faults = parsed.ok ? faultsOf(parsed.incident) : parsed.errors;
   return faults.length > 0
     ? { ok: false, reason: faults.join('; ') }
     : { ok: true, file };
 };
 
+const wishesOf = (file: IncidentFile) => {
+  const parsed = parseIncident(file);
+  if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
+  return wishes(parsed.incident);
+};
+
 /**
  * Drafts an incident from a floor plan template read by `parseTemplate`
- * (spec, Generator): from `seed` on, the first seed whose draft is sound
- * and rates the template's severity. Statements carry the characters'
- * `tails` (`parseTails`) and the template's own
+ * (spec, Generator): of the seeds from `seed` on, the sound draft that
+ * meets the most wishes. The file names the seed it came from; that seed
+ * with `tries: 1` gives the same draft again. Statements carry the
+ * characters' `tails` (`parseTails`) and the template's own
  */
 export const generate = (
   file: TemplateFile,
@@ -429,15 +526,24 @@ export const generate = (
     seed,
     template,
     tails = {},
-  }: { seed: number; template: string; tails?: Tails },
+    tries = TRIES,
+  }: { seed: number; template: string; tails?: Tails; tries?: number },
 ): Generated => {
-  let last: Generated = { ok: false, reason: 'no attempt' };
-  for (let n = 0; n < ATTEMPTS; n++) {
-    last = draft(file, (seed + n) >>> 0, template, tails);
-    if (last.ok) return last;
+  let best: { result: Generated; score: number } | null = null;
+  let reason = 'no attempt';
+  for (let n = 0; n < tries; n++) {
+    const result = draft(file, (seed + n) >>> 0, template, tails);
+    if (!result.ok) {
+      ({ reason } = result);
+      continue;
+    }
+    const score = wishesOf(result.file);
+    if (!best || score > best.score) best = { result, score };
   }
-  return {
-    ok: false,
-    reason: `no draft in ${ATTEMPTS} seeds from ${seed}, last: ${last.reason}`,
-  };
+  return (
+    best?.result ?? {
+      ok: false,
+      reason: `no draft in ${tries} seeds from ${seed}, last: ${reason}`,
+    }
+  );
 };
