@@ -557,13 +557,14 @@ test.describe('the board', () => {
     await page.waitForLoadState('networkidle');
     const desk = incident.board.furniture.find(({ type }) => type === 'desk')!;
     const target = cell(page, incident, desk.cells[0]!);
-    await atRest(page);
-    const { x, y, width, height } = (await target.boundingBox())!;
-    const px = width / 24;
     // The arms of the tape, in from its outer edge, which showed beside a
     // desk even when the desk lay over it
-    const corners = () =>
-      Promise.all(
+    const corners = async () => {
+      // The first focus scrolls the page to the stage
+      await atRest(page);
+      const { x, y, width, height } = (await target.boundingBox())!;
+      const px = width / 24;
+      return Promise.all(
         [x + 3 * px, x + width - 6 * px].flatMap(left =>
           [y + height - 13 * px, y + height - 5 * px].map(top =>
             page.screenshot({
@@ -572,13 +573,12 @@ test.describe('the board', () => {
           ),
         ),
       );
+    };
     const without = await corners();
     await target.evaluate(element => element.focus({ preventScroll: true }));
     await page.keyboard.press('Shift');
-    await expect(async () => {
-      for (const [i, corner] of (await corners()).entries())
-        expect(await looksDifferent(page, without[i]!, corner)).toBe(true);
-    }).toPass({ timeout: 5000 });
+    for (const [i, corner] of (await corners()).entries())
+      expect(await looksDifferent(page, without[i]!, corner)).toBe(true);
   });
 
   test('ticks a statement off, in the list and over the board', async ({
