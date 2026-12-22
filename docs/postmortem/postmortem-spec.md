@@ -135,7 +135,7 @@ New players learn the game in two steps: **INC-000 Day One** teaches every rule 
 
 The checklist, in order:
 
-1. **Find your way around.** The ghost points out rooms and objects; the player taps one of each.
+1. **Find your way around.** The ghost explains that every cell is in a room and some hold furniture; the player finds a piece of furniture. Not a free cell as well: someone is already selected, so tapping one would place them before item 2 explains it.
 2. **One person per row and column.** The player places the first person, and the row and column darken as taken.
 3. **Furniture.** Desks and plants block a cell, chairs can be sat on; the player tries a desk and is told why it does not work.
 4. **Read a statement.** Selecting IT shows “IT was in the IT corner”; the player places IT and ticks the statement off.
