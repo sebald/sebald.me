@@ -97,3 +97,33 @@ export const logoPixel = ({
   );
   return Math.max(1, whole) / dpr;
 };
+
+/** From an iPhone 12 or a Pixel 7 on; a smaller phone needs the room for its statements */
+const WIDE_PHONE = { width: 390, height: 640 };
+
+/** A cell on such a phone, in CSS pixels, where whole device pixels would leave it at 48 */
+const WIDE_PHONE_CELL = 54;
+
+/**
+ * The board's `--art` on the tall stage, from `whole`, what `artPixel`
+ * gives. The user chose the larger cells over even art pixels: at three
+ * device pixels a CSS pixel some are one wider than their neighbours,
+ * which is hard to see
+ */
+export const boardPixel = ({
+  whole,
+  cell,
+  width,
+  height,
+}: {
+  whole: number;
+  /** A cell in stage pixels of art */
+  cell: number;
+  /** The stage in CSS pixels */
+  width: number;
+  height: number;
+}): number =>
+  // The stage's own rounding may take a part of a pixel
+  width > WIDE_PHONE.width - 1 && height >= WIDE_PHONE.height
+    ? Math.max(whole, WIDE_PHONE_CELL / cell)
+    : whole;
