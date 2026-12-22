@@ -10,6 +10,7 @@ import {
   PickerItem,
   Screen,
   ScreenTitle,
+  Text,
   Title,
   Typewriter,
   Window,
@@ -17,6 +18,7 @@ import {
 } from '@sebald/blip-ui';
 import { useMemo, useState } from 'react';
 
+import { isPerson, JOBS } from '../lib/cast';
 import type { Incident } from '../lib/incident';
 import { Face, lineStart } from './cast';
 import { Controls } from './controls';
@@ -68,12 +70,20 @@ export const Briefing = ({
             </p>
             <ul
               aria-label="Suspects"
-              className="m-0 flex list-none flex-wrap gap-related p-0"
+              className="m-0 flex list-none flex-wrap gap-x-section gap-y-related p-0 tall:flex-nowrap tall:justify-between tall:gap-x-related"
             >
               {incident.suspects.map(member => (
-                <li key={member.id} className="flex items-center gap-related">
+                <li
+                  key={member.id}
+                  className="flex items-center gap-related tall:flex-col tall:text-center tall:text-[0.85em]"
+                >
                   <Face member={member} size="medium" />
-                  <span>{lineStart(member.name)}</span>
+                  <div>
+                    {lineStart(member.name)}
+                    {isPerson(member.character) && (
+                      <Text size="small">{JOBS[member.character]}</Text>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>

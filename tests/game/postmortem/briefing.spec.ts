@@ -28,6 +28,9 @@ test.describe('the briefing', () => {
     const suspects = briefing.getByRole('list', { name: 'Suspects' });
     for (const suspect of incident.suspects)
       await expect(suspects).toContainText(suspect.name, { ignoreCase: true });
+    await expect(
+      suspects.getByRole('listitem').filter({ hasText: 'Uwe' }),
+    ).toContainText('IT');
     await expect(briefing).toContainText('Target: the laptop');
   });
 
