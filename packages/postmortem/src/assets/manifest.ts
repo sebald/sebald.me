@@ -6,9 +6,8 @@ import type { RevealScene } from '../lib/incident';
 export const CELL = 24;
 
 /**
- * Art is pixel art at two image pixels per stage pixel: Gemini paints look D
- * crude at one (tried with Jo at 16 by 22), right at two. The painted art not
- * yet redrawn has 4 and is drawn smooth
+ * Art is pixel art at two image pixels per stage pixel: at one, a figure has
+ * too few pixels for a face (tried with Jo at 16 by 22)
  */
 export const MIN_DENSITY = 2;
 
@@ -52,7 +51,7 @@ export const FURNITURE_SIZE: Record<FurnitureType, Size> = {
   sofa: { width: 20, height: 16 },
   beanbag: { width: 16, height: 12 },
   desk: { width: 20, height: 22 },
-  meetingTable: { width: 42, height: 21 },
+  meetingTable: { width: 39, height: 20 },
   plant: { width: 12, height: 22 },
   printer: { width: 14, height: 19 },
   copier: { width: 18, height: 23 },
@@ -65,7 +64,7 @@ export const FURNITURE_SIZE: Record<FurnitureType, Size> = {
 };
 
 /** The meeting table whose two cells run down a column */
-export const UPRIGHT_TABLE: Size = { width: 20, height: 41 };
+export const UPRIGHT_TABLE: Size = { width: 19, height: 38 };
 
 /** The building around and between the cells. The outer walls stand outside them */
 export const WALLS = {
@@ -74,7 +73,7 @@ export const WALLS = {
   /** The back wall's face above row 1, and on down behind row 1's furniture */
   back: { above: 20, behind: 12 },
   /** The front wall's face, under its top edge */
-  front: 7,
+  front: 8,
   /** A wall between rooms: its top starts `rise` above the cell line, its face hangs into the cell below */
   inside: { rise: 2, face: 8 },
   /** The gap a door or the entrance leaves */
@@ -94,7 +93,22 @@ export const MARK: Size = { width: 7, height: 7 };
  * not their signature colour (the Boss's suit, not his tie), and never a
  * yellow, the UI's "look here". Filled together with the art
  */
-export const CLOTHING: Partial<Record<PersonId, `#${string}`>> = {};
+export const CLOTHING: Partial<Record<PersonId, `#${string}`>> = {
+  'pm-jo': '#3f8f8b',
+  'pm-piet': '#8fc63f',
+  'pm-nadia': '#8a4a9e',
+  'dev-sam': '#2f6fd6',
+  'dev-lena': '#2f6650',
+  'dev-bo': '#949798',
+  'designer-ines': '#e87f9a',
+  'designer-theo': '#8a2a3c',
+  'designer-kim': '#e9e7ee',
+  boss: '#40424b',
+  intern: '#7a8450',
+  'agile-coach': '#f0682a',
+  it: '#5d6270',
+  leni: '#c98f5f',
+};
 
 /**
  * Through Blip UI's `Portrait`: the cast and the ghost. 48 by 48 art pixels,
@@ -179,6 +193,10 @@ export type RoomWallPiece = keyof typeof ROOM_WALL_SIZE;
  */
 export type SpriteName =
   | `token/${PersonId}/${TokenPose}`
+  /** Touching down: squashed, hair and hems still flying up */
+  | `landing/${PersonId}/${TokenPose}/1`
+  /** Leni comes back up in a picture of her own, her ears still settling */
+  | `landing/leni/${TokenPose}/2`
   | `portrait/${PersonId | 'ghost'}`
   | `target/${keyof typeof TARGET_POSES}`
   | `object/${ObjectId}`
@@ -200,6 +218,7 @@ export const sizeOf = (name: SpriteName): Size => {
   const [kind, type] = name.split('/');
   switch (kind) {
     case 'token':
+    case 'landing':
       return TOKEN;
     case 'portrait':
       return PORTRAIT;

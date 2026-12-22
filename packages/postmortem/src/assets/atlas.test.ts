@@ -7,13 +7,13 @@ import { FURNITURE, ROOM_KINDS } from '../lib/board';
 import { OBJECTS, PEOPLE } from '../lib/cast';
 import { ATLAS_BOXES, type AtlasSprite } from './atlas';
 import {
-  CELL,
   CLOTHING,
   MIN_DENSITY,
   ROOM_WALL_SIZE,
   WALL_SIZE,
   type Size,
   sizeOf,
+  TARGET_POSES,
   TOKEN_POSES,
 } from './manifest';
 
@@ -39,29 +39,28 @@ const EXPECTED: AtlasSprite[] = [
   ...PEOPLE.flatMap(id =>
     TOKEN_POSES.map(pose => `token/${id}/${pose}` as const),
   ),
+  ...PEOPLE.flatMap(id =>
+    TOKEN_POSES.map(pose => `landing/${id}/${pose}/1` as const),
+  ),
+  ...TOKEN_POSES.map(pose => `landing/leni/${pose}/2` as const),
   ...[...PEOPLE, 'ghost' as const].map(id => `portrait/${id}` as const),
   ...OBJECTS.map(id => `object/${id}` as const),
+  ...(Object.keys(TARGET_POSES) as (keyof typeof TARGET_POSES)[]).map(
+    id => `target/${id}` as const,
+  ),
+  ...[...PEOPLE, ...OBJECTS].map(id => `mark/${id}` as const),
+  ...(Object.keys(WALL_SIZE) as (keyof typeof WALL_SIZE)[]).map(
+    piece => `wall/${piece}` as const,
+  ),
+  ...(Object.keys(ROOM_WALL_SIZE) as (keyof typeof ROOM_WALL_SIZE)[]).flatMap(
+    piece => ROOM_KINDS.map(room => `wall/${piece}/${room}` as const),
+  ),
 ];
-
-/**
- * The sizes of the figures and furniture drawn before the board's new
- * look: the game draws both until the new sheets replace them. Goes with
- * the last old sheet
- */
-const previousSize = (name: AtlasSprite): Size | undefined => {
-  if (name.startsWith('token/')) return { width: 16, height: 22 };
-  if (name === 'furniture/meetingTable')
-    return { width: CELL * 2, height: CELL };
-  if (name === 'furniture/meetingTable-upright')
-    return { width: CELL, height: CELL * 2 };
-  if (name.startsWith('furniture/')) return { width: CELL, height: CELL };
-  return undefined;
-};
 
 // The board draws these at their box over MIN_DENSITY, so one with more
 // image pixels would come out larger; the rest is scaled to its size
 const drawnAtItsBox = (name: string) =>
-  /^(token|object|furniture|mark|wall)\//.test(name);
+  /^(token|landing|object|furniture|mark|wall)\//.test(name);
 
 const fits = (name: string, box: Size, size: Size | undefined) =>
   size !== undefined &&
@@ -70,21 +69,12 @@ const fits = (name: string, box: Size, size: Size | undefined) =>
     : box.width >= size.width * MIN_DENSITY) &&
   box.width * size.height === box.height * size.width;
 
-// Named in the manifest, their art still to come
-const AWAITED: string[] = [
-  ...[...PEOPLE, ...OBJECTS].map(id => `mark/${id}`),
-  ...Object.keys(WALL_SIZE).map(piece => `wall/${piece}`),
-  ...Object.keys(ROOM_WALL_SIZE).flatMap(piece =>
-    ROOM_KINDS.map(room => `wall/${piece}/${room}`),
-  ),
-];
-
 describe('atlases', () => {
-  it('has a box for every furniture, floor, token, portrait and object name, and no other', () => {
-    const names = Object.values(ATLAS_BOXES)
-      .flatMap(boxes => Object.keys(boxes))
-      .filter(name => !AWAITED.includes(name));
-    assert.deepEqual([...names].sort(), [...EXPECTED].sort());
+  it('has a box for every sprite of the board, and no other', () => {
+    const names = Object.values(ATLAS_BOXES).flatMap(boxes =>
+      Object.keys(boxes),
+    );
+    assert.deepEqual(names.sort(), EXPECTED.sort());
   });
 
   for (const [sheet, boxes] of Object.entries(ATLAS_BOXES)) {
@@ -97,11 +87,7 @@ describe('atlases', () => {
         assert.ok(box.x >= 0 && box.y >= 0, name);
         assert.ok(box.x + box.width <= width, name);
         assert.ok(box.y + box.height <= height, name);
-        assert.ok(
-          fits(name, box, sizeOf(name as AtlasSprite)) ||
-            fits(name, box, previousSize(name as AtlasSprite)),
-          name,
-        );
+        assert.ok(fits(name, box, sizeOf(name as AtlasSprite)), name);
       }
     });
 

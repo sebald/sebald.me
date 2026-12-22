@@ -1,6 +1,6 @@
 ---
 name: pixel-sprite
-description: Scenes and sprites for the Pushback game (`/lab/pushback`) in the blog's pixel-art style. Snap a Gemini scene render to the 480x270 stage and animate it (`scripts/scene.mjs`, `scenes/*.mjs`), or cut a Gemini model sheet, item sheet or the ghost sheet into cells, keyed and palette-locked, and review the contact print (`scripts/sheet.mjs`). Use when the user drops a Pushback render into `packages/pushback/src/assets/sources/`, asks for a sheet or scene to be cut, snapped, checked or rerolled, or types `/pixel-sprite`.
+description: Scenes and sprites for the Pushback game (`/lab/pushback`) in the blog's pixel-art style. Snap a Gemini scene render to the 480x270 stage and animate it (`scripts/scene.mjs`, `scenes/*.mjs`), or cut a Gemini model sheet, item sheet or the ghost sheet into cells, keyed and palette-locked, and review the contact print (`scripts/sheet.mjs`). Use when the user drops a Pushback render into `packages/pushback/src/assets/sources/`, asks for a sheet or scene to be cut, snapped, checked or rerolled, wants a Gemini prompt for game sprites (`briefing.md`), or types `/pixel-sprite`.
 ---
 
 # Pixel sprite
@@ -11,6 +11,10 @@ scripts here pull it onto its pixel grid and into the game's formats, and
 the contact prints are reviewed by eye. The rules every scene and sprite
 follows (scale, palette, poses, backgrounds) are in `art.md`; the
 pixel-header skill holds the shared `snap.mjs` and `loop.mjs`.
+
+Before writing a prompt for new sprites, for this game or another, read
+`briefing.md`: a template, a checklist and what made Postmortem's art look
+designed.
 
 Renders go to `packages/pushback/src/assets/sources/<id>.jpg` (recompressed,
 committed) with the Gemini original in `sources/originals/` (ignored).

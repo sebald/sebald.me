@@ -103,6 +103,12 @@ interface Looking {
 
 const TALL_STATEMENTS = 4;
 
+// A tall stage with fewer rows (a 375 by 667 phone has 569) cannot show the
+// four lines of statements as well as the incident's title and the selected
+// person's name, which the cast row marks anyway: both are left to the
+// screen reader there
+const SHORT_ROWS = 620;
+
 /** The board inside its stage, where `useNotify` and `useAnnounce` reach */
 const Play = ({
   incident,
@@ -119,7 +125,8 @@ const Play = ({
   checklist,
   onChecklist,
 }: BoardScreenProps) => {
-  const { tall } = usePixels();
+  const { tall, rows } = usePixels();
+  const short = tall && rows < SHORT_ROWS;
   const notify = useNotify();
   const announce = useAnnounce();
   const track = useTrack();
@@ -515,6 +522,7 @@ const Play = ({
       className={cn(
         'm-0 flex gap-[1ch] text-[1em] font-normal text-(--bui-heading)',
         titleHold.className,
+        short && 'sr-only',
       )}
     >
       <span>{incident.id}</span>
@@ -542,17 +550,24 @@ const Play = ({
   return (
     <>
       {tall ? (
-        <div className="absolute inset-0 flex flex-col items-center gap-regular px-window pt-window pb-[calc(var(--bui-bar)+var(--px)*4)]">
+        <div
+          className={cn(
+            'absolute inset-0 flex flex-col items-center px-window pt-window pb-[calc(var(--bui-bar)+var(--px)*4)]',
+            short ? 'gap-related' : 'gap-regular',
+          )}
+        >
           {heading}
           {plan}
           {cast}
           {ghostHint ?? buddy}
           {!ghostHint && (
-            <SelectedHeader
-              incident={incident}
-              selected={selected}
-              placed={selected !== null && board.placements.has(selected)}
-            />
+            <div className={short ? 'sr-only' : 'w-full'}>
+              <SelectedHeader
+                incident={incident}
+                selected={selected}
+                placed={selected !== null && board.placements.has(selected)}
+              />
+            </div>
           )}
           {!ghostHint && (
             <StatementLines
@@ -573,7 +588,7 @@ const Play = ({
           {actions}
         </div>
       ) : (
-        <div className="absolute inset-0 grid grid-cols-[auto_1fr] grid-rows-[minmax(0,1fr)_auto] gap-x-regular gap-y-related px-window pt-[calc(var(--px)*18)] pb-window">
+        <div className="absolute inset-0 grid grid-cols-[auto_1fr] grid-rows-[minmax(0,1fr)_auto] gap-x-regular gap-y-related px-window pt-[calc(var(--px)*16)] pb-window">
           <div className="self-start">{plan}</div>
           <div className="flex min-h-0 flex-col gap-related">
             {heading}
