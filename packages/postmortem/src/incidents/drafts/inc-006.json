@@ -106,7 +106,7 @@
       "type": "relativePosition",
       "other": "nadia",
       "direction": "right",
-      "text": "The Boss was in the column just right of Nadia’s, in a hurry."
+      "text": "The Boss was in the column just right of Nadia’s, full of ideas."
     },
     {
       "subject": "theo",
@@ -124,7 +124,7 @@
       "subject": "nadia",
       "type": "besideFurniture",
       "furniture": "meetingTable",
-      "text": "Nadia was beside the meeting table, clicker in hand."
+      "text": "Nadia was beside the meeting table, skipping a slide."
     },
     {
       "subject": "lena",

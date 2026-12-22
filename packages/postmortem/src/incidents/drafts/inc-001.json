@@ -141,12 +141,12 @@
       "type": "rowOrColumn",
       "axis": "column",
       "index": 4,
-      "text": "The Boss was in the fourth column, asking for one small thing."
+      "text": "The Boss was in the fourth column, full of ideas."
     },
     {
       "subject": "yoghurt",
       "type": "byWindow",
-      "text": "Nadia’s yoghurt was by a window, lid still on."
+      "text": "Nadia’s yoghurt was by a window, strawberry, probably."
     },
     {
       "subject": "leni",
