@@ -23,14 +23,17 @@ import type { Incident, IncidentId } from '../lib/incident';
 import { FIRST, inProgress, listed, nextUp, statusOf } from '../lib/progress';
 import type { Save } from '../lib/save';
 import { Controls } from './controls';
-import { INCIDENTS, SEVERITY_LABELS } from './incidents';
+import { SEVERITY_LABELS } from './incidents';
 import { Stage } from './stage';
 
 const SHOW = ['All', 'Open', 'Resolved'] as const;
 type Show = (typeof SHOW)[number];
 
 interface IncidentListProps {
+  incidents: readonly Incident[];
   save: Save;
+  /** The drafts: named so, and none of them locked */
+  drafts: boolean;
   onOpen: (id: IncidentId) => void;
   onBack: () => void;
 }
@@ -41,15 +44,21 @@ const lockedNote = (incident: Incident) =>
     : `Opens once ${FIRST} is resolved.`;
 
 /** The ticket queue: every incident by severity, next up marked */
-export const IncidentList = ({ save, onOpen, onBack }: IncidentListProps) => {
+export const IncidentList = ({
+  incidents,
+  save,
+  drafts,
+  onOpen,
+  onBack,
+}: IncidentListProps) => {
   const [show, setShow] = useState<Show>('All');
   useKeys(useMemo(() => ({ Escape: onBack }), [onBack]));
 
-  const all = listed(INCIDENTS);
-  const next = nextUp(save, INCIDENTS);
+  const all = listed(incidents);
+  const next = nextUp(save, incidents, drafts);
   const resolved = all.filter(({ id }) => statusOf(save, id) === 'resolved');
   const shown = all.filter(({ id }) => {
-    const status = statusOf(save, id);
+    const status = statusOf(save, id, drafts);
     if (show === 'Open') return status === 'open';
     if (show === 'Resolved') return status === 'resolved';
     return true;
@@ -59,7 +68,7 @@ export const IncidentList = ({ save, onOpen, onBack }: IncidentListProps) => {
     <Stage name="Incidents">
       <Screen>
         <ScreenTitle blurb={`${resolved.length} of ${all.length} resolved.`}>
-          Incidents
+          {drafts ? 'Draft incidents' : 'Incidents'}
         </ScreenTitle>
         <Tabs
           keys="arrows"
@@ -78,7 +87,7 @@ export const IncidentList = ({ save, onOpen, onBack }: IncidentListProps) => {
             <Actions>
               <Picker columns={['Incident', 'Severity']} initial={next?.id}>
                 {shown.map(incident => {
-                  const status = statusOf(save, incident.id);
+                  const status = statusOf(save, incident.id, drafts);
                   const playing = inProgress(save, incident.id);
                   return (
                     <PickerItem
