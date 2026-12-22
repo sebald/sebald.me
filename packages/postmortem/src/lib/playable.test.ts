@@ -193,7 +193,7 @@ describe('two people who narrow each other', () => {
 
 describe('what a step rests on', () => {
   it('leaves out what a mark would allow anyway', () => {
-    // The Boss's third office chair, 4,3, shares a row with the crossed 4,6
+    // Walter's third office chair, 4,3, shares a row with the crossed 4,6
     const chairs = [
       { subject: 'boss', type: 'onFurniture', furniture: 'officeChair' },
       { subject: 'yoghurt', type: 'byWindow' },

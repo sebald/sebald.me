@@ -261,6 +261,10 @@ describe('refusalText', () => {
       refusalText(incident, { reason: 'row', by: intern }),
       'Finn is already in this row.',
     );
+    assert.equal(
+      refusalText(incident, { reason: 'row', by: laptop }),
+      'The laptop is already in this row.',
+    );
   });
 });
 
