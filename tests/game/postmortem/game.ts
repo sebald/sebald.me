@@ -245,3 +245,30 @@ export const handOn = (page: Page, { sheet }: { sheet: boolean }) =>
 /** What `handOn`'s stand-ins were handed */
 export const handedOn = (page: Page) =>
   page.evaluate(() => (window as unknown as { __handed: HandedOn }).__handed);
+
+/**
+ * Whether a player would see a difference between two pictures of the same
+ * size: some hundred pixels clearly changed. Not their bytes: once a filter
+ * has been on and off, Linux draws the same picture up to 5 of 255 apart
+ */
+export const looksDifferent = (page: Page, before: Buffer, after: Buffer) =>
+  page.evaluate(
+    async pictures => {
+      const [a, b] = await Promise.all(
+        pictures.map(async picture => {
+          const image = new Image();
+          image.src = `data:image/png;base64,${picture}`;
+          await image.decode();
+          const canvas = document.createElement('canvas');
+          canvas.width = image.width;
+          canvas.height = image.height;
+          const context = canvas.getContext('2d')!;
+          context.drawImage(image, 0, 0);
+          return context.getImageData(0, 0, image.width, image.height).data;
+        }),
+      );
+      const changed = a!.filter((value, i) => Math.abs(value - b![i]!) > 40);
+      return a!.length !== b!.length || changed.length > 100;
+    },
+    [before, after].map(picture => picture.toString('base64')),
+  );
