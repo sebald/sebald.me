@@ -4,6 +4,7 @@ import { keepBoard, startIncident } from '@sebald/postmortem/lib/progress';
 import type { Save } from '@sebald/postmortem/lib/save';
 
 import {
+  atRest,
   castMember,
   cell,
   choose,
@@ -352,6 +353,8 @@ test.describe('the board', () => {
     await page.keyboard.press('s');
     const all = page.getByRole('dialog', { name: 'Statements' });
     await expect(all).toBeVisible();
+    // The list takes keys a moment after it shows
+    await atRest(page);
     await page.keyboard.press('Enter');
     await expect
       .poll(async () => (await boardIn(page))?.ticked)
