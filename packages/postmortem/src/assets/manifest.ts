@@ -89,8 +89,8 @@ export const WALLS = {
 
 /**
  * The head on a person mark, drawn for this size rather than scaled down,
- * on a tile of 8 by 8: two rows of three in the middle of a cell cover
- * no more than the hair of a figure in the cell below
+ * on a tile of 8 by 8: two rows of three from a cell's far edge
+ * cover no more than the hair of a figure in the cell below
  */
 export const MARK: Size = { width: 7, height: 7 };
 
