@@ -52,6 +52,7 @@ import {
   canPick,
   cellsOf,
   crossingFrom,
+  isDone,
   goalCell,
   mistakeOn,
   pointedOutBy,
@@ -235,7 +236,7 @@ const Play = ({
   const tags = useMemo(() => tagsOf(incident.cast), [incident.cast]);
 
   const [history, setHistory] = useState<History>(() => {
-    const at = beats === undefined ? null : beatAt(beats, false);
+    const at = beats === undefined ? null : beatAt(beats);
     return historyOf(saved, at && mistakeOn(at, incident, saved));
   });
   const board = history.present;
@@ -249,11 +250,10 @@ const Play = ({
   const doneRef = useRef(beats);
   /** Whether Day One lets them be picked by now */
   const mayPick = (member: CastId) =>
-    doneRef.current === undefined ||
-    canPick(beatAt(doneRef.current, true), member);
+    doneRef.current === undefined || canPick(beatAt(doneRef.current), member);
   const [selected, setSelected] = useState<CastId | null>(() =>
     nextUnplaced(incident, saved, null, member =>
-      canPick(beats === undefined ? null : beatAt(beats, true), member),
+      canPick(beats === undefined ? null : beatAt(beats), member),
     ),
   );
   /** The X is picked instead of a person, who stays `selected` for the statements */
@@ -296,6 +296,14 @@ const Play = ({
     return () => cancelAnimationFrame(frame);
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- `onGrid` as it was when the layout changed: React sends no blur for a cell that is gone
   }, [restarted, tall]);
+  // At once, before the first press: the stage glides to the window's middle
+  // when it takes the focus, and a second tap meanwhile would hit another row
+  useEffect(() => {
+    if (!scrolls)
+      stageRef.current
+        ?.closest('[data-stage]')
+        ?.scrollIntoView({ block: 'center' });
+  }, [scrolls, scale, rows]);
   const allNames = useShowNames();
 
   const { pause: hush } = sound;
@@ -323,7 +331,7 @@ const Play = ({
   const settled = settledOn === placements;
   const ending: EndingPhase | null =
     named !== null ? 'named' : fits && settled ? 'asking' : null;
-  const beat = done === undefined ? null : beatAt(done, ending !== null);
+  const beat = done === undefined ? null : beatAt(done);
   /**
    * Everyone just got a place: until the ghost speaks nothing but Undo
    * answers, right or wrong, or the difference would tell which it is
@@ -355,7 +363,6 @@ const Play = ({
         announce(wrongText(incident));
       return;
     }
-    hear({ kind: 'fits' });
     sound.effect(SOUNDS.fits);
     announce(questionText(incident));
   });
@@ -452,6 +459,14 @@ const Play = ({
     return true;
   };
 
+  const letGo = (on: BoardState) => {
+    if (doneRef.current === undefined) return;
+    const now = beatAt(doneRef.current);
+    setSelected(member =>
+      member !== null && isDone(now, incident, on, member) ? null : member,
+    );
+  };
+
   const commit = (next: History, action?: Action) => {
     if (action) sound.effect(effectOf(action));
     setLanded(action?.kind === 'place' ? action.member : null);
@@ -462,6 +477,7 @@ const Play = ({
     setFlight(null);
     onChange(next.present);
     hear(undefined, next.present);
+    letGo(next.present);
   };
 
   const withLit = (text: string, lit: readonly Position[]) =>
@@ -524,8 +540,7 @@ const Play = ({
 
   /** From the ref: the press itself may have brought the next beat */
   const idleNote = () => {
-    const now =
-      doneRef.current === undefined ? null : beatAt(doneRef.current, false);
+    const now = doneRef.current === undefined ? null : beatAt(doneRef.current);
     return now?.idle ?? null;
   };
 
@@ -580,6 +595,7 @@ const Play = ({
             ? result.select
             : nextUnplaced(incident, next.present, selected, mayPick),
         );
+        letGo(next.present);
         reply.current = cellLabel(incident, next.present, position);
         announce(reply.current);
       }
@@ -667,8 +683,9 @@ const Play = ({
   };
   const goOn = () => {
     hear({ kind: 'next' });
+    letGo(board);
     // The button stays while the next bubble has it too
-    if (beatAt(doneRef.current ?? 0, false)?.move.kind !== 'next') leaveGhost();
+    if (beatAt(doneRef.current ?? 0)?.move.kind !== 'next') leaveGhost();
   };
   const escape = () => {
     if (ghost) setGhost(null);
@@ -854,6 +871,7 @@ const Play = ({
   const goal = beat && goalCell(beat);
   const floating = open && says && (
     <FloatingGhost
+      size={incident.board.size}
       stage={stageRef}
       label="Ghost"
       says={says.say}
@@ -1059,7 +1077,7 @@ const Play = ({
       className={
         tall
           ? 'h-(--bui-bar) items-center justify-between *:min-w-11 *:flex-initial *:text-[0.72em]'
-          : 'justify-between gap-0 pl-0 text-[0.85em]'
+          : 'flex-nowrap items-end justify-between gap-0 pl-0 text-[0.8em] *:min-w-11 *:flex-col *:justify-end *:gap-joined'
       }
     >
       <ActionBarButton
@@ -1098,19 +1116,21 @@ const Play = ({
         disabled={ending !== null || !canHint}
         onClick={hint}
       />
-      <ActionBarButton
-        icon="list"
-        label="Statements"
-        // How many there are, beside the icon: a phone never shows them
-        // all, and a line that says so takes the room of a statement
-        data-count={statementCount}
-        aria-label={tall ? `Statements, ${statementCount} in all` : undefined}
-        className="tall:after:absolute tall:after:top-[calc(50%-1.25rem)] tall:after:left-[calc(50%+0.9rem)] tall:after:text-[1.1em] tall:after:leading-5 tall:after:content-[attr(data-count)]"
-        keys={key('S')}
-        aria-keyshortcuts="S"
-        disabled={statementCount === 0}
-        onClick={() => setOverlay('statements')}
-      />
+      {tall && (
+        <ActionBarButton
+          icon="list"
+          label="Statements"
+          // How many there are, beside the icon: a phone never shows them
+          // all, and a line that says so takes the room of a statement
+          data-count={statementCount}
+          aria-label={`Statements, ${statementCount} in all`}
+          className="tall:after:absolute tall:after:top-[calc(50%-1.25rem)] tall:after:left-[calc(50%+0.9rem)] tall:after:text-[1.1em] tall:after:leading-5 tall:after:content-[attr(data-count)]"
+          keys={key('S')}
+          aria-keyshortcuts="S"
+          disabled={statementCount === 0}
+          onClick={() => setOverlay('statements')}
+        />
+      )}
       <ActionBarButton
         icon="pause"
         label="Pause"
@@ -1182,7 +1202,7 @@ const Play = ({
                 ['names', '(L)'],
               ]
       }
-      className="text-right whitespace-nowrap"
+      className="tall:text-right tall:whitespace-nowrap"
       touch={
         ending
           ? 'Tap who it was'
@@ -1286,10 +1306,14 @@ const Play = ({
       ) : (
         <div
           ref={stageRef}
-          className="absolute inset-0 grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto_auto] gap-x-regular gap-y-related px-edge py-window"
+          className="absolute inset-0 flex justify-center gap-section p-edge"
         >
-          <div className="self-start">{plan}</div>
-          <div className="flex min-h-0 flex-col gap-related">
+          <div className="relative shrink-0 self-center">
+            {plan}
+            {/* On the front wall, where it hides neither a cell nor the keys */}
+            <Notification />
+          </div>
+          <div className="flex min-h-0 max-w-[calc(var(--px)*240)] min-w-0 flex-1 flex-col gap-related">
             <div>
               {heading}
               {goalLine}
@@ -1300,16 +1324,18 @@ const Play = ({
               <div className="pt-regular">{ghostHint || ghostSays}</div>
             )}
             {lines}
+            <div className="flex flex-col gap-related" inert={named !== null}>
+              {actions}
+              {legend}
+            </div>
           </div>
-          <div className="col-span-2" inert={named !== null}>
-            {actions}
-          </div>
-          <div className="col-span-2">{legend}</div>
         </div>
       )}
       {floating}
-      {talking && !open && <RestingGhost onCall={callGhost} />}
-      <Notification />
+      {talking && !open && (
+        <RestingGhost size={incident.board.size} onCall={callGhost} />
+      )}
+      {tall && <Notification />}
       {overlay === 'statements' && (
         <StatementsDialog
           incident={told}
@@ -1344,7 +1370,7 @@ export const BoardScreen = ({ onRestart, ...props }: BoardScreenProps) => {
     return () => music(null);
   }, [music]);
   return (
-    <Stage name="Board">
+    <Stage name="Board" wholeWindow>
       <NotificationProvider>
         <Play
           // A restart starts all of the board's state over, the open hint included

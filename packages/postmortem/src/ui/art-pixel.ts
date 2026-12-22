@@ -127,3 +127,22 @@ export const boardPixel = ({
   width > WIDE_PHONE.width - 1 && height >= WIDE_PHONE.height
     ? Math.max(whole, WIDE_PHONE_CELL / cell)
     : whole;
+
+/** The wide board's margins and the gap to the column beside it, in stage pixels (`edge` and `section`) */
+const WIDE_MARGIN = 8;
+const WIDE_GAP = 8;
+
+/** The column's least width: a statement of usual length in two lines, and no two faces of the cast touch */
+const COLUMN = 160;
+const FACE_SLOT = 22;
+
+/** The stage pixels the wide board may take beside its column, in a window `columns` by `rows` */
+export const wideRoom = (
+  { columns, rows }: { columns: number; rows: number },
+  /** The cast and the X */
+  faces: number,
+) => ({
+  width:
+    columns - WIDE_MARGIN * 2 - WIDE_GAP - Math.max(COLUMN, faces * FACE_SLOT),
+  height: rows - WIDE_MARGIN * 2,
+});

@@ -160,6 +160,20 @@ test.describe('Day One, “Ask around”', () => {
     );
   });
 
+  test('comes back to its last line when the player undoes at the question', async ({
+    page,
+  }) => {
+    await openAt(page, 'alone');
+    await placeOn(page, 'intern', [3, 1]);
+    await expect(ghost(page)).toContainText('Everything fits!');
+    await press(page, action(page, 'Undo'));
+    await says(page, 'alone');
+    await placeOn(page, 'intern', [3, 1]);
+    await expect(ghost(page)).toContainText('Everything fits!');
+    await nameCulprit(page, nameOf('it'));
+    await expect(screen(page, 'Result')).toBeVisible();
+  });
+
   test('answers a first try that goes elsewhere', async ({ page }) => {
     const note = (text: string) =>
       expect(board(page).getByText(text, { exact: true })).toBeVisible();
@@ -185,6 +199,26 @@ test.describe('Day One, “Ask around”', () => {
     await crossOut(page, [3, 1]);
     await expect(ghost(page)).toContainText('Someone could still be there.');
     await press(page, cell(page, incident, [3, 1]));
+    await says(page, 'first-x');
+  });
+
+  test('moves nobody by the press meant for an X', async ({ page }) => {
+    await openAt(page, 'sofa');
+    await placeOn(page, 'jo', [3, 3]);
+    await placeOn(page, 'jo', [4, 2]);
+    await next(page);
+    await next(page);
+    await says(page, 'first-x');
+    await expect(castMember(page, nameOf('jo'))).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    await press(page, cell(page, incident, [1, 4]));
+    await expect(
+      board(page).getByText('Pick the X beside the faces first.', {
+        exact: true,
+      }),
+    ).toBeVisible();
     await says(page, 'first-x');
   });
 

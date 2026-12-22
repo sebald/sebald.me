@@ -22,6 +22,7 @@ import {
   longPress,
   looksDifferent,
   open,
+  openStatements,
   openWith,
   press,
   recordEvents,
@@ -448,9 +449,8 @@ test.describe('the board', () => {
       await choose(page, 'Continue');
       for (const [width, height] of sizes as [number, number][]) {
         await page.setViewportSize({ width, height });
-        await expect(actions).toHaveCount(7);
-        const last = actions.nth(4);
-        await expect(last).toHaveAccessibleName(/^Statements/);
+        // Beside a wide board all the statements show, so no button for them
+        await expect(actions).toHaveCount(project.name === 'phone' ? 7 : 6);
         await expect(async () => {
           const stage = (await screen(page, 'Board').boundingBox())!;
           const boxes = await Promise.all(
@@ -1041,7 +1041,7 @@ test.describe('the board', () => {
     await expect(statement).toHaveAttribute('aria-pressed', 'true');
     expect((await boardIn(page))?.ticked).toEqual([line!.index]);
 
-    await press(page, action(page, 'Statements'));
+    await openStatements(page);
     const all = page.getByRole('dialog', { name: 'Statements' });
     await expect(all).toBeVisible();
     for (const { text } of incident.clues)

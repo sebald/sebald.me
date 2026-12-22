@@ -122,6 +122,14 @@ describe('where a sign hangs', () => {
     assert.ok(Math.abs(middle(sign) - (CELLS_AT.x + 2 * CELL)) <= 0.5);
   });
 
+  it('stands on the same foot when it is smaller', () => {
+    const [full, small] = [1, 0.6].map(scale =>
+      roomSignsOf(two, [], scale).find(({ room }) => room === 'K')!,
+    );
+    assert.ok(small!.width < full!.width);
+    assert.equal(small!.y + small!.height, full!.y + full!.height);
+  });
+
   it('is the front wall where the room reaches it, off the floor', () => {
     assert.equal(signOf(two, 'O').y, lineUnder(4) + 0.5);
   });

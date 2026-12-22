@@ -33,7 +33,10 @@ const Ask = ({ ask, or }: { ask: string; or: string }) => (
   </>
 );
 
-type StageProps = Pick<BlipStageProps, 'children' | 'className'> & {
+type StageProps = Pick<
+  BlipStageProps,
+  'children' | 'className' | 'wholeWindow'
+> & {
   /** The screen's name, read as "Postmortem, <name>" */
   name: string;
 };

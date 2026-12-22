@@ -71,6 +71,7 @@ import {
   spriteBackground,
   useBoardPixel,
   useOnDevicePixels,
+  useSignScale,
 } from './sprite';
 import { isSeat, standOf } from './stand';
 import { cn } from './styles.utils';
@@ -399,7 +400,15 @@ const NameTag = ({
  * player's own marks. Not for a screen reader: every cell's label names
  * its room
  */
-const Sign = ({ sign, out }: { sign: RoomSign; out: boolean }) => {
+const Sign = ({
+  sign,
+  scale,
+  out,
+}: {
+  sign: RoomSign;
+  scale: number;
+  out: boolean;
+}) => {
   const { name, plate } = ROOM_SIGNS[sign.kind];
   return (
     <span
@@ -414,10 +423,10 @@ const Sign = ({ sign, out }: { sign: RoomSign; out: boolean }) => {
         top: artPx(sign.y),
         width: artPx(sign.width),
         height: artPx(sign.height),
-        fontSize: artPx(SIGN_FONT),
+        fontSize: artPx(SIGN_FONT * scale),
         color: SIGN_TEXT,
         backgroundColor: plate,
-        boxShadow: `inset 0 0 0 ${artPx(0.5)} ${SIGN_RIM}`,
+        boxShadow: `inset 0 0 0 ${artPx(0.5 * scale)} ${SIGN_RIM}`,
       }}
     >
       {name}
@@ -488,7 +497,8 @@ export const FloorPlan = ({
 }: FloorPlanProps) => {
   const { size, cells } = incident.board;
   const building = buildingSize(size);
-  const art = useBoardPixel();
+  const art = useBoardPixel(size);
+  const signScale = useSignScale(size);
   const plan = useRef<HTMLDivElement>(null);
   useOnDevicePixels(plan);
   useEffect(() => {
@@ -516,8 +526,9 @@ export const FloorPlan = ({
     [lights, incident, board],
   );
   const signs = useMemo(
-    () => roomSignsOf(incident.board, [...board.placements.values()]),
-    [incident, board],
+    () =>
+      roomSignsOf(incident.board, [...board.placements.values()], signScale),
+    [incident, board, signScale],
   );
   // Too dark to read with the lights down, and one alone would point at
   // the answer: the culprit's room gets its sign back with its lights
@@ -559,6 +570,7 @@ export const FloorPlan = ({
   return (
     <div
       ref={plan}
+      data-plan
       className="relative"
       style={{
         ...artUnit(art),
@@ -821,7 +833,12 @@ export const FloorPlan = ({
         </Grid>
       </div>
       {signs.map(sign => (
-        <Sign key={sign.room} sign={sign} out={isSignOut(sign)} />
+        <Sign
+          key={sign.room}
+          sign={sign}
+          scale={signScale}
+          out={isSignOut(sign)}
+        />
       ))}
       {ghost && <GhostFigure move={ghost} />}
       {answering && targetAt && (

@@ -16,9 +16,7 @@ export type Moment =
   | { kind: 'look'; position: Position }
   | { kind: 'refuse'; refusal: PressRefusal }
   /** The bubble's own button */
-  | { kind: 'next' }
-  /** The ghost asks who it was: everyone is in the right place */
-  | { kind: 'fits' };
+  | { kind: 'next' };
 
 const goalOf = (beat: Beat): BeatGoal | null =>
   beat.move.kind === 'do' ? beat.move.goal : null;
@@ -46,9 +44,6 @@ const finishes = (moment: Moment, beat: Beat) => {
         moment.refusal.reason === 'furniture' &&
         moment.refusal.furniture === goal.furniture
       );
-    // Not read off the board: that would tell before the ghost does
-    case 'fits':
-      return goal?.kind === 'fits';
   }
 };
 
@@ -70,14 +65,9 @@ export const advance = (
   return next;
 };
 
-/** The beat on show; while the ghost doesn't ask who it was, that waits behind the one before */
-export const beatAt = (done: number, asking: boolean): Beat | null => {
-  const beat = DAY_ONE_BEATS[done];
-  if (!beat) return null;
-  return goalOf(beat)?.kind === 'name' && !asking
-    ? DAY_ONE_BEATS[done - 1]!
-    : beat;
-};
+/** The beat on show. The last one stays until Day One is resolved, so Undo at the ending's question comes back to it */
+export const beatAt = (done: number): Beat | null =>
+  DAY_ONE_BEATS[done] ?? null;
 
 const isMade = (
   { when }: BeatMistake,
@@ -103,6 +93,22 @@ export const mistakeOn = (
   board: BoardState,
 ): BeatMistake | null =>
   beat.mistakes?.find(mistake => isMade(mistake, incident, board)) ?? null;
+
+/**
+ * Whether to let go of `member` where the beat asks for an X: picked and
+ * already in place, the press on the cell meant for the X would move them.
+ * With a mistake on the board they stay picked, for the next try
+ */
+export const isDone = (
+  beat: Beat | null,
+  incident: Incident,
+  board: BoardState,
+  member: CastId,
+): boolean =>
+  beat !== null &&
+  goalOf(beat)?.kind === 'cross' &&
+  board.placements.has(member) &&
+  mistakeOn(beat, incident, board) === null;
 
 /** The X comes with the first beat that asks for one */
 export const crossingFrom = DAY_ONE_BEATS.findIndex(
