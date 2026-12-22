@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { CHEAT_CODE } from '@sebald/postmortem/lib/cheats';
 import { type Action, act, emptyBoard } from '@sebald/postmortem/lib/play';
 import { keepBoard, startIncident } from '@sebald/postmortem/lib/progress';
+import { DRAFTS_SAVE_KEY, parseSave } from '@sebald/postmortem/lib/save';
 
 import { BUILT } from '../server';
 import {
@@ -132,8 +133,67 @@ test.describe('the cheat, where the host allows it (the dev server)', () => {
   });
 });
 
+test.describe('the drafts, where the host hands them over (the dev server)', () => {
+  test.skip(BUILT, 'a production build has no drafts');
+
+  test('all of them open from Options, play into a save of their own and send nothing', async ({
+    page,
+  }) => {
+    const events = await recordEvents(page);
+    await openWith(page, started);
+    const before = await storedSave(page);
+    await choose(page, 'Options');
+    await choose(page, 'Draft incidents');
+    const list = screen(page, 'Incidents');
+    await expect(
+      list.getByRole('heading', { name: 'Draft incidents' }),
+    ).toBeVisible();
+    const drafts = list.getByRole('button', { name: /^INC-/ });
+    await expect(drafts).toHaveCount(10);
+    for (const draft of await drafts.all())
+      await expect(draft).not.toHaveAttribute('aria-disabled', 'true');
+    const sent = (await events()).length;
+
+    await choose(page, /^INC-010/);
+    await choose(page, /^Start/);
+    await expect(screen(page, 'Board')).toBeVisible();
+    expect(await storedSave(page)).toEqual(before);
+    const own = await page.evaluate(
+      key => localStorage.getItem(key),
+      DRAFTS_SAVE_KEY,
+    );
+    expect(parseSave(own).last).toBe('INC-010');
+
+    await page.reload();
+    await choose(page, 'Options');
+    await choose(page, 'Draft incidents');
+    await choose(page, /^INC-010/);
+    await expect(
+      screen(page, 'Briefing').getByRole('button', { name: /^Continue/ }),
+    ).toBeVisible();
+    await choose(page, 'Back');
+    await choose(page, 'Back');
+    await expect(screen(page, 'Title')).toBeVisible();
+    // The list, the briefing and the board of a draft; after the reload the
+    // game opens anew, and coming back from the drafts does not open it again
+    const after = (await events()).map(({ type }) => type);
+    expect(sent).toBe(3);
+    expect(after.filter(type => type === 'game:open')).toHaveLength(1);
+    expect(after).not.toContain('incident:start');
+  });
+});
+
 test.describe('the cheat in a production build', () => {
   test.skip(!BUILT, 'the dev server has cheats');
+
+  test('has no drafts', async ({ page }) => {
+    await openWith(page, started);
+    await choose(page, 'Options');
+    await expect(
+      screen(page, 'Title').getByRole('button', { name: /^Erase save/ }),
+    ).toBeVisible();
+    await expect(page.getByText('Draft incidents')).toHaveCount(0);
+  });
 
   test('the code does nothing', async ({ page }) => {
     await onBoard(page, started);

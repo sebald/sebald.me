@@ -52,10 +52,17 @@ export interface GameProps {
    * @default false
    */
   cheats?: boolean;
+  /**
+   * Incident files to try out, listed under Options, all of them open and
+   * with a save of their own. They hold their solutions, so a host hands
+   * them over only where nobody plays for real: the dev server and
+   * previews. They send no events
+   */
+  drafts?: readonly unknown[];
 }
 
 /** The game, in the element that goes fullscreen */
-export const Game = ({ onEvent, cheats = false }: GameProps) => {
+export const Game = ({ onEvent, cheats = false, drafts }: GameProps) => {
   const root = useRef<HTMLDivElement>(null);
   return (
     <div ref={root} data-fullscreen-root>
@@ -63,7 +70,7 @@ export const Game = ({ onEvent, cheats = false }: GameProps) => {
         <SoundProvider storageKey={SOUND_KEY} overrides={OVERRIDES}>
           <Announcer>
             <CheatsProvider value={cheats}>
-              <Postmortem />
+              <Postmortem drafts={drafts} />
             </CheatsProvider>
           </Announcer>
         </SoundProvider>
