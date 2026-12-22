@@ -195,3 +195,9 @@
 
   --animate-bui-flash: bui-flash 180ms steps(2) both;
 }
+
+/* Fullscreen there is no page to scroll: a stage higher than the screen
+   (`Stage`'s `tallWhenSmall`) scrolls in the element that is fullscreen */
+[data-fullscreen-root]:fullscreen:has([data-stage][data-scrolls]) {
+  overflow-y: auto;
+}

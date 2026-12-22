@@ -31,6 +31,12 @@ export interface PixelsValue {
    * game asks for a bigger one
    */
   small: boolean;
+  /**
+   * The tall stage in a window it may be higher than (`tallWhenSmall`):
+   * the page scrolls, so what is laid at the stage's edge may be out of
+   * sight
+   */
+  scrolls: boolean;
 }
 
 /** What a piece outside any stage sees: 3x, wide, nothing cropped */
@@ -44,6 +50,7 @@ export const DEFAULT_PIXELS: PixelsValue = {
   backing: BACKING,
   turn: false,
   small: false,
+  scrolls: false,
 };
 
 /** The context `Pixels` and `Stage` provide; read it with `usePixels` */

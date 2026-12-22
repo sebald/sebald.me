@@ -11,6 +11,8 @@ import {
   fontSizeFor,
   scaleFor,
   snapOffset,
+  scrollToShow,
+  smallTallFor,
   tallFor,
 } from './scale';
 
@@ -145,5 +147,38 @@ describe('native size', () => {
     assert.deepEqual(tallFor(480, 700, 3, 1, native), { scale: 3, rows: 233 });
     assert.equal(tallFor(480, 100, 3, 1, native).rows, 100);
     assert.deepEqual(fitFor(480, 270, 3, 1, native), { scale: 3, crop: 10 });
+  });
+});
+
+describe('smallTallFor', () => {
+  it('is a phone’s size in a laptop’s window zoomed to 200%', () => {
+    assert.deepEqual(smallTallFor(640, 400, 2), {
+      scale: 1.25,
+      rows: 640,
+    });
+  });
+});
+
+describe('smallTallFor, held upright', () => {
+  it('shrinks until a phone’s rows fit, where the window has the height', () => {
+    const { scale, rows } = smallTallFor(900, 1400);
+    assert.equal(rows, 640);
+    assert.ok(scale * rows <= 1400 && scale > 2);
+  });
+});
+
+describe('scrollToShow', () => {
+  it('leaves what shows with room around it where it is', () => {
+    assert.equal(scrollToShow({ top: 150, bottom: 200 }, 400), 0);
+  });
+
+  it('brings in what is above, below or too near an edge', () => {
+    assert.equal(scrollToShow({ top: -50, bottom: 0 }, 400), -150);
+    assert.equal(scrollToShow({ top: 500, bottom: 550 }, 400), 250);
+    assert.equal(scrollToShow({ top: 360, bottom: 400 }, 400), 100);
+  });
+
+  it('shows the top of what is higher than the window', () => {
+    assert.equal(scrollToShow({ top: 90, bottom: 700 }, 400), 90);
   });
 });
