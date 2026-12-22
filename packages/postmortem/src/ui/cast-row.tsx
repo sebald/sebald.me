@@ -85,16 +85,7 @@ export const CastRow = ({
                   />
                 )}
               </span>
-              <span
-                aria-hidden
-                className="flex h-[1em] gap-[0.5ch] text-[0.7em] leading-none text-(--bui-muted)"
-              >
-                {placed && <span>✓</span>}
-                {!placed && i < 9 && (
-                  <span className="touch:hidden">{i + 1}</span>
-                )}
-                {target && <span>◆</span>}
-              </span>
+              <span aria-hidden className="h-[0.7em]" />
               <span
                 className={cn(
                   'text-center text-[0.8em] leading-[1.1] text-balance group-focus-visible:bui-focus-line',
@@ -104,6 +95,17 @@ export const CastRow = ({
                 {shortName(member.name)}
               </span>
             </button>
+            {/* Beside the button, not in it: the number is a key, no part of the name */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-x-0 top-[calc(var(--face)+var(--px)*1)] flex h-[1em] justify-center gap-[0.5ch] text-[0.7em] leading-none text-(--bui-muted)"
+              >
+                {placed && <span>✓</span>}
+                {!placed && i < 9 && (
+                  <span className="touch:hidden">{i + 1}</span>
+                )}
+                {target && <span>◆</span>}
+              </span>
           </div>
         );
       })}
