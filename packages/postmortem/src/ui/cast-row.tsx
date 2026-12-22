@@ -47,7 +47,7 @@ export const CastRow = ({
         return (
           <div
             key={member.id}
-            className="flex w-[calc(var(--px)*24)] flex-col items-center tall:w-[calc(var(--px)*48)]"
+            className="relative flex w-[calc(var(--px)*24)] flex-col items-center tall:w-[calc(var(--px)*48)]"
           >
             <button
               type="button"
@@ -96,16 +96,16 @@ export const CastRow = ({
               </span>
             </button>
             {/* Beside the button, not in it: the number is a key, no part of the name */}
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-x-0 top-[calc(var(--face)+var(--px)*1)] flex h-[1em] justify-center gap-[0.5ch] text-[0.7em] leading-none text-(--bui-muted)"
-              >
-                {placed && <span>✓</span>}
-                {!placed && i < 9 && (
-                  <span className="touch:hidden">{i + 1}</span>
-                )}
-                {target && <span>◆</span>}
-              </span>
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-[calc(var(--px)*21)] flex h-[1em] justify-center gap-[0.5ch] text-[0.7em] leading-none text-(--bui-muted) tall:top-[calc(var(--px)*29)]"
+            >
+              {placed && <span>✓</span>}
+              {!placed && i < 9 && (
+                <span className="touch:hidden">{i + 1}</span>
+              )}
+              {target && <span>◆</span>}
+            </span>
           </div>
         );
       })}
