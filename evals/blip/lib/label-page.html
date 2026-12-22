@@ -532,23 +532,22 @@
       $('zoom').onclick = () => $('zoom').close();
 
       const answer = async (id, pass) => {
-        const st = current.statements.find(s => s.id === id);
+        const shown = current;
+        const st = shown.statements.find(s => s.id === id);
         const value = st.pass === pass ? null : pass;
-        const res = await fetch(
-          `/api/task/${encodeURIComponent(current.task)}`,
-          {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ id, pass: value }),
-          },
-        );
+        const res = await fetch(`/api/task/${encodeURIComponent(shown.task)}`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ id, pass: value }),
+        });
         if (!res.ok) return alertError(await res.text());
-        const task = tasks.find(t => t.task === current.task);
+        const task = tasks.find(t => t.task === shown.task);
         task.done +=
           (typeof value === 'boolean') - (typeof st.pass === 'boolean');
         st.pass = value;
         $('status').textContent = '';
         renderTasks();
+        if (current !== shown) return;
         renderStatements();
         $('statements')
           .querySelector(
@@ -563,11 +562,18 @@
         );
       };
 
+      // Moving on quickly can leave an earlier task's fetch to finish last;
+      // only the task opened last may be shown, or its claim sits under
+      // another task's name.
+      let opening;
       const open = async task => {
-        [current] = await Promise.all([
+        opening = task;
+        const [loaded] = await Promise.all([
           fetch(`/api/task/${encodeURIComponent(task)}`).then(r => r.json()),
           loadTasks(),
         ]);
+        if (opening !== task) return;
+        current = loaded;
         location.hash = task;
         renderTasks();
         renderStatements();
