@@ -62,6 +62,10 @@ const DOWN_DOOR: Span[] = [
   { from: CELL - JAMB, to: CELL, cut: 'start' },
 ];
 
+// Beside the back wall's upper part: the lower end of a piece, so its
+// pattern runs on into row 1's
+const BESIDE_BACK: Span[] = [{ from: CELL - WALLS.back.above, to: CELL }];
+
 const across = (
   sprite: WallSprite,
   x: number,
@@ -151,11 +155,7 @@ export const wallsOf = (board: Board): Wall[] => {
     if (before && before.room !== room) {
       const line = x - WALLS.top / 2;
       if (row === 1)
-        edges.push(
-          ...down('wall/side', line, WALLS.top, [
-            { from: 0, to: WALLS.back.above },
-          ]),
-        );
+        edges.push(...down('wall/side', line, y - CELL, BESIDE_BACK));
       edges.push(
         ...down(
           'wall/side',
@@ -172,11 +172,7 @@ export const wallsOf = (board: Board): Wall[] => {
     ] as const) {
       if (column !== edge) continue;
       if (row === 1)
-        outer.push(
-          ...down('wall/side', edgeX, WALLS.top, [
-            { from: 0, to: WALLS.back.above },
-          ]),
-        );
+        outer.push(...down('wall/side', edgeX, y - CELL, BESIDE_BACK));
       // A corner's window is in the back or the front wall, which face the player
       const glazed = window && row !== 1 && row !== size;
       outer.push(...down(glazed ? 'wall/side-window' : 'wall/side', edgeX, y));

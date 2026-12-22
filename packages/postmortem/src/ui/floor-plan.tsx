@@ -4,7 +4,7 @@ import { Grid, GridCell, type GridPosition, usePixels } from '@sebald/blip-ui';
 import { useRef } from 'react';
 
 import { artFor } from '../assets/art';
-import { CELL, TALL_CELL } from '../assets/manifest';
+import { CELL, TALL_CELL, TARGET_POSES } from '../assets/manifest';
 import {
   FURNITURE,
   type Furniture,
@@ -124,21 +124,31 @@ const FurnitureArt = ({
 const Figure = ({
   member,
   tag,
+  isTarget,
   seat,
   selected,
   landing,
 }: {
   member: CastMember;
   tag: string | undefined;
+  /** A person target has a pose of its own, on a seat and on the floor */
+  isTarget: boolean;
   /** What they sit on; standing without one */
   seat: SeatType | null;
   selected: boolean;
   landing: boolean;
 }) => {
   const { character } = member;
-  const name = isPerson(character)
-    ? (`token/${character}/${seat ? 'sitting' : 'standing'}` as const)
-    : (`object/${character}` as const);
+  const posed =
+    isTarget && character in TARGET_POSES
+      ? (`target/${character as keyof typeof TARGET_POSES}` as const)
+      : null;
+  const name =
+    posed && artFor(posed)
+      ? posed
+      : isPerson(character)
+        ? (`token/${character}/${seat ? 'sitting' : 'standing'}` as const)
+        : (`object/${character}` as const);
   const sprite = artFor(name);
   if (!sprite)
     return (
@@ -162,7 +172,7 @@ const Figure = ({
       {selected && (
         <span
           aria-hidden
-          className="absolute left-1/2 -translate-x-1/2 rounded-[50%] border-(length:--px) border-(--bui-primary)"
+          className="pointer-events-none absolute left-1/2 -translate-x-1/2 rounded-[50%] border-(length:--px) border-(--bui-primary)"
           style={{
             width: artPx(width),
             height: artPx(6),
@@ -173,7 +183,8 @@ const Figure = ({
       <span
         aria-hidden
         className={cn(
-          'absolute left-1/2 -translate-x-1/2',
+          // Its head stands in the cell above, whose presses are not its own
+          'pointer-events-none absolute left-1/2 -translate-x-1/2',
           landing && 'animate-figure-land motion-reduce:animate-none',
         )}
         style={{
@@ -294,15 +305,14 @@ export const FloorPlan = ({
                   .join(', ')}
                 onPress={() => onPress(position)}
                 onLongPress={() => onLongPress(position)}
+                // Over what stands in the cell below and reaches into this one
+                className="after:z-10"
               >
                 <span
                   data-lit={has(lit, position) || undefined}
                   onPointerEnter={who === null ? undefined : () => onLook(who)}
                   onPointerLeave={who === null ? undefined : () => onLook(null)}
-                  className={cn(
-                    'relative flex size-[calc(var(--art)*24)] items-center justify-center',
-                    'data-lit:shadow-[inset_0_0_0_calc(var(--px)*2)_var(--bui-info)]',
-                  )}
+                  className="relative flex size-[calc(var(--art)*24)] items-center justify-center"
                   style={artUnit(art)}
                 >
                   {piece &&
@@ -345,6 +355,7 @@ export const FloorPlan = ({
                       <Figure
                         member={answer}
                         tag={tags.get(answer.id)}
+                        isTarget={answer.id === incident.target}
                         seat={seat}
                         selected={false}
                         landing={false}
@@ -355,6 +366,7 @@ export const FloorPlan = ({
                     <Figure
                       member={castById.get(who)!}
                       tag={tags.get(who)}
+                      isTarget={who === incident.target}
                       seat={seat}
                       selected={who === selected}
                       landing={who === landed}
@@ -362,6 +374,12 @@ export const FloorPlan = ({
                   )}
                   {who !== null && (allNames || who === selected) && (
                     <NameTag name={shortName(castById.get(who)!.name)} />
+                  )}
+                  {has(lit, position) && (
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute inset-0 z-10 shadow-[inset_0_0_0_calc(var(--px)*2)_var(--bui-info)]"
+                    />
                   )}
                   {who !== null && flashing.includes(who) && (
                     <span

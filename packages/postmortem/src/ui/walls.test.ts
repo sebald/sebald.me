@@ -90,4 +90,69 @@ describe('wallsOf', () => {
       assert.equal(sprite, `wall/inside/${kinds.get(cell.room)}`);
     }
   });
+
+  it('shows each window in the wall its cell stands at', () => {
+    for (const { id, board } of boards) {
+      const walls = wallsOf(board);
+      for (const { position, window } of board.cells.flat()) {
+        if (!window) continue;
+        const [row, column] = position;
+        const x = CELLS_AT.x + (column - 1) * CELL;
+        const y = CELLS_AT.y + (row - 1) * CELL;
+        const [sprite, atX, atY] =
+          row === 1
+            ? ['wall/back-window', x, WALLS.top]
+            : row === board.size
+              ? ['wall/front-window', x, y + CELL]
+              : ['wall/side-window', column === 1 ? 0 : x + CELL, y];
+        assert.ok(
+          walls.some(
+            wall => wall.sprite === sprite && wall.x === atX && wall.y === atY,
+          ),
+          `${id} ${position}`,
+        );
+      }
+    }
+  });
+
+  it('runs a wall beside the back wall on into row 1 without a seam', () => {
+    for (const { id, board } of boards) {
+      const upper = wallsOf(board).filter(
+        ({ sprite, y }) => sprite === 'wall/side' && y < CELLS_AT.y,
+      );
+      assert.ok(upper.length >= 2, id);
+      for (const wall of upper) {
+        assert.equal(wall.y, WALLS.top, id);
+        assert.equal(wall.y + wall.height, CELLS_AT.y, id);
+        assert.equal(wall.from + wall.height, CELL, id);
+      }
+    }
+  });
+
+  it('ends the wall over a door running down below the face it meets', () => {
+    let doors = 0;
+    for (const { id, board } of boards) {
+      for (const [a, b] of board.doors) {
+        if (a[0] !== b[0]) continue;
+        doors++;
+        const x =
+          CELLS_AT.x + (Math.max(a[1], b[1]) - 1) * CELL - WALLS.top / 2;
+        const y = CELLS_AT.y + (a[0] - 1) * CELL;
+        const pieces = wallsOf(board).filter(
+          wall => wall.x === x && wall.y >= y && wall.y < y + CELL,
+        );
+        assert.deepEqual(
+          pieces
+            .filter(({ sprite }) => sprite === 'wall/side')
+            .map(wall => [wall.y - y, wall.height, wall.from, wall.cut]),
+          [
+            [0, 10, 0, 'end'],
+            [19, 5, 19, 'start'],
+          ],
+          id,
+        );
+      }
+    }
+    assert.ok(doors > 0);
+  });
 });

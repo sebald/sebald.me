@@ -149,6 +149,8 @@ const drawWall = (draw: Pen, wall: Wall) => {
   );
 };
 
+const isFace = ({ sprite }: Wall) => /^wall\/(back|inside)/.test(sprite);
+
 const drawShadow = ({ block }: Pen, { sprite, ...box }: Wall) => {
   if (/^wall\/(back|inside)\//.test(sprite))
     block(SHADOW, { ...box, y: box.y + box.height, height: 1.5 });
@@ -192,8 +194,6 @@ const drawBuilding = (
       );
   }
 
-  for (const wall of walls) drawShadow(draw, wall);
-
   for (const { position, window } of cells.flat()) {
     if (!window) continue;
     const [row, column] = position;
@@ -225,7 +225,13 @@ const drawBuilding = (
     }
   }
 
+  // Shadows go over the faces, which a wall running front to back shades
+  // too, and under the edges
+  for (const wall of walls.filter(isFace)) drawWall(draw, wall);
+  for (const wall of walls) drawShadow(draw, wall);
+
   for (const wall of walls) {
+    if (isFace(wall)) continue;
     if (wall.sprite !== 'wall/front-entrance' || artFor(wall.sprite)) {
       drawWall(draw, wall);
       continue;
