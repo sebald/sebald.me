@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import { INCIDENT_FILES } from '../incidents';
 import { DRAFT_FILES } from '../incidents/drafts';
 import type { Position } from './board';
+import { type CharacterId, NAMES, OBJECTS, PEOPLE } from './cast';
 import { type Step, hint, stepAction } from './engine';
 import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import { type CastId, type Incident, parseIncident } from './incident';
@@ -57,13 +58,19 @@ const turnsOf = (incident: Incident): Turn[] => {
 const played = drafts.flatMap(turnsOf);
 const all = [...played, ...shipped.flatMap(turnsOf)];
 
+/** What the ghost shows one after the other */
+const picturesOf = (view: ShownHint) =>
+  view.next ? [view, view.next] : [view];
+
 const because = (kind: string) =>
   played.filter(({ step }) => step.because?.kind === kind);
 
 describe('showHint, on every step of every incident', () => {
   it('says at most two short sentences, and leaves the pointing to the ghost', () => {
     for (const { incident, view } of all) {
-      const { text } = view;
+      const text = picturesOf(view)
+        .map(picture => picture.text)
+        .join(' ');
       assert.ok(text.split(/[.!?](?:\s|$)/).length - 1 <= 2, text);
       assert.ok(text.length <= 130, `${text.length}: ${text}`);
       assert.match(text, /^[A-Z].*\.$/);
@@ -79,16 +86,67 @@ describe('showHint, on every step of every incident', () => {
       const label = {
         place: /^Place /,
         exclude: /^Add the X$/,
-        narrow: /^Mark .*’s cells$/,
+        narrow: /^Mark /,
       }[step.deduction.kind];
       assert.match(view.action!.label, label);
     }
   });
 
+  it('keeps every label short enough for a phone, whoever it is about', () => {
+    const labelsOf = (character: CharacterId, name: string) => {
+      const [first, ...others] = dayOne.cast;
+      const member = first!.id;
+      const incident = {
+        ...dayOne,
+        cast: [{ ...first!, character, name }, ...others],
+      };
+      const cells: Position[] = [[2, 2]];
+      const deductions: Step['deduction'][] = [
+        { kind: 'place', member, position: [2, 2] },
+        { kind: 'narrow', member, cells },
+      ];
+      return deductions.map(
+        deduction =>
+          showHint(incident, emptyBoard(), {
+            kind: 'step',
+            step: {
+              technique: 'oneCell',
+              clue: null,
+              cells,
+              deduction,
+              because: {
+                kind: 'person',
+                member,
+                clues: [],
+                culpritRule: false,
+                cells,
+              },
+            },
+          }).action!.label,
+      );
+    };
+    for (const id of [...PEOPLE, ...OBJECTS])
+      for (const label of labelsOf(id, NAMES[id]))
+        assert.ok(label.length <= 17, label);
+    assert.deepEqual(labelsOf('yoghurt', 'Nadia’s yoghurt'), [
+      'Place the yoghurt',
+      'Mark the yoghurt',
+    ]);
+    assert.deepEqual(labelsOf('pm-piet', 'Piet'), [
+      'Place Piet',
+      'Mark Piet’s cells',
+    ]);
+    assert.deepEqual(labelsOf('pm-nadia', 'Nadia'), [
+      'Place Nadia',
+      'Mark Nadia',
+    ]);
+  });
+
   it('never rules out where someone was, nor draws a cell already crossed', () => {
     for (const { incident, view, before } of all) {
-      if (!view.out) continue;
-      const { member, cells } = view.out;
+      const out = view.next ? view.next.out : view.out;
+      if (!out) continue;
+      const { member, cells } = out;
       assert.ok(cells.length > 0);
       for (const cell of cells) assert.ok(!holds(before.crossed, cell));
       const those = member ? [member] : incident.cast.map(({ id }) => id);
@@ -121,13 +179,15 @@ describe('showHint, on every step of every incident', () => {
 
   it('keeps everything it draws lit', () => {
     for (const { view } of all) {
-      const drawn = [
-        ...view.could.flatMap(({ cells }) => cells),
-        ...(view.out?.cells ?? []),
-        ...view.amiss,
-      ];
-      for (const cell of drawn) assert.ok(holds(view.lit, cell));
-      assert.equal(new Set(view.lit.map(String)).size, view.lit.length);
+      for (const cell of view.amiss) assert.ok(holds(view.lit, cell));
+      for (const { could, out, lit } of picturesOf(view)) {
+        const drawn = [
+          ...could.flatMap(({ cells }) => cells),
+          ...(out?.cells ?? []),
+        ];
+        for (const cell of drawn) assert.ok(holds(lit, cell));
+        assert.equal(new Set(lit.map(String)).size, lit.length);
+      }
     }
   });
 });
@@ -216,24 +276,37 @@ describe('showHint, by the reason', () => {
     }
   });
 
-  it('plays a “what if” out in figures, the assumed person marked', () => {
+  it('plays a “what if” out in two pictures: first who is assumed, then what goes wrong', () => {
     const guesses = because('whatIf');
     assert.ok(guesses.length > 0);
     for (const { step, view } of guesses) {
       assert.ok(step.because?.kind === 'whatIf');
-      const { member, cell } = step.because;
-      assert.deepEqual(view.could[0], { member, cells: [cell], assumed: true });
-      assert.ok(view.could.slice(1).every(({ assumed }) => !assumed));
-      assert.deepEqual(view.out, { member, cells: [cell] });
-      const { stuck } = step.because;
+      const { member, cell, stuck } = step.because;
+      const assumed = { member, cells: [cell], assumed: true };
+      assert.match(view.text, /^Say .* stood here\.$/);
+      assert.deepEqual(view.could, [assumed]);
+      assert.deepEqual(view.lit, [cell]);
+      assert.deepEqual(view.clues, []);
+      assert.equal(view.out, null);
+
+      const { next } = view;
+      assert.ok(next);
+      assert.deepEqual(next.could[0], assumed);
+      assert.ok(next.could.slice(1).every(figure => !figure.assumed));
+      assert.deepEqual(next.out, { member, cells: [cell] });
       assert.match(
-        view.text,
+        next.text,
         stuck.kind === 'person' && stuck.culpritRule
-          ? /^Say .* stood here\. Only one suspect was alone with .*, so /
-          : /^Say .* stood here\. Then /,
+          ? /^Only one suspect was alone with .*, so /
+          : /^Then /,
       );
-      assert.ok(view.lit.length > view.could.length, 'lights what goes wrong');
+      assert.ok(next.lit.length > next.could.length, 'lights what goes wrong');
     }
+  });
+
+  it('has a second picture for a “what if” only', () => {
+    for (const { step, view } of all)
+      assert.equal(view.next !== null, step.because?.kind === 'whatIf');
   });
 });
 
@@ -335,6 +408,18 @@ describe('shownHintKey', () => {
       checked++;
     }
     assert.ok(checked > 0);
+  });
+
+  it('is another one once a “what if” goes wrong in another way', () => {
+    const { before, view } = because('whatIf')[0]!;
+    const next = {
+      ...view.next!,
+      text: 'Then someone would have no cell left.',
+    };
+    assert.notEqual(
+      shownHintKey(before, { ...view, next }),
+      shownHintKey(before, view),
+    );
   });
 
   it('is another one once someone moved', () => {
