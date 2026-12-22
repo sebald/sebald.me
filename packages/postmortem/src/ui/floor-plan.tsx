@@ -70,10 +70,10 @@ const ContactShadow = ({ stand }: { stand: Stand }) =>
       aria-hidden
       className="pointer-events-none absolute rounded-[50%] bg-[rgb(52_40_96/0.26)]"
       style={{
-        left: `calc(50% + ${artPx(1 - stand.width / 2)})`,
-        bottom: artPx(stand.bottom - stand.shadow),
-        width: artPx(stand.width),
-        height: artPx(stand.shadow * 2),
+        left: `calc(50% + ${artPx(1 - stand.shadow.width / 2)})`,
+        bottom: artPx(stand.bottom - stand.shadow.height / 2),
+        width: artPx(stand.shadow.width),
+        height: artPx(stand.shadow.height),
       }}
     />
   );

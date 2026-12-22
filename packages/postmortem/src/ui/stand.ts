@@ -13,14 +13,19 @@ import { FURNITURE, type FurnitureType, type SeatType } from '../lib/board';
 // the cell's very edge, with a seat 4 up. Goes with the last old sheet
 const PREVIOUS_SEAT_LIFT = 4;
 
+// Who is much smaller than the box, by the width of the drawing in it
+const DRAWN_WIDTH: Partial<Record<SpriteName, number>> = {
+  'token/leni/standing': 11,
+};
+
 export const isSeat = (type: FurnitureType): type is SeatType =>
   FURNITURE[type].seat;
 
 export interface Stand extends Size {
   /** From the cell's bottom edge */
   bottom: number;
-  /** Half the height of its shadow on the floor; none on a seat, whose own shadow is there, nor for art of the old sizes */
-  shadow: number | null;
+  /** Its shadow on the floor; none on a seat, whose own shadow is there, nor for art of the old sizes */
+  shadow: Size | null;
 }
 
 /**
@@ -38,11 +43,14 @@ export const standOf = (
   const size = sizeOf(name);
   const isNew = width === size.width && height === size.height;
   const lift = seat === null ? 0 : isNew ? SEAT_LIFT[seat] : PREVIOUS_SEAT_LIFT;
+  const drawn = DRAWN_WIDTH[name] ?? width;
   return {
     width,
     height,
     bottom: (isNew ? BASELINE : 0) + lift,
     shadow:
-      isNew && seat === null ? Math.min(2.5, Math.max(1.5, width / 10)) : null,
+      isNew && seat === null
+        ? { width: drawn, height: Math.min(5, Math.max(3, drawn / 5)) }
+        : null,
   };
 };
