@@ -12,7 +12,9 @@ export type IconName =
   | 'hint'
   | 'list'
   | 'file'
-  | 'more';
+  | 'more'
+  | 'person'
+  | 'cross';
 
 /**
  * The icons as data, pixel for pixel (`PixelIcon` draws them at `DOT`),
@@ -26,6 +28,36 @@ export type IconName =
  * more three dots, for the menu of what the bar has no room for.
  */
 export const ICONS = {
+  person: [
+    '....KKKKK....',
+    '...KYYYYYK...',
+    '...KYGGGYK...',
+    '...KGGGGGK...',
+    '...KGGGOGK...',
+    '....KOOOK....',
+    '..KKKKKKKKK..',
+    '.KYYYYYYYYYK.',
+    'KYGGGGGGGGGOK',
+    'KGGGGGGGGGGOK',
+    'KGGGGGGGGGOOK',
+    'KOOOOOOOOOOOK',
+    '.KKKKKKKKKKK.',
+  ],
+  cross: [
+    '.KK.......KK.',
+    'KYYK.....KYYK',
+    'KGGYK...KYGGK',
+    '.KGGYK.KYGGK.',
+    '..KGGYKYGGK..',
+    '...KGGGGGK...',
+    '....KGGGK....',
+    '...KGGGGGK...',
+    '..KGGOKOGGK..',
+    '.KGGOK.KOGGK.',
+    'KGGOK...KOGGK',
+    'KOOK.....KOOK',
+    '.KK.......KK.',
+  ],
   soundOn: [
     '.........K......',
     '........KK...W..',

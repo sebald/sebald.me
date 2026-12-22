@@ -15,6 +15,7 @@ import {
 import { type CharacterId, isPerson } from '../lib/cast';
 import { solutionAt } from '../lib/cheats';
 import { crimeRoom } from '../lib/ending';
+import { checkPlacement } from '../lib/engine';
 import type { CastId, CastMember, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
 import { cellLabel } from '../lib/press';
@@ -85,6 +86,10 @@ interface FloorPlanProps {
   landed: CastId | null;
   /** What said no to the last press, `press` a number of its own for each, so a second no shakes again */
   shaking: (Shaker & { press: number }) | null;
+  /** What the next press puts down: shown faintly under the pointer, a finger or the cursor */
+  hand: CastId | 'cross' | null;
+  /** Cell first: the cell waiting for a face or an X */
+  chosen: Position | null;
   /** Where the solution puts everyone, faded under the player's figures (`GameProps.cheats`) */
   showSolution: boolean;
   /** The person under the pointer, or null when it leaves them */
@@ -458,6 +463,8 @@ export const FloorPlan = ({
   ghost,
   landed,
   shaking,
+  hand,
+  chosen,
   showSolution,
   onLook,
   active,
@@ -597,7 +604,10 @@ export const FloorPlan = ({
                   <FloorMark
                     kind="cursor"
                     depth={depth}
-                    className="invisible z-10 group-focus-visible/cell:visible group-data-current/cell:visible"
+                    className={cn(
+                      'invisible z-10 group-focus-visible/cell:visible group-data-current/cell:visible',
+                      chosen && samePosition(chosen, position) && 'visible',
+                    )}
                   />
                   {piece &&
                     (artFor(`furniture/${piece.type}`) ? (
@@ -650,6 +660,37 @@ export const FloorPlan = ({
                       />
                     </span>
                   )}
+                  {who === null &&
+                    hand !== null &&
+                    !blocking &&
+                    (hand === 'cross'
+                      ? !crossed
+                      : checkPlacement({
+                          incident,
+                          board,
+                          member: hand,
+                          position,
+                        }).ok) && (
+                      <span
+                        aria-hidden
+                        className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center opacity-0 group-hover/cell:opacity-60 group-focus-visible/cell:opacity-60 group-active/cell:opacity-60"
+                      >
+                        {hand === 'cross' ? (
+                          <CellNotes crossed maybes={[]} tags={tags} />
+                        ) : (
+                          <Figure
+                            member={castById.get(hand)!}
+                            tag={tags.get(hand)}
+                            isTarget={hand === incident.target}
+                            seat={seat}
+                            selected={false}
+                            pointed={false}
+                            landing={false}
+                            shake={null}
+                          />
+                        )}
+                      </span>
+                    )}
                   {who !== null && (
                     <Figure
                       member={castById.get(who)!}

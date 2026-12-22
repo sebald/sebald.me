@@ -69,7 +69,8 @@ import {
   pressCell,
   refusalText,
 } from '../lib/press';
-import { lineStart, tagsOf } from './cast';
+import { blockingAt } from '../lib/rules';
+import { lineStart, shortName, tagsOf } from './cast';
 import { CastRow } from './cast-row';
 import { useCheats, useHold } from './cheats';
 import { ChecklistBubble } from './checklist';
@@ -89,6 +90,7 @@ import { restingSpot, spotBeside } from './ghost-spot';
 import { SEVERITY_LABELS } from './incidents';
 import { type Shaker, shakerOf } from './mark-layout';
 import { Pause } from './pause';
+import { modelOn } from './proto';
 import { OFFICE_LOOP, SOUNDS, effectOf } from './sounds';
 import { SHORT_ROWS, Stage } from './stage';
 import { type Pointing, StatementLines, StatementsDialog } from './statements';
@@ -141,6 +143,9 @@ interface Looking {
  */
 const KEYS_FROM = 2.95;
 
+const TOOL =
+  'aria-pressed:bg-(--bui-surface-light) aria-pressed:shadow-[inset_0_calc(var(--px)*1)_0_var(--bui-text-bright)] px-related tall:px-0 tall:pt-joined';
+
 /** Keys that say nothing on their own, nor move past the ending */
 const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'Tab']);
 
@@ -176,9 +181,14 @@ const Play = ({
   const [shaking, setShaking] = useState<(Shaker & { press: number }) | null>(
     null,
   );
+  const [model] = useState(modelOn);
   const [selected, setSelected] = useState<CastId | null>(() =>
-    nextUnplaced(incident, saved, null),
+    model === 'cell' ? null : nextUnplaced(incident, saved, null),
   );
+  /** The X is in the player's hand, not a person */
+  const [crossing, setCrossing] = useState(false);
+  /** Cell first: the cell the next face or X goes to */
+  const [chosen, setChosen] = useState<Position | null>(null);
   const [notes, setNotes] = useState(false);
   const [active, setActive] = useState<GridPosition>([1, 1]);
   const [overlay, setOverlay] = useState<Overlay>(null);
@@ -413,7 +423,53 @@ const Play = ({
     // The grid reports a look only when the cursor moves, not on the cell it is on
     hear({ kind: 'look', position });
     if (point(occupant(position))) return;
-    const result = pressCell({ incident, board, selected, notes, position });
+    if (model === 'cell') {
+      setChosen(position);
+      setSelected(occupant(position));
+      return;
+    }
+    if (crossing) {
+      putCross(position);
+      return;
+    }
+    put(selected, position);
+  };
+
+  const refuse = (shaker: Shaker | null, text: string) => {
+    setLanded(null);
+    setShaking(last => shaker && { ...shaker, press: (last?.press ?? 0) + 1 });
+    sound.effect(SOUNDS.refuse);
+    notify(text);
+  };
+
+  const putCross = (position: Position) => {
+    const there = occupant(position);
+    if (there !== null) {
+      refuse(
+        { kind: 'figure', member: there },
+        `${lineStart(nameOf(there))} is here. Pick a face to move someone.`,
+      );
+      return;
+    }
+    const furniture = blockingAt(incident.board, position);
+    if (furniture) {
+      refuse(
+        shakerOf({ reason: 'furniture', furniture }, position),
+        'Nobody can be here anyway.',
+      );
+      return;
+    }
+    cross(position);
+  };
+
+  const put = (member: CastId | null, position: Position) => {
+    const result = pressCell({
+      incident,
+      board,
+      selected: member,
+      notes,
+      position,
+    });
     switch (result.kind) {
       case 'select':
         setSelected(result.member);
@@ -451,7 +507,36 @@ const Play = ({
   const select = (member: CastId) => {
     setLooking(null);
     if (point(member)) return;
+    setCrossing(false);
+    const at = chosen ?? (onGrid ? active : null);
+    if (model !== 'cell' || !at) {
+      setSelected(member);
+      return;
+    }
+    const there = occupant(at);
+    if (there !== null && there !== member) {
+      refuse(
+        { kind: 'figure', member: there },
+        refusalText(incident, { reason: 'occupied', by: there }),
+      );
+      return;
+    }
+    put(member, at);
     setSelected(member);
+    if (!notes && there === null) setChosen(null);
+  };
+
+  const pickCross = () => {
+    if (landing || fits) return;
+    setNotes(false);
+    if (model === 'cell') {
+      const at = chosen ?? (onGrid ? active : null);
+      if (at) putCross(at);
+      else notify('Tap a cell first.');
+      return;
+    }
+    setCrossing(true);
+    announce('X: a press marks a cell empty');
   };
 
   const tick = (clue: number) => {
@@ -740,6 +825,14 @@ const Play = ({
         allNames={allNames || (covered && ending === 'asking')}
         landed={landed}
         shaking={shaking}
+        hand={
+          model === 'cell' || notes || ending !== null || landing
+            ? null
+            : crossing
+              ? 'cross'
+              : selected
+        }
+        chosen={ending === null ? chosen : null}
         showSolution={peeking}
         onLook={lookFrom('board')}
         active={active}
@@ -756,7 +849,9 @@ const Play = ({
       incident={incident}
       board={board}
       tags={tags}
-      selected={picked}
+      selected={crossing && model === 'row' ? null : picked}
+      crossing={crossing}
+      onCross={model === 'bar' || ending !== null ? undefined : pickCross}
       ending={ending}
       denied={denied}
       pointed={facesPointed}
@@ -784,14 +879,39 @@ const Play = ({
         disabled={history.past.length === 0}
         onClick={back}
       />
-      <ActionBarButton
-        icon="redo"
-        label="Redo"
-        keys={key('R')}
-        aria-keyshortcuts="R Shift+Control+Z Shift+Meta+Z"
-        disabled={history.future.length === 0}
-        onClick={forward}
-      />
+      {model === 'bar' && (
+        <>
+          <ActionBarToggle
+            icon="person"
+            label="Place"
+            className={TOOL}
+            pressed={!crossing && !notes}
+            disabled={ending !== null}
+            onPressedChange={() => {
+              setCrossing(false);
+              setNotes(false);
+            }}
+          />
+          <ActionBarToggle
+            icon="cross"
+            label="X"
+            className={TOOL}
+            pressed={crossing}
+            disabled={ending !== null}
+            onPressedChange={pickCross}
+          />
+        </>
+      )}
+      {!tall && (
+        <ActionBarButton
+          icon="redo"
+          label="Redo"
+          keys={key('R')}
+          aria-keyshortcuts="R Shift+Control+Z Shift+Meta+Z"
+          disabled={history.future.length === 0}
+          onClick={forward}
+        />
+      )}
       <ActionBarToggle
         icon="notes"
         label="Notes"
@@ -799,7 +919,12 @@ const Play = ({
         aria-keyshortcuts="N"
         pressed={notes}
         disabled={ending !== null}
-        onPressedChange={on => !landing && setNotes(on)}
+        className={model === 'bar' ? TOOL : undefined}
+        onPressedChange={on => {
+          if (landing) return;
+          setNotes(on);
+          setCrossing(false);
+        }}
       />
       <ActionBarButton
         icon="hint"
@@ -830,14 +955,16 @@ const Play = ({
         aria-keyshortcuts="Escape"
         onClick={pause}
       />
-      <ActionBarButton
-        icon={audible ? 'soundOn' : 'soundOff'}
-        label="Sound"
-        keys={key('M')}
-        aria-keyshortcuts="M"
-        aria-pressed={audible}
-        onClick={sound.toggle}
-      />
+      {!tall && model !== 'bar' && (
+        <ActionBarButton
+          icon={audible ? 'soundOn' : 'soundOff'}
+          label="Sound"
+          keys={key('M')}
+          aria-keyshortcuts="M"
+          aria-pressed={audible}
+          onClick={sound.toggle}
+        />
+      )}
     </ActionBar>
   );
 
@@ -896,7 +1023,19 @@ const Play = ({
               ]
       }
       className="text-right whitespace-nowrap"
-      touch={ending ? 'Tap who it was' : 'Tap to place, hold to mark empty'}
+      touch={
+        ending
+          ? 'Tap who it was'
+          : model === 'cell'
+            ? chosen
+              ? 'Now tap who was here, or the X'
+              : 'Tap a cell'
+            : crossing
+              ? 'Tap a cell to put an X on it'
+              : selected === null
+                ? 'Pick someone from the cast'
+                : `Tap a cell to ${notes ? 'note' : 'place'} ${shortName(nameOf(selected))}`
+      }
     />
   );
 

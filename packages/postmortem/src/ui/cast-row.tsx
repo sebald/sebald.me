@@ -6,6 +6,7 @@ import type { CastId, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
 import { Face, shortName } from './cast';
 import { type EndingPhase, NAMES_THEM, NOT_THEM } from './ending';
+import { CrossIcon } from './marks';
 import { cn } from './styles.utils';
 
 interface CastRowProps {
@@ -22,6 +23,9 @@ interface CastRowProps {
   /** People the statement looked at names */
   pointed: readonly CastId[];
   onSelect: (member: CastId) => void;
+  crossing: boolean;
+  /** The X as one more thing to pick, after the cast */
+  onCross?: () => void;
   /** The person under the pointer or the keyboard's focus, or null when it leaves */
   onLook: (member: CastId | null) => void;
 }
@@ -42,6 +46,8 @@ export const CastRow = ({
   denied,
   pointed,
   onSelect,
+  crossing,
+  onCross,
   onLook,
 }: CastRowProps) => {
   const { tall } = usePixels();
@@ -62,7 +68,10 @@ export const CastRow = ({
         return (
           <div
             key={member.id}
-            className="relative flex w-[calc(var(--px)*24)] flex-col items-center tall:w-[calc(var(--px)*48)]"
+            className={cn(
+              'relative flex w-[calc(var(--px)*24)] flex-col items-center tall:w-[calc(var(--px)*48)]',
+              onCross && 'tall:w-[calc(var(--px)*41)]',
+            )}
           >
             <button
               type="button"
@@ -107,6 +116,7 @@ export const CastRow = ({
                   'text-center text-[0.8em] leading-[1.1] text-balance group-focus-visible:bui-focus-line',
                   placed && 'text-(--bui-muted)',
                   nameless && 'invisible',
+                  onCross && 'tall:text-[0.7em]',
                 )}
               >
                 {shortName(member.name)}
@@ -126,6 +136,34 @@ export const CastRow = ({
           </div>
         );
       })}
+      {onCross && (
+        <div className="relative flex w-[calc(var(--px)*24)] flex-col items-center before:absolute before:top-0 before:left-0 before:h-[calc(var(--px)*19)] before:w-(--px) before:bg-(--bui-frame-dim) tall:w-[calc(var(--px)*50)] tall:before:h-[calc(var(--px)*27)]">
+          <button
+            type="button"
+            aria-pressed={crossing}
+            aria-label="X, marks a cell empty"
+            onClick={onCross}
+            className="group relative flex w-full cursor-pointer flex-col items-center gap-[calc(var(--px)*1)] text-(--bui-text) outline-none hover:text-(--bui-text-bright) focus-visible:text-(--bui-text-bright) aria-pressed:text-(--bui-text-bright)"
+          >
+            <span
+              aria-hidden
+              className="flex size-[calc(var(--px)*19)] items-center justify-center border-(length:--px) border-(--bui-frame-dim) group-aria-pressed:shadow-[0_0_0_calc(var(--px)*1)_var(--bui-primary)] tall:size-[calc(var(--px)*27)]"
+            >
+              <CrossIcon />
+            </span>
+            <span aria-hidden className="h-[0.7em]" />
+            <span className="text-center text-[0.8em] leading-[1.1] group-focus-visible:bui-focus-line tall:hidden">
+              Empty
+            </span>
+          </button>
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 top-[calc(var(--px)*21)] flex h-[1em] justify-center text-[0.7em] leading-none text-(--bui-muted) touch:hidden tall:top-[calc(var(--px)*29)]"
+          >
+            X
+          </span>
+        </div>
+      )}
     </div>
   );
 };

@@ -110,6 +110,14 @@ const MarkTile = ({
  * or both, the X then first in line and no larger than a face. In the
  * middle of the cell and over the figure below, so nothing hides one
  */
+/** The X as the player picks it: the one the board shows, larger */
+export const CrossIcon = () => (
+  <span
+    className="size-[calc(var(--px)*11)] tall:size-[calc(var(--px)*17)]"
+    style={CROSS_ALONE}
+  />
+);
+
 export const CellNotes = ({
   crossed,
   maybes,

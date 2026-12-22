@@ -4,6 +4,7 @@ import { cheatsOn } from '@/lib/cheats.utils';
 import { PageToolbar } from '@/ui/page-toolbar';
 
 import { TrackedGame } from './game';
+import { Models } from './models';
 
 export const revalidate = false;
 
@@ -30,6 +31,7 @@ const PostmortemPage = async () => (
       <h1 id="postmortem-title" className="sr-only">
         {title}
       </h1>
+      <Models />
       <TrackedGame
         cheats={cheatsOn()}
         drafts={cheatsOn() ? await loadDrafts() : undefined}
