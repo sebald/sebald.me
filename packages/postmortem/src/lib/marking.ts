@@ -41,14 +41,21 @@ export type Because =
       kind: 'person';
       member: CastId;
       clues: readonly number[];
+      /** The culprit rule, with the people placed, ruled some out too */
+      culpritRule: boolean;
       cells: readonly Position[];
     }
   /** The cells left in a line that still needs someone */
   | { kind: 'line'; axis: Axis; index: number; cells: readonly Position[] }
   /** A room nobody else fits in; `clue` is null for the culprit rule */
   | { kind: 'room'; room: RoomId; clue: number | null }
-  /** A statement about two people, neither placed */
-  | { kind: 'pair'; member: CastId; clue: number }
+  /** A statement about two people, neither placed: `member` has to go with one of the partner's cells */
+  | {
+      kind: 'pair';
+      member: CastId;
+      clue: number;
+      partner: { member: CastId } & Reading;
+    }
   /** As many people as lines: they use up all of them */
   | {
       kind: 'group';
@@ -57,12 +64,13 @@ export type Because =
       lines: readonly number[];
       cells: readonly Position[];
     }
-  /** `member` on `cell` goes wrong after these steps */
+  /** `member` on `cell` goes wrong after these steps, as `stuck` then shows */
   | {
       kind: 'whatIf';
       member: CastId;
       cell: Position;
       steps: readonly MarkingStep[];
+      stuck: Because;
     };
 
 /** What the step writes on the board */
@@ -131,10 +139,11 @@ export const applyMarks = (state: MarkingState, marks: Marks): MarkingState => {
   }
 };
 
-interface Reading {
+export interface Reading {
   cells: readonly Position[];
   /** The statements that ruled a cell out */
   clues: readonly number[];
+  culpritRule: boolean;
 }
 
 interface Sheet {
@@ -165,7 +174,7 @@ export const sheetOf = (incident: Incident): Sheet => {
       if (left.length < cells.length) clues.push(i);
       cells = left;
     });
-    direct.set(id, { cells, clues });
+    direct.set(id, { cells, clues, culpritRule: false });
   }
   const sheet = { standable, direct };
   sheets.set(incident, sheet);
@@ -206,7 +215,7 @@ export const cellsFor = (
   );
   const clues = [...direct.clues];
   if (!reaches(limit, 'relation') || state.placed.size === 0)
-    return { cells, clues };
+    return { cells, clues, culpritRule: false };
   const at = (cell: Position) => new Map(state.placed).set(member, cell);
   incident.clues.forEach((clue, i) => {
     const left = cells.filter(
@@ -215,10 +224,10 @@ export const cellsFor = (
     if (left.length < cells.length && !clues.includes(i)) clues.push(i);
     cells = left;
   });
-  cells = cells.filter(
+  const left = cells.filter(
     cell => culpritRuleStatus(incident, at(cell)) !== 'broken',
   );
-  return { cells, clues };
+  return { cells: left, clues, culpritRule: left.length < cells.length };
 };
 
 const onlyLine = (cells: readonly Position[]) =>
@@ -236,12 +245,12 @@ const personSteps = (
   const step = (
     move: MarkingTechnique,
     member: CastId,
-    { cells, clues }: Reading,
+    reading: Reading,
     marks: Marks,
   ): MarkingStep => ({
     technique: move,
     move,
-    because: { kind: 'person', member, clues, cells },
+    because: { kind: 'person', member, ...reading },
     marks,
   });
   return unplacedOf(incident, state)
@@ -358,16 +367,15 @@ const pairRelations = (
     if (!('other' in clue)) return [];
     const pair = [clue.subject, clue.other];
     if (pair.some(id => state.placed.has(id))) return [];
-    const read = (id: CastId) =>
-      cellsFor(incident, state, id, 'relation').cells;
+    const read = (id: CastId) => cellsFor(incident, state, id, 'relation');
     return [
       [clue.subject, clue.other],
       [clue.other, clue.subject],
     ].flatMap(([member, partner]): MarkingStep[] => {
-      const cells = read(member!);
-      const partnerCells = read(partner!);
+      const { cells } = read(member!);
+      const theirs = read(partner!);
       const left = cells.filter(cell =>
-        partnerCells.some(
+        theirs.cells.some(
           other =>
             !sameLine(cell, other) &&
             clueStatus(
@@ -382,7 +390,12 @@ const pairRelations = (
         {
           technique: 'pairRelation',
           move: 'pairRelation',
-          because: { kind: 'pair', member: member!, clue: i },
+          because: {
+            kind: 'pair',
+            member: member!,
+            clue: i,
+            partner: { member: partner!, ...theirs },
+          },
           marks: { kind: 'narrow', member: member!, cells: left },
         },
       ];
@@ -455,11 +468,12 @@ export const stuckBecause = (
 const failsAfter = (
   incident: Incident,
   start: MarkingState,
-): readonly MarkingStep[] | null => {
+): { steps: readonly MarkingStep[]; stuck: Because } | null => {
   let state = start;
   const steps: MarkingStep[] = [];
   for (;;) {
-    if (stuckBecause(incident, state)) return steps;
+    const stuck = stuckBecause(incident, state);
+    if (stuck) return { steps, stuck };
     if (steps.length === WHAT_IF_STEPS) return null;
     const step = nextMarkingStep(incident, state, 'groupLock');
     if (!step) return null;
@@ -468,26 +482,32 @@ const failsAfter = (
   }
 };
 
-const whatIfs = (incident: Incident, state: MarkingState): MarkingStep[] =>
-  unplacedOf(incident, state).flatMap(member => {
+/** One at a time, since each is costly and a solve takes only the first */
+function* whatIfs(
+  incident: Incident,
+  state: MarkingState,
+): Generator<MarkingStep> {
+  for (const member of unplacedOf(incident, state)) {
     const { cells } = cellsFor(incident, state, member, 'relation');
-    return cells.flatMap((cell): MarkingStep[] => {
-      const steps = failsAfter(
+    for (const cell of cells) {
+      const failure = failsAfter(
         incident,
         applyMarks(state, { kind: 'place', member, position: cell }),
       );
-      if (!steps) return [];
-      const left = cells.filter(other => !samePosition(other, cell));
-      return [
-        {
-          technique: 'whatIf',
-          move: 'whatIf',
-          because: { kind: 'whatIf', member, cell, steps },
-          marks: { kind: 'narrow', member, cells: left },
+      if (!failure) continue;
+      yield {
+        technique: 'whatIf',
+        move: 'whatIf',
+        because: { kind: 'whatIf', member, cell, ...failure },
+        marks: {
+          kind: 'narrow',
+          member,
+          cells: cells.filter(other => !samePosition(other, cell)),
         },
-      ];
-    });
-  });
+      };
+    }
+  }
+}
 
 /** The steps one technique offers, whatever simpler ones do */
 export const stepsFor = (
@@ -524,7 +544,7 @@ export const stepsFor = (
     case 'groupLock':
       return groupLocks(incident, state);
     case 'whatIf':
-      return whatIfs(incident, state);
+      return [...whatIfs(incident, state)];
   }
 };
 
@@ -539,7 +559,10 @@ export const nextMarkingStep = (
   limit: MarkingTechnique,
 ): MarkingStep | null => {
   for (const technique of upTo(limit)) {
-    const [step] = stepsFor(incident, state, technique);
+    const [step] =
+      technique === 'whatIf'
+        ? whatIfs(incident, state)
+        : stepsFor(incident, state, technique);
     if (step) return step;
   }
   return null;
@@ -559,14 +582,16 @@ export const openSteps = (
 
 /**
  * Solves as a player does who writes everything down: each step is read
- * off the statements and the board, with techniques up to `limit`
+ * off the statements and the board, with techniques up to `limit`. It
+ * gives up once it needs more than `whatIfLimit` guesses
  */
 export const solveByMarking = (
   incident: Incident,
   limit: MarkingTechnique = 'whatIf',
-  start: MarkingState = markingStart(),
+  whatIfLimit = Infinity,
 ): MarkingRecord => {
-  let state = start;
+  let state = markingStart();
+  let guesses = 0;
   const steps: MarkingStep[] = [];
   for (;;) {
     if (state.placed.size === incident.cast.length)
@@ -580,6 +605,8 @@ export const solveByMarking = (
       };
     const step = nextMarkingStep(incident, state, limit);
     if (!step) return { steps, solved: false };
+    if (step.technique === 'whatIf' && ++guesses > whatIfLimit)
+      return { steps, solved: false };
     steps.push(step);
     state = applyMarks(state, step.marks);
   }
