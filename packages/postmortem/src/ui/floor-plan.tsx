@@ -1,11 +1,11 @@
 'use client';
 
-import { Grid, GridCell, type GridPosition, usePixels } from '@sebald/blip-ui';
+import { Grid, GridCell, type GridPosition } from '@sebald/blip-ui';
 import { type CSSProperties, useEffect, useMemo, useRef } from 'react';
 
 import { artFor } from '../assets/art';
 import { loadImage } from '../assets/load';
-import { CELL, CELL_HEIGHT, TALL_CELL, TARGET_POSES } from '../assets/manifest';
+import { CELL, CELL_HEIGHT, TARGET_POSES } from '../assets/manifest';
 import {
   FURNITURE,
   type Furniture,
@@ -36,7 +36,7 @@ import {
   artPx,
   artUnit,
   spriteBackground,
-  useArtPixel,
+  useBoardPixel,
   useOnDevicePixels,
 } from './sprite';
 import { isSeat, type Stand, standOf } from './stand';
@@ -374,7 +374,7 @@ export const FloorPlan = ({
 }: FloorPlanProps) => {
   const { size, cells } = incident.board;
   const building = buildingSize(size);
-  const art = useArtPixel(usePixels().tall ? TALL_CELL : CELL, CELL);
+  const art = useBoardPixel();
   const plan = useRef<HTMLDivElement>(null);
   useOnDevicePixels(plan);
   useEffect(() => {
