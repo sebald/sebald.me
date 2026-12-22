@@ -8,6 +8,7 @@ import {
   BASELINE,
   CELL,
   CELL_HEIGHT,
+  GHOST_POSES,
   MARKER_HEIGHTS,
   MARKERS,
   sizeOf,
@@ -34,6 +35,7 @@ const ALL: SpriteName[] = [
   ),
   ...OBJECTS.map(id => `object/${id}` as const),
   ...[...PEOPLE, ...OBJECTS].map(id => `mark/${id}` as const),
+  ...GHOST_POSES.map(pose => `ghost/${pose}` as const),
   ...MARKERS.flatMap(marker =>
     MARKER_HEIGHTS.map(height => `marker/${marker}/${height}` as const),
   ),

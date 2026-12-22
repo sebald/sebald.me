@@ -26,6 +26,7 @@ const meta = {
     lift: { control: 'number', table: { defaultValue: { summary: '0' } } },
     bar: { control: 'number', table: { defaultValue: { summary: '52' } } },
     crop: { control: 'number', table: { defaultValue: { summary: '0' } } },
+    fill: { control: { type: 'number', min: 3, max: 6, step: 1 } },
     turned: { control: false },
   },
 } satisfies Meta<typeof Stage>;
@@ -56,4 +57,11 @@ export const Small: Story = {
   tags: ['no-vrt'],
   parameters: { controls: { disable: true }, layout: 'fullscreen' },
   render: () => <FittedExample tallWhenSmall />,
+};
+
+/** Larger only in a large window: `stage.spec.ts` opens it in several */
+export const Filled: Story = {
+  tags: ['no-vrt'],
+  parameters: { controls: { disable: true }, layout: 'fullscreen' },
+  render: () => <FittedExample tallWhenSmall fill={4} />,
 };

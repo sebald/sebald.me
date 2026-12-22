@@ -1,11 +1,11 @@
 'use client';
 
-import { Grid, GridCell, type GridPosition, usePixels } from '@sebald/blip-ui';
+import { Grid, GridCell, type GridPosition } from '@sebald/blip-ui';
 import { type CSSProperties, useEffect, useMemo, useRef } from 'react';
 
 import { artFor } from '../assets/art';
 import { loadImage } from '../assets/load';
-import { CELL, CELL_HEIGHT, TALL_CELL, TARGET_POSES } from '../assets/manifest';
+import { CELL, CELL_HEIGHT, TARGET_POSES } from '../assets/manifest';
 import {
   FURNITURE,
   type Furniture,
@@ -33,10 +33,19 @@ import {
   TAKEN_FILTER,
 } from './marks';
 import {
+  ROOM_SIGNS,
+  type RoomSign,
+  SIGN_FONT,
+  SIGN_RIM,
+  SIGN_TEXT,
+  roomSignsOf,
+  tagLift,
+} from './room-signs';
+import {
   artPx,
   artUnit,
   spriteBackground,
-  useArtPixel,
+  useBoardPixel,
   useOnDevicePixels,
 } from './sprite';
 import { isSeat, type Stand, standOf } from './stand';
@@ -297,13 +306,21 @@ const TAGS: Partial<Record<CharacterId, string>> = { production: 'Prod' };
  * it covers no other cell's furniture. No word breaks: a long one
  * ("yoghurt" on a phone) makes the name's letters smaller
  */
-const NameTag = ({ member }: { member: CastMember }) => {
+const NameTag = ({
+  member,
+  lift,
+}: {
+  member: CastMember;
+  /** How far up it moves off a room's sign, in stage pixels */
+  lift: number;
+}) => {
   const name = TAGS[member.character] ?? shortName(member.name);
   const longest = Math.max(...name.split(' ').map(word => word.length));
   return (
     <span
       aria-hidden
-      className="pointer-events-none absolute inset-x-0 bottom-0 z-12 flex justify-center overflow-hidden [--tag:calc(var(--px)*5)] tall:[--tag:calc(var(--px)*9)]"
+      className="pointer-events-none absolute inset-x-0 z-12 flex justify-center overflow-hidden [--tag:calc(var(--px)*5)] tall:[--tag:calc(var(--px)*9)]"
+      style={{ bottom: artPx(lift) }}
     >
       <span
         className="max-w-full bg-(--bui-ink)/85 px-[calc(var(--px)*0.5)] text-center leading-[1.15] text-(--bui-text-bright)"
@@ -313,6 +330,37 @@ const NameTag = ({ member }: { member: CastMember }) => {
       >
         {name}
       </span>
+    </span>
+  );
+};
+
+/**
+ * A room's short name on its plate, over the figures and under the
+ * player's own marks. Not for a screen reader: every cell's label names
+ * its room
+ */
+const Sign = ({ sign, out }: { sign: RoomSign; out: boolean }) => {
+  const { name, plate } = ROOM_SIGNS[sign.kind];
+  return (
+    <span
+      aria-hidden
+      data-slot="room-sign"
+      className={cn(
+        'pointer-events-none absolute z-5 flex items-center justify-center leading-none whitespace-nowrap transition-opacity duration-[375ms] ease-[steps(3)] motion-reduce:transition-none',
+        out && 'opacity-0',
+      )}
+      style={{
+        left: artPx(sign.x),
+        top: artPx(sign.y),
+        width: artPx(sign.width),
+        height: artPx(sign.height),
+        fontSize: artPx(SIGN_FONT),
+        color: SIGN_TEXT,
+        backgroundColor: plate,
+        boxShadow: `inset 0 0 0 ${artPx(0.5)} ${SIGN_RIM}`,
+      }}
+    >
+      {name}
     </span>
   );
 };
@@ -374,7 +422,7 @@ export const FloorPlan = ({
 }: FloorPlanProps) => {
   const { size, cells } = incident.board;
   const building = buildingSize(size);
-  const art = useArtPixel(usePixels().tall ? TALL_CELL : CELL, CELL);
+  const art = useBoardPixel();
   const plan = useRef<HTMLDivElement>(null);
   useOnDevicePixels(plan);
   useEffect(() => {
@@ -395,6 +443,17 @@ export const FloorPlan = ({
     () => (ending === 'named' ? crimeRoom(incident, board) : []),
     [ending, incident, board],
   );
+  const signs = useMemo(
+    () => roomSignsOf(incident.board, [...board.placements.values()]),
+    [incident, board],
+  );
+  // Too dark to read with the lights down, and one alone would point at
+  // the answer: the culprit's room gets its sign back with its lights
+  const isSignOut = ({ room }: RoomSign) =>
+    ending !== null &&
+    !crimeScene.some(
+      ([row, column]) => cells[row - 1]?.[column - 1]?.room === room,
+    );
   const lightsDown = (cells: readonly Position[]) =>
     ending !== null && !cells.some(at => has(crimeScene, at))
       ? LIGHTS_DOWN_FILTER
@@ -566,7 +625,10 @@ export const FloorPlan = ({
                     />
                   )}
                   {who !== null && (allNames || who === selected) && (
-                    <NameTag member={castById.get(who)!} />
+                    <NameTag
+                      member={castById.get(who)!}
+                      lift={tagLift(signs, position)}
+                    />
                   )}
                   {ending === null &&
                     who === null &&
@@ -583,6 +645,9 @@ export const FloorPlan = ({
           })}
         </Grid>
       </div>
+      {signs.map(sign => (
+        <Sign key={sign.room} sign={sign} out={isSignOut(sign)} />
+      ))}
     </div>
   );
 };

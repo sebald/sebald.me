@@ -16,6 +16,7 @@ import { refusingAt } from '@sebald/postmortem/lib/rules';
 import type { Save } from '@sebald/postmortem/lib/save';
 
 import inc001 from '../../../packages/postmortem/src/incidents/inc-001.json' with { type: 'json' };
+import { ROOM_SIGNS } from '../../../packages/postmortem/src/ui/room-signs';
 import {
   castMember,
   cell,
@@ -363,6 +364,23 @@ test.describe('the ending', () => {
     await page.keyboard.press('Enter');
     await expect(board(page).getByText(WRONG)).toBeHidden();
     await expect(board(page).locator('[role=gridcell]:focus')).toHaveCount(1);
+  });
+
+  test('the rooms’ signs go out while the ghost asks, and only the culprit’s comes back', async ({
+    page,
+  }) => {
+    const { rooms, cells } = incident.board;
+    const [row, column] = SOLVED['laptop']!;
+    const scene = cells[row - 1]![column - 1]!.room;
+    const sign = (kind: (typeof rooms)[number]['kind']) =>
+      board(page).getByText(ROOM_SIGNS[kind].name, { exact: true });
+    await onBoard(page, saveWith(placedAt(SOLVED)));
+    await asked(page);
+    for (const { kind } of rooms)
+      await expect(sign(kind)).toHaveCSS('opacity', '0');
+    await nameCulprit(page, 'IT');
+    for (const { id, kind } of rooms)
+      await expect(sign(kind)).toHaveCSS('opacity', id === scene ? '1' : '0');
   });
 
   test('Undo goes back to playing', async ({ page }) => {

@@ -17,14 +17,23 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-const PostmortemPage = () => (
+// Read here and passed on only where the cheats are on: a dynamic import in
+// the game itself would put the drafts, solutions included, into a file
+// production serves
+const loadDrafts = async () =>
+  (await import('@sebald/postmortem/drafts')).DRAFT_FILES;
+
+const PostmortemPage = async () => (
   <>
     <PageToolbar />
     <section aria-labelledby="postmortem-title" className="pb-10 md:pb-16">
       <h1 id="postmortem-title" className="sr-only">
         {title}
       </h1>
-      <TrackedGame cheats={cheatsOn()} />
+      <TrackedGame
+        cheats={cheatsOn()}
+        drafts={cheatsOn() ? await loadDrafts() : undefined}
+      />
     </section>
   </>
 );
