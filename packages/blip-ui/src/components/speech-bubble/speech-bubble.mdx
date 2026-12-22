@@ -80,10 +80,11 @@ the start of the words, placed by its `data-slot`.
 
 ## Accessibility
 
-- A `<div>`, not a `<p>`: a paragraph can't hold a row of buttons (the
-  browser would close it before them). The text is read the same, the answers
-  after it as buttons. The outline, the tail and the shade are `aria-hidden`
-- The bubble has no role or name of its own. One that comes up while the
+- The words are a `<div role="paragraph">`, not a `<p>`, which can't hold a
+  row of buttons (the browser would close it before them): read and jumped to
+  as any paragraph, the answers in it as buttons. The outline, the tail and
+  the shade are `aria-hidden`
+- The bubble has no name of its own. One that comes up while the
   player does something else needs a live region or a named section around it,
   which is the screen's to give
 - Text is `--bui-paper-foreground` on `--bui-paper`, 17.45:1

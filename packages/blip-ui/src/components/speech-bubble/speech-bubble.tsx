@@ -103,7 +103,8 @@ export const SpeechBubble = ({
           }
         />
       ))}
-      <div className={speechBubble.text()}>
+      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a <p> can't hold a row of buttons: the browser ends it before them */}
+      <div role="paragraph" className={speechBubble.text()}>
         <PartsContext value={PARTS}>{children}</PartsContext>
       </div>
     </div>
