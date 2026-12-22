@@ -8,13 +8,15 @@ import { readdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-import { MIN_DENSITY, REVEAL } from '../manifest.ts';
+import { MIN_DENSITY, POSE_CELL, REVEAL } from '../manifest.ts';
 
 const require = createRequire(import.meta.url);
 const sharp = createRequire(require.resolve('next/package.json'))('sharp');
 
 const here = path => fileURLToPath(new URL(path, import.meta.url));
-const POSES = ['idle', 'talk', 'win'];
+const POSES = Object.keys(POSE_CELL).sort(
+  (a, b) => POSE_CELL[a] - POSE_CELL[b],
+);
 /** The rows, from the ground up, that count as feet */
 const FEET = 5;
 

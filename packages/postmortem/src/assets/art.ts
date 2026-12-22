@@ -25,7 +25,15 @@ import floorScene from './endings/scene-floor.webp';
 import meetingRoomScene from './endings/scene-meetingRoom.webp';
 import officeScene from './endings/scene-office.webp';
 import studioScene from './endings/scene-studio.webp';
-import { MIN_DENSITY, REVEAL, type Size, type SpriteName } from './manifest';
+import {
+  MIN_DENSITY,
+  POSE_CELL,
+  REVEAL,
+  type Size,
+  type SpriteName,
+} from './manifest';
+
+export { POSE_CELL };
 
 export interface Rect {
   x: number;
@@ -63,9 +71,6 @@ export type ArtFor<N extends SpriteName> = N extends
   : Sprite;
 
 export type SheetName = Extract<SpriteName, `reveal/${string}` | 'ghost'>;
-
-/** A reveal sheet's cells, left to right: calm, making the excuse, the last word */
-export const POSE_CELL = { idle: 0, talk: 1, win: 2 } as const;
 
 /** The ghost's sheet: two hover frames, then pointing */
 export const GHOST_CELLS = { hover: [0, 1], point: 2 } as const;

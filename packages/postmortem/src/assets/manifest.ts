@@ -126,6 +126,9 @@ export const SCENE: Size = { width: 480, height: 270 };
 /** A reveal sheet's cell, feet in the middle of its bottom edge; an adult is about 95 high */
 export const REVEAL: Size = { width: 72, height: 112 };
 
+/** A reveal sheet's cells, left to right: calm, making the excuse, the last word */
+export const POSE_CELL = { idle: 0, talk: 1, win: 2 } as const;
+
 /** The title's logo, the size of Pushback's */
 export const LOGO: Size = { width: 226, height: 77 };
 
