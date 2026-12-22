@@ -144,7 +144,7 @@ const subscribe = (onChange: () => void) => {
   return () => query?.removeEventListener('change', changed);
 };
 
-const useDevicePixelRatio = () =>
+export const useDevicePixelRatio = () =>
   useSyncExternalStore(
     subscribe,
     () => window.devicePixelRatio || 1,
