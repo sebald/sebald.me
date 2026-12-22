@@ -98,8 +98,8 @@ const MarkTile = ({
 
 /**
  * What the player noted in a cell: an X, the faces of who may be there,
- * or both, the X then first in line and no larger than a face. Over what
- * stands in the cell below, in the upper two thirds, so nothing hides one
+ * or both, the X then first in line and no larger than a face. In the
+ * middle of the cell and over the figure below, so nothing hides one
  */
 export const CellNotes = ({
   crossed,
@@ -117,7 +117,7 @@ export const CellNotes = ({
         className="pointer-events-none absolute z-10"
         style={{
           left: artPx((CELL - CROSS) / 2),
-          top: artPx(3),
+          top: artPx((CELL - CROSS) / 2),
           width: artPx(CROSS),
           height: artPx(CROSS),
           ...CROSS_ALONE,

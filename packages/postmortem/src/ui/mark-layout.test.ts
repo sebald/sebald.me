@@ -9,28 +9,29 @@ import { markSlots, shakerOf, takenCells, TILE } from './mark-layout';
 const { board, cast } = INCIDENTS[0]!;
 
 describe('markSlots', () => {
-  it('centres one, and fills two rows of three with six', () => {
-    assert.deepEqual(markSlots(1), [{ x: 8, y: 0 }]);
+  it('centres one, and two rows of three with six', () => {
+    assert.deepEqual(markSlots(1), [{ x: 8, y: 8 }]);
     assert.deepEqual(
       markSlots(6).map(({ x, y }) => [x, y]),
       [
-        [0, 0],
-        [8, 0],
-        [16, 0],
-        [0, 8],
-        [8, 8],
-        [16, 8],
+        [0, 4],
+        [8, 4],
+        [16, 4],
+        [0, 12],
+        [8, 12],
+        [16, 12],
       ],
     );
   });
 
-  it('keeps every note in the upper two thirds, on art pixels, none hidden', () => {
+  it('centres any number up and down, on art pixels, none hidden', () => {
     for (let count = 1; count <= 10; count++) {
       const slots = markSlots(count);
       assert.equal(slots.length, count);
-      for (const { x, y } of slots) {
+      const ys = slots.map(({ y }) => y);
+      assert.equal(Math.min(...ys), CELL - (Math.max(...ys) + TILE));
+      for (const { x } of slots) {
         assert.ok(x >= 0 && x + TILE <= CELL, `${count}: x ${x}`);
-        assert.ok(y + TILE <= (CELL * 2) / 3, `${count}: y ${y}`);
         assert.ok(Number.isInteger(x * MIN_DENSITY));
       }
       for (const [i, a] of slots.entries())

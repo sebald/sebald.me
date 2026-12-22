@@ -20,20 +20,22 @@ export interface Slot {
 }
 
 /**
- * Where a cell's notes go, in stage pixels: rows of three from the top,
- * each centred. More than six (an X beside six marks, a cast of nine)
+ * Where a cell's notes go, in stage pixels: rows of three, in the middle
+ * of the cell. More than six (an X beside six marks, a cast of nine)
  * still take two rows, whose tiles then overlap, the lower row first, so
- * the X keeps a place of its own: a third row would be under the head of
- * a figure in the cell below
+ * the X keeps a place of its own: a third row would cover the face
+ * of a figure in the cell below
  */
 export const markSlots = (count: number): readonly Slot[] => {
   const top = Math.min(count, Math.max(PER_ROW, Math.floor(count / ROWS)));
-  return [top, count - top].flatMap((inRow, row) => {
+  const rows = [top, count - top].filter(inRow => inRow > 0);
+  const above = (CELL - rows.length * TILE) / 2;
+  return rows.flatMap((inRow, row) => {
     const step = inRow > PER_ROW ? onArt((CELL - TILE) / (inRow - 1)) : TILE;
     const left = onArt((CELL - (inRow - 1) * step - TILE) / 2);
     return Array.from({ length: inRow }, (_, i) => ({
       x: left + i * step,
-      y: row * TILE,
+      y: above + row * TILE,
     }));
   });
 };
