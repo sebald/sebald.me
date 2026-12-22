@@ -15,6 +15,7 @@ import {
   screen,
   storedSave,
   test,
+  reload,
 } from './game';
 
 const yoghurt = (): Incident => {
@@ -103,7 +104,7 @@ test('a first visit, played through to a resolved incident', async ({
   expect(resolved?.current).toBeNull();
   expect(resolved?.best?.rejected).toBe(1);
 
-  await page.reload();
+  await reload(page);
   await expect(screen(page, 'Title')).toBeVisible();
   await choose(page, 'Options');
   await expect(

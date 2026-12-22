@@ -140,13 +140,24 @@ export const arrive = async (page: Page) => {
   await expect(callToPlay(page)).toBeVisible();
 };
 
-/** Open the game on its title's menu, past the splash */
-export const open = async (page: Page) => {
-  await arrive(page);
+const pastSplash = async (page: Page) => {
   await callToPlay(page).click();
   await expect(
     screen(page, 'Title').getByRole('button', { name: 'How to play' }),
   ).toBeVisible();
+};
+
+/** Open the game on its title's menu, past the splash */
+export const open = async (page: Page) => {
+  await arrive(page);
+  await pastSplash(page);
+};
+
+/** The page loaded anew, and past the splash again */
+export const reload = async (page: Page) => {
+  centred.delete(page);
+  await page.reload();
+  await pastSplash(page);
 };
 
 /** The save as it is after the player has done these, built by the game's own functions */
