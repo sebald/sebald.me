@@ -12,6 +12,7 @@ import {
 } from '../assets/manifest';
 import { isPerson } from '../lib/cast';
 import type { CastId, CastMember } from '../lib/incident';
+import { CROSS } from './cross';
 import { markSlots, type Preview, TILE } from './mark-layout';
 import { NO_SIGN } from './no-sign';
 import { artPx, spriteBackground } from './sprite';
@@ -47,25 +48,6 @@ const pixels = (
   )}")`,
   backgroundSize: '100% 100%',
 });
-
-/** An X in cream with a line of ink around it, `size` art pixels square */
-const crossOf = (size: number, stroke: number): CSSProperties => {
-  const last = size - stroke - 2;
-  const points = Array.from({ length: last + 1 }, (_, i) => [
-    [i + 1, i + 1],
-    [last + 1 - i, i + 1],
-  ]).flat() as [number, number][];
-  return pixels(size, [
-    ...points.map(([x, y]): Block => [
-      x - 1,
-      y - 1,
-      stroke + 2,
-      stroke + 2,
-      INK,
-    ]),
-    ...points.map(([x, y]): Block => [x, y, stroke, stroke, PAPER]),
-  ]);
-};
 
 /** A drawing of one letter per art pixel, `colours` by letter; a space is empty */
 const drawn = (
@@ -106,9 +88,15 @@ export const NoSign = () => (
   />
 );
 
-const CROSS = 10;
-const CROSS_ALONE = crossOf(CROSS * MIN_DENSITY, 3);
-const CROSS_BESIDE = crossOf(TILE * MIN_DENSITY, 2);
+const CROSS_ALONE = drawn(CROSS.alone, CROSS.colours);
+const CROSS_BESIDE = drawn(CROSS.beside, CROSS.colours);
+/** The X without its shadow, which stands in the middle of the cell */
+const CROSS_SIZE = 10;
+
+const sizeOf = (rows: readonly string[]) => ({
+  width: artPx(rows[0]!.length * LINE),
+  height: artPx(rows.length * LINE),
+});
 
 // The stage's letters are 0.6 of their size wide: three have to fit a tile
 const tagSize = (tag = '') => Math.min(5, TILE / (0.6 * tag.length + 0.2));
@@ -156,8 +144,11 @@ export const CrossFace = () => (
     className="flex size-[calc(var(--px)*20)] items-center justify-center bg-(--bui-ink) shadow-[inset_0_0_0_var(--px)_var(--bui-frame-dim)] tall:size-[calc(var(--px)*28)]"
   >
     <span
-      className="size-[calc(var(--px)*12)] tall:size-[calc(var(--px)*18)]"
-      style={CROSS_ALONE}
+      className="h-[calc(var(--px)*13)] tall:h-[calc(var(--px)*19)]"
+      style={{
+        aspectRatio: CROSS.alone[0].length / CROSS.alone.length,
+        ...CROSS_ALONE,
+      }}
     />
   </span>
 );
@@ -202,10 +193,9 @@ export const CellNotes = ({
           blinks && 'animate-note-blink',
         )}
         style={{
-          left: artPx((CELL - CROSS) / 2),
-          top: artPx((CELL_HEIGHT - CROSS) / 2),
-          width: artPx(CROSS),
-          height: artPx(CROSS),
+          left: artPx((CELL - CROSS_SIZE) / 2),
+          top: artPx((CELL_HEIGHT - CROSS_SIZE) / 2),
+          ...sizeOf(CROSS.alone),
           ...CROSS_ALONE,
         }}
       />
@@ -238,7 +228,11 @@ export const CellNotes = ({
       {crossed && (
         <span
           className={cn('absolute', faintCross)}
-          style={{ ...place(0), ...CROSS_BESIDE }}
+          style={{
+            ...place(0),
+            ...sizeOf(CROSS.beside),
+            ...CROSS_BESIDE,
+          }}
         />
       )}
     </span>
@@ -247,8 +241,8 @@ export const CellNotes = ({
 
 /**
  * Tape on a cell's floor: yellow corners for the cursor, a blue sheet
- * where a hint points, torn red strips where the picked person cannot go.
- * As deep as the floor that shows, so none of it lies on a wall
+ * where a hint points. As deep as the floor that shows, so none of it
+ * lies on a wall
  */
 export const FloorMark = ({
   kind,
