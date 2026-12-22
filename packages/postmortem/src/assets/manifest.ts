@@ -157,8 +157,8 @@ export const POSE_CELL = { idle: 0, talk: 1, win: 2 } as const;
 /** The ghost's sheet: two hover frames, then pointing */
 export const GHOST_CELLS = { hover: [0, 1], point: 2 } as const;
 
-/** The title's logo, the size of Pushback's */
-export const LOGO: Size = { width: 226, height: 77 };
+/** The title's logo, 208 by 76 art pixels. The tall stage draws it larger (`logoPixel`) */
+export const LOGO: Size = { width: 104, height: 38 };
 
 /** Who is a person target somewhere, and how they are found */
 export const TARGET_POSES = {

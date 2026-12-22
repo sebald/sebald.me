@@ -63,3 +63,37 @@ export const snapOffset = (position: number, dpr: number): number => {
   const offset = Math.round(position * dpr) / dpr - position;
   return Math.abs(offset * dpr) < 1e-3 ? 0 : offset;
 };
+
+interface LogoFit {
+  /** The logo's width in its own art pixels */
+  art: number;
+  /** The width it should come close to, in stage pixels */
+  target: number;
+  /** The width it must not pass, in stage pixels */
+  room: number;
+  /** CSS pixels per stage pixel */
+  scale: number;
+  /** Device pixels per CSS pixel */
+  dpr: number;
+}
+
+/**
+ * CSS pixels per art pixel of the title's logo: the whole number of
+ * device pixels that brings it closest to `target` within `room`. Unlike
+ * a board (`artPixel`) it has space around it, so it can grow a step
+ * instead of shrinking one, and keeps even pixels on a 1x screen too
+ */
+export const logoPixel = ({
+  art,
+  target,
+  room,
+  scale,
+  dpr,
+}: LogoFit): number => {
+  const devices = (width: number) => (width * scale * dpr) / art;
+  const whole = Math.min(
+    Math.round(devices(target)),
+    Math.floor(devices(room) + 1e-6),
+  );
+  return Math.max(1, whole) / dpr;
+};
