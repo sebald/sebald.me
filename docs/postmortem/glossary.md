@@ -15,7 +15,7 @@ Statements get these words from `src/lib/phrases.ts`, and a test there checks th
 | in the kitchen                                                                   | on any cell of that room, with the name its sign belongs to                                               | at the kitchen, near the kitchen                     |
 | in the same room as Jo, not in the same room as Jo                               | the same room, or a different one; nothing about how close                                                | with Jo, near Jo                                     |
 | by the window, by a window                                                       | on a cell that has a window. “The” when the board has one window cell, “a” when it has more               | at the window, near a window                         |
-| beside the printer, beside a plant                                               | directly left, right, above or below it, in the same room. Never diagonal, never through a wall or a door | next to, right next to, near, at, by                 |
+| beside the printer, beside a plant, beside Kim                                   | directly left, right, above or below it, in the same room. Never diagonal, never through a wall or a door | next to, right next to, near, at, by                 |
 | not beside the printer, not beside any plant                                     | beside none of them                                                                                       | not beside a plant                                   |
 | sitting on the sofa, sitting on an office chair                                  | on the cell with that seat. Leni is “curled up on” it                                                     | in the chair, at the desk                            |
 | alone in a room, had the kitchen to themselves                                   | nobody and nothing else from the cast in that room, the target included                                   | on their own, by themselves                          |
@@ -23,9 +23,9 @@ Statements get these words from `src/lib/phrases.ts`, and a test there checks th
 | Exactly two of the cast were in the kitchen, None of the cast was in the kitchen | things count too, a coffee pot as much as a person                                                        | people, somebody, nobody                             |
 
 - **“The” or “a” for furniture:** “the” when the board has one of it, “a” when it has more.
-- **“Beside” is for furniture only.** Two of the cast can’t be beside each other: they would share a row or a column, and each holds only one.
+- **“Beside” is the one word for people, furniture and things.** On today’s boards a statement can only use it for furniture: two of the cast directly beside each other would share a row or a column, and each holds only one.
 - **No plain “chair”** in a statement on a board that has office chairs too, since an office chair is also a chair.
-- **“By” is only for windows, “beside” only for furniture.** Mixing them makes two rules look like one.
+- **“By” is only for windows,** “beside” for everything else. Mixing them makes two rules look like one.
 
 ## The board and what is on it
 
