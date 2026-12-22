@@ -131,9 +131,9 @@ New players learn the game in two steps: **INC-000 Day One** teaches every rule 
 
 - Board: 4×4 with 3 rooms (reception, IT corner, kitchen) and 3 people plus the laptop, so the rules can be seen at a glance.
 - It solves with the first three techniques of [puzzle-design.md](puzzle-design.md): read a statement, one cell left, line lock. The X is the main tool. One cell is out only because of a wall.
-- The ghost is a whole figure that floats over the screen and points at what it talks about: cells, a statement, a face, a button.
+- The ghost is a whole figure that floats over the screen and points at what it talks about: cells, a statement, a face, a button. It pushes nothing aside, hides neither what it points at nor what the step needs, and a press beside it goes through. It moves with what it says, not with what the player does.
 - **One statement at a time.** Each appears when the ghost gets to it. In every other incident all of them are there from the start.
-- **Two kinds of bubble:** one only explains and has a Next button, the other waits for the player to do something. Any bubble can be closed; the ghost then stays small on the board, a press brings the bubble back, and what it asked for still counts. So no bubble leans on the one before. A step the board already shows is skipped.
+- **Two kinds of bubble:** one only explains and has a Next button, the other waits for the player to do something. The one that waits can be closed (Close, Esc or G); the ghost then stays small in the corner, a press or G brings the bubble back, and what it asked for still counts. The one that explains goes on with Next (G); there Esc pauses, so nothing is skipped by accident. So no bubble leans on the one before. A step the board already shows is skipped.
 - It cannot be failed: the ghost explains a mistake and nothing is counted. It judges by the statements heard so far, never by the solution, so it gives nothing away.
 - Each person can be picked only once their statement is put to use. Placed earlier, they could stand on the very cell the ghost asks about. Hint is off until all statements are there.
 - It can be skipped from the first bubble (“Skip Day One”, without a question) and from Pause, and replayed.
@@ -399,7 +399,7 @@ Each incident is one JSON file in the package (`src/incidents/inc-001.json`), so
 }
 ```
 
-This is INC-000 in full, the hand-made reference file (`src/incidents/day-one.json` until the new Day One replaces `inc-000.json`). Positions are \[row, column\], counted from 1, with row 1 the top row. Furniture letters: `F` fridge, `d` desk, `p` plant, `s` sofa, `.` floor; the full legend lives in the library. It has one solution, even without using the culprit rule, so on Day One the rule is needed only at the end. The plants teach “walls matter”: 2,3 in the IT corner touches the kitchen’s plant, but not beside it, and without the wall Finn’s cells would share no line.
+This is INC-000 in full, the hand-made reference file (`src/incidents/inc-000.json`). Positions are \[row, column\], counted from 1, with row 1 the top row. Furniture letters: `F` fridge, `d` desk, `p` plant, `s` sofa, `.` floor; the full legend lives in the library. It has one solution, even without using the culprit rule, so on Day One the rule is needed only at the end. The plants teach “walls matter”: 2,3 in the IT corner touches the kitchen’s plant, but not beside it, and without the wall Finn’s cells would share no line.
 
 The full schema has these fields: `id`, `title`, `severity`, `intro`, `reveal`, `revealScene`; `board` with two separate letter grids (`rooms` and `furniture`), `roomLegend` (each room's kind and name), `rowNames`, `columnNames`, `windows`, `doors` (pairs of neighbouring cells in different rooms) and `entrance` (one cell in the front row); `cast` (ids, characters, an optional name for this incident), `target` and `culprit`, everyone but the target being a suspect; `clues`, each with `subject`, `type`, parameters and `text`; `solution`; an optional `rules` list (after the MVP); and `generator` (seed, template). INC-000 is written by hand first, as the complete reference file for the schema and the tests.
 
@@ -526,7 +526,7 @@ There is no button and no window: the game notices a full board by itself, and o
 - **The ghost flies to whoever was named and points at them,** 750 ms, the same for a right and a wrong answer; only then does the answer come, in sound, words and picture. A press skips the flight. The guess counts as it is made, so an Undo on the way comes too late.
 - **Wrong:** the ghost says no beside them, they duck and their light goes out for good, then it flies back to wait. “Not Nadia. The company inbox was in another room. Look again!” That is always true, since only the culprit shares the target’s room. It counts as a wrong guess, the same person pressed again does nothing, and the question stays open for the others.
 - **Right:** only the culprit’s room lights up, “Finn! Alone with the company inbox the whole time.”, and the late wave plays (see “Animation”); after its 4.5 seconds, or a press, the reveal scene. The clock stops with the answer.
-- On Day One the checklist’s ghost asks, as its item 11; a player who solved the board before finishing the items gets the question all the same.
+- Day One ends the same way, with the same question.
 - A screen reader hears the doubt, the question and every answer in the live region, and while the ghost asks, each person’s cell and portrait say that a press names them.
 
 ### Postmortem result

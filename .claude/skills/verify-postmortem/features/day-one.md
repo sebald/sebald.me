@@ -1,29 +1,34 @@
 # Day One
 
-The first incident teaches the game with a checklist of twelve items, told by the ghost.
+The first incident teaches the game as "Ask around": the ghost floats over the screen, points at things and says one beat at a time (`DAY_ONE_BEATS`).
 
 ## Sub-features
 
-- `dayone-walk`: every item in order, up to the postmortem
-- `dayone-resume`: a returning player goes on at the same item
-- `dayone-restart`: a restart begins the list again
+- `dayone-walk`: every beat in order, up to the reveal
+- `dayone-mistake`: a wrong move is explained until it is taken back
+- `dayone-close`: the bubble is put away and called back
+- `dayone-resume`: a returning player goes on at the same beat
+- `dayone-restart`: a restart begins again
 - `dayone-skip`: skipping opens INC-001
 
 ## How to get to it (user POV)
 
 - Title: Start on a first visit
 - Incident list: INC-000
+- The first bubble: Skip Day One
 - Pause: Restart incident, Skip Day One
 
 ## Driving it with Playwright
 
 Preconditions: none.
 
-- **The whole list.** `R onboarding.spec.ts -g "walks a new player"`. The heading counts `Onboarding 1/12` to the end, and the result says `12/12 done`
-- **Resume and restart.** `R onboarding.spec.ts -g "resumes|starts over"`
-- **Skip.** `R board.spec.ts -g "skips Day One"`. INC-001's briefing follows
+- **The whole walk.** `R onboarding.spec.ts -g "walks a new player"`. With `EVIDENCE` it keeps a picture of each beat
+- **Mistakes, closing, keys.** `R onboarding.spec.ts -g "says what is wrong|put away|by keys"`
+- **Resume and restart.** `R onboarding.spec.ts -g "starts over"`
+- **Skip.** `R onboarding.spec.ts -g "is skipped"` and `R board.spec.ts -g "skips Day One"`. INC-001's briefing follows
 
 ## Gotchas
 
-- Each item waits for its own action. One done early may not count, so keep the flow's order
-- The words differ for keys and touch (Move with the arrow keys, Tap one)
+- Who can be picked, the X, the statements and Hint come one after the other, so most things are off at the start
+- The words differ for keys and touch
+- Flows that are not about Day One start INC-000 with `startDayOne`, all beats done
