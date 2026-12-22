@@ -147,7 +147,7 @@ The beats, in order; texts, targets and mistakes are in `src/incidents/day-one.t
 5. **The first X.** “Uwe was by a window.” Two cells have one, both in the top row. Uwe takes that row either way, so its last cell gets an X.
 6. **Beside, and walls.** “Finn was beside a plant.” The ghost points at a cell that touches a plant through a wall: it does not count.
 7. **The second X.** Finn’s two cells share a column. The ghost says which cell to cross out, but points only at those two, so the player finds it.
-8. **One cell left.** Uwe has one window left. Then the laptop: “The laptop was in the IT corner.”
+8. **One cell left.** Uwe has one window left. Then the laptop. The ghost says that things are always on the floor, never on a chair or other furniture, and the player places it: “The laptop was in the IT corner.”
 9. **Alone.** The player places Finn without help; the ghost points at Hint.
 10. **Who was it?** Everything fits, the ghost asks, and one press on a person is the answer.
 11. **Reveal,** and a word about a missing yoghurt: INC-001 unlocks.

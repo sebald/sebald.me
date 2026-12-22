@@ -180,6 +180,7 @@ describe('Day One’s beats', () => {
         'wall next',
         'second-x cross',
         'one-window place',
+        'thing next',
         'laptop place',
         'alone fits',
         'who name',

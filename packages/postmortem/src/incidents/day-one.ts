@@ -293,6 +293,14 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
     ],
   },
   {
+    id: 'thing',
+    say: 'Now your laptop. Things are always on the floor, never on a chair or other furniture.',
+    targets: [{ kind: 'cast', members: [LAPTOP] }],
+    statements: 3,
+    pickable: [JO, IT],
+    move: next,
+  },
+  {
     id: 'laptop',
     say: 'Laptops can’t talk, but the inventory list can. Put the laptop where it says.',
     targets: [
