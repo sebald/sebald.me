@@ -107,13 +107,13 @@
       "type": "rowOrColumn",
       "axis": "row",
       "index": 3,
-      "text": "Nadia was in the third row, clicker in hand."
+      "text": "Nadia was in the third row, skipping a slide."
     },
     {
       "subject": "jo",
       "type": "besideFurniture",
       "furniture": "filingCabinet",
-      "text": "Jo was beside the filing cabinet, calendar wide open."
+      "text": "Jo was beside the filing cabinet, double-booked again."
     },
     {
       "subject": "piet",

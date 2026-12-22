@@ -107,7 +107,7 @@
       "type": "relativePosition",
       "other": "nadia",
       "direction": "above",
-      "text": "Jo was in the row just above Nadia’s, calendar wide open."
+      "text": "Jo was in the row just above Nadia’s, double-booked again."
     },
     {
       "subject": "kim",
@@ -120,14 +120,14 @@
       "type": "rowOrColumn",
       "axis": "row",
       "index": 5,
-      "text": "The Boss was in the fifth row, asking for one small thing."
+      "text": "The Boss was in the fifth row, full of ideas."
     },
     {
       "subject": "coach",
       "type": "rowOrColumn",
       "axis": "column",
       "index": 4,
-      "text": "The Agile Coach was in the fourth column, covered in sticky notes."
+      "text": "The Agile Coach was in the fourth column, out of sticky notes."
     },
     {
       "subject": "nadia",
