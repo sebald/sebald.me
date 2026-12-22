@@ -60,6 +60,8 @@ export type Because =
   | {
       kind: 'group';
       members: readonly CastId[];
+      /** The members' statements that keep them there */
+      clues: readonly number[];
       axis: Axis;
       lines: readonly number[];
       cells: readonly Position[];
@@ -410,7 +412,7 @@ const groupLocks = (incident: Incident, state: MarkingState): MarkingStep[] => {
   const free = freeCells(incident, state);
   const open = unplacedOf(incident, state).map(member => ({
     member,
-    cells: cellsFor(incident, state, member, 'relation').cells,
+    ...cellsFor(incident, state, member, 'relation'),
   }));
   const groups = [
     ...open.map(one => [one]),
@@ -424,10 +426,11 @@ const groupLocks = (incident: Incident, state: MarkingState): MarkingStep[] => {
       );
       if (lines.length !== group.length) return [];
       const members = group.map(({ member }) => member);
+      const clues = [...new Set(group.flatMap(one => one.clues))];
       const step = (marks: Marks): MarkingStep => ({
         technique: 'groupLock',
         move: 'groupLock',
-        because: { kind: 'group', members, axis, lines, cells },
+        because: { kind: 'group', members, clues, axis, lines, cells },
         marks,
       });
       const inLines = (cell: Position) => lines.includes(cell[index]);

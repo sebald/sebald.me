@@ -1,9 +1,11 @@
 import type { Position } from './board';
+import { canTalk } from './cast';
 import { accuse } from './engine';
 import type { CastId, Incident } from './incident';
 import type { BoardState } from './play';
 import { missesCount } from './progress';
 import { culpritOf, roomAt } from './rules';
+import type { Run } from './save';
 
 /** What a board says about itself: `open` until everyone has a place */
 export type BoardCheck = 'open' | 'wrong' | 'fits';
@@ -63,6 +65,29 @@ export const questionText = (incident: Incident) =>
 /** Always true: on a board that fits, only the culprit shares the target's room */
 export const deniedText = (incident: Incident, member: CastId) =>
   `Not ${nameOf(incident, member)}. ${capital(nameOf(incident, incident.target))} was in another room. Look again!`;
+
+/** Why it can only be them, in the statements' words, which name a room by its own name */
+export const solvedText = (incident: Incident) => {
+  const at = incident.solution.get(incident.target)!;
+  const id = roomAt(incident.board, at);
+  const room = incident.board.rooms.find(other => other.id === id)!;
+  return `It was ${nameOf(incident, incident.culprit)}, alone with ${nameOf(incident, incident.target)} in the ${room.name}.`;
+};
+
+/** The incident's last line: a quote only from someone who talks */
+export const lastLine = ({ cast, culprit, reveal }: Incident) =>
+  canTalk(cast.find(({ id }) => id === culprit)!.character)
+    ? `“${reveal}”`
+    : reveal;
+
+/** Hints have a row of their own; Day One counts no wrong boards, so it cannot say */
+export const outcomeText = (
+  { id }: Pick<Incident, 'id'>,
+  { rejected, misses }: Pick<Run, 'rejected' | 'misses'>,
+) =>
+  missesCount(id) && rejected === 0 && misses === 0
+    ? 'Solved first try!'
+    : 'Solved!';
 
 export const namedText = (incident: Incident, culprit: CastId) =>
   `${capital(nameOf(incident, culprit))}! Alone with ${nameOf(incident, incident.target)} the whole time.`;

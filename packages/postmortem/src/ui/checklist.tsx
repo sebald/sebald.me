@@ -1,10 +1,11 @@
 'use client';
 
-import { SpeechBubble, useFeedback } from '@sebald/blip-ui';
+import { useFeedback } from '@sebald/blip-ui';
 import { useEffect } from 'react';
 
 import { CHECKLIST } from '../lib/checklist';
 import { GhostFace } from './cast';
+import { Tailless } from './ghost';
 import { GHOST_VOICE } from './sounds';
 import { cn } from './styles.utils';
 
@@ -13,6 +14,8 @@ interface ChecklistBubbleProps {
   done: number;
   /** Said instead of the item, until the next move: why a postmortem came back */
   aside?: string | null;
+  /** The ghost floats over the board: no portrait of it here too */
+  floating?: boolean;
   className?: string;
 }
 
@@ -23,6 +26,7 @@ interface ChecklistBubbleProps {
 export const ChecklistBubble = ({
   done,
   aside,
+  floating = false,
   className,
 }: ChecklistBubbleProps) => {
   const item = CHECKLIST[done];
@@ -49,8 +53,8 @@ export const ChecklistBubble = ({
           </span>
         </span>
       </h3>
-      <SpeechBubble className="w-full">
-        <GhostFace size="medium" />
+      <Tailless>
+        {!floating && <GhostFace size="medium" />}
         {line}
         {!aside && item.how && (
           <>
@@ -58,7 +62,7 @@ export const ChecklistBubble = ({
             <span className="hidden touch:inline"> {item.how.touch}</span>
           </>
         )}
-      </SpeechBubble>
+      </Tailless>
     </section>
   );
 };

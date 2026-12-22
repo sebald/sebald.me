@@ -1,14 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { DRAFT_FILES } from '../incidents/drafts';
 import inc000 from '../incidents/inc-000.json' with { type: 'json' };
-import inc002 from '../incidents/inc-002.json' with { type: 'json' };
 import type { Position } from './board';
 import { hint } from './engine';
 import { hintKey, viewHint } from './ghost';
 import { type CastId, CastIdSchema, parseIncident } from './incident';
 import { type Action, act, emptyBoard } from './play';
-import { samePosition } from './rules';
 
 const parsed = parseIncident(inc000);
 if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
@@ -76,16 +75,13 @@ describe('hintKey', () => {
     assert.equal(keyOf(it_, jo), keyOf(jo, it_));
   });
 
-  it('is the same after an X on a cell the hint would have marked', () => {
-    const other = parseIncident(inc002);
+  it('is the same after an X on a cell the hint would have crossed', () => {
+    const other = parseIncident(DRAFT_FILES[0]);
     assert.ok(other.ok);
     const found = hint({ incident: other.incident, board: emptyBoard() });
-    assert.ok(found.kind === 'step' && found.step.deduction.kind === 'narrow');
-    const solved = [...other.incident.solution.values()];
-    const position = found.step.deduction.cells.find(
-      cell => !solved.some(at => samePosition(at, cell)),
-    );
-    assert.ok(position);
+    assert.ok(found.kind === 'step' && found.step.deduction.kind === 'exclude');
+    const [position, ...rest] = found.step.deduction.cells;
+    assert.ok(position && rest.length > 0);
     const crossed = board({ kind: 'cross', position });
     assert.equal(
       hintKey(crossed, hint({ incident: other.incident, board: crossed })),
