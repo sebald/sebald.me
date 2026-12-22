@@ -96,7 +96,9 @@ export const IncidentList = ({ save, onOpen, onBack }: IncidentListProps) => {
                     >
                       {`${incident.id} ${incident.title}`}
                       {status === 'resolved' && (
-                        <Tag variant="done">Resolved</Tag>
+                        <Tag variant="done" className="inline-block">
+                          Resolved
+                        </Tag>
                       )}
                       {incident.id === next?.id && <Tag>Next</Tag>}
                       <PickerItemValue>
