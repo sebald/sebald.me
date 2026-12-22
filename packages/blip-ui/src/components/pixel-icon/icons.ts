@@ -18,8 +18,9 @@ export type IconName =
  * The icons as data, pixel for pixel (`PixelIcon` draws them at `DOT`),
  * in the primary colour so they are found on the dark ground: an ink
  * outline (`K`), lit on top (`Y`), the face (`G`), in shade below (`O`).
- * The speaker has two waves beside it (`W`), or a red cross (`X`) when the
- * sound is off. Undo and redo are a hooked arrow, each the other's mirror;
+ * The speaker has two waves beside it (`W`), or a red cross (`X`) over its
+ * lower corner when the sound is off, outlined in ink so it stands out from
+ * the gold. Undo and redo are a hooked arrow, each the other's mirror;
  * notes a pencil, hint a bulb, list a page of lines, for an `ActionBar`;
  * file a form with its corner folded and a red stamp (`X`) on it, filed;
  * more three dots, for the menu of what the bar has no room for.
@@ -45,15 +46,15 @@ export const ICONS = {
     '........KK......',
     '.......KYK......',
     '......KYYK......',
-    'KKKKKKYYGK.X...X',
-    'KYYYYKYGGK..X.X.',
-    'KGGGGKGGGK...X..',
-    'KOOOOKGOOK..X.X.',
-    'KKKKKKOOOK.X...X',
-    '......KOOK......',
-    '.......KOK......',
-    '........KK......',
-    '.........K......',
+    'KKKKKKYYGK......',
+    'KYYYYKYGGK......',
+    'KGGGGKGGGKK..KK.',
+    'KOOOOKGOKXXKKXXK',
+    'KKKKKKOOOKXXXXK.',
+    '......KOOKKXXK..',
+    '.......KOKXXXXK.',
+    '........KXXKKXXK',
+    '.........KK..KK.',
   ],
   back: [
     '.....K.......',
