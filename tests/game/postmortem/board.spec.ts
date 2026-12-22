@@ -549,6 +549,38 @@ test.describe('the board', () => {
     expect(board?.marks).toEqual({ [intern.id]: [[3, 2]] });
   });
 
+  test('all four corners of the cursor show on a desk', async ({ page }, {
+    project,
+  }) => {
+    test.skip(project.name === 'phone', 'the keyboard’s cursor');
+    await onBoard(page, saveWith(started));
+    await page.waitForLoadState('networkidle');
+    const desk = incident.board.furniture.find(({ type }) => type === 'desk')!;
+    const target = cell(page, incident, desk.cells[0]!);
+    await atRest(page);
+    const { x, y, width, height } = (await target.boundingBox())!;
+    const px = width / 24;
+    // The arms of the tape, in from its outer edge, which showed beside a
+    // desk even when the desk lay over it
+    const corners = () =>
+      Promise.all(
+        [x + 3 * px, x + width - 6 * px].flatMap(left =>
+          [y + height - 13 * px, y + height - 5 * px].map(top =>
+            page.screenshot({
+              clip: { x: left, y: top, width: 3 * px, height: 5 * px },
+            }),
+          ),
+        ),
+      );
+    const without = await corners();
+    await target.evaluate(element => element.focus({ preventScroll: true }));
+    await page.keyboard.press('Shift');
+    await expect(async () => {
+      for (const [i, corner] of (await corners()).entries())
+        expect(await looksDifferent(page, without[i]!, corner)).toBe(true);
+    }).toPass({ timeout: 5000 });
+  });
+
   test('ticks a statement off, in the list and over the board', async ({
     page,
   }) => {
