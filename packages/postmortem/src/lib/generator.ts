@@ -37,7 +37,11 @@ import {
   MIN_CHAIN,
   MIN_OPENING,
   chainOf,
+  footholdsOf,
+  fromOwnStatement,
+  longestChainOf,
   neededFor,
+  needsFoothold,
   openingOf,
   playability,
 } from './playable';
@@ -276,8 +280,16 @@ const closeness = (incident: Incident, clues: readonly Clue[]): number => {
   const tooEasy =
     record.solved && easier && solveByMarking(drafted, easier).solved;
   const opening = openingOf(drafted, HARDEST[severity]);
-  const chain =
-    severity === 'onboarding' ? MIN_CHAIN : chainOf(drafted, record.steps);
+  const chain = {
+    onboarding: () => MIN_CHAIN,
+    'SEV-4': () => longestChainOf(drafted, record.steps),
+    'SEV-3': () => chainOf(drafted, record.steps),
+    'SEV-2': () => chainOf(drafted, record.steps),
+    'SEV-1': () => chainOf(drafted, record.steps),
+  }[severity]();
+  const own = fromOwnStatement(drafted).length;
+  const foothold = !needsFoothold(severity) || footholdsOf(drafted).length > 0;
+  const tooMany = Math.max(0, own - Math.floor(cast.length / 2));
   const unused = record.solved
     ? clues.length - neededFor(drafted, record.steps).clues.size
     : 0;
@@ -286,7 +298,9 @@ const closeness = (incident: Incident, clues: readonly Clue[]): number => {
     crossedIn(record) / 2 +
     (tooEasy ? -15 : 0) +
     Math.min(chain, MIN_CHAIN) * 16 +
-    Math.min(opening, MIN_OPENING) * 12 -
+    Math.min(opening, MIN_OPENING) * 12 +
+    (foothold ? 16 : 0) -
+    tooMany * 16 -
     unused * 8 -
     (clues.length - cast.length) * 2 -
     Math.max(0, clues.filter(isNegative).length - 1) * 10
@@ -314,18 +328,29 @@ const pickClues = (
 ): Clue[] | null => {
   const { cast } = incident;
   // The solver places someone with one cell left first of all, so a
-  // statement that leaves only one breaks the chain by itself. Day One
-  // has no chain, and a 4×4 board needs such statements
+  // statement that leaves only one breaks the chain by itself. Only the
+  // easy severities start that way
   const leads = candidates.filter(
     clue =>
-      incident.severity === 'onboarding' ||
+      needsFoothold(incident.severity) ||
       sheetOf(withClues(incident, [clue])).direct.get(clue.subject)!.cells
         .length > 1,
   );
   const about = (id: CastId) =>
     leads.filter(clue => clue.subject === id && namesSubject(clue, id));
   if (cast.some(({ id }) => about(id).length === 0)) return null;
-  let clues = cast.map(({ id }) => pick(next, about(id)));
+  const footholds = needsFoothold(incident.severity)
+    ? cast.flatMap(({ id }) =>
+        about(id).filter(
+          clue => footholdsOf(withClues(incident, [clue])).length > 0,
+        ),
+      )
+    : [];
+  if (needsFoothold(incident.severity) && footholds.length === 0) return null;
+  const first = footholds.length > 0 ? pick(next, footholds) : null;
+  let clues = cast.map(({ id }) =>
+    first?.subject === id ? first : pick(next, about(id)),
+  );
   let score = closeness(incident, clues);
   let best = { clues, score };
   for (let n = 0; n < CHANGES; n++) {
@@ -335,6 +360,7 @@ const pickClues = (
       changed.push(pick(next, leads));
     else {
       const i = Math.floor(next() * changed.length);
+      if (changed[i] === first) continue;
       const { subject } = changed[i]!;
       if (roll < 0.3 && statementsOf(clues, subject) > 1) changed.splice(i, 1);
       else changed[i] = pick(next, about(subject));
@@ -408,6 +434,7 @@ export const wishes = (incident: Incident): number => {
   const starts = [...sheetOf(incident).direct.values()].map(
     ({ cells }) => cells.length,
   );
+  const given = fromOwnStatement(incident).length;
   const lines = clues.filter(clue => clue.type === 'rowOrColumn').length;
   return (
     -4 * (clues.length - cast.length) -
@@ -415,6 +442,7 @@ export const wishes = (incident: Incident): number => {
     new Set(clues.map(clue => clue.type)).size * 2 -
     Math.max(0, lines - 1) * 2 +
     starts.filter(n => n >= 2 && n <= 5).length * 2 -
+    Math.max(0, given - 1) * 3 -
     readings.reduce((sum, n) => sum + Math.max(0, n - 4), 0) -
     Math.max(0, Math.max(0, ...noted) - 3) * 2 -
     open.filter(n => n < 2).length +
@@ -481,7 +509,11 @@ const draft = (
   const solved = { ...shell.incident, solution, clues: [] };
   const candidates = candidateClues(solved).filter(mayDraft(solved));
   const picked = pickClues(solved, candidates, next);
-  if (!picked) return { ok: false, reason: 'nothing to say about someone' };
+  if (!picked)
+    return {
+      ok: false,
+      reason: 'nothing to say about someone, or nobody to start with',
+    };
   const found = faultsOf(withClues(solved, picked)).filter(
     fault => !fault.includes('never used'),
   );

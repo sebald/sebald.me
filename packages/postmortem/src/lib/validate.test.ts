@@ -92,7 +92,7 @@ describe('validate', () => {
           subject: 'intern',
           type: 'notInRoom',
           room: 'K',
-          text: 'The Intern was not in the kitchen.',
+          text: 'Finn was not in the kitchen.',
         } as File['clues'][number]);
       }),
       '',
@@ -178,9 +178,9 @@ describe('validate', () => {
   it('holds every statement to its type’s fixed phrases', () => {
     assert.match(
       faults(file => {
-        file.clues[0]!.text = 'IT was near the IT corner.';
+        file.clues[0]!.text = 'Uwe was near the IT corner.';
       }),
-      /clues\[0\]: "IT was near the IT corner\." needs one of "was in the IT corner"/,
+      /clues\[0\]: "Uwe was near the IT corner\." needs one of "was in the IT corner"/,
     );
   });
 });

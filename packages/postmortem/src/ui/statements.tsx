@@ -43,7 +43,7 @@ const NAME_STYLE =
 
 /**
  * A statement's text with the people it names marked, the first time only
- * (IT was in the IT corner). With `pointing`, each of those names is a
+ * (Uwe was in the IT corner). With `pointing`, each of those names is a
  * control: a press on it shows that person on the board. Out of the Tab
  * order: the statement's own button points at everyone it names when it
  * takes the focus

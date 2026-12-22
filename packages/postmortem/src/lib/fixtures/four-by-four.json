@@ -56,7 +56,7 @@
       "subject": "it",
       "type": "inRoom",
       "room": "I",
-      "text": "IT was in the IT corner."
+      "text": "Uwe was in the IT corner."
     },
     {
       "subject": "laptop",
@@ -73,7 +73,7 @@
       "subject": "intern",
       "type": "besideFurniture",
       "furniture": "plant",
-      "text": "The Intern was beside a plant."
+      "text": "Finn was beside a plant."
     }
   ],
   "solution": {

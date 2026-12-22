@@ -266,7 +266,7 @@ test.describe('the ending', () => {
     // The culprit last: a double press on them would name them
     const { it, ...three } = SOLVED;
     await onBoard(page, saveWith(placedAt(three)));
-    await press(page, castMember(page, 'IT'));
+    await press(page, castMember(page, 'Uwe'));
     await press(page, cell(page, incident, it!));
     await press(page, cell(page, incident, it!));
     await asked(page);
@@ -300,7 +300,7 @@ test.describe('the ending', () => {
     const events = await recordEvents(page);
     await onBoard(page, saveWith(placedAt(SOLVED)));
     await asked(page);
-    const no = 'Not the Intern. The laptop was in another room. Look again!';
+    const no = 'Not Finn. The laptop was in another room. Look again!';
     await press(page, at(page, 'intern'));
     await says(page, no);
     await heard(page, no);
@@ -383,7 +383,7 @@ test.describe('the ending', () => {
     await asked(page);
     for (const { kind } of rooms)
       await expect(sign(kind)).toHaveCSS('opacity', '0');
-    await nameCulprit(page, 'IT');
+    await nameCulprit(page, 'Uwe');
     for (const { id, kind } of rooms)
       await expect(sign(kind)).toHaveCSS('opacity', id === scene ? '1' : '0');
   });
@@ -414,13 +414,13 @@ test.describe('the ending', () => {
       await onBoard(page, saveWith(placedAt(SOLVED)));
       await asked(page);
       if (by === 'cell') await press(page, at(page, 'it'));
-      else if (by === 'face') await press(page, castMember(page, 'IT'));
+      else if (by === 'face') await press(page, castMember(page, 'Uwe'));
       else
         await page.keyboard.press(
           String(incident.cast.findIndex(({ id }) => id === 'it') + 1),
         );
-      await says(page, 'IT! Alone with the laptop the whole time.');
-      await heard(page, 'IT! Alone with the laptop the whole time.');
+      await says(page, 'Uwe! Alone with the laptop the whole time.');
+      await heard(page, 'Uwe! Alone with the laptop the whole time.');
       const result = screen(page, 'Result');
       await expect(result).toBeVisible();
       await expect(
@@ -430,7 +430,7 @@ test.describe('the ending', () => {
       await expect(result.getByText('Time')).toBeVisible();
       await expect(result.getByText('Wrong person named')).toBeVisible();
       await expect(
-        result.getByText('It was IT, alone with the laptop in the IT corner.'),
+        result.getByText('It was Uwe, alone with the laptop in the IT corner.'),
       ).toBeVisible();
       await expect.poll(events).toContainEqual(
         expect.objectContaining({
@@ -453,7 +453,7 @@ test.describe('the ending', () => {
     await onBoard(page, saveWith(placedAt(SOLVED)));
     await asked(page);
     await press(page, at(page, 'it'));
-    await says(page, 'IT! Alone with the laptop the whole time.');
+    await says(page, 'Uwe! Alone with the laptop the whole time.');
     await page.waitForTimeout(400);
     if (info.project.name === 'phone') await page.touchscreen.tap(200, 300);
     else await page.keyboard.press('Enter');
@@ -472,10 +472,10 @@ test.describe('the ending', () => {
     await expect(castMember(page, 'Jo')).toHaveAccessibleName(
       /it was not them$/,
     );
-    await nameCulprit(page, 'Intern');
-    await says(page, 'Not the Intern.');
+    await nameCulprit(page, 'Finn');
+    await says(page, 'Not Finn.');
     await press(page, castMember(page, 'Jo'));
-    await says(page, 'Not the Intern.');
+    await says(page, 'Not Finn.');
     const progress = (await storedSave(page)).incidents['INC-000'];
     expect(progress?.current?.rejected).toBe(2);
   });
@@ -489,7 +489,7 @@ test.describe('the ending', () => {
     await press(page, at(page, 'jo'));
     await says(page, 'Not Jo.');
     await press(page, at(page, 'it'));
-    await says(page, 'IT! Alone with the laptop the whole time.');
+    await says(page, 'Uwe! Alone with the laptop the whole time.');
     const result = screen(page, 'Result');
     const goOn = result.getByRole('button', { name: 'Go on to the result' });
     await expect(goOn).toBeVisible();
@@ -506,8 +506,8 @@ test.describe('the ending', () => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await onBoard(page, saveWith(placedAt(SOLVED)));
     await asked(page);
-    await nameCulprit(page, 'IT');
-    await heard(page, 'IT! Alone with the laptop the whole time.');
+    await nameCulprit(page, 'Uwe');
+    await heard(page, 'Uwe! Alone with the laptop the whole time.');
     // The press that named them must be over
     await page.waitForTimeout(700);
     await expect(screen(page, 'Result')).toBeHidden();

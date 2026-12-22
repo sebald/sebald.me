@@ -30,7 +30,7 @@ const it_ = incident.cast.find(member => member.id === 'it')!;
 
 const SOFA: Position = [4, 2];
 const IT_CELL: Position = [2, 3];
-/** Free floor in the row IT holds */
+/** Free floor in the row Uwe holds */
 const IT_ROW: Position = [2, 1];
 const FRIDGE: Position = [1, 2];
 
@@ -173,7 +173,7 @@ test.describe('motion on the board', () => {
 
     await press(page, cell(page, incident, IT_ROW));
     await expect(
-      screen(page, 'Board').getByText('IT is already in this row.'),
+      screen(page, 'Board').getByText('Uwe is already in this row.'),
     ).toBeVisible();
     expect(await motion(holder)).toEqual(['once']);
     expect(await restsOffCentre(holder)).toBeLessThan(2);
@@ -193,7 +193,7 @@ test.describe('motion on the board', () => {
     await press(page, castMember(page, 'Jo'));
     await press(page, cell(page, incident, IT_ROW));
     await expect(
-      screen(page, 'Board').getByText('IT is already in this row.'),
+      screen(page, 'Board').getByText('Uwe is already in this row.'),
     ).toBeVisible();
     expect(await motion(cell(page, incident, IT_CELL))).toEqual([]);
   });

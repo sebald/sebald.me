@@ -107,11 +107,11 @@ test.describe('accessibility', () => {
     await page.keyboard.press('Escape');
     await openWith(page, solved);
     await choose(page, 'Continue');
-    await expect(castMember(page, 'IT')).toHaveAccessibleName(
+    await expect(castMember(page, 'Uwe')).toHaveAccessibleName(
       /press to name them$/,
     );
     expect(await faults(page)).toEqual([]);
-    await nameCulprit(page, 'IT');
+    await nameCulprit(page, 'Uwe');
     await expect(screen(page, 'Result')).toBeVisible();
     expect(await faults(page)).toEqual([]);
   });
@@ -140,7 +140,7 @@ test.describe('accessibility', () => {
     expect(await faults(page)).toEqual([]);
   });
 
-  test('Day One with its checklist', async ({ page }) => {
+  test('Day One with its ghost', async ({ page }) => {
     await open(page);
     await choose(page, 'Start');
     await choose(page, 'Start');

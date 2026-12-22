@@ -2,7 +2,7 @@
   "id": "INC-008",
   "title": "Could Have Been an Email",
   "severity": "SEV-2",
-  "intro": "The Agile Coach has been in a meeting about meetings since nine. The agenda just got a second page.",
+  "intro": "Arne has been in a meeting about meetings since nine. The agenda just got a second page.",
   "reveal": "I only added a follow-up to align on the follow-ups.",
   "revealScene": "meetingRoom",
   "board": {
@@ -120,14 +120,14 @@
       "type": "rowOrColumn",
       "axis": "row",
       "index": 5,
-      "text": "The Boss was in the fifth row, full of ideas."
+      "text": "Walter was in the fifth row, full of ideas."
     },
     {
       "subject": "coach",
       "type": "rowOrColumn",
       "axis": "column",
       "index": 4,
-      "text": "The Agile Coach was in the fourth column, out of sticky notes."
+      "text": "Arne was in the fourth column, out of sticky notes."
     },
     {
       "subject": "nadia",
@@ -139,7 +139,7 @@
       "subject": "intern",
       "type": "notInRoom",
       "room": "K",
-      "text": "The Intern was not in the kitchen."
+      "text": "Finn was not in the kitchen."
     }
   ],
   "solution": {

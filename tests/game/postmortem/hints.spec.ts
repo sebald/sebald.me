@@ -108,7 +108,7 @@ test.describe('hints', () => {
       page,
       screen(page, 'Board')
         .getByRole('list', { name: 'Statements' })
-        .getByRole('button', { name: 'IT was by a window.' }),
+        .getByRole('button', { name: 'Uwe was by a window.' }),
     );
     await ask(page);
     await expect(ghost(page)).toBeVisible();

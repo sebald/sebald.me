@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { type Tails, type TemplateFile } from '../incidents/template';
+import inc005 from '../incidents/templates/inc-005.json' with { type: 'json' };
 import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import { candidateClues, generate } from './generator';
 import { parseIncident } from './incident';
@@ -65,12 +66,14 @@ describe('generate', () => {
   });
 
   it('says nothing a player cannot use or would misread', () => {
-    const twoKinds = {
-      ...dayOne,
-      board: { ...dayOne.board, furniture: ['F.oc', '.d.c', '....', 'sp..'] },
-    } as TemplateFile;
-    for (const seed of [1, 2, 3]) {
-      const result = generate(twoKinds, { seed, template: 'day-one', tries });
+    // Office chairs and plain chairs on one floor plan
+    const twoKinds = inc005 as unknown as TemplateFile;
+    for (const seed of [149, 154, 169]) {
+      const result = generate(twoKinds, {
+        seed,
+        template: 'inc-005',
+        tries: 1,
+      });
       assert.ok(result.ok, result.ok ? '' : result.reason);
       const { clues } = result.file;
       assert.ok(!clues.some(c => 'furniture' in c && c.furniture === 'chair'));

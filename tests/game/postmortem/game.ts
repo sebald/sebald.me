@@ -242,7 +242,7 @@ export const cell = (page: Page, incident: Incident, [row, column]: Position) =>
     ),
   });
 
-/** The name the cast row shows: "the Intern" as "Intern" */
+/** The name the cast row shows: "the laptop" as "Laptop" */
 const shown = (name: string) => {
   const bare = name.replace(/^the /i, '');
   return bare.charAt(0).toUpperCase() + bare.slice(1);

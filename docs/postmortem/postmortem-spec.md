@@ -69,7 +69,7 @@ The puzzle logic parts carry the most risk: an incident without a unique solutio
 | UI library         | Blip UI from the sebald.me repo                                                                                                                                                                                                   |
 | Hosting            | sebald.me repo and sebald.me/lab, like Pushback                                                                                                                                                                                   |
 | Crime and target   | Both: some incidents happen (harmlessly) to a person, others to a stolen or sabotaged object. Settings are stereotypical office and product development situations, played for laughs                                             |
-| Cast               | Pushback’s ten characters plus the Intern, IT, the Agile Coach and Leni the office dog; Pushback’s ghost is the onboarding buddy and gives the hints. All of them are drawn new                                                   |
+| Cast               | Pushback’s ten characters plus Finn (the intern), Uwe (IT), Arne (the agile coach) and Leni the office dog; Pushback’s ghost is the onboarding buddy and gives the hints. All of them are drawn new                               |
 | Art style          | Pixel art at two art pixels per stage pixel, like a polished 16-bit game: shaded sprites, soft coloured outlines, one main colour and one silhouette per character (see Look). The UI is Blip UI’s. No art is taken from Pushback |
 | Grid size          | 4×4 for onboarding, 6×6 for the MVP incidents, 9×9 after the MVP                                                                                                                                                                  |
 | Incident authoring | The author briefs each incident (target, culprit, reveal line); a generator builds the puzzle; drafts are edited by hand where needed                                                                                             |
@@ -113,11 +113,11 @@ All 10 incidents use the 6×6 board. Objects and people alternate as targets; wh
 | INC-001 | The Missing Yoghurt      | A yoghurt with a name on it vanished from the office fridge.                            | Object | SEV-4    |
 | INC-002 | Who Broke Prod?          | Someone deployed at 16:55 on a Friday, and production went down.                        | Object | SEV-4    |
 | INC-003 | Reply All                | Someone answered the 2,000-person welcome mail with “Thanks!” to everyone.              | Object | SEV-3    |
-| INC-004 | Slide 97                 | The Boss dozed off in the meeting room on slide 97 of the quarterly review.             | Person | SEV-3    |
+| INC-004 | Slide 97                 | Walter dozed off in the meeting room on slide 97 of the quarterly review.               | Person | SEV-3    |
 | INC-005 | The Last Coffee          | The coffee machine is empty, nobody refilled it, and someone descaled it with oat milk. | Object | SEV-3    |
 | INC-006 | Scope Creep              | A Designer got snowed under with change requests on launch day.                         | Person | SEV-2    |
 | INC-007 | Force Push               | Two weeks of work disappeared from the main branch.                                     | Object | SEV-2    |
-| INC-008 | Could Have Been an Email | The Agile Coach is still stuck in hour four of a meeting about meetings.                | Person | SEV-2    |
+| INC-008 | Could Have Been an Email | Arne is still stuck in hour four of a meeting about meetings.                           | Person | SEV-2    |
 | INC-009 | The Roadmap Heist        | The Q3 roadmap vanished from the whiteboard the night before the board meeting.         | Object | SEV-1    |
 | INC-010 | Out of Office            | A PM’s holiday got cancelled on their last day before it, auto-reply already on.        | Person | SEV-1    |
 
@@ -144,11 +144,11 @@ The beats, in order; texts, targets and mistakes are in `src/incidents/day-one.t
 2. **What is missing** and **the goal**: the laptop is gone, and someone was alone with it. The laptop counts as one of the cast.
 3. **Furniture.** The player tries to put Jo on the desk, which refuses.
 4. **Read a statement.** “Jo was sitting on the sofa.” There is one sofa, so Jo is placed, and the row and column go dark: one person per row, one per column.
-5. **The first X.** “IT was by a window.” Two cells have one, both in the top row. IT takes that row either way, so its last cell gets an X.
-6. **Beside, and walls.** “The Intern was beside a plant.” The ghost points at a cell that touches a plant through a wall: it does not count.
-7. **The second X.** The Intern’s two cells share a column. The ghost says which cell to cross out, but points only at those two, so the player finds it.
-8. **One cell left.** IT has one window left. Then the laptop: “The laptop was in the IT corner.”
-9. **Alone.** The player places the Intern without help; the ghost points at Hint.
+5. **The first X.** “Uwe was by a window.” Two cells have one, both in the top row. Uwe takes that row either way, so its last cell gets an X.
+6. **Beside, and walls.** “Finn was beside a plant.” The ghost points at a cell that touches a plant through a wall: it does not count.
+7. **The second X.** Finn’s two cells share a column. The ghost says which cell to cross out, but points only at those two, so the player finds it.
+8. **One cell left.** Uwe has one window left. Then the laptop: “The laptop was in the IT corner.”
+9. **Alone.** The player places Finn without help; the ghost points at Hint.
 10. **Who was it?** Everything fits, the ghost asks, and one press on a person is the answer.
 11. **Reveal,** and a word about a missing yoghurt: INC-001 unlocks.
 
@@ -221,12 +221,12 @@ Every clue is one of a fixed set of types, each with parameters and a sentence t
 | Beside furniture     | “Ines was beside a plant.”                     | 2    |
 | Not beside furniture | “Sam was not beside the printer.”              | 2    |
 | Room count           | “Exactly two of the cast were in the kitchen.” | 2    |
-| Alone                | “The Intern had a room to themselves.”         | 2    |
+| Alone                | “Finn had a room to themselves.”               | 2    |
 | Same room as         | “Nadia was in the same room as Piet.”          | 3    |
 | Different room from  | “Bo was not in the same room as Lena.”         | 3    |
 | Beside person        | “Kim was beside Theo.”                         | 3    |
 | Relative position    | “Jo was in the row just above Sam’s.”          | 3    |
-| Alone with           | “Piet was alone with the Boss.”                | 3    |
+| Alone with           | “Piet was alone with Walter.”                  | 3    |
 
 Row and column clues count from the picture: “in the top row”, “in the second row”, “in the last column”. Office words (“the front row”, “by the left wall”) have two readings: a front row can be the first one, and every room has a left wall. The culprit rule itself is never written as a clue; it is always deduced.
 
@@ -276,7 +276,7 @@ The generator works offline as a command (`pnpm postmortem:generate`, like `pnpm
 1. **Floor plan.** Take the incident’s hand-made template (`src/incidents/templates/inc-001.json`): an incident file without clues, solution and generator, plus `crimeRoom` (where target and culprit meet) and the incident’s own running-gag `tails`. Every field an incident has is copied into the draft as it is.
 2. **Solution.** Take the brief’s cast, target and culprit. Place target and culprit together in one room, then the other suspects at random on free cells, one per row and column, none of them in that room. The random source is seeded, so a seed always gives the same draft.
 3. **Candidate clues.** List every true clue of every type for this solution.
-4. **Pick clues.** Start with one statement per person and change them one at a time (simulated annealing). A change is kept when the marking solver gets further with the severity's techniques, when the start has more ways in and more marks behind the first placement, and when an easier severity's techniques don't suffice. Left out: room counts other than “None of the cast was in …”, more than one “not” statement, and plain “chair” statements on a floor plan that has office chairs too.
+4. **Pick clues.** Start with one statement per person and change them one at a time (simulated annealing). For Day One and SEV-4, one of them places its person on the empty board and stays. A change is kept when the marking solver gets further with the severity's techniques, when the start has more ways in and more marks behind the first placement (on a SEV-4, behind any placement), and when an easier severity's techniques don't suffice. Left out: room counts other than “None of the cast was in …”, more than one “not” statement, and plain “chair” statements on a floor plan that has office chairs too.
 5. **Trim.** Remove every second statement the solve can do without.
 6. **Check and choose.** A draft that isn't sound or breaks a hard rule of [How a good incident solves](puzzle-design.md) is thrown away. Of the sound drafts from all seeds tried, the one that meets the guide's wishes best wins. It names its seed; that seed with `--tries 1` gives it again. Drafts go to `src/incidents/drafts/`, and `--steps` prints a draft's solve step by step.
 7. **Edit.** A person rewrites clue sentences, intro and reveal in the incident’s voice. The checks run again on every change.
@@ -285,7 +285,7 @@ The generator never runs in the browser in the MVP; players only get reviewed in
 
 ### After the MVP: room rules
 
-Harder Murdoku scenes add rules of their own, such as only zookeepers being allowed in habitats ([Murdoku explained](https://allthings.how/murdoku-explained-how-the-murder-mystery-sudoku-puzzle-works/)). Postmortem gets office versions after the MVP, together with 9×9: “only IT may enter the server room”, “nobody sits in the Boss’s chair”. Each becomes a rule type in the engine, so the format leaves room for an optional `rules` list per incident.
+Harder Murdoku scenes add rules of their own, such as only zookeepers being allowed in habitats ([Murdoku explained](https://allthings.how/murdoku-explained-how-the-murder-mystery-sudoku-puzzle-works/)). Postmortem gets office versions after the MVP, together with 9×9: “only Uwe may enter the server room”, “nobody sits in Walter’s chair”. Each becomes a rule type in the engine, so the format leaves room for an optional `rules` list per incident.
 
 ### Incident file format
 
@@ -374,13 +374,13 @@ Each incident is one JSON file in the package (`src/incidents/inc-001.json`), so
     {
       "subject": "it",
       "type": "byWindow",
-      "text": "IT was by a window."
+      "text": "Uwe was by a window."
     },
     {
       "subject": "intern",
       "type": "besideFurniture",
       "furniture": "plant",
-      "text": "The Intern was beside a plant."
+      "text": "Finn was beside a plant."
     },
     {
       "subject": "laptop",
@@ -399,7 +399,7 @@ Each incident is one JSON file in the package (`src/incidents/inc-001.json`), so
 }
 ```
 
-This is INC-000 in full, the hand-made reference file (`src/incidents/day-one.json` until the new Day One replaces `inc-000.json`). Positions are \[row, column\], counted from 1, with row 1 the top row. Furniture letters: `F` fridge, `d` desk, `p` plant, `s` sofa, `.` floor; the full legend lives in the library. It has one solution, even without using the culprit rule, so on Day One the rule is needed only at the end. The plants teach “walls matter”: 2,3 in the IT corner touches the kitchen’s plant, but not beside it, and without the wall the Intern’s cells would share no line.
+This is INC-000 in full, the hand-made reference file (`src/incidents/day-one.json` until the new Day One replaces `inc-000.json`). Positions are \[row, column\], counted from 1, with row 1 the top row. Furniture letters: `F` fridge, `d` desk, `p` plant, `s` sofa, `.` floor; the full legend lives in the library. It has one solution, even without using the culprit rule, so on Day One the rule is needed only at the end. The plants teach “walls matter”: 2,3 in the IT corner touches the kitchen’s plant, but not beside it, and without the wall Finn’s cells would share no line.
 
 The full schema has these fields: `id`, `title`, `severity`, `intro`, `reveal`, `revealScene`; `board` with two separate letter grids (`rooms` and `furniture`), `roomLegend` (each room's kind and name), `rowNames`, `columnNames`, `windows`, `doors` (pairs of neighbouring cells in different rooms) and `entrance` (one cell in the front row); `cast` (ids, characters, an optional name for this incident), `target` and `culprit`, everyone but the target being a suspect; `clues`, each with `subject`, `type`, parameters and `text`; `solution`; an optional `rules` list (after the MVP); and `generator` (seed, template). INC-000 is written by hand first, as the complete reference file for the schema and the tests.
 
@@ -436,14 +436,14 @@ The player picks what to put down, a person or the X, then taps where. Both are 
 | Placed person   | Their own figure                 | Picked up: back in the cast row, still selected                            |
 | Placed person   | Another free cell                | Moved there                                                                |
 | The X           | A free cell, a taken one too     | Marked empty, or cleared if it has an X. The X stays picked                |
-| The X           | A figure                         | Refused: “IT is here. Pick a face to move someone.”                        |
+| The X           | A figure                         | Refused: “Uwe is here. Pick a face to move someone.”                       |
 | The X           | Blocking furniture               | Refused: “Nobody can be here anyway.”                                      |
 
 - **The X is the last item of the cast row.** It stays picked until the player picks a face; the game never switches away from it by itself. The statements stay with the person selected before, since an X usually comes from thinking about someone.
 - **After an X is set or cleared** with a finger or the mouse, the cursor’s yellow corners stay off that cell until the cursor moves or a key is pressed. With the keyboard they stay, or the player would not see where they are.
 - **What is picked** has a thick yellow line and a tip towards the board, so it does not depend on the colour alone.
 - **What a press would do shows before it is made,** on the cell under the mouse, under a finger while it is down, or on the keyboard’s cursor: the picked person, their mark or the X, faint, between the cursor’s yellow corners. Where the press would be refused, the dull red strips lie there instead. Where it would take something away or select someone, only the cursor shows. The cursor goes along with the mouse; a finger that slides off its cell puts nothing down.
-- **The names** get the width their longest word needs, so “Production” takes room from “IT”. Between two names there is at least a letter’s width on every phone from 360 pixels on.
+- **The names** get the width their longest word needs, so “Production” takes room from “Uwe”. Between two names there is at least a letter’s width on every phone from 360 pixels on.
 - **The line above the action bar** says what a tap does, where there is room for it: “Tap to place Theo, hold for an X”, “Tap for an X”, “Tap to mark Theo, hold for an X”.
 
 ### Notes
@@ -525,7 +525,7 @@ There is no button and no window: the game notices a full board by itself, and o
 - **One press on a person is the answer,** without a confirmation: on their cell, on their portrait, or by their number. A press on the target or on an empty cell does nothing.
 - **The ghost flies to whoever was named and points at them,** 750 ms, the same for a right and a wrong answer; only then does the answer come, in sound, words and picture. A press skips the flight. The guess counts as it is made, so an Undo on the way comes too late.
 - **Wrong:** the ghost says no beside them, they duck and their light goes out for good, then it flies back to wait. “Not Nadia. The company inbox was in another room. Look again!” That is always true, since only the culprit shares the target’s room. It counts as a wrong guess, the same person pressed again does nothing, and the question stays open for the others.
-- **Right:** only the culprit’s room lights up, “The Intern! Alone with the company inbox the whole time.”, and the late wave plays (see “Animation”); after its 4.5 seconds, or a press, the reveal scene. The clock stops with the answer.
+- **Right:** only the culprit’s room lights up, “Finn! Alone with the company inbox the whole time.”, and the late wave plays (see “Animation”); after its 4.5 seconds, or a press, the reveal scene. The clock stops with the answer.
 - On Day One the checklist’s ghost asks, as its item 11; a player who solved the board before finishing the items gets the question all the same.
 - A screen reader hears the doubt, the question and every answer in the live region, and while the ghost asks, each person’s cell and portrait say that a press names them.
 
@@ -534,7 +534,7 @@ There is no button and no window: the game notices a full board by itself, and o
 The result screen is the postmortem of the incident. The clock runs hidden during play (more room and less pressure on a phone) and appears only here:
 
 - A short reveal scene: the culprit in the incident’s room, their line as they say it, their last pose and a `Stamp` reading ROOT CAUSE. Any press or key goes on to the card; with reduced motion the card comes at once.
-- The card says first how it went: “Solved first try!” (nobody wrong named and no wrong full board; hints have their own row) or “Solved!”, always the latter on Day One, where wrong boards do not count. Then the scene’s last picture, who it was and why (“It was the Intern, alone with the company inbox in the reception.”) and the culprit’s line. Leni cannot talk: her line describes her and is no quote, in the scene too.
+- The card says first how it went: “Solved first try!” (nobody wrong named and no wrong full board; hints have their own row) or “Solved!”, always the latter on Day One, where wrong boards do not count. Then the scene’s last picture, who it was and why (“It was Finn, alone with the company inbox in the reception.”) and the culprit’s line. Leni cannot talk: her line describes her and is no quote, in the scene too.
 - The incident ID, its severity and “best run” or “resolved” under the heading, and the numbers: time, hints used, “Wrong person named” and “Wrong full boards” (“none!” when there were none).
 - The menu shows without scrolling. A small phone leaves out the incident’s title and the hint under the menu; the smallest (under 500 rows) also the picture, and Incidents, which Back opens.
 - A share text in the style of Pushback’s result card, without spoilers.
@@ -552,7 +552,7 @@ A first visit goes Title, then straight into INC-000 Day One; later visits go Ti
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | Title             | Logo, Continue, Incidents, How to play, Options                                                                           | Menu screen pattern, `Picker`                           |
 | Incidents         | The incident list as a ticket queue: ID, title, severity, Open or Resolved                                                | Filtered list pattern, `Tag`                            |
-| Briefing          | The incident’s intro, the cast with portraits, the target                                                                 | `Window`, `Portrait`, `Typewriter`                      |
+| Briefing          | The incident’s intro, the cast with portraits, each person’s job in small text under their name, the target               | `Window`, `Portrait`, `Typewriter`                      |
 | Board             | The floor plan, cast row, statements, bottom bar                                                                          | Game’s own board, `Controls`, `Legend`                  |
 | Statements        | All witness statements, ticked or not                                                                                     | `Window` over the board (tall), column beside it (wide) |
 | Postmortem result | Reveal scene, ROOT CAUSE stamp, summary card, share                                                                       | `Stamp`, `Ledger`, `Readout`                            |
@@ -588,7 +588,7 @@ Each kind of information has its own place in a cell, so several can show at onc
 
 ### Cast
 
-The cast takes Pushback’s ten characters (PMs Jo, Piet, Nadia; Devs Sam, Lena, Bo; Designers Ines, Theo, Kim; the Boss) and adds four: the Intern, IT, the Agile Coach, and Leni, the office dog (a pug lady). Leni is a suspect like everyone else and the perfect one for food incidents (INC-001 The Missing Yoghurt), but she is never the target. Her statements are written by others about her (“Leni was snoring in the kitchen”), and her sitting pose is lying down. The onboarding buddy is not a new character: it is Pushback’s ghost, the player’s predecessor. The ghost is never on the board, so it needs no board token. Every one of them is drawn new; Pushback’s sheets serve only as reference for how each character looks. The Gemini mockup already drew Jo from her Pushback sheet without being asked, so new poses for existing characters look feasible.
+The cast takes Pushback’s ten characters (PMs Jo, Piet, Nadia; Devs Sam, Lena, Bo; Designers Ines, Theo, Kim; Walter, the boss) and adds four: Finn, the intern; Uwe from IT; Arne, the agile coach; and Leni, the office dog (a pug lady). Leni is a suspect like everyone else and the perfect one for food incidents (INC-001 The Missing Yoghurt), but she is never the target. Her statements are written by others about her (“Leni was snoring in the kitchen”), and her sitting pose is lying down. The onboarding buddy is not a new character: it is Pushback’s ghost, the player’s predecessor. The ghost is never on the board, so it needs no board token. Every one of them is drawn new; Pushback’s sheets serve only as reference for how each character looks. The Gemini mockup already drew Jo from her Pushback sheet without being asked, so new poses for existing characters look feasible.
 
 ### Look
 
@@ -602,25 +602,25 @@ The art looks like a polished 16-bit game: clean sprites with real shading, not 
 
 **People first.** Figures are the strongest thing on the board. Floors stay between 0.66 and 0.86 in OKLCH lightness, their pattern within 0.02 of the base and their seams within 0.08; wall textures are as quiet. No signature colour is yellow, Blip UI’s “look here” colour.
 
-**Told apart without the face.** On a phone a face is a few millimetres wide, so each character has a silhouette and one large area of colour of their own, on the figure and in the portrait. Where two outlines are close, as with the Boss, Bo and IT, their colours differ in lightness too, so they hold for colour-blind players. A new or changed character is checked beside the other 13 at phone size, as black shapes and in simulated deuteranopia and protanopia.
+**Told apart without the face.** On a phone a face is a few millimetres wide, so each character has a silhouette and one large area of colour of their own, on the figure and in the portrait. Where two outlines are close, as with Walter, Bo and Uwe, their colours differ in lightness too, so they hold for colour-blind players. A new or changed character is checked beside the other 13 at phone size, as black shapes and in simulated deuteranopia and protanopia.
 
-| Character       | Main colour                     | Shape                                                   | Standing pose                                             |
-| --------------- | ------------------------------- | ------------------------------------------------------- | --------------------------------------------------------- |
-| Jo              | teal and cream stripes          | big round curls, orange lanyard                         | chops the air while talking                               |
-| Piet            | lime jumper                     | blond mop hanging forward over a phone                  | bent over the phone                                       |
-| Nadia           | purple blazer                   | silver bob, headset with a mic boom                     | hand on the hip, clipboard                                |
-| Sam             | cobalt blue hoodie              | big headphones on the head                              | both hands in the pouch                                   |
-| Lena            | bottle-green shirt              | red ponytail swinging out to one side                   | arms crossed                                              |
-| Bo              | light grey jumper               | very wide, rust beanie with a pompom, grey beard        | a biscuit in each hand                                    |
-| Ines            | pink cardigan                   | very long hair, round glasses, wide dark skirt          | a large mug in both hands                                 |
-| Theo            | wine-red coat                   | the tallest and thinnest, flat-top hair, knee-long coat | hand on the chin                                          |
-| Kim             | white dungarees                 | high bun with a pencil through it, long blue paper roll | walking, the roll under one arm                           |
-| the Boss        | charcoal suit, red tie          | bald head, round belly                                  | looks at his watch                                        |
-| the Intern      | cream shirt, olive backpack     | a backpack wider than the shoulders                     | carries a tray of coffee cups                             |
-| IT              | black hoodie, bright blue cable | hood up, reddish-brown beard, a coil over the shoulder  | holds the cable                                           |
-| the Agile Coach | orange body warmer              | one arm straight up with a pink sticky note             | the arm up                                                |
-| Leni            | fawn coat, red collar           | a small pug, black muzzle and ears, curled tail         | sits, head tilted; lies on a seat                         |
-| the ghost       | pale blue-white                 | no legs, a wisp instead                                 | floats over the board with a hint; never stands in a cell |
+| Character | Main colour                     | Shape                                                   | Standing pose                                             |
+| --------- | ------------------------------- | ------------------------------------------------------- | --------------------------------------------------------- |
+| Jo        | teal and cream stripes          | big round curls, orange lanyard                         | chops the air while talking                               |
+| Piet      | lime jumper                     | blond mop hanging forward over a phone                  | bent over the phone                                       |
+| Nadia     | purple blazer                   | silver bob, headset with a mic boom                     | hand on the hip, clipboard                                |
+| Sam       | cobalt blue hoodie              | big headphones on the head                              | both hands in the pouch                                   |
+| Lena      | bottle-green shirt              | red ponytail swinging out to one side                   | arms crossed                                              |
+| Bo        | light grey jumper               | very wide, rust beanie with a pompom, grey beard        | a biscuit in each hand                                    |
+| Ines      | pink cardigan                   | very long hair, round glasses, wide dark skirt          | a large mug in both hands                                 |
+| Theo      | wine-red coat                   | the tallest and thinnest, flat-top hair, knee-long coat | hand on the chin                                          |
+| Kim       | white dungarees                 | high bun with a pencil through it, long blue paper roll | walking, the roll under one arm                           |
+| Walter    | charcoal suit, red tie          | bald head, round belly                                  | looks at his watch                                        |
+| Finn      | cream shirt, olive backpack     | a backpack wider than the shoulders                     | carries a tray of coffee cups                             |
+| Uwe       | black hoodie, bright blue cable | hood up, reddish-brown beard, a coil over the shoulder  | holds the cable                                           |
+| Arne      | orange body warmer              | one arm straight up with a pink sticky note             | the arm up                                                |
+| Leni      | fawn coat, red collar           | a small pug, black muzzle and ears, curled tail         | sits, head tilted; lies on a seat                         |
+| the ghost | pale blue-white                 | no legs, a wisp instead                                 | floats over the board with a hint; never stands in a cell |
 
 ### Art list
 
@@ -630,7 +630,7 @@ Every size is a box in stage pixels, set in `manifest.ts`; an image is padded to
 | ---------------------------- | -------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Figure, standing and sitting | 14 characters × 2 poses          | 20 by 32                           | About 28 high, Theo a little taller, Leni 14. The sitting one is drawn without a seat, thighs towards the viewer, and each sits in their own way; Leni’s lies down                                                                                                  |
 | Landing picture              | 14 × 2 poses, Leni 2 each        | 20 by 32                           | The moment a figure touches down: same head, body squashed, hair, ears and hems flying up. In Leni’s second one her ears are still settling. How they are played is in contracts.md                                                                                 |
-| Target pose                  | 4 characters                     | 20 by 32                           | Sitting, and fit for a floor cell too: the Boss dozing, Kim behind a paper stack, the Agile Coach asleep under sticky notes, Piet lost in his phone; never hurt                                                                                                     |
+| Target pose                  | 4 characters                     | 20 by 32                           | Sitting, and fit for a floor cell too: Walter dozing, Kim behind a paper stack, Arne asleep under sticky notes, Piet lost in his phone; never hurt                                                                                                                  |
 | Portrait                     | 15 (14 characters and the ghost) | 24 by 24                           | Head and shoulders, 48 by 48 art pixels, through Blip’s `Portrait`: at 24 in the medium frame (cast row, statements, briefing), at 48 in the large frame (result). The small frame shows no game art                                                                |
 | Person and object mark       | 14 characters and 7 objects      | 7 by 7                             | Only the head, or the object, drawn for this size; a person’s tile takes their main colour                                                                                                                                                                          |
 | Floor marker                 | 3, 3 heights each                | 24 by 22, 13, 10                   | The keyboard cursor as corners of yellow tape, a hint as a pale blue sheet, a cell where the selected person cannot go as two thin strips of dull red tape, torn through. Each has a light and a dark line: one of them has 3:1 on every floor, open or taken       |
@@ -683,12 +683,12 @@ Small changes of colour are made on the finished sprite, not by painting it agai
 
 At 8 frames per second like Pushback, and every motion, the typewriter and the hint blink included, has a still version when the system asks for reduced motion (Blip UI’s `useReducedMotion`).
 
-- **Idle:** tokens stand still. Later, once the figures are settled, each character gets an occasional idle animation of a few sprite frames (the Boss checks his wristwatch), never a bob of the whole sprite, which players found distracting.
+- **Idle:** tokens stand still. Later, once the figures are settled, each character gets an occasional idle animation of a few sprite frames (Walter checks his wristwatch), never a bob of the whole sprite, which players found distracting.
 - **Place:** the figure drops into the cell from 10 stage pixels up, touches down in a landing picture of its own (knees bent, or sinking into the seat), bounces once by a stage pixel and stands or sits; row and column darken. Three frames in all. Leni settles in a second landing picture instead of the bounce. Objects and the target poses have no landing picture and drop as they are. With reduced motion the figure is just there.
 - **Refuse:** what stands in the cell shakes for 3 frames, a stage pixel left and right, and the reason shows in a `Notification`; on an empty taken cell the figure that holds its row or column shakes instead.
 - **Hint:** the named statement and cells blink twice.
 - **Everything fits:** the lights go down over the building and its furniture in three steps, everyone stays bright. With reduced motion they switch.
-- **Solved, the late wave:** all lights come on and a wave runs through the office from left to right: people, furniture and the ghost rise and land, column by column. The culprit misses it, and so does one colleague, someone else each time. Then only the culprit’s room is lit, and the culprit hops alone. Last, what it was all about answers from its own cell: the laptop snaps its lid, the yoghurt jumps, the inbox shoots up a letter, the Boss snores on. The ghost makes room when it is in the way, and the cursor is off. 36 steps of 125 ms. With reduced motion one still shows the lit room and the answer at its high point, for 1.75 seconds. Then the reveal scene with its ROOT CAUSE stamp, and the result.
+- **Solved, the late wave:** all lights come on and a wave runs through the office from left to right: people, furniture and the ghost rise and land, column by column. The culprit misses it, and so does one colleague, someone else each time. Then only the culprit’s room is lit, and the culprit hops alone. Last, what it was all about answers from its own cell: the laptop snaps its lid, the yoghurt jumps, the inbox shoots up a letter, Walter snores on. The ghost makes room when it is in the way, and the cursor is off. 36 steps of 125 ms. With reduced motion one still shows the lit room and the answer at its high point, for 1.75 seconds. Then the reveal scene with its ROOT CAUSE stamp, and the result.
 - **The ghost:** moves in steps of 125 ms. With reduced motion it is at once where it goes, its head turned for a no, and nobody ducks or hops.
 
 ### Sound
@@ -696,7 +696,7 @@ At 8 frames per second like Pushback, and every motion, the typewriter and the h
 Sound moves into Blip UI, so components and their sounds come together for every game. Blip UI already lets components report what happened through `useFeedback()` (move, confirm, back, bump, tick, ping, and `type` with the letters a `Typewriter` step adds), but today each game has to bring the sounds itself, and Pushback’s synthesizer lives in its own `ui/audio`.
 
 - **Each component owns its sound,** defined next to it in its own folder: the `Typewriter`’s blip lives with the Typewriter, the `Picker`’s click with the Picker, the `Stamp`’s thud with the Stamp, a `Dialog`’s open and close with the Dialog. A component used anywhere makes its sound without the game doing anything. Underneath, Blip UI gets Pushback’s chip synthesizer (pulse, triangle and noise channels, made in code, no audio files) and a sound provider that owns the audio context, the volume and the on/off settings under a key each game names. A game can switch the kit’s sounds off or override a single one through the provider, but never has to supply them.
-- **Voices:** the `type` sound takes a voice (pitch and timbre per speaker), so the ghost, Leni and the Boss each sound different while text types on.
+- **Voices:** the `type` sound takes a voice (pitch and timbre per speaker), so the ghost, Leni and Walter each sound different while text types on.
 - **New feedback events** for components that need them, such as a stamp landing or a notification appearing.
 - **Games keep their own music and special effects** (melodies, stingers, the solved jingle) as data passed to the engine, since Blip UI holds no game data. Postmortem reuses Pushback’s effects where they fit.
 - Pushback switches to the Blip UI engine in the same work package, without a change in how it sounds.
@@ -730,22 +730,22 @@ The words for places, and the ones to avoid, are in the [glossary](glossary.md).
 
 **Fixed phrases per clue type.** Curly brackets are filled from the incident: rooms, furniture, row and column names, people. Statements are about their subject, in plain past tense.
 
-| Clue type            | Allowed phrases                                                                                     | Example                                       |
-| -------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| In room              | was in the {room}                                                                                   | Jo was in the meeting room.                   |
-| Not in room          | was not in the {room}                                                                               | Bo was not in the kitchen.                    |
-| On furniture         | was sitting on {a chair, the sofa}; for Leni: was curled up on {a chair, the sofa}                  | Kim was sitting on a chair.                   |
-| Row or column        | was in {row name}; was {column name}                                                                | Lena was in the top row.                      |
-| By the window        | was by the window; was by a window (several window cells)                                           | Theo was by the window.                       |
-| Beside furniture     | was beside {furniture}                                                                              | Ines was beside a plant.                      |
-| Not beside furniture | was not beside the {furniture}; was not beside any {furniture} (several)                            | Sam was not beside the printer.               |
-| Room count           | Exactly {one, two, three} of the cast {was, were} in the {room}; None of the cast was in the {room} | Exactly two of the cast were in the kitchen.  |
-| Alone                | had the {room} to themselves; was alone in a room                                                   | The Intern had the phone booth to themselves. |
-| Same room as         | was in the same room as {person}                                                                    | Nadia was in the same room as Piet.           |
-| Different room from  | was not in the same room as {person}                                                                | Bo was not in the same room as Lena.          |
-| Beside person        | was beside {person}                                                                                 | Kim was beside Theo.                          |
-| Relative position    | was in the row just {above, below} {person}’s; was in the column just {left, right} of {person}’s   | Jo was in the row just above Sam’s.           |
-| Alone with           | was alone with {person}                                                                             | Piet was alone with the Boss.                 |
+| Clue type            | Allowed phrases                                                                                     | Example                                      |
+| -------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| In room              | was in the {room}                                                                                   | Jo was in the meeting room.                  |
+| Not in room          | was not in the {room}                                                                               | Bo was not in the kitchen.                   |
+| On furniture         | was sitting on {a chair, the sofa}; for Leni: was curled up on {a chair, the sofa}                  | Kim was sitting on a chair.                  |
+| Row or column        | was in {row name}; was {column name}                                                                | Lena was in the top row.                     |
+| By the window        | was by the window; was by a window (several window cells)                                           | Theo was by the window.                      |
+| Beside furniture     | was beside {furniture}                                                                              | Ines was beside a plant.                     |
+| Not beside furniture | was not beside the {furniture}; was not beside any {furniture} (several)                            | Sam was not beside the printer.              |
+| Room count           | Exactly {one, two, three} of the cast {was, were} in the {room}; None of the cast was in the {room} | Exactly two of the cast were in the kitchen. |
+| Alone                | had the {room} to themselves; was alone in a room                                                   | Finn had the phone booth to themselves.      |
+| Same room as         | was in the same room as {person}                                                                    | Nadia was in the same room as Piet.          |
+| Different room from  | was not in the same room as {person}                                                                | Bo was not in the same room as Lena.         |
+| Beside person        | was beside {person}                                                                                 | Kim was beside Theo.                         |
+| Relative position    | was in the row just {above, below} {person}’s; was in the column just {left, right} of {person}’s   | Jo was in the row just above Sam’s.          |
+| Alone with           | was alone with {person}                                                                             | Piet was alone with Walter.                  |
 
 ### Running gags
 
@@ -753,23 +753,23 @@ Every character has one trait that comes back across incidents, in statements, i
 
 The tails that carry a trait live in `src/incidents/tails.json`, by character, and a template adds tails for its own target. A tail can name the clue types, room kinds and furniture it fits, and goes on a “not” statement or a room count only when it names that type, so “Bo was not in the kitchen, as always” cannot happen. The generator offers the tails that fit, and the hand edit picks one. A tail must not sound like a clue: no place or piece of furniture, nobody else nearby, no direction, no number, nothing “on” or “under” something. “Label maker in hand” went for that reason, because it sends the player looking for a label maker.
 
-| Character       | Trait                                         |
-| --------------- | --------------------------------------------- |
-| Jo (PM)         | Turns everything into a quick sync            |
-| Piet (PM)       | Ships on Fridays                              |
-| Nadia (PM)      | Has a slide for that                          |
-| Sam (Dev)       | It works on his machine                       |
-| Lena (Dev)      | Labels everything in the fridge               |
-| Bo (Dev)        | Always somewhere near the snacks              |
-| Ines (Designer) | Moves things one pixel to the left            |
-| Theo (Designer) | Needs a mood board first                      |
-| Kim (Designer)  | In feedback round seven                       |
-| The Boss        | Has “one small thing”                         |
-| The Intern      | Thanks everyone for everything                |
-| IT              | Asks if you tried turning it off and on again |
-| The Agile Coach | Leaves sticky notes everywhere                |
-| Leni            | Snores under desks, follows food              |
-| The ghost       | Remembers how it was done before they left    |
+| Character          | Trait                                         |
+| ------------------ | --------------------------------------------- |
+| Jo (PM)            | Turns everything into a quick sync            |
+| Piet (PM)          | Ships on Fridays                              |
+| Nadia (PM)         | Has a slide for that                          |
+| Sam (Dev)          | It works on his machine                       |
+| Lena (Dev)         | Labels everything in the fridge               |
+| Bo (Dev)           | Always somewhere near the snacks              |
+| Ines (Designer)    | Moves things one pixel to the left            |
+| Theo (Designer)    | Needs a mood board first                      |
+| Kim (Designer)     | In feedback round seven                       |
+| Walter (Boss)      | Has “one small thing”                         |
+| Finn (Intern)      | Thanks everyone for everything                |
+| Uwe (IT)           | Asks if you tried turning it off and on again |
+| Arne (Agile Coach) | Leaves sticky notes everywhere                |
+| Leni               | Snores under desks, follows food              |
+| The ghost          | Remembers how it was done before they left    |
 
 ### Intro and reveal
 
@@ -780,19 +780,19 @@ The tails that carry a trait live in `src/incidents/tails.json`, by character, a
 
 Each incident is briefed by hand before the generator runs: the floor plan template, the target and the culprit are chosen by the author for the story, and the generator places everyone else and writes draft statements around them. These briefs are a first draft.
 
-| ID                               | Rooms                                                                    | Target                                 | Culprit         | Reveal line                                                 |
-| -------------------------------- | ------------------------------------------------------------------------ | -------------------------------------- | --------------- | ----------------------------------------------------------- |
-| INC-000 Day One                  | Reception, IT corner, kitchen (4×4)                                      | The new joiner’s laptop                | IT              | “It’s not missing. It’s being imaged. Since Tuesday.”       |
-| INC-001 The Missing Yoghurt      | Kitchen, meeting room, open space, phone booth, server room, Boss office | Nadia's yoghurt                        | Leni            | Leni looks up, yoghurt on her nose. She regrets nothing.    |
-| INC-002 Who Broke Prod?          | Server room, open space, kitchen, meeting room, phone booth              | Production                             | Piet            | “It was a one-word copy change. On a Friday. So what?”      |
-| INC-003 Reply All                | Open space, reception, phone booth, kitchen, meeting room                | The company inbox                      | The Intern      | “Everyone else said thanks too. Eventually.”                |
-| INC-004 Slide 97                 | Meeting room, kitchen, open space, Boss office, hallway                  | The Boss (dozing)                      | Nadia           | “There were only 97 slides. The appendix was optional.”     |
-| INC-005 The Last Coffee          | Kitchen, lounge, open space, meeting room, phone booth                   | The coffee pot                         | The Agile Coach | “Oat milk is a valid descaling strategy. I iterated.”       |
-| INC-006 Scope Creep              | Design studio, meeting room, open space, kitchen, Boss office            | Kim (snowed under)                     | The Boss        | “It was one small thing. Then one more. Then a few.”        |
-| INC-007 Force Push               | Open space, server room, kitchen, meeting room, lounge                   | The main branch                        | Sam             | “My version was more up to date. Mine was the main one.”    |
-| INC-008 Could Have Been an Email | Meeting room, hallway, kitchen, open space, phone booth                  | The Agile Coach (stuck in the meeting) | Jo              | “I only added a follow-up to align on the follow-ups.”      |
-| INC-009 The Roadmap Heist        | Meeting room, design studio, open space, Boss office, kitchen            | The Q3 roadmap                         | Theo            | “I didn’t steal it. I redesigned it. It’s on a mood board.” |
-| INC-010 Out of Office            | Open space, IT corner, kitchen, Boss office, reception                   | Piet (holiday cancelled)               | IT              | “The security training was due today. It’s mandatory.”      |
+| ID                               | Rooms                                                                    | Target                      | Culprit | Reveal line                                                 |
+| -------------------------------- | ------------------------------------------------------------------------ | --------------------------- | ------- | ----------------------------------------------------------- |
+| INC-000 Day One                  | Reception, IT corner, kitchen (4×4)                                      | The new joiner’s laptop     | Uwe     | “It’s not missing. It’s being imaged. Since Tuesday.”       |
+| INC-001 The Missing Yoghurt      | Kitchen, meeting room, open space, phone booth, server room, Boss office | Nadia's yoghurt             | Leni    | Leni looks up, yoghurt on her nose. She regrets nothing.    |
+| INC-002 Who Broke Prod?          | Server room, open space, kitchen, meeting room, phone booth              | Production                  | Piet    | “It was a one-word copy change. On a Friday. So what?”      |
+| INC-003 Reply All                | Open space, reception, phone booth, kitchen, meeting room                | The company inbox           | Finn    | “Everyone else said thanks too. Eventually.”                |
+| INC-004 Slide 97                 | Meeting room, kitchen, open space, Boss office, hallway                  | Walter (dozing)             | Nadia   | “There were only 97 slides. The appendix was optional.”     |
+| INC-005 The Last Coffee          | Kitchen, lounge, open space, meeting room, phone booth                   | The coffee pot              | Arne    | “Oat milk is a valid descaling strategy. I iterated.”       |
+| INC-006 Scope Creep              | Design studio, meeting room, open space, kitchen, Boss office            | Kim (snowed under)          | Walter  | “It was one small thing. Then one more. Then a few.”        |
+| INC-007 Force Push               | Open space, server room, kitchen, meeting room, lounge                   | The main branch             | Sam     | “My version was more up to date. Mine was the main one.”    |
+| INC-008 Could Have Been an Email | Meeting room, hallway, kitchen, open space, phone booth                  | Arne (stuck in the meeting) | Jo      | “I only added a follow-up to align on the follow-ups.”      |
+| INC-009 The Roadmap Heist        | Meeting room, design studio, open space, Boss office, kitchen            | The Q3 roadmap              | Theo    | “I didn’t steal it. I redesigned it. It’s on a mood board.” |
+| INC-010 Out of Office            | Open space, IT corner, kitchen, Boss office, reception                   | Piet (holiday cancelled)    | Uwe     | “The security training was due today. It’s mandatory.”      |
 
 Culprits are spread across the cast, and every role is guilty at least once; Bo, Lena, Ines and Kim stay suspects for now and get their turn in later incidents.
 
@@ -800,19 +800,19 @@ Culprits are spread across the cast, and every role is guilty at least once; Bo,
 
 Every incident has as many cast members as its board has rows: 5 suspects plus the target on 6×6, 3 suspects plus the target on 4×4. The culprit is listed first. Each reveal plays in one of four scenes: `floor` (the open office), `meetingRoom`, `office` (the Boss’s) and `studio`.
 
-| ID      | Target            | Suspects (culprit first)                     | Reveal scene |
-| ------- | ----------------- | -------------------------------------------- | ------------ |
-| INC-000 | The laptop        | IT, the Intern, Jo                           | Floor        |
-| INC-001 | Nadia’s yoghurt   | Leni, Nadia, Bo, Jo, the Boss                | Floor        |
-| INC-002 | Production        | Piet, Sam, Lena, Theo, IT                    | Floor        |
-| INC-003 | The company inbox | the Intern, Nadia, Bo, Ines, the Agile Coach | Floor        |
-| INC-004 | The Boss          | Nadia, Jo, Piet, Kim, Sam                    | Meeting room |
-| INC-005 | The coffee pot    | the Agile Coach, Leni, Bo, Ines, Theo        | Floor        |
-| INC-006 | Kim               | the Boss, Theo, Ines, Nadia, Lena            | Studio       |
-| INC-007 | The main branch   | Sam, Bo, Lena, Piet, IT                      | Floor        |
-| INC-008 | The Agile Coach   | Jo, Nadia, Kim, the Intern, the Boss         | Meeting room |
-| INC-009 | The Q3 roadmap    | Theo, Piet, the Boss, Kim, Leni              | Meeting room |
-| INC-010 | Piet              | IT, Jo, the Boss, the Intern, Bo             | Office       |
+| ID      | Target            | Suspects (culprit first)        | Reveal scene |
+| ------- | ----------------- | ------------------------------- | ------------ |
+| INC-000 | The laptop        | Uwe, Finn, Jo                   | Floor        |
+| INC-001 | Nadia’s yoghurt   | Leni, Nadia, Bo, Jo, Walter     | Floor        |
+| INC-002 | Production        | Piet, Sam, Lena, Theo, Uwe      | Floor        |
+| INC-003 | The company inbox | Finn, Nadia, Bo, Ines, Arne     | Floor        |
+| INC-004 | Walter            | Nadia, Jo, Piet, Kim, Sam       | Meeting room |
+| INC-005 | The coffee pot    | Arne, Leni, Bo, Ines, Theo      | Floor        |
+| INC-006 | Kim               | Walter, Theo, Ines, Nadia, Lena | Studio       |
+| INC-007 | The main branch   | Sam, Bo, Lena, Piet, Uwe        | Floor        |
+| INC-008 | Arne              | Jo, Nadia, Kim, Finn, Walter    | Meeting room |
+| INC-009 | The Q3 roadmap    | Theo, Piet, Walter, Kim, Leni   | Meeting room |
+| INC-010 | Piet              | Uwe, Jo, Walter, Finn, Bo       | Office       |
 
 Every character appears at least twice, Leni three times and never as the target, and nobody is both target and suspect in the same incident. Nadia is a suspect in her own yoghurt’s disappearance, on purpose. Lena (the Dev) and Leni (the dog) never appear in the same incident, since their names are easy to mix up.
 

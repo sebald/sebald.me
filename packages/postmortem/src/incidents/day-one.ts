@@ -135,12 +135,12 @@ const JO_STRAYED = strayed(
 const IT_STRAYED = strayed(
   IT,
   WINDOW_CLUE,
-  'Read what IT said again. Undo takes it back.',
+  'Read what Uwe said again. Undo takes it back.',
 );
-/** The Intern's two cells fill the first column, so this window is out */
+/** Finn's two cells fill the first column, so this window is out */
 const IT_AT_THE_WRONG_WINDOW: BeatMistake = {
   when: { kind: 'at', member: IT, cell: [1, 1] },
-  say: 'The Intern takes the first column, so IT can’t be in it. Undo takes it back.',
+  say: 'Finn takes the first column, so Uwe can’t be in it. Undo takes it back.',
   target: UNDO,
 };
 
@@ -212,7 +212,7 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
   },
   {
     id: 'windows',
-    say: 'Now IT. Two cells have a window, both in the top row. We don’t know which was IT’s.',
+    say: 'Now Uwe. Two cells have a window, both in the top row. We don’t know which was Uwe’s.',
     targets: [
       { kind: 'cells', cells: WINDOWS },
       { kind: 'statement', clue: WINDOW_CLUE },
@@ -223,7 +223,7 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
   },
   {
     id: 'first-x',
-    say: 'IT is in the top row either way, so nobody else is. Put an X on this cell.',
+    say: 'Uwe is in the top row either way, so nobody else is. Put an X on this cell.',
     how: CROSS_OUT,
     targets: [{ kind: 'cells', cells: [[1, 4]] }],
     statements: 2,
@@ -233,14 +233,14 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
       JO_STRAYED,
       {
         when: { kind: 'crossed', cells: WINDOWS },
-        say: 'IT could still be by that window. Take the X off again.',
+        say: 'Uwe could still be by that window. Take the X off again.',
         target: { kind: 'cells', cells: WINDOWS },
       },
     ],
   },
   {
     id: 'beside',
-    say: 'The Intern was beside a plant. That means left, right, above or below it.',
+    say: 'Finn was beside a plant. That means left, right, above or below it.',
     targets: [
       { kind: 'cells', cells: PLANTS },
       { kind: 'statement', clue: PLANT_CLUE },
@@ -259,7 +259,7 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
   },
   {
     id: 'second-x',
-    say: 'The Intern was in one of these two, so in the first column. Put an X on the window there.',
+    say: 'Finn was in one of these two, so in the first column. Put an X on the window there.',
     how: CROSS_OUT,
     targets: [{ kind: 'cells', cells: BESIDE_PLANTS }],
     statements: 3,
@@ -269,14 +269,14 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
       JO_STRAYED,
       {
         when: { kind: 'crossed', cells: BESIDE_PLANTS },
-        say: 'The Intern could still be there. Take that X off again.',
+        say: 'Finn could still be there. Take that X off again.',
         target: { kind: 'cells', cells: BESIDE_PLANTS },
       },
     ],
   },
   {
     id: 'one-window',
-    say: 'Look at the windows again. IT has only one left. Pick IT, then that cell.',
+    say: 'Look at the windows again. Uwe has only one left. Pick Uwe, then that cell.',
     targets: [{ kind: 'statement', clue: WINDOW_CLUE }],
     statements: 3,
     pickable: [JO, IT],
@@ -287,7 +287,7 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
       IT_STRAYED,
       {
         when: { kind: 'crossed', cells: [[1, 3]] },
-        say: 'IT’s window has an X now. Pick IT, then that cell.',
+        say: 'Uwe’s window has an X now. Pick Uwe, then that cell.',
         target: { kind: 'cast', members: [IT] },
       },
     ],
@@ -311,7 +311,7 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
   },
   {
     id: 'alone',
-    say: 'Only the Intern to go. I’ll be quiet. If you get stuck, ask me.',
+    say: 'Only Finn to go. I’ll be quiet. If you get stuck, ask me.',
     targets: [{ kind: 'button', button: 'hint' }],
     statements: 4,
     pickable: [JO, IT, LAPTOP, INTERN],

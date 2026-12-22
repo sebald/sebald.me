@@ -6,7 +6,7 @@ import inc005 from '../incidents/inc-005.json' with { type: 'json' };
 import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import { type Incident, type Severity, parseIncident } from './incident';
 import { markingStart, solveByMarking, stepsFor } from './marking';
-import { narrowRunOf, playability } from './playable';
+import { footholdsOf, narrowRunOf, playability } from './playable';
 import { supportsOf, traceBack } from './trace';
 
 /** The worked example of docs/postmortem/puzzle-design.md, on INC-005's floor plan */
@@ -103,6 +103,57 @@ describe('playability', () => {
     mentions(faults, 'the first placement rests on 0 marking steps');
   });
 
+  it('wants a person to place from one statement, up to SEV-4', () => {
+    const nobody = 'foothold: no person can be placed';
+    mentions(faultsOf(EXAMPLE, 'SEV-4'), nobody);
+    assert.ok(!faultsOf(EXAMPLE).some(fault => fault.startsWith('foothold')));
+  });
+
+  it('counts one statement about a person as a foothold, not two, not an object', () => {
+    const onFloor = (...clues: readonly object[]) => {
+      const result = parseIncident({
+        ...structuredClone(inc001),
+        clues: clues.map(clue => ({ text: '.', ...clue })),
+      });
+      assert.ok(result.ok, result.ok ? '' : result.errors.join('\n'));
+      return footholdsOf(result.incident);
+    };
+    const line = (subject: string, axis: string, index: number) => ({
+      subject,
+      type: 'rowOrColumn',
+      axis,
+      index,
+    });
+    // The server room has one free cell
+    const inServerRoom = { subject: 'bo', type: 'inRoom', room: 'S' };
+    assert.deepEqual(onFloor(inServerRoom), ['bo']);
+    assert.deepEqual(
+      onFloor(line('bo', 'row', 5), line('bo', 'column', 1)),
+      [],
+    );
+    // One cell for the pot: the other one in the fifth column is a seat
+    const pot = {
+      subject: 'pot',
+      type: 'rowOrColumn',
+      axis: 'column',
+      index: 5,
+    };
+    assert.deepEqual(footholdsOf(example([pot])), []);
+  });
+
+  it('wants marks behind a later placement of a SEV-4', () => {
+    const lines = Object.entries(SOLUTION).map(([subject, [index]]) => ({
+      subject,
+      type: 'rowOrColumn',
+      axis: 'row',
+      index,
+    }));
+    mentions(
+      faultsOf([...EXAMPLE, ...lines], 'SEV-4'),
+      'chain: no placement rests on more than 0 marking steps',
+    );
+  });
+
   it('counts two statements about one person as one place to start', () => {
     const column = {
       subject: 'ines',
@@ -193,7 +244,7 @@ describe('two people who narrow each other', () => {
 
 describe('what a step rests on', () => {
   it('leaves out what a mark would allow anyway', () => {
-    // The Boss's third office chair, 4,3, shares a row with the crossed 4,6
+    // Walter's third office chair, 4,3, shares a row with the crossed 4,6
     const chairs = [
       { subject: 'boss', type: 'onFurniture', furniture: 'officeChair' },
       { subject: 'yoghurt', type: 'byWindow' },

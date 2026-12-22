@@ -72,7 +72,7 @@ describe('parseIncident', () => {
     assert.deepEqual(board.entrance, [4, 3]);
     assert.deepEqual(
       cast.map(member => member.name),
-      ['IT', 'the Intern', 'Jo', 'the laptop'],
+      ['Uwe', 'Finn', 'Jo', 'the laptop'],
     );
     assert.deepEqual(solution.get(cast[3]!.id), [1, 4]);
   });
