@@ -38,12 +38,14 @@ interface CastRowProps {
  * short ones. 44 CSS pixels for a thumb, 40 on a phone 360 wide, or
  * Production would touch its neighbour
  */
-const SLOT =
-  'relative flex w-min min-w-[calc(var(--px)*22)] flex-col items-center tall:min-w-[min(2.75rem,100vw-20rem)]';
+const SLOT = 'relative flex w-min min-w-(--slot) flex-col items-center';
 
-/** A face's width. On a phone the row takes what its width gives, 42 CSS pixels at 360 and 46 from 393 on */
+/** A face's width, on a phone 42 CSS pixels at 360 and 46 from 393 on, and its slot's least */
 const TILE =
-  '[--tile:calc(var(--px)*21)] [--line:max(2px,calc(var(--px)*0.5))] tall:[--tile:min(2.875rem,11.7vw)]';
+  '[--slot:calc(var(--px)*22)] [--tile:calc(var(--px)*21)] [--line:max(2px,calc(var(--px)*0.5))] tall:[--slot:min(2.75rem,100vw-20rem)] tall:[--tile:min(2.875rem,11.7vw)]';
+
+/** A tile a little wider than its slot takes no room from the names */
+const IN_SLOT = 'relative mx-[calc((var(--slot)-var(--tile))/2)]';
 
 /** What the next press on the board puts down: a line right at the tile's edge. The name in bold says it without colour */
 const PICKED =
@@ -120,7 +122,7 @@ export const CastRow = ({
             >
               <span
                 aria-hidden
-                className={cn('relative', PICKED, !bright && 'opacity-50')}
+                className={cn(IN_SLOT, PICKED, !bright && 'opacity-50')}
               >
                 <FaceTile member={member} initials={tags.get(member.id)} />
                 {pointed.includes(member.id) && (
@@ -168,7 +170,7 @@ export const CastRow = ({
           onClick={onCross}
           className="group flex w-full cursor-pointer flex-col items-center gap-[calc(var(--px)*1)] text-(--bui-text) outline-none hover:text-(--bui-text-bright) focus-visible:text-(--bui-text-bright) aria-disabled:cursor-default aria-disabled:opacity-50 aria-pressed:text-(--bui-text-bright)"
         >
-          <span aria-hidden className={cn('relative', PICKED)}>
+          <span aria-hidden className={cn(IN_SLOT, PICKED)}>
             <CrossFace />
           </span>
           <span aria-hidden className={UNDER_TILE_ROOM} />
