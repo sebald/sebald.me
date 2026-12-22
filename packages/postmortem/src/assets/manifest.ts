@@ -171,12 +171,13 @@ export const GHOST_POSES = [
 
 export type GhostPose = (typeof GHOST_POSES)[number];
 
-/** The ghost that floats over the board: the whole figure, about 28 high, its head in the same place in every pose */
+/** The ghost that floats over the board: the whole figure, about 28 high, its head's outline in the same place in every pose */
 export const GHOST: Size = { width: 33, height: 38 };
 
 /**
  * Where a pointing ghost's fingertip ends, from its box's top left corner:
- * put this point on the edge of what it shows
+ * put this point just short of what it shows, 4 for up and down, where the
+ * head and the tail reach a little past the finger
  */
 export const GHOST_TIP = {
   left: { x: 0.5, y: 18.75 },

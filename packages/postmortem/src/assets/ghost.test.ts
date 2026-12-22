@@ -48,9 +48,10 @@ describe('the floating ghost', () => {
         y => row(y).length > 0,
       )!;
       assert.equal(top, 12, pose);
-      const crown = row(top);
-      const middle = (crown[0]! + crown.at(-1)! + 1) / 2;
-      assert.ok(Math.abs(middle - WIDTH / 2) <= 2, `${pose} ${middle}`);
+      // At the brow, above every arm but the raised one
+      const brow = row(18).filter(x => x > 20 && x < 46);
+      assert.ok(Math.abs(brow[0]! - 22) <= 1, `${pose} ${brow[0]}`);
+      assert.ok(Math.abs(brow.at(-1)! - 43) <= 1, `${pose} ${brow.at(-1)}`);
     }
   });
 
@@ -67,6 +68,15 @@ describe('the floating ghost', () => {
       assert.ok(at(-0.5), `${direction}: the tip is on the finger`);
       for (const step of [0.5, 1.5, 2.5])
         assert.ok(!at(step), `${direction}: nothing beyond the tip`);
+      const beside = (step: number) =>
+        on(
+          Math.floor(x * MIN_DENSITY - dx * 0.5 + dy * step),
+          Math.floor(y * MIN_DENSITY - dy * 0.5 + dx * step),
+        );
+      assert.ok(
+        !beside(-3) && !beside(3),
+        `${direction}: as thin as a finger there`,
+      );
     }
   });
 });
