@@ -98,6 +98,15 @@ export interface StageProps extends PropsWithChildren {
    * pixels whole; it then has fewer rows. Without it a stage stops at 3x
    */
   fill?: number;
+  /**
+   * Give the wide stage the whole window, not only its native size: the
+   * scale stays what it is without it, and `usePixels().columns` and `.rows`
+   * say how many stage pixels that makes, never fewer than the native size.
+   * Nothing is cropped (`crop` is ignored). The tall stage and a fixed
+   * `scale` stay as they are
+   * @default false
+   */
+  wholeWindow?: boolean;
 }
 
 /**
@@ -125,15 +134,17 @@ export const Stage = ({
   small: smallScreen,
   tallWhenSmall = false,
   fill,
+  wholeWindow = false,
 }: StageProps) => {
   const measured = useScale(
     fixed,
     { width: nativeWidth, height: nativeHeight },
     tallWhenSmall,
     fill,
+    wholeWindow,
   );
-  const { scale, tall, rows, turn, small, scrolls } = measured;
-  const crop = cropProp === 'fit' ? measured.crop : cropProp;
+  const { scale, tall, columns, rows, turn, small, scrolls } = measured;
+  const crop = wholeWindow ? 0 : cropProp === 'fit' ? measured.crop : cropProp;
   const lift = tall ? liftProp : 0;
   const [root, setRoot] = useState<HTMLElement | null>(null);
   // Settled once the measured size has been painted: from then on a
@@ -223,11 +234,11 @@ export const Stage = ({
       </section>
     );
   }
-  const widthPx = nativeWidth * scale;
+  const widthPx = columns * scale;
   const style: CSSProperties = {
     ...styleProp,
     width: widthPx,
-    height: (tall ? rows : nativeHeight - crop) * scale,
+    height: (tall ? rows : rows - crop) * scale,
     marginInline: `calc(50% - ${widthPx / 2}px)`,
     fontSize: fontSizeFor(scale, tall),
     ['--px' as string]: `${scale}px`,
@@ -243,6 +254,7 @@ export const Stage = ({
       data-stage
       data-layout={tall ? 'tall' : undefined}
       data-scrolls={scrolls || undefined}
+      data-whole-window={(wholeWindow && !tall && !fixed) || undefined}
       tabIndex={-1}
       aria-label={label}
       data-slot="stage"
@@ -262,7 +274,7 @@ export const Stage = ({
               className={stage.layer()}
               style={{
                 top: (lift - crop) * scale,
-                height: (tall ? rows - lift : nativeHeight) * scale,
+                height: (rows - lift) * scale,
               }}
             >
               {children}

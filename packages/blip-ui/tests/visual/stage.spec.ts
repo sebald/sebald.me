@@ -169,3 +169,77 @@ test.describe('a stage that fills the window', () => {
     await expect(page.getByText('4x, 214 rows, wide')).toBeVisible();
   });
 });
+
+test.describe('a stage as large as the window', () => {
+  for (const [name, viewport, dpr, scale, columns, rows] of [
+    ['1440 by 900 at 2x', { width: 1440, height: 900 }, 2, 3.5, 411, 257],
+    ['1440 by 780 at 2x', { width: 1440, height: 780 }, 2, 3, 480, 260],
+    ['1920 by 1080', { width: 1920, height: 1080 }, 1, 4, 480, 270],
+    ['3440 by 1440', { width: 3440, height: 1440 }, 1, 4, 860, 360],
+    ['a low window', { width: 1280, height: 600 }, 1, 3, 426, 214],
+  ] as const)
+    test(`${name}: ${columns} by ${rows} at ${scale}x`, async ({ browser }) => {
+      const page = await browser.newPage({ viewport, deviceScaleFactor: dpr });
+      const stage = await open(page, 'whole-window');
+      await expect(
+        page.getByText(`${scale}x, ${rows} rows, wide, crop 0`),
+      ).toBeVisible();
+      const box = (await stage.boundingBox())!;
+      expect(box.width).toBeCloseTo(columns * scale, 1);
+      expect(box.height).toBeCloseTo(rows * scale, 1);
+      const scrolls = await page.evaluate(() => {
+        const { scrollWidth, clientWidth, scrollHeight, clientHeight } =
+          document.documentElement;
+        return {
+          sideways: scrollWidth > clientWidth,
+          down: scrollHeight > clientHeight,
+        };
+      });
+      expect(scrolls).toEqual({
+        sideways: false,
+        down: rows * scale > viewport.height,
+      });
+      await page.close();
+    });
+
+  test('makes room for a scrollbar that comes later', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    const stage = await open(page, 'whole-window');
+    await expect
+      .poll(async () => (await stage.boundingBox())!.width)
+      .toBe(1920);
+    // The browser under test hides its scrollbars: a border takes the same room
+    await page.evaluate(() => {
+      document.documentElement.style.borderRight = '16px solid';
+      Object.defineProperty(document.documentElement, 'clientWidth', {
+        get: () => window.innerWidth - 16,
+      });
+    });
+    await expect
+      .poll(async () => (await stage.boundingBox())!.width)
+      .toBe(1904);
+  });
+
+  test('leaves the small window and the phone as they are', async ({
+    browser,
+  }) => {
+    for (const [viewport, touch] of [
+      [ZOOMED, false],
+      [{ width: 402, height: 714 }, true],
+    ] as const) {
+      const page = await browser.newPage({
+        viewport,
+        hasTouch: touch,
+        isMobile: touch,
+      });
+      const sizes = [];
+      for (const story of ['filled', 'whole-window']) {
+        const stage = await open(page, story);
+        await expect(stage).toHaveAttribute('data-layout', 'tall');
+        sizes.push(await stage.boundingBox());
+      }
+      expect(sizes[1]).toEqual(sizes[0]);
+      await page.close();
+    }
+  });
+});

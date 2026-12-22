@@ -16,6 +16,7 @@ import {
   PHONE_ROWS,
   smallTallFor,
   tallFor,
+  wholeWindowFor,
 } from '../../foundations/scale';
 import type { PixelsValue } from '../../providers/pixels';
 import { watchPixelRatio } from './watch-pixel-ratio';
@@ -78,7 +79,8 @@ const smallViewportHeight = () => {
  * gets the tall stage too, but not a phone on its side, and so does one
  * held upright, but no phone, too low for the tall screens. `fill` lets it
  * grow past 3 to that scale (`grownFor`), and the tall one take the whole
- * width. Called outside a `Stage`, it needs what that `Stage` is given, or
+ * width. `wholeWindow` gives the wide stage as many stage pixels as the
+ * window holds, at the same scale. Called outside a `Stage`, it needs what that `Stage` is given, or
  * the two measure different stages.
  */
 export const useScale = (
@@ -86,6 +88,7 @@ export const useScale = (
   native: Native = NATIVE,
   tallWhenSmall = false,
   fill?: number,
+  wholeWindow = false,
 ): PixelsValue => {
   const { width, height } = native;
   const [state, setState] = useState<PixelsValue>({
@@ -105,7 +108,8 @@ export const useScale = (
       const dpr = window.devicePixelRatio || 1;
       const settle = (
         scale: number,
-        rest: Omit<PixelsValue, 'scale' | 'columns' | 'crisp' | 'backing'>,
+        rest: Omit<PixelsValue, 'scale' | 'columns' | 'crisp' | 'backing'> &
+          Partial<Pick<PixelsValue, 'columns'>>,
       ) =>
         setState(previous => {
           const next = {
@@ -160,6 +164,19 @@ export const useScale = (
       // can play
       const full = document.fullscreenElement !== null;
       const gutter = full ? 0 : STAGE_GUTTER * 2;
+      const wide = (scale: number, crop: number) =>
+        wholeWindow
+          ? {
+              crop: 0,
+              ...wholeWindowFor(
+                // Without the page's scrollbar, which `innerWidth` counts
+                full ? window.innerWidth : document.documentElement.clientWidth,
+                smallViewportHeight(),
+                scale,
+                size,
+              ),
+            }
+          : { crop, rows: height };
       const grown =
         fill === undefined
           ? null
@@ -171,7 +188,7 @@ export const useScale = (
               size,
             );
       if (grown !== null) {
-        settle(grown, { ...SETTLED, rows: height });
+        settle(grown, { ...SETTLED, ...wide(grown, 0) });
         return;
       }
       const fit = full
@@ -194,10 +211,10 @@ export const useScale = (
         settleTall();
         return;
       }
-      settle(Math.max(MIN_SCALE, fit.scale), {
-        crop: fit.crop,
+      const scale = Math.max(MIN_SCALE, fit.scale);
+      settle(scale, {
+        ...wide(scale, fit.crop),
         tall: false,
-        rows: height,
         turn: sideways.matches && !full,
         small,
         scrolls: false,
@@ -209,13 +226,17 @@ export const useScale = (
     upright.addEventListener('change', measure);
     sideways.addEventListener('change', measure);
     document.addEventListener('fullscreenchange', measure);
+    // The page's scrollbar comes and goes without a resize of the window
+    const page = wholeWindow ? new ResizeObserver(measure) : null;
+    page?.observe(document.documentElement);
     return () => {
+      page?.disconnect();
       document.removeEventListener('fullscreenchange', measure);
       window.removeEventListener('resize', measure);
       upright.removeEventListener('change', measure);
       sideways.removeEventListener('change', measure);
       unwatch();
     };
-  }, [fixed, width, height, tallWhenSmall, fill]);
+  }, [fixed, width, height, tallWhenSmall, fill, wholeWindow]);
   return state;
 };

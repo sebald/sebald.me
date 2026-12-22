@@ -41,6 +41,7 @@ others pin the scale so they do not fight Storybook's frame):
 | Too small, `tallWhenSmall` | Tall, 640 rows or more, 1.25x or more: the page scrolls if it must         |
 | Large, `fill={4}`          | Past 3x up to 4x, in whole device pixels, while all of it fits             |
 | Held upright, `fill`       | Tall, the window's whole width up to 960 px, a little fewer rows           |
+| Wide, `wholeWindow`        | The same scale, as many stage pixels as the window holds, nothing cropped  |
 
 A window is too small for two reasons: someone made it small, or someone
 zoomed the page to read it. At 200% a laptop's window is 640 by 400 px, and
@@ -63,7 +64,28 @@ each side, so its stage pixels stay whole. Any `fill` gives those to the stage
 iPhones anyway. A wider stage has fewer rows in the same window (651 for 734 on
 that phone), so look at the screens that count them. It stays 960 px at most.
 
-A game that calls `useScale` outside its `Stage` passes it the same `fill`.
+With `wholeWindow` the wide stage is as large as the window, for a screen whose
+main thing should be as large as it can be, a board. The scale is what it is
+without it, so text and controls keep their size; the room goes into more stage
+pixels, and `usePixels().columns` and `.rows` say how many. Lay the screen out
+from those, not from the window's width: a wider window can have fewer columns,
+at a larger scale.
+
+| Window, with `fill={4}` | Scale | Columns by rows |
+| ----------------------- | ----- | --------------- |
+| 1440 by 900 at 2x       | 3.5   | 411 by 257      |
+| 1440 by 780 at 2x       | 3     | 480 by 260      |
+| 1920 by 1080 at 1x      | 4     | 480 by 270      |
+| 3440 by 1440 at 1x      | 4     | 860 by 360      |
+| 1280 by 600 at 1x       | 3     | 426 by 214      |
+
+There are never fewer than the native size. The last window is too low for it,
+so the stage is higher than the window and the page scrolls. There is no upper
+limit, so cap what should not grow along. What the page shows above the stage
+makes it scroll too: put it at the top.
+
+A game that calls `useScale` outside its `Stage` passes it the same `fill` and
+`wholeWindow`.
 
 A crisp stage pixel is only crisp on screen when the stage also starts on a
 whole device pixel. Where it starts is up to the page: the centring, what sits
@@ -77,13 +99,13 @@ the stage (dialogs, notes) is absolute inside it and moves with it, which a
 `position: fixed` element does not: it stays put in the window while the
 stage scales and snaps.
 
-The pure maths is `scaleFor`, `fitFor`, `grownFor`, `tallFor`, `crispScale`, `crisp`,
-`backingFor`, `snapOffset` and `fontSizeFor` in `foundations/scale`, all but
+The pure maths is `scaleFor`, `fitFor`, `grownFor`, `wholeWindowFor`, `tallFor`,
+`crispScale`, `crisp`, `backingFor`, `snapOffset` and `fontSizeFor` in `foundations/scale`, all but
 `snapOffset` taking the native size.
 
 ## What it provides
 
-`usePixels()` gives `scale`, `tall`, `rows`, `crop`, `crisp`, `backing` (the
+`usePixels()` gives `scale`, `tall`, `columns`, `rows`, `crop`, `crisp`, `backing` (the
 scale to draw a canvas at), `turn` and `small`. The stage sets `--px`, `--bui-bar`
 (the tall bar's height, `bar` CSS pixels, else 0) and the font size, and
 `data-layout="tall"` for the `tall:` variant.
@@ -97,7 +119,7 @@ height in CSS pixels, `label` names the section, and `className` and `style`
 go to it. `turned` and `small` are what it shows instead of the game when
 the phone is on its side or the window is too small; `tallWhenSmall` shows
 the tall stage in that window instead of `small`. `fill` lets it grow past 3x
-and fill a phone's width.
+and fill a phone's width. `wholeWindow` gives it all of a wide window.
 
 ## Usage
 
