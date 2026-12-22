@@ -166,17 +166,24 @@ const Play = ({
   const [looking, setLooking] = useState<Looking | null>(null);
   const [onGrid, setOnGrid] = useState(false);
   const planRef = useRef<HTMLDivElement>(null);
-  // The cell that had the focus went with the old board. A frame later:
-  // the grid mounts its cells one render after itself
+  const cursorCell = () =>
+    planRef.current?.querySelector<HTMLElement>(
+      '[role=gridcell][tabindex="0"]',
+    );
+  // The cell that had the focus went with the old board, or with the old
+  // layout (a page zoomed, a phone turned). A frame later: the grid mounts
+  // its cells one render after itself
+  const laidOut = useRef(tall);
   useEffect(() => {
-    if (!restarted) return;
+    const relaid = laidOut.current !== tall;
+    laidOut.current = tall;
+    if (!restarted && !(relaid && onGrid)) return;
     const frame = requestAnimationFrame(() =>
-      planRef.current
-        ?.querySelector<HTMLElement>('[role=gridcell][tabindex="0"]')
-        ?.focus({ preventScroll: true }),
+      cursorCell()?.focus({ preventScroll: true }),
     );
     return () => cancelAnimationFrame(frame);
-  }, [restarted]);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- `onGrid` as it was when the layout changed: React sends no blur for a cell that is gone
+  }, [restarted, tall]);
   const allNames = useShowNames();
 
   const { pause: hush } = sound;
@@ -474,6 +481,21 @@ const Play = ({
       ?.querySelector('[data-slot=speech-bubble]')
       ?.scrollIntoView({ block: 'nearest' });
   }, [said, scrolls]);
+
+  // And once the hint is closed, the page goes back to the cursor
+  const hinting = ghost !== null;
+  const hinted = useRef(hinting);
+  useEffect(() => {
+    const closed = hinted.current && !hinting;
+    hinted.current = hinting;
+    if (!closed || !scrolls) return;
+    const cell = cursorCell();
+    if (!cell) return;
+    const { top, bottom } = cell.getBoundingClientRect();
+    // A figure is taller than its cell
+    if (top < bottom - top || bottom > window.innerHeight)
+      cell.scrollIntoView({ block: 'center' });
+  }, [hinting, scrolls]);
 
   const ghostHint = ghost && (
     <GhostHint

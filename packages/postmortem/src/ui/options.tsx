@@ -2,6 +2,7 @@
 
 import {
   Actions,
+  Confirm,
   Dialog,
   Legend,
   Picker,
@@ -13,8 +14,10 @@ import {
   canFullscreen,
   toggleFullscreen,
   useFullscreen,
+  useInputKind,
   useSound,
 } from '@sebald/blip-ui';
+import { useState } from 'react';
 
 import {
   setShowNames,
@@ -25,10 +28,18 @@ import {
 
 const SWITCH = ['Off', 'On'];
 
+interface OptionsProps {
+  onClose: () => void;
+  /** Erasing the save; left out over a board, which would be erased too */
+  save?: { progress: boolean; onErase: () => void };
+}
+
 /** Sound, music, names and dots on the board, and fullscreen; motion follows the system's setting */
-export const Options = ({ onClose }: { onClose: () => void }) => {
+export const Options = ({ onClose, save }: OptionsProps) => {
+  const [erasing, setErasing] = useState(false);
   const { settings: sound, setSettings } = useSound();
   const full = useFullscreen();
+  const keys = useInputKind() !== 'touch';
   const names = useShowNames();
   const dots = useTakenDots();
   const flip = (key: keyof SoundSettings) =>
@@ -53,14 +64,18 @@ export const Options = ({ onClose }: { onClose: () => void }) => {
     <Dialog open onOpenChange={open => !open && onClose()}>
       <Title>Options</Title>
       <Actions>
-        <Picker>
-          {switchFor('sound', 'Sound', 'M mutes everything, anywhere.')}
+        <Picker active={!erasing}>
+          {switchFor(
+            'sound',
+            'Sound',
+            keys ? 'M mutes everything, anywhere.' : undefined,
+          )}
           {switchFor('music', 'Music')}
           <PickerSetting
             id="names"
             value={names ? 'On' : 'Off'}
             values={SWITCH}
-            note="A name under every placed figure. L on the board."
+            note={`A name under every placed figure.${keys ? ' L on the board.' : ''}`}
             onSelect={() => setShowNames(!names)}
             onStep={() => setShowNames(!names)}
           >
@@ -87,6 +102,22 @@ export const Options = ({ onClose }: { onClose: () => void }) => {
               Fullscreen
             </PickerSetting>
           )}
+          {save && (
+            <PickerGroup>
+              <PickerItem
+                id="erase"
+                disabled={!save.progress}
+                note={
+                  save.progress
+                    ? 'Deletes all progress. The options stay.'
+                    : 'Nothing saved yet.'
+                }
+                onSelect={() => setErasing(true)}
+              >
+                Erase save
+              </PickerItem>
+            </PickerGroup>
+          )}
           <PickerGroup>
             <PickerItem id="back" variant="back" onSelect={onClose}>
               Back
@@ -102,6 +133,20 @@ export const Options = ({ onClose }: { onClose: () => void }) => {
         ]}
         touch="Tap a line"
       />
+      {save && erasing && (
+        <Confirm
+          title="Erase the save?"
+          confirm="Erase save"
+          onCancel={() => setErasing(false)}
+          onConfirm={() => {
+            setErasing(false);
+            save.onErase();
+          }}
+        >
+          This deletes your resolved incidents, best results and boards in
+          progress, for good. The options stay.
+        </Confirm>
+      )}
     </Dialog>
   );
 };
