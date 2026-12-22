@@ -212,7 +212,7 @@ Every clue is one of a fixed set of types, each with parameters and a sentence t
 | In room              | “Jo was in the meeting room.”                  | 1    |
 | Not in room          | “Bo was not in the kitchen.”                   | 1    |
 | On furniture         | “Kim was sitting on a chair.”                  | 1    |
-| Row or column        | “Lena was in the back row.”                    | 1    |
+| Row or column        | “Lena was in the top row.”                     | 1    |
 | By the window        | “Theo was by the window.”                      | 1    |
 | Beside furniture     | “Ines was beside a plant.”                     | 2    |
 | Not beside furniture | “Sam was not beside the printer.”              | 2    |
@@ -678,7 +678,7 @@ Postmortem writes like Pushback: dry, short, and about situations everyone with 
 | In room              | was in the {room}                                                                                   | Jo was in the meeting room.                   |
 | Not in room          | was not in the {room}                                                                               | Bo was not in the kitchen.                    |
 | On furniture         | was sitting on {a chair, the sofa}; for Leni: was curled up on {a chair, the sofa}                  | Kim was sitting on a chair.                   |
-| Row or column        | was in {row name}; was {column name}                                                                | Lena was in the back row.                     |
+| Row or column        | was in {row name}; was {column name}                                                                | Lena was in the top row.                      |
 | By the window        | was by the window; was by a window (several window cells)                                           | Theo was by the window.                       |
 | Beside furniture     | was beside {furniture}                                                                              | Ines was beside a plant.                      |
 | Not beside furniture | was not beside the {furniture}; was not beside any {furniture} (several)                            | Sam was not beside the printer.               |
