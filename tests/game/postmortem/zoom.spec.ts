@@ -132,7 +132,11 @@ test.describe('zoomed to 200%', () => {
     await page.evaluate(() =>
       document.querySelector('[data-fullscreen-root]')!.requestFullscreen(),
     );
-    await page.setViewportSize({ width: 640, height: 400 });
+    await expect
+      .poll(() =>
+        page.evaluate(() => [!!document.fullscreenElement, window.innerHeight]),
+      )
+      .toEqual([true, 400]);
     const last = screen(page, 'Board').getByRole('button', { name: /^Sound/ });
     await last.focus();
     await expect(last).toBeInViewport({ ratio: 1 });
