@@ -78,15 +78,14 @@ describe('Day One’s ghost', () => {
     assert.equal(advance(emptyBoard(), at('windows')), at('windows'));
   });
 
-  it('does not tell that everything fits before it asks', () => {
+  it('stays on the last beat once everything fits, which is the ending’s to say', () => {
     const solved = boardWith(
       ...[...incident.solution].map(([member, cell]) => place(member, cell)),
     );
     assert.equal(advance(solved, at('alone')), at('alone'));
-    assert.equal(advance(solved, at('alone'), { kind: 'fits' }), at('who'));
-    assert.equal(beatAt(at('who'), true)?.id, 'who');
-    assert.equal(beatAt(at('who'), false)?.id, 'alone');
-    assert.equal(beatAt(DAY_ONE_BEATS.length, false), null);
+    assert.equal(at('alone'), DAY_ONE_BEATS.length - 1);
+    assert.equal(beatAt(at('alone'))?.id, 'alone');
+    assert.equal(beatAt(DAY_ONE_BEATS.length), null);
   });
 
   it('tells a mistake for as long as the board shows it', () => {

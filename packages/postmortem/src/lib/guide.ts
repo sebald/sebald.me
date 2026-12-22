@@ -16,9 +16,7 @@ export type Moment =
   | { kind: 'look'; position: Position }
   | { kind: 'refuse'; refusal: PressRefusal }
   /** The bubble's own button */
-  | { kind: 'next' }
-  /** The ghost asks who it was: everyone is in the right place */
-  | { kind: 'fits' };
+  | { kind: 'next' };
 
 const goalOf = (beat: Beat): BeatGoal | null =>
   beat.move.kind === 'do' ? beat.move.goal : null;
@@ -46,9 +44,6 @@ const finishes = (moment: Moment, beat: Beat) => {
         moment.refusal.reason === 'furniture' &&
         moment.refusal.furniture === goal.furniture
       );
-    // Not read off the board: that would tell before the ghost does
-    case 'fits':
-      return goal?.kind === 'fits';
   }
 };
 
@@ -70,14 +65,9 @@ export const advance = (
   return next;
 };
 
-/** The beat on show; while the ghost doesn't ask who it was, that waits behind the one before */
-export const beatAt = (done: number, asking: boolean): Beat | null => {
-  const beat = DAY_ONE_BEATS[done];
-  if (!beat) return null;
-  return goalOf(beat)?.kind === 'name' && !asking
-    ? DAY_ONE_BEATS[done - 1]!
-    : beat;
-};
+/** The beat on show. The last one stays until Day One is resolved, so Undo at the ending's question comes back to it */
+export const beatAt = (done: number): Beat | null =>
+  DAY_ONE_BEATS[done] ?? null;
 
 const isMade = (
   { when }: BeatMistake,

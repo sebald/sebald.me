@@ -160,6 +160,20 @@ test.describe('Day One, “Ask around”', () => {
     );
   });
 
+  test('comes back to its last line when the player undoes at the question', async ({
+    page,
+  }) => {
+    await openAt(page, 'alone');
+    await placeOn(page, 'intern', [3, 1]);
+    await expect(ghost(page)).toContainText('Everything fits!');
+    await press(page, action(page, 'Undo'));
+    await says(page, 'alone');
+    await placeOn(page, 'intern', [3, 1]);
+    await expect(ghost(page)).toContainText('Everything fits!');
+    await nameCulprit(page, nameOf('it'));
+    await expect(screen(page, 'Result')).toBeVisible();
+  });
+
   test('answers a first try that goes elsewhere', async ({ page }) => {
     const note = (text: string) =>
       expect(board(page).getByText(text, { exact: true })).toBeVisible();
