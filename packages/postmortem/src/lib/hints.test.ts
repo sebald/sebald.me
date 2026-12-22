@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { INCIDENT_FILES } from '../incidents';
+import { DRAFT_FILES } from '../incidents/drafts';
 import inc000 from '../incidents/inc-000.json' with { type: 'json' };
 import type { Position } from './board';
 import { type Step, accuse, explain, hint, stepAction } from './engine';
@@ -200,12 +202,17 @@ describe('hint, ruling out cells for one person', () => {
 });
 
 describe('explain', () => {
-  it('quotes the statement a step used', () => {
-    const next = hint({ incident, board: emptyBoard() });
-    assert.ok(next.kind === 'step');
-    if (next.kind !== 'step') return;
-    const clue = incident.clues[next.step.clue!]!;
-    assert.ok(explain(incident, next.step).includes(clue.text));
+  it('quotes every statement a step used but the one the nudge shows', () => {
+    for (const draft of drafts)
+      for (const { step } of played(draft, emptyBoard()).made) {
+        if (step.because?.kind !== 'person') continue;
+        const sentence = explain(draft, step);
+        for (const clue of step.because.clues)
+          assert.equal(
+            sentence.includes(draft.clues[clue]!.text),
+            clue !== step.clue,
+          );
+      }
   });
 
   it('names cells by the floor plan’s row and column names', () => {
@@ -217,5 +224,119 @@ describe('explain', () => {
     });
     assert.match(sentence, /were in the window row, in the second column,/);
     assert.match(sentence, /the laptop/i);
+  });
+});
+
+const drafts = DRAFT_FILES.map(file => {
+  const result = parseIncident(file);
+  assert.ok(result.ok);
+  return result.incident;
+});
+
+/** Plays the ghost's steps to the end */
+const played = (of: typeof incident, from: BoardState) => {
+  const made: { step: Step; before: BoardState }[] = [];
+  let state = from;
+  for (let n = 0; n < 60; n++) {
+    const next = hint({ incident: of, board: state });
+    if (next.kind !== 'step') return { made, end: next.kind };
+    made.push({ step: next.step, before: state });
+    const after = act(state, stepAction(next.step));
+    assert.notDeepEqual(after, state, 'a hint always changes the board');
+    state = after;
+  }
+  return { made, end: 'endless' };
+};
+
+describe('hint, on an incident solved by marking', () => {
+  for (const draft of drafts)
+    it(`${draft.id}: every step to the end can be seen on the board`, () => {
+      const { made, end } = played(draft, emptyBoard());
+      assert.equal(end, 'file');
+      for (const { step } of made) {
+        assert.ok(step.because, 'comes from the marking solver');
+        assert.ok(step.cells.length > 0);
+        const sentence = explain(draft, step);
+        assert.doesNotMatch(sentence, /undefined|\s\s| \./);
+        assert.match(sentence, /\.$/);
+      }
+    });
+
+  it('goes on from the player’s own X marks instead of repeating them', () => {
+    const draft = drafts[0]!;
+    const first = hint({ incident: draft, board: emptyBoard() });
+    assert.ok(first.kind === 'step' && first.step.deduction.kind === 'exclude');
+    const { cells } = first.step.deduction;
+    const next = hint({
+      incident: draft,
+      board: { ...emptyBoard(), crossed: cells },
+    });
+    assert.ok(next.kind === 'step');
+    assert.notDeepEqual(next.step, first.step);
+  });
+
+  it('is not led astray by marks that leave out the right cell', () => {
+    for (const draft of drafts) {
+      const wrong = new Map(
+        draft.cast.map(({ id: member }) => [
+          member,
+          [[...draft.solution].find(([other]) => other !== member)![1]],
+        ]),
+      );
+      const { made, end } = played(draft, { ...emptyBoard(), marks: wrong });
+      assert.equal(end, 'file', draft.id);
+      for (const { step } of made)
+        if (step.deduction.kind === 'place')
+          assert.deepEqual(
+            step.deduction.position,
+            draft.solution.get(step.deduction.member),
+          );
+    }
+  });
+});
+
+const shipped = INCIDENT_FILES.map(file => {
+  const result = parseIncident(file);
+  assert.ok(result.ok);
+  return result.incident;
+});
+
+describe('hint, whatever the player noted', () => {
+  // Guesses on and off an X, for everyone still to be placed
+  const guesses = (of: typeof incident, state: BoardState, turn: number) => {
+    const cells = allCells(of.board);
+    return new Map(
+      of.cast
+        .filter(({ id: member }) => !state.placements.has(member))
+        .map(({ id: member }, i) => [
+          member,
+          cells.filter((_, n) => (n * 7 + i * 5 + turn * 3) % 4 === 0),
+        ]),
+    );
+  };
+
+  for (const of of [...drafts, ...shipped])
+    it(`${of.id}: only ever writes marks that hold, off the X marks`, () => {
+      played(of, emptyBoard()).made.forEach(({ before }, turn) => {
+        const marks = guesses(of, before, turn);
+        const next = hint({ incident: of, board: { ...before, marks } });
+        assert.ok(next.kind === 'step');
+        const { deduction } = next.step;
+        if (deduction.kind !== 'narrow') return;
+        assert.ok(
+          holds(deduction.cells, of.solution.get(deduction.member)!),
+          'keeps the right cell',
+        );
+        assert.ok(deduction.cells.every(cell => !holds(before.crossed, cell)));
+      });
+    });
+
+  it('explains every step in whole sentences on the shipped floor plans too', () => {
+    for (const of of shipped)
+      for (const { step } of played(of, emptyBoard()).made)
+        assert.doesNotMatch(
+          explain(of, step),
+          /undefined|needs? (in|by) |(in|by) (in|by) |,\s*\.|\s\s/,
+        );
   });
 });
