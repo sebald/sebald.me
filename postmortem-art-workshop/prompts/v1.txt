@@ -1,0 +1,16 @@
+Image 1 is a guide canvas with six boxes: three plain ones in the top row, three two-tone ones in the bottom row. Paint one piece into each box at exactly that size, standing on the box's bottom edge. Image 2 shows finished sprites of the same game: the new ones must look as if drawn on the same sheet, with the same viewing angle, light, line, colours and, above all, EXACTLY the same pixel size.
+
+Top row: the same small office dog three times, in three different poses, much cuter than the dog in image 2. Leni, a little pug lady: fawn coat, black muzzle, black velvet ears, big round shiny dark eyes with one white highlight each, a tiny red collar with a small round tag, a short curled tail. Puppy proportions: a very big round head, about half of the whole height, a small chubby body, short stubby legs.
+1) sitting upright and facing us, head tilted to one side, one ear flopping, front paws together, a hopeful look.
+2) play bow: front legs stretched flat on the floor, chest low, bottom and curled tail up in the air, mouth open with a small pink tongue, seen from the side with the head turned to us.
+3) standing sideways like a little loaf with a round belly, one front paw lifted, head turned to us, tongue tip out, tail curled tight.
+
+Bottom row: the same office inbox three times, as three simple designs, small and calm: a plain coral red tray seen from the front and above, with a neat low pile of only three or four thick white envelopes. The tray takes up half of the height. Large quiet areas of white, few lines.
+1) the pile lies straight, one envelope on top turned slightly.
+2) the pile leans a little, one envelope hangs over the front edge with a small round coral seal.
+3) one large envelope on top, seen from above with its flap lines and a round coral seal in the middle.
+Each inbox is only 28 pixels wide and 28 pixels high, each dog only about 34 pixels high. No finer.
+
+Camera: orthographic, from high above and slightly from the front, no vanishing point, vertical edges stay vertical.
+Style, exactly as in image 2: production sprites for a polished modern game with a 16-bit look, by a senior pixel artist. One warm key light from the top left, three tones per material, the shadow one clean connected shape shifted towards blue-violet. No rim light, no glow. Outline one pixel wide, in a dark tone of the colour beside it.
+Pixels: every pixel is a square of exactly 10.6 by 10.6 image pixels, all on one grid; flat clusters with hard edges, no gradients, no dithering, no half pixels. Isolated on a transparent background with clear gaps: no floor, no cast shadow, no text, no letters, no logos. Remove the grey guide boxes.

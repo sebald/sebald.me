@@ -1,0 +1,17 @@
+Image 1 is a guide canvas with six tall grey boxes and one low one, one per character: paint each figure inside its own box, feet on its bottom edge, filling its height; only hands, hair and props may reach a little past its sides. The dark line marks the chin. Image 2 shows seven finished figures of the same set: the new ones must look as if drawn on the same sheet, with the same proportions (large heads), viewing angle, light, line, level of detail and, above all, EXACTLY the same pixel size. A figure is only about 56 pixels tall from sole to hair, no finer. Image 3 shows older, stiff drawings of the same characters in the same order: take only face, skin and hair from it, not the stance, and not the clothes where they differ from the list.
+
+Original characters of our own office comedy game. Everyone must be recognisable as a solid black shape and by one large area of colour:
+Top row, left to right:
+1) Nadia, tall and upright: light brown skin, silver-grey bob, black headset with a mic boom, a purple blazer over a white top, dark trousers. One hand on the hip with the elbow out, a clipboard in the other hand.
+2) Lena, athletic: long red hair in a HIGH ponytail swinging out far to one side, a bottle-green shirt, dark trousers. Arms crossed, one foot forward, sceptical smile.
+3) Bo, very wide and round like a bear: a rust-red knitted beanie with a pompom, grey beard, a thick light grey jumper, blue jeans. A round biscuit in each hand, held up at chest height, happy.
+4) Ines, small: very long straight dark hair down to the waist, big round glasses, a pink cardigan, a wide dark skirt to the knee, white shoes. Holds one large mug in both hands and peers over it.
+Bottom row, left to right:
+1) Kim, slim: black hair in a high bun with a yellow pencil through it, white dungarees over a black T-shirt. A long blue paper roll carried under one arm, sticking out on both sides, walking step.
+2) the Agile Coach, medium build: short brown hair and beard, a bright orange body warmer over a white shirt, dark blue trousers. One arm stretched straight up holding a small pink sticky note, big encouraging smile.
+3) Leni, a small fawn pug with a black muzzle, a red collar and a curled tail, standing sideways on four legs, looking at us.
+
+Proportions: the head is about one third of the height, a little caricatured, real arms and legs with knees; the differences in height and width between the characters are deliberate. Arms and props stand clear of the body, with gaps of background, so they can be moved separately for animation. Eyes: white and dark pupil, readable at small size.
+Camera, the same for every piece: orthographic, from high above and slightly from the front, exactly as in image 2. No vanishing point, vertical edges stay vertical, people may turn a little.
+Style, exactly as in image 2: production sprites for a polished modern game with a 16-bit look, by a senior pixel artist. One warm key light from the top left, three tones per material (light, base, shadow), the shadow one clean connected shape shifted towards blue-violet. No rim light, no glow. Outline one pixel wide, in a dark tone of the colour beside it.
+Pixels: every pixel is a square of exactly 10.6 by 10.6 image pixels, the same coarse size as in image 2, all on one grid; flat clusters with hard edges, no gradients, no dithering, no half pixels. Isolated on a transparent background with clear gaps between the pieces: no floor, no wall, no cast shadow on the ground, no text, no letters, no logos. Remove the grey guide boxes.

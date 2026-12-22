@@ -1,0 +1,7 @@
+Image 1 is a guide canvas with one plain box: the light part is the object's top seen from above, the dark part its front, the middle grey part what rises above it. Paint one object into it at exactly that size. Image 2 is a picture of our finished game board: match its viewing angle, light, line and colours.
+
+The object: an office inbox tray, bright coral red, hopelessly overfull: a crooked tower of white envelopes rising out of it, two envelopes sliding over the front edge, one with a small round coral seal. It is a clue the player looks for, so the shape must be simple and readable at a very small size: one red tray, one white pile.
+
+Camera: orthographic, from high above and slightly from the front, no vanishing point, vertical edges stay vertical, facing straight to the front.
+Style: production sprite for a polished modern game with a 16-bit look, by a senior pixel artist. One warm key light from the top left, three tones per material, the shadow one clean connected shape shifted towards blue-violet. No rim light, no glow. Outline one pixel wide, in a dark tone of the colour beside it.
+Pixels: every pixel is a square of exactly 20 by 20 image pixels, all on one grid; flat clusters with hard edges, no gradients, no dithering. Isolated on a transparent background: no floor, no cast shadow, no text, no logos. Remove the grey guide box.

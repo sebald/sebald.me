@@ -1,0 +1,5 @@
+import { load, save, findPitch, grid, sampleGrid, trim, mergeLook } from './px.mjs'; import { sharp } from './lib.mjs'; import * as S from './shell.mjs';
+const im=await load('raw/o2.png');const p=findPitch(im);console.log(im.w,im.h,p.map(v=>v[0].toFixed(1)));const K=Number(process.argv[2])||p[0][0];const g=grid(im,K);const r=mergeLook(trim(sampleGrid(im,g.X,g.Y)),.03);await save(r,'out/inbox-small.png');console.log(r.w,r.h);
+// middle size: the fine render resampled to 34 px on its own colours
+const f=await load('out/inbox-51.png');const W=34,H=34,d=Buffer.alloc(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const m=new Map();let n=0,o=0;for(let j=0;j<6;j++)for(let i=0;i<6;i++){const X=Math.floor((x+(i+.5)/6)*f.w/W),Y=Math.floor((y+(j+.5)/6)*f.h/H),k=(Y*f.w+X)*4;n++;if(f.d[k+3]<128)continue;o++;const c=[f.d[k],f.d[k+1],f.d[k+2]].join();m.set(c,(m.get(c)??0)+1)}if(o*2<n)continue;d.set([...[...m].sort((a,b)=>b[1]-a[1])[0][0].split(',').map(Number),255],(y*W+x)*4)}
+await save({d,w:W,h:H},'out/inbox-mid.png');

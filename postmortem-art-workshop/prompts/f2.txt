@@ -1,0 +1,9 @@
+Image 1 is a guide canvas with 6 pieces of office furniture as plain boxes: the light upper part of a box is the piece's top face seen from above, the dark lower part is its front, a middle grey part is what rises behind or on top of it. Paint each piece into its box at exactly that size, standing on the box's bottom edge. Image 2 is a picture of our finished game board: match its viewing angle, light, line and colours.
+
+Top row, left to right: 1) a cream-coloured fridge, a little taller than an adult, two doors; 2) a black coffee machine with a glass pot on a small wooden counter with two doors, one mug beside it; 3) a slim white water cooler with a blue bottle on top; 4) a whiteboard on a rolling metal stand, three simple coloured scribbles without letters.
+Bottom row, left to right: 1) a tall dark server rack with rows of small green and blue lights; 2) a big office copier with a lid, a control panel and two paper drawers.
+
+The sizes are right on purpose: chairs are small, tables are low. Do not enlarge or widen anything.
+Camera, the same for every piece: orthographic, from high above and slightly from the front, exactly as in the board picture. No vanishing point, vertical edges stay vertical, everything faces straight to the front.
+Style, exactly as in the board picture: production sprites for a polished modern game with a 16-bit look, by a senior pixel artist. One warm key light from the top left, three tones per material (light, base, shadow), the shadow one clean connected shape shifted towards blue-violet. No rim light, no glow. Outline one pixel wide, in a dark tone of the colour beside it.
+Pixels: every pixel is a square of exactly 12 by 12 image pixels, all on one grid; flat clusters with hard edges, no gradients, no dithering, no half pixels. Isolated on a transparent background with clear gaps between the pieces: no floor, no wall, no cast shadow on the ground, no text, no letters, no logos. Remove the grey guide boxes.

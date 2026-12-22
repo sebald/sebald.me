@@ -1,0 +1,16 @@
+Image 1 is a guide canvas with seven grey boxes, one per character: paint each figure SITTING, inside its own box, feet on its bottom edge, hair at its top edge. The upper dark line marks the chin, the lower dark line the height of the seat. Images 2 and 3 show the same characters standing: keep their faces, hair, clothes, colours, proportions (large heads), light, line and EXACTLY the same pixel size.
+
+Everyone sits facing us and is drawn WITHOUT any chair: the seat is a separate sprite that will be placed behind them. Seen from high above and slightly from the front: hips and bent knees make a short lap that points towards us, the thighs are seen from above, the lower legs hang straight down, both shoes on the ground. Every pose is different.
+
+Top row, left to right:
+1) the Intern: knees tightly together, the tray with the coffee cups balanced on the lap, the olive backpack still on the back, anxious.
+2) Bo: wide and comfortable, legs apart, one biscuit held up and one half eaten in the other hand, happy.
+3) Ines: legs crossed under the dark skirt, large mug in both hands in front of the chest, round glasses.
+4) Piet: slumped, head bent down over the phone held in both hands.
+Bottom row, left to right:
+5) Sam: leaning back, arms crossed behind the head with both elbows out, headphones on, eyes closed.
+6) the Boss: hands folded on the round belly, chin down, heavy eyelids, about to doze off.
+7) Jo: leaning forward, elbow on one knee, the other hand raised and explaining.
+
+Style: production sprites for a polished modern game with a 16-bit look, by a senior pixel artist. One warm key light from the top left, three tones per material (light, base, shadow), the shadow one clean connected shape shifted towards blue-violet. No rim light, no glow. Outline one pixel wide, in a dark tone of the colour beside it.
+Pixels: every pixel is a square of exactly 10.6 by 10.6 image pixels, the same coarse size as in images 2 and 3, all on one grid; flat clusters with hard edges, no gradients, no dithering, no half pixels. Isolated on a transparent background with clear gaps between the figures: no chairs, no floor, no cast shadow, no text, no logos. Remove the grey guide boxes and lines.
