@@ -71,7 +71,7 @@ export const CHECKLIST: readonly ChecklistItem[] = [
   },
   {
     title: 'One person per row and column',
-    say: 'Pick someone from the cast and put them on the floor plan. Their row and column fill with stripes: one person each, nobody else fits there.',
+    say: 'Pick someone from the cast and put them on the floor plan. Their row and column go dark: one person each, nobody else fits there.',
     doneWhen: (_, board) => board.placements.size > 0,
   },
   {
