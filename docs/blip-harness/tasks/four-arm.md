@@ -191,9 +191,24 @@ looked at; in one commit with `FOUR_ARM_5_6_RULE` in `lib/rule.mjs`. Nothing in 
 - **Blind across labels:** the label page shows both labels' items mixed, without the label, the model or the
   setup, so the owner answers both labels' rounds in the same sittings, in this order: both cold rounds, then
   both code rounds, then settling. No score, summary or judge's reason of either label is shown before every
-  round of both labels is answered. (The page does this before the first round is served; it is not built
-  yet.)
+  round of both labels is answered. (Built 2026-12-22, see the note below.)
 - **Order:** judging of either label starts only once both have 480 runs.
+
+Note 2026-12-22 (with the owner, after both labels' runs and before any round was picked, any judge answer
+was read or anything was looked at; the tag stays): three things the rounds needed were not in the code.
+
+- **The code round's quota** (`FOUR_ARM_CODE_QUOTA` in `lib/labels.mjs`, both labels): `CODE_QUOTA` covered
+  only `full` and `no-cli`, so the pair's cells (code's fails in `docs-line` and `no-cli-review`) would have had
+  no answers, and a comparison whose lower-tipping cell has none is not read. Now 100: `full` passes 40; fails
+  in `no-cli`, `docs-line` and `no-cli-review` 15 each; and 15 so that a page's look doesn't tell its verdict
+  (passes in `no-cli` 5, `docs-line` 4, `no-cli-review` 3, fails in `full` 3).
+- **The cold round** (`labels.mjs round --cold --round cold`): 10 statements per setup, code's or the judge's,
+  pass or fail, by a hash of `cold|key|run`, spread over the tasks and one per run, in `labels/<label>/cold/`.
+  The code round, picked after it, leaves its statements.
+- **The mixed page** (`labels.mjs serve --mix four-arm,four-arm-5-6 --round <folder>`, or `--settle`): both
+  labels' files on one page, each under a name that hashes its label, so neither label, model nor setup shows;
+  answers go back to each label's own folder. It serves `code-check` only once both `cold` rounds are answered,
+  and settling only once both code rounds are.
 
 Ran 2026-12-21 to 2026-12-22: all 480 done, none failed. Every run used Claude Code 2.1.353 and the model
 `claude-sonnet-5-6`, in all four batches.

@@ -50,6 +50,9 @@ import {
   pickDoubts,
   pickRandomSpots,
   pickCodeRound,
+  pickColdRound,
+  mixName,
+  FOUR_ARM_CODE_QUOTA,
   pickRound,
   pickSplitSpots,
   pickRun,
@@ -1533,6 +1536,90 @@ describe('the skeptic and spot labels', () => {
     );
     // A cell with fewer than its quota gives what it has
     assert.equal(pickCodeRound(runs, { quota: { 'full fail': 50 } }).length, 6);
+  });
+
+  it("four-arm's code quota gives every cell a comparison reads", () => {
+    assert.equal(
+      Object.values(FOUR_ARM_CODE_QUOTA).reduce((a, b) => a + b, 0),
+      100,
+    );
+    for (const cell of [
+      'full pass',
+      'no-cli fail',
+      'docs-line fail',
+      'no-cli-review fail',
+    ])
+      assert.ok(FOUR_ARM_CODE_QUOTA[cell] >= 15, cell);
+  });
+
+  it('a cold round: every setup alike, whoever decided, by a hash', () => {
+    const runs = ['full', 'no-cli', 'docs-line'].flatMap(config =>
+      ['a', 'b', 'c', 'd'].flatMap(task =>
+        [1, 2, 3].map(rep => ({
+          id: `${config}/${task}-${rep}`,
+          config,
+          task,
+          judge: {
+            statements: [
+              {
+                key: `${task}/c`,
+                id: 'c',
+                kind: 'kit',
+                verdict: 'pass',
+                decidedBy: 'code',
+              },
+              {
+                key: `${task}/j`,
+                id: 'j',
+                kind: 'kit',
+                verdict: rep === 1 ? 'fail' : 'pass',
+              },
+              { key: `${task}/u`, id: 'u', kind: 'kit', verdict: 'unclear' },
+            ],
+          },
+        })),
+      ),
+    );
+    const options = { labelled: { a: 'full/a-2' }, perConfig: 5 };
+    const picks = pickColdRound(runs, options);
+    for (const config of ['full', 'no-cli', 'docs-line'])
+      assert.equal(picks.filter(p => p.config === config).length, 5, config);
+    assert.ok(
+      picks.every(p => p.id !== 'u'),
+      'only a pass or a fail',
+    );
+    assert.ok(
+      picks.every(p => p.run !== 'full/a-2'),
+      'never a labelled run',
+    );
+    assert.equal(
+      new Set(picks.map(p => p.run)).size,
+      picks.length,
+      'one per run',
+    );
+    assert.ok(
+      new Set(picks.map(p => p.id)).size === 2,
+      "code's and the judge's",
+    );
+    assert.deepEqual(pickColdRound(runs, options), picks, 'the same picks');
+    const taken = new Set(picks.map(p => `${p.key}|${p.run}`));
+    assert.ok(
+      pickCodeRound(runs, { taken, quota: { 'full pass': 99 } }).every(
+        p => !taken.has(`${p.key}|${p.run}`),
+      ),
+      'a later round leaves them',
+    );
+  });
+
+  it('mixed names: the same file of two labels, two names, neither the label', () => {
+    const name = 'bank.kit-1.abc123';
+    const [a, b] = ['four-arm', 'four-arm-5-6'].map(l => mixName(l, name));
+    assert.notEqual(a, b);
+    assert.ok(a.startsWith('bank.kit-1.') && b.startsWith('bank.kit-1.'));
+    assert.ok(
+      ![a, b].some(n => n.includes('four-arm') || n.includes('abc123')),
+    );
+    assert.equal(mixName('four-arm', name), a);
   });
 
   it("a round's answers by configuration and the judge's verdict", () => {
