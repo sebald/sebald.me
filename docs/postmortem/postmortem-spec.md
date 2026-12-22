@@ -246,7 +246,7 @@ The engine has two solvers that share the board model and clue types.
 - **Exhaustive solver.** Backtracking with constraint propagation counts the solutions of an incident and stops at two. It answers one question: is the solution unique? Propagation is the usual way to keep this fast on grid puzzles ([Hitori and Binairo study](https://arxiv.org/pdf/2608.00768)); 6×6 has at most 720 placements per cast member, so speed is no concern before 9×9.
 - **Step solver.** Solves like a person: it applies named techniques, simplest first, and records every step with the clue and cells it used. Puzzles solved this way never need guessing, and each recorded step is a ready-made hint.
 
-A third one, the **marking solver** (`src/lib/marking.ts`), knows only what a player can see and mark: X marks, people placed and, for the harder techniques, person marks. Its nine techniques and the hard rules checked with it (`src/lib/playable.ts`) are in [How a good incident solves](puzzle-design.md). It replaces the step solver for the generator, the rating, the hints and the validation below, once the ten new incidents are in; until then the shipped incidents are checked and rated as described here.
+A third one, the **marking solver** (`src/lib/marking.ts`), knows only what a player can see and mark: X marks, people placed and, for the harder techniques, person marks. Its nine techniques and the hard rules checked with it (`src/lib/playable.ts`) are in [How a good incident solves](puzzle-design.md). The generator and the hints build on it. It replaces the step solver for the rating and the validation below, once the ten new incidents are in; until then the shipped incidents are checked and rated as described here.
 
 Techniques of the step solver, simplest first:
 
@@ -483,19 +483,19 @@ Two kinds of mistakes are treated differently.
 
 ### Hints
 
-Hints are unlimited in every incident; from INC-002 on, each one used is counted on the postmortem card. They come from the step solver, so each hint is a real deduction from the current board, not a random reveal. The ghost delivers every hint, as it whispers answers in Pushback’s buddy mode: it floats over the board, the whole figure, and points at the cell the hint is about, with the hint in a speech bubble. A hint has three levels, each one a further tap:
+Hints are unlimited in every incident; from INC-002 on, each one used is counted on the postmortem card. They come from the marking solver, so each hint is a step the player can see on the board as it stands, their notes included, not a random reveal. Where it gets stuck, as in some incidents from before it, the step solver takes over. The ghost delivers every hint, as it whispers answers in Pushback’s buddy mode: it floats over the board, the whole figure, and points at the cell the hint is about, with the hint in a speech bubble. A hint has three levels, each one a further tap:
 
 1. **Nudge:** the statement to look at lights up.
-2. **Explain:** one sentence of reasoning (“Jo is in the meeting room, and the meeting room only has free cells in the top row”).
+2. **Explain:** the reason in the player’s words (“Every cell left for Jo is in the top row, so nobody else can be in that row.”), after any other statement it needs.
 3. **Do it:** the step is applied to the board.
 
 If the board holds a wrong placement, the next hint says so first (“Something on the board does not fit Kim’s statement”) before any new deduction. This follows how teaching Sudoku apps walk through one step at a time with human techniques ([example](https://kazimirm.github.io/sudoku-privacy/guide)).
 
 Hint details:
 
-- A step that uses no statement (blocked cells, last cell, locked pair) lights up its cells instead.
+- A step that uses no statement (a line’s last cell, a group lock, a “what if”) lights up its cells instead.
 - A step that only rules cells out is done by writing notes: X marks when it rules them out for everyone; when it rules them out for one person, that person’s marks on the cells still open to them (or, if the player already marked some, by dropping the ruled out ones). Hints never write a mark on an X.
-- Hints work from placements; they ignore notes, but never contradict them.
+- Hints read the player’s X marks and person marks. Marks that leave out where the person really is count as a guess and are ignored.
 - A wrong board that breaks no single statement gets “Someone is in the wrong place”, with the row or room highlighted.
 - An X on a cell where someone is gets “One of your X marks is wrong”, with its room highlighted, before any new deduction.
 - On a full, correct board there is no hint: the ghost asks who it was, and Hint and Notes are off.
