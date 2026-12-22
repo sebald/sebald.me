@@ -49,7 +49,7 @@ test.describe('a speech bubble’s answers', () => {
     expect(beside.colour).not.toBe(INK);
   });
 
-  test('are in an element that can hold a row of them, never a paragraph', async ({
+  test('stand in a paragraph that can hold a row of them, never a `p`', async ({
     page,
   }) => {
     await page.goto(story());
@@ -58,6 +58,9 @@ test.describe('a speech bubble’s answers', () => {
       page.locator('div[data-slot=speech-bubble] [data-slot=actions]'),
     ).toHaveCount(1);
     await expect(page.locator('p [data-slot=actions]')).toHaveCount(0);
+    await expect(
+      page.getByRole('paragraph').filter({ hasText: 'Finn is in the kitchen' }),
+    ).toHaveCount(1);
   });
 
   test('get a thick line on hover, and with the focus an ink cursor too, growing by nothing', async ({
