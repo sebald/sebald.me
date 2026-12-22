@@ -21,7 +21,7 @@ import {
   startIncident,
   statusOf,
 } from './progress';
-import { type Save, emptySave, fromSaved } from './save';
+import { type Save, emptySave, fromSaved, parseSave } from './save';
 
 const LIST: readonly Listed[] = [
   { id: 'INC-003', severity: 'SEV-3' },
@@ -163,7 +163,7 @@ describe('a run', () => {
     const current = save.incidents['INC-000']?.current;
     assert.ok(current);
     const { board, ...counted } = current;
-    assert.deepEqual(counted, { timeMs: 0, hints: 0, rejected: 0 });
+    assert.deepEqual(counted, { timeMs: 0, hints: 0, rejected: 0, hinted: [] });
     assert.equal(fromSaved(incident, board).placements.size, 0);
   });
 
@@ -179,7 +179,7 @@ describe('a run', () => {
     save = playFor(save, 'INC-000', 500);
     for (const broken of [Number.NaN, Infinity, -Infinity, -20])
       save = playFor(save, 'INC-000', broken);
-    save = countHint(countHint(save, 'INC-000'), 'INC-000');
+    save = countHint(countHint(save, 'INC-000', 'a'), 'INC-000', 'b');
     save = countRejection(save, 'INC-000');
     const current = save.incidents['INC-000']?.current;
     assert.ok(current);
@@ -192,7 +192,7 @@ describe('a run', () => {
   it('changes nothing for an incident not in play', () => {
     const save = emptySave();
     assert.equal(playFor(save, 'INC-000', 1000), save);
-    assert.equal(countHint(save, 'INC-000'), save);
+    assert.equal(countHint(save, 'INC-000', 'a'), save);
     assert.equal(keepBoard(save, 'INC-000', emptyBoard()), save);
   });
 
@@ -206,6 +206,7 @@ describe('a run', () => {
     save = countHint(
       playFor(keepBoard(save, 'INC-000', board), 'INC-000', 9),
       'INC-000',
+      'a',
     );
     const restarted = restartIncident(save, 'INC-000').incidents['INC-000']
       ?.current;
@@ -215,9 +216,21 @@ describe('a run', () => {
     assert.equal(restarted.hints, 1);
   });
 
+  it('counts the same hint once, through a restart and the stored save too', () => {
+    const once = countHint(
+      startIncident(emptySave(), 'INC-000'),
+      'INC-000',
+      'a',
+    );
+    const read = parseSave(JSON.stringify(restartIncident(once, 'INC-000')));
+    assert.equal(countHint(read, 'INC-000', 'a'), read);
+    const twice = countHint(read, 'INC-000', 'b');
+    assert.equal(twice.incidents['INC-000']?.current?.hints, 2);
+  });
+
   it('starting again replaces the board in progress', () => {
     let save = startIncident(emptySave(), 'INC-000');
-    save = countHint(save, 'INC-000');
+    save = countHint(save, 'INC-000', 'a');
     save = startIncident(save, 'INC-000');
     assert.equal(save.incidents['INC-000']?.current?.hints, 0);
   });
@@ -232,7 +245,7 @@ describe('resolving', () => {
     { ms, hints }: { ms: number; hints: number },
   ) => {
     let next = playFor(startIncident(save, id), id, ms);
-    for (let i = 0; i < hints; i++) next = countHint(next, id);
+    for (let i = 0; i < hints; i++) next = countHint(next, id, `${i}`);
     const resolution = resolveIncident(next, id);
     assert.ok(resolution);
     return resolution;
@@ -305,6 +318,20 @@ describe('Day One', () => {
     assert.equal(hasProgress(emptySave()), false);
     assert.equal(hasProgress(startIncident(emptySave(), 'INC-000')), true);
     assert.equal(hasProgress(skipOnboarding(emptySave())), true);
+  });
+});
+
+describe('restarting Day One', () => {
+  it('starts its checklist over with the board', () => {
+    const save = advanceChecklist(startIncident(emptySave(), 'INC-000'), 10);
+    const restarted = restartIncident(save, 'INC-000');
+    assert.equal(restarted.onboarding.checklist, 0);
+  });
+
+  it('leaves the checklist alone when another incident restarts', () => {
+    const save = startIncident(resolved(emptySave(), 'INC-000'), 'INC-001');
+    const done = advanceChecklist(save, 12);
+    assert.equal(restartIncident(done, 'INC-001').onboarding.checklist, 12);
   });
 });
 

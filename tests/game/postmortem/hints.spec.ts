@@ -96,6 +96,31 @@ test.describe('hints', () => {
     expect(used).toHaveLength(1);
   });
 
+  test('the same hint is not counted again after a tick or a reload', async ({
+    page,
+  }) => {
+    await onBoard(page, saveWith(started));
+    await ask(page);
+    await expect(ghost(page)).toBeVisible();
+    await press(page, ghost(page).getByRole('button', { name: /^Close/ }));
+    await press(
+      page,
+      screen(page, 'Board')
+        .getByRole('list', { name: 'Statements' })
+        .getByRole('button', { name: 'IT was in the IT corner.' }),
+    );
+    await ask(page);
+    await expect(ghost(page)).toBeVisible();
+    expect((await current(page))?.hints).toBe(1);
+
+    const kept = await storedSave(page);
+    await openWith(page, kept);
+    await choose(page, 'Continue');
+    await ask(page);
+    await expect(ghost(page)).toBeVisible();
+    expect((await current(page))?.hints).toBe(1);
+  });
+
   test('a wrong board is pointed out first, and left to the player', async ({
     page,
   }) => {

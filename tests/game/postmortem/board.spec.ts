@@ -312,6 +312,15 @@ test.describe('the board', () => {
     await expect
       .poll(async () => (await boardIn(page))?.ticked)
       .toHaveLength(1);
+    await page.keyboard.press('t');
+    await expect
+      .poll(async () => (await boardIn(page))?.ticked)
+      .toHaveLength(0);
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('t');
+    await expect
+      .poll(async () => (await boardIn(page))?.ticked)
+      .toHaveLength(1);
     await page.keyboard.press('Escape');
     await expect(all).toBeHidden();
   });

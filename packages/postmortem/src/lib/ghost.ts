@@ -1,7 +1,7 @@
 import type { Position } from './board';
 import { type Hint, explain, stepAction } from './engine';
 import type { CastId, Incident } from './incident';
-import type { Action } from './play';
+import type { Action, BoardState } from './play';
 import { clueCells } from './press';
 
 /**
@@ -18,6 +18,16 @@ export interface HintView {
   /** The third level: null where the ghost only points (it never undoes the player's moves) */
   action: Action | null;
 }
+
+/**
+ * What makes two hints the same one: what it says and who stands where.
+ * Ticks and notes that leave the hint as it was do not make it a new one
+ */
+export const hintKey = (board: BoardState, hint: Hint): string =>
+  JSON.stringify([
+    [...board.placements].toSorted(([a], [b]) => (a < b ? -1 : 1)),
+    hint,
+  ]);
 
 const nameOf = (incident: Incident, id: CastId) =>
   incident.cast.find(member => member.id === id)!.name;
