@@ -12,6 +12,7 @@ export type AtlasSprite = Extract<
   | `token/${string}`
   | `portrait/${string}`
   | `object/${string}`
+  | `mark/${string}`
 >;
 
 /** Where each sprite sits in its atlas, as `scripts/pixel.mjs` and `scripts/cut.mjs` wrote it */

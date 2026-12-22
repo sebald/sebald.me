@@ -1,5 +1,5 @@
-import type { FurnitureType, RoomKind } from '../lib/board';
-import type { ObjectId, PersonId } from '../lib/cast';
+import type { FurnitureType, RoomKind, SeatType } from '../lib/board';
+import type { CharacterId, ObjectId, PersonId } from '../lib/cast';
 import type { RevealScene } from '../lib/incident';
 
 /** Board art is drawn for cells this many stage pixels square */
@@ -24,8 +24,77 @@ export const TOKEN_POSES = ['standing', 'sitting'] as const;
 
 export type TokenPose = (typeof TOKEN_POSES)[number];
 
-/** A small full figure on a cell, in the board's high three-quarter view */
-export const TOKEN: Size = { width: 16, height: 22 };
+/**
+ * The box of a small full figure, standing or sitting, in the board's high
+ * three-quarter view: feet on its bottom edge, the figure about 28 high,
+ * so its head rises into the cell above
+ */
+export const TOKEN: Size = { width: 20, height: 32 };
+
+/**
+ * Figures and furniture stand this far above their cell's bottom edge,
+ * centred, so feet and contact shadows stay off the wall or cell below
+ */
+export const BASELINE = 2;
+
+/** How far a seated figure sits above the baseline, per seat */
+export const SEAT_LIFT: Record<SeatType, number> = {
+  chair: 1,
+  officeChair: 0,
+  sofa: 0,
+  beanbag: 0,
+};
+
+/** Each piece's box; one taller than its cell rises into the cell above */
+export const FURNITURE_SIZE: Record<FurnitureType, Size> = {
+  chair: { width: 10, height: 16 },
+  officeChair: { width: 12, height: 17 },
+  sofa: { width: 20, height: 16 },
+  beanbag: { width: 16, height: 12 },
+  desk: { width: 20, height: 22 },
+  meetingTable: { width: 42, height: 21 },
+  plant: { width: 12, height: 22 },
+  printer: { width: 14, height: 19 },
+  copier: { width: 18, height: 23 },
+  fridge: { width: 14, height: 28 },
+  coffeeMachine: { width: 16, height: 23 },
+  waterCooler: { width: 10, height: 25 },
+  whiteboard: { width: 22, height: 26 },
+  serverRack: { width: 14, height: 32 },
+  filingCabinet: { width: 10, height: 19 },
+};
+
+/** The meeting table whose two cells run down a column */
+export const UPRIGHT_TABLE: Size = { width: 20, height: 41 };
+
+/** The building around and between the cells. The outer walls stand outside them */
+export const WALLS = {
+  /** The top edge of every wall, seen from above; the side walls are only this */
+  top: 3,
+  /** The back wall's face above row 1, and on down behind row 1's furniture */
+  back: { above: 20, behind: 12 },
+  /** The front wall's face, under its top edge */
+  front: 7,
+  /** A wall between rooms: its top starts `rise` above the cell line, its face hangs into the cell below */
+  inside: { rise: 2, face: 8 },
+  /** The gap a door or the entrance leaves */
+  door: 14,
+} as const;
+
+/**
+ * The head on a person mark, drawn for this size rather than scaled down,
+ * on a tile of 8 by 8: two rows of three fill the upper 16 of a cell, which
+ * no head from the cell below reaches
+ */
+export const MARK: Size = { width: 7, height: 7 };
+
+/**
+ * Each person's main clothing colour, the tile behind their `MARK`: at
+ * this size it carries the recognition. It is what covers most of them,
+ * not their signature colour (the Boss's suit, not his tie), and never a
+ * yellow, the UI's "look here". Filled together with the art
+ */
+export const CLOTHING: Partial<Record<PersonId, `#${string}`>> = {};
 
 /**
  * Through Blip UI's `Portrait`: the cast and the ghost. 48 by 48 art pixels,
@@ -36,7 +105,7 @@ export const PORTRAIT: Size = { width: 24, height: 24 };
 export const TARGET_OBJECT: Size = { width: 16, height: 16 };
 
 /** A person target's one pose, fit for a seat and a floor cell; never hurt */
-export const TARGET_POSE: Size = { width: 22, height: 14 };
+export const TARGET_POSE: Size = TOKEN;
 
 export const SCENE: Size = { width: 480, height: 270 };
 
@@ -79,6 +148,7 @@ export type SpriteName =
   | `portrait/${PersonId | 'ghost'}`
   | `target/${keyof typeof TARGET_POSES}`
   | `object/${ObjectId}`
+  | `mark/${CharacterId}`
   | `furniture/${FurnitureType}`
   | 'furniture/meetingTable-upright'
   | `floor/${RoomKind}`
@@ -92,7 +162,7 @@ const SQUARE: Size = { width: CELL, height: CELL };
 
 /** How big a sprite is drawn, so a placeholder takes its place exactly */
 export const sizeOf = (name: SpriteName): Size => {
-  const [kind] = name.split('/');
+  const [kind, type] = name.split('/');
   switch (kind) {
     case 'token':
       return TOKEN;
@@ -102,14 +172,12 @@ export const sizeOf = (name: SpriteName): Size => {
       return TARGET_POSE;
     case 'object':
       return TARGET_OBJECT;
+    case 'mark':
+      return MARK;
     case 'furniture':
-      if (name === 'furniture/meetingTable') {
-        return { width: CELL * 2, height: CELL };
-      }
-      if (name === 'furniture/meetingTable-upright') {
-        return { width: CELL, height: CELL * 2 };
-      }
-      return SQUARE;
+      return name === 'furniture/meetingTable-upright'
+        ? UPRIGHT_TABLE
+        : FURNITURE_SIZE[type as FurnitureType];
     case 'floor':
     case 'wall':
       return SQUARE;

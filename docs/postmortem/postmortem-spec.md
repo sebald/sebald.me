@@ -479,7 +479,7 @@ The result screen is the postmortem of the incident. The clock runs hidden durin
 
 ## Presentation
 
-Postmortem runs on Blip UI’s `Stage`, like Pushback: one pixel grid that scales in whole pixels, a wide layout on desktop and a tall one on a phone held upright. The game’s own art (board, figures, portraits, reveal) is pixel art at two image pixels per stage pixel, drawn crisp wherever one art pixel covers a whole number of device pixels; its sizes are in stage pixels, so it lines up with Blip UI’s grid. It follows look D (see Look): big heads keep a face readable on a 16 by 22 figure, and a signature colour plus one shape per character ties each figure to its portrait. Everything except the board itself comes from Blip UI components, or is composed after Blip UI’s documented patterns (menu screen, filtered list, pause, options), which are guides rather than exported components. Fullscreen is wrapped around the stage by the game, as in Pushback.
+Postmortem runs on Blip UI’s `Stage`, like Pushback: one pixel grid that scales in whole pixels, a wide layout on desktop and a tall one on a phone held upright. The game’s own art (board, figures, portraits, reveal) is pixel art at two image pixels per stage pixel, drawn crisp wherever one art pixel covers a whole number of device pixels; its sizes are in stage pixels, so it lines up with Blip UI’s grid. It follows look D (see Look): big heads keep a face readable on a small figure, and a signature colour plus one shape per character ties each figure to its portrait. Everything except the board itself comes from Blip UI components, or is composed after Blip UI’s documented patterns (menu screen, filtered list, pause, options), which are guides rather than exported components. Fullscreen is wrapped around the stage by the game, as in Pushback.
 
 ### Screens
 
@@ -500,7 +500,8 @@ A first visit goes Title, then straight into INC-000 Day One; later visits go Ti
 
 ### Board layout
 
-- Board art is drawn for cells of 24 by 24 stage pixels. In the tall layout the board is drawn at twice that, 48 per cell: 6×6 takes 288 of the stage’s 320 pixel width and 4×4 takes 192, so a cell is about 60 CSS pixels on a phone and easy to tap. In the wide layout cells stay at 24 (6×6 takes 144 of the 214 rows), with the frame not cropped. 9×9 after the MVP gets its own plan (32 per cell on tall, a rework of the wide layout).
+- Board art is drawn for cells of 24 by 24 stage pixels. In the tall layout the board is drawn at twice that, 48 per cell: the cells of a 6×6 take 288 of the stage’s 320 pixel width and those of a 4×4 192, so a cell is about 60 CSS pixels on a phone and easy to tap. In the wide layout cells stay at 24 (a 6×6 building takes 177 of the 214 rows), with the frame not cropped. 9×9 after the MVP gets its own plan (32 per cell on tall, a rework of the wide layout).
+- The building is larger than its cells: with the outer walls and the back wall, a 6×6 board is 150 by 177 stage pixels of art (300 by 354 on the tall stage). Figures are about 28 high in a box of 20 by 32 and furniture has a size per type; both stand 2 above their cell’s bottom edge and may rise into the cell above. The numbers live in the art manifest (see contracts.md).
 - **Tall (phone upright):** incident bar on top (ID, title, severity), the board, the cast row, the selected person’s statements (up to 4 lines), and the game’s own action bar: Undo, Redo, Notes, Hint, Statements; File postmortem takes its place once everyone is placed. Blip’s `Controls` keeps only Pause and sound, at most 3 buttons per slot. The ghost’s speech bubble lies over the statement area. No scrolling.
 - **Wide (desktop and tablet):** board on the left, cast row under it, statements in a column on the right, buttons in the corners.
 - **Phone held sideways:** the game asks to turn the phone upright, like Pushback.
@@ -510,12 +511,12 @@ A first visit goes Title, then straight into INC-000 Day One; later visits go Ti
 
 Each kind of information has its own place in a cell, so several can show at once. All of it is pixel art on the figures’ own grid.
 
-| Place                    | Says              | Drawn as                                                                                                                                               |
-| ------------------------ | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| The floor’s brightness   | The rule          | Taken rows and columns lose light. Blocking furniture in them darkens too, so a taken row reads as one; a two-cell piece once both its cells are taken |
-| Something in the cell    | The player’s note | An X as a cream cross with an ink line; person marks as small faces, each on a tile in that person’s main clothing colour                              |
-| The cell’s edge          | Pointing          | Blue corners and a blue tint for a statement or hint, a full yellow frame for the keyboard cursor                                                      |
-| A line around the figure | This person       | Yellow while selected, blinking white when a name in a statement or a face in the cast row points at them                                              |
+| Place                    | Says              | Drawn as                                                                                                                                                                              |
+| ------------------------ | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The floor’s brightness   | The rule          | Taken rows and columns lose light, except the cells someone stands on. All furniture in them darkens too, so a taken row reads as one; a two-cell piece once both its cells are taken |
+| Something in the cell    | The player’s note | An X as a cream cross with an ink line; person marks as small faces, each on a tile in that person’s main clothing colour                                                             |
+| The cell’s edge          | Pointing          | Blue corners and a blue tint for a statement or hint, Blip UI’s yellow frame for the keyboard cursor                                                                                  |
+| A line around the figure | This person       | Yellow while selected, blinking white when a name in a statement or a face in the cast row points at them                                                                             |
 
 - Taken is told by brightness, not by colour alone and not by a pattern: every taken floor is clearly darker than the same floor open, measured on the finished floors, and its material stays recognisable.
 - Darkening furniture is drawing only: which cells refuse a placement, and what a screen reader hears, stay the same.
