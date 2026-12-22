@@ -43,6 +43,12 @@ const onBoard = async (page: Parameters<typeof choose>[0], save: Save) => {
   await openWith(page, save);
   await choose(page, 'Continue');
   await expect(screen(page, 'Board')).toBeVisible();
+  // Whatever starts on the board waits at its first frame: a landing takes
+  // 375 ms, and a busy machine looked only after it was over
+  await page.addStyleTag({
+    content:
+      '[role=gridcell], [role=gridcell] * { animation-play-state: paused !important; }',
+  });
 };
 
 /** What moves in `target`: looping, or once, like a landing */
@@ -57,9 +63,10 @@ const motion = (target: Locator) =>
 
 /** How far from the middle of its cell, in CSS pixels, what moved in it comes to rest */
 const restsOffCentre = (target: Locator) =>
-  target.evaluate(async element => {
-    const [animation] = element.getAnimations({ subtree: true });
-    await animation!.finished;
+  target.evaluate(element => {
+    const animations = element.getAnimations({ subtree: true });
+    for (const each of animations) each.finish();
+    const [animation] = animations;
     const moved = (animation!.effect as KeyframeEffect).target!;
     const [at, around] = [moved, element].map(box => {
       const { left, width } = box.getBoundingClientRect();
@@ -79,7 +86,6 @@ const pictures = (target: Locator) =>
     const seen: string[] = [];
     return [60, 190, 310, 440].map(time => {
       for (const animation of animations) {
-        animation.pause();
         animation.currentTime = time;
       }
       return [...element.querySelectorAll('span')]
