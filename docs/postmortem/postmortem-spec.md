@@ -154,7 +154,7 @@ The beats, in order; texts, targets and mistakes are in `src/incidents/day-one.t
 
 Undo is explained when something goes wrong. Ticking statements off comes in INC-001. Person marks come in the first SEV-2 or SEV-1 the player opens, whichever that is, since after INC-001 every incident is open.
 
-**INC-001 The Missing Yoghurt.** The first full 6×6 incident; the ghost no longer explains each step. It says at most one line on opening and one after the first placement, and otherwise waits to be asked. Such lines float, never block play, and are said once per player, also to someone who skipped Day One. Hints are free and unlimited, and a short rules card can be opened at any time. From INC-002 on, hints stay unlimited but are counted on the postmortem card.
+**INC-001 The Missing Yoghurt.** The first full 6×6 incident; the ghost no longer explains each step. It says at most one line on opening and one after the first placement, and otherwise waits to be asked. Such lines float, never block play, and are said once per player, also to someone who skipped Day One. Later ones come before the first hint that is counted, on opening the first SEV-2 or SEV-1, and after the first person mark; all are in `src/incidents/ghost-lines.ts`. Hints are free and unlimited, and a short rules card can be opened at any time. From INC-002 on, hints stay unlimited but are counted on the postmortem card.
 
 ## Puzzle logic
 
