@@ -216,3 +216,6 @@ export const POINTED_LINE = lineAround('#ffffff');
 
 /** Furniture on a taken cell, dimmed as its floor is */
 export const TAKEN_FILTER = 'grayscale(0.3) brightness(0.68)';
+
+/** The building and its furniture with the lights down, for the ending */
+export const LIGHTS_DOWN_FILTER = 'brightness(0.42) saturate(0.7)';

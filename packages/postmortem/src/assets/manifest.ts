@@ -83,8 +83,6 @@ export const WALLS = {
   front: 8,
   /** A wall between rooms: its top starts `rise` above the cell line, its face hangs into the cell below */
   inside: { rise: 2, face: 8 },
-  /** The gap a door or the entrance leaves */
-  door: 14,
 } as const;
 
 /**
@@ -184,7 +182,7 @@ export const FLOOR_STYLES = {
 
 /**
  * The walls' pieces, each a cell long and seamless, so the board repeats
- * them. Doors between rooms, outlines and shadows are drawn in code. The
+ * them. Outlines and shadows are drawn in code. The
  * order in which they overlap is in contracts.md
  */
 export const WALL_SIZE = {
@@ -202,8 +200,11 @@ export const WALL_SIZE = {
   /** The front wall, its top edge and its face */
   front: { width: CELL, height: WALLS.top + WALLS.front },
   'front-window': { width: CELL, height: WALLS.top + WALLS.front },
-  /** Its gap is transparent: the room's floor runs on under it */
   'front-entrance': { width: CELL, height: WALLS.top + WALLS.front },
+  /** A closed door over a wall between rooms, its top edge and its face; transparent around it */
+  door: { width: CELL, height: WALLS.top + WALLS.inside.face },
+  /** The same in a wall running front to back, centred on it: its handles stand out on both sides */
+  'side-door': { width: 6, height: CELL_HEIGHT },
 } as const satisfies Record<string, Size>;
 
 /** A wall's face in the look of the room in front of it, by room */
