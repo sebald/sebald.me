@@ -1,0 +1,314 @@
+import type { Effect } from '@sebald/blip-ui/sound';
+
+import type { Rect } from '../assets/art';
+import type { TARGET_POSES } from '../assets/manifest';
+import type { CharacterId, ObjectId } from '../lib/cast';
+import { noise, pulse, triangle } from './sounds';
+
+/** Whoever or whatever a case is about */
+export type TargetId = ObjectId | keyof typeof TARGET_POSES;
+
+/** The target's own picture, copied in pieces onto a canvas, in art pixels */
+export interface Sheet {
+  g: CanvasRenderingContext2D;
+  size: Pick<Rect, 'width' | 'height'>;
+  copy: (from: Rect, to?: Partial<Rect>) => void;
+}
+
+interface Pose {
+  paint: (sheet: Sheet) => void;
+  /** Stage pixels to the right, and up */
+  x?: number;
+  up?: number;
+}
+
+export interface Answer {
+  /** `side` is where the culprit is, 1 to the right and -1 to the left */
+  at: (step: number, side: number) => Pose;
+  /** What flies about it, in stage pixels from the middle of its feet */
+  around?: (g: CanvasRenderingContext2D, step: number, side: number) => void;
+  sound: Effect;
+  /** The step that shows it best, for a still */
+  peak: number;
+}
+
+/** The value for a step; the last one holds */
+const held = (values: readonly number[], step: number) =>
+  values[Math.min(step, values.length - 1)]!;
+
+const whole = ({ size: { width, height }, copy }: Sheet) =>
+  copy({ x: 0, y: 0, width, height });
+
+/** Leaning by `by` art pixels at the top, the feet where they are; only the upper `part` of it bends */
+const lean =
+  (by: number, part = 1) =>
+  ({ size: { width, height }, copy }: Sheet) => {
+    const bends = height * part;
+    for (let y = 0; y < height; y++)
+      copy(
+        { x: 0, y, width, height: 1 },
+        { x: y < bends ? Math.round(by * (1 - y / bends)) : 0 },
+      );
+  };
+
+/** The laptop, its lid `open` from 0 to 1 */
+const lid =
+  (open: number) =>
+  ({ copy, size: { width, height } }: Sheet) => {
+    const top = 4;
+    const hinge = 21;
+    const shown = Math.max(2, Math.round((hinge - top) * open));
+    for (let y = 0; y < shown; y++)
+      copy(
+        {
+          x: 0,
+          y: top + Math.floor((y * (hinge - top)) / shown),
+          width,
+          height: 1,
+        },
+        { y: hinge - shown + y },
+      );
+    copy({ x: 0, y: hinge, width, height: height - hinge });
+  };
+
+/** The roadmap, `gap` art pixels of it between its two rolls */
+const unrolled =
+  (gap: number) =>
+  ({ copy, size: { width, height } }: Sheet) => {
+    const roll = 8;
+    const paper = width - 2 * roll;
+    const left = Math.floor((paper - gap) / 2);
+    copy({ x: 0, y: 0, width: roll, height }, { x: left });
+    copy(
+      { x: width - roll, y: 0, width: roll, height },
+      { x: left + roll + gap },
+    );
+    for (let x = 0; x < gap; x++)
+      copy(
+        { x: roll + Math.floor((x * paper) / gap), y: 0, width: 1, height },
+        { x: left + roll + x },
+      );
+  };
+
+/** The inbox, its letter `up` art pixels out of it */
+const letter = (up: number) => (sheet: Sheet) => {
+  whole(sheet);
+  sheet.g.fillStyle = '#8f2a33';
+  sheet.g.fillRect(9, 14, 15, 10);
+  sheet.copy({ x: 9, y: 14, width: 15, height: 10 }, { y: 14 - up });
+  sheet.copy({ x: 5, y: 24, width: 23, height: 8 });
+};
+
+type Colour = readonly [number, number, number];
+
+/** The server's lamps, all on or all off */
+const lamps = (on: boolean) => (sheet: Sheet) => {
+  whole(sheet);
+  const { g, size } = sheet;
+  const { e: x, f: y } = g.getTransform();
+  const picture = g.getImageData(x, y, size.width, size.height);
+  const { data } = picture;
+  for (let i = 0; i < data.length; i += 4) {
+    const [red, green] = [data[i]!, data[i + 1]!];
+    if (data[i + 3]! < 128) continue;
+    const isGreen = green > 150 && red < 140;
+    const isRed = red > 170 && green < 110;
+    if (!isGreen && !isRed) continue;
+    const colour: Colour = isGreen
+      ? on
+        ? [190, 255, 120]
+        : [38, 66, 58]
+      : on
+        ? [255, 90, 80]
+        : [92, 40, 52];
+    data.set(colour, i);
+  }
+  g.putImageData(picture, x, y);
+};
+
+const NOTES = ['#ff7fb0', '#b9e34b', '#5fb4f0', '#ff7fb0'];
+
+export const ANSWERS: Record<TargetId, Answer> = {
+  laptop: {
+    at: step => ({
+      paint: lid(held([0.2, 1, 0.2, 1], step)),
+      up: held([0, 3, 0, 2, 0], step),
+    }),
+    sound: { notes: [noise(0, 0.05, 0.12, 0.9), noise(0.25, 0.05, 0.12, 0.9)] },
+    peak: 2,
+  },
+  yoghurt: {
+    at: (step, side) => ({
+      paint: lean(held([0, 2, -2, 0], step) * side),
+      up: held([4, 6, 0, 3, 0], step),
+    }),
+    sound: {
+      notes: [
+        pulse(0, 79, 0.1, 0.13, 0.25, { slideTo: 86 }),
+        pulse(0.375, 84, 0.062, 0.13, 0.25, { slideTo: 88 }),
+      ],
+    },
+    peak: 1,
+  },
+  production: {
+    at: step => ({
+      paint: lamps([1, 2].includes(step) || step >= 5),
+      up: held([4, 8, 8, 8, 0], step),
+    }),
+    sound: {
+      notes: [
+        pulse(0.125, 91, 0.05, 0.13),
+        pulse(0.25, 91, 0.05, 0.13),
+        triangle(0.5, 28, 0.25, 0.35),
+      ],
+    },
+    peak: 2,
+  },
+  inbox: {
+    at: step => ({ paint: letter(held([4, 10, 12, 8, 6], step)) }),
+    sound: {
+      notes: [pulse(0, 84, 0.075, 0.13), pulse(0.125, 91, 0.188, 0.13)],
+    },
+    peak: 2,
+  },
+  'coffee-pot': {
+    at: (step, side) => ({
+      paint: lean(held([-2, 3, 6, 7, 3, 0], step) * side),
+    }),
+    sound: {
+      notes: [
+        pulse(0.125, 72, 0.05, 0.13),
+        pulse(0.25, 69, 0.05, 0.13),
+        pulse(0.375, 65, 0.075, 0.13),
+      ],
+    },
+    peak: 3,
+  },
+  roadmap: {
+    at: step => ({ paint: unrolled(held([8, 0, 0, 10, 16], step)) }),
+    sound: {
+      notes: [
+        noise(0, 0.125, 0.12, 0.3),
+        pulse(0.375, 72, 0.05, 0.13),
+        pulse(0.5, 84, 0.188, 0.13),
+      ],
+    },
+    peak: 2,
+  },
+  'main-branch': {
+    at: (step, side) => ({
+      paint: lean(held([-3, 4, 7, 7, 5, 6], step) * side, 0.6),
+      up: held([0, 3, 0], step),
+    }),
+    sound: {
+      notes: [
+        triangle(0, 45, 0.075, 0.35),
+        pulse(0.125, 67, 0.062, 0.13),
+        pulse(0.25, 74, 0.188, 0.13),
+      ],
+    },
+    peak: 2,
+  },
+  boss: {
+    at: (step, side) => ({
+      paint: lean(held([1, 3, 5, 6, 6, 5], step) * side, 0.6),
+    }),
+    // One more Z every two steps, each larger, away from the culprit
+    around: (g, step, side) => {
+      for (let i = 0; i <= Math.min(2, Math.floor(step / 2)); i++) {
+        const dot = 0.5 + i * 0.5;
+        const x = -side * (9 + i * 4) - (side > 0 ? 3 * dot : 0);
+        const y = -27 - i * 6;
+        g.fillStyle = '#1d2036';
+        g.fillRect(x - 0.5, y - 0.5, 4 * dot + 0.5, 4 * dot + 1);
+        g.fillStyle = '#f4f5ff';
+        g.fillRect(x, y, 3 * dot, dot);
+        g.fillRect(x + 2 * dot, y + dot, dot, dot);
+        g.fillRect(x + dot, y + 2 * dot, dot, dot);
+        g.fillRect(x, y + 3 * dot, 3 * dot, dot);
+      }
+    },
+    sound: {
+      notes: [
+        pulse(0, 48, 0.25, 0.13, 0.25, { slideTo: 43 }),
+        pulse(0.375, 43, 0.25, 0.13, 0.25, { slideTo: 50 }),
+      ],
+    },
+    peak: 3,
+  },
+  'designer-kim': {
+    at: (step, side) => ({
+      paint: lean(held([-3, 0, 4, 6, 3, 0], step) * side, 0.7),
+    }),
+    // A sheet of paper sails down
+    around: (g, step, side) => {
+      const falls = step - 2;
+      if (falls < 0) return;
+      const x = side * (9 + Math.min(falls, 3)) + (falls % 2 ? 1 : -1);
+      const y = Math.min(-1, -20 + falls * 5);
+      g.fillStyle = '#6b6f86';
+      g.fillRect(x - 3, y - 1.5, 6, 3);
+      g.fillStyle = '#fdfdf6';
+      g.fillRect(x - 2.5, y - 1, 5, 2);
+    },
+    sound: {
+      notes: [
+        triangle(0, 55, 0.062, 0.35),
+        pulse(0.25, 70, 0.188, 0.13, 0.25, { slideTo: 63 }),
+        noise(0.5, 0.062, 0.12, 0.9),
+      ],
+    },
+    peak: 3,
+  },
+  'agile-coach': {
+    at: (step, side) => ({
+      paint: lean(held([0, 2, 4, 4, 2, 0], step) * side, 0.6),
+    }),
+    // The sticky notes let go of them, one a step
+    around: (g, step) => {
+      for (const [i, colour] of NOTES.entries()) {
+        const falls = step - i;
+        if (falls < 0) continue;
+        g.fillStyle = colour;
+        g.fillRect(
+          [-9, 7, -5, 10][i]! + (falls % 2),
+          Math.min(-2, -[18, 20, 14, 16][i]! + falls * 4),
+          3,
+          3,
+        );
+      }
+    },
+    sound: {
+      notes: [
+        pulse(0, 76, 0.05, 0.13),
+        pulse(0.125, 74, 0.05, 0.13),
+        pulse(0.25, 71, 0.05, 0.13),
+        pulse(0.375, 67, 0.1, 0.13),
+      ],
+    },
+    peak: 3,
+  },
+  'pm-piet': {
+    at: step => ({ paint: whole, x: step < 4 ? (step % 2 ? 1 : -1) : 0 }),
+    // His phone, buzzing
+    around: (g, step) => {
+      if (step >= 4) return;
+      g.fillStyle = '#bfeaff';
+      for (const side of [-1, 1])
+        for (let i = 0; i <= step % 2; i++)
+          g.fillRect(side * (12 + i * 3) - 0.5, -21 - i, 1, 5 + i * 2);
+    },
+    sound: {
+      notes: [
+        triangle(0, 45, 0.075, 0.35),
+        triangle(0.25, 45, 0.075, 0.35),
+        pulse(0.5, 88, 0.05, 0.13),
+      ],
+    },
+    peak: 1,
+  },
+};
+
+/** Its answer, or none for someone who is a target in no case yet */
+export const answerOf = (character: CharacterId): Answer | null =>
+  (ANSWERS as Partial<Record<CharacterId, Answer>>)[character] ?? null;

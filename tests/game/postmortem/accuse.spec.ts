@@ -500,6 +500,20 @@ test.describe('the ending', () => {
     await expect(goOn).toBeHidden();
   });
 
+  test('a press skips the late wave', async ({ page }, info) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await onBoard(page, saveWith(placedAt(SOLVED)));
+    await asked(page);
+    await nameCulprit(page, 'IT');
+    await heard(page, 'IT! Alone with the laptop the whole time.');
+    // The press that named them must be over
+    await page.waitForTimeout(700);
+    await expect(screen(page, 'Result')).toBeHidden();
+    if (info.project.name === 'phone') await page.touchscreen.tap(200, 300);
+    else await page.keyboard.press('Enter');
+    await expect(screen(page, 'Result')).toBeVisible({ timeout: 1000 });
+  });
+
   test('the scene goes on to the result by itself', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await onBoard(page, saveWith(placedAt(SOLVED)));

@@ -523,7 +523,7 @@ There is no button and no window: the game notices a full board by itself, and o
 - **One press on a person is the answer,** without a confirmation: on their cell, on their portrait, or by their number. A press on the target or on an empty cell does nothing.
 - **The ghost flies to whoever was named and points at them,** 750 ms, the same for a right and a wrong answer; only then does the answer come, in sound, words and picture. A press skips the flight. The guess counts as it is made, so an Undo on the way comes too late.
 - **Wrong:** the ghost says no beside them, they duck and their light goes out for good, then it flies back to wait. “Not Nadia. The company inbox was in another room. Look again!” That is always true, since only the culprit shares the target’s room. It counts as a wrong guess, the same person pressed again does nothing, and the question stays open for the others.
-- **Right:** only the culprit’s room lights up, “The Intern! Alone with the company inbox the whole time.”, the culprit hops twice and the ghost keeps pointing; after 1.75 seconds, or a press, the reveal scene. The clock stops with the answer.
+- **Right:** only the culprit’s room lights up, “The Intern! Alone with the company inbox the whole time.”, and the late wave plays (see “Animation”); after its 4.5 seconds, or a press, the reveal scene. The clock stops with the answer.
 - On Day One the checklist’s ghost asks, as its item 11; a player who solved the board before finishing the items gets the question all the same.
 - A screen reader hears the doubt, the question and every answer in the live region, and while the ghost asks, each person’s cell and portrait say that a press names them.
 
@@ -686,7 +686,7 @@ At 8 frames per second like Pushback, and every motion, the typewriter and the h
 - **Refuse:** what stands in the cell shakes for 3 frames, a stage pixel left and right, and the reason shows in a `Notification`; on an empty taken cell the figure that holds its row or column shakes instead.
 - **Hint:** the named statement and cells blink twice.
 - **Everything fits:** the lights go down over the building and its furniture in three steps, everyone stays bright. With reduced motion they switch.
-- **Solved:** the lights come on in the culprit’s room alone, everyone else goes dark with theirs, and the culprit hops twice. Then the reveal scene with its ROOT CAUSE stamp, and the result.
+- **Solved, the late wave:** all lights come on and a wave runs through the office from left to right: people, furniture and the ghost rise and land, column by column. The culprit misses it, and so does one colleague, someone else each time. Then only the culprit’s room is lit, and the culprit hops alone. Last, what it was all about answers from its own cell: the laptop snaps its lid, the yoghurt jumps, the inbox shoots up a letter, the Boss snores on. The ghost makes room when it is in the way, and the cursor is off. 36 steps of 125 ms. With reduced motion one still shows the lit room and the answer at its high point, for 1.75 seconds. Then the reveal scene with its ROOT CAUSE stamp, and the result.
 - **The ghost:** moves in steps of 125 ms. With reduced motion it is at once where it goes, its head turned for a no, and nobody ducks or hops.
 
 ### Sound
