@@ -6,6 +6,7 @@ import type { CastId, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
 import { Face, shortName } from './cast';
 import { type EndingPhase, NAMES_THEM, NOT_THEM } from './ending';
+import { pointAt } from './floating-ghost';
 import { CrossFace } from './marks';
 import { cn } from './styles.utils';
 
@@ -26,6 +27,10 @@ interface CastRowProps {
   pointed: readonly CastId[];
   onSelect: (member: CastId) => void;
   onCross: () => void;
+  /** Day One: whose turn has come; the others can't be picked yet */
+  canPick: (member: CastId) => boolean;
+  /** Day One: the X comes with the first beat that asks for one */
+  canCross: boolean;
   /** The person under the pointer or the keyboard's focus, or null when it leaves */
   onLook: (member: CastId | null) => void;
 }
@@ -64,6 +69,8 @@ export const CastRow = ({
   ending,
   denied,
   pointed,
+  canPick,
+  canCross,
   onSelect,
   onCross,
   onLook,
@@ -78,16 +85,22 @@ export const CastRow = ({
       {incident.cast.map((member, i) => {
         const placed = board.placements.has(member.id);
         const target = member.id === incident.target;
+        const waits = !canPick(member.id);
         const bright =
-          !placed ||
+          (!placed && !waits) ||
           pointed.includes(member.id) ||
           (ending === 'asking' && !denied.includes(member.id)) ||
           (ending === 'named' && member.id === selected);
         return (
-          <div key={member.id} className={SLOT}>
+          <div
+            key={member.id}
+            data-point={pointAt.cast(member.id)}
+            className={SLOT}
+          >
             <button
               type="button"
               aria-pressed={!crossing && member.id === selected}
+              aria-disabled={waits || undefined}
               aria-keyshortcuts={i < 9 ? String(i + 1) : undefined}
               aria-label={`${shortName(member.name)}${target ? ', the target' : ''}, ${placed ? 'placed' : 'not placed'}${ending === 'asking' && !target ? `, ${denied.includes(member.id) ? NOT_THEM : NAMES_THEM}` : ''}`}
               onClick={() => onSelect(member.id)}
@@ -96,7 +109,7 @@ export const CastRow = ({
               onFocus={() => onLook(member.id)}
               onBlur={() => onLook(null)}
               className={cn(
-                'group relative flex w-full cursor-pointer flex-col items-center gap-[calc(var(--px)*1)] text-(--bui-text) outline-none',
+                'group relative flex w-full cursor-pointer flex-col items-center gap-[calc(var(--px)*1)] text-(--bui-text) outline-none aria-disabled:cursor-default',
                 'hover:text-(--bui-text-bright) aria-pressed:text-(--bui-text-bright) focus-visible:text-(--bui-text-bright)',
               )}
             >
@@ -122,7 +135,7 @@ export const CastRow = ({
               <span
                 className={cn(
                   'text-center text-[0.8em] leading-[1.1] tall:text-[0.72em] text-balance group-focus-visible:bui-focus-line',
-                  placed && 'text-(--bui-muted)',
+                  (placed || waits) && 'text-(--bui-muted)',
                   nameless && 'invisible',
                 )}
               >
@@ -144,6 +157,7 @@ export const CastRow = ({
         );
       })}
       <div
+        data-point={pointAt.button('x')}
         className={cn(
           SLOT,
           'before:absolute before:top-0 before:left-0 before:h-[calc(var(--px)*20)] before:w-(--px) before:bg-(--bui-frame-dim) tall:before:h-[calc(var(--px)*28)]',
@@ -152,7 +166,7 @@ export const CastRow = ({
         <button
           type="button"
           aria-pressed={crossing}
-          aria-disabled={ending !== null || undefined}
+          aria-disabled={ending !== null || !canCross || undefined}
           aria-label="Empty, puts an X on a cell"
           onClick={onCross}
           className="group flex w-full cursor-pointer flex-col items-center gap-[calc(var(--px)*1)] text-(--bui-text) outline-none hover:text-(--bui-text-bright) focus-visible:text-(--bui-text-bright) aria-disabled:cursor-default aria-disabled:opacity-50 aria-pressed:text-(--bui-text-bright)"

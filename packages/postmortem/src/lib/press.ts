@@ -41,12 +41,14 @@ export const nextUnplaced = (
   incident: Incident,
   board: BoardState,
   member: CastId | null,
+  /** Day One: not everyone can be picked yet */
+  canPick: (member: CastId) => boolean = () => true,
 ): CastId | null => {
   const ids = incident.cast.map(({ id }) => id);
   const from = member === null ? -1 : ids.indexOf(member);
   for (let step = 1; step <= ids.length; step++) {
     const id = ids[(from + step) % ids.length]!;
-    if (id !== member && !board.placements.has(id)) return id;
+    if (id !== member && !board.placements.has(id) && canPick(id)) return id;
   }
   return null;
 };

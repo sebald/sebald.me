@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import inc000 from '../incidents/inc-000.json' with { type: 'json' };
 import type { Position } from './board';
 import {
   answerBy,
@@ -16,6 +15,7 @@ import {
   solvedText,
   wrongText,
 } from './ending';
+import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import { CastIdSchema, IncidentIdSchema, parseIncident } from './incident';
 import { act, emptyBoard } from './play';
 import { samePosition } from './rules';

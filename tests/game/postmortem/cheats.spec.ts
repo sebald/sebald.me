@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { CHEAT_CODE } from '@sebald/postmortem/lib/cheats';
 import { type Action, act, emptyBoard } from '@sebald/postmortem/lib/play';
-import { keepBoard, startIncident } from '@sebald/postmortem/lib/progress';
+import { keepBoard } from '@sebald/postmortem/lib/progress';
 import { DRAFTS_SAVE_KEY, parseSave } from '@sebald/postmortem/lib/save';
 
 import { BUILT } from '../server';
@@ -19,15 +19,16 @@ import {
   storedSave,
   test,
   touching,
+  startDayOne,
 } from './game';
 
 const incident = dayOne();
 
-const started = saveWith(save => startIncident(save, 'INC-000'));
+const started = saveWith(save => startDayOne(save));
 
 const solved = saveWith(save =>
   keepBoard(
-    startIncident(save, 'INC-000'),
+    startDayOne(save),
     'INC-000',
     [...incident.solution]
       .map(([member, position]): Action => ({

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { type Action, act, emptyBoard } from '@sebald/postmortem/lib/play';
-import { keepBoard, startIncident } from '@sebald/postmortem/lib/progress';
+import { keepBoard } from '@sebald/postmortem/lib/progress';
 
 import {
   choose,
@@ -14,13 +14,14 @@ import {
   saveWith,
   screen,
   test,
+  startDayOne,
 } from './game';
 
 const incident = dayOne();
 
 const solved = saveWith(save =>
   keepBoard(
-    startIncident(save, 'INC-000'),
+    startDayOne(save),
     'INC-000',
     [...incident.solution]
       .map(([member, position]): Action => ({

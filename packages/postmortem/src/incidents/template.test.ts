@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { PEOPLE } from '../lib/cast';
+import inc000 from '../lib/fixtures/four-by-four.json' with { type: 'json' };
 import { type Clue, parseIncident } from '../lib/incident';
-import inc000 from './inc-000.json' with { type: 'json' };
 import { TAILS_FILE, TEMPLATE_FILES } from './index';
 import {
   type Tail,

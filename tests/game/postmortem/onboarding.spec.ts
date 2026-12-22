@@ -2,18 +2,21 @@ import type { Page } from '@playwright/test';
 import type { Position } from '@sebald/postmortem/lib/board';
 import { act, emptyBoard } from '@sebald/postmortem/lib/play';
 import {
-  advanceChecklist,
+  advanceBeats,
   keepBoard,
   startIncident,
 } from '@sebald/postmortem/lib/progress';
 
+import { DAY_ONE_BEATS } from '../../../packages/postmortem/src/incidents/day-one';
 import {
+  atRest,
   castMember,
   cell,
   choose,
   dayOne,
+  evidence,
   expect,
-  longPress,
+  nameCulprit,
   open,
   openWith,
   press,
@@ -24,189 +27,255 @@ import {
 } from './game';
 
 const incident = dayOne();
-
-const intern = incident.cast.find(member => member.id === 'intern')!;
-
-const FRIDGE: Position = [1, 1];
-const DESK: Position = [1, 3];
-const IT_CHAIR: Position = [2, 3];
-const FLOOR: Position = [3, 3];
-const SOFA: Position = [4, 1];
+const nameOf = (id: string) =>
+  incident.cast.find(member => member.id === id)!.name;
 
 const board = (page: Page) => screen(page, 'Board');
 
-const checklist = (page: Page) =>
-  board(page).getByRole('region', { name: 'Onboarding checklist' });
-
-const atItem = (page: Page, n: number, title: string) =>
-  expect(checklist(page).getByRole('heading')).toHaveText(
-    `Onboarding ${n}/12 · ${title}`,
-  );
+const ghost = (page: Page) =>
+  board(page).getByRole('region', { name: 'Ghost', exact: true });
 
 const action = (page: Page, name: string) =>
   board(page)
     .getByRole('group', { name: 'Actions' })
-    .getByRole('button', { name: new RegExp(`${name}$`) });
+    .getByRole('button', { name: new RegExp(`^${name}`) });
 
-const placeOn = async (page: Page, name: string, position: Position) => {
-  await press(page, castMember(page, name));
+const empty = (page: Page) =>
+  board(page).getByRole('button', { name: /^Empty, puts an X/ });
+
+const statements = (page: Page) =>
+  board(page).getByRole('list', { name: 'Statements' }).getByRole('listitem');
+
+const beat = (id: string) => {
+  const at = DAY_ONE_BEATS.findIndex(beat => beat.id === id);
+  if (at < 0) throw new Error(id);
+  return at;
+};
+
+const says = (page: Page, id: string) =>
+  expect(ghost(page)).toContainText(DAY_ONE_BEATS[beat(id)]!.say);
+
+const next = async (page: Page) =>
+  press(page, ghost(page).getByRole('button', { name: /^Next/ }));
+
+const placeOn = async (page: Page, id: string, position: Position) => {
+  await press(page, castMember(page, nameOf(id)));
   await press(page, cell(page, incident, position));
 };
 
-test.describe('Day One’s onboarding checklist', () => {
-  test('walks a new player through every item to the postmortem', async ({
+const crossOut = async (page: Page, position: Position) => {
+  await press(page, empty(page));
+  await press(page, cell(page, incident, position));
+};
+
+/** Day One opened at a beat, on a board with Jo on the sofa or as given */
+const openAt = async (
+  page: Page,
+  id: string,
+  placed: Record<string, Position> = {},
+) => {
+  const state = Object.entries(placed).reduce(
+    (state, [member, position]) =>
+      act(state, {
+        kind: 'place',
+        member: incident.cast.find(({ id }) => id === member)!.id,
+        position,
+      }),
+    emptyBoard(),
+  );
+  await openWith(
+    page,
+    saveWith(
+      save => startIncident(save, 'INC-000'),
+      save => keepBoard(save, 'INC-000', state),
+      save => advanceBeats(save, beat(id)),
+    ),
+  );
+  await choose(page, 'Continue');
+  await says(page, id);
+};
+
+test.describe('Day One, “Ask around”', () => {
+  test('walks a new player from their desk to the culprit', async ({
     page,
   }) => {
+    const seen = async (id: string) => {
+      await says(page, id);
+      await expect(statements(page)).toHaveCount(
+        DAY_ONE_BEATS[beat(id)]!.statements,
+      );
+      await evidence(page, `day-one-${beat(id)}-${id}`);
+    };
     await open(page);
     await choose(page, 'Start');
     await expect(screen(page, 'Briefing')).toBeVisible();
     await choose(page, 'Start');
-    await atItem(page, 1, 'Find your way around');
-
-    await press(page, cell(page, incident, DESK));
-    await atItem(page, 2, 'One person per row and column');
-
-    await placeOn(page, 'IT', IT_CHAIR);
-    await atItem(page, 3, 'Furniture');
-    await expect(cell(page, incident, DESK)).toBeVisible();
-
-    await press(page, cell(page, incident, DESK));
-    await atItem(page, 4, 'Read a statement');
-
-    await press(page, castMember(page, 'IT'));
-    await press(
-      page,
-      board(page).getByRole('button', { name: 'IT was in the IT corner.' }),
-    );
-    await atItem(page, 5, 'Pick up and undo');
-
-    await press(page, action(page, 'Undo'));
-    await atItem(page, 6, 'Take notes');
-
-    await longPress(page, cell(page, incident, FLOOR));
-    await atItem(page, 7, 'Mark maybes');
-
-    await press(page, action(page, 'Notes'));
-    await placeOn(page, 'Jo', SOFA);
-    await press(page, action(page, 'Notes'));
-    await atItem(page, 8, 'Walls matter');
-
-    await placeOn(page, intern.name, incident.solution.get(intern.id)!);
-    await atItem(page, 9, 'Ask the ghost');
-
-    const hint = board(page).getByRole('region', { name: 'Hint' });
-    await press(page, action(page, 'Hint'));
-    await expect(hint).toBeVisible();
-    await press(page, action(page, 'Hint'));
-    if (await hint.getByRole('button', { name: /^Do it/ }).isVisible())
-      await press(page, action(page, 'Hint'));
-    await atItem(page, 10, 'Rule things out');
-
-    for (const member of incident.cast) {
-      const button = castMember(page, member.name);
-      if (/not placed/.test((await button.getAttribute('aria-label')) ?? ''))
-        await placeOn(page, member.name, incident.solution.get(member.id)!);
-    }
-    await atItem(page, 11, 'Name the culprit');
-
-    const at = (id: 'intern' | 'it') =>
-      cell(
-        page,
-        incident,
-        [...incident.solution].find(([member]) => member === id)![1],
-      );
-    await expect(at('intern')).toHaveAccessibleName(/press to name them$/);
-    await press(page, at('intern'));
-    await expect(checklist(page)).toContainText('Not the Intern.');
-    await press(page, at('it'));
+    await seen('desk');
+    await expect(action(page, 'Hint')).toBeDisabled();
+    await press(page, cell(page, incident, [4, 4]));
+    await seen('missing');
+    await next(page);
+    await seen('goal');
+    await next(page);
+    await seen('furniture');
+    await placeOn(page, 'jo', [4, 4]);
+    await seen('sofa');
+    await press(page, cell(page, incident, [4, 2]));
+    await seen('lines');
+    await next(page);
+    await seen('windows');
+    await expect(empty(page)).toBeDisabled();
+    await next(page);
+    await seen('first-x');
+    await crossOut(page, [1, 4]);
+    await seen('beside');
+    await next(page);
+    await seen('wall');
+    await next(page);
+    await seen('second-x');
+    await press(page, cell(page, incident, [1, 1]));
+    await seen('one-window');
+    await placeOn(page, 'it', [1, 3]);
+    await seen('laptop');
+    await placeOn(page, 'laptop', [2, 4]);
+    await seen('alone');
+    await expect(action(page, 'Hint')).toBeEnabled();
+    await placeOn(page, 'intern', [3, 1]);
+    await expect(ghost(page)).toContainText('Everything fits!');
+    await nameCulprit(page, nameOf('it'));
     const result = screen(page, 'Result');
     await expect(result).toBeVisible();
-    await expect(result).toContainText('12/12 done');
-    expect((await storedSave(page)).onboarding.checklist).toBe(12);
-  });
-
-  test('counts a press on the cell the cursor starts on', async ({ page }) => {
-    await openWith(
-      page,
-      saveWith(save => startIncident(save, 'INC-000')),
+    await expect(result).toContainText('someone’s yoghurt is gone');
+    expect((await storedSave(page)).onboarding.beats).toBe(
+      DAY_ONE_BEATS.length,
     );
-    await choose(page, 'Continue');
-    await atItem(page, 1, 'Find your way around');
-    await press(page, cell(page, incident, FRIDGE));
-    await atItem(page, 2, 'One person per row and column');
   });
 
-  test('goes on to the postmortem when the hint places the last person', async ({
+  test('says what is wrong until the board no longer shows it', async ({
     page,
   }) => {
-    const last = [...incident.solution].slice(0, -1);
-    await openWith(
-      page,
-      saveWith(
-        save => startIncident(save, 'INC-000'),
-        save =>
-          keepBoard(
-            save,
-            'INC-000',
-            last.reduce(
-              (state, [member, position]) =>
-                act(state, { kind: 'place', member, position }),
-              emptyBoard(),
-            ),
-          ),
-        save => advanceChecklist(save, 8),
-      ),
-    );
-    await choose(page, 'Continue');
-    await atItem(page, 9, 'Ask the ghost');
-    for (let i = 0; i < 3; i++) await press(page, action(page, 'Hint'));
-    await atItem(page, 11, 'Name the culprit');
+    await openAt(page, 'sofa');
+    await placeOn(page, 'jo', [3, 3]);
+    await expect(ghost(page)).toContainText('There is only one sofa.');
+    await press(page, action(page, 'Undo'));
+    await says(page, 'sofa');
   });
 
-  test('starts over when Day One is restarted', async ({ page }) => {
-    await openWith(
+  test('lets nobody be picked before their statement is used', async ({
+    page,
+  }) => {
+    await openAt(page, 'sofa');
+    const intern = castMember(page, nameOf('intern'));
+    await expect(intern).toBeDisabled();
+    await intern.dispatchEvent('click');
+    await expect(intern).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('is put away and called back, and what it asked for still counts', async ({
+    page,
+  }) => {
+    await openAt(page, 'sofa');
+    await press(page, ghost(page).getByRole('button', { name: /^Close/ }));
+    await expect(ghost(page)).toBeHidden();
+    await press(
       page,
-      saveWith(
-        save => startIncident(save, 'INC-000'),
-        save => advanceChecklist(save, 10),
-      ),
+      board(page).getByRole('button', { name: 'Ghost, say it again' }),
     );
-    await choose(page, 'Continue');
-    await atItem(page, 10, 'Rule things out');
-    await press(page, board(page).getByRole('button', { name: /^Pause/ }));
+    await says(page, 'sofa');
+    await press(page, ghost(page).getByRole('button', { name: /^Close/ }));
+    await placeOn(page, 'jo', [4, 2]);
+    await says(page, 'lines');
+  });
+
+  test('goes on, away and back by keys, and Escape still pauses', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name === 'phone', 'keys are the desktop’s');
+    await openAt(page, 'goal');
+    await page.keyboard.press('g');
+    await says(page, 'furniture');
+    await page.keyboard.press('Escape');
+    await expect(ghost(page)).toBeHidden();
+    await page.keyboard.press('g');
+    await says(page, 'furniture');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Paused' })).toBeVisible();
+  });
+
+  test('moves nothing on the screen as it comes and goes', async ({ page }) => {
+    await openAt(page, 'sofa');
+    await atRest(page);
+    const parts = [
+      cell(page, incident, [1, 1]),
+      castMember(page, nameOf('jo')),
+      statements(page).first(),
+      action(page, 'Undo'),
+    ];
+    const places = async () => {
+      const boxes = await Promise.all(parts.map(part => part.boundingBox()));
+      return boxes.map(box => Object.values(box!).map(Math.round));
+    };
+    // The first press brings the stage into the middle of the window
+    await press(page, ghost(page).getByRole('button', { name: /^Close/ }));
+    await press(
+      page,
+      board(page).getByRole('button', { name: 'Ghost, say it again' }),
+    );
+    await says(page, 'sofa');
+    await atRest(page);
+    const before = await places();
+    await press(page, ghost(page).getByRole('button', { name: /^Close/ }));
+    await expect(ghost(page)).toBeHidden();
+    await atRest(page);
+    expect(await places()).toEqual(before);
+  });
+
+  test('hides neither what it points at nor what the player needs', async ({
+    page,
+  }) => {
+    test.slow();
+    for (const [id, needed] of [
+      ['sofa', [4, 2]],
+      ['first-x', [1, 4]],
+      ['second-x', [1, 1]],
+      ['one-window', [1, 3]],
+      ['laptop', [2, 4]],
+    ] as const) {
+      await openAt(page, id);
+      await atRest(page);
+      const bubble = (await ghost(page).boundingBox())!;
+      const at = (await cell(page, incident, needed).boundingBox())!;
+      const apart =
+        bubble.x + bubble.width <= at.x + 1 ||
+        at.x + at.width <= bubble.x + 1 ||
+        bubble.y + bubble.height <= at.y + 1 ||
+        at.y + at.height <= bubble.y + 1;
+      expect(apart, id).toBe(true);
+    }
+  });
+
+  test('starts over with its board, and goes on where the player left', async ({
+    page,
+  }) => {
+    await openAt(page, 'windows', { jo: [4, 2] });
+    await press(page, action(page, 'Pause'));
     await choose(page, 'Restart incident');
     await page
       .getByRole('alertdialog', { name: 'Restart the incident?' })
       .getByRole('button', { name: 'Restart', exact: true })
       .click();
-    await atItem(page, 1, 'Find your way around');
-    expect((await storedSave(page)).onboarding.checklist).toBe(0);
+    await says(page, 'desk');
+    expect((await storedSave(page)).onboarding.beats).toBe(0);
   });
 
-  test('resumes at the item the player left at', async ({ page }) => {
-    await openWith(
+  test('is skipped from its first bubble', async ({ page }) => {
+    await openAt(page, 'desk');
+    await press(
       page,
-      saveWith(
-        save => startIncident(save, 'INC-000'),
-        save => advanceChecklist(save, 6),
-      ),
+      ghost(page).getByRole('button', { name: 'Skip Day One' }),
     );
-    await choose(page, 'Continue');
-    await atItem(page, 7, 'Mark maybes');
-  });
-
-  test('points at the cell behind the wall, which is not beside the plant', async ({
-    page,
-  }) => {
-    await openWith(
-      page,
-      saveWith(
-        save => startIncident(save, 'INC-000'),
-        save => advanceChecklist(save, 7),
-      ),
-    );
-    await choose(page, 'Continue');
-    await atItem(page, 8, 'Walls matter');
-    await expect(checklist(page)).toContainText('a wall is in the way');
+    await expect(screen(page, 'Briefing')).toContainText('The Missing Yoghurt');
+    expect((await storedSave(page)).onboarding.skipped).toBe(true);
   });
 });

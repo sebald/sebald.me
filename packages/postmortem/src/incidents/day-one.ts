@@ -1,6 +1,6 @@
 import type { FurnitureType, Position } from '../lib/board';
 import type { CastId } from '../lib/incident';
-import dayOne from './day-one.json' with { type: 'json' };
+import dayOne from './inc-000.json' with { type: 'json' };
 
 /** Day One's incident file; read with `parseIncident` */
 export const DAY_ONE_FILE: unknown = dayOne;

@@ -9,6 +9,8 @@ import {
   NotificationProvider,
   type GridPosition,
   useAnnounce,
+  useFeedback,
+  useInputKind,
   useKeydown,
   useKeys,
   useNotify,
@@ -28,16 +30,10 @@ import {
 
 import { artFor } from '../assets/art';
 import { loadImage } from '../assets/load';
+import type { Beat, BeatMistake, BeatTarget } from '../incidents/day-one';
 import type { Position } from '../lib/board';
 import { isPerson } from '../lib/cast';
 import { typeCheat } from '../lib/cheats';
-import {
-  CHECKLIST,
-  type Moment,
-  NAMING,
-  advance,
-  litFor,
-} from '../lib/checklist';
 import {
   answerBy,
   checkBoard,
@@ -49,6 +45,16 @@ import {
 } from '../lib/ending';
 import { hint as hintOn } from '../lib/engine';
 import { type HintView, hintKey, viewHint } from '../lib/ghost';
+import {
+  type Moment,
+  advance,
+  beatAt,
+  canPick,
+  cellsOf,
+  crossingFrom,
+  goalCell,
+  mistakeOn,
+} from '../lib/guide';
 import type { CastId, Incident } from '../lib/incident';
 import {
   type Action,
@@ -75,7 +81,6 @@ import { useBareCell } from './bare-cell';
 import { lineStart, shortName, tagsOf } from './cast';
 import { CastRow } from './cast-row';
 import { useCheats, useHold } from './cheats';
-import { ChecklistBubble } from './checklist';
 import { useHiddenClock } from './clock';
 import {
   duckOnDenial,
@@ -85,8 +90,9 @@ import {
   SETTLE_MS,
   SKIP_AFTER_MS,
 } from './ending';
+import { FloatingGhost, pointAt, RestingGhost } from './floating-ghost';
 import { FloorPlan } from './floor-plan';
-import { GhostHint, GhostSays, type HintLevel } from './ghost';
+import { Choice, GhostHint, GhostSays, type HintLevel } from './ghost';
 import { FLIGHT_MS, type GhostMove } from './ghost-moves';
 import { restingSpot, spotBeside, spotOff } from './ghost-spot';
 import { SEVERITY_LABELS } from './incidents';
@@ -99,7 +105,7 @@ import {
 } from './late-wave';
 import { type Shaker, previewOf, shakerOf } from './mark-layout';
 import { Pause } from './pause';
-import { OFFICE_LOOP, SOUNDS, effectOf } from './sounds';
+import { GHOST_VOICE, OFFICE_LOOP, SOUNDS, effectOf } from './sounds';
 import { SHORT_ROWS, Stage } from './stage';
 import { type Pointing, StatementLines, StatementsDialog } from './statements';
 import { cn } from './styles.utils';
@@ -126,9 +132,9 @@ interface BoardScreenProps {
   onPeek?: () => void;
   onLeave: () => void;
   onSkip?: () => void;
-  /** Day One only: how many onboarding checklist items are done */
-  checklist?: number;
-  onChecklist?: (done: number) => void;
+  /** Day One only: how many of its beats are done */
+  beats?: number;
+  onBeats?: (done: number) => void;
 }
 
 type Overlay = 'pause' | 'statements' | null;
@@ -159,6 +165,36 @@ const NOTES_ON =
 /** Keys that say nothing on their own, nor move past the ending */
 const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'Tab']);
 
+const pointedBy = (says: Beat | BeatMistake | null) => {
+  if (!says) return [];
+  if ('targets' in says) return says.targets;
+  return says.target ? [says.target] : [];
+};
+
+const pointsOf = (
+  target: BeatTarget,
+  incident: Incident,
+  board: BoardState,
+): string[] => {
+  switch (target.kind) {
+    case 'cast':
+      return target.members.map(pointAt.cast);
+    case 'statement':
+      return [pointAt.clue(target.clue)];
+    case 'button':
+      return [pointAt.button(target.button)];
+    default:
+      return cellsOf(target, incident, board).map(pointAt.cell);
+  }
+};
+
+/** The faces and the X the player has to pick for it */
+const neededFor = (beat: Beat | null) => {
+  const goal = beat?.move.kind === 'do' ? beat.move.goal : null;
+  if (goal?.kind === 'place') return [pointAt.cast(goal.member)];
+  return goal?.kind === 'cross' ? [pointAt.button('x')] : [];
+};
+
 /** The board inside its stage, where `useNotify` and `useAnnounce` reach */
 const Play = ({
   incident,
@@ -173,8 +209,8 @@ const Play = ({
   onPeek,
   onLeave,
   onSkip,
-  checklist,
-  onChecklist,
+  beats,
+  onBeats,
   restarted,
 }: BoardScreenProps & { restarted: boolean }) => {
   const { tall, rows, scale, scrolls } = usePixels();
@@ -183,6 +219,8 @@ const Play = ({
   const announce = useAnnounce();
   const track = useTrack();
   const sound = useSound();
+  const play = useFeedback();
+  const touch = useInputKind() === 'touch';
   const tags = useMemo(() => tagsOf(incident.cast), [incident.cast]);
 
   const [history, setHistory] = useState<History>(() => startHistory(saved));
@@ -191,8 +229,18 @@ const Play = ({
   const [shaking, setShaking] = useState<(Shaker & { press: number }) | null>(
     null,
   );
+  const [done, setDone] = useState(beats);
+  // Several moments can come from one press (a look, then a refusal)
+  // before the next render
+  const doneRef = useRef(beats);
+  /** Whether Day One lets them be picked by now */
+  const mayPick = (member: CastId) =>
+    doneRef.current === undefined ||
+    canPick(beatAt(doneRef.current, true), member);
   const [selected, setSelected] = useState<CastId | null>(() =>
-    nextUnplaced(incident, saved, null),
+    nextUnplaced(incident, saved, null, member =>
+      canPick(beats === undefined ? null : beatAt(beats, true), member),
+    ),
   );
   /** The X is picked instead of a person, who stays `selected` for the statements */
   const [crossing, setCrossing] = useState(false);
@@ -203,10 +251,6 @@ const Play = ({
     view: HintView;
     level: HintLevel;
   } | null>(null);
-  const [done, setDone] = useState(checklist);
-  // Several moments can come from one press (a look, then a refusal)
-  // before the next render
-  const doneRef = useRef(checklist);
   // Both by the placements they are about: ticks and notes leave them as
   // they are, a figure moved makes new ones
   const [settledOn, setSettledOn] = useState<BoardState['placements']>();
@@ -220,6 +264,7 @@ const Play = ({
   const [looking, setLooking] = useState<Looking | null>(null);
   const [onGrid, setOnGrid] = useState(false);
   const planRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const cursorCell = () =>
     planRef.current?.querySelector<HTMLElement>(
       '[role=gridcell][tabindex="0"]',
@@ -244,13 +289,11 @@ const Play = ({
 
   const hear = (moment?: Moment, on: BoardState = board) => {
     if (doneRef.current === undefined) return;
-    const next = advance(incident, on, doneRef.current, moment);
+    const next = advance(on, doneRef.current, moment);
     if (next === doneRef.current) return;
     doneRef.current = next;
     setDone(next);
-    onChecklist?.(next);
-    const item = CHECKLIST[next];
-    if (item) announce(`Onboarding: ${item.title}. ${item.say}`);
+    onBeats?.(next);
   };
 
   // Stopped once the culprit is named, so the time is in the save before
@@ -263,17 +306,22 @@ const Play = ({
   const settled = settledOn === placements;
   const ending: EndingPhase | null =
     named !== null ? 'named' : fits && settled ? 'asking' : null;
-  const doubted =
-    check === 'wrong' &&
-    settled &&
-    keptLookingAt !== placements &&
-    ghost === null;
-
+  const beat = done === undefined ? null : beatAt(done, ending !== null);
   /**
    * Everyone just got a place: until the ghost speaks nothing but Undo
    * answers, right or wrong, or the difference would tell which it is
    */
   const landing = check !== 'open' && !settled;
+  const mistake =
+    beat && !landing && ending === null
+      ? mistakeOn(beat, incident, board)
+      : null;
+  const doubted =
+    check === 'wrong' &&
+    settled &&
+    mistake === null &&
+    keptLookingAt !== placements &&
+    ghost === null;
 
   // As it is made, not once the ghost says so: Undo is quicker
   const miss = useEffectEvent(onMiss);
@@ -285,15 +333,14 @@ const Play = ({
     setSettledOn(placements);
     if (!fits) {
       sound.effect(SOUNDS.doubt);
-      announce(wrongText(incident));
+      // Day One's ghost says what it is
+      if (!beat || !mistakeOn(beat, incident, board))
+        announce(wrongText(incident));
       return;
     }
-    const item = doneRef.current;
     hear({ kind: 'fits' });
-    // The checklist's ghost types its question, a sound of its own, and
-    // the item coming up is announced with it
-    if (doneRef.current !== NAMING) sound.effect(SOUNDS.fits);
-    if (doneRef.current === item) announce(questionText(incident));
+    sound.effect(SOUNDS.fits);
+    announce(questionText(incident));
   });
   useEffect(() => {
     // Under a window nobody would hear it
@@ -388,37 +435,36 @@ const Play = ({
     return true;
   };
 
-  const commit = (next: History, moment?: Moment) => {
-    if (moment?.kind === 'act') sound.effect(effectOf(moment.action));
-    setLanded(
-      moment?.kind === 'act' && moment.action.kind === 'place'
-        ? moment.action.member
-        : null,
-    );
+  const commit = (next: History, action?: Action) => {
+    if (action) sound.effect(effectOf(action));
+    setLanded(action?.kind === 'place' ? action.member : null);
     setShaking(null);
     setHistory(next);
     setGhost(null);
     setDenied([]);
     setFlight(null);
     onChange(next.present);
-    hear(moment, next.present);
+    hear(undefined, next.present);
   };
 
   const withLit = (text: string, lit: readonly Position[]) =>
     [text, litText(incident, lit)].filter(Boolean).join(' ');
 
+  /** Day One shows its statements one by one, and a hint reads them all */
+  const statementCount = beat ? beat.statements : incident.clues.length;
+  const canHint = statementCount === incident.clues.length;
+  const canCross = done === undefined || done >= crossingFrom;
+
   const hint = () => {
-    if (landing || fits) return;
+    if (landing || fits || !canHint) return;
     setKeptLookingAt(placements);
     if (ghost?.level === 1) {
       setGhost({ ...ghost, level: 2 });
       announce(withLit(ghost.view.explanation, ghost.view.explained));
-      if (!ghost.view.action) hear({ kind: 'hint', finished: true });
       return;
     }
     if (ghost?.level === 2 && ghost.view.action) {
-      const next = make(ghost.view.action);
-      hear({ kind: 'hint', finished: true }, next.present);
+      make(ghost.view.action);
       return;
     }
     const found = hintOn({ incident, board });
@@ -431,9 +477,7 @@ const Play = ({
   };
 
   const make = (action: Action) => {
-    const next = record(history, action);
-    commit(next, { kind: 'act', action });
-    return next;
+    commit(record(history, action), action);
   };
 
   const nameOf = (id: CastId) =>
@@ -486,25 +530,35 @@ const Play = ({
         setShaking(
           last => shaker && { ...shaker, press: (last?.press ?? 0) + 1 },
         );
+        hear({ kind: 'refuse', refusal: result.refusal });
+        // Day One: there is nobody to pick yet
+        if (
+          result.refusal.reason === 'nobody' &&
+          nextUnplaced(incident, board, null, mayPick) === null
+        )
+          return;
         sound.effect(SOUNDS.refuse);
         notify(refusalText(incident, result.refusal));
-        hear({ kind: 'refuse', refusal: result.refusal });
         return;
       }
       case 'act': {
         const next = record(history, result.action);
-        commit(next, { kind: 'act', action: result.action });
+        commit(next, result.action);
         unaim(position);
         if (result.action.kind === 'cross') strip(position);
         else cover();
-        setSelected(result.select);
+        setSelected(
+          result.select === null || mayPick(result.select)
+            ? result.select
+            : nextUnplaced(incident, next.present, selected, mayPick),
+        );
         announce(cellLabel(incident, next.present, position));
       }
     }
   };
 
   const cross = (position: Position) => {
-    if (landing || fits) return;
+    if (landing || fits || !canCross) return;
     const action = crossCell(incident, board, position);
     if (!action) return;
     make(action);
@@ -515,13 +569,13 @@ const Play = ({
 
   const select = (member: CastId) => {
     setLooking(null);
-    if (point(member)) return;
+    if (point(member) || !mayPick(member)) return;
     setCrossing(false);
     setSelected(member);
   };
 
   const pickCross = () => {
-    if (landing || fits) return;
+    if (landing || fits || !canCross) return;
     setNotes(false);
     setCrossing(true);
   };
@@ -542,7 +596,7 @@ const Play = ({
   const back = () => {
     if (history.past.length === 0) return;
     sound.effect(SOUNDS.pickUp);
-    commit(undo(history), { kind: 'undo' });
+    commit(undo(history));
   };
   const forward = () => {
     if (history.future.length === 0) return;
@@ -554,16 +608,37 @@ const Play = ({
     track({ type: 'screen', name: 'pause' });
     setOverlay('pause');
   }, [track]);
-  const escape = useCallback(() => {
+  const says = mistake ?? beat;
+  const talking = says !== null && ending === null && !ghost && !doubted;
+  /** The beat, or the mistake on it, whose bubble was put away */
+  const [quiet, setQuiet] = useState<typeof says>(null);
+  const [quietBeat, setQuietBeat] = useState<typeof beat>(null);
+  const open = talking && says !== (mistake ? quiet : quietBeat);
+  // Made again, a mistake is told again
+  if (mistake === null && quiet !== null) setQuiet(null);
+  const explains = open && mistake === null && beat?.move.kind === 'next';
+  const hushGhost = () => {
+    if (mistake) setQuiet(mistake);
+    else setQuietBeat(beat);
+  };
+  const callGhost = () => {
+    setQuiet(null);
+    setQuietBeat(null);
+  };
+  const goOn = (byKeys: boolean) => {
+    hear({ kind: 'next' });
+    const next = beatAt(doneRef.current ?? 0, false);
+    // The button stays only while the next bubble has it too
+    if (byKeys && next?.move.kind !== 'next') toCursor();
+  };
+  const escape = () => {
     if (ghost) setGhost(null);
     else if (doubted) setKeptLookingAt(placements);
+    // Where it explains there is nothing to put away but its Next
+    else if (open && !explains) hushGhost();
     else pause();
-  }, [ghost, doubted, placements, pause]);
-  useKeys(
-    useMemo(() => ({ Escape: escape }), [escape]),
-    overlay === null && named === null,
-    true,
-  );
+  };
+  useKeys({ Escape: escape }, overlay === null && named === null, true);
 
   const cheats = useCheats();
   const [peeking, setPeeking] = useState(false);
@@ -615,8 +690,13 @@ const Play = ({
         n: () => switchNotes(!notes),
         u: back,
         r: forward,
-        s: () => setOverlay('statements'),
+        s: () => statementCount > 0 && setOverlay('statements'),
         h: hint,
+        g: () => {
+          if (explains) goOn(false);
+          else if (open) hushGhost();
+          else if (talking) callGhost();
+        },
         l: () => setShowNames(!allNames),
       };
       const run = keys[key];
@@ -636,7 +716,13 @@ const Play = ({
     ...(selected === null ? [] : [selected]),
   ]);
   const figuresPointed = seen && seen.from !== 'board' ? seen.members : [];
-  const facesPointed = seen?.from === 'statement' ? seen.members : [];
+  const pointedOut = open ? pointedBy(says) : [];
+  const facesPointed = [
+    ...(seen?.from === 'statement' ? seen.members : []),
+    ...pointedOut.flatMap(target =>
+      target.kind === 'cast' ? target.members : [],
+    ),
+  ];
   const whereIs = (member: CastId) => {
     const at = board.placements.get(member);
     if (!at) return 'not placed';
@@ -657,8 +743,10 @@ const Play = ({
   // The building is drawn again for each new one
   const lit = useMemo(() => {
     if (ghost) return ghost.level === 1 ? ghost.view.lit : ghost.view.explained;
-    return litFor(incident, done);
-  }, [ghost, done, incident]);
+    return open
+      ? pointedBy(says).flatMap(target => cellsOf(target, incident, board))
+      : [];
+  }, [ghost, open, says, incident, board]);
 
   // Under a hint only its own tape lies on the floor
   const light =
@@ -721,14 +809,62 @@ const Play = ({
     for (const picture of art)
       if (picture) loadImage(picture.image.src).catch(() => {});
   }, [people, culprit, revealScene]);
-  const itemShown = done === NAMING && ending === null ? NAMING - 1 : done;
-  const buddy = itemShown !== undefined && (
-    <ChecklistBubble
-      done={itemShown}
-      aside={answered}
-      floating={move !== null}
-    />
+  const how = beat && !mistake ? beat.how : undefined;
+  const goal = beat && goalCell(beat);
+  const floating = open && says && (
+    <FloatingGhost
+      stage={stageRef}
+      label="Ghost"
+      targets={pointedOut
+        .slice(0, 1)
+        .flatMap(target => pointsOf(target, incident, board))}
+      needed={[
+        ...pointedOut
+          .slice(1)
+          .flatMap(target => pointsOf(target, incident, board)),
+        ...(goal ? [pointAt.cell(goal)] : []),
+        ...neededFor(beat),
+      ]}
+      controls={
+        <>
+          {explains ? (
+            <Choice key="next" label="Next" keys="G" onClick={goOn} />
+          ) : (
+            <Choice
+              key="close"
+              label="Close"
+              keys="Esc"
+              onClick={byKeys => {
+                hushGhost();
+                if (byKeys) toCursor();
+              }}
+            />
+          )}
+          {beat?.skip && !mistake && onSkip && (
+            <Choice label="Skip Day One" onClick={onSkip} />
+          )}
+        </>
+      }
+    >
+      {says.say}
+      {how && (
+        <>
+          <span className="touch:hidden"> {how.keys}</span>
+          <span className="hidden touch:inline"> {how.touch}</span>
+        </>
+      )}
+    </FloatingGhost>
   );
+  const line = open ? says.say : null;
+  const tell = useEffectEvent((text: string) => {
+    play('type', text, GHOST_VOICE);
+    announce(
+      [text, how && (touch ? how.touch : how.keys)].filter(Boolean).join(' '),
+    );
+  });
+  useEffect(() => {
+    if (line) tell(line);
+  }, [line]);
   const ghostSays = doubted ? (
     <GhostSays
       text={wrongText(incident)}
@@ -753,8 +889,7 @@ const Play = ({
       ]}
     />
   ) : (
-    ending !== null &&
-    done !== NAMING && <GhostSays text={answered ?? questionText(incident)} />
+    ending !== null && <GhostSays text={answered ?? questionText(incident)} />
   );
 
   const hintRef = useRef<HTMLDivElement>(null);
@@ -766,16 +901,15 @@ const Play = ({
 
   // What the ghost says comes into sight when it is new: on a stage higher
   // than its window (a page zoomed to 200%) it may be below the edge
-  const tallRef = useRef<HTMLDivElement>(null);
   const said = ghost
     ? `${ghost.view.nudge} ${ghost.level}`
-    : `${done ?? ''} ${doubted} ${ending ?? ''} ${answered ?? ''}`;
-  const heard = useRef(said);
+    : `${open ? says.say : ''} ${doubted} ${ending ?? ''} ${answered ?? ''}`;
+  const heard = useRef('');
   useEffect(() => {
     if (heard.current === said) return;
     heard.current = said;
     if (!scrolls) return;
-    tallRef.current
+    stageRef.current
       ?.querySelector('[data-slot=speech-bubble]')
       ?.scrollIntoView({ block: 'nearest' });
   }, [said, scrolls]);
@@ -864,6 +998,8 @@ const Play = ({
       ending={ending}
       denied={denied}
       pointed={facesPointed}
+      canPick={member => ending !== null || mayPick(member)}
+      canCross={canCross}
       onSelect={select}
       onCross={pickCross}
       onLook={lookFrom('cast')}
@@ -886,6 +1022,7 @@ const Play = ({
         label="Undo"
         keys={key('U')}
         aria-keyshortcuts="U Control+Z Meta+Z"
+        data-point={pointAt.button('undo')}
         disabled={history.past.length === 0}
         onClick={back}
       />
@@ -912,7 +1049,8 @@ const Play = ({
         label="Hint"
         keys={key('H')}
         aria-keyshortcuts="H"
-        disabled={ending !== null}
+        data-point={pointAt.button('hint')}
+        disabled={ending !== null || !canHint}
         onClick={hint}
       />
       <ActionBarButton
@@ -920,13 +1058,12 @@ const Play = ({
         label="Statements"
         // How many there are, beside the icon: a phone never shows them
         // all, and a line that says so takes the room of a statement
-        data-count={incident.clues.length}
-        aria-label={
-          tall ? `Statements, ${incident.clues.length} in all` : undefined
-        }
+        data-count={statementCount}
+        aria-label={tall ? `Statements, ${statementCount} in all` : undefined}
         className="tall:after:absolute tall:after:top-[calc(50%-1.25rem)] tall:after:left-[calc(50%+0.9rem)] tall:after:text-[1.1em] tall:after:leading-5 tall:after:content-[attr(data-count)]"
         keys={key('S')}
         aria-keyshortcuts="S"
+        disabled={statementCount === 0}
         onClick={() => setOverlay('statements')}
       />
       <ActionBarButton
@@ -964,8 +1101,9 @@ const Play = ({
     </h2>
   );
 
-  const goal = (
+  const goalLine = (
     <p
+      data-goal
       className={cn(
         'm-0 text-[0.9em] text-balance text-(--bui-primary) tall:text-center',
         // Each pixel here is one a statement lacks
@@ -977,6 +1115,7 @@ const Play = ({
   );
 
   const enter = crossing ? 'put an X' : notes ? 'mark' : 'place';
+  const forX: [string, string][] = canCross ? [['empty', '(X)']] : [];
   const legend = (
     <Legend
       // The name first, then its key, as on the buttons above it
@@ -989,16 +1128,12 @@ const Play = ({
             ]
           : tall
             ? // One line's room: the numbers stand under the faces
-              [
-                ['move', '(arrows)'],
-                [enter, '(Enter)'],
-                ['empty', '(X)'],
-              ]
+              [['move', '(arrows)'], [enter, '(Enter)'], ...forX]
             : [
                 ['move', '(arrows)'],
                 [enter, '(Enter)'],
                 ['person', '(1–9)'],
-                ['empty', '(X)'],
+                ...forX,
                 ['names', '(L)'],
               ]
       }
@@ -1009,19 +1144,30 @@ const Play = ({
           : crossing
             ? 'Tap for an X'
             : selected === null
-              ? 'Hold for an X'
-              : `Tap to ${notes ? 'mark' : 'place'} ${shortName(nameOf(selected))}, hold for an X`
+              ? canCross
+                ? 'Hold for an X'
+                : ''
+              : `Tap to ${notes ? 'mark' : 'place'} ${shortName(nameOf(selected))}${canCross ? ', hold for an X' : ''}`
       }
     />
   );
 
+  /** With the statements heard so far: the first ones, so an index stays the same */
+  const told = useMemo(
+    () => ({ ...incident, clues: incident.clues.slice(0, statementCount) }),
+    [incident, statementCount],
+  );
   const statements = (
     <StatementLines
-      incident={incident}
+      incident={told}
       board={board}
       selected={selected}
       at={looking?.clue ?? null}
-      hinted={ghost?.view.clue ?? null}
+      hinted={
+        ghost?.view.clue ??
+        pointedOut.find(target => target.kind === 'statement')?.clue ??
+        null
+      }
       pointing={pointing}
       onTick={tick}
       onLook={clue =>
@@ -1045,7 +1191,12 @@ const Play = ({
   );
 
   // The question gets the room; the space stays, so the bar does too
-  const lines = ending === null ? statements : <div className="flex-1" />;
+  const lines =
+    ending === null && statementCount > 0 ? (
+      statements
+    ) : (
+      <div className="flex-1" />
+    );
 
   return (
     <>
@@ -1058,7 +1209,7 @@ const Play = ({
       )}
       {tall ? (
         <div
-          ref={tallRef}
+          ref={stageRef}
           className={cn(
             'absolute inset-0 flex flex-col items-center px-window',
             short ? 'gap-related pt-related' : 'gap-regular pt-window',
@@ -1066,7 +1217,7 @@ const Play = ({
         >
           <div className="w-full">
             {heading}
-            {goal}
+            {goalLine}
           </div>
           {plan}
           {cast}
@@ -1081,7 +1232,7 @@ const Play = ({
               </div>
             </div>
           ) : (
-            ghostSays || buddy
+            ghostSays
           )}
           {!ghostHint && !(short && ghostSays) && lines}
           <div className="w-full" inert={named !== null}>
@@ -1090,19 +1241,20 @@ const Play = ({
           </div>
         </div>
       ) : (
-        <div className="absolute inset-0 grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto_auto] gap-x-regular gap-y-related px-edge py-window">
+        <div
+          ref={stageRef}
+          className="absolute inset-0 grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto_auto] gap-x-regular gap-y-related px-edge py-window"
+        >
           <div className="self-start">{plan}</div>
           <div className="flex min-h-0 flex-col gap-related">
             <div>
               {heading}
-              {goal}
+              {goalLine}
             </div>
             {cast}
-            {(ghostHint || ghostSays || buddy) && (
+            {(ghostHint || ghostSays) && (
               // Room for the bubble's tail under the names
-              <div className="pt-regular">
-                {ghostHint || ghostSays || buddy}
-              </div>
+              <div className="pt-regular">{ghostHint || ghostSays}</div>
             )}
             {lines}
           </div>
@@ -1112,10 +1264,12 @@ const Play = ({
           <div className="col-span-2">{legend}</div>
         </div>
       )}
+      {floating}
+      {talking && !open && <RestingGhost onCall={callGhost} />}
       <Notification />
       {overlay === 'statements' && (
         <StatementsDialog
-          incident={incident}
+          incident={told}
           board={board}
           selected={selected}
           onTick={tick}

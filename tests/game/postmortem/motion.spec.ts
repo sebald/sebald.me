@@ -22,22 +22,23 @@ import {
   saveWith,
   screen,
   test,
+  startDayOne,
 } from './game';
 
 const incident = dayOne();
 const it_ = incident.cast.find(member => member.id === 'it')!;
 
-const SOFA: Position = [4, 1];
-const IT_CHAIR: Position = [2, 3];
+const SOFA: Position = [4, 2];
+const IT_CELL: Position = [2, 3];
 /** Free floor in the row IT holds */
 const IT_ROW: Position = [2, 1];
-const FRIDGE: Position = [1, 1];
+const FRIDGE: Position = [1, 2];
 
 const placed = (save: Save) =>
   keepBoard(
-    startIncident(save, 'INC-000'),
+    startDayOne(save),
     'INC-000',
-    act(emptyBoard(), { kind: 'place', member: it_.id, position: IT_CHAIR }),
+    act(emptyBoard(), { kind: 'place', member: it_.id, position: IT_CELL }),
   );
 
 const onBoard = async (page: Parameters<typeof choose>[0], save: Save) => {
@@ -115,7 +116,7 @@ test.describe('motion on the board', () => {
   }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await onBoard(page, saveWith(placed));
-    expect(await motion(cell(page, incident, IT_CHAIR))).toEqual([]);
+    expect(await motion(cell(page, incident, IT_CELL))).toEqual([]);
     await press(page, castMember(page, 'Jo'));
     await press(page, cell(page, incident, SOFA));
     await expect(cell(page, incident, SOFA)).toHaveAccessibleName(/, Jo$/);
@@ -126,7 +127,7 @@ test.describe('motion on the board', () => {
       'once',
     ]);
     expect(await restsOffCentre(cell(page, incident, SOFA))).toBeLessThan(2);
-    expect(await motion(cell(page, incident, IT_CHAIR))).toEqual([]);
+    expect(await motion(cell(page, incident, IT_CELL))).toEqual([]);
   });
 
   test('a landing shows one picture at a time, and Leni has one more', async ({
@@ -167,7 +168,7 @@ test.describe('motion on the board', () => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await onBoard(page, saveWith(placed));
     await press(page, castMember(page, 'Jo'));
-    const holder = cell(page, incident, IT_CHAIR);
+    const holder = cell(page, incident, IT_CELL);
     const fridge = cell(page, incident, FRIDGE);
 
     await press(page, cell(page, incident, IT_ROW));
@@ -194,6 +195,6 @@ test.describe('motion on the board', () => {
     await expect(
       screen(page, 'Board').getByText('IT is already in this row.'),
     ).toBeVisible();
-    expect(await motion(cell(page, incident, IT_CHAIR))).toEqual([]);
+    expect(await motion(cell(page, incident, IT_CELL))).toEqual([]);
   });
 });

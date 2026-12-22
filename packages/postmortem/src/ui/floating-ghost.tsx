@@ -1,0 +1,191 @@
+'use client';
+
+import { SpeechBubble, usePixels } from '@sebald/blip-ui';
+import {
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+
+import { artFor } from '../assets/art';
+import { GHOST } from '../assets/manifest';
+import type { Position } from '../lib/board';
+import type { CastId } from '../lib/incident';
+import { type Floating, type Obstacle, floatSpot } from './float-spot';
+import type { Box } from './room-signs';
+import { artPx, artUnit, spriteBackground, useBoardPixel } from './sprite';
+import { cn } from './styles.utils';
+
+/** What the ghost can point at says so in `data-point` */
+export const pointAt = {
+  cell: ([row, column]: Position) => `cell ${row} ${column}`,
+  clue: (index: number) => `clue ${index}`,
+  cast: (member: CastId) => `cast ${member}`,
+  button: (name: 'hint' | 'undo' | 'x') => `button ${name}`,
+};
+
+/** For each pixel hidden: what the player needs now is worth more than all the rest together */
+const NEEDED = 50;
+const REST = [
+  ['[aria-label=Statements] > li', 8],
+  ['[aria-label=Cast]', 6],
+  ['[aria-label=Actions]', 4],
+  ['[role=grid]', 5],
+  ['[data-taken]', 8],
+  ['h2, [data-goal]', 4],
+] as const;
+
+interface FloatingGhostProps {
+  /** Everything it may float over, and is placed in */
+  stage: RefObject<HTMLElement | null>;
+  /** `data-point` of what it could point at, or none: it only talks */
+  targets: readonly string[];
+  /** `data-point` of what the player needs to see besides the targets */
+  needed: readonly string[];
+  children: ReactNode;
+  /** The buttons in its bubble */
+  controls: ReactNode;
+  label: string;
+}
+
+const samePlace = (a: Floating | null, b: Floating | null) =>
+  JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * The whole ghost and its bubble over the screen, pointing at something:
+ * it pushes nothing aside, and where it isn't a press goes through. It
+ * moves with what it says, not with what the player does meanwhile
+ */
+export const FloatingGhost = ({
+  stage,
+  targets,
+  needed,
+  children,
+  controls,
+  label,
+}: FloatingGhostProps) => {
+  const { tall, scale } = usePixels();
+  const art = useBoardPixel();
+  const box = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState<Floating | null>(null);
+  const points = targets.join('|');
+  const needs = needed.join('|');
+  useLayoutEffect(() => {
+    const root = stage.current;
+    const bubble = box.current;
+    if (!root || !bubble) return;
+    const place = () => {
+      const from = root.getBoundingClientRect();
+      const boxOf = (element: Element): Box => {
+        const { left, top, width, height } = element.getBoundingClientRect();
+        return { x: left - from.left, y: top - from.top, width, height };
+      };
+      const find = (names: string) =>
+        names
+          .split('|')
+          .filter(Boolean)
+          .flatMap(name => [
+            ...root.querySelectorAll(`[data-point="${CSS.escape(name)}"]`),
+          ])
+          .map(boxOf);
+      const pointed = find(points);
+      const obstacles: Obstacle[] = [
+        ...[...pointed, ...find(needs)].map(box => ({ box, weight: NEEDED })),
+        ...REST.flatMap(([selector, weight]) =>
+          [...root.querySelectorAll(selector)].map(element => ({
+            box: boxOf(element),
+            weight,
+          })),
+        ),
+      ];
+      const next = floatSpot({
+        stage: { width: from.width, height: from.height },
+        targets: pointed,
+        obstacles,
+        bubble: { width: bubble.offsetWidth, height: bubble.offsetHeight },
+        art: parseFloat(art),
+        px: scale,
+      });
+      setAt(last => (samePlace(last, next) ? last : next));
+    };
+    place();
+    const watch = new ResizeObserver(place);
+    watch.observe(root);
+    watch.observe(bubble);
+    return () => watch.disconnect();
+  }, [stage, points, needs, art, scale, tall]);
+
+  const sprite = at && artFor(`ghost/${at.ghost.pose}`);
+  const side = at?.bubble.side ?? null;
+  return (
+    <>
+      {at && sprite && (
+        <span
+          aria-hidden
+          data-slot="ghost"
+          className="pointer-events-none absolute top-0 left-0 z-30 transition-[translate] duration-375 ease-[steps(3)] motion-reduce:transition-none"
+          style={{
+            ...artUnit(art),
+            translate: `${at.ghost.x}px ${at.ghost.y}px`,
+            width: artPx(GHOST.width),
+            height: artPx(GHOST.height),
+            ...spriteBackground(sprite, GHOST.width),
+          }}
+        />
+      )}
+      <section
+        ref={box}
+        aria-label={label}
+        className={cn(
+          'absolute z-30 w-max max-w-[calc(var(--px)*150)] tall:max-w-[calc(var(--px)*230)]',
+          !at && 'invisible',
+        )}
+        style={{ left: at?.bubble.x ?? 0, top: at?.bubble.y ?? 0 }}
+      >
+        <SpeechBubble
+          side={side ?? 'top'}
+          align="start"
+          offset={side === null ? -20 : (at?.bubble.tail ?? 0) / scale - 2}
+          // The kit always draws a tail: beside the ghost it lies outside the box
+          className={side === null ? '[clip-path:inset(0)]' : undefined}
+          // The cursor on the buttons' left stands on paper, where yellow is lost
+          style={{ '--bui-primary': 'var(--bui-ink)' } as CSSProperties}
+        >
+          <span className="block">{children}</span>
+          <span className="mt-related flex flex-wrap gap-section">
+            {controls}
+          </span>
+        </SpeechBubble>
+      </section>
+    </>
+  );
+};
+
+/** The ghost put away: small, in the corner, a press brings its bubble back */
+export const RestingGhost = ({ onCall }: { onCall: () => void }) => {
+  const art = useBoardPixel();
+  const sprite = artFor('ghost/hover-1');
+  return (
+    <button
+      type="button"
+      aria-label="Ghost, say it again"
+      aria-keyshortcuts="G"
+      onClick={onCall}
+      className="absolute top-0 right-0 z-30 flex min-h-11 min-w-11 cursor-pointer items-center justify-center outline-none focus-visible:bui-focus-line"
+    >
+      <span
+        aria-hidden
+        className="block"
+        style={{
+          ...artUnit(art),
+          width: artPx(GHOST.width / 2),
+          height: artPx(GHOST.height / 2),
+          ...(sprite && spriteBackground(sprite, GHOST.width / 2)),
+        }}
+      />
+    </button>
+  );
+};

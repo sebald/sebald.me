@@ -10,6 +10,7 @@ import {
   type PostmortemEvent,
 } from '@sebald/postmortem/lib/events';
 import { type Incident, parseIncident } from '@sebald/postmortem/lib/incident';
+import { advanceBeats, startIncident } from '@sebald/postmortem/lib/progress';
 import {
   SAVE_KEY,
   type Save,
@@ -19,7 +20,10 @@ import {
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import inc000 from '../../../packages/postmortem/src/incidents/inc-000.json' with { type: 'json' };
+import {
+  DAY_ONE_BEATS,
+  DAY_ONE_FILE,
+} from '../../../packages/postmortem/src/incidents/day-one';
 
 /**
  * What the player has in front of them, kept as proof when `EVIDENCE` names
@@ -158,10 +162,17 @@ export const choose = async (page: Page, name: string | RegExp) => {
 
 /** INC-000 as the game reads it, for names the screens take from the board */
 export const dayOne = (): Incident => {
-  const result = parseIncident(inc000);
+  const result = parseIncident(DAY_ONE_FILE);
   if (!result.ok) throw new Error(result.errors.join('\n'));
   return result.incident;
 };
+
+/**
+ * INC-000 in play with nothing left for its ghost to show: a small board
+ * where everything can be pressed, for flows that are not about Day One
+ */
+export const startDayOne = (save: Save): Save =>
+  advanceBeats(startIncident(save, 'INC-000'), DAY_ONE_BEATS.length);
 
 /** The save as the game last wrote it */
 export const storedSave = (page: Page) =>

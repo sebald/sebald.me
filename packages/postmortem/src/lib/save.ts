@@ -17,7 +17,7 @@ export const SAVE_KEY = 'postmortem';
 /** The drafts have the shipped incidents' ids, so their progress is kept apart */
 export const DRAFTS_SAVE_KEY = 'postmortem:drafts';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 const PositionSchema = z.tuple([z.int().min(1), z.int().min(1)]).readonly();
 
@@ -60,13 +60,13 @@ export type IncidentProgress = z.infer<typeof IncidentProgressSchema>;
 export const SaveSchema = z.object({
   version: z.literal(SAVE_VERSION),
   /**
-   * Day One's checklist. It is done when INC-000 is resolved (its
-   * `best`), so only skipping and the items ticked so far are kept here
+   * Day One's ghost. It is done when INC-000 is resolved (its `best`), so
+   * only skipping and how far the ghost got are kept here
    */
   onboarding: z.object({
     skipped: z.boolean(),
-    /** How many checklist items are done, in order */
-    checklist: z.int().min(0),
+    /** How many beats are done, in order (`DAY_ONE_BEATS`) */
+    beats: z.int().min(0),
   }),
   incidents: z.partialRecord(IncidentIdSchema, IncidentProgressSchema),
   /** The incident played last, which Continue opens while its board is in progress */
@@ -75,19 +75,39 @@ export const SaveSchema = z.object({
 
 export type Save = z.infer<typeof SaveSchema>;
 
+interface VersionOne {
+  onboarding?: { skipped?: unknown };
+  incidents?: Record<string, { current: unknown } | undefined>;
+}
+
+/** Day One got another board and other steps: one left half done starts over, a best run stays */
+const dayOneOver = ({ onboarding, incidents, ...save }: VersionOne) => ({
+  ...save,
+  version: 2,
+  onboarding: { skipped: onboarding?.skipped, beats: 0 },
+  incidents: incidents?.['INC-000']
+    ? {
+        ...incidents,
+        'INC-000': { ...incidents['INC-000'], current: null },
+      }
+    : incidents,
+});
+
 /**
  * Lifts a save of version `n` to `n + 1`. Every new version adds one
  * with a test: progress grows, so an old save is never dropped
  */
 export type Migration = (previous: unknown) => unknown;
 
-export const MIGRATIONS: Partial<Record<number, Migration>> = {};
+export const MIGRATIONS: Partial<Record<number, Migration>> = {
+  1: previous => dayOneOver(previous as VersionOne),
+};
 
 export type SaveStorage = KeyValueStorage;
 
 export const emptySave = (): Save => ({
   version: SAVE_VERSION,
-  onboarding: { skipped: false, checklist: 0 },
+  onboarding: { skipped: false, beats: 0 },
   incidents: {},
   last: null,
 });

@@ -7,36 +7,29 @@
   "revealScene": "floor",
   "board": {
     "rooms": ["KKII", "KKII", "RRRR", "RRRR"],
-    "furniture": [".F..", ".p..", "....", "ps.d"],
+    "furniture": ["F.d.", ".ccp", "....", "sp.."],
     "roomLegend": {
-      "K": {
-        "kind": "kitchen",
-        "name": "kitchen"
-      },
-      "I": {
-        "kind": "itCorner",
-        "name": "IT corner"
-      },
-      "R": {
-        "kind": "reception",
-        "name": "reception"
-      }
+      "K": { "kind": "kitchen", "name": "kitchen" },
+      "I": { "kind": "itCorner", "name": "IT corner" },
+      "R": { "kind": "reception", "name": "reception" }
     },
     "rowNames": [
-      "the top row",
+      "the window row",
       "the second row",
       "the third row",
-      "the bottom row"
+      "the front row"
     ],
     "columnNames": [
-      "in the first column",
+      "by the left wall",
       "in the second column",
       "in the third column",
-      "in the last column"
+      "by the right wall"
     ],
     "windows": [
       [1, 1],
-      [1, 3]
+      [1, 2],
+      [1, 3],
+      [1, 4]
     ],
     "doors": [
       [
@@ -44,33 +37,32 @@
         [3, 1]
       ],
       [
-        [2, 4],
-        [3, 4]
+        [2, 3],
+        [3, 3]
       ]
     ],
     "entrance": [4, 3]
   },
   "cast": [
-    {
-      "id": "it",
-      "character": "it"
-    },
-    {
-      "id": "intern",
-      "character": "intern"
-    },
-    {
-      "id": "jo",
-      "character": "pm-jo"
-    },
-    {
-      "id": "laptop",
-      "character": "laptop"
-    }
+    { "id": "it", "character": "it" },
+    { "id": "intern", "character": "intern" },
+    { "id": "jo", "character": "pm-jo" },
+    { "id": "laptop", "character": "laptop" }
   ],
   "target": "laptop",
   "culprit": "it",
   "clues": [
+    {
+      "subject": "it",
+      "type": "inRoom",
+      "room": "I",
+      "text": "IT was in the IT corner."
+    },
+    {
+      "subject": "laptop",
+      "type": "byWindow",
+      "text": "The laptop was by the window."
+    },
     {
       "subject": "jo",
       "type": "onFurniture",
@@ -78,28 +70,17 @@
       "text": "Jo was sitting on the sofa."
     },
     {
-      "subject": "it",
-      "type": "byWindow",
-      "text": "IT was by a window."
-    },
-    {
       "subject": "intern",
       "type": "besideFurniture",
       "furniture": "plant",
       "text": "The Intern was beside a plant."
-    },
-    {
-      "subject": "laptop",
-      "type": "inRoom",
-      "room": "I",
-      "text": "The laptop was in the IT corner."
     }
   ],
   "solution": {
-    "laptop": [2, 4],
-    "it": [1, 3],
-    "intern": [3, 1],
-    "jo": [4, 2]
+    "laptop": [1, 4],
+    "it": [2, 3],
+    "intern": [3, 2],
+    "jo": [4, 1]
   },
   "generator": null
 }

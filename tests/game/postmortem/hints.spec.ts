@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import type { Position } from '@sebald/postmortem/lib/board';
 import { CastIdSchema } from '@sebald/postmortem/lib/incident';
 import { act, emptyBoard } from '@sebald/postmortem/lib/play';
-import { keepBoard, startIncident } from '@sebald/postmortem/lib/progress';
+import { keepBoard } from '@sebald/postmortem/lib/progress';
 import type { Save } from '@sebald/postmortem/lib/save';
 
 import {
@@ -15,13 +15,14 @@ import {
   screen,
   storedSave,
   test,
+  startDayOne,
 } from './game';
 
-const started = (save: Save) => startIncident(save, 'INC-000');
+const started = (save: Save) => startDayOne(save);
 
 const withJoAt = (position: Position) => (save: Save) =>
   keepBoard(
-    startIncident(save, 'INC-000'),
+    startDayOne(save),
     'INC-000',
     act(emptyBoard(), {
       kind: 'place',
@@ -107,7 +108,7 @@ test.describe('hints', () => {
       page,
       screen(page, 'Board')
         .getByRole('list', { name: 'Statements' })
-        .getByRole('button', { name: 'IT was in the IT corner.' }),
+        .getByRole('button', { name: 'IT was by a window.' }),
     );
     await ask(page);
     await expect(ghost(page)).toBeVisible();

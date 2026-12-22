@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import inc000 from '../incidents/inc-000.json' with { type: 'json' };
 import type { Position } from './board';
+import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import {
   type CastId,
   CastIdSchema,

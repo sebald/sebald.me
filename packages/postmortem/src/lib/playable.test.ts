@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import inc000 from '../incidents/inc-000.json' with { type: 'json' };
 import inc001 from '../incidents/inc-001.json' with { type: 'json' };
 import inc005 from '../incidents/inc-005.json' with { type: 'json' };
+import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import { type Incident, type Severity, parseIncident } from './incident';
 import { markingStart, solveByMarking, stepsFor } from './marking';
 import { narrowRunOf, playability } from './playable';
