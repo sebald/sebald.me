@@ -104,6 +104,22 @@ export const mistakeOn = (
 ): BeatMistake | null =>
   beat.mistakes?.find(mistake => isMade(mistake, incident, board)) ?? null;
 
+/**
+ * Whether to let go of `member` where the beat asks for an X: picked and
+ * already in place, the press on the cell meant for the X would move them.
+ * With a mistake on the board they stay picked, for the next try
+ */
+export const isDone = (
+  beat: Beat | null,
+  incident: Incident,
+  board: BoardState,
+  member: CastId,
+): boolean =>
+  beat !== null &&
+  goalOf(beat)?.kind === 'cross' &&
+  board.placements.has(member) &&
+  mistakeOn(beat, incident, board) === null;
+
 /** The X comes with the first beat that asks for one */
 export const crossingFrom = DAY_ONE_BEATS.findIndex(
   beat => goalOf(beat)?.kind === 'cross',

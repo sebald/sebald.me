@@ -11,6 +11,7 @@ import {
   cellsOf,
   crossingFrom,
   goalCell,
+  isDone,
   mistakeOn,
   pointedOutBy,
 } from './guide';
@@ -114,6 +115,17 @@ describe('Day One’s ghost', () => {
       { kind: 'cells', cells: [[3, 1]] },
     ]);
     assert.equal(pointedOutBy(beat, crossed), beat.targets);
+  });
+
+  it('is done with whoever is in place once it asks for an X', () => {
+    const beat = DAY_ONE_BEATS[at('first-x')]!;
+    const jo = boardWith(place('jo', [4, 2]));
+    const done = (board = jo, on = beat) =>
+      isDone(on, incident, board, id('jo'));
+    assert.ok(done());
+    assert.ok(!done(emptyBoard()));
+    assert.ok(!done(act(jo, place('jo', [3, 3]))));
+    assert.ok(!done(jo, DAY_ONE_BEATS[at('one-window')]!));
   });
 
   it('brings the X with the first beat that asks for one', () => {

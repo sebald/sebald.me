@@ -52,6 +52,7 @@ import {
   canPick,
   cellsOf,
   crossingFrom,
+  isDone,
   goalCell,
   mistakeOn,
   pointedOutBy,
@@ -460,6 +461,14 @@ const Play = ({
     return true;
   };
 
+  const letGo = (on: BoardState) => {
+    if (doneRef.current === undefined) return;
+    const now = beatAt(doneRef.current, false);
+    setSelected(member =>
+      member !== null && isDone(now, incident, on, member) ? null : member,
+    );
+  };
+
   const commit = (next: History, action?: Action) => {
     if (action) sound.effect(effectOf(action));
     setLanded(action?.kind === 'place' ? action.member : null);
@@ -470,6 +479,7 @@ const Play = ({
     setFlight(null);
     onChange(next.present);
     hear(undefined, next.present);
+    letGo(next.present);
   };
 
   const withLit = (text: string, lit: readonly Position[]) =>
@@ -588,6 +598,7 @@ const Play = ({
             ? result.select
             : nextUnplaced(incident, next.present, selected, mayPick),
         );
+        letGo(next.present);
         reply.current = cellLabel(incident, next.present, position);
         announce(reply.current);
       }
@@ -675,6 +686,7 @@ const Play = ({
   };
   const goOn = () => {
     hear({ kind: 'next' });
+    letGo(board);
     // The button stays while the next bubble has it too
     if (beatAt(doneRef.current ?? 0, false)?.move.kind !== 'next') leaveGhost();
   };
