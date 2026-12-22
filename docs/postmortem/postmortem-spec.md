@@ -235,6 +235,8 @@ Row and column clues use office words, not numbers, where the floor plan allows 
 
 ### Deduction engine
 
+> **How an incident should solve is in [puzzle-design.md](puzzle-design.md)**: the marking techniques, the rules every incident has to pass, and wording without ambiguity. It is newer than the technique list, the rating and the generator steps below, which follow it once the engine does.
+
 The engine has two solvers that share the board model and clue types.
 
 - **Exhaustive solver.** Backtracking with constraint propagation counts the solutions of an incident and stops at two. It answers one question: is the solution unique? Propagation is the usual way to keep this fast on grid puzzles ([Hitori and Binairo study](https://arxiv.org/pdf/2608.00768)); 6×6 has at most 720 placements per cast member, so speed is no concern before 9×9.
