@@ -4,6 +4,7 @@ import { keepBoard, startIncident } from '@sebald/postmortem/lib/progress';
 import type { Save } from '@sebald/postmortem/lib/save';
 
 import {
+  atRest,
   castMember,
   cell,
   choose,
@@ -191,6 +192,7 @@ test.describe('the board', () => {
       .getByRole('listitem')
       .filter({ hasText: 'IT was in the IT corner.' });
     await page.mouse.move(0, 0);
+    await atRest(page);
     // The person's art is in once two pictures in a row are the same
     let plain = await figure.screenshot();
     await expect(async () => {
@@ -237,8 +239,12 @@ test.describe('the board', () => {
     ).toBe('on');
     if (project.name === 'phone') return;
     await page.keyboard.press('Escape');
+    const paused = page.getByRole('dialog', { name: 'Paused' });
+    await expect(paused).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog', { name: 'Paused' })).toBeHidden();
+    await expect(paused).toBeHidden();
+    // The board takes keys again a moment after the pause is gone
+    await atRest(page);
     await page.keyboard.press('l');
     await expect
       .poll(() => page.evaluate(() => localStorage.getItem('postmortem:names')))
@@ -251,6 +257,7 @@ test.describe('the board', () => {
     await onBoard(page, saveWith(placed));
     // In the column IT holds, with nothing on it: only the dots can change it
     const taken = cell(page, incident, FLOOR);
+    await atRest(page);
     // The art is in once two pictures in a row are the same
     let plain = await taken.screenshot();
     await expect(async () => {
