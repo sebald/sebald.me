@@ -1,5 +1,5 @@
 import type { Position } from './board';
-import { type Hint, type Step, explain, stepAction } from './engine';
+import { type Hint, explain, stepAction } from './engine';
 import type { CastId, Incident } from './incident';
 import type { Action, BoardState } from './play';
 import { clueCells } from './press';
@@ -11,30 +11,31 @@ import { clueCells } from './press';
 export interface HintView {
   nudge: string;
   explanation: string;
-  /** Cells that light up from the first level on */
+  /** Cells that light up with the nudge: what its statement talks about */
   lit: readonly Position[];
+  /** Cells that light up with the reasoning: what it reasons about */
+  explained: readonly Position[];
   /** The statement the hint is about, an index into `incident.clues` */
   clue: number | null;
   /** The third level: null where the ghost only points (it never undoes the player's moves) */
   action: Action | null;
 }
 
-/** What a step says, without the marks it would write: those follow the player's notes */
-const said = ({ technique, clue, cells, deduction }: Step) => [
-  technique,
-  clue,
-  cells,
-  deduction.member,
-];
-
 /**
- * What makes two hints the same one: what it says and who stands where.
- * Ticks and notes that leave the hint as it was do not make it a new one
+ * What makes two hints the same one: who stands where, what it says and
+ * what it does, to whom. Not its cells: a note of the player's leaves
+ * fewer of them, and the hint is still the one already counted
  */
-export const hintKey = (board: BoardState, hint: Hint): string =>
+export const hintKey = (
+  { placements }: BoardState,
+  { nudge, explanation, action }: HintView,
+): string =>
   JSON.stringify([
-    [...board.placements].toSorted(([a], [b]) => (a < b ? -1 : 1)),
-    hint.kind === 'step' ? said(hint.step) : hint,
+    [...placements].toSorted(([a], [b]) => (a < b ? -1 : 1)),
+    nudge,
+    explanation,
+    action?.kind,
+    action && 'member' in action ? action.member : null,
   ]);
 
 const nameOf = (incident: Incident, id: CastId) =>
@@ -48,6 +49,7 @@ export const viewHint = (incident: Incident, hint: Hint): HintView => {
         nudge: `Something on the board does not fit ${nameOf(incident, clue.subject)}’s statement.`,
         explanation: `It says: “${clue.text}”`,
         lit: clueCells(incident, clue),
+        explained: clueCells(incident, clue),
         clue: hint.clue,
         action: null,
       };
@@ -57,6 +59,7 @@ export const viewHint = (incident: Incident, hint: Hint): HintView => {
         nudge: 'Someone is in the wrong place.',
         explanation: 'Look again at who is in the lit cells.',
         lit: hint.cells,
+        explained: hint.cells,
         clue: null,
         action: null,
       };
@@ -66,6 +69,7 @@ export const viewHint = (incident: Incident, hint: Hint): HintView => {
         explanation:
           'Someone has to be on a cell you crossed out in the lit room.',
         lit: hint.cells,
+        explained: hint.cells,
         clue: null,
         action: null,
       };
@@ -74,6 +78,7 @@ export const viewHint = (incident: Incident, hint: Hint): HintView => {
         nudge: 'Everything fits. Now name the culprit.',
         explanation: `The culprit is the one suspect alone with ${nameOf(incident, incident.target)}.`,
         lit: [],
+        explained: [],
         clue: null,
         action: null,
       };
@@ -81,12 +86,15 @@ export const viewHint = (incident: Incident, hint: Hint): HintView => {
       const { step } = hint;
       const statement = step.clue === null ? null : incident.clues[step.clue]!;
       const named = statement ? clueCells(incident, statement) : [];
+      const lit = named.length > 0 ? named : step.cells;
       return {
         nudge: statement
           ? `Look at ${nameOf(incident, statement.subject)}’s statement: “${statement.text}”`
           : 'Look at the lit cells.',
         explanation: explain(incident, step),
-        lit: named.length > 0 ? named : step.cells,
+        lit,
+        // The step solver's cells say what it does, not what to look at
+        explained: step.because ? step.cells : lit,
         clue: step.clue,
         action: stepAction(step),
       };

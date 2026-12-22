@@ -8,6 +8,7 @@ import { hint } from './engine';
 import { hintKey, viewHint } from './ghost';
 import { type CastId, CastIdSchema, parseIncident } from './incident';
 import { type Action, act, emptyBoard } from './play';
+import { clueCells } from './press';
 
 const parsed = parseIncident(inc000);
 if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
@@ -62,10 +63,49 @@ describe('viewHint', () => {
   });
 });
 
+describe('the cells of a hint', () => {
+  /** Every hint from an empty board to a solved one, doing what each says */
+  const hintsOf = (file: unknown) => {
+    const { incident } = parseIncident(file) as Extract<
+      ReturnType<typeof parseIncident>,
+      { ok: true }
+    >;
+    const seen = [];
+    let state = emptyBoard();
+    for (let i = 0; i < 200; i++) {
+      const found = hint({ incident, board: state });
+      if (found.kind !== 'step') break;
+      const view = viewHint(incident, found);
+      seen.push({ incident, step: found.step, view });
+      state = act(state, view.action!);
+    }
+    return seen;
+  };
+  const all = [inc000, ...DRAFT_FILES].flatMap(hintsOf);
+
+  it('light up what the reasoning is about once it is explained', () => {
+    const steps = all.filter(({ step }) => step.because);
+    assert.ok(steps.length > 0);
+    for (const { step, view } of steps)
+      assert.deepEqual(view.explained, step.cells);
+  });
+
+  it('light up what the statement is about with the nudge', () => {
+    const moved = all.filter(({ step, view, incident }) => {
+      if (step.clue === null) return false;
+      const named = clueCells(incident, incident.clues[step.clue]!);
+      if (named.length === 0) return false;
+      assert.deepEqual(view.lit, named);
+      return JSON.stringify(view.lit) !== JSON.stringify(view.explained);
+    });
+    assert.ok(moved.length > 0);
+  });
+});
+
 describe('hintKey', () => {
   const keyOf = (...actions: Action[]) => {
     const state = board(...actions);
-    return hintKey(state, hint({ incident, board: state }));
+    return hintKey(state, viewHint(incident, hint({ incident, board: state })));
   };
 
   it('is the same after a tick, and in whatever order people were placed', () => {
@@ -83,9 +123,10 @@ describe('hintKey', () => {
     const [position, ...rest] = found.step.deduction.cells;
     assert.ok(position && rest.length > 0);
     const crossed = board({ kind: 'cross', position });
+    const again = hint({ incident: other.incident, board: crossed });
     assert.equal(
-      hintKey(crossed, hint({ incident: other.incident, board: crossed })),
-      hintKey(emptyBoard(), found),
+      hintKey(crossed, viewHint(other.incident, again)),
+      hintKey(emptyBoard(), viewHint(other.incident, found)),
     );
   });
 

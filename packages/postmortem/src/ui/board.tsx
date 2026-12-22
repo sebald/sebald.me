@@ -411,7 +411,7 @@ const Play = ({
     setKeptLookingAt(placements);
     if (ghost?.level === 1) {
       setGhost({ ...ghost, level: 2 });
-      announce(withLit(ghost.view.explanation, ghost.view.lit));
+      announce(withLit(ghost.view.explanation, ghost.view.explained));
       if (!ghost.view.action) hear({ kind: 'hint', finished: true });
       return;
     }
@@ -422,7 +422,7 @@ const Play = ({
     }
     const found = hintOn({ incident, board });
     const view = viewHint(incident, found);
-    onHint(hintKey(board, found));
+    onHint(hintKey(board, view));
     setGhost({ view, level: 1 });
     setLooking(null);
     sound.effect(SOUNDS.hint);
@@ -638,7 +638,7 @@ const Play = ({
 
   // The building is drawn again for each new one
   const lit = useMemo(() => {
-    if (ghost) return ghost.view.lit;
+    if (ghost) return ghost.level === 1 ? ghost.view.lit : ghost.view.explained;
     return litFor(incident, done);
   }, [ghost, done, incident]);
 
