@@ -111,52 +111,59 @@
     },
     {
       "subject": "sam",
-      "type": "notBesideFurniture",
-      "furniture": "serverRack",
-      "text": "Sam was not beside any server rack."
+      "type": "besideFurniture",
+      "furniture": "coffeeMachine",
+      "text": "Sam was beside the coffee machine, blaming the cache."
     },
     {
       "subject": "lena",
-      "type": "alone",
-      "room": "K",
-      "text": "Lena had the kitchen to themselves, sorting labels by colour."
+      "type": "byWindow",
+      "text": "Lena was by a window, labelling the labels."
     },
     {
       "subject": "theo",
-      "type": "besideFurniture",
-      "furniture": "meetingTable",
-      "text": "Theo was beside the meeting table, calling it a mood."
-    },
-    {
-      "subject": "production",
-      "type": "inRoom",
-      "room": "S",
-      "text": "Production was in the server room, glowing faintly."
-    },
-    {
-      "subject": "sam",
       "type": "rowOrColumn",
-      "axis": "row",
-      "index": 1,
-      "text": "Sam was in the top row, blaming the cache."
+      "axis": "column",
+      "index": 3,
+      "text": "Theo was in the third column, calling it a mood."
     },
     {
       "subject": "it",
       "type": "besideFurniture",
-      "furniture": "officeChair",
-      "text": "Uwe was beside an office chair, suggesting a restart."
+      "furniture": "printer",
+      "text": "Uwe was beside the printer, already rebooting."
+    },
+    {
+      "subject": "production",
+      "type": "notInRoom",
+      "room": "O",
+      "text": "Production was not in the open space."
+    },
+    {
+      "subject": "lena",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 1,
+      "text": "Lena was in the top row."
+    },
+    {
+      "subject": "sam",
+      "type": "roomCount",
+      "room": "P",
+      "count": 0,
+      "text": "None of the cast was in the phone booth."
     }
   ],
   "solution": {
     "production": [2, 1],
     "piet": [3, 2],
-    "sam": [1, 6],
-    "lena": [6, 5],
-    "theo": [5, 3],
+    "sam": [5, 5],
+    "lena": [1, 6],
+    "theo": [6, 3],
     "it": [4, 4]
   },
   "generator": {
-    "seed": 231,
+    "seed": 684,
     "template": "inc-002"
   }
 }
