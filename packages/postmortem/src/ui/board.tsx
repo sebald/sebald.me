@@ -296,6 +296,14 @@ const Play = ({
     return () => cancelAnimationFrame(frame);
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- `onGrid` as it was when the layout changed: React sends no blur for a cell that is gone
   }, [restarted, tall]);
+  // At once, before the first press: the stage glides to the window's middle
+  // when it takes the focus, and a second tap meanwhile would hit another row
+  useEffect(() => {
+    if (!scrolls)
+      stageRef.current
+        ?.closest('[data-stage]')
+        ?.scrollIntoView({ block: 'center' });
+  }, [scrolls, scale, rows]);
   const allNames = useShowNames();
 
   const { pause: hush } = sound;
@@ -854,6 +862,7 @@ const Play = ({
   const goal = beat && goalCell(beat);
   const floating = open && says && (
     <FloatingGhost
+      size={incident.board.size}
       stage={stageRef}
       label="Ghost"
       says={says.say}
@@ -1059,7 +1068,7 @@ const Play = ({
       className={
         tall
           ? 'h-(--bui-bar) items-center justify-between *:min-w-11 *:flex-initial *:text-[0.72em]'
-          : 'justify-between gap-0 pl-0 text-[0.85em]'
+          : 'flex-nowrap items-end justify-between gap-0 pl-0 text-[0.8em] *:flex-col *:gap-joined'
       }
     >
       <ActionBarButton
@@ -1098,19 +1107,21 @@ const Play = ({
         disabled={ending !== null || !canHint}
         onClick={hint}
       />
-      <ActionBarButton
-        icon="list"
-        label="Statements"
-        // How many there are, beside the icon: a phone never shows them
-        // all, and a line that says so takes the room of a statement
-        data-count={statementCount}
-        aria-label={tall ? `Statements, ${statementCount} in all` : undefined}
-        className="tall:after:absolute tall:after:top-[calc(50%-1.25rem)] tall:after:left-[calc(50%+0.9rem)] tall:after:text-[1.1em] tall:after:leading-5 tall:after:content-[attr(data-count)]"
-        keys={key('S')}
-        aria-keyshortcuts="S"
-        disabled={statementCount === 0}
-        onClick={() => setOverlay('statements')}
-      />
+      {tall && (
+        <ActionBarButton
+          icon="list"
+          label="Statements"
+          // How many there are, beside the icon: a phone never shows them
+          // all, and a line that says so takes the room of a statement
+          data-count={statementCount}
+          aria-label={`Statements, ${statementCount} in all`}
+          className="tall:after:absolute tall:after:top-[calc(50%-1.25rem)] tall:after:left-[calc(50%+0.9rem)] tall:after:text-[1.1em] tall:after:leading-5 tall:after:content-[attr(data-count)]"
+          keys={key('S')}
+          aria-keyshortcuts="S"
+          disabled={statementCount === 0}
+          onClick={() => setOverlay('statements')}
+        />
+      )}
       <ActionBarButton
         icon="pause"
         label="Pause"
@@ -1182,7 +1193,7 @@ const Play = ({
                 ['names', '(L)'],
               ]
       }
-      className="text-right whitespace-nowrap"
+      className="tall:text-right tall:whitespace-nowrap"
       touch={
         ending
           ? 'Tap who it was'
@@ -1286,10 +1297,10 @@ const Play = ({
       ) : (
         <div
           ref={stageRef}
-          className="absolute inset-0 grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto_auto] gap-x-regular gap-y-related px-edge py-window"
+          className="absolute inset-0 flex justify-center gap-section p-edge"
         >
-          <div className="self-start">{plan}</div>
-          <div className="flex min-h-0 flex-col gap-related">
+          <div className="shrink-0 self-center">{plan}</div>
+          <div className="flex min-h-0 max-w-[calc(var(--px)*240)] min-w-0 flex-1 flex-col gap-related">
             <div>
               {heading}
               {goalLine}
@@ -1300,15 +1311,17 @@ const Play = ({
               <div className="pt-regular">{ghostHint || ghostSays}</div>
             )}
             {lines}
+            <div className="flex flex-col gap-related" inert={named !== null}>
+              {actions}
+              {legend}
+            </div>
           </div>
-          <div className="col-span-2" inert={named !== null}>
-            {actions}
-          </div>
-          <div className="col-span-2">{legend}</div>
         </div>
       )}
       {floating}
-      {talking && !open && <RestingGhost onCall={callGhost} />}
+      {talking && !open && (
+        <RestingGhost size={incident.board.size} onCall={callGhost} />
+      )}
       <Notification />
       {overlay === 'statements' && (
         <StatementsDialog
@@ -1344,7 +1357,7 @@ export const BoardScreen = ({ onRestart, ...props }: BoardScreenProps) => {
     return () => music(null);
   }, [music]);
   return (
-    <Stage name="Board">
+    <Stage name="Board" wholeWindow>
       <NotificationProvider>
         <Play
           // A restart starts all of the board's state over, the open hint included

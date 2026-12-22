@@ -8,6 +8,7 @@ import {
   logoPixel,
   onArtGrid,
   snapOffset,
+  wideRoom,
 } from './art-pixel';
 
 describe('artPixel', () => {
@@ -142,5 +143,13 @@ describe('boardPixel', () => {
 
   it('never makes a cell smaller than whole device pixels do', () => {
     assert.equal(cellOn(430, 932, 8 / 3), 64);
+  });
+});
+
+describe('wideRoom', () => {
+  it('leaves the column its width, and more with a larger cast', () => {
+    const stage = { columns: 411, rows: 257 };
+    assert.deepEqual(wideRoom(stage, 6), { width: 217, height: 241 });
+    assert.deepEqual(wideRoom(stage, 10), { width: 147, height: 241 });
   });
 });

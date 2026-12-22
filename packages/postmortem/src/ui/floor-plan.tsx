@@ -491,7 +491,7 @@ export const FloorPlan = ({
 }: FloorPlanProps) => {
   const { size, cells } = incident.board;
   const building = buildingSize(size);
-  const art = useBoardPixel();
+  const art = useBoardPixel(size);
   const plan = useRef<HTMLDivElement>(null);
   useOnDevicePixels(plan);
   useEffect(() => {

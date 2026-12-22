@@ -55,6 +55,8 @@ const wordsOf = (line: Element): DOMRect => {
 interface FloatingGhostProps {
   /** Everything it may float over, and is placed in */
   stage: RefObject<HTMLElement | null>;
+  /** The board's cells a side: the ghost is drawn at the board's size */
+  size: number;
   /** `data-point` of what it could point at, or none: it only talks */
   targets: readonly string[];
   /** `data-point` of what the player needs to see besides the targets */
@@ -77,6 +79,7 @@ const samePlace = (a: Floating | null, b: Floating | null) =>
  */
 export const FloatingGhost = ({
   stage,
+  size,
   targets,
   needed,
   says,
@@ -85,7 +88,7 @@ export const FloatingGhost = ({
   label,
 }: FloatingGhostProps) => {
   const { tall, scale, scrolls } = usePixels();
-  const art = useBoardPixel();
+  const art = useBoardPixel(size);
   const box = useRef<HTMLDivElement>(null);
   const figure = useRef<HTMLSpanElement>(null);
   const [at, setAt] = useState<Floating | null>(null);
@@ -203,8 +206,14 @@ export const FloatingGhost = ({
 };
 
 /** The ghost put away: small, in the corner, a press brings its bubble back */
-export const RestingGhost = ({ onCall }: { onCall: () => void }) => {
-  const art = useBoardPixel();
+export const RestingGhost = ({
+  size,
+  onCall,
+}: {
+  size: number;
+  onCall: () => void;
+}) => {
+  const art = useBoardPixel(size);
   const sprite = artFor('ghost/hover-1');
   return (
     <button

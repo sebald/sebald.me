@@ -12,7 +12,14 @@ import {
 
 import type { Sprite } from '../assets/art';
 import { CELL, MIN_DENSITY, PORTRAIT, TALL_CELL } from '../assets/manifest';
-import { artPixel, boardPixel, onArtGrid, snapOffset } from './art-pixel';
+import {
+  artPixel,
+  boardPixel,
+  onArtGrid,
+  snapOffset,
+  wideRoom,
+} from './art-pixel';
+import { buildingSize } from './walls';
 
 interface SpriteImageProps {
   sprite: Sprite;
@@ -28,10 +35,10 @@ interface SpriteImageProps {
 
 export const px = (n: number) => `calc(var(--px) * ${n})`;
 
-/** Lengths in stage pixels of the art, `--art` CSS pixels each (`useArtPixel`) */
+/** Lengths in stage pixels of the art, `--art` CSS pixels each (`useBoardPixel`) */
 export const artPx = (n: number) => `calc(var(--art) * ${n})`;
 
-/** Sets `--art` (`useArtPixel`) for the lengths `artPx` gives inside */
+/** Sets `--art` (`useBoardPixel`) for the lengths `artPx` gives inside */
 export const artUnit = (art: string) => ({ '--art': art }) as CSSProperties;
 
 /**
@@ -152,16 +159,6 @@ export const useDevicePixelRatio = () =>
   );
 
 /**
- * `artPixel` on the stage around, as a CSS length for `--art`: the art,
- * `art` stage pixels wide at `MIN_DENSITY`, in `space` stage pixels
- */
-export const useArtPixel = (space: number, art: number): string => {
-  const { scale } = usePixels();
-  const dpr = useDevicePixelRatio();
-  return `${artPixel({ space, art, scale, dpr, density: MIN_DENSITY })}px`;
-};
-
-/**
  * Keeps `ref`'s box on a whole device pixel, moved by `translate`, so
  * every art pixel in it is the same number of device pixels. Measured a
  * frame after each render, once the stage has snapped itself (its layout
@@ -193,11 +190,22 @@ export const useOnDevicePixels = (ref: RefObject<HTMLElement | null>) => {
 /** The tall stage's width in stage pixels, whatever its height */
 const STAGE_WIDTH = 320;
 
-/** `useArtPixel` for the board, which takes more of a wide phone (`boardPixel`) */
-export const useBoardPixel = (): string => {
-  const { tall, rows, scale } = usePixels();
-  const whole = parseFloat(useArtPixel(tall ? TALL_CELL : CELL, CELL));
-  if (!tall) return `${whole}px`;
+/**
+ * The board's `--art`, for one of `size` cells a side: on the wide stage as
+ * large as the window's height and the column beside it allow, on the tall
+ * one by its cell (`boardPixel`)
+ */
+export const useBoardPixel = (size: number): string => {
+  const { tall, columns, rows, scale } = usePixels();
+  const dpr = useDevicePixelRatio();
+  const fit = (space: number, art: number) =>
+    artPixel({ space, art, scale, dpr, density: MIN_DENSITY });
+  if (!tall) {
+    const room = wideRoom({ columns, rows }, size + 1);
+    const building = buildingSize(size);
+    return `${Math.min(fit(room.width, building.width), fit(room.height, building.height))}px`;
+  }
+  const whole = fit(TALL_CELL, CELL);
   const width = STAGE_WIDTH * scale;
   return `${boardPixel({ whole, cell: CELL, width, height: rows * scale })}px`;
 };
