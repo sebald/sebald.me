@@ -549,21 +549,77 @@ const frontWindow = () => {
   return image;
 };
 
-const POST = [150, 98, 66];
-const POST_LIGHT = [182, 126, 84];
-const POST_DARK = [104, 66, 56];
+const WOOD = [176, 106, 56];
+const WOOD_LIGHT = [208, 138, 76];
+const WOOD_SHADE = [138, 77, 42];
+const WOOD_EDGE = [74, 44, 42];
+const BRASS = [243, 210, 122];
+
+// A white frame standing on the floor, its top edge joining the wall's
+const frame = (image, x, width) => {
+  rect(image, x, 0, width, FRONT, OUTLINE);
+  rect(image, x + 1, 1, width - 2, FRONT - 1, CREAM);
+  rect(image, x + 1, 3, width - 2, 1, CREAM_SHADE);
+};
 
 const frontEntrance = () => {
   const image = front();
-  rect(image, 10, 0, 28, FRONT, [0, 0, 0], 0);
-  rect(image, 10, TOP, 28, FRONT - TOP, SHADOW, 0.16);
-  rect(image, 10, 1, 2, FRONT - 1, SHADOW, 0.22);
-  for (const x of [6, 38]) {
-    rect(image, x, 0, 4, FRONT, POST_DARK);
-    rect(image, x + 1, 1, 2, TOP - 1, POST_LIGHT);
-    rect(image, x + 1, TOP, 2, FRONT - TOP, POST);
+  frame(image, 8, 32);
+  rect(image, 11, 4, 26, 17, WOOD_EDGE);
+  for (const x of [12, 25]) {
+    rect(image, x, 5, 11, 16, WOOD);
+    rect(image, x, 5, 11, 1, WOOD_LIGHT);
+    rect(image, x + 2, 7, 7, 6, WOOD_EDGE);
+    rect(image, x + 3, 8, 5, 3, GLASS[2]);
+    rect(image, x + 3, 11, 5, 1, GLASS_EDGE);
+    rect(image, x + 2, 15, 7, 4, WOOD_SHADE);
+    rect(image, x + 3, 16, 6, 3, WOOD);
   }
-  rect(image, 6, FRONT - 1, 36, 1, INK);
+  for (const x of [21, 26]) rect(image, x, 13, 1, 3, BRASS);
+  rect(image, 8, FRONT - 1, 32, 1, INK);
+  return image;
+};
+
+const door = () => {
+  const image = blank(CELL, 6 + INSIDE);
+  frame(image, 14, 20);
+  rect(image, 17, 4, 14, 18, WOOD_EDGE);
+  rect(image, 18, 5, 12, 17, WOOD);
+  rect(image, 18, 5, 12, 1, WOOD_LIGHT);
+  rect(image, 18, 5, 1, 17, WOOD_LIGHT);
+  for (const [y, height] of [
+    [7, 5],
+    [14, 6],
+  ]) {
+    rect(image, 20, y, 8, height, WOOD_SHADE);
+    rect(image, 21, y + 1, 7, height - 1, WOOD);
+  }
+  rect(image, 27, 12, 2, 2, WOOD_EDGE);
+  rect(image, 27, 12, 2, 1, BRASS);
+  rect(image, 18, 21, 12, 1, WOOD_SHADE);
+  return image;
+};
+
+// Seen from above: the leaf's top edge between two posts, a handle on each
+// side. In the lower half of its cell, clear of the face of a wall above it
+const sideDoor = () => {
+  const image = blank(12, DEPTH);
+  for (const y of [12, 34]) {
+    rect(image, 1, y, 10, 6, OUTLINE);
+    rect(image, 2, y + 1, 8, 4, CREAM);
+    rect(image, 2, y + 4, 8, 1, CREAM_SHADE);
+  }
+  rect(image, 3, 18, 6, 16, WOOD_EDGE);
+  rect(image, 4, 18, 4, 16, WOOD);
+  rect(image, 4, 18, 1, 16, WOOD_LIGHT);
+  rect(image, 7, 18, 1, 16, WOOD_SHADE);
+  for (const [x, brass] of [
+    [0, 1],
+    [9, 9],
+  ]) {
+    rect(image, x, 26, 3, 5, WOOD_EDGE);
+    rect(image, brass, 27, 2, 3, BRASS);
+  }
   return image;
 };
 
@@ -575,6 +631,8 @@ const pictures = {
   'walls/front': front(),
   'walls/front-window': frontWindow(),
   'walls/front-entrance': frontEntrance(),
+  'walls/door': door(),
+  'walls/side-door': sideDoor(),
 };
 for (const height of MARKER_HEIGHTS) {
   pictures[`markers/cursor-${height}`] = cursor(height * MIN_DENSITY);

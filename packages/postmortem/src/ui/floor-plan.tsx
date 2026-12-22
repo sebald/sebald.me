@@ -14,17 +14,20 @@ import {
 } from '../lib/board';
 import { type CharacterId, isPerson } from '../lib/cast';
 import { solutionAt } from '../lib/cheats';
+import { crimeRoom } from '../lib/ending';
 import type { CastId, CastMember, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
 import { cellLabel } from '../lib/press';
 import { blockingAt, furnitureAt, samePosition } from '../lib/rules';
 import { Building } from './building';
 import { shortName } from './cast';
+import { type EndingPhase, NAMES_THEM } from './ending';
 import { type Shaker, takenCells } from './mark-layout';
 import {
   CellNotes,
   FloorLight,
   FloorMark,
+  LIGHTS_DOWN_FILTER,
   POINTED_LINE,
   SELECTED_LINE,
   TAKEN_FILTER,
@@ -51,6 +54,8 @@ interface FloorPlanProps {
   light: readonly Position[];
   /** Figures a name in a statement or a face in the cast row points at */
   pointed: readonly CastId[];
+  /** Everything fits: the lights are down, and once someone is named only their room is lit */
+  ending: EndingPhase | null;
   /** Every placed figure wears its name, not only the selected one */
   allNames: boolean;
   /** The figure the player just placed: it drops in where it stands */
@@ -85,6 +90,11 @@ const ContactShadow = ({ stand }: { stand: Stand }) =>
 // Not by a translate class: the animations move `translate` themselves
 const centred = (width: number) => `calc(50% + ${artPx(-width / 2)})`;
 
+const NONE_TAKEN: readonly Position[] = [];
+
+const LIGHTS_FADE =
+  'transition-[filter] duration-[375ms] ease-[steps(3)] motion-reduce:transition-none';
+
 const SHAKE = 'animate-refuse motion-reduce:animate-none';
 
 /**
@@ -95,13 +105,13 @@ const SHAKE = 'animate-refuse motion-reduce:animate-none';
 const FurnitureArt = ({
   piece,
   position,
-  dark,
+  dim,
   shake,
 }: {
   piece: Furniture;
   position: Position;
-  /** Every cell it stands on is taken */
-  dark: boolean;
+  /** How its floor is darkened */
+  dim: string | undefined;
   /** The press it refuses, or null */
   shake: number | null;
 }) => {
@@ -126,13 +136,13 @@ const FurnitureArt = ({
       <ContactShadow stand={stand} />
       <span
         key={shake}
-        className={cn('absolute', shake !== null && SHAKE)}
+        className={cn('absolute', LIGHTS_FADE, shake !== null && SHAKE)}
         style={{
           left: centred(width),
           width: artPx(width),
           height: artPx(height),
           bottom: artPx(bottom),
-          filter: dark ? TAKEN_FILTER : undefined,
+          filter: dim,
           ...spriteBackground(sprite, width),
         }}
       />
@@ -160,6 +170,7 @@ const Figure = ({
   pointed,
   landing,
   shake,
+  dim,
 }: {
   member: CastMember;
   tag: string | undefined;
@@ -172,6 +183,8 @@ const Figure = ({
   landing: boolean;
   /** The press they refuse, or null */
   shake: number | null;
+  /** In a room whose lights stay down */
+  dim?: string;
 }) => {
   const { character } = member;
   const posed =
@@ -233,9 +246,11 @@ const Figure = ({
           'pointer-events-none absolute',
           // The cursor's frame would run across their face
           'group-focus-visible/cell:z-11 group-data-current/cell:z-11',
+          LIGHTS_FADE,
           motion,
         )}
         style={{
+          filter: dim,
           left: centred(width),
           width: artPx(width),
           height: artPx(height),
@@ -302,6 +317,32 @@ const NameTag = ({ member }: { member: CastMember }) => {
   );
 };
 
+/**
+ * The cells of a room as one shape on the building, those along its edge
+ * reaching out over the wall there. Every cell is drawn the same way
+ * round and starts from the same corner, so the lines between them
+ * enclose nothing
+ */
+const roomShape = (cells: readonly Position[], size: number) => {
+  const { width, height } = buildingSize(size);
+  const points = cells.flatMap(([row, column]) => {
+    const left = column === 1 ? 0 : CELLS_AT.x + (column - 1) * CELL;
+    const right = column === size ? width : CELLS_AT.x + column * CELL;
+    const top = row === 1 ? 0 : CELLS_AT.y + (row - 1) * CELL_HEIGHT;
+    const bottom = row === size ? height : CELLS_AT.y + row * CELL_HEIGHT;
+    return [
+      [0, 0],
+      [left, top],
+      [right, top],
+      [right, bottom],
+      [left, bottom],
+      [left, top],
+      [0, 0],
+    ];
+  });
+  return `polygon(${points.map(([x, y]) => `${artPx(x!)} ${artPx(y!)}`).join(', ')})`;
+};
+
 const has = (cells: readonly Position[], cell: Position) =>
   cells.some(other => samePosition(other, cell));
 
@@ -321,6 +362,7 @@ export const FloorPlan = ({
   light,
   pointed,
   allNames,
+  ending,
   landed,
   shaking,
   showSolution,
@@ -349,6 +391,14 @@ export const FloorPlan = ({
     () => takenCells(incident.board, board),
     [incident, board],
   );
+  const crimeScene = useMemo(
+    () => (ending === 'named' ? crimeRoom(incident, board) : []),
+    [ending, incident, board],
+  );
+  const lightsDown = (cells: readonly Position[]) =>
+    ending !== null && !cells.some(at => has(crimeScene, at))
+      ? LIGHTS_DOWN_FILTER
+      : undefined;
   const standing = new Map(
     [...board.placements].map(([id, at]) => [`${at[0]},${at[1]}`, id]),
   );
@@ -363,7 +413,20 @@ export const FloorPlan = ({
         height: artPx(building.height),
       }}
     >
-      <Building incident={incident} taken={taken} />
+      <div
+        className={LIGHTS_FADE}
+        style={{ filter: ending ? LIGHTS_DOWN_FILTER : undefined }}
+      >
+        <Building incident={incident} taken={taken} />
+      </div>
+      {crimeScene.length > 0 && (
+        <div
+          className="absolute inset-0 animate-lights-on motion-reduce:animate-none"
+          style={{ clipPath: roomShape(crimeScene, size) }}
+        >
+          <Building incident={incident} taken={NONE_TAKEN} />
+        </div>
+      )}
       <div
         className="absolute"
         style={{ left: artPx(CELLS_AT.x), top: artPx(CELLS_AT.y) }}
@@ -397,6 +460,10 @@ export const FloorPlan = ({
                 column={column}
                 aria-label={[
                   cellLabel(incident, board, position),
+                  ending === 'asking' &&
+                    who !== null &&
+                    who !== incident.target &&
+                    NAMES_THEM,
                   answer && `solution: ${answer.name}`,
                 ]
                   .filter(Boolean)
@@ -433,7 +500,13 @@ export const FloorPlan = ({
                       <FurnitureArt
                         piece={piece}
                         position={position}
-                        dark={piece.cells.every(at => has(taken, at))}
+                        dim={
+                          lightsDown(piece.cells) ??
+                          (ending === null &&
+                          piece.cells.every(at => has(taken, at))
+                            ? TAKEN_FILTER
+                            : undefined)
+                        }
                         shake={
                           shaking?.kind === 'furniture' &&
                           has(piece.cells, shaking.position)
@@ -482,6 +555,9 @@ export const FloorPlan = ({
                       selected={who === selected}
                       pointed={pointed.includes(who)}
                       landing={who === landed}
+                      dim={
+                        ending === 'named' ? lightsDown([position]) : undefined
+                      }
                       shake={
                         shaking?.kind === 'figure' && shaking.member === who
                           ? shaking.press
@@ -492,9 +568,15 @@ export const FloorPlan = ({
                   {who !== null && (allNames || who === selected) && (
                     <NameTag member={castById.get(who)!} />
                   )}
-                  {who === null && (crossed || maybes.length > 0) && (
-                    <CellNotes crossed={crossed} maybes={maybes} tags={tags} />
-                  )}
+                  {ending === null &&
+                    who === null &&
+                    (crossed || maybes.length > 0) && (
+                      <CellNotes
+                        crossed={crossed}
+                        maybes={maybes}
+                        tags={tags}
+                      />
+                    )}
                 </span>
               </GridCell>
             );

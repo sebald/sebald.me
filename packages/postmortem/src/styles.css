@@ -64,6 +64,14 @@
     }
   }
 
+  /* The culprit's room, as its lights come on over the dark building */
+  @keyframes lights-on {
+    from {
+      opacity: 0;
+    }
+  }
+
+  --animate-lights-on: lights-on 375ms steps(3) both;
   --animate-refuse: refuse 375ms steps(1) both;
   --animate-figure-land: figure-land 375ms steps(1) both;
   --animate-figure-pose: figure-pose 375ms steps(1);

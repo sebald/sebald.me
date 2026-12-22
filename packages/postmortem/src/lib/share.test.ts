@@ -19,7 +19,12 @@ const incident = (id: string) => {
   return parsed.incident;
 };
 
-const run = (hints: number) => ({ timeMs: 372_000, hints, rejected: 2 });
+const run = (hints: number) => ({
+  timeMs: 372_000,
+  hints,
+  rejected: 2,
+  misses: 3,
+});
 
 describe('shareText', () => {
   it('names the incident, its severity, the time and the hints, then the link', () => {

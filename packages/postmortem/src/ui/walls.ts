@@ -24,12 +24,10 @@ export interface Wall {
   width: number;
   height: number;
   /**
-   * The part of the sprite it shows, from its left or top edge: a door
-   * cuts pieces and never shifts them, or their pattern would break
+   * Where the part of the sprite it shows starts, from its left or top
+   * edge: a shorter piece is cut and never shifted, or its pattern would break
    */
   from: number;
-  /** Which ends a door cut, to be closed with a line */
-  cut?: 'start' | 'end';
 }
 
 /** Where the cells start in the building: past its left wall, under the back one */
@@ -55,29 +53,13 @@ export const floorDepth = (
   return walled ? underWall : open;
 };
 
-const JAMB = (CELL - WALLS.door) / 2;
-
-// A door in a wall running front to back: the face of the wall above hangs
-// 9 into the cell, so the upper end stops below it, or it would not show
-const UPPER_JAMB = 10;
-const LOWER_JAMB = 4;
-
 interface Span {
   from: number;
   to: number;
-  cut?: Wall['cut'];
 }
 
 const ACROSS: Span[] = [{ from: 0, to: CELL }];
 const DOWN: Span[] = [{ from: 0, to: CELL_HEIGHT }];
-const ACROSS_DOOR: Span[] = [
-  { from: 0, to: JAMB, cut: 'end' },
-  { from: CELL - JAMB, to: CELL, cut: 'start' },
-];
-const DOWN_DOOR: Span[] = [
-  { from: 0, to: UPPER_JAMB, cut: 'end' },
-  { from: CELL_HEIGHT - LOWER_JAMB, to: CELL_HEIGHT, cut: 'start' },
-];
 
 // Beside the back wall's upper part: the lower end of a piece, so its
 // pattern runs on into row 1's
@@ -92,14 +74,13 @@ const across = (
   height: number,
   spans: Span[] = ACROSS,
 ): Wall[] =>
-  spans.map(({ from, to, cut }) => ({
+  spans.map(({ from, to }) => ({
     sprite,
     x: x + from,
     y,
     width: to - from,
     height,
     from,
-    cut,
   }));
 
 const down = (
@@ -108,19 +89,18 @@ const down = (
   y: number,
   spans: Span[] = DOWN,
 ): Wall[] =>
-  spans.map(({ from, to, cut }) => ({
+  spans.map(({ from, to }) => ({
     sprite,
     x,
     y: y + from,
     width: WALLS.top,
     height: to - from,
     from,
-    cut,
   }));
 
 /**
  * Every wall of the building, in the order they are drawn: the back
- * wall's face, the walls between rooms, the outer walls round them
+ * wall's face, the walls between rooms, their doors, the outer walls round them
  */
 export const wallsOf = (board: Board): Wall[] => {
   const { size, cells } = board;
@@ -140,6 +120,7 @@ export const wallsOf = (board: Board): Wall[] => {
   const back: Wall[] = [];
   const faces: Wall[] = [];
   const edges: Wall[] = [];
+  const doors: Wall[] = [];
   const outer: Wall[] = [];
 
   for (const { position, room, window } of cells.flat()) {
@@ -157,7 +138,6 @@ export const wallsOf = (board: Board): Wall[] => {
         back.push(...across('wall/back-window', x, WALLS.top, height));
       outer.push(...across('wall/top', x, 0, WALLS.top));
     } else if (above && above.room !== room) {
-      const spans = door(position, above.position) ? ACROSS_DOOR : ACROSS;
       const edge = y - WALLS.inside.rise;
       faces.push(
         ...across(
@@ -165,24 +145,29 @@ export const wallsOf = (board: Board): Wall[] => {
           x,
           edge + WALLS.top,
           WALLS.inside.face,
-          spans,
         ),
       );
-      edges.push(...across('wall/top', x, edge, WALLS.top, spans));
+      edges.push(...across('wall/top', x, edge, WALLS.top));
+      if (door(position, above.position))
+        doors.push(...across('wall/door', x, edge, WALL_SIZE.door.height));
     }
 
     if (before && before.room !== room) {
       const line = x - WALLS.top / 2;
       if (row === 1)
         edges.push(...down('wall/side', line, y - CELL_HEIGHT, BESIDE_BACK));
-      edges.push(
-        ...down(
-          'wall/side',
-          line,
+      edges.push(...down('wall/side', line, y));
+      if (door(position, before.position)) {
+        const { width, height } = WALL_SIZE['side-door'];
+        doors.push({
+          sprite: 'wall/side-door',
+          x: x - width / 2,
           y,
-          door(position, before.position) ? DOWN_DOOR : DOWN,
-        ),
-      );
+          width,
+          height,
+          from: 0,
+        });
+      }
     }
 
     for (const [edge, edgeX] of [
@@ -222,5 +207,5 @@ export const wallsOf = (board: Board): Wall[] => {
     ]),
     ...across('wall/front', right, front, height, [{ from: 0, to: WALLS.top }]),
   );
-  return [...back, ...faces, ...edges, ...outer];
+  return [...back, ...faces, ...edges, ...doors, ...outer];
 };
