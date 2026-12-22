@@ -1,5 +1,7 @@
 import type { StaticImageData } from 'next/image';
 
+import type { PersonId } from '../lib/cast';
+import type { RevealScene } from '../lib/incident';
 import { ATLAS_BOXES, type AtlasName, type AtlasSprite } from './atlas';
 import pixelFigures from './atlas/pixel-figures.webp';
 import pixelFloors from './atlas/pixel-floors.webp';
@@ -10,7 +12,31 @@ import pixelMarks from './atlas/pixel-marks.webp';
 import pixelObjects from './atlas/pixel-objects.webp';
 import pixelPortraits from './atlas/pixel-portraits.webp';
 import pixelWalls from './atlas/pixel-walls.webp';
-import type { SpriteName } from './manifest';
+import agileCoach from './endings/agile-coach.webp';
+import boss from './endings/boss.webp';
+import theo from './endings/designer-theo.webp';
+import sam from './endings/dev-sam.webp';
+import ghost from './endings/ghost.webp';
+import intern from './endings/intern.webp';
+import it from './endings/it.webp';
+import leni from './endings/leni.webp';
+import jo from './endings/pm-jo.webp';
+import nadia from './endings/pm-nadia.webp';
+import piet from './endings/pm-piet.webp';
+import floorScene from './endings/scene-floor.webp';
+import meetingRoomScene from './endings/scene-meetingRoom.webp';
+import officeScene from './endings/scene-office.webp';
+import studioScene from './endings/scene-studio.webp';
+import {
+  GHOST_CELLS,
+  MIN_DENSITY,
+  POSE_CELL,
+  REVEAL,
+  type Size,
+  type SpriteName,
+} from './manifest';
+
+export { GHOST_CELLS, POSE_CELL };
 
 export interface Rect {
   x: number;
@@ -49,19 +75,6 @@ export type ArtFor<N extends SpriteName> = N extends
 
 export type SheetName = Extract<SpriteName, `reveal/${string}` | 'ghost'>;
 
-/** A reveal sheet's cells, left to right */
-export const POSE_CELL = {
-  idle: 0,
-  talk: 1,
-  taunt: 2,
-  flinch: 3,
-  win: 4,
-  lose: 5,
-} as const;
-
-/** The ghost's sheet: two hover frames, then pointing */
-export const GHOST_CELLS = { hover: [0, 1], point: 2 } as const;
-
 /** The art there is, by name. A name missing here is drawn as a placeholder */
 const IMAGES: Record<AtlasName, StaticImageData> = {
   'pixel-figures': pixelFigures,
@@ -83,9 +96,56 @@ const sprites = (atlas: AtlasName): Partial<Record<AtlasSprite, Sprite>> =>
     ]),
   );
 
+const SCENES: Record<RevealScene, StaticImageData> = {
+  floor: floorScene,
+  meetingRoom: meetingRoomScene,
+  office: officeScene,
+  studio: studioScene,
+};
+
+const REVEALS: Partial<Record<PersonId, StaticImageData>> = {
+  'agile-coach': agileCoach,
+  boss,
+  'designer-theo': theo,
+  'dev-sam': sam,
+  intern,
+  it,
+  leni,
+  'pm-jo': jo,
+  'pm-nadia': nadia,
+  'pm-piet': piet,
+};
+
+const imagePixels = ({ width, height }: Size): Size => ({
+  width: width * MIN_DENSITY,
+  height: height * MIN_DENSITY,
+});
+
+const scenes = Object.fromEntries(
+  Object.entries(SCENES).map(([room, image]) => [
+    `scene/${room}`,
+    { image, box: { x: 0, y: 0, width: image.width, height: image.height } },
+  ]),
+);
+
+const sheet = (image: StaticImageData, count: number): Sheet => ({
+  image,
+  meta: { cell: imagePixels(REVEAL), count },
+});
+
+const reveals = Object.fromEntries(
+  Object.entries(REVEALS).map(([id, image]) => [
+    `reveal/${id}`,
+    sheet(image, Object.keys(POSE_CELL).length),
+  ]),
+);
+
 export const ART: { readonly [N in SpriteName]?: ArtFor<N> } = Object.assign(
   {},
   ...(Object.keys(IMAGES) as AtlasName[]).map(sprites),
+  scenes,
+  reveals,
+  { ghost: sheet(ghost, Object.values(GHOST_CELLS).flat().length) },
 );
 
 export const artFor = <N extends SpriteName>(name: N): ArtFor<N> | undefined =>
