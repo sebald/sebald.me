@@ -53,11 +53,12 @@ lose (sitting), `h4` thrown up, `h5` sitting after a fall, `h6` getting up,
   the gap. The outline alone does not say where a body rests: some who sit
   right have their hip further above the floor line than others who hover. Of
   285 other ways to read it none told all of them apart. Look at every seat
-- `smudged` has a narrow margin on real drawings (worst good one 1.8 times the
-  cast's, weakest noticed one 2.0, limit 1.9; planted damage starts far above).
-  Dark or low-contrast clothes raise it, stripes and checks too. It notices
-  Sam's attack drawings but not the hit drawings, which score like Sam's main
-  poses
+- `smudged` has a narrow margin on real drawings (limit 1.9 times the
+  cast's; the weakest noticed one has 2.0, a later good one 1.89; planted damage
+  starts far above). Look at a drawing close to the limit before believing it.
+  Dark or low-contrast clothes raise it, stripes and checks too. It noticed
+  the attack drawings of a weak Sam but not the hit drawings, which scored like
+  Sam's main poses
 - Whether a person's drawings use the same shades is not checked. Every way
   tried depended on one exact limit
 - Sizes are in art pixels of a 480 x 270 stage: the head, the feet, a leap

@@ -73,8 +73,9 @@ const doubled = ({ width, height, pixels }: Drawing) => {
   );
 };
 
-// In the middle of a narrow gap: Pushback's worst good drawing has 1.8 times the
-// cast's, its weakest noticed one 2.0. Planted damage starts above 4
+// Set between Pushback's worst good drawing (1.8 times the cast's) and its
+// weakest noticed one (2.0). A good drawing made later reached 1.89, so the gap
+// is no wider than that. Planted damage starts above 4
 const SMUDGED = 1.9;
 
 const percent = (share: number) => `${(share * 100).toFixed(0)} %`;
