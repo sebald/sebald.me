@@ -15,7 +15,7 @@
         "screenshot": "start@wide",
         "url": "?screen=feast&state=start"
       },
-      "pass": null,
+      "pass": true,
       "readings": [
         {
           "verdict": "fail",

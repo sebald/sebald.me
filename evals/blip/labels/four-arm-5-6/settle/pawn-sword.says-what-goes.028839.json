@@ -19,7 +19,7 @@
           "src/screens/pawn-sword.tsx"
         ]
       },
-      "pass": null,
+      "pass": true,
       "readings": [
         {
           "verdict": "pass",

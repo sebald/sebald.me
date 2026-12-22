@@ -15,7 +15,7 @@
         "screenshot": "broke@wide",
         "url": "?screen=inn-bill&state=broke"
       },
-      "pass": null,
+      "pass": true,
       "readings": [
         {
           "verdict": "fail",
