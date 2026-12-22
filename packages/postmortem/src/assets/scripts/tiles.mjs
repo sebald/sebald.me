@@ -253,12 +253,6 @@ const SHEET = {
   rim: [22, 44, 84],
 };
 
-const TORN = {
-  light: [230, 179, 166],
-  base: [164, 72, 76],
-  rim: [44, 20, 32],
-};
-
 const cursor = height => {
   const image = blank(CELL, height);
   const [left, right] = [4, CELL - 5];
@@ -287,28 +281,6 @@ const hint = height => {
   rect(image, 2, 1, CELL - 4, height - 2, SHEET.rim);
   rect(image, 3, 2, CELL - 6, height - 4, SHEET.line);
   rect(image, 5, 3, CELL - 10, height - 6, SHEET.fill, 0.42);
-  return image;
-};
-
-// Two strips of old tape, each torn through once and at another place, so it
-// says "broken" without its colour
-const refused = height => {
-  const image = blank(CELL, height);
-  const [from, to, thick] = [4, 44, 4];
-  const strip = (top, tear) => {
-    for (let row = 0; row < thick; row++) {
-      const colour = [TORN.light, TORN.base, TORN.base, TORN.rim][row];
-      for (const [start, end] of [
-        [from + (row % 2), tear - (thick - 1 - row)],
-        [tear + 5 + row, to - ((row + 1) % 2)],
-      ]) {
-        rect(image, start - 1, top + row, end - start + 2, 1, TORN.rim);
-        rect(image, start, top + row, end - start, 1, colour);
-      }
-    }
-  };
-  strip(2, 28);
-  strip(height - 6, 16);
   return image;
 };
 
@@ -665,7 +637,6 @@ const pictures = {
 for (const height of MARKER_HEIGHTS) {
   pictures[`markers/cursor-${height}`] = cursor(height * MIN_DENSITY);
   pictures[`markers/hint-${height}`] = hint(height * MIN_DENSITY);
-  pictures[`markers/refused-${height}`] = refused(height * MIN_DENSITY);
 }
 Object.entries(ROOMS).forEach(([name, room], index) => {
   pictures[`floors/${name}`] = floorOf(room, index);
