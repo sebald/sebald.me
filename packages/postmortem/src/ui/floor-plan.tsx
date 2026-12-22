@@ -4,7 +4,7 @@ import { Grid, GridCell, type GridPosition, usePixels } from '@sebald/blip-ui';
 import { type CSSProperties, Fragment, useRef } from 'react';
 
 import { artFor } from '../assets/art';
-import { CELL, TALL_CELL, TARGET_OBJECT, TOKEN } from '../assets/manifest';
+import { CELL, MIN_DENSITY, TALL_CELL } from '../assets/manifest';
 import {
   FURNITURE,
   type Furniture,
@@ -460,7 +460,6 @@ const Figure = ({
   landing: boolean;
 }) => {
   const { character } = member;
-  const person = isPerson(character);
   const sprite = isPerson(character)
     ? artFor(`token/${character}/${seated ? 'sitting' : 'standing'}`)
     : artFor(`object/${character}`);
@@ -478,7 +477,7 @@ const Figure = ({
         {tag}
       </span>
     );
-  const width = (person ? TOKEN : TARGET_OBJECT).width;
+  const width = sprite.box.width / MIN_DENSITY;
   const lift = seated ? SEAT_LIFT : 0;
   return (
     <>

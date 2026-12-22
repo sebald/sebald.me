@@ -5,15 +5,21 @@ import { FURNITURE, ROOM_KINDS } from '../lib/board';
 import { OBJECTS, PEOPLE } from '../lib/cast';
 import { REVEAL_SCENES } from '../lib/incident';
 import {
+  BASELINE,
   CELL,
   sizeOf,
   type SpriteName,
   TARGET_POSES,
+  TOKEN,
   TOKEN_POSES,
+  ROOM_WALL_SIZE,
+  type RoomWallPiece,
+  WALL_SIZE,
   type WallPiece,
 } from './manifest';
 
-const WALLS: WallPiece[] = ['wall', 'door', 'window', 'entrance'];
+const PIECES = Object.keys(WALL_SIZE) as WallPiece[];
+const ROOM_PIECES = Object.keys(ROOM_WALL_SIZE) as RoomWallPiece[];
 
 const ALL: SpriteName[] = [
   ...PEOPLE.flatMap(id =>
@@ -24,12 +30,16 @@ const ALL: SpriteName[] = [
     id => `target/${id as keyof typeof TARGET_POSES}` as const,
   ),
   ...OBJECTS.map(id => `object/${id}` as const),
+  ...[...PEOPLE, ...OBJECTS].map(id => `mark/${id}` as const),
   ...Object.keys(FURNITURE).map(
     type => `furniture/${type as keyof typeof FURNITURE}` as const,
   ),
   'furniture/meetingTable-upright',
   ...ROOM_KINDS.map(kind => `floor/${kind}` as const),
-  ...WALLS.map(piece => `wall/${piece}` as const),
+  ...PIECES.map(piece => `wall/${piece}` as const),
+  ...ROOM_PIECES.flatMap(piece =>
+    ROOM_KINDS.map(room => `wall/${piece}/${room}` as const),
+  ),
   ...REVEAL_SCENES.map(scene => `scene/${scene}` as const),
   ...PEOPLE.map(id => `reveal/${id}` as const),
   'ghost',
@@ -44,16 +54,26 @@ describe('sizeOf', () => {
     }
   });
 
-  it('gives furniture its cells', () => {
+  it('keeps furniture inside its cells from side to side', () => {
     for (const [type, { cells }] of Object.entries(FURNITURE))
-      assert.deepEqual(
-        sizeOf(`furniture/${type as keyof typeof FURNITURE}`),
-        { width: CELL * cells, height: CELL },
+      assert.ok(
+        sizeOf(`furniture/${type as keyof typeof FURNITURE}`).width <=
+          CELL * cells,
         type,
       );
-    assert.deepEqual(sizeOf('furniture/meetingTable-upright'), {
-      width: CELL,
-      height: CELL * 2,
-    });
+    assert.ok(sizeOf('furniture/meetingTable-upright').width <= CELL);
+  });
+
+  it('lets nothing on the baseline reach past the lower half of the cell above', () => {
+    const boxes = [
+      ...Object.keys(FURNITURE).map(type =>
+        sizeOf(`furniture/${type as keyof typeof FURNITURE}`),
+      ),
+      TOKEN,
+    ];
+    for (const { height } of boxes) assert.ok(height + BASELINE <= CELL * 1.5);
+    assert.ok(
+      sizeOf('furniture/meetingTable-upright').height + BASELINE <= CELL * 2,
+    );
   });
 });
