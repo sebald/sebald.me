@@ -49,8 +49,9 @@ test.describe('the result', () => {
       .getByRole('list', { name: 'Postmortem' })
       .getByRole('button');
     await expect(lines).toHaveCount(3);
+    // Not 1: on a phone's fractional scale a line all in view measures 0.9999994
     for (const line of await lines.all())
-      await expect(line).toBeInViewport({ ratio: 1 });
+      await expect(line).toBeInViewport({ ratio: 0.999 });
   });
 });
 
