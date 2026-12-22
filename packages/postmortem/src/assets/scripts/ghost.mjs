@@ -171,7 +171,7 @@ const FAR_CHEEK = drawn(['BB', 'BB']);
 const refusing = ({ brows, lids, cheeks, mouth }) => {
   const out = framed(hover, 23);
   for (let y = 20; y < 34; y++)
-    for (let x = 23; x < 42; x++) set(out, x, y, BODY);
+    for (let x = 23; x < 42; x++) set(out, x, y, get(hover, 23, 23));
   for (const [part, x] of brows) paste(out, part, x, 22);
   for (const [part, x] of lids) paste(out, part, x, 26);
   for (const [part, x] of cheeks) paste(out, part, x, 30);

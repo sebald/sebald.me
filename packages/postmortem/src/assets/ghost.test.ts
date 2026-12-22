@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 
 import {
   GHOST,
+  GHOST_NO,
+  GHOST_NO_STILL,
   GHOST_POSES,
   GHOST_TIP,
   type GhostPose,
@@ -20,13 +22,18 @@ const sharp = createRequire(
 const WIDTH = GHOST.width * MIN_DENSITY;
 const HEIGHT = GHOST.height * MIN_DENSITY;
 
-/** Whether a pose paints an art pixel */
-const painted = async (pose: GhostPose) => {
+const pixels = async (pose: GhostPose) => {
   const path = fileURLToPath(
     new URL(`sources/pixel/ghost/${pose}.png`, import.meta.url),
   );
   const data = await sharp(path).ensureAlpha().raw().toBuffer();
   assert.equal(data.length, WIDTH * HEIGHT * 4, pose);
+  return data;
+};
+
+/** Whether a pose paints an art pixel */
+const painted = async (pose: GhostPose) => {
+  const data = await pixels(pose);
   return (x: number, y: number) =>
     x >= 0 && x < WIDTH && y >= 0 && data[(y * WIDTH + x) * 4 + 3] === 255;
 };
@@ -78,5 +85,31 @@ describe('the floating ghost', () => {
         `${direction}: as thin as a finger there`,
       );
     }
+  });
+
+  it('turns only its face for a no, to both sides', async () => {
+    const hover = await pixels('hover-1');
+    const middle = async (pose: GhostPose) => {
+      const data = await pixels(pose);
+      const dark: number[] = [];
+      for (let at = 0; at < data.length; at += 4) {
+        const [x, y] = [(at / 4) % WIDTH, Math.floor(at / 4 / WIDTH)];
+        if (!data.subarray(at, at + 4).equals(hover.subarray(at, at + 4)))
+          assert.ok(x > 21 && x < 44 && y > 19 && y < 34, `${pose} ${x},${y}`);
+        // The mouth: the ink under the eyes
+        if (data[at + 3] === 255 && data[at]! < 40 && y > 30) dark.push(x);
+      }
+      return dark.reduce((sum, x) => sum + x, 0) / dark.length;
+    };
+    const front = await middle('no-front');
+    assert.ok((await middle('no-left')) <= front - 4);
+    assert.ok((await middle('no-right')) >= front + 4);
+  });
+
+  it('shows both sides in the no, and its still picture is a turned one', () => {
+    const shown: readonly GhostPose[] = GHOST_NO;
+    assert.ok(shown.includes('no-left') && shown.includes('no-right'));
+    assert.ok(shown.includes(GHOST_NO_STILL));
+    assert.notEqual(GHOST_NO_STILL, 'no-front');
   });
 });
