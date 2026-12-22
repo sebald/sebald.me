@@ -42,7 +42,7 @@ The game needs 33 parts in five areas; 32 are in the first playable version (MVP
 | Gameplay          | Clue tracking                 | Tick off clues, highlight the cells a clue refers to                                                                           | MVP      |
 | Gameplay          | Undo, redo, reset             | Step back, step forward, start the incident over                                                                               | MVP      |
 | Gameplay          | Mistake feedback              | Rule conflicts refused at once; wrong deductions found on the full board or by a hint                                          | MVP      |
-| Gameplay          | Hints                         | Graded help from the ghost: nudge, explanation, then the step done                                                             | MVP      |
+| Gameplay          | Hints                         | The ghost shows the next step on the board and can do it                                                                       | MVP      |
 | Gameplay          | Accusation and reveal         | The player names the culprit; a short scene confirms it                                                                        | MVP      |
 | Presentation      | Visual style                  | Art direction, palette, pixel scale, fit with sebald.me                                                                        | MVP      |
 | Presentation      | Board rendering               | Flat 2D floor plan in a high three-quarter view (DOM, SVG or canvas to be decided)                                             | MVP      |
@@ -495,24 +495,31 @@ Two kinds of mistakes are treated differently.
 
 ### Hints
 
-Hints are unlimited in every incident; from INC-002 on, each one used is counted on the postmortem card. They come from the marking solver, so each hint is a step the player can see on the board as it stands, their notes included, not a random reveal. Where it gets stuck, as in some incidents from before it, the step solver takes over. The ghost delivers every hint, as it whispers answers in Pushback’s buddy mode: it floats over the board, the whole figure, and points at the cell the hint is about, with the hint in a speech bubble. A hint has three levels, each one a further tap:
+Hints are unlimited in every incident; from INC-002 on, each one used is counted on the postmortem card. They come from the marking solver, so each hint is a step the player can see on the board as it stands, their notes included, not a random reveal. Where it gets stuck, as in some incidents from before it, the step solver takes over. The ghost delivers every hint, as it whispers answers in Pushback’s buddy mode: it floats over the board, the whole figure, and points at the cell the hint is about, with a speech bubble beside it.
 
-1. **Nudge:** the statement to look at lights up.
-2. **Explain:** the reason in the player’s words (“Every cell left for Jo is in the top row, so nobody else can be in that row.”), after any other statement it needs.
-3. **Do it:** the step is applied to the board.
+A hint is one picture. The board goes dark but for the cells the step needs, and shows on them what the bubble says in a sentence or two:
 
-If the board holds a wrong placement, the next hint says so first (“Something on the board does not fit Kim’s statement”) before any new deduction. This follows how teaching Sudoku apps walk through one step at a time with human techniques ([example](https://kazimirm.github.io/sudoku-privacy/guide)).
+- who could be where, as faint figures on cells framed in yellow
+- where the X goes; when it rules out one person only, their small face stands beside it
+- the statements the step uses, lit and first in the list
+
+Two controls, words in the bubble: one does the step and names it (“Add the X”, “Place the yoghurt”, “Mark Kim’s cells”), “Got it” (Esc) closes the hint and leaves the step to the player. What a hint wrote blinks once, and one Undo takes it back. H opens a hint and closes it, but never does the step.
+
+A **“what if”** comes in two pictures. First only the person on the cell: “Say Piet stood here.” “What then?” (H) goes on to what would go wrong: “Then nobody could stand in this column.”, with a line round what would end up empty and no frame on anyone, who would look like the answer. The step can be done from the second picture.
+
+If the board holds a wrong placement, the next hint says so first (“This doesn’t fit yet. Kim was beside a desk.”), with a red frame on whoever the statement is about, before any new deduction. Then there is only “Got it”: the ghost never moves a person back.
 
 Hint details:
 
-- A step that uses no statement (a line’s last cell, a group lock, a “what if”) lights up its cells instead.
-- With the explanation the lit cells become the ones it reasons about, such as the cells left for Jo.
+- The ghost and its bubble never cover a cell the hint draws on. The bubble may lie over the dark part of the board. On a phone the list of statements moves down by what the bubble covers, so those the step uses stay readable.
+- The cursor’s yellow corners are hidden while a hint is open, until the player moves on by keys.
+- A screen reader hears the sentence and the names of the cells it points at.
 - A step that only rules cells out is done by writing notes: X marks when it rules them out for everyone; when it rules them out for one person, that person’s marks on the cells still open to them (or, if the player already marked some, by dropping the ruled out ones). Hints never write a mark on an X.
 - Hints read the player’s X marks and person marks. Marks that leave out where the person really is count as a guess and are ignored.
-- A wrong board that breaks no single statement gets “Someone is in the wrong place”, with the row or room highlighted.
-- An X on a cell where someone is gets “One of your X marks is wrong”, with its room highlighted, before any new deduction.
+- A wrong board that breaks no single statement gets “Someone in this room doesn’t fit yet.”, with the room lit.
+- An X on a cell where someone is gets “An X in this room is wrong. Someone was there.”, with the room lit, before any new deduction.
 - On a full, correct board there is no hint: the ghost asks who it was, and Hint and Notes are off.
-- A hint counts once, however many of its levels are opened, and again only when someone moved or it says something else. Notes that leave it saying the same don’t count.
+- A hint counts once, however often it is opened, and again only when someone moved or it says something else. Notes that leave it saying the same don’t count.
 
 ### Accusation
 
@@ -576,12 +583,12 @@ A first visit goes Title, then straight into INC-000 Day One; later visits go Ti
 
 Each kind of information has its own place in a cell, so several can show at once. All of it is pixel art on the figures’ own grid.
 
-| Place                    | Says              | Drawn as                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| ------------------------ | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The floor’s brightness   | The rule          | Taken rows and columns lose light, except the cells someone stands on. All furniture in them darkens too, so a taken row reads as one; a two-cell piece once both its cells are taken                                                                                                                                                                                                                                                                                                                                                                            |
-| Something in the cell    | The player’s note | An X in cream enamel with a dark brown line around it, lit from the upper left, with a small shadow; person marks as small faces, each on a tile in that person’s main clothing colour                                                                                                                                                                                                                                                                                                                                                                           |
-| The floor itself         | Pointing          | Tape: a pale blue sheet for a hint, yellow corners for the keyboard cursor, and in their place an enamel “no” sign, a red ring with a line through it, while the cursor is on a cell where the selected person cannot go. A soft warm light for the place a statement names, none while a hint is open. The sheet and the light lie under what stands there; the corners are drawn in front of furniture, so all four show, and behind notes, names and whoever stands there. The “no” sign is in front of them all. All only as deep as the floor a wall leaves |
-| A line around the figure | This person       | Yellow while selected, white while a statement that names them or their face in the cast row is looked at                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Place                    | Says              | Drawn as                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------------ | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The floor’s brightness   | The rule          | Taken rows and columns lose light, except the cells someone stands on. All furniture in them darkens too, so a taken row reads as one; a two-cell piece once both its cells are taken                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Something in the cell    | The player’s note | An X in cream enamel with a dark brown line around it, lit from the upper left, with a small shadow; person marks as small faces, each on a tile in that person’s main clothing colour                                                                                                                                                                                                                                                                                                                                                                                                  |
+| The floor itself         | Pointing          | Tape: a pale blue sheet where the ghost points in Day One, yellow corners for the keyboard cursor, and in their place an enamel “no” sign, a red ring with a line through it, while the cursor is on a cell where the selected person cannot go. A soft warm light for the place a statement names, none while a hint is open. The sheet and the light lie under what stands there; the corners are drawn in front of furniture, so all four show, and behind notes, names and whoever stands there. The “no” sign is in front of them all. All only as deep as the floor a wall leaves |
+| A line around the figure | This person       | Yellow while selected, white while a statement that names them or their face in the cast row is looked at                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
 - Taken is told by brightness, never by colour alone. Every taken floor has about half the light of the same floor open (a contrast of 1.9 to 2.1, measured on all eleven finished floors, about the same with red-green blindness simulated), none is brighter than an open floor in another room, and its material stays recognisable. A pattern on top is a switch in Options, “Dots on taken cells”: a quiet weave of dots on the art’s pixel grid, under furniture and figures. It is off, and on from the start only when the system asks for more contrast.
 - Darkening furniture is drawing only: which cells refuse a placement, and what a screen reader hears, stay the same.
@@ -682,12 +689,12 @@ Small changes of colour are made on the finished sprite, not by painting it agai
 
 ### Animation
 
-At 8 frames per second like Pushback, and every motion, the typewriter and the hint blink included, has a still version when the system asks for reduced motion (Blip UI’s `useReducedMotion`).
+At 8 frames per second like Pushback, and every motion, the typewriter included, has a still version when the system asks for reduced motion (Blip UI’s `useReducedMotion`).
 
 - **Idle:** tokens stand still. Later, once the figures are settled, each character gets an occasional idle animation of a few sprite frames (Walter checks his wristwatch), never a bob of the whole sprite, which players found distracting.
 - **Place:** the figure drops into the cell from 10 stage pixels up, touches down in a landing picture of its own (knees bent, or sinking into the seat), bounces once by a stage pixel and stands or sits; row and column darken. Three frames in all. Leni settles in a second landing picture instead of the bounce. Objects and the target poses have no landing picture and drop as they are. With reduced motion the figure is just there.
 - **Refuse:** what stands in the cell shakes for 3 frames, a stage pixel left and right, and the reason shows in a `Notification`; on an empty taken cell the figure that holds its row or column shakes instead.
-- **Hint:** the named statement and cells blink twice.
+- **Hint:** what a hint wrote on the board blinks once, over 750 ms. With reduced motion too: nothing moves, and it is the only sign of what changed.
 - **Everything fits:** the lights go down over the building and its furniture in three steps, everyone stays bright. With reduced motion they switch.
 - **Solved, the late wave:** all lights come on and a wave runs through the office from left to right: people, furniture and the ghost rise and land, column by column. The culprit misses it, and so does one colleague, someone else each time. Then only the culprit’s room is lit, and the culprit hops alone. Last, what it was all about answers from its own cell: the laptop snaps its lid, the yoghurt jumps, the inbox shoots up a letter, Walter snores on. The ghost makes room when it is in the way, and the cursor is off. 36 steps of 125 ms. With reduced motion one still shows the lit room and the answer at its high point, for 1.75 seconds. Then the reveal scene with its ROOT CAUSE stamp, and the result.
 - **The ghost:** moves in steps of 125 ms. With reduced motion it is at once where it goes, its head turned for a no, and nobody ducks or hops.
@@ -867,7 +874,7 @@ The game reports moments worth counting as typed events (`postmortem:event`), an
 ### Tests
 
 - **Library (Node test runner):** the engine, the generator’s same-seed-same-draft rule, the save and its migrations, and the incident checks from the puzzle logic section, including the statement phrases.
-- **Game flows (Playwright, like `tests/game` for Pushback):** onboarding by keys and by taps, INC-001 solved on desktop and on a phone, a wrong guess, a hint at each level, leaving and resuming from the save. Seeded, with the clock held, reading only roles and names so the tests survive UI changes.
+- **Game flows (Playwright, like `tests/game` for Pushback):** onboarding by keys and by taps, INC-001 solved on desktop and on a phone, a wrong guess, a hint shown and done, a “what if” in its two pictures, leaving and resuming from the save. Seeded, with the clock held, reading only roles and names so the tests survive UI changes.
 - **Screenshots:** one per screen, desktop and phone, Linux only, as the repo already does for Pushback.
 - The repo’s “Game” workflow also runs on changes to the Postmortem package.
 

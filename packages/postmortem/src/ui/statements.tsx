@@ -152,7 +152,7 @@ interface StatementLinesProps {
   /** The statement looked at */
   at: number | null;
   /** The statement an open hint talks about */
-  hinted: number | null;
+  hinted: readonly number[];
   pointing: Pointing;
   onTick: (clue: number) => void;
   /** The statement under the pointer, tapped or with the keyboard's focus, or null when it leaves */
@@ -189,7 +189,11 @@ export const StatementLines = ({
   // one statement must not land on another that moved there
   const [held, setHeld] = useState<{ selected: CastId | null } | null>(null);
   const first = held ? held.selected : selected;
-  const lines = statementsFor(incident, first);
+  const inOrder = statementsFor(incident, first);
+  const lines = [
+    ...inOrder.filter(({ index }) => hinted.includes(index)),
+    ...inOrder.filter(({ index }) => !hinted.includes(index)),
+  ];
   const about = incident.cast.find(({ id }) => id === first);
   const [focused, setFocused] = useState<number | null>(null);
 
@@ -262,7 +266,7 @@ export const StatementLines = ({
           onPointerLeave={() => setTimeout(() => setHeld(null))}
           onPointerCancel={() => setHeld(null)}
           className={cn(
-            'm-0 flex min-h-0 list-none flex-col overflow-hidden p-0 tall:flex-1',
+            'm-0 flex min-h-0 list-none flex-col overflow-hidden p-0 tall:flex-1 tall:pt-(--statements-lowered,0px)',
             fitting.cut && 'overflow-y-auto overscroll-contain',
             tight ? 'leading-[1.3]' : 'leading-[1.65]',
           )}
@@ -282,7 +286,7 @@ export const StatementLines = ({
                 data-focused={focused === index || undefined}
                 data-about={mine || undefined}
                 data-looked={looked || undefined}
-                data-hinted={hinted === index || undefined}
+                data-hinted={hinted.includes(index) || undefined}
                 data-point={pointAt.clue(index)}
                 onClick={event => {
                   const { pointerType } = event.nativeEvent as PointerEvent;
@@ -300,7 +304,7 @@ export const StatementLines = ({
                   'tall:min-h-11 tall:pr-window tall:pl-0',
                   'data-about:bg-(--bui-surface) data-about:text-(--bui-text-bright)',
                   !mine && lines[n - 1]?.about && 'mt-related',
-                  'data-hinted:text-(--bui-text-bright)',
+                  'data-hinted:bg-(--bui-surface-light) data-hinted:text-(--bui-text-bright) data-hinted:shadow-[inset_var(--px)_0_0_var(--bui-primary)]',
                   ticked && 'text-(--bui-muted) data-about:text-(--bui-muted)',
                   'data-looked:bg-(--bui-surface-light) data-looked:text-(--bui-text-bright)',
                   // Last, or `flex` wins over it

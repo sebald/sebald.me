@@ -1,6 +1,6 @@
 'use client';
 
-import { Actions, SpeechBubble, usePixels } from '@sebald/blip-ui';
+import { SpeechBubble, usePixels } from '@sebald/blip-ui';
 import {
   type ReactNode,
   type RefObject,
@@ -15,6 +15,7 @@ import { GHOST } from '../assets/manifest';
 import type { Position } from '../lib/board';
 import type { CastId } from '../lib/incident';
 import { type Floating, type Obstacle, floatSpot } from './float-spot';
+import { Answers, useAnswersEdge } from './ghost';
 import type { Box } from './room-signs';
 import { artPx, artUnit, spriteBackground, useGhostPixel } from './sprite';
 import { cn } from './styles.utils';
@@ -26,6 +27,9 @@ export const pointAt = {
   cast: (member: CastId) => `cast ${member}`,
   button: (name: 'hint' | 'undo' | 'x') => `button ${name}`,
 };
+
+/** How far the statements move down, out from under the bubble (`statements.tsx`) */
+const LOWERED = '--statements-lowered';
 
 /** For each pixel hidden: what the player needs now is worth more than all the rest together */
 const NEEDED = 50;
@@ -39,6 +43,14 @@ const REST = [
 /** Beside a wide board there is room, so its walls count too: a statement may be about their windows */
 const PLAN = { tall: '[role=grid]', wide: '[data-plan]' };
 const PLAN_WEIGHT = 5;
+/** The dark part of the board under a hint, which nobody needs to see */
+const DARK_WEIGHT = 1;
+/** A cell the hint needs: covered only where there is no other place at all */
+const HINT_NEEDED = 500;
+/** Beside the ghost even over much of the dark board or the faces */
+const HINT_NO_TAIL = 5;
+/** How far the figures on a cell reach over it, of its height */
+const HEAD = 0.5;
 
 /** A statement as far as its words go: its row is as wide as the list, and the room behind them is free */
 const wordsOf = (line: Element): DOMRect => {
@@ -68,6 +80,13 @@ interface FloatingGhostProps {
   /** The buttons in its bubble */
   controls: ReactNode;
   label: string;
+  /**
+   * With a hint: the board is dark but for the cells it needs, so the bubble
+   * stays with the ghost and may lie over the rest
+   */
+  overBoard?: boolean;
+  /** The statements the words are about: on a phone their list makes room for the bubble */
+  reading?: readonly string[];
 }
 
 const samePlace = (a: Floating | null, b: Floating | null) =>
@@ -87,27 +106,36 @@ export const FloatingGhost = ({
   children,
   controls,
   label,
+  overBoard = false,
+  reading = [],
 }: FloatingGhostProps) => {
   const { tall, scale, scrolls } = usePixels();
   const art = useGhostPixel(size);
+  const edge = useAnswersEdge();
   const box = useRef<HTMLDivElement>(null);
   const figure = useRef<HTMLSpanElement>(null);
   const [at, setAt] = useState<Floating | null>(null);
   const points = targets.join('|');
   const needs = needed.join('|');
+  const read = reading.join('|');
   useLayoutEffect(() => {
     const root = stage.current;
     const bubble = box.current;
     if (!root || !bubble) return;
     const place = () => {
       const from = root.getBoundingClientRect();
+      const lowered = parseFloat(root.style.getPropertyValue(LOWERED)) || 0;
       const boxOf = (element: Element): Box => {
-        const { left, top, width, height } = element.closest(
-          '[aria-label=Statements] > li',
-        )
+        const isLine = element.closest('[aria-label=Statements] > li');
+        const { left, top, width, height } = isLine
           ? wordsOf(element)
           : element.getBoundingClientRect();
-        return { x: left - from.left, y: top - from.top, width, height };
+        return {
+          x: left - from.left,
+          y: top - from.top - (isLine ? lowered : 0),
+          width,
+          height,
+        };
       };
       const find = (names: string) =>
         names
@@ -119,10 +147,29 @@ export const FloatingGhost = ({
           .map(boxOf);
       const pointed = find(points);
       const obstacles: Obstacle[] = [
-        ...[...pointed, ...find(needs)].map(box => ({ box, weight: NEEDED })),
+        ...[...pointed, ...find(needs)].map(box => ({
+          box,
+          weight: overBoard ? HINT_NEEDED : NEEDED,
+        })),
+        ...(tall
+          ? []
+          : find(read).map(box => ({ box, weight: HINT_NEEDED / 5 }))),
+        ...(overBoard
+          ? find(needs).map(box => ({
+              box: {
+                ...box,
+                y: box.y - box.height * HEAD,
+                height: box.height * HEAD,
+              },
+              weight: HINT_NEEDED / 5,
+            }))
+          : []),
         ...[
-          ...REST,
-          [tall ? PLAN.tall : PLAN.wide, PLAN_WEIGHT] as const,
+          ...REST.filter(([name]) => !(overBoard && name === '[data-taken]')),
+          [
+            tall ? PLAN.tall : PLAN.wide,
+            overBoard ? DARK_WEIGHT : PLAN_WEIGHT,
+          ] as const,
         ].flatMap(([selector, weight]) =>
           [...root.querySelectorAll(selector)].map(element => ({
             box: boxOf(element),
@@ -137,15 +184,26 @@ export const FloatingGhost = ({
         bubble: { width: bubble.offsetWidth, height: bubble.offsetHeight },
         art: parseFloat(art),
         px: scale,
+        ...(overBoard && { noTail: HINT_NO_TAIL }),
       });
       setAt(last => (samePlace(last, next) ? last : next));
+      const foot = next ? next.bubble.y + bubble.offsetHeight : 0;
+      const under = tall
+        ? find(read)
+            .filter(({ y, height }) => next && next.bubble.y < y + height)
+            .map(({ y }) => foot + scale - y)
+        : [];
+      root.style.setProperty(LOWERED, `${Math.max(0, ...under)}px`);
     };
     place();
     const watch = new ResizeObserver(place);
     watch.observe(root);
     watch.observe(bubble);
-    return () => watch.disconnect();
-  }, [stage, points, needs, art, scale, tall]);
+    return () => {
+      watch.disconnect();
+      root.style.removeProperty(LOWERED);
+    };
+  }, [stage, points, needs, read, art, scale, tall, overBoard]);
 
   // Below the window's edge where the stage is higher than the window (a page
   // zoomed to 200%), and on a phone until the first tap centres the stage
@@ -185,7 +243,7 @@ export const FloatingGhost = ({
         data-ghost
         aria-label={label}
         className={cn(
-          'absolute z-30 w-max max-w-[calc(var(--px)*150)] tall:max-w-[calc(var(--px)*264)]',
+          'absolute z-30 w-max max-w-[calc(var(--px)*154)] tall:max-w-[calc(var(--px)*264)]',
           !at && 'invisible',
         )}
         style={{ left: at?.bubble.x ?? 0, top: at?.bubble.y ?? 0 }}
@@ -195,10 +253,10 @@ export const FloatingGhost = ({
           align="start"
           offset={side === null ? -20 : (at?.bubble.tail ?? 0) / scale - 2}
           // The kit always draws a tail: beside the ghost it lies outside the box
-          className={side === null ? '[clip-path:inset(0)]' : undefined}
+          className={cn(edge, side === null && '[clip-path:inset(0)]')}
         >
           {children}
-          <Actions>{controls}</Actions>
+          <Answers>{controls}</Answers>
         </SpeechBubble>
       </section>
     </>

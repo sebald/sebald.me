@@ -176,8 +176,8 @@ test.describe('the board', () => {
     const last = clues.at(-1)!;
     const keyOf = (id: string) =>
       String(cast.findIndex(someone => someone.id === id) + 1);
-    // So low that an open hint leaves no room for every statement
-    await page.setViewportSize({ width: 770, height: 560 });
+    // So low that two statements don't fit, with or without a hint
+    await page.setViewportSize({ width: 770, height: 500 });
     await onBoard(
       page,
       saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
@@ -952,7 +952,7 @@ test.describe('the board', () => {
     await page.setViewportSize(
       project.name === 'phone'
         ? { width: 375, height: 667 }
-        : { width: 770, height: 560 },
+        : { width: 770, height: 500 },
     );
     await onBoard(
       page,

@@ -80,6 +80,18 @@
     }
   }
 
+  /* Notes a hint wrote: there, gone, and there to stay. With reduced motion
+     too, as nothing moves and it is the only sign of what changed */
+  @keyframes note-blink {
+    0%,
+    66.667% {
+      visibility: visible;
+    }
+    33.333% {
+      visibility: hidden;
+    }
+  }
+
   /* The reveal scene, as its lights come on */
   @keyframes lights-on {
     from {
@@ -90,6 +102,7 @@
   --animate-lights-on: lights-on 375ms steps(3) both;
   --animate-figure-duck: figure-duck 375ms steps(1);
   --animate-figure-duck-pose: figure-duck-pose 375ms steps(1);
+  --animate-note-blink: note-blink 750ms steps(1);
   --animate-refuse: refuse 375ms steps(1) both;
   --animate-figure-land: figure-land 375ms steps(1) both;
   --animate-figure-pose: figure-pose 375ms steps(1);

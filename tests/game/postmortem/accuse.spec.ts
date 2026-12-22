@@ -247,7 +247,7 @@ test.describe('the ending', () => {
       board(page).getByRole('region', { name: 'Hint' }),
     ).toBeVisible();
     await expect.poll(async () => (await current(page))?.hints).toBe(1);
-    await press(page, board(page).getByRole('button', { name: /^Close/ }));
+    await press(page, board(page).getByRole('button', { name: /^Got it/ }));
     await expect(board(page).getByText(WRONG)).toBeHidden();
   });
 
