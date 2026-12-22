@@ -1,6 +1,6 @@
 'use client';
 
-import { Actions, SpeechBubble, usePixels } from '@sebald/blip-ui';
+import { SpeechBubble, usePixels } from '@sebald/blip-ui';
 import {
   type ReactNode,
   type RefObject,
@@ -15,6 +15,7 @@ import { GHOST } from '../assets/manifest';
 import type { Position } from '../lib/board';
 import type { CastId } from '../lib/incident';
 import { type Floating, type Obstacle, floatSpot } from './float-spot';
+import { Answers, useAnswersEdge } from './ghost';
 import type { Box } from './room-signs';
 import { artPx, artUnit, spriteBackground, useGhostPixel } from './sprite';
 import { cn } from './styles.utils';
@@ -110,6 +111,7 @@ export const FloatingGhost = ({
 }: FloatingGhostProps) => {
   const { tall, scale, scrolls } = usePixels();
   const art = useGhostPixel(size);
+  const edge = useAnswersEdge();
   const box = useRef<HTMLDivElement>(null);
   const figure = useRef<HTMLSpanElement>(null);
   const [at, setAt] = useState<Floating | null>(null);
@@ -241,7 +243,7 @@ export const FloatingGhost = ({
         data-ghost
         aria-label={label}
         className={cn(
-          'absolute z-30 w-max max-w-[calc(var(--px)*150)] tall:max-w-[calc(var(--px)*264)]',
+          'absolute z-30 w-max max-w-[calc(var(--px)*154)] tall:max-w-[calc(var(--px)*264)]',
           !at && 'invisible',
         )}
         style={{ left: at?.bubble.x ?? 0, top: at?.bubble.y ?? 0 }}
@@ -251,10 +253,10 @@ export const FloatingGhost = ({
           align="start"
           offset={side === null ? -20 : (at?.bubble.tail ?? 0) / scale - 2}
           // The kit always draws a tail: beside the ghost it lies outside the box
-          className={side === null ? '[clip-path:inset(0)]' : undefined}
+          className={cn(edge, side === null && '[clip-path:inset(0)]')}
         >
           {children}
-          <Actions>{controls}</Actions>
+          <Answers>{controls}</Answers>
         </SpeechBubble>
       </section>
     </>
