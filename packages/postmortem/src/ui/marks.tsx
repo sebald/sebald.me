@@ -185,9 +185,8 @@ export const CellNotes = ({
 
 /**
  * Tape on a cell's floor: yellow corners for the cursor, a blue sheet
- * where a hint points, torn red strips where the picked person cannot go,
- * these two under what stands there. As deep as the
- * floor that shows, so none of it lies on a wall
+ * where a hint points, torn red strips where the picked person cannot go.
+ * As deep as the floor that shows, so none of it lies on a wall
  */
 export const FloorMark = ({
   kind,
