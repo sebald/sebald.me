@@ -17,7 +17,12 @@ const board = boards.find(({ id }) => id === 'INC-003')!.board;
 
 describe('buildingSize', () => {
   it('puts the outer walls outside the cells', () => {
-    assert.deepEqual(buildingSize(6), { width: 150, height: 177 });
+    const side = sizeOf('wall/side').width;
+    const front = sizeOf('wall/front').height;
+    assert.deepEqual(buildingSize(6), {
+      width: side + 6 * CELL + side,
+      height: WALLS.top + WALLS.back.above + 6 * CELL + front,
+    });
   });
 });
 
