@@ -57,6 +57,7 @@ import {
   FAINT,
   FloorLight,
   FloorMark,
+  NoSign,
   LIGHTS_DOWN_FILTER,
   POINTED_LINE,
   SELECTED_LINE,
@@ -230,7 +231,6 @@ const Figure = ({
   duckAfter = null,
   lift = 0,
   squashed = false,
-  overTape = false,
 }: {
   member: CastMember;
   tag: string | undefined;
@@ -255,8 +255,6 @@ const Figure = ({
   lift?: number;
   /** Just touching down from it */
   squashed?: boolean;
-  /** The red tape lies on their cell, or on the one their head is in */
-  overTape?: boolean;
 }) => {
   const { character } = member;
   const name = figureName(character, isTarget, seat);
@@ -318,7 +316,6 @@ const Figure = ({
           'pointer-events-none absolute',
           // The cursor's frame would run across their face
           'group-focus-visible/cell:z-11 group-data-current/cell:z-11',
-          overTape && 'z-11',
           fades && LIGHTS_FADE,
           motion,
         )}
@@ -791,11 +788,6 @@ export const FloorPlan = ({
                 selected={who === selected}
                 pointed={pointed.includes(who)}
                 landing={who === landed}
-                overTape={
-                  preview?.kind === 'refuse' &&
-                  preview.position[1] === column &&
-                  [row, row - 1].includes(preview.position[0])
-                }
                 dim={
                   hint || lights === 'room'
                     ? lightsDown([position])
@@ -862,7 +854,7 @@ export const FloorPlan = ({
                   {/* In front of the furniture, which would hide its
                       corners; behind notes, names and the figure here */}
                   {aimed?.kind === 'refuse' ? (
-                    <FloorMark kind="refused" depth={depth} className="z-10" />
+                    <NoSign />
                   ) : (
                     <FloorMark
                       kind="cursor"

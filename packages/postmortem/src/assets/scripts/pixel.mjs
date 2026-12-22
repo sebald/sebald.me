@@ -8,7 +8,7 @@
 //   furniture  <type>.png
 //   objects    <object>.png
 //   marks      <person or object>.png
-//   markers    <cursor, hint or refused>-<height>.png
+//   markers    <cursor or hint>-<height>.png
 //   ghost      <pose>.png
 //   floors     <room kind>.png
 //   walls      <piece>.png, or <piece>-<room kind>.png for a room's own
@@ -136,7 +136,7 @@ const walls = [
 ];
 
 // Tallest first, so each marker's column reads 22, 13, 10.
-const markers = ['cursor', 'hint', 'refused'];
+const markers = ['cursor', 'hint'];
 const markerFiles = (await filesIn('markers')).reverse();
 
 const drawn = {
