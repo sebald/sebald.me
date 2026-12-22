@@ -605,14 +605,14 @@ const Play = ({
     <h2
       {...titleHold}
       className={cn(
-        'm-0 flex gap-[1ch] text-[1em] font-normal text-(--bui-heading)',
+        'm-0 text-[1em] font-normal text-balance text-(--bui-heading) tall:text-center',
         titleHold.className,
         short && 'sr-only',
       )}
     >
-      <span>{incident.id}</span>
-      <span className="text-(--bui-text-bright)">{incident.title}</span>
-      <span className="text-(--bui-muted)">
+      <span className="whitespace-nowrap">{incident.id}</span>{' '}
+      <span className="text-(--bui-text-bright)">{incident.title}</span>{' '}
+      <span className="whitespace-nowrap text-(--bui-muted)">
         {SEVERITY_LABELS[incident.severity]}
       </span>
     </h2>
