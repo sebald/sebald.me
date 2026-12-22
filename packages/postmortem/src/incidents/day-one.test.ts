@@ -95,7 +95,9 @@ const isMade = ({ when }: BeatMistake, state: BoardState) => {
   if (when.kind === 'crossed')
     return when.cells.some(cell => has(state.crossed, cell));
   const at = state.placements.get(when.member);
+  if (when.kind === 'missing') return !at;
   if (!at) return false;
+  if (when.kind === 'placed') return true;
   return when.kind === 'at'
     ? samePosition(at, when.cell)
     : clueStatus(incident, incident.clues[when.clue]!, state.placements) ===

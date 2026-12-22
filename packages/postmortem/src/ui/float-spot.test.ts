@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { GHOST } from '../assets/manifest';
+import { floatSpot } from './float-spot';
+import { area } from './room-signs';
+
+const stages = {
+  desktop: { stage: { width: 960, height: 642 }, art: 3, px: 3 },
+  phone: { stage: { width: 375, height: 553 }, art: 2, px: 1.17 },
+};
+
+describe('where the floating ghost goes', () => {
+  for (const [name, { stage, art, px }] of Object.entries(stages)) {
+    const cell = { width: 24 * art, height: 22 * art };
+    const bubble = { width: 100 * px + 120, height: 110 };
+    const ghostSize = { width: GHOST.width * art, height: GHOST.height * art };
+
+    it(`${name}: points at any cell of the board, hiding neither it nor itself, all on the stage`, () => {
+      for (let row = 0; row < 6; row++)
+        for (let column = 0; column < 6; column++) {
+          const target = {
+            x: 10 + column * cell.width,
+            y: 40 + row * cell.height,
+            ...cell,
+          };
+          const at = floatSpot({
+            stage,
+            art,
+            px,
+            bubble,
+            targets: [target],
+            obstacles: [{ box: target, weight: 50 }],
+          });
+          assert.ok(at, `${row} ${column}`);
+          const ghost = { ...at.ghost, ...ghostSize };
+          const words = { ...at.bubble, ...bubble };
+          assert.equal(area(words, target), 0, `${row} ${column}`);
+          assert.equal(area(words, ghost), 0, `${row} ${column}`);
+          assert.ok(area(ghost, target) < area(target, target) * 0.1);
+          for (const box of [ghost, words]) {
+            assert.ok(box.x >= 0 && box.x + box.width <= stage.width);
+            assert.ok(box.y >= 0 && box.y + box.height <= stage.height);
+          }
+        }
+    });
+
+    it(`${name}: the tail comes from the ghost`, () => {
+      const target = { x: stage.width / 2, y: stage.height / 2, ...cell };
+      const at = floatSpot({
+        stage,
+        art,
+        px,
+        bubble,
+        targets: [target],
+        obstacles: [{ box: target, weight: 50 }],
+      })!;
+      assert.notEqual(at.bubble.side, null);
+      const middle = at.ghost.x + ghostSize.width / 2;
+      assert.ok(Math.abs(at.bubble.x + at.bubble.tail - middle) < 1e-6);
+    });
+  }
+
+  it('keeps off what matters most', () => {
+    const { stage, art, px } = stages.desktop;
+    const target = { x: 400, y: 300, width: 72, height: 66 };
+    const statement = { x: 400, y: 0, width: 560, height: 290 };
+    const at = floatSpot({
+      stage,
+      art,
+      px,
+      bubble: { width: 300, height: 120 },
+      targets: [target],
+      obstacles: [
+        { box: target, weight: 50 },
+        { box: statement, weight: 50 },
+      ],
+    })!;
+    const words = { ...at.bubble, width: 300, height: 120 };
+    assert.equal(area(words, statement), 0);
+  });
+
+  it('finds a gap just high enough for the ghost with its bubble beside it', () => {
+    const { stage, art, px } = stages.phone;
+    const bubble = { width: 250, height: 110 };
+    const list = { x: 0, y: 0, width: 375, height: 317 };
+    const bar = { x: 0, y: 433, width: 375, height: 120 };
+    const at = floatSpot({
+      stage,
+      art,
+      px,
+      bubble,
+      targets: [],
+      obstacles: [
+        { box: list, weight: 8 },
+        { box: bar, weight: 8 },
+      ],
+    })!;
+    const words = { ...at.bubble, ...bubble };
+    assert.equal(area(words, list) + area(words, bar), 0);
+  });
+});

@@ -31,6 +31,7 @@ import {
   NOT_THEM,
 } from './ending';
 import { figureName } from './figure-name';
+import { pointAt } from './floating-ghost';
 import { GhostFigure } from './ghost-figure';
 import type { GhostMove } from './ghost-moves';
 import {
@@ -684,6 +685,8 @@ export const FloorPlan = ({
               >
                 <span
                   data-lit={has(lit, position) || undefined}
+                  data-point={pointAt.cell(position)}
+                  data-taken={who !== null || undefined}
                   onPointerEnter={who === null ? undefined : () => onLook(who)}
                   onPointerLeave={who === null ? undefined : () => onLook(null)}
                   className="relative flex items-center justify-center"

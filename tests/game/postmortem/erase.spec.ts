@@ -15,11 +15,12 @@ import {
   screen,
   storedSave,
   test,
+  startDayOne,
 } from './game';
 
 /** Day One resolved, INC-001 on the board */
 const played = saveWith(
-  save => resolveIncident(startIncident(save, 'INC-000'), 'INC-000')!.save,
+  save => resolveIncident(startDayOne(save), 'INC-000')!.save,
   save => startIncident(save, 'INC-001'),
 );
 

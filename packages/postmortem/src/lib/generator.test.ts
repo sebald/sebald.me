@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import inc000 from '../incidents/inc-000.json' with { type: 'json' };
 import { type Tails, type TemplateFile } from '../incidents/template';
 import inc005 from '../incidents/templates/inc-005.json' with { type: 'json' };
+import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import { candidateClues, generate } from './generator';
 import { parseIncident } from './incident';
 import { playability } from './playable';

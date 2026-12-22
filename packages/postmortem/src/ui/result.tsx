@@ -19,14 +19,16 @@ import {
 } from '@sebald/blip-ui';
 import { useRef, useState, useSyncExternalStore } from 'react';
 
-import { CHECKLIST } from '../lib/checklist';
+import { DAY_ONE_GOODBYE } from '../incidents/day-one';
 import { lastLine, outcomeText, solvedText } from '../lib/ending';
 import type { Incident } from '../lib/incident';
 import { DAY_ONE, hintsCount, missesCount } from '../lib/progress';
 import type { Run } from '../lib/save';
 import { shareText } from '../lib/share';
 import { formatTime } from '../lib/verdict';
+import { GhostFace } from './cast';
 import { Controls } from './controls';
+import { Tailless } from './ghost';
 import { SEVERITY_LABELS } from './incidents';
 import { Reveal } from './reveal';
 import { RevealScene, ROOT_CAUSE, RootCause } from './reveal-scene';
@@ -175,12 +177,15 @@ const Card = ({
                         {run.misses === 0 ? 'none!' : run.misses}
                       </LedgerRow>
                     )}
-                    {incident.id === DAY_ONE && (
-                      <LedgerRow label="Checklist">
-                        {`${CHECKLIST.length}/${CHECKLIST.length} done`}
-                      </LedgerRow>
-                    )}
                   </Ledger>
+                  {incident.id === DAY_ONE && (
+                    <div className="mt-related">
+                      <Tailless>
+                        <GhostFace size="small" />
+                        {DAY_ONE_GOODBYE}
+                      </Tailless>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

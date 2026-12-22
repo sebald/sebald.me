@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import inc000 from '../incidents/inc-000.json' with { type: 'json' };
 import { rate, solve } from './engine';
+import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import { parseIncident } from './incident';
 import { emptyBoard } from './play';
 import { severityOf } from './rating';

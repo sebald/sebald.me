@@ -2,14 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { CHECKLIST } from '../lib/checklist';
+import { DAY_ONE_BEATS } from '../incidents/day-one';
 import { type ScreenName, saveErased } from '../lib/events';
 import type { Incident, IncidentId } from '../lib/incident';
 import {
   DAY_ONE,
   FIRST,
   continueTarget,
-  advanceChecklist,
+  advanceBeats,
   countHint,
   countMiss,
   countRejection,
@@ -243,7 +243,7 @@ const Shelf = ({
               }
               update(() =>
                 id === DAY_ONE
-                  ? advanceChecklist(resolution.save, CHECKLIST.length)
+                  ? advanceBeats(resolution.save, DAY_ONE_BEATS.length)
                   : resolution.save,
               );
               const { run, best } = resolution;
@@ -267,8 +267,8 @@ const Shelf = ({
             onPeek={() => setPeeked(id)}
             onLeave={toIncidents}
             onSkip={id === DAY_ONE ? skip : undefined}
-            checklist={id === DAY_ONE ? save.onboarding.checklist : undefined}
-            onChecklist={done => update(saved => advanceChecklist(saved, done))}
+            beats={id === DAY_ONE ? save.onboarding.beats : undefined}
+            onBeats={done => update(saved => advanceBeats(saved, done))}
           />
         </Untracked>
       );

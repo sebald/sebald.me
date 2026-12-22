@@ -31,14 +31,14 @@ export const Tailless = ({ children }: { children: ReactNode }) => (
 
 interface ChoiceProps {
   label: string;
-  keys: string;
+  keys?: string;
   /** The one that goes on; the other leaves it at that */
   main?: boolean;
   /** `byKeys`: the button had the focus, which goes with it */
   onClick: (byKeys: boolean) => void;
 }
 
-const Choice = ({ label, keys, main = false, onClick }: ChoiceProps) => {
+export const Choice = ({ label, keys, main = false, onClick }: ChoiceProps) => {
   const { tall } = usePixels();
   const touch = useInputKind() === 'touch';
   return (
@@ -51,7 +51,7 @@ const Choice = ({ label, keys, main = false, onClick }: ChoiceProps) => {
     >
       {label}
       {/* The button's face is a flex box, which drops a plain space */}
-      <span className="touch:hidden">{`\u00a0(${keys})`}</span>
+      {keys && <span className="touch:hidden">{`\u00a0(${keys})`}</span>}
     </Button>
   );
 };
