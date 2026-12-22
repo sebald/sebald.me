@@ -578,7 +578,8 @@ test.describe('the board', () => {
     await target.evaluate(element => element.focus({ preventScroll: true }));
     await page.keyboard.press('Shift');
     for (const [i, corner] of (await corners()).entries())
-      expect(await looksDifferent(page, without[i]!, corner)).toBe(true);
+      // Some 100 of 405 change, none where the desk covers the tape
+      expect(await looksDifferent(page, without[i]!, corner, 40)).toBe(true);
   });
 
   test('ticks a statement off, in the list and over the board', async ({

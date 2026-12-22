@@ -284,9 +284,15 @@ export const handedOn = (page: Page) =>
  * size: some hundred pixels clearly changed. Not their bytes: once a filter
  * has been on and off, Linux draws the same picture up to 5 of 255 apart
  */
-export const looksDifferent = (page: Page, before: Buffer, after: Buffer) =>
+export const looksDifferent = (
+  page: Page,
+  before: Buffer,
+  after: Buffer,
+  /** Colour values that changed, three to a pixel; less for a small picture */
+  over = 100,
+) =>
   page.evaluate(
-    async pictures => {
+    async ({ pictures, over }) => {
       const [a, b] = await Promise.all(
         pictures.map(async picture => {
           const image = new Image();
@@ -301,7 +307,10 @@ export const looksDifferent = (page: Page, before: Buffer, after: Buffer) =>
         }),
       );
       const changed = a!.filter((value, i) => Math.abs(value - b![i]!) > 40);
-      return a!.length !== b!.length || changed.length > 100;
+      return a!.length !== b!.length || changed.length > over;
     },
-    [before, after].map(picture => picture.toString('base64')),
+    {
+      pictures: [before, after].map(picture => picture.toString('base64')),
+      over,
+    },
   );
