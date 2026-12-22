@@ -1,0 +1,178 @@
+{
+  "id": "INC-001",
+  "title": "The Missing Yoghurt",
+  "severity": "SEV-4",
+  "intro": "A yoghurt is gone from the office fridge. The name on the lid was underlined twice.",
+  "reveal": "Leni looks up, yoghurt on her nose. She regrets nothing.",
+  "revealScene": "floor",
+  "board": {
+    "rooms": ["KKKMMM", "KKKMMM", "OOOOBB", "OOOOBB", "OOOOSP", "OOOOSP"],
+    "furniture": ["FK.Bmm", ".c.ccc", "d.d.do", "o.o.p.", "....Rc", "P.pW.."],
+    "roomLegend": {
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      },
+      "S": {
+        "kind": "serverRoom",
+        "name": "server room"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 1],
+      [1, 2],
+      [1, 3],
+      [3, 6],
+      [4, 6]
+    ],
+    "doors": [
+      [
+        [2, 2],
+        [3, 2]
+      ],
+      [
+        [2, 4],
+        [3, 4]
+      ],
+      [
+        [2, 6],
+        [3, 6]
+      ],
+      [
+        [4, 6],
+        [5, 6]
+      ],
+      [
+        [6, 5],
+        [6, 6]
+      ]
+    ],
+    "entrance": [6, 2]
+  },
+  "cast": [
+    {
+      "id": "leni",
+      "character": "leni"
+    },
+    {
+      "id": "nadia",
+      "character": "pm-nadia"
+    },
+    {
+      "id": "bo",
+      "character": "dev-bo"
+    },
+    {
+      "id": "jo",
+      "character": "pm-jo"
+    },
+    {
+      "id": "boss",
+      "character": "boss"
+    },
+    {
+      "id": "yoghurt",
+      "character": "yoghurt",
+      "name": "Nadia’s yoghurt"
+    }
+  ],
+  "target": "yoghurt",
+  "culprit": "leni",
+  "clues": [
+    {
+      "subject": "leni",
+      "type": "notBesideFurniture",
+      "furniture": "printer",
+      "text": "Leni was not beside the printer."
+    },
+    {
+      "subject": "nadia",
+      "type": "alone",
+      "room": "B",
+      "text": "Nadia had the Boss’s office to themselves, with a slide for that."
+    },
+    {
+      "subject": "bo",
+      "type": "onFurniture",
+      "furniture": "officeChair",
+      "text": "Bo was sitting on an office chair, a biscuit in each hand."
+    },
+    {
+      "subject": "jo",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 6,
+      "text": "Jo was in the bottom row, booking a follow-up."
+    },
+    {
+      "subject": "boss",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 4,
+      "text": "The Boss was in the fourth column, full of ideas."
+    },
+    {
+      "subject": "yoghurt",
+      "type": "byWindow",
+      "text": "Nadia’s yoghurt was by a window, strawberry, probably."
+    },
+    {
+      "subject": "leni",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 2,
+      "text": "Leni was in the second column, wagging politely."
+    },
+    {
+      "subject": "bo",
+      "type": "roomCount",
+      "room": "M",
+      "count": 0,
+      "text": "None of the cast was in the meeting room."
+    }
+  ],
+  "solution": {
+    "yoghurt": [1, 3],
+    "leni": [2, 2],
+    "nadia": [3, 6],
+    "bo": [4, 1],
+    "jo": [6, 5],
+    "boss": [5, 4]
+  },
+  "generator": {
+    "seed": 19,
+    "template": "inc-001"
+  }
+}

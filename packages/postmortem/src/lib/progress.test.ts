@@ -87,6 +87,12 @@ describe('the incident list', () => {
     assert.equal(nextUp(all, LIST), null);
   });
 
+  it('opens every incident of an unlocked set, and starts it', () => {
+    assert.equal(statusOf(emptySave(), 'INC-009', true), 'open');
+    const save = startIncident(emptySave(), 'INC-009', true);
+    assert.equal(save.last, 'INC-009');
+  });
+
   it('keeps everything past the yoghurt locked until it is resolved', () => {
     const save = skipOnboarding(emptySave());
     assert.equal(statusOf(save, 'INC-009'), 'locked');

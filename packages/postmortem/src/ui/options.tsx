@@ -32,10 +32,12 @@ interface OptionsProps {
   onClose: () => void;
   /** Erasing the save; left out over a board, which would be erased too */
   save?: { progress: boolean; onErase: () => void };
+  /** Opens the drafts; left out where there are none to play */
+  onDrafts?: () => void;
 }
 
 /** Sound, music, names and dots on the board, and fullscreen; motion follows the system's setting */
-export const Options = ({ onClose, save }: OptionsProps) => {
+export const Options = ({ onClose, save, onDrafts }: OptionsProps) => {
   const [erasing, setErasing] = useState(false);
   const { settings: sound, setSettings } = useSound();
   const full = useFullscreen();
@@ -101,6 +103,17 @@ export const Options = ({ onClose, save }: OptionsProps) => {
             >
               Fullscreen
             </PickerSetting>
+          )}
+          {onDrafts && (
+            <PickerGroup>
+              <PickerItem
+                id="drafts"
+                note="For development. They have a save of their own."
+                onSelect={onDrafts}
+              >
+                Draft incidents
+              </PickerItem>
+            </PickerGroup>
           )}
           {save && (
             <PickerGroup>
