@@ -24,7 +24,6 @@ const GLASS = '#a5dcf7';
 const SHADOW = 'rgb(52 40 96 / 0.22)';
 const SIDE_SHADOW = 'rgb(52 40 96 / 0.16)';
 const SUN = 'rgb(255 250 214 / 0.3)';
-const LIT = 'rgb(143 214 255 / 0.35)';
 
 // Multiplied, so a floor keeps its material and its hue. Measured on the
 // finished floors: about half the light, none near black
@@ -173,8 +172,6 @@ const drawShadow = ({ block }: Pen, { sprite, ...box }: Wall) => {
 interface FloorMarks {
   /** Cells of a row or column someone holds */
   taken: readonly Position[];
-  /** Cells a statement or a hint points at */
-  lit: readonly Position[];
   /** Taken floor has dots besides being darker */
   dots: boolean;
 }
@@ -204,7 +201,7 @@ const drawBuilding = (
   context: CanvasRenderingContext2D,
   { board }: Incident,
   images: Images,
-  { taken, lit, dots }: FloorMarks,
+  { taken, dots }: FloorMarks,
 ) => {
   const { size, cells, rooms, entrance } = board;
   const { width, height } = buildingSize(size);
@@ -277,7 +274,6 @@ const drawBuilding = (
       : CELL,
   });
   for (const position of taken) drawTaken(context, floorOf(position), dots);
-  for (const position of lit) draw.block(LIT, floorOf(position));
 
   // Shadows go over the faces, which a wall running front to back shades
   // too, and under the edges
@@ -336,7 +332,6 @@ const SOURCES = [
 export const Building = ({
   incident,
   taken,
-  lit,
 }: Omit<FloorMarks, 'dots'> & { incident: Incident }) => {
   const dots = useTakenDots();
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -348,8 +343,7 @@ export const Building = ({
     if (!context) return;
     let live = true;
     const images = loaded.current;
-    const draw = () =>
-      drawBuilding(context, incident, images, { taken, lit, dots });
+    const draw = () => drawBuilding(context, incident, images, { taken, dots });
     draw();
     for (const src of SOURCES.filter(name => !images.has(name)))
       loadImage(src)
@@ -363,7 +357,7 @@ export const Building = ({
     return () => {
       live = false;
     };
-  }, [incident, taken, lit, dots]);
+  }, [incident, taken, dots]);
 
   return (
     <canvas

@@ -95,7 +95,6 @@ test.describe('the postmortem', () => {
     const more = screen(page, 'Board').getByRole('button', {
       name: /^All statements/,
     });
-    await expect(more).toHaveCount(0);
     await press(page, castMember(page, 'Jo'));
     await press(page, more);
     const all = page.getByRole('dialog', { name: 'Statements' });

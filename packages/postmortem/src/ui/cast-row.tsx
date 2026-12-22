@@ -12,6 +12,8 @@ interface CastRowProps {
   board: BoardState;
   tags: ReadonlyMap<string, string>;
   selected: CastId | null;
+  /** A long hint lies over the names: none, rather than their upper edges */
+  nameless?: boolean;
   /** People a statement points at who are not on the board yet: their faces flash */
   flashing: readonly CastId[];
   onSelect: (member: CastId) => void;
@@ -30,6 +32,7 @@ export const CastRow = ({
   board,
   tags,
   selected,
+  nameless = false,
   flashing,
   onSelect,
   onLook,
@@ -39,7 +42,7 @@ export const CastRow = ({
     <div
       role="group"
       aria-label="Cast"
-      className="flex flex-wrap items-start gap-x-[calc(var(--px)*1)] gap-y-related tall:justify-center"
+      className="flex w-full items-start justify-between"
     >
       {incident.cast.map((member, i) => {
         const placed = board.placements.has(member.id);
@@ -47,7 +50,7 @@ export const CastRow = ({
         return (
           <div
             key={member.id}
-            className="flex w-[calc(var(--px)*25)] flex-col items-center gap-[calc(var(--px)*1)] tall:w-[calc(var(--px)*40)]"
+            className="relative flex w-[calc(var(--px)*24)] flex-col items-center tall:w-[calc(var(--px)*48)]"
           >
             <button
               type="button"
@@ -85,18 +88,21 @@ export const CastRow = ({
                   />
                 )}
               </span>
+              <span aria-hidden className="h-[0.7em]" />
               <span
                 className={cn(
                   'text-center text-[0.8em] leading-[1.1] text-balance group-focus-visible:bui-focus-line',
                   placed && 'text-(--bui-muted)',
+                  nameless && 'invisible',
                 )}
               >
                 {shortName(member.name)}
               </span>
             </button>
+            {/* Beside the button, not in it: the number is a key, no part of the name */}
             <span
               aria-hidden
-              className="flex gap-[0.5ch] text-[0.7em] leading-none text-(--bui-muted)"
+              className="pointer-events-none absolute inset-x-0 top-[calc(var(--px)*21)] flex h-[1em] justify-center gap-[0.5ch] text-[0.7em] leading-none text-(--bui-muted) tall:top-[calc(var(--px)*29)]"
             >
               {placed && <span>✓</span>}
               {!placed && i < 9 && (

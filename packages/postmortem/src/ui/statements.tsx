@@ -10,7 +10,14 @@ import {
   Title,
   useKeydown,
 } from '@sebald/blip-ui';
-import { type RefObject, useRef } from 'react';
+import {
+  type RefObject,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import type { CastId, CastMember, Clue, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
@@ -141,13 +148,13 @@ interface StatementLinesProps {
   selected: CastId | null;
   /** The statement that lights up its cells */
   focus: number | null;
-  /** Only the selected person's, at most this many (the tall stage) */
-  limit?: number;
+  /** Never scrolls: only the lines that fit whole, and `onAll` for the rest (the tall stage) */
+  whole?: boolean;
   pointing: Pointing;
   onPress: (clue: number) => void;
   /** The people of the statement under the pointer or with the keyboard's focus, or null when it leaves */
   onPeople: (members: CastId[] | null) => void;
-  /** Opens every statement: the way in once File postmortem takes the action bar's slot */
+  /** Opens every statement */
   onAll?: () => void;
   className?: string;
 }
@@ -163,92 +170,108 @@ export const StatementLines = ({
   board,
   selected,
   focus,
-  limit,
+  whole = false,
   pointing,
   onPress,
   onPeople,
   onAll,
   className,
 }: StatementLinesProps) => {
-  const all = statementsFor(incident, selected);
-  const shown =
-    limit === undefined
-      ? all
-      : all
-          .filter(({ clue }) => selected === null || clue.subject === selected)
-          .slice(0, limit);
+  const lines = statementsFor(incident, selected);
+  const list = useRef<HTMLUListElement>(null);
+  const [fitting, setFitting] = useState(lines.length);
+  const measure = useCallback(() => {
+    const root = list.current;
+    if (!root) return;
+    const bottom = root.getBoundingClientRect().bottom + 1;
+    const past = [...root.children].findIndex(
+      line => line.getBoundingClientRect().bottom > bottom,
+    );
+    setFitting(past === -1 ? root.children.length : past);
+  }, []);
+  useLayoutEffect(() => {
+    if (whole) measure();
+  });
+  useEffect(() => {
+    if (!whole || !list.current) return;
+    const watch = new ResizeObserver(measure);
+    watch.observe(list.current);
+    return () => watch.disconnect();
+  }, [whole, measure]);
   return (
-    <ul
-      aria-label="Statements"
-      className={cn(
-        'm-0 grid list-none content-start gap-related p-0',
-        className,
-      )}
-    >
-      {shown.map(({ clue, index }) => {
-        const ticked = board.ticked.has(index);
-        const point = () =>
-          onPeople(namedIn(incident, clue).map(({ id }) => id));
-        return (
-          // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- the tick button inside is the way for keys and screen readers; the rest of the line is only a bigger target for a finger
-          <li
-            key={index}
-            data-focus={focus === index || undefined}
-            data-ticked={ticked || undefined}
-            onClick={() => onPress(index)}
-            // A finger's tap ticks the line, it does not look at it
-            onPointerEnter={event => event.pointerType === 'mouse' && point()}
-            onPointerLeave={event =>
-              event.pointerType === 'mouse' && onPeople(null)
-            }
-            className={cn(
-              'group/line flex cursor-pointer gap-[1ch] text-(--bui-text)',
-              'hover:text-(--bui-text-bright) has-focus-visible:text-(--bui-text-bright) data-focus:text-(--bui-text-bright)',
-              'data-ticked:text-(--bui-muted)',
-            )}
-          >
-            <button
-              type="button"
-              aria-pressed={ticked}
-              aria-label={clue.text}
-              onClick={event => {
-                event.stopPropagation();
-                onPress(index);
-              }}
-              onFocus={point}
-              onBlur={() => onPeople(null)}
-              className="w-[1ch] shrink-0 cursor-pointer self-start outline-none"
-            >
-              <span aria-hidden>{ticked ? '✓' : '·'}</span>
-            </button>
-            <span
+    <div className={cn('flex min-h-0 flex-1 flex-col gap-related', className)}>
+      <ul
+        ref={list}
+        aria-label="Statements"
+        className={cn(
+          'm-0 grid min-h-0 flex-1 list-none content-start gap-related p-0',
+          whole ? 'overflow-hidden' : 'overflow-y-auto',
+        )}
+      >
+        {lines.map(({ clue, index }, at) => {
+          const ticked = board.ticked.has(index);
+          const point = () =>
+            onPeople(namedIn(incident, clue).map(({ id }) => id));
+          return (
+            // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- the tick button inside is the way for keys and screen readers; the rest of the line is only a bigger target for a finger
+            <li
+              key={index}
+              data-focus={focus === index || undefined}
+              data-ticked={ticked || undefined}
+              onClick={() => onPress(index)}
+              // A finger's tap ticks the line, it does not look at it
+              onPointerEnter={event => event.pointerType === 'mouse' && point()}
+              onPointerLeave={event =>
+                event.pointerType === 'mouse' && onPeople(null)
+              }
               className={cn(
-                'group-has-[>button:focus-visible]/line:bui-focus-line',
-                ticked &&
-                  'line-through group-has-[>button:focus-visible]/line:[text-decoration-line:underline_line-through]',
+                whole && at >= fitting && 'invisible',
+                'group/line flex cursor-pointer gap-[1ch] text-(--bui-text)',
+                'hover:text-(--bui-text-bright) has-focus-visible:text-(--bui-text-bright) data-focus:text-(--bui-text-bright)',
+                'data-ticked:text-(--bui-muted)',
               )}
             >
-              <StatementText
-                incident={incident}
-                clue={clue}
-                pointing={pointing}
-              />
-            </span>
-          </li>
-        );
-      })}
-      {onAll && shown.length < incident.clues.length && (
-        <li>
-          <button
-            type="button"
-            onClick={onAll}
-            className="cursor-pointer text-(--bui-muted) outline-none hover:text-(--bui-text-bright) focus-visible:text-(--bui-text-bright) focus-visible:bui-focus-line"
-          >
-            All statements ({incident.clues.length})
-          </button>
-        </li>
+              <button
+                type="button"
+                aria-pressed={ticked}
+                aria-label={clue.text}
+                onClick={event => {
+                  event.stopPropagation();
+                  onPress(index);
+                }}
+                onFocus={point}
+                onBlur={() => onPeople(null)}
+                className="w-[1ch] shrink-0 cursor-pointer self-start outline-none"
+              >
+                <span aria-hidden>{ticked ? '✓' : '·'}</span>
+              </button>
+              <span
+                className={cn(
+                  'group-has-[>button:focus-visible]/line:bui-focus-line',
+                  ticked &&
+                    'line-through group-has-[>button:focus-visible]/line:[text-decoration-line:underline_line-through]',
+                )}
+              >
+                <StatementText
+                  incident={incident}
+                  clue={clue}
+                  pointing={pointing}
+                />
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      {whole && onAll && fitting < lines.length && (
+        <button
+          type="button"
+          onClick={onAll}
+          className="cursor-pointer self-start text-(--bui-muted) outline-none hover:text-(--bui-text-bright) focus-visible:text-(--bui-text-bright) focus-visible:bui-focus-line"
+        >
+          All statements ({incident.clues.length})
+        </button>
       )}
-    </ul>
+    </div>
   );
 };
 

@@ -48,7 +48,17 @@ export const actionBar = {
     },
     defaultVariants: { layout: 'row' },
   }),
-  icon: cva({ base: 'relative' }),
+  icon: cva({
+    base: 'relative',
+    variants: {
+      layout: {
+        // One height for all, the tallest icon's, so the labels share a line
+        bar: 'flex h-5 items-center',
+        row: '',
+      },
+    },
+    defaultVariants: { layout: 'row' },
+  }),
   cursor: cva({
     base: [
       'pointer-events-none absolute top-1/2 right-[calc(100%+--theme(--spacing-cursor))] -translate-y-1/2',

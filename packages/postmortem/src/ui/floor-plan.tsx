@@ -23,8 +23,8 @@ import { shortName } from './cast';
 import { type Shaker, takenCells } from './mark-layout';
 import {
   CellNotes,
+  FloorMark,
   FLASH_LINE,
-  LitCorners,
   SELECTED_LINE,
   TAKEN_FILTER,
 } from './marks';
@@ -37,7 +37,7 @@ import {
 } from './sprite';
 import { isSeat, type Stand, standOf } from './stand';
 import { cn } from './styles.utils';
-import { buildingSize, CELLS_AT } from './walls';
+import { buildingSize, CELLS_AT, floorDepth } from './walls';
 
 interface FloorPlanProps {
   incident: Incident;
@@ -345,7 +345,7 @@ export const FloorPlan = ({
         height: artPx(building.height),
       }}
     >
-      <Building incident={incident} taken={taken} lit={lit} />
+      <Building incident={incident} taken={taken} />
       <div
         className="absolute"
         style={{ left: artPx(CELLS_AT.x), top: artPx(CELLS_AT.y) }}
@@ -364,6 +364,7 @@ export const FloorPlan = ({
             const piece = furnitureAt(incident.board, position);
             const seat = piece && isSeat(piece.type) ? piece.type : null;
             const blocking = blockingAt(incident.board, position) !== null;
+            const depth = floorDepth(incident.board, position);
             const crossed = has(board.crossed, position);
             const maybes = incident.cast.filter(member =>
               has(board.marks.get(member.id) ?? [], position),
@@ -384,8 +385,8 @@ export const FloorPlan = ({
                   .join(', ')}
                 onPress={() => onPress(position)}
                 onLongPress={() => onLongPress(position)}
-                // Over what stands in the cell below and reaches into this one
-                className="group/cell after:z-10"
+                // The cursor is tape on the floor, not the kit's frame
+                className="group/cell after:hidden"
               >
                 <span
                   data-lit={has(lit, position) || undefined}
@@ -394,6 +395,14 @@ export const FloorPlan = ({
                   className="relative flex size-[calc(var(--art)*24)] items-center justify-center"
                   style={artUnit(art)}
                 >
+                  {has(lit, position) && (
+                    <FloorMark kind="hint" depth={depth} />
+                  )}
+                  <FloorMark
+                    kind="cursor"
+                    depth={depth}
+                    className="invisible group-focus-visible/cell:visible group-data-current/cell:visible"
+                  />
                   {piece &&
                     (artFor(`furniture/${piece.type}`) ? (
                       <FurnitureArt
@@ -458,7 +467,6 @@ export const FloorPlan = ({
                   {who !== null && (allNames || who === selected) && (
                     <NameTag name={shortName(castById.get(who)!.name)} />
                   )}
-                  {has(lit, position) && <LitCorners />}
                   {who === null && (crossed || maybes.length > 0) && (
                     <CellNotes crossed={crossed} maybes={maybes} tags={tags} />
                   )}

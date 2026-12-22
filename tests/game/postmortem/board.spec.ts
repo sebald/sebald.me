@@ -42,6 +42,17 @@ const placed = (save: Save) =>
     act(emptyBoard(), { kind: 'place', member: it_.id, position: IT_CHAIR }),
   );
 
+const solved = (save: Save) =>
+  keepBoard(
+    startIncident(save, 'INC-000'),
+    'INC-000',
+    [...incident.solution].reduce(
+      (board, [id, position]) =>
+        act(board, { kind: 'place', member: id, position }),
+      emptyBoard(),
+    ),
+  );
+
 const onBoard = async (page: Parameters<typeof choose>[0], save: Save) => {
   await openWith(page, save);
   await choose(page, 'Continue');
@@ -107,6 +118,77 @@ test.describe('the board', () => {
     ).toHaveAttribute('aria-pressed', 'false');
   });
 
+  test('its bar keeps every action on one line, whatever the size of the screen', async ({
+    page,
+  }, { project }) => {
+    const sizes =
+      project.name === 'phone'
+        ? [
+            [360, 640],
+            [375, 667],
+            [412, 839],
+            [430, 932],
+          ]
+        : [
+            [770, 560],
+            [880, 620],
+            [1280, 800],
+            [1920, 1080],
+          ];
+    const actions = screen(page, 'Board')
+      .getByRole('group', { name: 'Actions' })
+      .getByRole('button');
+    const heights = new Map<string, number[]>();
+    for (const [state, save] of [
+      ['started', saveWith(started)],
+      ['solved', saveWith(solved)],
+    ] as const) {
+      await openWith(page, save);
+      await choose(page, 'Continue');
+      for (const [width, height] of sizes as [number, number][]) {
+        await page.setViewportSize({ width, height });
+        await expect(actions).toHaveCount(7);
+        const last = actions.nth(4);
+        await expect(last).toHaveAccessibleName(
+          state === 'solved' ? /^File postmortem/ : /^Statements/,
+        );
+        await expect(async () => {
+          const stage = (await screen(page, 'Board').boundingBox())!;
+          const boxes = await Promise.all(
+            (await actions.all()).map(
+              async button => (await button.boundingBox())!,
+            ),
+          );
+          for (const [i, box] of boxes.entries()) {
+            expect(box.width).toBeGreaterThanOrEqual(43.9);
+            expect(box.height).toBeGreaterThanOrEqual(43.9);
+            expect(box.x + box.width).toBeLessThanOrEqual(
+              (boxes[i + 1]?.x ?? stage.x + stage.width) + 0.5,
+            );
+          }
+          expect(boxes[0]!.x).toBeGreaterThanOrEqual(stage.x);
+          const labels = await actions.evaluateAll(buttons =>
+            buttons.map(button => {
+              const text = document
+                .createTreeWalker(button, NodeFilter.SHOW_TEXT)
+                .nextNode()!;
+              const range = document.createRange();
+              range.selectNodeContents(text);
+              return Math.round(range.getBoundingClientRect().top);
+            }),
+          );
+          expect(new Set(labels).size).toBe(1);
+          const size = `${width}`;
+          heights.set(size, [
+            ...(heights.get(size) ?? []),
+            Math.round(Math.max(...boxes.map(box => box.height))),
+          ]);
+        }).toPass();
+      }
+    }
+    for (const seen of heights.values()) expect(new Set(seen).size).toBe(1);
+  });
+
   test('a statement points at its people, whichever word is under the pointer and by the keyboard', async ({
     page,
   }, { project }) => {
@@ -121,6 +203,7 @@ test.describe('the board', () => {
       .getByRole('listitem')
       .filter({ hasText: 'IT was in the IT corner.' });
     await page.mouse.move(0, 0);
+    await atRest(page);
     // The person's art is in once two pictures in a row are the same
     let plain = await figure.screenshot();
     await expect(async () => {
@@ -167,8 +250,12 @@ test.describe('the board', () => {
     ).toBe('on');
     if (project.name === 'phone') return;
     await page.keyboard.press('Escape');
+    const paused = page.getByRole('dialog', { name: 'Paused' });
+    await expect(paused).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog', { name: 'Paused' })).toBeHidden();
+    await expect(paused).toBeHidden();
+    // The board takes keys again a moment after the pause is gone
+    await atRest(page);
     await page.keyboard.press('l');
     await expect
       .poll(() => page.evaluate(() => localStorage.getItem('postmortem:names')))
@@ -181,8 +268,14 @@ test.describe('the board', () => {
     await onBoard(page, saveWith(placed));
     // In the column IT holds, with nothing on it: only the dots can change it
     const taken = cell(page, incident, FLOOR);
-    const plain = await taken.screenshot();
-    expect(plain.equals(await taken.screenshot())).toBe(true);
+    await atRest(page);
+    // The art is in once two pictures in a row are the same
+    let plain = await taken.screenshot();
+    await expect(async () => {
+      const last = plain;
+      plain = await taken.screenshot();
+      expect(plain.equals(last)).toBe(true);
+    }).toPass();
     await pause(page);
     await choose(page, 'Options');
     const dots = page

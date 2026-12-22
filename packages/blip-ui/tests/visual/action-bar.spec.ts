@@ -196,6 +196,32 @@ test.describe('on a phone held upright', () => {
 test.describe('five across a phone held upright', () => {
   test.use({ viewport: { width: 402, height: 714 } });
 
+  test('the labels stand on one line, whatever the height of their icons', async ({
+    page,
+  }) => {
+    await page.goto(
+      `/iframe.html?id=components-actionbar--overview&viewMode=story&globals=scale:${402 / 320};layout:tall`,
+    );
+    const bar = page
+      .locator('[data-slot=action-bar][data-layout=bar]')
+      .filter({ hasText: 'Statements' })
+      .last();
+    await bar.waitFor();
+    const icons = await bar
+      .locator('svg')
+      .evaluateAll(all => all.map(icon => icon.getBoundingClientRect().height));
+    expect(
+      new Set(icons).size,
+      'icons of more than one height',
+    ).toBeGreaterThan(1);
+    const tops = await bar
+      .getByRole('button')
+      .evaluateAll(all =>
+        all.map(button => button.lastElementChild!.getBoundingClientRect().top),
+      );
+    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(0.1);
+  });
+
   test('a long label wraps and every button stays inside the bar', async ({
     page,
   }) => {
