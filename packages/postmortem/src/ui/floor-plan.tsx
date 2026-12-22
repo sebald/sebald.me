@@ -90,7 +90,7 @@ interface FloorPlanProps {
   board: BoardState;
   tags: ReadonlyMap<string, string>;
   selected: CastId | null;
-  /** Cells a hint or the ghost points at */
+  /** Cells the ghost points at in Day One */
   lit: readonly Position[];
   /** The place the statement looked at names */
   light: readonly Position[];

@@ -241,7 +241,7 @@ export const CellNotes = ({
 
 /**
  * Tape on a cell's floor: yellow corners for the cursor, a blue sheet
- * where a hint points. As deep as the floor that shows, so none of it
+ * where the ghost points in Day One. As deep as the floor that shows, so none of it
  * lies on a wall
  */
 export const FloorMark = ({
