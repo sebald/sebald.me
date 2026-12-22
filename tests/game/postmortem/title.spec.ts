@@ -70,6 +70,26 @@ test.describe('the title', () => {
       .toContainEqual({ type: 'screen', name: 'options' });
   });
 
+  test('the options name keys only where there are some', async ({ page }, {
+    project,
+  }) => {
+    await open(page);
+    await choose(page, 'Options');
+    const key = screen(page, 'Title').getByText(
+      'M mutes everything, anywhere.',
+    );
+    if (project.name === 'phone') await expect(key).toHaveCount(0);
+    else await expect(key).toBeVisible();
+    await choose(page, /^Names on the board/);
+    await expect(
+      screen(page, 'Title').getByText(
+        project.name === 'phone'
+          ? /^A name under every placed figure\.$/
+          : 'A name under every placed figure. L on the board.',
+      ),
+    ).toBeVisible();
+  });
+
   test('is played by keys alone', async ({ page }, { project }) => {
     test.skip(project.name === 'phone', 'keys on the desktop');
     await open(page);
