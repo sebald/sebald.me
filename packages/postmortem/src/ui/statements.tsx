@@ -30,8 +30,8 @@ export interface Pointing {
   highlight: ReadonlySet<CastId>;
   /** Where someone is on the board, for their name's label: "the window row, by the left wall" */
   whereIs: (member: CastId) => string;
-  /** A name pressed, under the pointer, or null when it leaves */
-  onPoint: (member: CastId | null, touch: boolean) => void;
+  /** A name pressed */
+  onPoint: (member: CastId) => void;
 }
 
 const NAME_STYLE =
@@ -40,10 +40,10 @@ const NAME_STYLE =
 /**
  * A statement's text with a small bare face before each person it names,
  * the first time only (IT was in the IT corner). With `pointing`, each of
- * those names is a control: a press or the pointer on it flashes that
- * person on the board, and the selected person's names stand out, so the
- * link works both ways. Out of the Tab order: the statement's own button
- * points at everyone it names when it takes the focus
+ * those names is a control: a press on it flashes that person on the
+ * board, and the selected person's names stand out, so the link works
+ * both ways. Out of the Tab order: the statement's own button points at
+ * everyone it names when it takes the focus
  */
 export const StatementText = ({
   incident,
@@ -96,14 +96,8 @@ export const StatementText = ({
         aria-label={`${part}: ${pointing.whereIs(member.id)}`}
         onClick={event => {
           event.stopPropagation();
-          pointing.onPoint(member.id, true);
+          pointing.onPoint(member.id);
         }}
-        onPointerEnter={event =>
-          event.pointerType === 'mouse' && pointing.onPoint(member.id, false)
-        }
-        onPointerLeave={event =>
-          event.pointerType === 'mouse' && pointing.onPoint(null, false)
-        }
         className={cn(
           NAME_STYLE,
           'cursor-pointer underline decoration-dotted outline-none',
@@ -149,8 +143,8 @@ interface StatementLinesProps {
   limit?: number;
   pointing: Pointing;
   onPress: (clue: number) => void;
-  /** The statement's button took the keyboard's focus (its people), or lost it (null) */
-  onFocusPeople: (members: CastId[] | null) => void;
+  /** The people of the statement under the pointer or with the keyboard's focus, or null when it leaves */
+  onPeople: (members: CastId[] | null) => void;
   /** Opens every statement: the way in once File postmortem takes the action bar's slot */
   onAll?: () => void;
   className?: string;
@@ -170,7 +164,7 @@ export const StatementLines = ({
   limit,
   pointing,
   onPress,
-  onFocusPeople,
+  onPeople,
   onAll,
   className,
 }: StatementLinesProps) => {
@@ -191,6 +185,8 @@ export const StatementLines = ({
     >
       {shown.map(({ clue, index }) => {
         const ticked = board.ticked.has(index);
+        const point = () =>
+          onPeople(namedIn(incident, clue).map(({ id }) => id));
         return (
           // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- the tick button inside is the way for keys and screen readers; the rest of the line is only a bigger target for a finger
           <li
@@ -198,10 +194,15 @@ export const StatementLines = ({
             data-focus={focus === index || undefined}
             data-ticked={ticked || undefined}
             onClick={() => onPress(index)}
+            // A finger's tap ticks the line, it does not look at it
+            onPointerEnter={event => event.pointerType === 'mouse' && point()}
+            onPointerLeave={event =>
+              event.pointerType === 'mouse' && onPeople(null)
+            }
             className={cn(
-              'flex cursor-pointer gap-[1ch] text-(--bui-text)',
+              'group/line flex cursor-pointer gap-[1ch] text-(--bui-text)',
               'hover:text-(--bui-text-bright) has-focus-visible:text-(--bui-text-bright) data-focus:text-(--bui-text-bright)',
-              'data-ticked:text-(--bui-dim)',
+              'data-ticked:text-(--bui-muted)',
             )}
           >
             <button
@@ -212,15 +213,19 @@ export const StatementLines = ({
                 event.stopPropagation();
                 onPress(index);
               }}
-              onFocus={() =>
-                onFocusPeople(namedIn(incident, clue).map(({ id }) => id))
-              }
-              onBlur={() => onFocusPeople(null)}
+              onFocus={point}
+              onBlur={() => onPeople(null)}
               className="w-[1ch] shrink-0 cursor-pointer self-start outline-none"
             >
               <span aria-hidden>{ticked ? '✓' : '·'}</span>
             </button>
-            <span className={cn(ticked && 'line-through')}>
+            <span
+              className={cn(
+                'group-has-[>button:focus-visible]/line:bui-focus-line',
+                ticked &&
+                  'line-through group-has-[>button:focus-visible]/line:[text-decoration-line:underline_line-through]',
+              )}
+            >
               <StatementText
                 incident={incident}
                 clue={clue}
@@ -235,7 +240,7 @@ export const StatementLines = ({
           <button
             type="button"
             onClick={onAll}
-            className="cursor-pointer text-(--bui-muted) outline-none hover:text-(--bui-text-bright) focus-visible:text-(--bui-text-bright)"
+            className="cursor-pointer text-(--bui-muted) outline-none hover:text-(--bui-text-bright) focus-visible:text-(--bui-text-bright) focus-visible:bui-focus-line"
           >
             All statements ({incident.clues.length})
           </button>

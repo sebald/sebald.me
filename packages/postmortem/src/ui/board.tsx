@@ -414,10 +414,9 @@ const Play = ({
   const pointing: Pointing = {
     highlight,
     whereIs,
-    onPoint: (member, pressed) => {
-      setLooking(member ? { members: [member], from: 'statement' } : null);
-      if (member && pressed)
-        announce(`${lineStart(nameOf(member))}: ${whereIs(member)}`);
+    onPoint: member => {
+      setLooking({ members: [member], from: 'statement' });
+      announce(`${lineStart(nameOf(member))}: ${whereIs(member)}`);
     },
   };
   const lookFrom = (from: Looking['from']) => (member: CastId | null) =>
@@ -590,7 +589,7 @@ const Play = ({
               limit={TALL_STATEMENTS}
               pointing={pointing}
               onPress={tick}
-              onFocusPeople={members =>
+              onPeople={members =>
                 setLooking(members ? { members, from: 'statement' } : null)
               }
               onAll={() => setOverlay('statements')}
@@ -618,7 +617,7 @@ const Play = ({
               focus={focus}
               pointing={pointing}
               onPress={tick}
-              onFocusPeople={members =>
+              onPeople={members =>
                 setLooking(members ? { members, from: 'statement' } : null)
               }
               className="min-h-0 flex-1 overflow-y-auto"
