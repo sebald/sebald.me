@@ -9,27 +9,27 @@ import { markSlots, shakerOf, takenCells, TILE } from './mark-layout';
 const { board, cast } = INCIDENTS[0]!;
 
 describe('markSlots', () => {
-  it('centres one, and two rows of three with six', () => {
+  it('centres one row, and starts two at the far edge', () => {
     assert.deepEqual(markSlots(1), [{ x: 8, y: 7 }]);
     assert.deepEqual(
       markSlots(6).map(({ x, y }) => [x, y]),
       [
-        [0, 3],
-        [8, 3],
-        [16, 3],
-        [0, 11],
-        [8, 11],
-        [16, 11],
+        [0, 0],
+        [8, 0],
+        [16, 0],
+        [0, 8],
+        [8, 8],
+        [16, 8],
       ],
     );
   });
 
-  it('centres any number up and down, on art pixels, none hidden', () => {
+  it('keeps any number inside the cell, on art pixels, none hidden', () => {
     for (let count = 1; count <= 10; count++) {
       const slots = markSlots(count);
       assert.equal(slots.length, count);
       const ys = slots.map(({ y }) => y);
-      assert.equal(Math.min(...ys), CELL_HEIGHT - (Math.max(...ys) + TILE));
+      assert.ok(Math.min(...ys) >= 0 && Math.max(...ys) + TILE <= CELL_HEIGHT);
       for (const { x } of slots) {
         assert.ok(x >= 0 && x + TILE <= CELL, `${count}: x ${x}`);
         assert.ok(Number.isInteger(x * MIN_DENSITY));
