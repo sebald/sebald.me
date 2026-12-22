@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { ArtSet, Cast, Drawing } from './art-set';
+import { type ArtSet, type Cast, type Drawing, checkSeats } from './art-set';
 import { unusedExceptions, withReasons } from './check';
 import { checkDrawings } from './drawings';
 import { DRAWING_FAULTS, MOTION_FAULTS, seeded } from './faults';
-import { checkMotion } from './motion';
+import { checkMotion, unmarkedSeats } from './motion';
 import { parseShot } from './strip';
 import type { Move } from './trace';
 
@@ -148,6 +148,40 @@ for (const { name, rule, targets, plant } of MOTION_FAULTS)
       );
     }
   });
+
+test('a marked seat hovers even where a leg fills the gap', () => {
+  // Legs down to the last row, so the outline alone looks like it rests
+  const sitting = (hang: number, seats?: Record<string, number>): ArtSet => ({
+    ...set,
+    manifest: { ...set.manifest, seats },
+    cast: {
+      ...set.cast,
+      ben: {
+        ...set.cast.ben,
+        k6: { ...person('ben', 'k6', SHIRTS[1]), hang },
+      },
+    },
+  });
+  const seats = { 'ben k6': 93 };
+  assert.deepEqual(checkMotion(sitting(0), moves), []);
+  assert.deepEqual(checkMotion(sitting(6, seats), moves), []);
+  const [finding, ...others] = checkMotion(sitting(0, seats), moves);
+  assert.deepEqual(others, []);
+  assert.equal(
+    `${finding.who} ${finding.key} ${finding.rule}`,
+    'ben k6 floating',
+  );
+  assert.equal(finding.score, 6);
+  assert.deepEqual(unmarkedSeats(sitting(0, seats)), ['ann k6', 'cat k6']);
+});
+
+test('refuses a seat mark that fits no drawing', () => {
+  const marked = (seats: Record<string, number>) => () =>
+    checkSeats({ ...set.manifest, seats }, set.cast);
+  assert.doesNotThrow(marked({ 'ben k6': 93 }));
+  assert.throws(marked({ 'ben k7': 93 }), /no drawing/);
+  assert.throws(marked({ 'ben k6': 100 }), /rows 0 to 99/);
+});
 
 test('gives a finding the reason written down for it', () => {
   const finding = { who: 'ann', key: 'k1', rule: 'holes', score: 1, text: '' };

@@ -1,6 +1,6 @@
 import { type ArtSet, loadSet } from './art-set';
 import { type Finding, checkDrawings } from './drawings';
-import { checkMotion } from './motion';
+import { checkMotion, unmarkedSeats } from './motion';
 import { trace } from './trace';
 
 export interface Verdict extends Finding {
@@ -64,6 +64,11 @@ export async function check(dir: string): Promise<boolean> {
   if (unused.length > 0)
     console.log(
       `Exceptions that match nothing any more, take them out of cast.json: ${unused.join(', ')}`,
+    );
+  const unmarked = unmarkedSeats(set);
+  if (unmarked.length > 0)
+    console.log(
+      `Seats without a mark in cast.json, look at them: ${unmarked.join(', ')}`,
     );
   return faults.length === 0;
 }

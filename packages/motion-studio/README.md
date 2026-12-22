@@ -35,7 +35,8 @@ cast, without a browser.
 A folder with
 
 - `cast.json`: the people, the rooms, where each one's eyes are in the guard
-  drawing, who sits on a chair, and the exceptions: findings that are meant to
+  drawing, who sits on a chair, the row where the floor should be in each sitting
+  drawing (`seats`), and the exceptions: findings that are meant to
   be so, each with its reason (`Manifest` in `cli/art-set.ts`)
 - `atlas.json` and `atlas-<who>.png`: each person's drawings and where they are
 - `stage-<room>.png`: the rooms
@@ -49,10 +50,12 @@ lose (sitting), `h4` thrown up, `h5` sitting after a fall, `h6` getting up,
 
 - The limits are tuned on Pushback's cast. Run `validate` on a new one before
   trusting a clean result
-- It misses some hovering seats (3 of 14 planted), where a leg or a prop fills
-  the gap. The outline alone does not say where a body rests: some who sit
-  right have their hip further above the floor line than others who hover. Of
-  285 other ways to read it none told all of them apart. Look at every seat
+- A sitting drawing without a mark in `seats` is judged by its outline, which
+  misses some hovering ones (3 of 14 planted), where a leg or a prop fills the
+  gap. No other way to read the outline did better. `check` lists the seats
+  without a mark
+- A mark is only as good as the eye that set it, and has to be set again when
+  the drawing changes
 - `smudged` has a narrow margin on real drawings (limit 1.9 times the
   cast's; the weakest noticed one has 2.0, a later good one 1.89; planted damage
   starts far above). Look at a drawing close to the limit before believing it.

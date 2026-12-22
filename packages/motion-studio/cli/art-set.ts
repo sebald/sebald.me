@@ -25,6 +25,11 @@ export interface Manifest {
   eyes: Record<string, [x: number, y: number]>;
   /** People on a chair: their feet do not carry them */
   seated: string[];
+  /**
+   * The row of a sitting drawing where the floor should be, `"<who> <drawing>": y`
+   * in its own pixels, set by eye. Copied from the atlas it would check nothing
+   */
+  seats?: Record<string, number>;
   /** Findings that are meant to be so: `"<who> <drawing> <rule>": "<reason>"` */
   exceptions: Record<string, string>;
 }
@@ -79,7 +84,22 @@ export async function loadSet(dir: string): Promise<ArtSet> {
       };
     }
   }
+  checkSeats(manifest, cast);
   return { dir, manifest, atlas, cast };
+}
+
+/** A mark that fits no drawing would otherwise be ignored in silence */
+export function checkSeats({ seats = {} }: Manifest, cast: Cast) {
+  for (const [id, row] of Object.entries(seats)) {
+    const [who, key] = id.split(' ');
+    const drawing = cast[who]?.[key];
+    if (!drawing)
+      throw new Error(`cast.json marks a seat in "${id}", which is no drawing`);
+    if (!Number.isInteger(row) || row < 0 || row >= drawing.height)
+      throw new Error(
+        `cast.json marks row ${row} in "${id}", which has rows 0 to ${drawing.height - 1}`,
+      );
+  }
 }
 
 const dataUrl = (file: string) =>
