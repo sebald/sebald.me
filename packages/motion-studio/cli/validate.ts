@@ -24,27 +24,41 @@ const idOf = ({ who, key, rule }: Finding) => `${who} ${key} ${rule}`;
 interface Score {
   planted: number;
   missed: string[];
-  /** New findings on somebody else: the fault moved the cast's yardstick */
+  /** New findings on any other drawing, the same person's too: the fault moved the yardstick */
   falseAlarms: number;
 }
 
-const newOnOthers = (findings: Finding[], who: string, clean: Set<string>) =>
-  findings.filter(f => f.who !== who && !clean.has(idOf(f))).length;
+const newOnOthers = (
+  findings: Finding[],
+  { who, key }: { who: string; key: string },
+  clean: Set<string>,
+) =>
+  findings.filter(
+    f =>
+      !(f.who === who && f.key.split('>').includes(key)) && !clean.has(idOf(f)),
+  ).length;
 
 export async function scoreDrawingFault(
   set: ArtSet,
-  { name, rule, plant }: DrawingFault,
+  { name, rule, key: only, plant }: DrawingFault,
 ): Promise<Score> {
   const clean = new Set(checkDrawings(set).map(idOf));
   const targets = Object.values(set.cast)
     .flatMap(person => Object.values(person))
     .filter(
-      ({ who, key }) => !isProp(key) && !clean.has(`${who} ${key} ${rule}`),
+      ({ who, key }) =>
+        (only ? key === only : !isProp(key)) &&
+        !clean.has(`${who} ${key} ${rule}`),
     );
   const random = seeded(7 + name.length);
-  const score: Score = { planted: SAMPLES, missed: [], falseAlarms: 0 };
-  for (let n = 0; n < SAMPLES; n++) {
-    const drawing = targets[Math.floor(random() * targets.length)];
+  const chosen = only
+    ? targets
+    : Array.from(
+        { length: SAMPLES },
+        () => targets[Math.floor(random() * targets.length)],
+      );
+  const score: Score = { planted: chosen.length, missed: [], falseAlarms: 0 };
+  for (const drawing of chosen) {
     const { who, key } = drawing;
     const pixels = await plant(drawing, set, random);
     const findings = checkDrawings({
@@ -56,7 +70,7 @@ export async function scoreDrawingFault(
     });
     if (!findings.some(f => idOf(f) === `${who} ${key} ${rule}`))
       score.missed.push(`${who} ${key}`);
-    score.falseAlarms += newOnOthers(findings, who, clean);
+    score.falseAlarms += newOnOthers(findings, drawing, clean);
   }
   return score;
 }
@@ -67,7 +81,16 @@ export function scoreMotionFault(
   { rule, targets, plant }: MotionFault,
 ): Score {
   const clean = new Set(checkMotion(set, moves).map(idOf));
-  const planted = targets(set);
+  // One that is faulty already proves nothing
+  const planted = targets(set).filter(
+    ({ who, key }) =>
+      ![...clean].some(id => {
+        const [person, drawing, found] = id.split(' ');
+        return (
+          person === who && found === rule && drawing.split('>').includes(key)
+        );
+      }),
+  );
   const score: Score = { planted: planted.length, missed: [], falseAlarms: 0 };
   for (const target of planted) {
     const { who, key } = target;
@@ -83,7 +106,7 @@ export function scoreMotionFault(
       )
     )
       score.missed.push(`${who} ${key}`);
-    score.falseAlarms += newOnOthers(findings, who, clean);
+    score.falseAlarms += newOnOthers(findings, target, clean);
   }
   return score;
 }

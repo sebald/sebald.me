@@ -18,6 +18,14 @@ export const withReasons = (
       manifest.exceptions[`${finding.who} ${finding.key} ${finding.rule}`],
   }));
 
+/** An exception left behind would hide the next real fault in that place */
+export const unusedExceptions = (findings: Finding[], { manifest }: ArtSet) => {
+  const found = new Set(
+    findings.map(({ who, key, rule }) => `${who} ${key} ${rule}`),
+  );
+  return Object.keys(manifest.exceptions).filter(id => !found.has(id));
+};
+
 export async function checkSet(dir: string) {
   const set = await loadSet(dir);
   const moves = await trace(set);
@@ -52,5 +60,10 @@ export async function check(dir: string): Promise<boolean> {
   console.log(
     `${faults.length} faults, ${verdicts.length - faults.length} exceptions with a reason`,
   );
+  const unused = unusedExceptions(verdicts, set);
+  if (unused.length > 0)
+    console.log(
+      `Exceptions that match nothing any more, take them out of cast.json: ${unused.join(', ')}`,
+    );
   return faults.length === 0;
 }

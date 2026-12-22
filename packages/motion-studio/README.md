@@ -16,18 +16,19 @@ cast, without a browser.
 
 ## What it finds
 
-| Rule          | Fault                                                                    |
-| ------------- | ------------------------------------------------------------------------ |
-| `washed`      | more in-between colours than the cast, what blurring or shrinking leaves |
-| `outline`     | much less dark edge than the cast                                        |
-| `transparent` | half transparent pixels                                                  |
-| `holes`       | missing pixels inside a body                                             |
-| `blocky`      | pixels of double size                                                    |
-| `face`        | the middle of the face lost its main colour (skin, a beard)              |
-| `floating`    | someone sits above the floor                                             |
-| `air-pose`    | a drawing made for the air is shown on the floor                         |
-| `height-jump` | the body leaps up or down between two pictures                           |
-| `unbalanced`  | someone stands still with the body far beside the only foot              |
+| Rule          | Fault                                                                        |
+| ------------- | ---------------------------------------------------------------------------- |
+| `washed`      | more in-between colours than the cast, what blurring or shrinking leaves     |
+| `smudged`     | many faint colour steps but few clear lines: a soft drawing made crisp again |
+| `outline`     | much less dark edge than the cast                                            |
+| `transparent` | half transparent pixels                                                      |
+| `holes`       | missing pixels inside a body                                                 |
+| `blocky`      | pixels of double size                                                        |
+| `face`        | the middle of the face lost its main colour (skin, a beard)                  |
+| `floating`    | someone sits above the floor                                                 |
+| `air-pose`    | a drawing made for the air is shown on the floor                             |
+| `height-jump` | the body leaps up or down between two pictures                               |
+| `unbalanced`  | someone stands still with the body far beside the only foot                  |
 
 ## A set
 
@@ -48,10 +49,17 @@ lose (sitting), `h4` thrown up, `h5` sitting after a fall, `h6` getting up,
 
 - The limits are tuned on Pushback's cast. Run `validate` on a new one before
   trusting a clean result
-- It misses some hovering seats, where a leg or a prop fills the gap: look at
-  every seat
-- Faces are compared with the person's guard drawing. If that one is broken,
-  the others are reported instead of it
-- A drawing repaired by removing in-between colours passes `washed` without
-  looking as good as one drawn crisp. Judge repaired drawings by eye
+- It misses some hovering seats (3 of 14 planted), where a leg or a prop fills
+  the gap. The outline alone does not say where a body rests: some who sit
+  right have their hip further above the floor line than others who hover. Of
+  285 other ways to read it none told all of them apart. Look at every seat
+- `smudged` has a narrow margin on real drawings (worst good one 1.8 times the
+  cast's, weakest noticed one 2.0, limit 1.9; planted damage starts far above).
+  Dark or low-contrast clothes raise it, stripes and checks too. It notices
+  Sam's attack drawings but not the hit drawings, which score like Sam's main
+  poses
+- Whether a person's drawings use the same shades is not checked. Every way
+  tried depended on one exact limit
+- Sizes are in art pixels of a 480 x 270 stage: the head, the feet, a leap
+- Moves are played with the acting person on the left, in the first room only
 - It cannot tell whether a pose is funny or a rhythm feels right

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { ArtSet, Cast, Drawing } from './art-set';
-import { withReasons } from './check';
+import { unusedExceptions, withReasons } from './check';
 import { checkDrawings } from './drawings';
 import { DRAWING_FAULTS, MOTION_FAULTS, seeded } from './faults';
 import { checkMotion } from './motion';
@@ -45,6 +45,15 @@ const person = (
   box(35, 20, 3, 5, INK);
   box(9, 40, 43, 31, INK);
   box(10, 41, 41, 29, shirt);
+  // A fold in a near shade and seams, so softening has something to spoil
+  box(
+    10,
+    41,
+    12,
+    29,
+    shirt.map(value => value - 12),
+  );
+  for (const x of [26, 32, 38, 44]) box(x, 45, 1, 20, INK);
   const legs = height - hang;
   box(13, 70, 13, legs - 70, INK);
   box(35, 70, 13, legs - 70, INK);
@@ -103,23 +112,24 @@ test('finds nothing in a clean cast', () => {
   assert.deepEqual(checkMotion(set, moves), []);
 });
 
-for (const { name, rule, plant } of DRAWING_FAULTS)
+for (const { name, rule, key: only, plant } of DRAWING_FAULTS)
   test(`notices in a drawing: ${name}`, async () => {
-    // Not the guard drawing: faces are compared with that one
-    const drawing = set.cast.ben.k5;
+    const drawing = set.cast.ben[only ?? 'k5'];
     const pixels = await plant(drawing, set, seeded(7));
     const findings = checkDrawings({
       ...set,
       cast: {
         ...set.cast,
-        ben: { ...set.cast.ben, k5: { ...drawing, pixels } },
+        ben: { ...set.cast.ben, [drawing.key]: { ...drawing, pixels } },
       },
     });
     assert.ok(
-      findings.some(f => f.who === 'ben' && f.key === 'k5' && f.rule === rule),
+      findings.some(
+        f => f.who === 'ben' && f.key === drawing.key && f.rule === rule,
+      ),
     );
     assert.deepEqual(
-      findings.filter(f => f.who !== 'ben'),
+      findings.filter(f => f.who !== 'ben' || f.key !== drawing.key),
       [],
     );
   });
@@ -127,7 +137,7 @@ for (const { name, rule, plant } of DRAWING_FAULTS)
 for (const { name, rule, targets, plant } of MOTION_FAULTS)
   test(`notices in a move: ${name}`, () => {
     const found = targets(set);
-    assert.equal(found.length, PEOPLE.length);
+    assert.ok(PEOPLE.every(who => found.some(target => target.who === who)));
     for (const target of found) {
       const changed = plant(set, moves, target);
       const findings = checkMotion(changed.set, changed.moves);
@@ -147,6 +157,12 @@ test('gives a finding the reason written down for it', () => {
   );
   assert.equal(meant.reason, 'a moth');
   assert.equal(fault.reason, undefined);
+});
+
+test('names exceptions that match nothing', () => {
+  const finding = { who: 'ann', key: 'k1', rule: 'holes', score: 1, text: '' };
+  assert.deepEqual(unusedExceptions([finding], set), []);
+  assert.deepEqual(unusedExceptions([], set), ['ann k1 holes']);
 });
 
 test('reads a move for a film strip', () => {

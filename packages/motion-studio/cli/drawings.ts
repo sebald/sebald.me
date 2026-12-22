@@ -2,7 +2,7 @@ import type { ArtSet, Drawing } from './art-set';
 import { isProp } from './art-set';
 import { median, rgbAt } from './colour';
 import type { Face } from './face';
-import { faces } from './face';
+import { FACE_LEFT, faces } from './face';
 import { type Measures, measure } from './measure';
 
 export interface Finding {
@@ -10,7 +10,7 @@ export interface Finding {
   /** The drawing, or `from>to` for a change between two */
   key: string;
   rule: string;
-  /** How bad, comparable within a rule */
+  /** Higher is worse, comparable within a rule */
   score: number;
   text: string;
   /** The move and picture it shows in: `jo attack against bo t42` */
@@ -73,6 +73,10 @@ const doubled = ({ width, height, pixels }: Drawing) => {
   );
 };
 
+// In the middle of a narrow gap: Pushback's worst good drawing has 1.8 times the
+// cast's, its weakest noticed one 2.0. Planted damage starts above 4
+const SMUDGED = 1.9;
+
 const percent = (share: number) => `${(share * 100).toFixed(0)} %`;
 
 /** Finding faces is the slow part, and a person's drawings mostly stay the same between two calls */
@@ -107,6 +111,7 @@ export function checkDrawings(set: ArtSet): Finding[] {
       ),
     );
   const halfTones = usual(m => m.halfTones);
+  const smudge = usual(m => m.smudge);
   const darkEdge = usual(m => m.darkEdge);
 
   const findings: Finding[] = [];
@@ -123,10 +128,16 @@ export function checkDrawings(set: ArtSet): Finding[] {
           m.halfTones,
           `half-tones ${percent(m.halfTones)}, cast ${percent(halfTones)}`,
         );
+      if (m.smudge > smudge * SMUDGED)
+        add(
+          'smudged',
+          m.smudge / smudge,
+          `${(m.smudge / smudge).toFixed(1)} times the cast's faint colour steps for each clear line`,
+        );
       if (m.darkEdge < darkEdge * 0.72)
         add(
           'outline',
-          m.darkEdge,
+          1 - m.darkEdge,
           `${percent(m.darkEdge)} of the edge is dark, cast ${percent(darkEdge)}`,
         );
       if (m.translucent > 0)
@@ -140,10 +151,10 @@ export function checkDrawings(set: ArtSet): Finding[] {
       const double = doubled(drawing);
       if (double > 0.5) add('blocky', double, 'pixels of double size');
       const { colour, usual: full, here } = faces[key];
-      if (here < full * 0.42)
+      if (here < full * FACE_LEFT)
         add(
           'face',
-          here / full,
+          1 - here / full,
           `middle of the face: ${here} pixels of ${colour}, usually ${full}`,
         );
     }

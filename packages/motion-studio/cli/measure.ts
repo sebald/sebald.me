@@ -6,6 +6,8 @@ export interface Measures {
   centre: { x: number; y: number };
   /** Share of colour edges with an in-between pixel, what blurring or shrinking leaves behind */
   halfTones: number;
+  /** Colour steps too faint to read, for each one-pixel line: art that was softened gains the first and loses the second */
+  smudge: number;
   /** Share of the drawing's edge that is dark */
   darkEdge: number;
   /** Pixels that are neither solid nor empty */
@@ -15,6 +17,12 @@ export interface Measures {
   /** Empty rows between the body's middle and the floor */
   gap: number;
 }
+
+// OKLab distances. Below the first two tones look the same at a glance; a line
+// has to stand out from both sides by the second. The cast's order barely moves
+// when either is a quarter larger or smaller
+const FAINT = 0.05;
+const LINE = 0.08;
 
 // Two feet stand at different depths, so the back one ends a few rows higher
 const FOOT_DEPTH = 8;
@@ -50,6 +58,9 @@ function count({ width, height, pixels, hang }: Drawing): Measures {
   let translucent = 0;
   let contrasts = 0;
   let between = 0;
+  let steps = 0;
+  let faint = 0;
+  let lines = 0;
   const lowest = Array.from({ length: width }, () => -1);
 
   for (let y = 0; y < height; y++) {
@@ -70,11 +81,27 @@ function count({ width, height, pixels, hang }: Drawing): Measures {
         edge++;
         if (colours[i][0] < 0.45) dark++;
       }
+      for (const next of [right, down]) {
+        if (next < 0) continue;
+        const step = distance(colours[i], colours[next]);
+        if (step === 0) continue;
+        steps++;
+        if (step < FAINT) faint++;
+      }
+      let line = false;
       for (const [p, q] of [
         [left, right],
         [up, down],
       ]) {
         if (p < 0 || q < 0) continue;
+        const before = colours[i][0] - colours[p][0];
+        const after = colours[i][0] - colours[q][0];
+        // Lighter than both sides or darker than both
+        if (
+          before * after > 0 &&
+          Math.min(Math.abs(before), Math.abs(after)) > LINE
+        )
+          line = true;
         const across = distance(colours[p], colours[q]);
         if (across <= 0.14) continue;
         contrasts++;
@@ -84,6 +111,7 @@ function count({ width, height, pixels, hang }: Drawing): Measures {
         if (a + b < across * 1.06 && a > across * 0.25 && b > across * 0.25)
           between++;
       }
+      if (line) lines++;
     }
   }
 
@@ -102,6 +130,7 @@ function count({ width, height, pixels, hang }: Drawing): Measures {
   return {
     centre: { x, y },
     halfTones: between / Math.max(1, contrasts),
+    smudge: faint / Math.max(1, steps) / (Math.max(1, lines) / area),
     darkEdge: dark / edge,
     translucent,
     offBalance: x < from ? from - x : x > to ? x - to : 0,
