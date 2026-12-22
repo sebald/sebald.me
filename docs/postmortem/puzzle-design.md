@@ -29,17 +29,17 @@ The lesson: **one solution and a solver that gets there are not enough.** The so
 
 In order of difficulty. The first six use only the statements, the X marks and the people placed; we call them the **marking techniques**.
 
-| #   | Technique                            | In the player's words                                                                                           | What it marks                                  |
-| --- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| 1   | Read a statement                     | “Jo can only be on one of these cells”                                                                          | Nothing yet; it gives Jo's cells               |
-| 2   | One cell left                        | “This is the only cell left for Jo”                                                                             | Jo is placed; row and column go dark           |
-| 3   | Line lock                            | “All of Jo's cells are in this row, so nobody else is in it”                                                    | X on the rest of the row or column             |
-| 4   | Seen by all                          | “Wherever Jo is, this cell is in Jo's row or column”                                                            | X on that cell                                 |
-| 5   | Line's last cells                    | “Every row has someone. Only this cell is left in it, so its column is taken”                                   | X on the rest of that column                   |
-| 6   | Relation to someone placed           | “Ines is here, so Theo is one column to the right”; the culprit rule counts here too, once the target is placed | Narrows Theo as in 1                           |
-| 7   | Relation between two unplaced people | “Theo is right of Ines, so Ines can't be in the last column”                                                    | Needs person marks                             |
-| 8   | Group lock                           | “These two share two rows, so nobody else is in them”                                                           | X on the rest of both rows; needs person marks |
-| 9   | What if                              | “If Jo were here, nobody could be in that room”                                                                 | One look ahead, never a chain                  |
+| #   | Technique                            | In the player's words                                                                                           | What it marks                                                                                        |
+| --- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| 1   | Read a statement                     | “Jo can only be on one of these cells”                                                                          | Nothing yet; it gives Jo's cells. Only “nobody was in the kitchen” is an X on the whole room at once |
+| 2   | One cell left                        | “This is the only cell left for Jo”                                                                             | Jo is placed; row and column go dark                                                                 |
+| 3   | Line lock                            | “All of Jo's cells are in this row, so nobody else is in it”                                                    | X on the rest of the row or column                                                                   |
+| 4   | Seen by all                          | “Wherever Jo is, this cell is in Jo's row or column”                                                            | X on that cell                                                                                       |
+| 5   | Line's last cells                    | “Every row has someone. Only this cell is left in it, so its column is taken”                                   | X on the rest of that column                                                                         |
+| 6   | Relation to someone placed           | “Ines is here, so Theo is one column to the right”; the culprit rule counts here too, once the target is placed | Narrows Theo as in 1                                                                                 |
+| 7   | Relation between two unplaced people | “Theo is right of Ines, so Ines can't be in the last column”                                                    | Needs person marks                                                                                   |
+| 8   | Group lock                           | “These two share two rows, so nobody else is in them”                                                           | X on the rest of both rows; needs person marks                                                       |
+| 9   | What if                              | “If Jo were here, nobody could be in that room”                                                                 | One look ahead, never a chain                                                                        |
 
 An X means **empty for everyone**. Techniques 3 to 5 are always true for everyone, which is why the X alone is enough for them. 3 is a special case of 4, listed on its own because it is the first one to teach.
 
@@ -51,10 +51,10 @@ Hard rules, to be checked by the validator:
 
 1. Exactly one solution, exactly one culprit (as before).
 2. The **marking solver** finishes it. It knows only the techniques allowed for the severity (below), and only what is on the board: X marks, people placed, and person marks where the severity allows them. It keeps no hidden list of cells per person.
-3. **No statement that can't be used:** each one leads to a mark or a placement somewhere in the solve.
-4. **An opening:** at the start at least two different statements lead to an X or a placement, so the player isn't hunting for the one that does.
-5. **No dead stretch:** after each step at least one next step exists, and on SEV-4 and SEV-3 usually two or more.
-6. A chain, not a list: except in Day One, the first placement comes after at least two marking steps, and at most half the people can be placed from their own statement alone.
+3. **No statement that can't be used:** at least one placement rests on it, traced back through the marks. Narrowing its own person's cells is not enough, and neither is a mark nothing later needs. The solve is the marking solver's, easiest technique first. A statement the solve could do without is reported as a note, not a fault.
+4. **An opening:** at the start there are at least two places to begin, two people whose statements (or an empty room that) lead to an X or a placement, so the player isn't hunting for the one that does.
+5. **No dead stretch:** after each step at least one next step exists, and on SEV-4 and SEV-3 usually two or more. The end, where only placements are left, doesn't count.
+6. A chain, not a list: except in Day One, the first placement rests on at least two marking steps, and at most half the cast has one cell left by their own statements on the empty board.
 7. “What if” is not allowed up to SEV-2. On SEV-1 at most two per incident, each found wrong within two steps.
 
 Wishes, to be used for choosing between drafts:

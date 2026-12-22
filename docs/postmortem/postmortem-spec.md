@@ -242,6 +242,8 @@ The engine has two solvers that share the board model and clue types.
 - **Exhaustive solver.** Backtracking with constraint propagation counts the solutions of an incident and stops at two. It answers one question: is the solution unique? Propagation is the usual way to keep this fast on grid puzzles ([Hitori and Binairo study](https://arxiv.org/pdf/2608.00768)); 6×6 has at most 720 placements per cast member, so speed is no concern before 9×9.
 - **Step solver.** Solves like a person: it applies named techniques, simplest first, and records every step with the clue and cells it used. Puzzles solved this way never need guessing, and each recorded step is a ready-made hint.
 
+A third one, the **marking solver** (`src/lib/marking.ts`), knows only what a player can see and mark: X marks, people placed and, for the harder techniques, person marks. Its nine techniques and the hard rules checked with it (`src/lib/playable.ts`) are in [How a good incident solves](puzzle-design.md). It replaces the step solver for the generator, the rating, the hints and the validation below, once the ten new incidents are in; until then the shipped incidents are checked and rated as described here.
+
 Techniques of the step solver, simplest first:
 
 1. **Direct clue:** a tier 1 clue removes cells (“Jo was in the meeting room” rules out every other room).
@@ -253,7 +255,7 @@ Techniques of the step solver, simplest first:
 
 ### Difficulty rating
 
-The severity of an incident follows from the step solver’s record: the hardest technique it needed, the number of steps, and how often only one step was available (a narrow path is harder). This mirrors how Sudoku difficulty is rated: by the complexity of individual steps and by how the steps depend on each other ([Pelánek](https://arxiv.org/abs/1403.7373)). Exact thresholds per severity are set by playtesting.
+The severity of an incident follows from the step solver’s record: the hardest technique it needed, the number of steps, and how often only one step was available (a narrow path is harder). This mirrors how Sudoku difficulty is rated: by the complexity of individual steps and by how the steps depend on each other ([Pelánek](https://arxiv.org/abs/1403.7373)). Exact thresholds per severity are set by playtesting. With the marking solver, the severity is the easiest one whose techniques finish the incident; how many next steps are open is measured, and gets a threshold once the drafts' numbers are known.
 
 | Severity   | Techniques allowed         |
 | ---------- | -------------------------- |
