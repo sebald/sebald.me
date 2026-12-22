@@ -100,6 +100,13 @@ interface Looking {
   from: 'statement' | 'cast' | 'board';
 }
 
+/**
+ * The scale from which the bar's seven names with their keys fit one line,
+ * the focus cursor between them. On a smaller wide stage only the names
+ * show, so the bar never takes a second line
+ */
+const KEYS_FROM = 2.95;
+
 // A tall stage with fewer rows (a 375 by 667 phone has 569) cannot show the
 // four lines of statements as well as the incident's title and the selected
 // person's name, which the cast row marks anyway: both are left to the
@@ -123,7 +130,7 @@ const Play = ({
   onChecklist,
   restarted,
 }: BoardScreenProps & { restarted: boolean }) => {
-  const { tall, rows } = usePixels();
+  const { tall, rows, scale } = usePixels();
   const short = tall && rows < SHORT_ROWS;
   const notify = useNotify();
   const announce = useAnnounce();
@@ -501,19 +508,20 @@ const Play = ({
   );
 
   const audible = sound.settings.sound || sound.settings.music;
+  const key = (name: string) => (scale < KEYS_FROM ? undefined : name);
   const actions = (
     <ActionBar
       aria-label="Actions"
       className={
         tall
           ? 'h-(--bui-bar) items-center justify-between *:min-w-11 *:flex-initial *:text-[0.72em]'
-          : 'justify-between gap-0 pl-0 text-[0.9em]'
+          : 'justify-between gap-0 pl-0 text-[0.85em]'
       }
     >
       <ActionBarButton
         icon="undo"
         label="Undo"
-        keys="U"
+        keys={key('U')}
         aria-keyshortcuts="U Control+Z Meta+Z"
         disabled={history.past.length === 0}
         onClick={back}
@@ -521,7 +529,7 @@ const Play = ({
       <ActionBarButton
         icon="redo"
         label="Redo"
-        keys="R"
+        keys={key('R')}
         aria-keyshortcuts="R Shift+Control+Z Shift+Meta+Z"
         disabled={history.future.length === 0}
         onClick={forward}
@@ -529,39 +537,49 @@ const Play = ({
       <ActionBarToggle
         icon="notes"
         label="Notes"
-        keys="N"
+        keys={key('N')}
+        aria-keyshortcuts="N"
         pressed={notes}
         onPressedChange={setNotes}
       />
-      <ActionBarButton icon="hint" label="Hint" keys="H" onClick={hint} />
+      <ActionBarButton
+        icon="hint"
+        label="Hint"
+        keys={key('H')}
+        aria-keyshortcuts="H"
+        onClick={hint}
+      />
       {complete ? (
         <ActionBarButton
           icon="file"
           // In full it takes a second line, and the bar grows
           label={tall ? 'File' : 'File postmortem'}
           aria-label="File postmortem"
-          keys="F"
+          keys={key('F')}
+          aria-keyshortcuts="F"
           onClick={file}
         />
       ) : (
         <ActionBarButton
           icon="list"
           label="Statements"
-          keys="S"
+          keys={key('S')}
+          aria-keyshortcuts="S"
           onClick={() => setOverlay('statements')}
         />
       )}
       <ActionBarButton
         icon="pause"
         label="Pause"
-        keys="Esc"
+        keys={key('Esc')}
         aria-keyshortcuts="Escape"
         onClick={pause}
       />
       <ActionBarButton
         icon={audible ? 'soundOn' : 'soundOff'}
         label="Sound"
-        keys="M"
+        keys={key('M')}
+        aria-keyshortcuts="M"
         aria-pressed={audible}
         onClick={sound.toggle}
       />
