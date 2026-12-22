@@ -135,7 +135,7 @@ New players learn the game in two steps: **INC-000 Day One** teaches every rule 
 
 The checklist, in order:
 
-1. **Find your way around.** The ghost points out rooms and objects; the player taps one of each.
+1. **Find your way around.** The ghost explains that every cell is in a room and some hold furniture; the player finds a piece of furniture. Not a free cell as well: someone is already selected, so tapping one would place them before item 2 explains it.
 2. **One person per row and column.** The player places the first person, and the row and column darken as taken.
 3. **Furniture.** Desks and plants block a cell, chairs can be sat on; the player tries a desk and is told why it does not work.
 4. **Read a statement.** Selecting IT shows “IT was in the IT corner”; the player places IT and ticks the statement off.
@@ -566,6 +566,7 @@ Every size is a box in stage pixels, set in `manifest.ts`; an image is padded to
 | Asset                        | How many                         | Size               | Notes                                                                                                                                                                                                                    |
 | ---------------------------- | -------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Figure, standing and sitting | 14 characters × 2 poses          | 20 by 32           | About 28 high, Theo a little taller, Leni 14. The sitting one is drawn without a seat, thighs towards the viewer, and each sits in their own way; Leni’s lies down                                                       |
+| Landing picture              | 14 × 2 poses, Leni 2 each        | 20 by 32           | The moment a figure touches down: same head, body squashed, hair, ears and hems flying up. In Leni’s second one her ears are still settling. How they are played is in contracts.md                                      |
 | Target pose                  | 4 characters                     | 20 by 32           | Sitting, and fit for a floor cell too: the Boss dozing, Kim behind a paper stack, the Agile Coach asleep under sticky notes, Piet lost in his phone; never hurt                                                          |
 | Portrait                     | 15 (14 characters and the ghost) | 24 by 24           | Head and shoulders, 48 by 48 art pixels, through Blip’s `Portrait`: at 24 in the medium frame (cast row, statements, briefing, the ghost’s bubble), at 48 in the large frame (result). The small frame shows no game art |
 | Person and object mark       | 14 characters and 7 objects      | 7 by 7             | Only the head, or the object, drawn for this size; a person’s tile takes their main colour                                                                                                                               |
