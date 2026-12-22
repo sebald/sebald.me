@@ -146,6 +146,17 @@ Right box, last word: looks at the watch on his raised wrist, already thinking o
 Camera: orthographic, slightly from above, from the front. Style exactly as in the reference: production art for a polished modern game with a 16-bit look, by a senior pixel artist. One warm key light from the top left, three tones per material (light, base, shadow), the shadow one connected shape shifted towards blue-violet. No rim light, no glow. Outline one pixel wide, in a dark tone of the colour beside it, not pure black. One pixel grid for the whole picture, hard edges, no gradients, no dithering, no text, no letters, no logos. No floor, no ground shadow. Do not paint the colleague. Remove the grey boxes and lines, transparent background.
 ```
 
+The ghost, with its portrait and the Boss as reference:
+
+```text
+The first image is a guide canvas with three grey boxes on a transparent background. The second image is a reference of our game: on the left the portrait of the Ghost, on the right a finished colleague, the Boss, only as the reference for how fine the pixels are and for how much shading a sprite has. Paint the Ghost: the friendly ghost of an office worker who left the company, pale blue-white, one smooth rounded shape from the top of the head down, short sleeve-like arms, big dark friendly eyes with a small highlight, little brows, soft blue cheeks, an orange lanyard with a small blank white badge. No legs and no feet: the body narrows below into a wisp that curls to one side in two or three soft tips. Paint this same ghost three times as a full-body sprite, one in each box: same face, same lanyard, same colours as in the portrait.
+Pixel size, the most important point: exactly as fine as in the reference, every art pixel a clean square of 14 by 14 image pixels. Each ghost is 66 art pixels tall, wisp included, and at most 50 wide. The line in a box is where the head ends and the arms begin. Head at the same height and the same place in all three boxes. Keep inside the box.
+Left box, hovering: arms hanging softly beside the body, a warm smile, the wisp curling to the left.
+Middle box, the next moment of the same hover: identical face, head, body and lanyard, only the arms lifted a little and the wisp swung to the right.
+Right box, pointing: one arm stretched out to the left with a small mitten-like hand pointing, eyes looking the same way, mouth a little open, brows up, the wisp curling to the right.
+Camera from the front, slightly from above. The body is fully opaque, not see-through. Style exactly as in the reference: production art for a polished modern game with a 16-bit look, by a senior pixel artist. One warm key light from the top left, three tones per material (light, base, shadow), the shadow one connected shape shifted towards blue-violet. No rim light, no glow. Outline one pixel wide, in a dark tone of the colour beside it, not pure black. One pixel grid for the whole picture, hard edges, no gradients, no dithering. No text, no letters, no logos. No floor, no shadow on the ground. Do not paint the Boss. Remove the grey boxes and lines, transparent background.
+```
+
 By hand afterwards: IT's cable in his last pose is copied from the first, and the studio floor lost its short joints, which leaned as if in perspective.
 
 ## The landing pictures

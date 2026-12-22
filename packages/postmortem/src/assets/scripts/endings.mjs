@@ -19,6 +19,10 @@ const POSES = Object.keys(POSE_CELL).sort(
 );
 /** The rows, from the ground up, that count as feet */
 const FEET = 5;
+/** The rows of the ghost's head above its arms */
+const HEAD = [6, 18];
+/** In the order of `GHOST_CELLS` */
+const GHOST = ['ghost-hover-1', 'ghost-hover-2', 'ghost-point'];
 
 const write = async (image, width, name) =>
   sharp(await image.png().toBuffer())
@@ -26,28 +30,64 @@ const write = async (image, width, name) =>
     .webp({ lossless: true })
     .toFile(here(`../endings/${name}.webp`));
 
+const middle = columns =>
+  Math.round((Math.min(...columns) + Math.max(...columns)) / 2);
+
+/** The painted columns in the given rows of a picture */
+const painted = ({ data, info }, from, to) => {
+  const columns = [];
+  for (let y = from; y < to; y++)
+    for (let x = 0; x < info.width; x++)
+      if (data[(y * info.width + x) * 4 + 3] > 0) columns.push(x);
+  return columns;
+};
+
+const read = file => {
+  const path = here(`../sources/pixel/endings/${file}.png`);
+  return sharp(path).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+};
+
+const place = (file, { info }, index, left, top) => {
+  if (left < 0 || left + info.width > REVEAL.width || top < 0)
+    throw new Error(`${file} does not fit its cell`);
+  return {
+    input: here(`../sources/pixel/endings/${file}.png`),
+    left: index * REVEAL.width + left,
+    top,
+  };
+};
+
 // Every pose stands with the middle of its feet in the middle of its cell,
 // so nobody slides sideways when an arm goes out.
-const place = async (id, pose, index) => {
-  const path = here(`../sources/pixel/endings/${id}-${pose}.png`);
-  const { data, info } = await sharp(path)
-    .ensureAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  const { width, height } = info;
-  const feet = [];
-  for (let y = height - FEET; y < height; y++)
-    for (let x = 0; x < width; x++)
-      if (data[(y * width + x) * 4 + 3] > 0) feet.push(x);
-  const left =
-    REVEAL.width / 2 - Math.round((Math.min(...feet) + Math.max(...feet)) / 2);
-  if (left < 0 || left + width > REVEAL.width || height > REVEAL.height)
-    throw new Error(`${id}-${pose} does not fit its cell`);
-  return {
-    input: path,
-    left: index * REVEAL.width + left,
-    top: REVEAL.height - height,
-  };
+const stand = async (file, index) => {
+  const pose = await read(file);
+  const { height } = pose.info;
+  const left = REVEAL.width / 2 - middle(painted(pose, height - FEET, height));
+  return place(file, pose, index, left, REVEAL.height - height);
+};
+
+// The ghost has no feet: its head stays where it is, only the wisp moves.
+const float = async files => {
+  const poses = await Promise.all(files.map(read));
+  const top = REVEAL.height - Math.max(...poses.map(({ info }) => info.height));
+  return poses.map((pose, index) =>
+    place(
+      files[index],
+      pose,
+      index,
+      REVEAL.width / 2 - middle(painted(pose, ...HEAD)),
+      top,
+    ),
+  );
+};
+
+const writeSheet = (cells, name) => {
+  const width = REVEAL.width * cells.length;
+  const { height } = REVEAL;
+  const sheet = sharp({
+    create: { width, height, channels: 4, background: '#00000000' },
+  }).composite(cells);
+  return write(sheet, width, name);
 };
 
 const files = (await readdir(here('../sources/pixel/endings')))
@@ -64,18 +104,13 @@ await Promise.all([
     const image = sharp(here(`../sources/pixel/endings/${file}.png`));
     await write(image, (await image.metadata()).width, file);
   }),
-  ...people.map(async id => {
-    const width = REVEAL.width * POSES.length;
-    const sheet = sharp({
-      create: {
-        width,
-        height: REVEAL.height,
-        channels: 4,
-        background: '#00000000',
-      },
-    }).composite(
-      await Promise.all(POSES.map((pose, index) => place(id, pose, index))),
-    );
-    await write(sheet, width, id);
-  }),
+  ...people.map(async id =>
+    writeSheet(
+      await Promise.all(
+        POSES.map((pose, index) => stand(`${id}-${pose}`, index)),
+      ),
+      id,
+    ),
+  ),
+  float(GHOST).then(cells => writeSheet(cells, 'ghost')),
 ]);

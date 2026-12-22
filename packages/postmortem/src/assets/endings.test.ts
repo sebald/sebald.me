@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { REVEAL_SCENES } from '../lib/incident';
-import { MIN_DENSITY, POSE_CELL, REVEAL, SCENE } from './manifest';
+import { GHOST_CELLS, MIN_DENSITY, POSE_CELL, REVEAL, SCENE } from './manifest';
 
 interface Picture {
   data: Buffer;
@@ -103,6 +103,30 @@ describe('endings', () => {
       }
     });
 
+  it('packs the ghost, its head at the same height in every cell', async () => {
+    const packed = await read('endings/ghost.webp');
+    const cells = [
+      ['hover-1', GHOST_CELLS.hover[0]],
+      ['hover-2', GHOST_CELLS.hover[1]],
+      ['point', GHOST_CELLS.point],
+    ] as const;
+    const tops: number[] = [];
+    for (const [pose, cell] of cells) {
+      const source = await read(`sources/pixel/endings/ghost-${pose}.png`);
+      const drawn = artPixels(packed, MIN_DENSITY, {
+        x: cell * REVEAL.width,
+        width: REVEAL.width,
+      });
+      tops.push(drawn.findIndex(row => row.some(Boolean)));
+      assert.deepEqual(
+        trimmed(drawn),
+        trimmed(artPixels(source, 1, { x: 0, width: source.info.width })),
+        pose,
+      );
+    }
+    assert.equal(new Set(tops).size, 1);
+  });
+
   // Node cannot import the pictures, so this reads the list as text.
   it('hands every culprit and every room their own picture', () => {
     const code = readFileSync(here('art.ts'), 'utf8');
@@ -117,5 +141,6 @@ describe('endings', () => {
     };
     for (const id of culprits) handsOut(id, id);
     for (const room of REVEAL_SCENES) handsOut(room, `scene-${room}`);
+    assert.match(code, /import ghost from '.\/endings\/ghost\.webp'/);
   });
 });

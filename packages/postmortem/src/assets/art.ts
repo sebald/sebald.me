@@ -15,6 +15,7 @@ import agileCoach from './endings/agile-coach.webp';
 import boss from './endings/boss.webp';
 import theo from './endings/designer-theo.webp';
 import sam from './endings/dev-sam.webp';
+import ghost from './endings/ghost.webp';
 import intern from './endings/intern.webp';
 import it from './endings/it.webp';
 import leni from './endings/leni.webp';
@@ -26,6 +27,7 @@ import meetingRoomScene from './endings/scene-meetingRoom.webp';
 import officeScene from './endings/scene-office.webp';
 import studioScene from './endings/scene-studio.webp';
 import {
+  GHOST_CELLS,
   MIN_DENSITY,
   POSE_CELL,
   REVEAL,
@@ -33,7 +35,7 @@ import {
   type SpriteName,
 } from './manifest';
 
-export { POSE_CELL };
+export { GHOST_CELLS, POSE_CELL };
 
 export interface Rect {
   x: number;
@@ -71,9 +73,6 @@ export type ArtFor<N extends SpriteName> = N extends
   : Sprite;
 
 export type SheetName = Extract<SpriteName, `reveal/${string}` | 'ghost'>;
-
-/** The ghost's sheet: two hover frames, then pointing */
-export const GHOST_CELLS = { hover: [0, 1], point: 2 } as const;
 
 /** The art there is, by name. A name missing here is drawn as a placeholder */
 const IMAGES: Record<AtlasName, StaticImageData> = {
@@ -127,16 +126,15 @@ const scenes = Object.fromEntries(
   ]),
 );
 
+const sheet = (image: StaticImageData, count: number): Sheet => ({
+  image,
+  meta: { cell: imagePixels(REVEAL), count },
+});
+
 const reveals = Object.fromEntries(
   Object.entries(REVEALS).map(([id, image]) => [
     `reveal/${id}`,
-    {
-      image,
-      meta: {
-        cell: imagePixels(REVEAL),
-        count: Object.keys(POSE_CELL).length,
-      },
-    },
+    sheet(image, Object.keys(POSE_CELL).length),
   ]),
 );
 
@@ -145,6 +143,7 @@ export const ART: { readonly [N in SpriteName]?: ArtFor<N> } = Object.assign(
   ...(Object.keys(IMAGES) as AtlasName[]).map(sprites),
   scenes,
   reveals,
+  { ghost: sheet(ghost, Object.values(GHOST_CELLS).flat().length) },
 );
 
 export const artFor = <N extends SpriteName>(name: N): ArtFor<N> | undefined =>
