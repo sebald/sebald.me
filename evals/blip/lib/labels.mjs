@@ -413,7 +413,9 @@ export const FOUR_ARM_CODE_QUOTA = {
   'full fail': 3,
 };
 
-const verdictsOf = (runs, { labelled, taken, salt, decided }) =>
+// `seed` (the label, for four-arm's two) keeps two labels' rounds from picking
+// the same statements on the same run ids; without one the hash is as before
+const verdictsOf = (runs, { labelled, taken, salt, seed, decided }) =>
   runs.flatMap(run =>
     run.id === labelled[run.task]
       ? []
@@ -432,7 +434,7 @@ const verdictsOf = (runs, { labelled, taken, salt, decided }) =>
             config: run.config,
             kind: s.kind,
             verdict: s.verdict,
-            order: hash(`${salt}|${s.key}|${run.id}`),
+            order: hash(`${salt}|${seed ? `${seed}|` : ''}${s.key}|${run.id}`),
           })),
   );
 
@@ -475,13 +477,14 @@ const pickCells = (verdicts, cells) => {
 
 export const pickCodeRound = (
   runs,
-  { labelled = {}, taken = new Set(), quota = CODE_QUOTA } = {},
+  { labelled = {}, taken = new Set(), quota = CODE_QUOTA, seed } = {},
 ) =>
   pickCells(
     verdictsOf(runs, {
       labelled,
       taken,
       salt: 'code',
+      seed,
       decided: s => s.decidedBy === 'code',
     }),
     Object.entries(quota).map(([cell, count]) => {
@@ -500,10 +503,16 @@ export const pickCodeRound = (
  */
 export const pickColdRound = (
   runs,
-  { labelled = {}, taken = new Set(), perConfig = 10 } = {},
+  { labelled = {}, taken = new Set(), perConfig = 10, seed } = {},
 ) =>
   pickCells(
-    verdictsOf(runs, { labelled, taken, salt: 'cold', decided: () => true }),
+    verdictsOf(runs, {
+      labelled,
+      taken,
+      salt: 'cold',
+      seed,
+      decided: () => true,
+    }),
     [...new Set(runs.map(run => run.config))]
       .sort()
       .map(config => [v => v.config === config, perConfig]),
@@ -511,12 +520,13 @@ export const pickColdRound = (
 
 /**
  * A served name for a file of one of several labels (`labels.mjs serve
- * --mix`): its task and statement as they are, the rest a hash of the label
- * and the file's own name, so the same run in two labels gets two names and
- * neither tells which label it is
+ * --mix`): a hash of the label and the file's own name first, then its task
+ * and statement. The page sorts by name, so the hash spreads them: the same
+ * statement in two labels doesn't sit side by side, and neither name tells
+ * which label it is
  */
 export const mixName = (label, name) =>
-  `${name.split('.').slice(0, 2).join('.')}.${hash(`mix|${label}|${name}`).slice(0, 6)}`;
+  `${hash(`mix|${label}|${name}`).slice(0, 6)}.${name.split('.').slice(0, 2).join('.')}`;
 
 export const spotName = (
   key,

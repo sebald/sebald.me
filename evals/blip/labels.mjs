@@ -776,7 +776,11 @@ const main = async () => {
     if (values.cold && values.code)
       throw new Error('`round` takes --cold or --code, not both');
     const picks = values.cold
-      ? pickColdRound(runs, { labelled, taken })
+      ? pickColdRound(runs, {
+          labelled,
+          taken,
+          seed: fourArmRuleFor(values.label) ? values.label : undefined,
+        })
       : (values.code ? pickCodeRound : pickRound)(runs, {
           labelled,
           taken,
@@ -785,6 +789,10 @@ const main = async () => {
             (values.code && fourArmRuleFor(values.label)
               ? FOUR_ARM_CODE_QUOTA
               : undefined),
+          seed:
+            values.code && fourArmRuleFor(values.label)
+              ? values.label
+              : undefined,
         });
     const written = picks.filter(pick =>
       writeSpot({

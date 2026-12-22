@@ -203,10 +203,12 @@ was read or anything was looked at; the tag stays): three things the rounds need
   in `no-cli`, `docs-line` and `no-cli-review` 15 each; and 15 so that a page's look doesn't tell its verdict
   (passes in `no-cli` 5, `docs-line` 4, `no-cli-review` 3, fails in `full` 3).
 - **The cold round** (`labels.mjs round --cold --round cold`): 10 statements per setup, code's or the judge's,
-  pass or fail, by a hash of `cold|key|run`, spread over the tasks and one per run, in `labels/<label>/cold/`.
-  The code round, picked after it, leaves its statements.
+  pass or fail, by a hash of `cold|label|key|run`, spread over the tasks and one per run, in `labels/<label>/cold/`.
+  The code round, picked after it, leaves its statements, and hashes the label too (`code|label|key|run`), so
+  the two labels' rounds don't pick the same statements on the same run ids.
 - **The mixed page** (`labels.mjs serve --mix four-arm,four-arm-5-6 --round <folder>`, or `--settle`): both
-  labels' files on one page, each under a name that hashes its label, so neither label, model nor setup shows;
+  labels' files on one page, each under a name that starts with a hash of its label, so neither label, model nor
+  setup shows and the same statement of the two labels doesn't sit side by side;
   answers go back to each label's own folder. It serves `code-check` only once both `cold` rounds are answered,
   and settling only once both code rounds are.
 

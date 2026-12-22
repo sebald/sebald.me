@@ -1602,6 +1602,11 @@ describe('the skeptic and spot labels', () => {
       "code's and the judge's",
     );
     assert.deepEqual(pickColdRound(runs, options), picks, 'the same picks');
+    const other = pickColdRound(runs, { ...options, seed: 'four-arm-5-6' });
+    const same = other.filter(o =>
+      picks.some(p => p.key === o.key && p.run === o.run),
+    );
+    assert.ok(same.length < picks.length / 2, 'another label, other picks');
     const taken = new Set(picks.map(p => `${p.key}|${p.run}`));
     assert.ok(
       pickCodeRound(runs, { taken, quota: { 'full pass': 99 } }).every(
@@ -1615,7 +1620,8 @@ describe('the skeptic and spot labels', () => {
     const name = 'bank.kit-1.abc123';
     const [a, b] = ['four-arm', 'four-arm-5-6'].map(l => mixName(l, name));
     assert.notEqual(a, b);
-    assert.ok(a.startsWith('bank.kit-1.') && b.startsWith('bank.kit-1.'));
+    assert.ok(a.endsWith('.bank.kit-1') && b.endsWith('.bank.kit-1'));
+    assert.notEqual(a.slice(0, 6), b.slice(0, 6), 'sorted apart');
     assert.ok(
       ![a, b].some(n => n.includes('four-arm') || n.includes('abc123')),
     );
