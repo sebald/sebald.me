@@ -177,7 +177,7 @@ describe('showHint, by the reason', () => {
     const member = 'it' as CastId;
     assert.equal(
       told({ kind: 'place', member, position: [2, 2] }, [[2, 2]]),
-      'Together these statements leave IT only this chair.',
+      'Together these statements leave Uwe only this chair.',
     );
     const out = { kind: 'exclude', member: null, cells: [[2, 4]] } as const;
     assert.equal(
@@ -185,7 +185,7 @@ describe('showHint, by the reason', () => {
         [2, 2],
         [2, 3],
       ]),
-      'Together these statements leave IT only these two chairs. So nobody else fits in this row.',
+      'Together these statements leave Uwe only these two chairs. So nobody else fits in this row.',
     );
   });
 
