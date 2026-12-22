@@ -89,26 +89,38 @@ describe('the floating ghost', () => {
 
   it('turns only its face for a no, to both sides', async () => {
     const hover = await pixels('hover-1');
-    const middle = async (pose: GhostPose) => {
+    const mean = (xs: number[]) =>
+      xs.reduce((sum, x) => sum + x, 0) / xs.length;
+    const face = async (pose: GhostPose) => {
       const data = await pixels(pose);
-      const dark: number[] = [];
+      const [eyes, mouth]: [number[], number[]] = [[], []];
       for (let at = 0; at < data.length; at += 4) {
         const [x, y] = [(at / 4) % WIDTH, Math.floor(at / 4 / WIDTH)];
         if (!data.subarray(at, at + 4).equals(hover.subarray(at, at + 4)))
           assert.ok(x > 21 && x < 44 && y > 19 && y < 34, `${pose} ${x},${y}`);
-        // The mouth: the ink under the eyes
-        if (data[at + 3] === 255 && data[at]! < 40 && y > 30) dark.push(x);
+        const ink = data[at + 3] === 255 && data[at]! < 40;
+        if (ink && y > 30) mouth.push(x);
+        else if (ink) {
+          assert.ok(y === 26 || y === 27, `${pose}: closed eyes, ${x},${y}`);
+          eyes.push(x);
+        }
       }
-      return dark.reduce((sum, x) => sum + x, 0) / dark.length;
+      return { eyes: mean(eyes), mouth: mean(mouth) };
     };
-    const front = await middle('no-front');
-    assert.ok((await middle('no-left')) <= front - 4);
-    assert.ok((await middle('no-right')) >= front + 4);
+    const [front, left, right] = await Promise.all(
+      (['no-front', 'no-left', 'no-right'] as const).map(face),
+    );
+    assert.ok(left!.mouth <= front!.mouth - 4);
+    assert.ok(right!.mouth >= front!.mouth + 4);
+    assert.ok(left!.eyes <= front!.eyes - 2);
+    assert.ok(right!.eyes >= front!.eyes + 2);
   });
 
   it('shows both sides in the no, and its still picture is a turned one', () => {
     const shown: readonly GhostPose[] = GHOST_NO;
     assert.ok(shown.includes('no-left') && shown.includes('no-right'));
+    assert.equal(shown.length, 8);
+    assert.equal(shown.at(-1), 'no-front');
     assert.ok(shown.includes(GHOST_NO_STILL));
     assert.notEqual(GHOST_NO_STILL, 'no-front');
   });

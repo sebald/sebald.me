@@ -167,7 +167,7 @@ const FAR_BROW = drawn(['.OO', 'O..']);
 const FAR_LID = drawn(['I..I', '.II.']);
 const FAR_CHEEK = drawn(['BB', 'BB']);
 
-/** Eyes closed, each part of the face at its own column: the head stays, the face turns on it */
+/** Eyes closed, each part of the face at its own column: the face turns, the head stays */
 const refusing = ({ brows, lids, cheeks, mouth }) => {
   const out = framed(hover, 23);
   for (let y = 20; y < 34; y++)
