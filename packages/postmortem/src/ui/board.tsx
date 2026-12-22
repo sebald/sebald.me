@@ -659,7 +659,7 @@ const Play = ({
         light={light}
         pointed={figuresPointed}
         // On a short phone the ghost's question lies over the names
-        allNames={allNames || (short && ending === 'asking')}
+        allNames={allNames || (covered && ending === 'asking')}
         landed={landed}
         shaking={shaking}
         showSolution={peeking}
