@@ -39,7 +39,7 @@ export const CastRow = ({
     <div
       role="group"
       aria-label="Cast"
-      className="flex flex-wrap items-start gap-x-[calc(var(--px)*1)] gap-y-related tall:justify-center"
+      className="flex w-full items-start justify-between"
     >
       {incident.cast.map((member, i) => {
         const placed = board.placements.has(member.id);
@@ -47,7 +47,7 @@ export const CastRow = ({
         return (
           <div
             key={member.id}
-            className="flex w-[calc(var(--px)*25)] flex-col items-center gap-[calc(var(--px)*1)] tall:w-[calc(var(--px)*40)]"
+            className="flex w-[calc(var(--px)*24)] flex-col items-center tall:w-[calc(var(--px)*48)]"
           >
             <button
               type="button"
@@ -86,6 +86,16 @@ export const CastRow = ({
                 )}
               </span>
               <span
+                aria-hidden
+                className="flex h-[1em] gap-[0.5ch] text-[0.7em] leading-none text-(--bui-muted)"
+              >
+                {placed && <span>✓</span>}
+                {!placed && i < 9 && (
+                  <span className="touch:hidden">{i + 1}</span>
+                )}
+                {target && <span>◆</span>}
+              </span>
+              <span
                 className={cn(
                   'text-center text-[0.8em] leading-[1.1] text-balance group-focus-visible:bui-focus-line',
                   placed && 'text-(--bui-muted)',
@@ -94,16 +104,6 @@ export const CastRow = ({
                 {shortName(member.name)}
               </span>
             </button>
-            <span
-              aria-hidden
-              className="flex gap-[0.5ch] text-[0.7em] leading-none text-(--bui-muted)"
-            >
-              {placed && <span>✓</span>}
-              {!placed && i < 9 && (
-                <span className="touch:hidden">{i + 1}</span>
-              )}
-              {target && <span>◆</span>}
-            </span>
           </div>
         );
       })}

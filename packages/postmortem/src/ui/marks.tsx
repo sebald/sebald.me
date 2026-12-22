@@ -6,6 +6,7 @@ import { isPerson } from '../lib/cast';
 import type { CastMember } from '../lib/incident';
 import { markSlots, TILE } from './mark-layout';
 import { artPx, spriteBackground } from './sprite';
+import { cn } from './styles.utils';
 
 const INK = '#12141f';
 const PAPER = '#f6f3e8';
@@ -149,37 +150,37 @@ export const CellNotes = ({
   );
 };
 
-const BRACKET = CELL * MIN_DENSITY;
-
-/** Corners of `length` by `thick` art pixels, `inset` from the cell's edge */
-const corners = (
-  inset: number,
-  length: number,
-  thick: number,
-  fill: string,
-): Block[] => {
-  const [near, far] = [inset, BRACKET - inset];
-  return [near, far - length].flatMap(x =>
-    [near, far - length].flatMap((y): Block[] => [
-      [x, y === near ? near : far - thick, length, thick, fill],
-      [x === near ? near : far - thick, y, thick, length, fill],
-    ]),
+/**
+ * Tape on a cell's floor, under what stands there: yellow corners for the
+ * cursor, a blue sheet where a statement or a hint points. As deep as the
+ * floor that shows, so none of it lies on a wall
+ */
+export const FloorMark = ({
+  kind,
+  depth,
+  className,
+}: {
+  kind: 'cursor' | 'hint';
+  depth: number;
+  className?: string;
+}) => {
+  // INTERIM until the atlas has them
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        'pointer-events-none absolute inset-x-0 bottom-0',
+        className,
+      )}
+      style={{
+        height: artPx(depth),
+        backgroundImage: `url(/pm-proposal/tape-${kind}-${depth * 2}.png)`,
+        backgroundSize: '100% 100%',
+        imageRendering: 'pixelated',
+      }}
+    />
   );
 };
-
-const LIT_CORNERS = pixels(BRACKET, [
-  ...corners(1, 12, 4, INK),
-  ...corners(2, 10, 2, '#8fd6ff'),
-]);
-
-/** A statement or a hint points at this cell; its tint is on the floor (`Building`) */
-export const LitCorners = () => (
-  <span
-    aria-hidden
-    className="pointer-events-none absolute inset-0 z-10"
-    style={LIT_CORNERS}
-  />
-);
 
 /** A line around a figure's own shape: a stage pixel of `fill`, then an art pixel of ink */
 const lineAround = (fill: string) => {
@@ -196,6 +197,8 @@ const lineAround = (fill: string) => {
 };
 
 export const SELECTED_LINE = lineAround('var(--bui-primary)');
+/** Empty furniture under the cursor. Not yellow: that says who is selected */
+export const FURNITURE_LINE = lineAround('var(--bui-primary-light)');
 export const FLASH_LINE = lineAround('#ffffff');
 
 /** Furniture on a taken cell, dimmed as its floor is */

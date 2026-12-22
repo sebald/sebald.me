@@ -40,6 +40,17 @@ const placed = (save: Save) =>
     act(emptyBoard(), { kind: 'place', member: it_.id, position: IT_CHAIR }),
   );
 
+const solved = (save: Save) =>
+  keepBoard(
+    startIncident(save, 'INC-000'),
+    'INC-000',
+    [...incident.solution].reduce(
+      (board, [id, position]) =>
+        act(board, { kind: 'place', member: id, position }),
+      emptyBoard(),
+    ),
+  );
+
 const onBoard = async (page: Parameters<typeof choose>[0], save: Save) => {
   await openWith(page, save);
   await choose(page, 'Continue');
@@ -103,6 +114,65 @@ test.describe('the board', () => {
     await expect(
       statements.getByRole('button', { name: 'Jo was sitting on the sofa.' }),
     ).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('its bar keeps every action on one line, whatever the size of the screen', async ({
+    page,
+  }, { project }) => {
+    const sizes =
+      project.name === 'phone'
+        ? [
+            [360, 640],
+            [375, 667],
+            [412, 839],
+            [430, 932],
+          ]
+        : [
+            [820, 700],
+            [1280, 800],
+            [1920, 1080],
+          ];
+    const actions = screen(page, 'Board')
+      .getByRole('group', { name: 'Actions' })
+      .getByRole('button');
+    const heights = new Map<string, number[]>();
+    for (const [state, save] of [
+      ['started', saveWith(started)],
+      ['solved', saveWith(solved)],
+    ] as const) {
+      await openWith(page, save);
+      await choose(page, 'Continue');
+      for (const [width, height] of sizes as [number, number][]) {
+        await page.setViewportSize({ width, height });
+        await expect(actions).toHaveCount(7);
+        const last = actions.nth(4);
+        await expect(last).toHaveAccessibleName(
+          state === 'solved' ? /^File postmortem/ : /^Statements/,
+        );
+        await expect(async () => {
+          const stage = (await screen(page, 'Board').boundingBox())!;
+          const boxes = await Promise.all(
+            (await actions.all()).map(
+              async button => (await button.boundingBox())!,
+            ),
+          );
+          for (const [i, box] of boxes.entries()) {
+            expect(box.width).toBeGreaterThanOrEqual(43.9);
+            expect(box.height).toBeGreaterThanOrEqual(43.9);
+            expect(box.x + box.width).toBeLessThanOrEqual(
+              (boxes[i + 1]?.x ?? stage.x + stage.width) + 0.5,
+            );
+          }
+          expect(boxes[0]!.x).toBeGreaterThanOrEqual(stage.x);
+          const size = `${width}`;
+          heights.set(size, [
+            ...(heights.get(size) ?? []),
+            Math.round(Math.max(...boxes.map(box => box.height))),
+          ]);
+        }).toPass();
+      }
+    }
+    for (const seen of heights.values()) expect(new Set(seen).size).toBe(1);
   });
 
   test('a statement points at its people, whichever word is under the pointer and by the keyboard', async ({

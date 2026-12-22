@@ -49,7 +49,6 @@ import { CastRow } from './cast-row';
 import { useCheats, useHold } from './cheats';
 import { ChecklistBubble } from './checklist';
 import { useHiddenClock } from './clock';
-import { Controls } from './controls';
 import { FloorPlan } from './floor-plan';
 import { GhostHint, type HintLevel } from './ghost';
 import { SEVERITY_LABELS } from './incidents';
@@ -101,8 +100,6 @@ interface Looking {
   members: readonly CastId[];
   from: 'statement' | 'cast' | 'board';
 }
-
-const TALL_STATEMENTS = 4;
 
 // A tall stage with fewer rows (a 375 by 667 phone has 569) cannot show the
 // four lines of statements as well as the incident's title and the selected
@@ -483,8 +480,16 @@ const Play = ({
     />
   );
 
+  const audible = sound.settings.sound || sound.settings.music;
   const actions = (
-    <ActionBar aria-label="Actions">
+    <ActionBar
+      aria-label="Actions"
+      className={
+        tall
+          ? 'h-(--bui-bar) items-center justify-between *:min-w-11 *:flex-initial *:text-[0.72em]'
+          : 'justify-between gap-0 pl-0 text-[0.9em]'
+      }
+    >
       <ActionBarButton
         icon="undo"
         label="Undo"
@@ -512,7 +517,9 @@ const Play = ({
       {complete ? (
         <ActionBarButton
           icon="file"
-          label="File postmortem"
+          // In full it takes a second line, and the bar grows
+          label={tall ? 'File' : 'File postmortem'}
+          aria-label="File postmortem"
           keys="F"
           onClick={file}
         />
@@ -524,6 +531,20 @@ const Play = ({
           onClick={() => setOverlay('statements')}
         />
       )}
+      <ActionBarButton
+        icon="pause"
+        label="Pause"
+        keys="Esc"
+        aria-keyshortcuts="Escape"
+        onClick={pause}
+      />
+      <ActionBarButton
+        icon={audible ? 'soundOn' : 'soundOff'}
+        label="Sound"
+        keys="M"
+        aria-pressed={audible}
+        onClick={sound.toggle}
+      />
     </ActionBar>
   );
 
@@ -546,15 +567,42 @@ const Play = ({
 
   const legend = (
     <Legend
+      // The name first, then its key, as on the buttons above it
       keys={[
-        ['←↑↓→', 'move'],
-        ['Enter', 'place'],
-        ['1–9', 'person'],
-        ['X', 'empty'],
-        ['H', 'hint'],
-        ['L', 'names'],
+        ['move', '(arrows)'],
+        ['place', '(Enter)'],
+        ['person', '(1–9)'],
+        ['empty', '(X)'],
+        ['names', '(L)'],
       ]}
+      className="text-right whitespace-nowrap"
       touch="Tap to place, hold to mark empty"
+    />
+  );
+
+  const header = !ghost && (
+    <SelectedHeader
+      incident={incident}
+      selected={selected}
+      placed={selected !== null && board.placements.has(selected)}
+    />
+  );
+
+  const statements = (
+    <StatementLines
+      incident={incident}
+      board={board}
+      selected={selected}
+      focus={focus}
+      whole={tall}
+      pointing={pointing}
+      onPress={tick}
+      onPeople={members =>
+        setLooking(members ? { members, from: 'statement' } : null)
+      }
+      // File postmortem has taken the bar's way there
+      onAll={complete ? () => setOverlay('statements') : undefined}
+      className="w-full"
     />
   );
 
@@ -563,72 +611,50 @@ const Play = ({
       {tall ? (
         <div
           className={cn(
-            'absolute inset-0 flex flex-col items-center px-window pt-window pb-[calc(var(--bui-bar)+var(--px)*4)]',
+            'absolute inset-0 flex flex-col items-center px-window pt-window',
             short ? 'gap-related' : 'gap-regular',
           )}
         >
           {heading}
           {plan}
           {cast}
-          {ghostHint ?? buddy}
-          {!ghostHint && (
-            <div className={short ? 'sr-only' : 'w-full'}>
-              <SelectedHeader
-                incident={incident}
-                selected={selected}
-                placed={selected !== null && board.placements.has(selected)}
-              />
+          {ghostHint ? (
+            // From the bar up, over the faces if it is long: the bar stays put
+            <div className="relative min-h-0 w-full flex-1">
+              <div className="absolute inset-x-0 bottom-0 z-20 min-h-full">
+                {ghostHint}
+              </div>
             </div>
+          ) : (
+            buddy
           )}
-          {!ghostHint && (
-            <StatementLines
-              incident={incident}
-              board={board}
-              selected={selected}
-              focus={focus}
-              limit={TALL_STATEMENTS}
-              pointing={pointing}
-              onPress={tick}
-              onPeople={members =>
-                setLooking(members ? { members, from: 'statement' } : null)
-              }
-              onAll={() => setOverlay('statements')}
-              className="min-h-0 w-full flex-1 overflow-y-auto"
-            />
+          {header && (
+            <div className={short ? 'sr-only' : 'w-full'}>{header}</div>
           )}
-          {actions}
+          {!ghostHint && statements}
+          <div className="w-full">
+            {!short && legend}
+            {actions}
+          </div>
         </div>
       ) : (
-        <div className="absolute inset-0 grid grid-cols-[auto_1fr] grid-rows-[minmax(0,1fr)_auto] gap-x-regular gap-y-related px-window pt-[calc(var(--px)*16)] pb-window">
+        <div className="absolute inset-0 grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto_auto] gap-x-regular gap-y-related px-edge py-window">
           <div className="self-start">{plan}</div>
           <div className="flex min-h-0 flex-col gap-related">
             {heading}
             {cast}
-            {ghostHint ?? buddy}
-            <SelectedHeader
-              incident={incident}
-              selected={selected}
-              placed={selected !== null && board.placements.has(selected)}
-            />
-            <StatementLines
-              incident={incident}
-              board={board}
-              selected={selected}
-              focus={focus}
-              pointing={pointing}
-              onPress={tick}
-              onPeople={members =>
-                setLooking(members ? { members, from: 'statement' } : null)
-              }
-              className="min-h-0 flex-1 overflow-y-auto"
-            />
-            {legend}
+            {(ghostHint || buddy) && (
+              // Room for the bubble's tail under the names
+              <div className="pt-regular">{ghostHint ?? buddy}</div>
+            )}
+            {header}
+            {statements}
           </div>
           <div className="col-span-2">{actions}</div>
+          <div className="col-span-2">{legend}</div>
         </div>
       )}
       <Notification />
-      <Controls escape={{ kind: 'pause', onPress: pause }} />
       {overlay === 'statements' && (
         <StatementsDialog
           incident={incident}

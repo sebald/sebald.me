@@ -64,7 +64,7 @@ export const ActionBar = ({
 
 export interface ActionBarButtonProps extends Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
-  'children' | 'aria-label' | 'type' | 'slot'
+  'children' | 'type' | 'slot'
 > {
   /** Which icon, by name */
   icon: IconName;
@@ -134,12 +134,12 @@ const Action = ({
         {lamp && layout === 'row' && (
           <span aria-hidden className={actionBar.lamp({ layout })} />
         )}
+        {label}
         {keys && layout === 'row' && !touch && (
           <span aria-hidden className={actionBar.key()}>
-            {keys}
+            ({keys})
           </span>
         )}
-        {label}
       </span>
     </button>
   );

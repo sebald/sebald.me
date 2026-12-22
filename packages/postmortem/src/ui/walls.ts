@@ -40,6 +40,16 @@ export const buildingSize = (size: number) => ({
   height: CELLS_AT.y + size * CELL + WALLS.top + WALLS.front,
 });
 
+/** How much of a cell's floor shows, from its front edge up: the rest is behind a wall's face */
+export const floorDepth = ({ cells }: Board, [row, column]: Position) => {
+  if (row === 1) return CELL - WALLS.back.behind;
+  const walled =
+    cells[row - 2]![column - 1]!.room !== cells[row - 1]![column - 1]!.room;
+  return walled
+    ? CELL - (WALLS.top - WALLS.inside.rise + WALLS.inside.face)
+    : CELL;
+};
+
 const JAMB = (CELL - WALLS.door) / 2;
 
 // A door in a wall running front to back: the face of the wall above hangs

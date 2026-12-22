@@ -33,9 +33,9 @@ export const actionBar = {
   }),
   button: cva({
     base: [
-      'group relative flex min-h-11 cursor-pointer items-center justify-center text-(--bui-muted) outline-none',
+      'group relative flex min-h-11 cursor-pointer items-center justify-center text-(--bui-text) outline-none',
       'hover:text-(--bui-text-bright) active:text-(--bui-text-bright) aria-pressed:text-(--bui-text-bright)',
-      'aria-disabled:cursor-default aria-disabled:bui-disabled aria-disabled:hover:text-(--bui-muted) aria-disabled:active:text-(--bui-muted)',
+      'aria-disabled:cursor-default aria-disabled:bui-disabled aria-disabled:hover:text-(--bui-text) aria-disabled:active:text-(--bui-text)',
     ],
     variants: {
       layout: {
@@ -54,7 +54,7 @@ export const actionBar = {
     ],
   }),
   label: cva({ base: 'flex items-center gap-related' }),
-  key: cva({ base: 'text-(--bui-text)' }),
+  key: cva({ base: 'text-(--bui-muted)' }),
   lamp: cva({
     base: [
       'size-[calc(var(--bui-px)*3)] shrink-0 border-(length:--bui-px) border-current',
