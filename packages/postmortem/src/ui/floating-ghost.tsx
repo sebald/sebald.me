@@ -1,8 +1,7 @@
 'use client';
 
-import { SpeechBubble, usePixels } from '@sebald/blip-ui';
+import { Actions, SpeechBubble, usePixels } from '@sebald/blip-ui';
 import {
-  type CSSProperties,
   type ReactNode,
   type RefObject,
   useEffect,
@@ -186,7 +185,7 @@ export const FloatingGhost = ({
         data-ghost
         aria-label={label}
         className={cn(
-          'absolute z-30 w-max max-w-[calc(var(--px)*150)] tall:max-w-[calc(var(--px)*230)]',
+          'absolute z-30 w-max max-w-[calc(var(--px)*150)] tall:max-w-[calc(var(--px)*264)]',
           !at && 'invisible',
         )}
         style={{ left: at?.bubble.x ?? 0, top: at?.bubble.y ?? 0 }}
@@ -197,13 +196,9 @@ export const FloatingGhost = ({
           offset={side === null ? -20 : (at?.bubble.tail ?? 0) / scale - 2}
           // The kit always draws a tail: beside the ghost it lies outside the box
           className={side === null ? '[clip-path:inset(0)]' : undefined}
-          // The cursor on the buttons' left stands on paper, where yellow is lost
-          style={{ '--bui-primary': 'var(--bui-ink)' } as CSSProperties}
         >
-          <span className="block">{children}</span>
-          <span className="mt-related flex flex-wrap gap-section">
-            {controls}
-          </span>
+          {children}
+          <Actions>{controls}</Actions>
         </SpeechBubble>
       </section>
     </>
