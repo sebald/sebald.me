@@ -419,7 +419,7 @@ So a hand edit that breaks an incident fails the build, the same way a changed s
 
 ## Gameplay
 
-The player always works with one selected cast member and the board; there is no mode to switch into before placing. Every action can be undone, and the game helps with bookkeeping but never with deduction unless asked.
+The player picks what to put down, a person or the X, then taps where. Both are in the cast row under the board, and one yellow frame says what the next tap does. How this was chosen, and what other games do: [placing-research.md](placing-research.md). Every action can be undone, and the game helps with bookkeeping but never with deduction unless asked.
 
 ### Placing
 
@@ -435,11 +435,21 @@ The player always works with one selected cast member and the board; there is no
 | Unplaced person | A blocked or taken cell          | Refused, with the reason                                                   |
 | Placed person   | Their own figure                 | Picked up: back in the cast row, still selected                            |
 | Placed person   | Another free cell                | Moved there                                                                |
+| The X           | A free cell, a taken one too     | Marked empty, or cleared if it has an X. The X stays picked                |
+| The X           | A figure                         | Refused: “IT is here. Pick a face to move someone.”                        |
+| The X           | Blocking furniture               | Refused: “Nobody can be here anyway.”                                      |
+
+- **The X is the last item of the cast row.** It stays picked until the player picks a face; the game never switches away from it by itself. The statements stay with the person selected before, since an X usually comes from thinking about someone.
+- **After an X is set or cleared** with a finger or the mouse, the cursor’s yellow corners stay off that cell until the cursor moves or a key is pressed. With the keyboard they stay, or the player would not see where they are.
+- **What is picked** has a thick yellow line and a tip towards the board, so it does not depend on the colour alone.
+- **The names** get the width their longest word needs, so “Production” takes room from “IT”. Between two names there is at least a letter’s width on every phone from 360 pixels on.
+- **The line above the action bar** says what a tap does, where there is room for it: “Tap to place Theo, hold for an X”, “Tap for an X”, “Tap to mark Theo, hold for an X”.
 
 ### Notes
 
-- An **X** marks a cell as empty for everyone: long press on touch, X on the keyboard. Doing it again removes it.
+- An **X** marks a cell as empty for everyone: pick the X, then tap cells. Doing it again removes it. Whatever is picked, holding a cell, a right click, or the X key on the cursor’s cell does the same.
 - A **person mark** says “maybe this person”: with Notes on, a tap toggles the selected person’s mark. Marks show as small faces in a 3 by 2 slot layout inside the cell, each on a tile in the person’s main clothing colour (see Marks on the board).
+- Notes and the X are never on together: picking the X turns Notes off, and turning Notes on picks the person again. While Notes is on, its button is filled.
 - Notes never change on their own, except that placing a person clears that person’s marks.
 
 ### Statements (clues)
@@ -458,19 +468,19 @@ The player always works with one selected cast member and the board; there is no
 
 ### Controls
 
-| Action                                    | Touch                       | Keys                                        |
-| ----------------------------------------- | --------------------------- | ------------------------------------------- |
-| Select person                             | Tap portrait                | 1 to 9                                      |
-| Move on the board                         | (tap directly)              | Arrow keys                                  |
-| Place, pick up, or toggle mark (Notes on) | Tap cell                    | Enter or Space                              |
-| Mark X                                    | Long press                  | X                                           |
-| Notes on or off                           | Notes button                | N                                           |
-| Undo, redo                                | Action bar                  | Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z (also U and R) |
-| Hint                                      | Action bar                  | H                                           |
-| Statements, tick one                      | Action bar, tap its box     | S, then T                                   |
-| Name the culprit, once everything fits    | Tap them, or their portrait | Enter on their cell, or 1 to 9              |
-| Sound on or off                           | Blip Controls               | M (Blip’s mute key)                         |
-| Close window, then pause                  | Back or Pause               | Esc (closes the top window first)           |
+| Action                                    | Touch                                 | Keys                                        |
+| ----------------------------------------- | ------------------------------------- | ------------------------------------------- |
+| Select person                             | Tap portrait                          | 1 to 9                                      |
+| Move on the board                         | (tap directly)                        | Arrow keys                                  |
+| Place, pick up, or toggle mark (Notes on) | Tap cell                              | Enter or Space                              |
+| Mark X                                    | Pick the X, tap cells; or hold a cell | X (a right click with the mouse)            |
+| Notes on or off                           | Notes button                          | N                                           |
+| Undo, redo                                | Action bar                            | Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z (also U and R) |
+| Hint                                      | Action bar                            | H                                           |
+| Statements, tick one                      | Action bar, tap its box               | S, then T                                   |
+| Name the culprit, once everything fits    | Tap them, or their portrait           | Enter on their cell, or 1 to 9              |
+| Sound on or off                           | Blip Controls                         | M (Blip’s mute key)                         |
+| Close window, then pause                  | Back or Pause                         | Esc (closes the top window first)           |
 
 Blip UI covers the frame: `Controls` holds the touch buttons in the bottom bar of the tall stage and in the corners of the wide one, `Legend` lists the keys, `Picker` runs menus, `Confirm` guards the reset. The board itself is new and belongs to the game, like Pushback’s duel screen.
 

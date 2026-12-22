@@ -69,7 +69,8 @@ import {
   pressCell,
   refusalText,
 } from '../lib/press';
-import { lineStart, tagsOf } from './cast';
+import { useBareCell } from './bare-cell';
+import { lineStart, shortName, tagsOf } from './cast';
 import { CastRow } from './cast-row';
 import { useCheats, useHold } from './cheats';
 import { ChecklistBubble } from './checklist';
@@ -141,6 +142,10 @@ interface Looking {
  */
 const KEYS_FROM = 2.95;
 
+/** On, Notes changes what a press does: seen at a glance, not only by its lamp */
+const NOTES_ON =
+  'aria-pressed:bg-(--bui-surface-light) aria-pressed:shadow-[inset_0_var(--px)_0_var(--bui-text-bright)]';
+
 /** Keys that say nothing on their own, nor move past the ending */
 const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'Tab']);
 
@@ -179,6 +184,8 @@ const Play = ({
   const [selected, setSelected] = useState<CastId | null>(() =>
     nextUnplaced(incident, saved, null),
   );
+  /** The X is picked instead of a person, who stays `selected` for the statements */
+  const [crossing, setCrossing] = useState(false);
   const [notes, setNotes] = useState(false);
   const [active, setActive] = useState<GridPosition>([1, 1]);
   const [overlay, setOverlay] = useState<Overlay>(null);
@@ -408,12 +415,21 @@ const Play = ({
       ([, at]) => at[0] === position[0] && at[1] === position[1],
     )?.[0] ?? null;
 
+  const { bare, strip, cover } = useBareCell();
+
   const press = (position: Position) => {
     setLooking(null);
     // The grid reports a look only when the cursor moves, not on the cell it is on
     hear({ kind: 'look', position });
     if (point(occupant(position))) return;
-    const result = pressCell({ incident, board, selected, notes, position });
+    const result = pressCell({
+      incident,
+      board,
+      selected,
+      crossing,
+      notes,
+      position,
+    });
     switch (result.kind) {
       case 'select':
         setSelected(result.member);
@@ -434,6 +450,8 @@ const Play = ({
       case 'act': {
         const next = record(history, result.action);
         commit(next, { kind: 'act', action: result.action });
+        if (result.action.kind === 'cross') strip(position);
+        else cover();
         setSelected(result.select);
         announce(cellLabel(incident, next.present, position));
       }
@@ -445,13 +463,27 @@ const Play = ({
     const action = crossCell(incident, board, position);
     if (!action) return;
     make(action);
+    strip(position);
     announce(cellLabel(incident, record(history, action).present, position));
   };
 
   const select = (member: CastId) => {
     setLooking(null);
     if (point(member)) return;
+    setCrossing(false);
     setSelected(member);
+  };
+
+  const pickCross = () => {
+    if (landing || fits) return;
+    setNotes(false);
+    setCrossing(true);
+  };
+
+  const switchNotes = (on: boolean) => {
+    if (landing || fits) return;
+    setCrossing(false);
+    setNotes(on);
   };
 
   const tick = (clue: number) => {
@@ -534,7 +566,7 @@ const Play = ({
       }
       const keys: Record<string, () => void> = {
         x: () => cross(active),
-        n: () => !landing && !fits && setNotes(on => !on),
+        n: () => switchNotes(!notes),
         u: back,
         r: forward,
         s: () => setOverlay('statements'),
@@ -743,7 +775,11 @@ const Play = ({
         showSolution={peeking}
         onLook={lookFrom('board')}
         active={active}
-        onActiveChange={look}
+        bare={bare}
+        onActiveChange={position => {
+          cover();
+          look(position);
+        }}
         onPress={press}
         onLongPress={cross}
       />
@@ -757,10 +793,12 @@ const Play = ({
       board={board}
       tags={tags}
       selected={picked}
+      crossing={crossing && ending === null}
       ending={ending}
       denied={denied}
       pointed={facesPointed}
       onSelect={select}
+      onCross={pickCross}
       onLook={lookFrom('cast')}
     />
   );
@@ -799,7 +837,8 @@ const Play = ({
         aria-keyshortcuts="N"
         pressed={notes}
         disabled={ending !== null}
-        onPressedChange={on => !landing && setNotes(on)}
+        className={NOTES_ON}
+        onPressedChange={switchNotes}
       />
       <ActionBarButton
         icon="hint"
@@ -870,6 +909,7 @@ const Play = ({
     </p>
   );
 
+  const enter = crossing ? 'put an X' : notes ? 'mark' : 'place';
   const legend = (
     <Legend
       // The name first, then its key, as on the buttons above it
@@ -884,19 +924,27 @@ const Play = ({
             ? // One line's room: the numbers stand under the faces
               [
                 ['move', '(arrows)'],
-                ['place', '(Enter)'],
+                [enter, '(Enter)'],
                 ['empty', '(X)'],
               ]
             : [
                 ['move', '(arrows)'],
-                ['place', '(Enter)'],
+                [enter, '(Enter)'],
                 ['person', '(1–9)'],
                 ['empty', '(X)'],
                 ['names', '(L)'],
               ]
       }
       className="text-right whitespace-nowrap"
-      touch={ending ? 'Tap who it was' : 'Tap to place, hold to mark empty'}
+      touch={
+        ending
+          ? 'Tap who it was'
+          : crossing
+            ? 'Tap for an X'
+            : selected === null
+              ? 'Hold for an X'
+              : `Tap to ${notes ? 'mark' : 'place'} ${shortName(nameOf(selected))}, hold for an X`
+      }
     />
   );
 

@@ -110,6 +110,19 @@ const MarkTile = ({
  * or both, the X then first in line and no larger than a face. In the
  * middle of the cell and over the figure below, so nothing hides one
  */
+/** The X to pick, the one the board shows, in a frame as large as a face's */
+export const CrossFace = () => (
+  <span
+    aria-hidden
+    className="flex size-[calc(var(--px)*20)] items-center justify-center bg-(--bui-ink) shadow-[inset_0_0_0_var(--px)_var(--bui-frame-dim)] tall:size-[calc(var(--px)*28)]"
+  >
+    <span
+      className="size-[calc(var(--px)*12)] tall:size-[calc(var(--px)*18)]"
+      style={CROSS_ALONE}
+    />
+  </span>
+);
+
 export const CellNotes = ({
   crossed,
   maybes,

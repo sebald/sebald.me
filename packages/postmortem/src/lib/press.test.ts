@@ -131,6 +131,46 @@ describe('pressCell', () => {
     });
   });
 
+  describe('with the X picked', () => {
+    const cross = (position: Position, state = emptyBoard()) =>
+      pressCell({
+        incident,
+        board: state,
+        selected: jo,
+        crossing: true,
+        notes: false,
+        position,
+      });
+
+    it('marks a cell, on a taken row too, and keeps who was selected', () => {
+      const state = board(place(it_, at(2, 3)));
+      assert.deepEqual(cross(at(2, 1), state), {
+        kind: 'act',
+        action: { kind: 'cross', position: at(2, 1) },
+        select: jo,
+      });
+    });
+
+    it('leaves a figure alone, the selected one too', () => {
+      const state = board(place(it_, at(2, 3)), place(jo, at(4, 1)));
+      for (const [who, position] of [
+        [it_, at(2, 3)],
+        [jo, at(4, 1)],
+      ] as const)
+        assert.deepEqual(cross(position, state), {
+          kind: 'refuse',
+          refusal: { reason: 'person', by: who },
+        });
+    });
+
+    it('refuses a cell nobody can be on', () => {
+      assert.deepEqual(cross(at(2, 4)), {
+        kind: 'refuse',
+        refusal: { reason: 'blocked', furniture: 'plant' },
+      });
+    });
+  });
+
   it('refuses a target object on a seat', () => {
     assert.deepEqual(press(at(2, 2), laptop), {
       kind: 'refuse',

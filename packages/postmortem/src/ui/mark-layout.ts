@@ -70,10 +70,12 @@ export const shakerOf = (
     case 'nobody':
       return null;
     case 'furniture':
+    case 'blocked':
       return { kind: 'furniture', position };
     case 'row':
     case 'column':
     case 'occupied':
+    case 'person':
       return { kind: 'figure', member: refusal.by };
     default: {
       const unhandled: never = refusal;
