@@ -13,6 +13,7 @@
       "style": "./src/styles.css",
       "default": "./src/styles.css"
     },
+    "./drafts": "./src/incidents/drafts/index.ts",
     "./lib/*": [
       "./src/lib/*.ts"
     ]

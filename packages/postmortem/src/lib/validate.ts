@@ -55,8 +55,8 @@ export const namesSubject = (clue: Clue, id: CastId) =>
   clue.subject === id && clue.type !== 'roomCount';
 
 export const givesCulpritAway = (incident: Incident, clue: Clue) => {
-  if (!GIVEAWAY_TYPES.includes(clue.type)) return false;
   const { board, solution, target } = incident;
+  if (!GIVEAWAY_TYPES.includes(clue.type)) return false;
   const targetRoom = roomAt(board, solution.get(target)!);
   if (clue.subject === target) return true;
   if ('other' in clue && clue.other === target) return true;
@@ -67,9 +67,10 @@ export const givesCulpritAway = (incident: Incident, clue: Clue) => {
 /**
  * Whether an incident is a sound puzzle: the stored solution follows
  * every rule, it is the only one, its culprit is the stored one, and the
- * statements are fair. Empty when it is
+ * statements are fair. Empty when it is. How it solves is a question of
+ * its own: `playability`, and `validate` for the shipped incidents
  */
-export const validate = (incident: Incident): readonly string[] => {
+export const soundness = (incident: Incident): readonly string[] => {
   const faults = solutionFaults(incident);
   if (faults.length === 0) {
     const culprit = culpritOf(incident, incident.solution);
@@ -79,16 +80,6 @@ export const validate = (incident: Incident): readonly string[] => {
       );
     if (findSolutions(incident, 2).length > 1)
       faults.push('clues: the puzzle has more than one solution');
-    const record = solveFrom(incident, new Map());
-    if (!record.solved)
-      faults.push('clues: the step solver gets stuck, it needs guessing');
-    else {
-      const { severity } = rateRecord(incident, record);
-      if (severity !== incident.severity)
-        faults.push(
-          `severity: rates ${severity}, the file says ${incident.severity}`,
-        );
-    }
   }
   for (const { id } of incident.cast) {
     const count = incident.clues.filter(clue => clue.subject === id).length;
@@ -107,4 +98,21 @@ export const validate = (incident: Incident): readonly string[] => {
       faults.push(`clues[${i}]: gives the culprit rule away`);
   });
   return faults;
+};
+
+/** `soundness`, and the step solver finishes it with the rating it is filed under */
+export const validate = (incident: Incident): readonly string[] => {
+  const faults = [...soundness(incident)];
+  // Against a wrong solution, how it solves says nothing
+  if (solutionFaults(incident).length > 0) return faults;
+  const record = solveFrom(incident, new Map());
+  if (!record.solved)
+    return [...faults, 'clues: the step solver gets stuck, it needs guessing'];
+  const { severity } = rateRecord(incident, record);
+  return severity === incident.severity
+    ? faults
+    : [
+        ...faults,
+        `severity: rates ${severity}, the file says ${incident.severity}`,
+      ];
 };

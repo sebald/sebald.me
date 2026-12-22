@@ -116,7 +116,7 @@ export const actionBar = {
     base: [
       'group relative flex min-h-11 cursor-pointer items-center justify-center text-(--bui-muted) outline-none',
       'hover:text-(--bui-text-bright) active:text-(--bui-text-bright) aria-pressed:text-(--bui-text-bright)',
-      'aria-disabled:cursor-default aria-disabled:bui-disabled aria-disabled:hover:text-(--bui-muted) aria-disabled:active:text-(--bui-muted)',
+      'aria-disabled:cursor-default aria-disabled:hover:text-(--bui-muted) aria-disabled:active:text-(--bui-muted)',
     ],
     variants: {
       layout: {
@@ -138,8 +138,10 @@ export const actionBar = {
     ],
     defaultVariants: { layout: 'row', framed: false },
   }),
+  // Disabled, the icon and the label are dimmed, never the button: it keeps
+  // the focus, and its cursor has to stay as bright as any
   icon: cva({
-    base: 'relative',
+    base: 'relative group-aria-disabled:*:not-data-[slot=cursor]:bui-disabled',
     variants: {
       layout: {
         // One height for all, the tallest icon's, so the labels share a line
@@ -166,7 +168,7 @@ export const actionBar = {
     ],
   }),
   label: cva({
-    base: 'flex items-center gap-related',
+    base: 'flex items-center gap-related group-aria-disabled:bui-disabled',
     variants: { layout: { bar: '', row: 'text-(--bui-text)' } },
     defaultVariants: { layout: 'row' },
   }),

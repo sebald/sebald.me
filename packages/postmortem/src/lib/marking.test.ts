@@ -155,6 +155,7 @@ describe('the marking techniques', () => {
       kind: 'person',
       member: 'ines',
       clues: [3],
+      culpritRule: false,
       cells: [
         [2, 6],
         [3, 6],
