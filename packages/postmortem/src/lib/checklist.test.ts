@@ -42,7 +42,7 @@ describe('the checklist', () => {
         'Walls matter',
         'Ask the ghost',
         'Rule things out',
-        'File the postmortem',
+        'Name the culprit',
         'Postmortem',
       ],
     );
@@ -161,20 +161,24 @@ describe('the checklist', () => {
     );
   });
 
-  it('rules things out once everyone is placed, then waits for the postmortem', () => {
+  it('rules things out once everyone fits, then waits for the culprit', () => {
     const solved = boardWith(
       ...[...incident.solution].map(([m, p]) => place(m, p)),
     );
     assert.equal(
       advance(incident, solved, at('Rule things out')),
-      at('File the postmortem'),
+      at('Rule things out'),
     );
     assert.equal(
-      advance(incident, solved, at('File the postmortem'), {
+      advance(incident, solved, at('Rule things out'), { kind: 'fits' }),
+      at('Name the culprit'),
+    );
+    assert.equal(
+      advance(incident, solved, at('Name the culprit'), {
         kind: 'look',
         position: [1, 1],
       }),
-      at('File the postmortem'),
+      at('Name the culprit'),
     );
   });
 

@@ -44,10 +44,7 @@ describe('draftStatement', () => {
         { subject: 'jo', type: 'rowOrColumn', axis: 'column', index: 2 },
         'Jo was in the second column.',
       ],
-      [
-        { subject: 'laptop', type: 'byWindow' },
-        'The laptop was by the window.',
-      ],
+      [{ subject: 'laptop', type: 'byWindow' }, 'The laptop was by a window.'],
       [
         { subject: 'intern', type: 'besideFurniture', furniture: 'plant' },
         'The Intern was beside a plant.',
@@ -57,16 +54,20 @@ describe('draftStatement', () => {
         'The Intern was not beside the fridge.',
       ],
       [
+        { subject: 'intern', type: 'notBesideFurniture', furniture: 'plant' },
+        'The Intern was not beside any plant.',
+      ],
+      [
         { subject: 'jo', type: 'roomCount', room: 'R', count: 2 },
-        'Exactly two people were in the reception.',
+        'Exactly two of the cast were in the reception.',
       ],
       [
         { subject: 'jo', type: 'roomCount', room: 'R', count: 1 },
-        'Exactly one person was in the reception.',
+        'Exactly one of the cast was in the reception.',
       ],
       [
         { subject: 'jo', type: 'roomCount', room: 'K', count: 0 },
-        'Nobody was in the kitchen.',
+        'None of the cast was in the kitchen.',
       ],
       [
         { subject: 'jo', type: 'alone', room: 'K' },
@@ -83,7 +84,7 @@ describe('draftStatement', () => {
       ],
       [
         { subject: 'jo', type: 'besidePerson', other: 'intern' },
-        'Jo was right next to the Intern.',
+        'Jo was beside the Intern.',
       ],
       [
         {
@@ -92,7 +93,7 @@ describe('draftStatement', () => {
           other: 'it',
           direction: 'below',
         },
-        'Jo was exactly one row below IT.',
+        'Jo was in the row just below IT’s.',
       ],
       [
         {
@@ -101,7 +102,7 @@ describe('draftStatement', () => {
           other: 'it',
           direction: 'left',
         },
-        'Jo was exactly one column left of IT.',
+        'Jo was in the column just left of IT’s.',
       ],
       [
         { subject: 'jo', type: 'aloneWith', other: 'intern' },
@@ -113,7 +114,62 @@ describe('draftStatement', () => {
   });
 });
 
+describe('a board with one window', () => {
+  const oneWindow = {
+    ...incident,
+    board: {
+      ...incident.board,
+      cells: incident.board.cells.map(row =>
+        row.map(cell => ({
+          ...cell,
+          window: cell.position.join() === '1,1',
+        })),
+      ),
+    },
+  };
+  const byWindow = { subject: 'jo', type: 'byWindow' };
+
+  it('says "the window", since there is no other', () => {
+    assert.equal(
+      draftStatement(oneWindow, clue(byWindow)),
+      'Jo was by the window.',
+    );
+  });
+});
+
 describe('statementFault', () => {
+  it('still allows the wording the shipped incidents use', () => {
+    const old: [object, string][] = [
+      [
+        { subject: 'jo', type: 'roomCount', room: 'K', count: 0 },
+        'Nobody was in the kitchen.',
+      ],
+      [
+        { subject: 'intern', type: 'notBesideFurniture', furniture: 'plant' },
+        'The Intern was not beside a plant.',
+      ],
+      [
+        { subject: 'laptop', type: 'byWindow' },
+        'The laptop was by the window.',
+      ],
+      [
+        { subject: 'jo', type: 'roomCount', room: 'R', count: 2 },
+        'Exactly two people were in the reception.',
+      ],
+      [
+        {
+          subject: 'jo',
+          type: 'relativePosition',
+          other: 'it',
+          direction: 'left',
+        },
+        'Jo was exactly one column left of IT.',
+      ],
+    ];
+    for (const [fields, text] of old)
+      assert.equal(statementFault(incident, clue({ ...fields, text })), null);
+  });
+
   it('passes every statement of INC-000', () => {
     for (const each of incident.clues)
       assert.equal(statementFault(incident, each), null, each.text);

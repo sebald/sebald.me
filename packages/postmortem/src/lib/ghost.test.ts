@@ -51,14 +51,14 @@ describe('viewHint', () => {
     assert.equal(view.action, null);
   });
 
-  it('sends a full, correct board to the postmortem', () => {
+  it('sends a full, correct board on to the culprit', () => {
     const solved = board(
       ...[...incident.solution].map(([member, position]) =>
         place(member, position),
       ),
     );
     const view = viewHint(incident, hint({ incident, board: solved }));
-    assert.equal(view.nudge, 'Everything fits. File the postmortem.');
+    assert.equal(view.nudge, 'Everything fits. Now name the culprit.');
     assert.match(view.explanation, /alone with the laptop\.$/);
   });
 });

@@ -34,5 +34,5 @@ Preconditions: the flows open Day One's board from a save (`onBoard`).
 - Names come from the incident's file (`board.rowNames`, `columnNames`). Use `cell()` instead of typing them
 - On the phone the first touch scrolls the stage to the centre. Wait with `atRest` before measuring or comparing pictures
 - Compare pictures with `looksDifferent`, not byte by byte: Linux redraws the same picture slightly differently
-- The key of a button is not part of its name for a screen reader: look for `/^Pause/`, `/File postmortem$/`
+- The key of a button is not part of its name for a screen reader: look for `/^Pause/`, `/^Hint/`
 - Right after the pause closes, the board needs a moment before it takes keys: `atRest` first

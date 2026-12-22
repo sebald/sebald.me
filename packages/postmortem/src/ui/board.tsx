@@ -18,6 +18,7 @@ import {
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -26,8 +27,23 @@ import {
 
 import type { Position } from '../lib/board';
 import { typeCheat } from '../lib/cheats';
-import { CHECKLIST, type Moment, advance, litFor } from '../lib/checklist';
-import { accuse, hint as hintOn } from '../lib/engine';
+import {
+  CHECKLIST,
+  type Moment,
+  NAMING,
+  advance,
+  litFor,
+} from '../lib/checklist';
+import {
+  answerBy,
+  checkBoard,
+  deniedText,
+  goalText,
+  namedText,
+  questionText,
+  wrongText,
+} from '../lib/ending';
+import { hint as hintOn } from '../lib/engine';
 import { type HintView, hintKey, viewHint } from '../lib/ghost';
 import type { CastId, Incident } from '../lib/incident';
 import {
@@ -38,7 +54,6 @@ import {
   redo,
   startHistory,
   undo,
-  unplaced,
 } from '../lib/play';
 import {
   cellLabel,
@@ -50,15 +65,14 @@ import {
   pressCell,
   refusalText,
 } from '../lib/press';
-import { rejectionText } from '../lib/verdict';
-import { Accuse } from './accuse';
 import { lineStart, tagsOf } from './cast';
 import { CastRow } from './cast-row';
 import { useCheats, useHold } from './cheats';
 import { ChecklistBubble } from './checklist';
 import { useHiddenClock } from './clock';
+import { type EndingPhase, NAMED_MS, SETTLE_MS, SKIP_AFTER_MS } from './ending';
 import { FloorPlan } from './floor-plan';
-import { GhostHint, type HintLevel } from './ghost';
+import { GhostHint, GhostSays, type HintLevel } from './ghost';
 import { SEVERITY_LABELS } from './incidents';
 import { type Shaker, shakerOf } from './mark-layout';
 import { Pause } from './pause';
@@ -76,9 +90,11 @@ interface BoardScreenProps {
   onChange: (board: BoardState) => void;
   /** A hint opened, by its `hintKey`: again each time the same one is */
   onHint: (hint: string) => void;
-  /** A postmortem sent back: the board stays as it is */
-  onReject: (reason: 'clue' | 'culprit') => void;
-  /** Board and culprit right: the incident is resolved */
+  /** Everyone has a place and it does not fit: again each time the same arrangement is up */
+  onMiss: () => void;
+  /** Someone named who was not the culprit */
+  onWrongGuess: () => void;
+  /** The culprit named on a board that fits: the incident is resolved */
   onResolve: () => void;
   onPlayed: (ms: number) => void;
   onRestart: () => void;
@@ -91,7 +107,7 @@ interface BoardScreenProps {
   onChecklist?: (done: number) => void;
 }
 
-type Overlay = 'pause' | 'statements' | 'accuse' | null;
+type Overlay = 'pause' | 'statements' | null;
 
 /**
  * Who the player is looking at, and from where: a statement or a name in it
@@ -112,6 +128,9 @@ interface Looking {
  */
 const KEYS_FROM = 2.95;
 
+/** Keys that say nothing on their own, nor move past the ending */
+const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'Tab']);
+
 // A tall stage with fewer rows (a 375 by 667 phone has 569) cannot show the
 // four lines of statements as well as the incident's title, which is left
 // to the screen reader there
@@ -123,7 +142,8 @@ const Play = ({
   board: saved,
   onChange,
   onHint,
-  onReject,
+  onMiss,
+  onWrongGuess,
   onResolve,
   onPlayed,
   onRestart,
@@ -162,7 +182,13 @@ const Play = ({
   // Several moments can come from one press (a look, then a refusal)
   // before the next render
   const doneRef = useRef(checklist);
-  const [aside, setAside] = useState<string | null>(null);
+  // Both by the placements they are about: ticks and notes leave them as
+  // they are, a figure moved makes new ones
+  const [settledOn, setSettledOn] = useState<BoardState['placements']>();
+  const [keptLookingAt, setKeptLookingAt] =
+    useState<BoardState['placements']>();
+  const [denied, setDenied] = useState<CastId | null>(null);
+  const [named, setNamed] = useState<CastId | null>(null);
   const [looking, setLooking] = useState<Looking | null>(null);
   const [onGrid, setOnGrid] = useState(false);
   const planRef = useRef<HTMLDivElement>(null);
@@ -170,6 +196,7 @@ const Play = ({
     planRef.current?.querySelector<HTMLElement>(
       '[role=gridcell][tabindex="0"]',
     );
+  const toCursor = () => cursorCell()?.focus({ preventScroll: true });
   // The cell that had the focus went with the old board, or with the old
   // layout (a page zoomed, a phone turned). A frame later: the grid mounts
   // its cells one render after itself
@@ -178,9 +205,7 @@ const Play = ({
     const relaid = laidOut.current !== tall;
     laidOut.current = tall;
     if (!restarted && !(relaid && onGrid)) return;
-    const frame = requestAnimationFrame(() =>
-      cursorCell()?.focus({ preventScroll: true }),
-    );
+    const frame = requestAnimationFrame(toCursor);
     return () => cancelAnimationFrame(frame);
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- `onGrid` as it was when the layout changed: React sends no blur for a cell that is gone
   }, [restarted, tall]);
@@ -200,34 +225,95 @@ const Play = ({
     if (item) announce(`Onboarding: ${item.title}. ${item.say}`);
   };
 
-  // Stopped while the postmortem is filed, so its time is in the save
-  // before the run ends
-  useHiddenClock(overlay === null || overlay === 'statements', onPlayed);
-  const complete = unplaced(incident, board).length === 0;
+  // Stopped once the culprit is named, so the time is in the save before
+  // the run ends
+  useHiddenClock(overlay !== 'pause' && named === null, onPlayed);
 
-  const file = () => {
-    if (complete) setOverlay('accuse');
-  };
+  const { placements } = board;
+  const check = useMemo(() => checkBoard(incident, board), [incident, board]);
+  const fits = check === 'fits';
+  const settled = settledOn === placements;
+  const ending: EndingPhase | null =
+    named !== null ? 'named' : fits && settled ? 'asking' : null;
+  const doubted =
+    check === 'wrong' &&
+    settled &&
+    keptLookingAt !== placements &&
+    ghost === null;
 
-  const name = (suspect: CastId) => {
-    const verdict = accuse({ incident, board, suspect });
-    if (verdict.kind === 'resolved') {
-      sound.effect(SOUNDS.solved);
-      setOverlay(null);
-      onResolve();
+  /**
+   * Everyone just got a place: until the ghost speaks nothing but Undo
+   * answers, right or wrong, or the difference would tell which it is
+   */
+  const landing = check !== 'open' && !settled;
+
+  // As it is made, not once the ghost says so: Undo is quicker
+  const miss = useEffectEvent(onMiss);
+  useEffect(() => {
+    if (check === 'wrong') miss();
+  }, [check, placements]);
+
+  const settle = useEffectEvent(() => {
+    setSettledOn(placements);
+    if (!fits) {
+      sound.effect(SOUNDS.hint);
+      announce(wrongText(incident));
       return;
     }
-    const text = rejectionText(incident, verdict);
-    setOverlay(null);
-    sound.effect(SOUNDS.rejected);
-    if (verdict.kind === 'rejected') onReject(verdict.because.kind);
-    if (text) notify(text);
-    if (text && done !== undefined)
-      setAside(
-        verdict.kind === 'rejected' && verdict.because.kind === 'clue'
-          ? `${text} Fix the board until every statement holds, then file again.`
-          : `${text} Look for the one person alone in a room with the target.`,
-      );
+    const item = doneRef.current;
+    hear({ kind: 'fits' });
+    // The checklist's ghost types its question, a sound of its own, and
+    // the item coming up is announced with it
+    if (doneRef.current !== NAMING) sound.effect(SOUNDS.hint);
+    if (doneRef.current === item) announce(questionText(incident));
+  });
+  useEffect(() => {
+    // Under a window nobody would hear it
+    if (!landing || overlay !== null) return;
+    const timer = setTimeout(() => settle(), SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [landing, overlay, placements]);
+
+  const resolved = useRef(false);
+  const namedAt = useRef(0);
+  const finish = () => {
+    if (resolved.current) return;
+    resolved.current = true;
+    onResolve();
+  };
+  const skip = () => {
+    if (performance.now() - namedAt.current > SKIP_AFTER_MS) finish();
+  };
+  const finishInTime = useEffectEvent(finish);
+  useEffect(() => {
+    if (named === null) return;
+    const timer = setTimeout(() => finishInTime(), NAMED_MS);
+    return () => clearTimeout(timer);
+  }, [named]);
+
+  /** Whether the press on this person was taken by the ending: once everyone has a place nobody moves until the ghost spoke, and none once everything fits */
+  const point = (member: CastId | null): boolean => {
+    if (named !== null) {
+      skip();
+      return true;
+    }
+    if (landing) return true;
+    if (!fits) return false;
+    if (ending !== 'asking' || member === null || member === denied)
+      return true;
+    const answer = answerBy(incident, board, member);
+    if (answer === 'right') {
+      namedAt.current = performance.now();
+      setNamed(member);
+      sound.effect(SOUNDS.solved);
+      announce(namedText(incident, member));
+    } else if (answer === 'wrong') {
+      setDenied(member);
+      sound.effect(SOUNDS.rejected);
+      onWrongGuess();
+      announce(deniedText(incident, member));
+    }
+    return true;
   };
 
   const commit = (next: History, moment?: Moment) => {
@@ -240,7 +326,7 @@ const Play = ({
     setShaking(null);
     setHistory(next);
     setGhost(null);
-    setAside(null);
+    setDenied(null);
     onChange(next.present);
     hear(moment, next.present);
   };
@@ -249,6 +335,8 @@ const Play = ({
     [text, litText(incident, lit)].filter(Boolean).join(' ');
 
   const hint = () => {
+    if (landing || fits) return;
+    setKeptLookingAt(placements);
     if (ghost?.level === 1) {
       setGhost({ ...ghost, level: 2 });
       announce(withLit(ghost.view.explanation, ghost.view.lit));
@@ -278,10 +366,16 @@ const Play = ({
   const nameOf = (id: CastId) =>
     incident.cast.find(member => member.id === id)!.name;
 
+  const occupant = (position: Position) =>
+    [...placements].find(
+      ([, at]) => at[0] === position[0] && at[1] === position[1],
+    )?.[0] ?? null;
+
   const press = (position: Position) => {
     setLooking(null);
     // The grid reports a look only when the cursor moves, not on the cell it is on
     hear({ kind: 'look', position });
+    if (point(occupant(position))) return;
     const result = pressCell({ incident, board, selected, notes, position });
     switch (result.kind) {
       case 'select':
@@ -310,6 +404,7 @@ const Play = ({
   };
 
   const cross = (position: Position) => {
+    if (landing || fits) return;
     const action = crossCell(incident, board, position);
     if (!action) return;
     make(action);
@@ -318,6 +413,7 @@ const Play = ({
 
   const select = (member: CastId) => {
     setLooking(null);
+    if (point(member)) return;
     setSelected(member);
   };
 
@@ -345,11 +441,12 @@ const Play = ({
   }, [track]);
   const escape = useCallback(() => {
     if (ghost) setGhost(null);
+    else if (doubted) setKeptLookingAt(placements);
     else pause();
-  }, [ghost, pause]);
+  }, [ghost, doubted, placements, pause]);
   useKeys(
     useMemo(() => ({ Escape: escape }), [escape]),
-    overlay === null,
+    overlay === null && named === null,
     true,
   );
 
@@ -370,47 +467,51 @@ const Play = ({
     },
     cheats && overlay === null,
   );
+  useKeydown(event => {
+    if (event.repeat || MODIFIERS.has(event.key)) return;
+    event.preventDefault();
+    skip();
+  }, named !== null);
+
   const titleHold = useHold(cheats ? togglePeek : undefined);
 
-  useKeydown(event => {
-    if (event.altKey || event.isComposing) return;
-    const command = event.ctrlKey || event.metaKey;
-    const key = event.key.toLowerCase();
-    if (command) {
-      if (key !== 'z') return;
+  useKeydown(
+    event => {
+      if (event.altKey || event.isComposing) return;
+      const command = event.ctrlKey || event.metaKey;
+      const key = event.key.toLowerCase();
+      if (command) {
+        if (key !== 'z') return;
+        event.preventDefault();
+        if (event.shiftKey) forward();
+        else back();
+        return;
+      }
+      const digit = Number(event.key);
+      if (Number.isInteger(digit) && digit >= 1 && digit <= 9) {
+        const member = incident.cast[digit - 1];
+        if (!member) return;
+        event.preventDefault();
+        select(member.id);
+        return;
+      }
+      const keys: Record<string, () => void> = {
+        x: () => cross(active),
+        n: () => !landing && !fits && setNotes(on => !on),
+        u: back,
+        r: forward,
+        s: () => setOverlay('statements'),
+        h: hint,
+        l: () => setShowNames(!allNames),
+      };
+      const run = keys[key];
+      if (!run || event.shiftKey) return;
       event.preventDefault();
-      if (event.shiftKey) forward();
-      else back();
-      return;
-    }
-    const digit = Number(event.key);
-    if (Number.isInteger(digit) && digit >= 1 && digit <= 9) {
-      const member = incident.cast[digit - 1];
-      if (!member) return;
-      event.preventDefault();
-      select(member.id);
-      return;
-    }
-    const keys: Record<string, () => void> = {
-      x: () => cross(active),
-      n: () => setNotes(on => !on),
-      u: back,
-      r: forward,
-      s: () => setOverlay('statements'),
-      h: hint,
-      f: file,
-      l: () => setShowNames(!allNames),
-    };
-    const run = keys[key];
-    if (!run || event.shiftKey) return;
-    event.preventDefault();
-    run();
-  }, overlay === null);
+      run();
+    },
+    overlay === null && named === null,
+  );
 
-  const occupant = (position: GridPosition) =>
-    [...board.placements].find(
-      ([, at]) => at[0] === position[0] && at[1] === position[1],
-    )?.[0] ?? null;
   const onActive = onGrid ? occupant(active) : null;
   const seen: Looking | null =
     looking ?? (onActive ? { members: [onActive], from: 'board' } : null);
@@ -455,8 +556,42 @@ const Play = ({
     hear({ kind: 'look', position });
   };
 
-  const buddy = done !== undefined && (
-    <ChecklistBubble done={done} aside={aside} />
+  const answered =
+    named !== null
+      ? namedText(incident, named)
+      : denied !== null
+        ? deniedText(incident, denied)
+        : null;
+  const picked = ending === null ? selected : (named ?? denied);
+  const itemShown = done === NAMING && ending === null ? NAMING - 1 : done;
+  const buddy = itemShown !== undefined && (
+    <ChecklistBubble done={itemShown} aside={answered} />
+  );
+  const ghostSays = doubted ? (
+    <GhostSays
+      text={wrongText(incident)}
+      choices={[
+        {
+          label: 'Show me',
+          keys: 'H',
+          onClick: byKeys => {
+            hint();
+            if (byKeys) toCursor();
+          },
+        },
+        {
+          label: 'Keep looking',
+          keys: 'Esc',
+          onClick: byKeys => {
+            setKeptLookingAt(placements);
+            if (byKeys) toCursor();
+          },
+        },
+      ]}
+    />
+  ) : (
+    ending !== null &&
+    done !== NAMING && <GhostSays text={answered ?? questionText(incident)} />
   );
 
   const hintRef = useRef<HTMLDivElement>(null);
@@ -464,14 +599,14 @@ const Play = ({
   useLayoutEffect(() => {
     const box = hintRef.current;
     setCovered(!!box && box.offsetHeight > box.parentElement!.clientHeight);
-  }, [ghost, rows, tall]);
+  }, [ghost, doubted, ending, answered, rows, tall]);
 
   // What the ghost says comes into sight when it is new: on a stage higher
   // than its window (a page zoomed to 200%) it may be below the edge
   const tallRef = useRef<HTMLDivElement>(null);
   const said = ghost
     ? `${ghost.view.nudge} ${ghost.level}`
-    : `${done ?? ''} ${aside ?? ''}`;
+    : `${done ?? ''} ${doubted} ${ending ?? ''} ${answered ?? ''}`;
   const heard = useRef(said);
   useEffect(() => {
     if (heard.current === said) return;
@@ -483,7 +618,7 @@ const Play = ({
   }, [said, scrolls]);
 
   // And once the hint is closed, the page goes back to the cursor
-  const hinting = ghost !== null;
+  const hinting = ghost !== null || doubted;
   const hinted = useRef(hinting);
   useEffect(() => {
     const closed = hinted.current && !hinting;
@@ -518,11 +653,13 @@ const Play = ({
         incident={incident}
         board={board}
         tags={tags}
-        selected={selected}
+        selected={picked}
+        ending={ending}
         lit={lit}
         light={light}
         pointed={figuresPointed}
-        allNames={allNames}
+        // On a short phone the ghost's question lies over the names
+        allNames={allNames || (covered && ending === 'asking')}
         landed={landed}
         shaking={shaking}
         showSolution={peeking}
@@ -541,7 +678,8 @@ const Play = ({
       incident={incident}
       board={board}
       tags={tags}
-      selected={selected}
+      selected={picked}
+      ending={ending}
       pointed={facesPointed}
       onSelect={select}
       onLook={lookFrom('cast')}
@@ -581,41 +719,31 @@ const Play = ({
         keys={key('N')}
         aria-keyshortcuts="N"
         pressed={notes}
-        onPressedChange={setNotes}
+        disabled={ending !== null}
+        onPressedChange={on => !landing && setNotes(on)}
       />
       <ActionBarButton
         icon="hint"
         label="Hint"
         keys={key('H')}
         aria-keyshortcuts="H"
+        disabled={ending !== null}
         onClick={hint}
       />
-      {complete ? (
-        <ActionBarButton
-          icon="file"
-          // In full it takes a second line, and the bar grows
-          label={tall ? 'File' : 'File postmortem'}
-          aria-label="File postmortem"
-          keys={key('F')}
-          aria-keyshortcuts="F"
-          onClick={file}
-        />
-      ) : (
-        <ActionBarButton
-          icon="list"
-          label="Statements"
-          // How many there are, beside the icon: a phone never shows them
-          // all, and a line that says so takes the room of a statement
-          data-count={incident.clues.length}
-          aria-label={
-            tall ? `Statements, ${incident.clues.length} in all` : undefined
-          }
-          className="tall:after:absolute tall:after:top-[calc(50%-1.25rem)] tall:after:left-[calc(50%+0.9rem)] tall:after:text-[1.1em] tall:after:leading-5 tall:after:content-[attr(data-count)]"
-          keys={key('S')}
-          aria-keyshortcuts="S"
-          onClick={() => setOverlay('statements')}
-        />
-      )}
+      <ActionBarButton
+        icon="list"
+        label="Statements"
+        // How many there are, beside the icon: a phone never shows them
+        // all, and a line that says so takes the room of a statement
+        data-count={incident.clues.length}
+        aria-label={
+          tall ? `Statements, ${incident.clues.length} in all` : undefined
+        }
+        className="tall:after:absolute tall:after:top-[calc(50%-1.25rem)] tall:after:left-[calc(50%+0.9rem)] tall:after:text-[1.1em] tall:after:leading-5 tall:after:content-[attr(data-count)]"
+        keys={key('S')}
+        aria-keyshortcuts="S"
+        onClick={() => setOverlay('statements')}
+      />
       <ActionBarButton
         icon="pause"
         label="Pause"
@@ -651,27 +779,45 @@ const Play = ({
     </h2>
   );
 
+  const goal = (
+    <p
+      className={cn(
+        'm-0 text-[0.9em] text-balance text-(--bui-primary) tall:text-center',
+        // Each pixel here is one a statement lacks
+        short && 'text-[0.84em] leading-none',
+      )}
+    >
+      {goalText(incident)}
+    </p>
+  );
+
   const legend = (
     <Legend
       // The name first, then its key, as on the buttons above it
       keys={
-        tall
-          ? // One line's room: the numbers stand under the faces
-            [
+        ending !== null
+          ? [
               ['move', '(arrows)'],
-              ['place', '(Enter)'],
-              ['empty', '(X)'],
-            ]
-          : [
-              ['move', '(arrows)'],
-              ['place', '(Enter)'],
+              ['name them', '(Enter)'],
               ['person', '(1–9)'],
-              ['empty', '(X)'],
-              ['names', '(L)'],
             ]
+          : tall
+            ? // One line's room: the numbers stand under the faces
+              [
+                ['move', '(arrows)'],
+                ['place', '(Enter)'],
+                ['empty', '(X)'],
+              ]
+            : [
+                ['move', '(arrows)'],
+                ['place', '(Enter)'],
+                ['person', '(1–9)'],
+                ['empty', '(X)'],
+                ['names', '(L)'],
+              ]
       }
       className="text-right whitespace-nowrap"
-      touch="Tap to place, hold to mark empty"
+      touch={ending ? 'Tap who it was' : 'Tap to place, hold to mark empty'}
     />
   );
 
@@ -697,40 +843,54 @@ const Play = ({
               },
         )
       }
-      // On the phone the bar's button leads there, until File takes its slot
-      onAll={!tall || complete ? () => setOverlay('statements') : undefined}
+      // On the phone the bar's button leads there
+      onAll={!tall ? () => setOverlay('statements') : undefined}
+      tight={short}
       className="w-full"
     />
   );
 
+  // The question gets the room; the space stays, so the bar does too
+  const lines = ending === null ? statements : <div className="flex-1" />;
+
   return (
     <>
+      {named !== null && (
+        <div
+          aria-hidden
+          className="absolute inset-0 z-50 cursor-pointer"
+          onClick={skip}
+        />
+      )}
       {tall ? (
         <div
           ref={tallRef}
           className={cn(
-            'absolute inset-0 flex flex-col items-center px-window pt-window',
-            short ? 'gap-related' : 'gap-regular',
+            'absolute inset-0 flex flex-col items-center px-window',
+            short ? 'gap-related pt-related' : 'gap-regular pt-window',
           )}
         >
-          {heading}
+          <div className="w-full">
+            {heading}
+            {goal}
+          </div>
           {plan}
           {cast}
-          {ghostHint ? (
+          {ghostHint || (short && ghostSays) ? (
             // From the bar up, over the faces if it is long: the bar stays put
             <div className="relative min-h-0 w-full flex-1">
               <div
                 ref={hintRef}
                 className="absolute inset-x-0 bottom-0 z-20 min-h-full"
               >
-                {ghostHint}
+                {ghostHint || ghostSays}
               </div>
             </div>
           ) : (
-            buddy
+            ghostSays || buddy
           )}
-          {!ghostHint && statements}
-          <div className="w-full">
+          {!ghostHint && !(short && ghostSays) && lines}
+          <div className="w-full" inert={named !== null}>
             {!short && legend}
             {actions}
           </div>
@@ -739,15 +899,22 @@ const Play = ({
         <div className="absolute inset-0 grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto_auto] gap-x-regular gap-y-related px-edge py-window">
           <div className="self-start">{plan}</div>
           <div className="flex min-h-0 flex-col gap-related">
-            {heading}
+            <div>
+              {heading}
+              {goal}
+            </div>
             {cast}
-            {(ghostHint || buddy) && (
+            {(ghostHint || ghostSays || buddy) && (
               // Room for the bubble's tail under the names
-              <div className="pt-regular">{ghostHint ?? buddy}</div>
+              <div className="pt-regular">
+                {ghostHint || ghostSays || buddy}
+              </div>
             )}
-            {statements}
+            {lines}
           </div>
-          <div className="col-span-2">{actions}</div>
+          <div className="col-span-2" inert={named !== null}>
+            {actions}
+          </div>
           <div className="col-span-2">{legend}</div>
         </div>
       )}
@@ -758,13 +925,6 @@ const Play = ({
           board={board}
           selected={selected}
           onTick={tick}
-          onClose={() => setOverlay(null)}
-        />
-      )}
-      {overlay === 'accuse' && (
-        <Accuse
-          incident={incident}
-          onAccuse={name}
           onClose={() => setOverlay(null)}
         />
       )}
