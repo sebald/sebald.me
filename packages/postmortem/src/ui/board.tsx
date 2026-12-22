@@ -69,6 +69,7 @@ import {
   pressCell,
   refusalText,
 } from '../lib/press';
+import { useAim } from './aim';
 import { lineStart, shortName, tagsOf } from './cast';
 import { CastRow } from './cast-row';
 import { useCheats, useHold } from './cheats';
@@ -87,7 +88,7 @@ import { GhostHint, GhostSays, type HintLevel } from './ghost';
 import { FLIGHT_MS, type GhostMove } from './ghost-moves';
 import { restingSpot, spotBeside } from './ghost-spot';
 import { SEVERITY_LABELS } from './incidents';
-import { type Shaker, shakerOf } from './mark-layout';
+import { type Shaker, previewOf, shakerOf } from './mark-layout';
 import { Pause } from './pause';
 import { OFFICE_LOOP, SOUNDS, effectOf } from './sounds';
 import { SHORT_ROWS, Stage } from './stage';
@@ -414,6 +415,21 @@ const Play = ({
       ([, at]) => at[0] === position[0] && at[1] === position[1],
     )?.[0] ?? null;
 
+  const { aimed, aim, release, unaim, handlers } = useAim(position =>
+    setActive([...position]),
+  );
+  const preview =
+    aimed && ending === null && !landing
+      ? previewOf({
+          incident,
+          board,
+          selected,
+          crossing,
+          notes,
+          position: aimed,
+        })
+      : null;
+
   const press = (position: Position) => {
     setLooking(null);
     // The grid reports a look only when the cursor moves, not on the cell it is on
@@ -447,6 +463,7 @@ const Play = ({
       case 'act': {
         const next = record(history, result.action);
         commit(next, { kind: 'act', action: result.action });
+        unaim(position);
         setSelected(result.select);
         announce(cellLabel(incident, next.present, position));
       }
@@ -458,6 +475,7 @@ const Play = ({
     const action = crossCell(incident, board, position);
     if (!action) return;
     make(action);
+    unaim(position);
     announce(cellLabel(incident, record(history, action).present, position));
   };
 
@@ -747,8 +765,16 @@ const Play = ({
   const plan = (
     <div
       ref={planRef}
-      onFocus={() => setOnGrid(true)}
-      onBlur={() => setOnGrid(false)}
+      {...handlers}
+      onFocus={event => {
+        setOnGrid(true);
+        if (event.target.matches(':focus-visible')) aim(active);
+      }}
+      onBlur={({ currentTarget, relatedTarget }) => {
+        setOnGrid(false);
+        // The focus goes from cell to cell with the cursor
+        if (!currentTarget.contains(relatedTarget)) release();
+      }}
     >
       <FloorPlan
         incident={incident}
@@ -769,7 +795,11 @@ const Play = ({
         showSolution={peeking}
         onLook={lookFrom('board')}
         active={active}
-        onActiveChange={look}
+        preview={preview}
+        onActiveChange={position => {
+          look(position);
+          aim(position);
+        }}
         onPress={press}
         onLongPress={cross}
       />

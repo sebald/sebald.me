@@ -29,6 +29,7 @@ import {
   screen,
   storedSave,
   test,
+  touching,
 } from './game';
 
 const incident = dayOne();
@@ -686,6 +687,55 @@ test.describe('the board', () => {
     const board = await boardIn(page);
     expect(board?.crossed).toEqual([]);
     expect(board?.placements).toEqual({ it: IT_CHAIR, jo: SOFA });
+  });
+
+  test('shows what a press would put down, and puts nothing down itself', async ({
+    page,
+  }) => {
+    await onBoard(page, saveWith(started));
+    await press(page, castMember(page, 'IT'));
+    await atRest(page);
+    const target = cell(page, incident, IT_CHAIR);
+    const label = await target.getAttribute('aria-label');
+    const box = (await target.boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    const finger = (await touching(page))
+      ? await page.context().newCDPSession(page)
+      : null;
+    const aim = () =>
+      finger
+        ? finger.send('Input.dispatchTouchEvent', {
+            type: 'touchStart',
+            touchPoints: [{ x, y }],
+          })
+        : page.mouse.move(x, y);
+    const leave = () =>
+      finger
+        ? finger.send('Input.dispatchTouchEvent', {
+            type: 'touchCancel',
+            touchPoints: [],
+          })
+        : page.mouse.move(0, 0);
+    // The cursor goes along with the mouse: its tape is there before and after
+    await aim();
+    await leave();
+    const plain = await target.screenshot();
+    const shows = async () =>
+      looksDifferent(page, plain, await target.screenshot());
+
+    await aim();
+    await expect.poll(shows).toBe(true);
+    await expect(target).toHaveAttribute('aria-label', label!);
+    await leave();
+    await expect.poll(shows).toBe(false);
+
+    await press(page, castMember(page, 'Empty'));
+    await aim();
+    await expect.poll(shows).toBe(true);
+    await leave();
+    await expect.poll(shows).toBe(false);
+    await expect(target).toHaveAttribute('aria-label', label!);
   });
 
   test('the X and Notes are never on together', async ({ page }) => {

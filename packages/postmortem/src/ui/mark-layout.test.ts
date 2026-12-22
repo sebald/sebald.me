@@ -4,7 +4,13 @@ import { describe, it } from 'node:test';
 import { CELL, CELL_HEIGHT, MIN_DENSITY } from '../assets/manifest';
 import { act, emptyBoard } from '../lib/play';
 import { INCIDENTS } from './incidents';
-import { markSlots, shakerOf, takenCells, TILE } from './mark-layout';
+import {
+  markSlots,
+  previewOf,
+  shakerOf,
+  takenCells,
+  TILE,
+} from './mark-layout';
 
 const { board, cast } = INCIDENTS[0]!;
 
@@ -72,5 +78,74 @@ describe('shakerOf', () => {
         member: by,
       });
     assert.equal(shakerOf({ reason: 'nobody' }, [1, 2]), null);
+  });
+});
+
+describe('previewOf', () => {
+  const incident = INCIDENTS[0]!;
+  const [first, second] = cast;
+  const free = board.cells
+    .flat()
+    .map(({ position }) => position)
+    .filter(
+      at =>
+        !board.furniture.some(({ cells }) =>
+          cells.some(cell => String(cell) === String(at)),
+        ),
+    );
+  const [here, elsewhere] = free;
+  const blocked = board.furniture.find(({ type }) => type === 'desk')!
+    .cells[0]!;
+  const aimAt = (
+    position: typeof blocked,
+    rest: Partial<Parameters<typeof previewOf>[0]> = {},
+  ) =>
+    previewOf({
+      incident,
+      board: emptyBoard(),
+      selected: first!.id,
+      notes: false,
+      position,
+      ...rest,
+    });
+
+  it('shows the picked person, their mark or an X where a press puts it', () => {
+    assert.deepEqual(aimAt(here!), {
+      kind: 'place',
+      member: first!.id,
+      position: here,
+    });
+    assert.deepEqual(aimAt(here!, { notes: true }), {
+      kind: 'mark',
+      member: first!.id,
+      position: here,
+    });
+    assert.deepEqual(aimAt(here!, { crossing: true }), {
+      kind: 'cross',
+      position: here,
+    });
+  });
+
+  it('refuses where the press would', () => {
+    for (const rest of [{}, { notes: true }, { crossing: true }])
+      assert.equal(aimAt(blocked, rest)?.kind, 'refuse');
+  });
+
+  it('shows nothing where a press takes away, selects or has nobody to place', () => {
+    const crossed = act(emptyBoard(), { kind: 'cross', position: here! });
+    assert.equal(aimAt(here!, { board: crossed, crossing: true }), null);
+    const marked = act(emptyBoard(), {
+      kind: 'mark',
+      member: first!.id,
+      position: here!,
+    });
+    assert.equal(aimAt(here!, { board: marked, notes: true }), null);
+    const placed = act(emptyBoard(), {
+      kind: 'place',
+      member: second!.id,
+      position: here!,
+    });
+    assert.equal(aimAt(here!, { board: placed }), null);
+    assert.equal(aimAt(elsewhere!, { selected: null }), null);
   });
 });

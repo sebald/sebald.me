@@ -30,9 +30,10 @@ import {
 } from './ending';
 import { GhostFigure } from './ghost-figure';
 import type { GhostMove } from './ghost-moves';
-import { type Shaker, takenCells } from './mark-layout';
+import { type Preview, type Shaker, takenCells } from './mark-layout';
 import {
   CellNotes,
+  FAINT,
   FloorLight,
   FloorMark,
   LIGHTS_DOWN_FILTER,
@@ -90,6 +91,8 @@ interface FloorPlanProps {
   /** The person under the pointer, or null when it leaves them */
   onLook: (member: CastId | null) => void;
   active: GridPosition;
+  /** What a press on the cell aimed at would do */
+  preview: Preview | null;
   onActiveChange: (active: GridPosition) => void;
   onPress: (position: Position) => void;
   onLongPress: (position: Position) => void;
@@ -461,6 +464,7 @@ export const FloorPlan = ({
   showSolution,
   onLook,
   active,
+  preview,
   onActiveChange,
   onPress,
   onLongPress,
@@ -471,12 +475,17 @@ export const FloorPlan = ({
   const plan = useRef<HTMLDivElement>(null);
   useOnDevicePixels(plan);
   useEffect(() => {
-    // A picture first asked for as someone lands would come too late
+    // A picture first asked for as someone lands, or as the player aims, would come too late
     for (const { character } of incident.cast) {
       const art = isPerson(character)
-        ? artFor(`landing/${character}/standing/1`)
-        : undefined;
-      if (art) loadImage(art.image.src).catch(() => {});
+        ? [
+            artFor(`token/${character}/standing`),
+            artFor(`token/${character}/sitting`),
+            artFor(`landing/${character}/standing/1`),
+          ]
+        : [artFor(`object/${character}`)];
+      for (const picture of art)
+        if (picture) loadImage(picture.image.src).catch(() => {});
     }
   }, [incident]);
   const castById = new Map(incident.cast.map(member => [member.id, member]));
@@ -550,9 +559,16 @@ export const FloorPlan = ({
             const seat = piece && isSeat(piece.type) ? piece.type : null;
             const blocking = blockingAt(incident.board, position) !== null;
             const depth = floorDepth(incident.board, position);
-            const crossed = has(board.crossed, position);
-            const maybes = incident.cast.filter(member =>
-              has(board.marks.get(member.id) ?? [], position),
+            const aimed =
+              preview && samePosition(preview.position, position)
+                ? preview
+                : null;
+            const crossed =
+              has(board.crossed, position) || aimed?.kind === 'cross';
+            const maybes = incident.cast.filter(
+              ({ id }) =>
+                has(board.marks.get(id) ?? [], position) ||
+                (aimed?.kind === 'mark' && aimed.member === id),
             );
             const answer = showSolution
               ? solutionAt(incident, position)
@@ -594,11 +610,19 @@ export const FloorPlan = ({
                   )}
                   {/* In front of the furniture, which would hide its
                       corners; behind notes, names and the figure here */}
-                  <FloorMark
-                    kind="cursor"
-                    depth={depth}
-                    className="invisible z-10 group-focus-visible/cell:visible group-data-current/cell:visible"
-                  />
+                  {aimed?.kind === 'refuse' ? (
+                    <FloorMark kind="refused" depth={depth} />
+                  ) : (
+                    <FloorMark
+                      kind="cursor"
+                      depth={depth}
+                      className={cn(
+                        'z-10',
+                        !aimed &&
+                          'invisible group-focus-visible/cell:visible group-data-current/cell:visible',
+                      )}
+                    />
+                  )}
                   {piece &&
                     (artFor(`furniture/${piece.type}`) ? (
                       <FurnitureArt
@@ -650,6 +674,26 @@ export const FloorPlan = ({
                       />
                     </span>
                   )}
+                  {aimed?.kind === 'place' && (
+                    <span
+                      aria-hidden
+                      className={cn(
+                        'pointer-events-none absolute inset-0 z-10 flex items-center justify-center',
+                        FAINT,
+                      )}
+                    >
+                      <Figure
+                        member={castById.get(aimed.member)!}
+                        tag={tags.get(aimed.member)}
+                        isTarget={aimed.member === incident.target}
+                        seat={seat}
+                        selected={false}
+                        pointed={false}
+                        landing={false}
+                        shake={null}
+                      />
+                    </span>
+                  )}
                   {who !== null && (
                     <Figure
                       member={castById.get(who)!}
@@ -691,6 +735,7 @@ export const FloorPlan = ({
                         crossed={crossed}
                         maybes={maybes}
                         tags={tags}
+                        preview={aimed}
                       />
                     )}
                 </span>
