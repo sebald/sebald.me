@@ -80,6 +80,16 @@ describe('roomSignsOf', () => {
         }
   });
 
+  it('leaves the yoghurt in sight with Nadia standing below it', () => {
+    const { board } = incidents.find(({ id }) => id === 'INC-001')!;
+    const yoghurt: Position = [2, 1];
+    const kitchen = roomSignsOf(board, [yoghurt, [3, 2]]).find(
+      ({ kind }) => kind === 'kitchen',
+    )!;
+    assert.ok(!touch(kitchen, cellBox(yoghurt)));
+    assert.ok(kitchen.x >= cellBox([3, 2]).x + 22);
+  });
+
   it('covers neither the entrance nor a window of the front wall', () => {
     for (const { id, board } of incidents) {
       const front = CELLS_AT.y + board.size * CELL_HEIGHT;

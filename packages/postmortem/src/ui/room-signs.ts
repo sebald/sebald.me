@@ -98,13 +98,35 @@ const furnitureBox = ({ type, cells }: Furniture): Box => {
   };
 };
 
-/** A person's figure, as wide as the cell: their name tag can be */
-const personBox = ([row, column]: Position): Box => ({
-  x: cellLeft(column),
-  y: cellBottom(row) - TOKEN.height,
-  width: CELL,
-  height: TOKEN.height,
-});
+/** What a sign should not hide of someone: their figure, and the foot of their cell, where the name tag is */
+const personBoxes = ([row, column]: Position): { figure: Box; foot: Box } => {
+  const height = TOKEN.height + BASELINE;
+  return {
+    figure: {
+      x: cellLeft(column) + (CELL - TOKEN.width) / 2,
+      y: cellBottom(row) - height,
+      width: TOKEN.width,
+      height,
+    },
+    foot: {
+      x: cellLeft(column),
+      y: cellBottom(row) - HEIGHT,
+      width: CELL,
+      height: HEIGHT,
+    },
+  };
+};
+
+// Over someone's feet the name tag can make room; over the head of someone
+// in the row below nothing can
+const HEAD = 4;
+
+const hides = (sign: Box, people: readonly Position[]) =>
+  people.reduce((sum, position) => {
+    const { figure, foot } = personBoxes(position);
+    const feet = area(sign, foot);
+    return sum + (feet > 0 ? feet : area(sign, figure) * HEAD);
+  }, 0);
 
 /** The front wall's double door and its windows, which a sign must not cover */
 const openingsOf = (board: Board): Box[] => {
@@ -188,35 +210,26 @@ export const roomsWithoutSign = (board: Board): RoomId[] =>
 /**
  * Each room's sign: at the bottom of the room, on the front wall where the
  * room reaches it and else on its last strip of floor, out of the way of
- * the people on the board. Where they leave it no place it stays in its
- * best one, and `tagLift` moves the name tag there
+ * everyone on the board, the target too. Where they leave it no place it
+ * hides as little of them as it can, and `tagLift` moves the name tag there
  */
 export const roomSignsOf = (
   board: Board,
   people: readonly Position[],
-): RoomSign[] => {
-  const figures = people.map(personBox);
-  return board.rooms.flatMap(({ id, kind }) => {
-    const places = placesOf(board, id, signSize(kind));
-    const place =
-      places.find(box => figures.every(figure => area(box, figure) === 0)) ??
-      places[0];
-    return place ? [{ room: id, kind, ...place }] : [];
+): RoomSign[] =>
+  board.rooms.flatMap(({ id, kind }) => {
+    const [place] = placesOf(board, id, signSize(kind))
+      .map(box => ({ box, hidden: hides(box, people) }))
+      .sort((a, b) => a.hidden - b.hidden);
+    return place ? [{ room: id, kind, ...place.box }] : [];
   });
-};
 
 /** How far up a person's name tag moves so that no sign covers it, in stage pixels */
 export const tagLift = (
   signs: readonly RoomSign[],
-  [row, column]: Position,
+  position: Position,
 ): number => {
-  const bottom = cellBottom(row);
-  const foot: Box = {
-    x: cellLeft(column),
-    y: bottom - HEIGHT,
-    width: CELL,
-    height: HEIGHT,
-  };
+  const { foot } = personBoxes(position);
   const sign = signs.find(box => area(box, foot) > 0);
-  return sign ? bottom - sign.y : 0;
+  return sign ? cellBottom(position[0]) - sign.y : 0;
 };
