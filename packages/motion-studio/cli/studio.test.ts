@@ -1,0 +1,163 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import type { ArtSet, Cast, Drawing } from './art-set';
+import { withReasons } from './check';
+import { checkDrawings } from './drawings';
+import { DRAWING_FAULTS, MOTION_FAULTS, seeded } from './faults';
+import { checkMotion } from './motion';
+import { parseShot } from './strip';
+import type { Move } from './trace';
+
+const INK = [30, 26, 46];
+const SKIN = [224, 160, 120];
+const SHIRTS = [
+  [60, 170, 160],
+  [200, 70, 90],
+  [90, 110, 210],
+];
+const HAIR = [110, 60, 30];
+
+/** A small person: outlined, hair, a face with eyes, a shirt, two legs. With `hang` only a front shoe reaches the last rows */
+const person = (
+  who: string,
+  key: string,
+  shirt: number[],
+  { hang = 0, lift = 0 } = {},
+): Drawing => {
+  const [width, height] = [60, 100];
+  const pixels = Buffer.alloc(width * height * 4);
+  const box = (
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    colour: number[],
+  ) => {
+    for (let row = y; row < y + h; row++)
+      for (let column = x; column < x + w; column++)
+        pixels.set([...colour, 255], (row * width + column) * 4);
+  };
+  box(14, 0, 33, 41, INK);
+  box(15, 1, 31, 12, HAIR);
+  box(15, 13, 31, 27, SKIN);
+  box(22, 20, 3, 5, INK);
+  box(35, 20, 3, 5, INK);
+  box(9, 40, 43, 31, INK);
+  box(10, 41, 41, 29, shirt);
+  const legs = height - hang;
+  box(13, 70, 13, legs - 70, INK);
+  box(35, 70, 13, legs - 70, INK);
+  box(26, 70, 9, legs - 70, INK);
+  if (hang > 0) box(48, legs - 4, 10, hang + 4, INK);
+  return { who, key, width, height, pixels, hang, lift };
+};
+
+const PEOPLE = ['ann', 'ben', 'cat'];
+const set: ArtSet = {
+  dir: '',
+  atlas: {},
+  manifest: {
+    people: PEOPLE,
+    rooms: ['hall'],
+    eyes: Object.fromEntries(PEOPLE.map(who => [who, [30, 22]])),
+    seated: [],
+    exceptions: { 'ann k1 holes': 'a moth' },
+  },
+  cast: Object.fromEntries(
+    PEOPLE.map((who, i) => [
+      who,
+      {
+        k1: person(who, 'k1', SHIRTS[i]),
+        k5: person(who, 'k5', SHIRTS[i], { lift: 18 }),
+        k6: person(who, 'k6', SHIRTS[i], { hang: 6 }),
+        h4: person(who, 'h4', SHIRTS[i], { lift: 20 }),
+      },
+    ]),
+  ) satisfies Cast,
+};
+
+const hold = (f: string, y: number, times: number) =>
+  Array.from({ length: times }, () => ({ f, x: 0, y, sink: 0 }));
+
+/** Everyone jumps, is thrown up and sits down, the way it should look */
+const moves: Move[] = PEOPLE.map((left, i) => ({
+  left,
+  right: PEOPLE[(i + 1) % PEOPLE.length],
+  name: 'lose',
+  pictures: [
+    ...hold('k1', 0, 4),
+    ...hold('k5', 18, 6),
+    ...hold('k1', 6, 2),
+    ...hold('h4', 20, 8),
+    ...hold('h4', 8, 3),
+    ...hold('k6', 0, 40),
+  ].map(fighter => ({
+    sides: [fighter, { f: 'k1', x: 100, y: 0, sink: 0 }],
+    frozen: false,
+  })),
+}));
+
+test('finds nothing in a clean cast', () => {
+  assert.deepEqual(checkDrawings(set), []);
+  assert.deepEqual(checkMotion(set, moves), []);
+});
+
+for (const { name, rule, plant } of DRAWING_FAULTS)
+  test(`notices in a drawing: ${name}`, async () => {
+    // Not the guard drawing: faces are compared with that one
+    const drawing = set.cast.ben.k5;
+    const pixels = await plant(drawing, set, seeded(7));
+    const findings = checkDrawings({
+      ...set,
+      cast: {
+        ...set.cast,
+        ben: { ...set.cast.ben, k5: { ...drawing, pixels } },
+      },
+    });
+    assert.ok(
+      findings.some(f => f.who === 'ben' && f.key === 'k5' && f.rule === rule),
+    );
+    assert.deepEqual(
+      findings.filter(f => f.who !== 'ben'),
+      [],
+    );
+  });
+
+for (const { name, rule, targets, plant } of MOTION_FAULTS)
+  test(`notices in a move: ${name}`, () => {
+    const found = targets(set);
+    assert.equal(found.length, PEOPLE.length);
+    for (const target of found) {
+      const changed = plant(set, moves, target);
+      const findings = checkMotion(changed.set, changed.moves);
+      assert.ok(findings.some(f => f.who === target.who && f.rule === rule));
+      assert.deepEqual(
+        findings.filter(f => f.who !== target.who),
+        [],
+      );
+    }
+  });
+
+test('gives a finding the reason written down for it', () => {
+  const finding = { who: 'ann', key: 'k1', rule: 'holes', score: 1, text: '' };
+  const [meant, fault] = withReasons(
+    [finding, { ...finding, who: 'ben' }],
+    set,
+  );
+  assert.equal(meant.reason, 'a moth');
+  assert.equal(fault.reason, undefined);
+});
+
+test('reads a move for a film strip', () => {
+  assert.deepEqual(parseShot('ann:ben:win:0,12', set), {
+    left: 'ann',
+    right: 'ben',
+    name: 'win',
+    times: [0, 12],
+    room: 'hall',
+  });
+  assert.throws(() => parseShot('ann:ben:win', set), /is no move/);
+  assert.throws(() => parseShot('ann:dan:win:1', set), /is no move/);
+  assert.throws(() => parseShot('ann:ben:win:1,x', set), /is no move/);
+});

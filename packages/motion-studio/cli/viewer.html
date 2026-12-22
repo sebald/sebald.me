@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Motion studio</title>
+    <style>
+      body {
+        font: 14px system-ui;
+        background: #20232c;
+        color: #e8eaf0;
+        margin: 16px;
+      }
+      select,
+      button {
+        font: inherit;
+        background: #343947;
+        color: inherit;
+        border: 1px solid #6b7280;
+        border-radius: 4px;
+        padding: 4px 8px;
+      }
+      canvas {
+        image-rendering: pixelated;
+        display: block;
+      }
+      #time {
+        width: 100%;
+      }
+      #stages {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      #findings {
+        max-height: 260px;
+        overflow: auto;
+        margin-top: 12px;
+      }
+      #findings button {
+        display: block;
+        font:
+          12px ui-monospace,
+          monospace;
+        background: none;
+        border: 0;
+        text-align: left;
+      }
+      #findings button:hover {
+        background: #343947;
+      }
+      #findings .meant {
+        color: #a3a9b8;
+      }
+    </style>
+  </head>
+  <body>
+    <p>
+      <select id="left" aria-label="Who moves"></select>
+      <select id="move" aria-label="Move"></select>
+      against
+      <select id="right" aria-label="Against"></select>
+      in
+      <select id="room" aria-label="Room"></select>
+      <button id="play">Play</button>
+      <button id="back" aria-label="One picture back">◀</button>
+      <button id="next" aria-label="One picture on">▶</button>
+      <label
+        >speed
+        <select id="speed">
+          <option value="1">1</option>
+          <option value="0.25" selected>1/4</option>
+          <option value="0.1">1/10</option>
+        </select></label
+      >
+      <label
+        >zoom
+        <select id="zoom">
+          <option>1</option>
+          <option selected>2</option>
+          <option>3</option>
+        </select></label
+      >
+      <label
+        ><input type="checkbox" id="onion" /> last picture shows through</label
+      >
+      <label><input type="checkbox" id="floor" checked /> floor line</label>
+    </p>
+    <input
+      id="time"
+      type="range"
+      min="0"
+      max="0"
+      value="0"
+      aria-label="Picture"
+    />
+    <p id="info"></p>
+    <div id="stages"></div>
+    <div id="findings"></div>
+    <script>
+      /* studio data */
+      const FLOOR = 192;
+      const $ = id => document.getElementById(id);
+      const fill = (id, values, value) => {
+        $(id).replaceChildren(...values.map(v => new Option(v)));
+        $(id).value = value;
+      };
+      fill('left', PEOPLE, PEOPLE[0]);
+      fill('right', PEOPLE, PEOPLE[1]);
+      fill('move', MOVES, 'attack');
+      fill('room', ROOMS, ROOMS[0]);
+
+      const stages = [];
+      let time = 0;
+      let playing = false;
+
+      // Every picture is recorded once, so stepping back shows what was played
+      function record(start = 0) {
+        for (const stage of stages) {
+          const player = stage.make(stage.images, stage.atlas, false);
+          player.cast($('left').value, $('right').value);
+          player.pick($('room').value);
+          for (let i = 0; i < LEAD_IN; i++) player.tick();
+          if ($('move').value === 'attack') player.attack(0);
+          else player.act(0, $('move').value);
+          stage.pictures = [];
+          for (let i = 0; i < 1200; i++) {
+            player.tick();
+            player.render();
+            const picture = new OffscreenCanvas(
+              player.buf.width,
+              player.buf.height,
+            );
+            picture.getContext('2d').drawImage(player.buf, 0, 0);
+            const { L, R } = player.state();
+            const label = [L, R].map(f => `${f.f} x${f.x} y${f.y}`).join(' / ');
+            stage.pictures.push({ picture, label });
+            if (i > 5 && player.free()) break;
+          }
+        }
+        $('time').max = Math.max(...stages.map(s => s.pictures.length)) - 1;
+        time = start;
+        draw();
+      }
+
+      function draw() {
+        const zoom = Number($('zoom').value);
+        const now = Math.floor(time);
+        $('time').value = now;
+        const labels = [`picture ${now}`];
+        for (const { name, canvas, pictures } of stages) {
+          const at = Math.min(now, pictures.length - 1);
+          const { picture, label } = pictures[at];
+          canvas.width = picture.width * zoom;
+          canvas.height = picture.height * zoom;
+          const context = canvas.getContext('2d');
+          context.imageSmoothingEnabled = false;
+          context.drawImage(picture, 0, 0, canvas.width, canvas.height);
+          if ($('onion').checked && at > 0) {
+            context.globalAlpha = 0.4;
+            const last = pictures[at - 1].picture;
+            context.drawImage(last, 0, 0, canvas.width, canvas.height);
+            context.globalAlpha = 1;
+          }
+          if ($('floor').checked) {
+            context.fillStyle = '#0ff';
+            context.fillRect(0, FLOOR * zoom, canvas.width, 1);
+          }
+          labels.push(`${name}: ${label}`);
+        }
+        $('info').textContent = labels.join(' | ');
+      }
+
+      function step(by) {
+        playing = false;
+        time = Math.floor(time) + by;
+        time = Math.max(0, Math.min(Number($('time').max), time));
+        draw();
+      }
+
+      function play(last) {
+        requestAnimationFrame(now => {
+          if (!playing) return;
+          const passed = Math.min(50, now - (last ?? now));
+          time += passed * 0.06 * Number($('speed').value);
+          if (time > Number($('time').max)) time = 0;
+          draw();
+          play(now);
+        });
+      }
+
+      function list({ name, verdicts }) {
+        const title = document.createElement('b');
+        const faults = verdicts.filter(v => !v.reason).length;
+        title.textContent = `${name}: ${faults} faults`;
+        const items = verdicts.map(v => {
+          const item = document.createElement('button');
+          item.className = v.reason ? 'meant' : '';
+          item.textContent = [
+            `${v.rule} ${v.who} ${v.key} ${v.text}`,
+            v.reason && `(meant: ${v.reason})`,
+            v.where && `| ${v.where}`,
+          ]
+            .filter(Boolean)
+            .join(' ');
+          const place = v.where?.match(
+            /^(\S+) (\S+)(?: against (\S+))? t(\d+)$/,
+          );
+          item.disabled = !place;
+          item.onclick = () => {
+            const [, left, move, right, start] = place;
+            $('left').value = left;
+            $('move').value = move;
+            // A gesture is played in front of the next one in the cast
+            $('right').value =
+              right ?? PEOPLE[(PEOPLE.indexOf(left) + 1) % PEOPLE.length];
+            record(Number(start));
+          };
+          return item;
+        });
+        return [title, ...items];
+      }
+
+      async function start() {
+        for (const [i, set] of SETS.entries()) {
+          const images = {};
+          for (const [name, source] of Object.entries(set.pictures)) {
+            images[name] = new Image();
+            images[name].src = source;
+            await images[name].decode();
+          }
+          const box = document.createElement('div');
+          const canvas = document.createElement('canvas');
+          box.append(set.name, canvas);
+          $('stages').append(box);
+          const { name, atlas } = set;
+          stages.push({ name, atlas, images, canvas, make: PLAYERS[i] });
+        }
+        $('findings').append(...SETS.flatMap(list));
+        record();
+      }
+
+      for (const id of ['left', 'right', 'move', 'room'])
+        $(id).onchange = () => record();
+      for (const id of ['zoom', 'onion', 'floor']) $(id).onchange = draw;
+      $('time').oninput = () => {
+        time = Number($('time').value);
+        draw();
+      };
+      $('back').onclick = () => step(-1);
+      $('next').onclick = () => step(1);
+      $('play').onclick = () => {
+        playing = !playing;
+        if (playing) play();
+      };
+      onkeydown = event => {
+        // Arrow keys belong to a focused select or slider
+        if (event.target.matches('select, input')) return;
+        if (event.key === 'ArrowRight') step(1);
+        if (event.key === 'ArrowLeft') step(-1);
+      };
+      start();
+    </script>
+  </body>
+</html>

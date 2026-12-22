@@ -66,6 +66,7 @@
     "test:lib:watch": "node --import tsx --test --watch 'src/**/*.test.ts' 'packages/*/src/**/*.test.ts' 'packages/*/cli/**/*.test.ts' 'scripts/**/*.test.ts'",
     "pushback:simulate": "pnpm --filter @sebald/pushback simulate",
     "postmortem:generate": "pnpm --filter @sebald/postmortem generate",
+    "motion:studio": "node --import tsx packages/motion-studio/cli/index.ts",
     "typecheck": "tsc --noEmit",
     "test:game": "playwright test --config playwright.game.config.ts",
     "vrt": "./scripts/vrt.sh",

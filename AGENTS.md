@@ -21,6 +21,7 @@ pnpm test:lib:watch   # Watch mode for tests
 pnpm narrate          # Render narrations of changed notes (Python, see Narration)
 pnpm narrate:check    # Fail if a note's narration is missing or outdated
 pnpm pushback:simulate [runs] [recall] [guess] # Pushback balance check: a modelled player plays full runs (`MODE=easy|hard`)
+pnpm motion:studio check <set> # Checks a cast's pixel-art drawings and moves (also `view`, `strip`, `validate`)
 pnpm test:game        # The game played through its screens (Playwright, against the dev server)
 pnpm vrt:game         # The same plus a screenshot of each screen (Docker)
 pnpm vrt:game:update  # Regenerate the game's screenshot baselines (Docker)
@@ -110,6 +111,7 @@ Vercel builds `main` and a preview of every other branch except `blip-harness` a
 - Independent of the site: no `@/` imports (its own `tsc` run, `pnpm --filter @sebald/pushback typecheck`, fails on one), its own `cn`/`cva` copy, and its own CSS (`src/styles.css`: the `tall:`/`touch:` variants, the stage's leading, the game's keyframes), which `src/css/styles.css` imports after Blip UI's
 - The site imports only `Game` and its event types from the package root (and its CSS); the game's flows read its rules by subpath (`@sebald/pushback/lib/<module>`). There is no workbench page: Blip UI's pieces are tuned in its Storybook, the game's in the game
 - Tracking: `Game`'s `onEvent` gets a typed `PushbackEvent` (`src/lib/events.ts`: the game opened, a screen or title view shown, a run started, continued or finished, a duel started, paused, left or ended, the mode switched, the save erased, the result shared); the same event bubbles from the game's root as the DOM event `pushback:event` (`PUSHBACK_EVENT`), which the flows record (`recordEvents`). Builders are pure, from the save and the duel; a screen sends through `useTrack()` from a handler, never inside a state updater. The demo sends nothing. The site's wrapper (`src/app/(page)/lab/pushback/game.tsx`) forwards a few to Vercel Analytics through `pushbackAnalytics` (`src/lib/analytics.ts`), two properties each
+- `packages/motion-studio` (`@sebald/motion-studio`): a command-line tool, not part of the site or a game. It judges a cast's drawings against each other and every move picture by picture, writes a page to step through them, and plants faults to test itself. What it needs and what it misses: its `README.md`. Run `check` after any change to a cast's drawings or moves, `validate` after a change to a rule
 - `pnpm test` runs the packages' tests too
 
 ### Versioning (packages only)
