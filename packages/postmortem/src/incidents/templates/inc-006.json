@@ -31,20 +31,20 @@
       }
     },
     "rowNames": [
-      "the back row",
+      "the top row",
       "the second row",
       "the third row",
       "the fourth row",
       "the fifth row",
-      "the front row"
+      "the bottom row"
     ],
     "columnNames": [
-      "by the left wall",
+      "in the first column",
       "in the second column",
       "in the third column",
       "in the fourth column",
       "in the fifth column",
-      "by the right wall"
+      "in the last column"
     ],
     "windows": [
       [1, 4],
@@ -104,10 +104,10 @@
   "tails": {
     "kim": [
       {
-        "text": "under the change requests"
+        "text": "out of patience"
       },
       {
-        "text": "barely visible"
+        "text": "very tired"
       }
     ]
   }

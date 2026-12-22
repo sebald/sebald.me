@@ -1,3 +1,4 @@
+import { isPerson } from './cast';
 import type { CastId, Incident, Severity } from './incident';
 import {
   type MarkingRecord,
@@ -13,7 +14,9 @@ import {
   stepsFor,
   MARKING_TECHNIQUES,
 } from './marking';
-import { supportsOf, traceBack } from './trace';
+import { clueStatus, roomAt } from './rules';
+import { findSolutions } from './solutions';
+import { type Support, supportsOf, traceBack } from './trace';
 
 /** The hardest technique a severity may ask for (puzzle-design.md, Severity) */
 export const HARDEST: Record<Severity, MarkingTechnique> = {
@@ -31,6 +34,8 @@ export const MIN_OPENING = 2;
 /** Marking steps the first placement needs behind it */
 export const MIN_CHAIN = 2;
 export const MAX_WHAT_IFS = 2;
+/** Steps in a row with only one way on, for SEV-4 and SEV-3: three quarters or more of the drafts found for these stay within it */
+export const MAX_NARROW_RUN = 2;
 
 export interface Playability {
   /** The easiest severity whose techniques finish it, or null */
@@ -63,7 +68,8 @@ const severityBy = (incident: Incident): Severity | null =>
       solveByMarking(incident, HARDEST[severity]).solved,
   ) ?? null;
 
-const openingOf = (incident: Incident, limit: MarkingTechnique) => {
+/** Places to start on the empty board, see `MIN_OPENING` */
+export const openingOf = (incident: Incident, limit: MarkingTechnique) => {
   const techniques = MARKING_TECHNIQUES.slice(
     0,
     markingRank(seenLimit(limit)) + 1,
@@ -79,6 +85,27 @@ const openingOf = (incident: Incident, limit: MarkingTechnique) => {
   return new Set(leads).size;
 };
 
+/** Marking steps the first placement rests on */
+export const chainOf = (
+  incident: Incident,
+  steps: readonly MarkingStep[],
+): number => {
+  const first = steps.findIndex(isPlacement);
+  if (first < 0) return 0;
+  const supports = supportsOf(incident, steps.slice(0, first + 1));
+  return traceBack(supports, [first]).steps.size - 1;
+};
+
+/** What the placements of a solve rest on: every statement and step it needs */
+export const neededFor = (
+  incident: Incident,
+  steps: readonly MarkingStep[],
+): Support =>
+  traceBack(
+    supportsOf(incident, steps),
+    steps.flatMap((step, i) => (isPlacement(step) ? [i] : [])),
+  );
+
 const openAlong = (
   incident: Incident,
   steps: readonly MarkingStep[],
@@ -91,6 +118,56 @@ const openAlong = (
     state = applyMarks(state, step.marks);
     return open;
   });
+};
+
+/** The most steps in a row that leave a single way on */
+export const narrowRunOf = (open: readonly number[]): number => {
+  let longest = 0;
+  let run = 0;
+  for (const ways of open) {
+    run = ways < 2 ? run + 1 : 0;
+    longest = Math.max(longest, run);
+  }
+  return longest;
+};
+
+/** The target's and the culprit's own statements put both in the same room, before anything is worked out */
+const shownTogether = (incident: Incident): boolean => {
+  const { direct } = sheetOf(incident);
+  const rooms = [incident.target, incident.culprit].flatMap(id =>
+    direct.get(id)!.cells.map(cell => roomAt(incident.board, cell)),
+  );
+  return new Set(rooms).size === 1;
+};
+
+/** Boards compared for the second reading of "alone"; more than this counts as unclear */
+const READINGS = 500;
+
+/**
+ * "Alone" includes a target object, which a player may not count as
+ * company. Fine as long as that reading leads to the same board
+ */
+const aloneIsClear = (incident: Incident): boolean => {
+  const { clues, cast, target } = incident;
+  const { character } = cast.find(({ id }) => id === target)!;
+  const alone = clues.filter(
+    clue => clue.type === 'alone' || clue.type === 'aloneWith',
+  );
+  if (isPerson(character) || alone.length === 0) return true;
+  const others = {
+    ...incident,
+    clues: clues.filter(
+      clue => clue.type !== 'alone' && clue.type !== 'aloneWith',
+    ),
+  };
+  const boards = findSolutions(others, READINGS);
+  if (boards.length === READINGS) return false;
+  const loosely = boards.filter(placements => {
+    const people = new Map(placements);
+    people.delete(target);
+    return alone.every(clue => clueStatus(incident, clue, people) !== 'broken');
+  });
+  return loosely.length === 1;
 };
 
 const quoted = (incident: Incident, i: number) =>
@@ -112,9 +189,8 @@ export const playability = (incident: Incident): Playability => {
   const limit = HARDEST[stated];
   const record = solveByMarking(incident, limit);
   const { steps, solved } = record;
-  const supports = supportsOf(incident, steps);
   const placements = steps.flatMap((step, i) => (isPlacement(step) ? [i] : []));
-  const { clues: used, steps: needed } = traceBack(supports, placements);
+  const { clues: used, steps: needed } = neededFor(incident, steps);
   const severity = severityBy(incident);
   const opening = openingOf(incident, limit);
   const faults: string[] = [];
@@ -146,18 +222,32 @@ export const playability = (incident: Incident): Playability => {
     faults.push(
       `opening: ${opening} places to start on the empty board, at least ${MIN_OPENING}`,
     );
+  if (stated !== 'onboarding' && shownTogether(incident))
+    faults.push(
+      'culprit: their own statement and the target’s put both in one room',
+    );
+  if (!aloneIsClear(incident))
+    faults.push(
+      'alone: a player who does not count the target as company gets another board',
+    );
   const own = fromOwnStatement(incident);
   if (own.length > cast.length / 2)
     faults.push(
       `chain: ${own.join(', ')} can be placed from their own statement, at most half the cast`,
     );
   if (stated !== 'onboarding' && placements.length > 0) {
-    const chain = [...traceBack(supports, [placements[0]!]).steps].length - 1;
+    const chain = chainOf(incident, steps);
     if (chain < MIN_CHAIN)
       faults.push(
         `chain: the first placement rests on ${chain} marking steps, at least ${MIN_CHAIN}`,
       );
   }
+  const open = openAlong(incident, steps, limit);
+  const narrow = narrowRunOf(open);
+  if ((stated === 'SEV-4' || stated === 'SEV-3') && narrow > MAX_NARROW_RUN)
+    faults.push(
+      `dead stretch: ${narrow} steps in a row with one way on, at most ${MAX_NARROW_RUN}`,
+    );
   const whatIfs = steps.filter(step => step.technique === 'whatIf').length;
   if (whatIfs > MAX_WHAT_IFS)
     faults.push(`what if: ${whatIfs} needed, at most ${MAX_WHAT_IFS}`);
@@ -170,7 +260,7 @@ export const playability = (incident: Incident): Playability => {
         markingRank(technique) > markingRank(worst) ? technique : worst,
       'read',
     ),
-    open: openAlong(incident, steps, limit),
+    open,
     opening,
     needed,
     faults,

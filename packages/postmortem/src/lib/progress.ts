@@ -29,9 +29,14 @@ const isResolved = (save: Save, id: IncidentId) =>
 export const onboarded = (save: Save) =>
   save.onboarding.skipped || isResolved(save, DAY_ONE);
 
-export const statusOf = (save: Save, id: IncidentId): IncidentStatus => {
+/** `unlocked` opens every incident (the drafts) */
+export const statusOf = (
+  save: Save,
+  id: IncidentId,
+  unlocked = false,
+): IncidentStatus => {
   if (isResolved(save, id)) return 'resolved';
-  if (id === DAY_ONE) return 'open';
+  if (unlocked || id === DAY_ONE) return 'open';
   if (id === FIRST) return onboarded(save) ? 'open' : 'locked';
   return isResolved(save, FIRST) ? 'open' : 'locked';
 };
@@ -51,10 +56,11 @@ export const listed = <T extends Listed>(incidents: readonly T[]): T[] =>
 export const nextUp = <T extends Listed>(
   save: Save,
   incidents: readonly T[],
+  unlocked = false,
 ): T | null =>
   listed(incidents).find(
     ({ id }) =>
-      statusOf(save, id) === 'open' &&
+      statusOf(save, id, unlocked) === 'open' &&
       !(id === DAY_ONE && save.onboarding.skipped),
   ) ?? null;
 
@@ -113,8 +119,12 @@ const withFreshChecklist = (save: Save, id: IncidentId): Save =>
  * A fresh run on an empty board, replacing any in progress; Day One's
  * checklist starts over with it. A locked incident does not start
  */
-export const startIncident = (save: Save, id: IncidentId): Save => {
-  if (statusOf(save, id) === 'locked') return save;
+export const startIncident = (
+  save: Save,
+  id: IncidentId,
+  unlocked = false,
+): Save => {
+  if (statusOf(save, id, unlocked) === 'locked') return save;
   const started: Save = {
     ...withProgress(save, id, {
       ...progressOf(save, id),

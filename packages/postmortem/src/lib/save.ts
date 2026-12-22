@@ -14,6 +14,9 @@ import { type KeyValueStorage, readJson, writeJson } from './storage';
 
 export const SAVE_KEY = 'postmortem';
 
+/** The drafts have the shipped incidents' ids, so their progress is kept apart */
+export const DRAFTS_SAVE_KEY = 'postmortem:drafts';
+
 export const SAVE_VERSION = 1;
 
 const PositionSchema = z.tuple([z.int().min(1), z.int().min(1)]).readonly();
@@ -124,11 +127,14 @@ export const parseSave = (raw: string | null): Save => {
   return parsed.success ? parsed.data : emptySave();
 };
 
-export const loadSave = (storage?: SaveStorage): Save =>
-  readJson(SAVE_KEY, parseSave, emptySave(), storage);
+export const loadSave = (storage?: SaveStorage, key = SAVE_KEY): Save =>
+  readJson(key, parseSave, emptySave(), storage);
 
-export const writeSave = (save: Save, storage?: SaveStorage): void =>
-  writeJson(SAVE_KEY, save, storage);
+export const writeSave = (
+  save: Save,
+  storage?: SaveStorage,
+  key = SAVE_KEY,
+): void => writeJson(key, save, storage);
 
 export const toSaved = (board: BoardState): SavedBoard => ({
   placements: Object.fromEntries(board.placements) as SavedBoard['placements'],

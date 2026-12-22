@@ -1,10 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { CHECKLIST } from '../lib/checklist';
 import { type ScreenName, saveErased } from '../lib/events';
-import type { IncidentId } from '../lib/incident';
+import type { Incident, IncidentId } from '../lib/incident';
 import {
   DAY_ONE,
   FIRST,
@@ -25,7 +25,9 @@ import {
   statusOf,
 } from '../lib/progress';
 import {
+  DRAFTS_SAVE_KEY,
   type Run,
+  SAVE_KEY,
   type Save,
   emptySave,
   fromSaved,
@@ -35,7 +37,7 @@ import {
 import { BoardScreen } from './board';
 import { Briefing } from './briefing';
 import { IncidentList } from './incident-list';
-import { INCIDENTS, incidentById } from './incidents';
+import { INCIDENTS, parseIncidents } from './incidents';
 import { Result } from './result';
 import { TitleScreen } from './title';
 import { Untracked, useTrack } from './tracking';
@@ -53,24 +55,49 @@ type Screen =
       assisted: boolean;
     };
 
-/** The screens and the save: every change is written at once */
-export const Postmortem = () => {
-  const [save, setSave] = useState<Save>(loadSave);
-  const saveRef = useRef(save);
-  const update = useCallback((change: (save: Save) => Save) => {
-    const next = change(saveRef.current);
-    if (next === saveRef.current) return;
-    saveRef.current = next;
-    writeSave(next);
-    setSave(next);
-  }, []);
+interface ShelfProps {
+  incidents: readonly Incident[];
+  saveKey: string;
+  /** Back from the drafts: the host has been told already that the game opened */
+  back?: boolean;
+  /** The drafts: they start at their list, none is locked, and leaving it goes here */
+  onLeave?: () => void;
+  /** Opens the drafts */
+  onDrafts?: () => void;
+}
 
-  const [screen, setScreen] = useState<Screen>({ name: 'title' });
+/** A set of incidents with its screens and its save: every change is written at once */
+const Shelf = ({
+  incidents,
+  saveKey,
+  back = false,
+  onLeave,
+  onDrafts,
+}: ShelfProps) => {
+  const drafts = onLeave !== undefined;
+  const incidentById = (id: IncidentId) =>
+    incidents.find(incident => incident.id === id);
+  const [save, setSave] = useState<Save>(() => loadSave(undefined, saveKey));
+  const saveRef = useRef(save);
+  const update = useCallback(
+    (change: (save: Save) => Save) => {
+      const next = change(saveRef.current);
+      if (next === saveRef.current) return;
+      saveRef.current = next;
+      writeSave(next, undefined, saveKey);
+      setSave(next);
+    },
+    [saveKey],
+  );
+
+  const [screen, setScreen] = useState<Screen>(
+    drafts ? { name: 'incidents' } : { name: 'title' },
+  );
+  const opened = useRef(back);
   const track = useTrack();
   const [peeked, setPeeked] = useState<IncidentId | null>(null);
 
   const assistedResult = screen.name === 'result' && screen.assisted;
-  const opened = useRef(false);
   const lastShown = useRef<ScreenName | null>(null);
   useEffect(() => {
     if (!opened.current) {
@@ -96,9 +123,9 @@ export const Postmortem = () => {
       type: 'incident:start',
       incident: id,
       severity: incident.severity,
-      replay: statusOf(saveRef.current, id) === 'resolved',
+      replay: statusOf(saveRef.current, id, drafts) === 'resolved',
     });
-    update(current => startIncident(current, id));
+    update(current => startIncident(current, id, drafts));
     setScreen({ name: 'board', id });
   };
 
@@ -111,7 +138,7 @@ export const Postmortem = () => {
 
   switch (screen.name) {
     case 'title': {
-      const target = continueTarget(save, INCIDENTS);
+      const target = continueTarget(save, incidents);
       return (
         <TitleScreen
           start={hasProgress(save) ? 'continue' : 'start'}
@@ -127,15 +154,18 @@ export const Postmortem = () => {
             update(emptySave);
             setPeeked(null);
           }}
+          onDrafts={onDrafts}
         />
       );
     }
     case 'incidents':
       return (
         <IncidentList
+          incidents={incidents}
           save={save}
+          drafts={drafts}
           onOpen={id => brief(id, 'incidents')}
-          onBack={toTitle}
+          onBack={onLeave ?? toTitle}
         />
       );
     case 'briefing': {
@@ -249,7 +279,7 @@ export const Postmortem = () => {
       const next =
         screen.id === DAY_ONE && incidentById(FIRST)
           ? incidentById(FIRST)!
-          : nextUp(save, INCIDENTS);
+          : nextUp(save, incidents, drafts);
       return (
         <Untracked when={screen.assisted}>
           <Result
@@ -265,4 +295,42 @@ export const Postmortem = () => {
       );
     }
   }
+};
+
+interface PostmortemProps {
+  /** `GameProps.drafts` */
+  drafts?: readonly unknown[];
+}
+
+/** The game's own incidents, or the drafts in their place, which count for nothing */
+export const Postmortem = ({ drafts: files }: PostmortemProps) => {
+  const [drafting, setDrafting] = useState(false);
+  const [back, setBack] = useState(false);
+  const drafts = useMemo(
+    () => (drafting && files ? parseIncidents(files) : null),
+    [drafting, files],
+  );
+  if (drafts)
+    return (
+      <Untracked when>
+        <Shelf
+          key="drafts"
+          incidents={drafts}
+          saveKey={DRAFTS_SAVE_KEY}
+          onLeave={() => {
+            setBack(true);
+            setDrafting(false);
+          }}
+        />
+      </Untracked>
+    );
+  return (
+    <Shelf
+      key="shipped"
+      incidents={INCIDENTS}
+      saveKey={SAVE_KEY}
+      back={back}
+      onDrafts={files && (() => setDrafting(true))}
+    />
+  );
 };
