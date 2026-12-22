@@ -1,5 +1,5 @@
 import type { BoardSize } from './board';
-import type { Rating, SolveRecord, Step, Technique } from './engine';
+import type { Rating, SolveRecord, SolverStep, Technique } from './engine';
 import {
   CLUE_TIERS,
   type ClueTier,
@@ -63,7 +63,7 @@ export const rateRecord = (incident: Incident, record: SolveRecord): Rating => {
 
 const rateSteps = (
   incident: Incident,
-  steps: readonly Step[],
+  steps: readonly SolverStep[],
   limits: Limits,
 ): Rating => {
   const hardest = steps.reduce<Technique>(

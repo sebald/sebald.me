@@ -693,49 +693,92 @@ test.describe('the board', () => {
     page,
   }) => {
     await onBoard(page, saveWith(started));
-    await press(page, castMember(page, 'IT'));
-    await atRest(page);
+    await page.waitForLoadState('networkidle');
     const target = cell(page, incident, IT_CHAIR);
     const label = await target.getAttribute('aria-label');
-    const box = (await target.boundingBox())!;
-    const x = box.x + box.width / 2;
-    const y = box.y + box.height / 2;
     const finger = (await touching(page))
       ? await page.context().newCDPSession(page)
       : null;
-    const aim = () =>
-      finger
-        ? finger.send('Input.dispatchTouchEvent', {
-            type: 'touchStart',
-            touchPoints: [{ x, y }],
-          })
-        : page.mouse.move(x, y);
-    const leave = () =>
-      finger
-        ? finger.send('Input.dispatchTouchEvent', {
-            type: 'touchCancel',
-            touchPoints: [],
-          })
-        : page.mouse.move(0, 0);
-    // The cursor goes along with the mouse: its tape is there before and after
-    await aim();
-    await leave();
-    const plain = await target.screenshot();
-    const shows = async () =>
-      looksDifferent(page, plain, await target.screenshot());
+    const aim = async () => {
+      const box = (await target.boundingBox())!;
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+      if (finger)
+        await finger.send('Input.dispatchTouchEvent', {
+          type: 'touchStart',
+          touchPoints: [{ x, y }],
+        });
+      else await page.mouse.move(x, y);
+    };
+    const leave = async () => {
+      if (finger)
+        await finger.send('Input.dispatchTouchEvent', {
+          type: 'touchCancel',
+          touchPoints: [],
+        });
+      else await page.mouse.move(0, 0);
+    };
 
-    await aim();
-    await expect.poll(shows).toBe(true);
-    await expect(target).toHaveAttribute('aria-label', label!);
-    await leave();
-    await expect.poll(shows).toBe(false);
+    for (const picked of ['IT', 'Empty']) {
+      await press(page, castMember(page, picked));
+      await atRest(page);
+      // The cursor goes along with the mouse: its tape is there before and after
+      await aim();
+      await leave();
+      const plain = await target.screenshot();
+      const shows = async () =>
+        looksDifferent(page, plain, await target.screenshot());
+      await aim();
+      // Before a finger's press turns into a long one
+      const aimed = await target.screenshot();
+      await leave();
+      expect(await looksDifferent(page, plain, aimed)).toBe(true);
+      await expect.poll(shows).toBe(false);
+      await expect(target).toHaveAttribute('aria-label', label!);
+    }
+  });
+
+  test('leaves an X alone on its cell, but keeps the cursor for the keys', async ({
+    page,
+  }) => {
+    await onBoard(page, saveWith(started));
+    const target = cell(page, incident, FLOOR);
+    /** The cursor's tape comes with the next key, so it was not there before */
+    const tapeComesWithAKey = async () => {
+      await atRest(page);
+      const alone = await target.screenshot();
+      await page.keyboard.press('Shift');
+      await expect
+        .poll(async () =>
+          looksDifferent(page, alone, await target.screenshot()),
+        )
+        .toBe(true);
+    };
 
     await press(page, castMember(page, 'Empty'));
-    await aim();
-    await expect.poll(shows).toBe(true);
-    await leave();
-    await expect.poll(shows).toBe(false);
-    await expect(target).toHaveAttribute('aria-label', label!);
+    await press(page, target);
+    await expect(target).toHaveAccessibleName(/, marked empty$/);
+    await expect(target).toBeFocused();
+    await tapeComesWithAKey();
+
+    await press(page, castMember(page, 'IT'));
+    await longPress(page, target);
+    await expect(target).not.toHaveAccessibleName(/marked empty/);
+    await longPress(page, target);
+    await expect(target).toHaveAccessibleName(/, marked empty$/);
+    await tapeComesWithAKey();
+
+    // Made with the keys, an X leaves the tape where it is
+    await page.keyboard.press('x');
+    await page.keyboard.press('x');
+    await expect(target).toHaveAccessibleName(/, marked empty$/);
+    await atRest(page);
+    const byKeys = await target.screenshot();
+    await page.keyboard.press('Shift');
+    await atRest(page);
+    expect(await looksDifferent(page, byKeys, await target.screenshot())).toBe(
+      false,
+    );
   });
 
   test('the X and Notes are never on together', async ({ page }) => {

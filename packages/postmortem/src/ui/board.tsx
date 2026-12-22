@@ -70,6 +70,7 @@ import {
   refusalText,
 } from '../lib/press';
 import { useAim } from './aim';
+import { useBareCell } from './bare-cell';
 import { lineStart, shortName, tagsOf } from './cast';
 import { CastRow } from './cast-row';
 import { useCheats, useHold } from './cheats';
@@ -415,9 +416,11 @@ const Play = ({
       ([, at]) => at[0] === position[0] && at[1] === position[1],
     )?.[0] ?? null;
 
-  const { aimed, aim, release, unaim, handlers } = useAim(position =>
-    setActive([...position]),
-  );
+  const { bare, strip, cover } = useBareCell();
+  const { aimed, aim, release, unaim, handlers } = useAim(position => {
+    cover();
+    setActive([...position]);
+  });
   const preview =
     aimed && ending === null && !landing
       ? previewOf({
@@ -464,6 +467,8 @@ const Play = ({
         const next = record(history, result.action);
         commit(next, { kind: 'act', action: result.action });
         unaim(position);
+        if (result.action.kind === 'cross') strip(position);
+        else cover();
         setSelected(result.select);
         announce(cellLabel(incident, next.present, position));
       }
@@ -476,6 +481,7 @@ const Play = ({
     if (!action) return;
     make(action);
     unaim(position);
+    strip(position);
     announce(cellLabel(incident, record(history, action).present, position));
   };
 
@@ -796,7 +802,9 @@ const Play = ({
         onLook={lookFrom('board')}
         active={active}
         preview={preview}
+        bare={bare}
         onActiveChange={position => {
+          cover();
           look(position);
           aim(position);
         }}

@@ -93,6 +93,8 @@ interface FloorPlanProps {
   active: GridPosition;
   /** What a press on the cell aimed at would do */
   preview: Preview | null;
+  /** The cell that goes without the cursor's tape */
+  bare: Position | null;
   onActiveChange: (active: GridPosition) => void;
   onPress: (position: Position) => void;
   onLongPress: (position: Position) => void;
@@ -465,6 +467,7 @@ export const FloorPlan = ({
   onLook,
   active,
   preview,
+  bare,
   onActiveChange,
   onPress,
   onLongPress,
@@ -618,8 +621,9 @@ export const FloorPlan = ({
                       depth={depth}
                       className={cn(
                         'z-10',
-                        !aimed &&
-                          'invisible group-focus-visible/cell:visible group-data-current/cell:visible',
+                        !aimed && 'invisible',
+                        !(bare && samePosition(bare, position)) &&
+                          'group-focus-visible/cell:visible group-data-current/cell:visible',
                       )}
                     />
                   )}
