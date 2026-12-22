@@ -773,24 +773,6 @@
       "y": 72,
       "width": 48,
       "height": 20
-    },
-    "marker/refused/22": {
-      "x": 98,
-      "y": 0,
-      "width": 48,
-      "height": 44
-    },
-    "marker/refused/13": {
-      "x": 98,
-      "y": 45,
-      "width": 48,
-      "height": 26
-    },
-    "marker/refused/10": {
-      "x": 98,
-      "y": 72,
-      "width": 48,
-      "height": 20
     }
   },
   "pixel-ghost": {
