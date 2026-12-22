@@ -5,6 +5,7 @@ import { keepBoard, startIncident } from '@sebald/postmortem/lib/progress';
 
 import { BUILT } from '../server';
 import {
+  atRest,
   cell,
   choose,
   dayOne,
@@ -53,6 +54,7 @@ const peek = async (page: Page) => {
   const title = screen(page, 'Board').getByRole('heading', {
     name: new RegExp(incident.title),
   });
+  await atRest(page);
   const box = (await title.boundingBox())!;
   const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   const cdp = await page.context().newCDPSession(page);

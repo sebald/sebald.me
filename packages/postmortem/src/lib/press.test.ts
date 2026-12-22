@@ -156,8 +156,16 @@ describe('pressCell', () => {
   it('writes no mark where nobody can be', () => {
     assert.deepEqual(press(at(2, 4), jo, emptyBoard(), true), {
       kind: 'refuse',
-      refusal: { reason: 'blocked', position: at(2, 4) },
+      refusal: { reason: 'furniture', furniture: 'plant' },
     });
+  });
+
+  it('writes no mark for a target object on a seat, as placing refuses it', () => {
+    assert.deepEqual(
+      press(at(2, 2), laptop, emptyBoard(), true),
+      press(at(2, 2), laptop),
+    );
+    assert.equal(press(at(2, 2), jo, emptyBoard(), true).kind, 'act');
   });
 
   it('selects a figure with notes on instead of refusing', () => {
@@ -211,10 +219,6 @@ describe('refusalText', () => {
     assert.equal(
       refusalText(incident, { reason: 'row', by: intern }),
       'The Intern is already in this row.',
-    );
-    assert.equal(
-      refusalText(incident, { reason: 'blocked', position: at(1, 1) }),
-      'Nobody can be on a fridge.',
     );
   });
 });

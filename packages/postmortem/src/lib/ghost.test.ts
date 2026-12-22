@@ -2,11 +2,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import inc000 from '../incidents/inc-000.json' with { type: 'json' };
+import inc002 from '../incidents/inc-002.json' with { type: 'json' };
 import type { Position } from './board';
 import { hint } from './engine';
-import { viewHint } from './ghost';
+import { hintKey, viewHint } from './ghost';
 import { type CastId, CastIdSchema, parseIncident } from './incident';
 import { type Action, act, emptyBoard } from './play';
+import { samePosition } from './rules';
 
 const parsed = parseIncident(inc000);
 if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
@@ -58,5 +60,41 @@ describe('viewHint', () => {
     const view = viewHint(incident, hint({ incident, board: solved }));
     assert.equal(view.nudge, 'Everything fits. File the postmortem.');
     assert.match(view.explanation, /alone with the laptop\.$/);
+  });
+});
+
+describe('hintKey', () => {
+  const keyOf = (...actions: Action[]) => {
+    const state = board(...actions);
+    return hintKey(state, hint({ incident, board: state }));
+  };
+
+  it('is the same after a tick, and in whatever order people were placed', () => {
+    assert.equal(keyOf({ kind: 'tick', clue: 0 }), keyOf());
+    const it_ = place('it', at(2, 3));
+    const jo = place('jo', at(4, 1));
+    assert.equal(keyOf(it_, jo), keyOf(jo, it_));
+  });
+
+  it('is the same after an X on a cell the hint would have marked', () => {
+    const other = parseIncident(inc002);
+    assert.ok(other.ok);
+    const found = hint({ incident: other.incident, board: emptyBoard() });
+    assert.ok(found.kind === 'step' && found.step.deduction.kind === 'narrow');
+    const solved = [...other.incident.solution.values()];
+    const position = found.step.deduction.cells.find(
+      cell => !solved.some(at => samePosition(at, cell)),
+    );
+    assert.ok(position);
+    const crossed = board({ kind: 'cross', position });
+    assert.equal(
+      hintKey(crossed, hint({ incident: other.incident, board: crossed })),
+      hintKey(emptyBoard(), found),
+    );
+  });
+
+  it('is another one once someone moved, though it names the same statement', () => {
+    const wrong = (position: Position) => place('jo', position);
+    assert.notEqual(keyOf(wrong(at(3, 1))), keyOf(wrong(at(3, 2))));
   });
 });
