@@ -1,0 +1,3 @@
+// prints a region of a sprite as a letter grid with its palette, for editing single pixels
+import { load } from './px.mjs'; const [n,x0,y0,w,h]=process.argv.slice(2);const t=await load(n),P=new Map();const L='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+console.log(n,t.w,t.h);for(let y=+y0;y<+y0+ +h&&y<t.h;y++){let r='';for(let x=+x0;x<+x0+ +w&&x<t.w;x++){const i=(y*t.w+x)*4;if(t.d[i+3]<128){r+='.';continue}const k='#'+[...t.d.subarray(i,i+3)].map(v=>v.toString(16).padStart(2,'0')).join('');if(!P.has(k))P.set(k,L[P.size]??'?');r+=P.get(k)}console.log(String(y).padStart(2),r)}console.log([...P].map(([k,v])=>v+k).join(' '));

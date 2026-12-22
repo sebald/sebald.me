@@ -21,7 +21,7 @@ export const frontA=s=>{const F=7*D;clear(s);ground(s,F);const x=X0-SIDE,w=6*C+2
  rect(s,gx,T+CP,DOOR,1,f(r[0]-.12,r[1],r[2]));
  for(const[a,sx]of[[gx-4,0],[gx+DOOR,1]]){rect(s,a,T-1,4,CP+F,WOOD);rect(s,a,T-1,4,CP,WOODL);rect(s,a,T-1,4,1,WOODD);rect(s,a,T-1,1,CP+F,WOODD);rect(s,a+3,T-1,1,CP+F,WOODD);rect(s,a,T+CP+F-2,4,1,INK)}
  rect(s,gx,T,2,CP+F-1,S.SH,.22);
- const m=gx+4,mw=DOOR-8;rect(s,m,T+CP+3,mw,F-4,[112,62,66]);rect(s,m+1,T+CP+4,mw-2,F-6,[176,92,84]);for(let i=2;i<mw-2;i+=3)rect(s,m+i,T+CP+6,1,F-10,[146,74,74]);rect(s,gx,T+CP+F-1,DOOR,1,INK);return s};
+ rect(s,gx,T+CP+F-1,DOOR,1,INK);return s};
 // B: the wall stands at full height, seen from outside: brick, real windows, a glazed double door; a mat inside marks the way out
 export const FB=16*D;
 export const frontB=(s0)=>{const s=grow(s0,s0.h+FB-7*D),F=FB;clear(s);ground(s,F);const x=X0-SIDE,w=6*C+2*SIDE,e=I.entrance[1]-1,gx=X0+e*C+(C-30)/2,Y=T+CP;cap(s,x,T,w);brick(s,x-1,Y,w+2,F,5);

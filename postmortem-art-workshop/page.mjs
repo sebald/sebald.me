@@ -2,11 +2,11 @@ import { X0, Y0 } from './shell.mjs';
 import { sharp } from './lib.mjs'; import { F, ADULT, total } from './scale.mjs'; import { CAST } from './cast.mjs'; import { mkdirSync, copyFileSync, writeFileSync, existsSync } from 'node:fs';
 mkdirSync('page/img',{recursive:true});
 const dim={};const put=async(src,as)=>{copyFileSync(src,`page/img/${as}`);const m=await sharp(src).metadata();dim[as]=[m.width,m.height]};
-for(const k of ['cmp-c','c4-glass','c4-u','yog3','line-colour','line-black','line-deutan','line-protan','bw-old','bw-new','bo-land','nadia-land','leni-land','leni-n','leni-lie','it-s','inbox-n','meetingTable-n','meetingTable-upright-n','yog2','mk-ines','mk-nadia','mo-nadia'])await put(`out/${k}.png`,`${k}.png`);
+for(const k of ['cmp-c','c4-glass','c5','yog3','line-colour','line-black','line-deutan','line-protan','bw-old','bw-new','bo-land','nadia-land','leni-land','leni-n','leni-lie','it-s','inbox-n','meetingTable-n','meetingTable-upright-n','yog2','mk-ines','mk-nadia','mo-nadia'])await put(`out/${k}.png`,`${k}.png`);
 for(const k of ['inbox','meetingTable','meetingTable-upright','it','leni1','m-ines','yoghurt'])await put(`out-v2/${k}.png`,`old-${k}.png`);
 for(const k of ['nadia','bo','leni'])for(const p of ['pose','land'])await put(`landing/${k}-${p}.png`,`l-${k}-${p}.png`);
 for(const k of ['jo','ines','theo','kim']){for(const p of['po','pp']){await sharp({create:{width:48,height:48,channels:3,background:'#0f1019'}}).composite([{input:`out/${p}-${k}.png`,gravity:'south'}]).png().toFile(`out/h-${p}-${k}.png`);await put(`out/h-${p}-${k}.png`,`h-${p}-${k}.png`)}}
-{const c=[];let i=0;for(const id of ['pm-jo','pm-piet','pm-nadia','dev-sam','dev-lena','dev-bo','designer-ines','designer-theo','designer-kim','boss','intern','agile-coach','it','leni'])for(const p of ['standing','sitting']){const b='/Users/sebastian/Projects/sebald.me/.claude/worktrees/postmortem-c-art/packages/postmortem/src/assets/sources/pixel/',f=`${b}figures/${id}-${p}.png`,m=await sharp(f).metadata();c.push({input:f,left:i*40+((40-m.width)>>1),top:64-m.height},{input:`${b}landing/${id}-${p}.png`,left:i*40,top:64});i++}await sharp({create:{width:1120,height:128,channels:4,background:'#0000'}}).composite(c).png().toFile('page/img/landing.png')}
+{const c=[];let i=0;for(const id of ['pm-jo','pm-piet','pm-nadia','dev-sam','dev-lena','dev-bo','designer-ines','designer-theo','designer-kim','boss','intern','agile-coach','it','leni'])for(const p of ['standing','sitting']){const b='/Users/sebastian/Projects/sebald.me/.claude/worktrees/postmortem-c-art/packages/postmortem/src/assets/sources/pixel/',f=`${b}figures/${id}-${p}.png`,m=await sharp(f).metadata();c.push({input:f,left:i*40+((40-m.width)>>1),top:64-m.height},{input:`${b}landing/${id}-${p}.png`,left:i*40,top:64});if(id==='leni')c.push({input:`${b}landing/leni-${p}-2.png`,left:i*40,top:128},{input:`out/leni-r4-${p}.png`,left:i*40,top:192});i++}await sharp({create:{width:1120,height:256,channels:4,background:'#0000'}}).composite(c).png().toFile('page/img/landing.png')}
 const pieces=Object.keys(F);for(const n of ['nadia',...pieces]){if(!existsSync(`out/${n}.png`)){console.log('missing',n);continue}await put(`out/${n}.png`,`${n}.png`)}
 
 for(const n of Object.keys(CAST))await put(`out/${n}.png`,`${n}.png`);
@@ -30,7 +30,7 @@ const scale=['nadia',...pieces].filter(n=>dim[n+'.png']).map(n=>`<figure>${img(n
 const people=Object.entries(CAST).map(([k,c])=>`<tr><td>${img((k==='leni'?'leni-n':k)+'.png',1,'')}</td><td><b>${c.name[0].toUpperCase()+c.name.slice(1)}</b></td><td>${c.shape}</td><td>${c.colour}${was[k]?` <i>(was: ${was[k]})</i>`:''}</td><td>${c.pose}</td></tr>`).join('');
 const fig=(f,k,c)=>`<figure>${img(f,k,'')}<figcaption>${c}</figcaption></figure>`;
 writeFileSync('page/index.html',`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Postmortem proof board</title>
-<meta name="claude:search" content="Proof of a new pixel-art look for a puzzle game board, incident INC-003. Fourth round: the board with the chosen front wall, the landing of all 14 characters as a moving preview, a smaller yoghurt, and the rest of the art. Dark page.">
+<meta name="claude:search" content="Proof of a new pixel-art look for a puzzle game board, incident INC-003. Fifth round: the board without the mat in its entrance, Leni\u2019s new landings and those of all 14 characters as moving previews, and the rest of the art. Dark page.">
 <meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box;min-width:0}body{margin:0;background:#161825;color:#eceaf2;font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -41,16 +41,17 @@ img{display:block}.px{image-rendering:pixelated}.fit{max-width:100%;height:auto}
 .scale{display:flex;flex-wrap:wrap;gap:24px 26px;align-items:flex-end;margin-top:20px}.scale figure{min-width:96px}
 .floor{background:#b6bac4;padding:12px;width:max-content}.lines{display:grid;gap:14px}
 table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid #454a6b;vertical-align:middle}i{color:#ffb59e}
-.land{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:20px;margin-top:16px}.land canvas{width:176px;height:176px}.tbl{min-width:760px}a{color:#8fd6ff}
+.land{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:20px;margin-top:16px}.land canvas{width:176px;height:176px}.big{grid-template-columns:repeat(auto-fill,minmax(264px,1fr))}.land.big canvas{width:264px;height:264px}.tbl{min-width:760px}a{color:#8fd6ff}
 button{font:inherit;color:#eceaf2;background:#2d3252;border:1px solid #5b6190;border-radius:8px;padding:8px 14px;margin:0 6px 8px 0;cursor:pointer}button[aria-pressed=true]{background:#eceaf2;color:#161825}button:focus-visible{outline:3px solid #8fd6ff;outline-offset:2px}canvas{display:block}
 </style></head><body>
-<header><div class="in"><h1>INC-003, fourth round</h1>
-<p>The front wall as you picked it: low, glass in the brick, and an open entrance with no door. The back window sits higher.</p>
-<div class="row"><figure><img class="px fit" src="img/cmp-c.png" width="492" height="573" alt="Board of the last round, variant B"><figcaption>Last round, variant B</figcaption></figure><figure><img class="px fit" src="img/c4-glass.png" width="492" height="573" alt="Board now"><figcaption>Now</figcaption></figure></div></div></header>
-<section><div class="in"><h2>Your two ideas for the front windows</h2><p>I drew both. More wall under the glass still reads as a window. The U cut looks like battlements, or like a second doorway, and \u201cby the window\u201d is a clue in the game. So I took the glass.</p>
-<div class="row"><figure><img class="px fit" src="img/c4-glass.png" width="492" height="573" alt="Glass with more wall underneath"><figcaption><b>Taken:</b> glass, with more wall underneath</figcaption></figure><figure><img class="px fit" src="img/c4-u.png" width="492" height="573" alt="U-shaped cut"><figcaption>Not taken: the U cut</figcaption></figure></div></div></section>
-<section><div class="in"><h2>Landing, for everyone</h2><p>Calm, 0.125 s per step. Left standing, right sitting; seats are left out here. Leni has one landing and then flops down on a seat.</p>
-<p><button type="button" id="play">Play again</button> <button type="button" id="slow" aria-pressed="false">Slow motion</button></p>
+<header><div class="in"><h1>INC-003, fifth round</h1>
+<p>The mat is gone from the entrance, and Leni has landings of her own.</p>
+<div class="row"><figure><img class="px fit" src="img/c4-glass.png" width="492" height="573" alt="Board of the last round, with the mat"><figcaption>Last round</figcaption></figure><figure><img class="px fit" src="img/c5.png" width="492" height="573" alt="Board now, no mat"><figcaption>Now</figcaption></figure></div></div></header>
+<section><div class="in"><h2>Leni lands where she stays</h2><p>Her head is the same as in the pose. Only the body gives, and the ears fly up and settle. She has two pictures per landing now and takes as long as everyone else. Left on the floor, right on a seat.</p>
+<p><button type="button" data-play>Play again</button> <button type="button" data-slow aria-pressed="false">Slow motion</button></p>
+<div class="land big"><figure><canvas class="px" data-i="13" data-old width="88" height="88" role="img" aria-label="Leni landing, last round"></canvas><figcaption>Last round</figcaption></figure><figure><canvas class="px" data-i="13" width="88" height="88" role="img" aria-label="Leni landing, now"></canvas><figcaption>Now</figcaption></figure></div></div></section>
+<section><div class="in"><h2>Landing, for everyone</h2><p>Calm, 0.125 s per step. Left standing, right sitting; seats are left out here.</p>
+<p><button type="button" data-play>Play again</button> <button type="button" data-slow aria-pressed="false">Slow motion</button></p>
 <div class="land">${['Jo','Piet','Nadia','Sam','Lena','Bo','Ines','Theo','Kim','The Boss','The Intern','Agile Coach','IT','Leni'].map((n,i)=>`<figure><canvas class="px" data-i="${i}" width="88" height="88" role="img" aria-label="${n} landing, standing and sitting"></canvas><figcaption>${n}</figcaption></figure>`).join('')}</div></div></section>
 <section><div class="in"><h2>Yoghurt</h2><p>Now 13 game pixels high, just under Leni\u2019s 14, drawn new at that size. Smaller than this, the lid and the spoon would blur into one shape on a phone.</p><div class="scale">${fig('old-yoghurt.png',4,'Two rounds ago')}${fig('yog2.png',4,'Last round')}${fig('yog3.png',4,'Now')}${fig('leni-n.png',4,'Leni, for scale')}</div></div></section>
 <section><div class="in"><h2>Changed last round</h2>
@@ -69,10 +70,10 @@ button{font:inherit;color:#eceaf2;background:#2d3252;border:1px solid #5b6190;bo
 <script>
 (()=>{const im=new Image,cs=[...document.querySelectorAll('.land canvas')];let run=0,k=1;const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const F=[{up:20},{land:1},{up:2},{}];
-const draw=(f)=>cs.forEach(c=>{const g=c.getContext('2d'),i=+c.dataset.i;g.imageSmoothingEnabled=false;g.fillStyle='#b6bac4';g.fillRect(0,0,88,88);for(const p of[0,1]){const x=2+p*44;if(!f.up){g.fillStyle='rgba(52,40,96,.22)';g.fillRect(x+9,82,24,3)}g.drawImage(im,(i*2+p)*40,f.land?64:0,40,64,x,20-(f.up||0),40,64)}});
+const draw=(f)=>cs.forEach(c=>{const g=c.getContext('2d'),i=+c.dataset.i;g.imageSmoothingEnabled=false;g.fillStyle='#b6bac4';g.fillRect(0,0,88,88);for(const p of[0,1]){const x=2+p*44;const own=i===13&&c.dataset.old===undefined,up=own&&f.up===2?0:(f.up||0),row=f.land?(i===13&&!own?3:1):own&&f.up===2?2:0;if(!up){g.fillStyle='rgba(52,40,96,.22)';g.fillRect(x+9,82,24,3)}g.drawImage(im,(i*2+p)*40,row*64,40,64,x,20-up,40,64)}});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const play=async()=>{const me=++run;do{for(const f of F){if(me!==run)return;draw(f);await wait(f===F[3]?1500:125*k)}}while(me===run)};
 im.onload=()=>{draw({});if(!calm)play()};im.src='img/landing.png';
-document.getElementById('play').onclick=play;document.getElementById('slow').onclick=e=>{k=k===1?5:1;e.currentTarget.setAttribute('aria-pressed',k===5);play()}})();
+document.querySelectorAll('[data-play]').forEach(b=>b.onclick=play);const sl=document.querySelectorAll('[data-slow]');sl.forEach(b=>b.onclick=()=>{k=k===1?5:1;sl.forEach(q=>q.setAttribute('aria-pressed',k===5));play()})})();
 </script>
 </body></html>`);

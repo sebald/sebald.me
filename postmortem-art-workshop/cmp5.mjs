@@ -1,0 +1,2 @@
+import { render } from './board.mjs'; import { front4 } from './front.mjs'; import { CAST2 } from './cast2.mjs'; import { sharp } from './lib.mjs';
+await render({cast:CAST2('leni'),file:'out/c5.png',front:front4(false)});await sharp('out/c5.png').extract({left:0,top:270,width:328,height:112}).resize({width:1312,kernel:'nearest'}).png().toFile('raw/v5.png');
