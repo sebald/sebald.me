@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { artPixel, onArtGrid, snapOffset } from './art-pixel';
+import { LOGO, MIN_DENSITY } from '../assets/manifest';
+import { artPixel, logoPixel, onArtGrid, snapOffset } from './art-pixel';
 
 describe('artPixel', () => {
   it('is the stage pixel where its art pixels are whole already: the wide board on a 2x screen', () => {
@@ -80,5 +81,33 @@ describe('snapOffset', () => {
 
   it('leaves a box already on the grid', () => {
     assert.equal(snapOffset(10 + 1 / 3, 3), 0);
+  });
+});
+
+describe('logoPixel', () => {
+  const art = LOGO.width * MIN_DENSITY;
+  const wide = (scale: number, dpr: number) =>
+    logoPixel({ art, target: 104, room: 304, scale, dpr }) * dpr;
+  const tall = (scale: number, dpr: number) =>
+    logoPixel({ art, target: 270, room: 304, scale, dpr }) * dpr;
+
+  it('takes the nearest whole number of device pixels, on a 1x screen too', () => {
+    assert.equal(wide(3, 2), 3);
+    assert.equal(wide(3, 1), 2);
+    assert.equal(wide(2.25, 2), 2);
+    // iPhone SE, 390 and 430 wide phones, Pixel 7
+    assert.equal(tall(375 / 320, 2), 3);
+    assert.equal(tall(390 / 320, 3), 5);
+    assert.equal(tall(430 / 320, 3), 5);
+    assert.equal(tall(412 / 320, 2.625), 4);
+  });
+
+  it('stays in its room rather than grow a step past it', () => {
+    // 1.5 device pixels would round up to 2, 416 of a 375 wide screen
+    assert.equal(tall(375 / 320, 1), 1);
+  });
+
+  it('is never less than a device pixel', () => {
+    assert.equal(tall(0.5, 1), 1);
   });
 });

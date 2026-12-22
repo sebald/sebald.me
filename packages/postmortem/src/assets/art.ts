@@ -27,6 +27,7 @@ import floorScene from './endings/scene-floor.webp';
 import meetingRoomScene from './endings/scene-meetingRoom.webp';
 import officeScene from './endings/scene-office.webp';
 import studioScene from './endings/scene-studio.webp';
+import logo from './logo.png';
 import {
   GHOST_CELLS,
   MIN_DENSITY,
@@ -121,10 +122,15 @@ const imagePixels = ({ width, height }: Size): Size => ({
   height: height * MIN_DENSITY,
 });
 
+const picture = (image: StaticImageData): Sprite => ({
+  image,
+  box: { x: 0, y: 0, width: image.width, height: image.height },
+});
+
 const scenes = Object.fromEntries(
   Object.entries(SCENES).map(([room, image]) => [
     `scene/${room}`,
-    { image, box: { x: 0, y: 0, width: image.width, height: image.height } },
+    picture(image),
   ]),
 );
 
@@ -146,6 +152,7 @@ export const ART: { readonly [N in SpriteName]?: ArtFor<N> } = Object.assign(
   scenes,
   reveals,
   { ghost: sheet(ghost, Object.values(GHOST_CELLS).flat().length) },
+  { logo: picture(logo) },
 );
 
 export const artFor = <N extends SpriteName>(name: N): ArtFor<N> | undefined =>
