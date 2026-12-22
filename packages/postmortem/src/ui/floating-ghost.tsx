@@ -5,6 +5,7 @@ import {
   type CSSProperties,
   type ReactNode,
   type RefObject,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -45,6 +46,8 @@ interface FloatingGhostProps {
   targets: readonly string[];
   /** `data-point` of what the player needs to see besides the targets */
   needed: readonly string[];
+  /** Its words: new ones are brought into sight */
+  says: string;
   children: ReactNode;
   /** The buttons in its bubble */
   controls: ReactNode;
@@ -63,11 +66,12 @@ export const FloatingGhost = ({
   stage,
   targets,
   needed,
+  says,
   children,
   controls,
   label,
 }: FloatingGhostProps) => {
-  const { tall, scale } = usePixels();
+  const { tall, scale, scrolls } = usePixels();
   const art = useBoardPixel();
   const box = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState<Floating | null>(null);
@@ -117,6 +121,17 @@ export const FloatingGhost = ({
     watch.observe(bubble);
     return () => watch.disconnect();
   }, [stage, points, needs, art, scale, tall]);
+
+  // Below the window's edge where the stage is higher than the window (a page
+  // zoomed to 200%), and on a phone until the first tap centres the stage
+  useEffect(() => {
+    const bubble = box.current;
+    if (!at || !bubble) return;
+    const { top, bottom } = bubble.getBoundingClientRect();
+    if (top >= 0 && bottom <= window.innerHeight) return;
+    if (scrolls) bubble.scrollIntoView({ block: 'nearest' });
+    else stage.current?.scrollIntoView({ block: 'center' });
+  }, [stage, at, says, scrolls]);
 
   const sprite = at && artFor(`ghost/${at.ghost.pose}`);
   const side = at?.bubble.side ?? null;

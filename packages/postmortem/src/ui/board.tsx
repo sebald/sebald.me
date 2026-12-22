@@ -844,6 +844,7 @@ const Play = ({
     <FloatingGhost
       stage={stageRef}
       label="Ghost"
+      says={says.say}
       targets={pointedOut
         .slice(0, 1)
         .flatMap(target => pointsOf(target, incident, board))}
@@ -929,7 +930,7 @@ const Play = ({
   // than its window (a page zoomed to 200%) it may be below the edge
   const said = ghost
     ? `${ghost.view.nudge} ${ghost.level}`
-    : `${open ? says.say : ''} ${doubted} ${ending ?? ''} ${answered ?? ''}`;
+    : `${doubted} ${ending ?? ''} ${answered ?? ''}`;
   const heard = useRef('');
   useEffect(() => {
     if (heard.current === said) return;

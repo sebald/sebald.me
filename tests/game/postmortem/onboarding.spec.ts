@@ -316,6 +316,24 @@ test.describe('Day One, “Ask around”', () => {
     }
   });
 
+  test('shows its whole bubble in the window, zoomed or on a low phone', async ({
+    page,
+  }, info) => {
+    await page.setViewportSize(
+      info.project.name === 'phone'
+        ? { width: 375, height: 553 }
+        : { width: 640, height: 400 },
+    );
+    for (const id of ['desk', 'sofa', 'second-x', 'one-window']) {
+      await openAt(page, id);
+      await expect(ghost(page)).toBeInViewport({ ratio: 0.99 });
+    }
+    await openAt(page, 'lines', { jo: [4, 2] });
+    await next(page);
+    await says(page, 'windows');
+    await expect(ghost(page)).toBeInViewport({ ratio: 0.99 });
+  });
+
   test('starts over with its board, and goes on where the player left', async ({
     page,
   }) => {
