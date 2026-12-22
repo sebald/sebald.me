@@ -19,6 +19,8 @@ export const isSeat = (type: FurnitureType): type is SeatType =>
 export interface Stand extends Size {
   /** From the cell's bottom edge */
   bottom: number;
+  /** Half the height of its shadow on the floor; none on a seat, whose own shadow is there, nor for art of the old sizes */
+  shadow: number | null;
 }
 
 /**
@@ -36,5 +38,11 @@ export const standOf = (
   const size = sizeOf(name);
   const isNew = width === size.width && height === size.height;
   const lift = seat === null ? 0 : isNew ? SEAT_LIFT[seat] : PREVIOUS_SEAT_LIFT;
-  return { width, height, bottom: (isNew ? BASELINE : 0) + lift };
+  return {
+    width,
+    height,
+    bottom: (isNew ? BASELINE : 0) + lift,
+    shadow:
+      isNew && seat === null ? Math.min(2.5, Math.max(1.5, width / 10)) : null,
+  };
 };

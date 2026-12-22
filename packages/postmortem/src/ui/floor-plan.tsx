@@ -26,7 +26,7 @@ import {
   useArtPixel,
   useOnDevicePixels,
 } from './sprite';
-import { isSeat, standOf } from './stand';
+import { isSeat, type Stand, standOf } from './stand';
 import { cn } from './styles.utils';
 import { buildingSize, CELLS_AT } from './walls';
 
@@ -53,6 +53,21 @@ interface FloorPlanProps {
   onLongPress: (position: Position) => void;
 }
 
+/** What a piece or a figure casts where it meets the floor, a little to the right as the light falls */
+const ContactShadow = ({ stand }: { stand: Stand }) =>
+  stand.shadow !== null && (
+    <span
+      aria-hidden
+      className="pointer-events-none absolute rounded-[50%] bg-[rgb(52_40_96/0.26)]"
+      style={{
+        left: `calc(50% + ${artPx(1 - stand.width / 2)})`,
+        bottom: artPx(stand.bottom - stand.shadow),
+        width: artPx(stand.width),
+        height: artPx(stand.shadow * 2),
+      }}
+    />
+  );
+
 /**
  * A piece of furniture, standing on its cell and as tall as it is: it may
  * reach into the cell above. A two-cell piece is drawn once, from the
@@ -73,21 +88,27 @@ const FurnitureArt = ({
       : (`furniture/${piece.type}` as const);
   const sprite = artFor(name);
   if (!sprite || !samePosition(position, last)) return null;
-  const { width, height, bottom } = standOf(name, sprite.box);
+  const stand = standOf(name, sprite.box);
+  const { width, height, bottom } = stand;
   const span = isUpright ? 1 : piece.cells.length;
   return (
     <span
       aria-hidden
       data-slot="furniture"
-      className="pointer-events-none absolute"
-      style={{
-        left: artPx(CELL - (span * CELL) / 2 - width / 2),
-        width: artPx(width),
-        height: artPx(height),
-        bottom: artPx(bottom),
-        ...spriteBackground(sprite, width),
-      }}
-    />
+      className="pointer-events-none absolute inset-y-0 right-0"
+      style={{ width: artPx(span * CELL) }}
+    >
+      <ContactShadow stand={stand} />
+      <span
+        className="absolute left-1/2 -translate-x-1/2"
+        style={{
+          width: artPx(width),
+          height: artPx(height),
+          bottom: artPx(bottom),
+          ...spriteBackground(sprite, width),
+        }}
+      />
+    </span>
   );
 };
 
@@ -133,9 +154,11 @@ const Figure = ({
         {tag}
       </span>
     );
-  const { width, height, bottom } = standOf(name, sprite.box, seat);
+  const stand = standOf(name, sprite.box, seat);
+  const { width, height, bottom } = stand;
   return (
     <>
+      <ContactShadow stand={stand} />
       {selected && (
         <span
           aria-hidden
