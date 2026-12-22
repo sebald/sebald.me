@@ -29,6 +29,6 @@ The choices are PickerSettings, and the claim asks for a Stepper or a Field with
 49f77e.daylight.hour-readout (Fail)
 The hour is a LedgerRow, and the claim names only a Readout. Rubric gap: similar claims (such as cider-stand.gold-readout) allow both.
 
-e082d8.wait-a-day.last-row (Fail, please check the task)
-The task's name does not match its content: the claim and code shown are the ones from inn-bill.refused. Judged on what the page shows: the price has no variant="short".
-(Checked 2026-12-22: the server serves this item's own claim and wait-a-day's diff; the answer was saved to the wait-a-day file. To be answered again.)
+e082d8.wait-a-day.last-row (Fail)
+Re-checked after a reload, with the right claim ("On the last day…"). On the last day the whole Picker is removed ({!last && …}), so the row is hidden instead of staying as a disabled PickerItem with a note or a refusal. A text says "There is nothing more to wait for.", but the row itself is gone.
+(The first reason given for this item, about variant="short", belonged to an inn-bill.refused item: the page had shown that item's claim, likely through a race when moving quickly between items. The other 199 items were checked for the same mix-up: none found.)
