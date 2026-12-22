@@ -51,9 +51,9 @@ const PICKED =
 
 /** Key, tick and target mark, between the tile and the name */
 const UNDER_TILE =
-  'pointer-events-none absolute inset-x-0 top-[calc(var(--tile)+var(--px)*1.5)] flex h-[1em] justify-center text-[0.7em] leading-none text-(--bui-muted) tall:top-[calc(var(--tile)+var(--px)*4)]';
+  'pointer-events-none absolute inset-x-0 top-[calc(var(--tile)+var(--px)*1.5)] flex h-[1em] justify-center text-[0.7em] leading-none text-(--bui-muted) tall:top-[calc(var(--tile)+var(--px)*2.5)]';
 
-const UNDER_TILE_ROOM = 'h-[0.8em] tall:h-[1em]';
+const UNDER_TILE_ROOM = 'h-[0.8em] tall:h-[0.65em]';
 
 /**
  * The cast under the board, each face over its name, so a statement's

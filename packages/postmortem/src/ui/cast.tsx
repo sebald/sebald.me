@@ -42,18 +42,9 @@ const faceArt = ({
 export const Face = ({
   member,
   size = 'small',
-  initials: shown = initials(member.name),
-  textless = false,
 }: {
   member: CastMember;
   size?: Size;
-  initials?: string;
-  /**
-   * Initials drawn by CSS, not as text: inside a control whose visible
-   * name is written beside the face, so speech input and the control's
-   * name agree (WCAG 2.5.3)
-   */
-  textless?: boolean;
 }) => {
   const art = faceArt(member);
   return (
@@ -65,14 +56,7 @@ export const Face = ({
           size={PORTRAIT_SIZES[size]}
         />
       ) : (
-        <PortraitFallback
-          data-initials={textless ? shown : undefined}
-          className={
-            textless ? 'before:content-[attr(data-initials)]' : undefined
-          }
-        >
-          {textless ? null : shown}
-        </PortraitFallback>
+        <PortraitFallback>{initials(member.name)}</PortraitFallback>
       )}
     </Portrait>
   );
@@ -85,7 +69,9 @@ const FILL_CROP = 1 / 6;
 /**
  * A cast member's face filling a tile `--tile` wide, without a frame: the
  * art grows in whole device pixels, so the tile cuts its empty edge on a
- * phone rather than show it at half the size
+ * phone rather than show it at half the size. Initials are drawn by CSS,
+ * not as text: the name is written under the tile, so speech input and the
+ * button's name agree (WCAG 2.5.3)
  */
 export const FaceTile = ({
   member,
