@@ -21,7 +21,7 @@ import { type Move, trace } from './trace';
 const SAMPLES = 16;
 const idOf = ({ who, key, rule }: Finding) => `${who} ${key} ${rule}`;
 
-interface Score {
+export interface Score {
   planted: number;
   missed: string[];
   /** New findings on any other drawing, the same person's too: the fault moved the yardstick */
@@ -129,17 +129,20 @@ const inThread = (dir: string, fault: number) =>
   });
 
 /** Plants known faults in a set and counts what the studio notices */
-export async function validate(dir: string) {
+export async function validate(
+  dir: string,
+  report: (name: string, score: Score) => void = print,
+) {
   const set = await loadSet(dir);
   const moves = await trace(set);
   for (const fault of MOTION_FAULTS)
-    print(fault.name, scoreMotionFault(set, moves, fault));
+    report(fault.name, scoreMotionFault(set, moves, fault));
 
   const waiting = DRAWING_FAULTS.map((fault, i) => ({ fault, i }));
   const next = async (): Promise<void> => {
     const job = waiting.shift();
     if (!job) return;
-    print(job.fault.name, await inThread(dir, job.i));
+    report(job.fault.name, await inThread(dir, job.i));
     return next();
   };
   // Half the cores, the computer has other work too
