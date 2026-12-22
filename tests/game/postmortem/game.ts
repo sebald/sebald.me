@@ -237,6 +237,13 @@ const shown = (name: string) => {
   return bare.charAt(0).toUpperCase() + bare.slice(1);
 };
 
+/** Waits for the ghost's question, then names someone by their face in the row */
+export const nameCulprit = async (page: Page, name: string) => {
+  const face = castMember(page, name);
+  await expect(face).toHaveAccessibleName(/press to name them$/);
+  await press(page, face);
+};
+
 /** A face in the cast row, by the member's name as the row shows it */
 export const castMember = (page: Page, name: string) =>
   screen(page, 'Board')

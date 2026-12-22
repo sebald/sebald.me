@@ -10,8 +10,8 @@ import {
   choose,
   dayOne,
   expect,
+  nameCulprit,
   openWith,
-  press,
   recordEvents,
   saveWith,
   screen,
@@ -111,14 +111,10 @@ test.describe('the cheat, where the host allows it (the dev server)', () => {
     await onBoard(page, solved);
     await peek(page);
     await expect(solutionShown(page)).toHaveCount(incident.solution.size);
-    await press(
-      page,
-      screen(page, 'Board').getByRole('button', { name: /File postmortem$/ }),
-    );
-    await choose(page, 'IT');
+    await nameCulprit(page, 'IT');
     await expect(screen(page, 'Result')).toBeVisible();
     await expect(screen(page, 'Result')).toContainText(
-      'Solution shown: not saved.',
+      'solution shown, not saved',
     );
     await expect(
       screen(page, 'Result').getByRole('button', { name: /^Next/ }),
