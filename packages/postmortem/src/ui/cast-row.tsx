@@ -87,7 +87,7 @@ export const CastRow = ({
               </span>
               <span
                 className={cn(
-                  'text-center text-[0.8em] leading-[1.1] text-balance',
+                  'text-center text-[0.8em] leading-[1.1] text-balance group-focus-visible:bui-focus-line',
                   placed && 'text-(--bui-muted)',
                 )}
               >

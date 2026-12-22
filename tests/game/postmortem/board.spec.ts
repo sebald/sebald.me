@@ -10,6 +10,7 @@ import {
   dayOne,
   expect,
   longPress,
+  looksDifferent,
   open,
   openWith,
   press,
@@ -103,6 +104,49 @@ test.describe('the board', () => {
     await expect(
       statements.getByRole('button', { name: 'Jo was sitting on the sofa.' }),
     ).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('a statement points at its people, whichever word is under the pointer and by the keyboard', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name === 'phone', 'a pointer or the keyboard');
+    await onBoard(page, saveWith(placed));
+    await press(page, castMember(page, 'Jo'));
+    const figure = cell(page, incident, IT_CHAIR);
+    const statements = screen(page, 'Board').getByRole('list', {
+      name: 'Statements',
+    });
+    const line = statements
+      .getByRole('listitem')
+      .filter({ hasText: 'IT was in the IT corner.' });
+    await page.mouse.move(0, 0);
+    // The person's art is in once two pictures in a row are the same
+    let plain = await figure.screenshot();
+    await expect(async () => {
+      const last = plain;
+      plain = await figure.screenshot();
+      expect(plain.equals(last)).toBe(true);
+    }).toPass();
+    const pointedAt = async () =>
+      looksDifferent(page, plain, await figure.screenshot());
+
+    await line.getByText('corner.').hover();
+    await expect.poll(pointedAt).toBe(true);
+    await page.mouse.move(0, 0);
+    await expect.poll(pointedAt).toBe(false);
+
+    const unfocused = await line.screenshot();
+    await castMember(page, 'the laptop').focus();
+    const tick = line.getByRole('button', { name: 'IT was in the IT corner.' });
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('Tab');
+      if (await tick.evaluate(e => e === document.activeElement)) break;
+    }
+    await expect(tick).toBeFocused();
+    await expect.poll(pointedAt).toBe(true);
+    expect(await looksDifferent(page, unfocused, await line.screenshot())).toBe(
+      true,
+    );
   });
 
   test('turns names on the board on and off, by L or in Options', async ({

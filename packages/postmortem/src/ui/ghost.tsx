@@ -19,7 +19,7 @@ interface GhostHintProps {
 
 const line = cn(
   'cursor-pointer text-(--bui-text) outline-none',
-  'hover:text-(--bui-text-bright) focus-visible:text-(--bui-text-bright)',
+  'hover:text-(--bui-text-bright) focus-visible:bui-focus-line focus-visible:text-(--bui-text-bright)',
 );
 
 /**
