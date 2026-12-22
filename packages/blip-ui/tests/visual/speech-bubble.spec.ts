@@ -89,7 +89,8 @@ test.describe('a speech bubble’s answers', () => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto(story(`scale:${360 / 320};layout:tall`));
     const bubble = page.locator('[data-slot=speech-bubble]');
-    await bubble.evaluate(el => (el.style.width = '288px'));
+    // 284 holds the row, 292 where the browser rounds letters to whole pixels (Linux at 1x)
+    await bubble.evaluate(el => (el.style.width = '296px'));
     const [first, second, around] = await Promise.all([
       main(page).boundingBox(),
       quiet(page).boundingBox(),
