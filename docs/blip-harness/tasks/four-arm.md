@@ -195,6 +195,31 @@ looked at; in one commit with `FOUR_ARM_5_6_RULE` in `lib/rule.mjs`. Nothing in 
   yet.)
 - **Order:** judging of either label starts only once both have 480 runs.
 
+Ran 2026-12-21 to 2026-12-22: all 480 done, none failed. Every run used Claude Code 2.1.353 and the model
+`claude-sonnet-5-6`, in all four batches.
+
+| Batch | Started (UTC)    | Ended (UTC)      | Redone | Cost   |
+| ----- | ---------------- | ---------------- | ------ | ------ |
+| 1     | 2026-12-21 22:45 | 2026-12-22 01:38 | 1      | $57.91 |
+| 2     | 2026-12-22 05:30 | 2026-12-22 08:49 | 0      | $56.87 |
+| 3     | 2026-12-22 08:49 | 2026-12-22 11:46 | 0      | $56.11 |
+| 4     | 2026-12-22 11:46 | 2026-12-22 15:40 | 1      | $62.74 |
+
+- **Redone:** batch 1's first start was stopped by hand a few minutes in, to look at the label's recorded
+  baseline (see easel below); no-cli/accessibility-1 had not finished and was redone from a fresh copy. In
+  batch 4, no-cli/wares-by-kind-3 was stopped by the 5-hour usage limit 17 seconds in and redone after the
+  reset.
+- **Cost:** about $234 in total, about twice four-arm's $104. Per run Sonnet 5.6 used about twice the tokens
+  (batch 1: 7k output and 557k cached reads against four-arm's 4k and 247k on the same tasks). The dollars are
+  Claude Code's estimate, which for an id 2.1.353 doesn't know may use other prices; the tokens are counted.
+- **`cc-plugin-easel`:** a plugin built into Claude Code (a chart tool) that loads in some sessions and not in
+  others. The label's baseline was recorded without it, and batch 2's first start loaded it, so `run.mjs`
+  refused (nothing ran). The owner allowed `--accept-baseline` for that batch; the retry's session loaded the
+  same plugins as the baseline, so nothing was accepted and `label.json` has no `acceptedBaselines`. Within the
+  runs it loaded in 81 of 480 (no-cli 20, docs-line 22, no-cli-review 15, full 24), in four-arm in 45 of 480
+  (no-cli 12, docs-line 11, no-cli-review 10, full 12). No run of either label called it. Known variation
+  within both labels, not a setting of either.
+
 ## Steps, each asked for before it costs
 
 1. **Free:** this document and `docs-line`; the subagent writes the 40 tasks and rubrics; the owner reviews
