@@ -58,7 +58,8 @@ export interface RoomSign extends Box {
 const WALL_HALF = 1.5;
 const STEP = 0.5;
 
-// Above the wall's top edge on the floor, or just under the front wall's
+// From the line under the row: on the floor down to the wall's top edge, or
+// on the front wall
 const ON_FLOOR = -8;
 const ON_FRONT = 0.5;
 

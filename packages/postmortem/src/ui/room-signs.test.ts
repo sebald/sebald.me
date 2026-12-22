@@ -3,7 +3,13 @@ import { describe, it } from 'node:test';
 
 import { CELL, CELL_HEIGHT } from '../assets/manifest';
 import { INCIDENT_FILES } from '../incidents';
-import { type Board, type Position, ROOM_KINDS } from '../lib/board';
+import {
+  type Board,
+  type Position,
+  ROOM_KINDS,
+  type RoomId,
+  type RoomKind,
+} from '../lib/board';
 import { parseIncident } from '../lib/incident';
 import {
   type Box,
@@ -49,6 +55,134 @@ const luminance = (hex: string, dim = 1) => {
   }) as [number, number, number];
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
+
+const KINDS: Record<string, RoomKind> = {
+  K: 'kitchen',
+  O: 'openSpace',
+  R: 'reception',
+};
+
+/** A board from its rooms, a letter per cell: Kitchen, Open space, Reception */
+const boardOf = (
+  rows: readonly string[],
+  {
+    entrance = 1,
+    windows = [],
+    desks = [],
+  }: {
+    entrance?: number;
+    windows?: readonly number[];
+    desks?: readonly Position[];
+  } = {},
+): Board => {
+  const size = rows.length;
+  const cells = rows.map((row, r) =>
+    [...row].map((room, c) => ({
+      position: [r + 1, c + 1] as Position,
+      room: room as RoomId,
+      window: r === size - 1 && windows.includes(c + 1),
+    })),
+  );
+  return {
+    size,
+    cells,
+    rooms: [...new Set(rows.join(''))].map(id => ({
+      id: id as RoomId,
+      kind: KINDS[id]!,
+      name: id,
+      cells: cells
+        .flat()
+        .filter(({ room }) => room === id)
+        .map(({ position }) => position),
+    })),
+    furniture: desks.map((position, index) => ({
+      id: `desk-${index + 1}`,
+      type: 'desk',
+      cells: [position],
+    })),
+    rowNames: [],
+    columnNames: [],
+    doors: [],
+    entrance: [size, entrance],
+  } as unknown as Board;
+};
+
+const signOf = (board: Board, room: string, people: readonly Position[] = []) =>
+  roomSignsOf(board, people).find(sign => sign.room === room)!;
+
+const middle = ({ x, width }: Box) => x + width / 2;
+const lineUnder = (row: number) => CELLS_AT.y + row * CELL_HEIGHT;
+
+describe('where a sign hangs', () => {
+  const two = boardOf(['KKKK', 'KKKK', 'OOOO', 'OOOO'], { entrance: 4 });
+
+  it('is the last strip of floor over a wall, in the middle', () => {
+    const sign = signOf(two, 'K');
+    assert.equal(sign.y, lineUnder(2) - 8);
+    assert.ok(Math.abs(middle(sign) - (CELLS_AT.x + 2 * CELL)) <= 0.5);
+  });
+
+  it('is the front wall where the room reaches it, off the floor', () => {
+    assert.equal(signOf(two, 'O').y, lineUnder(4) + 0.5);
+  });
+
+  it('is the lower of two walls', () => {
+    const steps = boardOf(['KKKK', 'KKOO', 'OOOO', 'OOOO']);
+    assert.equal(signOf(steps, 'K').y, lineUnder(2) - 8);
+  });
+
+  it('is beside the furniture', () => {
+    const desks: Position[] = [
+      [2, 2],
+      [2, 3],
+    ];
+    const board = boardOf(['KKKKK', 'KKKKK', 'OOOOO', 'OOOOO', 'OOOOO'], {
+      desks,
+    });
+    assert.ok(signOf(board, 'K').x >= cellBox([2, 4]).x - 2);
+  });
+
+  it('is beside whoever stands there, or whose head reaches up there', () => {
+    for (const people of [
+      [
+        [2, 2],
+        [2, 3],
+      ],
+      [
+        [3, 2],
+        [3, 3],
+      ],
+    ] satisfies Position[][]) {
+      const board = boardOf(['KKKKK', 'KKKKK', 'OOOOO', 'OOOOO', 'OOOOO']);
+      const sign = signOf(board, 'K', people);
+      assert.equal(sign.y, lineUnder(2) - 8);
+      assert.ok(sign.x >= cellBox([2, 4]).x - 2, `${people} ${sign.x}`);
+    }
+  });
+
+  it('is over feet, not over the head below, where nothing is free', () => {
+    const board = boardOf(['KKKK', 'KKOO', 'OOOO', 'OOOO']);
+    const people: Position[] = [
+      [2, 1],
+      [3, 2],
+      [1, 3],
+      [1, 4],
+    ];
+    const sign = signOf(board, 'K', people);
+    assert.equal(sign.y, lineUnder(2) - 8);
+    assert.ok(middle(sign) < CELLS_AT.x + CELL);
+    assert.equal(tagLift([sign], [2, 1]), 8);
+  });
+
+  it('is nowhere when the entrance or a window leaves too little', () => {
+    const rows = ['OOOO', 'OOOO', 'OOOO', 'RROO'];
+    const reception = (board: Board) =>
+      roomsWithoutSign(board).includes('R' as RoomId);
+    assert.equal(reception(boardOf(rows, { entrance: 4 })), false);
+    assert.equal(reception(boardOf(rows, { entrance: 1 })), true);
+    assert.equal(reception(boardOf(rows, { entrance: 4, windows: [2] })), true);
+  });
+});
 
 describe('roomSignsOf', () => {
   it('gives every room of every incident one sign, wherever people stand', () => {
