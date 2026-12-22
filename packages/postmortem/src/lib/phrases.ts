@@ -13,11 +13,14 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const nameOf = (incident: Incident, id: CastId) =>
   incident.cast.find(member => member.id === id)!.name;
 
+const isOneOfMany = (incident: Incident, type: FurnitureType) =>
+  incident.board.furniture.filter(p => p.type === type).length > 1;
+
 /** "the printer" when the board has one, "a plant" when it has more */
 const piece = (incident: Incident, type: FurnitureType) => {
   const { name } = FURNITURE[type];
-  const count = incident.board.furniture.filter(p => p.type === type).length;
-  if (count > 1) return `${/^[aeiou]/.test(name) ? 'an' : 'a'} ${name}`;
+  if (isOneOfMany(incident, type))
+    return `${/^[aeiou]/.test(name) ? 'an' : 'a'} ${name}`;
   return `the ${name}`;
 };
 
@@ -30,7 +33,9 @@ export const linePhrase = (name: string) =>
 
 /**
  * The fixed phrases a statement of this clue must contain, names filled
- * in, without the subject in front. The first is the generator's draft
+ * in, without the subject in front. The first is the generator's draft;
+ * the others are the wording from before 2026-12-22, allowed until the
+ * shipped texts have changed
  */
 export const phrasesOf = (incident: Incident, clue: Clue): string[] => {
   const subject = incident.cast.find(member => member.id === clue.subject)!;
@@ -51,19 +56,31 @@ export const phrasesOf = (incident: Incident, clue: Clue): string[] => {
       return [`was ${linePhrase(names[clue.index - 1]!)}`];
     }
     case 'byWindow':
-      return ['was by the window'];
+      return incident.board.cells.flat().filter(cell => cell.window).length > 1
+        ? ['was by a window', 'was by the window']
+        : ['was by the window'];
     case 'besideFurniture':
       return [
         `was beside ${piece(incident, clue.furniture)}`,
         `was right next to ${piece(incident, clue.furniture)}`,
       ];
     case 'notBesideFurniture':
-      return [`was not beside ${piece(incident, clue.furniture)}`];
+      return isOneOfMany(incident, clue.furniture)
+        ? [
+            `was not beside any ${FURNITURE[clue.furniture].name}`,
+            `was not beside ${piece(incident, clue.furniture)}`,
+          ]
+        : [`was not beside ${piece(incident, clue.furniture)}`];
     case 'roomCount': {
       const room = roomName(incident, clue.room);
-      if (clue.count === 0) return [`Nobody was in the ${room}`];
+      if (clue.count === 0)
+        return [
+          `None of the cast was in the ${room}`,
+          `Nobody was in the ${room}`,
+        ];
       const many = clue.count > 1;
       return [
+        `Exactly ${COUNTS[clue.count]} of the cast ${many ? 'were' : 'was'} in the ${room}`,
         `Exactly ${COUNTS[clue.count]} ${many ? 'people were' : 'person was'} in the ${room}`,
       ];
     }
@@ -79,16 +96,21 @@ export const phrasesOf = (incident: Incident, clue: Clue): string[] => {
       return [`was not in the same room as ${nameOf(incident, clue.other)}`];
     case 'besidePerson':
       return [
-        `was right next to ${nameOf(incident, clue.other)}`,
         `was beside ${nameOf(incident, clue.other)}`,
+        `was right next to ${nameOf(incident, clue.other)}`,
       ];
     case 'relativePosition': {
       const other = nameOf(incident, clue.other);
-      return [
-        clue.direction === 'above' || clue.direction === 'below'
-          ? `was exactly one row ${clue.direction} ${other}`
-          : `was exactly one column ${clue.direction} of ${other}`,
-      ];
+      const { direction } = clue;
+      return direction === 'above' || direction === 'below'
+        ? [
+            `was in the row just ${direction} ${other}’s`,
+            `was exactly one row ${direction} ${other}`,
+          ]
+        : [
+            `was in the column just ${direction} of ${other}’s`,
+            `was exactly one column ${direction} of ${other}`,
+          ];
     }
     case 'aloneWith':
       return [`was alone with ${nameOf(incident, clue.other)}`];

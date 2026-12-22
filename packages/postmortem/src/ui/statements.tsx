@@ -158,6 +158,8 @@ interface StatementLinesProps {
   onLook: (clue: number | null) => void;
   /** Opens every statement */
   onAll?: () => void;
+  /** A short phone: the lines closer together, so one still fits whole */
+  tight?: boolean;
   className?: string;
 }
 
@@ -166,7 +168,8 @@ interface StatementLinesProps {
  * on a lighter ground. The box ticks one off (or back on). Looking at a
  * statement shows its people and its place: a mouse points at it (and a
  * click anywhere on it ticks), a finger taps its text. Only whole lines,
- * never scrolled by hand, and `onAll` for the rest
+ * never scrolled by hand, and `onAll` for the rest. Where not even the
+ * first fits it shows cut, and scrolls: it is the one the player needs
  */
 export const StatementLines = ({
   incident,
@@ -178,6 +181,7 @@ export const StatementLines = ({
   onTick,
   onLook,
   onAll,
+  tight = false,
   className,
 }: StatementLinesProps) => {
   // While a pointer is on the list it keeps its order: a press begun on
@@ -189,24 +193,37 @@ export const StatementLines = ({
   const [focused, setFocused] = useState<number | null>(null);
 
   const list = useRef<HTMLUListElement>(null);
-  const [fitting, setFitting] = useState({ from: 0, to: lines.length });
+  const [fitting, setFitting] = useState({
+    from: 0,
+    to: lines.length,
+    cut: false,
+  });
+  /** The cut line goes on below */
+  const [more, setMore] = useState(false);
   const measure = useCallback(() => {
     const root = list.current;
     if (!root) return;
-    root.scrollTop = 0;
+    // A cut line keeps where the player scrolled it
+    if (!root.hasAttribute('data-cut')) root.scrollTop = 0;
     const box = root.getBoundingClientRect();
     // The keyboard's focus never goes out of sight
-    const keep = root.querySelector('[data-focused]')?.getBoundingClientRect();
+    const focus = root.querySelector('[data-focused]');
+    const isFirst = focus === root.firstElementChild;
+    const keep = isFirst ? null : focus?.getBoundingClientRect();
     if (keep && keep.bottom > box.bottom + 1)
       root.scrollTop = Math.ceil(keep.bottom - box.bottom);
     const whole = [...root.children].map(line => {
       const { top, bottom } = line.getBoundingClientRect();
       return top >= box.top - 1 && bottom <= box.bottom + 1;
     });
+    const cut = !whole.includes(true) && !keep;
     const from = Math.max(0, whole.indexOf(true));
-    const to = whole.lastIndexOf(true) + 1;
+    const to = cut ? 1 : whole.lastIndexOf(true) + 1;
+    setMore(cut && root.scrollTop + root.clientHeight < root.scrollHeight - 1);
     setFitting(last =>
-      last.from === from && last.to === to ? last : { from, to },
+      last.from === from && last.to === to && last.cut === cut
+        ? last
+        : { from, to, cut },
     );
   }, []);
   useLayoutEffect(measure);
@@ -217,9 +234,14 @@ export const StatementLines = ({
     return () => watch.disconnect();
   }, [measure]);
 
+  const top = lines[0]?.index;
+  useLayoutEffect(() => {
+    if (list.current) list.current.scrollTop = 0;
+  }, [top]);
+
   return (
     <div className={cn('flex min-h-0 flex-1 flex-col gap-related', className)}>
-      <div className="flex min-h-0 flex-col tall:-mx-window tall:flex-1">
+      <div className="relative flex min-h-0 flex-col tall:-mx-window tall:flex-1">
         {about && lines[0]?.about && (
           <p className="m-0 shrink-0 bg-(--bui-surface) px-related pt-related text-[0.8em] text-(--bui-muted) tall:hidden">
             About {about.name}
@@ -228,11 +250,17 @@ export const StatementLines = ({
         <ul
           ref={list}
           aria-label="Statements"
+          data-cut={fitting.cut || undefined}
+          onScroll={measure}
           onPointerEnter={() => setHeld({ selected })}
           // The click of a tap comes after the finger has left
           onPointerLeave={() => setTimeout(() => setHeld(null))}
           onPointerCancel={() => setHeld(null)}
-          className="m-0 flex min-h-0 list-none flex-col overflow-hidden p-0 leading-[1.65] tall:flex-1"
+          className={cn(
+            'm-0 flex min-h-0 list-none flex-col overflow-hidden p-0 tall:flex-1',
+            fitting.cut && 'overflow-y-auto overscroll-contain',
+            tight ? 'leading-[1.3]' : 'leading-[1.65]',
+          )}
         >
           {lines.map(({ clue, index, about: mine }, n) => {
             const ticked = board.ticked.has(index);
@@ -262,7 +290,6 @@ export const StatementLines = ({
                   event.pointerType === 'mouse' && onLook(null)
                 }
                 className={cn(
-                  hidden && 'invisible',
                   'group/line relative flex shrink-0 cursor-pointer items-center px-related py-[calc(var(--px)*1)] text-(--bui-text)',
                   'tall:min-h-11 tall:pr-window tall:pl-0',
                   'data-about:bg-(--bui-surface) data-about:text-(--bui-text-bright)',
@@ -270,6 +297,8 @@ export const StatementLines = ({
                   'data-hinted:text-(--bui-text-bright)',
                   ticked && 'text-(--bui-muted) data-about:text-(--bui-muted)',
                   'data-looked:bg-(--bui-surface-light) data-looked:text-(--bui-text-bright)',
+                  // Last, or `flex` wins over it
+                  hidden && (fitting.cut ? 'hidden' : 'invisible'),
                 )}
               >
                 <button
@@ -310,6 +339,14 @@ export const StatementLines = ({
             );
           })}
         </ul>
+        {more && (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute right-0 bottom-0 bg-(--bui-surface) pr-related pl-[1ch] leading-[1.3] text-(--bui-text-selected)"
+          >
+            … ▾
+          </span>
+        )}
       </div>
       {onAll && fitting.to - fitting.from < lines.length && (
         <button

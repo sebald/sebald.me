@@ -122,8 +122,10 @@ export const startIncident = (save: Save, id: IncidentId): Save => {
         timeMs: 0,
         hints: 0,
         rejected: 0,
+        misses: 0,
         board: blank(),
         hinted: [],
+        missed: [],
       },
     }),
     last: id,
@@ -185,6 +187,31 @@ export const countRejection = (save: Save, id: IncidentId): Save =>
     rejected: current.rejected + 1,
   }));
 
+/** Day One only teaches: a full board that does not fit costs nothing there */
+export const missesCount = (id: IncidentId) => id !== DAY_ONE;
+
+/** Who stands where, whatever the order they were placed in */
+const arrangementKey = (board: BoardState) =>
+  JSON.stringify(
+    [...board.placements].toSorted(([a], [b]) => (a < b ? -1 : 1)),
+  );
+
+/** A full board that does not fit, once per arrangement: Undo and Redo pass by it for free */
+export const countMiss = (
+  save: Save,
+  id: IncidentId,
+  board: BoardState,
+): Save => {
+  const key = arrangementKey(board);
+  if (!missesCount(id) || progressOf(save, id).current?.missed.includes(key))
+    return save;
+  return withCurrent(save, id, current => ({
+    ...current,
+    misses: current.misses + 1,
+    missed: [...current.missed, key],
+  }));
+};
+
 /** Fewer hints where they count, then faster; a tie keeps the old best */
 const better = (id: IncidentId, run: Run, best: Run | null): boolean => {
   if (best === null) return true;
@@ -206,7 +233,7 @@ export const resolveIncident = (
 ): Resolution | null => {
   const { current, best } = progressOf(save, id);
   if (!current) return null;
-  const { board: _board, hinted: _hinted, ...run } = current;
+  const { board: _board, hinted: _hinted, missed: _missed, ...run } = current;
   const isBest = better(id, run, best);
   return {
     save: withProgress(save, id, { current: null, best: isBest ? run : best }),
