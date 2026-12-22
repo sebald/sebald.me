@@ -50,3 +50,10 @@ export const Fitted: Story = {
   parameters: { controls: { disable: true }, layout: 'fullscreen' },
   render: () => <FittedExample />,
 };
+
+/** Small only in a small window: `stage.spec.ts` opens it in one */
+export const Small: Story = {
+  tags: ['no-vrt'],
+  parameters: { controls: { disable: true }, layout: 'fullscreen' },
+  render: () => <FittedExample tallWhenSmall />,
+};
