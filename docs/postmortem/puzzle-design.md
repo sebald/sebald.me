@@ -54,10 +54,11 @@ Hard rules, to be checked by the validator:
 3. **No statement that can't be used:** at least one placement rests on it, traced back through the marks. Narrowing its own person's cells is not enough, and neither is a mark nothing later needs. The solve is the marking solver's, easiest technique first. A statement the solve could do without is reported as a note, not a fault.
 4. **An opening:** at the start there are at least two places to begin, two people whose statements (or an empty room that) lead to an X or a placement, so the player isn't hunting for the one that does.
 5. **No dead stretch:** after each step at least one next step exists. On SEV-4 and SEV-3 usually two or more do, and never more than two steps in a row have only one. The end, where only placements are left, doesn't count.
-6. A chain, not a list: except in Day One, the first placement rests on at least two marking steps, and at most half the cast has one cell left by their own statements on the empty board.
-7. **The culprit isn't shown at once:** the culprit's own statement and the target's don't put both in the same room. Not checked for Day One.
-8. **“Alone” has one reading:** where the target is an object, the incident solves to the same board for a player who doesn't count it as company.
-9. “What if” is not allowed up to SEV-2. On SEV-1 at most two per incident, each found wrong within two steps.
+6. A chain, not a list: at most half the cast has one cell left by their own statements on the empty board. From SEV-3 on, the first placement rests on at least two marking steps; on a SEV-4, at least one placement does.
+7. **A foothold:** in Day One and on SEV-4, at least one person can be placed on the empty board from a single statement. Opening with an X feels like guessing to someone who has just learned the game. A target object doesn't count: that it never stands on a chair is nothing the player is told.
+8. **The culprit isn't shown at once:** the culprit's own statement and the target's don't put both in the same room. Not checked for Day One.
+9. **“Alone” has one reading:** where the target is an object, the incident solves to the same board for a player who doesn't count it as company.
+10. “What if” is not allowed up to SEV-2. On SEV-1 at most two per incident, each found wrong within two steps.
 
 Wishes, to be used for choosing between drafts:
 
@@ -110,7 +111,7 @@ A quick random search on six of our floor plans (INC-001, 003, 005, 006, 009, 01
 
 An example on INC-005's floor plan, not a shipped incident:
 
-- The Agile Coach was beside the coffee machine.
+- Arne was beside the coffee machine.
 - Leni was curled up on a sofa.
 - Bo was in the fourth column.
 - Ines was beside the meeting table.

@@ -106,7 +106,7 @@
       "type": "relativePosition",
       "other": "leni",
       "direction": "above",
-      "text": "The Boss was exactly one row above Leni."
+      "text": "Walter was exactly one row above Leni."
     },
     {
       "subject": "kim",
@@ -132,13 +132,13 @@
       "subject": "boss",
       "type": "inRoom",
       "room": "M",
-      "text": "The Boss was in the meeting room."
+      "text": "Walter was in the meeting room."
     },
     {
       "subject": "leni",
       "type": "differentRoomFrom",
       "other": "boss",
-      "text": "Leni was not in the same room as the Boss."
+      "text": "Leni was not in the same room as Walter."
     },
     {
       "subject": "piet",

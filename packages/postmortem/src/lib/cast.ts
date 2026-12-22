@@ -50,10 +50,10 @@ export const NAMES: Record<CharacterId, string> = {
   'designer-ines': 'Ines',
   'designer-theo': 'Theo',
   'designer-kim': 'Kim',
-  boss: 'the Boss',
-  intern: 'the Intern',
-  it: 'IT',
-  'agile-coach': 'the Agile Coach',
+  boss: 'Walter',
+  intern: 'Finn',
+  it: 'Uwe',
+  'agile-coach': 'Arne',
   leni: 'Leni',
   laptop: 'the laptop',
   yoghurt: 'the yoghurt',
@@ -62,4 +62,22 @@ export const NAMES: Record<CharacterId, string> = {
   'coffee-pot': 'the coffee pot',
   roadmap: 'the Q3 roadmap',
   'main-branch': 'the main branch',
+};
+
+/** What a person does in the office, for the small line under their name. Statements never use it */
+export const JOBS: Record<PersonId, string> = {
+  'pm-jo': 'PM',
+  'pm-piet': 'PM',
+  'pm-nadia': 'PM',
+  'dev-sam': 'Dev',
+  'dev-lena': 'Dev',
+  'dev-bo': 'Dev',
+  'designer-ines': 'Designer',
+  'designer-theo': 'Designer',
+  'designer-kim': 'Designer',
+  boss: 'Boss',
+  intern: 'Intern',
+  it: 'IT',
+  'agile-coach': 'Agile Coach',
+  leni: 'Office dog',
 };
