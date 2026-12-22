@@ -11,7 +11,7 @@ import { load, sharp } from './image.mjs';
 const here = path => fileURLToPath(new URL(path, import.meta.url));
 
 /** How much of the picture gives way to the stage's ground colour */
-const DARK = 0.5;
+const DARK = 0.6;
 const GROUND = [7, 8, 13];
 const CORK = [112, 86, 72];
 const SPECK = [92, 70, 60];
@@ -310,9 +310,10 @@ const TALL_PHOTOS_TOP = 156;
  * a later one lies on an earlier one. A thread runs between two pins, or from
  * one out of the picture. Photos and thread may run behind the logo, but the
  * places of the text stay dark enough for it (`title.test.ts`). `reach` is how
- * far the lamp shines. A phone's rows vary, so the tall wall comes in two: cork
- * and lamp from the top, and most photos, see-through between them, from the
- * bottom. Their threads leave at the sides, so the two fit at any height.
+ * far the lamp shines, `logo` where the wall darkens for the logo. A phone's
+ * rows vary, so the tall wall comes in two: cork and lamp from the top, and most
+ * photos, see-through between them, from the bottom. Their threads leave at the
+ * sides, so the two fit at any height.
  */
 const WALLS = {
   wide: {
@@ -320,6 +321,7 @@ const WALLS = {
     enlarged: ENLARGED.wide,
     lamp: [20, -14],
     reach: 350,
+    logo: { middle: [240, 108], reach: [230, 125] },
     photos: {
       chair: [-6, 86, -5],
       stapler: [10, 34, 5],
@@ -348,6 +350,7 @@ const WALLS = {
     enlarged: ENLARGED.tall,
     lamp: [30, 14],
     reach: 300,
+    logo: { middle: [135, 118], reach: [180, 85] },
     photos: { scissors: [-10, 50, -5], clip: [214, 20, 6] },
     thread: [
       ['scissors', 'clip'],
@@ -717,6 +720,20 @@ const shine = ({ width, height, light }, [lampX, lampY], reach) => {
     }
 };
 
+/** Darker behind the logo, and so softly out from there that no edge shows */
+const HUSH = 0.6;
+const hush = ({ width, height, light }, { middle, reach }) => {
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const far = Math.hypot(
+        (x - middle[0]) / reach[0],
+        (y - middle[1]) / reach[1],
+      );
+      const factor = 1 - HUSH * Math.exp(-(far ** 2));
+      light(x, y, [factor, factor, factor]);
+    }
+};
+
 /** Below one step of colour: it breaks up the bands 8 bits leave in so dark a fade */
 const grain = (x, y) => (((x * 7 + y * 13) % 16) / 16 - 0.5) * 0.9;
 
@@ -736,7 +753,7 @@ const develop = ({ data, cover, width }) => {
 const paint = (
   width,
   height,
-  { lamp, reach, photos: places, thread, seeThrough },
+  { lamp, reach, logo, photos: places, thread, seeThrough },
 ) => {
   const wall = canvas(width, height);
   if (!seeThrough) cork(wall);
@@ -761,6 +778,7 @@ const paint = (
     for (let x = 0; x < lampShade.width; x++)
       if (lampShade.mask[x]) wall.set(lamp[0] + x, y, lampShade.pixels[x]);
   paste(wall, lampShade, lamp);
+  if (logo) hush(wall, logo);
   return develop(wall);
 };
 
