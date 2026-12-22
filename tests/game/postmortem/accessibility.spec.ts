@@ -106,11 +106,11 @@ test.describe('accessibility', () => {
     await page.keyboard.press('Escape');
     await openWith(page, solved);
     await choose(page, 'Continue');
-    await expect(castMember(page, 'IT')).toHaveAccessibleName(
+    await expect(castMember(page, 'Uwe')).toHaveAccessibleName(
       /press to name them$/,
     );
     expect(await faults(page)).toEqual([]);
-    await nameCulprit(page, 'IT');
+    await nameCulprit(page, 'Uwe');
     await expect(screen(page, 'Result')).toBeVisible();
     expect(await faults(page)).toEqual([]);
   });

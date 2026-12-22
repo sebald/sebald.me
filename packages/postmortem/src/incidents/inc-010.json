@@ -106,13 +106,13 @@
       "type": "relativePosition",
       "other": "piet",
       "direction": "right",
-      "text": "The Intern was exactly one column right of Piet."
+      "text": "Finn was exactly one column right of Piet."
     },
     {
       "subject": "it",
       "type": "notInRoom",
       "room": "B",
-      "text": "IT was not in the Boss’s office."
+      "text": "Uwe was not in the Boss’s office."
     },
     {
       "subject": "piet",
@@ -131,19 +131,19 @@
       "type": "relativePosition",
       "other": "boss",
       "direction": "right",
-      "text": "Jo was exactly one column right of the Boss."
+      "text": "Jo was exactly one column right of Walter."
     },
     {
       "subject": "intern",
       "type": "notInRoom",
       "room": "I",
-      "text": "The Intern was not in the IT corner."
+      "text": "Finn was not in the IT corner."
     },
     {
       "subject": "boss",
       "type": "notInRoom",
       "room": "O",
-      "text": "The Boss was not in the open space."
+      "text": "Walter was not in the open space."
     }
   ],
   "solution": {

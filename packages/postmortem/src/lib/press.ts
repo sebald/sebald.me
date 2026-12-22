@@ -131,7 +131,7 @@ export const crossCell = (
 const nameOf = (incident: Incident, id: CastId) =>
   incident.cast.find(member => member.id === id)!.name;
 
-/** "the Intern" at the start of a sentence: "The Intern" */
+/** "the laptop" at the start of a sentence: "The laptop" */
 export const sentenceName = (name: string) =>
   name.charAt(0).toUpperCase() + name.slice(1);
 

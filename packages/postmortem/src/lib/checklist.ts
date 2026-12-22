@@ -85,7 +85,7 @@ export const CHECKLIST: readonly ChecklistItem[] = [
   },
   {
     title: 'Read a statement',
-    say: 'Pick IT: their statement says where they were. Put IT there, then tick the statement off.',
+    say: 'Pick Uwe: their statement says where they were. Put Uwe there, then tick the statement off.',
     how: {
       keys: 'Point at a statement to see its people and place.',
       touch:
@@ -119,7 +119,7 @@ export const CHECKLIST: readonly ChecklistItem[] = [
   },
   {
     title: 'Walls matter',
-    say: '“Beside” means next door in the same room. The lit cell touches a plant, but a wall is in the way. Put the Intern beside a plant.',
+    say: '“Beside” means next door in the same room. The lit cell touches a plant, but a wall is in the way. Put Finn beside a plant.',
     lit: acrossTheWall,
     doneWhen: (incident, board) =>
       holds(incident, board, clueOf(incident, 'besideFurniture')),

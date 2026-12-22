@@ -2,7 +2,7 @@
   "id": "INC-004",
   "title": "Slide 97",
   "severity": "SEV-3",
-  "intro": "The Boss fell asleep in the quarterly review, on slide 97. Nobody dares to turn the lights back on.",
+  "intro": "Walter fell asleep in the quarterly review, on slide 97. Nobody dares to turn the lights back on.",
   "reveal": "There were only 97 slides. The appendix was optional.",
   "revealScene": "meetingRoom",
   "board": {
@@ -136,7 +136,7 @@
     {
       "subject": "boss",
       "type": "byWindow",
-      "text": "The Boss was by a window, in a hurry."
+      "text": "Walter was by a window, in a hurry."
     }
   ],
   "solution": {

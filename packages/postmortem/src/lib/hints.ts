@@ -77,7 +77,10 @@ const marksOf = (
 };
 
 /** The board as the marking solver reads it */
-const onBoard = (incident: Incident, board: BoardState): MarkingState => ({
+export const onBoard = (
+  incident: Incident,
+  board: BoardState,
+): MarkingState => ({
   placed: board.placements,
   crossed: board.crossed,
   marks: new Map(

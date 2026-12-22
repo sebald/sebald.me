@@ -19,7 +19,7 @@ Statements get these words from `src/lib/phrases.ts`, and a test there checks th
 | not beside the printer, not beside any plant                                     | beside none of them                                                                                       | not beside a plant                                   |
 | sitting on the sofa, sitting on an office chair                                  | on the cell with that seat. Leni is “curled up on” it                                                     | in the chair, at the desk                            |
 | alone in a room, had the kitchen to themselves                                   | nobody and nothing else from the cast in that room, the target included                                   | on their own, by themselves                          |
-| alone with the Boss                                                              | the two of them in one room, and nobody and nothing else from the cast                                    | with the Boss                                        |
+| alone with Walter                                                                | the two of them in one room, and nobody and nothing else from the cast                                    | with Walter                                          |
 | Exactly two of the cast were in the kitchen, None of the cast was in the kitchen | things count too, a coffee pot as much as a person                                                        | people, somebody, nobody                             |
 
 - **“The” or “a” for furniture:** “the” when the board has one of it, “a” when it has more.
@@ -29,18 +29,18 @@ Statements get these words from `src/lib/phrases.ts`, and a test there checks th
 
 ## The board and what is on it
 
-| Say         | It means                                                                                            | Don't say                   |
-| ----------- | --------------------------------------------------------------------------------------------------- | --------------------------- |
-| cell        | one square of the floor plan                                                                        | square, tile, field, spot   |
-| room        | an area with walls round it. The open space and the hallway are rooms too                           | area, zone                  |
-| the cast    | everyone and everything to place, the target included                                               | players, suspects, people   |
-| the target  | who or what the case is about, a person or a thing                                                  | victim                      |
-| a thing     | one of the cast that is no person, such as the coffee pot. It goes only on a cell without furniture | object, item, missing thing |
-| the culprit | the one alone in a room with the target                                                             | murderer, thief             |
-| statement   | one true sentence about where someone was                                                           | clue, hint                  |
-| hint        | help from the ghost                                                                                 | tip, clue                   |
-| X           | on a cell where nobody can be. It counts for everyone                                               | cross, block                |
-| mark        | on a cell where one person could be. It counts only for them                                        | note, pencil                |
+| Say         | It means                                                                                                                                                                                      | Don't say                   |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| cell        | one square of the floor plan                                                                                                                                                                  | square, tile, field, spot   |
+| room        | an area with walls round it. The open space and the hallway are rooms too                                                                                                                     | area, zone                  |
+| the cast    | everyone and everything to place, the target included                                                                                                                                         | players, suspects, people   |
+| the target  | who or what the case is about, a person or a thing                                                                                                                                            | victim                      |
+| a thing     | one of the cast that is no person, such as the coffee pot. It goes only on a cell without furniture. To players we say “Things are always on the floor, never on a chair or other furniture.” | object, item, missing thing |
+| the culprit | the one alone in a room with the target                                                                                                                                                       | murderer, thief             |
+| statement   | one true sentence about where someone was                                                                                                                                                     | clue, hint                  |
+| hint        | help from the ghost                                                                                                                                                                           | tip, clue                   |
+| X           | on a cell where nobody can be. It counts for everyone                                                                                                                                         | cross, block                |
+| mark        | on a cell where one person could be. It counts only for them                                                                                                                                  | note, pencil                |
 
 ## A new board
 

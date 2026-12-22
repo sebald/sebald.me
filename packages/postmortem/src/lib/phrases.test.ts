@@ -18,7 +18,7 @@ describe('draftStatement', () => {
     const cases: [object, string][] = [
       [
         { subject: 'it', type: 'inRoom', room: 'I' },
-        'IT was in the IT corner.',
+        'Uwe was in the IT corner.',
       ],
       [
         { subject: 'jo', type: 'notInRoom', room: 'K' },
@@ -47,15 +47,15 @@ describe('draftStatement', () => {
       [{ subject: 'laptop', type: 'byWindow' }, 'The laptop was by a window.'],
       [
         { subject: 'intern', type: 'besideFurniture', furniture: 'plant' },
-        'The Intern was beside a plant.',
+        'Finn was beside a plant.',
       ],
       [
         { subject: 'intern', type: 'notBesideFurniture', furniture: 'fridge' },
-        'The Intern was not beside the fridge.',
+        'Finn was not beside the fridge.',
       ],
       [
         { subject: 'intern', type: 'notBesideFurniture', furniture: 'plant' },
-        'The Intern was not beside any plant.',
+        'Finn was not beside any plant.',
       ],
       [
         { subject: 'jo', type: 'roomCount', room: 'R', count: 2 },
@@ -76,15 +76,15 @@ describe('draftStatement', () => {
       [{ subject: 'jo', type: 'alone', room: null }, 'Jo was alone in a room.'],
       [
         { subject: 'jo', type: 'sameRoomAs', other: 'intern' },
-        'Jo was in the same room as the Intern.',
+        'Jo was in the same room as Finn.',
       ],
       [
         { subject: 'jo', type: 'differentRoomFrom', other: 'it' },
-        'Jo was not in the same room as IT.',
+        'Jo was not in the same room as Uwe.',
       ],
       [
         { subject: 'jo', type: 'besidePerson', other: 'intern' },
-        'Jo was beside the Intern.',
+        'Jo was beside Finn.',
       ],
       [
         {
@@ -93,7 +93,7 @@ describe('draftStatement', () => {
           other: 'it',
           direction: 'below',
         },
-        'Jo was in the row just below IT’s.',
+        'Jo was in the row just below Uwe’s.',
       ],
       [
         {
@@ -102,11 +102,11 @@ describe('draftStatement', () => {
           other: 'it',
           direction: 'left',
         },
-        'Jo was in the column just left of IT’s.',
+        'Jo was in the column just left of Uwe’s.',
       ],
       [
         { subject: 'jo', type: 'aloneWith', other: 'intern' },
-        'Jo was alone with the Intern.',
+        'Jo was alone with Finn.',
       ],
     ];
     for (const [fields, text] of cases)
@@ -146,7 +146,7 @@ describe('statementFault', () => {
       ],
       [
         { subject: 'intern', type: 'notBesideFurniture', furniture: 'plant' },
-        'The Intern was not beside a plant.',
+        'Finn was not beside a plant.',
       ],
       [
         { subject: 'laptop', type: 'byWindow' },
@@ -163,7 +163,7 @@ describe('statementFault', () => {
           other: 'it',
           direction: 'left',
         },
-        'Jo was exactly one column left of IT.',
+        'Jo was exactly one column left of Uwe.',
       ],
     ];
     for (const [fields, text] of old)
@@ -182,8 +182,8 @@ describe('statementFault', () => {
       furniture: 'plant',
     };
     for (const text of [
-      'The Intern was right next to a plant.',
-      'The Intern was beside a plant, as always.',
+      'Finn was right next to a plant.',
+      'Finn was beside a plant, as always.',
     ])
       assert.equal(
         statementFault(incident, clue({ ...beside, text })),
@@ -197,7 +197,7 @@ describe('statementFault', () => {
     assert.match(
       statementFault(
         incident,
-        clue({ ...inRoom, text: 'IT was near the IT corner.' }),
+        clue({ ...inRoom, text: 'Uwe was near the IT corner.' }),
       )!,
       /"was in the IT corner"/,
     );
@@ -206,14 +206,14 @@ describe('statementFault', () => {
         incident,
         clue({ ...inRoom, text: 'Jo was in the IT corner.' }),
       )!,
-      /does not name IT/,
+      /does not name Uwe/,
     );
     assert.match(
       statementFault(
         incident,
         clue({
           ...inRoom,
-          text: 'IT was in the IT corner, rebooting the router for the forty-second time.',
+          text: 'Uwe was in the IT corner, rebooting the router for the forty-second time.',
         }),
       )!,
       /70 characters/,

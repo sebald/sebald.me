@@ -2,7 +2,7 @@ import { CELL, CELL_HEIGHT, MARK, MIN_DENSITY } from '../assets/manifest';
 import type { Board, Position } from '../lib/board';
 import type { CastId } from '../lib/incident';
 import type { BoardState } from '../lib/play';
-import type { PressRefusal } from '../lib/press';
+import { type PressInput, type PressRefusal, pressCell } from '../lib/press';
 import { samePosition } from '../lib/rules';
 
 /** A person mark's tile: the head and a half stage pixel around it */
@@ -55,6 +55,39 @@ export const takenCells = (
         held.some(at => at[0] === position[0] || at[1] === position[1]) &&
         !held.some(at => samePosition(at, position)),
     );
+};
+
+/** What a press on the cell aimed at would put down, shown before it is made */
+export type Preview = { position: Position } & (
+  | { kind: 'place' | 'mark'; member: CastId }
+  | { kind: 'cross' }
+  | { kind: 'refuse' }
+);
+
+/** From the press itself, so the two never disagree; null where it puts nothing down */
+export const previewOf = (input: PressInput): Preview | null => {
+  const { board, position } = input;
+  const press = pressCell(input);
+  if (press.kind === 'select') return null;
+  if (press.kind === 'refuse')
+    return press.refusal.reason === 'nobody'
+      ? null
+      : { kind: 'refuse', position };
+  const { action } = press;
+  const isIn = (cells: readonly Position[] = []) =>
+    cells.some(at => samePosition(at, position));
+  switch (action.kind) {
+    case 'place':
+      return { kind: 'place', member: action.member, position };
+    case 'mark':
+      return isIn(board.marks.get(action.member))
+        ? null
+        : { kind: 'mark', member: action.member, position };
+    case 'cross':
+      return isIn(board.crossed) ? null : { kind: 'cross', position };
+    default:
+      return null;
+  }
 };
 
 export type Shaker =

@@ -11,6 +11,7 @@ import type { Save } from '@sebald/postmortem/lib/save';
 
 import inc001 from '../../../packages/postmortem/src/incidents/inc-001.json' with { type: 'json' };
 import {
+  atRest,
   castMember,
   cell,
   choose,
@@ -28,7 +29,7 @@ const it_ = incident.cast.find(member => member.id === 'it')!;
 
 const SOFA: Position = [4, 1];
 const IT_CHAIR: Position = [2, 3];
-/** Free floor in the row IT holds */
+/** Free floor in the row Uwe holds */
 const IT_ROW: Position = [2, 1];
 const FRIDGE: Position = [1, 1];
 
@@ -43,6 +44,8 @@ const onBoard = async (page: Parameters<typeof choose>[0], save: Save) => {
   await openWith(page, save);
   await choose(page, 'Continue');
   await expect(screen(page, 'Board')).toBeVisible();
+  // The page glides to the board, and a tap meanwhile meets the row below
+  await atRest(page);
   // Whatever starts on the board waits at its first frame: a landing takes
   // 375 ms, and a busy machine looked only after it was over
   await page.addStyleTag({
@@ -142,10 +145,10 @@ test.describe('motion on the board', () => {
       ['Bo', [3, 2], ['a', 'b', 'a', 'a']],
     ] as const) {
       await press(page, castMember(page, name));
-      await press(page, cell(page, first, [position[0], position[1]]));
-      expect(
-        await pictures(cell(page, first, [position[0], position[1]])),
-      ).toEqual(shown);
+      const target = cell(page, first, [position[0], position[1]]);
+      await press(page, target);
+      await expect(target).toHaveAccessibleName(new RegExp(`, ${name}$`));
+      expect(await pictures(target)).toEqual(shown);
     }
   });
 
@@ -169,7 +172,7 @@ test.describe('motion on the board', () => {
 
     await press(page, cell(page, incident, IT_ROW));
     await expect(
-      screen(page, 'Board').getByText('IT is already in this row.'),
+      screen(page, 'Board').getByText('Uwe is already in this row.'),
     ).toBeVisible();
     expect(await motion(holder)).toEqual(['once']);
     expect(await restsOffCentre(holder)).toBeLessThan(2);
@@ -189,7 +192,7 @@ test.describe('motion on the board', () => {
     await press(page, castMember(page, 'Jo'));
     await press(page, cell(page, incident, IT_ROW));
     await expect(
-      screen(page, 'Board').getByText('IT is already in this row.'),
+      screen(page, 'Board').getByText('Uwe is already in this row.'),
     ).toBeVisible();
     expect(await motion(cell(page, incident, IT_CHAIR))).toEqual([]);
   });

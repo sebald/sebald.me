@@ -80,13 +80,13 @@
     {
       "subject": "it",
       "type": "byWindow",
-      "text": "IT was by a window."
+      "text": "Uwe was by a window."
     },
     {
       "subject": "intern",
       "type": "besideFurniture",
       "furniture": "plant",
-      "text": "The Intern was beside a plant."
+      "text": "Finn was beside a plant."
     },
     {
       "subject": "laptop",

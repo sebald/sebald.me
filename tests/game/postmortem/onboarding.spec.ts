@@ -66,17 +66,17 @@ test.describe('Day One’s onboarding checklist', () => {
     await press(page, cell(page, incident, DESK));
     await atItem(page, 2, 'One person per row and column');
 
-    await placeOn(page, 'IT', IT_CHAIR);
+    await placeOn(page, 'Uwe', IT_CHAIR);
     await atItem(page, 3, 'Furniture');
     await expect(cell(page, incident, DESK)).toBeVisible();
 
     await press(page, cell(page, incident, DESK));
     await atItem(page, 4, 'Read a statement');
 
-    await press(page, castMember(page, 'IT'));
+    await press(page, castMember(page, 'Uwe'));
     await press(
       page,
-      board(page).getByRole('button', { name: 'IT was in the IT corner.' }),
+      board(page).getByRole('button', { name: 'Uwe was in the IT corner.' }),
     );
     await atItem(page, 5, 'Pick up and undo');
 
@@ -117,7 +117,7 @@ test.describe('Day One’s onboarding checklist', () => {
       );
     await expect(at('intern')).toHaveAccessibleName(/press to name them$/);
     await press(page, at('intern'));
-    await expect(checklist(page)).toContainText('Not the Intern.');
+    await expect(checklist(page)).toContainText('Not Finn.');
     await press(page, at('it'));
     const result = screen(page, 'Result');
     await expect(result).toBeVisible();

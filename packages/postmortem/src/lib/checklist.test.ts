@@ -104,7 +104,7 @@ describe('the checklist', () => {
     );
   });
 
-  it('wants IT in the IT corner and the statement ticked', () => {
+  it('wants Uwe in the IT corner and the statement ticked', () => {
     const step = at('Read a statement');
     const placed = boardWith(place('it', [2, 3]));
     assert.equal(advance(incident, placed, step), step);
@@ -129,7 +129,7 @@ describe('the checklist', () => {
     assert.equal(done, at('Walls matter'));
   });
 
-  it('lights a cell across a wall from a plant, and wants the Intern beside one', () => {
+  it('lights a cell across a wall from a plant, and wants Finn beside one', () => {
     const step = at('Walls matter');
     const lit = litFor(incident, step);
     assert.equal(lit.length, 1);
