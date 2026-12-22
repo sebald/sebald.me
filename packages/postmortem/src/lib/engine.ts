@@ -1,6 +1,7 @@
 import type { FurnitureType, Position } from './board';
 import { accuseOn, explainStep, hintOn } from './hints';
 import type { CastId, ClueTier, Incident, Severity } from './incident';
+import type { Because, MarkingTechnique } from './marking';
 import type { Action, BoardState } from './play';
 import { rateRecord } from './rating';
 import { clueStatus, refusingAt, samePosition } from './rules';
@@ -36,18 +37,32 @@ export type Deduction = Extract<
   { kind: 'place' | 'exclude' | 'narrow' }
 >;
 
-/** One deduction as a person would make it: a ready-made hint */
-export interface Step {
-  technique: Technique;
+interface Deduced {
   /** The statement it used, an index into `incident.clues`, or null */
   clue: number | null;
-  /** What lights up on the board when the step has no statement: the cells it places on or rules out */
+  /** What lights up on the board when the step has no statement: the cells to look at, or those it places on or rules out */
   cells: readonly Position[];
   deduction: Deduction;
 }
 
+/** A step of the step solver, which knows more than the board shows */
+export interface SolverStep extends Deduced {
+  technique: Technique;
+  because?: undefined;
+}
+
+/** A step of the marking solver, which the player can see on the board */
+export interface SeenStep extends Deduced {
+  technique: MarkingTechnique;
+  /** What the player looks at to see it */
+  because: Because;
+}
+
+/** One deduction as a person would make it: a ready-made hint */
+export type Step = SolverStep | SeenStep;
+
 export interface SolveRecord {
-  steps: readonly Step[];
+  steps: readonly SolverStep[];
   /** False when the techniques ran out before the board was full: it needs guessing */
   solved: boolean;
 }
@@ -87,9 +102,9 @@ export type Verdict =
   | { kind: 'resolved' };
 
 /**
- * The incident and the board in progress. The engine reads the
- * placements; it never contradicts the notes (no step places someone on
- * a crossed cell or ignores a mark), but deduces without them
+ * The incident and the board in progress. A hint reads what the player
+ * sees: the placements, the X marks and the person marks. Everything
+ * else reads the placements alone
  */
 export interface Play {
   incident: Incident;
