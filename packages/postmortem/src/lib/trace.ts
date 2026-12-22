@@ -2,13 +2,13 @@ import type { Position } from './board';
 import type { CastId, Incident } from './incident';
 import {
   type Because,
+  type Marks,
   type MarkingState,
   type MarkingStep,
   applyMarks,
   cellsFor,
   markingStart,
   sheetOf,
-  stuckBecause,
 } from './marking';
 import {
   allCells,
@@ -154,11 +154,12 @@ const readingRests = (
   past: readonly Moment[],
   member: CastId,
   cells: readonly Position[],
+  matters: (cell: Position) => boolean = () => true,
 ): Reason =>
   cover(
     sheetOf(incident)
       .standable.get(member)!
-      .filter(cell => !has(cells, cell))
+      .filter(cell => !has(cells, cell) && matters(cell))
       .map(cell => reasonsAgainst(incident, past, member, cell)),
   );
 
@@ -166,18 +167,31 @@ const directly = (
   incident: Incident,
   past: readonly Moment[],
   because: Because,
+  marks: Marks | null,
 ): Reason => {
   const state = stateAfter(past);
-  const reading = (member: CastId) =>
+  const reading = (member: CastId, matters?: (cell: Position) => boolean) =>
     readingRests(
       incident,
       past,
       member,
       cellsFor(incident, state, member, 'relation').cells,
+      matters,
     );
   switch (because.kind) {
     case 'person':
-      return readingRests(incident, past, because.member, because.cells);
+      // A cell in line with every X would allow them as well, so nothing has to rule it out
+      return readingRests(
+        incident,
+        past,
+        because.member,
+        because.cells,
+        marks?.kind === 'cross'
+          ? cell =>
+              has(marks.cells, cell) ||
+              !marks.cells.every(out => sameLine(out, cell))
+          : undefined,
+      );
     case 'line': {
       const index = because.axis === 'row' ? 0 : 1;
       return cover(
@@ -198,17 +212,24 @@ const directly = (
         steps: placementsOf(past, inside),
       };
     }
-    case 'pair': {
-      const clue = incident.clues[because.clue]!;
-      const pair =
-        'other' in clue ? [clue.subject, clue.other] : [clue.subject];
+    case 'pair':
+      // Not what already ruled out cells of the member: that is no part of this step
       return merged([
         { clues: [because.clue], steps: [] },
-        ...pair.map(reading),
+        reading(because.partner.member),
       ]);
+    case 'group': {
+      const index = because.axis === 'row' ? 0 : 1;
+      const crossed = marks?.kind === 'cross' ? marks.cells : [];
+      return merged(
+        because.members.map(member =>
+          reading(
+            member,
+            cell => !because.lines.includes(cell[index]) || has(crossed, cell),
+          ),
+        ),
+      );
     }
-    case 'group':
-      return merged(because.members.map(reading));
     case 'whatIf': {
       const guess: MarkingStep = {
         technique: 'whatIf',
@@ -221,18 +242,17 @@ const directly = (
         },
       };
       const imagined = [...past, ...timeline([guess, ...because.steps], state)];
-      const stuck = stuckBecause(incident, stateAfter(imagined));
-      if (!stuck) throw new Error(`${incident.id}: this "what if" holds`);
       const clues = new Set<number>();
       const outside = new Set<number>();
-      const follow = (upTo: number, why: Because) => {
-        const rests = directly(incident, imagined.slice(0, upTo), why);
+      const follow = (upTo: number, why: Because, wrote: Marks | null) => {
+        const rests = directly(incident, imagined.slice(0, upTo), why, wrote);
         rests.clues.forEach(clue => clues.add(clue));
         for (const i of rests.steps)
           if (i < past.length) outside.add(i);
-          else if (i > past.length) follow(i, imagined[i]!.step.because);
+          else if (i > past.length)
+            follow(i, imagined[i]!.step.because, imagined[i]!.step.marks);
       };
-      follow(imagined.length, stuck);
+      follow(imagined.length, because.stuck, null);
       return { clues: [...clues], steps: [...outside] };
     }
   }
@@ -245,7 +265,12 @@ export const supportsOf = (
 ): readonly Support[] => {
   const moments = timeline(steps);
   return moments.map(({ step }, i) => {
-    const rests = directly(incident, moments.slice(0, i), step.because);
+    const rests = directly(
+      incident,
+      moments.slice(0, i),
+      step.because,
+      step.marks,
+    );
     return { clues: new Set(rests.clues), steps: new Set(rests.steps) };
   });
 };
