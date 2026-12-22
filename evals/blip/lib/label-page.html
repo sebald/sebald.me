@@ -535,14 +535,11 @@
         const shown = current;
         const st = shown.statements.find(s => s.id === id);
         const value = st.pass === pass ? null : pass;
-        const res = await fetch(
-          `/api/task/${encodeURIComponent(shown.task)}`,
-          {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ id, pass: value }),
-          },
-        );
+        const res = await fetch(`/api/task/${encodeURIComponent(shown.task)}`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ id, pass: value }),
+        });
         if (!res.ok) return alertError(await res.text());
         const task = tasks.find(t => t.task === shown.task);
         task.done +=
