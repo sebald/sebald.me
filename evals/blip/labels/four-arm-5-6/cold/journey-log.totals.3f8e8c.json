@@ -15,7 +15,7 @@
         "screenshot": "start@wide",
         "url": "?screen=journey-log&state=start"
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

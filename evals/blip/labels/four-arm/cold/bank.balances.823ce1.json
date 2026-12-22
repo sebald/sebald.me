@@ -15,7 +15,7 @@
         "screenshot": "start@wide",
         "url": "?screen=bank&state=start"
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

@@ -19,7 +19,7 @@
           "src/screens/troll-riddle.tsx"
         ]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

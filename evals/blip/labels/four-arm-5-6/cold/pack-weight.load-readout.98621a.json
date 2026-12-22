@@ -19,7 +19,7 @@
           "src/screens/pack-weight.tsx"
         ]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

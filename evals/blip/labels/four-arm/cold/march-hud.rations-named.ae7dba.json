@@ -19,7 +19,7 @@
           "src/screens/march-hud.tsx"
         ]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

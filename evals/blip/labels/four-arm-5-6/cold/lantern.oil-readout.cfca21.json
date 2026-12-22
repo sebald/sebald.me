@@ -19,7 +19,7 @@
           "src/screens/lantern.tsx"
         ]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

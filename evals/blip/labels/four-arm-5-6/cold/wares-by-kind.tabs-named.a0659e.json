@@ -19,7 +19,7 @@
           "src/screens/wares-by-kind.tsx"
         ]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

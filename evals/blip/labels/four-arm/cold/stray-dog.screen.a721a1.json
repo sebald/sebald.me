@@ -19,7 +19,7 @@
           "src/screens/stray-dog.tsx"
         ]
       },
-      "pass": null
+      "pass": false
     }
   ]
 }

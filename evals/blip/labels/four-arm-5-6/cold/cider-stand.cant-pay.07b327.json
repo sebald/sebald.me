@@ -15,7 +15,7 @@
         "screenshot": "penniless@wide",
         "url": "?screen=cider-stand&state=penniless"
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

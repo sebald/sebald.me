@@ -19,7 +19,7 @@
           "src/screens/journey-log.tsx"
         ]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

@@ -15,7 +15,7 @@
         "screenshot": "stocked@wide",
         "url": "?screen=pack&state=stocked"
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

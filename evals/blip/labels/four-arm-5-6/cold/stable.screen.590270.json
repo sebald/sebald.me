@@ -19,7 +19,7 @@
           "src/screens/stable.tsx"
         ]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

@@ -15,7 +15,7 @@
         "screenshot": "start@wide",
         "url": "?screen=song-requests&state=start"
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

@@ -19,7 +19,7 @@
           "src/screens/mend-cooldown.tsx"
         ]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

@@ -21,7 +21,7 @@
           "src/screens/pack.tsx"
         ]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

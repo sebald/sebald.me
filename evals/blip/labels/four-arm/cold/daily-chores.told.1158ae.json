@@ -19,7 +19,7 @@
           "src/screens/index.ts"
         ]
       },
-      "pass": null
+      "pass": false
     }
   ]
 }

@@ -15,7 +15,7 @@
         "screenshot": "start@wide",
         "url": "?screen=ferry-fund&state=start"
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

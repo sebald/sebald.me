@@ -15,7 +15,7 @@
         "screenshot": "dark@wide",
         "url": "?screen=daylight&state=dark"
       },
-      "pass": null
+      "pass": true
     }
   ]
 }
