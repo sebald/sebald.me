@@ -13,7 +13,7 @@ import {
 } from 'react';
 
 import { CORNERS, rounded } from '../../foundations/corners';
-import { useAnyKey } from '../../hooks/use-any-key';
+import { eventNow, usePresses } from '../../hooks/use-any-key';
 import { useAnnounce } from '../../providers/announcer';
 import { WINDOW_FILL } from '../window/window';
 import { notification } from './notification.styles';
@@ -50,7 +50,7 @@ export type NotificationProviderProps = PropsWithChildren;
  * Holds the messages of the screen inside it: wrap the screen, call
  * `useNotify()` in what is inside, and put a `Notification` where it
  * shows. A new `notify` replaces what is there; the player's next key or
- * tap (`useAnyKey`: on this layer only, a tap on its click) takes the
+ * tap (`usePresses`: on this layer only, a tap on its click) takes the
  * message away, or shows the next of a list.
  */
 export const NotificationProvider = ({
@@ -59,15 +59,15 @@ export const NotificationProvider = ({
   const announce = useAnnounce();
   const [queue, setQueue] = useState<readonly Message[]>([]);
   const lastId = useRef(0);
-  // A message made by the very press that clears (a second buy on Enter)
-  // is the new one: the clear that follows it in the same task leaves it
-  const fresh = useRef(false);
+  // When the latest was asked for, not when it showed: a press that started
+  // earlier is the one that made it (a second buy on Enter, a held key, the
+  // rest of a tap) and leaves it
+  const asked = useRef(0);
   const notify = useCallback<Notify>(
     text => {
       const texts = typeof text === 'string' ? [text] : [...text];
       if (texts.length === 0) return;
-      fresh.current = true;
-      setTimeout(() => (fresh.current = false));
+      asked.current = eventNow();
       setQueue(texts.map(words => ({ id: ++lastId.current, text: words })));
       // Said once, politely, by the stage's live region, each when it
       // shows; the message itself is not live
@@ -76,12 +76,13 @@ export const NotificationProvider = ({
     [announce],
   );
   const message = queue[0] ?? null;
-  useAnyKey(() => {
-    if (fresh.current) return;
+  usePresses(started => {
+    if (!message || started <= asked.current) return false;
     const next = queue[1];
     if (next) announce(next.text);
     setQueue(queue.slice(1));
-  }, message !== null);
+    return true;
+  });
   const value = useMemo(() => ({ notify, message }), [notify, message]);
   return <NotificationContext value={value}>{children}</NotificationContext>;
 };
