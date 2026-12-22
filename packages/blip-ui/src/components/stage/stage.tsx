@@ -3,12 +3,13 @@
 import type {
   CSSProperties,
   FocusEvent,
+  PointerEvent as ReactPointerEvent,
   PropsWithChildren,
   ReactNode,
 } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
-import { NATIVE, fontSizeFor } from '../../foundations/scale';
+import { NATIVE, fontSizeFor, scrollToShow } from '../../foundations/scale';
 import { Announcer } from '../../providers/announcer';
 import { PixelsContext, StageContext } from '../../providers/pixels';
 import { stage } from './stage.styles';
@@ -78,6 +79,16 @@ export interface StageProps extends PropsWithChildren {
    * than the window
    */
   small?: ReactNode;
+  /**
+   * In a window too small for the wide stage, show the tall one instead of
+   * `small`: a phone's layout, mostly higher than the window, so the page
+   * scrolls and follows the focus. For a player
+   * who zooms the page to read (200% on a laptop); every screen has to
+   * work tall by keyboard and mouse. A phone held sideways still sees
+   * `turned`
+   * @default false
+   */
+  tallWhenSmall?: boolean;
 }
 
 /**
@@ -103,12 +114,14 @@ export const Stage = ({
   bar = TALL_BAR,
   turned,
   small: smallScreen,
+  tallWhenSmall = false,
 }: StageProps) => {
-  const measured = useScale(fixed, {
-    width: nativeWidth,
-    height: nativeHeight,
-  });
-  const { scale, tall, rows, turn, small } = measured;
+  const measured = useScale(
+    fixed,
+    { width: nativeWidth, height: nativeHeight },
+    tallWhenSmall,
+  );
+  const { scale, tall, rows, turn, small, scrolls } = measured;
   const crop = cropProp === 'fit' ? measured.crop : cropProp;
   const lift = tall ? liftProp : 0;
   const [root, setRoot] = useState<HTMLElement | null>(null);
@@ -131,19 +144,43 @@ export const Stage = ({
   const press = useRef<{ centre: boolean } | null>(null);
   const onFocus = (event: FocusEvent<HTMLElement>) => {
     if (fixed) return;
+    // Higher than the window (`tallWhenSmall`) its centre may not show what
+    // has the focus, so the page follows that instead. Not after a press:
+    // what was pressed is in sight
+    if (scrolls) {
+      const { target } = event;
+      if (target === root || press.current) return;
+      const by = scrollToShow(
+        target.getBoundingClientRect(),
+        window.innerHeight,
+      );
+      if (by) (document.fullscreenElement ?? window).scrollBy({ top: by });
+      return;
+    }
     const from = event.relatedTarget as Node | null;
     if (from && root?.contains(from)) return;
     if (press.current) press.current.centre = true;
     else centre();
   };
-  const onPointerDownCapture = () => {
+  const onPointerDownCapture = ({
+    pointerType: by,
+  }: ReactPointerEvent<HTMLElement>) => {
     if (fixed) return;
     const current = { centre: false };
     press.current = current;
+    const over = () => {
+      if (press.current === current) press.current = null;
+    };
     const end = () => {
       window.removeEventListener('pointerup', end, true);
       window.removeEventListener('pointercancel', end, true);
-      if (press.current === current) press.current = null;
+      // A finger's focus and click come only after its `pointerup`: where
+      // the focus scrolls the page, the press lasts until the click, or
+      // until none came (a long press)
+      if (scrolls && by === 'touch') {
+        window.addEventListener('click', over, { capture: true, once: true });
+        setTimeout(over, 400);
+      } else over();
       // A task later: the click comes after `pointerup` in the same one
       if (current.centre) setTimeout(centre);
     };
@@ -194,6 +231,7 @@ export const Stage = ({
       ref={setRoot}
       data-stage
       data-layout={tall ? 'tall' : undefined}
+      data-scrolls={scrolls || undefined}
       tabIndex={-1}
       aria-label={label}
       data-slot="stage"

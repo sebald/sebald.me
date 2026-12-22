@@ -41,12 +41,9 @@ export const Stage = ({ name, ...props }: StageProps) => (
         or="Or have the screen to itself, sideways."
       />
     }
-    small={
-      <Ask
-        ask="Make the window bigger to play."
-        or="Or have the screen to itself."
-      />
-    }
+    // A page zoomed to 200% makes a laptop's window that small, and nobody
+    // who needs the zoom can make it bigger
+    tallWhenSmall
     {...props}
   />
 );

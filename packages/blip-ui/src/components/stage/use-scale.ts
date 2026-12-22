@@ -12,6 +12,8 @@ import {
   crispScale,
   fitFor,
   scaleFor,
+  PHONE_ROWS,
+  smallTallFor,
   tallFor,
 } from '../../foundations/scale';
 import type { PixelsValue } from '../../providers/pixels';
@@ -28,7 +30,13 @@ const UPRIGHT = '(orientation: portrait)';
 const SIDEWAYS =
   '(orientation: landscape) and (pointer: coarse) and (max-height: 500px)';
 
-const SETTLED = { crop: 0, tall: false, turn: false, small: false } as const;
+const SETTLED = {
+  crop: 0,
+  tall: false,
+  turn: false,
+  small: false,
+  scrolls: false,
+} as const;
 
 const same = (a: PixelsValue, b: PixelsValue) =>
   a.scale === b.scale &&
@@ -38,6 +46,7 @@ const same = (a: PixelsValue, b: PixelsValue) =>
   a.rows === b.rows &&
   a.turn === b.turn &&
   a.small === b.small &&
+  a.scrolls === b.scrolls &&
   a.crisp === b.crisp &&
   a.backing === b.backing;
 
@@ -64,11 +73,14 @@ const smallViewportHeight = () => {
  * pixels where that keeps the game large enough (`fitFor`,
  * `crispScale`). `fixed` pins the scale (docs, a workbench). The device
  * pixel ratio is read again on resize and when it changes (another
- * screen, a page zoom).
+ * screen, a page zoom). With `tallWhenSmall` a window under `MIN_SCALE`
+ * gets the tall stage too, but not a phone on its side, and so does one
+ * held upright, but no phone, too low for the tall screens.
  */
 export const useScale = (
   fixed?: number,
   native: Native = NATIVE,
+  tallWhenSmall = false,
 ): PixelsValue => {
   const { width, height } = native;
   const [state, setState] = useState<PixelsValue>({
@@ -83,6 +95,7 @@ export const useScale = (
     const size = { width, height };
     const upright = window.matchMedia(UPRIGHT);
     const sideways = window.matchMedia(SIDEWAYS);
+    const touch = window.matchMedia('(pointer: coarse)');
     const measure = () => {
       const dpr = window.devicePixelRatio || 1;
       const settle = (
@@ -99,6 +112,16 @@ export const useScale = (
           };
           return same(previous, next) ? previous : next;
         });
+      const settleTall = () => {
+        const { innerWidth, innerHeight } = window;
+        const { scale, rows } = smallTallFor(
+          innerWidth,
+          innerHeight,
+          dpr,
+          size,
+        );
+        settle(scale, { ...SETTLED, tall: true, rows, scrolls: true });
+      };
       if (fixed) {
         settle(fixed, { ...SETTLED, rows: height });
         return;
@@ -111,6 +134,11 @@ export const useScale = (
           dpr,
           size,
         );
+        // Upright, but no phone: a window a screen's words may not fit
+        if (tallWhenSmall && !touch.matches && tall.rows < PHONE_ROWS) {
+          settleTall();
+          return;
+        }
         settle(tall.scale, { ...SETTLED, tall: true, rows: tall.rows });
         return;
       }
@@ -133,12 +161,18 @@ export const useScale = (
             dpr,
             size,
           );
+      const small = fit.scale < MIN_SCALE;
+      if (small && tallWhenSmall && !sideways.matches) {
+        settleTall();
+        return;
+      }
       settle(Math.max(MIN_SCALE, fit.scale), {
         crop: fit.crop,
         tall: false,
         rows: height,
         turn: sideways.matches && !full,
-        small: fit.scale < MIN_SCALE,
+        small,
+        scrolls: false,
       });
     };
     measure();
@@ -154,6 +188,6 @@ export const useScale = (
       sideways.removeEventListener('change', measure);
       unwatch();
     };
-  }, [fixed, width, height]);
+  }, [fixed, width, height, tallWhenSmall]);
   return state;
 };
