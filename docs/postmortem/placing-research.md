@@ -83,7 +83,7 @@ What players complain about:
 - **At the start** the first person is picked, as today. Nobody is picked only when everyone has a place; a tap then says to pick someone.
 - **To move someone** pick them, by their face or their cell, then tap the new cell.
 - **The X stays picked** until the player picks a face. The game never switches away from it.
-- **What the next tap does** shows three times: the yellow frame, a faint figure or X on the cell under the mouse, the finger or the keyboard's cursor (it follows as its own change), and the line “Tap to place Theo, hold for an X”. Short phones have no room for the line.
+- **What the next tap does** shows three times: the yellow frame, a faint figure or X on the cell under the mouse, the finger or the keyboard's cursor, and the line “Tap to place Theo, hold for an X”. Short phones have no room for the line.
 - **The statements stay with the last person** while the X is picked, since an X usually comes from thinking about someone.
 - **Extras, never needed:** hold a cell, or right-click it, for an X whatever is picked.
 - **Keyboard:** no picking needed for an X. Arrows move, X marks the cell, 1 to 9 pick a person, Enter puts down what is picked. Each face and the X are buttons that say whether they are pressed, so the arrows keep working on the board.

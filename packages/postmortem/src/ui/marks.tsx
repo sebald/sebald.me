@@ -11,8 +11,8 @@ import {
   MIN_DENSITY,
 } from '../assets/manifest';
 import { isPerson } from '../lib/cast';
-import type { CastMember } from '../lib/incident';
-import { markSlots, TILE } from './mark-layout';
+import type { CastId, CastMember } from '../lib/incident';
+import { markSlots, type Preview, TILE } from './mark-layout';
 import { artPx, spriteBackground } from './sprite';
 import { cn } from './styles.utils';
 
@@ -105,11 +105,6 @@ const MarkTile = ({
   );
 };
 
-/**
- * What the player noted in a cell: an X, the faces of who may be there,
- * or both, the X then first in line and no larger than a face. In the
- * middle of the cell and over the figure below, so nothing hides one
- */
 /** The X to pick, the one the board shows, in a frame as large as a face's */
 export const CrossFace = () => (
   <span
@@ -123,20 +118,34 @@ export const CrossFace = () => (
   </span>
 );
 
+/** What isn't on the board yet, only what a press would put there */
+export const FAINT = 'opacity-55';
+
+/**
+ * What the player noted in a cell: an X, the faces of who may be there,
+ * or both, the X then first in line and no larger than a face. In the
+ * middle of the cell and over the figure below, so nothing hides one
+ */
 export const CellNotes = ({
   crossed,
   maybes,
   tags,
+  preview = null,
 }: {
   crossed: boolean;
   maybes: readonly CastMember[];
   tags: ReadonlyMap<string, string>;
+  /** Which of these a press would add */
+  preview?: Preview | null;
 }) => {
+  const faintCross = preview?.kind === 'cross' && FAINT;
+  const isFaint = (id: CastId) =>
+    preview?.kind === 'mark' && preview.member === id;
   if (crossed && maybes.length === 0)
     return (
       <span
         aria-hidden
-        className="pointer-events-none absolute z-10"
+        className={cn('pointer-events-none absolute z-10', faintCross)}
         style={{
           left: artPx((CELL - CROSS) / 2),
           top: artPx((CELL_HEIGHT - CROSS) / 2),
@@ -158,14 +167,17 @@ export const CellNotes = ({
       {maybes.map((member, i) => (
         <span
           key={member.id}
-          className="absolute"
+          className={cn('absolute', isFaint(member.id) && FAINT)}
           style={place(i + (crossed ? 1 : 0))}
         >
           <MarkTile member={member} tag={tags.get(member.id)} />
         </span>
       ))}
       {crossed && (
-        <span className="absolute" style={{ ...place(0), ...CROSS_BESIDE }} />
+        <span
+          className={cn('absolute', faintCross)}
+          style={{ ...place(0), ...CROSS_BESIDE }}
+        />
       )}
     </span>
   );
@@ -173,8 +185,8 @@ export const CellNotes = ({
 
 /**
  * Tape on a cell's floor: yellow corners for the cursor, a blue sheet
- * where a hint points, that one under what stands there. As deep as the
- * floor that shows, so none of it lies on a wall
+ * where a hint points, torn red strips where the picked person cannot go.
+ * As deep as the floor that shows, so none of it lies on a wall
  */
 export const FloorMark = ({
   kind,
