@@ -50,7 +50,7 @@ const solutionFaults = (incident: Incident): string[] => {
   return faults;
 };
 
-/** A room count's statement leaves its subject unnamed ("Nobody was in the kitchen") */
+/** A room count's statement leaves its subject unnamed ("None of the cast was in the kitchen") */
 export const namesSubject = (clue: Clue, id: CastId) =>
   clue.subject === id && clue.type !== 'roomCount';
 

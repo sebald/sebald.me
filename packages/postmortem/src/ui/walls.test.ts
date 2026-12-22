@@ -81,21 +81,34 @@ describe('wallsOf', () => {
     }
   });
 
-  it('cuts a door into both sides without shifting the pattern', () => {
-    const [[row, column]] = board.doors.find(([a, b]) => a[1] === b[1])!;
-    const x = CELLS_AT.x + (column - 1) * CELL;
-    const y = CELLS_AT.y + row * CELL_HEIGHT - WALLS.inside.rise;
-    const edge = wallsOf(board).filter(
-      wall => wall.sprite === 'wall/top' && wall.y === y,
-    );
-    const pieces = edge.filter(wall => wall.x >= x && wall.x < x + CELL);
-    assert.deepEqual(
-      pieces.map(wall => [wall.x - x, wall.width, wall.from, wall.cut]),
-      [
-        [0, 5, 0, 'end'],
-        [19, 5, 19, 'start'],
-      ],
-    );
+  it('hangs a closed door over a wall that runs on behind it', () => {
+    let doors = 0;
+    for (const { id, board } of boards) {
+      const walls = wallsOf(board);
+      const shown = walls.filter(({ sprite }) => sprite.endsWith('door'));
+      assert.equal(shown.length, board.doors.length, id);
+      for (const [a, b] of board.doors) {
+        doors++;
+        const across = a[1] === b[1];
+        const x = CELLS_AT.x + (Math.max(a[1], b[1]) - 1) * CELL;
+        const y = CELLS_AT.y + (Math.max(a[0], b[0]) - 1) * CELL_HEIGHT;
+        const [door, wall] = across
+          ? (['wall/door', 'wall/top'] as const)
+          : (['wall/side-door', 'wall/side'] as const);
+        const at = (sprite: string, left: number, top: number) =>
+          walls.findIndex(
+            piece =>
+              piece.sprite === sprite && piece.x === left && piece.y === top,
+          );
+        const top = across ? y - WALLS.inside.rise : y;
+        const behind = at(wall, across ? x : x - WALLS.top / 2, top);
+        const hung = at(door, across ? x : x - sizeOf(door).width / 2, top);
+        assert.ok(behind >= 0 && hung > behind, `${id} ${a} ${b}`);
+        const length = across ? walls[behind]!.width : walls[behind]!.height;
+        assert.equal(length, across ? CELL : CELL_HEIGHT, id);
+      }
+    }
+    assert.ok(doors > 0);
   });
 
   it('draws an inside wall in the look of the room below it', () => {
@@ -147,32 +160,5 @@ describe('wallsOf', () => {
         assert.equal(wall.from + wall.height, CELL_HEIGHT, id);
       }
     }
-  });
-
-  it('ends the wall over a door running down below the face it meets', () => {
-    let doors = 0;
-    for (const { id, board } of boards) {
-      for (const [a, b] of board.doors) {
-        if (a[0] !== b[0]) continue;
-        doors++;
-        const x =
-          CELLS_AT.x + (Math.max(a[1], b[1]) - 1) * CELL - WALLS.top / 2;
-        const y = CELLS_AT.y + (a[0] - 1) * CELL_HEIGHT;
-        const pieces = wallsOf(board).filter(
-          wall => wall.x === x && wall.y >= y && wall.y < y + CELL_HEIGHT,
-        );
-        assert.deepEqual(
-          pieces
-            .filter(({ sprite }) => sprite === 'wall/side')
-            .map(wall => [wall.y - y, wall.height, wall.from, wall.cut]),
-          [
-            [0, 10, 0, 'end'],
-            [18, 4, 18, 'start'],
-          ],
-          id,
-        );
-      }
-    }
-    assert.ok(doors > 0);
   });
 });

@@ -3,8 +3,17 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { onAStage } from '../../../.storybook/stage';
 import { TALL_MIN_SCALE } from '../../foundations/scale';
 import { Pixels } from '../../providers/pixels';
-import { ActionBar, ActionBarButton, ActionBarToggle } from './action-bar';
+import { MenuItem } from '../menu/menu';
+import {
+  ActionBar,
+  ActionBarButton,
+  ActionBarGroup,
+  ActionBarMenu,
+  ActionBarPrimary,
+  ActionBarToggle,
+} from './action-bar';
 import { BoardActions as BoardActionsExample } from './examples/board-actions';
+import { MainStep as MainStepExample } from './examples/main-step';
 
 const Every = ({ last = 'statements' }: { last?: 'statements' | 'file' }) => (
   <ActionBar aria-label="Actions">
@@ -26,6 +35,30 @@ const Every = ({ last = 'statements' }: { last?: 'statements' | 'file' }) => (
   </ActionBar>
 );
 
+const Tools = () => (
+  <>
+    <ActionBarGroup>
+      <ActionBarButton icon="undo" label="Undo" keys="U" />
+      <ActionBarButton icon="redo" label="Redo" keys="R" disabled />
+    </ActionBarGroup>
+    <ActionBarGroup>
+      <ActionBarToggle
+        icon="notes"
+        label="Notes"
+        keys="N"
+        pressed
+        onPressedChange={() => {}}
+      />
+      <ActionBarButton icon="hint" label="Hint" keys="H" />
+    </ActionBarGroup>
+    <ActionBarGroup>
+      <ActionBarMenu label="More">
+        <MenuItem>Leave</MenuItem>
+      </ActionBarMenu>
+    </ActionBarGroup>
+  </>
+);
+
 const meta = {
   title: 'Components/ActionBar',
   component: ActionBar,
@@ -40,8 +73,13 @@ const meta = {
     ),
     ...onAStage,
   ],
-  args: { 'aria-label': 'Actions', children: null },
+  args: { 'aria-label': 'Actions', children: null, variant: 'plain' },
   argTypes: {
+    variant: {
+      control: 'inline-radio',
+      options: ['plain', 'framed'],
+      table: { defaultValue: { summary: 'plain' } },
+    },
     'aria-label': { control: 'text' },
     children: { control: false },
   },
@@ -71,7 +109,8 @@ export const Default: Story = {
  * side by side as on the wide stage and across the narrowest phone held
  * upright (320 stage pixels at `TALL_MIN_SCALE`), where
  * each button takes its share of the width, its icon over its label; and
- * held upright with a long label, which wraps
+ * held upright with a long label, which wraps. Then framed, without a main
+ * step and with one (`MainStep` shows it waiting)
  */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
@@ -92,6 +131,13 @@ export const Overview: Story = {
       >
         <Every last="file" />
       </Pixels>
+      <ActionBar variant="framed" aria-label="Actions">
+        <Tools />
+      </ActionBar>
+      <ActionBar variant="framed" aria-label="Actions">
+        <Tools />
+        <ActionBarPrimary label="File postmortem" reason="3 of 6 placed" />
+      </ActionBar>
     </div>
   ),
 };
@@ -99,4 +145,10 @@ export const Overview: Story = {
 export const BoardActions: Story = {
   parameters: { controls: { disable: true } },
   render: () => <BoardActionsExample />,
+};
+
+export const MainStep: Story = {
+  name: 'Main step',
+  parameters: { controls: { disable: true } },
+  render: () => <MainStepExample />,
 };
