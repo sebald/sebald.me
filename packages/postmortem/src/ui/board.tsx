@@ -134,7 +134,7 @@ const Play = ({
   onChecklist,
   restarted,
 }: BoardScreenProps & { restarted: boolean }) => {
-  const { tall, rows, scale } = usePixels();
+  const { tall, rows, scale, scrolls } = usePixels();
   const short = tall && rows < SHORT_ROWS;
   const notify = useNotify();
   const announce = useAnnounce();
@@ -459,6 +459,22 @@ const Play = ({
     setCovered(!!box && box.offsetHeight > box.parentElement!.clientHeight);
   }, [ghost, rows, tall]);
 
+  // What the ghost says comes into sight when it is new: on a stage higher
+  // than its window (a page zoomed to 200%) it may be below the edge
+  const tallRef = useRef<HTMLDivElement>(null);
+  const said = ghost
+    ? `${ghost.view.nudge} ${ghost.level}`
+    : `${done ?? ''} ${aside ?? ''}`;
+  const heard = useRef(said);
+  useEffect(() => {
+    if (heard.current === said) return;
+    heard.current = said;
+    if (!scrolls) return;
+    tallRef.current
+      ?.querySelector('[data-slot=speech-bubble]')
+      ?.scrollIntoView({ block: 'nearest' });
+  }, [said, scrolls]);
+
   const ghostHint = ghost && (
     <GhostHint
       view={ghost.view}
@@ -609,13 +625,22 @@ const Play = ({
   const legend = (
     <Legend
       // The name first, then its key, as on the buttons above it
-      keys={[
-        ['move', '(arrows)'],
-        ['place', '(Enter)'],
-        ['person', '(1–9)'],
-        ['empty', '(X)'],
-        ['names', '(L)'],
-      ]}
+      keys={
+        tall
+          ? // One line's room: the numbers stand under the faces
+            [
+              ['move', '(arrows)'],
+              ['place', '(Enter)'],
+              ['empty', '(X)'],
+            ]
+          : [
+              ['move', '(arrows)'],
+              ['place', '(Enter)'],
+              ['person', '(1–9)'],
+              ['empty', '(X)'],
+              ['names', '(L)'],
+            ]
+      }
       className="text-right whitespace-nowrap"
       touch="Tap to place, hold to mark empty"
     />
@@ -653,6 +678,7 @@ const Play = ({
     <>
       {tall ? (
         <div
+          ref={tallRef}
           className={cn(
             'absolute inset-0 flex flex-col items-center px-window pt-window',
             short ? 'gap-related' : 'gap-regular',
