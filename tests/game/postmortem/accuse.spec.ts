@@ -130,7 +130,7 @@ test.describe('the ending', () => {
     await expect(
       board(page).getByText('Who was alone with the laptop?', { exact: true }),
     ).toBeVisible();
-    await expect(action(page, 'Statements')).toBeVisible();
+    await expect(action(page, 'Hint')).toBeVisible();
     await expect(board(page).getByRole('button', { name: /File/ })).toHaveCount(
       0,
     );

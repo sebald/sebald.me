@@ -9,6 +9,7 @@ import {
   expect,
   nameCulprit,
   open,
+  openStatements,
   openWith,
   press,
   saveWith,
@@ -129,7 +130,7 @@ test.describe('accessibility', () => {
     await press(page, board(page).getByRole('gridcell').first());
     await page.keyboard.press('l');
     expect(await faults(page)).toEqual([]);
-    await press(page, action(page, 'Statements'));
+    await openStatements(page);
     await expect(
       page.getByRole('dialog', { name: 'Statements' }),
     ).toBeVisible();

@@ -202,6 +202,26 @@ test.describe('Day One, “Ask around”', () => {
     await says(page, 'first-x');
   });
 
+  test('moves nobody by the press meant for an X', async ({ page }) => {
+    await openAt(page, 'sofa');
+    await placeOn(page, 'jo', [3, 3]);
+    await placeOn(page, 'jo', [4, 2]);
+    await next(page);
+    await next(page);
+    await says(page, 'first-x');
+    await expect(castMember(page, nameOf('jo'))).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    await press(page, cell(page, incident, [1, 4]));
+    await expect(
+      board(page).getByText('Pick the X beside the faces first.', {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await says(page, 'first-x');
+  });
+
   test('asks for someone back who left the board', async ({ page }) => {
     await openAt(page, 'sofa');
     await placeOn(page, 'jo', [4, 2]);
