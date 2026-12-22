@@ -2,12 +2,14 @@ import { useEffect } from 'react';
 
 const inDialog = (target: EventTarget | null) =>
   target instanceof Element &&
-  target.closest('[role="dialog"], [role="alertdialog"]') !== null;
+  target.closest('[role="dialog"], [role="alertdialog"], [role="menu"]') !==
+    null;
 
 /**
- * While `on`, a press outside the dialogs reaches nothing under it. For a
- * dialog that lets the page scroll: Base UI then has no backdrop, and
- * closes on the press, so its click would land on what is there.
+ * While `on`, a press outside the dialogs and menus reaches nothing under
+ * it. For a menu, and a dialog that lets the page scroll: Base UI then has
+ * no backdrop, and closes on the press, so its click would land on what is
+ * there.
  */
 export const useSwallowedPress = (on: boolean) => {
   useEffect(() => {
