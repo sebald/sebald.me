@@ -209,3 +209,23 @@ export const useBoardPixel = (size: number): string => {
   const width = STAGE_WIDTH * scale;
   return `${boardPixel({ whole, cell: CELL, width, height: rows * scale })}px`;
 };
+
+/**
+ * The floating ghost's `--art`: the board's, but on the wide stage no larger
+ * than the kit's own pixels. As large as the figures on a big board it hid
+ * the buttons and statements beside it
+ */
+export const useGhostPixel = (size: number): string => {
+  const { tall, scale } = usePixels();
+  const dpr = useDevicePixelRatio();
+  const board = useBoardPixel(size);
+  if (tall) return board;
+  const kit = artPixel({
+    space: CELL,
+    art: CELL,
+    scale,
+    dpr,
+    density: MIN_DENSITY,
+  });
+  return `${Math.min(parseFloat(board), kit)}px`;
+};

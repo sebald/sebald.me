@@ -17,7 +17,7 @@ import type { Position } from '../lib/board';
 import type { CastId } from '../lib/incident';
 import { type Floating, type Obstacle, floatSpot } from './float-spot';
 import type { Box } from './room-signs';
-import { artPx, artUnit, spriteBackground, useBoardPixel } from './sprite';
+import { artPx, artUnit, spriteBackground, useGhostPixel } from './sprite';
 import { cn } from './styles.utils';
 
 /** What the ghost can point at says so in `data-point` */
@@ -34,10 +34,12 @@ const REST = [
   ['[aria-label=Statements] > li', 25],
   ['[aria-label=Cast]', 6],
   ['[aria-label=Actions]', 8],
-  ['[role=grid]', 5],
   ['[data-taken]', 8],
   ['h2, [data-goal]', 4],
 ] as const;
+/** Beside a wide board there is room, so its walls count too: a statement may be about their windows */
+const PLAN = { tall: '[role=grid]', wide: '[data-plan]' };
+const PLAN_WEIGHT = 5;
 
 /** A statement as far as its words go: its row is as wide as the list, and the room behind them is free */
 const wordsOf = (line: Element): DOMRect => {
@@ -55,7 +57,7 @@ const wordsOf = (line: Element): DOMRect => {
 interface FloatingGhostProps {
   /** Everything it may float over, and is placed in */
   stage: RefObject<HTMLElement | null>;
-  /** The board's cells a side: the ghost is drawn at the board's size */
+  /** The board's cells a side: the ghost is drawn at the board's size where that is not too large */
   size: number;
   /** `data-point` of what it could point at, or none: it only talks */
   targets: readonly string[];
@@ -88,7 +90,7 @@ export const FloatingGhost = ({
   label,
 }: FloatingGhostProps) => {
   const { tall, scale, scrolls } = usePixels();
-  const art = useBoardPixel(size);
+  const art = useGhostPixel(size);
   const box = useRef<HTMLDivElement>(null);
   const figure = useRef<HTMLSpanElement>(null);
   const [at, setAt] = useState<Floating | null>(null);
@@ -119,7 +121,10 @@ export const FloatingGhost = ({
       const pointed = find(points);
       const obstacles: Obstacle[] = [
         ...[...pointed, ...find(needs)].map(box => ({ box, weight: NEEDED })),
-        ...REST.flatMap(([selector, weight]) =>
+        ...[
+          ...REST,
+          [tall ? PLAN.tall : PLAN.wide, PLAN_WEIGHT] as const,
+        ].flatMap(([selector, weight]) =>
           [...root.querySelectorAll(selector)].map(element => ({
             box: boxOf(element),
             weight,
@@ -213,7 +218,7 @@ export const RestingGhost = ({
   size: number;
   onCall: () => void;
 }) => {
-  const art = useBoardPixel(size);
+  const art = useGhostPixel(size);
   const sprite = artFor('ghost/hover-1');
   return (
     <button

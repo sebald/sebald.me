@@ -133,8 +133,8 @@ const WIDE_MARGIN = 8;
 const WIDE_GAP = 8;
 
 /** The column's least width: a statement of usual length in two lines, and no two faces of the cast touch */
-const COLUMN = 170;
-const FACE_SLOT = 24;
+const COLUMN = 160;
+const FACE_SLOT = 22;
 
 /** The stage pixels the wide board may take beside its column, in a window `columns` by `rows` */
 export const wideRoom = (

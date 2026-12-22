@@ -562,6 +562,7 @@ export const FloorPlan = ({
   return (
     <div
       ref={plan}
+      data-plan
       className="relative"
       style={{
         ...artUnit(art),

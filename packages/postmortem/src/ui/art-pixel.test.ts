@@ -149,7 +149,7 @@ describe('boardPixel', () => {
 describe('wideRoom', () => {
   it('leaves the column its width, and more with a larger cast', () => {
     const stage = { columns: 411, rows: 257 };
-    assert.deepEqual(wideRoom(stage, 6), { width: 217, height: 241 });
-    assert.deepEqual(wideRoom(stage, 10), { width: 147, height: 241 });
+    assert.deepEqual(wideRoom(stage, 6), { width: 227, height: 241 });
+    assert.deepEqual(wideRoom(stage, 10), { width: 167, height: 241 });
   });
 });

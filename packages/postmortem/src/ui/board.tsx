@@ -1068,7 +1068,7 @@ const Play = ({
       className={
         tall
           ? 'h-(--bui-bar) items-center justify-between *:min-w-11 *:flex-initial *:text-[0.72em]'
-          : 'flex-nowrap items-end justify-between gap-0 pl-0 text-[0.8em] *:flex-col *:gap-joined'
+          : 'flex-nowrap items-end justify-between gap-0 pl-0 text-[0.8em] *:min-w-11 *:flex-col *:justify-end *:gap-joined'
       }
     >
       <ActionBarButton
@@ -1299,7 +1299,11 @@ const Play = ({
           ref={stageRef}
           className="absolute inset-0 flex justify-center gap-section p-edge"
         >
-          <div className="shrink-0 self-center">{plan}</div>
+          <div className="relative shrink-0 self-center">
+            {plan}
+            {/* On the front wall, where it hides neither a cell nor the keys */}
+            <Notification />
+          </div>
           <div className="flex min-h-0 max-w-[calc(var(--px)*240)] min-w-0 flex-1 flex-col gap-related">
             <div>
               {heading}
@@ -1322,7 +1326,7 @@ const Play = ({
       {talking && !open && (
         <RestingGhost size={incident.board.size} onCall={callGhost} />
       )}
-      <Notification />
+      {tall && <Notification />}
       {overlay === 'statements' && (
         <StatementsDialog
           incident={told}
