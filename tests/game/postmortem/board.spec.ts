@@ -11,6 +11,7 @@ import type { Save } from '@sebald/postmortem/lib/save';
 
 import inc001 from '../../../packages/postmortem/src/incidents/inc-001.json' with { type: 'json' };
 import { INCIDENT_FILES } from '../../../packages/postmortem/src/incidents/index';
+import { ROOM_SIGNS } from '../../../packages/postmortem/src/ui/room-signs';
 import {
   atRest,
   castMember,
@@ -302,6 +303,42 @@ test.describe('the board', () => {
       expect(first.x).toBeGreaterThanOrEqual(0);
       expect(last.x + last.width).toBeLessThanOrEqual(width);
       await page.close();
+    }
+  });
+
+  test('every room wears its name, and goes on doing so as people arrive', async ({
+    page,
+  }) => {
+    const result = parseIncident(inc001);
+    if (!result.ok) throw new Error(result.errors.join());
+    const { rooms, size } = result.incident.board;
+    const everyone = [...result.incident.solution].slice(1);
+    for (const people of [[], everyone]) {
+      await openWith(
+        page,
+        saveWith(
+          skipOnboarding,
+          save => startIncident(save, 'INC-001'),
+          save =>
+            keepBoard(
+              save,
+              'INC-001',
+              people.reduce(
+                (board, [member, position]) =>
+                  act(board, { kind: 'place', member, position }),
+                emptyBoard(),
+              ),
+            ),
+        ),
+      );
+      await choose(page, 'Continue');
+      const plan = screen(page, 'Board');
+      await expect(plan.getByRole('gridcell')).toHaveCount(size * size);
+      for (const { kind } of rooms) {
+        const sign = plan.getByText(ROOM_SIGNS[kind].name, { exact: true });
+        await expect(sign).toBeVisible();
+        await expect(sign).toHaveCSS('opacity', '1');
+      }
     }
   });
 
