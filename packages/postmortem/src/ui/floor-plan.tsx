@@ -387,7 +387,7 @@ export const FloorPlan = ({
                   .join(', ')}
                 onPress={() => onPress(position)}
                 onLongPress={() => onLongPress(position)}
-                // The cursor is tape on the floor, not the kit's frame
+                // The cursor is tape, not the kit's frame
                 className="group/cell after:hidden"
               >
                 <span
@@ -405,10 +405,12 @@ export const FloorPlan = ({
                   {has(lit, position) && (
                     <FloorMark kind="hint" depth={depth} />
                   )}
+                  {/* In front of the furniture, which would hide its
+                      corners; behind notes, names and the figure here */}
                   <FloorMark
                     kind="cursor"
                     depth={depth}
-                    className="invisible group-focus-visible/cell:visible group-data-current/cell:visible"
+                    className="invisible z-10 group-focus-visible/cell:visible group-data-current/cell:visible"
                   />
                   {piece &&
                     (artFor(`furniture/${piece.type}`) ? (
