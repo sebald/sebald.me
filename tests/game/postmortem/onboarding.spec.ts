@@ -107,15 +107,18 @@ test.describe('Day One’s onboarding checklist', () => {
       if (/not placed/.test((await button.getAttribute('aria-label')) ?? ''))
         await placeOn(page, member.name, incident.solution.get(member.id)!);
     }
-    await atItem(page, 11, 'File the postmortem');
+    await atItem(page, 11, 'Name the culprit');
 
-    await press(page, action(page, 'File postmortem'));
-    await choose(page, 'The Intern');
-    await expect(checklist(page)).toContainText('Rejected');
-    await expect(checklist(page)).toContainText('alone in a room');
-
-    await press(page, action(page, 'File postmortem'));
-    await choose(page, 'IT');
+    const at = (id: 'intern' | 'it') =>
+      cell(
+        page,
+        incident,
+        [...incident.solution].find(([member]) => member === id)![1],
+      );
+    await expect(at('intern')).toHaveAccessibleName(/press to name them$/);
+    await press(page, at('intern'));
+    await expect(checklist(page)).toContainText('Not the Intern.');
+    await press(page, at('it'));
     const result = screen(page, 'Result');
     await expect(result).toBeVisible();
     await expect(result).toContainText('12/12 done');
@@ -157,7 +160,7 @@ test.describe('Day One’s onboarding checklist', () => {
     await choose(page, 'Continue');
     await atItem(page, 9, 'Ask the ghost');
     for (let i = 0; i < 3; i++) await press(page, action(page, 'Hint'));
-    await atItem(page, 11, 'File the postmortem');
+    await atItem(page, 11, 'Name the culprit');
   });
 
   test('starts over when Day One is restarted', async ({ page }) => {
@@ -169,7 +172,7 @@ test.describe('Day One’s onboarding checklist', () => {
       ),
     );
     await choose(page, 'Continue');
-    await atItem(page, 11, 'File the postmortem');
+    await atItem(page, 10, 'Rule things out');
     await press(page, board(page).getByRole('button', { name: /^Pause/ }));
     await choose(page, 'Restart incident');
     await page

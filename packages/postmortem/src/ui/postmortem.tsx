@@ -11,6 +11,7 @@ import {
   continueTarget,
   advanceChecklist,
   countHint,
+  countMiss,
   countRejection,
   hasProgress,
   inProgress,
@@ -177,14 +178,29 @@ export const Postmortem = () => {
                   hints: saveRef.current.incidents[id]?.current?.hints ?? 0,
                 });
             }}
-            onReject={reason => {
+            onMiss={() => {
+              const before = saveRef.current;
+              const at = before.incidents[id]?.current;
+              if (!at) return;
+              update(saved =>
+                countMiss(saved, id, fromSaved(incident, at.board)),
+              );
+              if (!assisted && saveRef.current !== before)
+                track({
+                  type: 'board:miss',
+                  incident: id,
+                  severity: incident.severity,
+                  misses: saveRef.current.incidents[id]?.current?.misses ?? 0,
+                });
+            }}
+            onWrongGuess={() => {
               update(saved => countRejection(saved, id));
               if (!assisted)
                 track({
                   type: 'postmortem:reject',
                   incident: id,
                   severity: incident.severity,
-                  reason,
+                  reason: 'culprit',
                 });
             }}
             onResolve={() => {
@@ -208,6 +224,7 @@ export const Postmortem = () => {
                 timeMs: run.timeMs,
                 hints: run.hints,
                 rejected: run.rejected,
+                misses: run.misses,
               });
               if (id === DAY_ONE) track({ type: 'onboarding:finish' });
               setScreen({ name: 'result', id, run, best, assisted });

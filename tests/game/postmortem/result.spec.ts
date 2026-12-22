@@ -8,8 +8,8 @@ import {
   expect,
   handOn,
   handedOn,
+  nameCulprit,
   openWith,
-  press,
   recordEvents,
   saveWith,
   screen,
@@ -35,11 +35,7 @@ const solved = saveWith(save =>
 const toResult = async (page: Page) => {
   await openWith(page, solved);
   await choose(page, 'Continue');
-  await press(
-    page,
-    screen(page, 'Board').getByRole('button', { name: /File postmortem$/ }),
-  );
-  await choose(page, 'IT');
+  await nameCulprit(page, 'IT');
   await expect(screen(page, 'Result')).toBeVisible();
 };
 

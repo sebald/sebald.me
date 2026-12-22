@@ -13,7 +13,6 @@ import {
 } from '../assets/manifest';
 import type { Position, RoomKind } from '../lib/board';
 import type { Incident } from '../lib/incident';
-import { samePosition } from '../lib/rules';
 import { artPx } from './sprite';
 import { useTakenDots } from './switches';
 import { buildingSize, CELLS_AT, type Wall, wallsOf } from './walls';
@@ -22,6 +21,7 @@ const EDGE = '#f4f0e6';
 const OUTLINE = '#5c5470';
 const BRICK = '#b5654a';
 const GLASS = '#a5dcf7';
+const WOOD = '#b06a38';
 const SHADOW = 'rgb(52 40 96 / 0.22)';
 const SIDE_SHADOW = 'rgb(52 40 96 / 0.16)';
 const SUN = 'rgb(255 250 214 / 0.3)';
@@ -126,12 +126,20 @@ const plainWall = ({ block }: Pen, name: Wall['sprite'], box: Box) => {
     case 'side-window':
       block(GLASS, box);
       return;
+    case 'door':
+      block(WOOD, { ...box, x: box.x + 9, width: 6 });
+      return;
+    case 'side-door':
+      block(WOOD, { ...box, x: box.x + 1.5, width: 3 });
+      return;
     case 'front':
     case 'front-window':
     case 'front-entrance':
       band(BRICK, 0, box.height);
       band(EDGE, 0, WALLS.top);
       if (piece === 'front-window') band(GLASS, WALLS.top + 1, 5);
+      if (piece === 'front-entrance')
+        block(WOOD, { ...box, x: box.x + 5, width: 14 });
       return;
     default:
       block(EDGE, box);
@@ -141,7 +149,7 @@ const plainWall = ({ block }: Pen, name: Wall['sprite'], box: Box) => {
 const isDown = (name: Wall['sprite']) => name.startsWith('wall/side');
 
 const drawWall = (draw: Pen, wall: Wall) => {
-  const { sprite: name, from, cut, ...box } = wall;
+  const { sprite: name, from, ...box } = wall;
   const down = isDown(name);
   const whole = {
     ...sizeOf(name),
@@ -153,14 +161,6 @@ const drawWall = (draw: Pen, wall: Wall) => {
     if (art) draw.sprite(art, name, whole.x, whole.y);
     else plainWall(draw, name, whole);
   });
-  if (!cut) return;
-  const end = cut === 'end';
-  draw.block(
-    OUTLINE,
-    down
-      ? { ...box, y: end ? box.y + box.height - LINE : box.y, height: LINE }
-      : { ...box, x: end ? box.x + box.width - LINE : box.x, width: LINE },
-  );
 };
 
 const isFace = ({ sprite }: Wall) => /^wall\/(back|inside)/.test(sprite);
@@ -168,7 +168,7 @@ const isFace = ({ sprite }: Wall) => /^wall\/(back|inside)/.test(sprite);
 const drawShadow = ({ block }: Pen, { sprite, ...box }: Wall) => {
   if (/^wall\/(back|inside)\//.test(sprite))
     block(SHADOW, { ...box, y: box.y + box.height, height: 1.5 });
-  if (isDown(sprite))
+  if (isDown(sprite) && sprite !== 'wall/side-door')
     block(SIDE_SHADOW, { ...box, x: box.x + box.width, width: 1 });
 };
 
@@ -212,7 +212,7 @@ const drawBuilding = (
   images: Images,
   { taken, dots }: FloorMarks,
 ) => {
-  const { size, cells, rooms, entrance } = board;
+  const { size, cells, rooms } = board;
   const { width, height } = buildingSize(size);
   const front = CELLS_AT.y + size * CELL_HEIGHT;
   const walls = wallsOf(board);
@@ -236,11 +236,6 @@ const drawBuilding = (
     const y = CELLS_AT.y + (row - 1) * CELL_HEIGHT;
     const kind = kinds.get(room)!;
     floor(kind, x, y);
-    // The floor runs on through the entrance, whose gap is transparent
-    if (row === entrance[0] && column === entrance[1])
-      draw.inside({ x, y: front, width: CELL, height: height - front }, () =>
-        floor(kind, x, front),
-      );
   }
 
   for (const { position, window } of cells.flat()) {
@@ -277,9 +272,7 @@ const drawBuilding = (
     x: CELLS_AT.x + (column - 1) * CELL,
     y: CELLS_AT.y + (row - 1) * CELL_HEIGHT,
     width: CELL,
-    height: samePosition([row, column], entrance)
-      ? height - CELLS_AT.y - (row - 1) * CELL_HEIGHT
-      : CELL_HEIGHT,
+    height: CELL_HEIGHT,
   });
   for (const position of taken) drawTaken(context, floorOf(position), dots);
 
@@ -288,22 +281,7 @@ const drawBuilding = (
   for (const wall of walls.filter(isFace)) drawWall(draw, wall);
   for (const wall of walls) drawShadow(draw, wall);
 
-  for (const wall of walls) {
-    if (isFace(wall)) continue;
-    if (wall.sprite !== 'wall/front-entrance' || artFor(wall.sprite)) {
-      drawWall(draw, wall);
-      continue;
-    }
-    const jamb = (CELL - WALLS.door) / 2;
-    drawWall(draw, { ...wall, width: jamb, cut: 'end' });
-    drawWall(draw, {
-      ...wall,
-      x: wall.x + CELL - jamb,
-      width: jamb,
-      from: CELL - jamb,
-      cut: 'start',
-    });
-  }
+  for (const wall of walls) if (!isFace(wall)) drawWall(draw, wall);
 
   const corner = { width: WALLS.top, height: WALLS.top };
   for (const x of [0, width - WALLS.top])

@@ -21,7 +21,7 @@ import { useRef, useState, useSyncExternalStore } from 'react';
 
 import { CHECKLIST } from '../lib/checklist';
 import type { Incident } from '../lib/incident';
-import { DAY_ONE, hintsCount } from '../lib/progress';
+import { DAY_ONE, hintsCount, missesCount } from '../lib/progress';
 import type { Run } from '../lib/save';
 import { shareText } from '../lib/share';
 import { formatTime } from '../lib/verdict';
@@ -57,7 +57,7 @@ interface ResultProps {
 /**
  * The incident's postmortem: the culprit and their line under the ROOT
  * CAUSE stamp, then the card with the time, which the hidden clock shows
- * only here, the hints and the rejected postmortems
+ * only here, the hints and the wrong guesses, the full boards that did not fit
  */
 export const Result = ({
   incident,
@@ -114,7 +114,7 @@ export const Result = ({
     <Stage name="Result">
       <Screen>
         <ScreenTitle
-          blurb={`${incident.id}, ${assisted ? 'solution shown' : 'resolved'}`}
+          blurb={`${incident.id}, ${SEVERITY_LABELS[incident.severity]}, ${assisted ? 'solution shown, not saved' : best ? 'best run' : 'resolved'}`}
         >
           {incident.title}
         </ScreenTitle>
@@ -145,15 +145,16 @@ export const Result = ({
                 <p className="sr-only">{ROOT_CAUSE}</p>
               </figure>
               <Ledger>
-                <LedgerRow label="Incident">{incident.id}</LedgerRow>
-                <LedgerRow label="Severity">
-                  {SEVERITY_LABELS[incident.severity]}
-                </LedgerRow>
                 <LedgerRow label="Time">{formatTime(run.timeMs)}</LedgerRow>
                 <LedgerRow label="Hints">
                   {hintsCount(incident.id) ? run.hints : 'free'}
                 </LedgerRow>
-                <LedgerRow label="Rejected">{run.rejected}</LedgerRow>
+                <LedgerRow label="Wrong guesses">{run.rejected}</LedgerRow>
+                {missesCount(incident.id) && (
+                  <LedgerRow label="Boards that didn’t fit">
+                    {run.misses === 0 ? 'none!' : run.misses}
+                  </LedgerRow>
+                )}
                 {incident.id === DAY_ONE && (
                   <LedgerRow label="Checklist">
                     {`${CHECKLIST.length}/${CHECKLIST.length} done`}
@@ -161,13 +162,6 @@ export const Result = ({
                 )}
               </Ledger>
             </div>
-            {assisted ? (
-              <p className="m-0 text-(--bui-text-bright)">
-                Solution shown: not saved.
-              </p>
-            ) : (
-              best && <p className="m-0 text-(--bui-text-bright)">Best run.</p>
-            )}
           </Content>
           <Actions>
             <Picker>
