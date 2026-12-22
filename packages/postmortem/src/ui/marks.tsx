@@ -13,6 +13,7 @@ import {
 import { isPerson } from '../lib/cast';
 import type { CastId, CastMember } from '../lib/incident';
 import { markSlots, type Preview, TILE } from './mark-layout';
+import { NO_SIGN } from './no-sign';
 import { artPx, spriteBackground } from './sprite';
 import { cn } from './styles.utils';
 
@@ -30,13 +31,17 @@ type Block = readonly [
   fill: string,
 ];
 
-/** Blocks on a grid of art pixels, `size` of them square, as a background */
-const pixels = (size: number, blocks: readonly Block[]): CSSProperties => ({
+/** Blocks on a grid of art pixels as a background */
+const pixels = (
+  width: number,
+  blocks: readonly Block[],
+  height = width,
+): CSSProperties => ({
   backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges">${blocks
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" shape-rendering="crispEdges">${blocks
       .map(
-        ([x, y, width, height, fill]) =>
-          `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${fill}"/>`,
+        ([x, y, w, h, fill]) =>
+          `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`,
       )
       .join('')}</svg>`,
   )}")`,
@@ -61,6 +66,45 @@ const crossOf = (size: number, stroke: number): CSSProperties => {
     ...points.map(([x, y]): Block => [x, y, stroke, stroke, PAPER]),
   ]);
 };
+
+/** A drawing of one letter per art pixel, `colours` by letter; a space is empty */
+const drawn = (
+  rows: readonly string[],
+  colours: Readonly<Record<string, string>>,
+): CSSProperties =>
+  pixels(
+    rows[0]!.length,
+    rows.flatMap((row, y) =>
+      [...row.matchAll(/([^ ])\1*/g)].map(
+        ({ 0: run, 1: letter, index }): Block => [
+          index,
+          y,
+          run.length,
+          1,
+          colours[letter!]!,
+        ],
+      ),
+    ),
+    rows.length,
+  );
+
+const NO_SIGN_ART = drawn(NO_SIGN.rows, NO_SIGN.colours);
+
+/** Where the picked person, or the X, cannot go: over everything in the cell */
+export const NoSign = () => (
+  <span
+    aria-hidden
+    data-slot="no-sign"
+    className="pointer-events-none absolute z-13"
+    style={{
+      left: artPx(NO_SIGN.left * LINE),
+      top: artPx(NO_SIGN.top * LINE),
+      width: artPx(NO_SIGN.rows[0].length * LINE),
+      height: artPx(NO_SIGN.rows.length * LINE),
+      ...NO_SIGN_ART,
+    }}
+  />
+);
 
 const CROSS = 10;
 const CROSS_ALONE = crossOf(CROSS * MIN_DENSITY, 3);
