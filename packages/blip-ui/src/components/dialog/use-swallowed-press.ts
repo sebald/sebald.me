@@ -20,13 +20,14 @@ export const useSwallowedPress = (on: boolean) => {
       const { signal } = rest;
       const swallow = (after: MouseEvent) => {
         // A key's click has no press before it
-        if (after.type === 'click' && after.detail === 0) return;
+        if (after.detail === 0) return;
         after.preventDefault();
         after.stopPropagation();
-        if (after.type === 'click') rest.abort();
+        rest.abort();
       };
       // On the body, after Base UI's
-      document.body.addEventListener('mousedown', swallow, {
+      // Only its focus is kept off: Base UI closes a tap's dialog on it
+      document.body.addEventListener('mousedown', e => e.preventDefault(), {
         capture: true,
         signal,
       });
