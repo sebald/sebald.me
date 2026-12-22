@@ -13,6 +13,7 @@ import {
 import { isPerson } from '../lib/cast';
 import type { CastId, CastMember } from '../lib/incident';
 import { markSlots, type Preview, TILE } from './mark-layout';
+import { NO_SIGN } from './no-sign';
 import { artPx, spriteBackground } from './sprite';
 import { cn } from './styles.utils';
 
@@ -30,13 +31,17 @@ type Block = readonly [
   fill: string,
 ];
 
-/** Blocks on a grid of art pixels, `size` of them square, as a background */
-const pixels = (size: number, blocks: readonly Block[]): CSSProperties => ({
+/** Blocks on a grid of art pixels as a background */
+const pixels = (
+  width: number,
+  blocks: readonly Block[],
+  height = width,
+): CSSProperties => ({
   backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges">${blocks
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" shape-rendering="crispEdges">${blocks
       .map(
-        ([x, y, width, height, fill]) =>
-          `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${fill}"/>`,
+        ([x, y, w, h, fill]) =>
+          `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`,
       )
       .join('')}</svg>`,
   )}")`,
@@ -62,45 +67,28 @@ const crossOf = (size: number, stroke: number): CSSProperties => {
   ]);
 };
 
-const NO_RED = '#d42a2a';
+/** A drawing of one letter per art pixel, `colours` by letter; a space is empty */
+const drawn = (
+  rows: readonly string[],
+  colours: Readonly<Record<string, string>>,
+): CSSProperties =>
+  pixels(
+    rows[0]!.length,
+    rows.flatMap((row, y) =>
+      [...row.matchAll(/([^ ])\1*/g)].map(
+        ({ 0: run, 1: letter, index }): Block => [
+          index,
+          y,
+          run.length,
+          1,
+          colours[letter!]!,
+        ],
+      ),
+    ),
+    rows.length,
+  );
 
-/**
- * A "no" sign: a red ring with a line through it from the upper left, in
- * a line of paper and one of ink, so it shows on every floor and on red
- * and brown furniture. Between ring and line what is behind it shows
- */
-const noSignOf = (size: number, stroke: number): CSSProperties => {
-  const middle = size / 2;
-  const outer = middle - 2;
-  const inRed = (x: number, y: number) => {
-    const [dx, dy] = [x + 0.5 - middle, y + 0.5 - middle];
-    const from = Math.hypot(dx, dy);
-    if (from > outer) return false;
-    return from >= outer - stroke || Math.abs(dx - dy) <= stroke * 0.7;
-  };
-  const near = (x: number, y: number, reach: number) => {
-    for (let dy = -reach; dy <= reach; dy++)
-      for (let dx = -reach; dx <= reach; dx++)
-        if (Math.abs(dx) + Math.abs(dy) <= reach && inRed(x + dx, y + dy))
-          return true;
-    return false;
-  };
-  const fillAt = (x: number, y: number) =>
-    inRed(x, y) ? NO_RED : near(x, y, 1) ? PAPER : near(x, y, 2) ? INK : null;
-  const blocks: Block[] = [];
-  for (let y = 0; y < size; y++)
-    for (let x = 0; x < size;) {
-      const fill = fillAt(x, y);
-      let end = x + 1;
-      while (end < size && fillAt(end, y) === fill) end++;
-      if (fill) blocks.push([x, y, end - x, 1, fill]);
-      x = end;
-    }
-  return pixels(size, blocks);
-};
-
-const NO_SIGN = 17;
-const NO_SIGN_ART = noSignOf(NO_SIGN * MIN_DENSITY, 4);
+const NO_SIGN_ART = drawn(NO_SIGN.rows, NO_SIGN.colours);
 
 /** Where the picked person, or the X, cannot go: over everything in the cell */
 export const NoSign = () => (
@@ -109,10 +97,10 @@ export const NoSign = () => (
     data-slot="no-sign"
     className="pointer-events-none absolute z-13"
     style={{
-      left: artPx((CELL - NO_SIGN) / 2),
-      top: artPx((CELL_HEIGHT - NO_SIGN) / 2),
-      width: artPx(NO_SIGN),
-      height: artPx(NO_SIGN),
+      left: artPx(NO_SIGN.left * LINE),
+      top: artPx(NO_SIGN.top * LINE),
+      width: artPx(NO_SIGN.rows[0].length * LINE),
+      height: artPx(NO_SIGN.rows.length * LINE),
       ...NO_SIGN_ART,
     }}
   />
