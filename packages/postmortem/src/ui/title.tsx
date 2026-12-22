@@ -6,13 +6,13 @@ import {
   Picker,
   PickerItem,
   Screen,
-  ScreenTitle,
   Title,
   Window,
 } from '@sebald/blip-ui';
 import { useState } from 'react';
 
 import { Controls } from './controls';
+import { Logo } from './logo';
 import { Options } from './options';
 import { Rules } from './rules';
 import { Stage } from './stage';
@@ -45,9 +45,7 @@ export const TitleScreen = ({
   return (
     <Stage name="Title">
       <Screen>
-        <ScreenTitle blurb="Small office crimes. Solved.">
-          Postmortem
-        </ScreenTitle>
+        <Logo blurb="Small office crimes. Solved.">Postmortem</Logo>
         <Window>
           <Title>Menu</Title>
           <Actions>

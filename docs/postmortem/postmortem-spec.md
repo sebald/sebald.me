@@ -581,7 +581,7 @@ Every size is a box in stage pixels, set in `manifest.ts`; an image is padded to
 | Shared wall pieces           | 7                                | see `manifest.ts`  | Top edge, side edge, and side edge with a window; the back wall’s window; the front wall, plain, with a window set into its brick face, and with the entrance                                                            |
 | Reveal scene                 | 4                                | 480 by 270         | Open office, meeting room, the Boss’s office, design studio: the board from twice as close, same camera, furniture and light. The middle stays empty for the culprit, and is all a phone shows                           |
 | Reveal sheet                 | 10 culprits and the ghost        | 72 by 112 per cell | Three poses: idle, talk, win (the last word). About 95 high, Theo 105, Leni 60. The other four get theirs with an incident they cause. The ghost’s: hover twice, point; 57 high, for hints                               |
-| Logo                         | 1                                | 226 by 77          | Postmortem title, the size of Pushback’s logo                                                                                                                                                                            |
+| Logo                         | 1                                | 104 by 38          | The game’s name in two lines of leaning letters; Leni has stolen the yoghurt. A phone shows it larger, at whole device pixels                                                                                            |
 
 Rooms are told apart by floor and wall together, so neighbouring rooms always differ:
 
@@ -610,6 +610,8 @@ Pixel art at two art pixels per stage pixel. Gemini paints figures, furniture, o
 5. **Pack.** `src/assets/scripts/pixel.mjs` pads each sprite to its box and writes the atlases.
 
 The endings are drawn at one art pixel per stage pixel, since they show the office from twice as close, and are written out doubled. Furniture is sized by the people in front of it: a desk top reaches the hip of a grown-up, a cabinet the chest, the same in all four rooms. A room has one pixel size throughout: outlines one pixel wide on the plant as on the window, and nothing lies loose on a desk; monitor, keyboard and mug belong to it.
+
+The logo is drawn like the board, at two art pixels per stage pixel, and larger on a phone, about 270 of the 320 stage pixels. It has space around it, so it always takes the nearest size that gives every art pixel a whole number of device pixels, on a 1x screen too (`logoPixel`).
 
 Small changes of colour are made on the finished sprite, not by painting it again, so the pose stays the same to the pixel. The prompts are kept in `src/assets/prompts.md`.
 
