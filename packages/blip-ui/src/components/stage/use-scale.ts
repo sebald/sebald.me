@@ -11,6 +11,7 @@ import {
   crisp,
   crispScale,
   fitFor,
+  grownFor,
   scaleFor,
   PHONE_ROWS,
   smallTallFor,
@@ -75,12 +76,16 @@ const smallViewportHeight = () => {
  * pixel ratio is read again on resize and when it changes (another
  * screen, a page zoom). With `tallWhenSmall` a window under `MIN_SCALE`
  * gets the tall stage too, but not a phone on its side, and so does one
- * held upright, but no phone, too low for the tall screens.
+ * held upright, but no phone, too low for the tall screens. `fill` lets it
+ * grow past 3 to that scale (`grownFor`), and the tall one take the whole
+ * width. Called outside a `Stage`, it needs what that `Stage` is given, or
+ * the two measure different stages.
  */
 export const useScale = (
   fixed?: number,
   native: Native = NATIVE,
   tallWhenSmall = false,
+  fill?: number,
 ): PixelsValue => {
   const { width, height } = native;
   const [state, setState] = useState<PixelsValue>({
@@ -127,18 +132,26 @@ export const useScale = (
         return;
       }
       if (upright.matches) {
-        const tall = tallFor(
-          window.innerWidth,
-          smallViewportHeight(),
-          3,
-          dpr,
-          size,
-        );
-        // Upright, but no phone: a window a screen's words may not fit
-        if (tallWhenSmall && !touch.matches && tall.rows < PHONE_ROWS) {
+        const tallest = (filled: boolean) =>
+          tallFor(
+            window.innerWidth,
+            smallViewportHeight(),
+            3,
+            dpr,
+            size,
+            filled,
+          );
+        // Upright, but no phone: a window a screen's words may not fit. The
+        // same windows with `fill`, whose wider stage has fewer rows
+        if (
+          tallWhenSmall &&
+          !touch.matches &&
+          tallest(false).rows < PHONE_ROWS
+        ) {
           settleTall();
           return;
         }
+        const tall = tallest(fill !== undefined);
         settle(tall.scale, { ...SETTLED, tall: true, rows: tall.rows });
         return;
       }
@@ -146,6 +159,21 @@ export const useScale = (
       // page to scroll, so all of it fits, uncropped; a phone on its side
       // can play
       const full = document.fullscreenElement !== null;
+      const gutter = full ? 0 : STAGE_GUTTER * 2;
+      const grown =
+        fill === undefined
+          ? null
+          : grownFor(
+              window.innerWidth - gutter,
+              window.innerHeight - gutter,
+              fill,
+              dpr,
+              size,
+            );
+      if (grown !== null) {
+        settle(grown, { ...SETTLED, rows: height });
+        return;
+      }
       const fit = full
         ? {
             scale: crispScale(
@@ -188,6 +216,6 @@ export const useScale = (
       sideways.removeEventListener('change', measure);
       unwatch();
     };
-  }, [fixed, width, height, tallWhenSmall]);
+  }, [fixed, width, height, tallWhenSmall, fill]);
   return state;
 };

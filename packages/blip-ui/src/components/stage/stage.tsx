@@ -89,6 +89,15 @@ export interface StageProps extends PropsWithChildren {
    * @default false
    */
   tallWhenSmall?: boolean;
+  /**
+   * Fill more of the window, and the scale the wide stage may grow to: 4 is
+   * 1280 px wide where that fits, 3 as large as ever. It grows in whole
+   * device pixels only, while all of it fits, so a fraction counts as the
+   * step under it. Held upright the stage takes the window's whole width,
+   * up to 960 px, where it would leave a margin on some phones to keep its
+   * pixels whole; it then has fewer rows. Without it a stage stops at 3x
+   */
+  fill?: number;
 }
 
 /**
@@ -115,11 +124,13 @@ export const Stage = ({
   turned,
   small: smallScreen,
   tallWhenSmall = false,
+  fill,
 }: StageProps) => {
   const measured = useScale(
     fixed,
     { width: nativeWidth, height: nativeHeight },
     tallWhenSmall,
+    fill,
   );
   const { scale, tall, rows, turn, small, scrolls } = measured;
   const crop = cropProp === 'fit' ? measured.crop : cropProp;
@@ -133,7 +144,7 @@ export const Stage = ({
     return () => cancelAnimationFrame(frame);
   }, []);
   // The origin on a whole device pixel, wherever the page puts it
-  useSnap(root, scale);
+  useSnap(root, scale, fill !== undefined);
   // Focusing the game (a tap on it, or focus arriving from the page)
   // centres the stage in the viewport
   const centre = () =>
