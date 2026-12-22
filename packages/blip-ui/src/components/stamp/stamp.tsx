@@ -59,10 +59,19 @@ const draw = (word: string) => {
   return { pixels, width, height: BODY + rise };
 };
 
-/** A stamp's size in stage pixels, to place it */
-export const stampSize = (word: string) => {
+/** Stage pixels per pixel of the stamp */
+const SIZES = {
+  default: 1,
+  large: 2,
+} as const satisfies Record<NonNullable<StampProps['size']>, number>;
+
+/** How much room a stamp takes in stage pixels, to place it */
+export const stampSize = (
+  word: string,
+  size: NonNullable<StampProps['size']> = 'default',
+) => {
   const { width, rise } = sizeOf([...word.toUpperCase()].length);
-  return { width, height: BODY + rise };
+  return { width: width * SIZES[size], height: (BODY + rise) * SIZES[size] };
 };
 
 export interface StampProps extends Omit<
@@ -76,6 +85,12 @@ export interface StampProps extends Omit<
    * @default 'danger'
    */
   variant?: 'danger' | 'primary';
+  /**
+   * How big: `default` draws each of its pixels as one stage pixel, `large`
+   * as two, for a stamp on art drawn at double size
+   * @default 'default'
+   */
+  size?: 'default' | 'large';
 }
 
 /**
@@ -87,11 +102,13 @@ export interface StampProps extends Omit<
 export const Stamp = ({
   word,
   variant,
+  size = 'default',
   className,
   style,
   ...props
 }: StampProps) => {
   const { pixels, width, height } = draw(word.toUpperCase());
+  const room = stampSize(word, size);
   return (
     <svg
       aria-hidden
@@ -99,7 +116,7 @@ export const Stamp = ({
       shapeRendering="crispEdges"
       data-slot="stamp"
       className={stamp.root({ variant, className })}
-      style={{ width: px(width), height: px(height), ...style }}
+      style={{ width: px(room.width), height: px(room.height), ...style }}
       {...props}
     >
       {pixels.map(({ x, y, part }) => (

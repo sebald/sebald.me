@@ -7,13 +7,18 @@ import { STAMP_GLYPHS } from './stamp.font';
 const meta = {
   title: 'Components/Stamp',
   component: Stamp,
-  args: { word: 'SHIPPED', variant: 'danger' },
+  args: { word: 'SHIPPED', variant: 'danger', size: 'default' },
   argTypes: {
     word: { control: 'text' },
     variant: {
       control: 'inline-radio',
       options: ['danger', 'primary'],
       table: { defaultValue: { summary: 'danger' } },
+    },
+    size: {
+      control: 'inline-radio',
+      options: ['default', 'large'],
+      table: { defaultValue: { summary: 'default' } },
     },
   },
 } satisfies Meta<typeof Stamp>;
@@ -24,9 +29,10 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 const VARIANTS = ['danger', 'primary'] as const;
+const SIZES = ['default', 'large'] as const;
 const WORDS = ['DONE', 'SHIPPED', 'FLAWLESS'] as const;
 
-/** Each variant at three lengths, and every letter of the font */
+/** Each variant and size at three lengths, and every letter of the font */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -37,14 +43,24 @@ export const Overview: Story = {
           {word.length} letters
         </span>
       ))}
-      {VARIANTS.flatMap(variant => [
-        <span key={variant} className="text-[0.75em] text-(--bui-dim)">
-          {variant}
-        </span>,
-        ...WORDS.map(word => (
-          <Stamp key={`${variant}-${word}`} word={word} variant={variant} />
-        )),
-      ])}
+      {SIZES.flatMap(size =>
+        VARIANTS.flatMap(variant => [
+          <span
+            key={`${size}-${variant}`}
+            className="text-[0.75em] text-(--bui-dim)"
+          >
+            {size === 'default' ? variant : `${variant}, ${size}`}
+          </span>,
+          ...WORDS.map(word => (
+            <Stamp
+              key={`${size}-${variant}-${word}`}
+              word={word}
+              variant={variant}
+              size={size}
+            />
+          )),
+        ]),
+      )}
       <span className="text-[0.75em] text-(--bui-dim)">letters</span>
       <Stamp word={STAMP_GLYPHS} className="col-span-3" />
     </div>
