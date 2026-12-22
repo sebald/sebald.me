@@ -20,7 +20,7 @@
           "src/screens/lost-and-found.tsx"
         ]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

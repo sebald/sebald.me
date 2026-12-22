@@ -20,7 +20,7 @@
           "src/screens/wait-a-day.tsx"
         ]
       },
-      "pass": null
+      "pass": false
     }
   ]
 }

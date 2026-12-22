@@ -20,7 +20,7 @@
           "src/screens/pawn-sword.tsx"
         ]
       },
-      "pass": null
+      "pass": false
     }
   ]
 }

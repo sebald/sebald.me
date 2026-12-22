@@ -20,7 +20,7 @@
           "src/screens/song-requests.tsx"
         ]
       },
-      "pass": null
+      "pass": false
     }
   ]
 }

@@ -20,7 +20,7 @@
           "src/screens/training-plan.tsx"
         ]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

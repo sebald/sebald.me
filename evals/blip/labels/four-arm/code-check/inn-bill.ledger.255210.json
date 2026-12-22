@@ -20,7 +20,7 @@
           "src/screens/inn-bill.tsx"
         ]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }

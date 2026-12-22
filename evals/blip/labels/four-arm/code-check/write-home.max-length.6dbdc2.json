@@ -20,7 +20,7 @@
           "src/screens/write-home.tsx"
         ]
       },
-      "pass": null
+      "pass": true
     }
   ]
 }
