@@ -43,6 +43,24 @@ describe('parseTemplate', () => {
     );
   });
 
+  it('names rows and columns with the words of the glossary', () => {
+    const between = ['second', 'third', 'fourth', 'fifth'];
+    const names = {
+      rowNames: ['top', ...between, 'bottom'].map(row => `the ${row} row`),
+      columnNames: ['first', ...between, 'last'].map(
+        column => `in the ${column} column`,
+      ),
+    };
+    for (const file of TEMPLATE_FILES) {
+      const { id, board } = parsed(file);
+      assert.deepEqual(
+        { rowNames: board.rowNames, columnNames: board.columnNames },
+        names,
+        id,
+      );
+    }
+  });
+
   it('builds the board an incident would get', () => {
     const { board, crimeRoom, target, culprit } = parsed(inc001);
     assert.equal(board.size, 6);

@@ -127,30 +127,34 @@ Targets, culprits and reveal lines are in the incident briefs under Content; flo
 
 New players learn the game in two steps: **INC-000 Day One** teaches every rule with guidance, and **INC-001 The Missing Yoghurt** is the first real incident, played alone but with free hints.
 
-**INC-000 Day One.** It is the player’s first day at the company, and their welcome laptop is missing (it was never ready on day one, as usual). The tutorial is presented as the company’s onboarding checklist, and each checklist item teaches one mechanic. Pushback’s ghost (the player’s predecessor) is the onboarding buddy and explains each step in a speech bubble; Blip UI already has portraits, speech bubbles, a typewriter effect and stamps for this.
+**INC-000 Day One, “Ask around”.** It is the player’s first day at the company, and their welcome laptop is missing (it was never ready on day one, as usual). It is a first day more than a lesson: the ghost, who had the desk before, shows the player round, and they ask the others one by one where they were. Each answer is one statement and brings the one rule it takes to use it. At the end the player knows who was alone with the laptop.
 
 - Board: 4×4 with 3 rooms (reception, IT corner, kitchen) and 3 people plus the laptop, so the rules can be seen at a glance.
-- It cannot be failed: wrong moves are explained, not punished.
-- It can be skipped, and replayed from the menu.
+- It solves with the first three techniques of [puzzle-design.md](puzzle-design.md): read a statement, one cell left, line lock. The X is the main tool. One cell is out only because of a wall.
+- The ghost is a whole figure that floats over the screen and points at what it talks about: cells, a statement, a face, a button.
+- **One statement at a time.** Each appears when the ghost gets to it. In every other incident all of them are there from the start.
+- **Two kinds of bubble:** one only explains and has a Next button, the other waits for the player to do something. Any bubble can be closed; the ghost then stays small on the board, a press brings the bubble back, and what it asked for still counts. So no bubble leans on the one before. A step the board already shows is skipped.
+- It cannot be failed: the ghost explains a mistake and nothing is counted. It judges by the statements heard so far, never by the solution, so it gives nothing away.
+- Each person can be picked only once their statement is put to use. Placed earlier, they could stand on the very cell the ghost asks about. Hint is off until all statements are there.
+- It can be skipped from the first bubble (“Skip Day One”, without a question) and from Pause, and replayed.
 
-The checklist, in order:
+The beats, in order; texts, targets and mistakes are in `src/incidents/day-one.ts`:
 
-1. **Find your way around.** The ghost explains that every cell is in a room and some hold furniture; the player finds a piece of furniture. Not a free cell as well: someone is already selected, so tapping one would place them before item 2 explains it.
-2. **One person per row and column.** The player places the first person, and the row and column darken as taken.
-3. **Furniture.** Desks and plants block a cell, chairs can be sat on; the player tries a desk and is told why it does not work.
-4. **Read a statement.** Selecting IT shows “IT was in the IT corner”; the player places IT and ticks the statement off. The ghost says how to see a statement’s people and place.
-5. **Pick up and undo.** The player moves a person and takes the move back with Undo.
-6. **Take notes.** The player crosses out cells with X.
-7. **Mark maybes.** The player puts person marks on the cells someone could still use.
-8. **Walls matter.** A “beside” statement shows that beside stops at a wall.
-9. **Ask the ghost.** The player opens one hint through all three levels.
-10. **Rule things out.** The last person fits only one cell; the player finds it by elimination.
-11. **Name the culprit.** The culprit is the one alone in a room with the target; once everything fits, the ghost asks and the player presses them. After a wrong guess the ghost says why, and asks on.
-12. **Postmortem.** A short reveal scene, the checklist shows every item done, and INC-001 unlocks.
+1. **Your desk.** The player looks for their desk and learns to move.
+2. **What is missing** and **the goal**: the laptop is gone, and someone was alone with it. The laptop counts as one of the cast.
+3. **Furniture.** The player tries to put Jo on the desk, which refuses.
+4. **Read a statement.** “Jo was sitting on the sofa.” There is one sofa, so Jo is placed, and the row and column go dark: one person per row, one per column.
+5. **The first X.** “IT was by a window.” Two cells have one, both in the top row. IT takes that row either way, so its last cell gets an X.
+6. **Beside, and walls.** “The Intern was beside a plant.” The ghost points at a cell that touches a plant through a wall: it does not count.
+7. **The second X.** The Intern’s two cells share a column. The ghost says which cell to cross out, but points only at those two, so the player finds it.
+8. **One cell left.** IT has one window left. Then the laptop: “The laptop was in the IT corner.”
+9. **Alone.** The player places the Intern without help; the ghost points at Hint.
+10. **Who was it?** Everything fits, the ghost asks, and one press on a person is the answer.
+11. **Reveal,** and a word about a missing yoghurt: INC-001 unlocks.
 
-INC-000’s statements are written by hand, not generated, so each one teaches exactly its checklist item; the laptop gets a By the window statement.
+Undo is explained when something goes wrong. Ticking statements off comes in INC-001. Person marks come in the first SEV-2 or SEV-1 the player opens, whichever that is, since after INC-001 every incident is open.
 
-**INC-001 The Missing Yoghurt.** The first full 6×6 incident; the ghost no longer explains each step and only appears when the player asks for a hint. Hints are free and unlimited, and a short rules card can be opened at any time. From INC-002 on, hints stay unlimited but are counted on the postmortem card.
+**INC-001 The Missing Yoghurt.** The first full 6×6 incident; the ghost no longer explains each step. It says at most one line on opening and one after the first placement, and otherwise waits to be asked. Such lines float, never block play, and are said once per player, also to someone who skipped Day One. Hints are free and unlimited, and a short rules card can be opened at any time. From INC-002 on, hints stay unlimited but are counted on the postmortem card.
 
 ## Puzzle logic
 
@@ -297,51 +301,70 @@ Each incident is one JSON file in the package (`src/incidents/inc-001.json`), so
   "revealScene": "floor",
   "board": {
     "rooms": ["KKII", "KKII", "RRRR", "RRRR"],
-    "furniture": ["F.d.", ".ccp", "....", "sp.."],
+    "furniture": [".F..", ".p..", "....", "ps.d"],
     "roomLegend": {
-      "K": { "kind": "kitchen", "name": "kitchen" },
-      "I": { "kind": "itCorner", "name": "IT corner" },
-      "R": { "kind": "reception", "name": "reception" }
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      },
+      "I": {
+        "kind": "itCorner",
+        "name": "IT corner"
+      },
+      "R": {
+        "kind": "reception",
+        "name": "reception"
+      }
     },
     "rowNames": [
-      "the window row",
+      "the top row",
       "the second row",
       "the third row",
-      "the front row"
+      "the bottom row"
     ],
     "columnNames": [
-      "by the left wall",
+      "in the first column",
       "in the second column",
       "in the third column",
-      "by the right wall"
+      "in the last column"
     ],
     "windows": [
       [1, 1],
-      [1, 2],
-      [1, 3],
-      [1, 4]
-    ]
+      [1, 3]
+    ],
+    "doors": [
+      [
+        [2, 1],
+        [3, 1]
+      ],
+      [
+        [2, 4],
+        [3, 4]
+      ]
+    ],
+    "entrance": [4, 3]
   },
   "cast": [
-    { "id": "it", "character": "it" },
-    { "id": "intern", "character": "intern" },
-    { "id": "jo", "character": "pm-jo" },
-    { "id": "laptop", "character": "laptop" }
+    {
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "intern",
+      "character": "intern"
+    },
+    {
+      "id": "jo",
+      "character": "pm-jo"
+    },
+    {
+      "id": "laptop",
+      "character": "laptop"
+    }
   ],
   "target": "laptop",
   "culprit": "it",
   "clues": [
-    {
-      "subject": "it",
-      "type": "inRoom",
-      "room": "I",
-      "text": "IT was in the IT corner."
-    },
-    {
-      "subject": "laptop",
-      "type": "byWindow",
-      "text": "The laptop was by the window."
-    },
     {
       "subject": "jo",
       "type": "onFurniture",
@@ -349,23 +372,34 @@ Each incident is one JSON file in the package (`src/incidents/inc-001.json`), so
       "text": "Jo was sitting on the sofa."
     },
     {
+      "subject": "it",
+      "type": "byWindow",
+      "text": "IT was by a window."
+    },
+    {
       "subject": "intern",
       "type": "besideFurniture",
       "furniture": "plant",
       "text": "The Intern was beside a plant."
+    },
+    {
+      "subject": "laptop",
+      "type": "inRoom",
+      "room": "I",
+      "text": "The laptop was in the IT corner."
     }
   ],
   "solution": {
-    "laptop": [1, 4],
-    "it": [2, 3],
-    "intern": [3, 2],
-    "jo": [4, 1]
+    "laptop": [2, 4],
+    "it": [1, 3],
+    "intern": [3, 1],
+    "jo": [4, 2]
   },
   "generator": null
 }
 ```
 
-This is INC-000 in full, the hand-made reference file. Positions are \[row, column\], counted from 1, with row 1 the back row. Furniture letters: `F` fridge, `d` desk, `c` chair, `p` plant, `s` sofa, `.` floor; the full legend lives in the library. The solution was checked by brute force: it is the only one, even without using the culprit rule, so on Day One the rule is needed only at the accusation. The two plants teach “walls matter”: the reception cell under the IT corner’s plant is not beside it.
+This is INC-000 in full, the hand-made reference file (`src/incidents/day-one.json` until the new Day One replaces `inc-000.json`). Positions are \[row, column\], counted from 1, with row 1 the top row. Furniture letters: `F` fridge, `d` desk, `p` plant, `s` sofa, `.` floor; the full legend lives in the library. It has one solution, even without using the culprit rule, so on Day One the rule is needed only at the end. The plants teach “walls matter”: 2,3 in the IT corner touches the kitchen’s plant, but not beside it, and without the wall the Intern’s cells would share no line.
 
 The full schema has these fields: `id`, `title`, `severity`, `intro`, `reveal`, `revealScene`; `board` with two separate letter grids (`rooms` and `furniture`), `roomLegend` (each room's kind and name), `rowNames`, `columnNames`, `windows`, `doors` (pairs of neighbouring cells in different rooms) and `entrance` (one cell in the front row); `cast` (ids, characters, an optional name for this incident), `target` and `culprit`, everyone but the target being a suspect; `clues`, each with `subject`, `type`, parameters and `text`; `solution`; an optional `rules` list (after the MVP); and `generator` (seed, template). INC-000 is written by hand first, as the complete reference file for the schema and the tests.
 
@@ -449,7 +483,7 @@ Two kinds of mistakes are treated differently.
 
 ### Hints
 
-Hints are unlimited in every incident; from INC-002 on, each one used is counted on the postmortem card. They come from the step solver, so each hint is a real deduction from the current board, not a random reveal. The ghost delivers every hint, as it whispers answers in Pushback’s buddy mode: it fades in beside the board with the hint in a speech bubble. A hint has three levels, each one a further tap:
+Hints are unlimited in every incident; from INC-002 on, each one used is counted on the postmortem card. They come from the step solver, so each hint is a real deduction from the current board, not a random reveal. The ghost delivers every hint, as it whispers answers in Pushback’s buddy mode: it floats over the board, the whole figure, and points at the cell the hint is about, with the hint in a speech bubble. A hint has three levels, each one a further tap:
 
 1. **Nudge:** the statement to look at lights up.
 2. **Explain:** one sentence of reasoning (“Jo is in the meeting room, and the meeting room only has free cells in the top row”).
@@ -519,18 +553,18 @@ A first visit goes Title, then straight into INC-000 Day One; later visits go Ti
 - **Action bar:** one place for every control, the same on both layouts: Undo, Redo, Notes, Hint, Statements, Pause, Sound. A key stands behind the name in brackets, “Undo (U)”, and in the legend too, “move (arrows)”. No keys on touch, and none in the bar on a wide stage under 944 CSS pixels, where seven names with keys would take a second line; there the legend and the shortcuts still work.
 - **A small window, or a page zoomed to 200%:** the tall layout at a phone’s size, higher than the window. The page scrolls to the cursor, a refusal comes out of the window’s edge and the ghost’s bubble scrolls into sight. The legend keeps to one line: move, place, empty.
 - **Phone held sideways:** the game asks to turn the phone upright, like Pushback.
-- Rooms are told apart by floor and walls, plus one small sign per room with its short name (Kitchen, Meeting, Open, IT corner, Boss’s), a dark plate in the room’s colour. It hangs at the bottom of the room: on the front wall beside the entrance where the room reaches it, else on its last strip of floor. It moves out of the way of the people on the board; where it cannot, the name tag there moves up, so no sign hides a name.
+- Rooms are told apart by floor and walls, plus one small sign per room with its short name (Kitchen, Meeting, Open, IT corner, Boss’s), a dark plate in the room’s colour. It hangs at the bottom of the room: on the front wall beside the entrance where the room reaches it, else on its last strip of floor. It moves out of the way of the people on the board; where it cannot, the name tag there moves up, so no sign hides a name. In the ending the signs go out with the lights, and only the culprit’s room gets its sign back when it lights up: one left on while the ghost asks would point at the answer.
 
 #### Marks on the board
 
 Each kind of information has its own place in a cell, so several can show at once. All of it is pixel art on the figures’ own grid.
 
-| Place                    | Says              | Drawn as                                                                                                                                                                                                                                                                                                                                                                    |
-| ------------------------ | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The floor’s brightness   | The rule          | Taken rows and columns lose light, except the cells someone stands on. All furniture in them darkens too, so a taken row reads as one; a two-cell piece once both its cells are taken                                                                                                                                                                                       |
-| Something in the cell    | The player’s note | An X as a cream cross with an ink line; person marks as small faces, each on a tile in that person’s main clothing colour                                                                                                                                                                                                                                                   |
-| The floor itself         | Pointing          | Tape: a pale blue sheet for a hint, yellow corners for the keyboard cursor. A soft warm light for the place a statement names, none while a hint is open. The sheet and the light lie under what stands there; the corners are drawn in front of furniture, so all four show, and behind notes, names and whoever stands there. All only as deep as the floor a wall leaves |
-| A line around the figure | This person       | Yellow while selected, white while a statement that names them or their face in the cast row is looked at                                                                                                                                                                                                                                                                   |
+| Place                    | Says              | Drawn as                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------------ | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The floor’s brightness   | The rule          | Taken rows and columns lose light, except the cells someone stands on. All furniture in them darkens too, so a taken row reads as one; a two-cell piece once both its cells are taken                                                                                                                                                                                                                                                                                                                                      |
+| Something in the cell    | The player’s note | An X as a cream cross with an ink line; person marks as small faces, each on a tile in that person’s main clothing colour                                                                                                                                                                                                                                                                                                                                                                                                  |
+| The floor itself         | Pointing          | Tape: a pale blue sheet for a hint, yellow corners for the keyboard cursor, and in their place two thin, dull red strips, torn through, while the cursor is on a cell where the selected person cannot go. A soft warm light for the place a statement names, none while a hint is open. The sheet, the red strips and the light lie under what stands there; the corners are drawn in front of furniture, so all four show, and behind notes, names and whoever stands there. All only as deep as the floor a wall leaves |
+| A line around the figure | This person       | Yellow while selected, white while a statement that names them or their face in the cast row is looked at                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 - Taken is told by brightness, never by colour alone. Every taken floor has about half the light of the same floor open (a contrast of 1.9 to 2.1, measured on all eleven finished floors, about the same with red-green blindness simulated), none is brighter than an open floor in another room, and its material stays recognisable. A pattern on top is a switch in Options, “Dots on taken cells”: a quiet weave of dots on the art’s pixel grid, under furniture and figures. It is off, and on from the start only when the system asks for more contrast.
 - Darkening furniture is drawing only: which cells refuse a placement, and what a screen reader hears, stay the same.
@@ -554,44 +588,45 @@ The art looks like a polished 16-bit game: clean sprites with real shading, not 
 
 **Told apart without the face.** On a phone a face is a few millimetres wide, so each character has a silhouette and one large area of colour of their own, on the figure and in the portrait. Where two outlines are close, as with the Boss, Bo and IT, their colours differ in lightness too, so they hold for colour-blind players. A new or changed character is checked beside the other 13 at phone size, as black shapes and in simulated deuteranopia and protanopia.
 
-| Character       | Main colour                     | Shape                                                   | Standing pose                           |
-| --------------- | ------------------------------- | ------------------------------------------------------- | --------------------------------------- |
-| Jo              | teal and cream stripes          | big round curls, orange lanyard                         | chops the air while talking             |
-| Piet            | lime jumper                     | blond mop hanging forward over a phone                  | bent over the phone                     |
-| Nadia           | purple blazer                   | silver bob, headset with a mic boom                     | hand on the hip, clipboard              |
-| Sam             | cobalt blue hoodie              | big headphones on the head                              | both hands in the pouch                 |
-| Lena            | bottle-green shirt              | red ponytail swinging out to one side                   | arms crossed                            |
-| Bo              | light grey jumper               | very wide, rust beanie with a pompom, grey beard        | a biscuit in each hand                  |
-| Ines            | pink cardigan                   | very long hair, round glasses, wide dark skirt          | a large mug in both hands               |
-| Theo            | wine-red coat                   | the tallest and thinnest, flat-top hair, knee-long coat | hand on the chin                        |
-| Kim             | white dungarees                 | high bun with a pencil through it, long blue paper roll | walking, the roll under one arm         |
-| the Boss        | charcoal suit, red tie          | bald head, round belly                                  | looks at his watch                      |
-| the Intern      | cream shirt, olive backpack     | a backpack wider than the shoulders                     | carries a tray of coffee cups           |
-| IT              | black hoodie, bright blue cable | hood up, reddish-brown beard, a coil over the shoulder  | holds the cable                         |
-| the Agile Coach | orange body warmer              | one arm straight up with a pink sticky note             | the arm up                              |
-| Leni            | fawn coat, red collar           | a small pug, black muzzle and ears, curled tail         | sits, head tilted; lies on a seat       |
-| the ghost       | pale blue-white                 | no legs, a wisp instead                                 | portrait and hints only, never on board |
+| Character       | Main colour                     | Shape                                                   | Standing pose                                             |
+| --------------- | ------------------------------- | ------------------------------------------------------- | --------------------------------------------------------- |
+| Jo              | teal and cream stripes          | big round curls, orange lanyard                         | chops the air while talking                               |
+| Piet            | lime jumper                     | blond mop hanging forward over a phone                  | bent over the phone                                       |
+| Nadia           | purple blazer                   | silver bob, headset with a mic boom                     | hand on the hip, clipboard                                |
+| Sam             | cobalt blue hoodie              | big headphones on the head                              | both hands in the pouch                                   |
+| Lena            | bottle-green shirt              | red ponytail swinging out to one side                   | arms crossed                                              |
+| Bo              | light grey jumper               | very wide, rust beanie with a pompom, grey beard        | a biscuit in each hand                                    |
+| Ines            | pink cardigan                   | very long hair, round glasses, wide dark skirt          | a large mug in both hands                                 |
+| Theo            | wine-red coat                   | the tallest and thinnest, flat-top hair, knee-long coat | hand on the chin                                          |
+| Kim             | white dungarees                 | high bun with a pencil through it, long blue paper roll | walking, the roll under one arm                           |
+| the Boss        | charcoal suit, red tie          | bald head, round belly                                  | looks at his watch                                        |
+| the Intern      | cream shirt, olive backpack     | a backpack wider than the shoulders                     | carries a tray of coffee cups                             |
+| IT              | black hoodie, bright blue cable | hood up, reddish-brown beard, a coil over the shoulder  | holds the cable                                           |
+| the Agile Coach | orange body warmer              | one arm straight up with a pink sticky note             | the arm up                                                |
+| Leni            | fawn coat, red collar           | a small pug, black muzzle and ears, curled tail         | sits, head tilted; lies on a seat                         |
+| the ghost       | pale blue-white                 | no legs, a wisp instead                                 | floats over the board with a hint; never stands in a cell |
 
 ### Art list
 
 Every size is a box in stage pixels, set in `manifest.ts`; an image is padded to exactly twice its box and stands on the box’s bottom edge, centred.
 
-| Asset                        | How many                         | Size               | Notes                                                                                                                                                                                                                    |
-| ---------------------------- | -------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Figure, standing and sitting | 14 characters × 2 poses          | 20 by 32           | About 28 high, Theo a little taller, Leni 14. The sitting one is drawn without a seat, thighs towards the viewer, and each sits in their own way; Leni’s lies down                                                       |
-| Landing picture              | 14 × 2 poses, Leni 2 each        | 20 by 32           | The moment a figure touches down: same head, body squashed, hair, ears and hems flying up. In Leni’s second one her ears are still settling. How they are played is in contracts.md                                      |
-| Target pose                  | 4 characters                     | 20 by 32           | Sitting, and fit for a floor cell too: the Boss dozing, Kim behind a paper stack, the Agile Coach asleep under sticky notes, Piet lost in his phone; never hurt                                                          |
-| Portrait                     | 15 (14 characters and the ghost) | 24 by 24           | Head and shoulders, 48 by 48 art pixels, through Blip’s `Portrait`: at 24 in the medium frame (cast row, statements, briefing, the ghost’s bubble), at 48 in the large frame (result). The small frame shows no game art |
-| Person and object mark       | 14 characters and 7 objects      | 7 by 7             | Only the head, or the object, drawn for this size; a person’s tile takes their main colour                                                                                                                               |
-| Floor marker                 | 2, 3 heights each                | 24 by 22, 13, 10   | The keyboard cursor as corners of yellow tape, a hint as a pale blue sheet, each with a light and a dark line: one of them has 3:1 on every floor, open or taken                                                         |
-| Target object                | 7                                | 16 by 16           | Yoghurt, laptop, production (a box with three green lamps and a red button, not a rack), inbox, coffee pot, roadmap, main branch (a branch in a pot). One shape and one strong colour each, calm inside                  |
-| Furniture                    | 15 types and the upright table   | a box per type     | From the furniture table; the meeting table covers 2 cells and has a second drawing for a table whose two cells run down a column. All wood shares one honey-to-brown family                                             |
-| Floor                        | 11, one per room kind            | 24 by 22           | Three rows of tiles deep, two across; the cell’s own edge is the stronger seam. Repeats with no seam, checked laid out 4 by 4                                                                                            |
-| Back wall, inside wall       | 11 each, one per room kind       | 24 by 32, 24 by 8  | The wall’s face with its skirting, in the look of the room in front of it. The pattern repeats within a cell, so neighbours join with no seam                                                                            |
-| Shared wall pieces           | 9                                | see `manifest.ts`  | Top edge, side edge, and side edge with a window; the back wall’s window; the front wall, plain, with a window set into its brick face, and with the entrance; a closed door seen from the front, and one from above     |
-| Reveal scene                 | 4                                | 480 by 270         | Open office, meeting room, the Boss’s office, design studio: the board from twice as close, same camera, furniture and light. The middle stays empty for the culprit, and is all a phone shows                           |
-| Reveal sheet                 | 10 culprits and the ghost        | 72 by 112 per cell | Three poses: idle, talk, win (the last word). About 95 high, Theo 105, Leni 60. The other four get theirs with an incident they cause. The ghost’s: hover twice, point; 57 high, for hints                               |
-| Logo                         | 1                                | 104 by 38          | The game’s name in two lines of leaning letters; Leni has stolen the yoghurt. A phone shows it larger, at whole device pixels                                                                                            |
+| Asset                        | How many                         | Size               | Notes                                                                                                                                                                                                                                                               |
+| ---------------------------- | -------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Figure, standing and sitting | 14 characters × 2 poses          | 20 by 32           | About 28 high, Theo a little taller, Leni 14. The sitting one is drawn without a seat, thighs towards the viewer, and each sits in their own way; Leni’s lies down                                                                                                  |
+| Landing picture              | 14 × 2 poses, Leni 2 each        | 20 by 32           | The moment a figure touches down: same head, body squashed, hair, ears and hems flying up. In Leni’s second one her ears are still settling. How they are played is in contracts.md                                                                                 |
+| Target pose                  | 4 characters                     | 20 by 32           | Sitting, and fit for a floor cell too: the Boss dozing, Kim behind a paper stack, the Agile Coach asleep under sticky notes, Piet lost in his phone; never hurt                                                                                                     |
+| Portrait                     | 15 (14 characters and the ghost) | 24 by 24           | Head and shoulders, 48 by 48 art pixels, through Blip’s `Portrait`: at 24 in the medium frame (cast row, statements, briefing), at 48 in the large frame (result). The small frame shows no game art                                                                |
+| Person and object mark       | 14 characters and 7 objects      | 7 by 7             | Only the head, or the object, drawn for this size; a person’s tile takes their main colour                                                                                                                                                                          |
+| Floor marker                 | 3, 3 heights each                | 24 by 22, 13, 10   | The keyboard cursor as corners of yellow tape, a hint as a pale blue sheet, a cell where the selected person cannot go as two thin strips of dull red tape, torn through. Each has a light and a dark line: one of them has 3:1 on every floor, open or taken       |
+| Target object                | 7                                | 16 by 16           | Yoghurt, laptop, production (a box with three green lamps and a red button, not a rack), inbox, coffee pot, roadmap, main branch (a branch in a pot). One shape and one strong colour each, calm inside                                                             |
+| Furniture                    | 15 types and the upright table   | a box per type     | From the furniture table; the meeting table covers 2 cells and has a second drawing for a table whose two cells run down a column. All wood shares one honey-to-brown family                                                                                        |
+| Floor                        | 11, one per room kind            | 24 by 22           | Three rows of tiles deep, two across; the cell’s own edge is the stronger seam. Repeats with no seam, checked laid out 4 by 4                                                                                                                                       |
+| Back wall, inside wall       | 11 each, one per room kind       | 24 by 32, 24 by 8  | The wall’s face with its skirting, in the look of the room in front of it. The pattern repeats within a cell, so neighbours join with no seam                                                                                                                       |
+| Shared wall pieces           | 9                                | see `manifest.ts`  | Top edge, side edge, and side edge with a window; the back wall’s window; the front wall, plain, with a window set into its brick face, and with the entrance; a closed door seen from the front, and one from above                                                |
+| Reveal scene                 | 4                                | 480 by 270         | Open office, meeting room, the Boss’s office, design studio: the board from twice as close, same camera, furniture and light. The middle stays empty for the culprit, and is all a phone shows                                                                      |
+| Reveal sheet                 | 10 culprits and the ghost        | 72 by 112 per cell | Three poses: idle, talk, win (the last word). About 95 high, Theo 105, Leni 60. The other four get theirs with an incident they cause. The ghost’s: hover twice, point; 57 high, for hints until the floating ghost takes over                                      |
+| Floating ghost               | 10                               | 33 by 38           | The whole figure, about 28 high, over the board with a hint or at the end: hover twice, talk, point left, right, up and down, and shake its head in three pictures. The head keeps its place in every pose, the face turns; `GHOST_TIP` says where each finger ends |
+| Logo                         | 1                                | 104 by 38          | The game’s name in two lines of leaning letters; Leni has stolen the yoghurt. A phone shows it larger, at whole device pixels                                                                                                                                       |
 
 Rooms are told apart by floor and wall together, so neighbouring rooms always differ:
 
@@ -670,6 +705,8 @@ Postmortem writes like Pushback: dry, short, and about situations everyone with 
 - A statement carries exactly the fact of its clue and nothing else. The joke sits in the wording, never in the fact: “Bo was beside the fridge, as always” is fine; “Bo was probably near the fridge” is not.
 - Each clue type has fixed phrases, kept in the library (table below). A test checks that every statement contains one of its type’s phrases with the right names filled in, so a rewrite cannot quietly change the meaning. A running-gag tail after a comma is allowed as long as it adds no fact (“Bo was beside the fridge, as always”).
 - Rows and columns are named the same on every floor plan: the top row, the second row, … the bottom row; the first column, the second column, … the last column. INC-000 changes with the new Day One.
+
+The words for places, and the ones to avoid, are in the [glossary](glossary.md).
 
 **Fixed phrases per clue type.** Curly brackets are filled from the incident: rooms, furniture, row and column names, people. Statements are about their subject, in plain past tense.
 
@@ -788,7 +825,7 @@ Postmortem copies Pushback’s setup in the repo wherever it can, so both games 
 - A resolved incident can be played again on a fresh board; its card keeps the best run (time, hints).
 
 * Continue opens the incident in progress, or else the next-up incident.
-* INC-000 can be skipped from its first checklist window and from Pause; after its result comes the briefing of INC-001.
+* INC-000 can be skipped from its first bubble and from Pause; after its result comes the briefing of INC-001.
 * Replaying an incident with a board in progress asks first, because it replaces that board.
 * The best run is the one with fewer hints; on a tie, the faster one.
 * The hidden clock stops on Pause and while the tab is hidden.

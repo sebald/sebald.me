@@ -92,8 +92,12 @@ export const WALLS = {
  */
 export const MARK: Size = { width: 7, height: 7 };
 
-/** What lies on a cell's floor: the keyboard cursor, and a cell a statement or hint points at */
-export const MARKERS = ['cursor', 'hint'] as const;
+/**
+ * What lies on a cell's floor: the keyboard cursor, a cell a statement or
+ * hint points at, and one where the selected person cannot go. That last
+ * one is quiet, and lies under furniture and figures
+ */
+export const MARKERS = ['cursor', 'hint', 'refused'] as const;
 
 export type Marker = (typeof MARKERS)[number];
 
@@ -154,6 +158,53 @@ export const POSE_CELL = { idle: 0, talk: 1, win: 2 } as const;
 
 /** The ghost's sheet: two hover frames, then pointing */
 export const GHOST_CELLS = { hover: [0, 1], point: 2 } as const;
+
+export const GHOST_POSES = [
+  'hover-1',
+  'hover-2',
+  'talk',
+  'left',
+  'right',
+  'up',
+  'down',
+  'no-front',
+  'no-left',
+  'no-right',
+] as const;
+
+export type GhostPose = (typeof GHOST_POSES)[number];
+
+/**
+ * The ghost shaking its head, 125 ms a step, then resting on `no-front`. With
+ * reduced motion only `GHOST_NO_STILL` shows: to the front it just looks sad
+ */
+export const GHOST_NO = [
+  'no-front',
+  'no-left',
+  'no-left',
+  'no-front',
+  'no-right',
+  'no-right',
+  'no-left',
+  'no-front',
+] as const satisfies readonly GhostPose[];
+
+export const GHOST_NO_STILL = 'no-left' satisfies GhostPose;
+
+/** The ghost that floats over the board: the whole figure, about 28 high, its head's outline in the same place in every pose */
+export const GHOST: Size = { width: 33, height: 38 };
+
+/**
+ * Where a pointing ghost's fingertip ends, from its box's top left corner:
+ * put this point just short of what it shows, 4 for up and down, where the
+ * head and the tail reach a little past the finger
+ */
+export const GHOST_TIP = {
+  left: { x: 0.5, y: 18.75 },
+  right: { x: 32.5, y: 18.75 },
+  up: { x: 7.25, y: 8 },
+  down: { x: 5.25, y: 31 },
+} as const satisfies Partial<Record<GhostPose, { x: number; y: number }>>;
 
 /** The title's logo, 208 by 76 art pixels. The tall stage draws it larger (`logoPixel`) */
 export const LOGO: Size = { width: 104, height: 38 };
@@ -242,6 +293,7 @@ export type SpriteName =
   | `scene/${RevealScene}`
   | `reveal/${PersonId}`
   | 'ghost'
+  | `ghost/${GhostPose}`
   | 'logo';
 
 const FLOOR: Size = { width: CELL, height: CELL_HEIGHT };
@@ -276,8 +328,9 @@ export const sizeOf = (name: SpriteName): Size => {
     case 'scene':
       return SCENE;
     case 'reveal':
-    case 'ghost':
       return REVEAL;
+    case 'ghost':
+      return type ? GHOST : REVEAL;
     case 'logo':
       return LOGO;
   }

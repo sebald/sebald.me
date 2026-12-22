@@ -85,13 +85,15 @@ The threshold for open next steps (rule 5) comes from the first drafts; playtest
 
 A statement has one reading, and what it names can be found on the board.
 
+The exact words, and the ones to avoid, are in the [glossary](glossary.md).
+
 - **Rooms:** every room shows its name on the board, always, not only on hover. A statement uses exactly that name. No two rooms in an incident share a kind or a name.
 - **Doors are drawn closed**, the entrance too. An open gap looks like the rooms run into each other, or like a cell to stand in, and “beside” and “alone” depend on where a room ends. Doors stay decoration; no statement names one.
 - **Beside** means directly left, right, above or below, in the same room, never diagonal and never through a wall or a door ([Murdoku](https://allthings.how/murdoku-explained-how-the-murder-mystery-sudoku-puzzle-works/) uses the same rule).
 - **By the window** means on a cell that has a window. The window must be clearly on one cell, side windows too.
 - **Row and column:** say it so it can be counted from the picture. “The top row”, “the second row”, … “the bottom row”; “the first column”, … “the last column”. Not “back row” or “by the left wall”: a front row can be the first one, and every room has a left wall.
-- **Exactly one column left of** doesn't mean the same row, and never can. Day One or How to play says so once.
-- **Alone** means nobody else in the room, the target included.
+- **In the column just left of Kim’s** doesn't mean the same row, and never can. Day One or How to play says so once.
+- **Alone** means nobody and nothing else from the cast in the room, the target included.
 - **Furniture that exists more than once** is “a desk”; “the desk” only if there is one.
 - **Tails are jokes, never facts.** “A biscuit in each hand” is fine; “where the coffee is” is not, since it reads like a clue.
 
