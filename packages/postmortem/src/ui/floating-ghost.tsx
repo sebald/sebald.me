@@ -1,8 +1,7 @@
 'use client';
 
-import { SpeechBubble, usePixels } from '@sebald/blip-ui';
+import { Actions, SpeechBubble, usePixels } from '@sebald/blip-ui';
 import {
-  type CSSProperties,
   type ReactNode,
   type RefObject,
   useEffect,
@@ -27,6 +26,9 @@ export const pointAt = {
   cast: (member: CastId) => `cast ${member}`,
   button: (name: 'hint' | 'undo' | 'x') => `button ${name}`,
 };
+
+/** How far the statements move down, out from under the bubble (`statements.tsx`) */
+const LOWERED = '--statements-lowered';
 
 /** For each pixel hidden: what the player needs now is worth more than all the rest together */
 const NEEDED = 50;
@@ -82,6 +84,8 @@ interface FloatingGhostProps {
    * stays with the ghost and may lie over the rest
    */
   overBoard?: boolean;
+  /** The statements the words are about: on a phone their list makes room for the bubble */
+  reading?: readonly string[];
 }
 
 const samePlace = (a: Floating | null, b: Floating | null) =>
@@ -102,6 +106,7 @@ export const FloatingGhost = ({
   controls,
   label,
   overBoard = false,
+  reading = [],
 }: FloatingGhostProps) => {
   const { tall, scale, scrolls } = usePixels();
   const art = useGhostPixel(size);
@@ -110,19 +115,25 @@ export const FloatingGhost = ({
   const [at, setAt] = useState<Floating | null>(null);
   const points = targets.join('|');
   const needs = needed.join('|');
+  const read = reading.join('|');
   useLayoutEffect(() => {
     const root = stage.current;
     const bubble = box.current;
     if (!root || !bubble) return;
     const place = () => {
       const from = root.getBoundingClientRect();
+      const lowered = parseFloat(root.style.getPropertyValue(LOWERED)) || 0;
       const boxOf = (element: Element): Box => {
-        const { left, top, width, height } = element.closest(
-          '[aria-label=Statements] > li',
-        )
+        const isLine = element.closest('[aria-label=Statements] > li');
+        const { left, top, width, height } = isLine
           ? wordsOf(element)
           : element.getBoundingClientRect();
-        return { x: left - from.left, y: top - from.top, width, height };
+        return {
+          x: left - from.left,
+          y: top - from.top - (isLine ? lowered : 0),
+          width,
+          height,
+        };
       };
       const find = (names: string) =>
         names
@@ -138,6 +149,9 @@ export const FloatingGhost = ({
           box,
           weight: overBoard ? HINT_NEEDED : NEEDED,
         })),
+        ...(tall
+          ? []
+          : find(read).map(box => ({ box, weight: HINT_NEEDED / 5 }))),
         ...(overBoard
           ? find(needs).map(box => ({
               box: {
@@ -171,13 +185,23 @@ export const FloatingGhost = ({
         ...(overBoard && { noTail: HINT_NO_TAIL }),
       });
       setAt(last => (samePlace(last, next) ? last : next));
+      const foot = next ? next.bubble.y + bubble.offsetHeight : 0;
+      const under = tall
+        ? find(read)
+            .filter(({ y, height }) => next && next.bubble.y < y + height)
+            .map(({ y }) => foot + scale - y)
+        : [];
+      root.style.setProperty(LOWERED, `${Math.max(0, ...under)}px`);
     };
     place();
     const watch = new ResizeObserver(place);
     watch.observe(root);
     watch.observe(bubble);
-    return () => watch.disconnect();
-  }, [stage, points, needs, art, scale, tall, overBoard]);
+    return () => {
+      watch.disconnect();
+      root.style.removeProperty(LOWERED);
+    };
+  }, [stage, points, needs, read, art, scale, tall, overBoard]);
 
   // Below the window's edge where the stage is higher than the window (a page
   // zoomed to 200%), and on a phone until the first tap centres the stage
@@ -217,9 +241,7 @@ export const FloatingGhost = ({
         data-ghost
         aria-label={label}
         className={cn(
-          'absolute z-30 w-max max-w-[calc(var(--px)*150)] tall:max-w-[calc(var(--px)*230)]',
-          // Room for the longest label and "Got it" side by side
-          overBoard && 'tall:max-w-[calc(var(--px)*270)]',
+          'absolute z-30 w-max max-w-[calc(var(--px)*150)] tall:max-w-[calc(var(--px)*256)]',
           !at && 'invisible',
         )}
         style={{ left: at?.bubble.x ?? 0, top: at?.bubble.y ?? 0 }}
@@ -230,18 +252,9 @@ export const FloatingGhost = ({
           offset={side === null ? -20 : (at?.bubble.tail ?? 0) / scale - 2}
           // The kit always draws a tail: beside the ghost it lies outside the box
           className={side === null ? '[clip-path:inset(0)]' : undefined}
-          // The cursor on the buttons' left stands on paper, where yellow is lost
-          style={{ '--bui-primary': 'var(--bui-ink)' } as CSSProperties}
         >
-          <span className="block">{children}</span>
-          <span
-            className={cn(
-              'mt-related flex flex-wrap gap-section',
-              overBoard && 'tall:gap-regular',
-            )}
-          >
-            {controls}
-          </span>
+          {children}
+          <Actions>{controls}</Actions>
         </SpeechBubble>
       </section>
     </>

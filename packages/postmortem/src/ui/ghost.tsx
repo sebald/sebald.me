@@ -1,6 +1,12 @@
 'use client';
 
-import { Button, SpeechBubble, useInputKind, usePixels } from '@sebald/blip-ui';
+import {
+  Actions,
+  Button,
+  SpeechBubble,
+  useInputKind,
+  usePixels,
+} from '@sebald/blip-ui';
 import type { ReactNode } from 'react';
 
 /**
@@ -19,31 +25,19 @@ interface ChoiceProps {
   keys?: string;
   /** The one that goes on; the other leaves it at that */
   main?: boolean;
-  /** Smaller on a phone too, where two have to stand side by side; a thumb still has its 44 pixels */
-  compact?: boolean;
   /** `byKeys`: the button had the focus, which goes with it */
   onClick: (byKeys: boolean) => void;
 }
 
-export const Choice = ({
-  label,
-  keys,
-  main = false,
-  compact = false,
-  onClick,
-}: ChoiceProps) => {
+/** One of the answers in the ghost's bubble, inside its `Actions` */
+export const Choice = ({ label, keys, main = false, onClick }: ChoiceProps) => {
   const { tall } = usePixels();
   const touch = useInputKind() === 'touch';
   return (
     <Button
       variant={main ? 'primary' : 'secondary'}
       // The statements under it need the room on a low window
-      size={!compact && (tall || touch) ? 'default' : 'small'}
-      className={
-        compact
-          ? 'touch:after:absolute touch:after:inset-x-0 touch:after:-inset-y-1.5'
-          : undefined
-      }
+      size={tall || touch ? 'default' : 'small'}
       // A press by a key or a screen reader has no click count
       onClick={event => onClick(event.detail === 0)}
     >
@@ -54,10 +48,6 @@ export const Choice = ({
   );
 };
 
-const Choices = ({ children }: { children: ReactNode }) => (
-  <div className="flex gap-section">{children}</div>
-);
-
 interface GhostSaysProps {
   text: string;
   choices?: readonly ChoiceProps[];
@@ -65,17 +55,16 @@ interface GhostSaysProps {
 
 /** What the ghost says about a board on which everyone has a place, while it floats over it (`GhostFigure`) */
 export const GhostSays = ({ text, choices }: GhostSaysProps) => (
-  <section
-    aria-label="Ghost"
-    className="flex w-full flex-col items-start gap-related"
-  >
-    <Tailless>{text}</Tailless>
-    {choices && (
-      <Choices>
-        {choices.map(choice => (
-          <Choice key={choice.label} {...choice} />
-        ))}
-      </Choices>
-    )}
+  <section aria-label="Ghost" className="w-full">
+    <Tailless>
+      {text}
+      {choices && (
+        <Actions>
+          {choices.map(choice => (
+            <Choice key={choice.label} {...choice} />
+          ))}
+        </Actions>
+      )}
+    </Tailless>
   </section>
 );

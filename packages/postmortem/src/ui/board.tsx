@@ -971,27 +971,17 @@ const Play = ({
         ...(picture.out?.cells ?? []),
         ...shown.amiss,
       ].map(pointAt.cell)}
+      reading={picture.clues.map(pointAt.clue)}
       controls={
         <>
           {ghost.hint.next && !ghost.further ? (
-            <Choice
-              compact
-              main
-              label="What then?"
-              keys="H"
-              onClick={goFurther}
-            />
+            <Choice main label="What then?" keys="H" onClick={goFurther} />
           ) : (
             ghost.hint.action && (
-              <Choice
-                compact
-                main
-                label={ghost.hint.action.label}
-                onClick={takeHint}
-              />
+              <Choice main label={ghost.hint.action.label} onClick={takeHint} />
             )
           )}
-          <Choice compact label="Got it" keys="Esc" onClick={closeHint} />
+          <Choice label="Got it" keys="Esc" onClick={closeHint} />
         </>
       }
     >

@@ -266,7 +266,7 @@ export const StatementLines = ({
           onPointerLeave={() => setTimeout(() => setHeld(null))}
           onPointerCancel={() => setHeld(null)}
           className={cn(
-            'm-0 flex min-h-0 list-none flex-col overflow-hidden p-0 tall:flex-1',
+            'm-0 flex min-h-0 list-none flex-col overflow-hidden p-0 tall:flex-1 tall:pt-(--statements-lowered,0px)',
             fitting.cut && 'overflow-y-auto overscroll-contain',
             tight ? 'leading-[1.3]' : 'leading-[1.65]',
           )}
