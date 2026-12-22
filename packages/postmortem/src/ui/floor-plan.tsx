@@ -12,7 +12,7 @@ import {
   type Position,
   type SeatType,
 } from '../lib/board';
-import { isPerson } from '../lib/cast';
+import { type CharacterId, isPerson } from '../lib/cast';
 import { solutionAt } from '../lib/cheats';
 import type { CastId, CastMember, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
@@ -274,12 +274,16 @@ const Figure = ({
 /** How wide a letter of the game's typeface is, all the same, in em */
 const LETTER = 0.6;
 
+/** Names whose letters would get too small in a cell, short on the board only */
+const TAGS: Partial<Record<CharacterId, string>> = { production: 'Prod' };
+
 /**
  * Who a figure is, along the bottom of its own cell and never past it, so
  * it covers no other cell's furniture. No word breaks: a long one
- * ("Production") makes the name's letters smaller
+ * ("yoghurt" on a phone) makes the name's letters smaller
  */
-const NameTag = ({ name }: { name: string }) => {
+const NameTag = ({ member }: { member: CastMember }) => {
+  const name = TAGS[member.character] ?? shortName(member.name);
   const longest = Math.max(...name.split(' ').map(word => word.length));
   return (
     <span
@@ -486,7 +490,7 @@ export const FloorPlan = ({
                     />
                   )}
                   {who !== null && (allNames || who === selected) && (
-                    <NameTag name={shortName(castById.get(who)!.name)} />
+                    <NameTag member={castById.get(who)!} />
                   )}
                   {who === null && (crossed || maybes.length > 0) && (
                     <CellNotes crossed={crossed} maybes={maybes} tags={tags} />

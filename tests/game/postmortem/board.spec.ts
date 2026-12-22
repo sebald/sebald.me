@@ -624,7 +624,8 @@ test.describe('the board', () => {
       if (!result.ok) throw new Error(result.errors.join('\n'));
       return result.incident;
     });
-    // A word of ten letters, and two of seven
+    // The longest words, and Production, short on the board only
+    const short = new Map([['INC-002', 'Prod']]);
     for (const id of ['INC-002', 'INC-001', 'INC-009']) {
       const index = incidents.findIndex(one => one.id === id);
       const large = incidents[index]!;
@@ -652,7 +653,7 @@ test.describe('the board', () => {
         ),
       );
       const target = large.cast.find(({ id }) => id === large.target)!;
-      const word = target.name.split(' ').at(-1)!;
+      const word = short.get(id) ?? target.name.split(' ').at(-1)!;
       const at = cell(page, large, large.solution.get(target.id)!);
       const tag = at.getByText(new RegExp(`${word}$`, 'i'));
       await expect(tag).toBeVisible();

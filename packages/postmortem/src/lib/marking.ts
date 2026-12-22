@@ -1,0 +1,586 @@
+import type { Position, RoomId } from './board';
+import type { CastId, Incident } from './incident';
+import {
+  type Placements,
+  allCells,
+  clueStatus,
+  culpritRuleStatus,
+  refusingAt,
+  roomAt,
+  samePosition,
+} from './rules';
+
+/**
+ * The techniques of docs/postmortem/puzzle-design.md, simplest first.
+ * Up to `relation` they need only the statements, the X marks and the
+ * people placed; from `pairRelation` on they need person marks
+ */
+export const MARKING_TECHNIQUES = [
+  'read',
+  'oneCell',
+  'lineLock',
+  'seenByAll',
+  'lastCells',
+  'relation',
+  'pairRelation',
+  'groupLock',
+  'whatIf',
+] as const;
+
+export type MarkingTechnique = (typeof MARKING_TECHNIQUES)[number];
+
+/** The guide: a "what if" is found wrong within two steps */
+export const WHAT_IF_STEPS = 2;
+
+export type Axis = 'row' | 'column';
+
+/** What the player looks at to see a step */
+export type Because =
+  /** Everywhere `member` can still be, and the statements that say so */
+  | {
+      kind: 'person';
+      member: CastId;
+      clues: readonly number[];
+      cells: readonly Position[];
+    }
+  /** The cells left in a line that still needs someone */
+  | { kind: 'line'; axis: Axis; index: number; cells: readonly Position[] }
+  /** A room nobody else fits in; `clue` is null for the culprit rule */
+  | { kind: 'room'; room: RoomId; clue: number | null }
+  /** A statement about two people, neither placed */
+  | { kind: 'pair'; member: CastId; clue: number }
+  /** As many people as lines: they use up all of them */
+  | {
+      kind: 'group';
+      members: readonly CastId[];
+      axis: Axis;
+      lines: readonly number[];
+      cells: readonly Position[];
+    }
+  /** `member` on `cell` goes wrong after these steps */
+  | {
+      kind: 'whatIf';
+      member: CastId;
+      cell: Position;
+      steps: readonly MarkingStep[];
+    };
+
+/** What the step writes on the board */
+export type Marks =
+  | { kind: 'place'; member: CastId; position: Position }
+  | { kind: 'cross'; cells: readonly Position[] }
+  | { kind: 'narrow'; member: CastId; cells: readonly Position[] };
+
+export interface MarkingStep {
+  /** The hardest technique it needs */
+  technique: MarkingTechnique;
+  /** What the player does: a line lock read off a relation is a `relation` whose move is `lineLock` */
+  move: MarkingTechnique;
+  because: Because;
+  marks: Marks;
+}
+
+/** What is on the board, and nothing else: no list of cells per person beyond the marks written */
+export interface MarkingState {
+  placed: Placements;
+  crossed: readonly Position[];
+  marks: ReadonlyMap<CastId, readonly Position[]>;
+}
+
+export interface MarkingRecord {
+  steps: readonly MarkingStep[];
+  solved: boolean;
+}
+
+export const markingRank = (technique: MarkingTechnique) =>
+  MARKING_TECHNIQUES.indexOf(technique);
+
+const reaches = (limit: MarkingTechnique, technique: MarkingTechnique) =>
+  markingRank(limit) >= markingRank(technique);
+
+const AXES = [
+  ['row', 0],
+  ['column', 1],
+] as const;
+
+const has = (cells: readonly Position[], cell: Position) =>
+  cells.some(other => samePosition(other, cell));
+
+const sameLine = (a: Position, b: Position) => a[0] === b[0] || a[1] === b[1];
+
+export const markingStart = (placed: Placements = new Map()): MarkingState => ({
+  placed,
+  crossed: [],
+  marks: new Map(),
+});
+
+export const applyMarks = (state: MarkingState, marks: Marks): MarkingState => {
+  switch (marks.kind) {
+    case 'place':
+      return {
+        ...state,
+        placed: new Map(state.placed).set(marks.member, marks.position),
+      };
+    case 'cross':
+      return { ...state, crossed: [...state.crossed, ...marks.cells] };
+    case 'narrow':
+      return {
+        ...state,
+        marks: new Map(state.marks).set(marks.member, marks.cells),
+      };
+  }
+};
+
+interface Reading {
+  cells: readonly Position[];
+  /** The statements that ruled a cell out */
+  clues: readonly number[];
+}
+
+interface Sheet {
+  standable: ReadonlyMap<CastId, readonly Position[]>;
+  direct: ReadonlyMap<CastId, Reading>;
+}
+
+const sheets = new WeakMap<Incident, Sheet>();
+
+/** What each person's own statements and an empty room say on an empty board: it never changes in a solve */
+export const sheetOf = (incident: Incident): Sheet => {
+  const known = sheets.get(incident);
+  if (known) return known;
+  const standable = new Map<CastId, readonly Position[]>();
+  const direct = new Map<CastId, Reading>();
+  for (const { id } of incident.cast) {
+    let cells = allCells(incident.board).filter(
+      cell => refusingAt(incident, id, cell) === null,
+    );
+    standable.set(id, cells);
+    const clues: number[] = [];
+    incident.clues.forEach((clue, i) => {
+      const emptyRoom = clue.type === 'roomCount' && clue.count === 0;
+      if (clue.subject !== id && !emptyRoom) return;
+      const left = cells.filter(
+        cell => clueStatus(incident, clue, new Map([[id, cell]])) !== 'broken',
+      );
+      if (left.length < cells.length) clues.push(i);
+      cells = left;
+    });
+    direct.set(id, { cells, clues });
+  }
+  const sheet = { standable, direct };
+  sheets.set(incident, sheet);
+  return sheet;
+};
+
+const unplacedOf = (incident: Incident, state: MarkingState) =>
+  incident.cast.map(({ id }) => id).filter(id => !state.placed.has(id));
+
+const isFree = (state: MarkingState, cell: Position) =>
+  !has(state.crossed, cell) &&
+  ![...state.placed.values()].some(at => sameLine(at, cell));
+
+/** Cells without an X or a dark line where someone could still stand */
+const freeCells = (incident: Incident, state: MarkingState): Position[] => {
+  const { standable } = sheetOf(incident);
+  const open = unplacedOf(incident, state).map(id => standable.get(id)!);
+  return allCells(incident.board).filter(
+    cell => isFree(state, cell) && open.some(cells => has(cells, cell)),
+  );
+};
+
+/**
+ * Where `member` can be, read off the board: their statements, the X
+ * marks and dark lines, their person marks, and from `relation` on what
+ * the people already placed say
+ */
+export const cellsFor = (
+  incident: Incident,
+  state: MarkingState,
+  member: CastId,
+  limit: MarkingTechnique,
+): Reading => {
+  const direct = sheetOf(incident).direct.get(member)!;
+  const marks = state.marks.get(member);
+  let cells = direct.cells.filter(
+    cell => isFree(state, cell) && (!marks || has(marks, cell)),
+  );
+  const clues = [...direct.clues];
+  if (!reaches(limit, 'relation') || state.placed.size === 0)
+    return { cells, clues };
+  const at = (cell: Position) => new Map(state.placed).set(member, cell);
+  incident.clues.forEach((clue, i) => {
+    const left = cells.filter(
+      cell => clueStatus(incident, clue, at(cell)) !== 'broken',
+    );
+    if (left.length < cells.length && !clues.includes(i)) clues.push(i);
+    cells = left;
+  });
+  cells = cells.filter(
+    cell => culpritRuleStatus(incident, at(cell)) !== 'broken',
+  );
+  return { cells, clues };
+};
+
+const onlyLine = (cells: readonly Position[]) =>
+  AXES.find(([, index]) =>
+    cells.every(cell => cell[index] === cells[0]![index]),
+  );
+
+/** Techniques 2 to 4, for everyone still to be placed, the fewest cells first: those are seen first */
+const personSteps = (
+  incident: Incident,
+  state: MarkingState,
+  limit: MarkingTechnique,
+): MarkingStep[] => {
+  const free = freeCells(incident, state);
+  const step = (
+    move: MarkingTechnique,
+    member: CastId,
+    { cells, clues }: Reading,
+    marks: Marks,
+  ): MarkingStep => ({
+    technique: move,
+    move,
+    because: { kind: 'person', member, clues, cells },
+    marks,
+  });
+  return unplacedOf(incident, state)
+    .map(member => ({
+      member,
+      reading: cellsFor(incident, state, member, limit),
+    }))
+    .sort((a, b) => a.reading.cells.length - b.reading.cells.length)
+    .flatMap(({ member, reading }) => {
+      const { cells } = reading;
+      if (cells.length === 0) return [];
+      if (cells.length === 1)
+        return [
+          step('oneCell', member, reading, {
+            kind: 'place',
+            member,
+            position: cells[0]!,
+          }),
+        ];
+      const out = free.filter(
+        cell => !has(cells, cell) && cells.every(from => sameLine(from, cell)),
+      );
+      if (out.length === 0) return [];
+      const move = onlyLine(cells) ? 'lineLock' : 'seenByAll';
+      return [step(move, member, reading, { kind: 'cross', cells: out })];
+    });
+};
+
+const emptyRooms = (incident: Incident, state: MarkingState): MarkingStep[] => {
+  const free = freeCells(incident, state);
+  return incident.clues.flatMap((clue, i): MarkingStep[] => {
+    if (clue.type !== 'roomCount' || clue.count !== 0) return [];
+    const cells = free.filter(
+      cell => roomAt(incident.board, cell) === clue.room,
+    );
+    if (cells.length === 0) return [];
+    return [
+      {
+        technique: 'read',
+        move: 'read',
+        because: { kind: 'room', room: clue.room, clue: i },
+        marks: { kind: 'cross', cells },
+      },
+    ];
+  });
+};
+
+/** A line down to one cell has someone on it, so nobody else is in the line that crosses it there */
+const lastCells = (incident: Incident, state: MarkingState): MarkingStep[] => {
+  const free = freeCells(incident, state);
+  return AXES.flatMap(([axis, index]) =>
+    Array.from({ length: incident.board.size }, (_, i) => i + 1).flatMap(
+      (line): MarkingStep[] => {
+        const cells = free.filter(cell => cell[index] === line);
+        if (cells.length !== 1) return [];
+        const out = free.filter(
+          cell => cell[index] !== line && sameLine(cell, cells[0]!),
+        );
+        if (out.length === 0) return [];
+        return [
+          {
+            technique: 'lastCells',
+            move: 'lastCells',
+            because: { kind: 'line', axis, index: line, cells },
+            marks: { kind: 'cross', cells: out },
+          },
+        ];
+      },
+    ),
+  );
+};
+
+/** Rooms that hold everyone they may, by the people placed */
+const fullRooms = (incident: Incident, state: MarkingState): MarkingStep[] => {
+  const { board, target } = incident;
+  const { placed } = state;
+  const inside = (room: RoomId) =>
+    [...placed].filter(([, at]) => roomAt(board, at) === room).length;
+  const full = incident.clues.flatMap((clue, i) => {
+    if (clue.type === 'roomCount')
+      return clue.count > 0 && inside(clue.room) === clue.count
+        ? [{ room: clue.room, clue: i }]
+        : [];
+    if (clue.type !== 'alone' && clue.type !== 'aloneWith') return [];
+    const at = placed.get(clue.subject);
+    if (!at || (clue.type === 'aloneWith' && !placed.has(clue.other)))
+      return [];
+    return [{ room: roomAt(board, at), clue: i }];
+  });
+  const scene = placed.get(target);
+  const rooms: { room: RoomId; clue: number | null }[] = [...full];
+  if (scene && inside(roomAt(board, scene)) === 2)
+    rooms.push({ room: roomAt(board, scene), clue: null });
+  const free = freeCells(incident, state);
+  return rooms.flatMap(({ room, clue }): MarkingStep[] => {
+    const cells = free.filter(cell => roomAt(board, cell) === room);
+    if (cells.length === 0) return [];
+    return [
+      {
+        technique: 'relation',
+        move: 'relation',
+        because: { kind: 'room', room, clue },
+        marks: { kind: 'cross', cells },
+      },
+    ];
+  });
+};
+
+const pairRelations = (
+  incident: Incident,
+  state: MarkingState,
+): MarkingStep[] =>
+  incident.clues.flatMap((clue, i) => {
+    if (!('other' in clue)) return [];
+    const pair = [clue.subject, clue.other];
+    if (pair.some(id => state.placed.has(id))) return [];
+    const read = (id: CastId) =>
+      cellsFor(incident, state, id, 'relation').cells;
+    return [
+      [clue.subject, clue.other],
+      [clue.other, clue.subject],
+    ].flatMap(([member, partner]): MarkingStep[] => {
+      const cells = read(member!);
+      const partnerCells = read(partner!);
+      const left = cells.filter(cell =>
+        partnerCells.some(
+          other =>
+            !sameLine(cell, other) &&
+            clueStatus(
+              incident,
+              clue,
+              new Map(state.placed).set(member!, cell).set(partner!, other),
+            ) !== 'broken',
+        ),
+      );
+      if (left.length === cells.length) return [];
+      return [
+        {
+          technique: 'pairRelation',
+          move: 'pairRelation',
+          because: { kind: 'pair', member: member!, clue: i },
+          marks: { kind: 'narrow', member: member!, cells: left },
+        },
+      ];
+    });
+  });
+
+/**
+ * One person in one line, or two in the same two. The cells they may use
+ * themselves cannot get an X, so those are dropped from the others' marks
+ */
+const groupLocks = (incident: Incident, state: MarkingState): MarkingStep[] => {
+  const free = freeCells(incident, state);
+  const open = unplacedOf(incident, state).map(member => ({
+    member,
+    cells: cellsFor(incident, state, member, 'relation').cells,
+  }));
+  const groups = [
+    ...open.map(one => [one]),
+    ...open.flatMap((a, i) => open.slice(i + 1).map(b => [a, b])),
+  ].filter(group => group.every(({ cells }) => cells.length > 0));
+  return AXES.flatMap(([axis, index]) =>
+    groups.flatMap((group): MarkingStep[] => {
+      const cells = group.flatMap(one => one.cells);
+      const lines = [...new Set(cells.map(cell => cell[index]))].sort(
+        (a, b) => a - b,
+      );
+      if (lines.length !== group.length) return [];
+      const members = group.map(({ member }) => member);
+      const step = (marks: Marks): MarkingStep => ({
+        technique: 'groupLock',
+        move: 'groupLock',
+        because: { kind: 'group', members, axis, lines, cells },
+        marks,
+      });
+      const inLines = (cell: Position) => lines.includes(cell[index]);
+      const out = free.filter(cell => inLines(cell) && !has(cells, cell));
+      const narrowed = open.flatMap(({ member, cells: theirs }) => {
+        if (members.includes(member)) return [];
+        const left = theirs.filter(cell => !inLines(cell));
+        return left.length < theirs.length
+          ? [step({ kind: 'narrow', member, cells: left })]
+          : [];
+      });
+      return [
+        ...(out.length > 0 ? [step({ kind: 'cross', cells: out })] : []),
+        ...narrowed,
+      ];
+    }),
+  );
+};
+
+/** Someone has nowhere left to be, or a line nobody left to hold it */
+export const stuckBecause = (
+  incident: Incident,
+  state: MarkingState,
+): Because | null => {
+  for (const member of unplacedOf(incident, state)) {
+    const reading = cellsFor(incident, state, member, 'relation');
+    if (reading.cells.length === 0)
+      return { kind: 'person', member, ...reading };
+  }
+  const held = [...state.placed.values(), ...freeCells(incident, state)];
+  for (const [axis, index] of AXES)
+    for (let line = 1; line <= incident.board.size; line++)
+      if (!held.some(cell => cell[index] === line))
+        return { kind: 'line', axis, index: line, cells: [] };
+  return null;
+};
+
+const failsAfter = (
+  incident: Incident,
+  start: MarkingState,
+): readonly MarkingStep[] | null => {
+  let state = start;
+  const steps: MarkingStep[] = [];
+  for (;;) {
+    if (stuckBecause(incident, state)) return steps;
+    if (steps.length === WHAT_IF_STEPS) return null;
+    const step = nextMarkingStep(incident, state, 'groupLock');
+    if (!step) return null;
+    steps.push(step);
+    state = applyMarks(state, step.marks);
+  }
+};
+
+const whatIfs = (incident: Incident, state: MarkingState): MarkingStep[] =>
+  unplacedOf(incident, state).flatMap(member => {
+    const { cells } = cellsFor(incident, state, member, 'relation');
+    return cells.flatMap((cell): MarkingStep[] => {
+      const steps = failsAfter(
+        incident,
+        applyMarks(state, { kind: 'place', member, position: cell }),
+      );
+      if (!steps) return [];
+      const left = cells.filter(other => !samePosition(other, cell));
+      return [
+        {
+          technique: 'whatIf',
+          move: 'whatIf',
+          because: { kind: 'whatIf', member, cell, steps },
+          marks: { kind: 'narrow', member, cells: left },
+        },
+      ];
+    });
+  });
+
+/** The steps one technique offers, whatever simpler ones do */
+export const stepsFor = (
+  incident: Incident,
+  state: MarkingState,
+  technique: MarkingTechnique,
+): MarkingStep[] => {
+  switch (technique) {
+    case 'read':
+      return emptyRooms(incident, state);
+    case 'oneCell':
+    case 'lineLock':
+    case 'seenByAll':
+      return personSteps(incident, state, technique).filter(
+        step => step.move === technique,
+      );
+    case 'lastCells':
+      return lastCells(incident, state);
+    case 'relation': {
+      if (state.placed.size === 0) return [];
+      const known = new Set(
+        personSteps(incident, state, 'seenByAll').map(markKey),
+      );
+      return [
+        ...personSteps(incident, state, 'relation')
+          .filter(step => !known.has(markKey(step)))
+          .sort((a, b) => markingRank(a.move) - markingRank(b.move))
+          .map(step => ({ ...step, technique })),
+        ...fullRooms(incident, state),
+      ];
+    }
+    case 'pairRelation':
+      return pairRelations(incident, state);
+    case 'groupLock':
+      return groupLocks(incident, state);
+    case 'whatIf':
+      return whatIfs(incident, state);
+  }
+};
+
+const markKey = (step: MarkingStep) => JSON.stringify(step.marks);
+
+const upTo = (limit: MarkingTechnique) =>
+  MARKING_TECHNIQUES.slice(0, markingRank(limit) + 1);
+
+export const nextMarkingStep = (
+  incident: Incident,
+  state: MarkingState,
+  limit: MarkingTechnique,
+): MarkingStep | null => {
+  for (const technique of upTo(limit)) {
+    const [step] = stepsFor(incident, state, technique);
+    if (step) return step;
+  }
+  return null;
+};
+
+/** How many different marks a player could make next */
+export const openSteps = (
+  incident: Incident,
+  state: MarkingState,
+  limit: MarkingTechnique,
+): number =>
+  new Set(
+    upTo(limit).flatMap(technique =>
+      stepsFor(incident, state, technique).map(markKey),
+    ),
+  ).size;
+
+/**
+ * Solves as a player does who writes everything down: each step is read
+ * off the statements and the board, with techniques up to `limit`
+ */
+export const solveByMarking = (
+  incident: Incident,
+  limit: MarkingTechnique = 'whatIf',
+  start: MarkingState = markingStart(),
+): MarkingRecord => {
+  let state = start;
+  const steps: MarkingStep[] = [];
+  for (;;) {
+    if (state.placed.size === incident.cast.length)
+      return {
+        steps,
+        solved:
+          culpritRuleStatus(incident, state.placed) === 'holds' &&
+          incident.clues.every(
+            clue => clueStatus(incident, clue, state.placed) === 'holds',
+          ),
+      };
+    const step = nextMarkingStep(incident, state, limit);
+    if (!step) return { steps, solved: false };
+    steps.push(step);
+    state = applyMarks(state, step.marks);
+  }
+};

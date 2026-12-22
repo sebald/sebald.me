@@ -141,6 +141,43 @@ test.describe('zoomed to 200%', () => {
       await expect(notes).toHaveAttribute('aria-pressed', 'false');
     });
 
+  test('the page goes back to the cursor once the hint is closed', async ({
+    page,
+  }) => {
+    await onBoard(
+      page,
+      saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
+    );
+    const at = cell(page, large, [1, 2]);
+    await cell(page, large, [1, 1]).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(at).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('h');
+    await expect(at).not.toBeInViewport();
+    await page.keyboard.press('Escape');
+    await expect(at).toBeInViewport({ ratio: 1 });
+  });
+
+  test('zooming in and out again keeps the cursor on its cell', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await onBoard(page);
+    await cell(page, incident, [1, 1]).focus();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowRight');
+    const at = cell(page, incident, [2, 2]);
+    await expect(at).toBeFocused();
+    for (const size of [
+      { width: 640, height: 400 },
+      { width: 1280, height: 800 },
+    ]) {
+      await page.setViewportSize(size);
+      await expect(at).toBeFocused();
+      await expect(at).toBeInViewport({ ratio: 1 });
+    }
+  });
+
   test('the line of keys is whole', async ({ page }) => {
     await onBoard(page);
     const stage = (await screen(page, 'Board').boundingBox())!;
