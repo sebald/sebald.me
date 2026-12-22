@@ -21,7 +21,7 @@ import type { Position } from '../lib/board';
 import { typeCheat } from '../lib/cheats';
 import { CHECKLIST, type Moment, advance, litFor } from '../lib/checklist';
 import { accuse, hint as hintOn } from '../lib/engine';
-import { type HintView, viewHint } from '../lib/ghost';
+import { type HintView, hintKey, viewHint } from '../lib/ghost';
 import type { CastId, Incident } from '../lib/incident';
 import {
   type Action,
@@ -35,7 +35,6 @@ import {
 } from '../lib/play';
 import {
   cellLabel,
-  clueCells,
   crossCell,
   litText,
   nextUnplaced,
@@ -72,8 +71,8 @@ interface BoardScreenProps {
   board: BoardState;
   /** Every change to the board, to keep in the save */
   onChange: (board: BoardState) => void;
-  /** A hint asked for: once per press of Hint on a board it was not asked on yet */
-  onHint: () => void;
+  /** A hint opened, by its `hintKey`: again each time the same one is */
+  onHint: (hint: string) => void;
   /** A postmortem sent back: the board stays as it is */
   onReject: (reason: 'clue' | 'culprit') => void;
   /** Board and culprit right: the incident is resolved */
@@ -125,7 +124,8 @@ const Play = ({
   onSkip,
   checklist,
   onChecklist,
-}: BoardScreenProps) => {
+  restarted,
+}: BoardScreenProps & { restarted: boolean }) => {
   const { tall, rows } = usePixels();
   const short = tall && rows < SHORT_ROWS;
   const notify = useNotify();
@@ -151,7 +151,6 @@ const Play = ({
     view: HintView;
     level: HintLevel;
   } | null>(null);
-  const [hintedOn, setHintedOn] = useState<BoardState | null>(null);
   const [done, setDone] = useState(checklist);
   // Several moments can come from one press (a look, then a refusal)
   // before the next render
@@ -159,13 +158,21 @@ const Play = ({
   const [aside, setAside] = useState<string | null>(null);
   const [looking, setLooking] = useState<Looking | null>(null);
   const [onGrid, setOnGrid] = useState(false);
+  const planRef = useRef<HTMLDivElement>(null);
+  // The cell that had the focus went with the old board. A frame later:
+  // the grid mounts its cells one render after itself
+  useEffect(() => {
+    if (!restarted) return;
+    const frame = requestAnimationFrame(() =>
+      planRef.current
+        ?.querySelector<HTMLElement>('[role=gridcell][tabindex="0"]')
+        ?.focus({ preventScroll: true }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [restarted]);
   const allNames = useShowNames();
 
-  const { music, pause: hush } = sound;
-  useEffect(() => {
-    music(OFFICE_LOOP);
-    return () => music(null);
-  }, [music]);
+  const { pause: hush } = sound;
   useEffect(() => hush(overlay === 'pause'), [hush, overlay]);
 
   const hear = (moment?: Moment, on: BoardState = board) => {
@@ -235,33 +242,43 @@ const Play = ({
       return;
     }
     if (ghost?.level === 2 && ghost.view.action) {
-      make(ghost.view.action);
-      hear({ kind: 'hint', finished: true });
+      const next = make(ghost.view.action);
+      setFocus(null);
+      hear({ kind: 'hint', finished: true }, next.present);
       return;
     }
-    const view = viewHint(incident, hintOn({ incident, board }));
-    if (hintedOn !== board) {
-      setHintedOn(board);
-      onHint();
-    }
+    const found = hintOn({ incident, board });
+    const view = viewHint(incident, found);
+    onHint(hintKey(board, found));
     setGhost({ view, level: 1 });
     sound.effect(SOUNDS.hint);
     if (view.clue !== null) setFocus(view.clue);
     announce(withLit(view.nudge, view.lit));
   };
 
-  const make = (action: Action) =>
-    commit(record(history, action), { kind: 'act', action });
+  const make = (action: Action) => {
+    const next = record(history, action);
+    commit(next, { kind: 'act', action });
+    return next;
+  };
 
   const nameOf = (id: CastId) =>
     incident.cast.find(member => member.id === id)!.name;
 
+  // A statement stays lit only while the person it was read for is selected
+  const pick = (member: CastId | null) => {
+    if (member !== selected) setFocus(null);
+    setSelected(member);
+  };
+
   const press = (position: Position) => {
     setLooking(null);
+    // The grid reports a look only when the cursor moves, not on the cell it is on
+    hear({ kind: 'look', position });
     const result = pressCell({ incident, board, selected, notes, position });
     switch (result.kind) {
       case 'select':
-        setSelected(result.member);
+        pick(result.member);
         announce(`${nameOf(result.member)} selected`);
         return;
       case 'refuse': {
@@ -279,7 +296,7 @@ const Play = ({
       case 'act': {
         const next = record(history, result.action);
         commit(next, { kind: 'act', action: result.action });
-        setSelected(result.select);
+        pick(result.select);
         announce(cellLabel(incident, next.present, position));
       }
     }
@@ -425,8 +442,7 @@ const Play = ({
   // The building is drawn again for each new one
   const lit = useMemo(() => {
     if (ghost) return ghost.view.lit;
-    if (focus !== null) return clueCells(incident, incident.clues[focus]!);
-    return done === undefined ? [] : litFor(incident, done);
+    return litFor(incident, { done, focus });
   }, [ghost, focus, done, incident]);
 
   const look = (position: GridPosition) => {
@@ -450,7 +466,11 @@ const Play = ({
   );
 
   const plan = (
-    <div onFocus={() => setOnGrid(true)} onBlur={() => setOnGrid(false)}>
+    <div
+      ref={planRef}
+      onFocus={() => setOnGrid(true)}
+      onBlur={() => setOnGrid(false)}
+    >
       <FloorPlan
         incident={incident}
         board={board}
@@ -648,15 +668,7 @@ const Play = ({
       {overlay === 'pause' && (
         <Pause
           onResume={() => setOverlay(null)}
-          onRestart={() => {
-            setOverlay(null);
-            const fresh = startHistory();
-            setHistory(fresh);
-            setSelected(nextUnplaced(incident, fresh.present, null));
-            setFocus(null);
-            setPeeking(false);
-            onRestart();
-          }}
+          onRestart={onRestart}
           onLeave={onLeave}
           onSkip={onSkip}
         />
@@ -670,10 +682,27 @@ const Play = ({
  * game's own actions, and the hidden clock, which stops while paused or
  * hidden. Every move goes to the save as it is made
  */
-export const BoardScreen = (props: BoardScreenProps) => (
-  <Stage name="Board">
-    <NotificationProvider>
-      <Play {...props} />
-    </NotificationProvider>
-  </Stage>
-);
+export const BoardScreen = ({ onRestart, ...props }: BoardScreenProps) => {
+  const [attempt, setAttempt] = useState(0);
+  const { music } = useSound();
+  useEffect(() => {
+    music(OFFICE_LOOP);
+    return () => music(null);
+  }, [music]);
+  return (
+    <Stage name="Board">
+      <NotificationProvider>
+        <Play
+          // A restart starts all of the board's state over, the open hint included
+          key={attempt}
+          restarted={attempt > 0}
+          {...props}
+          onRestart={() => {
+            onRestart();
+            setAttempt(attempt + 1);
+          }}
+        />
+      </NotificationProvider>
+    </Stage>
+  );
+};

@@ -103,6 +103,12 @@ const withCurrent = (
 
 const blank = (): SavedBoard => toSaved(emptyBoard());
 
+/** Day One's checklist follows its board: an empty one starts it over */
+const withFreshChecklist = (save: Save, id: IncidentId): Save =>
+  id === DAY_ONE
+    ? { ...save, onboarding: { ...save.onboarding, checklist: 0 } }
+    : save;
+
 /**
  * A fresh run on an empty board, replacing any in progress; Day One's
  * checklist starts over with it. A locked incident does not start
@@ -112,13 +118,17 @@ export const startIncident = (save: Save, id: IncidentId): Save => {
   const started: Save = {
     ...withProgress(save, id, {
       ...progressOf(save, id),
-      current: { timeMs: 0, hints: 0, rejected: 0, board: blank() },
+      current: {
+        timeMs: 0,
+        hints: 0,
+        rejected: 0,
+        board: blank(),
+        hinted: [],
+      },
     }),
     last: id,
   };
-  return id === DAY_ONE
-    ? { ...started, onboarding: { ...started.onboarding, checklist: 0 } }
-    : started;
+  return withFreshChecklist(started, id);
 };
 
 /** Day One's checklist items done so far; it only moves forward */
@@ -130,10 +140,13 @@ export const advanceChecklist = (save: Save, done: number): Save =>
 /** The board cleared; time and what was counted stay, as the spec's reset says */
 export const restartIncident = (save: Save, id: IncidentId): Save =>
   inProgress(save, id)
-    ? {
-        ...withCurrent(save, id, current => ({ ...current, board: blank() })),
-        last: id,
-      }
+    ? withFreshChecklist(
+        {
+          ...withCurrent(save, id, current => ({ ...current, board: blank() })),
+          last: id,
+        },
+        id,
+      )
     : startIncident(save, id);
 
 export const keepBoard = (
@@ -156,9 +169,15 @@ export const playFor = (save: Save, id: IncidentId, ms: number): Save =>
 /** Hints are free in Day One and the yoghurt: the card counts them from INC-002 on */
 export const hintsCount = (id: IncidentId) => id !== DAY_ONE && id !== FIRST;
 
-/** Once per hint, however many of its levels are opened */
-export const countHint = (save: Save, id: IncidentId): Save =>
-  withCurrent(save, id, current => ({ ...current, hints: current.hints + 1 }));
+/** Once per hint (`hintKey`), however often it is asked for or its levels opened */
+export const countHint = (save: Save, id: IncidentId, hint: string): Save =>
+  progressOf(save, id).current?.hinted.includes(hint)
+    ? save
+    : withCurrent(save, id, current => ({
+        ...current,
+        hints: current.hints + 1,
+        hinted: [...current.hinted, hint],
+      }));
 
 export const countRejection = (save: Save, id: IncidentId): Save =>
   withCurrent(save, id, current => ({
@@ -187,7 +206,7 @@ export const resolveIncident = (
 ): Resolution | null => {
   const { current, best } = progressOf(save, id);
   if (!current) return null;
-  const { board: _board, ...run } = current;
+  const { board: _board, hinted: _hinted, ...run } = current;
   const isBest = better(id, run, best);
   return {
     save: withProgress(save, id, { current: null, best: isBest ? run : best }),
