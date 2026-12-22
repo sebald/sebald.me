@@ -240,19 +240,21 @@ test.describe('a stage as large as the window', () => {
   test('ignores crop, which the tall and the fixed stage keep', async ({
     browser,
   }) => {
-    for (const [viewport, args, top] of [
-      [{ width: 1920, height: 1080 }, 'crop:20', 0],
-      [{ width: 402, height: 714 }, 'crop:20', -25],
-      [{ width: 1920, height: 1080 }, 'crop:20;scale:3', -60],
+    for (const [viewport, story, top] of [
+      [{ width: 1920, height: 1080 }, 'whole-window', 0],
+      [{ width: 402, height: 714 }, 'whole-window', -25],
+      [{ width: 1920, height: 1080 }, 'whole-window&args=scale:3', -60],
     ] as const) {
       const page = await browser.newPage({ viewport });
-      const stage = await open(page, `whole-window&args=${args}`);
+      const stage = await open(page, story);
       await expect
         .poll(() =>
           stage.evaluate(element =>
             Math.round(
               Number.parseFloat(
-                (element.firstElementChild as HTMLElement).style.top,
+                [...element.children]
+                  .map(child => (child as HTMLElement).style.top)
+                  .find(Boolean) ?? '',
               ),
             ),
           ),

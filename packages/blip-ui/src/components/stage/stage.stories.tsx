@@ -66,17 +66,14 @@ export const Filled: Story = {
   render: () => <FittedExample tallWhenSmall fill={4} />,
 };
 
-/** As large as the window it is in: `stage.spec.ts` opens it in several */
+/**
+ * As large as the window it is in: `stage.spec.ts` opens it in several, and
+ * at a fixed scale. The crop shows only where the stage is not the window's
+ */
 export const WholeWindow: Story = {
   tags: ['no-vrt'],
   parameters: { controls: { disable: true }, layout: 'fullscreen' },
-  render: ({ crop, scale }) => (
-    <FittedExample
-      tallWhenSmall
-      fill={4}
-      wholeWindow
-      crop={crop}
-      scale={scale}
-    />
+  render: ({ scale }) => (
+    <FittedExample tallWhenSmall fill={4} wholeWindow crop={20} scale={scale} />
   ),
 };
