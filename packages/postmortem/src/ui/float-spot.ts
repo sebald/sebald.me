@@ -39,6 +39,8 @@ export interface Floating {
 
 /** From the bubble's edge to the tail's tip, and a gap to the ghost */
 const REACH = 6;
+/** Of the ghost's head or tail, over what its finger points at from below or above */
+const OVER = 2;
 /** The tail's middle stays this far from the bubble's corners */
 const CORNER = 10;
 const MARGIN = 2;
@@ -84,8 +86,8 @@ const besides = (target: Box, art: number): Beside[] => {
     ...[1 / 2, 1 / 4, 3 / 4].flatMap(part => {
       const x = target.x + target.width * part;
       return [
-        tip('down', { x, y: target.y - 4 * art }),
-        tip('up', { x, y: target.y + target.height + 4 * art }),
+        tip('down', { x, y: target.y - 5 * art }),
+        tip('up', { x, y: target.y + target.height + 6 * art }),
       ];
     }),
   ];
@@ -111,41 +113,69 @@ export const floatSpot = ({
   // So the costs mean the same on every stage
   const whole = bubble.width * bubble.height;
 
-  const bubbles = (ghost: Spot): Floating['bubble'][] => {
+  const costOf = (box: Box) => cover(box, obstacles) / whole;
+  const last = stage.width - margin - bubble.width;
+  // The steps are wider than a gap between two things can be, so also just
+  // over and just under each
+  const heightsFor = (height: number) => [
+    ...steps(margin, stage.height - margin - height),
+    ...obstacles.flatMap(({ box }) => [
+      box.y - margin - height,
+      box.y + box.height + margin,
+    ]),
+  ];
+  // Apart from the ghost, whichever place that takes
+  const loose = heightsFor(bubble.height)
+    .flatMap(y => steps(margin, last).map(x => ({ x, y })))
+    .filter(spot => within(spot, bubble))
+    .map(spot => ({
+      spot: { ...spot, side: null, tail: 0 },
+      hides: costOf({ ...spot, ...bubble }),
+    }));
+
+  const bubbles = (
+    ghost: Spot,
+  ): { spot: Floating['bubble']; cost: number }[] => {
     const middle = ghost.x + ghostSize.width / 2;
     const reach = REACH * px;
-    const last = stage.width - margin - bubble.width;
     const xs = steps(
       Math.max(margin, middle - bubble.width + CORNER * px),
       Math.min(last, middle - CORNER * px),
     );
-    const tailed = xs.flatMap(x => [
-      {
-        x,
-        y: ghost.y - reach - bubble.height,
-        side: 'bottom' as const,
-        tail: middle - x,
-      },
-      {
-        x,
-        y: ghost.y + ghostSize.height + reach,
-        side: 'top' as const,
-        tail: middle - x,
-      },
-    ]);
-    const loose = steps(margin, last).flatMap(x =>
-      steps(margin, stage.height - margin - bubble.height)
-        .map(y => ({ x, y, side: null, tail: 0 }))
-        .filter(
-          spot =>
-            area({ ...spot, ...bubble }, { ...ghost, ...ghostSize }) === 0,
-        ),
-    );
-    return [...tailed, ...loose].filter(spot => within(spot, bubble));
+    const tailed = xs
+      .flatMap(x => [
+        {
+          x,
+          y: ghost.y - reach - bubble.height,
+          side: 'bottom' as const,
+          tail: middle - x,
+        },
+        {
+          x,
+          y: ghost.y + ghostSize.height + reach,
+          side: 'top' as const,
+          tail: middle - x,
+        },
+      ])
+      .filter(spot => within(spot, bubble))
+      .map(spot => ({ spot, cost: costOf({ ...spot, ...bubble }) }));
+    const body = { ...ghost, ...ghostSize };
+    return [
+      ...tailed,
+      ...loose
+        .filter(({ spot }) => area({ ...spot, ...bubble }, body) === 0)
+        .map(({ spot, hides }) => ({
+          spot,
+          cost:
+            hides +
+            NO_TAIL +
+            (APART * gap({ ...spot, ...bubble }, body)) / stage.height,
+        })),
+    ];
   };
 
   const anywhere = () =>
-    steps(margin, stage.height - margin - ghostSize.height).flatMap(y =>
+    heightsFor(ghostSize.height).flatMap(y =>
       steps(margin, stage.width - margin - ghostSize.width).map(x => ({
         pose: 'talk' as const,
         x,
@@ -160,17 +190,18 @@ export const floatSpot = ({
   let best: (Floating & { cost: number }) | null = null;
   for (const ghost of ghosts) {
     if (!within(ghost, ghostSize)) continue;
-    const hidden = cover({ ...ghost, ...ghostSize }, obstacles);
-    if (best && hidden / whole >= best.cost) continue;
-    for (const spot of bubbles(ghost)) {
-      const far =
-        spot.side === null
-          ? NO_TAIL +
-            (APART * gap({ ...spot, ...bubble }, { ...ghost, ...ghostSize })) /
-              stage.height
-          : 0;
-      const cost =
-        (hidden + cover({ ...spot, ...bubble }, obstacles)) / whole + far;
+    const hides = costOf({
+      ...ghost,
+      ...ghostSize,
+      // Meant to reach over the edge there: that is pointing, not hiding
+      ...(ghost.pose === 'up' && { y: ghost.y + OVER * art }),
+      ...((ghost.pose === 'up' || ghost.pose === 'down') && {
+        height: ghostSize.height - OVER * art,
+      }),
+    });
+    if (best && hides >= best.cost) continue;
+    for (const { spot, cost: words } of bubbles(ghost)) {
+      const cost = hides + words;
       if (!best || cost < best.cost) best = { ghost, bubble: spot, cost };
     }
   }

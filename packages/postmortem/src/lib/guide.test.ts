@@ -12,6 +12,7 @@ import {
   crossingFrom,
   goalCell,
   mistakeOn,
+  pointedOutBy,
 } from './guide';
 import { CastIdSchema, parseIncident } from './incident';
 import { type Action, act, emptyBoard } from './play';
@@ -94,6 +95,25 @@ describe('Day One’s ghost', () => {
     assert.match(mistakeOn(beat, incident, strayed)!.say, /one sofa/);
     const fixed = act(strayed, place('jo', [4, 2]));
     assert.equal(mistakeOn(beat, incident, fixed), null);
+  });
+
+  it('misses whoever had a place and lost it', () => {
+    const beat = DAY_ONE_BEATS[at('laptop')]!;
+    const jo = boardWith(place('jo', [4, 2]));
+    assert.match(mistakeOn(beat, incident, emptyBoard())!.say, /^Jo is off/);
+    assert.match(mistakeOn(beat, incident, jo)!.say, /^Uwe is off/);
+    const uwe = act(jo, place('it', [1, 3]));
+    assert.equal(mistakeOn(beat, incident, uwe), null);
+  });
+
+  it('points only at the X that is too early', () => {
+    const beat = DAY_ONE_BEATS[at('first-x')]!;
+    const crossed = boardWith(place('jo', [4, 2]), cross([3, 1]));
+    const mistake = mistakeOn(beat, incident, crossed)!;
+    assert.deepEqual(pointedOutBy(mistake, crossed), [
+      { kind: 'cells', cells: [[3, 1]] },
+    ]);
+    assert.equal(pointedOutBy(beat, crossed), beat.targets);
   });
 
   it('brings the X with the first beat that asks for one', () => {

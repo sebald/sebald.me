@@ -87,7 +87,9 @@ const isMade = (
   if (when.kind === 'crossed')
     return when.cells.some(cell => has(board.crossed, cell));
   const at = board.placements.get(when.member);
+  if (when.kind === 'missing') return !at;
   if (!at) return false;
+  if (when.kind === 'placed') return true;
   return when.kind === 'at'
     ? samePosition(at, when.cell)
     : clueStatus(incident, incident.clues[when.clue]!, board.placements) ===
@@ -130,3 +132,16 @@ export const goalCell = (beat: Beat): Position | null => {
 
 export const canPick = (beat: Beat | null, member: CastId) =>
   beat === null || beat.pickable.includes(member);
+
+/** What the ghost points out with its words; of the cells with an X too many only those that have one */
+export const pointedOutBy = (
+  says: Beat | BeatMistake,
+  board: BoardState,
+): readonly BeatTarget[] => {
+  if ('targets' in says) return says.targets;
+  const { target, when } = says;
+  if (!target) return [];
+  return when.kind === 'crossed' && target.kind === 'cells'
+    ? [{ ...target, cells: target.cells.filter(c => has(board.crossed, c)) }]
+    : [target];
+};

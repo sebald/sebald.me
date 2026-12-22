@@ -79,4 +79,24 @@ describe('where the floating ghost goes', () => {
     const words = { ...at.bubble, width: 300, height: 120 };
     assert.equal(area(words, statement), 0);
   });
+
+  it('finds a gap just high enough for the ghost with its bubble beside it', () => {
+    const { stage, art, px } = stages.phone;
+    const bubble = { width: 250, height: 110 };
+    const list = { x: 0, y: 0, width: 375, height: 317 };
+    const bar = { x: 0, y: 433, width: 375, height: 120 };
+    const at = floatSpot({
+      stage,
+      art,
+      px,
+      bubble,
+      targets: [],
+      obstacles: [
+        { box: list, weight: 8 },
+        { box: bar, weight: 8 },
+      ],
+    })!;
+    const words = { ...at.bubble, ...bubble };
+    assert.equal(area(words, list) + area(words, bar), 0);
+  });
 });

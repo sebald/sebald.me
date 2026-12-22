@@ -31,13 +31,26 @@ export const pointAt = {
 /** For each pixel hidden: what the player needs now is worth more than all the rest together */
 const NEEDED = 50;
 const REST = [
-  ['[aria-label=Statements] > li', 8],
+  ['[aria-label=Statements] > li', 25],
   ['[aria-label=Cast]', 6],
-  ['[aria-label=Actions]', 4],
+  ['[aria-label=Actions]', 8],
   ['[role=grid]', 5],
   ['[data-taken]', 8],
   ['h2, [data-goal]', 4],
 ] as const;
+
+/** A statement as far as its words go: its row is as wide as the list, and the room behind them is free */
+const wordsOf = (line: Element): DOMRect => {
+  const { left, top, height } = line.getBoundingClientRect();
+  const range = document.createRange();
+  const texts = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+  let right = left;
+  while (texts.nextNode()) {
+    range.selectNodeContents(texts.currentNode);
+    right = Math.max(right, range.getBoundingClientRect().right);
+  }
+  return new DOMRect(left, top, right - left, height);
+};
 
 interface FloatingGhostProps {
   /** Everything it may float over, and is placed in */
@@ -74,6 +87,7 @@ export const FloatingGhost = ({
   const { tall, scale, scrolls } = usePixels();
   const art = useBoardPixel();
   const box = useRef<HTMLDivElement>(null);
+  const figure = useRef<HTMLSpanElement>(null);
   const [at, setAt] = useState<Floating | null>(null);
   const points = targets.join('|');
   const needs = needed.join('|');
@@ -84,7 +98,11 @@ export const FloatingGhost = ({
     const place = () => {
       const from = root.getBoundingClientRect();
       const boxOf = (element: Element): Box => {
-        const { left, top, width, height } = element.getBoundingClientRect();
+        const { left, top, width, height } = element.closest(
+          '[aria-label=Statements] > li',
+        )
+          ? wordsOf(element)
+          : element.getBoundingClientRect();
         return { x: left - from.left, y: top - from.top, width, height };
       };
       const find = (names: string) =>
@@ -126,9 +144,12 @@ export const FloatingGhost = ({
   // zoomed to 200%), and on a phone until the first tap centres the stage
   useEffect(() => {
     const bubble = box.current;
-    if (!at || !bubble) return;
-    const { top, bottom } = bubble.getBoundingClientRect();
-    if (top >= 0 && bottom <= window.innerHeight) return;
+    if (!at || !bubble || !figure.current) return;
+    const inSight = [bubble, figure.current].every(element => {
+      const { top, bottom } = element.getBoundingClientRect();
+      return top >= 0 && bottom <= window.innerHeight;
+    });
+    if (inSight) return;
     if (scrolls) bubble.scrollIntoView({ block: 'nearest' });
     else stage.current?.scrollIntoView({ block: 'center' });
   }, [stage, at, says, scrolls]);
@@ -139,6 +160,7 @@ export const FloatingGhost = ({
     <>
       {at && sprite && (
         <span
+          ref={figure}
           aria-hidden
           data-slot="ghost"
           className="pointer-events-none absolute top-0 left-0 z-30 transition-[translate] duration-375 ease-[steps(3)] motion-reduce:transition-none"

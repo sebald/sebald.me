@@ -147,14 +147,14 @@ The beats, in order; texts, targets and mistakes are in `src/incidents/day-one.t
 5. **The first X.** “Uwe was by a window.” Two cells have one, both in the top row. Uwe takes that row either way, so its last cell gets an X.
 6. **Beside, and walls.** “Finn was beside a plant.” The ghost points at a cell that touches a plant through a wall: it does not count.
 7. **The second X.** Finn’s two cells share a column. The ghost says which cell to cross out, but points only at those two, so the player finds it.
-8. **One cell left.** Uwe has one window left. Then the laptop: “The laptop was in the IT corner.”
+8. **One cell left.** Uwe has one window left. Then the laptop. The ghost says that things are always on the floor, never on a chair or other furniture, and the player places it: “The laptop was in the IT corner.”
 9. **Alone.** The player places Finn without help; the ghost points at Hint.
 10. **Who was it?** Everything fits, the ghost asks, and one press on a person is the answer.
 11. **Reveal,** and a word about a missing yoghurt: INC-001 unlocks.
 
 Undo is explained when something goes wrong. Ticking statements off comes in INC-001. Person marks come in the first SEV-2 or SEV-1 the player opens, whichever that is, since after INC-001 every incident is open.
 
-**INC-001 The Missing Yoghurt.** The first full 6×6 incident; the ghost no longer explains each step. It says at most one line on opening and one after the first placement, and otherwise waits to be asked. Such lines float, never block play, and are said once per player, also to someone who skipped Day One. Hints are free and unlimited, and a short rules card can be opened at any time. From INC-002 on, hints stay unlimited but are counted on the postmortem card.
+**INC-001 The Missing Yoghurt.** The first full 6×6 incident; the ghost no longer explains each step. It says one line on opening, one after the first placement and one after the first person mark, and otherwise waits to be asked. Such lines float, never block play, and are said once per player, also to someone who skipped Day One. Two more come later: on opening the first SEV-2 or SEV-1, and instead of the first hint that would be counted, so that press costs nothing. All are in `src/incidents/ghost-lines.ts`. Hints are free and unlimited, and a short rules card can be opened at any time. From INC-002 on, hints stay unlimited but are counted on the postmortem card.
 
 ## Puzzle logic
 

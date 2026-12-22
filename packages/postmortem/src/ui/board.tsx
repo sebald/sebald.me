@@ -54,6 +54,7 @@ import {
   crossingFrom,
   goalCell,
   mistakeOn,
+  pointedOutBy,
 } from '../lib/guide';
 import type { CastId, Incident } from '../lib/incident';
 import {
@@ -171,18 +172,14 @@ const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'Tab']);
  * mistake back: one the player left with can still be undone
  */
 const historyOf = (board: BoardState, mistake: BeatMistake | null): History => {
-  if (!mistake || mistake.when.kind === 'crossed') return startHistory(board);
-  const { member } = mistake.when;
+  const when = mistake?.when;
+  if (when?.kind !== 'breaks' && when?.kind !== 'at')
+    return startHistory(board);
+  const { member } = when;
   return {
     ...startHistory(board),
     past: [act(board, { kind: 'pickUp', member })],
   };
-};
-
-const pointedBy = (says: Beat | BeatMistake | null) => {
-  if (!says) return [];
-  if ('targets' in says) return says.targets;
-  return says.target ? [says.target] : [];
 };
 
 const pointsOf = (
@@ -304,12 +301,15 @@ const Play = ({
   const { pause: hush } = sound;
   useEffect(() => hush(overlay === 'pause'), [hush, overlay]);
 
+  /** The board as the beat found it: its own line comes before any mistake on that one */
+  const [foundBy, setFoundBy] = useState<BoardState | null>(null);
   const hear = (moment?: Moment, on: BoardState = board) => {
     if (doneRef.current === undefined) return;
     const next = advance(on, doneRef.current, moment);
     if (next === doneRef.current) return;
     doneRef.current = next;
     setDone(next);
+    setFoundBy(on);
     onBeats?.(next);
   };
 
@@ -330,7 +330,9 @@ const Play = ({
    */
   const landing = check !== 'open' && !settled;
   const mistake =
-    beat && ending === null ? mistakeOn(beat, incident, board) : null;
+    beat && ending === null && board !== foundBy
+      ? mistakeOn(beat, incident, board)
+      : null;
   const doubted =
     check === 'wrong' &&
     settled &&
@@ -520,6 +522,13 @@ const Play = ({
         })
       : null;
 
+  /** From the ref: the press itself may have brought the next beat */
+  const idleNote = () => {
+    const now =
+      doneRef.current === undefined ? null : beatAt(doneRef.current, false);
+    return now?.idle ?? null;
+  };
+
   /** What a press came to, read together with what the ghost says next: the kit reads only the last thing said */
   const reply = useRef('');
   const press = (position: Position) => {
@@ -549,14 +558,15 @@ const Play = ({
           last => shaker && { ...shaker, press: (last?.press ?? 0) + 1 },
         );
         hear({ kind: 'refuse', refusal: result.refusal });
-        // Day One: there is nobody to pick yet
-        if (
+        // Day One: nobody to pick now, so the beat has its own word for it, or none
+        const text =
           result.refusal.reason === 'nobody' &&
           nextUnplaced(incident, board, null, mayPick) === null
-        )
-          return;
+            ? idleNote()
+            : refusalText(incident, result.refusal);
+        if (!text) return;
         sound.effect(SOUNDS.refuse);
-        notify(refusalText(incident, result.refusal));
+        notify(text);
         return;
       }
       case 'act': {
@@ -745,7 +755,7 @@ const Play = ({
     ...(selected === null ? [] : [selected]),
   ]);
   const figuresPointed = seen && seen.from !== 'board' ? seen.members : [];
-  const pointedOut = open ? pointedBy(says) : [];
+  const pointedOut = open ? pointedOutBy(says, board) : [];
   const facesPointed = [
     ...(seen?.from === 'statement' ? seen.members : []),
     ...pointedOut.flatMap(target =>
@@ -773,7 +783,9 @@ const Play = ({
   const lit = useMemo(() => {
     if (ghost) return ghost.level === 1 ? ghost.view.lit : ghost.view.explained;
     return open
-      ? pointedBy(says).flatMap(target => cellsOf(target, incident, board))
+      ? pointedOutBy(says, board).flatMap(target =>
+          cellsOf(target, incident, board),
+        )
       : [];
   }, [ghost, open, says, incident, board]);
 
@@ -847,6 +859,12 @@ const Play = ({
       says={says.say}
       targets={pointedOut
         .slice(0, 1)
+        // On a phone there is no room to point at Hint: with the bubble over
+        // it the ghost would hide a statement, side by side they hide nothing
+        .filter(
+          target =>
+            !(tall && target.kind === 'button' && target.button === 'hint'),
+        )
         .flatMap(target => pointsOf(target, incident, board))}
       needed={[
         ...pointedOut

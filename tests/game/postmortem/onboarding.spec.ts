@@ -68,11 +68,18 @@ const crossOut = async (page: Page, position: Position) => {
   await press(page, cell(page, incident, position));
 };
 
-/** Day One opened at a beat, on a board with Jo on the sofa or as given */
+/** Who has a place by then */
+const placedBefore = (id: string): Record<string, Position> => ({
+  ...(beat(id) > beat('sofa') && { jo: [4, 2] }),
+  ...(beat(id) > beat('one-window') && { it: [1, 3] }),
+  ...(beat(id) > beat('laptop') && { laptop: [2, 4] }),
+});
+
+/** Day One opened at a beat, on the board it comes with or as given */
 const openAt = async (
   page: Page,
   id: string,
-  placed: Record<string, Position> = {},
+  placed: Record<string, Position> = placedBefore(id),
 ) => {
   const state = Object.entries(placed).reduce(
     (state, [member, position]) =>
@@ -136,6 +143,8 @@ test.describe('Day One, “Ask around”', () => {
     await press(page, cell(page, incident, [1, 1]));
     await seen('one-window');
     await placeOn(page, 'it', [1, 3]);
+    await seen('thing');
+    await next(page);
     await seen('laptop');
     await placeOn(page, 'laptop', [2, 4]);
     await seen('alone');
@@ -149,6 +158,46 @@ test.describe('Day One, “Ask around”', () => {
     expect((await storedSave(page)).onboarding.beats).toBe(
       DAY_ONE_BEATS.length,
     );
+  });
+
+  test('answers a first try that goes elsewhere', async ({ page }) => {
+    const note = (text: string) =>
+      expect(board(page).getByText(text, { exact: true })).toBeVisible();
+    await openAt(page, 'desk');
+    await press(page, cell(page, incident, [3, 3]));
+    await note('That’s not your desk.');
+    await says(page, 'desk');
+
+    await openAt(page, 'furniture');
+    await placeOn(page, 'jo', [3, 3]);
+    await expect(ghost(page)).toContainText('Now the desk');
+    await press(page, cell(page, incident, [4, 4]));
+    await note('Pick Jo first.');
+    await placeOn(page, 'jo', [4, 4]);
+    // Its own line first, although Jo stands in the wrong place already
+    await says(page, 'sofa');
+    await placeOn(page, 'jo', [3, 4]);
+    await expect(ghost(page)).toContainText('There is only one sofa.');
+
+    await openAt(page, 'first-x');
+    await press(page, cell(page, incident, [1, 4]));
+    await note('Pick the X beside the faces first.');
+    await crossOut(page, [3, 1]);
+    await expect(ghost(page)).toContainText('Someone could still be there.');
+    await press(page, cell(page, incident, [3, 1]));
+    await says(page, 'first-x');
+  });
+
+  test('asks for someone back who left the board', async ({ page }) => {
+    await openAt(page, 'sofa');
+    await placeOn(page, 'jo', [4, 2]);
+    await next(page);
+    await next(page);
+    await says(page, 'first-x');
+    await press(page, action(page, 'Undo'));
+    await expect(ghost(page)).toContainText('Jo is off the sofa again.');
+    await press(page, action(page, 'Redo'));
+    await says(page, 'first-x');
   });
 
   test('says what is wrong until the board no longer shows it', async ({
