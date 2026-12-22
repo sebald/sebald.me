@@ -705,6 +705,8 @@ Postmortem writes like Pushback: dry, short, and about situations everyone with 
 - Each clue type has fixed phrases, kept in the library (table below). A test checks that every statement contains one of its type’s phrases with the right names filled in, so a rewrite cannot quietly change the meaning. A running-gag tail after a comma is allowed as long as it adds no fact (“Bo was beside the fridge, as always”).
 - Rows and columns are named the same on every floor plan: the top row, the second row, … the bottom row; the first column, the second column, … the last column. INC-000 changes with the new Day One.
 
+The words for places, and the ones to avoid, are in the [glossary](glossary.md).
+
 **Fixed phrases per clue type.** Curly brackets are filled from the incident: rooms, furniture, row and column names, people. Statements are about their subject, in plain past tense.
 
 | Clue type            | Allowed phrases                                                                                     | Example                                       |
