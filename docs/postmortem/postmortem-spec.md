@@ -146,7 +146,7 @@ The beats, in order; texts, targets and mistakes are in `src/incidents/day-one.t
 4. **Read a statement.** “Jo was sitting on the sofa.” There is one sofa, so Jo is placed, and the row and column go dark: one person per row, one per column.
 5. **The first X.** “IT was by a window.” Two cells have one, both in the top row. IT takes that row either way, so its last cell gets an X.
 6. **Beside, and walls.** “The Intern was beside a plant.” The ghost points at a cell that touches a plant through a wall: it does not count.
-7. **The second X.** The Intern’s two cells share a column. This time the player finds the cell to cross out.
+7. **The second X.** The Intern’s two cells share a column. The ghost says which cell to cross out, but points only at those two, so the player finds it.
 8. **One cell left.** IT has one window left. Then the laptop: “The laptop was in the IT corner.”
 9. **Alone.** The player places the Intern without help; the ghost points at Hint.
 10. **Who was it?** Everything fits, the ghost asks, and one press on a person is the answer.

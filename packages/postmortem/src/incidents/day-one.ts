@@ -184,7 +184,7 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
   },
   {
     id: 'furniture',
-    say: 'Start with Jo. Pick Jo and try the desk.',
+    say: 'A desk holds nobody, but try it: pick Jo, then the desk.',
     targets: [
       { kind: 'cast', members: [JO] },
       { kind: 'cells', cells: [DESK] },
@@ -223,7 +223,7 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
   },
   {
     id: 'first-x',
-    say: 'Either window puts IT in the top row. Nobody else fits there, so put an X here.',
+    say: 'IT is in the top row either way, so nobody else is. Put an X on this cell.',
     how: CROSS_OUT,
     targets: [{ kind: 'cells', cells: [[1, 4]] }],
     statements: 2,
@@ -259,7 +259,7 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
   },
   {
     id: 'second-x',
-    say: 'The Intern has two cells left, both in the first column. Put an X where nobody fits now.',
+    say: 'The Intern was in one of these two, so in the first column. Put an X on the window there.',
     how: CROSS_OUT,
     targets: [{ kind: 'cells', cells: BESIDE_PLANTS }],
     statements: 3,
