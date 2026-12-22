@@ -1,9 +1,15 @@
 import type { Locator } from '@playwright/test';
 import type { Position } from '@sebald/postmortem/lib/board';
+import { parseIncident } from '@sebald/postmortem/lib/incident';
 import { act, emptyBoard } from '@sebald/postmortem/lib/play';
-import { keepBoard, startIncident } from '@sebald/postmortem/lib/progress';
+import {
+  keepBoard,
+  skipOnboarding,
+  startIncident,
+} from '@sebald/postmortem/lib/progress';
 import type { Save } from '@sebald/postmortem/lib/save';
 
+import inc001 from '../../../packages/postmortem/src/incidents/inc-001.json' with { type: 'json' };
 import {
   castMember,
   cell,
@@ -62,6 +68,36 @@ const restsOffCentre = (target: Locator) =>
     return Math.abs(at! - around!);
   });
 
+/**
+ * The pictures of who just landed in `target`, one entry per step of the
+ * drop and one after it: the same letter for the same picture, two letters
+ * when two show at once
+ */
+const pictures = (target: Locator) =>
+  target.evaluate(element => {
+    const animations = element.getAnimations({ subtree: true });
+    const seen: string[] = [];
+    return [60, 190, 310, 440].map(time => {
+      for (const animation of animations) {
+        animation.pause();
+        animation.currentTime = time;
+      }
+      return [...element.querySelectorAll('span')]
+        .map(span => getComputedStyle(span))
+        .filter(
+          style =>
+            style.visibility === 'visible' &&
+            style.backgroundImage.includes('url('),
+        )
+        .map(({ backgroundImage, backgroundPosition }) => {
+          const picture = `${backgroundImage} ${backgroundPosition}`;
+          if (!seen.includes(picture)) seen.push(picture);
+          return 'abc'[seen.indexOf(picture)];
+        })
+        .join('');
+    });
+  });
+
 test.describe('motion on the board', () => {
   test('placed figures stand still, and only a figure just placed drops in', async ({
     page,
@@ -72,9 +108,37 @@ test.describe('motion on the board', () => {
     await press(page, castMember(page, 'Jo'));
     await press(page, cell(page, incident, SOFA));
     await expect(cell(page, incident, SOFA)).toHaveAccessibleName(/, Jo$/);
-    expect(await motion(cell(page, incident, SOFA))).toEqual(['once']);
+    // The drop, and the pose and the landing picture taking turns in it
+    expect(await motion(cell(page, incident, SOFA))).toEqual([
+      'once',
+      'once',
+      'once',
+    ]);
     expect(await restsOffCentre(cell(page, incident, SOFA))).toBeLessThan(2);
     expect(await motion(cell(page, incident, IT_CHAIR))).toEqual([]);
+  });
+
+  test('a landing shows one picture at a time, and Leni has one more', async ({
+    page,
+  }) => {
+    const result = parseIncident(inc001);
+    if (!result.ok) throw new Error(result.errors.join('\n'));
+    const first = result.incident;
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await onBoard(
+      page,
+      saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
+    );
+    for (const [name, position, shown] of [
+      ['Leni', [5, 1], ['a', 'b', 'c', 'a']],
+      ['Bo', [3, 2], ['a', 'b', 'a', 'a']],
+    ] as const) {
+      await press(page, castMember(page, name));
+      await press(page, cell(page, first, [position[0], position[1]]));
+      expect(
+        await pictures(cell(page, first, [position[0], position[1]])),
+      ).toEqual(shown);
+    }
   });
 
   test('with reduced motion nothing on the board moves', async ({ page }) => {

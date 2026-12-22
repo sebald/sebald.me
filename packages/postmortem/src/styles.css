@@ -11,22 +11,42 @@
 }
 
 @theme {
-  /* At the spec's 8 frames a second: a drop, a landing and a one-pixel
-     bounce, 3 frames, so a placed figure answers fast. `--art` is a stage
-     pixel of the art, two of its pixels (`MIN_DENSITY`), each on whole
-     device pixels: the bounce moves one */
+  /* At the spec's 8 frames a second, 3 frames, so a placed figure answers
+     fast: up in the air, touching down in the landing picture, a last
+     small bounce. `--art` is a stage pixel of the art, on whole device
+     pixels */
   @keyframes figure-land {
     0% {
-      translate: 0 calc(var(--art) * -4);
+      translate: 0 calc(var(--art) * -10);
     }
     33.333% {
       translate: 0 0;
     }
     66.667% {
-      translate: 0 calc(var(--art) * -0.5);
+      translate: 0 calc(var(--art) * var(--bounce, -1));
     }
     100% {
       translate: 0 0;
+    }
+  }
+
+  /* The pose makes room for the landing picture while that touches down,
+     and for a second one where there is no bounce */
+  @keyframes figure-pose {
+    33.333% {
+      visibility: hidden;
+    }
+    66.667% {
+      visibility: var(--bouncing-pose, visible);
+    }
+  }
+
+  @keyframes figure-touchdown {
+    33.333% {
+      visibility: visible;
+    }
+    66.667% {
+      visibility: hidden;
     }
   }
 
@@ -55,4 +75,6 @@
   --animate-refuse: refuse 375ms steps(1) both;
   --animate-figure-flash: figure-flash 500ms steps(1) 3;
   --animate-figure-land: figure-land 375ms steps(1) both;
+  --animate-figure-pose: figure-pose 375ms steps(1);
+  --animate-figure-touchdown: figure-touchdown 375ms steps(1);
 }
