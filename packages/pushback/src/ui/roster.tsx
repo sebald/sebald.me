@@ -40,7 +40,8 @@ const FRAME = `0 0 0 var(--px) ${PALETTE.frameDim}, 0 0 0 calc(var(--px) * 2) ${
 
 const FACE_INSET = 4;
 
-const STAMP_BOTTOM = 1;
+// Over the frame's lower edge, clear of the next row's face
+const STAMP_BOTTOM = -2;
 
 const BeatenStamp = ({ flawless }: { flawless: boolean }) => {
   const word = flawless ? 'FLAWLESS' : 'DONE';
@@ -58,7 +59,8 @@ const BeatenStamp = ({ flawless }: { flawless: boolean }) => {
   );
 };
 
-const ICON_WIDTH = 30;
+// FLAWLESS, the widest stamp, fits between the cursor and the name
+const ICON_WIDTH = stampSize('FLAWLESS').width;
 
 const Row = ({
   markLabel,
@@ -73,7 +75,8 @@ const Row = ({
   <span className="flex items-center gap-[calc(var(--px)*3)]">
     {markLabel && <span className="sr-only">{markLabel}, </span>}
     <span
-      className="flex shrink-0 justify-center"
+      // Closer to the cursor on a phone, or the longest names break
+      className="flex shrink-0 justify-center tall:-ml-[calc(var(--px)*7)]"
       style={{ width: px(ICON_WIDTH) }}
     >
       {icon}

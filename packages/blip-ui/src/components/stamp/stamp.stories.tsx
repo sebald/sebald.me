@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Fragment } from 'react';
 
 import { OnAFace as OnAFaceExample } from './examples/on-a-face';
 import { Stamp } from './stamp';
@@ -30,9 +31,10 @@ export const Default: Story = {};
 
 const VARIANTS = ['danger', 'primary'] as const;
 const SIZES = ['default', 'large'] as const;
-const WORDS = ['DONE', 'SHIPPED', 'FLAWLESS'] as const;
+const WORDS = ['DONE', 'SHIPPED', 'ROOT CAUSE'] as const;
+const LETTERS = [STAMP_GLYPHS.slice(0, 13), STAMP_GLYPHS.slice(13)];
 
-/** Each variant and size at three lengths, and every letter of the font */
+/** Each variant and size at three lengths, and every letter of both fonts */
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
@@ -61,8 +63,18 @@ export const Overview: Story = {
           )),
         ]),
       )}
-      <span className="text-[0.75em] text-(--bui-dim)">letters</span>
-      <Stamp word={STAMP_GLYPHS} className="col-span-3" />
+      {SIZES.map(size => (
+        <Fragment key={size}>
+          <span className="text-[0.75em] text-(--bui-dim)">
+            {size === 'default' ? 'letters' : `letters, ${size}`}
+          </span>
+          <div className="col-span-3 grid gap-2">
+            {LETTERS.map(word => (
+              <Stamp key={word} word={word} size={size} />
+            ))}
+          </div>
+        </Fragment>
+      ))}
     </div>
   ),
 };

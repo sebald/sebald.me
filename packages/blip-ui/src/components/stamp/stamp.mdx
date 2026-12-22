@@ -7,30 +7,26 @@ import * as StampStories from './stamp.stories';
 
 # Stamp
 
-A rubber stamp: a word in a small three by five pixel font, in a frame,
-tilted up in steps and worn in a few pixels of the frame. Use it to mark
-something done on top of an image or a card, like SHIPPED or DONE.
+A rubber stamp: a word in bitmap letters, lit from above, on a dark ground in
+a frame worn in a few pixels. Use it to mark something done on top of an image
+or a card, like SHIPPED or DONE.
 
 <Canvas of={StampStories.Default} />
 <Controls of={StampStories.Default} />
 
 ## Anatomy
 
-1. **Frame**, one pixel line, worn in five places that stay the same along
-   any word
-2. **Word**, letters 3 by 5 pixels, one pixel apart, never worn
-3. **Inside**, darkened (`--bui-ink` at 70%) so the word reads over a face
-4. **Tilt**, the stamp rises a pixel every three letters, in the air between
-   two letters so none is broken
+1. **Ground**, solid `--bui-ink`, a pixel wider than the frame all round, so
+   the stamp stands off a face
+2. **Frame**, one pixel line, worn at the same places along any word
+3. **Word**, never worn, its top rows in the lighter ink. It stands straight: a
+   baseline that climbs makes a short word hard to read
 
 ## Letters
 
-The font has these letters: `A C D E F H I L N O P R S T U V W` and the
-space. The word is upper-cased; any other character is left blank, so check
-the word reads before you ship it. Words that work: `DONE`, `SHIPPED`,
-`FLAWLESS`, `WON`, `LOST`, `PASS`, `FAIL`, `ROOT CAUSE`, `RESOLVED`;
-`LUCKY` does not (no K, no Y). The set is
-`STAMP_GLYPHS`.
+`A` to `Z` and the space, upper-cased; any other character (a digit, a `!`) is
+left blank. A letter is as wide as it needs, so `M`, `N` and `W` keep their
+shape. The set is `STAMP_GLYPHS`.
 
 ## Variants
 
@@ -41,13 +37,14 @@ the word reads before you ship it. Words that work: `DONE`, `SHIPPED`,
 
 ## Sizes
 
-| Size      | A stamp pixel  | When to use                                        |
-| --------- | -------------- | -------------------------------------------------- |
-| `default` | 1 stage pixel  | On a face, a card or art at the stage's own size   |
-| `large`   | 2 stage pixels | On art drawn at double size, such as a whole scene |
+| Size      | Letters                                  | When to use                    |
+| --------- | ---------------------------------------- | ------------------------------ |
+| `default` | 5 stage pixels tall, on one line         | On a small face, as in a list  |
+| `large`   | 7 tall with heavy strokes, a line a word | On a portrait, a card, a scene |
 
+Take `large` wherever it fits: it is the one that reads at a glance.
 `stampSize(word, size)` gives the room a stamp takes in stage pixels, to place
-it: `ROOT CAUSE` is 43 wide, 86 when `large`.
+it: `SHIPPED` is 34 by 11, 46 by 15 when `large`.
 
 <Canvas of={StampStories.Overview} />
 
@@ -57,8 +54,9 @@ A plain paper square stands for the face it is stamped on:
 
 ## Usage
 
-The stamp has no position of its own. It is `4 × letters + 3` pixels wide,
-twice that when `large`, so a long word covers the face it marks. It repeats
+The stamp has no position of its own. Its ground is solid, so place it over a
+face's chin or chest, or across the portrait's lower edge, never over the eyes.
+It repeats
 what the screen says in text, which is why it is `aria-hidden`. A `Tag` is the
 word in the text, read in order; a stamp is art over a face.
 
