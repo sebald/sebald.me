@@ -1,0 +1,1 @@
+export const CAST2=l=>[{n:'coach',at:[1,6]},{n:'ines-s',at:[2,2],sit:1,lift:2},{n:'it',at:[3,4]},{n:'bo-s',at:[4,3],sit:1},{n:l,at:[4,4]},{n:'intern-s',at:[5,1],sit:1},{n:'nadia',at:[5,2]},{n:'inbox',at:[6,5]}];

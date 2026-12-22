@@ -10,11 +10,11 @@ const dim=(c,g,b)=>{const y=.2126*c[0]+.7152*c[1]+.0722*c[2];return c.map(v=>Mat
 const dimSprite=(t,g,b)=>{const d=Buffer.from(t.d);for(let i=0;i<d.length;i+=4)if(d[i+3]>=128){const c=dim([d[i],d[i+1],d[i+2]],g,b);d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2]}return{...t,d}};
 const outline=(s,t,x,y,c)=>{const on=(i,j)=>i>=0&&j>=0&&i<t.w&&j<t.h&&t.d[(j*t.w+i)*4+3]>=128;const R=3;for(let j=-R;j<t.h+R;j++)for(let i=-R;i<t.w+R;i++){if(on(i,j))continue;let m=9;for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++)if(on(i+a,j+b))m=Math.min(m,Math.abs(a)+Math.abs(b));if(m<=3)S.px(s,x+i,y+j,m<=2?c:INK)}};
 /** marks (Track D's set A): taken:{rows,cols}, x:[[r,c]], maybe:{'r,c':[names]}, lit:[[r,c]], selected:name, cursor:[r,c] */
-export const render=async({cast=[],file,taken={rows:[],cols:[]},x=[],maybe={},lit=[],selected,cursor,furniture=true})=>{
- const s=S.drawBack(),b=S.drawBack(false);const tk=(y,c)=>taken.rows.includes(y+1)||taken.cols.includes(c+1);
+export const render=async({cast=[],file,taken={rows:[],cols:[]},x=[],maybe={},lit=[],selected,cursor,furniture=true,front,mat})=>{
+ let s=S.drawBack(),b=S.drawBack(false);const tk=(y,c)=>taken.rows.includes(y+1)||taken.cols.includes(c+1);
  for(let y=0;y<6;y++)for(let c=0;c<6;c++){const y0=Y0+y*C+(y?0:S.INTO);if(tk(y,c))for(let j=y0;j<Y0+(y+1)*C;j++)for(let i=X0+c*C;i<X0+(c+1)*C;i++){const k=(j*S.W+i)*4;const q=dim([b.d[k],b.d[k+1],b.d[k+2]],.55,.48);b.d[k]=q[0];b.d[k+1]=q[1];b.d[k+2]=q[2]}
   if(lit.some(l=>l[0]===y+1&&l[1]===c+1))S.rect(b,X0+c*C,y0,C,Y0+(y+1)*C-y0,BLUE,.42)}
- S.drawInside(s,b);
+ if(mat)mat(b);S.drawInside(s,b);
  for(let y=0;y<6;y++){S.drawRowWalls(s,y);const by=Y0+(y+1)*C-2*D;const items=[];
   if(furniture)for(let c=0;c<6;c++){let k=S.I.furniture[y][c],n=code[k],cx=X0+c*C+C/2,t=tk(y,c);if(k==='m'){if(S.I.furniture[y][c-1]==='m')continue;n='meetingTable';cx+=C/2;t=t&&tk(y,c+1)}if(n)items.push({n,cx,by,t})}
   for(const p of cast)if(p.at[0]===y+1)items.push({n:p.n,person:true,cx:X0+(p.at[1]-1)*C+C/2+(p.dx??0),by:by-(p.lift??0),sit:p.sit,mirror:p.mirror});
@@ -28,7 +28,7 @@ export const render=async({cast=[],file,taken={rows:[],cols:[]},x=[],maybe={},li
    const cor=(o,l,th,col)=>{for(const[a,q]of[[0,0],[1,0],[0,1],[1,1]]){const ex=a?X+C-o-l:X+o,ey=q?Y+C-o-th:Y+o;S.rect(s,ex,ey,l,th,col);S.rect(s,a?X+C-o-th:X+o,q?Y+C-o-l:Y+o,th,l,col)}};
    if(lit.some(l=>l[0]===y+1&&l[1]===c+1)){cor(2,12,4,INK);cor(3,10,2,BLUE)}}
  }
- S.drawFront(s);
+ if(front)s=front(s);else S.drawFront(s);
  if(cursor){const X=X0+(cursor[1]-1)*C,Y=Y0+(cursor[0]-1)*C;for(const[o,t,c]of[[0,4,INK],[0,3,YEL]]){S.rect(s,X+o,Y+o,C,t,c);S.rect(s,X,Y+C-t,C,t,c);S.rect(s,X,Y,t,C,c);S.rect(s,X+C-t,Y,t,C,c)}}
  await save(s,file);return s};
 export const FACE={jo:[8,3],boss:[4,0],theo:[-2,0],sam:[1,0],it:[4,1],intern:[1,0],piet:[-1,0],coach:[8,2],nadia:[1,0]};

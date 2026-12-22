@@ -1,3 +1,4 @@
+import { backWindow } from './window.mjs';
 // The building: floors, walls, doors, windows, surround. Everything in art px (D per stage px), drawn straight onto the pixel grid.
 import { readFileSync } from 'node:fs';
 import { A } from './lib.mjs';
@@ -54,7 +55,7 @@ export const drawBack=(outline=true)=>{ // everything behind row 1's furniture
  // back wall
  for(let c=0;c<6;c++){const k=kindAt(0,c),x=X0+c*C;wallFace(s,x,MT,C,UP+INTO,k,4*D);const r=ROOM[k];
   rect(s,x,MT+UP+INTO,C,D*1.5,SH,.22);
-  if(is(I.windows,0,c)){const wx=x+5*D,wy=MT+5*D,ww=14*D,wh=13*D;rect(s,wx-1,wy-1,ww+2,wh+2,LINE);rect(s,wx,wy,ww,wh,CAP);rect(s,wx,wy+wh-1,ww,1,CAPS);glass(s,wx+3,wy+3,ww-6,wh-6);rect(s,wx+3,wy+3,ww-6,1,[96,140,176]);rect(s,wx+3,wy+3,1,wh-6,[96,140,176]);rect(s,wx+ww/2-1,wy+3,2,wh-6,CAP);rect(s,wx+3,wy+wh/2-1,ww-6,2,CAP);rect(s,wx-3,wy+wh,ww+6,3,CAPH);rect(s,wx-3,wy+wh+3,ww+6,1,LINE);rect(s,wx-2,wy+wh+4,ww+6,2,SH,.22);light(s,x+3*D,MT+UP+INTO+2*D,13*D,9*D,.45)}}
+  if(is(I.windows,0,c)){backWindow({rect,px},s,x,MT);light(s,x+3*D,MT+UP+INTO+2*D,13*D,9*D,.45)}}
  for(let y=0;y<6;y++)if(is(I.windows,y,0))light(s,X0,Y0+y*C+5*D,14*D,12*D,.35);
  for(let c=0;c<6;c++)if(is(I.windows,5,c))light(s,X0+c*C+5*D,Y0+6*C-8*D,13*D,8*D,0);
  if(!outline)return s;
