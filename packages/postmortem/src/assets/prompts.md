@@ -93,3 +93,15 @@ One warm light from the top left, one darker outline pixel around each head in a
 ```
 
 The marks come out about 20 pixels a side and are taken to 14 with `scripts/fit.mjs`. The objects’ marks are the objects themselves, scaled down and sharpened.
+
+## A small sprite
+
+Leni is half as tall as a person. Asked for on her own, she came out far too fine; with one finished small pug and Nadia on the guide canvas, the size was right.
+
+```text
+Image 1 shows two finished pixel art sprites, the woman Nadia and the small pug Leni jumping, and two empty grey boxes. Keep both finished sprites exactly as they are, in place. Paint the SAME small pug into each grey box, in EXACTLY the same coarse pixel size as the finished jumping pug: every pixel a square of 20 by 20 image pixels. Copy her way of drawing: head only 15 pixels wide, each eye a dark patch with ONE white pixel, a simple dark muzzle, ears of a few pixels, red collar with one gold pixel, no fine wrinkles. Image 2 shows the design of the sitting pose, but it is painted much too finely: use only its idea.
+Left box, only 22 pixels wide and 28 pixels high: Leni sitting upright, facing us, head tilted to one side, ears hanging, curled tail at the side.
+Right box, only 30 pixels wide and 18 pixels high: Leni lying flat on her belly, facing us, chin on her front paws, eyes looking up, ears hanging, curled tail behind.
+If a detail does not fit into these few pixels, leave it out. Do not make the pixels smaller.
+Style exactly as in the finished pug: warm key light from the top left, dark brown outline one pixel wide, flat clusters with hard edges, one pixel grid for the whole picture, no gradients, no dithering, no floor, no ground shadow, no text. Remove the grey boxes, transparent background.
+```
