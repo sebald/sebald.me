@@ -103,8 +103,10 @@ interface Looking {
 
 const TALL_STATEMENTS = 4;
 
-// A tall stage with fewer rows (a 375 by 667 phone has 569) has no room to
-// spare between the building and the statements
+// A tall stage with fewer rows (a 375 by 667 phone has 569) cannot show the
+// four lines of statements as well as the incident's title and the selected
+// person's name, which the cast row marks anyway: both are left to the
+// screen reader there
 const SHORT_ROWS = 620;
 
 /** The board inside its stage, where `useNotify` and `useAnnounce` reach */
@@ -124,6 +126,7 @@ const Play = ({
   onChecklist,
 }: BoardScreenProps) => {
   const { tall, rows } = usePixels();
+  const short = tall && rows < SHORT_ROWS;
   const notify = useNotify();
   const announce = useAnnounce();
   const track = useTrack();
@@ -519,6 +522,7 @@ const Play = ({
       className={cn(
         'm-0 flex gap-[1ch] text-[1em] font-normal text-(--bui-heading)',
         titleHold.className,
+        short && 'sr-only',
       )}
     >
       <span>{incident.id}</span>
@@ -549,7 +553,7 @@ const Play = ({
         <div
           className={cn(
             'absolute inset-0 flex flex-col items-center px-window pt-window pb-[calc(var(--bui-bar)+var(--px)*4)]',
-            rows < SHORT_ROWS ? 'gap-related' : 'gap-regular',
+            short ? 'gap-related' : 'gap-regular',
           )}
         >
           {heading}
@@ -557,11 +561,13 @@ const Play = ({
           {cast}
           {ghostHint ?? buddy}
           {!ghostHint && (
-            <SelectedHeader
-              incident={incident}
-              selected={selected}
-              placed={selected !== null && board.placements.has(selected)}
-            />
+            <div className={short ? 'sr-only' : 'w-full'}>
+              <SelectedHeader
+                incident={incident}
+                selected={selected}
+                placed={selected !== null && board.placements.has(selected)}
+              />
+            </div>
           )}
           {!ghostHint && (
             <StatementLines
