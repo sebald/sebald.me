@@ -70,5 +70,13 @@ export const Filled: Story = {
 export const WholeWindow: Story = {
   tags: ['no-vrt'],
   parameters: { controls: { disable: true }, layout: 'fullscreen' },
-  render: () => <FittedExample tallWhenSmall fill={4} wholeWindow />,
+  render: ({ crop, scale }) => (
+    <FittedExample
+      tallWhenSmall
+      fill={4}
+      wholeWindow
+      crop={crop}
+      scale={scale}
+    />
+  ),
 };

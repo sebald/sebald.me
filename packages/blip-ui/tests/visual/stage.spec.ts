@@ -206,6 +206,62 @@ test.describe('a stage as large as the window', () => {
       await page.close();
     });
 
+  test('follows the window at once, and takes all of it in fullscreen', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    const stage = await open(page, 'whole-window');
+    // Past the first frame, from which a lifted stage moves smoothly
+    await page.waitForTimeout(100);
+    await page.setViewportSize({ width: 1800, height: 1000 });
+    await expect(page.getByText('4x, 250 rows, wide')).toBeVisible();
+    const moving = await stage.evaluate(
+      element =>
+        element
+          .getAnimations({ subtree: true })
+          .filter(animation => animation instanceof CSSTransition).length,
+    );
+    expect(moving).toBe(0);
+    expect((await stage.boundingBox())!.width).toBe(1800);
+
+    // 4x is 856 high: not with the gutter
+    await page.setViewportSize({ width: 1440, height: 880 });
+    await expect(page.getByText('3x, 293 rows, wide')).toBeVisible();
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'fullscreenElement', {
+        value: document.body,
+        configurable: true,
+      });
+      document.dispatchEvent(new Event('fullscreenchange'));
+    });
+    await expect(page.getByText('4x, 220 rows, wide')).toBeVisible();
+  });
+
+  test('ignores crop, which the tall and the fixed stage keep', async ({
+    browser,
+  }) => {
+    for (const [viewport, args, top] of [
+      [{ width: 1920, height: 1080 }, 'crop:20', 0],
+      [{ width: 402, height: 714 }, 'crop:20', -25],
+      [{ width: 1920, height: 1080 }, 'crop:20;scale:3', -60],
+    ] as const) {
+      const page = await browser.newPage({ viewport });
+      const stage = await open(page, `whole-window&args=${args}`);
+      await expect
+        .poll(() =>
+          stage.evaluate(element =>
+            Math.round(
+              Number.parseFloat(
+                (element.firstElementChild as HTMLElement).style.top,
+              ),
+            ),
+          ),
+        )
+        .toBe(top);
+      await page.close();
+    }
+  });
+
   test('makes room for a scrollbar that comes later', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     const stage = await open(page, 'whole-window');
