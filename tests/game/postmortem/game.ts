@@ -143,6 +143,27 @@ export const press = async (page: Page, target: Locator) =>
   (await touching(page)) ? target.tap() : target.click();
 
 /**
+ * The page once it has stopped scrolling. The stage centres itself with a
+ * smooth scroll after the first touch (Blip UI's `Stage`), which starts a
+ * few frames after the finger lifts, so one quiet frame is not enough
+ */
+export const atRest = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>(done => {
+        let quiet = 0;
+        let last = window.scrollY;
+        const look = () => {
+          quiet = window.scrollY === last ? quiet + 1 : 0;
+          last = window.scrollY;
+          if (quiet >= 12) done();
+          else requestAnimationFrame(look);
+        };
+        requestAnimationFrame(look);
+      }),
+  );
+
+/**
  * A long press: a finger resting on it (Chrome's own touch events, which
  * Playwright's tap cannot hold), or a right click under a mouse
  */
@@ -150,6 +171,7 @@ export const longPress = async (page: Page, target: Locator) => {
   if (!(await touching(page))) return target.click({ button: 'right' });
   // Touched where it is on screen, so it has to be there
   await target.scrollIntoViewIfNeeded();
+  await atRest(page);
   const box = await target.boundingBox();
   if (!box) throw new Error('nothing to press');
   const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
