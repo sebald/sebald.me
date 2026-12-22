@@ -5,7 +5,7 @@ import { usePixels } from '@sebald/blip-ui';
 import type { CastId, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
 import { Face, shortName } from './cast';
-import { type EndingPhase, NAMES_THEM } from './ending';
+import { type EndingPhase, NAMES_THEM, NOT_THEM } from './ending';
 import { cn } from './styles.utils';
 
 interface CastRowProps {
@@ -17,6 +17,8 @@ interface CastRowProps {
   nameless?: boolean;
   /** Everything fits: a press names the culprit instead of picking who is next */
   ending: EndingPhase | null;
+  /** Named already, and it was not them */
+  denied: readonly CastId[];
   /** People the statement looked at names */
   pointed: readonly CastId[];
   onSelect: (member: CastId) => void;
@@ -37,6 +39,7 @@ export const CastRow = ({
   selected,
   nameless = false,
   ending,
+  denied,
   pointed,
   onSelect,
   onLook,
@@ -54,7 +57,7 @@ export const CastRow = ({
         const bright =
           !placed ||
           pointed.includes(member.id) ||
-          ending === 'asking' ||
+          (ending === 'asking' && !denied.includes(member.id)) ||
           (ending === 'named' && member.id === selected);
         return (
           <div
@@ -65,7 +68,7 @@ export const CastRow = ({
               type="button"
               aria-pressed={member.id === selected}
               aria-keyshortcuts={i < 9 ? String(i + 1) : undefined}
-              aria-label={`${shortName(member.name)}${target ? ', the target' : ''}, ${placed ? 'placed' : 'not placed'}${ending === 'asking' && !target ? `, ${NAMES_THEM}` : ''}`}
+              aria-label={`${shortName(member.name)}${target ? ', the target' : ''}, ${placed ? 'placed' : 'not placed'}${ending === 'asking' && !target ? `, ${denied.includes(member.id) ? NOT_THEM : NAMES_THEM}` : ''}`}
               onClick={() => onSelect(member.id)}
               onPointerEnter={() => onLook(member.id)}
               onPointerLeave={() => onLook(null)}

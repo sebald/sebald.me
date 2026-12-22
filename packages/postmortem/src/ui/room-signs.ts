@@ -75,7 +75,7 @@ const overlap = (a: Box, b: Box) => ({
   ),
 });
 
-const area = (a: Box, b: Box) => {
+export const area = (a: Box, b: Box) => {
   const { width, height } = overlap(a, b);
   return width * height;
 };
@@ -100,7 +100,10 @@ const furnitureBox = ({ type, cells }: Furniture): Box => {
 };
 
 /** What a sign should not hide of someone: their figure, and the foot of their cell, where the name tag is */
-const personBoxes = ([row, column]: Position): { figure: Box; foot: Box } => {
+export const personBoxes = ([row, column]: Position): {
+  figure: Box;
+  foot: Box;
+} => {
   const height = TOKEN.height + BASELINE;
   return {
     figure: {

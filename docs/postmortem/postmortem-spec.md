@@ -473,11 +473,13 @@ There is no button and no window: the game notices a full board by itself, and o
 
 - **The goal is always visible,** under the incident’s title: “Who was alone with the company inbox?”, with the target of the incident.
 - **Once everyone has a place, the game checks the board,** 700 ms after the last one lands. Until then nothing but Undo answers, on a right board as on a wrong one, so the press that places the last person is never an answer and nothing tells early which it is. An open window holds the ghost back until it is closed.
-- **Something is wrong:** the ghost says “Everyone has a place, but something doesn’t fit yet. I’ve noted it on the card.”, with “Show me” (the normal hint, which counts as one) and “Keep looking” (Esc). It never says what or how much, and never who. The board counts on the result card, or filling in the last people at random and swapping until it fits would be free: each arrangement once per attempt, as soon as it is made, also through Undo, Redo and a restart. During play it costs nothing and locks nothing, and Day One does not count it. Moving anyone closes it, and the next full board is checked again; ticks and notes do not bring it back.
-- **Everything fits:** the lights go down, everyone stays bright, the statements make room and the ghost asks “Everything fits! So who was alone with the company inbox?”. Nobody can be moved, Hint and Notes are off, and Undo goes back to playing. A save with a full, right board opens at the question; there is nothing to undo then, as in any board just opened.
+- **The ghost hosts it,** floating over the board, the whole figure, acting out what it says; its words stay where the statements were, without a portrait. It waits where it covers nobody, chosen from the places alone, so it hints at no one, and presses go through it. A “no” is always its turning head, never a shake.
+- **Something is wrong:** the ghost comes and turns its head, and every suspect ducks at once, the culprit too, since one who stood still would be the answer. It says “Everyone has a place, but something doesn’t fit yet. I’ve noted it on the card.”, with “Show me” (the normal hint, which counts as one) and “Keep looking” (Esc). It never says what or how much, and never who. The board counts on the result card, or filling in the last people at random and swapping until it fits would be free: each arrangement once per attempt, as soon as it is made, also through Undo, Redo and a restart. During play it costs nothing and locks nothing, and Day One does not count it. Moving anyone closes it, and the next full board is checked again; ticks and notes do not bring it back.
+- **Everything fits:** the lights go down, everyone stays bright, the statements make room, the ghost comes, looks left and right (always both) and asks “Everything fits! So who was alone with the company inbox?”. Nobody can be moved, Hint and Notes are off, and Undo goes back to playing. A save with a full, right board opens at the question; there is nothing to undo then, as in any board just opened.
 - **One press on a person is the answer,** without a confirmation: on their cell, on their portrait, or by their number. A press on the target or on an empty cell does nothing.
-- **Wrong:** “Not Nadia. The company inbox was in another room. Look again!” That is always true, since only the culprit shares the target’s room. It counts as a wrong guess, the same person pressed again right after it does not, and the question stays open.
-- **Right:** only the culprit’s room lights up, “The Intern! Alone with the company inbox the whole time.”, and after 2.6 seconds, or a press, the result. The clock stops with the answer.
+- **The ghost flies to whoever was named and points at them,** 750 ms, the same for a right and a wrong answer; only then does the answer come, in sound, words and picture. A press skips the flight. The guess counts as it is made, so an Undo on the way comes too late.
+- **Wrong:** the ghost says no beside them, they duck and their light goes out for good, then it flies back to wait. “Not Nadia. The company inbox was in another room. Look again!” That is always true, since only the culprit shares the target’s room. It counts as a wrong guess, the same person pressed again does nothing, and the question stays open for the others.
+- **Right:** only the culprit’s room lights up, “The Intern! Alone with the company inbox the whole time.”, the culprit hops twice and the ghost keeps pointing; after 1.75 seconds, or a press, the reveal scene. The clock stops with the answer.
 - On Day One the checklist’s ghost asks, as its item 11; a player who solved the board before finishing the items gets the question all the same.
 - A screen reader hears the doubt, the question and every answer in the live region, and while the ghost asks, each person’s cell and portrait say that a press names them.
 
@@ -485,8 +487,10 @@ There is no button and no window: the game notices a full board by itself, and o
 
 The result screen is the postmortem of the incident. The clock runs hidden during play (more room and less pressure on a phone) and appears only here:
 
-- A short reveal scene with the culprit and their line, and a `Stamp` reading ROOT CAUSE.
-- The incident ID, its severity and “best run” or “resolved” under the title, and a summary card: time, hints used, wrong guesses, full boards that did not fit (“none!” when there were none).
+- A short reveal scene: the culprit in the incident’s room, their line as they say it, their last pose and a `Stamp` reading ROOT CAUSE. Any press or key goes on to the card; with reduced motion the card comes at once.
+- The card says first how it went: “Solved first try!” (nobody wrong named and no wrong full board; hints have their own row) or “Solved!”, always the latter on Day One, where wrong boards do not count. Then the scene’s last picture, who it was and why (“It was the Intern, alone with the company inbox in the reception.”) and the culprit’s line.
+- The incident ID, its severity and “best run” or “resolved” under the heading, and the numbers: time, hints used, “Wrong person named” and “Wrong full boards” (“none!” when there were none).
+- The menu shows without scrolling. A small phone leaves out the incident’s title and the hint under the menu; the smallest (under 500 rows) also the picture, and Incidents, which Back opens.
 - A share text in the style of Pushback’s result card, without spoilers.
 - Buttons for the next incident and the incident list.
 
@@ -635,7 +639,8 @@ At 8 frames per second like Pushback, and every motion, the typewriter and the h
 - **Refuse:** what stands in the cell shakes for 3 frames, a stage pixel left and right, and the reason shows in a `Notification`; on an empty taken cell the figure that holds its row or column shakes instead.
 - **Hint:** the named statement and cells blink twice.
 - **Everything fits:** the lights go down over the building and its furniture in three steps, everyone stays bright. With reduced motion they switch.
-- **Solved:** the lights come on in the culprit’s room alone, everyone else goes dark with theirs, then the result with its ROOT CAUSE stamp.
+- **Solved:** the lights come on in the culprit’s room alone, everyone else goes dark with theirs, and the culprit hops twice. Then the reveal scene with its ROOT CAUSE stamp, and the result.
+- **The ghost:** moves in steps of 125 ms. With reduced motion it is at once where it goes, its head turned for a no, and nobody ducks or hops.
 
 ### Sound
 
@@ -649,7 +654,7 @@ Sound moves into Blip UI, so components and their sounds come together for every
 
 Postmortem’s own sounds:
 
-- **Effects:** place, pick up, refuse, note, hint (also when the ghost speaks up about a full board), wrong guess, solved.
+- **Effects:** place, pick up, refuse, note, hint, a full board that does not fit (two soft low notes), one that does (three rising ones), wrong guess, solved.
 - **Music:** a calm office loop on the board, a short sting for the reveal.
 - Sound and music each have their own switch in Options; sound stays off until the player turns it on, and the setting lives under its own key outside the save, as in Pushback.
 

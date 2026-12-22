@@ -57,6 +57,25 @@ export const SOUNDS = {
       pulse(0.16, 93, 0.22, 0.07, 0.125, { vibrato: 0.02 }),
     ],
   },
+  // Two soft low notes, the second lower: "hm"
+  doubt: {
+    notes: [
+      triangle(0, 62, 0.14, 0.3),
+      pulse(0, 62, 0.12, 0.07, 0.5),
+      triangle(0.17, 61, 0.34, 0.3),
+      pulse(0.17, 61, 0.3, 0.07, 0.5),
+    ],
+  },
+  // Three rising ones that stop on an open one, like a question
+  fits: {
+    notes: [
+      triangle(0, 69, 0.1, 0.25),
+      triangle(0.1, 74, 0.1, 0.25),
+      triangle(0.2, 78, 0.1, 0.25),
+      pulse(0.3, 83, 0.5, 0.08, 0.5),
+      triangle(0.3, 71, 0.5, 0.2),
+    ],
+  },
   rejected: {
     notes: [
       pulse(0, 67, 0.16, 0.13, 0.5),

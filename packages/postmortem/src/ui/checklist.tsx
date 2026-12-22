@@ -13,6 +13,8 @@ interface ChecklistBubbleProps {
   done: number;
   /** Said instead of the item, until the next move: why a postmortem came back */
   aside?: string | null;
+  /** The ghost floats over the board: no portrait of it here too */
+  floating?: boolean;
   className?: string;
 }
 
@@ -23,6 +25,7 @@ interface ChecklistBubbleProps {
 export const ChecklistBubble = ({
   done,
   aside,
+  floating = false,
   className,
 }: ChecklistBubbleProps) => {
   const item = CHECKLIST[done];
@@ -50,7 +53,7 @@ export const ChecklistBubble = ({
         </span>
       </h3>
       <SpeechBubble className="w-full">
-        <GhostFace size="medium" />
+        {!floating && <GhostFace size="medium" />}
         {line}
         {!aside && item.how && (
           <>

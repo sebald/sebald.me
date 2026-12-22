@@ -14,6 +14,7 @@ import {
   useNotify,
   useSound,
   usePixels,
+  useReducedMotion,
 } from '@sebald/blip-ui';
 import {
   useCallback,
@@ -25,7 +26,10 @@ import {
   useState,
 } from 'react';
 
+import { artFor } from '../assets/art';
+import { loadImage } from '../assets/load';
 import type { Position } from '../lib/board';
+import { isPerson } from '../lib/cast';
 import { typeCheat } from '../lib/cheats';
 import {
   CHECKLIST,
@@ -70,14 +74,23 @@ import { CastRow } from './cast-row';
 import { useCheats, useHold } from './cheats';
 import { ChecklistBubble } from './checklist';
 import { useHiddenClock } from './clock';
-import { type EndingPhase, NAMED_MS, SETTLE_MS, SKIP_AFTER_MS } from './ending';
+import {
+  duckOnDenial,
+  duckOnDoubt,
+  type EndingPhase,
+  NAMED_MS,
+  SETTLE_MS,
+  SKIP_AFTER_MS,
+} from './ending';
 import { FloorPlan } from './floor-plan';
 import { GhostHint, GhostSays, type HintLevel } from './ghost';
+import { FLIGHT_MS, type GhostMove } from './ghost-moves';
+import { restingSpot, spotBeside } from './ghost-spot';
 import { SEVERITY_LABELS } from './incidents';
 import { type Shaker, shakerOf } from './mark-layout';
 import { Pause } from './pause';
 import { OFFICE_LOOP, SOUNDS, effectOf } from './sounds';
-import { Stage } from './stage';
+import { SHORT_ROWS, Stage } from './stage';
 import { type Pointing, StatementLines, StatementsDialog } from './statements';
 import { cn } from './styles.utils';
 import { setShowNames, useShowNames } from './switches';
@@ -131,11 +144,6 @@ const KEYS_FROM = 2.95;
 /** Keys that say nothing on their own, nor move past the ending */
 const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'Tab']);
 
-// A tall stage with fewer rows (a 375 by 667 phone has 569) cannot show the
-// four lines of statements as well as the incident's title, which is left
-// to the screen reader there
-const SHORT_ROWS = 620;
-
 /** The board inside its stage, where `useNotify` and `useAnnounce` reach */
 const Play = ({
   incident,
@@ -187,7 +195,10 @@ const Play = ({
   const [settledOn, setSettledOn] = useState<BoardState['placements']>();
   const [keptLookingAt, setKeptLookingAt] =
     useState<BoardState['placements']>();
-  const [denied, setDenied] = useState<CastId | null>(null);
+  /** Who was named and not it, the last one last */
+  const [denied, setDenied] = useState<readonly CastId[]>([]);
+  /** Who the ghost is flying to: named, and not answered yet */
+  const [flight, setFlight] = useState<CastId | null>(null);
   const [named, setNamed] = useState<CastId | null>(null);
   const [looking, setLooking] = useState<Looking | null>(null);
   const [onGrid, setOnGrid] = useState(false);
@@ -256,7 +267,7 @@ const Play = ({
   const settle = useEffectEvent(() => {
     setSettledOn(placements);
     if (!fits) {
-      sound.effect(SOUNDS.hint);
+      sound.effect(SOUNDS.doubt);
       announce(wrongText(incident));
       return;
     }
@@ -264,7 +275,7 @@ const Play = ({
     hear({ kind: 'fits' });
     // The checklist's ghost types its question, a sound of its own, and
     // the item coming up is announced with it
-    if (doneRef.current !== NAMING) sound.effect(SOUNDS.hint);
+    if (doneRef.current !== NAMING) sound.effect(SOUNDS.fits);
     if (doneRef.current === item) announce(questionText(incident));
   });
   useEffect(() => {
@@ -275,6 +286,7 @@ const Play = ({
   }, [landing, overlay, placements]);
 
   const resolved = useRef(false);
+  /** When the last press that named someone, or cut the flight to them short, was made */
   const namedAt = useRef(0);
   const finish = () => {
     if (resolved.current) return;
@@ -282,7 +294,7 @@ const Play = ({
     onResolve();
   };
   const skip = () => {
-    if (performance.now() - namedAt.current > SKIP_AFTER_MS) finish();
+    if (!isDoubleTap()) finish();
   };
   const finishInTime = useEffectEvent(finish);
   useEffect(() => {
@@ -290,6 +302,32 @@ const Play = ({
     const timer = setTimeout(() => finishInTime(), NAMED_MS);
     return () => clearTimeout(timer);
   }, [named]);
+
+  const isDoubleTap = () =>
+    performance.now() - namedAt.current <= SKIP_AFTER_MS;
+
+  /** The ghost is beside them: the answer */
+  const land = () => {
+    if (flight === null) return;
+    setFlight(null);
+    if (answerBy(incident, board, flight) === 'right') {
+      namedAt.current = performance.now();
+      setNamed(flight);
+      sound.effect(SOUNDS.solved);
+      announce(namedText(incident, flight));
+      return;
+    }
+    setDenied([...denied, flight]);
+    sound.effect(SOUNDS.rejected);
+    announce(deniedText(incident, flight));
+  };
+  const reduced = useReducedMotion();
+  const landInTime = useEffectEvent(land);
+  useEffect(() => {
+    if (flight === null || overlay !== null) return;
+    const timer = setTimeout(() => landInTime(), reduced ? 0 : FLIGHT_MS);
+    return () => clearTimeout(timer);
+  }, [flight, overlay, reduced]);
 
   /** Whether the press on this person was taken by the ending: once everyone has a place nobody moves until the ghost spoke, and none once everything fits */
   const point = (member: CastId | null): boolean => {
@@ -299,20 +337,18 @@ const Play = ({
     }
     if (landing) return true;
     if (!fits) return false;
-    if (ending !== 'asking' || member === null || member === denied)
+    if (flight !== null) {
+      if (!isDoubleTap()) land();
+      return true;
+    }
+    if (ending !== 'asking' || member === null || denied.includes(member))
       return true;
     const answer = answerBy(incident, board, member);
-    if (answer === 'right') {
-      namedAt.current = performance.now();
-      setNamed(member);
-      sound.effect(SOUNDS.solved);
-      announce(namedText(incident, member));
-    } else if (answer === 'wrong') {
-      setDenied(member);
-      sound.effect(SOUNDS.rejected);
-      onWrongGuess();
-      announce(deniedText(incident, member));
-    }
+    if (answer === null) return true;
+    namedAt.current = performance.now();
+    setFlight(member);
+    // As it is made: an Undo while the ghost is on its way comes too late
+    if (answer === 'wrong') onWrongGuess();
     return true;
   };
 
@@ -326,7 +362,8 @@ const Play = ({
     setShaking(null);
     setHistory(next);
     setGhost(null);
-    setDenied(null);
+    setDenied([]);
+    setFlight(null);
     onChange(next.present);
     hear(moment, next.present);
   };
@@ -556,16 +593,53 @@ const Play = ({
     hear({ kind: 'look', position });
   };
 
+  const lastDenied = denied.at(-1);
   const answered =
     named !== null
       ? namedText(incident, named)
-      : denied !== null
-        ? deniedText(incident, denied)
+      : lastDenied !== undefined && flight === null
+        ? deniedText(incident, lastDenied)
         : null;
-  const picked = ending === null ? selected : (named ?? denied);
+  const picked = ending === null ? selected : (named ?? flight);
+  const { size } = incident.board;
+  const move = useMemo((): GhostMove | null => {
+    if (!doubted && ending === null) return null;
+    const people = [...placements.values()];
+    const rest = restingSpot(size, people);
+    const beside = (member: CastId) =>
+      spotBeside(size, placements.get(member)!, people);
+    if (doubted) return { kind: 'doubt', rest };
+    if (named !== null) return { kind: 'found', to: beside(named) };
+    if (flight !== null) return { kind: 'point', rest, to: beside(flight) };
+    if (lastDenied !== undefined)
+      return { kind: 'deny', rest, to: beside(lastDenied) };
+    return { kind: 'ask', rest };
+  }, [size, placements, doubted, ending, named, flight, lastDenied]);
+  const ducking = doubted
+    ? duckOnDoubt(incident)
+    : ending === 'asking' && flight === null && lastDenied !== undefined
+      ? duckOnDenial(lastDenied)
+      : null;
+  const { culprit, revealScene, cast: people } = incident;
+  useEffect(() => {
+    // Ahead of time, or the ghost's first steps and the scene's play unseen
+    const character = people.find(({ id }) => id === culprit)!.character;
+    const art = [
+      artFor('ghost/hover-1'),
+      artFor(`scene/${revealScene}`),
+      isPerson(character) ? artFor(`reveal/${character}`) : undefined,
+    ];
+    // One that fails is asked for again where it shows
+    for (const picture of art)
+      if (picture) loadImage(picture.image.src).catch(() => {});
+  }, [people, culprit, revealScene]);
   const itemShown = done === NAMING && ending === null ? NAMING - 1 : done;
   const buddy = itemShown !== undefined && (
-    <ChecklistBubble done={itemShown} aside={answered} />
+    <ChecklistBubble
+      done={itemShown}
+      aside={answered}
+      floating={move !== null}
+    />
   );
   const ghostSays = doubted ? (
     <GhostSays
@@ -655,6 +729,9 @@ const Play = ({
         tags={tags}
         selected={picked}
         ending={ending}
+        denied={denied}
+        ducking={ducking}
+        ghost={move}
         lit={lit}
         light={light}
         pointed={figuresPointed}
@@ -680,6 +757,7 @@ const Play = ({
       tags={tags}
       selected={picked}
       ending={ending}
+      denied={denied}
       pointed={facesPointed}
       onSelect={select}
       onLook={lookFrom('cast')}

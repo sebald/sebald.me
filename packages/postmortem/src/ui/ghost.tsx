@@ -32,16 +32,13 @@ interface GhostSaysProps {
   }[];
 }
 
-/** What the ghost says about a board on which everyone has a place */
+/** What the ghost says about a board on which everyone has a place, while it floats over it (`GhostFigure`) */
 export const GhostSays = ({ text, choices }: GhostSaysProps) => (
   <section
     aria-label="Ghost"
     className="flex w-full flex-col items-start gap-related"
   >
-    <SpeechBubble className="w-full">
-      <GhostFace size="medium" />
-      {text}
-    </SpeechBubble>
+    <SpeechBubble className="w-full">{text}</SpeechBubble>
     {choices && (
       <div className="flex gap-[2ch]">
         {choices.map(({ label, keys, onClick }) => (

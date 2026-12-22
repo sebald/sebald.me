@@ -11,30 +11,34 @@ import {
   PickerItem,
   Screen,
   ScreenTitle,
-  Stamp,
-  stampSize,
   Title,
   Window,
   useKeys,
+  usePixels,
+  useReducedMotion,
 } from '@sebald/blip-ui';
 import { useRef, useState, useSyncExternalStore } from 'react';
 
 import { CHECKLIST } from '../lib/checklist';
+import { outcomeText, solvedText } from '../lib/ending';
 import type { Incident } from '../lib/incident';
 import { DAY_ONE, hintsCount, missesCount } from '../lib/progress';
 import type { Run } from '../lib/save';
 import { shareText } from '../lib/share';
 import { formatTime } from '../lib/verdict';
-import { Face } from './cast';
 import { Controls } from './controls';
 import { SEVERITY_LABELS } from './incidents';
-import { PORTRAIT_PADDING, PORTRAIT_SIZES } from './sprite';
-import { Stage } from './stage';
+import { Reveal } from './reveal';
+import { RevealScene, ROOT_CAUSE, RootCause } from './reveal-scene';
+import { SHORT_ROWS, Stage } from './stage';
+import { cn } from './styles.utils';
 import { useTrack } from './tracking';
 
-const ROOT_CAUSE = 'ROOT CAUSE';
-
-const STAMP_BOTTOM = 2;
+/**
+ * With fewer rows (a 375 by 667 phone in a browser) the card leaves out the
+ * picture, which the scene just showed, and Incidents, which Back opens too
+ */
+const FULL_ROWS = 500;
 
 const noChange = () => () => {};
 
@@ -55,11 +59,11 @@ interface ResultProps {
 }
 
 /**
- * The incident's postmortem: the culprit and their line under the ROOT
- * CAUSE stamp, then the card with the time, which the hidden clock shows
- * only here, the hints and the wrong guesses, the full boards that did not fit
+ * The incident's postmortem: how it went, then the scene's last picture
+ * with who it was and why, and the numbers: the time, which the hidden
+ * clock shows only here, the hints and what went wrong on the way
  */
-export const Result = ({
+const Card = ({
   incident,
   run,
   best,
@@ -68,6 +72,9 @@ export const Result = ({
   onNext,
   onIncidents,
 }: ResultProps) => {
+  const { tall, rows } = usePixels();
+  const short = tall && rows < SHORT_ROWS;
+  const tiny = tall && rows < FULL_ROWS;
   const culprit = incident.cast.find(member => member.id === incident.culprit)!;
   useKeys({ Escape: onIncidents });
   const track = useTrack();
@@ -111,63 +118,78 @@ export const Result = ({
     }
   };
   return (
-    <Stage name="Result">
+    <>
       <Screen>
         <ScreenTitle
-          blurb={`${incident.id}, ${SEVERITY_LABELS[incident.severity]}, ${assisted ? 'solution shown, not saved' : best ? 'best run' : 'resolved'}`}
+          blurb={`${incident.id}${short ? '' : ` ${incident.title}`}, ${SEVERITY_LABELS[incident.severity]}, ${assisted ? 'solution shown, not saved' : best ? 'best run' : 'resolved'}`}
         >
-          {incident.title}
+          {outcomeText(incident, run)}
         </ScreenTitle>
         <Window>
-          <Title>Postmortem</Title>
-          <Content>
-            {/* Side by side on a wide stage, or the menu below has to scroll */}
-            <div className="flex items-center gap-regular *:min-w-0 *:flex-1 tall:flex-col tall:items-stretch">
-              <figure className="m-0 flex items-center gap-related">
-                <div className="relative shrink-0">
-                  <Face member={culprit} size="large" />
-                  <Stamp
-                    word={ROOT_CAUSE}
-                    sound
-                    className="absolute"
-                    style={{
-                      left: `calc(var(--px) * ${(PORTRAIT_SIZES.large + 2 * PORTRAIT_PADDING - stampSize(ROOT_CAUSE).width) / 2})`,
-                      bottom: `calc(var(--px) * ${STAMP_BOTTOM})`,
-                    }}
-                  />
+          <Title className={tall ? 'sr-only' : undefined}>Postmortem</Title>
+          {/* The hidden title above leaves its gap on a tall stage */}
+          <Content className="tall:mt-0!">
+            {/* The menu below has to show without scrolling: the numbers
+                beside the picture on a wide stage, under it on a tall one */}
+            <div
+              className={cn(
+                'flex gap-regular tall:flex-wrap',
+                tiny ? 'gap-y-0' : 'tall:gap-y-related',
+              )}
+            >
+              {!tiny && (
+                <Reveal
+                  scene={incident.revealScene}
+                  culprit={culprit}
+                  pose="win"
+                  height={92}
+                  className="w-[calc(var(--px)*100)] shrink-0 tall:w-[calc(var(--px)*76)]"
+                >
+                  <RootCause />
+                </Reveal>
+              )}
+              <div className="flex min-w-0 flex-1 flex-col justify-between gap-related tall:contents">
+                <div
+                  className={cn(
+                    'flex flex-col tall:min-w-[50%] tall:flex-1 tall:self-center',
+                    !tiny && 'gap-related',
+                  )}
+                >
+                  <p className="m-0 text-(--bui-text-bright)">
+                    {solvedText(incident)}
+                  </p>
+                  <p className="m-0 text-(--bui-muted)">“{incident.reveal}”</p>
                 </div>
-                <blockquote className="m-0">
-                  <p className="m-0">“{incident.reveal}”</p>
-                  <figcaption className="text-(--bui-muted)">
-                    {culprit.name}
-                  </figcaption>
-                </blockquote>
                 <p className="sr-only">{ROOT_CAUSE}</p>
-              </figure>
-              <Ledger>
-                <LedgerRow label="Time">{formatTime(run.timeMs)}</LedgerRow>
-                <LedgerRow label="Hints">
-                  {hintsCount(incident.id) ? run.hints : 'free'}
-                </LedgerRow>
-                <LedgerRow label="Wrong guesses">{run.rejected}</LedgerRow>
-                {missesCount(incident.id) && (
-                  <LedgerRow label="Boards that didn’t fit">
-                    {run.misses === 0 ? 'none!' : run.misses}
-                  </LedgerRow>
-                )}
-                {incident.id === DAY_ONE && (
-                  <LedgerRow label="Checklist">
-                    {`${CHECKLIST.length}/${CHECKLIST.length} done`}
-                  </LedgerRow>
-                )}
-              </Ledger>
+                <div className="tall:w-full">
+                  <Ledger>
+                    <LedgerRow label="Time">{formatTime(run.timeMs)}</LedgerRow>
+                    <LedgerRow label="Hints">
+                      {hintsCount(incident.id) ? run.hints : 'free'}
+                    </LedgerRow>
+                    <LedgerRow label="Wrong person named">
+                      {run.rejected === 0 ? 'none!' : run.rejected}
+                    </LedgerRow>
+                    {missesCount(incident.id) && (
+                      <LedgerRow label="Wrong full boards">
+                        {run.misses === 0 ? 'none!' : run.misses}
+                      </LedgerRow>
+                    )}
+                    {incident.id === DAY_ONE && (
+                      <LedgerRow label="Checklist">
+                        {`${CHECKLIST.length}/${CHECKLIST.length} done`}
+                      </LedgerRow>
+                    )}
+                  </Ledger>
+                </div>
+              </div>
             </div>
           </Content>
           <Actions>
             <Picker>
               {next && (
                 <PickerItem id="next" variant="accent" onSelect={onNext}>
-                  {`Next: ${next.id} ${next.title}`}
+                  {`Next: ${next.title}`}
                 </PickerItem>
               )}
               <PickerGroup>
@@ -180,23 +202,46 @@ export const Result = ({
                         ? 'Share…'
                         : 'Copy result'}
                 </PickerItem>
-                <PickerItem id="incidents" onSelect={onIncidents}>
-                  Incidents
-                </PickerItem>
+                {!tiny && (
+                  <PickerItem id="incidents" onSelect={onIncidents}>
+                    Incidents
+                  </PickerItem>
+                )}
               </PickerGroup>
             </Picker>
           </Actions>
-          <Legend
-            keys={[
-              ['↑↓', 'choose'],
-              ['Enter', 'confirm'],
-              ['Esc', 'incidents'],
-            ]}
-            touch="Tap a line"
-          />
+          {!short && (
+            <Legend
+              keys={[
+                ['↑↓', 'choose'],
+                ['Enter', 'confirm'],
+                ['Esc', 'incidents'],
+              ]}
+              touch="Tap a line"
+            />
+          )}
         </Window>
       </Screen>
       <Controls escape={{ kind: 'back', onPress: onIncidents }} />
+    </>
+  );
+};
+
+/** The culprit's scene, then the card; with reduced motion the card alone, which shows the scene's last picture */
+export const Result = (props: ResultProps) => {
+  const { incident } = props;
+  const [told, setTold] = useState(useReducedMotion());
+  return (
+    <Stage name="Result">
+      {told ? (
+        <Card {...props} />
+      ) : (
+        <RevealScene
+          incident={incident}
+          culprit={incident.cast.find(({ id }) => id === incident.culprit)!}
+          onDone={() => setTold(true)}
+        />
+      )}
     </Stage>
   );
 };
