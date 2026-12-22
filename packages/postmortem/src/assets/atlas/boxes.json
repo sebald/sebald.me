@@ -738,41 +738,41 @@
     }
   },
   "pixel-markers": {
-    "marker/cursor/24": {
+    "marker/cursor/22": {
       "x": 0,
       "y": 0,
       "width": 48,
-      "height": 48
+      "height": 44
     },
-    "marker/cursor/15": {
+    "marker/cursor/13": {
       "x": 0,
-      "y": 49,
+      "y": 45,
       "width": 48,
-      "height": 30
+      "height": 26
     },
-    "marker/cursor/12": {
+    "marker/cursor/10": {
       "x": 0,
-      "y": 80,
+      "y": 72,
       "width": 48,
-      "height": 24
+      "height": 20
     },
-    "marker/hint/24": {
+    "marker/hint/22": {
       "x": 49,
       "y": 0,
       "width": 48,
-      "height": 48
+      "height": 44
     },
-    "marker/hint/15": {
+    "marker/hint/13": {
       "x": 49,
-      "y": 49,
+      "y": 45,
       "width": 48,
-      "height": 30
+      "height": 26
     },
-    "marker/hint/12": {
+    "marker/hint/10": {
       "x": 49,
-      "y": 80,
+      "y": 72,
       "width": 48,
-      "height": 24
+      "height": 20
     }
   },
   "pixel-floors": {
@@ -780,67 +780,67 @@
       "x": 0,
       "y": 0,
       "width": 48,
-      "height": 48
+      "height": 44
     },
     "floor/designStudio": {
       "x": 49,
       "y": 0,
       "width": 48,
-      "height": 48
+      "height": 44
     },
     "floor/hallway": {
       "x": 98,
       "y": 0,
       "width": 48,
-      "height": 48
+      "height": 44
     },
     "floor/itCorner": {
       "x": 147,
       "y": 0,
       "width": 48,
-      "height": 48
+      "height": 44
     },
     "floor/kitchen": {
       "x": 196,
       "y": 0,
       "width": 48,
-      "height": 48
+      "height": 44
     },
     "floor/lounge": {
       "x": 245,
       "y": 0,
       "width": 48,
-      "height": 48
+      "height": 44
     },
     "floor/meetingRoom": {
       "x": 294,
       "y": 0,
       "width": 48,
-      "height": 48
+      "height": 44
     },
     "floor/openSpace": {
       "x": 343,
       "y": 0,
       "width": 48,
-      "height": 48
+      "height": 44
     },
     "floor/phoneBooth": {
       "x": 392,
       "y": 0,
       "width": 48,
-      "height": 48
+      "height": 44
     },
     "floor/reception": {
       "x": 441,
       "y": 0,
       "width": 48,
-      "height": 48
+      "height": 44
     },
     "floor/serverRoom": {
       "x": 490,
       "y": 0,
       "width": 48,
-      "height": 48
+      "height": 44
     }
   },
   "pixel-walls": {
@@ -1004,13 +1004,13 @@
       "x": 735,
       "y": 0,
       "width": 6,
-      "height": 48
+      "height": 44
     },
     "wall/side-window": {
       "x": 742,
       "y": 0,
       "width": 6,
-      "height": 48
+      "height": 44
     },
     "wall/top": {
       "x": 749,

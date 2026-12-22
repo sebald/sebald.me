@@ -79,6 +79,24 @@ test.describe('the board', () => {
     await expect(castMember(page, 'IT')).toHaveAccessibleName(/placed$/);
   });
 
+  test('a press just above a cell belongs to the one there, whoever’s head it hits', async ({
+    page,
+  }) => {
+    await onBoard(page, saveWith(placed));
+    const [row, column] = IT_CHAIR;
+    const above = cell(page, incident, [row - 1, column]);
+    const { width, height } = (await above.boundingBox())!;
+    const at = { x: width / 2, y: height - 2 };
+    await press(page, castMember(page, 'Jo'));
+    if (test.info().project.use.hasTouch) await above.tap({ position: at });
+    else await above.click({ position: at });
+    // On IT they would be selected instead of Jo
+    await expect(castMember(page, 'Jo')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
   test('shows every name in the cast row, and whose statements are up', async ({
     page,
   }) => {

@@ -1,5 +1,6 @@
 import {
   CELL,
+  CELL_HEIGHT,
   ROOM_WALL_SIZE,
   MARKER_HEIGHTS,
   type MarkerHeight,
@@ -39,7 +40,7 @@ export const CELLS_AT = {
 
 export const buildingSize = (size: number) => ({
   width: size * CELL + WALLS.top * 2,
-  height: CELLS_AT.y + size * CELL + WALLS.top + WALLS.front,
+  height: CELLS_AT.y + size * CELL_HEIGHT + WALLS.top + WALLS.front,
 });
 
 /** How much of a cell's floor shows, from its front edge up: the rest is behind a wall's face */
@@ -59,6 +60,7 @@ const JAMB = (CELL - WALLS.door) / 2;
 // A door in a wall running front to back: the face of the wall above hangs
 // 9 into the cell, so the upper end stops below it, or it would not show
 const UPPER_JAMB = 10;
+const LOWER_JAMB = 4;
 
 interface Span {
   from: number;
@@ -66,26 +68,29 @@ interface Span {
   cut?: Wall['cut'];
 }
 
-const WHOLE: Span[] = [{ from: 0, to: CELL }];
+const ACROSS: Span[] = [{ from: 0, to: CELL }];
+const DOWN: Span[] = [{ from: 0, to: CELL_HEIGHT }];
 const ACROSS_DOOR: Span[] = [
   { from: 0, to: JAMB, cut: 'end' },
   { from: CELL - JAMB, to: CELL, cut: 'start' },
 ];
 const DOWN_DOOR: Span[] = [
   { from: 0, to: UPPER_JAMB, cut: 'end' },
-  { from: CELL - JAMB, to: CELL, cut: 'start' },
+  { from: CELL_HEIGHT - LOWER_JAMB, to: CELL_HEIGHT, cut: 'start' },
 ];
 
 // Beside the back wall's upper part: the lower end of a piece, so its
 // pattern runs on into row 1's
-const BESIDE_BACK: Span[] = [{ from: CELL - WALLS.back.above, to: CELL }];
+const BESIDE_BACK: Span[] = [
+  { from: CELL_HEIGHT - WALLS.back.above, to: CELL_HEIGHT },
+];
 
 const across = (
   sprite: WallSprite,
   x: number,
   y: number,
   height: number,
-  spans: Span[] = WHOLE,
+  spans: Span[] = ACROSS,
 ): Wall[] =>
   spans.map(({ from, to, cut }) => ({
     sprite,
@@ -101,7 +106,7 @@ const down = (
   sprite: WallSprite,
   x: number,
   y: number,
-  spans: Span[] = WHOLE,
+  spans: Span[] = DOWN,
 ): Wall[] =>
   spans.map(({ from, to, cut }) => ({
     sprite,
@@ -122,7 +127,7 @@ export const wallsOf = (board: Board): Wall[] => {
   const kinds = new Map(board.rooms.map(room => [room.id, room.kind]));
   const at = ([row, column]: Position) => cells[row - 1]?.[column - 1];
   const left = (column: number) => CELLS_AT.x + (column - 1) * CELL;
-  const top = (row: number) => CELLS_AT.y + (row - 1) * CELL;
+  const top = (row: number) => CELLS_AT.y + (row - 1) * CELL_HEIGHT;
   const door = (a: Position, b: Position) =>
     board.doors.some(
       ([c, d]) =>
@@ -130,7 +135,7 @@ export const wallsOf = (board: Board): Wall[] => {
         (samePosition(a, d) && samePosition(b, c)),
     );
   const right = CELLS_AT.x + size * CELL;
-  const front = CELLS_AT.y + size * CELL;
+  const front = CELLS_AT.y + size * CELL_HEIGHT;
 
   const back: Wall[] = [];
   const faces: Wall[] = [];
@@ -152,7 +157,7 @@ export const wallsOf = (board: Board): Wall[] => {
         back.push(...across('wall/back-window', x, WALLS.top, height));
       outer.push(...across('wall/top', x, 0, WALLS.top));
     } else if (above && above.room !== room) {
-      const spans = door(position, above.position) ? ACROSS_DOOR : WHOLE;
+      const spans = door(position, above.position) ? ACROSS_DOOR : ACROSS;
       const edge = y - WALLS.inside.rise;
       faces.push(
         ...across(
@@ -169,13 +174,13 @@ export const wallsOf = (board: Board): Wall[] => {
     if (before && before.room !== room) {
       const line = x - WALLS.top / 2;
       if (row === 1)
-        edges.push(...down('wall/side', line, y - CELL, BESIDE_BACK));
+        edges.push(...down('wall/side', line, y - CELL_HEIGHT, BESIDE_BACK));
       edges.push(
         ...down(
           'wall/side',
           line,
           y,
-          door(position, before.position) ? DOWN_DOOR : WHOLE,
+          door(position, before.position) ? DOWN_DOOR : DOWN,
         ),
       );
     }
@@ -186,7 +191,7 @@ export const wallsOf = (board: Board): Wall[] => {
     ] as const) {
       if (column !== edge) continue;
       if (row === 1)
-        outer.push(...down('wall/side', edgeX, y - CELL, BESIDE_BACK));
+        outer.push(...down('wall/side', edgeX, y - CELL_HEIGHT, BESIDE_BACK));
       // A corner's window is in the back or the front wall, which face the player
       const glazed = window && row !== 1 && row !== size;
       outer.push(...down(glazed ? 'wall/side-window' : 'wall/side', edgeX, y));

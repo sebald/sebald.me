@@ -2,8 +2,15 @@ import type { FurnitureType, RoomKind, SeatType } from '../lib/board';
 import type { CharacterId, ObjectId, PersonId } from '../lib/cast';
 import type { RevealScene } from '../lib/incident';
 
-/** Board art is drawn for cells this many stage pixels square */
+/** A cell of the board, in stage pixels from side to side */
 export const CELL = 24;
+
+/**
+ * And from its far edge to its near one: less, since the floor is seen from
+ * the same height as what stands on it. At 20 a wall or a figure leaves too
+ * little of the cell behind it, and a phone's cell is under 44 points
+ */
+export const CELL_HEIGHT = 22;
 
 /**
  * Art is pixel art at two image pixels per stage pixel: at one, a figure has
@@ -82,8 +89,8 @@ export const WALLS = {
 
 /**
  * The head on a person mark, drawn for this size rather than scaled down,
- * on a tile of 8 by 8: two rows of three in the middle of a cell cover
- * no more than the hair of a figure in the cell below
+ * on a tile of 8 by 8: two rows of three from a cell's far edge
+ * cover no more than the hair of a figure in the cell below
  */
 export const MARK: Size = { width: 7, height: 7 };
 
@@ -98,10 +105,10 @@ export type Marker = (typeof MARKERS)[number];
  * height, so the corners keep their thickness
  */
 export const MARKER_HEIGHTS = [
-  CELL,
-  CELL - (WALLS.top - WALLS.inside.rise + WALLS.inside.face),
-  CELL - WALLS.back.behind,
-] as [24, 15, 12];
+  CELL_HEIGHT,
+  CELL_HEIGHT - (WALLS.top - WALLS.inside.rise + WALLS.inside.face),
+  CELL_HEIGHT - WALLS.back.behind,
+] as [22, 13, 10];
 
 export type MarkerHeight = (typeof MARKER_HEIGHTS)[number];
 
@@ -178,9 +185,9 @@ export const WALL_SIZE = {
   /** The top edge of a wall running side to side */
   top: { width: CELL, height: WALLS.top },
   /** The top edge of one running front to back, an outer wall or a divider */
-  side: { width: WALLS.top, height: CELL },
+  side: { width: WALLS.top, height: CELL_HEIGHT },
   /** Instead of `side`, in a window cell */
-  'side-window': { width: WALLS.top, height: CELL },
+  'side-window': { width: WALLS.top, height: CELL_HEIGHT },
   /** Laid over `wall/back/<room>`, transparent around the window */
   'back-window': {
     width: CELL,
@@ -230,7 +237,7 @@ export type SpriteName =
   | 'ghost'
   | 'logo';
 
-const SQUARE: Size = { width: CELL, height: CELL };
+const FLOOR: Size = { width: CELL, height: CELL_HEIGHT };
 
 /** How big a sprite is drawn, so a placeholder takes its place exactly */
 export const sizeOf = (name: SpriteName): Size => {
@@ -254,7 +261,7 @@ export const sizeOf = (name: SpriteName): Size => {
         ? UPRIGHT_TABLE
         : FURNITURE_SIZE[type as FurnitureType];
     case 'floor':
-      return SQUARE;
+      return FLOOR;
     case 'wall':
       return { ...WALL_SIZE, ...ROOM_WALL_SIZE }[
         type as WallPiece | RoomWallPiece
