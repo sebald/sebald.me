@@ -121,18 +121,59 @@ Everything else stays exactly where it is: windows, whiteboard, skirting, floor,
 Style: production art for a polished modern game with a 16-bit look, by a senior pixel artist. Three tones per material (light, base, shadow), warm key light from the top left, shadows shifted towards blue-violet. Hard edges, no gradients, no dithering, no text, no letters, no logos. Fill the whole 16:9 picture, edge to edge.
 ```
 
-The meeting room was painted from a blockout with the open office as reference. For the other two that came out twice as coarse, and asking for a finer copy changed nothing. What worked: redecorate the finished open office, so its own windows and desk set the pixel size. The studio:
+Its furniture was still too large for the people in front of it: a desk came up to their chest. Sent back once more, with a blockout of the right sizes and a person in it as the measure:
 
 ```text
-The first image is a finished pixel art background of our game, the open office. Redecorate exactly this picture into another room of the same building: the design studio. The second image is only a rough blockout of where things go in the new room.
-Work as an edit of the first image: same canvas, same camera, same line where wall and floor meet, same light, and above all the SAME pixel size. Each new piece is drawn just as finely as the desk, the windows and the whiteboard in the first image: outlines exactly as thin as theirs, one art pixel, and the picture stays 480 by 270 art pixels. Never draw a piece with thicker outlines or bigger blocks than the window frames of the first image.
+The first image is a finished pixel art background of our game, the open office, 480 by 270 art pixels. The furniture in it is too large for the people who stand in this room. The second image is a rough blockout of the same room with the right sizes: each labelled box is the full size of one piece, and the man in the middle, 95 art pixels tall, only shows the scale. Repaint the first image with all furniture smaller, exactly as large as the boxes and at their places.
+Same camera, same wall and floor colours, same light, and above all the SAME pixel size as in the first image: outlines exactly as thin, one art pixel, and just as crisp. A smaller desk has fewer pixels, not smaller ones. Never use thicker outlines or bigger blocks than the window frames of the first image.
+Check the scale with the man: the desk top reaches his hip, the seat of the chair his knees, the back of the chair his belt, the plant and the cabinet his chest. The windows and the whiteboard hang at head height and above.
+Left: a wooden desk with drawers, on it a monitor, a keyboard and a mug as in the first image, a blue office chair in front of it seen from the front, beside the desk a slim light grey filing cabinet with three drawers. Middle: the whiteboard with a simple diagram and a few notes. Right: a second desk like the first with its chair, and a green plant in a terracotta pot. Four windows, two on each side. Soft window light on the floor.
+The middle of the floor stays completely empty. What stands on a desk belongs to the desk: same outline, same light, same soft shadow, square to the front. Nothing else lies around.
+Style as in the first image: three tones per material, warm key light from the top left, shadows shifted towards blue-violet, hard edges, no gradients, no dithering, no specks, no text, no letters. No people: do not paint the man, no animals. No boxes, no labels. Fill the whole 16:9 picture, edge to edge.
+```
+
+The other three rooms are that finished open office, redecorated, so its windows and desks set the pixel size and the scale. Painted from blockouts of their own they came out twice as coarse. Cleaned by hand afterwards: the carpet seams of the meeting room, which leaned towards a vanishing point, and a ragged window frame and floor joints in the studio.
+
+The meeting room:
+
+```text
+The attached image is a finished pixel art background of our game, the open office. Redecorate exactly this picture into another room of the same building: the meeting room.
+Work as an edit of the image: same canvas, same camera, same line where wall and floor meet, same light, and above all the SAME pixel size and the SAME scale of furniture. A grown-up standing in this room is as tall as two of the grey filing cabinets less a little, so a desk top reaches to their waist and a chair to their belt: keep every new piece that small. Do not enlarge anything. Each new piece is drawn just as finely as the desks, the windows and the whiteboard in the image: outlines one art pixel thin.
+Wall: pale blue panels with thin upright joints; grey-blue skirting. Floor: quiet blue carpet with barely visible seams, soft window light on it.
+Windows: keep the first and the last window exactly as drawn, remove the two in between.
+In the middle, instead of the whiteboard: a wide dark presentation screen in a thin grey frame, on it one simple pale bar chart.
+Left, instead of the desk and the cabinet: a long honey-coloured wooden meeting table, exactly as high as the desk was and twice as wide, its top empty, with two of the same blue office chairs standing in front of it.
+Right, instead of the desk: a white flipchart on a slim grey stand, a few simple boxes drawn on it. Keep the plant exactly as drawn.
+The middle of the floor, the whole middle third, stays completely empty: people will stand there. Nothing lies around loose: no mugs, papers or toys except what is named.
+Style as in the image: three tones per material (light, base, shadow), warm key light from the top left, shadows shifted towards blue-violet, hard edges, no gradients, no dithering, no specks, no text, no letters, no logos. No people, no animals. Fill the whole 16:9 picture, edge to edge.
+```
+
+The Boss’s office:
+
+```text
+The attached image is a finished pixel art background of our game, the open office. Redecorate exactly this picture into another room of the same building: the boss's office.
+Work as an edit of the image: same canvas, same camera, same line where wall and floor meet, same light, and above all the SAME pixel size and the SAME scale of furniture. A grown-up standing in this room is as tall as two of the grey filing cabinets less a little, so a desk top reaches to their waist and a chair to their belt: keep every new piece that small. Do not enlarge anything. Each new piece is drawn just as finely as the desks, the windows and the whiteboard in the image: outlines one art pixel thin.
+Wall: warm brown wood panelling, calm, thin upright joints; darker skirting. Floor: dark wooden planks with thin joints, soft window light on it.
+Windows: keep the second and the third window exactly as drawn, remove the first and the last.
+In the middle, instead of the whiteboard: a calm landscape painting in a slim golden frame.
+Left, instead of the desk, its chair and the cabinet: a dark reddish executive desk with drawers on both sides, as high as the old desk and half as wide again, with the same monitor and keyboard on it, no mug, no chair.
+Right, instead of the desk, its chair and the plant: a pale green filing cabinet of the same size as the grey one, beside it a teal armchair facing us, its seat as high as the office chair's, above the armchair a small framed certificate with a few plain lines.
+The middle of the floor, the whole middle third, stays completely empty: people will stand there. Nothing lies around loose: no mugs, papers or toys except what is named.
+Style as in the image: three tones per material (light, base, shadow), warm key light from the top left, shadows shifted towards blue-violet, hard edges, no gradients, no dithering, no specks, no text, no letters, no logos. No people, no animals. Fill the whole 16:9 picture, edge to edge.
+```
+
+The design studio:
+
+```text
+The attached image is a finished pixel art background of our game, the open office. Redecorate exactly this picture into another room of the same building: the design studio.
+Work as an edit of the image: same canvas, same camera, same line where wall and floor meet, same light, and above all the SAME pixel size and the SAME scale of furniture. A grown-up standing in this room is as tall as two of the grey filing cabinets less a little, so a desk top reaches to their waist and a chair to their belt: keep every new piece that small. Do not enlarge anything. Each new piece is drawn just as finely as the desks, the windows and the whiteboard in the image: outlines one art pixel thin.
 Wall: plain pale pink plaster; dusky pink skirting. Floor: light wooden planks with thin joints, soft window light on it.
 Windows: keep only the last window on the right exactly as drawn, remove the other three.
 In the middle, instead of the whiteboard: a wide cork pin board in a slim wooden frame, on it twelve plain colour cards in calm straight rows, pastel colours, a few with one simple shape.
-Left: keep the wooden desk as drawn, with the same keyboard, no mug, no chair; its monitor is larger and white and shows a few simple coloured shapes. Beside the desk a slim blue square bin with three rolled sheets of white paper standing in it, each with a round opening at the top.
-Right, instead of the desk: a big soft plum-coloured beanbag on the floor. Keep the plant exactly as drawn.
-The middle of the floor stays completely empty. Nothing lies around loose: no mugs, papers or toys except what is named. What stands on a desk belongs to the desk: same outline, same light, same soft shadow, square to the front.
-Style as in the first image: three tones per material (light, base, shadow), warm key light from the top left, shadows shifted towards blue-violet, hard edges, no gradients, no dithering, no specks, no text, no letters, no logos. No people, no animals. Fill the whole 16:9 picture, edge to edge.
+Left: keep the wooden desk as drawn, with the same keyboard, no mug, no chair; its monitor is white, a little wider, and shows a few simple coloured shapes. Instead of the filing cabinet a slim blue square bin, half as high as the cabinet, with three rolled sheets of white paper standing in it.
+Right, instead of the desk and its chair: a soft plum-coloured beanbag on the floor, as high as the seat of an office chair. Keep the plant exactly as drawn.
+The middle of the floor, the whole middle third, stays completely empty: people will stand there. Nothing lies around loose: no mugs, papers or toys except what is named.
+Style as in the image: three tones per material (light, base, shadow), warm key light from the top left, shadows shifted towards blue-violet, hard edges, no gradients, no dithering, no specks, no text, no letters, no logos. No people, no animals. Fill the whole 16:9 picture, edge to edge.
 ```
 
 A culprit takes one render: a guide canvas with three boxes and lines for chin and hip, and a reference with the portrait, the board figure and one finished colleague. The Boss:

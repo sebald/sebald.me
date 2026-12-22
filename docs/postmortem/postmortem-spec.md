@@ -603,7 +603,7 @@ Pixel art at two art pixels per stage pixel. Gemini paints figures, furniture, o
 4. **Check.** Size against the scale above, no stray or see-through pixels, and a look at it on a real board at phone and desktop size.
 5. **Pack.** `src/assets/scripts/pixel.mjs` pads each sprite to its box and writes the atlases.
 
-The endings are drawn at one art pixel per stage pixel, since they show the office from twice as close, and are written out doubled. A room has one pixel size throughout: outlines one pixel wide on the plant as on the window, and nothing lies loose on a desk; monitor, keyboard and mug belong to it.
+The endings are drawn at one art pixel per stage pixel, since they show the office from twice as close, and are written out doubled. Furniture is sized by the people in front of it: a desk top reaches the hip of a grown-up, a cabinet the chest, the same in all four rooms. A room has one pixel size throughout: outlines one pixel wide on the plant as on the window, and nothing lies loose on a desk; monitor, keyboard and mug belong to it.
 
 Small changes of colour are made on the finished sprite, not by painting it again, so the pose stays the same to the pixel. The prompts are kept in `src/assets/prompts.md`.
 
