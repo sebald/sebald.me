@@ -71,7 +71,7 @@ export const viewHint = (incident: Incident, hint: Hint): HintView => {
       };
     case 'file':
       return {
-        nudge: 'Everything fits. File the postmortem.',
+        nudge: 'Everything fits. Now name the culprit.',
         explanation: `The culprit is the one suspect alone with ${nameOf(incident, incident.target)}.`,
         lit: [],
         clue: null,

@@ -39,12 +39,27 @@ describe('the save', () => {
       incidents: {
         'INC-000': {
           current: null,
-          best: { timeMs: 61_000, hints: 1, rejected: 0 },
+          best: { timeMs: 61_000, hints: 1, rejected: 0, misses: 0 },
         },
       },
     };
     writeSave(save, storage);
     assert.deepEqual(loadSave(storage), save);
+  });
+
+  it('reads a save from before full boards were counted as none', () => {
+    const run = { timeMs: 9, hints: 1, rejected: 2 };
+    const board = { placements: {}, crossed: [], marks: {}, ticked: [] };
+    const old = {
+      ...emptySave(),
+      incidents: { 'INC-001': { current: { ...run, board }, best: run } },
+    };
+    const { current, best } = parseSave(JSON.stringify(old)).incidents[
+      'INC-001'
+    ]!;
+    assert.deepEqual(best, { ...run, misses: 0 });
+    assert.equal(current?.misses, 0);
+    assert.deepEqual(current?.missed, []);
   });
 
   it('starts fresh from nothing, broken JSON or a save it cannot read', () => {

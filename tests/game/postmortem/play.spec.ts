@@ -9,6 +9,7 @@ import {
   dayOne,
   evidence,
   expect,
+  nameCulprit,
   open,
   press,
   screen,
@@ -25,18 +26,6 @@ const yoghurt = (): Incident => {
 const board = (page: Page) => screen(page, 'Board');
 
 const options = (page: Page) => page.getByRole('dialog', { name: 'Options' });
-
-const file = async (page: Page, suspect: string, step: string) => {
-  await press(
-    page,
-    board(page).getByRole('button', { name: /File postmortem$/ }),
-  );
-  await expect(
-    page.getByRole('dialog', { name: 'File postmortem' }),
-  ).toBeVisible();
-  await evidence(page, step);
-  await choose(page, suspect);
-};
 
 /**
  * One visit from an empty browser to a resolved incident and back, with
@@ -90,22 +79,26 @@ test('a first visit, played through to a resolved incident', async ({
     const position = incident.solution.get(id)!;
     await press(page, cell(page, incident, position));
     await expect(cell(page, incident, position)).toHaveAccessibleName(
-      new RegExp(`, ${name}$`),
+      new RegExp(`, ${name}(, press to name them)?$`),
     );
   }
   await evidence(page, '07-board-solved');
 
-  await file(page, 'Nadia', '08-file-nadia');
+  await nameCulprit(page, 'Nadia');
   await expect(
-    board(page).getByText('Rejected: Nadia was not alone with', {
+    board(page).getByText('Not Nadia. Nadia’s yoghurt was in another room.', {
       exact: false,
     }),
   ).toBeVisible();
-  await evidence(page, '09-rejected');
-  await file(page, 'Leni', '10-file-leni');
+  await evidence(page, '08-wrong-guess');
+  await nameCulprit(page, 'Leni');
+  await expect(
+    board(page).getByText('Leni! Alone with', { exact: false }),
+  ).toBeVisible();
+  await evidence(page, '09-named');
   await expect(screen(page, 'Result')).toBeVisible();
   await expect(screen(page, 'Result')).toContainText(incident.reveal);
-  await evidence(page, '11-result');
+  await evidence(page, '10-result');
   const resolved = (await storedSave(page)).incidents['INC-001'];
   expect(resolved?.current).toBeNull();
   expect(resolved?.best?.rejected).toBe(1);
@@ -123,5 +116,5 @@ test('a first visit, played through to a resolved incident', async ({
       name: /^INC-001 The Missing Yoghurt Resolved/,
     }),
   ).toBeVisible();
-  await evidence(page, '12-incidents-after-reload');
+  await evidence(page, '11-incidents-after-reload');
 });

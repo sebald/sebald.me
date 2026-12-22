@@ -41,7 +41,7 @@ The game needs 33 parts in five areas; 32 are in the first playable version (MVP
 | Gameplay          | Notes                         | Mark cells as ruled out, and candidate marks per character                                                                     | MVP      |
 | Gameplay          | Clue tracking                 | Tick off clues, highlight the cells a clue refers to                                                                           | MVP      |
 | Gameplay          | Undo, redo, reset             | Step back, step forward, start the incident over                                                                               | MVP      |
-| Gameplay          | Mistake feedback              | Rule conflicts refused at once; wrong deductions found at the accusation or by a hint                                          | MVP      |
+| Gameplay          | Mistake feedback              | Rule conflicts refused at once; wrong deductions found on the full board or by a hint                                          | MVP      |
 | Gameplay          | Hints                         | Graded help from the ghost: nudge, explanation, then the step done                                                             | MVP      |
 | Gameplay          | Accusation and reveal         | The player names the culprit; a short scene confirms it                                                                        | MVP      |
 | Presentation      | Visual style                  | Art direction, palette, pixel scale, fit with sebald.me                                                                        | MVP      |
@@ -145,7 +145,7 @@ The checklist, in order:
 8. **Walls matter.** A “beside” statement shows that beside stops at a wall.
 9. **Ask the ghost.** The player opens one hint through all three levels.
 10. **Rule things out.** The last person fits only one cell; the player finds it by elimination.
-11. **File the postmortem.** The culprit is the one alone in a room with the target; the player names them. A wrong pick is sent back with the ghost explaining why.
+11. **Name the culprit.** The culprit is the one alone in a room with the target; once everything fits, the ghost asks and the player presses them. After a wrong guess the ghost says why, and asks on.
 12. **Postmortem.** A short reveal scene, the checklist shows every item done, and INC-001 unlocks.
 
 INC-000’s statements are written by hand, not generated, so each one teaches exactly its checklist item; the laptop gets a By the window statement.
@@ -182,8 +182,8 @@ The puzzle is a pure TypeScript library inside the game’s package (`packages/p
 - **Room:** an id, a name (“Kitchen”) and its cells. Rooms are connected areas of any shape.
 - **Furniture:** a type and an instance id. Large pieces cover several cells (a meeting table over 2 cells is one instance), so a clue like “beside the meeting table” means beside any of its cells.
 - **Window cells:** cells along an outer wall can be marked as windows, which allows clues like “by the window”.
-- **Doors:** an opening in the wall between two neighbouring cells of different rooms, listed in the file as the pair of cells. Every room can be reached from the entrance through doors. Decoration only: no clue names a door, and the solver and generator ignore them.
-- **Entrance:** one cell on the front wall (the last row) where the building opens to the outside, drawn as a gap in the front wall. Decoration only, like doors. Doors as clues (“was by the door”) are a later, separate decision.
+- **Doors:** a closed door in the wall between two neighbouring cells of different rooms, listed in the file as the pair of cells. Every room can be reached from the entrance through doors. Decoration only: no clue names a door, and the solver and generator ignore them.
+- **Entrance:** one cell on the front wall (the last row) with the way out, drawn as a closed double door in the front wall. Decoration only, like doors. Doors as clues (“was by the door”) are a later, separate decision.
 
 ### Office furniture
 
@@ -207,22 +207,22 @@ The list grows with the incidents; each new type needs a sprite, a name and its 
 
 Every clue is one of a fixed set of types, each with parameters and a sentence template. The engine checks the type; the sentence is what players read and can be rewritten by hand as long as the meaning stays. Clues can be about suspects and about the target. Tier 1 needs one look at the board, tier 2 combines two facts, tier 3 relates people to each other.
 
-| Type                 | Example                                   | Tier |
-| -------------------- | ----------------------------------------- | ---- |
-| In room              | “Jo was in the meeting room.”             | 1    |
-| Not in room          | “Bo was not in the kitchen.”              | 1    |
-| On furniture         | “Kim was sitting on a chair.”             | 1    |
-| Row or column        | “Lena was in the back row.”               | 1    |
-| By the window        | “Theo was by the window.”                 | 1    |
-| Beside furniture     | “Ines was beside a plant.”                | 2    |
-| Not beside furniture | “Sam was not beside the printer.”         | 2    |
-| Room count           | “Exactly two people were in the kitchen.” | 2    |
-| Alone                | “The Intern had a room to themselves.”    | 2    |
-| Same room as         | “Nadia was in the same room as Piet.”     | 3    |
-| Different room from  | “Bo was not in the same room as Lena.”    | 3    |
-| Beside person        | “Kim was right next to Theo.”             | 3    |
-| Relative position    | “Jo was exactly one row above Sam.”       | 3    |
-| Alone with           | “Piet was alone with the Boss.”           | 3    |
+| Type                 | Example                                        | Tier |
+| -------------------- | ---------------------------------------------- | ---- |
+| In room              | “Jo was in the meeting room.”                  | 1    |
+| Not in room          | “Bo was not in the kitchen.”                   | 1    |
+| On furniture         | “Kim was sitting on a chair.”                  | 1    |
+| Row or column        | “Lena was in the back row.”                    | 1    |
+| By the window        | “Theo was by the window.”                      | 1    |
+| Beside furniture     | “Ines was beside a plant.”                     | 2    |
+| Not beside furniture | “Sam was not beside the printer.”              | 2    |
+| Room count           | “Exactly two of the cast were in the kitchen.” | 2    |
+| Alone                | “The Intern had a room to themselves.”         | 2    |
+| Same room as         | “Nadia was in the same room as Piet.”          | 3    |
+| Different room from  | “Bo was not in the same room as Lena.”         | 3    |
+| Beside person        | “Kim was beside Theo.”                         | 3    |
+| Relative position    | “Jo was in the row just above Sam’s.”          | 3    |
+| Alone with           | “Piet was alone with the Boss.”                | 3    |
 
 Row and column clues use office words, not numbers, where the floor plan allows it (“by the entrance”, “in the back row”). The culprit rule itself is never written as a clue; it is always deduced.
 
@@ -424,19 +424,19 @@ The player always works with one selected cast member and the board; there is no
 
 ### Controls
 
-| Action                                    | Touch                           | Keys                                        |
-| ----------------------------------------- | ------------------------------- | ------------------------------------------- |
-| Select person                             | Tap portrait                    | 1 to 9                                      |
-| Move on the board                         | (tap directly)                  | Arrow keys                                  |
-| Place, pick up, or toggle mark (Notes on) | Tap cell                        | Enter or Space                              |
-| Mark X                                    | Long press                      | X                                           |
-| Notes on or off                           | Notes button                    | N                                           |
-| Undo, redo                                | Action bar                      | Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z (also U and R) |
-| Hint                                      | Action bar                      | H                                           |
-| Statements, tick one                      | Action bar, tap its box         | S, then T                                   |
-| File postmortem                           | Action bar, once all are placed | F                                           |
-| Sound on or off                           | Blip Controls                   | M (Blip’s mute key)                         |
-| Close window, then pause                  | Back or Pause                   | Esc (closes the top window first)           |
+| Action                                    | Touch                       | Keys                                        |
+| ----------------------------------------- | --------------------------- | ------------------------------------------- |
+| Select person                             | Tap portrait                | 1 to 9                                      |
+| Move on the board                         | (tap directly)              | Arrow keys                                  |
+| Place, pick up, or toggle mark (Notes on) | Tap cell                    | Enter or Space                              |
+| Mark X                                    | Long press                  | X                                           |
+| Notes on or off                           | Notes button                | N                                           |
+| Undo, redo                                | Action bar                  | Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z (also U and R) |
+| Hint                                      | Action bar                  | H                                           |
+| Statements, tick one                      | Action bar, tap its box     | S, then T                                   |
+| Name the culprit, once everything fits    | Tap them, or their portrait | Enter on their cell, or 1 to 9              |
+| Sound on or off                           | Blip Controls               | M (Blip’s mute key)                         |
+| Close window, then pause                  | Back or Pause               | Esc (closes the top window first)           |
 
 Blip UI covers the frame: `Controls` holds the touch buttons in the bottom bar of the tall stage and in the corners of the wide one, `Legend` lists the keys, `Picker` runs menus, `Confirm` guards the reset. The board itself is new and belongs to the game, like Pushback’s duel screen.
 
@@ -445,7 +445,7 @@ Blip UI covers the frame: `Controls` holds the touch buttons in the bottom bar o
 Two kinds of mistakes are treated differently.
 
 - **Rule conflicts** (two people in one row, someone on a desk) are impossible to make: the board refuses them, as above.
-- **Wrong deductions** (a placement that breaks a statement or the solution) are not flagged while playing. The player finds out at the accusation, or by asking for a hint. Puzzle apps usually make live checking an option rather than the default, as Apple News Sudoku does with Autocheck ([Apple](https://support.apple.com/en-asia/guide/iphone/iph9b53d2906/ios)).
+- **Wrong deductions** (a placement that breaks a statement or the solution) are not flagged while playing. Once everyone has a place, the ghost says that something does not fit yet, never what or how much; before that, or for more, the player asks for a hint. Puzzle apps usually make live checking an option rather than the default, as Apple News Sudoku does with Autocheck ([Apple](https://support.apple.com/en-asia/guide/iphone/iph9b53d2906/ios)).
 
 ### Hints
 
@@ -464,23 +464,29 @@ Hint details:
 - Hints work from placements; they ignore notes, but never contradict them.
 - A wrong board that breaks no single statement gets “Someone is in the wrong place”, with the row or room highlighted.
 - An X on a cell where someone is gets “One of your X marks is wrong”, with its room highlighted, before any new deduction.
-- On a full, correct board the hint points to File postmortem.
+- On a full, correct board there is no hint: the ghost asks who it was, and Hint and Notes are off.
 - A hint counts once, however many of its levels are opened.
 
 ### Accusation
 
-- When every cast member is placed, a **File postmortem** button appears.
-- The player names the culprit from the suspects (a `Picker`).
-- If the board breaks a statement, the postmortem is sent back with the statement that fails (“Rejected: Bo was not in the kitchen”). Nothing is lost; the player keeps working.
-- If every statement holds but the named suspect is not the one alone with the target, it is sent back too (“Rejected: Bo was not alone with the yoghurt”). Every rejection quotes the stored statement or rule word for word, counts as a rejected postmortem, and keeps the board.
-- If board and culprit are right, the incident is resolved.
+There is no button and no window: the game notices a full board by itself, and one press names the culprit.
+
+- **The goal is always visible,** under the incident’s title: “Who was alone with the company inbox?”, with the target of the incident.
+- **Once everyone has a place, the game checks the board,** 700 ms after the last one lands. Until then nothing but Undo answers, on a right board as on a wrong one, so the press that places the last person is never an answer and nothing tells early which it is. An open window holds the ghost back until it is closed.
+- **Something is wrong:** the ghost says “Everyone has a place, but something doesn’t fit yet. I’ve noted it on the card.”, with “Show me” (the normal hint, which counts as one) and “Keep looking” (Esc). It never says what or how much, and never who. The board counts on the result card, or filling in the last people at random and swapping until it fits would be free: each arrangement once per attempt, as soon as it is made, also through Undo, Redo and a restart. During play it costs nothing and locks nothing, and Day One does not count it. Moving anyone closes it, and the next full board is checked again; ticks and notes do not bring it back.
+- **Everything fits:** the lights go down, everyone stays bright, the statements make room and the ghost asks “Everything fits! So who was alone with the company inbox?”. Nobody can be moved, Hint and Notes are off, and Undo goes back to playing. A save with a full, right board opens at the question; there is nothing to undo then, as in any board just opened.
+- **One press on a person is the answer,** without a confirmation: on their cell, on their portrait, or by their number. A press on the target or on an empty cell does nothing.
+- **Wrong:** “Not Nadia. The company inbox was in another room. Look again!” That is always true, since only the culprit shares the target’s room. It counts as a wrong guess, the same person pressed again right after it does not, and the question stays open.
+- **Right:** only the culprit’s room lights up, “The Intern! Alone with the company inbox the whole time.”, and after 2.6 seconds, or a press, the result. The clock stops with the answer.
+- On Day One the checklist’s ghost asks, as its item 11; a player who solved the board before finishing the items gets the question all the same.
+- A screen reader hears the doubt, the question and every answer in the live region, and while the ghost asks, each person’s cell and portrait say that a press names them.
 
 ### Postmortem result
 
 The result screen is the postmortem of the incident. The clock runs hidden during play (more room and less pressure on a phone) and appears only here:
 
 - A short reveal scene with the culprit and their line, and a `Stamp` reading ROOT CAUSE.
-- A summary card: incident ID, severity, time, hints used, rejected postmortems.
+- The incident ID, its severity and “best run” or “resolved” under the title, and a summary card: time, hints used, wrong guesses, full boards that did not fit (“none!” when there were none).
 - A share text in the style of Pushback’s result card, without spoilers.
 - Buttons for the next incident and the incident list.
 
@@ -499,7 +505,6 @@ A first visit goes Title, then straight into INC-000 Day One; later visits go Ti
 | Briefing          | The incident’s intro, the cast with portraits, the target                                                                 | `Window`, `Portrait`, `Typewriter`                      |
 | Board             | The floor plan, cast row, statements, bottom bar                                                                          | Game’s own board, `Controls`, `Legend`                  |
 | Statements        | All witness statements, ticked or not                                                                                     | `Window` over the board (tall), column beside it (wide) |
-| Accusation        | Pick the culprit                                                                                                          | `Dialog`, `Picker`                                      |
 | Postmortem result | Reveal scene, ROOT CAUSE stamp, summary card, share                                                                       | `Stamp`, `Ledger`, `Readout`                            |
 | Pause             | Resume, Rules, Restart incident, Leave                                                                                    | Pause pattern                                           |
 | Options           | Sound, music, names and dots on the board, fullscreen (motion follows the system setting); from the title also Erase save | Options pattern, `Setting`                              |
@@ -509,9 +514,9 @@ A first visit goes Title, then straight into INC-000 Day One; later visits go Ti
 
 - Board art is drawn for cells of 24 by 22 stage pixels (`CELL`, `CELL_HEIGHT`): the floor is foreshortened like everything on it, while rows and columns stay straight and equally wide, because players count them. In the tall layout the board is drawn at twice that, 48 by 44 per cell: the cells of a 6×6 take 288 of the stage’s 320 pixel width and those of a 4×4 192, so a cell is at least 48 by 44 CSS pixels on a phone (360 to 390 wide; 64 by 59 on the largest) and easy to tap. In the wide layout cells stay at 24 (a 6×6 building takes 166 of the 214 rows), with the frame not cropped. 9×9 after the MVP gets its own plan (32 per cell on tall, a rework of the wide layout).
 - The building is larger than its cells: with the outer walls and the back wall, a 6×6 board is 150 by 166 stage pixels of art (300 by 332 on the tall stage). Figures are about 28 high in a box of 20 by 32 and furniture has a size per type; both stand 2 above their cell’s bottom edge and may rise into the cell above. The numbers live in the art manifest (see contracts.md).
-- **Tall (phone upright):** incident bar on top (ID, title, severity), the board, the cast row, the statements, the legend and the action bar. The statements that name the selected person come first, then the others, only whole ones and only as many as fit; the Statements button carries their number beside its icon, and “All statements” opens the rest once File postmortem has taken that button. The ghost’s speech bubble takes the statements’ place and grows upwards over the faces if it is long, so the bar never moves. No scrolling. On a short phone (a stage under 620 stage pixels high, such as an iPhone SE) the incident bar and the legend are left out of sight, so statements fit; the names under the faces stay.
+- **Tall (phone upright):** incident bar on top (ID, title, severity, the goal under them), the board, the cast row, the statements, the legend and the action bar. The statements that name the selected person come first, then the others, only whole ones and only as many as fit; the Statements button carries their number beside its icon and opens the rest. The ghost’s speech bubble takes the statements’ place and grows upwards over the faces if it is long, so the bar never moves. No scrolling. On a short phone (a stage under 620 stage pixels high, such as an iPhone SE) the incident bar and the legend are left out of sight and the goal and the statements stand closer, so a statement of two lines still fits, and a longer one shows cut and scrolls: the selected person’s statement never gives way to an empty space; the names under the faces stay, except under the ghost’s question, when the figures wear theirs.
 - **Wide (desktop and tablet):** board on the left; the incident bar, cast row, ghost and statements in a column on the right; the action bar under both, over the full width; the legend below it at the bottom right.
-- **Action bar:** one place for every control, the same on both layouts: Undo, Redo, Notes, Hint, Statements, Pause, Sound. File postmortem takes the place of Statements once everyone is placed; on a phone it says “File”, so the bar stays one line, and a screen reader still hears “File postmortem”. A key stands behind the name in brackets, “Undo (U)”, and in the legend too, “move (arrows)”. No keys on touch, and none in the bar on a wide stage under 944 CSS pixels, where seven names with keys would take a second line; there the legend and the shortcuts still work.
+- **Action bar:** one place for every control, the same on both layouts: Undo, Redo, Notes, Hint, Statements, Pause, Sound. A key stands behind the name in brackets, “Undo (U)”, and in the legend too, “move (arrows)”. No keys on touch, and none in the bar on a wide stage under 944 CSS pixels, where seven names with keys would take a second line; there the legend and the shortcuts still work.
 - **A small window, or a page zoomed to 200%:** the tall layout at a phone’s size, higher than the window. The page scrolls to the cursor, a refusal comes out of the window’s edge and the ghost’s bubble scrolls into sight. The legend keeps to one line: move, place, empty.
 - **Phone held sideways:** the game asks to turn the phone upright, like Pushback.
 - Rooms are told apart by floor and walls, plus the room name written on its floor once.
@@ -583,7 +588,7 @@ Every size is a box in stage pixels, set in `manifest.ts`; an image is padded to
 | Furniture                    | 15 types and the upright table   | a box per type     | From the furniture table; the meeting table covers 2 cells and has a second drawing for a table whose two cells run down a column. All wood shares one honey-to-brown family                                             |
 | Floor                        | 11, one per room kind            | 24 by 22           | Three rows of tiles deep, two across; the cell’s own edge is the stronger seam. Repeats with no seam, checked laid out 4 by 4                                                                                            |
 | Back wall, inside wall       | 11 each, one per room kind       | 24 by 32, 24 by 8  | The wall’s face with its skirting, in the look of the room in front of it. The pattern repeats within a cell, so neighbours join with no seam                                                                            |
-| Shared wall pieces           | 7                                | see `manifest.ts`  | Top edge, side edge, and side edge with a window; the back wall’s window; the front wall, plain, with a window set into its brick face, and with the entrance                                                            |
+| Shared wall pieces           | 9                                | see `manifest.ts`  | Top edge, side edge, and side edge with a window; the back wall’s window; the front wall, plain, with a window set into its brick face, and with the entrance; a closed door seen from the front, and one from above     |
 | Reveal scene                 | 4                                | 480 by 270         | Open office, meeting room, the Boss’s office, design studio: the board from twice as close, same camera, furniture and light. The middle stays empty for the culprit, and is all a phone shows                           |
 | Reveal sheet                 | 10 culprits and the ghost        | 72 by 112 per cell | Three poses: idle, talk, win (the last word). About 95 high, Theo 105, Leni 60. The other four get theirs with an incident they cause. The ghost’s: hover twice, point; 57 high, for hints                               |
 | Logo                         | 1                                | 104 by 38          | The game’s name in two lines of leaning letters; Leni has stolen the yoghurt. A phone shows it larger, at whole device pixels                                                                                            |
@@ -628,8 +633,8 @@ At 8 frames per second like Pushback, and every motion, the typewriter and the h
 - **Place:** the figure drops into the cell from 10 stage pixels up, touches down in a landing picture of its own (knees bent, or sinking into the seat), bounces once by a stage pixel and stands or sits; row and column darken. Three frames in all. Leni settles in a second landing picture instead of the bounce. Objects and the target poses have no landing picture and drop as they are. With reduced motion the figure is just there.
 - **Refuse:** what stands in the cell shakes for 3 frames, a stage pixel left and right, and the reason shows in a `Notification`; on an empty taken cell the figure that holds its row or column shakes instead.
 - **Hint:** the named statement and cells blink twice.
-- **Rejected postmortem:** the filed card slides back with the failing statement on it.
-- **Solved:** the board dims, the culprit and target light up, the ROOT CAUSE stamp lands, then the reveal scene.
+- **Everything fits:** the lights go down over the building and its furniture in three steps, everyone stays bright. With reduced motion they switch.
+- **Solved:** the lights come on in the culprit’s room alone, everyone else goes dark with theirs, then the result with its ROOT CAUSE stamp.
 
 ### Sound
 
@@ -643,7 +648,7 @@ Sound moves into Blip UI, so components and their sounds come together for every
 
 Postmortem’s own sounds:
 
-- **Effects:** place, pick up, refuse, note, hint, postmortem rejected, solved.
+- **Effects:** place, pick up, refuse, note, hint (also when the ghost speaks up about a full board), wrong guess, solved.
 - **Music:** a calm office loop on the board, a short sting for the reveal.
 - Sound and music each have their own switch in Options; sound stays off until the player turns it on, and the setting lives under its own key outside the save, as in Pushback.
 
@@ -668,22 +673,22 @@ Postmortem writes like Pushback: dry, short, and about situations everyone with 
 
 **Fixed phrases per clue type.** Curly brackets are filled from the incident: rooms, furniture, row and column names, people. Statements are about their subject, in plain past tense.
 
-| Clue type            | Allowed phrases                                                                                | Example                                       |
-| -------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| In room              | was in the {room}                                                                              | Jo was in the meeting room.                   |
-| Not in room          | was not in the {room}                                                                          | Bo was not in the kitchen.                    |
-| On furniture         | was sitting on {a chair, the sofa}; for Leni: was curled up on {a chair, the sofa}             | Kim was sitting on a chair.                   |
-| Row or column        | was in {row name}; was {column name}                                                           | Lena was in the back row.                     |
-| By the window        | was by the window                                                                              | Theo was by the window.                       |
-| Beside furniture     | was beside {furniture}; was right next to {furniture}                                          | Ines was beside a plant.                      |
-| Not beside furniture | was not beside {furniture}                                                                     | Sam was not beside the printer.               |
-| Room count           | Exactly {one, two, three} {person, people} {was, were} in the {room}; Nobody was in the {room} | Exactly two people were in the kitchen.       |
-| Alone                | had the {room} to themselves; was alone in a room                                              | The Intern had the phone booth to themselves. |
-| Same room as         | was in the same room as {person}                                                               | Nadia was in the same room as Piet.           |
-| Different room from  | was not in the same room as {person}                                                           | Bo was not in the same room as Lena.          |
-| Beside person        | was right next to {person}; was beside {person}                                                | Kim was right next to Theo.                   |
-| Relative position    | was exactly one row {above, below} {person}; was exactly one column {left, right} of {person}  | Jo was exactly one row above Sam.             |
-| Alone with           | was alone with {person}                                                                        | Piet was alone with the Boss.                 |
+| Clue type            | Allowed phrases                                                                                     | Example                                       |
+| -------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| In room              | was in the {room}                                                                                   | Jo was in the meeting room.                   |
+| Not in room          | was not in the {room}                                                                               | Bo was not in the kitchen.                    |
+| On furniture         | was sitting on {a chair, the sofa}; for Leni: was curled up on {a chair, the sofa}                  | Kim was sitting on a chair.                   |
+| Row or column        | was in {row name}; was {column name}                                                                | Lena was in the back row.                     |
+| By the window        | was by the window; was by a window (several window cells)                                           | Theo was by the window.                       |
+| Beside furniture     | was beside {furniture}                                                                              | Ines was beside a plant.                      |
+| Not beside furniture | was not beside the {furniture}; was not beside any {furniture} (several)                            | Sam was not beside the printer.               |
+| Room count           | Exactly {one, two, three} of the cast {was, were} in the {room}; None of the cast was in the {room} | Exactly two of the cast were in the kitchen.  |
+| Alone                | had the {room} to themselves; was alone in a room                                                   | The Intern had the phone booth to themselves. |
+| Same room as         | was in the same room as {person}                                                                    | Nadia was in the same room as Piet.           |
+| Different room from  | was not in the same room as {person}                                                                | Bo was not in the same room as Lena.          |
+| Beside person        | was beside {person}                                                                                 | Kim was beside Theo.                          |
+| Relative position    | was in the row just {above, below} {person}’s; was in the column just {left, right} of {person}’s   | Jo was in the row just above Sam’s.           |
+| Alone with           | was alone with {person}                                                                             | Piet was alone with the Boss.                 |
 
 ### Running gags
 
@@ -771,7 +776,7 @@ Postmortem copies Pushback’s setup in the repo wherever it can, so both games 
 ### Saving
 
 - One versioned object in `localStorage` under `postmortem`, built like Pushback’s save: pure functions that take the storage as an argument, so tests pass a fake and the server gets an empty save.
-- Per incident: status (open or resolved), the board in progress (placements, notes, ticked statements), hints used, rejected postmortems, time played and best time.
+- Per incident: status (open or resolved), the board in progress (placements, notes, ticked statements), hints used, wrong guesses, full boards that did not fit, time played and best time.
 - Game-wide: onboarding done or skipped, and the options that belong to the game (sound settings stay under their own key, as in Pushback).
 - **Erase save**, in Options on the title only: after a confirmation, whose first line is Cancel, all progress goes and the game is as on a first visit. The options (sound, music, names, dots) have their own keys and stay.
 - Every new save version ships a migration function with a test (Pushback simply drops old versions; Postmortem must not, since progress grows); an unreadable save becomes a fresh one and never stops the game. No accounts, no server.
@@ -790,21 +795,21 @@ Postmortem copies Pushback’s setup in the repo wherever it can, so both games 
 
 ### Events
 
-The game reports moments worth counting as typed events (`postmortem:event`), and the page forwards them to Vercel Analytics, the same way Pushback’s `trackPushback` does: screen shown, incident started, hint used, postmortem rejected, incident resolved, onboarding finished or skipped. Vercel’s plan allows two properties per event, so events are split (for example an incident event with action and ID, and a solve event with severity and hints), and their types join AnalyticsEvents in src/lib/analytics.ts. Nothing personal is sent.
+The game reports moments worth counting as typed events (`postmortem:event`), and the page forwards them to Vercel Analytics, the same way Pushback’s `trackPushback` does: screen shown, incident started, hint used, wrong guess (`postmortem:reject`), a full board that does not fit (`board:miss`), incident resolved, onboarding finished or skipped. Vercel’s plan allows two properties per event, so events are split (for example an incident event with action and ID, and a solve event with severity and hints), and their types join AnalyticsEvents in src/lib/analytics.ts. Nothing personal is sent.
 
 ### Accessibility
 
 - The whole game is playable by keyboard alone and by touch alone, with the same actions.
 - The stage is a named region (“Postmortem, Board”) with one live region for announcements, as in Pushback.
 - The board is a grid for screen readers. Each cell reads as its row and column names (the ones statements use), room, furniture and content, and hint highlights are announced in the live region: “Row 2, column 4, kitchen, chair, Jo” or “marked empty”.
-- Statements are a list; ticking one and a rejected postmortem are announced.
+- Statements are a list; ticking one, the ghost’s question and every answer are announced.
 - Nothing relies on colour alone: X marks and portrait dots have shapes, rooms have floor patterns and names.
 - Focus and reduced motion come from Blip UI’s foundations.
 
 ### Tests
 
 - **Library (Node test runner):** the engine, the generator’s same-seed-same-draft rule, the save and its migrations, and the incident checks from the puzzle logic section, including the statement phrases.
-- **Game flows (Playwright, like `tests/game` for Pushback):** onboarding by keys and by taps, INC-001 solved on desktop and on a phone, a rejected postmortem, a hint at each level, leaving and resuming from the save. Seeded, with the clock held, reading only roles and names so the tests survive UI changes.
+- **Game flows (Playwright, like `tests/game` for Pushback):** onboarding by keys and by taps, INC-001 solved on desktop and on a phone, a wrong guess, a hint at each level, leaving and resuming from the save. Seeded, with the clock held, reading only roles and names so the tests survive UI changes.
 - **Screenshots:** one per screen, desktop and phone, Linux only, as the repo already does for Pushback.
 - The repo’s “Game” workflow also runs on changes to the Postmortem package.
 

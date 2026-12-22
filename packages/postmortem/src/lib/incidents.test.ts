@@ -57,10 +57,17 @@ describe('the generated incidents', () => {
     it(`${file.id} still matches its template`, () => {
       const template = templates.get(file.generator?.template ?? '');
       assert.ok(template, `no template "${file.generator?.template}"`);
+      // The templates get the new row and column names first; the shipped
+      // files keep theirs until the redrafted incidents replace them
+      const unnamed = ({ board }: IncidentFile | TemplateFile) => ({
+        ...board,
+        rowNames: null,
+        columnNames: null,
+      });
+      assert.deepEqual(unnamed(file), unnamed(template), 'board');
       for (const key of [
         'id',
         'severity',
-        'board',
         'cast',
         'target',
         'culprit',
