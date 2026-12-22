@@ -40,6 +40,14 @@ const REST = [
 /** Beside a wide board there is room, so its walls count too: a statement may be about their windows */
 const PLAN = { tall: '[role=grid]', wide: '[data-plan]' };
 const PLAN_WEIGHT = 5;
+/** The dark part of the board under a hint, which nobody needs to see */
+const DARK_WEIGHT = 1;
+/** A cell the hint needs: covered only where there is no other place at all */
+const HINT_NEEDED = 500;
+/** Beside the ghost even over much of the dark board or the faces */
+const HINT_NO_TAIL = 5;
+/** How far the figures on a cell reach over it, of its height */
+const HEAD = 0.5;
 
 /** A statement as far as its words go: its row is as wide as the list, and the room behind them is free */
 const wordsOf = (line: Element): DOMRect => {
@@ -69,6 +77,11 @@ interface FloatingGhostProps {
   /** The buttons in its bubble */
   controls: ReactNode;
   label: string;
+  /**
+   * With a hint: the board is dark but for the cells it needs, so the bubble
+   * stays with the ghost and may lie over the rest
+   */
+  overBoard?: boolean;
 }
 
 const samePlace = (a: Floating | null, b: Floating | null) =>
@@ -88,6 +101,7 @@ export const FloatingGhost = ({
   children,
   controls,
   label,
+  overBoard = false,
 }: FloatingGhostProps) => {
   const { tall, scale, scrolls } = usePixels();
   const art = useGhostPixel(size);
@@ -120,10 +134,26 @@ export const FloatingGhost = ({
           .map(boxOf);
       const pointed = find(points);
       const obstacles: Obstacle[] = [
-        ...[...pointed, ...find(needs)].map(box => ({ box, weight: NEEDED })),
+        ...[...pointed, ...find(needs)].map(box => ({
+          box,
+          weight: overBoard ? HINT_NEEDED : NEEDED,
+        })),
+        ...(overBoard
+          ? find(needs).map(box => ({
+              box: {
+                ...box,
+                y: box.y - box.height * HEAD,
+                height: box.height * HEAD,
+              },
+              weight: HINT_NEEDED / 5,
+            }))
+          : []),
         ...[
-          ...REST,
-          [tall ? PLAN.tall : PLAN.wide, PLAN_WEIGHT] as const,
+          ...REST.filter(([name]) => !(overBoard && name === '[data-taken]')),
+          [
+            tall ? PLAN.tall : PLAN.wide,
+            overBoard ? DARK_WEIGHT : PLAN_WEIGHT,
+          ] as const,
         ].flatMap(([selector, weight]) =>
           [...root.querySelectorAll(selector)].map(element => ({
             box: boxOf(element),
@@ -138,6 +168,7 @@ export const FloatingGhost = ({
         bubble: { width: bubble.offsetWidth, height: bubble.offsetHeight },
         art: parseFloat(art),
         px: scale,
+        ...(overBoard && { noTail: HINT_NO_TAIL }),
       });
       setAt(last => (samePlace(last, next) ? last : next));
     };
@@ -146,7 +177,7 @@ export const FloatingGhost = ({
     watch.observe(root);
     watch.observe(bubble);
     return () => watch.disconnect();
-  }, [stage, points, needs, art, scale, tall]);
+  }, [stage, points, needs, art, scale, tall, overBoard]);
 
   // Below the window's edge where the stage is higher than the window (a page
   // zoomed to 200%), and on a phone until the first tap centres the stage
@@ -187,6 +218,8 @@ export const FloatingGhost = ({
         aria-label={label}
         className={cn(
           'absolute z-30 w-max max-w-[calc(var(--px)*150)] tall:max-w-[calc(var(--px)*230)]',
+          // Room for the longest label and "Got it" side by side
+          overBoard && 'tall:max-w-[calc(var(--px)*270)]',
           !at && 'invisible',
         )}
         style={{ left: at?.bubble.x ?? 0, top: at?.bubble.y ?? 0 }}
@@ -201,7 +234,12 @@ export const FloatingGhost = ({
           style={{ '--bui-primary': 'var(--bui-ink)' } as CSSProperties}
         >
           <span className="block">{children}</span>
-          <span className="mt-related flex flex-wrap gap-section">
+          <span
+            className={cn(
+              'mt-related flex flex-wrap gap-section',
+              overBoard && 'tall:gap-regular',
+            )}
+          >
             {controls}
           </span>
         </SpeechBubble>

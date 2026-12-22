@@ -131,7 +131,13 @@ export const CellNotes = ({
   maybes,
   tags,
   preview = null,
+  dim = false,
+  blinks = false,
 }: {
+  /** Under a hint the player's own notes step back */
+  dim?: boolean;
+  /** Once: a hint wrote it, not the player */
+  blinks?: boolean;
   crossed: boolean;
   maybes: readonly CastMember[];
   tags: ReadonlyMap<string, string>;
@@ -145,7 +151,12 @@ export const CellNotes = ({
     return (
       <span
         aria-hidden
-        className={cn('pointer-events-none absolute z-10', faintCross)}
+        className={cn(
+          'pointer-events-none absolute z-10',
+          faintCross,
+          dim && 'opacity-30',
+          blinks && 'animate-note-blink',
+        )}
         style={{
           left: artPx((CELL - CROSS) / 2),
           top: artPx((CELL_HEIGHT - CROSS) / 2),
@@ -163,7 +174,14 @@ export const CellNotes = ({
     height: artPx(TILE),
   });
   return (
-    <span aria-hidden className="pointer-events-none absolute inset-0 z-10">
+    <span
+      aria-hidden
+      className={cn(
+        'pointer-events-none absolute inset-0 z-10',
+        dim && 'opacity-30',
+        blinks && 'animate-note-blink',
+      )}
+    >
       {maybes.map((member, i) => (
         <span
           key={member.id}

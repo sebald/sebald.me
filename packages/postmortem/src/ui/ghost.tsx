@@ -3,21 +3,6 @@
 import { Button, SpeechBubble, useInputKind, usePixels } from '@sebald/blip-ui';
 import type { ReactNode } from 'react';
 
-import type { HintView } from '../lib/ghost';
-import { GhostFace } from './cast';
-import { cn } from './styles.utils';
-
-export type HintLevel = 1 | 2;
-
-interface GhostHintProps {
-  view: HintView;
-  level: HintLevel;
-  onExplain: () => void;
-  onDo: () => void;
-  onClose: () => void;
-  className?: string;
-}
-
 /**
  * The ghost's words by the board, without a tail: it would point at a face
  * in the cast row, not at the ghost. The kit always
@@ -34,18 +19,31 @@ interface ChoiceProps {
   keys?: string;
   /** The one that goes on; the other leaves it at that */
   main?: boolean;
+  /** Smaller on a phone too, where two have to stand side by side; a thumb still has its 44 pixels */
+  compact?: boolean;
   /** `byKeys`: the button had the focus, which goes with it */
   onClick: (byKeys: boolean) => void;
 }
 
-export const Choice = ({ label, keys, main = false, onClick }: ChoiceProps) => {
+export const Choice = ({
+  label,
+  keys,
+  main = false,
+  compact = false,
+  onClick,
+}: ChoiceProps) => {
   const { tall } = usePixels();
   const touch = useInputKind() === 'touch';
   return (
     <Button
       variant={main ? 'primary' : 'secondary'}
       // The statements under it need the room on a low window
-      size={tall || touch ? 'default' : 'small'}
+      size={!compact && (tall || touch) ? 'default' : 'small'}
+      className={
+        compact
+          ? 'touch:after:absolute touch:after:inset-x-0 touch:after:-inset-y-1.5'
+          : undefined
+      }
       // A press by a key or a screen reader has no click count
       onClick={event => onClick(event.detail === 0)}
     >
@@ -79,39 +77,5 @@ export const GhostSays = ({ text, choices }: GhostSaysProps) => (
         ))}
       </Choices>
     )}
-  </section>
-);
-
-/**
- * The ghost beside the board with a hint in its bubble: the nudge, then
- * a press further the reasoning, then for a step the step done (H goes
- * one level on, Esc closes it)
- */
-export const GhostHint = ({
-  view,
-  level,
-  onExplain,
-  onDo,
-  onClose,
-  className,
-}: GhostHintProps) => (
-  <section
-    aria-label="Hint"
-    className={cn('flex flex-col items-start gap-related', className)}
-  >
-    <Tailless>
-      <GhostFace size="medium" />
-      {view.nudge}
-      {level === 2 && ` ${view.explanation}`}
-    </Tailless>
-    <Choices>
-      {level === 1 && (
-        <Choice main label="Explain" keys="H" onClick={onExplain} />
-      )}
-      {level === 2 && view.action && (
-        <Choice main label="Do it" keys="H" onClick={onDo} />
-      )}
-      <Choice label="Close" keys="Esc" onClick={onClose} />
-    </Choices>
   </section>
 );

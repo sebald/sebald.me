@@ -44,7 +44,6 @@ import {
   wrongText,
 } from '../lib/ending';
 import { hint as hintOn } from '../lib/engine';
-import { type HintView, hintKey, viewHint } from '../lib/ghost';
 import {
   type Moment,
   advance,
@@ -57,6 +56,7 @@ import {
   mistakeOn,
   pointedOutBy,
 } from '../lib/guide';
+import { emptiedIn, pictureText } from '../lib/hint-text';
 import type { CastId, Incident } from '../lib/incident';
 import {
   type Action,
@@ -78,6 +78,7 @@ import {
   pressCell,
   refusalText,
 } from '../lib/press';
+import { type ShownHint, showHint, shownHintKey } from '../lib/shown-hint';
 import { useAim } from './aim';
 import { answerOf } from './answers';
 import { useBareCell } from './bare-cell';
@@ -95,7 +96,7 @@ import {
 } from './ending';
 import { FloatingGhost, pointAt, RestingGhost } from './floating-ghost';
 import { FloorPlan } from './floor-plan';
-import { Choice, GhostHint, GhostSays, type HintLevel } from './ghost';
+import { Choice, GhostSays } from './ghost';
 import { FLIGHT_MS, type GhostMove } from './ghost-moves';
 import { restingSpot, spotBeside, spotOff } from './ghost-spot';
 import { SEVERITY_LABELS } from './incidents';
@@ -164,6 +165,10 @@ const KEYS_FROM = 2.95;
 /** On, Notes changes what a press does: seen at a glance, not only by its lamp */
 const NOTES_ON =
   'aria-pressed:bg-(--bui-surface-light) aria-pressed:shadow-[inset_0_var(--px)_0_var(--bui-text-bright)]';
+
+/** The cells a hint's step writes on */
+const notesOf = (action: Action): readonly Position[] =>
+  action.kind === 'exclude' || action.kind === 'narrow' ? action.cells : [];
 
 /** Keys that say nothing on their own, nor move past the ending */
 const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'Tab']);
@@ -262,9 +267,14 @@ const Play = ({
   const [active, setActive] = useState<GridPosition>([1, 1]);
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [ghost, setGhost] = useState<{
-    view: HintView;
-    level: HintLevel;
+    hint: ShownHint;
+    /** A “what if” on its second picture */
+    further: boolean;
   } | null>(null);
+  /** Where a hint's step just wrote its notes */
+  const [fresh, setFresh] = useState<readonly Position[]>([]);
+  /** The cursor went on by keys while the hint was open, so it shows again */
+  const [walked, setWalked] = useState(false);
   // Both by the placements they are about: ticks and notes leave them as
   // they are, a figure moved makes new ones
   const [settledOn, setSettledOn] = useState<BoardState['placements']>();
@@ -473,15 +483,13 @@ const Play = ({
     setShaking(null);
     setHistory(next);
     setGhost(null);
+    setFresh([]);
     setDenied([]);
     setFlight(null);
     onChange(next.present);
     hear(undefined, next.present);
     letGo(next.present);
   };
-
-  const withLit = (text: string, lit: readonly Position[]) =>
-    [text, litText(incident, lit)].filter(Boolean).join(' ');
 
   /** Day One shows its statements one by one, and a hint reads them all */
   const statementCount = beat ? beat.statements : incident.clues.length;
@@ -491,22 +499,36 @@ const Play = ({
   const hint = () => {
     if (landing || fits || !canHint) return;
     setKeptLookingAt(placements);
-    if (ghost?.level === 1) {
-      setGhost({ ...ghost, level: 2 });
-      announce(withLit(ghost.view.explanation, ghost.view.explained));
+    if (ghost) {
+      if (ghost.hint.next && !ghost.further) goFurther();
+      else closeHint();
       return;
     }
-    if (ghost?.level === 2 && ghost.view.action) {
-      make(ghost.view.action);
-      return;
-    }
-    const found = hintOn({ incident, board });
-    const view = viewHint(incident, found);
-    onHint(hintKey(board, view));
-    setGhost({ view, level: 1 });
+    const view = showHint(incident, board, hintOn({ incident, board }));
+    onHint(shownHintKey(board, view));
+    setGhost({ hint: view, further: false });
+    setWalked(false);
     setLooking(null);
     sound.effect(SOUNDS.hint);
-    announce(withLit(view.nudge, view.lit));
+    announce(pictureText(incident, view, view));
+  };
+  const closeHint = () => {
+    leaveGhost();
+    setGhost(null);
+  };
+  const goFurther = () => {
+    if (!ghost?.hint.next) return;
+    setGhost({ ...ghost, further: true });
+    announce(pictureText(incident, ghost.hint, ghost.hint.next));
+  };
+  const takeHint = () => {
+    const action = ghost?.hint.action;
+    if (!action) return;
+    leaveGhost();
+    make(action.make);
+    if (action.make.kind !== 'place') setFresh(notesOf(action.make));
+    reply.current = '';
+    announce(`${action.label}: done`);
   };
 
   const make = (action: Action) => {
@@ -527,7 +549,7 @@ const Play = ({
     setActive([...position]);
   });
   const preview =
-    aimed && ending === null && !landing
+    aimed && ending === null && !landing && !ghost
       ? previewOf({
           incident,
           board,
@@ -688,7 +710,7 @@ const Play = ({
     if (beatAt(doneRef.current ?? 0)?.move.kind !== 'next') leaveGhost();
   };
   const escape = () => {
-    if (ghost) setGhost(null);
+    if (ghost) closeHint();
     else if (doubted) setKeptLookingAt(placements);
     // Where it explains there is nothing to put away but its Next
     else if (open && !explains) hushGhost();
@@ -796,9 +818,21 @@ const Play = ({
   const lookFrom = (from: Looking['from']) => (member: CastId | null) =>
     setLooking(member ? { members: [member], from } : null);
 
+  const picture = ghost && ((ghost.further && ghost.hint.next) || ghost.hint);
+  const shown = useMemo(
+    () =>
+      ghost &&
+      picture && {
+        ...picture,
+        amiss: ghost.hint.amiss,
+        emptied: emptiedIn(ghost.hint, picture),
+      },
+    [ghost, picture],
+  );
+
   // The building is drawn again for each new one
   const lit = useMemo(() => {
-    if (ghost) return ghost.level === 1 ? ghost.view.lit : ghost.view.explained;
+    if (ghost) return [];
     return open
       ? pointedOutBy(says, board).flatMap(target =>
           cellsOf(target, incident, board),
@@ -913,6 +947,57 @@ const Play = ({
       )}
     </FloatingGhost>
   );
+  const hintBubble = ghost && picture && shown && (
+    <FloatingGhost
+      size={size}
+      stage={stageRef}
+      label="Hint"
+      overBoard
+      says={picture.text}
+      targets={[
+        ...shown.emptied,
+        ...(picture.out?.cells ?? []),
+        ...(ghost.hint.action?.make.kind === 'place'
+          ? [ghost.hint.action.make.position]
+          : []),
+        ...shown.amiss,
+        ...picture.lit,
+      ]
+        .slice(0, 1)
+        .map(pointAt.cell)}
+      needed={[
+        ...shown.emptied,
+        ...picture.could.flatMap(({ cells }) => cells),
+        ...(picture.out?.cells ?? []),
+        ...shown.amiss,
+      ].map(pointAt.cell)}
+      controls={
+        <>
+          {ghost.hint.next && !ghost.further ? (
+            <Choice
+              compact
+              main
+              label="What then?"
+              keys="H"
+              onClick={goFurther}
+            />
+          ) : (
+            ghost.hint.action && (
+              <Choice
+                compact
+                main
+                label={ghost.hint.action.label}
+                onClick={takeHint}
+              />
+            )
+          )}
+          <Choice compact label="Got it" keys="Esc" onClick={closeHint} />
+        </>
+      }
+    >
+      {picture.text}
+    </FloatingGhost>
+  );
   const line = open ? says.say : null;
   const tell = useEffectEvent((text: string) => {
     play('type', text, GHOST_VOICE);
@@ -965,7 +1050,7 @@ const Play = ({
   // What the ghost says comes into sight when it is new: on a stage higher
   // than its window (a page zoomed to 200%) it may be below the edge
   const said = ghost
-    ? `${ghost.view.nudge} ${ghost.level}`
+    ? `${ghost.hint.about} ${ghost.further}`
     : `${doubted} ${ending ?? ''} ${answered ?? ''}`;
   const heard = useRef('');
   useEffect(() => {
@@ -992,17 +1077,6 @@ const Play = ({
       cell.scrollIntoView({ block: 'center' });
   }, [hinting, scrolls]);
 
-  const ghostHint = ghost && (
-    <GhostHint
-      view={ghost.view}
-      level={ghost.level}
-      onExplain={hint}
-      onDo={hint}
-      onClose={() => setGhost(null)}
-      className={tall ? 'w-full flex-1' : undefined}
-    />
-  );
-
   const plan = (
     <div
       ref={planRef}
@@ -1028,6 +1102,9 @@ const Play = ({
         wave={named === null ? null : { step, idle }}
         ghost={move}
         lit={lit}
+        hint={shown}
+        hidesCursor={ghost !== null && !walked}
+        fresh={fresh}
         light={light}
         pointed={figuresPointed}
         // On a short phone the ghost's question lies over the names
@@ -1041,6 +1118,7 @@ const Play = ({
         bare={bare}
         onActiveChange={position => {
           cover();
+          setWalked(true);
           look(position);
           aim(position);
         }}
@@ -1230,7 +1308,7 @@ const Play = ({
       // The one the ghost points at stays on top, whoever gets picked
       selected={shownClue ? incident.clues[shownClue.clue]!.subject : selected}
       at={looking?.clue ?? null}
-      hinted={ghost?.view.clue ?? shownClue?.clue ?? null}
+      hinted={picture?.clues ?? (shownClue ? [shownClue.clue] : [])}
       pointing={pointing}
       onTick={tick}
       onLook={clue =>
@@ -1284,20 +1362,20 @@ const Play = ({
           </div>
           {plan}
           {cast}
-          {ghostHint || (short && ghostSays) ? (
+          {short && ghostSays ? (
             // From the bar up, over the faces if it is long: the bar stays put
             <div className="relative min-h-0 w-full flex-1">
               <div
                 ref={hintRef}
                 className="absolute inset-x-0 bottom-0 z-20 min-h-full"
               >
-                {ghostHint || ghostSays}
+                {ghostSays}
               </div>
             </div>
           ) : (
             ghostSays
           )}
-          {!ghostHint && !(short && ghostSays) && lines}
+          {!(short && ghostSays) && lines}
           <div className="w-full" inert={named !== null}>
             {!short && legend}
             {actions}
@@ -1319,9 +1397,9 @@ const Play = ({
               {goalLine}
             </div>
             {cast}
-            {(ghostHint || ghostSays) && (
+            {ghostSays && (
               // Room for the bubble's tail under the names
-              <div className="pt-regular">{ghostHint || ghostSays}</div>
+              <div className="pt-regular">{ghostSays}</div>
             )}
             {lines}
             <div className="flex flex-col gap-related" inert={named !== null}>
@@ -1332,6 +1410,7 @@ const Play = ({
         </div>
       )}
       {floating}
+      {hintBubble}
       {talking && !open && (
         <RestingGhost size={incident.board.size} onCall={callGhost} />
       )}

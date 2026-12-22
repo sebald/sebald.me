@@ -25,6 +25,11 @@ interface Room {
   art: number;
   /** A stage pixel of the kit's, which the tail is drawn in */
   px: number;
+  /**
+   * What a bubble without a tail costs
+   * @default NO_TAIL
+   */
+  noTail?: number;
 }
 
 export interface Floating {
@@ -105,6 +110,7 @@ export const floatSpot = ({
   bubble,
   art,
   px,
+  noTail = NO_TAIL,
 }: Room): Floating | null => {
   const ghostSize = { width: GHOST.width * art, height: GHOST.height * art };
   const margin = MARGIN * px;
@@ -168,7 +174,7 @@ export const floatSpot = ({
           spot,
           cost:
             hides +
-            NO_TAIL +
+            noTail +
             (APART * gap({ ...spot, ...bubble }, body)) / stage.height,
         })),
     ];
