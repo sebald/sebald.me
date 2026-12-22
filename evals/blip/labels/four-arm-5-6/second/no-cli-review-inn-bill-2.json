@@ -1,0 +1,32 @@
+{
+  "task": "inn-bill",
+  "run": "no-cli-review/inn-bill-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "3fb4a65ae42016c0",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "entries",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The bill panel in the screenshot lists \"Beds, three nights 18g\", \"Eel stew 9g\" and \"A broken stool 5g\", followed by \"Total 32g\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists Beds, three nights 18g, Eel stew 9g and A broken stool 5g, with Total 32g. The amounts add up: 18+9+5 = 32."
+      }
+    },
+    {
+      "id": "short",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "With Gold 5, the Innkeeper box says \"You are 27 gold short.\" but nothing in words says the bill can't be paid. The \"Pay the bill 32g\" option is still offered with an \"Enter pay\" hint, and the only other sign is the 32g price shown in red."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows Gold 5, a total of 32g, and the text \"You are 27 gold short.\" in words, with the 32g price in red. It never says \"can't be paid\" in so many words. I counted the shortfall message as saying the bill can't be covered, so this is a borderline pass."
+      }
+    }
+  ]
+}

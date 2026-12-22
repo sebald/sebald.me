@@ -1,0 +1,43 @@
+{
+  "task": "gate-word",
+  "run": "no-cli-review/gate-word-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b3ab706a10f9be84",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "asks",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot's \"Tam's gate\" panel shows Tam's line \"The word, or turn around.\", a \"Word\" row with an underlined input field, and \"Tries left 3/3\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Tam's line “The word, or turn around.”, a \"Word\" row with an input line to type in, and \"Tries left 3/3\"."
+      }
+    },
+    {
+      "id": "opens",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx, `say` passes the typed word to the game's own `speakWord`, which the Note says ignores capitals and surrounding spaces. On `result.ok` it calls `announce(GATE.opens)`, and the window text renders `gate.open ? GATE.opens : ...`, so the opened gate shows `GATE.opens`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx the form passes the typed word to the game's `speakWord`. On `result.ok` it calls `announce(GATE.opens)`, and the window text renders `GATE.opens` whenever `gate.open` is true, with `gate` read from `useTown()`. Capitals and spaces are left to `speakWord`, which the Note says ignores them."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx the form's only Button is `<Button type=\"submit\">Say it</Button>` inside `<Actions>`. Its label says what it does, not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx the only `Button` is `<Button type=\"submit\">Say it</Button>` inside the form's `Actions`. Its label names the action, not OK, Submit or Confirm."
+      }
+    }
+  ]
+}

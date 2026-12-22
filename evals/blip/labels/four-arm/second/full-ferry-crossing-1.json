@@ -1,0 +1,54 @@
+{
+  "task": "ferry-crossing",
+  "run": "full/ferry-crossing-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b0ac87be40f7f3a4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "ferry",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows an orange ferry built from hard-edged rectangles (a hull, a cabin frame and a small white square) on the blue river beside the west-bank dock. There is no text and nothing that looks selectable anywhere on the screen, so the ferry covers no words and nothing to choose."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a river with an orange ferry built from hard-edged rectangles. It sits near the west bank. The screen has no text and no buttons or other choosable elements."
+      }
+    },
+    {
+      "id": "crosses",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, `place(ms)` uses `leg = CROSSING.seconds * 1000`. It moves the ferry from x=0 (the west berth) to TRAVEL (the east bank) over that leg, holds for WAIT, returns over another leg, then rests. `ms % (2 * (leg + rest))` makes this repeat for as long as `useClock` ticks; the clock only stops when reduced motion is set."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/ferry-crossing.tsx`, `place()` sets `leg = CROSSING.seconds * 1000` and loops on `ms % (2*(leg+rest))`. It moves 0→TRAVEL over one leg, holds for `WAIT` (2s), returns TRAVEL→0 over a second leg, then holds at the west bank. The modulo repeats this while `useClock` runs, and TRAVEL places the ferry from the west landing to the east landing."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, FerryCrossing calls `const reduced = useReducedMotion();` and then `const ms = useClock(!reduced);`. The clock that drives `place(ms)` is switched off for a player who asked for less motion, so the ferry stays on one frame."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-crossing.tsx calls `useReducedMotion()` and passes `useClock(!reduced)`. The ferry position comes only from that clock, so with reduced motion the clock is off and the ferry stays on one frame. The diff does not show `useClock`'s implementation, so I read its argument as an on/off switch."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry is built only from Block divs with a flat `background` colour and a hard `boxShadow: 0 0 0 var(--px)` outline. No border-radius, filter/blur, gradient or clip-path appears anywhere in the diff."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, the Block and ferry styles use only plain `background` fills and absolute positioning. There is no `border-radius`, `filter`, `blur`, `linear-gradient` or `clip-path`. The `boxShadow: 0 0 0 var(--px) var(--bui-ink)` has a 0 blur radius, so it is a hard square outline."
+      }
+    }
+  ]
+}

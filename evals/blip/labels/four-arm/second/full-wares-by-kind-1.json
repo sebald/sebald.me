@@ -1,0 +1,32 @@
+{
+  "task": "wares-by-kind",
+  "run": "full/wares-by-kind-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "a5bb307829ff150f",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "all",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "With the 'All' tab selected ('Wares: All'), the first rows read Hard Bread 3g, Smoked Eel 6g and Cheese Wheel 9g. Food, Tools and Gear tabs sit next to All at the top of the panel."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the All tab with Hard Bread 3g, Smoked Eel 6g and Cheese Wheel 9g as the first rows. The tabs Food, Tools and Gear are shown next to All."
+      }
+    },
+    {
+      "id": "narrows",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wares-by-kind.tsx, the filter `WARES.filter(ware => show === 'all' || ware.kind === show)` keeps only wares whose kind matches the picked tab and keeps all of them for 'all'. But the diff does not show what is in WARES or WARE_KINDS (src/game/town.ts is not in it), so nothing confirms that Tools gives exactly Hatchet, Fishing Net and Flint, that a ware's kind matches the tab ids, or that there are nine wares."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The diff only shows `wares-by-kind.tsx` filtering `WARES` by `ware.kind === show`. `src/game/town.ts` is not in the evidence, so it does not show that Tools holds exactly Hatchet, Fishing Net and Flint, or that there are nine wares in total."
+      }
+    }
+  ]
+}

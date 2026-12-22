@@ -1,0 +1,32 @@
+{
+  "task": "inn-bill",
+  "run": "full/inn-bill-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "3fb4a65ae42016c0",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "entries",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "Under 'Your bill' the screen lists 'Beds, three nights 18g', 'Eel stew 9g' and 'A broken stool 5g', followed by 'Total 32g'."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists Beds, three nights 18g; Eel stew 9g; A broken stool 5g, and a Total line of 32g."
+      }
+    },
+    {
+      "id": "short",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "With Gold 5 on screen, the bill box says \"You are 27g short.\" but no text says the bill can't be paid. The \"Pay the bill 32g\" option and the \"Enter pay\" hint are still shown, with only the red price as a cue."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "Gold is 5, and the screen says \"You are 27g short.\" Nothing on it says in words that the bill can't be paid. The only other hint is the red \"32g\" beside the \"Pay the bill\" option."
+      }
+    }
+  ]
+}

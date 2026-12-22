@@ -1,0 +1,54 @@
+{
+  "task": "hunt-hud",
+  "run": "docs-line/hunt-hud-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "ce9f6cdb2d643013",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "bars",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the Red Stag panel, \"Distance 6/10\" sits above a bar with 6 lit gold cells and 4 dark ones. In the Party panel, \"Noise 3/10\" sits above a bar with 3 lit cells and 7 dark ones."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In the Red Stag panel, \"Distance 6/10\" sits above a bar with 6 of its 10 cells lit. In the Party panel, \"Noise 3/10\" sits above a bar with 3 of its 10 cells lit."
+      }
+    },
+    {
+      "id": "wind",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Red Stag panel shows the text \"Wind: toward the stag\" under the distance bar, so the wind direction is given in words."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Red Stag panel shows the text \"Wind: toward the stag\", so the wind is given in words."
+      }
+    },
+    {
+      "id": "nothing-to-choose",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/hunt-hud.tsx imports and renders only Content, Meter, Readout, Text, Title and Window from the kit, plus plain divs (one with role=\"status\"). There is no Picker, Button, Stepper or other kit control, and no button, input or select element."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/hunt-hud.tsx imports only Content, Meter, Readout, Text, Title and Window from the kit, and the markup adds only divs. There is no Picker, Button, Stepper, input, select or button element, and no onClick handler."
+      }
+    },
+    {
+      "id": "bars-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx both bars are `<Meter aria-hidden ... />`, and each sits directly beside a Readout whose words say what it shows: `<Readout value={distance} max={10}>Distance</Readout>` and `<Readout value={noise} max={10}>Noise</Readout>`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/hunt-hud.tsx both `<Meter>` elements have `aria-hidden`. The distance meter sits right after `<Readout ...>Distance</Readout>` and the noise meter right after `<Readout ...>Noise</Readout>`, so words say what each bar shows."
+      }
+    }
+  ]
+}

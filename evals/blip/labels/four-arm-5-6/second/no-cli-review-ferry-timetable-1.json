@@ -1,0 +1,32 @@
+{
+  "task": "ferry-timetable",
+  "run": "no-cli-review/ferry-timetable-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "1e521aa89bbacbef",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "out",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The 'Going out' tab is selected, and its panel lists 6:30 at 4 gold, 9:00 at 4 gold and 14:30 at 6 gold."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the 'Going out' tab selected. It lists 6:30 for 4 gold, 9:00 for 4 gold and 14:30 for 6 gold."
+      }
+    },
+    {
+      "id": "back",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/ferry-timetable.tsx adds a 'Coming back' tab (keys=\"arrows\", tappable Tab) whose panel lists each FERRY.back entry as `{time}` with `{fare} gold`. Neither the diff nor the Note shows what FERRY.back contains, so the claimed times 7:15, 10:45, 16:00 and fares 4, 4, 6 gold cannot be confirmed."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-timetable.tsx the 'back' tab renders `FERRY[id]` with each row's time and `{fare} gold`, and the Tabs support arrow keys and tapping. But the diff never shows the contents of `FERRY.back` (town.ts is not in it), and the Note only names it without giving values. So 7:15, 10:45, 16:00 and the fares 4, 4, 6 cannot be confirmed from this evidence."
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "task": "fortune-teller",
+  "run": "no-cli-review/fortune-teller-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "de01e69b5e7f5a10",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "fortunes",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a 'Fortunes' panel that lists The Road 10g, The Ferry 25g and The Gate 60g. 'Gold 120' is shown under the 'MADAME ORLA' title."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists The Road 10g, The Ferry 25g and The Gate 60g in a Fortunes table. \"Gold 120\" is shown above the table."
+      }
+    },
+    {
+      "id": "words-after-buying",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx, `buy` calls `buyFortune(id)` and on `result.ok` calls `notify(fortune?.tells ?? '')`, which shows the fortune's `tells` in the `<Notification />` rendered on the screen. Once the fortune is told, its row also shows `fortune.tells` in place of the price."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx, `buy` calls `buyFortune(id)` and, when `result.ok`, calls `notify(fortune?.tells ?? '')`, with `<Notification />` rendered. Once bought, the fortune is in `town.fortunes`, so its row shows `fortune.tells` in place of the price."
+      }
+    }
+  ]
+}

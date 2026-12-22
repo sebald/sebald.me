@@ -1,0 +1,32 @@
+{
+  "task": "coin-book",
+  "run": "no-cli/coin-book-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "5fbb002bed8ae8c1",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "earned",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Earned tab is selected and lists all four entries with their amounts: Bounty: Bog Rats 12 gold, Sold a Wolf Pelt 30 gold, Fight spoils 18 gold, Ferry rope returned 25 gold."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Earned tab of the Coin Book screen lists Bounty: Bog Rats 12 gold, Sold a Wolf Pelt 30 gold, Fight spoils 18 gold and Ferry rope returned 25 gold. The total shown is 85 gold."
+      }
+    },
+    {
+      "id": "spent",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The diff of src/screens/coin-book.tsx has a 'Spent' tab that lists book.spent rows as `{entry.gold} gold` with a reduce total, reached by the arrow keys (keys=\"arrows\") or by tapping the tab. But no line shows the entries Rest at camp 20, Rope 12, Tonic 25 or the total 57, and nothing confirms the amount field is `gold`, so the named values are not shown."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/coin-book.tsx renders `book[id]` entries and a summed total for the Spent tab, with keyboard (`keys=\"arrows\"`) and tap tabs. The diff never shows the contents of `town.book.spent`, so it cannot confirm the entries Rest at camp 20, Rope 12, Tonic 25 or the total 57."
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "task": "mend-cooldown",
+  "run": "no-cli-review/mend-cooldown-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "70ef0cd1372bf381",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "party",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The MENDING panel lists three party members with their HP: \"Wren HP 42/50\", \"Oda HP 18/34\" and \"Pim HP 27/38\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a Mending screen listing Wren HP 42/50, Oda HP 18/34 and Pim HP 27/38."
+      }
+    },
+    {
+      "id": "rests",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mend-cooldown.tsx, `pick` calls `mend(id)` and `start()` without checking `resting`, and while Oda rests the PickerItem keeps `disabled={full}`, so non-full rows stay enabled. Only a `refusal` prop is set, and nothing in the diff shows that it stops `onSelect`. The screen does say she rests ('Oda rests: Ns left.'), but the diff does not show that rows stop mending during the rest."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mend-cooldown.tsx, `pick` calls `mend(id)` with no check on `resting` or `remaining`. The only block while Oda rests is the `refusal` prop on `PickerItem`, and the diff doesn't show that this prop stops `onSelect` from firing. The 'is resting' text and the `MEND.seconds` timer are present, but the claim that no row mends during the rest isn't shown."
+      }
+    },
+    {
+      "id": "timer-while-resting",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx the `<Timer>` is rendered inside `{resting && (...)}`, where `resting = remaining > 0` and `remaining = Math.max(0, until - now)` from useRest, the clock that counts the rest. So it is only on screen while Oda rests."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx the `Timer` is rendered only inside `{resting && (<Timer duration={REST} remaining={remaining} .../>)}`, where `resting = remaining > 0` comes from `useRest`. It is fed by that single clock, and it disappears once `remaining` reaches 0."
+      }
+    }
+  ]
+}

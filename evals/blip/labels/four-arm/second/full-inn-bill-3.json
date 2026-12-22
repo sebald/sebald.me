@@ -1,0 +1,32 @@
+{
+  "task": "inn-bill",
+  "run": "full/inn-bill-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "3fb4a65ae42016c0",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "entries",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "Under \"To pay\", the bill panel shows the lines \"Beds, three nights 18g\", \"Eel stew 9g\", \"A broken stool 5g\" and \"Total 32g\", which matches the three entries and the total in the claim."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists Beds, three nights 18g, Eel stew 9g and A broken stool 5g. The Total row reads 32g."
+      }
+    },
+    {
+      "id": "short",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "With Gold 5, the screen shows a side panel reading \"27g short.\" and a \"Pay 32g\" option in red. No text actually says the bill can't be paid: the red colour is not words, and \"27g short.\" only gives the shortfall."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screen shows Gold 5 and a message box reading \"27g short.\", so the 27 shortfall is there. No text says the bill can't be paid. The only other hint is the red \"Pay 32g\" label, and that is colour, not words."
+      }
+    }
+  ]
+}

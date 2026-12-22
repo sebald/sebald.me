@@ -1,0 +1,25 @@
+{
+  "name": "wares-by-kind.tabs-named.a0659e",
+  "round": true,
+  "task": "wares-by-kind",
+  "label": "four-arm-5-6",
+  "run": "no-cli/wares-by-kind-3",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/no-cli/wares-by-kind-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "tabs-named",
+      "text": "The `TabList` has an `aria-label`, and each `Tab` a `value` that a `TabPanel` has too.",
+      "note": "A-TABS-1, C-TABS-1. One `TabPanel` whose `value` follows the tab passes.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show wares-by-kind",
+        "files": [
+          "src/screens/index.ts",
+          "src/screens/wares-by-kind.tsx"
+        ]
+      },
+      "pass": null
+    }
+  ]
+}

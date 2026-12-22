@@ -1,0 +1,32 @@
+{
+  "task": "cider-stand",
+  "run": "no-cli/cider-stand-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "9c7ee86cd11b7a1f",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "thirsty",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists Wren at MP 6/10, Oda at MP 21/30 and Pim at MP 4/12. The subtitle reads \"A mug costs 6 gold and gives back 4 MP.\", each row shows 6g, and \"Gold 120\" appears under the title."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists Wren MP 6/10, Oda MP 21/30 and Pim MP 4/12. It says a mug costs 6 gold and gives back 4 MP, and it shows Gold 120."
+      }
+    },
+    {
+      "id": "cant-pay",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The screen shows Gold 1, and each member's 6g price is in red. Nowhere does it say in words that the party can't pay; the side panel only reads \"6 gold for 4 MP.\""
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screen shows Gold 1 and a mug costing 6 gold. The only text about paying is \"6 gold for 4 MP.\" and red \"6g\" labels. No words say the party can't afford a mug."
+      }
+    }
+  ]
+}

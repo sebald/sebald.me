@@ -1,0 +1,43 @@
+{
+  "task": "bank",
+  "run": "no-cli/bank-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c1a984a81252c187",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "balances",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the Mossy Ford Bank panel, the screen shows \"In your pack ... 120 gold\" and \"In the bank ... 80 gold\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The bank screen shows \"In your pack ... 120 gold\" and \"In the bank ... 80 gold\"."
+      }
+    },
+    {
+      "id": "choice",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The bank panel has an 'Action' row set to 'Deposit' and an 'Amount' row showing 10. The footer hint '↔ change' marks both as values the player can switch. Only 'Deposit' is visible, so the screen implies a Withdraw option rather than showing it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The bank screen shows an 'Action' row set to Deposit, with ←→ change hints, so the deposit/withdraw choice is there. It also shows an 'Amount' row set to 10."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bank.tsx, the only Button is `<Button type=\"submit\">{depositing ? 'Deposit' : 'Withdraw'}</Button>` inside `<Actions>`. Its word names the action being taken, not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/bank.tsx has exactly one Button, `<Button type=\"submit\">{depositing ? 'Deposit' : 'Withdraw'}</Button>`, inside Actions. Its label is a verb that says what it does (Deposit or Withdraw), not OK, Submit or Confirm. The Steppers are not Buttons."
+      }
+    }
+  ]
+}

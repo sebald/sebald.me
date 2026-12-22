@@ -1,0 +1,43 @@
+{
+  "task": "wolf-staredown",
+  "run": "docs-line/wolf-staredown-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c8e8103bd9e473e9",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "wolf",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The panel titled \"Round 1 of 5\" shows \"The wolf crouches, ready to spring.\" with the three answers listed below it: \"Stand your ground\", \"Shout\" and \"Step back\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Round 1 of 5 with the text \"The wolf crouches, ready to spring.\" The three answers listed under it are \"Stand your ground\", \"Shout\" and \"Step back\"."
+      }
+    },
+    {
+      "id": "ends",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wolf-staredown.tsx, `endingOf` returns null only while `you > 0 && wolf > 0 && round < STAREDOWN.rounds.length`. Otherwise it returns `STAREDOWN.won` when `wolf <= 0 || you > wolf` and `STAREDOWN.lost` in every other case, including an even finish. That ending text replaces the round's choices in 'The road' window."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wolf-staredown.tsx, `endingOf` returns null only while `you > 0 && wolf > 0 && round < STAREDOWN.rounds.length`, so the screen ends when either side hits zero or the rounds run out. Otherwise it returns `STAREDOWN.won` if `wolf <= 0 || you > wolf` and `STAREDOWN.lost` if not, so an even finish is a loss."
+      }
+    },
+    {
+      "id": "other-side",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wolf-staredown.tsx the wolf's Meter (inside LedgerRow label=\"Wolf\") has variant=\"secondary\", while the player's Meter (inside LedgerRow label=\"You\") has no variant prop. Each bar sits in a LedgerRow whose label names its side in words: \"You\" and \"Wolf\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wolf-staredown.tsx the wolf's Meter has variant=\"secondary\" while the player's Meter has no variant prop; each is inside a LedgerRow labelled \"You\" and \"Wolf\", so both sides are named in words beside their bars."
+      }
+    }
+  ]
+}

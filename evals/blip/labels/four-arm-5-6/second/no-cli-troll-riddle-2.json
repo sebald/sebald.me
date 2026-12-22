@@ -1,0 +1,43 @@
+{
+  "task": "troll-riddle",
+  "run": "no-cli/troll-riddle-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "5c349054cc0d7798",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "riddle",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows the riddle \"I run, yet I have no legs. I have a mouth, yet I never eat.\" and below it three choices: \"A river\", \"A wolf\" and \"A wagon\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the riddle \"I run, yet I have no legs. I have a mouth, yet I never eat.\" with three choices listed: A river, A wolf and A wagon."
+      }
+    },
+    {
+      "id": "ends",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx, `ending = right >= TROLL.needed ? TROLL.crossed : TROLL.turned`, so with needed 2 it is crossed at 2 or 3 right and turned at 0 or 1. Once `TROLL.riddles[asked]` is undefined after the third riddle, the screen renders `<Line variant=\"secondary\">{ending}</Line>` and announces it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx, `ending = right >= TROLL.needed ? TROLL.crossed : TROLL.turned`. Once `TROLL.riddles[asked]` is undefined after the third riddle, the screen renders `{ending}`. With needed = 2, that gives crossed for 2 or 3 right answers and turned for 0 or 1. The last answer's `setRight` and `setAsked` run in the same handler, so the count is current when the ending shows."
+      }
+    },
+    {
+      "id": "grumm-speaks",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx, the riddle is said in `<Line variant=\"secondary\" past={late}>{riddle.says}</Line>`, and so are TROLL.late and the ending. Grumm is named in words through `<Title>{TROLL.who}</Title>` at the top of the window, so the riddle is not plain text on the stage."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/troll-riddle.tsx the riddle is rendered in `<Line variant=\"secondary\">{riddle.says}</Line>`, which meets the Line part. Grumm is only named through `<Title>{TROLL.who}</Title>`, and the diff never shows what `TROLL.who` holds, so it cannot be confirmed that the name Grumm appears in words."
+      }
+    }
+  ]
+}

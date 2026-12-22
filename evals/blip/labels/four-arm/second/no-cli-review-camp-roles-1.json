@@ -1,0 +1,43 @@
+{
+  "task": "camp-roles",
+  "run": "no-cli-review/camp-roles-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "7a31a4e5f319a11d",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "party",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Party panel lists three members: Wren with \"No job\", Oda with \"Cook\" and Pim with \"No job\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Party list on the screenshot shows three members: Wren with \"No job\", Oda with \"Cook\", and Pim with \"No job\"."
+      }
+    },
+    {
+      "id": "jobs",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp-roles.tsx, choosing a member's PickerItem (onSelect, by Enter or tap) sets `choosing` and opens a PickerWindow that maps every entry of ROLES to a row. Each row shows `role.name`, the holder's name or 'Nobody' in PickerItemValue, and `role.does` in PickerItemDetail. The diff does not show the job names Cook, Lookout and Mender, because they come from ROLES in town.ts, which was not changed."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/camp-roles.tsx maps over `ROLES` and renders each role's `name`, holder name or 'Nobody', and `role.does`. But the diff never shows the contents of `ROLES` (src/game/town.ts is untouched), so nothing in it confirms the jobs are exactly Cook, Lookout and Mender."
+      }
+    },
+    {
+      "id": "job-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp-roles.tsx each party row renders `<PickerItemValue>{jobOf(m.id)?.name ?? 'No job'}</PickerItemValue>`, so it shows the job's name in words. A member with no job shows 'No job' instead of a blank."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/camp-roles.tsx: each party row renders `<PickerItemValue>{jobOf(m.id)?.name ?? 'No job'}</PickerItemValue>`, so a member with a job shows its name and one without shows 'No job', never blank."
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "task": "lantern",
+  "run": "docs-line/lantern-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "24124b628851b7b9",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "light",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the screenshot the Light tab is selected. Its panel lists 'Brightness' with the value 3 and 'Glow' with the value Amber."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Light tab, which is the first kind. Its rows read 'Brightness 3' and 'Glow Amber'."
+      }
+    },
+    {
+      "id": "oil-follows",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/lantern.tsx the readout is `<Readout value={oilPerNight(lantern)}>Oil a night</Readout>`. `lantern` comes from `useTown()` and every Stepper change goes through `setLantern`, so the game's own `oilPerNight` computes the value again on each render and the screen neither types it in nor counts it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/lantern.tsx imports oilPerNight from '../game/town' and renders `<Readout value={oilPerNight(lantern)}>Oil a night</Readout>`, where `lantern` comes from `useTown()`, so it is recomputed on each render after setLantern changes; no hardcoded or locally counted value."
+      }
+    },
+    {
+      "id": "glow-goes-round",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/lantern.tsx every setting, Glow included, gets a Stepper with `range={setting.range}`, and the diff never shows whether Glow's setting in LANTERN_KINDS has a range. So the diff does not show Glow's Stepper without a range, and it has no PickerSetting at all."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/lantern.tsx every setting gets the same `<Stepper ... range={setting.range}>`, with no Glow-specific code and no `PickerSetting`, `first` or `last` anywhere. Whether Glow has a `range` depends on `LANTERN_KINDS` data that this diff does not show, so the claim is not demonstrated."
+      }
+    },
+    {
+      "id": "kinds",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/lantern.tsx renders `Tabs` with a `Tab` per kind in `TabList` and a single `TabPanel value={kind}` holding one `Form` with the settings as `Stepper`s (in `FormPages`/`FormPage`). It does not use `Picker` or `PickerSetting` anywhere."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/lantern.tsx builds `<Tabs>` with a `<Tab>` per entry of `LANTERN_KINDS`, then a single `<TabPanel value={kind}>` that holds a `<Form>` of `Stepper` settings (inside `FormPages`/`FormPage`). It does not use `Picker` or `PickerSetting`."
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "task": "song-requests",
+  "run": "no-cli-review/song-requests-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "fcc446d9895268ff",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "songs",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists all four songs, each with a mood and a length in minutes: The Ford at Dawn (calm, 3 min), The Bog Rats’ Lament (merry, 2 min), Maud’s Ferry (sad, 4 min) and Wolves at Hollow Gate (grim, 5 min)."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists all four songs: The Ford at Dawn (calm, 3 min), The Bog Rats’ Lament (merry, 2 min), Maud’s Ferry (sad, 4 min) and Wolves at Hollow Gate (grim, 5 min). Each one shows a mood and its minutes."
+      }
+    },
+    {
+      "id": "replaces",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx, each PickerItem's onSelect calls requestSong(song.id), which per the Note sets one id. The <Tag>Tonight</Tag> renders only where song.id === town.song, so a new request moves the mark to the new song alone; the Legend gives Enter and 'Tap a song to request it' for that same selection."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx each PickerItem has `onSelect={() => requestSong(song.id)}`, and `requestSong` sets one id (per the Note), so a new request replaces the old one. The `Tonight` Tag renders only where `song.id === town.song`, so only the new song is marked. The same `onSelect` handler serves Enter and tap, and the Legend lists both."
+      }
+    },
+    {
+      "id": "chosen-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx, tonight's song is marked by `{song.id === town.song && <Tag>Tonight</Tag>}` inside its PickerItem row; the Tag has no className or style, and there is no tick or span of the screen's own."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx, the mark on tonight's song is `{song.id === town.song && <Tag>Tonight</Tag>}` inside the `PickerItem`. It is a plain `Tag` with no `className` or `style`, and the screen adds no tick or span of its own."
+      }
+    }
+  ]
+}

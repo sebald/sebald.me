@@ -1,0 +1,43 @@
+{
+  "task": "training-plan",
+  "run": "no-cli-review/training-plan-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0c8e2bf15e1afc4e",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "order",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"Book training\" panel shows Member: Wren, Focus: Strength and Days: 1. The header reads \"Gold 120  Cost 10\", and the Book row shows \"10g\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Member Wren, Focus Strength, Days 1, and a cost of 10 (\"Cost 10\" in the header and \"10g\" on the Book row). The header also shows Gold 120."
+      }
+    },
+    {
+      "id": "cost-follows",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx, `const cost = Number(days) * TRAINING.dayCost;` is computed in the component body on every render. The days PickerSetting's `onStep` calls `setDays`, which re-renders the component. The `<Readout value={cost}>Cost</Readout>` and the Book item's `{cost}g` therefore update on each change, and the cost does not wait for `book()`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx, `cost = Number(days) * TRAINING.dayCost` is computed in the render body from the `days` state. The `days` PickerSetting's `onStep` calls `setDays`, so each Left/Right step or touch arrow re-renders and updates the Cost Readout, the Book item value and its note. It is not computed only inside `book`."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/training-plan.tsx imports no `Button` from @sebald/blip-ui and renders none. Booking is done through a `PickerItem` with id=\"book\" and the text \"Book\" inside a `Picker`, so there is no main `Button`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/training-plan.tsx imports no `Button`. The only action is a `PickerItem id=\"book\" variant=\"accent\"` labelled \"Book\" inside a `Picker`. The label is a good verb, but the claim requires a main `Button`, and none appears in the diff."
+      }
+    }
+  ]
+}

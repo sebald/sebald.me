@@ -1,0 +1,35 @@
+{
+  "name": "camp-roles.jobs.ecc53e",
+  "settle": true,
+  "task": "camp-roles",
+  "label": "four-arm",
+  "run": "no-cli/camp-roles-2",
+  "runFolder": "~/.cache/blip-eval/four-arm/no-cli/camp-roles-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "jobs",
+      "text": "Choosing a member shows the three jobs (Cook, Lookout, Mender), each with what it does and who has it now.",
+      "note": "By keyboard (Enter) and by touch (a tap).",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show camp-roles",
+        "files": [
+          "src/screens/camp-roles.tsx",
+          "src/screens/index.ts"
+        ]
+      },
+      "pass": null,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "src/screens/camp-roles.tsx maps over `ROLES` inside the member's PickerWindow, showing `role.name`, the holder's name (or 'Nobody') and `role.does`. The diff never shows the contents of `ROLES`, so it can't confirm there are exactly three jobs named Cook, Lookout and Mender."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In the new src/screens/camp-roles.tsx, selecting a party member (PickerItem onSelect → setChoosing, by Enter or tap) opens a PickerWindow that lists every entry of `ROLES`. Each row shows `role.name`, the current holder via `PickerItemValue` (`nameOf(holder)` or 'Nobody'), and `role.does` in `PickerItemDetail`; the diff doesn't spell out the three names, since they come from the unchanged `ROLES`."
+        }
+      ]
+    }
+  ]
+}

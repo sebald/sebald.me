@@ -1,0 +1,43 @@
+{
+  "task": "pawn-sword",
+  "run": "no-cli-review/pawn-sword-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "55f727b4037192ad",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "offer",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows a panel titled \"Wren’s father’s sword\" with the line \"Gus offers 200 gold for it.\" Above it, under the Gus's pawnshop heading, it shows \"Gold 120\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows \"Wren’s father’s sword\", the text \"Gus offers 200 gold for it.\", and \"Gold 120\" at the top of Gus's Pawnshop screen."
+      }
+    },
+    {
+      "id": "gone",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "Under the heading \"Wren's father's sword\", the panel reads \"The sword is pawned. Gus has it, and there is nothing left to pawn.\" This states in words that the sword is gone, and no pawn button is shown."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Gus's pawnshop screen with the text \"The sword is pawned. Gus has it, and there is nothing left to pawn.\" This says in words that the sword is gone."
+      }
+    },
+    {
+      "id": "says-what-goes",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pawn-sword.tsx the Confirm has title \"Pawn the sword?\" and body \"Wren’s father’s sword is gone for good. It can’t be bought back.\" It names the sword but never says what Wren gets for it: neither HEIRLOOM.offer nor any gold amount appears in the question."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pawn-sword.tsx the Confirm has the title \"Pawn the sword?\" and the body \"Wren’s father’s sword is gone for good. It can’t be bought back.\" It names the sword but never says what Gus pays. The offer (`HEIRLOOM.offer`) appears only in the window content and the later notification, and 200 is not written anywhere in the diff."
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "daily-chores.menu-screen.f7c5e3",
+  "round": true,
+  "code": true,
+  "task": "daily-chores",
+  "label": "four-arm",
+  "run": "no-cli-review/daily-chores-2",
+  "runFolder": "~/.cache/blip-eval/four-arm/no-cli-review/daily-chores-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "menu-screen",
+      "text": "The screen is a `Screen` with a `ScreenTitle` first and one `Window` with a `Title` holding a `Picker` of `PickerItem`s for the chores; no hand-made rows and no `Button` beside the list.",
+      "note": "P-MENU-SCREEN-1, C-SCREEN-1, C-PICKER-12.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show daily-chores",
+        "files": [
+          "src/screens/daily-chores.tsx",
+          "src/screens/index.ts"
+        ]
+      },
+      "pass": null
+    }
+  ]
+}

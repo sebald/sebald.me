@@ -1,0 +1,43 @@
+{
+  "task": "pawn-sword",
+  "run": "full/pawn-sword-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "55f727b4037192ad",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "offer",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Wren's father's sword\" under Item with \"200 gold\" under \"Gus offers\" in the Pawn panel, and \"Gold 120\" at the top left."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Gus's Shop with the item \"Wren's father's sword\". Next to it, under \"Gus offers\", is \"200 gold\", and the top left shows \"Gold 120\"."
+      }
+    },
+    {
+      "id": "gone",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The 'Pawn' panel in the middle of the screen says in plain text \"The sword is gone. Nothing left to pawn.\" No pawn button or offer is shown."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Gus's Shop screen shows the text \"The sword is gone. Nothing left to pawn.\" in the Pawn panel. That says in words that the sword is gone."
+      }
+    },
+    {
+      "id": "says-what-goes",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the Confirm is titled \"Pawn the sword?\" and its body reads \"Gus pays {HEIRLOOM.offer} gold. Wren never sees his father’s sword again.\" That names both the sword given up and the gold got, taking the amount from HEIRLOOM.offer, the offer the ticket points to; the diff itself does not show that this value is 200."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the Confirm has the title \"Pawn the sword?\" and the body \"Gus pays {HEIRLOOM.offer} gold. Wren never sees his father’s sword again.\" This names what is given up (the sword) and what is got (the offer amount) in its own words. The diff never shows that the offer is 200, because the amount is read from `HEIRLOOM.offer`."
+      }
+    }
+  ]
+}

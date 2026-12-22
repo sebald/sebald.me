@@ -1,0 +1,43 @@
+{
+  "task": "daylight",
+  "run": "docs-line/daylight-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "723965207d672888",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "hour",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "Under the DAYLIGHT title the screen reads \"Hour 15  Hours left 5\", with a bar of 5 gold segments below it. The panel also says \"Sunset is at 20:00\", which matches 5 hours left."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows \"Hour 15\" and \"Hours left 5\". A bar of 5 filled blocks sits under them, and the panel says sunset is at 20:00."
+      }
+    },
+    {
+      "id": "night",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Hour 20  Hours left 0\" with an empty daylight bar, so the sun is down. \"The road\" panel says \"It is night.\" in words, and a side message reads \"Too dark to walk on.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows hour 20, 'Hours left 0' and an empty bar. The panel says 'It is night.' and a message says 'Too dark to walk on.'"
+      }
+    },
+    {
+      "id": "bar-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daylight.tsx the bar is rendered as `<Meter aria-label=\"Daylight left, in hours\" value={left} max={Math.max(FULL, left)} />`, which gives it an aria-label saying what it shows."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/daylight.tsx: the `<Meter>` has `aria-label=\"Daylight left, in hours\"`, which says what the bar shows, matching the claim's example `Daylight left`."
+      }
+    }
+  ]
+}

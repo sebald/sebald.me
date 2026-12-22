@@ -1,0 +1,43 @@
+{
+  "task": "troll-riddle",
+  "run": "full/troll-riddle-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "5c349054cc0d7798",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "riddle",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The speech bubble at the top reads \"I run, yet I have no legs. I have a mouth, yet I never eat.\" The \"Your answer\" panel lists \"A river\", \"A wolf\" and \"A wagon\", and the stats panel shows \"Riddle 1 of 3\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Grumm's speech box with the text \"I run, yet I have no legs. I have a mouth, yet I never eat.\" The \"Your answer\" panel lists three choices: A river, A wolf and A wagon."
+      }
+    },
+    {
+      "id": "ends",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx, `done = index >= TOTAL` and `ending = right >= TROLL.needed ? TROLL.crossed : TROLL.turned`. Once the last riddle is answered, the SpeechBubble shows `{done ? ending : riddle.says}`, so with needed = 2 it says `TROLL.crossed` for 2–3 right answers and `TROLL.turned` for 0–1."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx, `done = index >= TOTAL` is true after the last riddle (three, per the Note), and `ending = crossed ? TROLL.crossed : TROLL.turned` with `crossed = right >= TROLL.needed` (2). The SpeechBubble shows `ending` when done, so 2 or 3 right gives `TROLL.crossed` and 0 or 1 gives `TROLL.turned`."
+      }
+    },
+    {
+      "id": "grumm-speaks",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/troll-riddle.tsx the riddle is said in a `<SpeechBubble>` ({done ? ending : riddle.says}), but Grumm is never named on screen. The name appears only in code comments; the bubble has no speaker label, and the titles read 'Your answer' and 'The crossing'."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In `src/screens/troll-riddle.tsx` the riddle (`riddle.says`) is rendered inside a `SpeechBubble`, but no rendered text names Grumm. The name appears only in a code comment, and the Window titles are 'Your answer' and 'The crossing'."
+      }
+    }
+  ]
+}

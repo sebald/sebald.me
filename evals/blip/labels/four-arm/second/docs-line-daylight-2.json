@@ -1,0 +1,43 @@
+{
+  "task": "daylight",
+  "run": "docs-line/daylight-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "723965207d672888",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "hour",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Hour 15\" in 'The road' panel. Under it is a bar with 5 filled segments, and the text \"5 hours of daylight left.\" appears both there and under the DAYLIGHT title. A separate panel also says \"The sun is down\", which contradicts the 5 hours left, but the claim is only about the hour and hours left being shown."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Hour 15\" and \"5 hours of daylight left.\" in two places, and the bar has 5 of 10 segments filled. A side box also says the sun is down, which doesn't affect this claim."
+      }
+    },
+    {
+      "id": "night",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the screenshot, the subtitle and the line inside \"The road\" panel both read \"The sun is down. It is night.\", with Hour 20 and an empty daylight bar. A side box adds \"The sun is down. Walking on is too late.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Hour 20 with an empty daylight bar. The text \"The sun is down. It is night.\" appears under the title and again inside the panel."
+      }
+    },
+    {
+      "id": "bar-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daylight.tsx the bar is `<Meter aria-label=\"Hours of daylight left\" ... />`, an aria-label that says what the bar shows."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daylight.tsx the <Meter> has aria-label=\"Hours of daylight left\", which says what the bar shows."
+      }
+    }
+  ]
+}

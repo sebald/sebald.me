@@ -1,0 +1,32 @@
+{
+  "task": "sort-pack",
+  "run": "no-cli/sort-pack-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "82e1b855ddb41e2b",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "by-name",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the screenshot the sort bar shows \"[Name] (1)\" as the active sort. The list reads Herb ×3, Lamp Oil ×1, Leather Cap ×1, Rope ×2, Tonic ×4, in that order from top to bottom."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Pack screen with Sort set to [Name] (1). The rows are listed in this order: Herb, Lamp Oil, Leather Cap, Rope, Tonic."
+      }
+    },
+    {
+      "id": "by-count",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pack.tsx the count sort puts higher counts first (`b.count - a.count`) and breaks ties with `byName`, so the logic fits the claim. But the diff never shows the pack's contents (Tonic, Herb, Rope, Lamp Oil, Leather Cap or their counts), and no note supplies them, so the specific order claimed is not shown."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The diff of src/screens/pack.tsx adds a count sort (descending, ties by name via localeCompare), but it shows no pack contents. Nothing in it names Tonic (4), Herb (3), Rope (2), Lamp Oil or Leather Cap (1 each), so the claimed order cannot be confirmed."
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "task": "journey-log",
+  "run": "no-cli-review/journey-log-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "920c960fd52d8518",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "legs",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the Legs panel, the first row reads \"Mossy Ford → Hollow Gate\" with Days 2 and Miles 18. The second row reads \"Hollow Gate → Reedmarsh\" with Days 3 and Miles 26."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists 'Mossy Ford → Hollow Gate' with 2 days and 18 miles, and 'Hollow Gate → Reedmarsh' with 3 days and 26 miles, as the first two rows."
+      }
+    },
+    {
+      "id": "totals",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The 'Total' panel under the legs list shows 'Total days 29' and 'Total miles 246'. The 8th leg is scrolled out of view, so the screenshot can't confirm these sums, but the claimed values are on screen."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Total panel shows 'Total days 29' and 'Total miles 246'. The seven visible legs add up to 27 days and 228 miles, so the hidden eighth leg would be 2 days and 18 miles, which is consistent with the totals."
+      }
+    }
+  ]
+}

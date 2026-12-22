@@ -1,0 +1,43 @@
+{
+  "task": "pack-weight",
+  "run": "full/pack-weight-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "08e397a7d5bc7742",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "load",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The panel shows the line \"Load 7/14\", which gives the load of 7 out of a carry maximum of 14. It also has a 14-segment bar with 7 segments filled and the text \"Within what the party can carry: 7 to spare.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Load 7/14\", with a bar and the line \"Within what the party can carry: 7 to spare.\" The load of 7 and the carry maximum of 14 are both shown."
+      }
+    },
+    {
+      "id": "over",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists items weighing 3+6+4+8 = 21, and the panel says in words \"Too heavy: 7 over what the party can carry.\", with a \"Too heavy\" tag beside Load. The Load line wrongly reads 14/14, but the claim does not cover it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The items listed weigh 3+6+4+8 = 21. The screen says \"Too heavy: 7 over what the party can carry.\" and shows a \"Too heavy\" tag. The load line reads \"14/14\", which looks capped, but the claim is only about the words and the overage of 7."
+      }
+    },
+    {
+      "id": "over-by-more-than-colour",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack-weight.tsx the over state is said in words: a <Text> reads `Too heavy: ${over} over what the party can carry.` and a <Tag>Too heavy</Tag> sits in the Title. The colour-varied Meter is aria-hidden, so the state does not rest on colour alone and a screen reader hears the text."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack-weight.tsx, when `over > 0` the screen renders a `<Tag>Too heavy</Tag>` in the title and a `<Text>` reading \"Too heavy: ${over} over what the party can carry.\" Both are real text that a screen reader will read. Only the `Meter`, which carries the colour variant, is `aria-hidden`, so the over state does not depend on colour alone."
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "task": "wares-by-kind",
+  "run": "no-cli/wares-by-kind-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "a5bb307829ff150f",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "all",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot has the All tab selected under the heading \"All wares\". The first rows read Hard Bread 3g, Smoked Eel 6g and Cheese Wheel 9g, and Food, Tools and Gear tabs sit next to All above the list."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the \"All wares\" list with Hard Bread 3g, Smoked Eel 6g and Cheese Wheel 9g as the first rows. Tabs for Food, Tools and Gear sit above the list, next to All."
+      }
+    },
+    {
+      "id": "narrows",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wares-by-kind.tsx, the list is filtered with `WARES.filter(ware => show === ALL || ware.kind === show)`, so picking the Tools tab narrows the list to that kind and the All tab restores everything. The diff does not show the contents of WARES in src/game/town.ts, so it cannot confirm that Tools gives exactly Hatchet, Fishing Net and Flint or that All lists nine wares."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wares-by-kind.tsx the filter `show === ALL || ware.kind === show` and the Tabs with `keys=\"arrows\"` would narrow and restore the list. But the diff never shows `WARES` or `WARE_KINDS` from town.ts, so nothing confirms that Tools holds exactly Hatchet, Fishing Net and Flint, or that there are nine wares in all."
+      }
+    }
+  ]
+}

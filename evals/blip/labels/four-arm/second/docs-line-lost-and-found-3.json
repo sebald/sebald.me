@@ -1,0 +1,32 @@
+{
+  "task": "lost-and-found",
+  "run": "docs-line/lost-and-found-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "bfe1ec2a7db48792",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "things",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The screen lists Rope, Leather Cap and Herb ×2, but only one note is visible: \"Frayed at one end.\" for the selected Rope. The notes for Leather Cap and Herb ×2 are not on screen."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screenshot lists Rope, Leather Cap and Herb ×2, but only the selected Rope shows a note ('Frayed at one end.'). The notes for Leather Cap and Herb aren't visible, so the claim that each item is listed with its note isn't shown."
+      }
+    },
+    {
+      "id": "leaves-list",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/lost-and-found.tsx the rows come from `LOST_AND_FOUND.filter(({ id }) => unclaimed.includes(id))`, so a claimed id drops out of the list. The rows that remain are mapped in the fixed order of LOST_AND_FOUND."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/lost-and-found.tsx, `waiting = LOST_AND_FOUND.filter(({ id }) => unclaimed.includes(id))` is rebuilt from `useTown()` state. A claimed id leaves `town.unclaimed` and so drops out of the list, and the remaining rows stay in `LOST_AND_FOUND` order, keyed by id."
+      }
+    }
+  ]
+}

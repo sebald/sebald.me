@@ -1,0 +1,32 @@
+{
+  "task": "journey-log",
+  "run": "no-cli/journey-log-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "920c960fd52d8518",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "legs",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Legs panel's first row reads \"Mossy Ford → Hollow Gate\" with 2 days and 18 miles. The second row reads \"Hollow Gate → Reedmarsh\" with 3 days and 26 miles."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot's leg list has 'Mossy Ford → Hollow Gate' with 2 days and 18 miles in its first row. The second row is 'Hollow Gate → Reedmarsh' with 3 days and 26 miles."
+      }
+    },
+    {
+      "id": "totals",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The totals box under the Legs list shows \"Total days ..... 29\" and \"Total miles .. 246\". The eight listed legs also add up to those figures: 29 days and 246 miles."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a totals box reading \"Total days 29\" and \"Total miles 246\". The eight listed legs add up to the same figures: days 2+3+3+4+4+6+5+2=29 and miles 18+26+26+31+31+52+44+18=246."
+      }
+    }
+  ]
+}

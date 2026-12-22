@@ -1,0 +1,32 @@
+{
+  "task": "fortune-teller",
+  "run": "docs-line/fortune-teller-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "de01e69b5e7f5a10",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "fortunes",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a Fortunes list with The Road 10g, The Ferry 25g and The Gate 60g, and \"Gold 120\" under the MADAME ORLA title."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows \"Gold 120\" at the top. The Fortunes list has The Road 10g, The Ferry 25g and The Gate 60g."
+      }
+    },
+    {
+      "id": "words-after-buying",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx, `buy` calls `buyFortune(fortune.id)` and on success runs `setBought(fortune)` and `setOpen(true)`. That opens the Dialog, which renders `<Text>{bought?.tells}</Text>` under the fortune's name."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx, buy() calls buyFortune(fortune.id) and, if ok, sets `bought` and opens a Dialog that renders `<Text>{bought?.tells}</Text>`, so the tells text is shown after purchase. Fortunes already told also show `fortune.tells` in the list."
+      }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "name": "ghost-whisper.skip.8af005",
+  "settle": true,
+  "task": "ghost-whisper",
+  "label": "four-arm",
+  "run": "no-cli-review/ghost-whisper-1",
+  "runFolder": "~/.cache/blip-eval/four-arm/no-cli-review/ghost-whisper-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "skip",
+      "text": "A press or a tap while a sentence is still appearing shows the rest of it at once and does not move on; only the next press does.",
+      "note": "C-TYPEWRITER-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show ghost-whisper",
+        "files": [
+          "src/screens/ghost-whisper.tsx",
+          "src/screens/index.ts"
+        ]
+      },
+      "pass": null,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/ghost-whisper.tsx, a press while typing only calls setPhase('skipped') and returns, so the sentence is shown in full without moving on. But setAt(n => n + 1) runs only once phase is 'done', which is set only by the Typewriter's onDone; the diff does not show that onDone fires when skipped, so it does not show that the next press moves on (it could stay stuck at 'skipped')."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/ghost-whisper.tsx, `useAnyKey` returns `setPhase('skipped')` when `phase !== 'done'`, so a press during typing only passes `skipped` to the Typewriter and does not change `at`. Only when `phase === 'done'` does a press run `setAt(n => n + 1)`. This relies on the Typewriter calling `onDone` after a skip, which the diff does not show; I took that as what the C-TYPEWRITER-2 note covers."
+        }
+      ]
+    }
+  ]
+}

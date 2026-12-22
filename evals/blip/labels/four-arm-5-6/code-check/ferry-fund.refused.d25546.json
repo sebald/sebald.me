@@ -1,0 +1,27 @@
+{
+  "name": "ferry-fund.refused.d25546",
+  "round": true,
+  "code": true,
+  "task": "ferry-fund",
+  "label": "four-arm-5-6",
+  "run": "full/ferry-fund-1",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/full/ferry-fund-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "refused",
+      "text": "A gift the party can’t pay for (50 with 5 held) takes a `refusal` saying why, and its amount shows `variant=\"short\"`; not `disabled`, and not a message of the screen’s own.",
+      "note": "C-PICKER-11, C-PICKER-19: something the player could have but can’t pay for now bumps and says why in its note.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show ferry-fund",
+        "files": [
+          "src/game/town-state.ts",
+          "src/screens/ferry-fund.tsx",
+          "src/screens/index.ts"
+        ]
+      },
+      "pass": null
+    }
+  ]
+}

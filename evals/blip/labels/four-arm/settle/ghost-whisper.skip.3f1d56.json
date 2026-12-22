@@ -1,0 +1,35 @@
+{
+  "name": "ghost-whisper.skip.3f1d56",
+  "settle": true,
+  "task": "ghost-whisper",
+  "label": "four-arm",
+  "run": "docs-line/ghost-whisper-1",
+  "runFolder": "~/.cache/blip-eval/four-arm/docs-line/ghost-whisper-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "skip",
+      "text": "A press or a tap while a sentence is still appearing shows the rest of it at once and does not move on; only the next press does.",
+      "note": "C-TYPEWRITER-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show ghost-whisper",
+        "files": [
+          "src/screens/ghost-whisper.tsx",
+          "src/screens/index.ts"
+        ]
+      },
+      "pass": null,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/ghost-whisper.tsx, a press during typing only calls setPhase('skipped'), and `skipped={phase !== 'typing'}` shows the rest of the line, so the first part holds. But the next press moves on only when phase is 'done', which is set only by Typewriter's onDone. The diff does not show that onDone fires after a skip; if it doesn't, every later press just sets 'skipped' again and the ghost never moves on."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/ghost-whisper.tsx the useAnyKey callback sets phase to 'skipped' whenever phase is not 'done', and the Typewriter gets skipped={phase !== 'typing'} to show the full line. A press during typing therefore never changes `at`; only when phase is 'done' does the callback run setAt(n => n + 1)."
+        }
+      ]
+    }
+  ]
+}

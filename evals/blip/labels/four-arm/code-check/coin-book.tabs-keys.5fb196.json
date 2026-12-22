@@ -1,0 +1,26 @@
+{
+  "name": "coin-book.tabs-keys.5fb196",
+  "round": true,
+  "code": true,
+  "task": "coin-book",
+  "label": "four-arm",
+  "run": "full/coin-book-2",
+  "runFolder": "~/.cache/blip-eval/four-arm/full/coin-book-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "tabs-keys",
+      "text": "The two views are switched with Left and Right through the `Tabs`’ `keys=\"arrows\"`; no key handling of the screen’s own for it.",
+      "note": "C-TABS-2, C-MENUS-AND-FORMS-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show coin-book",
+        "files": [
+          "src/screens/coin-book.tsx",
+          "src/screens/index.ts"
+        ]
+      },
+      "pass": null
+    }
+  ]
+}

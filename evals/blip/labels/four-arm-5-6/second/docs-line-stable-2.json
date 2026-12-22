@@ -1,0 +1,54 @@
+{
+  "task": "stable",
+  "run": "docs-line/stable-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "f630cb495e513fb2",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "mounts",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists Mule 15g (\"The pack, and no more.\"), Pony 40g (\"The pack and one tired rider.\") and Warhorse 150g (\"Wren, in full armour.\"), and \"Gold 120\" appears under the title."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Mule 15g (\"The pack, and no more.\"), Pony 40g (\"The pack and one tired rider.\") and Warhorse 150g (\"Wren, in full armour.\"). \"Gold 120\" is shown at the top."
+      }
+    },
+    {
+      "id": "others-held",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx each MOUNTS PickerItem gets `disabled={!!hired && !isHired}`, so while one animal (e.g. the Pony) is hired every other animal, the Mule and the Warhorse included, is disabled, with the note `Return the ${hired.name} first.`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, each animal's PickerItem has `disabled={!!hired && !isHired}`. With any animal hired (the Pony included), every other animal (Mule, Warhorse) is disabled, with the note `Return the ${hired.name} first.`"
+      }
+    },
+    {
+      "id": "hired-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx the hired row is marked by `{isHired && <Tag variant=\"done\">Hired</Tag>}` inside the PickerItem. That Tag has no className or style, and the screen adds no tick or span of its own."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/stable.tsx, when isHired is true the PickerItem renders `<Tag variant=\"done\">Hired</Tag>` with no className or style, so the hired row is marked by a library Tag, not a custom tick or span."
+      }
+    },
+    {
+      "id": "broke-listed",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "With Gold 5, Mule (15g), Pony (40g) and Warhorse (150g) are all still listed. Only the selected Mule gets words, in the side panel: \"Can't hire: 10g short.\" Pony and Warhorse are marked only by red prices and have no text saying the party can't pay."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "Gold is 5, and Mule, Pony and Warhorse are all listed. Only the focused Mule gets a written reason, in the side panel: \"Can't hire: 10g short.\" Pony and Warhorse have no such words in their rows. Their fees are red, but colour isn't words."
+      }
+    }
+  ]
+}

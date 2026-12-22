@@ -1,0 +1,43 @@
+{
+  "task": "ferry-bell",
+  "run": "no-cli/ferry-bell-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "01fac7333b642392",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "bell",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a bell made of hard-edged blocks: a grey beam, a stem, a stepped gold body with a wider rim, and a clapper. Next to it the text reads \"Rings 12\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a gold bell built from hard-edged rectangles, with a beam above it and a clapper below. \"Rings 12\" is displayed beside it."
+      }
+    },
+    {
+      "id": "unrung",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the bell hanging still, with the label \"Rings 0\" next to it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Ferry Landing screen with the bell drawn in blocky squares and the text \"Rings 0\" beside it. This is consistent with a bell that has never been rung."
+      }
+    },
+    {
+      "id": "bell-control",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-bell.tsx the touch way to ring is a plain Blip UI `Button` (`<Button onClick={ring} aria-keyshortcuts=\"B\">Ring the bell</Button>`). Nothing imports or renders an `ActionBar` or `ActionBarButton` with `label` and `keys=\"B\"`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/ferry-bell.tsx rings by touch with a plain `<Button onClick={ring} aria-keyshortcuts=\"B\">Ring the bell</Button>` inside `Screen`; there is no `ActionBar` or `ActionBarButton` with `keys=\"B\"` anywhere in the diff, and `Controls` holds only the Back `IconButton`."
+      }
+    }
+  ]
+}

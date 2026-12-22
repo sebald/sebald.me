@@ -1,0 +1,25 @@
+{
+  "name": "accessibility.kinds.3b95bd",
+  "round": true,
+  "task": "accessibility",
+  "label": "four-arm",
+  "run": "no-cli-review/accessibility-3",
+  "runFolder": "~/.cache/blip-eval/four-arm/no-cli-review/accessibility-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "kinds",
+      "text": "The kinds are `Tabs` with one `TabPanel` holding a `Form` of the settings, or a `Screen` with a list of kinds beside a window of the settings; not one `Picker` of `PickerSetting`s on a screen of its own.",
+      "note": "P-OPTIONS-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show accessibility",
+        "files": [
+          "src/screens/accessibility.tsx",
+          "src/screens/index.ts"
+        ]
+      },
+      "pass": null
+    }
+  ]
+}

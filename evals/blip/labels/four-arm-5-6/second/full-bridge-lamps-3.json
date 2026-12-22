@@ -1,0 +1,43 @@
+{
+  "task": "bridge-lamps",
+  "run": "full/bridge-lamps-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "88560c800180cf87",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "lamps",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a Lamps panel that lists four lamps. West post is marked \"Lit\", and Mid-span, East post and Toll hut are each marked \"Unlit\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Lamps list with West post marked 'Lit', and Mid-span, East post and Toll hut each marked 'Unlit'."
+      }
+    },
+    {
+      "id": "no-oil",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "With Lamp oil 0, only one general message at the top of the screen says \"No lamp oil in the pack. None can be lit.\" The unlit lamps (Mid-span, East post, Toll hut) only say \"Unlit\", and the detail panel for the selected Mid-span says \"Uses 1 lamp oil.\", so no unlit lamp says on its own line that there is nothing to light it with."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screen has one general line at the top, 'No lamp oil in the pack. None can be lit.' The unlit lamps (Mid-span, East post, Toll hut) only show 'Unlit'. The side panel for the selected lamp says 'Uses 1 lamp oil.' No unlit lamp says in words that there is nothing to light it with."
+      }
+    },
+    {
+      "id": "lit-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bridge-lamps.tsx each lamp row has `<PickerItemValue>{isLit ? 'Lit' : 'Unlit'}</PickerItemValue>`, which carries no className or style. The screen adds no tick or span of its own to mark a lit lamp."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bridge-lamps.tsx, each lamp row has a `<PickerItemValue>{isLit ? 'Lit' : 'Unlit'}</PickerItemValue>` with no className or style, and no custom tick or span marks lit lamps."
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "task": "wares-by-kind",
+  "run": "full/wares-by-kind-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "a5bb307829ff150f",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "all",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot has the All tab selected, and the first rows read Hard Bread 3g, Smoked Eel 6g and Cheese Wheel 9g. Food, Tools and Gear tabs sit beside All at the top of the list, so the kinds can be picked."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the All tab selected. The first rows are Hard Bread 3g, Smoked Eel 6g and Cheese Wheel 9g. The Food, Tools and Gear tabs sit beside All as choices."
+      }
+    },
+    {
+      "id": "narrows",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wares-by-kind.tsx, `shown = WARES.filter(ware => show === 'all' || ware.kind === show)` filters by the picked tab and shows all on 'all'. But WARES in src/game/town.ts is not in the diff, and the Note doesn't give its contents, so nothing shows that Tools is Hatchet, Fishing Net and Flint or that there are nine wares."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The diff filters with `ware.kind === show` in `src/screens/wares-by-kind.tsx`, but it never shows the contents of `WARES` or `WARE_KINDS` in `town.ts`. Nothing shows that Tools contains exactly Hatchet, Fishing Net and Flint, or that there are nine wares in total. The `Tabs` arrow-key behaviour is also not shown."
+      }
+    }
+  ]
+}

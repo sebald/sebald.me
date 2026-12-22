@@ -1,0 +1,43 @@
+{
+  "task": "training-plan",
+  "run": "docs-line/training-plan-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0c8e2bf15e1afc4e",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "order",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The screen shows a Members list (Wren selected, Oda, Pim) and Gold 120. No focus (Strength), no number of days (1) and no cost (10) appear anywhere on screen."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screenshot shows the member list (Wren, Oda, Pim) and Gold 120. It shows no focus (Strength), no number of days and no cost of 10."
+      }
+    },
+    {
+      "id": "cost-follows",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx, cost is computed on every render as `const cost = Number(days) * TRAINING.dayCost;`, with `days` held in state and updated by the Days Stepper's `onValueChange={setDays}`. It is shown live via `<Readout value={cost}>Cost (gold)</Readout>`, so it updates on each change, not only when booking."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx, `cost = Number(days) * TRAINING.dayCost` is computed during render from the `days` state. The days Stepper's `onValueChange={setDays}` updates that state, and `<Readout value={cost}>Cost (gold)</Readout>` shows it, so the cost changes with every change of days, not just on booking."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx the form has a single main `<Button type=\"submit\" disabled={short}>Book</Button>`, which names the action and is not OK, Submit or Confirm. The only other buttons are `variant=\"secondary\"` Back buttons."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx the booking form has one default-variant `<Button type=\"submit\">` labelled \"Book\", next to a `variant=\"secondary\"` \"Back\" button. \"Book\" names the action and is not OK, Submit or Confirm."
+      }
+    }
+  ]
+}

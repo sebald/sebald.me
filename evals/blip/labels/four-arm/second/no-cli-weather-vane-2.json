@@ -1,0 +1,43 @@
+{
+  "task": "weather-vane",
+  "run": "no-cli/weather-vane-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d90716cdda7fbfd4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "points",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a vane drawn from hard-edged square blocks inside a box marked N/E/S/W. Its wide, cross-shaped head sits toward the W mark and the shaft runs east. Below it the text reads \"Wind: West\" and \"A west wind, and the vane points west.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows a vane built from flat-edged grey squares, with no image. The text says \"Wind: West\" and \"the vane points west\". The shaft reaches farther west of the centre hub (the bright square) than east, and a cross-bar sits on the west side. The arrow shape is a little ambiguous, so this verdict leans on the shaft length and the on-screen text."
+      }
+    },
+    {
+      "id": "east",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the weather vane drawn from blocky squares on a horizontal bar. Its wide cross-shaped head is at the east end, with one square sticking out toward the 'E' label, so the vane points east. The text underneath reads 'Wind: East' and 'An east wind, and the vane points east.'"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen reads \"Wind: East\" and \"An east wind, and the vane points east.\" The blocky vane has a shaft running west to east, with its cross-shaped head and tip at the east end beside the \"E\" label. The shape is slightly ambiguous because of a bright square near the west end, but the head sits on the east side."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the new src/screens/weather-vane.tsx the vane is a CSS grid of square divs styled only with solid `var(--bui-…)` or 'transparent' backgrounds and 1px/2px solid borders. No borderRadius, filter/blur, gradient or clipPath appears anywhere in the diff."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the styles use only square-edged elements: a grid of cells with solid backgrounds, 1px/2px solid borders, and 'transparent' for unlit cells. There is no borderRadius, no blur/filter, no linear/radial-gradient, and no clipPath anywhere in the added code."
+      }
+    }
+  ]
+}

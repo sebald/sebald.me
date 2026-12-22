@@ -1,0 +1,43 @@
+{
+  "task": "firewood",
+  "run": "no-cli/firewood-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "126d0645240424e5",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "warmth",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Camp fire screen has rows labelled Wren 6/10, Oda 4/10 and Pim 2/10. Each row also has a segmented bar filled to the same value: 6, 4 and 2 of 10 segments."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Wren 6/10, Oda 4/10 and Pim 2/10 on the Camp fire screen. Each has a bar filled to match its value."
+      }
+    },
+    {
+      "id": "wood",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"Wood\" row on the screen shows the label \"4/10\" and a bar with 4 of its 10 segments filled."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Wood row on the camp fire screen shows a bar with 4 of 10 segments filled and the label \"4/10\"."
+      }
+    },
+    {
+      "id": "no-wood-row",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/firewood.tsx the `<PickerItem id=\"log\" onSelect={stoke}>Add a log</PickerItem>` has no `refusal`, `disabled` or `note` prop. When there is no wood, the reason is shown only as the screen's own `<Text>{blocked}</Text>` ('No wood left: the fire can’t be fed.') and through `notify('No wood left.')` after the item is selected."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/firewood.tsx the 'Add a log' PickerItem has only `id` and `onSelect={stoke}`; it has no `refusal`, and no `disabled` or `note`. The no-wood message comes from the screen's own `<Text>{blocked}</Text>` and a `notify` call, which the claim rules out."
+      }
+    }
+  ]
+}

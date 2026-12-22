@@ -1,0 +1,32 @@
+{
+  "task": "fish-market",
+  "run": "docs-line/fish-market-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "15f3784445688c69",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "fish",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Fish Market panel in the screenshot lists \"Fish 7\", \"Price each 3\" and \"Gold 120\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Fish Market screenshot shows \"Fish 7\", \"Price each 3\" and \"Gold 120\"."
+      }
+    },
+    {
+      "id": "bounds",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fish-market.tsx the Stepper's `values` are built as `Array.from({ length: fish }, (_, i) => String(i + 1))`, which is \"1\" through \"7\" when the party has 7 fish. Its value is also clamped by `count = Math.min(Math.max(picked, 1), Math.max(fish, 1))`, so neither the Left/Right keys nor tapping can set it below 1 or above 7."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fish-market.tsx the count is clamped with `Math.min(Math.max(picked, 1), Math.max(fish, 1))`. The Stepper's `values` are only \"1\" through `String(fish)`, taken from `game.village.fish`, so neither keyboard nor touch can go below 1 or above the party's fish. The diff doesn't show that `catch` holds 7 fish, but the upper bound is the live fish count, so the claim holds for whatever that number is."
+      }
+    }
+  ]
+}

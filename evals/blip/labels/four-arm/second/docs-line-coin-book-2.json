@@ -1,0 +1,32 @@
+{
+  "task": "coin-book",
+  "run": "docs-line/coin-book-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "5fbb002bed8ae8c1",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "earned",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Earned tab is selected, and its panel lists \"Bounty: Bog Rats 12\", \"Sold a Wolf Pelt 30\", \"Fight spoils 18\" and \"Ferry rope returned 25\", each with its amount on the right."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Earned tab selected. It lists Bounty: Bog Rats 12, Sold a Wolf Pelt 30, Fight spoils 18 and Ferry rope returned 25, followed by Total 85."
+      }
+    },
+    {
+      "id": "spent",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/coin-book.tsx the 'spent' TabPanel renders book.spent and its total, and the Tabs use keys=\"arrows\" and tappable Tab elements, but nothing in the diff (or the Note) shows the entries Rest at camp 20, Rope 12, Tonic 25 or a total of 57. The code also reads `e.gold`, while the ticket names the field `amount`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The diff only adds src/screens/coin-book.tsx, which renders `book.spent` entries and their summed total in a 'Spent' tab (arrow keys and tapping a tab). The values the claim names (Rest at camp 20, Rope 12, Tonic 25, total 57) appear nowhere in the diff, because the game data in `../game/town` is not part of it, so those values can't be confirmed."
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "task": "ferry-timetable",
+  "run": "no-cli/ferry-timetable-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "1e521aa89bbacbef",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "out",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "With the 'Going out' tab selected, the screen lists 6:30 … 4 gold, 9:00 … 4 gold and 14:30 … 6 gold."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the \"Going out\" tab selected. It lists 6:30 for 4 gold, 9:00 for 4 gold and 14:30 for 6 gold."
+      }
+    },
+    {
+      "id": "back",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-timetable.tsx, the 'back' tab ('Coming back') renders a TabPanel that maps every entry of FERRY[id] (here FERRY.back) to a LedgerRow with its time as the label and \"{fare} gold\" as the content. The Tabs use keys=\"arrows\" for the keyboard, the Tab elements can be tapped (Legend touch=\"Tap a tab\"), and the screen is registered as 'ferry-timetable' in src/screens/index.ts."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-timetable.tsx, DIRECTIONS includes a 'back' tab, and its TabPanel maps `FERRY[id]` (so `FERRY.back`) into LedgerRows showing the time and \"{fare} gold\". The Tabs use `keys=\"arrows\"` for keyboard, and the Tab components are tappable on touch (Legend: \"Tap a tab\"). The listed times and fares come from `FERRY.back`, which the Note points to, so they are rendered as the claim says."
+      }
+    }
+  ]
+}

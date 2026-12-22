@@ -1,0 +1,43 @@
+{
+  "task": "training-plan",
+  "run": "no-cli-review/training-plan-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0c8e2bf15e1afc4e",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "order",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"Book a trainer\" panel shows Member: Wren, Focus: Strength, Days: 1, Cost: 10 and Gold: 120."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Training screen's booking panel shows Member Wren, Focus Strength, Days 1, Cost 10 and Gold 120."
+      }
+    },
+    {
+      "id": "cost-follows",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx, `const cost = days * TRAINING.dayCost;` is computed in the component body on every render, and the Days Stepper's `onValueChange={value => setDays(Number(value))}` updates state, so `<Readout value={cost}>Cost</Readout>` changes with each days change, not only in `book`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx, `cost = days * TRAINING.dayCost` is computed on every render, and the Days Stepper's `onValueChange` calls `setDays`. The `<Readout value={cost}>Cost</Readout>` therefore updates on each change, before `book` is ever called."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/training-plan.tsx adds a single `<Button type=\"submit\" disabled={busy || short}>Book</Button>` inside `<Actions>`. Its word \"Book\" says what it does and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/training-plan.tsx has a single `<Button type=\"submit\">` inside `<Actions>`, and its label is \"Book\". That names the action and is not OK, Submit or Confirm."
+      }
+    }
+  ]
+}

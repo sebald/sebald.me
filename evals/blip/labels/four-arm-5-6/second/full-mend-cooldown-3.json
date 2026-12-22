@@ -1,0 +1,43 @@
+{
+  "task": "mend-cooldown",
+  "run": "full/mend-cooldown-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "70ef0cd1372bf381",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "party",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Party panel listing \"Wren HP 42/50\", \"Oda HP 18/34\" and \"Pim HP 27/38\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a Party panel listing Wren HP 42/50, Oda HP 18/34 and Pim HP 27/38."
+      }
+    },
+    {
+      "id": "rests",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx, a successful mend calls rest.start(), which sets a deadline of MEND.seconds*1000 ms. While rest.left > 0, pick() returns before calling mend for any member. The Content then shows the Readout \"{MEND.who} rests, seconds\", and each row's note reads \"{MEND.who} is resting and can’t mend yet.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In mend-cooldown.tsx, `REST = MEND.seconds * 1000`, and `pick` returns early when `resting` is true, so no row mends during the rest. Otherwise it calls `mend` and then `rest.start()`. While resting, the screen shows the Readout \"{MEND.who} rests, seconds\" and each row's refusal says \"{MEND.who} is resting and can’t mend yet.\""
+      }
+    },
+    {
+      "id": "timer-while-resting",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx the `<Timer>` is always mounted, but its className is `resting ? 'self-center' : 'invisible self-center'`, where `resting = rest.left > 0`. It is therefore hidden (visibility: hidden, so not shown and not announced) whenever Oda is not resting, and visible only while the rest counts down."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mend-cooldown.tsx the `<Timer>` is rendered unconditionally; when Oda is not resting it only gets `className='invisible self-center'` and keeps its room. It is hidden by a CSS class rather than shown only while `resting`, and nothing in the diff shows that class is defined or has any effect."
+      }
+    }
+  ]
+}

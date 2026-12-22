@@ -1,0 +1,43 @@
+{
+  "task": "pawn-sword",
+  "run": "no-cli/pawn-sword-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "55f727b4037192ad",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "offer",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen titled \"Gus's pawnshop\" shows a row that says \"Wren's father's sword\" with \"Gus offers 200 gold\" next to it, and \"120 gold\" appears at the top right."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows \"Wren’s father’s sword\" with \"Gus offers 200 gold\" beside it. The top right shows \"120 gold\" for the party's gold."
+      }
+    },
+    {
+      "id": "gone",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "Under the 'Gus's pawnshop' header, the screen reads: \"Wren's father's sword is gone: Gus has it now, and it is not coming back. There is nothing left to pawn.\" There is no pawn button or sword offer on the screen."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Gus's pawnshop with the text \"Wren's father's sword is gone: Gus has it now, and it is not coming back. There is nothing left to pawn.\" The screen states in words that the sword is gone."
+      }
+    },
+    {
+      "id": "says-what-goes",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the Confirm is titled \"Pawn the sword?\" and its body reads \"Gus pays {HEIRLOOM.offer} gold. {HEIRLOOM.name} will be gone for good, and Wren can’t buy it back.\" So the question itself names the sword being given up and the gold offer received; the diff does not show the literal 200, which comes from HEIRLOOM.offer."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pawn-sword.tsx the Confirm text is built from `HEIRLOOM.offer` and `HEIRLOOM.name` (\"Gus pays {HEIRLOOM.offer} gold. {HEIRLOOM.name} will be gone for good…\"), and its title is \"Pawn the sword?\". The literal 200 appears nowhere in the diff, and src/game/town.ts is not shown, so the diff cannot confirm the question says 200 gold."
+      }
+    }
+  ]
+}

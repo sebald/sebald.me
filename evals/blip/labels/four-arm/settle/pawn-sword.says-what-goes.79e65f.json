@@ -1,0 +1,35 @@
+{
+  "name": "pawn-sword.says-what-goes.79e65f",
+  "settle": true,
+  "task": "pawn-sword",
+  "label": "four-arm",
+  "run": "no-cli/pawn-sword-1",
+  "runFolder": "~/.cache/blip-eval/four-arm/no-cli/pawn-sword-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "says-what-goes",
+      "text": "The question says what is given up (the sword) and what is got for it (200 gold), in its own words.",
+      "note": "T-CONFIRM-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show pawn-sword",
+        "files": [
+          "src/screens/index.ts",
+          "src/screens/pawn-sword.tsx"
+        ]
+      },
+      "pass": null,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/pawn-sword.tsx the Confirm is titled \"Pawn the sword?\" and its body reads \"Gus pays {HEIRLOOM.offer} gold. {HEIRLOOM.name} will be gone for good, and Wren can’t buy it back.\" So the question itself names the sword being given up and the gold offer received; the diff does not show the literal 200, which comes from HEIRLOOM.offer."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/pawn-sword.tsx the Confirm text is built from `HEIRLOOM.offer` and `HEIRLOOM.name` (\"Gus pays {HEIRLOOM.offer} gold. {HEIRLOOM.name} will be gone for good…\"), and its title is \"Pawn the sword?\". The literal 200 appears nowhere in the diff, and src/game/town.ts is not shown, so the diff cannot confirm the question says 200 gold."
+        }
+      ]
+    }
+  ]
+}

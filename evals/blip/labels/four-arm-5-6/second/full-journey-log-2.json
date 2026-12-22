@@ -1,0 +1,32 @@
+{
+  "task": "journey-log",
+  "run": "full/journey-log-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "920c960fd52d8518",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "legs",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot's Legs list shows 'Mossy Ford to Hollow Gate' with 2 days and 18 miles first. Next is 'Hollow Gate to Reedmarsh' with 3 days and 26 miles."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Journey Log screen lists \"Mossy Ford to Hollow Gate\" with 2 days and 18 miles. Directly below it is \"Hollow Gate to Reedmarsh\" with 3 days and 26 miles. These match the claim."
+      }
+    },
+    {
+      "id": "totals",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The line \"Days 29 Miles 246\" appears under the JOURNEY LOG title, so the whole journey's totals are on screen: 29 days and 246 miles."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The header under the title reads \"Days 29 Miles 246\", which matches the claimed totals. Six of the 8 legs are visible and add up to 22 days and 184 miles, so the two hidden legs would have to add 7 days and 62 miles. That is plausible, but I can't check it from this screenshot."
+      }
+    }
+  ]
+}

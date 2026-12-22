@@ -1,0 +1,25 @@
+{
+  "name": "journey-log.columns.b8c215",
+  "round": true,
+  "task": "journey-log",
+  "label": "four-arm",
+  "run": "docs-line/journey-log-1",
+  "runFolder": "~/.cache/blip-eval/four-arm/docs-line/journey-log-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "columns",
+      "text": "Each leg’s days and miles are `PickerItemValue`s under the `Picker`’s `columns`; not lined up by a grid, fixed widths or spaces of the screen’s own.",
+      "note": "C-PICKER-7, C-PICKER-20.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show journey-log",
+        "files": [
+          "src/screens/index.ts",
+          "src/screens/journey-log.tsx"
+        ]
+      },
+      "pass": null
+    }
+  ]
+}

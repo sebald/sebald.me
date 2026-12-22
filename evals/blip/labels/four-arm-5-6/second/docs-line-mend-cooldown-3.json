@@ -1,0 +1,43 @@
+{
+  "task": "mend-cooldown",
+  "run": "docs-line/mend-cooldown-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "70ef0cd1372bf381",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "party",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the screenshot, the MENDING panel lists the party as \"Wren HP 42/50\", \"Oda HP 18/34\" and \"Pim HP 27/38\", which are the names and HP values the claim gives."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Mending screen listing Wren HP 42/50, Oda HP 18/34 and Pim HP 27/38."
+      }
+    },
+    {
+      "id": "rests",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx, a successful `ask` calls `rest()`, which sets `left` to `REST = MEND.seconds * 1000` and counts down to 0. While `resting`, every PickerItem gets a `refusal` (\"… is resting and can’t mend yet.\" or the full-HP message), and per the comment a refused row is never picked. The Content shows the text \"{MEND.who} rests: {seconds}s left.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx, a successful `mend` calls `rest()`, which sets the wait to `REST = MEND.seconds * 1000`. While `resting`, every non-full row gets `refusal` \"Oda is resting and can’t mend yet.\" and the screen shows the text \"Oda rests: Ns left.\" One gap: `ask` has no guard of its own, so blocking relies on `PickerItem`'s `refusal` prop, whose behaviour is not in the diff. The code comment says a refused row is never picked."
+      }
+    },
+    {
+      "id": "timer-while-resting",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx, the `<Timer>` sits inside `{resting ? (...) : (<Text>… is ready to mend.</Text>)}`, so it renders only when `resting = left > 0`. `left` is set to REST when a rest starts and counts down to 0 on the rest interval, so the Timer is gone once the rest ends."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx the `<Timer>` sits only in the `resting ? (...)` branch, where `resting = left > 0`. The other branch shows just the text \"is ready to mend\". `left` starts at 0, is set to `REST` by `rest()`, and the 100ms interval counts it down to 0. The Timer therefore appears only during the rest, driven by that same `left` value."
+      }
+    }
+  ]
+}

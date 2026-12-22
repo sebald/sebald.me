@@ -1,0 +1,54 @@
+{
+  "task": "ferry-crossing",
+  "run": "no-cli/ferry-crossing-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b0ac87be40f7f3a4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "ferry",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a ferry made of hard-edged rectangles (a brown hull, a dark keel, two posts and a tan cabin with a blue window) on the blue river near the west bank. There is no text and nothing to choose anywhere on the screen."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a ferry built from hard-edged brown and tan rectangles on the blue river between two green banks. There is no text and no button or other choosable element anywhere on screen."
+      }
+    },
+    {
+      "id": "crosses",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-crossing.tsx the timing is right: the keyframes give each crossing `CROSSING.seconds` with a `WAIT` at each bank, and the animation runs `infinite`. But the distance is `TRAVEL = CROSSING.seconds * FPS` stage pixels, set by time and not by river width (stage width minus two 56px banks), so the diff does not show the ferry reaching the east bank."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-crossing.tsx the timing is right: each leg lasts `CROSSING.seconds`, with a `WAIT` of 2s between legs, and the cycle repeats infinitely. But the travel distance is `TRAVEL = CROSSING.seconds * FPS` pixels, not the gap between the banks (`BANK_W` and the stage width). Nothing in the diff shows the ferry reaching the east bank, and under `prefers-reduced-motion` it does not move at all."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-crossing.tsx adds `@media (prefers-reduced-motion: reduce) { .ferry-crossing, .ferry-bob { animation: none; } }` in KEYFRAMES. That stops both the crossing and the bob animations, so the ferry stands still at the west bank."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the KEYFRAMES string has `@media (prefers-reduced-motion: reduce) { .ferry-crossing, .ferry-bob { animation: none; } }`, which stops both the crossing and the bob. The ferry then stays at its initial frame, moored at the west bank."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry is built only from `Block` divs whose style sets position, left, top, width, height and a solid hex `background`, inside wrappers with no other styling. The diff has no `borderRadius`, `filter`/blur, `linear-gradient`/`radial-gradient` or `clip-path` anywhere."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry is built from `Block` divs with flat hex `background` colors and square edges. The file has no `border-radius`, `filter`/`blur`, `gradient` or `clip-path`. The only borders are solid-colored rectangles on the banks."
+      }
+    }
+  ]
+}

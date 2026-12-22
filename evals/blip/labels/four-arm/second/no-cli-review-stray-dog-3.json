@@ -1,0 +1,32 @@
+{
+  "task": "stray-dog",
+  "run": "no-cli-review/stray-dog-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b5470f5f6d78894a",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "dog",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the dog's name \"Biscuit\" at the top left. The trust reads \"Trust 4/10\", with 4 of 10 pips filled, and the top right reads \"Fish 0\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the title \"Biscuit\", \"Trust 4/10\" with 4 of 10 trust pips filled, and \"Fish 0\" at the top right."
+      }
+    },
+    {
+      "id": "no-fish",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The feed row only says \"Feed a fish\", greyed out, with no words in it about having no fish. The line \"You have no fish, so you can't feed Biscuit.\" is a separate message below the menu, not part of that row."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The feed row reads only \"Feed a fish\", dimmed, with no mention of there being none. The words \"You have no fish, so you can't feed Biscuit.\" are on a separate status line below the rows, not in the feed row."
+      }
+    }
+  ]
+}

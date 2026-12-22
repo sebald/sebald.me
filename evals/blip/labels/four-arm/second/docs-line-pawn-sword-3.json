@@ -1,0 +1,43 @@
+{
+  "task": "pawn-sword",
+  "run": "docs-line/pawn-sword-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "55f727b4037192ad",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "offer",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "On the screen, the panel is titled \"Wren’s father’s sword\" and says \"Gus offers 200g for it.\" Above it, the header shows \"Gold 120\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the title \"Wren’s father’s sword\", the text \"Gus offers 200g for it.\" and \"Gold 120\" at the top."
+      }
+    },
+    {
+      "id": "gone",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a panel titled \"Sold\" with the text \"The sword is gone. Gus has it now, and there is nothing left to pawn.\" So the screen says in words that the sword is gone."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Pawn Shop screen with a panel headed \"Sold\". The panel reads \"The sword is gone. Gus has it now, and there is nothing left to pawn.\" That says in words that the sword is gone."
+      }
+    },
+    {
+      "id": "says-what-goes",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the Confirm has the title \"Pawn the sword?\" and its own body text `Gus pays ${HEIRLOOM.offer}g. Wren will never see his father’s sword again.`. The question names both what is given up (the sword) and what is got (the offer in gold) without leaning on the screen behind it. The 200 is not written in the diff; the body reads it from HEIRLOOM.offer."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pawn-sword.tsx the Confirm has the title \"Pawn the sword?\" and the body `Gus pays ${HEIRLOOM.offer}g. Wren will never see his father’s sword again.` It names the sword given up and the gold received (the offer amount, which the diff does not show as 200). Both appear in the dialog's own text, not only on the screen behind it."
+      }
+    }
+  ]
+}

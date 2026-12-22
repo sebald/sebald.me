@@ -1,0 +1,54 @@
+{
+  "task": "ferry-crossing",
+  "run": "full/ferry-crossing-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b0ac87be40f7f3a4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "ferry",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a blocky ferry built from flat rectangles (dark hull, grey deck, white cabin with a red roof, a mast with a red flag). It sits at the west bank of the blue river on a rope that crosses to the east bank. The only text is the title \"THE FERRY\" at the top, which the ferry doesn't overlap, and there are no buttons or anything else to choose on screen."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a ferry on the blue river. It is built from hard-edged rectangles: a hull, a cabin with a window, a flag and a rope. The \"THE FERRY\" title is above the river and the ferry doesn't cover it. There are no buttons or other things to choose."
+      }
+    },
+    {
+      "id": "crosses",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, ferryAt takes the clock modulo 2*(CROSSING.seconds*1000 + WAIT). It moves 0→REACH (west to east bank) over CROSSING.seconds, holds for WAIT=2000ms, then returns REACH→0 over CROSSING.seconds, holds again, and repeats, driven by useClock in FerryCrossing. The clock only rests when reduced motion is requested."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, `ferryAt` ramps the ferry from 0 to REACH over `CROSSING.seconds * 1000` ms, holds for WAIT (2000 ms), ramps back over the same time, holds again, and repeats through `elapsed % (2 * leg)`. REACH runs from the west bank to the east bank, and `useClock` drives it for as long as the screen is mounted. The diff does not show the clock's units; I took them to be milliseconds, as the code's own comment says."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, FerryCrossing calls `const still = useReducedMotion();` and then `useClock(!still)`, with the comment that when less motion is asked for the clock rests and the ferry lies at the west bank, so ferryAt(elapsed) gives a frame that stays."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-crossing.tsx calls `useReducedMotion()` and passes `!still` to `useClock(!still)`. With reduced motion the clock is off, so the ferry stays in one frame at the west bank (`ferryAt(elapsed)` with the clock at rest), as the code comment says."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry is built only from absolutely positioned `Square` divs whose style sets just left, top, width, height and a flat `var(--bui-...)` background. The diff has no border-radius, no blur or filter, no gradient and no clip-path anywhere."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, the ferry is drawn only with `Square` divs, which set position, left/top/width/height and a flat `background: var(--bui-<color>)`. The diff has no border-radius, filter/blur, gradient or clip-path anywhere."
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "task": "gate-word",
+  "run": "docs-line/gate-word-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b3ab706a10f9be84",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "asks",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows Tam saying “The word, or turn around.”, a 'Word' text field with an underline and a 16-character limit, and 'Tries left 3/3'."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows Tam's line “The word, or turn around.”, a \"Word\" text field with an underline for typing, and \"Tries left 3/3\"."
+      }
+    },
+    {
+      "id": "opens",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx, `say` passes the typed `word` unchanged to `speakWord(word)`, which per the Note ignores capitals, and announces `GATE.opens` when `result.ok`. The `<Text>` line renders `GATE.opens` whenever `gate.open` is true, and hides the tries readout and the form. The diff does not show the word itself, since it lives in the game's own `speakWord`, not in this change."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx, `say` calls `speakWord(word)` and on `result.ok` calls `announce(GATE.opens)`. The `<Text>` shows `GATE.opens` whenever `gate.open` is true, and the word is passed untrimmed and in its original case, which the note says `speakWord` ignores. The diff does not show that `speakWord` sets `gate.open`, but the ticket makes it the game's own function for saying the word, so I took it to do so."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/gate-word.tsx adds a single `<Button type=\"submit\">Say it</Button>` inside `<Actions>`, the only Button on the screen; its word names the action, not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/gate-word.tsx has exactly one Button, `<Button type=\"submit\">Say it</Button>` inside the Form's Actions. Its label describes the action (saying the word) and is not OK, Submit or Confirm."
+      }
+    }
+  ]
+}

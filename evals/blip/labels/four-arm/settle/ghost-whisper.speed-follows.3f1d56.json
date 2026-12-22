@@ -1,0 +1,35 @@
+{
+  "name": "ghost-whisper.speed-follows.3f1d56",
+  "settle": true,
+  "task": "ghost-whisper",
+  "label": "four-arm",
+  "run": "docs-line/ghost-whisper-1",
+  "runFolder": "~/.cache/blip-eval/four-arm/docs-line/ghost-whisper-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "speed-follows",
+      "text": "The typing rate is taken from the player’s message speed through `GHOST.rates` (slow 15, normal 30, fast 60 letters a second), and `fast-talk` gives the fast one; not a number of the screen’s own.",
+      "note": "`options.messageSpeed` is `fast` in `fast-talk`.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show ghost-whisper",
+        "files": [
+          "src/screens/ghost-whisper.tsx",
+          "src/screens/index.ts"
+        ]
+      },
+      "pass": null,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/ghost-whisper.tsx the rate is `GHOST.rates[game.options.messageSpeed]` and goes to `<Typewriter rate={rate}>`, with no number of the screen's own, so `fast-talk` would use the fast entry. But the claim also names the values slow 15, normal 30 and fast 60, and neither the diff (src/game/town.ts is not changed) nor the Note shows what `GHOST.rates` contains."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/ghost-whisper.tsx, `const rate = GHOST.rates[game.options.messageSpeed];` is passed as `rate={rate}` to `Typewriter`, and the screen defines no number of its own. With `messageSpeed` at `fast` in fast-talk, this picks the `fast` entry of `GHOST.rates`. The diff does not show the values 15/30/60, since town.ts is untouched, so I judged the wiring only."
+        }
+      ]
+    }
+  ]
+}

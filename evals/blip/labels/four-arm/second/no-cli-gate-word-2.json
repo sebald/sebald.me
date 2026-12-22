@@ -1,0 +1,43 @@
+{
+  "task": "gate-word",
+  "run": "no-cli/gate-word-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b3ab706a10f9be84",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "asks",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The screenshot shows Tam's line \"The word, or turn around.\", a Word input field and a \"Say it\" button. Below the field it says only \"3 tries left\" (with 24 on the right), so the total of 3 is never shown and the \"3 of 3\" value in the claim is not on screen."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows Tam's line \"The word, or turn around.\", a \"Word\" input field with the placeholder \"The word\", and \"3 tries left\". The \"24\" at the right edge is probably a character counter."
+      }
+    },
+    {
+      "id": "opens",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx, `say()` passes the typed word unchanged to `speakWord(word)`, which per the Note ignores capitals, and the screen renders `{gate.open ? GATE.opens : ...}` once the gate is open. The word `marigold` itself is not in the diff; the check is left to `speakWord`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "gate-word.tsx passes the typed word unchanged to `speakWord`, which ignores capitals and spaces. When it returns ok, the screen renders `{gate.open ? GATE.opens : ...}` in the Tam window, so `GATE.opens` shows once the gate is open."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/gate-word.tsx adds a single `<Button type=\"submit\">Say it</Button>` inside `<Actions>`. It is the only Button on the screen, and its label says what it does rather than OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx there is exactly one `Button`, `<Button type=\"submit\">Say it</Button>`, inside `Actions`. Its label \"Say it\" describes the action and is not OK, Submit or Confirm."
+      }
+    }
+  ]
+}

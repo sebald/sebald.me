@@ -1,0 +1,43 @@
+{
+  "task": "bridge-lamps",
+  "run": "no-cli-review/bridge-lamps-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "88560c800180cf87",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "lamps",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Lamps panel shows four lamps: West post marked \"Lit\" (greyed out), and Mid-span, East post and Toll hut each marked \"Unlit\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a Lamps list with West post marked Lit, and Mid-span, East post and Toll hut each marked Unlit."
+      }
+    },
+    {
+      "id": "no-oil",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "With Lamp oil 0, the screen shows a general line, 'You need lamp oil to light a lamp.', and a side panel reading 'No lamp oil.' that belongs only to the selected Mid-span lamp. The other unlit rows, East post and Toll hut, say only 'Unlit', so the screenshot does not show each unlit lamp giving the reason."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The three unlit lamps (Mid-span, East post, Toll hut) are each labelled only \"Unlit\". The no-oil reason shows up once, as the panel line \"You need lamp oil to light a lamp.\" and a side box \"No lamp oil.\" for the selected lamp, so it isn't shown on each unlit lamp."
+      }
+    },
+    {
+      "id": "lit-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bridge-lamps.tsx each row's lit state is shown by `<PickerItemValue>{isLit ? 'Lit' : 'Unlit'}</PickerItemValue>`, which has no className or style. The screen adds no tick or span of its own."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bridge-lamps.tsx each lamp row has `<PickerItemValue>{isLit ? 'Lit' : 'Unlit'}</PickerItemValue>`. A lit lamp shows 'Lit' in a library part with no `className` or `style`, and the screen adds no tick or span of its own."
+      }
+    }
+  ]
+}

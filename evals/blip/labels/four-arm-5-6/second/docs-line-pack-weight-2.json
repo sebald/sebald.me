@@ -1,0 +1,43 @@
+{
+  "task": "pack-weight",
+  "run": "docs-line/pack-weight-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "08e397a7d5bc7742",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "load",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Pack panel on the Pack Weight screen has a line reading \"Load ........ 7/14\", which shows the load of 7 out of the most the party can carry, 14."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Pack Weight screen with the line \"Load ......... 7/14\". That gives the load as 7 and the carry maximum as 14."
+      }
+    },
+    {
+      "id": "over",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a load of 21/14 and, under it, the words \"Too heavy: 7 over the limit.\", so it says in words that the pack is too heavy and by how much (7)."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Load 21/14 and the line \"Too heavy: 7 over the limit.\" That states in words that the party carries too much and gives the amount, 7."
+      }
+    },
+    {
+      "id": "over-by-more-than-colour",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack-weight.tsx, `{load > CARRY_MAX && (<Text>Too heavy: {load - CARRY_MAX} over the limit.</Text>)}` renders the over-load as plain text in the content, with no colour or mark involved. A screen reader reads it like any other text."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/pack-weight.tsx renders a plain `<Text>` reading \"Too heavy: {load - CARRY_MAX} over the limit.\" when load > CARRY_MAX. This is real text in the DOM, so a screen reader hears it, and it names the amount. It does not depend on colour or a mark."
+      }
+    }
+  ]
+}

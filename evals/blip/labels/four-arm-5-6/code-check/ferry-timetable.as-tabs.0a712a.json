@@ -1,0 +1,26 @@
+{
+  "name": "ferry-timetable.as-tabs.0a712a",
+  "round": true,
+  "code": true,
+  "task": "ferry-timetable",
+  "label": "four-arm-5-6",
+  "run": "full/ferry-timetable-1",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/full/ferry-timetable-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "as-tabs",
+      "text": "Going out and coming back, two views of the same kind of list, are the tabs of one window (`Tabs`, with a `TabPanel`); not two windows side by side, and not two lists in one window.",
+      "note": "C-SCREEN-6, C-TABS-5.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show ferry-timetable",
+        "files": [
+          "src/screens/ferry-timetable.tsx",
+          "src/screens/index.ts"
+        ]
+      },
+      "pass": null
+    }
+  ]
+}

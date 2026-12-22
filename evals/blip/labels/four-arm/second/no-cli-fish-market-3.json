@@ -1,0 +1,32 @@
+{
+  "task": "fish-market",
+  "run": "no-cli/fish-market-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "15f3784445688c69",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "fish",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Fish market screen has a top row that reads \"Fish: 7\", \"Price: 3 gold each\" and \"Gold: 120\", which are all three values the claim names."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Fish market screen with \"Fish: 7\", \"Price: 3 gold each\" and \"Gold: 120\"."
+      }
+    },
+    {
+      "id": "bounds",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fish-market.tsx, `count = Math.min(Math.max(want, 1), Math.max(fish, 1))` keeps the amount between 1 and the fish held (7). ArrowLeft sets `Math.max(count - 1, 1)` and ArrowRight sets `Math.min(count + 1, fish)`. The touch buttons are disabled at the limits: '−' when `count <= 1`, '+' and 'All' when `count >= fish`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fish-market.tsx, `count = Math.min(Math.max(want, 1), Math.max(fish, 1))` clamps the amount to 1..fish. Left/Right use `Math.max(count - 1, 1)` and `Math.min(count + 1, fish)`. The −/+/All touch buttons are disabled at the limits. The diff does not show the 7 fish in `catch`, but the upper bound is `village.fish`, whatever it is."
+      }
+    }
+  ]
+}

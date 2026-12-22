@@ -1,0 +1,32 @@
+{
+  "task": "stray-dog",
+  "run": "full/stray-dog-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b5470f5f6d78894a",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "dog",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen's title reads \"BISCUIT\", and the line under it shows \"Trust 4/10\" and \"Fish 0\". The panel also says \"No fish to feed Biscuit.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows the title \"BISCUIT\", \"Trust 4/10\" and \"Fish 0\". It also says \"No fish to feed Biscuit.\", which matches the zero fish."
+      }
+    },
+    {
+      "id": "no-fish",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "With Fish 0, the feed row only reads \"Feed a fish  1 fish\", with the cost in red, so it does not say in words that there are no fish. The words \"No fish to feed Biscuit.\" appear only in a message line above the options, not in the feed row."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The 'Feed a fish' row reads only 'Feed a fish' with '1 fish' in red, which is the cost and doesn't say there are none. The words 'No fish to feed Biscuit.' are in a separate line above the rows, not on the feed row."
+      }
+    }
+  ]
+}

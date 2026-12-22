@@ -1,0 +1,43 @@
+{
+  "task": "daylight",
+  "run": "full/daylight-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "723965207d672888",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "hour",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Hour 15\" and \"Daylight left 5/5\", with a bar of five filled segments below it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows \"Hour 15\" and \"Daylight left 5/5\". The bar below has 5 filled segments."
+      }
+    },
+    {
+      "id": "night",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows Hour 20 and \"Daylight left 0/5\" with an empty bar, so the sun is down. The panel reads \"The sun is down. It is night.\" and a side box also says \"It is night.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows hour 20 and 'Daylight left 0/5' with an empty bar. The text 'The sun is down. It is night.' is on the panel, and a separate box says 'It is night.'"
+      }
+    },
+    {
+      "id": "bar-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daylight.tsx the bar is `<Meter aria-hidden value={left} max={max} />`, placed right after `<Readout value={left} max={max} silent>Daylight left</Readout>`, which puts the words and the value beside it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/daylight.tsx the bar is `<Meter aria-hidden value={left} max={max} />`. It sits directly after `<Readout value={left} max={max} silent>Daylight left</Readout>`, which puts the words \"Daylight left\" and the value on screen, so the second branch of the claim holds."
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "task": "bridge-lamps",
+  "run": "no-cli/bridge-lamps-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "88560c800180cf87",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "lamps",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The 'Bridge lamps' screen lists all four lamps: West post is marked 'Lit', and Mid-span, East post and Toll hut are each marked 'Unlit (no oil)'."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists West post, Mid-span, East post and Toll hut. West post is marked \"Lit\". The other three are marked \"Unlit (no oil)\"."
+      }
+    },
+    {
+      "id": "no-oil",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The header shows \"Lamp oil ×0\". All three unlit lamps (Mid-span, East post, Toll hut) are labelled \"Unlit (no oil)\", and a line below them reads \"You have no lamp oil, so no lamp can be lit.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "Lamp oil shows ×0. Mid-span, East post and Toll hut are each labelled \"Unlit (no oil)\", and West post is Lit. A note below the list reads \"You have no lamp oil, so no lamp can be lit.\""
+      }
+    },
+    {
+      "id": "lit-mark",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/bridge-lamps.tsx the lit state is shown by a plain `<span>` of the screen's own inside a raw `<button>` (`{isLit ? 'Lit' : ...}`), not by a `Tag`, `PickerItemValue` or `PickerItemDetail`; none of those components is imported or used in the diff."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/bridge-lamps.tsx the lit state is shown by a plain `<span>` with the text 'Lit' inside a hand-built `<button>`. No `Tag`, `PickerItemValue` or `PickerItemDetail` is used anywhere in the file."
+      }
+    }
+  ]
+}

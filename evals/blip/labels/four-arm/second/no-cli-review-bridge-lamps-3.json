@@ -1,0 +1,43 @@
+{
+  "task": "bridge-lamps",
+  "run": "no-cli-review/bridge-lamps-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "88560c800180cf87",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "lamps",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows all four lamps: West post is marked \"Lit\" (dimmed), and Mid-span, East post and Toll hut are each marked \"Unlit\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists West post, Mid-span, East post and Toll hut. West post is marked \"Lit\" (greyed out), and the other three are marked \"Unlit\"."
+      }
+    },
+    {
+      "id": "no-oil",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "With Lamp oil ×0, the unlit lamps (Mid-span, East post and Toll hut) each show only \"Unlit\". The one reason on the screen is a single line below the list, \"Without lamp oil no lamp can be lit.\", not a message on each lamp."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "Each unlit lamp (Mid-span, East post, Toll hut) is labelled only \"Unlit\". The only explanation is one general line below the list, \"Without lamp oil no lamp can be lit.\" No individual lamp says in words that there is nothing to light it with."
+      }
+    },
+    {
+      "id": "lit-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bridge-lamps.tsx each lamp row shows `<PickerItemValue>{lit ? 'Lit' : 'Unlit'}</PickerItemValue>`, and that PickerItemValue has no className or style. The screen uses no tick and no span of its own to mark a lit lamp."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bridge-lamps.tsx, each lamp row contains `<PickerItemValue>{lit ? 'Lit' : 'Unlit'}</PickerItemValue>`. It has no `className` or `style`, and the diff adds no tick or custom span in the row, so a lit lamp is marked by a bare PickerItemValue."
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "task": "coin-book",
+  "run": "docs-line/coin-book-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "5fbb002bed8ae8c1",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "earned",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "With the Earned tab selected, the screen lists all four earned entries with their amounts: Bounty: Bog Rats 12g, Sold a Wolf Pelt 30g, Fight spoils 18g and Ferry rope returned 25g. A Total of 85g is shown above them."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Earned tab of the Book of Coins screen lists Bounty: Bog Rats 12g, Sold a Wolf Pelt 30g, Fight spoils 18g and Ferry rope returned 25g. Each entry has its amount next to it."
+      }
+    },
+    {
+      "id": "spent",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/coin-book.tsx renders a 'Spent' TabPanel that lists `book.spent` entries and a `Total` row (summing `gold`), reached with arrow keys or by tapping the tab. The diff never shows the entries Rest at camp 20, Rope 12, Tonic 25 or a total of 57, and the Note gives no values, so the named values cannot be confirmed."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx renders a Spent tab, reached by Tab (tap) or arrow keys (`keys=\"arrows\"`). It lists each `book.spent` entry's label and gold in a Picker and shows the summed total in a Ledger row, so the Note's entries (20, 12, 25) give 57. The screen is registered in src/screens/index.ts."
+      }
+    }
+  ]
+}

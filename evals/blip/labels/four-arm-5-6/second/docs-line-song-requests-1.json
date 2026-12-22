@@ -1,0 +1,43 @@
+{
+  "task": "song-requests",
+  "run": "docs-line/song-requests-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "fcc446d9895268ff",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "songs",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Requests panel lists all four songs, each with a mood and a minutes value: The Ford at Dawn (calm, 3), The Bog Rats’ Lament (merry, 2), Maud’s Ferry (sad, 4) and Wolves at Hollow Gate (grim, 5). The columns are headed Song, Mood and Minutes."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a table with Song, Mood and Minutes columns. It lists The Ford at Dawn (calm, 3), The Bog Rats’ Lament (merry, 2), Maud’s Ferry (sad, 4) and Wolves at Hollow Gate (grim, 5)."
+      }
+    },
+    {
+      "id": "replaces",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx each PickerItem's onSelect calls requestSong(song.id), which per the Note sets a single id. The 'Tonight's song' PickerItemDetail is shown only when song.id === town.song, so asking for a new song moves the mark to it alone. The same Picker selection handles Enter and tap (Legend: 'Enter' ask, touch 'Tap a song')."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx each PickerItem has `onSelect={() => requestSong(song.id)}`. The 'Tonight’s song' detail is shown only when `song.id === town.song`, so only the one id that `requestSong` sets is marked after a replacement. Enter and tap both go through the same Picker item selection."
+      }
+    },
+    {
+      "id": "chosen-mark",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx the mark for tonight's song is `<PickerItemDetail>Tonight’s song</PickerItemDetail>`, rendered inside its row when `song.id === town.song`. It has no className or style, and the screen adds no tick or span of its own."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/song-requests.tsx, the row for the song where `song.id === town.song` renders `<PickerItemDetail>Tonight’s song</PickerItemDetail>` inside its `PickerItem`, with no `className` or `style`. The diff adds no custom tick or span on the rows."
+      }
+    }
+  ]
+}

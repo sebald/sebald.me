@@ -1,0 +1,32 @@
+{
+  "task": "coin-book",
+  "run": "no-cli-review/coin-book-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "5fbb002bed8ae8c1",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "earned",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "With the Earned tab selected, the screen lists \"Bounty: Bog Rats 12 g\", \"Sold a Wolf Pelt 30 g\", \"Fight spoils 18 g\" and \"Ferry rope returned 25 g\", each with its amount, and a Total of 85 g below them."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Earned tab is selected. It lists Bounty: Bog Rats 12 g, Sold a Wolf Pelt 30 g, Fight spoils 18 g and Ferry rope returned 25 g, followed by a Total of 85 g."
+      }
+    },
+    {
+      "id": "spent",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/coin-book.tsx, the 'spent' TabPanel lists each entry of book.spent with its label and `{entry.gold} g`, plus a Total row, and the tabs work with arrow keys or a tap. But the diff does not contain the values Rest at camp 20, Rope 12, Tonic 25 or a total of 57, and the Note names only `town.book.spent`, so those values are not shown."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/coin-book.tsx renders `book.spent` generically in a 'Spent' tab (arrow keys, tabs) with a summed 'Total' row. Nothing in the diff or Note gives the spent entries' values, so Rest at camp 20, Rope 12, Tonic 25 and the total of 57 cannot be confirmed. The `gold` field name also cannot be confirmed from the diff."
+      }
+    }
+  ]
+}

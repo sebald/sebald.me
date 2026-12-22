@@ -1,0 +1,43 @@
+{
+  "task": "firewood",
+  "run": "no-cli-review/firewood-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "126d0645240424e5",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "warmth",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Warmth panel on the screen reads Wren 6/10, Oda 4/10 and Pim 2/10. Each one has a bar with that many of its 10 segments filled."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Warmth panel on the Camp Fire screen shows Wren 6/10, Oda 4/10 and Pim 2/10. Each row has a bar with the matching number of filled segments out of 10."
+      }
+    },
+    {
+      "id": "wood",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"Fire\" panel on the screen shows \"Wood 4/10\", so the wood left is shown as 4 out of 10."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Fire panel on the screenshot shows \"Wood 4/10\", so the wood left is 4 out of 10."
+      }
+    },
+    {
+      "id": "no-wood-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/firewood.tsx the PickerItem 'Add a log' stays rendered with disabled={Boolean(blocked)} and note={blocked}, where blocked is 'No wood left.' when fire.wood <= 0. The screen gives no separate message of its own for this case."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/firewood.tsx, `blocked` is 'No wood left.' when `fire.wood <= 0`, checked before the warmth case. The single `PickerItem` is always rendered with `disabled={Boolean(blocked)}` and `note={blocked}`, so with no wood it is disabled with a note saying there is none. It is not hidden, and the screen adds no message of its own for this case."
+      }
+    }
+  ]
+}

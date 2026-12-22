@@ -1,0 +1,32 @@
+{
+  "task": "ferry-timetable",
+  "run": "full/ferry-timetable-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "1e521aa89bbacbef",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "out",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The 'Going out' tab is selected, and its panel lists 6:30 for 4 gold, 9:00 for 4 gold and 14:30 for 6 gold."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the \"Going out\" tab selected. It lists 6:30 for 4 gold, 9:00 for 4 gold and 14:30 for 6 gold."
+      }
+    },
+    {
+      "id": "back",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/ferry-timetable.tsx adds a 'back' tab that renders FERRY[id] rows as `{time}` with `{fare} gold`, reachable by arrow keys (keys=\"arrows\") or by tapping the tab. But neither the diff nor the Note shows the times 7:15, 10:45, 16:00 or the fares 4, 4, 6 gold, so the claimed values cannot be confirmed."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "ferry-timetable.tsx renders `FERRY[id]` for both tabs, with `keys=\"arrows\"` and a \"Tap a tab\" legend. The diff never shows the contents of `FERRY.back`, so the times 7:15, 10:45, 16:00 and the fares 4, 4, 6 gold cannot be confirmed."
+      }
+    }
+  ]
+}

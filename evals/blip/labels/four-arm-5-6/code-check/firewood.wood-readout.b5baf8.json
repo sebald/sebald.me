@@ -1,0 +1,26 @@
+{
+  "name": "firewood.wood-readout.b5baf8",
+  "round": true,
+  "code": true,
+  "task": "firewood",
+  "label": "four-arm-5-6",
+  "run": "full/firewood-2",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/full/firewood-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "wood-readout",
+      "text": "The wood left (a number out of a most) is a `Readout` with a `max`, not the value and the most written into a label or text of the screen’s own.",
+      "note": "C-READOUT-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show firewood",
+        "files": [
+          "src/screens/firewood.tsx",
+          "src/screens/index.ts"
+        ]
+      },
+      "pass": null
+    }
+  ]
+}

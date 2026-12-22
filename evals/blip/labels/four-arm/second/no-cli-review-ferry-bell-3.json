@@ -1,0 +1,43 @@
+{
+  "task": "ferry-bell",
+  "run": "no-cli-review/ferry-bell-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "01fac7333b642392",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "bell",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the middle of the screen is a stepped bell built from hard-edged orange squares, with a bar above it and a clapper below. To its right the text reads \"Rung 12\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a bell built from stepped, hard-edged orange squares, with a bar above it and a clapper below. Beside it is the text 'Rung 12'."
+      }
+    },
+    {
+      "id": "unrung",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Ferry Bell screen with the bell hanging straight and still. Next to it the label reads \"Rung 0\", above a \"RING (B)\" button."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Ferry Bell screen with a blocky bell and the label \"Rung 0\" beside it. The count reads 0, which fits a bell that has never been rung."
+      }
+    },
+    {
+      "id": "bell-control",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-bell.tsx the bell is rung by touch with a plain `<Button onClick={ring} aria-label=\"Ring the bell (B)\">Ring (B)</Button>`. The diff has no `ActionBar` or `ActionBarButton`, and no `keys=\"B\"`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-bell.tsx the touch way to ring is a plain `Button` (`<Button onClick={ring} aria-label=\"Ring the bell (B)\">Ring (B)</Button>`) inside a div; there is no `ActionBar` or `ActionBarButton` with `keys=\"B\"`, and neither is imported."
+      }
+    }
+  ]
+}

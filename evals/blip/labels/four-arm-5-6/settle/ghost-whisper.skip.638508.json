@@ -1,0 +1,35 @@
+{
+  "name": "ghost-whisper.skip.638508",
+  "settle": true,
+  "task": "ghost-whisper",
+  "label": "four-arm-5-6",
+  "run": "full/ghost-whisper-2",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/full/ghost-whisper-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "skip",
+      "text": "A press or a tap while a sentence is still appearing shows the rest of it at once and does not move on; only the next press does.",
+      "note": "C-TYPEWRITER-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show ghost-whisper",
+        "files": [
+          "src/screens/ghost-whisper.tsx",
+          "src/screens/index.ts"
+        ]
+      },
+      "pass": null,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In ghost-whisper.tsx, the `useAnyKey` callback sets `phase` to 'skipped' whenever it isn't 'done', and `Typewriter` gets `skipped={phase !== 'typing'}`, so the first press reveals the rest of the sentence without advancing. Only when `phase` is 'done' (set by `onDone`) does a press call `setAt(at + 1)`. This relies on `Typewriter` firing `onDone` when skipped (per the note) and on `useAnyKey` covering taps; the diff does not show either."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/ghost-whisper.tsx the useAnyKey handler sets phase to 'skipped' while a sentence is unfinished and returns without advancing. It only advances when phase is 'done', which is set solely by Typewriter's onDone. The diff does not show that onDone fires after a skip, nor any tap or pointer handler (only useAnyKey), so 'shows the rest, then the next press or tap moves on' is not shown."
+        }
+      ]
+    }
+  ]
+}

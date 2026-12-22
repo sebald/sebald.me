@@ -1,0 +1,25 @@
+{
+  "name": "journey-log.right-part.437b16",
+  "round": true,
+  "task": "journey-log",
+  "label": "four-arm",
+  "run": "full/journey-log-2",
+  "runFolder": "~/.cache/blip-eval/four-arm/full/journey-log-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "right-part",
+      "text": "The legs are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`; not hand-made rows or a column of `Button`s.",
+      "note": "C-WINDOW-1, C-PICKER-12, C-PICKER-3.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show journey-log",
+        "files": [
+          "src/screens/index.ts",
+          "src/screens/journey-log.tsx"
+        ]
+      },
+      "pass": null
+    }
+  ]
+}

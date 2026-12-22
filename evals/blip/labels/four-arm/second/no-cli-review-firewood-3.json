@@ -1,0 +1,43 @@
+{
+  "task": "firewood",
+  "run": "no-cli-review/firewood-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "126d0645240424e5",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "warmth",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows rows for Wren with \"Warmth 6/10\" (6 of 10 pips filled), Oda with \"Warmth 4/10\" (4 filled) and Pim with \"Warmth 2/10\" (2 filled)."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Wren's warmth as 6/10, Oda's as 4/10 and Pim's as 2/10. The bars next to each match, with 6, 4 and 2 segments filled out of 10."
+      }
+    },
+    {
+      "id": "wood",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the screenshot's header, next to \"Wood\", it reads \"4/10\". The bar beside it has 4 of its 10 segments filled."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows \"Wood 4/10\" at the top right of the camp fire screen. Four of the ten wood slots are filled, which matches the number."
+      }
+    },
+    {
+      "id": "no-wood-row",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/firewood.tsx the Button gets only `aria-disabled={blocked ? true : undefined}` and `onClick={stoke}`. It has no `refusal`, no `disabled` and no `note`. The no-wood reason is the screen's own `<Text>{blocked}</Text>` inside its role=\"status\" div, plus a message set with setSaid."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/firewood.tsx the 'Add a log' Button has no `refusal` and no `disabled`/`note`; it only sets `aria-disabled` and the no-wood reason comes from the screen's own `blocked` and `said` Text messages, which the claim excludes."
+      }
+    }
+  ]
+}

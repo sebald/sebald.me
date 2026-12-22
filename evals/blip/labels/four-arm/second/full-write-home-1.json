@@ -1,0 +1,43 @@
+{
+  "task": "write-home",
+  "run": "full/write-home-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "688b85fbf1683d2e",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "letter",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows 'To  Elin, Wren’s sister' as the selected recipient when the screen opens. Below it is a 'Message' row with a text field and a 60-letter counter, then 'Postage 2' (and 'Gold 120')."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows \"To: Elin, Wren’s sister\", a Message field (an empty input line with a 60 counter), and \"Postage 2\". Gold (120) is also shown."
+      }
+    },
+    {
+      "id": "cant-post",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows Gold 1 and Postage 2. Under the message field it says in words: \"Not enough gold for the postage.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Gold 1 and Postage 2. The text \"Not enough gold for the postage.\" appears under the message field, so the screen says in words that the postage can't be paid."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/write-home.tsx the only main button is `<Button type=\"submit\">Send</Button>`; the other is a secondary `Clear` button. \"Send\" names the action and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/write-home.tsx, `<Actions>` holds one main (default variant) `<Button type=\"submit\">Send</Button>` and a `variant=\"secondary\"` Clear button. The main button's word, \"Send\", names the action and is not OK, Submit or Confirm."
+      }
+    }
+  ]
+}

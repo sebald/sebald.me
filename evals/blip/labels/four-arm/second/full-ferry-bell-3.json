@@ -1,0 +1,43 @@
+{
+  "task": "ferry-bell",
+  "run": "full/ferry-bell-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "01fac7333b642392",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "bell",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a gold bell made of stacked hard-edged rectangles, with a grey bar on top and a grey clapper underneath. The text \"Rings 12\" appears to the right of the bell."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a bell built from hard-edged gold rectangles, with a grey bar on top and a clapper below. Beside it, the text \"Rings 12\" is displayed."
+      }
+    },
+    {
+      "id": "unrung",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Ferry Bell screen with the bell hanging still and the text \"Rings 0\" to the right of the bell."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Ferry Bell screen with the bell drawn in blocks. Beside it the text reads 'Rings 0'. Whether the bell was never rung is not visible, but the count of 0 is shown."
+      }
+    },
+    {
+      "id": "bell-control",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-bell.tsx the touch way to ring is `<Button onClick={ring}>Ring (B)</Button>` inside the Screen. There is no `ActionBar` or `ActionBarButton` anywhere in the diff, and nothing has `keys=\"B\"`."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-bell.tsx the touch ring control is a plain `<Button onClick={ring}>Ring (B)</Button>` inside `Screen`; there is no `ActionBar` or `ActionBarButton` with `keys=\"B\"` and neither is imported."
+      }
+    }
+  ]
+}

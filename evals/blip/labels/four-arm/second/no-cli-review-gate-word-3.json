@@ -1,0 +1,43 @@
+{
+  "task": "gate-word",
+  "run": "no-cli-review/gate-word-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b3ab706a10f9be84",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "asks",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Tam's line \"The word, or turn around.\" and a \"The word\" input with an underlined typing field. Below it is \"Tries left: 3 of 3\", then a \"Say it\" button."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Tam's line “The word, or turn around.”. It also shows a \"The word\" input field with an underline, and the text \"Tries left: 3 of 3\"."
+      }
+    },
+    {
+      "id": "opens",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx, say() passes the typed word unchanged to the game's speakWord, which per the Note ignores capitals. The Text shows `gate.open ? GATE.opens : ...`, so the screen shows GATE.opens once the gate is open."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/gate-word.tsx`, `say()` passes the typed word to the game's `speakWord`. The `Text` renders `gate.open ? GATE.opens : ...` from `useTown()`, so once the gate is open the screen shows `GATE.opens`. Capitals and spaces are left to `speakWord`, which the Note says ignores both."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/gate-word.tsx the form's <Actions> has a single <Button type=\"submit\">Say it</Button>. That one main button's word says what it does, not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/gate-word.tsx has exactly one `Button` (`<Button type=\"submit\">Say it</Button>` inside `Actions`), and its label \"Say it\" names the action rather than OK, Submit or Confirm."
+      }
+    }
+  ]
+}

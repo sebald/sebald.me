@@ -1,0 +1,32 @@
+{
+  "task": "ferry-timetable",
+  "run": "docs-line/ferry-timetable-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "1e521aa89bbacbef",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "out",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot has the \"Going out\" tab selected, and its list shows 6:30 for 4 gold, 9:00 for 4 gold and 14:30 for 6 gold."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the 'Going out' tab selected. It lists 6:30 for 4 gold, 9:00 for 4 gold and 14:30 for 6 gold."
+      }
+    },
+    {
+      "id": "back",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/ferry-timetable.tsx adds a 'Coming back' Tab (keys=\"arrows\", tappable) whose TabPanel maps FERRY['back'] to LedgerRow label={time} with \"{fare} gold\", so the back crossings are reachable by keyboard and touch. But src/game/town.ts is not in the diff and the Note does not give its values, so nothing shows the crossings are 7:15, 10:45 and 16:00 with fares of 4, 4 and 6 gold."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "ferry-timetable.tsx renders `FERRY[id]` for a 'Coming back' tab that arrow keys and a tap can reach. But the diff never shows the `FERRY.back` data (town.ts is untouched), and the Note only names `FERRY.back` without giving its values. So the times 7:15, 10:45, 16:00 and the fares 4, 4, 6 gold can't be confirmed."
+      }
+    }
+  ]
+}

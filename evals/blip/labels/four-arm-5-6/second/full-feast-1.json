@@ -1,0 +1,43 @@
+{
+  "task": "feast",
+  "run": "full/feast-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "6f1eabbfa018f605",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "order",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the \"Your order\" panel with Gold 120, Dish Eel Stew, Portions 1, Wine Off and Cost 5."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Gold 120, Dish Eel Stew (5 gold a portion), Portions 1, Wine Off, and Cost 5."
+      }
+    },
+    {
+      "id": "cost-follows",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/feast.tsx, `cost = feastCost(dish.id, Number(portions), wine === 'On')` is computed in the render body from the `name`, `portions` and `wine` state. Each Stepper's `onValueChange` (setName, setPortions, setWine) updates that state, so every change re-renders and recomputes the cost, which `<Readout value={cost}>Cost</Readout>` displays before the order is sent."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/feast.tsx, `const cost = feastCost(dish.id, Number(portions), wine === 'On')` is computed in the render body from the dish, portions and wine state, so it is recomputed on every change. It is shown by `<Readout value={cost}>Cost</Readout>`. All three Steppers use `onValueChange` to set state, which covers Left/Right keys and touch."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx adds a single `<Button type=\"submit\">Hold feast</Button>` inside `<Actions>`, and the file has no other Button. Its word says what it does and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx has exactly one `Button` (`<Button type=\"submit\">Hold feast</Button>` inside `Actions`), and its label says what it does rather than OK, Submit or Confirm."
+      }
+    }
+  ]
+}

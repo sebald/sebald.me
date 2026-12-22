@@ -1,0 +1,35 @@
+{
+  "name": "coin-book.spent.1281ad",
+  "settle": true,
+  "task": "coin-book",
+  "label": "four-arm",
+  "run": "full/coin-book-3",
+  "runFolder": "~/.cache/blip-eval/four-arm/full/coin-book-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "spent",
+      "text": "The spent entries (Rest at camp 20, Rope 12, Tonic 25) and their total (57) are shown on the other view, which the player reaches by keyboard and by touch.",
+      "note": "`town.book.spent`.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show coin-book",
+        "files": [
+          "src/screens/coin-book.tsx",
+          "src/screens/index.ts"
+        ]
+      },
+      "pass": null,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "src/screens/coin-book.tsx renders `book.spent` entries and a total through a Spent tab, with arrow keys and a tap legend. But the diff never shows the spent data (Rest at camp 20, Rope 12, Tonic 25), which lives in `town.book` in a file the diff does not touch. The values and the 57 total cannot be confirmed from this evidence."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/coin-book.tsx, the 'spent' TabPanel maps `book['spent']` entries into LedgerRows and adds a Total row from `entries.reduce(... + e.gold)`, so it shows the entries the Note places in town.book.spent and their sum (57). Players reach it by keyboard with `<Tabs keys=\"arrows\">` (Legend '←→') and by touch with a tappable `<Tab value=\"spent\">` (Legend 'Tap a tab')."
+        }
+      ]
+    }
+  ]
+}

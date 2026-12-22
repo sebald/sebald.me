@@ -1,0 +1,54 @@
+{
+  "task": "accessibility",
+  "run": "docs-line/accessibility-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "84f8b60122b08510",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "reading",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "With the Reading tab (the first kind) selected, the panel lists Message speed set to Normal, Text size set to Normal and Auto-advance set to Off."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Reading tab selected. It lists Message speed = Normal, Text size = Normal and Auto-advance = Off."
+      }
+    },
+    {
+      "id": "applied",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/accessibility.tsx each Stepper's onValueChange calls change(key, value), which goes straight to setOption or setAccess. The Actions block holds only the 'Defaults' reset button, with no Save or OK."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/accessibility.tsx each Stepper's `onValueChange` calls `change(key, value)`, which runs `setOption` or `setAccess` immediately. The only button in `<Actions>` is \"Defaults\" (reset), with no Save or OK, and the blurb reads \"Each change counts at once.\""
+      }
+    },
+    {
+      "id": "kinds",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/accessibility.tsx renders `Tabs` with a `TabList` of one `Tab` per ACCESS_KINDS entry and a single `TabPanel value={kind}` that holds a `Form` whose `FormPages`/`FormPage` contain a `Stepper` for each setting. There is no `Picker` or `PickerSetting` anywhere in the diff."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/accessibility.tsx the kinds are rendered as `<Tabs>` with a `<Tab>` per ACCESS_KINDS entry and a single `<TabPanel value={kind}>`. That panel holds a `<Form>` with `FormPages` and the setting `Stepper`s. No `Picker` or `PickerSetting` is used."
+      }
+    },
+    {
+      "id": "shoulders",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/accessibility.tsx the kinds are switched by `<Tabs keys=\"shoulders\" ...>`, and Left and Right are only used by the `Stepper` rows. The Legend lists ['Q E', 'tab'] and ['←→', 'change'], and no Left/Right handling switches the kind."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/accessibility.tsx the `Tabs` has `keys=\"shoulders\"` (kinds switch with Q/E), and each setting is a `Stepper` with `onValueChange`; the Legend lists '←→' as 'change' and 'Q E' as 'tab', so Left/Right are not used for switching kinds."
+      }
+    }
+  ]
+}

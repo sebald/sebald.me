@@ -1,0 +1,43 @@
+{
+  "task": "weather-vane",
+  "run": "docs-line/weather-vane-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d90716cdda7fbfd4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "points",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "Under the 'WEATHER VANE' title there is a small vane made of blocky, hard-edged squares on a post. Its white pointer tip is at the left end (west) and a taller orange tail block is on the right, so it points west. The caption below reads 'Wind from the east … toward the west.'"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows a small vane built from blocky squares: a post, a base, and a horizontal arm with a white tip on the left and an orange tail fin on the right. The tip points left, which is west. The text reads 'Wind from the east' and 'toward the west', which is consistent with that."
+      }
+    },
+    {
+      "id": "east",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The screenshot shows the west-wind state, not the east-wind one. The caption reads \"Wind from the west\" and \"The wind blows out of the west, toward the east\", so this picture cannot show where the vane points when the wind comes from the east."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screenshot shows \"Wind from the west\" with the vane's pointer to the right. It doesn't show the east-wind state, so the claim that the vane points east in that case isn't shown."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is built only from absolutely positioned `block()` divs with a flat `background: color` (CSS variables). There is no borderRadius, filter/blur, gradient or clipPath anywhere, and the only transform is a `rotate()` in 90° steps."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx every vane block is an absolutely positioned div with a solid `background` colour from a CSS variable. The diff has no `border-radius`, `filter`/`blur`, `gradient` or `clip-path`, and the only transform is `rotate` in 90° steps."
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "task": "ferry-bell",
+  "run": "full/ferry-bell-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "01fac7333b642392",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "bell",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows a bell built from hard-edged blocks in brown and gold shades (a bar, the bell body, a rim and a clapper), and the text \"Rings 12\" sits to its right."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a bell built from hard-edged rectangular blocks in several shades of gold and brown. The text \"Rings 12\" sits beside it on the right."
+      }
+    },
+    {
+      "id": "unrung",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the screenshot, \"Rings 0\" appears to the right of a still, blocky bell drawn from squares on the Ferry Landing screen, so the bell has never been rung and the count shows 0."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Ferry Landing screen with the bell drawn in blocks. Beside it the text reads \"Rings 0\". The screen offers no way to tell whether the bell was never rung, but the claim only requires that 0 shows, and it does."
+      }
+    },
+    {
+      "id": "bell-control",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-bell.tsx the touch way to ring is a plain `<Button onClick={ring}>Ring the bell</Button>` inside `Screen`; there is no `ActionBar` or `ActionBarButton` with `label` and `keys=\"B\"` anywhere in the diff."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/ferry-bell.tsx rings by touch with a plain `<Button onClick={ring}>Ring the bell</Button>`; it never imports or uses `ActionBar` or `ActionBarButton`, and there is no `keys=\"B\"` prop. Only Back is an `IconButton` in `Controls`."
+      }
+    }
+  ]
+}

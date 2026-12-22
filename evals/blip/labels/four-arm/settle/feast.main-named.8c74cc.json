@@ -1,0 +1,35 @@
+{
+  "name": "feast.main-named.8c74cc",
+  "settle": true,
+  "task": "feast",
+  "label": "four-arm",
+  "run": "no-cli/feast-3",
+  "runFolder": "~/.cache/blip-eval/four-arm/no-cli/feast-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "main-named",
+      "text": "There is one main `Button`, and its word says what it does (such as `Hold the feast`; the words are free), not OK, Submit or Confirm.",
+      "note": "C-BUTTON-3, T-BUTTON-1, P-FORM-WINDOW-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show feast",
+        "files": [
+          "src/screens/feast.tsx",
+          "src/screens/index.ts"
+        ]
+      },
+      "pass": null,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "src/screens/feast.tsx has exactly one Button, `<Button type=\"submit\">Send order</Button>` inside `<Actions>`. Its label names the action and is not OK, Submit or Confirm."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "src/screens/feast.tsx has a single Button inside Actions (line `<Button type=\"submit\">Send order</Button>`). It's the only main button, but its label \"Send order\" is generic and doesn't say what the button does in the way the claim requires (like \"Hold the feast\"), so the claim doesn't hold."
+        }
+      ]
+    }
+  ]
+}

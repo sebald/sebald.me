@@ -1,0 +1,32 @@
+{
+  "task": "ferry-timetable",
+  "run": "no-cli-review/ferry-timetable-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "1e521aa89bbacbef",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "out",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot has the \"Going out\" tab selected, and its panel lists 6:30 at 4 gold, 9:00 at 4 gold and 14:30 at 6 gold."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the \"Going out\" tab selected. It lists 6:30 for 4 gold, 9:00 for 4 gold and 14:30 for 6 gold."
+      }
+    },
+    {
+      "id": "back",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ferry-timetable.tsx, a 'Coming back' Tab and TabPanel render FERRY.back as LedgerRows (crossing.time with '{crossing.fare} gold'), and the tabs work with arrow keys and tapping. But neither the diff nor the Note gives the values in FERRY.back, so the claimed times 7:15, 10:45, 16:00 and fares 4, 4, 6 gold cannot be confirmed."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-timetable.tsx renders a TabPanel for 'back' that maps `FERRY.back` into LedgerRows showing each crossing's time and `{fare} gold`, and the Note gives FERRY.back as the source of the claimed times and fares. The 'Coming back' Tab is reachable by keyboard (`keys=\"arrows\"`, legend '←→ direction') and by touch (Tab with legend 'Tap a tab'), and the screen is registered as 'ferry-timetable' in src/screens/index.ts."
+      }
+    }
+  ]
+}

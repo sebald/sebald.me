@@ -1,0 +1,32 @@
+{
+  "task": "stray-dog",
+  "run": "full/stray-dog-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b5470f5f6d78894a",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "dog",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows the title \"BISCUIT\". The \"Stray dog\" panel shows \"Trust 4/10\" with 4 of 10 bar segments filled, and \"Fish 0\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the title \"BISCUIT\", \"Trust 4/10\" with 4 of 10 bar segments filled, and \"Fish 0\" in the Stray dog panel."
+      }
+    },
+    {
+      "id": "no-fish",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The Fish counter shows 0, but the \"Feed a fish\" row in the \"Look after it\" panel has no words saying there are no fish. It reads only \"Feed a fish\", and the side message says \"+1 trust.\""
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "Fish is 0 in the stats panel, but the 'Feed a fish' row in the 'Look after it' menu has no text saying there are none. It reads only 'Feed a fish', with no 'no fish' wording."
+      }
+    }
+  ]
+}

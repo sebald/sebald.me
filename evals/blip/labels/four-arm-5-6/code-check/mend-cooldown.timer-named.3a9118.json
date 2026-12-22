@@ -1,0 +1,26 @@
+{
+  "name": "mend-cooldown.timer-named.3a9118",
+  "round": true,
+  "code": true,
+  "task": "mend-cooldown",
+  "label": "four-arm-5-6",
+  "run": "full/mend-cooldown-2",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/full/mend-cooldown-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "timer-named",
+      "text": "The `Timer` has an `aria-label` of its own that says what it times (such as `Time to answer: 8 seconds`).",
+      "note": "A-TIMER-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show mend-cooldown",
+        "files": [
+          "src/screens/index.ts",
+          "src/screens/mend-cooldown.tsx"
+        ]
+      },
+      "pass": null
+    }
+  ]
+}

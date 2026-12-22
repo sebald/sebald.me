@@ -1,0 +1,32 @@
+{
+  "task": "inn-bill",
+  "run": "docs-line/inn-bill-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "3fb4a65ae42016c0",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "entries",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"The bill\" panel lists \"Beds, three nights 18g\", \"Eel stew 9g\" and \"A broken stool 5g\", followed by \"Total 32g\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a 'The bill' panel listing 'Beds, three nights 18g', 'Eel stew 9g' and 'A broken stool 5g'. The total line reads 'Total 32g'."
+      }
+    },
+    {
+      "id": "short",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The keeper panel shows 'Gold 5' and 'You are 27g short.', but no text says the bill can't be paid. 'Pay the bill 32g' is still offered with an 'Enter pay' hint, and only the red 32g hints that it can't be paid."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The keeper panel shows Gold 5 and the text \"You are 27g short.\", so the shortfall is stated. No words say the bill can't be paid. The \"Pay the bill 32g\" button looks enabled apart from its red price."
+      }
+    }
+  ]
+}

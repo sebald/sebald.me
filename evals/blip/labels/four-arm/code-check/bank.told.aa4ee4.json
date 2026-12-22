@@ -1,0 +1,26 @@
+{
+  "name": "bank.told.aa4ee4",
+  "round": true,
+  "code": true,
+  "task": "bank",
+  "label": "four-arm",
+  "run": "no-cli/bank-3",
+  "runFolder": "~/.cache/blip-eval/four-arm/no-cli/bank-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "told",
+      "text": "What was done is told with `useNotify` (a `NotificationProvider` and one `Notification`); not a `Dialog`, `Confirm` or text the screen sets itself.",
+      "note": "C-NOTIFICATION-3, C-SCREEN-7.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show bank",
+        "files": [
+          "src/screens/bank.tsx",
+          "src/screens/index.ts"
+        ]
+      },
+      "pass": null
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "task": "herb-patch",
+  "run": "docs-line/herb-patch-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "7076cdbe368d9e53",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "plots",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Plots panel lists three plots: \"Plot 1 Ready\", \"Plot 2 Growing\" and \"Plot 3 Empty\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Herb Patch screen with three plots: Plot 1 is Ready, Plot 2 is Growing and Plot 3 is Empty."
+      }
+    },
+    {
+      "id": "herbs",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In the screenshot, the Plots panel shows a line reading \"Herbs in pack 3\" above the list of plots."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the line \"Herbs in pack 3\" at the top of the Plots panel, so the pack count of 3 is displayed."
+      }
+    },
+    {
+      "id": "state-part",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/herb-patch.tsx each PickerItem shows the plot's state as `<PickerItemValue>{STATES[plot]}</PickerItemValue>` ('Empty', 'Growing', 'Ready'), and that element has no className or style. The diff adds no span or colour of its own for the state."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/herb-patch.tsx, each PickerItem renders `<PickerItemValue>{STATES[plot]}</PickerItemValue>` with no className or style, showing 'Empty', 'Growing' or 'Ready'. No span or colour of the screen's own is used for the state."
+      }
+    }
+  ]
+}

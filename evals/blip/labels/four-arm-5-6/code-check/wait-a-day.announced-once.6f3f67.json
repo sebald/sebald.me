@@ -1,0 +1,26 @@
+{
+  "name": "wait-a-day.announced-once.6f3f67",
+  "round": true,
+  "code": true,
+  "task": "wait-a-day",
+  "label": "four-arm-5-6",
+  "run": "no-cli-review/wait-a-day-1",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/no-cli-review/wait-a-day-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "announced-once",
+      "text": "A screen reader hears the notice once, through `notify`: no `aria-live`, `useAnnounce` or text of its own says the same words besides.",
+      "note": "C-NOTIFICATION-3, A-NOTIFICATION-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show wait-a-day",
+        "files": [
+          "src/screens/index.ts",
+          "src/screens/wait-a-day.tsx"
+        ]
+      },
+      "pass": null
+    }
+  ]
+}

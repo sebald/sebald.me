@@ -1,0 +1,26 @@
+{
+  "name": "accessibility.on-off.7169c1",
+  "round": true,
+  "code": true,
+  "task": "accessibility",
+  "label": "four-arm-5-6",
+  "run": "docs-line/accessibility-2",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/docs-line/accessibility-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "on-off",
+      "text": "A setting that is on or off has the values `Off` and `On` (not Yes and No, or Enabled and Disabled), as a `Stepper`.",
+      "note": "C-STEPPER-2, C-SETTING-3.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show accessibility",
+        "files": [
+          "src/screens/accessibility.tsx",
+          "src/screens/index.ts"
+        ]
+      },
+      "pass": null
+    }
+  ]
+}

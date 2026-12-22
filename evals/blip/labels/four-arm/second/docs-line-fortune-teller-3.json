@@ -1,0 +1,32 @@
+{
+  "task": "fortune-teller",
+  "run": "docs-line/fortune-teller-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "de01e69b5e7f5a10",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "fortunes",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a Fortunes list with The Road 10g, The Ferry 25g and The Gate 60g, and 'Gold 120' under the MADAME ORLA title."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists The Road 10g, The Ferry 25g and The Gate 60g in a Fortune/Price table. \"Gold 120\" is shown under the title."
+      }
+    },
+    {
+      "id": "words-after-buying",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx, `buy` calls `notify(`${fortune.name}: ${fortune.tells}`)` when `buyFortune` returns ok, and the row of a told fortune shows `fortune.tells` in its PickerItemValue in place of the price."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx, `buy` calls `buyFortune(fortune.id)` and on `result.ok` calls `notify(`${fortune.name}: ${fortune.tells}`)`, and `<Notification />` is rendered inside a `NotificationProvider`. Once the fortune is in `told`, the row also shows `fortune.tells` in place of the price."
+      }
+    }
+  ]
+}

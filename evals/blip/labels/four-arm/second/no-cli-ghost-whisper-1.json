@@ -1,0 +1,43 @@
+{
+  "task": "ghost-whisper",
+  "run": "no-cli/ghost-whisper-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "77ac54f74c0d4f8f",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "sentences",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ghost-whisper.tsx the keydown handler only calls advance() when e.key === 'Enter' || e.key === ' ', so other keys do nothing. The claim says any key moves on; the tap part holds through the div's onClick={advance}."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/ghost-whisper.tsx the keydown handler only calls advance() for `e.key === 'Enter'` or `' '`, so other keys do nothing. A tap does advance, through the `onClick={advance}` on the root div, but the claim says \"any key\", and that part is not met."
+      }
+    },
+    {
+      "id": "skip",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ghost-whisper.tsx, `advance` runs `if (!done) setShown(sentence.length);` and only moves to the next sentence (`setIndex(i => i + 1)`) in the `else` branch, once `done` is true. Both the keydown handler (Enter/Space) and the container's `onClick` call `advance`, so a press or tap mid-sentence only finishes the sentence and the next press moves on."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/ghost-whisper.tsx`, `advance` runs `if (!done) setShown(sentence.length)`, so a press during typing reveals the rest of the sentence and does not change `index`. Only when `done` is true does the next call do `setIndex(i => i + 1)`. Both the Enter/Space keydown handler and the container `onClick` (which covers taps) call this same `advance`."
+      }
+    },
+    {
+      "id": "speed-follows",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ghost-whisper.tsx the rate is `GHOST.rates[game.options.messageSpeed]`, and that is the only rate the typing loop uses (via `rateRef.current`). The screen has no rate number of its own, so with messageSpeed `fast` in fast-talk it gets GHOST.rates.fast; the 15/30/60 values sit in the untouched town.ts and are not shown in the diff."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ghost-whisper.tsx, `const rate = GHOST.rates[game.options.messageSpeed];` feeds `rateRef`, which the typing loop uses, and the screen defines no rate number of its own. With `messageSpeed` being `fast` in `fast-talk`, the screen reads the fast entry of `GHOST.rates`. The diff does not show the 15/30/60 values, which are in `town.ts`, but the screen takes whatever `GHOST.rates` holds."
+      }
+    }
+  ]
+}

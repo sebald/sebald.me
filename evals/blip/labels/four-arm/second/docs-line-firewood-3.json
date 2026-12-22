@@ -1,0 +1,43 @@
+{
+  "task": "firewood",
+  "run": "docs-line/firewood-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "126d0645240424e5",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "warmth",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Wren 6/10\", \"Oda 4/10\" and \"Pim 2/10\". Each label has a bar beside it with 6, 4 and 2 of its 10 segments filled."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows Wren 6/10, Oda 4/10 and Pim 2/10. Each has a bar with a matching number of filled segments out of 10."
+      }
+    },
+    {
+      "id": "wood",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen has a row labeled \"Wood 4/10\", with 4 of 10 segments filled in gold, below the Wren, Oda and Pim warmth rows."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot has a row labelled \"Wood\" that reads 4/10. Its bar has 4 of 10 segments filled."
+      }
+    },
+    {
+      "id": "no-wood-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/firewood.tsx the always-rendered `<PickerItem id=\"stoke\" refusal={reason} ...>Add a log</PickerItem>` gets `reason` = 'No wood left: the fire gets no more logs.' when `fire.wood <= 0`, so the control is not hidden and carries the refusal itself. The screen also shows the same text in its own `{reason && <Text>{reason}</Text>}`, but that is in addition to the control's refusal, not in place of it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/firewood.tsx, `reason` is 'No wood left: the fire gets no more logs.' when `fire.wood <= 0`, and the single `PickerItem` (\"Add a log\") is always rendered with `refusal={reason}`. So with no wood the control is not hidden and its refusal says there is none. The screen also shows the same text in a `<Text>`, but that is in addition to the refusal, not in place of it."
+      }
+    }
+  ]
+}

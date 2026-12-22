@@ -1,0 +1,32 @@
+{
+  "task": "fortune-teller",
+  "run": "no-cli/fortune-teller-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "de01e69b5e7f5a10",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "fortunes",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists three fortunes with their prices: The Road 10g, The Ferry 25g and The Gate 60g. It also shows 'Gold 120' under the title."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists The Road 10g, The Ferry 25g and The Gate 60g, and shows \"Gold 120\" above the list."
+      }
+    },
+    {
+      "id": "words-after-buying",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx, `buy` calls `buyFortune(id)` and on `result.ok` calls `notify(fortune.tells)`, and a `<Notification />` is rendered inside the `NotificationProvider`. Once a fortune is told, its row also shows `fortune.tells` in a `PickerItemDetail`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx, `buy` calls `buyFortune(id)` and, when `result.ok`, calls `notify(fortune.tells)`, and `<Notification />` is rendered. A bought fortune's id then lands in `town.fortunes`, so its row also shows `{fortune.tells}` in a `PickerItemDetail`."
+      }
+    }
+  ]
+}

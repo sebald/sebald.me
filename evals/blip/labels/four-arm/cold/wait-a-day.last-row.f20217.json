@@ -1,0 +1,25 @@
+{
+  "name": "wait-a-day.last-row.f20217",
+  "round": true,
+  "task": "wait-a-day",
+  "label": "four-arm",
+  "run": "no-cli/wait-a-day-3",
+  "runFolder": "~/.cache/blip-eval/four-arm/no-cli/wait-a-day-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "last-row",
+      "text": "On the last day, the row to wait stays in the list as a `disabled` `PickerItem` with a `note`, or with a `refusal`, that says why; not hidden.",
+      "note": "C-PICKER-13, C-PICKER-14.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show wait-a-day",
+        "files": [
+          "src/screens/index.ts",
+          "src/screens/wait-a-day.tsx"
+        ]
+      },
+      "pass": null
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "task": "bank",
+  "run": "no-cli-review/bank-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c1a984a81252c187",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "balances",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The BANK screen has a 'Your gold' panel with 'Carried 120' and 'In the bank 80', so both the party's gold and the bank's holding appear with the stated values."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The bank screen shows \"Your gold\" with \"Carried 120\" and \"In the bank 80\"."
+      }
+    },
+    {
+      "id": "choice",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The panel shows the row 'Action  Deposit' and the row 'Amount  10', so the starting amount of 10 is there. But 'Withdraw' does not appear anywhere on the screen, so it is not shown as a choice between depositing and withdrawing; the '↔ change' hint does not say what the other options are."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The bank screen has an 'Action' row set to Deposit, which ←→ can change. It also has an 'Amount' row showing 10, and a 'Deposit' button below them."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/bank.tsx the form's only `Button` is `<Button type=\"submit\">{action}</Button>` inside `Actions`. Its word is the chosen action, 'Deposit' or 'Withdraw' (the `DEPOSIT`/`WITHDRAW` constants), so it names what it does and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/bank.tsx has exactly one `Button` (`<Button type=\"submit\">{action}</Button>` in `Actions`). Its label is `Deposit` or `Withdraw`, which names what it does, and it is never OK, Submit or Confirm."
+      }
+    }
+  ]
+}

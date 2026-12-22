@@ -1,0 +1,43 @@
+{
+  "task": "bank",
+  "run": "docs-line/bank-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c1a984a81252c187",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "balances",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "Under the 'BANK OF MOSSY FORD' title, the screen shows 'Pack 120' for the party's gold and 'Bank 80' for what the bank holds."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen header line reads \"Pack 120   Bank 80\". That matches the party's gold (120) and the bank's holding (80)."
+      }
+    },
+    {
+      "id": "choice",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen has Deposit and Withdraw tabs, with Deposit selected. Below them is a list of amounts (10g, 20g, 30g, 50g, 80g, 100g) where the cursor is on 10g, and the side panel reads \"Deposit 10g.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Deposit and Withdraw tabs, with Deposit selected. Below them is an amount list (10g, 20g, 30g, 50g, 80g, 100g) with the cursor on 10g, and the message at the right reads \"Deposit 10g.\""
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/bank.tsx imports and renders no `Button` at all. Amounts are sent by selecting a `PickerItem` (onSelect={() => send(tab, amount)}) inside a `Picker`, with `Tab`s for Deposit/Withdraw, so there is no main Button whose word says what it does."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/bank.tsx imports and renders no `Button` at all; amounts are chosen through `PickerItem`s inside a `Picker`, and `Tab`s switch the mode, so there is no main `Button` with a verb label like `Deposit the gold`."
+      }
+    }
+  ]
+}

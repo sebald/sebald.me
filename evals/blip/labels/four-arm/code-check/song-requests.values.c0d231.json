@@ -1,0 +1,26 @@
+{
+  "name": "song-requests.values.c0d231",
+  "round": true,
+  "code": true,
+  "task": "song-requests",
+  "label": "four-arm",
+  "run": "docs-line/song-requests-2",
+  "runFolder": "~/.cache/blip-eval/four-arm/docs-line/song-requests-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "values",
+      "text": "A song’s mood and minutes is written as the row’s own part (a `PickerItemValue`, a `PickerItemDetail` or the item’s `note`); not as a span with a size, an opacity or a colour of its own, and not run into the name (`Pay · 15g`).",
+      "note": "C-PICKER-6.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show song-requests",
+        "files": [
+          "src/screens/index.ts",
+          "src/screens/song-requests.tsx"
+        ]
+      },
+      "pass": null
+    }
+  ]
+}

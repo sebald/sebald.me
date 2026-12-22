@@ -1,0 +1,26 @@
+{
+  "name": "inn-bill.ledger.255210",
+  "round": true,
+  "code": true,
+  "task": "inn-bill",
+  "label": "four-arm",
+  "run": "full/inn-bill-1",
+  "runFolder": "~/.cache/blip-eval/four-arm/full/inn-bill-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "ledger",
+      "text": "The entries are the rows of a Blip UI `Ledger` (a `LedgerRow` each, the amount as its value); not a table, a list or a grid of the screen’s own.",
+      "note": "C-LEDGER-1, C-LEDGER-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show inn-bill",
+        "files": [
+          "src/screens/index.ts",
+          "src/screens/inn-bill.tsx"
+        ]
+      },
+      "pass": null
+    }
+  ]
+}

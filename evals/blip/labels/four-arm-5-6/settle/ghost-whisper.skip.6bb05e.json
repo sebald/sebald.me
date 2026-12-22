@@ -1,0 +1,35 @@
+{
+  "name": "ghost-whisper.skip.6bb05e",
+  "settle": true,
+  "task": "ghost-whisper",
+  "label": "four-arm-5-6",
+  "run": "no-cli-review/ghost-whisper-3",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/no-cli-review/ghost-whisper-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "skip",
+      "text": "A press or a tap while a sentence is still appearing shows the rest of it at once and does not move on; only the next press does.",
+      "note": "C-TYPEWRITER-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show ghost-whisper",
+        "files": [
+          "src/screens/ghost-whisper.tsx",
+          "src/screens/index.ts"
+        ]
+      },
+      "pass": null,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/ghost-whisper.tsx, a press during typing calls setPhase('skipped'), which sets `skipped` on the Typewriter and does not advance `at`, so the first half holds. But only `onDone` moves the phase from 'skipped' to 'done', and the diff does not show that the Typewriter fires `onDone` when skipped; if it doesn't, every later press just sets 'skipped' again and the next press never moves on."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/ghost-whisper.tsx the `useAnyKey` handler returns `setPhase('skipped')` whenever `phase !== 'done'`, so a press during typing only skips and never changes `at`. `skipped={phase !== 'typing'}` is passed to `Typewriter`, and `onDone` sets phase to 'done', so only the next press runs `setAt(at + 1)`. This relies on `Typewriter` firing `onDone` after a skip, which the diff does not show, so I took it from the note (C-TYPEWRITER-2)."
+        }
+      ]
+    }
+  ]
+}

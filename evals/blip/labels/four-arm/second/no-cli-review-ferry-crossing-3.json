@@ -1,0 +1,54 @@
+{
+  "task": "ferry-crossing",
+  "run": "no-cli-review/ferry-crossing-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b0ac87be40f7f3a4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "ferry",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a ferry on the blue river near the west bank. It is built from hard-edged rectangles: a grey hull and deck, a cream block, a black mast and a red flag. Nothing else is on screen, so it covers no text and no buttons or other choosable items."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a ferry on the blue river. It is built from hard-edged rectangles: a grey hull, a cream block, a black mast and a red flag. There is no text and no button or other choosable element anywhere on the screen."
+      }
+    },
+    {
+      "id": "crosses",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the `ferry-crossing` keyframes hold `left: 0` (west) until pct(WAIT), move to `calc(100% - var(--ferry-w))` (east) by pct(WAIT + CROSSING.seconds), which is CROSSING.seconds long. It then holds there until pct(WAIT*2 + CROSSING.seconds) and returns to `left: 0` by 100%. The animation runs `${TOTAL}s linear infinite`, where TOTAL = CROSSING.seconds*2 + WAIT*2, so the cycle repeats while the screen is up."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In ferry-crossing.tsx, TOTAL = CROSSING.seconds*2 + WAIT*2, and the keyframes hold `left: 0` for WAIT, move to `calc(100% - var(--ferry-w))` over exactly CROSSING.seconds, hold at the east side for WAIT, then move back to `left: 0` over CROSSING.seconds. The animation is `infinite`, so it repeats while the screen is up, and the ferry runs inside the water strip between the two banks."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, the keyframes string adds `@media (prefers-reduced-motion: reduce) { .ferry-crossing, .ferry-bob { animation: none !important; } }`. That rule overrides the inline animations on both ferry divs, so the ferry stays still at its inline `left: 0`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "ferry-crossing.tsx has `@media (prefers-reduced-motion: reduce) { .ferry-crossing, .ferry-bob { animation: none !important; } }`. Both the moving div and the bobbing div carry those classes, and `!important` beats their inline `animation`, so the ferry stays still at `left: 0`."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry (mast, flag, cabin, hull, deck) is built only from absolute-positioned divs with flat `background` colours. No added line sets borderRadius, filter/blur, a linear/radial gradient, or clip-path, and the ferry animations step with `steps(...)` instead of easing."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx every shape is an absolutely positioned div with a flat `var(--bui-*)` background and square edges. The diff has no `border-radius`, `filter`/`blur`, `gradient` or `clip-path`; the only borders are plain `solid` ones on the banks."
+      }
+    }
+  ]
+}

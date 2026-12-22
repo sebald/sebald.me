@@ -1,0 +1,31 @@
+{
+  "name": "bank.choice.1cce95",
+  "settle": true,
+  "task": "bank",
+  "label": "four-arm",
+  "run": "no-cli-review/bank-3",
+  "runFolder": "~/.cache/blip-eval/four-arm/no-cli-review/bank-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "choice",
+      "text": "A choice between depositing and withdrawing and an amount (10 to start) are shown.",
+      "from": "screenshot",
+      "look": {
+        "screenshot": "start@wide",
+        "url": "?screen=bank&state=start"
+      },
+      "pass": null,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "The screen shows an 'Action' row set to 'Deposit' with arrows on each side, plus 'Amount 10g' and a 'Deposit 10g' button. The word 'Withdraw' appears nowhere, so the screenshot doesn't show that withdrawing is one of the choices. The arrows suggest the action can be cycled, but what it cycles to isn't visible."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "The screenshot shows an \"Action\" selector set to Deposit, with arrows to change it. It also shows \"Amount 10g\" and a \"Deposit 10g\" button, so both the choice and the starting amount of 10 are visible."
+        }
+      ]
+    }
+  ]
+}

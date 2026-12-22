@@ -1,0 +1,43 @@
+{
+  "task": "feast",
+  "run": "no-cli/feast-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "6f1eabbfa018f605",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "order",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Feast screen shows Dish 'Eel Stew 5g', Portions '1', Wine 'Off', and a line reading 'Cost 5  Gold 120'."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the feast screen with Dish \"Eel Stew 5g\", Portions 1, Wine Off, and \"Cost 5  Gold 120\"."
+      }
+    },
+    {
+      "id": "cost-follows",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/feast.tsx the cost is worked out at render (`const cost = feastCost(chosen.id, portions, wine)`). Each Stepper's onValueChange updates dish, portions or wine state, so a change re-renders the component and recomputes the cost shown in `<Readout value={cost}>Cost</Readout>`, independent of `send`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/feast.tsx, `cost = feastCost(chosen.id, portions, wine)` is computed in the render body from the dish, portions and wine state. Each Stepper's onValueChange updates that state, so the cost is recomputed on every change, and `<Readout value={cost}>Cost</Readout>` shows it. The Steppers handle both keyboard and touch input, and the cost does not depend on sending the order."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx has exactly one Button, `<Button type=\"submit\">Send order</Button>` inside `<Actions>`. Its label names the action and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/feast.tsx has a single Button inside Actions (line `<Button type=\"submit\">Send order</Button>`). It's the only main button, but its label \"Send order\" is generic and doesn't say what the button does in the way the claim requires (like \"Hold the feast\"), so the claim doesn't hold."
+      }
+    }
+  ]
+}

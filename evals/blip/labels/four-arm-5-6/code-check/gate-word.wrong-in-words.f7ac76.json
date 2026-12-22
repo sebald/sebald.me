@@ -1,0 +1,26 @@
+{
+  "name": "gate-word.wrong-in-words.f7ac76",
+  "round": true,
+  "code": true,
+  "task": "gate-word",
+  "label": "four-arm-5-6",
+  "run": "full/gate-word-1",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/full/gate-word-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "wrong-in-words",
+      "text": "A wrong word, or none, is said in words in the field’s `error` or a `FieldError`, shown only while it is so; not by a colour alone, and not in a `Notification` or `Dialog`.",
+      "note": "C-TEXT-FIELD-2, C-FIELD-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show gate-word",
+        "files": [
+          "src/screens/gate-word.tsx",
+          "src/screens/index.ts"
+        ]
+      },
+      "pass": null
+    }
+  ]
+}

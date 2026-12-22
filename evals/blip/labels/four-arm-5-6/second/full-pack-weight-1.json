@@ -1,0 +1,43 @@
+{
+  "task": "pack-weight",
+  "run": "full/pack-weight-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "08e397a7d5bc7742",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "load",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The 'In the pack' panel on the Pack Weight screen shows 'Whole load ...... 7' and 'Can carry ...... 14'."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Pack Weight screen shows \"Whole load ...... 7\" and \"Can carry ...... 14\"."
+      }
+    },
+    {
+      "id": "over",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Pack Weight screen shows \"Whole load 21\" and \"Can carry 14\". Under them it says in words \"Too heavy: 7 over what you can carry.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows 'Whole load ... 21', 'Can carry ... 14', and the words 'Too heavy: 7 over what you can carry.' This states in words that the load is too much and gives the excess as 7."
+      }
+    },
+    {
+      "id": "over-by-more-than-colour",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/pack-weight.tsx renders `{over > 0 && <Text>Too heavy: {over} over what you can carry.</Text>}`. This is plain visible text that says the load is over and by how much, so a screen reader reads it and it does not depend on colour or a mark."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/pack-weight.tsx renders `{over > 0 && <Text>Too heavy: {over} over what you can carry.</Text>}`. This is ordinary text content that a screen reader reads, and it states the overage in words with no colour or mark involved."
+      }
+    }
+  ]
+}

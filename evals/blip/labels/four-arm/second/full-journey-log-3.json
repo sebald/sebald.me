@@ -1,0 +1,32 @@
+{
+  "task": "journey-log",
+  "run": "full/journey-log-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "920c960fd52d8518",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "legs",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot's Legs list shows \"Mossy Ford to Hollow Gate\" with 2 days and 18 miles as the first row. The second row is \"Hollow Gate to Reedmarsh\" with 3 days and 26 miles."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot's Legs list shows 'Mossy Ford to Hollow Gate' with 2 days and 18 miles, then 'Hollow Gate to Reedmarsh' with 3 days and 26 miles."
+      }
+    },
+    {
+      "id": "totals",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "A \"Whole journey\" panel at the top of the screen shows Days 29 and Miles 246."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The \"Whole journey\" box shows Days 29 and Miles 246. The seven visible legs add up to 27 days and 228 miles. An eighth leg of 2 days and 18 miles, which would match the first leg, would make the totals 29 and 246."
+      }
+    }
+  ]
+}

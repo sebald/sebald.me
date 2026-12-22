@@ -1,0 +1,43 @@
+{
+  "task": "training-plan",
+  "run": "full/training-plan-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "0c8e2bf15e1afc4e",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "order",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The screenshot shows Wren selected, the party's gold (120) and the line \"10 gold a day.\" It does not show a focus (no Strength), a number of days, or a cost for the booking. Only a party list with \"choose · Enter train\" is on screen."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screen shows the party list (Wren, Oda, Pim) and Gold 120. It also shows '10 gold a day' in the subtitle. It shows no focus (Strength), no number of days (1) and no computed cost of 10."
+      }
+    },
+    {
+      "id": "cost-follows",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx the Booking component works out `const cost = days * TRAINING.dayCost` on every render, and the days Stepper's `onValueChange={value => setDays(Number(value))}` updates state. So each change of days re-renders `<Readout value={cost}>Cost</Readout>`, not only on submit."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx, `const cost = days * TRAINING.dayCost;` is computed in render from the `days` state, which the Days Stepper updates via `onValueChange` (keyboard and touch). `<Readout value={cost}>Cost</Readout>` shows it, so the displayed cost changes with each days change and not only at `startTraining`."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx, the Booking window's Actions has a single main `<Button type=\"submit\">Book</Button>`, so its word names the action rather than OK, Submit or Confirm. The only other button is `<Button variant=\"secondary\" onClick={onClose}>Back</Button>`, which is secondary."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/training-plan.tsx, the Booking form has one default `<Button type=\"submit\">Book</Button>`, with the other button set to `variant=\"secondary\"` and labelled `Back`. \"Book\" names the action and is not OK, Submit or Confirm."
+      }
+    }
+  ]
+}

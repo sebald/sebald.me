@@ -1,0 +1,43 @@
+{
+  "task": "herb-patch",
+  "run": "full/herb-patch-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "7076cdbe368d9e53",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "plots",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows three plots: \"Plot 1: ready (pick)\", \"Plot 2: growing\" and \"Plot 3: empty (plant)\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists three plots: Plot 1 is \"ready (pick)\", Plot 2 is \"growing\", and Plot 3 is \"empty (plant)\"."
+      }
+    },
+    {
+      "id": "herbs",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Plots panel on the Herb Patch screen has a line reading \"Herbs in the pack 3\", above the three plot rows."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Herb Patch screen with the line \"Herbs in the pack 3\" above the three plots."
+      }
+    },
+    {
+      "id": "state-part",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/herb-patch.tsx the state is only part of the PickerItem's text label (`Plot ${i + 1}: ${STATE_NAME[plot]}`, plus '(plant)'/'(pick)'), not given by a Tag, PickerItemValue or PickerItemDetail; none of those are imported or used."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/herb-patch.tsx the plot state is plain text in the PickerItem children (`Plot ${i + 1}: ${STATE_NAME[plot]}`, plus '(plant)' or '(pick)'). No Tag, PickerItemValue or PickerItemDetail is used, and none of them is imported."
+      }
+    }
+  ]
+}

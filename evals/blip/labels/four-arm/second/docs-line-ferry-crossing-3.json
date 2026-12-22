@@ -1,0 +1,54 @@
+{
+  "task": "ferry-crossing",
+  "run": "docs-line/ferry-crossing-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b0ac87be40f7f3a4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "ferry",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a blocky ferry at the west edge of the blue river: a flat hull, a dark cabin with a small window, and a red flag, all made of hard-edged rectangles. There is no text and no button or other choosable element anywhere on the screen, so it covers neither words nor anything to choose."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a ferry on the blue river. It has a flat deck, a cabin, a window and a red flag, all drawn as hard-edged rectangles. No text, buttons or other choosable items appear anywhere on the screen, so nothing is covered."
+      }
+    },
+    {
+      "id": "crosses",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, `along` moves the ferry from 0 (west) to 1 (east) over `CROSSING.seconds`, holds at 1 for `WAIT` (2 s), returns over `CROSSING.seconds`, holds at 0, and repeats through `seconds % (2 * leg)` driven by `useClock`. Under reduced motion the clock is paused (`useClock(!reduced, TICK_MS)`), so the ferry stays still for those players only."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In `src/screens/ferry-crossing.tsx`, `along()` runs west to east over `CROSSING.seconds`, holds at 1 for `WAIT`, returns over `CROSSING.seconds`, then holds at 0. The modulo `% (2 * leg)` repeats this, and `useClock` drives it each tick. The ferry's `marginLeft` of `(100% - ferry width) * at` inside the bank-to-bank container moves it from the west edge to the east edge."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, FerryCrossing calls `const reduced = useReducedMotion()` and drives the ferry with `useClock(!reduced, TICK_MS)`, commented 'rests under reduced motion'. For a player who asked for less motion the clock is off and the ferry holds one position."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, `const reduced = useReducedMotion();` feeds `useClock(!reduced, TICK_MS)`, so the clock is switched off under reduced motion. The ferry position `along(ms / 1000)` then stays at one frame, and the code comment says the art rests."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry is plain `Block` divs styled only with position, left/top/width/height and a flat `background` colour variable. The `Ferry` wrapper sets only position, width and height, and no borderRadius, filter/blur, gradient or clipPath appears anywhere in the diff."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the Ferry is built only from `Block` divs with solid `background` colours and absolute positioning. The new file has no `borderRadius`, `filter`/`blur`, `gradient` or `clip-path` anywhere, and the banks and ripples are solid fills too."
+      }
+    }
+  ]
+}

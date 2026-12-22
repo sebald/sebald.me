@@ -1,0 +1,32 @@
+{
+  "task": "ferry-fund",
+  "run": "no-cli/ferry-fund-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "34dd7e962ccbe6ed",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "fund",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Fund panel shows \"Given 35 of 100g\" and a bar with 10 cells, of which 3 are lit gold and 7 are dark. Below it, \"Your gold\" reads 120g."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Fund panel shows \"Given 35 of 100g\" and \"Your gold 120g\". The bar next to \"10g a cell\" has 3 gold cells lit and 7 dark ones, so 10 cells in all."
+      }
+    },
+    {
+      "id": "gives",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen's \"Give\" panel lists three options, \"Give 10g\", \"Give 25g\" and \"Give 50g\", with a selection cursor on the first one."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a 'Give' panel listing three options: Give 10g, Give 25g and Give 50g."
+      }
+    }
+  ]
+}

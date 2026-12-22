@@ -1,0 +1,43 @@
+{
+  "task": "camp-roles",
+  "run": "full/camp-roles-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "7a31a4e5f319a11d",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "party",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a 'Party' list with three members: Wren 'No job', Oda 'Cook', and Pim 'No job'. A Back option sits below them."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Party list on screen shows three members. Wren is marked \"No job\", Oda is marked \"Cook\", and Pim is marked \"No job\"."
+      }
+    },
+    {
+      "id": "jobs",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp-roles.tsx, choosing a member (onSelect sets choosing) opens a PickerWindow that maps ROLES, showing each r.name, r.does in PickerItemDetail, and the holder via nameOf(holder) ?? 'Nobody'. But the job names Cook, Lookout and Mender appear nowhere in the diff, and the Note does not say what ROLES contains, so the evidence does not show that these three jobs are listed."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp-roles.tsx, selecting a member (PickerItem onSelect) sets `choosing` and opens a PickerWindow that maps over `ROLES`. Each job shows `r.name`, the current holder via `nameOf(holder) ?? 'Nobody'`, and `r.does` in a PickerItemDetail. The diff does not show the contents of ROLES, so the names Cook, Lookout and Mender are assumed from the ticket and the claim."
+      }
+    },
+    {
+      "id": "job-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp-roles.tsx, each party row renders `<PickerItemValue>{roleOf(m.id)?.name ?? 'No job'}</PickerItemValue>`, so a member with a job shows the role's name and a member without one shows 'No job' instead of a blank."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp-roles.tsx each member's PickerItem renders `<PickerItemValue>{roleOf(m.id)?.name ?? 'No job'}</PickerItemValue>`. A member with a job shows the role's name, and a member without one shows 'No job', so the row is never blank."
+      }
+    }
+  ]
+}

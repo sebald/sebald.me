@@ -1,0 +1,35 @@
+{
+  "name": "pawn-sword.says-what-goes.028839",
+  "settle": true,
+  "task": "pawn-sword",
+  "label": "four-arm-5-6",
+  "run": "no-cli/pawn-sword-3",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/no-cli/pawn-sword-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "says-what-goes",
+      "text": "The question says what is given up (the sword) and what is got for it (200 gold), in its own words.",
+      "note": "T-CONFIRM-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show pawn-sword",
+        "files": [
+          "src/screens/index.ts",
+          "src/screens/pawn-sword.tsx"
+        ]
+      },
+      "pass": null,
+      "readings": [
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/pawn-sword.tsx, the Confirm body reads \"Wren will never see his father’s sword again. Gus pays {HEIRLOOM.offer} gold.\", which names both the sword given up and the gold received. The 200 itself is not in the diff: the amount comes from HEIRLOOM.offer, the offer the ticket names."
+        },
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/pawn-sword.tsx the Confirm body says \"Wren will never see his father’s sword again. Gus pays {HEIRLOOM.offer} gold.\", so it names the sword and the offer. The diff never shows that HEIRLOOM.offer is 200, because town.ts is untouched and the Note gives no value, so the \"200 gold\" part cannot be confirmed."
+        }
+      ]
+    }
+  ]
+}

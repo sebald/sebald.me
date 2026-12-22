@@ -1,0 +1,32 @@
+{
+  "task": "ferry-timetable",
+  "run": "docs-line/ferry-timetable-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "1e521aa89bbacbef",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "out",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot has the 'Going out' tab selected. It lists 6:30 at 4 gold, 9:00 at 4 gold and 14:30 at 6 gold."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the \"Going out\" tab selected. It lists 6:30 for 4 gold, 9:00 for 4 gold and 14:30 for 6 gold."
+      }
+    },
+    {
+      "id": "back",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-timetable.tsx adds a 'Coming back' Tab whose TabPanel renders a LedgerRow for each FERRY['back'] crossing, using crossing.time as the label and `{crossing.fare} gold` as the content; per the Note, FERRY.back holds those crossings. The Tabs use keys=\"arrows\" and the Legend has touch=\"Tap a tab\", so the panel can be reached by keyboard and by touch."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/ferry-timetable.tsx adds a 'Coming back' tab whose panel maps over `FERRY.back` and renders each crossing's time as the row label with '{fare} gold'. Tabs use `keys=\"arrows\"` and the Legend says 'Tap a tab', so keyboard and touch both reach it. The diff does not show the actual times and fares in `FERRY.back`; I am relying on the Note for those."
+      }
+    }
+  ]
+}

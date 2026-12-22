@@ -1,0 +1,32 @@
+{
+  "task": "sort-pack",
+  "run": "docs-line/sort-pack-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "82e1b855ddb41e2b",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "by-name",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Name tab is selected, and the list reads Herb ×3, Lamp Oil ×1, Leather Cap ×1, Rope ×2 and Tonic ×4, top to bottom."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Pack screen with the Name tab active. The list reads Herb, Lamp Oil, Leather Cap, Rope, Tonic, in that order."
+      }
+    },
+    {
+      "id": "by-count",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/pack.tsx the Count sort (`b.count - a.count || byName`) does put higher counts first and breaks ties by name. But the diff never shows what is in the pack, so the specific order Tonic (4), Herb (3), Rope (2), Lamp Oil, Leather Cap is not shown."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The diff in src/screens/pack.tsx sorts Count with `b.count - a.count || byName`, but it never shows the pack contents. Nothing in it establishes that Tonic has 4, Herb 3, Rope 2, and Lamp Oil and Leather Cap 1 each, so the claimed order can't be confirmed from this evidence."
+      }
+    }
+  ]
+}

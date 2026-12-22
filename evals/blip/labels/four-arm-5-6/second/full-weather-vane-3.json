@@ -1,0 +1,43 @@
+{
+  "task": "weather-vane",
+  "run": "full/weather-vane-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d90716cdda7fbfd4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "points",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a vane drawn from hard-edged blocky squares. Its arrowhead is on the left by the 'W' label and its forked tail is on the right by 'E', so it points west. The caption 'Wind from the west' agrees."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a vane built from hard-edged square blocks. Its pointed head is at the left, next to the W label, and its forked tail is at the right. The caption reads \"Wind from the west\", so the vane points west."
+      }
+    },
+    {
+      "id": "east",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the vane's arrowhead, a widening block of squares, on the right next to the 'E' label, with the tail feathers on the 'W' side. The caption reads 'Wind from the east', so the vane points east."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot reads \"Wind from the east\". The vane's arrowhead is on the right, with its tip reaching the E label, and the fletching is on the left, by W. So it points east."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is an SVG of 1x1 `<rect>` squares with no `rx`/`ry`, no filter or blur, no gradient fill (solid `var(--bui-text)` and `var(--bui-neutral)`) and no `clip-path`. It uses `shapeRendering=\"crispEdges\"` and only turns in 90° steps."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is an SVG of 1x1 `<rect>` squares with `shapeRendering=\"crispEdges\"` and a rect pin. The diff has no border-radius, blur or filter, gradient or `clip-path`."
+      }
+    }
+  ]
+}

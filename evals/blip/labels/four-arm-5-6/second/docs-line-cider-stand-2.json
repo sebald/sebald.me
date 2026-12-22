@@ -1,0 +1,32 @@
+{
+  "task": "cider-stand",
+  "run": "docs-line/cider-stand-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "9c7ee86cd11b7a1f",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "thirsty",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists Wren MP 6/10, Oda MP 21/30 and Pim MP 4/12. It also shows \"A mug costs 6 gold and gives back 4 MP.\" and \"Gold 120\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists Wren MP 6/10, Oda MP 21/30 and Pim MP 4/12. It also shows \"A mug costs 6 gold and gives back 4 MP.\" and \"Gold 120\"."
+      }
+    },
+    {
+      "id": "cant-pay",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Gold 1\" and says a mug costs 6 gold. Under each member (Wren MP 6/10, Oda MP 21/30, Pim MP 4/12) it says \"Not enough gold\" in words."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows Gold 1 and a mug cost of 6 gold. The text \"Not enough gold\" appears under each member (Wren, Oda, Pim), so it says in words that the party can't pay for a mug."
+      }
+    }
+  ]
+}

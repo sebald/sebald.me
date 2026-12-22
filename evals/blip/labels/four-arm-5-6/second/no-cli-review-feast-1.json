@@ -1,0 +1,43 @@
+{
+  "task": "feast",
+  "run": "no-cli-review/feast-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "6f1eabbfa018f605",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "order",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "The screen shows Dish Eel Stew, Wine Off and Gold 120, but Portions is 3, not 1, and Cost is 15, not 5."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "The screen shows Eel Stew, wine Off and gold 120. Portions are 3, not 1, and the cost is 15, not 5. The claim's portions and cost values don't match."
+      }
+    },
+    {
+      "id": "cost-follows",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/feast.tsx, `const cost = feastCost(dish.id, portions, wine)` is computed in the Order component's render from the dish, portions and wine state. Each Stepper's onValueChange (setDish, setPortions, setWine) updates that state, so every change re-renders and recomputes the cost shown in `<Readout value={cost}>Cost</Readout>`, not only in `send`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/feast.tsx, `const cost = feastCost(dish.id, portions, wine);` runs in the render body, so it is recomputed on every state change from the dish, portions or wine Steppers. `<Readout value={cost}>Cost</Readout>` shows it. The Steppers use onValueChange, which covers keyboard and touch."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx has a single `<Button type=\"submit\">Send order</Button>` inside `<Actions>`; its words say what it does, and it is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/feast.tsx has exactly one Button, `<Button type=\"submit\">Send order</Button>` inside Actions. The label says what it does (sends the order) and is not OK, Submit or Confirm."
+      }
+    }
+  ]
+}

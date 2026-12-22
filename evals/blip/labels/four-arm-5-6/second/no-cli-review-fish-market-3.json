@@ -1,0 +1,32 @@
+{
+  "task": "fish-market",
+  "run": "no-cli-review/fish-market-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "15f3784445688c69",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "fish",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Fish Market screen has a 'Your catch' panel. It shows 'Fish ... 7', 'Price each .. 3 gold' and 'Gold ... 120'."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Fish Market screen shows \"Fish ... 7\", \"Price each ... 3 gold\" and \"Gold ... 120\", so all three values in the claim are on screen."
+      }
+    },
+    {
+      "id": "bounds",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fish-market.tsx the Stepper's values are only `Array.from({ length: fish }, (_, i) => String(i + 1))`, i.e. \"1\" through the fish count (7 in `catch`), and the sold count is also capped by `Math.min(wanted, fish)`. Left/Right and touch can only pick from that list, so the amount can't go below 1 or above the fish the party has."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/fish-market.tsx builds the Stepper `values` as `Array.from({ length: fish }, ...)`, so the choices are only \"1\" through String(fish). `count = Math.min(wanted, fish)` and `wanted` starts at 1, so the amount stays within 1 to the party's fish (7 in `catch`), whether set by keyboard or touch. The 7 itself isn't visible in the diff, but the range is derived from `village.fish`."
+      }
+    }
+  ]
+}

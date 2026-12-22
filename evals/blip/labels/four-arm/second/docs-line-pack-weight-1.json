@@ -1,0 +1,43 @@
+{
+  "task": "pack-weight",
+  "run": "docs-line/pack-weight-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "08e397a7d5bc7742",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "load",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The panel on the screen reads \"Load 7/14\", showing both the load of 7 and the carry limit of 14. Below it is a bar with 7 of 14 segments filled and the line \"Within what the party can carry; 7 to spare.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Load 7/14\" with a bar. The text below it reads \"Within what the party can carry; 7 to spare.\" That gives a load of 7 and a maximum of 14."
+      }
+    },
+    {
+      "id": "over",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The panel's bottom line reads \"Too heavy: 7 over what the party can carry (14).\" The items add up to 21 (3+6+4+8). Separately, the \"Load\" line shows 14/14 rather than 21/14, but this claim is only about the overload message."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Too heavy: 7 over what the party can carry (14).\" The items add up to 21 (3+6+4+8), so the words and the amount of 7 match. The \"Load 14/14\" label looks clamped, but the claim is only about the words and the amount."
+      }
+    },
+    {
+      "id": "over-by-more-than-colour",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/pack-weight.tsx, when over > 0 a plain <Text> reads \"Too heavy: {over} over what the party can carry ({CARRY_MAX}).\", so a screen reader hears it. The Meter's secondary variant only adds colour; that Meter is aria-hidden, and the words do not depend on it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/pack-weight.tsx renders a plain `<Text>` \"Too heavy: {over} over what the party can carry ({CARRY_MAX}).\" when `over > 0`, so the over state is in words and in the DOM for a screen reader. The `secondary` Meter variant is only an extra cue, and the Meter is `aria-hidden` while the Readout and the text carry the information."
+      }
+    }
+  ]
+}

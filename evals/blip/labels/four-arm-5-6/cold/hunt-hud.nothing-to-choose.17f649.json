@@ -1,0 +1,25 @@
+{
+  "name": "hunt-hud.nothing-to-choose.17f649",
+  "round": true,
+  "task": "hunt-hud",
+  "label": "four-arm-5-6",
+  "run": "full/hunt-hud-3",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/full/hunt-hud-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "nothing-to-choose",
+      "text": "Nothing on the screen can be chosen: no `Picker`, `Button`, `Stepper` or other control of the kit, and no control of the browser’s.",
+      "note": "P-HUD-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show hunt-hud",
+        "files": [
+          "src/screens/hunt-hud.tsx",
+          "src/screens/index.ts"
+        ]
+      },
+      "pass": null
+    }
+  ]
+}

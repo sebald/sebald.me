@@ -1,0 +1,35 @@
+{
+  "name": "troll-riddle.grumm-speaks.ba50b7",
+  "settle": true,
+  "task": "troll-riddle",
+  "label": "four-arm-5-6",
+  "run": "no-cli/troll-riddle-2",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/no-cli/troll-riddle-2",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done. Two readings disagree on this claim; `readings` are what each said, in no order. Check them, don't take either.",
+  "statements": [
+    {
+      "id": "grumm-speaks",
+      "text": "Grumm’s riddle is said in a `Line` (with `variant=\"secondary\"` as the other side) or in a `SpeechBubble`, and Grumm is named in words; not as plain text on the stage.",
+      "note": "P-DUEL-2, C-LINE-1, A-LINE-1.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show troll-riddle",
+        "files": [
+          "src/screens/index.ts",
+          "src/screens/troll-riddle.tsx"
+        ]
+      },
+      "pass": null,
+      "readings": [
+        {
+          "verdict": "fail",
+          "evidence": "In src/screens/troll-riddle.tsx the riddle is rendered in `<Line variant=\"secondary\">{riddle.says}</Line>`, which meets the Line part. Grumm is only named through `<Title>{TROLL.who}</Title>`, and the diff never shows what `TROLL.who` holds, so it cannot be confirmed that the name Grumm appears in words."
+        },
+        {
+          "verdict": "pass",
+          "evidence": "In src/screens/troll-riddle.tsx, the riddle is said in `<Line variant=\"secondary\" past={late}>{riddle.says}</Line>`, and so are TROLL.late and the ending. Grumm is named in words through `<Title>{TROLL.who}</Title>` at the top of the window, so the riddle is not plain text on the stage."
+        }
+      ]
+    }
+  ]
+}

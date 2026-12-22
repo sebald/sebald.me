@@ -1,0 +1,26 @@
+{
+  "name": "hunt-hud.right-part.c90fae",
+  "round": true,
+  "code": true,
+  "task": "hunt-hud",
+  "label": "four-arm",
+  "run": "full/hunt-hud-1",
+  "runFolder": "~/.cache/blip-eval/four-arm/full/hunt-hud-1",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "right-part",
+      "text": "Every bar is Blip UI’s `Meter` with a whole `value` and a `max` of 10 or less (or `size=\"compact\"`), with no `className` or `style` of its own changing its look; not a hand-made `div` with a width or a colour.",
+      "note": "C-METER-1, C-METER-2.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show hunt-hud",
+        "files": [
+          "src/screens/hunt-hud.tsx",
+          "src/screens/index.ts"
+        ]
+      },
+      "pass": null
+    }
+  ]
+}

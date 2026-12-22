@@ -1,0 +1,43 @@
+{
+  "task": "write-home",
+  "run": "docs-line/write-home-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "688b85fbf1683d2e",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "letter",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows 'To  Elin, Wren’s sister' as the first recipient selected, a 'Message' row with an empty input line (60 characters left), and 'Postage 2' (with Gold 120)."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows \"To: Elin, Wren’s sister\", a Message row with an input line and a 60 counter, and \"Postage 2\". Gold (120) is shown as well."
+      }
+    },
+    {
+      "id": "cant-post",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows Gold 1 and Postage 2. Below them a line reads \"Not enough gold: posting costs 2, you have 1.\", which says in words that the postage can't be paid."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Gold 1 and Postage 2. It also shows the sentence \"Not enough gold: posting costs 2, you have 1.\", which says in words that the postage can't be paid."
+      }
+    },
+    {
+      "id": "main-named",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx has a single `<Button type=\"submit\">Send</Button>` inside `<Actions>`. Its word, \"Send\", says what it does and is not OK, Submit or Confirm."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/write-home.tsx has a single `<Button type=\"submit\">Send</Button>` inside `<Actions>`. It is the only Button on the screen, and \"Send\" names the action rather than OK, Submit or Confirm."
+      }
+    }
+  ]
+}

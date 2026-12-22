@@ -1,0 +1,43 @@
+{
+  "task": "mend-cooldown",
+  "run": "no-cli/mend-cooldown-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "70ef0cd1372bf381",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "party",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists \"Wren · HP 42/50\", \"Oda · HP 18/34\" and \"Pim · HP 27/38\" under the \"Oda's mending\" heading."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Oda's mending screen listing Wren · HP 42/50, Oda · HP 18/34 and Pim · HP 27/38."
+      }
+    },
+    {
+      "id": "rests",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx, `pick` sets `restsUntil` to `at + MEND.seconds * 1000` after a successful `mend`, and returns early with \"… is resting\" whenever `restsUntil > at`, before `mend` is called. While resting, the header shows `Resting: ${seconds}s` and each row's note reads `${MEND.who} is resting: ${seconds}s left.`"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx, a successful `mend` sets `restsUntil = at + MEND.seconds * 1000`, and `pick` returns early with \"is resting. She can mend again in Ns\" while `restsUntil > at`, so no row mends. While resting, the header shows \"Resting: Ns\" and each non-full row's note reads \"Oda is resting: Ns left.\""
+      }
+    },
+    {
+      "id": "timer-while-resting",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mend-cooldown.tsx no `Timer` component is imported or rendered (only Picker, PickerItem, PickerItemDetail, Text). The countdown is a plain `<div role=\"timer\">` that is always rendered and shows 'Ready' when Oda is not resting, so it is not on screen only while she rests."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/mend-cooldown.tsx the header `<div role=\"timer\">` is always rendered and shows 'Ready' when Oda is not resting, so it is on screen even when she is not resting. No `Timer` component is imported or used; only the per-item notes and the 'Resting: Ns' text depend on `resting`."
+      }
+    }
+  ]
+}

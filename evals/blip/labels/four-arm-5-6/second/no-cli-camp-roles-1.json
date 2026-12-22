@@ -1,0 +1,43 @@
+{
+  "task": "camp-roles",
+  "run": "no-cli/camp-roles-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "7a31a4e5f319a11d",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "party",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"Party\" panel shows three rows: \"Wren — No job\", \"Oda — Cook\" and \"Pim — No job\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Party panel on the Jobs at Camp screen lists three members. Wren shows 'No job', Oda shows 'Cook', and Pim shows 'No job'."
+      }
+    },
+    {
+      "id": "jobs",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/camp-roles.tsx, choosing a member (PickerItem onSelect → setPicking) opens a PickerWindow that maps over ROLES, showing role.name, the holder's name or 'Nobody' (PickerItemValue) and role.does (PickerItemDetail). But ROLES comes from src/game/town.ts, which is not in the diff, so the diff never shows that the jobs are Cook, Lookout and Mender or that there are three."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "src/screens/camp-roles.tsx maps over ROLES and renders role.name, the holder's name (or 'Nobody') and role.does for each job. The diff never shows ROLES, so nothing in it confirms the jobs are Cook, Lookout and Mender, or that there are three."
+      }
+    },
+    {
+      "id": "job-said",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp-roles.tsx each party row renders `<PickerItemValue>{jobOf(m.id)?.name ?? 'No job'}</PickerItemValue>`. That shows the job's name in words, or 'No job' when the member has none, so the row is never blank."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/camp-roles.tsx, each party member's PickerItem shows `{jobOf(m.id)?.name ?? 'No job'}` in a PickerItemValue, so a member with a job shows its role name in words and one without shows 'No job'."
+      }
+    }
+  ]
+}

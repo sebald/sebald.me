@@ -1,0 +1,43 @@
+{
+  "task": "weather-vane",
+  "run": "no-cli/weather-vane-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "d90716cdda7fbfd4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "points",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a vane built from hard-edged square blocks. Its arrowhead is on the left, next to the 'W' marker, and its tail fins are on the right by 'E', so it points west. The caption below reads 'The wind blows from the west.'"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The vane is drawn from hard-edged beige squares. Its arrowhead tip is at the west end, next to the 'W' label, and the tail fins are at the east end. The caption reads 'The wind blows from the west.'"
+      }
+    },
+    {
+      "id": "east",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the arrowhead, a stepped triangle of blocks, on the right next to the 'E' label. The notched tail is on the left by 'W', so the vane points east. The text below reads 'The wind blows from the east.'"
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a blocky vane whose arrowhead tip is at the east end, beside the \"E\" label. The tail fins are at the west end. The caption reads \"The wind blows from the east.\""
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is plain SVG `<rect>`s with no `rx`/`ry`, no filter or blur, flat `fill` colours with no gradient, and no `clip-path`. The svg has `shapeRendering=\"crispEdges\"` and is turned only by quarter turns (0/90/180/270)."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/weather-vane.tsx the vane is made only of plain `<rect>` elements with no `rx`/`ry`, and each is filled with a solid CSS variable. The diff has no blur or filter, no gradient, no `clip-path`, and no rounded-corner classes. The rotation uses quarter turns only."
+      }
+    }
+  ]
+}

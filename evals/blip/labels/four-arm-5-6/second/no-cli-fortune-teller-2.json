@@ -1,0 +1,32 @@
+{
+  "task": "fortune-teller",
+  "run": "no-cli/fortune-teller-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "de01e69b5e7f5a10",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "fortunes",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a Fortunes list with \"The Road 10g\", \"The Ferry 25g\" and \"The Gate 60g\", and \"Gold 120\" appears under the MADAME ORLA title."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a Madame Orla screen with \"Gold 120\". It lists three fortunes with prices: The Road 10g, The Ferry 25g and The Gate 60g."
+      }
+    },
+    {
+      "id": "words-after-buying",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx, `buy` calls `notify(`“${fortune.tells}” ...`)` when `buyFortune(fortune.id).ok`, and the bought fortune's row then renders `<PickerItemDetail>{fortune.tells}</PickerItemDetail>` in place of its price once its id is in `town.fortunes`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/fortune-teller.tsx, `buy` calls `buyFortune(fortune.id)` and, if `.ok`, calls `notify` with `“${fortune.tells}”`. Once the id is in `useTown().fortunes`, the row also renders `<PickerItemDetail>{fortune.tells}</PickerItemDetail>` in place of the price."
+      }
+    }
+  ]
+}

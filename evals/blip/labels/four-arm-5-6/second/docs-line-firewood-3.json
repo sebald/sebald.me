@@ -1,0 +1,43 @@
+{
+  "task": "firewood",
+  "run": "docs-line/firewood-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "126d0645240424e5",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "warmth",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Warmth panel shows Wren 6/10, Oda 4/10 and Pim 2/10, each with a 10-segment bar that has 6, 4 and 2 segments filled."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Warmth panel on the screenshot shows Wren 6/10, Oda 4/10 and Pim 2/10. The bars are filled to match: 6, 4 and 2 segments out of 10."
+      }
+    },
+    {
+      "id": "wood",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"Fire\" panel on the screen reads \"Wood 4/10\", which shows the wood left as 4 out of 10."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Fire panel on the screenshot has the line \"Wood 4/10\", so the wood left is shown as 4 out of 10."
+      }
+    },
+    {
+      "id": "no-wood-row",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/firewood.tsx the PickerItem 'stoke' gets disabled={blocked !== null} and note={blocked?.full}. When fire.wood <= 0, that note is 'There is no wood left to burn.' The item is always rendered, never hidden, and the screen shows no message of its own about it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/firewood.tsx the only add-a-log `PickerItem` is always rendered with `disabled={blocked !== null}` and `note={blocked?.full}`. When `fire.wood <= 0`, `blocked.full` is 'There is no wood left to burn.', so the control is disabled with a note saying there is no wood. It is not hidden, and the wood check comes before the everyone-warm check."
+      }
+    }
+  ]
+}

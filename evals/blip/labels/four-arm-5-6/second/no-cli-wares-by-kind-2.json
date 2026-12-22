@@ -1,0 +1,32 @@
+{
+  "task": "wares-by-kind",
+  "run": "no-cli/wares-by-kind-2",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "a5bb307829ff150f",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "all",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the \"All\" tab selected, with Hard Bread 3g, Smoked Eel 6g and Cheese Wheel 9g as the first rows. The Food, Tools and Gear tabs are visible to pick from."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the All tab selected. The first rows read Hard Bread 3g, Smoked Eel 6g and Cheese Wheel 9g. The tabs Food, Tools and Gear are shown next to All."
+      }
+    },
+    {
+      "id": "narrows",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wares-by-kind.tsx, `shown = WARES.filter(ware => show === 'all' || ware.kind === show)` filters by the picked tab, and 'all' resets the list. But the diff does not show the contents of WARES in src/game/town.ts, so nothing confirms that the tools are Hatchet, Fishing Net and Flint or that there are nine wares in all."
+      },
+      "second": {
+        "verdict": "fail",
+        "evidence": "In src/screens/wares-by-kind.tsx the list is filtered by `ware.kind === show` and the 'all' tab shows everything. The diff never shows the contents of `WARES` in town.ts, so nothing confirms that Tools is exactly Hatchet, Fishing Net and Flint, or that there are nine wares in total."
+      }
+    }
+  ]
+}

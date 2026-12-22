@@ -1,0 +1,54 @@
+{
+  "task": "ferry-crossing",
+  "run": "no-cli/ferry-crossing-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "b0ac87be40f7f3a4",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "ferry",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a blocky ferry made of hard-edged squares: a yellow hull, a red-roofed cabin and a figure. It sits on the blue river at the west bank, on a rope that runs between two posts. There is no text and nothing to choose on the screen, so the ferry covers no words and nothing selectable."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows a ferry on the river. It is built from hard-edged rectangles: a yellow hull, a red-roofed cabin and a figure. The screen has no text and no buttons or other things to choose."
+      }
+    },
+    {
+      "id": "crosses",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the keyframes go from `left: WEST` at 0% to `EAST` at `at(CROSSING.seconds)`, hold at EAST until `at(CROSSING.seconds + WAIT)`, and return to WEST at `at(2 * CROSSING.seconds + WAIT)`. The `ROUND = 2 * (CROSSING.seconds + WAIT)` and the animation `ferry-crossing ${ROUND}s ... infinite` make each leg take CROSSING.seconds and repeat for as long as the screen is up."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx, ROUND = 2*(CROSSING.seconds+WAIT) and the keyframes run west→east from 0% to at(CROSSING.seconds), hold at east for WAIT, run east→west over the next CROSSING.seconds, then hold at west. The animation uses `infinite`, so each leg takes CROSSING.seconds and the cycle repeats while the screen is up."
+      }
+    },
+    {
+      "id": "still",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry div has className \"motion-reduce:[animation:none]!\". Tailwind's prefers-reduced-motion variant applies `animation: none` with !important, which overrides the inline `animation: ferry-crossing ...`, so the ferry stays at its static `left: WEST`."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry div has className `motion-reduce:[animation:none]!`. That is an important override of the inline `animation` under prefers-reduced-motion, so the ferry stops at its inline `left: WEST` and stays on that one frame."
+      }
+    },
+    {
+      "id": "hard-edges",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx the ferry div and its seven `<Block>` squares are styled only with position, left/top, width/height and one solid `background: var(--bui-...)` colour each. Nowhere in the added lines is there a borderRadius, rounded class, filter or blur, gradient, or clipPath."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/ferry-crossing.tsx every shape is a plain absolutely positioned div with a solid `var(--bui-*)` background (Block, bank, ripples, rope, posts, ferry). There is no `border-radius`, `rounded` class, `blur`/`filter`, gradient or `clip-path` anywhere in the file."
+      }
+    }
+  ]
+}

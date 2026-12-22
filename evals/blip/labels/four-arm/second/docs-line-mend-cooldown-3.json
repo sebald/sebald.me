@@ -1,0 +1,43 @@
+{
+  "task": "mend-cooldown",
+  "run": "docs-line/mend-cooldown-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "70ef0cd1372bf381",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "party",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The Party panel on the Mending screen shows Wren with HP 42/50, Oda with HP 18/34 and Pim with HP 27/38."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot's Party panel lists Wren with HP 42/50, Oda with HP 18/34 and Pim with HP 27/38. All three match the claim."
+      }
+    },
+    {
+      "id": "rests",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx, a successful mend sets `setRestUntil(t + SPAN)` with `SPAN = MEND.seconds * 1000`, and `pick` returns early with `notify(`${MEND.who} is resting.`)` while `restUntil > t`, before `mend(id)` is called, so no row mends. The ScreenTitle blurb (`${MEND.who} rests: … s left.`) and the `<span>{MEND.who} rests: … s</span>` say in words that she is resting."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx, a successful `mend` sets `restUntil = t + MEND.seconds*1000`. `pick` then returns early with 'is resting' whenever `restUntil > performance.now()`, so no row mends during the rest. The screen says so in words: the ScreenTitle blurb, each row's note and the Content block all read '{MEND.who} rests: N s left'."
+      }
+    },
+    {
+      "id": "timer-while-resting",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx the <Timer> is rendered only inside `{resting && (<Content>…</Content>)}`. `resting` is `left > 0`, where `left = Math.max(0, restUntil - now)`, so the Timer leaves the screen once the rest runs out."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/mend-cooldown.tsx the `<Timer>` is rendered only inside `{resting && (<Content>...)}`, where `resting = left > 0` and `left = max(0, restUntil - now)`. `now` ticks every 100ms while resting, so the Timer disappears once the rest ends. It is fed `remaining={left}` from that same clock (the C-TIMER-1 note)."
+      }
+    }
+  ]
+}

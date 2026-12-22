@@ -1,0 +1,32 @@
+{
+  "task": "coin-book",
+  "run": "no-cli-review/coin-book-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "5fbb002bed8ae8c1",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "earned",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "With the Earned tab selected, the screenshot lists \"Bounty: Bog Rats ... 12 gold\", \"Sold a Wolf Pelt ... 30 gold\", \"Fight spoils ... 18 gold\" and \"Ferry rope returned ... 25 gold\", each with its amount."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The Earned tab is active. It lists Bounty: Bog Rats 12 gold, Sold a Wolf Pelt 30 gold, Fight spoils 18 gold and Ferry rope returned 25 gold, followed by a Total of 85 gold."
+      }
+    },
+    {
+      "id": "spent",
+      "judge": {
+        "verdict": "fail",
+        "evidence": "src/screens/coin-book.tsx renders `book.spent` in a second tab reachable by arrow keys (`keys=\"arrows\"`) and by tapping the Tab, with each entry's `gold` summed into a Total row. But the diff never shows the entries Rest at camp 20, Rope 12, Tonic 25 or the total 57, and the Note gives no data, so those named values cannot be confirmed."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "src/screens/coin-book.tsx renders a Tabs view with 'earned' (default) and 'spent' panels from `book[page.id]`. Each panel lists the entries as LedgerRows and a Total row summing `gold`, so the `town.book.spent` entries (20+12+25) show with a total of 57. Tabs use `keys=\"arrows\"` for the keyboard, and the Tab elements with the 'Tap a tab' legend cover touch."
+      }
+    }
+  ]
+}

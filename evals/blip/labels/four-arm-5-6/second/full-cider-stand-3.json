@@ -1,0 +1,32 @@
+{
+  "task": "cider-stand",
+  "run": "full/cider-stand-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "9c7ee86cd11b7a1f",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "thirsty",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen lists Wren 6/10, Oda 21/30 and Pim 4/12 under the MP column. It also says \"A mug costs 6 gold\", has a Mug column showing 6g for each member, and shows \"Gold 120\" under the title."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot lists Wren 6/10, Oda 21/30 and Pim 4/12. It shows \"A mug costs 6 gold\" and a Mug column of 6g for each member. The party's gold is shown as 120."
+      }
+    },
+    {
+      "id": "cant-pay",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The screen shows \"Gold 1\" and a mug cost of 6 gold. Each member's row says \"5 gold short\", and a side panel reads \"Not enough gold: 5 short.\""
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Gold 1 and a mug cost of 6 gold. Each member row says '5 gold short', and a panel says 'Not enough gold: 5 short.' That states in words that the party can't pay for a mug."
+      }
+    }
+  ]
+}

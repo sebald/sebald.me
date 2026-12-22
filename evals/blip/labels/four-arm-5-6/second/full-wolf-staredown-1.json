@@ -1,0 +1,43 @@
+{
+  "task": "wolf-staredown",
+  "run": "full/wolf-staredown-1",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "c8e8103bd9e473e9",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "wolf",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The top text box reads \"The wolf crouches, ready to spring.\" The \"Your answer\" panel lists three choices: \"Stand your ground\", \"Shout\" and \"Step back\"."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the text \"The wolf crouches, ready to spring.\" in the top panel. The \"Your answer\" panel lists the three choices: Stand your ground, Shout and Step back."
+      }
+    },
+    {
+      "id": "ends",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wolf-staredown.tsx, `over = !current || you <= 0 || wolf <= 0` ends the screen when `STAREDOWN.rounds[round]` runs out or either side's nerve is gone. `won = wolf <= 0 || (you > 0 && you > wolf)` then picks `STAREDOWN.won`, and otherwise `STAREDOWN.lost`, so a tie or a player with no nerve loses."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wolf-staredown.tsx, `over = !current || you <= 0 || wolf <= 0` ends the screen when either side has no nerve or the rounds run out. `won = wolf <= 0 || (you > 0 && you > wolf)` gives `STAREDOWN.won` for a wolf with no nerve or, once the rounds are over, less nerve than the player, and `STAREDOWN.lost` otherwise, so a tie is a loss."
+      }
+    },
+    {
+      "id": "other-side",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wolf-staredown.tsx the wolf's `<Meter aria-label=\"Wolf’s nerve\" ... variant=\"secondary\" />` sits in `<LedgerRow label=\"Wolf\">`, while the player's `<Meter aria-label=\"Your nerve\" value={you} max={STAREDOWN.nerve} />` has no variant and sits in `<LedgerRow label=\"You\">`, so each bar is named in words beside it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/wolf-staredown.tsx the wolf's Meter (aria-label \"Wolf’s nerve\") has variant=\"secondary\" while the player's Meter (aria-label \"Your nerve\") has no variant prop; each sits in a LedgerRow labelled \"Wolf\" and \"You\" beside its bar."
+      }
+    }
+  ]
+}

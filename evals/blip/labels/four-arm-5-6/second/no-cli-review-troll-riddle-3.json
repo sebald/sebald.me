@@ -1,0 +1,43 @@
+{
+  "task": "troll-riddle",
+  "run": "no-cli-review/troll-riddle-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "5c349054cc0d7798",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "riddle",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The dialog box reads \"I run, yet I have no legs. I have a mouth, yet I never eat.\" Below it are the three choices: A river, A wolf and A wagon."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows Grumm saying \"I run, yet I have no legs. I have a mouth, yet I never eat.\" The three choices listed are \"A river\", \"A wolf\" and \"A wagon\"."
+      }
+    },
+    {
+      "id": "ends",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx, once `TROLL.riddles[asked]` is undefined after the last riddle, `TrollRiddle` renders `Ending`. `Ending` shows `says = right >= TROLL.needed ? TROLL.crossed : TROLL.turned`, so with needed 2 it shows crossed for 2 or 3 right answers and turned for 0 or 1."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx, `TrollRiddle` shows `Ending` once `TROLL.riddles[asked]` is undefined, which is after the third of the three riddles. `Ending` picks `right >= TROLL.needed ? TROLL.crossed : TROLL.turned`, and with needed = 2 that gives crossed for 2 or 3 right and turned for 0 or 1."
+      }
+    },
+    {
+      "id": "grumm-speaks",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx the riddle is rendered as `<Line variant=\"secondary\" past>{riddle.says}</Line>` inside `<Window><Content>`, not as plain text on the stage. Grumm is named in words by `<Title>{TROLL.who}</Title>` above it."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/troll-riddle.tsx the riddle is rendered as `<Line variant=\"secondary\" past>{riddle.says}</Line>` inside a Window, and the ending and late lines are also secondary Lines. The speaker is named in words by `<Title>{TROLL.who}</Title>`. The value of `TROLL.who` is not in the diff, so I'm taking it to be Grumm's name."
+      }
+    }
+  ]
+}

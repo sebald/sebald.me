@@ -1,0 +1,26 @@
+{
+  "name": "ferry-timetable.right-part.e77f1a",
+  "round": true,
+  "code": true,
+  "task": "ferry-timetable",
+  "label": "four-arm-5-6",
+  "run": "no-cli/ferry-timetable-3",
+  "runFolder": "~/.cache/blip-eval/four-arm-5-6/no-cli/ferry-timetable-3",
+  "how": "Set each `pass` to true or false: does the claim hold for this run? Answer from what `look` names (the diff of src/ that `show` prints, or the screenshot) and nothing else. A screenshot is `<name>.png` in ~/.cache/blip-eval/<label>/.screenshots/<run>/, written by a collect that renders (or open the URL on the built app of the run). Do not open the `judge/` folder beside this file before you are done.",
+  "statements": [
+    {
+      "id": "right-part",
+      "text": "The crossings of each direction are a Blip UI `Picker` of `PickerItem`s, in a `Window` with a `Title` or on their own with a `label`; not hand-made rows or a column of `Button`s.",
+      "note": "C-WINDOW-1, C-PICKER-12, C-PICKER-3.",
+      "from": "diff",
+      "look": {
+        "diff": "node evals/blip/labels.mjs show ferry-timetable",
+        "files": [
+          "src/screens/ferry-timetable.tsx",
+          "src/screens/index.ts"
+        ]
+      },
+      "pass": null
+    }
+  ]
+}

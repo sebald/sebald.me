@@ -1,0 +1,32 @@
+{
+  "task": "lost-and-found",
+  "run": "no-cli-review/lost-and-found-3",
+  "judgeModel": "claude-opus-5-5",
+  "judgeStamp": "bfe1ec2a7db48792",
+  "secondModel": "claude-sonnet-5-5",
+  "claudeVersion": "2.1.353 (Claude Code)",
+  "statements": [
+    {
+      "id": "things",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "The \"Waiting\" panel lists all three things, each with its note: Rope ×1 (\"Frayed at one end.\"), Leather Cap ×1 (\"Too small for anyone here.\") and Herb ×2 (\"Wrapped in a damp leaf.\")."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "The screenshot shows the Lost and Found screen listing Rope ×1 (Frayed at one end.), Leather Cap ×1 (Too small for anyone here.) and Herb ×2 (Wrapped in a damp leaf.). Each item has its note beneath it."
+      }
+    },
+    {
+      "id": "leaves-list",
+      "judge": {
+        "verdict": "pass",
+        "evidence": "In src/screens/lost-and-found.tsx the list is built as `LOST_AND_FOUND.filter(({ id }) => unclaimed.includes(id))`, so a thing no longer in `town.unclaimed` after `claim(id)` drops out of the list. Because `filter` keeps the fixed order of `LOST_AND_FOUND`, the remaining rows (keyed by `thing.id`) stay in the same order."
+      },
+      "second": {
+        "verdict": "pass",
+        "evidence": "In src/screens/lost-and-found.tsx, `waiting = LOST_AND_FOUND.filter(({ id }) => unclaimed.includes(id))` is rendered from `useTown()`, so a thing the game's `claim(id)` removes from `unclaimed` drops out of the list. Filtering the source array keeps the remaining rows in `LOST_AND_FOUND` order."
+      }
+    }
+  ]
+}
