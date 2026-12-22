@@ -69,6 +69,7 @@ import {
   pressCell,
   refusalText,
 } from '../lib/press';
+import { useAim } from './aim';
 import { answerOf } from './answers';
 import { useBareCell } from './bare-cell';
 import { lineStart, shortName, tagsOf } from './cast';
@@ -96,7 +97,7 @@ import {
   WAVE_SOUNDS_AT,
   WAVE_STEPS,
 } from './late-wave';
-import { type Shaker, shakerOf } from './mark-layout';
+import { type Shaker, previewOf, shakerOf } from './mark-layout';
 import { Pause } from './pause';
 import { OFFICE_LOOP, SOUNDS, effectOf } from './sounds';
 import { SHORT_ROWS, Stage } from './stage';
@@ -444,6 +445,21 @@ const Play = ({
     )?.[0] ?? null;
 
   const { bare, strip, cover } = useBareCell();
+  const { aimed, aim, release, unaim, handlers } = useAim(position => {
+    cover();
+    setActive([...position]);
+  });
+  const preview =
+    aimed && ending === null && !landing
+      ? previewOf({
+          incident,
+          board,
+          selected,
+          crossing,
+          notes,
+          position: aimed,
+        })
+      : null;
 
   const press = (position: Position) => {
     setLooking(null);
@@ -478,6 +494,7 @@ const Play = ({
       case 'act': {
         const next = record(history, result.action);
         commit(next, { kind: 'act', action: result.action });
+        unaim(position);
         if (result.action.kind === 'cross') strip(position);
         else cover();
         setSelected(result.select);
@@ -491,6 +508,7 @@ const Play = ({
     const action = crossCell(incident, board, position);
     if (!action) return;
     make(action);
+    unaim(position);
     strip(position);
     announce(cellLabel(incident, record(history, action).present, position));
   };
@@ -791,8 +809,16 @@ const Play = ({
   const plan = (
     <div
       ref={planRef}
-      onFocus={() => setOnGrid(true)}
-      onBlur={() => setOnGrid(false)}
+      {...handlers}
+      onFocus={event => {
+        setOnGrid(true);
+        if (event.target.matches(':focus-visible')) aim(active);
+      }}
+      onBlur={({ currentTarget, relatedTarget }) => {
+        setOnGrid(false);
+        // The focus goes from cell to cell with the cursor
+        if (!currentTarget.contains(relatedTarget)) release();
+      }}
     >
       <FloorPlan
         incident={incident}
@@ -814,10 +840,12 @@ const Play = ({
         showSolution={peeking}
         onLook={lookFrom('board')}
         active={active}
+        preview={preview}
         bare={bare}
         onActiveChange={position => {
           cover();
           look(position);
+          aim(position);
         }}
         onPress={press}
         onLongPress={cross}

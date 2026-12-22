@@ -698,6 +698,55 @@ test.describe('the board', () => {
     expect(board?.placements).toEqual({ it: IT_CHAIR, jo: SOFA });
   });
 
+  test('shows what a press would put down, and puts nothing down itself', async ({
+    page,
+  }) => {
+    await onBoard(page, saveWith(started));
+    await page.waitForLoadState('networkidle');
+    const target = cell(page, incident, IT_CHAIR);
+    const label = await target.getAttribute('aria-label');
+    const finger = (await touching(page))
+      ? await page.context().newCDPSession(page)
+      : null;
+    const aim = async () => {
+      const box = (await target.boundingBox())!;
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+      if (finger)
+        await finger.send('Input.dispatchTouchEvent', {
+          type: 'touchStart',
+          touchPoints: [{ x, y }],
+        });
+      else await page.mouse.move(x, y);
+    };
+    const leave = async () => {
+      if (finger)
+        await finger.send('Input.dispatchTouchEvent', {
+          type: 'touchCancel',
+          touchPoints: [],
+        });
+      else await page.mouse.move(0, 0);
+    };
+
+    for (const picked of ['Uwe', 'Empty']) {
+      await press(page, castMember(page, picked));
+      await atRest(page);
+      // The cursor goes along with the mouse: its tape is there before and after
+      await aim();
+      await leave();
+      const plain = await target.screenshot();
+      const shows = async () =>
+        looksDifferent(page, plain, await target.screenshot());
+      await aim();
+      // Before a finger's press turns into a long one
+      const aimed = await target.screenshot();
+      await leave();
+      expect(await looksDifferent(page, plain, aimed)).toBe(true);
+      await expect.poll(shows).toBe(false);
+      await expect(target).toHaveAttribute('aria-label', label!);
+    }
+  });
+
   test('leaves an X alone on its cell, but keeps the cursor for the keys', async ({
     page,
   }) => {
