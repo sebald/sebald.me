@@ -195,6 +195,8 @@ export type SpriteName =
   | `token/${PersonId}/${TokenPose}`
   /** Touching down: squashed, hair and hems still flying up */
   | `landing/${PersonId}/${TokenPose}/1`
+  /** Leni comes back up in a picture of her own, her ears still settling */
+  | `landing/leni/${TokenPose}/2`
   | `portrait/${PersonId | 'ghost'}`
   | `target/${keyof typeof TARGET_POSES}`
   | `object/${ObjectId}`

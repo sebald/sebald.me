@@ -3,7 +3,7 @@
 // pixel per art pixel and is padded to its size in `manifest.ts`, bottom
 // centred, so everything stands on its box's bottom edge. By folder:
 //   figures    <person>-standing.png, -sitting.png and -target.png
-//   landing    <person>-standing.png and -sitting.png
+//   landing    <person>-standing.png and -sitting.png, leni's second frames with -2
 //   portraits  <person>.png
 //   furniture  <type>.png
 //   objects    <object>.png
@@ -114,9 +114,12 @@ const figures = await Promise.all(
 const landing = await Promise.all(
   people.map(id =>
     Promise.all(
-      ['standing', 'sitting'].map(pose =>
+      ['standing', 'sitting'].flatMap(pose => [
         read('landing', `${id}-${pose}`, `landing/${id}/${pose}/1`),
-      ),
+        ...(id === 'leni'
+          ? [read('landing', `${id}-${pose}-2`, `landing/${id}/${pose}/2`)]
+          : []),
+      ]),
     ),
   ),
 );

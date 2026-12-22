@@ -499,9 +499,6 @@ const frontEntrance = () => {
     rect(image, x + 1, 1, 2, TOP - 1, POST_LIGHT);
     rect(image, x + 1, TOP, 2, FRONT - TOP, POST);
   }
-  rect(image, 14, 9, 20, 11, [112, 62, 66]);
-  rect(image, 15, 10, 18, 9, [176, 92, 84]);
-  for (let x = 16; x < 32; x += 3) rect(image, x, 12, 1, 5, [146, 74, 74]);
   rect(image, 6, FRONT - 1, 36, 1, INK);
   return image;
 };

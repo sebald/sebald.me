@@ -108,7 +108,7 @@ Style exactly as in the finished pug: warm key light from the top left, dark bro
 
 ## The landing pictures
 
-One render per person: the finished standing and sitting sprites, each with an empty box on its right, 7 art pixels lower than the pose. The cut sprite is snapped to the pose's palette, so no colour flickers between the two. Kim's, with her pixel size and heights:
+One render per person: the finished standing and sitting sprites, each with an empty box on its right, 7 art pixels lower than the pose. The cut sprite is snapped to the pose's palette, so no colour flickers between the two. Leni's have no prompt: they are edited by hand from her two poses, same head, only the body and the ears change, because a painted one moved her about too much. Kim's, with her pixel size and heights:
 
 ```text
 The image shows two finished pixel art sprites, each with an empty grey box on its right. Keep both finished sprites exactly as they are, in place. New sprites use exactly the same pixel size as the finished ones: every pixel a square of 20 by 20 image pixels, no finer. Paint one new sprite into each grey box: the same person as directly to its left, at the moment of landing after a small hop straight down. Same size of head, same face, same hair, same clothes, same colours, facing the same way. Only the body is squashed: 47 pixels tall instead of 54 in the left box, 50 instead of 57 in the right box. Feet on the bottom edge of the box.

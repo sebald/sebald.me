@@ -320,9 +320,21 @@
       "width": 40,
       "height": 64
     },
-    "landing/leni/sitting/1": {
+    "landing/leni/standing/2": {
       "x": 410,
       "y": 65,
+      "width": 40,
+      "height": 64
+    },
+    "landing/leni/sitting/1": {
+      "x": 410,
+      "y": 130,
+      "width": 40,
+      "height": 64
+    },
+    "landing/leni/sitting/2": {
+      "x": 410,
+      "y": 195,
       "width": 40,
       "height": 64
     },
