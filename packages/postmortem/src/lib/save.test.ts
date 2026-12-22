@@ -92,4 +92,40 @@ describe('the save', () => {
     assert.deepEqual([...kept.placements.keys()], [first!.id]);
     assert.deepEqual([...kept.ticked], [1]);
   });
+
+  it('drops what the board no longer allows and keeps the rest', () => {
+    const it = incident();
+    const kept = fromSaved(it, {
+      placements: {
+        it: [2, 3],
+        intern: [2, 1],
+        jo: [1, 1],
+        laptop: [3, 4],
+      } as never,
+      crossed: [
+        [1, 1],
+        [3, 3],
+      ],
+      marks: {
+        jo: [
+          [1, 3],
+          [4, 1],
+        ],
+        laptop: [
+          [2, 2],
+          [1, 4],
+        ],
+      } as never,
+      ticked: [],
+    });
+    assert.deepEqual(Object.fromEntries(kept.placements), {
+      it: [2, 3],
+      laptop: [3, 4],
+    });
+    assert.deepEqual(kept.crossed, [[3, 3]]);
+    assert.deepEqual(Object.fromEntries(kept.marks), {
+      jo: [[4, 1]],
+      laptop: [[1, 4]],
+    });
+  });
 });
