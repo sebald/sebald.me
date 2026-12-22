@@ -519,3 +519,68 @@ test.describe('a press beside the menu only closes it', () => {
         await page.close();
       });
 });
+
+/**
+ * How much of the focused control's cursor is left once everything round it
+ * has dimmed it, and whether it kept its colour
+ */
+const mark = (page: Page) =>
+  page.evaluate(() => {
+    const cursor = document.activeElement!.querySelector('[data-slot=cursor]')!;
+    let opacity = 1;
+    let grey = false;
+    for (let at: Element | null = cursor; at; at = at.parentElement) {
+      const style = getComputedStyle(at);
+      opacity *= Number(style.opacity);
+      grey ||= style.filter.includes('saturate');
+    }
+    return { opacity, grey };
+  });
+
+test.describe('the focus mark on what is disabled is as bright as on the rest', () => {
+  test('a button of the bar, its icon and label dimmed', async ({ page }) => {
+    for (const layout of ['wide', 'tall']) {
+      await page.goto(
+        `${step}&globals=scale:${layout === 'tall' ? 402 / 320 : 3};layout:${layout}`,
+      );
+      const redo = button(page, 'Redo');
+      await expect(redo).toHaveAttribute('aria-disabled', 'true');
+      await button(page, 'Undo').focus();
+      await page.keyboard.press('Tab');
+      await expect(redo).toBeFocused();
+      await expect.poll(() => mark(page)).toEqual({ opacity: 1, grey: false });
+      const dimmed = await redo.evaluate(one =>
+        [one.querySelector('svg, canvas, img')!, one.lastElementChild!].map(
+          part => {
+            let opacity = 1;
+            for (let at: Element = part; at !== one; at = at.parentElement!)
+              opacity *= Number(getComputedStyle(at).opacity);
+            return opacity;
+          },
+        ),
+      );
+      expect(dimmed).toEqual([0.4, 0.4]);
+    }
+  });
+
+  test('the main step while it waits', async ({ page }) => {
+    await page.goto(`${step}&globals=scale:3`);
+    await button(page, 'More').focus();
+    await page.keyboard.press('Tab');
+    await expect(button(page, '3 of 6 placed')).toBeFocused();
+    await expect.poll(() => mark(page)).toEqual({ opacity: 1, grey: false });
+  });
+
+  test('a row of the menu', async ({ page }) => {
+    await page.goto(
+      '/iframe.html?id=components-menu--overview&viewMode=story&globals=scale:3',
+    );
+    const row = page.getByRole('menuitem', { name: 'Restart' });
+    await row.waitFor();
+    await page.getByRole('menuitem', { name: 'How to play' }).focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(row).toBeFocused();
+    await expect(row).toHaveAttribute('aria-disabled', 'true');
+    await expect.poll(() => mark(page)).toEqual({ opacity: 1, grey: false });
+  });
+});
