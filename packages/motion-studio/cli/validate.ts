@@ -1,3 +1,4 @@
+import { once } from 'node:events';
 import { availableParallelism } from 'node:os';
 import {
   Worker,
@@ -118,16 +119,6 @@ const print = (name: string, { planted, missed, falseAlarms }: Score) =>
       (falseAlarms > 0 ? `, ${falseAlarms} false alarms on others` : ''),
   );
 
-/** Every planted fault means judging the cast again, so each kind gets its own thread */
-const inThread = (dir: string, fault: number) =>
-  new Promise<Score>((resolve, reject) => {
-    const worker = new Worker(new URL(import.meta.url), {
-      workerData: { dir, fault },
-    });
-    worker.once('message', resolve);
-    worker.once('error', reject);
-  });
-
 /** Plants known faults in a set and counts what the studio notices */
 export async function validate(
   dir: string,
@@ -138,21 +129,36 @@ export async function validate(
   for (const fault of MOTION_FAULTS)
     report(fault.name, scoreMotionFault(set, moves, fault));
 
-  const waiting = DRAWING_FAULTS.map((fault, i) => ({ fault, i }));
-  const next = async (): Promise<void> => {
-    const job = waiting.shift();
-    if (!job) return;
-    report(job.fault.name, await inThread(dir, job.i));
-    return next();
-  };
+  // Every planted fault means judging the cast again, so threads share the
+  // work. A thread loads and judges the whole set before its first fault, so
+  // each takes the next kind when it is done instead of a new one per kind.
   // Half the cores, the computer has other work too
-  const threads = Math.max(1, availableParallelism() >> 1);
-  await Promise.all(Array.from({ length: threads }, next));
+  const threads = Math.min(
+    DRAWING_FAULTS.length,
+    Math.max(1, availableParallelism() >> 1),
+  );
+  const waiting = [...DRAWING_FAULTS.keys()];
+  await Promise.all(
+    Array.from({ length: threads }, async () => {
+      const worker = new Worker(new URL(import.meta.url), { workerData: dir });
+      try {
+        for (let i = waiting.shift(); i !== undefined; i = waiting.shift()) {
+          worker.postMessage(i);
+          const [score] = (await once(worker, 'message')) as [Score];
+          report(DRAWING_FAULTS[i].name, score);
+        }
+      } finally {
+        await worker.terminate();
+      }
+    }),
+  );
 }
 
 if (!isMainThread) {
-  const { dir, fault } = workerData as { dir: string; fault: number };
-  parentPort?.postMessage(
-    await scoreDrawingFault(await loadSet(dir), DRAWING_FAULTS[fault]),
-  );
+  const set = loadSet(workerData as string);
+  parentPort?.on('message', async (fault: number) => {
+    parentPort?.postMessage(
+      await scoreDrawingFault(await set, DRAWING_FAULTS[fault]),
+    );
+  });
 }
