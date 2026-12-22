@@ -201,8 +201,6 @@ const lineAround = (fill: string) => {
 };
 
 export const SELECTED_LINE = lineAround('var(--bui-primary)');
-/** Empty furniture under the cursor. Not yellow: that says who is selected */
-export const FURNITURE_LINE = lineAround('var(--bui-primary-light)');
 export const FLASH_LINE = lineAround('#ffffff');
 
 /** Furniture on a taken cell, dimmed as its floor is */

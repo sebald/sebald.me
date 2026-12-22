@@ -1,12 +1,6 @@
 'use client';
 
-import {
-  Grid,
-  GridCell,
-  type GridPosition,
-  useInputKind,
-  usePixels,
-} from '@sebald/blip-ui';
+import { Grid, GridCell, type GridPosition, usePixels } from '@sebald/blip-ui';
 import { type CSSProperties, useEffect, useMemo, useRef } from 'react';
 
 import { artFor } from '../assets/art';
@@ -31,7 +25,6 @@ import {
   CellNotes,
   FloorMark,
   FLASH_LINE,
-  FURNITURE_LINE,
   SELECTED_LINE,
   TAKEN_FILTER,
 } from './marks';
@@ -100,15 +93,12 @@ const FurnitureArt = ({
   piece,
   position,
   dark,
-  pointed,
   shake,
 }: {
   piece: Furniture;
   position: Position;
   /** Every cell it stands on is taken */
   dark: boolean;
-  /** The cursor is on it and nobody sits there */
-  pointed: boolean;
   /** The press it refuses, or null */
   shake: number | null;
 }) => {
@@ -139,10 +129,7 @@ const FurnitureArt = ({
           width: artPx(width),
           height: artPx(height),
           bottom: artPx(bottom),
-          filter:
-            [dark && TAKEN_FILTER, pointed && FURNITURE_LINE]
-              .filter(Boolean)
-              .join(' ') || undefined,
+          filter: dark ? TAKEN_FILTER : undefined,
           ...spriteBackground(sprite, width),
         }}
       />
@@ -326,8 +313,6 @@ export const FloorPlan = ({
   onLongPress,
 }: FloorPlanProps) => {
   const { size, cells } = incident.board;
-  // A finger has no cursor, as in `Grid`
-  const cursor = useInputKind() === 'touch' ? null : active;
   const building = buildingSize(size);
   const art = useArtPixel(usePixels().tall ? TALL_CELL : CELL, CELL);
   const plan = useRef<HTMLDivElement>(null);
@@ -424,13 +409,6 @@ export const FloorPlan = ({
                         piece={piece}
                         position={position}
                         dark={piece.cells.every(at => has(taken, at))}
-                        pointed={
-                          cursor !== null &&
-                          has(piece.cells, cursor) &&
-                          !piece.cells.some(at =>
-                            standing.has(`${at[0]},${at[1]}`),
-                          )
-                        }
                         shake={
                           shaking?.kind === 'furniture' &&
                           has(piece.cells, shaking.position)
