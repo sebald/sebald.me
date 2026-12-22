@@ -5,6 +5,7 @@ import { usePixels } from '@sebald/blip-ui';
 import type { CastId, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
 import { Face, shortName } from './cast';
+import { type EndingPhase, NAMES_THEM } from './ending';
 import { cn } from './styles.utils';
 
 interface CastRowProps {
@@ -14,6 +15,8 @@ interface CastRowProps {
   selected: CastId | null;
   /** A long hint lies over the names: none, rather than their upper edges */
   nameless?: boolean;
+  /** Everything fits: a press names the culprit instead of picking who is next */
+  ending: EndingPhase | null;
   /** People the statement looked at names */
   pointed: readonly CastId[];
   onSelect: (member: CastId) => void;
@@ -33,6 +36,7 @@ export const CastRow = ({
   tags,
   selected,
   nameless = false,
+  ending,
   pointed,
   onSelect,
   onLook,
@@ -47,6 +51,11 @@ export const CastRow = ({
       {incident.cast.map((member, i) => {
         const placed = board.placements.has(member.id);
         const target = member.id === incident.target;
+        const bright =
+          !placed ||
+          pointed.includes(member.id) ||
+          ending === 'asking' ||
+          (ending === 'named' && member.id === selected);
         return (
           <div
             key={member.id}
@@ -56,7 +65,7 @@ export const CastRow = ({
               type="button"
               aria-pressed={member.id === selected}
               aria-keyshortcuts={i < 9 ? String(i + 1) : undefined}
-              aria-label={`${shortName(member.name)}${target ? ', the target' : ''}, ${placed ? 'placed' : 'not placed'}`}
+              aria-label={`${shortName(member.name)}${target ? ', the target' : ''}, ${placed ? 'placed' : 'not placed'}${ending === 'asking' && !target ? `, ${NAMES_THEM}` : ''}`}
               onClick={() => onSelect(member.id)}
               onPointerEnter={() => onLook(member.id)}
               onPointerLeave={() => onLook(null)}
@@ -72,7 +81,7 @@ export const CastRow = ({
                 className={cn(
                   'relative',
                   'group-aria-pressed:shadow-[0_0_0_calc(var(--px)*1)_var(--bui-primary)]',
-                  placed && !pointed.includes(member.id) && 'opacity-50',
+                  !bright && 'opacity-50',
                 )}
               >
                 <Face

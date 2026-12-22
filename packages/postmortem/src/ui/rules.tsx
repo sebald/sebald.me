@@ -15,7 +15,7 @@ const RULES = [
   'Desks, plants and the like hold nobody. Chairs and sofas can be sat on.',
   'Every statement is true. "Beside" stops at a wall.',
   'The culprit is the one person alone in a room with the target.',
-  'Once everyone is placed, file the postmortem and name the culprit.',
+  'Once everyone is in the right place, name the culprit.',
 ] as const;
 
 /** The rules on one card, from the title and from Pause */

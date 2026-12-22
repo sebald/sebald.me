@@ -155,6 +155,7 @@ describe('postmortemAnalytics', () => {
         timeMs: 372_000,
         hints: 1,
         rejected: 0,
+        misses: 1,
       }),
       [
         ['Postmortem Incident', { action: 'resolve', incident: 'INC-004' }],
@@ -170,7 +171,7 @@ describe('postmortemAnalytics', () => {
       postmortemAnalytics({
         type: 'postmortem:reject',
         ...info,
-        reason: 'clue',
+        reason: 'culprit',
       }),
       postmortemAnalytics({ type: 'onboarding:skip' }),
       postmortemAnalytics({ type: 'result:share', ...info, method: 'copied' }),
