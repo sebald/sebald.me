@@ -251,8 +251,13 @@ test.describe('the board', () => {
     await onBoard(page, saveWith(placed));
     // In the column IT holds, with nothing on it: only the dots can change it
     const taken = cell(page, incident, FLOOR);
-    const plain = await taken.screenshot();
-    expect(plain.equals(await taken.screenshot())).toBe(true);
+    // The art is in once two pictures in a row are the same
+    let plain = await taken.screenshot();
+    await expect(async () => {
+      const last = plain;
+      plain = await taken.screenshot();
+      expect(plain.equals(last)).toBe(true);
+    }).toPass();
     await pause(page);
     await choose(page, 'Options');
     const dots = page

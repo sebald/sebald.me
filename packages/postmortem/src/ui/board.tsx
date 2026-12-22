@@ -15,7 +15,14 @@ import {
   useSound,
   usePixels,
 } from '@sebald/blip-ui';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import type { Position } from '../lib/board';
 import { typeCheat } from '../lib/cheats';
@@ -458,6 +465,13 @@ const Play = ({
     <ChecklistBubble done={done} aside={aside} />
   );
 
+  const hintRef = useRef<HTMLDivElement>(null);
+  const [covered, setCovered] = useState(false);
+  useLayoutEffect(() => {
+    const box = hintRef.current;
+    setCovered(!!box && box.offsetHeight > box.parentElement!.clientHeight);
+  }, [ghost, rows, tall]);
+
   const ghostHint = ghost && (
     <GhostHint
       view={ghost.view}
@@ -497,6 +511,7 @@ const Play = ({
 
   const cast = (
     <CastRow
+      nameless={covered}
       incident={incident}
       board={board}
       tags={tags}
@@ -659,7 +674,10 @@ const Play = ({
           {ghostHint ? (
             // From the bar up, over the faces if it is long: the bar stays put
             <div className="relative min-h-0 w-full flex-1">
-              <div className="absolute inset-x-0 bottom-0 z-20 min-h-full">
+              <div
+                ref={hintRef}
+                className="absolute inset-x-0 bottom-0 z-20 min-h-full"
+              >
                 {ghostHint}
               </div>
             </div>

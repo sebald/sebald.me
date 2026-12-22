@@ -12,6 +12,8 @@ interface CastRowProps {
   board: BoardState;
   tags: ReadonlyMap<string, string>;
   selected: CastId | null;
+  /** A long hint lies over the names: none, rather than their upper edges */
+  nameless?: boolean;
   /** People a statement points at who are not on the board yet: their faces flash */
   flashing: readonly CastId[];
   onSelect: (member: CastId) => void;
@@ -30,6 +32,7 @@ export const CastRow = ({
   board,
   tags,
   selected,
+  nameless = false,
   flashing,
   onSelect,
   onLook,
@@ -90,6 +93,7 @@ export const CastRow = ({
                 className={cn(
                   'text-center text-[0.8em] leading-[1.1] text-balance group-focus-visible:bui-focus-line',
                   placed && 'text-(--bui-muted)',
+                  nameless && 'invisible',
                 )}
               >
                 {shortName(member.name)}
