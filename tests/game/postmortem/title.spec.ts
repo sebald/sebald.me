@@ -1,6 +1,15 @@
-import { skipOnboarding } from '@sebald/postmortem/lib/progress';
-
+import { parseIncident } from '@sebald/postmortem/lib/incident';
 import {
+  resolveIncident,
+  skipOnboarding,
+  startIncident,
+} from '@sebald/postmortem/lib/progress';
+import type { Save } from '@sebald/postmortem/lib/save';
+
+import { INCIDENT_FILES } from '../../../packages/postmortem/src/incidents/index';
+import {
+  arrive,
+  callToPlay,
   choose,
   expect,
   open,
@@ -12,6 +21,12 @@ import {
   test,
 } from './game';
 
+const idOf = (file: unknown) => {
+  const result = parseIncident(file);
+  if (!result.ok) throw new Error(result.errors.join('\n'));
+  return result.incident.id;
+};
+
 test.describe('the title', () => {
   test('opens on the title and says so', async ({ page }) => {
     const events = await recordEvents(page);
@@ -21,6 +36,49 @@ test.describe('the title', () => {
       type: 'game:open',
       returning: false,
     });
+  });
+
+  test('opens on the call to play, which any key or a tap answers', async ({
+    page,
+  }, { project }) => {
+    await arrive(page);
+    const title = screen(page, 'Title');
+    const call = callToPlay(page);
+    const start = title.getByRole('button', { name: 'Start' });
+    await expect(
+      title.getByText(/^All characters are fictional/),
+    ).toBeInViewport({ ratio: 1 });
+    await expect(call).toBeInViewport({ ratio: 1 });
+    await expect(start).toHaveCount(0);
+
+    if (project.name === 'phone') {
+      // Anywhere, not only on the words
+      await page.touchscreen.tap(60, 480);
+    } else {
+      await expect(call).toHaveText('Press Enter to play');
+      await page.keyboard.press('Space');
+    }
+    await expect(start).toBeVisible();
+    await expect(call).toHaveCount(0);
+    // The press that brought the menu picks nothing in it
+    await expect(title).toBeVisible();
+
+    await choose(page, 'Incidents');
+    await press(
+      page,
+      screen(page, 'Incidents').getByRole('button', { name: 'Back (Esc)' }),
+    );
+    await expect(start).toBeVisible();
+    await expect(call).toHaveCount(0);
+  });
+
+  test('sound can be switched before the game starts', async ({ page }) => {
+    await arrive(page);
+    const sound = screen(page, 'Title').getByRole('button', { name: /^Sound/ });
+    const before = await sound.getAttribute('aria-pressed');
+    await press(page, sound);
+    await expect(sound).not.toHaveAttribute('aria-pressed', before!);
+    await expect(callToPlay(page)).toBeVisible();
   });
 
   test('the first press on a menu line picks it', async ({ page }) => {
@@ -100,5 +158,37 @@ test.describe('the title', () => {
     await expect(screen(page, 'Title')).toBeVisible();
     await page.keyboard.press('Enter');
     await expect(screen(page, 'Briefing')).toBeVisible();
+  });
+
+  test('with everything resolved it says why there is nothing to continue', async ({
+    page,
+  }) => {
+    await openWith(
+      page,
+      saveWith(
+        skipOnboarding,
+        ...INCIDENT_FILES.map(
+          file => (save: Save) =>
+            resolveIncident(startIncident(save, idOf(file)), idOf(file))
+              ?.save ?? save,
+        ),
+      ),
+    );
+    const title = screen(page, 'Title');
+    // Pressed though it is off, as a player would
+    await title
+      .getByRole('button', { name: 'Continue' })
+      .click({ force: true });
+    const note = title.getByText('Every incident is resolved.').last();
+    await expect(note).toBeVisible();
+    const options = title.getByRole('button', { name: 'Options' });
+    const [noteBox, last] = [
+      (await note.boundingBox())!,
+      (await options.boundingBox())!,
+    ];
+    expect(
+      noteBox.y >= last.y + last.height || noteBox.x >= last.x + last.width,
+      'the note hides no line of the menu',
+    ).toBe(true);
   });
 });

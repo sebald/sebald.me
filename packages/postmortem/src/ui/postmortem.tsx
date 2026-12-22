@@ -94,6 +94,7 @@ const Shelf = ({
     drafts ? { name: 'incidents' } : { name: 'title' },
   );
   const opened = useRef(back);
+  const [splash, setSplash] = useState(!back);
   const track = useTrack();
   const [peeked, setPeeked] = useState<IncidentId | null>(null);
 
@@ -141,6 +142,8 @@ const Shelf = ({
       const target = continueTarget(save, incidents);
       return (
         <TitleScreen
+          splash={splash}
+          onPlay={() => setSplash(false)}
           start={hasProgress(save) ? 'continue' : 'start'}
           done={target === null}
           onContinue={() => {

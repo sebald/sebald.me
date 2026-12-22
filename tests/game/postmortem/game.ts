@@ -127,11 +127,26 @@ export const openWith = async (page: Page, save: Save) => {
   await open(page);
 };
 
-/** Open the game on its title, as a player arrives: the first press goes straight to a menu line */
-export const open = async (page: Page) => {
+/** The splash's call to play */
+export const callToPlay = (page: Page) =>
+  screen(page, 'Title').getByRole('button', {
+    name: /^(Press Enter|Tap) to play$/,
+  });
+
+/** The game as a player arrives: the splash, waiting for any key or a tap */
+export const arrive = async (page: Page) => {
   centred.delete(page);
   await page.goto(PATH);
-  await expect(screen(page, 'Title')).toBeVisible();
+  await expect(callToPlay(page)).toBeVisible();
+};
+
+/** Open the game on its title's menu, past the splash */
+export const open = async (page: Page) => {
+  await arrive(page);
+  await callToPlay(page).click();
+  await expect(
+    screen(page, 'Title').getByRole('button', { name: 'How to play' }),
+  ).toBeVisible();
 };
 
 /** The save as it is after the player has done these, built by the game's own functions */
