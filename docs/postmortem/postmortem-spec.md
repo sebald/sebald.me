@@ -555,7 +555,7 @@ The art looks like a polished 16-bit game: clean sprites with real shading, not 
 | the Intern      | cream shirt, olive backpack     | a backpack wider than the shoulders                     | carries a tray of coffee cups           |
 | IT              | black hoodie, bright blue cable | hood up, reddish-brown beard, a coil over the shoulder  | holds the cable                         |
 | the Agile Coach | orange body warmer              | one arm straight up with a pink sticky note             | the arm up                              |
-| Leni            | fawn coat, red collar           | a small pug, black muzzle and ears, curled tail         | sits up or stands; lies on a seat       |
+| Leni            | fawn coat, red collar           | a small pug, black muzzle and ears, curled tail         | sits, head tilted; lies on a seat       |
 | the ghost       | pale blue-white                 | no legs, a wisp instead                                 | portrait and hints only, never on board |
 
 ### Art list
@@ -564,7 +564,7 @@ Every size is a box in stage pixels, set in `manifest.ts`; an image is padded to
 
 | Asset                        | How many                         | Size               | Notes                                                                                                                                                                                                                    |
 | ---------------------------- | -------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Figure, standing and sitting | 14 characters × 2 poses          | 20 by 32           | About 28 high, Theo a little taller. The sitting one is drawn without a seat, thighs towards the viewer, and each sits in their own way; Leni’s lies down                                                                |
+| Figure, standing and sitting | 14 characters × 2 poses          | 20 by 32           | About 28 high, Theo a little taller, Leni 14. The sitting one is drawn without a seat, thighs towards the viewer, and each sits in their own way; Leni’s lies down                                                       |
 | Target pose                  | 4 characters                     | 20 by 32           | Sitting, and fit for a floor cell too: the Boss dozing, Kim behind a paper stack, the Agile Coach asleep under sticky notes, Piet lost in his phone; never hurt                                                          |
 | Portrait                     | 15 (14 characters and the ghost) | 24 by 24           | Head and shoulders, 48 by 48 art pixels, through Blip’s `Portrait`: at 24 in the medium frame (cast row, statements, briefing, the ghost’s bubble), at 48 in the large frame (result). The small frame shows no game art |
 | Person and object mark       | 14 characters and 7 objects      | 7 by 7             | Only the head, or the object, drawn for this size; a person’s tile takes their main colour                                                                                                                               |
