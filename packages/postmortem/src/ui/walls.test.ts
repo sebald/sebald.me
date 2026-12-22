@@ -5,7 +5,7 @@ import { CELL, sizeOf, WALLS } from '../assets/manifest';
 import { INCIDENT_FILES } from '../incidents';
 import { parseIncident } from '../lib/incident';
 import { samePosition } from '../lib/rules';
-import { buildingSize, CELLS_AT, wallsOf } from './walls';
+import { buildingSize, CELLS_AT, floorDepth, wallsOf } from './walls';
 
 const boards = INCIDENT_FILES.map(file => {
   const parsed = parseIncident(file);
@@ -23,6 +23,20 @@ describe('buildingSize', () => {
       width: side + 6 * CELL + side,
       height: WALLS.top + WALLS.back.above + 6 * CELL + front,
     });
+  });
+});
+
+describe('floorDepth', () => {
+  it('leaves out what a wall covers: the back wall, and one between rooms', () => {
+    for (const { board } of boards)
+      for (const [r, row] of board.cells.entries())
+        for (const [c, { room }] of row.entries()) {
+          const above = board.cells[r - 1]?.[c];
+          assert.equal(
+            floorDepth(board, [r + 1, c + 1]),
+            !above ? 12 : above.room === room ? 24 : 15,
+          );
+        }
   });
 });
 

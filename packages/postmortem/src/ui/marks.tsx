@@ -1,7 +1,14 @@
 import type { CSSProperties } from 'react';
 
 import { artFor } from '../assets/art';
-import { CELL, CLOTHING, MARK, MIN_DENSITY } from '../assets/manifest';
+import {
+  CELL,
+  CLOTHING,
+  MARK,
+  type Marker,
+  type MarkerHeight,
+  MIN_DENSITY,
+} from '../assets/manifest';
 import { isPerson } from '../lib/cast';
 import type { CastMember } from '../lib/incident';
 import { markSlots, TILE } from './mark-layout';
@@ -160,25 +167,22 @@ export const FloorMark = ({
   depth,
   className,
 }: {
-  kind: 'cursor' | 'hint';
-  depth: number;
+  kind: Marker;
+  depth: MarkerHeight;
   className?: string;
 }) => {
-  // INTERIM until the atlas has them
+  const sprite = artFor(`marker/${kind}/${depth}`);
   return (
-    <span
-      aria-hidden
-      className={cn(
-        'pointer-events-none absolute inset-x-0 bottom-0',
-        className,
-      )}
-      style={{
-        height: artPx(depth),
-        backgroundImage: `url(/pm-proposal/tape-${kind}-${depth * 2}.png)`,
-        backgroundSize: '100% 100%',
-        imageRendering: 'pixelated',
-      }}
-    />
+    sprite && (
+      <span
+        aria-hidden
+        className={cn(
+          'pointer-events-none absolute inset-x-0 bottom-0',
+          className,
+        )}
+        style={{ height: artPx(depth), ...spriteBackground(sprite, CELL) }}
+      />
+    )
   );
 };
 

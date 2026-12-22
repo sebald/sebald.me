@@ -8,8 +8,10 @@ import {
   PickerGroup,
   PickerItem,
   Title,
+  useKeydown,
 } from '@sebald/blip-ui';
 import {
+  type RefObject,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -281,46 +283,64 @@ interface StatementsDialogProps {
   onClose: () => void;
 }
 
-/** Every statement, ticked or not, over the board: S, then Enter ticks one */
+/** T ticks the statement the cursor is on, as Enter does. In the dialog, whose keys only its own parts hear */
+const TickKey = ({ list }: { list: RefObject<HTMLDivElement | null> }) => {
+  useKeydown(event => {
+    if (event.key.toLowerCase() !== 't' || event.repeat) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+      return;
+    event.preventDefault();
+    list.current
+      ?.querySelector<HTMLElement>('[data-id^="clue-"] [aria-current=true]')
+      ?.click();
+  });
+  return null;
+};
+
+/** Every statement, ticked or not, over the board: S, then T or Enter ticks one */
 export const StatementsDialog = ({
   incident,
   board,
   selected,
   onTick,
   onClose,
-}: StatementsDialogProps) => (
-  <Dialog open onOpenChange={open => !open && onClose()}>
-    <Title>Statements</Title>
-    <Actions>
-      <Picker>
-        {statementsFor(incident, selected).map(({ clue, index }) => (
-          <PickerItem
-            key={index}
-            id={`clue-${index}`}
-            onSelect={() => onTick(index)}
-          >
-            {board.ticked.has(index) ? '✓ ' : '· '}
-            <StatementText
-              incident={incident}
-              clue={clue}
-              highlight={selected === null ? undefined : new Set([selected])}
-            />
-          </PickerItem>
-        ))}
-        <PickerGroup>
-          <PickerItem id="back" variant="back" onSelect={onClose}>
-            Back
-          </PickerItem>
-        </PickerGroup>
-      </Picker>
-    </Actions>
-    <Legend
-      keys={[
-        ['↑↓', 'choose'],
-        ['Enter', 'tick'],
-        ['Esc', 'back'],
-      ]}
-      touch="Tap a statement to tick it"
-    />
-  </Dialog>
-);
+}: StatementsDialogProps) => {
+  const list = useRef<HTMLDivElement>(null);
+  return (
+    <Dialog open onOpenChange={open => !open && onClose()}>
+      <TickKey list={list} />
+      <Title>Statements</Title>
+      <Actions>
+        <Picker ref={list}>
+          {statementsFor(incident, selected).map(({ clue, index }) => (
+            <PickerItem
+              key={index}
+              id={`clue-${index}`}
+              onSelect={() => onTick(index)}
+            >
+              {board.ticked.has(index) ? '✓ ' : '· '}
+              <StatementText
+                incident={incident}
+                clue={clue}
+                highlight={selected === null ? undefined : new Set([selected])}
+              />
+            </PickerItem>
+          ))}
+          <PickerGroup>
+            <PickerItem id="back" variant="back" onSelect={onClose}>
+              Back
+            </PickerItem>
+          </PickerGroup>
+        </Picker>
+      </Actions>
+      <Legend
+        keys={[
+          ['↑↓', 'choose'],
+          ['T', 'tick'],
+          ['Esc', 'back'],
+        ]}
+        touch="Tap a statement to tick it"
+      />
+    </Dialog>
+  );
+};

@@ -1,6 +1,8 @@
 import {
   CELL,
   ROOM_WALL_SIZE,
+  MARKER_HEIGHTS,
+  type MarkerHeight,
   type RoomWallPiece,
   WALL_SIZE,
   WALLS,
@@ -41,13 +43,15 @@ export const buildingSize = (size: number) => ({
 });
 
 /** How much of a cell's floor shows, from its front edge up: the rest is behind a wall's face */
-export const floorDepth = ({ cells }: Board, [row, column]: Position) => {
-  if (row === 1) return CELL - WALLS.back.behind;
+export const floorDepth = (
+  { cells }: Board,
+  [row, column]: Position,
+): MarkerHeight => {
+  const [open, underWall, underBack] = MARKER_HEIGHTS;
+  if (row === 1) return underBack;
   const walled =
     cells[row - 2]![column - 1]!.room !== cells[row - 1]![column - 1]!.room;
-  return walled
-    ? CELL - (WALLS.top - WALLS.inside.rise + WALLS.inside.face)
-    : CELL;
+  return walled ? underWall : open;
 };
 
 const JAMB = (CELL - WALLS.door) / 2;

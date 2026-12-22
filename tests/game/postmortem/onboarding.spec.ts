@@ -1,7 +1,9 @@
 import type { Page } from '@playwright/test';
 import type { Position } from '@sebald/postmortem/lib/board';
+import { act, emptyBoard } from '@sebald/postmortem/lib/play';
 import {
   advanceChecklist,
+  keepBoard,
   startIncident,
 } from '@sebald/postmortem/lib/progress';
 
@@ -25,6 +27,7 @@ const incident = dayOne();
 
 const intern = incident.cast.find(member => member.id === 'intern')!;
 
+const FRIDGE: Position = [1, 1];
 const DESK: Position = [1, 3];
 const IT_CHAIR: Position = [2, 3];
 const FLOOR: Position = [3, 3];
@@ -117,6 +120,64 @@ test.describe('Day One’s onboarding checklist', () => {
     await expect(result).toBeVisible();
     await expect(result).toContainText('12/12 done');
     expect((await storedSave(page)).onboarding.checklist).toBe(12);
+  });
+
+  test('counts a press on the cell the cursor starts on', async ({ page }) => {
+    await openWith(
+      page,
+      saveWith(save => startIncident(save, 'INC-000')),
+    );
+    await choose(page, 'Continue');
+    await atItem(page, 1, 'Find your way around');
+    await press(page, cell(page, incident, FRIDGE));
+    await atItem(page, 2, 'One person per row and column');
+  });
+
+  test('goes on to the postmortem when the hint places the last person', async ({
+    page,
+  }) => {
+    const last = [...incident.solution].slice(0, -1);
+    await openWith(
+      page,
+      saveWith(
+        save => startIncident(save, 'INC-000'),
+        save =>
+          keepBoard(
+            save,
+            'INC-000',
+            last.reduce(
+              (state, [member, position]) =>
+                act(state, { kind: 'place', member, position }),
+              emptyBoard(),
+            ),
+          ),
+        save => advanceChecklist(save, 8),
+      ),
+    );
+    await choose(page, 'Continue');
+    await atItem(page, 9, 'Ask the ghost');
+    for (let i = 0; i < 3; i++) await press(page, action(page, 'Hint'));
+    await atItem(page, 11, 'File the postmortem');
+  });
+
+  test('starts over when Day One is restarted', async ({ page }) => {
+    await openWith(
+      page,
+      saveWith(
+        save => startIncident(save, 'INC-000'),
+        save => advanceChecklist(save, 10),
+      ),
+    );
+    await choose(page, 'Continue');
+    await atItem(page, 11, 'File the postmortem');
+    await press(page, board(page).getByRole('button', { name: /^Pause/ }));
+    await choose(page, 'Restart incident');
+    await page
+      .getByRole('alertdialog', { name: 'Restart the incident?' })
+      .getByRole('button', { name: 'Restart', exact: true })
+      .click();
+    await atItem(page, 1, 'Find your way around');
+    expect((await storedSave(page)).onboarding.checklist).toBe(0);
   });
 
   test('resumes at the item the player left at', async ({ page }) => {

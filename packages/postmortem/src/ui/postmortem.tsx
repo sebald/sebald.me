@@ -160,9 +160,10 @@ export const Postmortem = () => {
             incident={incident}
             board={fromSaved(incident, current.board)}
             onChange={board => update(saved => keepBoard(saved, id, board))}
-            onHint={() => {
-              update(saved => countHint(saved, id));
-              if (!assisted)
+            onHint={hint => {
+              const before = saveRef.current;
+              update(saved => countHint(saved, id, hint));
+              if (!assisted && saveRef.current !== before)
                 track({
                   type: 'hint:use',
                   incident: id,
