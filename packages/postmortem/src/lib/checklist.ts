@@ -1,7 +1,7 @@
 import type { Position } from './board';
 import type { Incident } from './incident';
 import type { Action, BoardState } from './play';
-import type { PressRefusal } from './press';
+import { type PressRefusal, clueCells } from './press';
 import { allCells, clueStatus, furnitureAt, roomAt } from './rules';
 
 /** Something the player did on the board, as the checklist hears it */
@@ -79,9 +79,7 @@ export const CHECKLIST: readonly ChecklistItem[] = [
     say: 'Desks, plants and the fridge fill their cell. Chairs and the sofa can be sat on. Try putting someone on the desk.',
     lit: incident => pieces(incident, 'desk').flatMap(piece => piece.cells),
     doneBy: moment =>
-      moment.kind === 'refuse' &&
-      (moment.refusal.reason === 'furniture' ||
-        moment.refusal.reason === 'blocked'),
+      moment.kind === 'refuse' && moment.refusal.reason === 'furniture',
   },
   {
     title: 'Read a statement',
@@ -165,5 +163,15 @@ export const advance = (
   }
 };
 
-export const litFor = (incident: Incident, done: number): readonly Position[] =>
-  CHECKLIST[done]?.lit?.(incident) ?? [];
+/**
+ * The cells lit while no hint is open: the ones the ghost talks about in
+ * Day One, or else the place the statement at hand (`focus`) names
+ */
+export const litFor = (
+  incident: Incident,
+  { done, focus }: { done: number | undefined; focus: number | null },
+): readonly Position[] => {
+  const pointed = done === undefined ? undefined : CHECKLIST[done]?.lit;
+  if (pointed) return pointed(incident);
+  return focus === null ? [] : clueCells(incident, incident.clues[focus]!);
+};
