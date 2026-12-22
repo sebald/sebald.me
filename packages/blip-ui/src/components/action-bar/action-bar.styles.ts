@@ -8,6 +8,9 @@ import { cva } from '../../utils/styles';
  * first `cursor-column` in, so every button's cursor has its room
  * (`foundations/focus.mdx`).
  *
+ * With their keys, five buttons are wider than the smallest wide stage: the
+ * last goes onto a second line there rather than past the edge.
+ *
  * Held upright a label too long for its share (File postmortem) wraps
  * onto a second line rather than push the bar past the stage, and a
  * toggle's lamp hangs right of its icon, where the label leaves room, so
@@ -26,7 +29,7 @@ export const actionBar = {
     variants: {
       layout: {
         bar: 'w-full *:flex-auto',
-        row: 'gap-cursor-apart pl-cursor-column',
+        row: 'flex-wrap gap-x-cursor-apart pl-cursor-column',
       },
     },
     defaultVariants: { layout: 'row' },
@@ -53,8 +56,13 @@ export const actionBar = {
       'opacity-0 group-focus-visible:opacity-100',
     ],
   }),
-  label: cva({ base: 'flex items-center gap-related' }),
-  key: cva({ base: 'text-(--bui-text)' }),
+  label: cva({
+    base: 'flex items-center gap-related',
+    variants: { layout: { bar: '', row: 'text-(--bui-text)' } },
+    defaultVariants: { layout: 'row' },
+  }),
+  // Quieter than its label, and still read: 4.5:1 or more
+  key: cva({ base: 'text-(--bui-muted)' }),
   lamp: cva({
     base: [
       'size-[calc(var(--bui-px)*3)] shrink-0 border-(length:--bui-px) border-current',

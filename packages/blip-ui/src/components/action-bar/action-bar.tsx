@@ -64,14 +64,20 @@ export const ActionBar = ({
 
 export interface ActionBarButtonProps extends Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
-  'children' | 'aria-label' | 'type' | 'slot'
+  'children' | 'type' | 'slot'
 > {
   /** Which icon, by name */
   icon: IconName;
   /** What it does, shown beside or under the icon and read as its name */
   label: string;
   /**
-   * The key the game binds to it ("U"), shown before the label on the
+   * Its name for assistive technology where `label` is cut short for the
+   * phone: "File postmortem" on a button that shows "File". It starts with
+   * the label, which a voice user says
+   */
+  'aria-label'?: string;
+  /**
+   * The key the game binds to it ("U"), shown in brackets after the label on the
    * wide stage for a keyboard and, unless `aria-keyshortcuts` says more
    * ("U Control+Z Meta+Z"), given to assistive technology
    */
@@ -130,16 +136,16 @@ const Action = ({
           <span aria-hidden className={actionBar.lamp({ layout })} />
         )}
       </span>
-      <span className={actionBar.label()}>
+      <span className={actionBar.label({ layout })}>
         {lamp && layout === 'row' && (
           <span aria-hidden className={actionBar.lamp({ layout })} />
         )}
+        {label}
         {keys && layout === 'row' && !touch && (
           <span aria-hidden className={actionBar.key()}>
-            {keys}
+            {`(${keys})`}
           </span>
         )}
-        {label}
       </span>
     </button>
   );
