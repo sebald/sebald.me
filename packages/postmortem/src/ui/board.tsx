@@ -461,7 +461,7 @@ const Play = ({
 
   const letGo = (on: BoardState) => {
     if (doneRef.current === undefined) return;
-    const now = beatAt(doneRef.current, false);
+    const now = beatAt(doneRef.current);
     setSelected(member =>
       member !== null && isDone(now, incident, on, member) ? null : member,
     );
