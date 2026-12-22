@@ -514,7 +514,7 @@ A first visit goes Title, then straight into INC-000 Day One; later visits go Ti
 - **Action bar:** one place for every control, the same on both layouts: Undo, Redo, Notes, Hint, Statements, Pause, Sound. File postmortem takes the place of Statements once everyone is placed; on a phone it says “File”, so the bar stays one line, and a screen reader still hears “File postmortem”. A key stands behind the name in brackets, “Undo (U)”, and in the legend too, “move (arrows)”. No keys on touch, and none in the bar on a wide stage under 944 CSS pixels, where seven names with keys would take a second line; there the legend and the shortcuts still work.
 - **A small window, or a page zoomed to 200%:** the tall layout at a phone’s size, higher than the window. The page scrolls to the cursor, a refusal comes out of the window’s edge and the ghost’s bubble scrolls into sight. The legend keeps to one line: move, place, empty.
 - **Phone held sideways:** the game asks to turn the phone upright, like Pushback.
-- Rooms are told apart by floor and walls, plus the room name written on its floor once.
+- Rooms are told apart by floor and walls, plus one small sign per room with its short name (Kitchen, Meeting, Open, IT corner, Boss’s), a dark plate in the room’s colour. It hangs at the bottom of the room: on the front wall beside the entrance where the room reaches it, else on its last strip of floor. It moves out of the way of the people on the board; where it cannot, the name tag there moves up, so no sign hides a name.
 
 #### Marks on the board
 
