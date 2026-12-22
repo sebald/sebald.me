@@ -62,6 +62,20 @@ const solved = (save: Save) =>
     ),
   );
 
+const incidents = INCIDENT_FILES.map(file => {
+  const result = parseIncident(file);
+  if (!result.ok) throw new Error(result.errors.join('\n'));
+  return result.incident;
+});
+
+/** Solves what comes before the incident at `index`, which is locked until then */
+const solvedBefore = (index: number) =>
+  incidents.slice(1, index).map(
+    ({ id }) =>
+      (save: Save) =>
+        resolveIncident(startIncident(save, id), id)?.save ?? save,
+  );
+
 const onBoard = async (page: Parameters<typeof choose>[0], save: Save) => {
   await openWith(page, save);
   await choose(page, 'Continue');
@@ -698,13 +712,12 @@ test.describe('the board', () => {
         isMobile: true,
         hasTouch: true,
       });
-      for (const file of INCIDENT_FILES) {
-        const result = parseIncident(file);
-        if (!result.ok) throw new Error(result.errors.join('\n'));
-        const { id } = result.incident;
+      for (const [index, { id }] of incidents.entries()) {
         await onBoard(
           page,
-          saveWith(skipOnboarding, save => startIncident(save, id)),
+          saveWith(skipOnboarding, ...solvedBefore(index), save =>
+            startIncident(save, id),
+          ),
         );
         const { gaps, letter, inside } = await screen(page, 'Board')
           .getByRole('group', { name: 'Cast' })
@@ -716,12 +729,16 @@ test.describe('the board', () => {
               return {
                 left: Math.min(...rects.map(({ left }) => left)),
                 right: Math.max(...rects.map(({ right }) => right)),
-                height: Math.min(...rects.map(({ height }) => height)),
+                letter:
+                  parseFloat(
+                    getComputedStyle(button.lastElementChild!).fontSize,
+                  ) * 0.6,
               };
             });
             return {
               gaps: names.slice(1).map(({ left }, i) => left - names[i]!.right),
-              letter: names[0]!.height / 2,
+              // The stage's font is 0.6 of its size wide
+              letter: names[0]!.letter,
               inside: names[0]!.left >= 0 && names.at(-1)!.right <= innerWidth,
             };
           });
@@ -833,11 +850,6 @@ test.describe('the board', () => {
     await page.addInitScript(() =>
       localStorage.setItem('postmortem:names', 'on'),
     );
-    const incidents = INCIDENT_FILES.map(file => {
-      const result = parseIncident(file);
-      if (!result.ok) throw new Error(result.errors.join('\n'));
-      return result.incident;
-    });
     // The longest words, and Production, short on the board only
     const short = new Map([['INC-002', 'Prod']]);
     for (const id of ['INC-002', 'INC-001', 'INC-009']) {
@@ -847,12 +859,7 @@ test.describe('the board', () => {
         page,
         saveWith(
           skipOnboarding,
-          ...incidents.slice(1, index).map(
-            ({ id: before }) =>
-              (save: Save) =>
-                resolveIncident(startIncident(save, before), before)?.save ??
-                save,
-          ),
+          ...solvedBefore(index),
           save => startIncident(save, large.id),
           save =>
             keepBoard(

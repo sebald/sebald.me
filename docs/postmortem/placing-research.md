@@ -1,10 +1,12 @@
 # Placing people and marking cells
 
-How a player puts a person or an X on the board: what other games do, what we measured, and which way we recommend. The choice is not made yet. Next to `puzzle-design.md`, which says why the X is a main tool.
+How a player puts a person or an X on the board: what other games do, what we measured, and which way we chose. `puzzle-design.md` says why the X is a main tool, `postmortem-spec.md` how it works now.
 
 Read and measured on 2026-12-22.
 
-## Recommendation
+## The choice
+
+**Chosen by the user on 2026-12-22: model 1, the X beside the faces,** with holding a cell and the right click as extras. They asked for a stronger yellow frame and more room for long names, which are built.
 
 **The X is one more thing to pick, beside the faces.** Pick what you put down, then tap where. One yellow frame, right under the board, always says what the next tap does, and there is no separate mode to forget.
 
@@ -68,7 +70,7 @@ What players complain about:
 - **Undo is the safety net**, and an action happens when the finger lifts ([Xbox 107](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/107)).
 - Cell first was faster and better liked in a Sudoku study with 18 people ([Sommervold et al. 2020](https://link.springer.com/chapter/10.1007/978-3-030-49282-3_15)). There every entry is a new digit. Ours has runs of X, where cell first pays twice for each.
 
-## The whole mechanic, as recommended
+## The whole mechanic
 
 | What the player does             | With a person picked                   | With the X picked                                  |
 | -------------------------------- | -------------------------------------- | -------------------------------------------------- |
@@ -81,15 +83,14 @@ What players complain about:
 - **At the start** the first person is picked, as today. Nobody is picked only when everyone has a place; a tap then says to pick someone.
 - **To move someone** pick them, by their face or their cell, then tap the new cell.
 - **The X stays picked** until the player picks a face. The game never switches away from it.
-- **What the next tap does** shows three times: the yellow frame, a faint figure or X on the cell under the mouse, the finger or the keyboard's cursor, and the line “Tap a cell to place Theo”. Short phones have no room for the line.
+- **What the next tap does** shows three times: the yellow frame, a faint figure or X on the cell under the mouse, the finger or the keyboard's cursor (it follows as its own change), and the line “Tap to place Theo, hold for an X”. Short phones have no room for the line.
 - **The statements stay with the last person** while the X is picked, since an X usually comes from thinking about someone.
 - **Extras, never needed:** hold a cell, or right-click it, for an X whatever is picked.
 - **Keyboard:** no picking needed for an X. Arrows move, X marks the cell, 1 to 9 pick a person, Enter puts down what is picked. Each face and the X are buttons that say whether they are pressed, so the arrows keep working on the board.
-- **Notes** stays a switch in the bar, so one mode is left. It needs the stronger look tried in model 2, and it switches off when the X is picked.
+- **Notes** stays a switch in the bar, so one mode is left. Its button is filled while it is on, as tried in model 2, and it switches off when the X is picked.
 - **No swiping at first.** If players ask for it: one stroke only adds or only clears, skips people, and is one Undo.
 
 ## Open
 
-- In the row with the X, a face has about 50 px of width on a 390 px phone, and a long name (“Production”) reaches into its neighbours' room.
 - Nobody has played it yet. What to watch: do people find the X without being told, and how often do they undo right after a tap?
 - Not checked: how the other games show their current choice (their pages were read, not played), and the thread of blind players about Roomers, which could not be loaded.

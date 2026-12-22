@@ -932,7 +932,7 @@ const Play = ({
             ? 'Tap for an X'
             : selected === null
               ? 'Hold for an X'
-              : `Tap to ${notes ? 'note' : 'place'} ${shortName(nameOf(selected))}, hold for an X`
+              : `Tap to ${notes ? 'mark' : 'place'} ${shortName(nameOf(selected))}, hold for an X`
       }
     />
   );

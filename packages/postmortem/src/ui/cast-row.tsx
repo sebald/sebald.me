@@ -30,17 +30,18 @@ interface CastRowProps {
   onLook: (member: CastId | null) => void;
 }
 
-/** As wide as the name's longest word, so a long one takes its room from the short ones */
+/** As wide as the name's longest word, so a long one takes its room from the short ones.
+ * 44 CSS pixels for a thumb, two less on a phone 360 wide, or Production would touch its neighbour */
 const SLOT =
-  'relative flex w-min min-w-[calc(var(--px)*22)] flex-col items-center tall:min-w-11';
+  'relative flex w-min min-w-[calc(var(--px)*22)] flex-col items-center tall:min-w-[min(2.75rem,11.7vw)]';
 
 /**
- * What the next press on the board puts down: a line twice as thick as a
- * frame's and a tip towards the board, so it does not depend on its colour
+ * What the next press on the board puts down: a thick line in place of the
+ * tile's own and a tip towards the board, so it does not depend on its colour
  */
 const PICKED = [
-  'group-aria-pressed:shadow-[0_0_0_calc(var(--px)*2)_var(--bui-primary)]',
-  'before:absolute before:bottom-[calc(100%+var(--px)*2)] before:left-1/2 before:hidden before:h-[calc(var(--px)*3)] before:w-[calc(var(--px)*8)] before:-translate-x-1/2 before:bg-(--bui-primary) before:[clip-path:polygon(50%_0,100%_100%,0_100%)] group-aria-pressed:before:block',
+  'after:pointer-events-none after:absolute after:-inset-(--px) after:hidden after:border-[length:calc(var(--px)*2)] after:border-(--bui-primary) group-aria-pressed:after:block tall:after:-inset-[calc(var(--px)*2)] tall:after:border-[length:calc(var(--px)*3)]',
+  'before:absolute before:bottom-[calc(100%+var(--px))] before:left-1/2 before:hidden before:h-[calc(var(--px)*2)] before:w-[calc(var(--px)*6)] before:-translate-x-1/2 before:bg-(--bui-primary) before:[clip-path:polygon(50%_0,100%_100%,0_100%)] group-aria-pressed:before:block tall:before:bottom-[calc(100%+var(--px)*2)] tall:before:h-[calc(var(--px)*4)] tall:before:w-[calc(var(--px)*10)]',
 ];
 
 /**
@@ -69,7 +70,7 @@ export const CastRow = ({
     <div
       role="group"
       aria-label="Cast"
-      className="flex w-full items-start justify-between"
+      className="flex items-start justify-between self-stretch tall:-mx-[calc(var(--px)*6)]"
     >
       {incident.cast.map((member, i) => {
         const placed = board.placements.has(member.id);
@@ -110,14 +111,14 @@ export const CastRow = ({
                   <span
                     aria-hidden
                     // Outside the picked person's yellow line, which stays
-                    className="pointer-events-none absolute inset-0 shadow-[0_0_0_calc(var(--px)*1)_var(--bui-text-selected)] group-aria-pressed:shadow-[0_0_0_calc(var(--px)*2)_var(--bui-primary),0_0_0_calc(var(--px)*3)_var(--bui-text-selected)]"
+                    className="pointer-events-none absolute inset-0 shadow-[0_0_0_calc(var(--px)*1)_var(--bui-text-selected)] group-aria-pressed:shadow-[0_0_0_calc(var(--px)*2)_var(--bui-text-selected)] tall:group-aria-pressed:shadow-[0_0_0_calc(var(--px)*3)_var(--bui-text-selected)]"
                   />
                 )}
               </span>
-              <span aria-hidden className="h-[0.7em]" />
+              <span aria-hidden className="h-[0.7em] tall:h-[0.8em]" />
               <span
                 className={cn(
-                  'text-center text-[0.8em] leading-[1.1] text-balance group-focus-visible:bui-focus-line',
+                  'text-center text-[0.8em] leading-[1.1] tall:text-[0.72em] text-balance group-focus-visible:bui-focus-line',
                   placed && 'text-(--bui-muted)',
                   nameless && 'invisible',
                 )}
@@ -128,7 +129,7 @@ export const CastRow = ({
             {/* Beside the button, not in it: the number is a key, no part of the name */}
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-x-0 top-[calc(var(--px)*21)] flex h-[1em] justify-center gap-[0.5ch] text-[0.7em] leading-none text-(--bui-muted) tall:top-[calc(var(--px)*29)]"
+              className="pointer-events-none absolute inset-x-0 top-[calc(var(--px)*21)] flex h-[1em] justify-center gap-[0.5ch] text-[0.7em] leading-none text-(--bui-muted) tall:top-[calc(var(--px)*31)]"
             >
               {placed && <span>✓</span>}
               {!placed && i < 9 && (
@@ -156,10 +157,10 @@ export const CastRow = ({
           <span aria-hidden className={cn('relative', PICKED)}>
             <CrossFace />
           </span>
-          <span aria-hidden className="h-[0.7em]" />
+          <span aria-hidden className="h-[0.7em] tall:h-[0.8em]" />
           <span
             className={cn(
-              'text-[0.8em] leading-[1.1] group-focus-visible:bui-focus-line',
+              'text-[0.8em] leading-[1.1] tall:text-[0.72em] group-focus-visible:bui-focus-line',
               nameless && 'invisible',
             )}
           >
@@ -168,7 +169,7 @@ export const CastRow = ({
         </button>
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-[calc(var(--px)*21)] flex h-[1em] justify-center text-[0.7em] leading-none text-(--bui-muted) touch:hidden tall:top-[calc(var(--px)*29)]"
+          className="pointer-events-none absolute inset-x-0 top-[calc(var(--px)*21)] flex h-[1em] justify-center text-[0.7em] leading-none text-(--bui-muted) touch:hidden tall:top-[calc(var(--px)*31)]"
         >
           X
         </span>
