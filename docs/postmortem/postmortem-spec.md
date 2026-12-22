@@ -488,18 +488,18 @@ Postmortem runs on Blip UI’s `Stage`, like Pushback: one pixel grid that scale
 
 A first visit goes Title, then straight into INC-000 Day One; later visits go Title, Incidents, Briefing, Board, Postmortem result, and back to Incidents.
 
-| Screen            | What it shows                                                                             | Blip UI parts                                           |
-| ----------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| Title             | Logo, Continue, Incidents, How to play, Options                                           | Menu screen pattern, `Picker`                           |
-| Incidents         | The incident list as a ticket queue: ID, title, severity, Open or Resolved                | Filtered list pattern, `Tag`                            |
-| Briefing          | The incident’s intro, the cast with portraits, the target                                 | `Window`, `Portrait`, `Typewriter`                      |
-| Board             | The floor plan, cast row, statements, bottom bar                                          | Game’s own board, `Controls`, `Legend`                  |
-| Statements        | All witness statements, ticked or not                                                     | `Window` over the board (tall), column beside it (wide) |
-| Accusation        | Pick the culprit                                                                          | `Dialog`, `Picker`                                      |
-| Postmortem result | Reveal scene, ROOT CAUSE stamp, summary card, share                                       | `Stamp`, `Ledger`, `Readout`                            |
-| Pause             | Resume, Rules, Restart incident, Leave                                                    | Pause pattern                                           |
-| Options           | Sound, music, names and dots on the board, fullscreen (motion follows the system setting) | Options pattern, `Setting`                              |
-| How to play       | The rules on one card, also reachable from Pause                                          | `Window`                                                |
+| Screen            | What it shows                                                                                                             | Blip UI parts                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Title             | Logo, Continue, Incidents, How to play, Options                                                                           | Menu screen pattern, `Picker`                           |
+| Incidents         | The incident list as a ticket queue: ID, title, severity, Open or Resolved                                                | Filtered list pattern, `Tag`                            |
+| Briefing          | The incident’s intro, the cast with portraits, the target                                                                 | `Window`, `Portrait`, `Typewriter`                      |
+| Board             | The floor plan, cast row, statements, bottom bar                                                                          | Game’s own board, `Controls`, `Legend`                  |
+| Statements        | All witness statements, ticked or not                                                                                     | `Window` over the board (tall), column beside it (wide) |
+| Accusation        | Pick the culprit                                                                                                          | `Dialog`, `Picker`                                      |
+| Postmortem result | Reveal scene, ROOT CAUSE stamp, summary card, share                                                                       | `Stamp`, `Ledger`, `Readout`                            |
+| Pause             | Resume, Rules, Restart incident, Leave                                                                                    | Pause pattern                                           |
+| Options           | Sound, music, names and dots on the board, fullscreen (motion follows the system setting); from the title also Erase save | Options pattern, `Setting`                              |
+| How to play       | The rules on one card, also reachable from Pause                                                                          | `Window`                                                |
 
 ### Board layout
 
@@ -768,6 +768,7 @@ Postmortem copies Pushback’s setup in the repo wherever it can, so both games 
 - One versioned object in `localStorage` under `postmortem`, built like Pushback’s save: pure functions that take the storage as an argument, so tests pass a fake and the server gets an empty save.
 - Per incident: status (open or resolved), the board in progress (placements, notes, ticked statements), hints used, rejected postmortems, time played and best time.
 - Game-wide: onboarding done or skipped, and the options that belong to the game (sound settings stay under their own key, as in Pushback).
+- **Erase save**, in Options on the title only: after a confirmation, whose first line is Cancel, all progress goes and the game is as on a first visit. The options (sound, music, names, dots) have their own keys and stay.
 - Every new save version ships a migration function with a test (Pushback simply drops old versions; Postmortem must not, since progress grows); an unreadable save becomes a fresh one and never stops the game. No accounts, no server.
 
 ### Progression
