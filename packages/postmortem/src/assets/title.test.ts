@@ -21,18 +21,17 @@ const sharp = createRequire(
 type Name = keyof typeof TITLE;
 type Box = { x: number; y: number; width: number; height: number };
 
-/** Free of photos, thread and lamp, in stage pixels: for logo and menu, and the fiction line */
-const FREE: Record<Name, Box[]> = {
+/**
+ * Where text may lie, in stage pixels. Photos and thread may hang there too.
+ * On a tall stage of any height the text moves over the photos' whole layer
+ */
+const TEXT_PLACES: Record<Name, Box[]> = {
   wide: [
-    { x: 56, y: 28, width: 208, height: 114 },
-    { x: 104, y: 142, width: 112, height: 72 },
-    { x: 0, y: 191, width: 320, height: 23 },
+    { x: 100, y: 90, width: 120, height: 80 },
+    { x: 20, y: 196, width: 280, height: 18 },
   ],
-  tall: [{ x: 0, y: 86, width: 320, height: 714 }],
-  'tall-photos': [
-    { x: 0, y: 0, width: 320, height: 8 },
-    { x: 0, y: 188, width: 320, height: 68 },
-  ],
+  tall: [{ x: 0, y: 186, width: 320, height: 614 }],
+  'tall-photos': [{ x: 0, y: 0, width: 320, height: 384 }],
 };
 
 const channel = (value: number) =>
@@ -74,9 +73,6 @@ const at = ({ data }: Picture, i: number) => [
   data[i + 3] ?? 0,
 ];
 
-/** More than the cork's own specks and fade differ from one pixel to the next */
-const EDGE = 20;
-
 const NAMES = Object.keys(TITLE) as Name[];
 
 describe('the title’s background', () => {
@@ -88,34 +84,15 @@ describe('the title’s background', () => {
       assert.ok(info.width >= width * MIN_DENSITY);
     });
 
-    it(`hangs nothing where logo, menu and text go: ${name}`, async () => {
+    it(`is dark enough for text without a veil: ${name}`, async () => {
       const picture = await read(name);
-      for (const box of FREE[name])
+      for (const box of TEXT_PLACES[name])
         visit(picture, name, box, i => {
           const [r = 0, g = 0, b = 0, alpha = 0] = at(picture, i);
           if (alpha === 0) return;
-          assert.equal(alpha, 255, `a shadow at ${i / 4}`);
-          const [r2 = 0, g2 = 0, b2 = 0] = at(picture, i + 4);
-          if ((i / 4 + 1) % picture.info.width === 0) return;
-          const step = Math.max(
-            Math.abs(r - r2),
-            Math.abs(g - g2),
-            Math.abs(b - b2),
-          );
-          assert.ok(step < EDGE, `an edge at ${i / 4}: ${step}`);
+          const contrast = (TEXT + 0.05) / (luminance(r, g, b) + 0.05);
+          assert.ok(contrast >= 4.5, `at ${i / 4}: ${contrast.toFixed(1)}`);
         });
     });
   }
-
-  it('is dark enough for text without a veil', async () => {
-    for (const name of ['wide', 'tall'] as const) {
-      const picture = await read(name);
-      for (const box of FREE[name])
-        visit(picture, name, box, i => {
-          const [r = 0, g = 0, b = 0] = at(picture, i);
-          const contrast = (TEXT + 0.05) / (luminance(r, g, b) + 0.05);
-          assert.ok(contrast >= 4.5, `${name}: ${contrast.toFixed(1)}`);
-        });
-    }
-  });
 });

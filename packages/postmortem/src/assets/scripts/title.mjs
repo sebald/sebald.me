@@ -28,11 +28,17 @@ const paintings = {
  * `old` the stretches of painted thread to paint over: from, to, radius and,
  * on the door's wood, how many rows further down to copy from. The wide
  * painting's right side lies in shadow, `gain` brings it level with the rest.
+ * `across` is where thread ran over the motif and left it tinted.
  */
 const PIECES = {
   chair: {
     from: 'tall',
+    red: true,
     pin: [39, 300],
+    across: [
+      [39, 303],
+      [48, 352],
+    ],
     frame: [
       [11, 294],
       [67, 297],
@@ -79,6 +85,7 @@ const PIECES = {
   },
   mug: {
     from: 'tall',
+    red: true,
     pin: [168, 324],
     frame: [
       [142, 318],
@@ -135,6 +142,10 @@ const PIECES = {
   phone: {
     from: 'tall',
     pin: [243, 362],
+    across: [
+      [242, 365],
+      [229, 392],
+    ],
     frame: [
       [217, 360],
       [268, 358],
@@ -246,6 +257,24 @@ const PIECES = {
       [[380, 14], [406, 20], 3],
     ],
   },
+  scissors: {
+    from: 'wide',
+    gain: 1.23,
+    pin: [372, 223],
+    frame: [
+      [344, 221],
+      [397, 216],
+      [401, 257],
+      [347, 262],
+    ],
+    window: [
+      [349, 226],
+      [394, 222],
+      [396, 248],
+      [351, 252],
+    ],
+    old: [[[374, 221], [380, 213], 3]],
+  },
 };
 const LAMP = [
   [44, 0],
@@ -273,61 +302,81 @@ const FINENESS = { wide: 48, tall: 27 };
 /** Each art pixel's size in the file, so that a browser's own scaling blurs only its edge */
 const ENLARGED = { wide: 2, tall: 3 };
 
-/** How far down the tall wall the photos hang on a phone of 569 rows, which sets their light */
-const TALL_PHOTOS_TOP = 264;
+/** How far down the tall wall the photos' layer starts on a phone of 569 rows, which sets their light */
+const TALL_PHOTOS_TOP = 156;
 
 /**
- * Where each piece hangs, in art pixels. The places of the logo, the menu and
- * the fiction line stay plain cork (`title.test.ts`). `reach` is how far the
- * lamp shines. A phone's rows vary, so the tall wall comes in two: cork and
- * lamp from the top, and the photos, see-through between them, from the bottom.
+ * Where each piece hangs, in art pixels, and how far it is turned, in degrees;
+ * a later one lies on an earlier one. A thread runs between two pins, or from
+ * one out of the picture. Photos and thread may run behind the logo, but the
+ * places of the text stay dark enough for it (`title.test.ts`). `reach` is how
+ * far the lamp shines. A phone's rows vary, so the tall wall comes in two: cork
+ * and lamp from the top, and most photos, see-through between them, from the
+ * bottom. Their threads leave at the sides, so the two fit at any height.
  */
 const WALLS = {
   wide: {
     fineness: FINENESS.wide,
     enlarged: ENLARGED.wide,
-    lamp: [14, 0],
+    lamp: [20, -14],
     reach: 350,
     photos: {
-      stapler: [8, 44],
-      plant: [4, 209],
-      chair: [4, 108],
-      duck: [90, 221],
-      clip: [418, 10],
-      knob: [402, 66],
-      phone: [418, 158],
-      biscuit: [388, 219],
-      mug: [330, 215],
+      chair: [-6, 86, -5],
+      stapler: [10, 34, 5],
+      mug: [68, 6, -8],
+      plant: [26, 160, 9],
+      duck: [78, 216, -8],
+      knob: [396, 20, 4],
+      clip: [346, 6, -10],
+      phone: [424, 96, -7],
+      biscuit: [364, 150, 8],
+      scissors: [404, 208, -6],
     },
     thread: [
-      ['stapler', 'chair', 'plant', 'duck'],
-      ['clip', 'knob', 'phone', 'biscuit', 'mug'],
+      ['stapler', 'mug', 'clip', 'knob', 'phone', 'biscuit', 'scissors'],
+      ['mug', 'chair', 'plant', 'duck'],
+      ['stapler', 'chair'],
+      ['stapler', 'plant'],
+      ['duck', 'biscuit', 'clip'],
+      ['mug', 'biscuit'],
+      ['duck', 'knob'],
+      ['chair', 'scissors'],
     ],
   },
   tall: {
     fineness: FINENESS.tall,
     enlarged: ENLARGED.tall,
-    lamp: [30, 20],
+    lamp: [30, 14],
     reach: 300,
-    photos: { clip: [192, 26] },
-    thread: [],
+    photos: { scissors: [-10, 50, -5], clip: [214, 20, 6] },
+    thread: [
+      ['scissors', 'clip'],
+      ['scissors', [280, 236]],
+      ['clip', [-10, 262]],
+    ],
   },
   'tall-photos': {
     fineness: FINENESS.tall,
     enlarged: ENLARGED.tall,
-    lamp: [30, 20 - TALL_PHOTOS_TOP],
+    lamp: [30, 14 - TALL_PHOTOS_TOP],
     reach: 300,
     seeThrough: true,
     photos: {
-      plant: [14, 83],
-      duck: [90, 93],
-      biscuit: [160, 91],
-      stapler: [80, 36],
-      mug: [140, 20],
-      chair: [10, 12],
-      knob: [186, 8],
+      plant: [8, 188, 7],
+      chair: [2, 104, -5],
+      knob: [198, 86, 5],
+      stapler: [66, 142, 8],
+      mug: [126, 116, -8],
+      phone: [212, 158, -6],
+      biscuit: [158, 204, 5],
+      duck: [84, 212, -9],
     },
-    thread: [['knob', 'mug', 'stapler', 'chair', 'plant', 'duck', 'biscuit']],
+    thread: [
+      ['chair', 'mug', 'knob', 'phone', 'biscuit', 'duck', 'plant', 'chair'],
+      ['chair', 'stapler', 'mug', 'duck'],
+      ['chair', [280, 20]],
+      ['knob', [-10, 48]],
+    ],
   },
 };
 
@@ -390,11 +439,16 @@ const lift = (painting, outlines, rim) => {
 };
 
 /** Fills painted thread with the nearest clean pixel of its row */
-const dropThread = (piece, pin) => {
+const dropThread = (piece, { pin, across }) => {
   const { width, pixels, middle } = piece;
   const bad = pixels.map((colour, i) => {
     const [x, y] = middle(i).map(Math.floor);
-    return isThread(colour) && Math.hypot(x - pin[0], y - pin[1]) >= PIN;
+    const [red, green] = colour;
+    const tinted =
+      across && red - green > 10 && distance(middle(i), ...across) < 3.5;
+    return (
+      (tinted || isThread(colour)) && Math.hypot(x - pin[0], y - pin[1]) >= PIN
+    );
   });
   piece.pixels = pixels.map((colour, i) => {
     if (!bad[i]) return colour;
@@ -475,13 +529,84 @@ const cutPhoto = spec => {
   const { from, gain = 1, pin, frame, note } = spec;
   const outlines = note ? [frame, note] : [frame];
   const piece = lift(paintings[from], outlines, 1.1);
-  dropThread(piece, pin);
+  dropThread(piece, spec);
   mend(piece, spec);
   trim(piece);
   return {
     ...piece,
     pixels: piece.pixels.map(c => c.map(v => Math.min(255, v * gain))),
     pin: [pin[0] - piece.left, pin[1] - piece.top],
+  };
+};
+
+const isPaper = ([r, , b]) => r > 150 && b > 140;
+const spread = ([r, g, b]) => Math.max(r, g, b) - Math.min(r, g, b);
+
+const centre = corners =>
+  [0, 1].map(k => corners.reduce((sum, c) => sum + c[k], 0) / corners.length);
+
+/**
+ * Turned about its middle. The motif's pixels come from where they were; the
+ * edges of frame, window and note are cut anew at the angle they now have,
+ * since turning their old steps would fray them.
+ */
+const turn = (piece, { frame, window, note }, degrees) => {
+  const angle = (degrees * Math.PI) / 180;
+  const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+  const grow = 8;
+  const [width, height] = [piece.width + 2 * grow, piece.height + 2 * grow];
+  const [mx, my] = [piece.width / 2, piece.height / 2];
+  const colourAt = ([x, y]) => {
+    const [sx, sy] = [Math.floor(x - piece.left), Math.floor(y - piece.top)];
+    const on = sx >= 0 && sy >= 0 && sx < piece.width && sy < piece.height;
+    return on ? piece.pixels[sy * piece.width + sx] : undefined;
+  };
+  const inward = ([x, y], corners, by) => {
+    const [cx, cy] = centre(corners);
+    const far = Math.hypot(cx - x, cy - y);
+    return [x + ((cx - x) * by) / far, y + ((cy - y) * by) / far];
+  };
+  const within = (test, corners) =>
+    median(
+      piece.pixels.filter(
+        (c, i) => inside(piece.middle(i), corners) && test(c),
+      ),
+    );
+  const paper = within(c => isPaper(c) && spread(c) < 60, frame);
+  const nearRim = (at, corners) =>
+    corners.some((a, k) => distance(at, a, corners.at(k - 1)) < 2.5);
+  const pick = at => {
+    const own = colourAt(at);
+    if (note && inside(at, note))
+      return nearRim(at, note) ? colourAt(inward(at, note, 3)) : own;
+    if (!inside(at, frame)) return undefined;
+    if (!inside(at, window)) return own && isPaper(own) ? own : paper;
+    if (!own || !isPaper(own) || !nearRim(at, window)) return own;
+    // The old frame reaches in here: the first pixel past it, towards the middle
+    const past = [1, 2, 3, 4]
+      .map(by => colourAt(inward(at, window, by)))
+      .find(c => c && !isPaper(c));
+    return past ?? own;
+  };
+  const pixels = Array.from({ length: width * height }, (_, i) => {
+    const x = (i % width) + 0.5 - grow - mx;
+    const y = ((i / width) | 0) + 0.5 - grow - my;
+    return pick([
+      x * cos + y * sin + mx + piece.left,
+      y * cos - x * sin + my + piece.top,
+    ]);
+  });
+  const [px, py] = [piece.pin[0] + 0.5 - mx, piece.pin[1] + 0.5 - my];
+  return {
+    width,
+    height,
+    grow,
+    mask: pixels.map(Boolean),
+    pixels,
+    pin: [
+      Math.floor(px * cos - py * sin + mx) + grow,
+      Math.floor(py * cos + px * sin + my) + grow,
+    ],
   };
 };
 
@@ -564,16 +689,20 @@ const tie = (wall, a, b) => {
   });
 };
 
-/** The pin again, on top of the thread tied to it */
-const pinDown = (wall, { pin: [px, py], pixels, width }, [left, top]) => {
-  for (let y = -3; y <= 3; y++)
-    for (let x = -3; x <= 3; x++)
-      if (Math.hypot(x, y) < 3.1)
-        wall.set(
-          left + px + x,
-          top + py + y,
-          pixels[(py + y) * width + px + x],
-        );
+const PINS = {
+  red: { light: [240, 130, 112], base: [206, 62, 52], dark: [122, 30, 40] },
+  blue: { light: [150, 170, 206], base: [84, 104, 148], dark: [42, 50, 84] },
+};
+const PIN_SHAPE = [' bbb ', 'blbbd', 'bbbbd', 'bbbdd', ' ddd '];
+
+/** On top of the thread tied to it */
+const pinDown = (wall, [x, y], { light, base, dark }) => {
+  const paints = { l: light, b: base, d: dark };
+  PIN_SHAPE.forEach((row, dy) =>
+    [...row].forEach((letter, dx) => {
+      if (letter !== ' ') wall.set(x + dx - 2, y + dy - 2, paints[letter]);
+    }),
+  );
 };
 
 /** One continuous falloff: steps would show as rings around the lamp */
@@ -611,14 +740,21 @@ const paint = (
 ) => {
   const wall = canvas(width, height);
   if (!seeThrough) cork(wall);
-  for (const [name, at] of Object.entries(places)) hang(wall, photos[name], at);
-  const pinOf = name => photos[name].pin.map((v, k) => v + places[name][k]);
-  for (const names of thread)
-    names
-      .slice(1)
-      .forEach((name, i) => tie(wall, pinOf(names[i]), pinOf(name)));
-  for (const [name, at] of Object.entries(places))
-    pinDown(wall, photos[name], at);
+  const hung = Object.fromEntries(
+    Object.entries(places).map(([name, [x, y, degrees]]) => {
+      const piece = turn(photos[name], PIECES[name], degrees);
+      return [name, { piece, at: [x - piece.grow, y - piece.grow] }];
+    }),
+  );
+  for (const { piece, at } of Object.values(hung)) hang(wall, piece, at);
+  const end = to =>
+    typeof to === 'string'
+      ? hung[to].piece.pin.map((v, k) => v + hung[to].at[k])
+      : to;
+  for (const stops of thread)
+    stops.slice(1).forEach((to, i) => tie(wall, end(stops[i]), end(to)));
+  for (const name of Object.keys(hung))
+    pinDown(wall, end(name), PINS[PIECES[name].red ? 'red' : 'blue']);
   shine(wall, lamp, reach);
   // The cord goes on up to the picture's edge
   for (let y = 0; y < lamp[1]; y++)

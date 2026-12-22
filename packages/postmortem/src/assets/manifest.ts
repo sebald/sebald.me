@@ -166,7 +166,7 @@ export const LOGO: Size = { width: 104, height: 38 };
 export const TITLE = {
   wide: { width: 320, height: 214 },
   tall: { width: 320, height: 800 },
-  'tall-photos': { width: 320, height: 256 },
+  'tall-photos': { width: 320, height: 384 },
 } as const satisfies Record<string, Size>;
 
 /** Who is a person target somewhere, and how they are found */

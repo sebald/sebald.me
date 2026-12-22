@@ -592,7 +592,7 @@ Every size is a box in stage pixels, set in `manifest.ts`; an image is padded to
 | Reveal scene                 | 4                                | 480 by 270                         | Open office, meeting room, the Boss’s office, design studio: the board from twice as close, same camera, furniture and light. The middle stays empty for the culprit, and is all a phone shows                           |
 | Reveal sheet                 | 10 culprits and the ghost        | 72 by 112 per cell                 | Three poses: idle, talk, win (the last word). About 95 high, Theo 105, Leni 60. The other four get theirs with an incident they cause. The ghost’s: hover twice, point; 57 high, for hints                               |
 | Logo                         | 1                                | 104 by 38                          | The game’s name in two lines of leaning letters; Leni has stolen the yoghurt. A phone shows it larger, at whole device pixels                                                                                            |
-| Title background             | 3                                | 320 by 214, 320 by 800, 320 by 256 | The case wall: one picture for the wide stage; for the tall one the cork with the lamp from the top and the photos from the bottom, since phones differ in height. The lamp’s light fades evenly, never in rings         |
+| Title background             | 3                                | 320 by 214, 320 by 800, 320 by 384 | The case wall: one picture for the wide stage; for the tall one the cork with the lamp from the top and the photos from the bottom, since phones differ in height. The lamp’s light fades evenly, never in rings         |
 
 Rooms are told apart by floor and wall together, so neighbouring rooms always differ:
 
@@ -622,7 +622,7 @@ Pixel art at two art pixels per stage pixel. Gemini paints figures, furniture, o
 
 The endings are drawn at one art pixel per stage pixel, since they show the office from twice as close, and are written out doubled. Furniture is sized by the people in front of it: a desk top reaches the hip of a grown-up, a cabinet the chest, the same in all four rooms. A room has one pixel size throughout: outlines one pixel wide on the plant as on the window, and nothing lies loose on a desk; monitor, keyboard and mug belong to it.
 
-The title's background is the case wall: photos of harmless office things on dark cork, joined by red thread, under one lamp. It is as dark as it is meant to be shown, with no veil and no band on top. Logo and fiction line lie on plain cork, the menu too, except on a short phone, where its last line may reach the photos.
+The title's background is the case wall: photos of harmless office things on dark cork, crooked and overlapping, with red thread criss-crossing between their pins, under one lamp. It is as dark as it is meant to be shown, with no veil and no band on top. Photos and thread run on behind the logo and the menu, dark enough that text over them stays readable; the logo hides no photo's motif.
 
 The logo is drawn like the board, at two art pixels per stage pixel, and larger on a phone, about 270 of the 320 stage pixels. It has space around it, so it always takes the nearest size that gives every art pixel a whole number of device pixels, on a 1x screen too (`logoPixel`).
 
