@@ -8,6 +8,7 @@ import { OBJECTS, PEOPLE } from '../lib/cast';
 import { ATLAS_BOXES, type AtlasSprite } from './atlas';
 import {
   CLOTHING,
+  GHOST_POSES,
   MARKER_HEIGHTS,
   MARKERS,
   MIN_DENSITY,
@@ -51,6 +52,7 @@ const EXPECTED: AtlasSprite[] = [
     id => `target/${id}` as const,
   ),
   ...[...PEOPLE, ...OBJECTS].map(id => `mark/${id}` as const),
+  ...GHOST_POSES.map(pose => `ghost/${pose}` as const),
   ...MARKERS.flatMap(marker =>
     MARKER_HEIGHTS.map(height => `marker/${marker}/${height}` as const),
   ),
@@ -65,7 +67,7 @@ const EXPECTED: AtlasSprite[] = [
 // The board draws these at their box over MIN_DENSITY, so one with more
 // image pixels would come out larger; the rest is scaled to its size
 const drawnAtItsBox = (name: string) =>
-  /^(token|landing|object|furniture|mark|marker|wall)\//.test(name);
+  /^(token|landing|object|furniture|mark|marker|wall|ghost)\//.test(name);
 
 const fits = (name: string, box: Size, size: Size | undefined) =>
   size !== undefined &&
