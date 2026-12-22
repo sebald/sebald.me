@@ -213,6 +213,8 @@ const Figure = ({
         className={cn(
           // Its head stands in the cell above, whose presses are not its own
           'pointer-events-none absolute',
+          // The cursor's frame would run across their face
+          'group-focus-visible/cell:z-11 group-data-current/cell:z-11',
           motion,
         )}
         style={{
@@ -238,7 +240,7 @@ const Figure = ({
 const NameTag = ({ name }: { name: string }) => (
   <span
     aria-hidden
-    className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center overflow-hidden"
+    className="pointer-events-none absolute inset-x-0 bottom-0 z-12 flex justify-center overflow-hidden"
   >
     <span className="max-w-full bg-(--bui-ink)/85 px-[calc(var(--px)*0.5)] text-center text-[length:calc(var(--px)*5)] leading-[1.15] break-words text-(--bui-text-bright) tall:text-[length:calc(var(--px)*9)]">
       {name}
@@ -337,7 +339,7 @@ export const FloorPlan = ({
                 onPress={() => onPress(position)}
                 onLongPress={() => onLongPress(position)}
                 // Over what stands in the cell below and reaches into this one
-                className="after:z-10"
+                className="group/cell after:z-10"
               >
                 <span
                   data-lit={has(lit, position) || undefined}
