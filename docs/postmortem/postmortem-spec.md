@@ -775,7 +775,7 @@ Postmortem copies Pushback’s setup in the repo wherever it can, so both games 
 
 ### Saving
 
-- One versioned object in `localStorage` under `postmortem`, built like Pushback’s save: pure functions that take the storage as an argument, so tests pass a fake and the server gets an empty save.
+- One versioned object in `localStorage` under `postmortem`, built like Pushback’s save: pure functions that take the storage as an argument, so tests pass a fake and the server gets an empty save. The drafts, which only the dev server and previews list (Options, “Draft incidents”, none of them locked), have the shipped incidents’ ids and so an object of their own, `postmortem:drafts`; they send no events.
 - Per incident: status (open or resolved), the board in progress (placements, notes, ticked statements), hints used, wrong guesses, full boards that did not fit, time played and best time.
 - Game-wide: onboarding done or skipped, and the options that belong to the game (sound settings stay under their own key, as in Pushback).
 - **Erase save**, in Options on the title only: after a confirmation, whose first line is Cancel, all progress goes and the game is as on a first visit. The options (sound, music, names, dots) have their own keys and stay.
