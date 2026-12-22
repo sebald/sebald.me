@@ -1,0 +1,23 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+const g=Object.fromEntries(readFileSync('raw/ld-guides.txt','utf8').trim().split('\n').map(l=>{const[k,p,...r]=l.split(' ');return[k,[+p,JSON.parse(r.join(' '))]]}));
+const SIT='drops onto a seat: sitting as in his neighbour';
+const T={
+jo:['Jo','he','the free hand flung a little higher for balance, notebook still under the other arm, curls and lanyard bounce UP','the free hand flung a little higher, lanyard bounces UP, curls bounce UP'],
+piet:['Piet','he','still looking at the phone, both hands hold on to it tighter, hair and jumper hem fly UP a little','still looking at the phone, elbows pushed out, hair flies UP a little'],
+sam:['Sam','he','hands still in the hoodie pocket, shoulders pulled up, hoodie strings fly UP','hands still behind the head, elbows wide, hoodie strings fly UP, eyes shut'],
+lena:['Lena','she','arms still crossed, ponytail flies UP behind her, both feet on the ground','arms still crossed, one leg still over the other, ponytail flies UP behind her'],
+ines:['Ines','she','both hands hold the big mug tight in front of her mouth, long hair and skirt hem fly UP a little at the ends','both hands hold the big mug tight, legs still crossed, long hair flies UP a little at the ends'],
+theo:['Theo','he','one hand still at the chin, the coat hem flies outwards and UP','hands still folded at the chin, knees wider, the coat hem flies outwards'],
+kim:['Kim','she','holding the blue roll across her body with both hands, both feet flat and apart on the ground, the hair bun with its pencil bounces UP','both hands on the upright blue roll, shoulders pulled up, the hair bun with its pencil bounces UP'],
+boss:['the Boss','he','one hand still at the wristwatch, belly pushed out, red tie flies UP a little, jacket hem flies out','hands still folded in front of the belly, elbows pushed out, red tie flies UP a little'],
+intern:['the intern','he','balancing the cardboard tray with the coffee cups in front of him, cups hop UP one pixel, backpack bounces UP, hair flies UP','balancing the cardboard tray with the coffee cups, cups hop UP one pixel, backpack bounces UP, hair flies UP'],
+coach:['the coach','he','one arm still holding up the pink sticky note, but bent more, the other arm out for balance, orange vest puffs outwards','one arm still holding up the pink sticky note, but bent more, the other hand on the knee, orange vest puffs outwards'],
+it:['the IT man','he','coil of blue cable still over the shoulder, its loose end swings UP, arms a little away from the body','head still resting on the hand, coil of blue cable on the knee, its loose end swings UP'],
+};
+const P=(k,a,b)=>{const[p,q]=g[k];return `The image shows two finished pixel art sprites, each with an empty grey box on its right. Keep both finished sprites exactly as they are, in place. New sprites use exactly the same pixel size as the finished ones: every pixel a square of ${p} by ${p} image pixels, no finer. Paint one new sprite into each grey box: the same person as directly to its left, at the moment of landing after a small hop straight down. Same size of head, same face, same hair, same clothes, same colours, facing the same way. Only the body is squashed: ${q[2]} pixels tall instead of ${q[1]} in the left box, ${q[5]} instead of ${q[4]} in the right box. Feet on the bottom edge of the box.
+Left box: ${a}
+Right box: ${b}
+Do not paint a chair or a seat. Camera: orthographic, from high above and slightly from the front, no vanishing point. Style exactly as in the finished sprites: production sprites for a polished modern game with a 16-bit look, by a senior pixel artist. One warm key light from the top left, three tones per material, shadow shifted towards blue-violet. No rim light, no glow. Outline one pixel wide, in a dark tone of the colour beside it. One pixel grid for the whole picture, hard edges, no gradients, no dithering, no floor, no ground shadow, no text. Remove the grey boxes, transparent background.`};
+const ST=(n,s,d)=>`${n} lands standing, on both feet, feet apart, knees clearly bent and pointing outwards, body sunk down; ${d}.`,SI=(n,s,d)=>`${n} drops onto an invisible seat, sitting as on the left but squashed, back sunk, shoulders pulled up, thighs towards us, knees apart; ${d}.`;
+for(const[k,[n,s,a,b]]of Object.entries(T))writeFileSync(`prompts/ld-${k}.txt`,P(k,ST(n,s,a),SI(n,s,b)));
+writeFileSync('prompts/ld-nb.txt',P('nb',SI('Nadia','she','clipboard still in the hand, legs still crossed, ends of the silver bob and the purple cardigan hem fly UP a little'),ST('Bo','he','a cookie in each hand, arms lifted outwards, belly pushed out, bobble of the red beanie flies UP, jumper hem flies UP a little, eyes shut')));

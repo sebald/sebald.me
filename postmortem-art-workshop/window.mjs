@@ -1,4 +1,4 @@
 // taller, lower, not wider; we look down on it, so the sill shows its top and the lintel does not
-export const backWindow=({rect,px},s,x,y0)=>{const LINE=[92,84,112],CAP=[244,240,230],CAPH=[255,253,246],CAPS=[203,196,190],SH=[52,40,96];const w=28,h=36,a=x+10,y=y0+14;rect(s,a-1,y-1,w+2,h+2,LINE);rect(s,a,y,w,h,CAP);rect(s,a,y,w,1,CAPS);rect(s,a+w-1,y,1,h,CAPS);
+export const backWindow=({rect,px},s,x,y0)=>{const LINE=[92,84,112],CAP=[244,240,230],CAPH=[255,253,246],CAPS=[203,196,190],SH=[52,40,96];const w=28,h=36,a=x+10,y=y0+9;rect(s,a-1,y-1,w+2,h+2,LINE);rect(s,a,y,w,h,CAP);rect(s,a,y,w,1,CAPS);rect(s,a+w-1,y,1,h,CAPS);
  for(const[qx,qw]of[[a+3,10],[a+15,10]])for(const[qy,qh]of[[y+3,11],[y+16,h-19]]){for(let j=0;j<qh;j++)for(let i=0;i<qw;i++){const g=(i+j+qx+qy)%19;px(s,qx+i,qy+j,j<1||i<1?[104,148,184]:g<4?[224,243,250]:g===6?[200,232,246]:[152,206,233])}rect(s,qx,qy+qh,qw,1,CAPS)}
  rect(s,a-3,y+h-1,w+6,4,CAPH);rect(s,a-3,y+h+2,w+6,1,CAPS);rect(s,a-3,y+h+3,w+6,1,LINE);rect(s,a-3,y+h-1,1,5,LINE);rect(s,a+w+2,y+h-1,1,5,LINE);rect(s,a-1,y+h+4,w+5,2,SH,.2)};

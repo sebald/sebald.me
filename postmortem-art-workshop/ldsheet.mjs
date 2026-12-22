@@ -1,0 +1,4 @@
+import { sharp } from './lib.mjs';import { readdirSync } from 'node:fs';
+const n=readdirSync('landing2').filter(f=>!f.includes('.pose')).sort();const c=[];
+for(const[i,f]of n.entries()){const X=(i%7)*88+2,Y=Math.floor(i/7)*70+2;c.push({input:await sharp('/Users/sebastian/Projects/sebald.me/.claude/worktrees/postmortem-c-art/packages/postmortem/src/assets/sources/pixel/figures/'+f).extend({top:0,bottom:0,left:0,right:0}).png().toBuffer().then(async b=>{const m=await sharp(b).metadata();return sharp({create:{width:40,height:64,channels:4,background:'#0000'}}).composite([{input:b,left:Math.floor((40-m.width)/2),top:64-m.height}]).png().toBuffer()}),left:X,top:Y},{input:'landing2/'+f,left:X+42,top:Y})}
+const b=await sharp({create:{width:7*88,height:Math.ceil(n.length/7)*70+4,channels:3,background:'#cdbfa4'}}).composite(c).png().toBuffer();await sharp(b).resize({width:7*88*3,kernel:'nearest'}).png().toFile('raw/v8.png');console.log(n.length)

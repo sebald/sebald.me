@@ -2,10 +2,11 @@ import { X0, Y0 } from './shell.mjs';
 import { sharp } from './lib.mjs'; import { F, ADULT, total } from './scale.mjs'; import { CAST } from './cast.mjs'; import { mkdirSync, copyFileSync, writeFileSync, existsSync } from 'node:fs';
 mkdirSync('page/img',{recursive:true});
 const dim={};const put=async(src,as)=>{copyFileSync(src,`page/img/${as}`);const m=await sharp(src).metadata();dim[as]=[m.width,m.height]};
-for(const k of ['cmp-old','cmp-a','cmp-b','cmp-empty','line-colour','line-black','line-deutan','line-protan','bw-old','bw-new','bo-land','nadia-land','leni-land','leni-n','leni-lie','it-s','inbox-n','meetingTable-n','meetingTable-upright-n','yog2','mk-ines'])await put(`out/${k}.png`,`${k}.png`);
+for(const k of ['cmp-c','c4-glass','c4-u','yog3','line-colour','line-black','line-deutan','line-protan','bw-old','bw-new','bo-land','nadia-land','leni-land','leni-n','leni-lie','it-s','inbox-n','meetingTable-n','meetingTable-upright-n','yog2','mk-ines','mk-nadia','mo-nadia'])await put(`out/${k}.png`,`${k}.png`);
 for(const k of ['inbox','meetingTable','meetingTable-upright','it','leni1','m-ines','yoghurt'])await put(`out-v2/${k}.png`,`old-${k}.png`);
 for(const k of ['nadia','bo','leni'])for(const p of ['pose','land'])await put(`landing/${k}-${p}.png`,`l-${k}-${p}.png`);
 for(const k of ['jo','ines','theo','kim']){for(const p of['po','pp']){await sharp({create:{width:48,height:48,channels:3,background:'#0f1019'}}).composite([{input:`out/${p}-${k}.png`,gravity:'south'}]).png().toFile(`out/h-${p}-${k}.png`);await put(`out/h-${p}-${k}.png`,`h-${p}-${k}.png`)}}
+{const c=[];let i=0;for(const id of ['pm-jo','pm-piet','pm-nadia','dev-sam','dev-lena','dev-bo','designer-ines','designer-theo','designer-kim','boss','intern','agile-coach','it','leni'])for(const p of ['standing','sitting']){const b='/Users/sebastian/Projects/sebald.me/.claude/worktrees/postmortem-c-art/packages/postmortem/src/assets/sources/pixel/',f=`${b}figures/${id}-${p}.png`,m=await sharp(f).metadata();c.push({input:f,left:i*40+((40-m.width)>>1),top:64-m.height},{input:`${b}landing/${id}-${p}.png`,left:i*40,top:64});i++}await sharp({create:{width:1120,height:128,channels:4,background:'#0000'}}).composite(c).png().toFile('page/img/landing.png')}
 const pieces=Object.keys(F);for(const n of ['nadia',...pieces]){if(!existsSync(`out/${n}.png`)){console.log('missing',n);continue}await put(`out/${n}.png`,`${n}.png`)}
 
 for(const n of Object.keys(CAST))await put(`out/${n}.png`,`${n}.png`);
@@ -29,7 +30,7 @@ const scale=['nadia',...pieces].filter(n=>dim[n+'.png']).map(n=>`<figure>${img(n
 const people=Object.entries(CAST).map(([k,c])=>`<tr><td>${img((k==='leni'?'leni-n':k)+'.png',1,'')}</td><td><b>${c.name[0].toUpperCase()+c.name.slice(1)}</b></td><td>${c.shape}</td><td>${c.colour}${was[k]?` <i>(was: ${was[k]})</i>`:''}</td><td>${c.pose}</td></tr>`).join('');
 const fig=(f,k,c)=>`<figure>${img(f,k,'')}<figcaption>${c}</figcaption></figure>`;
 writeFileSync('page/index.html',`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Postmortem proof board</title>
-<meta name="claude:search" content="Proof of a new pixel-art look for a puzzle game board, incident INC-003. Third round: the board before and after, two variants of the front wall to pick from, a moving landing test, smaller changes side by side, and the rest of the art. Dark page.">
+<meta name="claude:search" content="Proof of a new pixel-art look for a puzzle game board, incident INC-003. Fourth round: the board with the chosen front wall, the landing of all 14 characters as a moving preview, a smaller yoghurt, and the rest of the art. Dark page.">
 <meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box;min-width:0}body{margin:0;background:#161825;color:#eceaf2;font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -40,44 +41,38 @@ img{display:block}.px{image-rendering:pixelated}.fit{max-width:100%;height:auto}
 .scale{display:flex;flex-wrap:wrap;gap:24px 26px;align-items:flex-end;margin-top:20px}.scale figure{min-width:96px}
 .floor{background:#b6bac4;padding:12px;width:max-content}.lines{display:grid;gap:14px}
 table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid #454a6b;vertical-align:middle}i{color:#ffb59e}
-.tbl{min-width:760px}a{color:#8fd6ff}
+.land{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:20px;margin-top:16px}.land canvas{width:176px;height:176px}.tbl{min-width:760px}a{color:#8fd6ff}
 button{font:inherit;color:#eceaf2;background:#2d3252;border:1px solid #5b6190;border-radius:8px;padding:8px 14px;margin:0 6px 8px 0;cursor:pointer}button[aria-pressed=true]{background:#eceaf2;color:#161825}button:focus-visible{outline:3px solid #8fd6ff;outline-offset:2px}canvas{display:block}
 </style></head><body>
-<header><div class="in"><h1>INC-003, third round</h1>
-<p>Same people, same cells: last round on the left, now on the right. Leni is half as tall as a person, the table and the inbox are smaller, IT has pupils, and the windows and the entrance are redrawn.</p>
-<div class="row"><figure><img class="px fit" src="img/cmp-old.png" width="492" height="570" alt="Board of the second round"><figcaption>Before</figcaption></figure><figure><img class="px fit" src="img/cmp-a.png" width="492" height="570" alt="Board now, front wall variant A"><figcaption>Now, with front wall A</figcaption></figure></div></div></header>
-<section><div class="in"><h2>Pick a front wall</h2><p>Games with this camera show the front wall in one of two ways. Ours mixed them, which is why it looked off.</p>
-<div class="row"><figure><img class="px fit" src="img/cmp-a.png" width="492" height="570" alt="Front wall variant A"><figcaption><b>A: cut low.</b> Windows are gaps in the wall\u2019s top edge with the glass standing in them. The entrance is an open doorway with a mat. Fits today\u2019s layout.</figcaption></figure>
-<figure><img class="px fit" src="img/cmp-b.png" width="492" height="597" alt="Front wall variant B"><figcaption><b>B: full wall.</b> Real windows and a glass double door, seen from outside. The building gets 9 game pixels taller.</figcaption></figure></div>
-<p style="margin-top:20px"><b>I would take A.</b> B looks nicer on its own. But on desktop it runs into the button bar, and on an iPhone SE the four statement lines you chose no longer fit. B needs a layout change first.</p>
-<p>At phone size:</p><div class="row"><figure><img class="px fit" src="img/cmp-a.png" width="328" height="380" alt="A at phone size"><figcaption>A</figcaption></figure><figure><img class="px fit" src="img/cmp-b.png" width="328" height="398" alt="B at phone size"><figcaption>B</figcaption></figure></div>
-<h3>Back window</h3><p>Taller, lower and just as wide. We look down on it, so the sill now shows its top.</p><div class="scale">${fig('bw-old.png',4,'Before')}${fig('bw-new.png',4,'Now')}</div></div></section>
-<section><div class="in"><h2>Landing, a first test</h2><p>Nadia lands on her feet, Bo drops onto a chair, Leni hops down. Each has one extra drawing for the moment of touching down; face and head stay the same. In the game, reduced motion skips the drop.</p>
-<div class="row"><figure><canvas id="big" class="px fit" width="196" height="166" style="width:588px" role="img" aria-label="Nadia, Bo and Leni landing on the board, one after the other"></canvas><figcaption>Large</figcaption></figure><figure><canvas id="small" class="px" width="196" height="166" style="width:294px" role="img" aria-label="The same at desktop game size"></canvas><figcaption>Desktop game size</figcaption></figure></div>
-<p style="margin-top:16px"><button type="button" data-t="quick" aria-pressed="true">Quick, 0.25 s</button> <button type="button" data-t="calm" aria-pressed="false">Calm, 0.375 s</button> <button type="button" data-t="slow" aria-pressed="false">Slowed down, to look at the frames</button> <button type="button" id="play">Play again</button></p>
-<div class="scale">${fig('l-nadia-pose.png',3,'Nadia')}${fig('l-nadia-land.png',3,'touching down')}${fig('l-bo-pose.png',3,'Bo')}${fig('l-bo-land.png',3,'touching down')}${fig('l-leni-pose.png',3,'Leni')}${fig('l-leni-land.png',3,'touching down')}</div></div></section>
-<section><div class="in"><h2>The other changes</h2>
+<header><div class="in"><h1>INC-003, fourth round</h1>
+<p>The front wall as you picked it: low, glass in the brick, and an open entrance with no door. The back window sits higher.</p>
+<div class="row"><figure><img class="px fit" src="img/cmp-c.png" width="492" height="573" alt="Board of the last round, variant B"><figcaption>Last round, variant B</figcaption></figure><figure><img class="px fit" src="img/c4-glass.png" width="492" height="573" alt="Board now"><figcaption>Now</figcaption></figure></div></div></header>
+<section><div class="in"><h2>Your two ideas for the front windows</h2><p>I drew both. More wall under the glass still reads as a window. The U cut looks like battlements, or like a second doorway, and \u201cby the window\u201d is a clue in the game. So I took the glass.</p>
+<div class="row"><figure><img class="px fit" src="img/c4-glass.png" width="492" height="573" alt="Glass with more wall underneath"><figcaption><b>Taken:</b> glass, with more wall underneath</figcaption></figure><figure><img class="px fit" src="img/c4-u.png" width="492" height="573" alt="U-shaped cut"><figcaption>Not taken: the U cut</figcaption></figure></div></div></section>
+<section><div class="in"><h2>Landing, for everyone</h2><p>Calm, 0.125 s per step. Left standing, right sitting; seats are left out here. Leni has one landing and then flops down on a seat.</p>
+<p><button type="button" id="play">Play again</button> <button type="button" id="slow" aria-pressed="false">Slow motion</button></p>
+<div class="land">${['Jo','Piet','Nadia','Sam','Lena','Bo','Ines','Theo','Kim','The Boss','The Intern','Agile Coach','IT','Leni'].map((n,i)=>`<figure><canvas class="px" data-i="${i}" width="88" height="88" role="img" aria-label="${n} landing, standing and sitting"></canvas><figcaption>${n}</figcaption></figure>`).join('')}</div></div></section>
+<section><div class="in"><h2>Yoghurt</h2><p>Now 13 game pixels high, just under Leni\u2019s 14, drawn new at that size. Smaller than this, the lid and the spoon would blur into one shape on a phone.</p><div class="scale">${fig('old-yoghurt.png',4,'Two rounds ago')}${fig('yog2.png',4,'Last round')}${fig('yog3.png',4,'Now')}${fig('leni-n.png',4,'Leni, for scale')}</div></div></section>
+<section><div class="in"><h2>Changed last round</h2>
 <h3>Leni</h3><p>14 game pixels high next to 28 or so for a person, drawn new at that size.</p><div class="scale">${fig('old-leni1.png',4,'Before')}${fig('leni-n.png',4,'Now')}${fig('leni-lie.png',4,'On a chair or sofa')}${fig('nadia.png',4,'Nadia, for scale')}</div>
 <h3>IT</h3><p>Dark pupils, and his sitting pose.</p><div class="scale">${fig('old-it.png',4,'Before')}${fig('it.png',4,'Now')}${fig('it-s.png',4,'Sitting, new')}</div>
 <h3>Table and inbox</h3><p>The table is 7% smaller, the inbox 20%.</p><div class="scale">${fig('old-meetingTable.png',2,'Before')}${fig('meetingTable-n.png',2,'Now')}${fig('old-meetingTable-upright.png',2,'Before')}${fig('meetingTable-upright-n.png',2,'Now')}${fig('old-inbox.png',3,'Before')}${fig('inbox-n.png',3,'Now')}</div>
 <h3>Dark hair on dark portraits</h3><p>The hair of Jo, Ines, Theo and Kim has a lighter edge. Before on top, now below.</p><div class="scale">${['jo','ines','theo','kim'].map(k=>`<figure>${img(`h-po-${k}.png`,2.5,'')}<div style="height:8px"></div>${img(`h-pp-${k}.png`,2.5,'')}</figure>`).join('')}</div>
-<h3>Yoghurt, and Ines\u2019 small face</h3><div class="scale">${fig('old-yoghurt.png',4,'Before')}${fig('yog2.png',4,'Now, one round lid')}${fig('old-m-ines.png',4,'Before')}${fig('mk-ines.png',4,'Now')}</div></div></section>
-<section><div class="in"><h2>The rest of the art</h2><p>You haven\u2019t commented on these yet. IT and Leni are now in every set.</p>
+<h3>The small faces of Ines and Nadia</h3><div class="scale">${fig('old-m-ines.png',4,'Before')}${fig('mk-ines.png',4,'Now')}${fig('mo-nadia.png',4,'Before')}${fig('mk-nadia.png',4,'Now')}</div></div></section>
+<section><div class="in"><h2>The rest of the art</h2><p>For reference. Tell me if anything here needs a change.</p>
 <h3>Sitting</h3><p>Everyone sits in their own way. Chairs are drawn separately.</p>${wide('sitting.png',2,'Fourteen characters sitting')}
 <h3>The four people who are the target</h3><p>The Boss dozing, Kim behind a stack of paper, the Agile Coach asleep under sticky notes, Piet lost in his phone.</p>${wide('targets.png',3,'Four target poses')}
 <h3>Portraits</h3>${wide('portraits-1.png',2,'Jo, Piet, Nadia, Sam, Lena, Bo, Ines and Theo')}${wide('portraits-2.png',2,'Kim, the Boss, the Intern, the Agile Coach, IT, Leni and the ghost')}
 <h3>Things that go missing</h3><p>Laptop, yoghurt, production, inbox, coffee pot, roadmap, main branch.</p>${wide('objects.png',3,'Seven target objects')}
 <h3>Small faces for notes on the board</h3><p>For marking who might be in a cell. The tile has the colour of the person's clothes. Shown large, then at phone size.</p>${wide('marks-1.png',3,'Fourteen faces, large')}${wide('marks-2.png',3,'Seven objects, large')}${wide('marks.png',1.25,'Twenty-one marks at phone size')}
 <h3>All 11 rooms</h3><p>Six are new. Floors and walls repeat without a visible seam.</p><div class="scale">${ROOMS.map(([r,l])=>`<figure>${img(`room-${r}.png`,2,l)}<figcaption>${l}</figcaption></figure>`).join('')}</div></div></section>
-<section><div class="in"><h2>What I need from you</h2><ol><li><b>Front wall:</b> A or B?</li><li><b>Landing:</b> do you like it, and quick or calm? If yes, everyone gets one for standing and one for sitting.</li><li><b>Is Leni right at this size?</b></li><li><b>Does anything in the rest of the art need a change?</b></li></ol></div></section>
 <script>
-(()=>{const T={quick:[90,90,70],calm:[125,125,125],slow:[500,700,500]};let mode='quick',run=0;const S=[['nadia',3,4,0],['bo',4,3,1],['leni',4,4,0]],im={};
-const load=n=>new Promise(r=>{const i=new Image;i.onload=()=>r(im[n]=i);i.src='img/'+n+'.png'});
-const X0=${X0},Y0=${Y0},OX=X0+48*1.5,OY=Y0+48*2-26,cs=['big','small'].map(i=>document.getElementById(i).getContext('2d'));
-const draw=st=>{for(const g of cs){g.imageSmoothingEnabled=false;g.clearRect(0,0,196,166);g.drawImage(im['cmp-empty'],OX,OY,196,166,0,0,196,166);S.forEach(([n,r,c,seat],i)=>{const s=st[i];if(!s)return;const cx=X0+(c-1)*48+24-OX,by=Y0+r*48-4-OY;if(!seat&&!s.up){g.fillStyle='rgba(52,40,96,.26)';const R=n==='leni'?11:14;for(let y=-3;y<=3;y++){const w=Math.round(R*Math.sqrt(1-(y/3.4)**2));g.fillRect(cx+2-w,by-1+y,w*2,1)}}g.drawImage(im['l-'+n+(s.land?'-land':'-pose')],cx-20,by-64-(s.up||0))})}};
+(()=>{const im=new Image,cs=[...document.querySelectorAll('.land canvas')];let run=0,k=1;const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const F=[{up:20},{land:1},{up:2},{}];
+const draw=(f)=>cs.forEach(c=>{const g=c.getContext('2d'),i=+c.dataset.i;g.imageSmoothingEnabled=false;g.fillStyle='#b6bac4';g.fillRect(0,0,88,88);for(const p of[0,1]){const x=2+p*44;if(!f.up){g.fillStyle='rgba(52,40,96,.22)';g.fillRect(x+9,82,24,3)}g.drawImage(im,(i*2+p)*40,f.land?64:0,40,64,x,20-(f.up||0),40,64)}});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const play=async loop=>{const me=++run;do{const st=[];draw(st);await wait(500);for(let i=0;i<3;i++){const t=T[mode];for(const f of[{up:20},{land:1},{up:2},{}]){if(me!==run)return;st[i]=f;draw(st);await wait([t[0],t[1],t[2],450][[{up:20},{land:1},{up:2},{}].findIndex(q=>JSON.stringify(q)===JSON.stringify(f))])}}await wait(1600)}while(loop&&me===run)};
-Promise.all(['cmp-empty',...S.flatMap(([n])=>['l-'+n+'-pose','l-'+n+'-land'])].map(load)).then(()=>{const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(calm)draw(S.map(()=>({})));else play(true);
-document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{mode=b.dataset.t;document.querySelectorAll('[data-t]').forEach(o=>o.setAttribute('aria-pressed',o===b));play(!calm)});document.getElementById('play').onclick=()=>play(!calm)})})();
+const play=async()=>{const me=++run;do{for(const f of F){if(me!==run)return;draw(f);await wait(f===F[3]?1500:125*k)}}while(me===run)};
+im.onload=()=>{draw({});if(!calm)play()};im.src='img/landing.png';
+document.getElementById('play').onclick=play;document.getElementById('slow').onclick=e=>{k=k===1?5:1;e.currentTarget.setAttribute('aria-pressed',k===5);play()}})();
 </script>
 </body></html>`);
