@@ -69,6 +69,61 @@ with clear gaps between the pieces: no floor, no wall, no cast shadow, no text,
 no letters, no logos. Remove the grey guide boxes.
 ```
 
+## Before and after
+
+The words that were sent, cut to one piece each. The old prompt is on the
+left of each pair in the picture, the new one on the right.
+
+![Bo and the server box, old and new](references/before-after.png)
+
+### A character: Bo
+
+Beanie, beard, grey top and jeans in both. The first is a list of clothes,
+the second somebody doing something.
+
+Before, with Jo's finished figure attached:
+
+```text
+The attached image shows Jo, a game character, [...] in exactly the pixel-art
+style and pixel size I need: chunky square pixels, soft darker outlines, flat
+colour with one shade, big head, seen from high above and slightly from the
+front. Make a NEW image [...] in exactly that style and EXACTLY that pixel size
+and figure height, of a different character, Bo, a developer in his fifties:
+light skin, a short grey beard, a rust-orange knitted beanie, a grey hoodie,
+blue jeans, dark brown boots. [...] Bo standing, arms at his sides [...] Same
+head and body proportions as Jo.
+```
+
+After, as one of seven on a sheet, with the template's paragraphs around it:
+
+```text
+3) Bo, very wide and round like a bear: a rust-red knitted beanie with a
+pompom, grey beard, a thick light grey jumper, blue jeans. A round biscuit in
+each hand, held up at chest height, happy.
+```
+
+### An object: "production", the server box
+
+Before:
+
+```text
+Each object is bold, simple and instantly recognisable at small size [...]
+RIGHT: 'production': a small glowing server box, a dark compact cube with a
+bright green glowing front panel and a few status lights, clearly glowing, NOT
+a tall rack.
+```
+
+After. It says which few parts to draw, how many and how large, where the old
+one asks for "recognisable" and leaves the idea to Gemini:
+
+```text
+These are clues the player looks for on a small board: each must be recognised
+at once by one simple shape and one strong colour, with large quiet areas and
+few lines, as calm as the red inbox. [...] 3) a small server box that is
+"production": a dark navy box with three large green lamps and a big red round
+button on top.
+```
+
 ## Checklist
 
 1. Write the design table first, one row per character: shape, colour, prop,
