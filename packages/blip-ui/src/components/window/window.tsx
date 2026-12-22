@@ -77,7 +77,7 @@ export const WindowFrame = ({ className, style, children }: WindowProps) => {
         className={styles.body()}
         style={{ margin: `calc(var(--px) * ${RINGS.length})`, ...WINDOW_FILL }}
       >
-        <PartsContext value={{ ...parts, choices: true }}>
+        <PartsContext value={{ ...parts, choices: true, ground: undefined }}>
           <NamedByTitle>{children}</NamedByTitle>
         </PartsContext>
       </div>

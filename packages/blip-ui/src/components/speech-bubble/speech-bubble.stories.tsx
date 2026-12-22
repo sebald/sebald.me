@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { AboveSpeaker as AboveSpeakerExample } from './examples/above-speaker';
+import { WithAnswers as WithAnswersExample } from './examples/with-answers';
 import { SpeechBubble } from './speech-bubble';
 
 const meta = {
@@ -74,4 +75,9 @@ export const Overview: Story = {
 export const AboveSpeaker: Story = {
   parameters: { controls: { disable: true } },
   render: () => <AboveSpeakerExample />,
+};
+
+export const WithAnswers: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => <WithAnswersExample />,
 };

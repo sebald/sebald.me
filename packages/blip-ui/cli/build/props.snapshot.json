@@ -34,7 +34,7 @@
         ],
         "default": "key",
         "required": false,
-        "description": "`key` is the boxed key; `word` its word alone, with the cursor. Left out it is `key`, and `word` inside a window, which tells it; set it only to override that"
+        "description": "`key` is the boxed key; `word` its word alone, with the cursor. Left out it is `key`, and `word` inside a window or a speech bubble, which tells it; set it only to override that"
       }
     ]
   },
