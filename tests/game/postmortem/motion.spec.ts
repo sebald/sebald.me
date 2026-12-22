@@ -72,7 +72,12 @@ test.describe('motion on the board', () => {
     await press(page, castMember(page, 'Jo'));
     await press(page, cell(page, incident, SOFA));
     await expect(cell(page, incident, SOFA)).toHaveAccessibleName(/, Jo$/);
-    expect(await motion(cell(page, incident, SOFA))).toEqual(['once']);
+    // The drop, and the pose and the landing picture taking turns in it
+    expect(await motion(cell(page, incident, SOFA))).toEqual([
+      'once',
+      'once',
+      'once',
+    ]);
     expect(await restsOffCentre(cell(page, incident, SOFA))).toBeLessThan(2);
     expect(await motion(cell(page, incident, IT_CHAIR))).toEqual([]);
   });

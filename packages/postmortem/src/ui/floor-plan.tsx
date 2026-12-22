@@ -1,9 +1,10 @@
 'use client';
 
 import { Grid, GridCell, type GridPosition, usePixels } from '@sebald/blip-ui';
-import { type CSSProperties, useMemo, useRef } from 'react';
+import { type CSSProperties, useEffect, useMemo, useRef } from 'react';
 
 import { artFor } from '../assets/art';
+import { loadImage } from '../assets/load';
 import { CELL, TALL_CELL, TARGET_POSES } from '../assets/manifest';
 import {
   FURNITURE,
@@ -140,7 +141,8 @@ const FurnitureArt = ({
  * Someone on the board: their painted figure, sitting on a seat and
  * standing anywhere else, feet on the cell's bottom edge; a target object
  * its own painting; the tag where there is no art yet. A line around
- * it says who is selected or pointed at. One just placed drops in with a bounce, its box
+ * it says who is selected or pointed at. A person touches down in a
+ * picture of its own, for one step of the drop. One just placed drops in with a bounce, its box
  * moved whatever art is in it. An idle figure stands still: players
  * found a bob every few seconds annoying (#441); the sprite's own box
  * inside is where a character's idle frames go once the art has them
@@ -179,6 +181,13 @@ const Figure = ({
         ? (`token/${character}/${seat ? 'sitting' : 'standing'}` as const)
         : (`object/${character}` as const);
   const sprite = artFor(name);
+  const touchdown =
+    landing &&
+    shake === null &&
+    isPerson(character) &&
+    !name.startsWith('target')
+      ? artFor(`landing/${character}/${seat ? 'sitting' : 'standing'}/1`)
+      : undefined;
   const motion =
     shake !== null
       ? SHAKE
@@ -225,9 +234,22 @@ const Figure = ({
         }}
       >
         <span
-          className={cn('block size-full', flash)}
-          style={{ ...spriteBackground(sprite, width), ...line }}
-        />
+          className={cn(
+            'block size-full',
+            touchdown && 'animate-figure-pose motion-reduce:animate-none',
+          )}
+        >
+          <span
+            className={cn('block size-full', flash)}
+            style={{ ...spriteBackground(sprite, width), ...line }}
+          />
+        </span>
+        {touchdown && (
+          <span
+            className="invisible absolute inset-0 animate-figure-touchdown motion-reduce:animate-none"
+            style={{ ...spriteBackground(touchdown, width), ...line }}
+          />
+        )}
       </span>
     </>
   );
@@ -280,6 +302,15 @@ export const FloorPlan = ({
   const art = useArtPixel(usePixels().tall ? TALL_CELL : CELL, CELL);
   const plan = useRef<HTMLDivElement>(null);
   useOnDevicePixels(plan);
+  useEffect(() => {
+    // A picture first asked for as someone lands would come too late
+    for (const { character } of incident.cast) {
+      const art = isPerson(character)
+        ? artFor(`landing/${character}/standing/1`)
+        : undefined;
+      if (art) loadImage(art.image.src).catch(() => {});
+    }
+  }, [incident]);
   const castById = new Map(incident.cast.map(member => [member.id, member]));
   const taken = useMemo(
     () => takenCells(incident.board, board),
