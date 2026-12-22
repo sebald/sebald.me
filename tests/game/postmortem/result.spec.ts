@@ -35,7 +35,7 @@ const solved = saveWith(save =>
 const toResult = async (page: Page) => {
   await openWith(page, solved);
   await choose(page, 'Continue');
-  await nameCulprit(page, 'IT');
+  await nameCulprit(page, 'Uwe');
   await expect(screen(page, 'Result')).toBeVisible();
 };
 

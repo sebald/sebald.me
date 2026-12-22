@@ -106,7 +106,7 @@
       "type": "rowOrColumn",
       "axis": "row",
       "index": 2,
-      "text": "IT was in the second row, already rebooting."
+      "text": "Uwe was in the second row, already rebooting."
     },
     {
       "subject": "jo",
@@ -119,13 +119,13 @@
       "type": "rowOrColumn",
       "axis": "column",
       "index": 4,
-      "text": "The Boss was in the fourth column, in a hurry."
+      "text": "Walter was in the fourth column, in a hurry."
     },
     {
       "subject": "intern",
       "type": "inRoom",
       "room": "R",
-      "text": "The Intern was in the reception, saying thanks again."
+      "text": "Finn was in the reception, saying thanks again."
     },
     {
       "subject": "piet",
@@ -137,7 +137,7 @@
       "subject": "boss",
       "type": "inRoom",
       "room": "O",
-      "text": "The Boss was in the open space."
+      "text": "Walter was in the open space."
     },
     {
       "subject": "bo",
@@ -149,7 +149,7 @@
       "subject": "it",
       "type": "notBesideFurniture",
       "furniture": "plant",
-      "text": "IT was not beside any plant."
+      "text": "Uwe was not beside any plant."
     }
   ],
   "solution": {

@@ -19,7 +19,7 @@ Statements get these words from `src/lib/phrases.ts`, and a test there checks th
 | not beside the printer, not beside any plant                                     | beside none of them                                                                                       | not beside a plant                                   |
 | sitting on the sofa, sitting on an office chair                                  | on the cell with that seat. Leni is “curled up on” it                                                     | in the chair, at the desk                            |
 | alone in a room, had the kitchen to themselves                                   | nobody and nothing else from the cast in that room, the target included                                   | on their own, by themselves                          |
-| alone with the Boss                                                              | the two of them in one room, and nobody and nothing else from the cast                                    | with the Boss                                        |
+| alone with Walter                                                                | the two of them in one room, and nobody and nothing else from the cast                                    | with Walter                                          |
 | Exactly two of the cast were in the kitchen, None of the cast was in the kitchen | things count too, a coffee pot as much as a person                                                        | people, somebody, nobody                             |
 
 - **“The” or “a” for furniture:** “the” when the board has one of it, “a” when it has more.

@@ -117,7 +117,7 @@ export type MarkerHeight = (typeof MARKER_HEIGHTS)[number];
 /**
  * Each person's main clothing colour, the tile behind their `MARK`: at
  * this size it carries the recognition. It is what covers most of them,
- * not their signature colour (the Boss's suit, not his tie), and never a
+ * not their signature colour (Walter's suit, not his tie), and never a
  * yellow, the UI's "look here". Filled together with the art
  */
 export const CLOTHING: Partial<Record<PersonId, `#${string}`>> = {

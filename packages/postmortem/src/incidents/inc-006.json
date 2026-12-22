@@ -126,7 +126,7 @@
       "type": "relativePosition",
       "other": "kim",
       "direction": "right",
-      "text": "The Boss was exactly one column right of Kim."
+      "text": "Walter was exactly one column right of Kim."
     },
     {
       "subject": "kim",
@@ -146,7 +146,7 @@
       "type": "relativePosition",
       "other": "nadia",
       "direction": "left",
-      "text": "The Boss was exactly one column left of Nadia."
+      "text": "Walter was exactly one column left of Nadia."
     }
   ],
   "solution": {

@@ -111,7 +111,7 @@
       "type": "relativePosition",
       "other": "nadia",
       "direction": "right",
-      "text": "The Intern was in the column just right of Nadia’s."
+      "text": "Finn was in the column just right of Nadia’s."
     },
     {
       "subject": "nadia",
@@ -130,7 +130,7 @@
       "type": "rowOrColumn",
       "axis": "column",
       "index": 6,
-      "text": "The Agile Coach was in the last column, out of sticky notes."
+      "text": "Arne was in the last column, out of sticky notes."
     },
     {
       "subject": "inbox",

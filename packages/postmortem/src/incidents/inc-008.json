@@ -2,7 +2,7 @@
   "id": "INC-008",
   "title": "Could Have Been an Email",
   "severity": "SEV-2",
-  "intro": "The Agile Coach has been in a meeting about meetings since nine. The agenda just got a second page.",
+  "intro": "Arne has been in a meeting about meetings since nine. The agenda just got a second page.",
   "reveal": "I only added a follow-up to align on the follow-ups.",
   "revealScene": "meetingRoom",
   "board": {
@@ -107,21 +107,21 @@
       "type": "relativePosition",
       "other": "nadia",
       "direction": "below",
-      "text": "The Intern was exactly one row below Nadia."
+      "text": "Finn was exactly one row below Nadia."
     },
     {
       "subject": "coach",
       "type": "rowOrColumn",
       "axis": "row",
       "index": 3,
-      "text": "The Agile Coach was in the third row, under a layer of sticky notes."
+      "text": "Arne was in the third row, under a layer of sticky notes."
     },
     {
       "subject": "intern",
       "type": "relativePosition",
       "other": "coach",
       "direction": "left",
-      "text": "The Intern was exactly one column left of the Agile Coach."
+      "text": "Finn was exactly one column left of Arne."
     },
     {
       "subject": "jo",
@@ -139,7 +139,7 @@
       "subject": "boss",
       "type": "differentRoomFrom",
       "other": "intern",
-      "text": "The Boss was not in the same room as the Intern."
+      "text": "Walter was not in the same room as Finn."
     },
     {
       "subject": "nadia",

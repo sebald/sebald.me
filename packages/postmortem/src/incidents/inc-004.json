@@ -2,7 +2,7 @@
   "id": "INC-004",
   "title": "Slide 97",
   "severity": "SEV-3",
-  "intro": "The Boss fell asleep in the quarterly review, on slide 97. Nobody dares to turn the lights back on.",
+  "intro": "Walter fell asleep in the quarterly review, on slide 97. Nobody dares to turn the lights back on.",
   "reveal": "There were only 97 slides. The appendix was optional.",
   "revealScene": "meetingRoom",
   "board": {
@@ -114,7 +114,7 @@
       "type": "rowOrColumn",
       "axis": "row",
       "index": 3,
-      "text": "The Boss was in the third row, still on slide 97."
+      "text": "Walter was in the third row, still on slide 97."
     },
     {
       "subject": "kim",
@@ -146,7 +146,7 @@
       "type": "rowOrColumn",
       "axis": "column",
       "index": 1,
-      "text": "The Boss was by the left wall."
+      "text": "Walter was by the left wall."
     },
     {
       "subject": "nadia",
