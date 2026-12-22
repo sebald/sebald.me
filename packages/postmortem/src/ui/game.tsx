@@ -16,7 +16,7 @@ import { Stage } from './stage';
 const SOUND_KEY = 'postmortem:sound';
 
 // Every notification the game shows comes with an effect of its own (a
-// refusal, a rejected postmortem), and the kit's sound guide says to
+// refusal, the ghost's answer to a wrong guess), and the kit's sound guide says to
 // replace a kit sound, never play a second one over it
 const OVERRIDES = { notify: null };
 import { TrackingProvider } from './tracking';

@@ -1,4 +1,5 @@
-import { cva } from '../../utils/styles';
+import { type ClassValue, cva } from '../../utils/styles';
+import type { ActionBarProps } from './action-bar';
 
 /**
  * A game's own row of actions. Held upright it is a row of thumb-sized
@@ -28,12 +29,89 @@ export const actionBar = {
     base: 'flex items-stretch',
     variants: {
       layout: {
-        bar: 'w-full *:flex-auto',
-        row: 'flex-wrap gap-x-cursor-apart pl-cursor-column',
+        bar: 'w-full',
+        row: '',
+      },
+      variant: {
+        plain: '',
+        framed:
+          '@container w-full border-(length:--bui-px) border-(--bui-surface-light) bg-(--bui-surface)',
+      } satisfies Record<NonNullable<ActionBarProps['variant']>, ClassValue>,
+    },
+    compoundVariants: [
+      { layout: 'bar', variant: 'plain', className: '*:flex-auto' },
+      {
+        layout: 'row',
+        variant: 'plain',
+        className: 'flex-wrap gap-x-cursor-apart pl-cursor-column',
+      },
+      {
+        layout: 'bar',
+        variant: 'framed',
+        className: 'flex-wrap gap-y-related border-x-0 border-b-0 py-related',
+      },
+      // The first cursor is as far from the frame as from its icon
+      {
+        layout: 'row',
+        variant: 'framed',
+        className: [
+          // More than fits goes onto a second line, not past the edge
+          'flex-wrap items-center gap-y-related py-joined pr-joined pl-[calc(--theme(--spacing-cursor)*3)]',
+          // With no main step the last group takes the row's end, so the
+          // panel is filled from both sides
+          'not-has-[>[data-slot=action-bar-primary]]:*:last:ml-auto not-has-[>[data-slot=action-bar-primary]]:*:last:before:hidden not-has-[>[data-slot=action-bar-primary]]:pr-window',
+        ],
+      },
+    ],
+    defaultVariants: { layout: 'row', variant: 'plain' },
+  }),
+  group: cva({
+    base: '',
+    variants: {
+      layout: {
+        // Its tools share the bar's row with the other groups'
+        bar: 'contents',
+        // The line, then the room of the first tool's cursor
+        row: [
+          'flex items-center gap-x-cursor-apart',
+          '[[data-slot=action-bar-group]+&]:relative [[data-slot=action-bar-group]+&]:ml-regular [[data-slot=action-bar-group]+&]:pl-cursor-column',
+          '[[data-slot=action-bar-group]+&]:before:absolute [[data-slot=action-bar-group]+&]:before:inset-y-related [[data-slot=action-bar-group]+&]:before:left-0 [[data-slot=action-bar-group]+&]:before:w-(--bui-px) [[data-slot=action-bar-group]+&]:before:bg-(--bui-surface-light)',
+        ],
       },
     },
     defaultVariants: { layout: 'row' },
   }),
+  primary: cva({
+    base: 'shrink-0',
+    variants: {
+      layout: {
+        // Its cursor stands left of it, inside the panel
+        bar: 'basis-full px-cursor-column',
+        row: 'ml-auto pl-cursor-apart',
+      },
+    },
+    defaultVariants: { layout: 'row' },
+  }),
+  primaryButton: cva({
+    base: 'whitespace-nowrap',
+    variants: { layout: { bar: 'w-full', row: '' } },
+    defaultVariants: { layout: 'row' },
+  }),
+  // One cell for all it may say, so the button is as wide as the widest. On
+  // the wide stage that is at least 17 characters, what a bar of five tools
+  // leaves it at 3x: a label may change to any other that long ("It was the
+  // Intern") and the button stays as it is. The font is monospaced
+  says: cva({
+    base: 'grid justify-items-center *:[grid-area:1/1]',
+    variants: {
+      layout: {
+        bar: '',
+        row: "before:invisible before:h-0 before:[grid-area:1/1] before:content-['00000000000000000']",
+      },
+    },
+    defaultVariants: { layout: 'row' },
+  }),
+  reserved: cva({ base: 'invisible' }),
   button: cva({
     base: [
       'group relative flex min-h-11 cursor-pointer items-center justify-center text-(--bui-muted) outline-none',
@@ -45,8 +123,20 @@ export const actionBar = {
         bar: 'min-w-14 flex-col gap-related text-center text-[0.85em]',
         row: 'gap-related whitespace-nowrap',
       },
+      framed: { true: '', false: '' },
     },
-    defaultVariants: { layout: 'row' },
+    compoundVariants: [
+      // Even shares, whatever the labels' lengths
+      { layout: 'bar', framed: true, className: 'flex-1' },
+      // Too narrow for icons beside labels: over them, as held upright
+      {
+        layout: 'row',
+        framed: true,
+        className:
+          'text-[0.85em] @max-[754px]:min-w-11 @max-[754px]:flex-col @max-[754px]:gap-joined',
+      },
+    ],
+    defaultVariants: { layout: 'row', framed: false },
   }),
   icon: cva({
     base: 'relative',
@@ -56,8 +146,17 @@ export const actionBar = {
         bar: 'flex h-5 items-center',
         row: '',
       },
+      framed: { true: '', false: '' },
     },
-    defaultVariants: { layout: 'row' },
+    compoundVariants: [
+      {
+        layout: 'row',
+        framed: true,
+        className:
+          '@max-[754px]:flex @max-[754px]:h-[calc(var(--bui-px)*8)] @max-[754px]:items-center',
+      },
+    ],
+    defaultVariants: { layout: 'row', framed: false },
   }),
   cursor: cva({
     base: [
@@ -72,18 +171,29 @@ export const actionBar = {
     defaultVariants: { layout: 'row' },
   }),
   // Quieter than its label, and still read: 4.5:1 or more
-  key: cva({ base: 'text-(--bui-muted)' }),
+  key: cva({
+    base: 'text-(--bui-muted)',
+    variants: { framed: { true: '@max-[864px]:hidden', false: '' } },
+    defaultVariants: { framed: false },
+  }),
   lamp: cva({
     base: [
       'size-[calc(var(--bui-px)*3)] shrink-0 border-(length:--bui-px) border-current',
       'group-aria-pressed:bg-current',
     ],
     variants: {
-      layout: {
-        bar: 'absolute top-1/2 left-[calc(100%+--theme(--spacing-related))] -translate-y-1/2',
-        row: '',
+      beside: {
+        icon: 'absolute top-1/2 left-[calc(100%+--theme(--spacing-related))] -translate-y-1/2',
+        label: '',
       },
+      layout: { bar: '', row: '' },
+      framed: { true: '', false: '' },
     },
-    defaultVariants: { layout: 'row' },
+    compoundVariants: [
+      // A framed bar on a wide stage draws both, and shows the one that
+      // goes with where the icon is: over the label, or beside it
+      { beside: 'icon', layout: 'row', className: '@min-[754px]:hidden' },
+      { beside: 'label', framed: true, className: '@max-[754px]:hidden' },
+    ],
   }),
 };

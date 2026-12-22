@@ -22,6 +22,45 @@ const line = cn(
   'hover:text-(--bui-text-bright) focus-visible:bui-focus-line focus-visible:text-(--bui-text-bright)',
 );
 
+interface GhostSaysProps {
+  text: string;
+  /** `byKeys`: the button had the focus, which goes with it */
+  choices?: readonly {
+    label: string;
+    keys: string;
+    onClick: (byKeys: boolean) => void;
+  }[];
+}
+
+/** What the ghost says about a board on which everyone has a place */
+export const GhostSays = ({ text, choices }: GhostSaysProps) => (
+  <section
+    aria-label="Ghost"
+    className="flex w-full flex-col items-start gap-related"
+  >
+    <SpeechBubble className="w-full">
+      <GhostFace size="medium" />
+      {text}
+    </SpeechBubble>
+    {choices && (
+      <div className="flex gap-[2ch]">
+        {choices.map(({ label, keys, onClick }) => (
+          <button
+            key={label}
+            type="button"
+            className={line}
+            // A press by a key or a screen reader has no click count
+            onClick={event => onClick(event.detail === 0)}
+          >
+            {label}
+            <span className="touch:hidden"> ({keys})</span>
+          </button>
+        ))}
+      </div>
+    )}
+  </section>
+);
+
 /**
  * The ghost beside the board with a hint in its bubble: the nudge, then
  * a press further the reasoning, then for a step the step done (H goes
