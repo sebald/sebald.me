@@ -549,6 +549,39 @@ test.describe('the board', () => {
     expect(board?.marks).toEqual({ [intern.id]: [[3, 2]] });
   });
 
+  test('all four corners of the cursor show on a desk', async ({ page }, {
+    project,
+  }) => {
+    test.skip(project.name === 'phone', 'the keyboard’s cursor');
+    await onBoard(page, saveWith(started));
+    await page.waitForLoadState('networkidle');
+    const desk = incident.board.furniture.find(({ type }) => type === 'desk')!;
+    const target = cell(page, incident, desk.cells[0]!);
+    // The arms of the tape, in from its outer edge, which showed beside a
+    // desk even when the desk lay over it
+    const corners = async () => {
+      // The first focus scrolls the page to the stage
+      await atRest(page);
+      const { x, y, width, height } = (await target.boundingBox())!;
+      const px = width / 24;
+      return Promise.all(
+        [x + 3 * px, x + width - 6 * px].flatMap(left =>
+          [y + height - 13 * px, y + height - 5 * px].map(top =>
+            page.screenshot({
+              clip: { x: left, y: top, width: 3 * px, height: 5 * px },
+            }),
+          ),
+        ),
+      );
+    };
+    const without = await corners();
+    await target.evaluate(element => element.focus({ preventScroll: true }));
+    await page.keyboard.press('Shift');
+    for (const [i, corner] of (await corners()).entries())
+      // Some 100 of 405 change, none where the desk covers the tape
+      expect(await looksDifferent(page, without[i]!, corner, 40)).toBe(true);
+  });
+
   test('says how many statements there are', async ({ page }, { project }) => {
     const result = parseIncident(inc001);
     if (!result.ok) throw new Error(result.errors.join('\n'));
