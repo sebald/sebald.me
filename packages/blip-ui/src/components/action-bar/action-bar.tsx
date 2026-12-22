@@ -129,7 +129,7 @@ const Action = ({
         if (!disabled) onClick?.(event);
       }}
     >
-      <span data-cursor-target className={actionBar.icon()}>
+      <span data-cursor-target className={actionBar.icon({ layout })}>
         <span aria-hidden data-slot="cursor" className={actionBar.cursor()} />
         <PixelIcon icon={icon} />
         {lamp && layout === 'bar' && (
