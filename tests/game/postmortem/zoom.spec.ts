@@ -114,6 +114,33 @@ test.describe('zoomed to 200%', () => {
     await expect(back).toBeInViewport({ ratio: 1 });
   });
 
+  for (const [name, ...way] of [
+    ['Paused'],
+    ['How to play', 'How to play'],
+    ['Options', 'Options'],
+    ['Statements'],
+  ])
+    test(`a click beside ${name} closes it and presses nothing`, async ({
+      page,
+    }) => {
+      await onBoard(page);
+      await page.keyboard.press(name === 'Statements' ? 's' : 'Escape');
+      for (const line of way) await choose(page, line);
+      const dialog = page.getByRole('dialog', { name });
+      await expect(dialog).toBeVisible();
+
+      // Out of a screen reader's reach under the dialog, not out of a mouse's
+      const notes = page.getByRole('button', {
+        name: /^Notes/,
+        includeHidden: true,
+      });
+      await notes.scrollIntoViewIfNeeded();
+      const { x, y, width, height } = (await notes.boundingBox())!;
+      await page.mouse.click(x + width / 2, y + height / 2);
+      await expect(dialog).toBeHidden();
+      await expect(notes).toHaveAttribute('aria-pressed', 'false');
+    });
+
   test('the line of keys is whole', async ({ page }) => {
     await onBoard(page);
     const stage = (await screen(page, 'Board').boundingBox())!;
