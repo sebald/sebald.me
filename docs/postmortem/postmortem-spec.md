@@ -579,8 +579,8 @@ Every size is a box in stage pixels, set in `manifest.ts`; an image is padded to
 | Floor                        | 11, one per room kind            | 24 by 22           | Three rows of tiles deep, two across; the cell’s own edge is the stronger seam. Repeats with no seam, checked laid out 4 by 4                                                                                            |
 | Back wall, inside wall       | 11 each, one per room kind       | 24 by 32, 24 by 8  | The wall’s face with its skirting, in the look of the room in front of it. The pattern repeats within a cell, so neighbours join with no seam                                                                            |
 | Shared wall pieces           | 7                                | see `manifest.ts`  | Top edge, side edge, and side edge with a window; the back wall’s window; the front wall, plain, with a window set into its brick face, and with the entrance                                                            |
-| Reveal scene                 | 4                                | 480 by 270         | Office, meeting room, floor and studio, the rooms Pushback’s duels play in, drawn new                                                                                                                                    |
-| Reveal sheet                 | 14 characters and the ghost      | 72 by 112 per cell | Six poses each (idle, talk, taunt, flinch, win, lose); the ghost’s three (hover twice, point), shown beside the board for hints. Object targets get none: they appear enlarged on the result card                        |
+| Reveal scene                 | 4                                | 480 by 270         | Open office, meeting room, the Boss’s office, design studio: the board from twice as close, same camera, furniture and light. The middle stays empty for the culprit, and is all a phone shows                           |
+| Reveal sheet                 | 10 culprits and the ghost        | 72 by 112 per cell | Three poses: idle, talk, win (the last word). About 95 high, Theo 105, Leni 60. The other four get theirs with an incident they cause. The ghost’s: hover twice, point; 57 high, for hints                               |
 | Logo                         | 1                                | 226 by 77          | Postmortem title, the size of Pushback’s logo                                                                                                                                                                            |
 
 Rooms are told apart by floor and wall together, so neighbouring rooms always differ:
@@ -608,6 +608,8 @@ Pixel art at two art pixels per stage pixel. Gemini paints figures, furniture, o
 3. **Cut.** A script finds each piece’s real pixel grid, which is never quite the size asked for, takes one colour per art pixel and merges near-equal colours. A piece is never resampled to fit: it is painted again, or loses single rows or columns where nothing is lost.
 4. **Check.** Size against the scale above, no stray or see-through pixels, and a look at it on a real board at phone and desktop size.
 5. **Pack.** `src/assets/scripts/pixel.mjs` pads each sprite to its box and writes the atlases.
+
+The endings are drawn at one art pixel per stage pixel, since they show the office from twice as close, and are written out doubled. Furniture is sized by the people in front of it: a desk top reaches the hip of a grown-up, a cabinet the chest, the same in all four rooms. A room has one pixel size throughout: outlines one pixel wide on the plant as on the window, and nothing lies loose on a desk; monitor, keyboard and mug belong to it.
 
 Small changes of colour are made on the finished sprite, not by painting it again, so the pose stays the same to the pixel. The prompts are kept in `src/assets/prompts.md`.
 
@@ -727,7 +729,7 @@ Culprits are spread across the cast, and every role is guilty at least once; Bo,
 
 ### Incident casts
 
-Every incident has as many cast members as its board has rows: 5 suspects plus the target on 6×6, 3 suspects plus the target on 4×4. The culprit is listed first. Each reveal plays in one of four scenes (office, meeting room, floor, studio), the rooms Pushback’s duels play in, drawn new.
+Every incident has as many cast members as its board has rows: 5 suspects plus the target on 6×6, 3 suspects plus the target on 4×4. The culprit is listed first. Each reveal plays in one of four scenes: `floor` (the open office), `meetingRoom`, `office` (the Boss’s) and `studio`.
 
 | ID      | Target            | Suspects (culprit first)                     | Reveal scene |
 | ------- | ----------------- | -------------------------------------------- | ------------ |
