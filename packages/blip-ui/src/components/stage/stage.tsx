@@ -3,6 +3,7 @@
 import type {
   CSSProperties,
   FocusEvent,
+  PointerEvent as ReactPointerEvent,
   PropsWithChildren,
   ReactNode,
 } from 'react';
@@ -161,14 +162,25 @@ export const Stage = ({
     if (press.current) press.current.centre = true;
     else centre();
   };
-  const onPointerDownCapture = () => {
+  const onPointerDownCapture = ({
+    pointerType: by,
+  }: ReactPointerEvent<HTMLElement>) => {
     if (fixed) return;
     const current = { centre: false };
     press.current = current;
+    const over = () => {
+      if (press.current === current) press.current = null;
+    };
     const end = () => {
       window.removeEventListener('pointerup', end, true);
       window.removeEventListener('pointercancel', end, true);
-      if (press.current === current) press.current = null;
+      // A finger's focus and click come only after its `pointerup`: where
+      // the focus scrolls the page, the press lasts until the click, or
+      // until none came (a long press)
+      if (scrolls && by === 'touch') {
+        window.addEventListener('click', over, { capture: true, once: true });
+        setTimeout(over, 400);
+      } else over();
       // A task later: the click comes after `pointerup` in the same one
       if (current.centre) setTimeout(centre);
     };

@@ -231,6 +231,7 @@ export const Notification = ({ className }: NotificationProps) => {
       setPlaced(before =>
         before?.id === next.id &&
         before.top === next.top &&
+        before.drop === next.drop &&
         Math.abs(before.lift - next.lift) < 0.5
           ? before
           : next,
