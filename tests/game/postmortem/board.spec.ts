@@ -167,6 +167,17 @@ test.describe('the board', () => {
             );
           }
           expect(boxes[0]!.x).toBeGreaterThanOrEqual(stage.x);
+          const labels = await actions.evaluateAll(buttons =>
+            buttons.map(button => {
+              const text = document
+                .createTreeWalker(button, NodeFilter.SHOW_TEXT)
+                .nextNode()!;
+              const range = document.createRange();
+              range.selectNodeContents(text);
+              return Math.round(range.getBoundingClientRect().top);
+            }),
+          );
+          expect(new Set(labels).size).toBe(1);
           const size = `${width}`;
           heights.set(size, [
             ...(heights.get(size) ?? []),

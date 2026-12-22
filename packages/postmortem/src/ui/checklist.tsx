@@ -37,9 +37,17 @@ export const ChecklistBubble = ({
       aria-label="Onboarding checklist"
       className={cn('flex flex-col gap-related', className)}
     >
-      <h3 className="m-0 text-[1em] font-normal text-(--bui-muted)">
-        {`Onboarding ${done + 1}/${CHECKLIST.length} · `}
-        <span className="text-(--bui-text-bright)">{item.title}</span>
+      <h3 className="m-0 overflow-hidden text-[1em] font-normal text-(--bui-muted)">
+        {/* A title on a line of its own has its dot clipped off at the left */}
+        <span className="-ml-[3ch] flex flex-wrap">
+          <span className="pl-[3ch]">
+            {`Onboarding ${done + 1}/${CHECKLIST.length}`}
+          </span>
+          <span>
+            <span className="whitespace-pre"> · </span>
+            <span className="text-(--bui-text-bright)">{item.title}</span>
+          </span>
+        </span>
       </h3>
       <SpeechBubble className="w-full">
         <GhostFace size="medium" />
