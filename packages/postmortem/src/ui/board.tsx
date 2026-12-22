@@ -69,7 +69,9 @@ import {
   pressCell,
   refusalText,
 } from '../lib/press';
-import { lineStart, tagsOf } from './cast';
+import { answerOf } from './answers';
+import { useBareCell } from './bare-cell';
+import { lineStart, shortName, tagsOf } from './cast';
 import { CastRow } from './cast-row';
 import { useCheats, useHold } from './cheats';
 import { ChecklistBubble } from './checklist';
@@ -85,8 +87,15 @@ import {
 import { FloorPlan } from './floor-plan';
 import { GhostHint, GhostSays, type HintLevel } from './ghost';
 import { FLIGHT_MS, type GhostMove } from './ghost-moves';
-import { restingSpot, spotBeside } from './ghost-spot';
+import { restingSpot, spotBeside, spotOff } from './ghost-spot';
 import { SEVERITY_LABELS } from './incidents';
+import {
+  ANSWER_AT,
+  idleCandidates,
+  isAnswered,
+  WAVE_SOUNDS_AT,
+  WAVE_STEPS,
+} from './late-wave';
 import { type Shaker, shakerOf } from './mark-layout';
 import { Pause } from './pause';
 import { OFFICE_LOOP, SOUNDS, effectOf } from './sounds';
@@ -95,6 +104,7 @@ import { type Pointing, StatementLines, StatementsDialog } from './statements';
 import { cn } from './styles.utils';
 import { setShowNames, useShowNames } from './switches';
 import { useTrack } from './tracking';
+import { useStep } from './use-step';
 
 interface BoardScreenProps {
   incident: Incident;
@@ -141,6 +151,10 @@ interface Looking {
  */
 const KEYS_FROM = 2.95;
 
+/** On, Notes changes what a press does: seen at a glance, not only by its lamp */
+const NOTES_ON =
+  'aria-pressed:bg-(--bui-surface-light) aria-pressed:shadow-[inset_0_var(--px)_0_var(--bui-text-bright)]';
+
 /** Keys that say nothing on their own, nor move past the ending */
 const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'Tab']);
 
@@ -179,6 +193,8 @@ const Play = ({
   const [selected, setSelected] = useState<CastId | null>(() =>
     nextUnplaced(incident, saved, null),
   );
+  /** The X is picked instead of a person, who stays `selected` for the statements */
+  const [crossing, setCrossing] = useState(false);
   const [notes, setNotes] = useState(false);
   const [active, setActive] = useState<GridPosition>([1, 1]);
   const [overlay, setOverlay] = useState<Overlay>(null);
@@ -285,6 +301,7 @@ const Play = ({
     return () => clearTimeout(timer);
   }, [landing, overlay, placements]);
 
+  const reduced = useReducedMotion();
   const resolved = useRef(false);
   /** When the last press that named someone, or cut the flight to them short, was made */
   const namedAt = useRef(0);
@@ -299,9 +316,26 @@ const Play = ({
   const finishInTime = useEffectEvent(finish);
   useEffect(() => {
     if (named === null) return;
-    const timer = setTimeout(() => finishInTime(), NAMED_MS);
+    const timer = setTimeout(
+      () => finishInTime(),
+      reduced ? NAMED_MS.still : NAMED_MS.wave,
+    );
     return () => clearTimeout(timer);
-  }, [named]);
+  }, [named, reduced]);
+
+  const target = incident.cast.find(({ id }) => id === incident.target)!;
+  const answer = answerOf(target.character);
+  const played = useStep(named !== null && !reduced, WAVE_STEPS);
+  const step = reduced ? ANSWER_AT + (answer?.peak ?? 0) : played;
+  /** The colleague who sits the wave out with the culprit, someone else each time */
+  const [idle, setIdle] = useState<CastId | null>(null);
+  const hearWave = useEffectEvent(() => {
+    if (named === null || reduced) return;
+    if (step === WAVE_SOUNDS_AT.wave) sound.effect(SOUNDS.wave);
+    if (step === WAVE_SOUNDS_AT.hop) sound.effect(SOUNDS.lateHop);
+    if (step === WAVE_SOUNDS_AT.answer && answer) sound.effect(answer.sound);
+  });
+  useEffect(() => hearWave(), [step]);
 
   const isDoubleTap = () =>
     performance.now() - namedAt.current <= SKIP_AFTER_MS;
@@ -313,7 +347,9 @@ const Play = ({
     if (answerBy(incident, board, flight) === 'right') {
       namedAt.current = performance.now();
       setNamed(flight);
-      sound.effect(SOUNDS.solved);
+      const others = idleCandidates(incident, flight);
+      setIdle(others[Math.floor(Math.random() * others.length)] ?? null);
+      if (reduced) sound.effect(SOUNDS.solved);
       announce(namedText(incident, flight));
       return;
     }
@@ -321,7 +357,6 @@ const Play = ({
     sound.effect(SOUNDS.rejected);
     announce(deniedText(incident, flight));
   };
-  const reduced = useReducedMotion();
   const landInTime = useEffectEvent(land);
   useEffect(() => {
     if (flight === null || overlay !== null) return;
@@ -376,7 +411,7 @@ const Play = ({
     setKeptLookingAt(placements);
     if (ghost?.level === 1) {
       setGhost({ ...ghost, level: 2 });
-      announce(withLit(ghost.view.explanation, ghost.view.lit));
+      announce(withLit(ghost.view.explanation, ghost.view.explained));
       if (!ghost.view.action) hear({ kind: 'hint', finished: true });
       return;
     }
@@ -387,7 +422,7 @@ const Play = ({
     }
     const found = hintOn({ incident, board });
     const view = viewHint(incident, found);
-    onHint(hintKey(board, found));
+    onHint(hintKey(board, view));
     setGhost({ view, level: 1 });
     setLooking(null);
     sound.effect(SOUNDS.hint);
@@ -408,12 +443,21 @@ const Play = ({
       ([, at]) => at[0] === position[0] && at[1] === position[1],
     )?.[0] ?? null;
 
+  const { bare, strip, cover } = useBareCell();
+
   const press = (position: Position) => {
     setLooking(null);
     // The grid reports a look only when the cursor moves, not on the cell it is on
     hear({ kind: 'look', position });
     if (point(occupant(position))) return;
-    const result = pressCell({ incident, board, selected, notes, position });
+    const result = pressCell({
+      incident,
+      board,
+      selected,
+      crossing,
+      notes,
+      position,
+    });
     switch (result.kind) {
       case 'select':
         setSelected(result.member);
@@ -434,6 +478,8 @@ const Play = ({
       case 'act': {
         const next = record(history, result.action);
         commit(next, { kind: 'act', action: result.action });
+        if (result.action.kind === 'cross') strip(position);
+        else cover();
         setSelected(result.select);
         announce(cellLabel(incident, next.present, position));
       }
@@ -445,13 +491,27 @@ const Play = ({
     const action = crossCell(incident, board, position);
     if (!action) return;
     make(action);
+    strip(position);
     announce(cellLabel(incident, record(history, action).present, position));
   };
 
   const select = (member: CastId) => {
     setLooking(null);
     if (point(member)) return;
+    setCrossing(false);
     setSelected(member);
+  };
+
+  const pickCross = () => {
+    if (landing || fits) return;
+    setNotes(false);
+    setCrossing(true);
+  };
+
+  const switchNotes = (on: boolean) => {
+    if (landing || fits) return;
+    setCrossing(false);
+    setNotes(on);
   };
 
   const tick = (clue: number) => {
@@ -534,7 +594,7 @@ const Play = ({
       }
       const keys: Record<string, () => void> = {
         x: () => cross(active),
-        n: () => !landing && !fits && setNotes(on => !on),
+        n: () => switchNotes(!notes),
         u: back,
         r: forward,
         s: () => setOverlay('statements'),
@@ -578,7 +638,7 @@ const Play = ({
 
   // The building is drawn again for each new one
   const lit = useMemo(() => {
-    if (ghost) return ghost.view.lit;
+    if (ghost) return ghost.level === 1 ? ghost.view.lit : ghost.view.explained;
     return litFor(incident, done);
   }, [ghost, done, incident]);
 
@@ -595,7 +655,7 @@ const Play = ({
 
   const lastDenied = denied.at(-1);
   const answered =
-    named !== null
+    named !== null && isAnswered(step)
       ? namedText(incident, named)
       : lastDenied !== undefined && flight === null
         ? deniedText(incident, lastDenied)
@@ -609,12 +669,22 @@ const Play = ({
     const beside = (member: CastId) =>
       spotBeside(size, placements.get(member)!, people);
     if (doubted) return { kind: 'doubt', rest };
-    if (named !== null) return { kind: 'found', to: beside(named) };
+    if (named !== null) {
+      const to = beside(named);
+      const at = placements.get(target.id)!;
+      const off = spotOff(
+        size,
+        to,
+        { at, isObject: !isPerson(target.character) },
+        placements.get(named)!,
+      );
+      return { kind: 'found', to, off, size };
+    }
     if (flight !== null) return { kind: 'point', rest, to: beside(flight) };
     if (lastDenied !== undefined)
       return { kind: 'deny', rest, to: beside(lastDenied) };
     return { kind: 'ask', rest };
-  }, [size, placements, doubted, ending, named, flight, lastDenied]);
+  }, [size, placements, doubted, ending, named, flight, lastDenied, target]);
   const ducking = doubted
     ? duckOnDoubt(incident)
     : ending === 'asking' && flight === null && lastDenied !== undefined
@@ -732,6 +802,7 @@ const Play = ({
         ending={ending}
         denied={denied}
         ducking={ducking}
+        wave={named === null ? null : { step, idle }}
         ghost={move}
         lit={lit}
         light={light}
@@ -743,7 +814,11 @@ const Play = ({
         showSolution={peeking}
         onLook={lookFrom('board')}
         active={active}
-        onActiveChange={look}
+        bare={bare}
+        onActiveChange={position => {
+          cover();
+          look(position);
+        }}
         onPress={press}
         onLongPress={cross}
       />
@@ -757,10 +832,12 @@ const Play = ({
       board={board}
       tags={tags}
       selected={picked}
+      crossing={crossing && ending === null}
       ending={ending}
       denied={denied}
       pointed={facesPointed}
       onSelect={select}
+      onCross={pickCross}
       onLook={lookFrom('cast')}
     />
   );
@@ -799,7 +876,8 @@ const Play = ({
         aria-keyshortcuts="N"
         pressed={notes}
         disabled={ending !== null}
-        onPressedChange={on => !landing && setNotes(on)}
+        className={NOTES_ON}
+        onPressedChange={switchNotes}
       />
       <ActionBarButton
         icon="hint"
@@ -870,6 +948,7 @@ const Play = ({
     </p>
   );
 
+  const enter = crossing ? 'put an X' : notes ? 'mark' : 'place';
   const legend = (
     <Legend
       // The name first, then its key, as on the buttons above it
@@ -884,19 +963,27 @@ const Play = ({
             ? // One line's room: the numbers stand under the faces
               [
                 ['move', '(arrows)'],
-                ['place', '(Enter)'],
+                [enter, '(Enter)'],
                 ['empty', '(X)'],
               ]
             : [
                 ['move', '(arrows)'],
-                ['place', '(Enter)'],
+                [enter, '(Enter)'],
                 ['person', '(1–9)'],
                 ['empty', '(X)'],
                 ['names', '(L)'],
               ]
       }
       className="text-right whitespace-nowrap"
-      touch={ending ? 'Tap who it was' : 'Tap to place, hold to mark empty'}
+      touch={
+        ending
+          ? 'Tap who it was'
+          : crossing
+            ? 'Tap for an X'
+            : selected === null
+              ? 'Hold for an X'
+              : `Tap to ${notes ? 'mark' : 'place'} ${shortName(nameOf(selected))}, hold for an X`
+      }
     />
   );
 

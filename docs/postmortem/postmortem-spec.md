@@ -419,7 +419,7 @@ So a hand edit that breaks an incident fails the build, the same way a changed s
 
 ## Gameplay
 
-The player always works with one selected cast member and the board; there is no mode to switch into before placing. Every action can be undone, and the game helps with bookkeeping but never with deduction unless asked.
+The player picks what to put down, a person or the X, then taps where. Both are in the cast row under the board, and one yellow frame says what the next tap does. How this was chosen, and what other games do: [placing-research.md](placing-research.md). Every action can be undone, and the game helps with bookkeeping but never with deduction unless asked.
 
 ### Placing
 
@@ -435,11 +435,21 @@ The player always works with one selected cast member and the board; there is no
 | Unplaced person | A blocked or taken cell          | Refused, with the reason                                                   |
 | Placed person   | Their own figure                 | Picked up: back in the cast row, still selected                            |
 | Placed person   | Another free cell                | Moved there                                                                |
+| The X           | A free cell, a taken one too     | Marked empty, or cleared if it has an X. The X stays picked                |
+| The X           | A figure                         | Refused: “IT is here. Pick a face to move someone.”                        |
+| The X           | Blocking furniture               | Refused: “Nobody can be here anyway.”                                      |
+
+- **The X is the last item of the cast row.** It stays picked until the player picks a face; the game never switches away from it by itself. The statements stay with the person selected before, since an X usually comes from thinking about someone.
+- **After an X is set or cleared** with a finger or the mouse, the cursor’s yellow corners stay off that cell until the cursor moves or a key is pressed. With the keyboard they stay, or the player would not see where they are.
+- **What is picked** has a thick yellow line and a tip towards the board, so it does not depend on the colour alone.
+- **The names** get the width their longest word needs, so “Production” takes room from “IT”. Between two names there is at least a letter’s width on every phone from 360 pixels on.
+- **The line above the action bar** says what a tap does, where there is room for it: “Tap to place Theo, hold for an X”, “Tap for an X”, “Tap to mark Theo, hold for an X”.
 
 ### Notes
 
-- An **X** marks a cell as empty for everyone: long press on touch, X on the keyboard. Doing it again removes it.
+- An **X** marks a cell as empty for everyone: pick the X, then tap cells. Doing it again removes it. Whatever is picked, holding a cell, a right click, or the X key on the cursor’s cell does the same.
 - A **person mark** says “maybe this person”: with Notes on, a tap toggles the selected person’s mark. Marks show as small faces in a 3 by 2 slot layout inside the cell, each on a tile in the person’s main clothing colour (see Marks on the board).
+- Notes and the X are never on together: picking the X turns Notes off, and turning Notes on picks the person again. While Notes is on, its button is filled.
 - Notes never change on their own, except that placing a person clears that person’s marks.
 
 ### Statements (clues)
@@ -458,19 +468,19 @@ The player always works with one selected cast member and the board; there is no
 
 ### Controls
 
-| Action                                    | Touch                       | Keys                                        |
-| ----------------------------------------- | --------------------------- | ------------------------------------------- |
-| Select person                             | Tap portrait                | 1 to 9                                      |
-| Move on the board                         | (tap directly)              | Arrow keys                                  |
-| Place, pick up, or toggle mark (Notes on) | Tap cell                    | Enter or Space                              |
-| Mark X                                    | Long press                  | X                                           |
-| Notes on or off                           | Notes button                | N                                           |
-| Undo, redo                                | Action bar                  | Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z (also U and R) |
-| Hint                                      | Action bar                  | H                                           |
-| Statements, tick one                      | Action bar, tap its box     | S, then T                                   |
-| Name the culprit, once everything fits    | Tap them, or their portrait | Enter on their cell, or 1 to 9              |
-| Sound on or off                           | Blip Controls               | M (Blip’s mute key)                         |
-| Close window, then pause                  | Back or Pause               | Esc (closes the top window first)           |
+| Action                                    | Touch                                 | Keys                                        |
+| ----------------------------------------- | ------------------------------------- | ------------------------------------------- |
+| Select person                             | Tap portrait                          | 1 to 9                                      |
+| Move on the board                         | (tap directly)                        | Arrow keys                                  |
+| Place, pick up, or toggle mark (Notes on) | Tap cell                              | Enter or Space                              |
+| Mark X                                    | Pick the X, tap cells; or hold a cell | X (a right click with the mouse)            |
+| Notes on or off                           | Notes button                          | N                                           |
+| Undo, redo                                | Action bar                            | Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z (also U and R) |
+| Hint                                      | Action bar                            | H                                           |
+| Statements, tick one                      | Action bar, tap its box               | S, then T                                   |
+| Name the culprit, once everything fits    | Tap them, or their portrait           | Enter on their cell, or 1 to 9              |
+| Sound on or off                           | Blip Controls                         | M (Blip’s mute key)                         |
+| Close window, then pause                  | Back or Pause                         | Esc (closes the top window first)           |
 
 Blip UI covers the frame: `Controls` holds the touch buttons in the bottom bar of the tall stage and in the corners of the wide one, `Legend` lists the keys, `Picker` runs menus, `Confirm` guards the reset. The board itself is new and belongs to the game, like Pushback’s duel screen.
 
@@ -494,12 +504,13 @@ If the board holds a wrong placement, the next hint says so first (“Something 
 Hint details:
 
 - A step that uses no statement (a line’s last cell, a group lock, a “what if”) lights up its cells instead.
+- With the explanation the lit cells become the ones it reasons about, such as the cells left for Jo.
 - A step that only rules cells out is done by writing notes: X marks when it rules them out for everyone; when it rules them out for one person, that person’s marks on the cells still open to them (or, if the player already marked some, by dropping the ruled out ones). Hints never write a mark on an X.
 - Hints read the player’s X marks and person marks. Marks that leave out where the person really is count as a guess and are ignored.
 - A wrong board that breaks no single statement gets “Someone is in the wrong place”, with the row or room highlighted.
 - An X on a cell where someone is gets “One of your X marks is wrong”, with its room highlighted, before any new deduction.
 - On a full, correct board there is no hint: the ghost asks who it was, and Hint and Notes are off.
-- A hint counts once, however many of its levels are opened.
+- A hint counts once, however many of its levels are opened, and again only when someone moved or it says something else. Notes that leave it saying the same don’t count.
 
 ### Accusation
 
@@ -513,7 +524,7 @@ There is no button and no window: the game notices a full board by itself, and o
 - **One press on a person is the answer,** without a confirmation: on their cell, on their portrait, or by their number. A press on the target or on an empty cell does nothing.
 - **The ghost flies to whoever was named and points at them,** 750 ms, the same for a right and a wrong answer; only then does the answer come, in sound, words and picture. A press skips the flight. The guess counts as it is made, so an Undo on the way comes too late.
 - **Wrong:** the ghost says no beside them, they duck and their light goes out for good, then it flies back to wait. “Not Nadia. The company inbox was in another room. Look again!” That is always true, since only the culprit shares the target’s room. It counts as a wrong guess, the same person pressed again does nothing, and the question stays open for the others.
-- **Right:** only the culprit’s room lights up, “The Intern! Alone with the company inbox the whole time.”, the culprit hops twice and the ghost keeps pointing; after 1.75 seconds, or a press, the reveal scene. The clock stops with the answer.
+- **Right:** only the culprit’s room lights up, “The Intern! Alone with the company inbox the whole time.”, and the late wave plays (see “Animation”); after its 4.5 seconds, or a press, the reveal scene. The clock stops with the answer.
 - On Day One the checklist’s ghost asks, as its item 11; a player who solved the board before finishing the items gets the question all the same.
 - A screen reader hears the doubt, the question and every answer in the live region, and while the ghost asks, each person’s cell and portrait say that a press names them.
 
@@ -614,23 +625,24 @@ The art looks like a polished 16-bit game: clean sprites with real shading, not 
 
 Every size is a box in stage pixels, set in `manifest.ts`; an image is padded to exactly twice its box and stands on the box’s bottom edge, centred.
 
-| Asset                        | How many                         | Size               | Notes                                                                                                                                                                                                                                                               |
-| ---------------------------- | -------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Figure, standing and sitting | 14 characters × 2 poses          | 20 by 32           | About 28 high, Theo a little taller, Leni 14. The sitting one is drawn without a seat, thighs towards the viewer, and each sits in their own way; Leni’s lies down                                                                                                  |
-| Landing picture              | 14 × 2 poses, Leni 2 each        | 20 by 32           | The moment a figure touches down: same head, body squashed, hair, ears and hems flying up. In Leni’s second one her ears are still settling. How they are played is in contracts.md                                                                                 |
-| Target pose                  | 4 characters                     | 20 by 32           | Sitting, and fit for a floor cell too: the Boss dozing, Kim behind a paper stack, the Agile Coach asleep under sticky notes, Piet lost in his phone; never hurt                                                                                                     |
-| Portrait                     | 15 (14 characters and the ghost) | 24 by 24           | Head and shoulders, 48 by 48 art pixels, through Blip’s `Portrait`: at 24 in the medium frame (cast row, statements, briefing), at 48 in the large frame (result). The small frame shows no game art                                                                |
-| Person and object mark       | 14 characters and 7 objects      | 7 by 7             | Only the head, or the object, drawn for this size; a person’s tile takes their main colour                                                                                                                                                                          |
-| Floor marker                 | 3, 3 heights each                | 24 by 22, 13, 10   | The keyboard cursor as corners of yellow tape, a hint as a pale blue sheet, a cell where the selected person cannot go as two thin strips of dull red tape, torn through. Each has a light and a dark line: one of them has 3:1 on every floor, open or taken       |
-| Target object                | 7                                | 16 by 16           | Yoghurt, laptop, production (a box with three green lamps and a red button, not a rack), inbox, coffee pot, roadmap, main branch (a branch in a pot). One shape and one strong colour each, calm inside                                                             |
-| Furniture                    | 15 types and the upright table   | a box per type     | From the furniture table; the meeting table covers 2 cells and has a second drawing for a table whose two cells run down a column. All wood shares one honey-to-brown family                                                                                        |
-| Floor                        | 11, one per room kind            | 24 by 22           | Three rows of tiles deep, two across; the cell’s own edge is the stronger seam. Repeats with no seam, checked laid out 4 by 4                                                                                                                                       |
-| Back wall, inside wall       | 11 each, one per room kind       | 24 by 32, 24 by 8  | The wall’s face with its skirting, in the look of the room in front of it. The pattern repeats within a cell, so neighbours join with no seam                                                                                                                       |
-| Shared wall pieces           | 9                                | see `manifest.ts`  | Top edge, side edge, and side edge with a window; the back wall’s window; the front wall, plain, with a window set into its brick face, and with the entrance; a closed door seen from the front, and one from above                                                |
-| Reveal scene                 | 4                                | 480 by 270         | Open office, meeting room, the Boss’s office, design studio: the board from twice as close, same camera, furniture and light. The middle stays empty for the culprit, and is all a phone shows                                                                      |
-| Reveal sheet                 | 10 culprits and the ghost        | 72 by 112 per cell | Three poses: idle, talk, win (the last word). About 95 high, Theo 105, Leni 60. The other four get theirs with an incident they cause. The ghost’s: hover twice, point; 57 high, for hints until the floating ghost takes over                                      |
-| Floating ghost               | 10                               | 33 by 38           | The whole figure, about 28 high, over the board with a hint or at the end: hover twice, talk, point left, right, up and down, and shake its head in three pictures. The head keeps its place in every pose, the face turns; `GHOST_TIP` says where each finger ends |
-| Logo                         | 1                                | 104 by 38          | The game’s name in two lines of leaning letters; Leni has stolen the yoghurt. A phone shows it larger, at whole device pixels                                                                                                                                       |
+| Asset                        | How many                         | Size                               | Notes                                                                                                                                                                                                                                                               |
+| ---------------------------- | -------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Figure, standing and sitting | 14 characters × 2 poses          | 20 by 32                           | About 28 high, Theo a little taller, Leni 14. The sitting one is drawn without a seat, thighs towards the viewer, and each sits in their own way; Leni’s lies down                                                                                                  |
+| Landing picture              | 14 × 2 poses, Leni 2 each        | 20 by 32                           | The moment a figure touches down: same head, body squashed, hair, ears and hems flying up. In Leni’s second one her ears are still settling. How they are played is in contracts.md                                                                                 |
+| Target pose                  | 4 characters                     | 20 by 32                           | Sitting, and fit for a floor cell too: the Boss dozing, Kim behind a paper stack, the Agile Coach asleep under sticky notes, Piet lost in his phone; never hurt                                                                                                     |
+| Portrait                     | 15 (14 characters and the ghost) | 24 by 24                           | Head and shoulders, 48 by 48 art pixels, through Blip’s `Portrait`: at 24 in the medium frame (cast row, statements, briefing), at 48 in the large frame (result). The small frame shows no game art                                                                |
+| Person and object mark       | 14 characters and 7 objects      | 7 by 7                             | Only the head, or the object, drawn for this size; a person’s tile takes their main colour                                                                                                                                                                          |
+| Floor marker                 | 3, 3 heights each                | 24 by 22, 13, 10                   | The keyboard cursor as corners of yellow tape, a hint as a pale blue sheet, a cell where the selected person cannot go as two thin strips of dull red tape, torn through. Each has a light and a dark line: one of them has 3:1 on every floor, open or taken       |
+| Target object                | 7                                | 16 by 16                           | Yoghurt, laptop, production (a box with three green lamps and a red button, not a rack), inbox, coffee pot, roadmap, main branch (a branch in a pot). One shape and one strong colour each, calm inside                                                             |
+| Furniture                    | 15 types and the upright table   | a box per type                     | From the furniture table; the meeting table covers 2 cells and has a second drawing for a table whose two cells run down a column. All wood shares one honey-to-brown family                                                                                        |
+| Floor                        | 11, one per room kind            | 24 by 22                           | Three rows of tiles deep, two across; the cell’s own edge is the stronger seam. Repeats with no seam, checked laid out 4 by 4                                                                                                                                       |
+| Back wall, inside wall       | 11 each, one per room kind       | 24 by 32, 24 by 8                  | The wall’s face with its skirting, in the look of the room in front of it. The pattern repeats within a cell, so neighbours join with no seam                                                                                                                       |
+| Shared wall pieces           | 9                                | see `manifest.ts`                  | Top edge, side edge, and side edge with a window; the back wall’s window; the front wall, plain, with a window set into its brick face, and with the entrance; a closed door seen from the front, and one from above                                                |
+| Reveal scene                 | 4                                | 480 by 270                         | Open office, meeting room, the Boss’s office, design studio: the board from twice as close, same camera, furniture and light. The middle stays empty for the culprit, and is all a phone shows                                                                      |
+| Reveal sheet                 | 10 culprits and the ghost        | 72 by 112 per cell                 | Three poses: idle, talk, win (the last word). About 95 high, Theo 105, Leni 60. The other four get theirs with an incident they cause. The ghost’s: hover twice, point; 57 high, for hints until the floating ghost takes over                                      |
+| Floating ghost               | 10                               | 33 by 38                           | The whole figure, about 28 high, over the board with a hint or at the end: hover twice, talk, point left, right, up and down, and shake its head in three pictures. The head keeps its place in every pose, the face turns; `GHOST_TIP` says where each finger ends |
+| Logo                         | 1                                | 104 by 38                          | The game’s name in two lines of leaning letters; Leni has stolen the yoghurt. A phone shows it larger, at whole device pixels                                                                                                                                       |
+| Title background             | 3                                | 320 by 214, 320 by 800, 320 by 384 | The case wall: one picture for the wide stage; for the tall one the cork with the lamp from the top and the photos from the bottom, since phones differ in height. The lamp’s light fades evenly, never in rings                                                    |
 
 Rooms are told apart by floor and wall together, so neighbouring rooms always differ:
 
@@ -660,6 +672,8 @@ Pixel art at two art pixels per stage pixel. Gemini paints figures, furniture, o
 
 The endings are drawn at one art pixel per stage pixel, since they show the office from twice as close, and are written out doubled. Furniture is sized by the people in front of it: a desk top reaches the hip of a grown-up, a cabinet the chest, the same in all four rooms. A room has one pixel size throughout: outlines one pixel wide on the plant as on the window, and nothing lies loose on a desk; monitor, keyboard and mug belong to it.
 
+The title's background is the case wall: photos of harmless office things on dark cork, crooked and overlapping, with red thread criss-crossing between their pins, under one lamp. It is as dark as it is meant to be shown, with no veil and no band on top. Photos and thread run on behind the logo and the menu, dark enough that text over them stays readable; the logo hides no photo's motif.
+
 The logo is drawn like the board, at two art pixels per stage pixel, and larger on a phone, about 270 of the 320 stage pixels. It has space around it, so it always takes the nearest size that gives every art pixel a whole number of device pixels, on a 1x screen too (`logoPixel`).
 
 Small changes of colour are made on the finished sprite, not by painting it again, so the pose stays the same to the pixel. The prompts are kept in `src/assets/prompts.md`.
@@ -673,7 +687,7 @@ At 8 frames per second like Pushback, and every motion, the typewriter and the h
 - **Refuse:** what stands in the cell shakes for 3 frames, a stage pixel left and right, and the reason shows in a `Notification`; on an empty taken cell the figure that holds its row or column shakes instead.
 - **Hint:** the named statement and cells blink twice.
 - **Everything fits:** the lights go down over the building and its furniture in three steps, everyone stays bright. With reduced motion they switch.
-- **Solved:** the lights come on in the culprit’s room alone, everyone else goes dark with theirs, and the culprit hops twice. Then the reveal scene with its ROOT CAUSE stamp, and the result.
+- **Solved, the late wave:** all lights come on and a wave runs through the office from left to right: people, furniture and the ghost rise and land, column by column. The culprit misses it, and so does one colleague, someone else each time. Then only the culprit’s room is lit, and the culprit hops alone. Last, what it was all about answers from its own cell: the laptop snaps its lid, the yoghurt jumps, the inbox shoots up a letter, the Boss snores on. The ghost makes room when it is in the way, and the cursor is off. 36 steps of 125 ms. With reduced motion one still shows the lit room and the answer at its high point, for 1.75 seconds. Then the reveal scene with its ROOT CAUSE stamp, and the result.
 - **The ghost:** moves in steps of 125 ms. With reduced motion it is at once where it goes, its head turned for a no, and nobody ducks or hops.
 
 ### Sound

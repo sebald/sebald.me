@@ -146,7 +146,7 @@ const IT_AT_THE_WRONG_WINDOW: BeatMistake = {
 
 const CROSS_OUT = {
   keys: 'Move there and press X.',
-  touch: 'Hold the cell.',
+  touch: 'Pick the X beside the faces, then tap the cell.',
 };
 
 /**
@@ -276,12 +276,21 @@ export const DAY_ONE_BEATS: readonly Beat[] = [
   },
   {
     id: 'one-window',
-    say: 'Look at the windows again. IT has only one left. Put IT there.',
+    say: 'Look at the windows again. IT has only one left. Pick IT, then that cell.',
     targets: [{ kind: 'statement', clue: WINDOW_CLUE }],
     statements: 3,
     pickable: [JO, IT],
     move: { kind: 'do', goal: { kind: 'place', member: IT, cell: [1, 3] } },
-    mistakes: [JO_STRAYED, IT_AT_THE_WRONG_WINDOW, IT_STRAYED],
+    mistakes: [
+      JO_STRAYED,
+      IT_AT_THE_WRONG_WINDOW,
+      IT_STRAYED,
+      {
+        when: { kind: 'crossed', cells: [[1, 3]] },
+        say: 'IT’s window has an X now. Pick IT, then that cell.',
+        target: { kind: 'cast', members: [IT] },
+      },
+    ],
   },
   {
     id: 'laptop',

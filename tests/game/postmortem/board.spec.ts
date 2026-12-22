@@ -29,6 +29,7 @@ import {
   screen,
   storedSave,
   test,
+  touching,
 } from './game';
 
 const incident = dayOne();
@@ -60,6 +61,20 @@ const solved = (save: Save) =>
         act(board, { kind: 'place', member: id, position }),
       emptyBoard(),
     ),
+  );
+
+const incidents = INCIDENT_FILES.map(file => {
+  const result = parseIncident(file);
+  if (!result.ok) throw new Error(result.errors.join('\n'));
+  return result.incident;
+});
+
+/** Solves what comes before the incident at `index`, which is locked until then */
+const solvedBefore = (index: number) =>
+  incidents.slice(1, index).map(
+    ({ id }) =>
+      (save: Save) =>
+        resolveIncident(startIncident(save, id), id)?.save ?? save,
   );
 
 const onBoard = async (page: Parameters<typeof choose>[0], save: Save) => {
@@ -633,6 +648,151 @@ test.describe('the board', () => {
     expect((await boardIn(page))?.placements).toEqual({});
   });
 
+  test('picks the X like a person: it marks cells until a face is picked', async ({
+    page,
+  }) => {
+    await onBoard(page, saveWith(placed));
+    const x = castMember(page, 'Empty');
+    const jo = castMember(page, 'Jo');
+    await press(page, jo);
+    await press(page, x);
+    await expect(x).toHaveAttribute('aria-pressed', 'true');
+    await expect(jo).toHaveAttribute('aria-pressed', 'false');
+
+    for (const position of [FLOOR, SOFA]) {
+      await press(page, cell(page, incident, position));
+      await expect(cell(page, incident, position)).toHaveAccessibleName(
+        /, marked empty$/,
+      );
+    }
+    await press(page, cell(page, incident, FLOOR));
+    await expect(cell(page, incident, FLOOR)).not.toHaveAccessibleName(
+      /marked empty/,
+    );
+
+    await press(page, cell(page, incident, IT_CHAIR));
+    await expect(
+      screen(page, 'Board').getByText('IT is here. Pick a face to move'),
+    ).toBeVisible();
+    await press(page, cell(page, incident, FRIDGE));
+    await expect(
+      screen(page, 'Board').getByText('Nobody can be here anyway.'),
+    ).toBeVisible();
+    await expect(x).toHaveAttribute('aria-pressed', 'true');
+
+    await press(page, jo);
+    await expect(x).toHaveAttribute('aria-pressed', 'false');
+    await press(page, cell(page, incident, SOFA));
+    await expect(cell(page, incident, SOFA)).toHaveAccessibleName(/, Jo$/);
+    const board = await boardIn(page);
+    expect(board?.crossed).toEqual([]);
+    expect(board?.placements).toEqual({ it: IT_CHAIR, jo: SOFA });
+  });
+
+  test('leaves an X alone on its cell, but keeps the cursor for the keys', async ({
+    page,
+  }) => {
+    await onBoard(page, saveWith(started));
+    const target = cell(page, incident, FLOOR);
+    /** The cursor's tape comes with the next key, so it was not there before */
+    const tapeComesWithAKey = async () => {
+      await atRest(page);
+      const alone = await target.screenshot();
+      await page.keyboard.press('Shift');
+      await expect
+        .poll(async () =>
+          looksDifferent(page, alone, await target.screenshot()),
+        )
+        .toBe(true);
+    };
+
+    await press(page, castMember(page, 'Empty'));
+    await press(page, target);
+    await expect(target).toHaveAccessibleName(/, marked empty$/);
+    await expect(target).toBeFocused();
+    await tapeComesWithAKey();
+
+    await press(page, castMember(page, 'IT'));
+    await longPress(page, target);
+    await expect(target).not.toHaveAccessibleName(/marked empty/);
+    await longPress(page, target);
+    await expect(target).toHaveAccessibleName(/, marked empty$/);
+    await tapeComesWithAKey();
+
+    // Made with the keys, an X leaves the tape where it is
+    await page.keyboard.press('x');
+    await page.keyboard.press('x');
+    await expect(target).toHaveAccessibleName(/, marked empty$/);
+    await atRest(page);
+    const byKeys = await target.screenshot();
+    await page.keyboard.press('Shift');
+    await atRest(page);
+    expect(await looksDifferent(page, byKeys, await target.screenshot())).toBe(
+      false,
+    );
+  });
+
+  test('the X and Notes are never on together', async ({ page }) => {
+    await onBoard(page, saveWith(started));
+    const x = castMember(page, 'Empty');
+    const notes = action(page, 'Notes');
+    await press(page, notes);
+    await press(page, x);
+    await expect(notes).toHaveAttribute('aria-pressed', 'false');
+    await press(page, notes);
+    await expect(x).toHaveAttribute('aria-pressed', 'false');
+    await expect(notes).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('no name in the cast row comes closer than a letter to its neighbour, in any incident', async ({
+    browser,
+  }, { project }) => {
+    test.skip(project.name !== 'phone', 'phones have the least room');
+    test.setTimeout(120_000);
+    for (const width of [360, 375, 390]) {
+      const page = await browser.newPage({
+        viewport: { width, height: 760 },
+        deviceScaleFactor: 2,
+        isMobile: true,
+        hasTouch: true,
+      });
+      for (const [index, { id }] of incidents.entries()) {
+        await onBoard(
+          page,
+          saveWith(skipOnboarding, ...solvedBefore(index), save =>
+            startIncident(save, id),
+          ),
+        );
+        const { gaps, letter, inside } = await screen(page, 'Board')
+          .getByRole('group', { name: 'Cast' })
+          .evaluate(row => {
+            const names = [...row.querySelectorAll('button')].map(button => {
+              const range = document.createRange();
+              range.selectNodeContents(button.lastElementChild!);
+              const rects = [...range.getClientRects()];
+              return {
+                left: Math.min(...rects.map(({ left }) => left)),
+                right: Math.max(...rects.map(({ right }) => right)),
+                letter:
+                  parseFloat(
+                    getComputedStyle(button.lastElementChild!).fontSize,
+                  ) * 0.6,
+              };
+            });
+            return {
+              gaps: names.slice(1).map(({ left }, i) => left - names[i]!.right),
+              // The stage's font is 0.6 of its size wide
+              letter: names[0]!.letter,
+              inside: names[0]!.left >= 0 && names.at(-1)!.right <= innerWidth,
+            };
+          });
+        expect(Math.min(...gaps), `${id} at ${width}`).toBeGreaterThan(letter);
+        expect(inside, `${id} at ${width}`).toBe(true);
+      }
+      await page.close();
+    }
+  });
+
   test('undoes and redoes a move', async ({ page }) => {
     await onBoard(page, saveWith(started));
     await expect(action(page, 'Undo')).toHaveAttribute('aria-disabled', 'true');
@@ -734,11 +894,6 @@ test.describe('the board', () => {
     await page.addInitScript(() =>
       localStorage.setItem('postmortem:names', 'on'),
     );
-    const incidents = INCIDENT_FILES.map(file => {
-      const result = parseIncident(file);
-      if (!result.ok) throw new Error(result.errors.join('\n'));
-      return result.incident;
-    });
     // The longest words, and Production, short on the board only
     const short = new Map([['INC-002', 'Prod']]);
     for (const id of ['INC-002', 'INC-001', 'INC-009']) {
@@ -748,12 +903,7 @@ test.describe('the board', () => {
         page,
         saveWith(
           skipOnboarding,
-          ...incidents.slice(1, index).map(
-            ({ id: before }) =>
-              (save: Save) =>
-                resolveIncident(startIncident(save, before), before)?.save ??
-                save,
-          ),
+          ...solvedBefore(index),
           save => startIncident(save, large.id),
           save =>
             keepBoard(

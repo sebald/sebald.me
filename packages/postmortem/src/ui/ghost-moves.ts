@@ -1,10 +1,13 @@
 import {
+  CELL,
   GHOST,
   GHOST_NO,
   GHOST_NO_STILL,
   type GhostPose,
 } from '../assets/manifest';
 import type { Beside, Spot } from './ghost-spot';
+import { ANSWER_AT, CLEAR_AT, lightsAt, waveLift } from './late-wave';
+import { CELLS_AT } from './walls';
 
 /** The game's own pace: eight pictures a second */
 export const STEP_MS = 125;
@@ -19,8 +22,8 @@ export type GhostMove =
   | { kind: 'point'; rest: Spot; to: Beside }
   /** They were not it: it says no and flies back */
   | { kind: 'deny'; rest: Spot; to: Beside }
-  /** They were: it keeps pointing */
-  | { kind: 'found'; to: Beside };
+  /** They were: it rides the wave, points again, and makes room for the target at `off` */
+  | { kind: 'found'; to: Beside; off: Spot; size: number };
 
 export interface GhostFrame extends Spot {
   pose: GhostPose;
@@ -63,8 +66,9 @@ const still = (move: GhostMove): GhostFrame => {
     case 'deny':
       return { ...move.to, pose: GHOST_NO_STILL };
     case 'point':
-    case 'found':
       return move.to;
+    case 'found':
+      return { ...move.off, pose: 'hover-1' };
   }
 };
 
@@ -122,7 +126,18 @@ export const frameAt = (
         };
       return { ...move.rest, pose: hover(back) };
     }
-    case 'found':
-      return move.to;
+    case 'found': {
+      const { to, off, size } = move;
+      if (step >= ANSWER_AT) return { ...off, pose: hover(step) };
+      if (step >= CLEAR_AT)
+        return {
+          ...between(to, off, step - CLEAR_AT, ANSWER_AT - CLEAR_AT),
+          pose: 'talk',
+        };
+      if (lightsAt(step) !== 'all') return to;
+      const middle = to.x + GHOST.width / 2 - CELLS_AT.x;
+      const column = Math.floor(middle / CELL) + 1;
+      return { x: to.x, y: to.y - waveLift(step, column, size), pose: 'talk' };
+    }
   }
 };

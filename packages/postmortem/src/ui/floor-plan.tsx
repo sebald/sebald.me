@@ -5,7 +5,7 @@ import { type CSSProperties, useEffect, useMemo, useRef } from 'react';
 
 import { artFor } from '../assets/art';
 import { loadImage } from '../assets/load';
-import { CELL, CELL_HEIGHT, TARGET_POSES } from '../assets/manifest';
+import { BASELINE, CELL, CELL_HEIGHT } from '../assets/manifest';
 import {
   FURNITURE,
   type Furniture,
@@ -19,8 +19,10 @@ import type { CastId, CastMember, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
 import { cellLabel } from '../lib/press';
 import { blockingAt, furnitureAt, samePosition } from '../lib/rules';
+import { answerOf } from './answers';
 import { Building } from './building';
 import { shortName } from './cast';
+import { ContactShadow } from './contact-shadow';
 import {
   type Ducking,
   type EndingPhase,
@@ -28,8 +30,19 @@ import {
   NAMES_THEM,
   NOT_THEM,
 } from './ending';
+import { figureName } from './figure-name';
 import { GhostFigure } from './ghost-figure';
 import type { GhostMove } from './ghost-moves';
+import {
+  ANSWER_AT,
+  hopLands,
+  hopLift,
+  lightsAt,
+  raisedOver,
+  sideOf,
+  waveLands,
+  waveLift,
+} from './late-wave';
 import { type Shaker, takenCells } from './mark-layout';
 import {
   CellNotes,
@@ -56,8 +69,9 @@ import {
   useBoardPixel,
   useOnDevicePixels,
 } from './sprite';
-import { isSeat, type Stand, standOf } from './stand';
+import { isSeat, standOf } from './stand';
 import { cn } from './styles.utils';
+import { AnswerAround, TargetAnswer } from './target-answer';
 import { buildingSize, CELLS_AT, floorDepth } from './walls';
 
 interface FloorPlanProps {
@@ -77,6 +91,8 @@ interface FloorPlanProps {
   denied: readonly CastId[];
   /** Who ducks under the ghost's no */
   ducking: Ducking | null;
+  /** The late wave, once the culprit is named: how far it is, and the colleague who sits it out too */
+  wave: { step: number; idle: CastId | null } | null;
   /** What the ghost acts out over the building */
   ghost: GhostMove | null;
   /** Every placed figure wears its name, not only the selected one */
@@ -90,25 +106,12 @@ interface FloorPlanProps {
   /** The person under the pointer, or null when it leaves them */
   onLook: (member: CastId | null) => void;
   active: GridPosition;
+  /** The cell that goes without the cursor's tape */
+  bare: Position | null;
   onActiveChange: (active: GridPosition) => void;
   onPress: (position: Position) => void;
   onLongPress: (position: Position) => void;
 }
-
-/** What a piece or a figure casts where it meets the floor, a little to the right as the light falls */
-const ContactShadow = ({ stand }: { stand: Stand }) =>
-  stand.shadow !== null && (
-    <span
-      aria-hidden
-      className="pointer-events-none absolute rounded-[50%] bg-[rgb(52_40_96/0.26)]"
-      style={{
-        left: `calc(50% + ${artPx(1 - stand.shadow.width / 2)})`,
-        bottom: artPx(stand.bottom - stand.shadow.height / 2),
-        width: artPx(stand.shadow.width),
-        height: artPx(stand.shadow.height),
-      }}
-    />
-  );
 
 // Not by a translate class: the animations move `translate` themselves
 const centred = (width: number) => `calc(50% + ${artPx(-width / 2)})`;
@@ -129,12 +132,18 @@ const FurnitureArt = ({
   piece,
   position,
   dim,
+  fades,
+  lift,
   shake,
 }: {
   piece: Furniture;
   position: Position;
   /** How its floor is darkened */
   dim: string | undefined;
+  /** Whether that comes slowly, as the lights go down */
+  fades: boolean;
+  /** Stage pixels the late wave lifts it */
+  lift: number;
   /** The press it refuses, or null */
   shake: number | null;
 }) => {
@@ -159,12 +168,16 @@ const FurnitureArt = ({
       <ContactShadow stand={stand} />
       <span
         key={shake}
-        className={cn('absolute', LIGHTS_FADE, shake !== null && SHAKE)}
+        className={cn(
+          'absolute',
+          fades && LIGHTS_FADE,
+          shake !== null && SHAKE,
+        )}
         style={{
           left: centred(width),
           width: artPx(width),
           height: artPx(height),
-          bottom: artPx(bottom),
+          bottom: artPx(bottom + lift),
           filter: dim,
           ...spriteBackground(sprite, width),
         }}
@@ -195,8 +208,10 @@ const Figure = ({
   shake,
   dim,
   dimAfter = 0,
+  fades = true,
   duckAfter = null,
-  caught = false,
+  lift = 0,
+  squashed = false,
 }: {
   member: CastMember;
   tag: string | undefined;
@@ -213,22 +228,17 @@ const Figure = ({
   dim?: string;
   /** Milliseconds until the light goes out */
   dimAfter?: number;
+  /** Whether that comes slowly, as the lights go down */
+  fades?: boolean;
   /** Milliseconds until they duck, or null */
   duckAfter?: number | null;
-  /** The culprit, as the lights come on */
-  caught?: boolean;
+  /** Stage pixels off the floor, in the late wave */
+  lift?: number;
+  /** Just touching down from it */
+  squashed?: boolean;
 }) => {
   const { character } = member;
-  const posed =
-    isTarget && character in TARGET_POSES
-      ? (`target/${character as keyof typeof TARGET_POSES}` as const)
-      : null;
-  const name =
-    posed && artFor(posed)
-      ? posed
-      : isPerson(character)
-        ? (`token/${character}/${seat ? 'sitting' : 'standing'}` as const)
-        : (`object/${character}` as const);
+  const name = figureName(character, isTarget, seat);
   const sprite = artFor(name);
   const pose = seat ? 'sitting' : 'standing';
   const lands = landing && shake === null && !name.startsWith('target');
@@ -247,9 +257,7 @@ const Figure = ({
   const motion =
     shake !== null
       ? SHAKE
-      : caught
-        ? 'animate-figure-caught motion-reduce:animate-none'
-        : landing && 'animate-figure-land motion-reduce:animate-none';
+      : landing && 'animate-figure-land motion-reduce:animate-none';
   const noBounce: CSSProperties &
     Partial<Record<'--bounce' | '--bouncing-pose', string | number>> = settling
     ? { '--bounce': 0, '--bouncing-pose': 'hidden' }
@@ -272,6 +280,11 @@ const Figure = ({
       </span>
     );
   const stand = standOf(name, sprite.box, seat);
+  const shown =
+    (squashed &&
+      isPerson(character) &&
+      artFor(`landing/${character}/${pose}/1`)) ||
+    sprite;
   const { width, height, bottom } = stand;
   return (
     <>
@@ -284,7 +297,7 @@ const Figure = ({
           'pointer-events-none absolute',
           // The cursor's frame would run across their face
           'group-focus-visible/cell:z-11 group-data-current/cell:z-11',
-          LIGHTS_FADE,
+          fades && LIGHTS_FADE,
           motion,
         )}
         style={{
@@ -293,7 +306,7 @@ const Figure = ({
           left: centred(width),
           width: artPx(width),
           height: artPx(height),
-          bottom: artPx(bottom),
+          bottom: artPx(bottom + lift),
           ...noBounce,
         }}
       >
@@ -307,7 +320,7 @@ const Figure = ({
         >
           <span
             className="block size-full"
-            style={{ ...spriteBackground(sprite, width), ...line }}
+            style={{ ...spriteBackground(shown, width), ...line }}
           />
         </span>
         {ducks && (
@@ -455,12 +468,14 @@ export const FloorPlan = ({
   ending,
   denied,
   ducking,
+  wave,
   ghost,
   landed,
   shaking,
   showSolution,
   onLook,
   active,
+  bare,
   onActiveChange,
   onPress,
   onLongPress,
@@ -484,9 +499,10 @@ export const FloorPlan = ({
     () => takenCells(incident.board, board),
     [incident, board],
   );
+  const lights = ending && (wave ? lightsAt(wave.step) : 'down');
   const crimeScene = useMemo(
-    () => (ending === 'named' ? crimeRoom(incident, board) : []),
-    [ending, incident, board],
+    () => (lights === 'room' ? crimeRoom(incident, board) : []),
+    [lights, incident, board],
   );
   const signs = useMemo(
     () => roomSignsOf(incident.board, [...board.placements.values()]),
@@ -500,12 +516,34 @@ export const FloorPlan = ({
       ([row, column]) => cells[row - 1]?.[column - 1]?.room === room,
     );
   const lightsDown = (cells: readonly Position[]) =>
-    ending !== null && !cells.some(at => has(crimeScene, at))
+    lights !== null &&
+    lights !== 'all' &&
+    !cells.some(at => has(crimeScene, at))
       ? LIGHTS_DOWN_FILTER
       : undefined;
   const standing = new Map(
     [...board.placements].map(([id, at]) => [`${at[0]},${at[1]}`, id]),
   );
+
+  const culpritAt = wave && selected ? board.placements.get(selected) : null;
+  const targetAt = board.placements.get(incident.target);
+  const target = castById.get(incident.target)!;
+  const answer = answerOf(target.character);
+  const answering = wave &&
+    answer &&
+    culpritAt &&
+    targetAt && {
+      answer,
+      step: wave.step - ANSWER_AT,
+      side: sideOf(targetAt, culpritAt),
+    };
+  /** Whoever sits the wave out keeps their furniture down as well */
+  const sitsOut = (at: Position) => {
+    const who = standing.get(`${at[0]},${at[1]}`);
+    return who !== undefined && (who === selected || who === wave?.idle);
+  };
+  const liftOf = (cells: readonly Position[]) =>
+    wave && !cells.some(sitsOut) ? waveLift(wave.step, cells[0]![1], size) : 0;
 
   return (
     <div
@@ -518,14 +556,19 @@ export const FloorPlan = ({
       }}
     >
       <div
-        className={LIGHTS_FADE}
-        style={{ filter: ending ? LIGHTS_DOWN_FILTER : undefined }}
+        className={wave ? undefined : LIGHTS_FADE}
+        style={{
+          filter: lights && lights !== 'all' ? LIGHTS_DOWN_FILTER : undefined,
+        }}
       >
-        <Building incident={incident} taken={taken} />
+        <Building
+          incident={incident}
+          taken={lights === 'all' ? NONE_TAKEN : taken}
+        />
       </div>
       {crimeScene.length > 0 && (
         <div
-          className="absolute inset-0 animate-lights-on motion-reduce:animate-none"
+          className="absolute inset-0"
           style={{ clipPath: roomShape(crimeScene, size) }}
         >
           <Building incident={incident} taken={NONE_TAKEN} />
@@ -557,6 +600,43 @@ export const FloorPlan = ({
             const answer = showSolution
               ? solutionAt(incident, position)
               : undefined;
+            const isTarget = who === incident.target;
+            const isCulprit = wave !== null && who === selected;
+            const figure = who !== null && (
+              <Figure
+                member={castById.get(who)!}
+                tag={tags.get(who)}
+                isTarget={isTarget}
+                seat={seat}
+                selected={who === selected}
+                pointed={pointed.includes(who)}
+                landing={who === landed}
+                dim={
+                  lights === 'room'
+                    ? lightsDown([position])
+                    : lights === 'down' && denied.includes(who)
+                      ? LIGHTS_DOWN_FILTER
+                      : undefined
+                }
+                dimAfter={ending === 'asking' ? LIGHT_OUT_DELAY_MS : 0}
+                fades={!wave}
+                duckAfter={
+                  ducking?.members.includes(who) ? ducking.delay : null
+                }
+                lift={isCulprit ? hopLift(wave.step) : liftOf([position])}
+                squashed={
+                  wave !== null &&
+                  (isCulprit
+                    ? hopLands(wave.step)
+                    : !sitsOut(position) && waveLands(wave.step, column, size))
+                }
+                shake={
+                  shaking?.kind === 'figure' && shaking.member === who
+                    ? shaking.press
+                    : null
+                }
+              />
+            );
             return (
               <GridCell
                 key={`${row}-${column}`}
@@ -597,7 +677,12 @@ export const FloorPlan = ({
                   <FloorMark
                     kind="cursor"
                     depth={depth}
-                    className="invisible z-10 group-focus-visible/cell:visible group-data-current/cell:visible"
+                    className={cn(
+                      'invisible z-10',
+                      !wave &&
+                        !(bare && samePosition(bare, position)) &&
+                        'group-focus-visible/cell:visible group-data-current/cell:visible',
+                    )}
                   />
                   {piece &&
                     (artFor(`furniture/${piece.type}`) ? (
@@ -611,6 +696,8 @@ export const FloorPlan = ({
                             ? TAKEN_FILTER
                             : undefined)
                         }
+                        fades={!wave}
+                        lift={liftOf(piece.cells)}
                         shake={
                           shaking?.kind === 'furniture' &&
                           has(piece.cells, shaking.position)
@@ -650,33 +737,21 @@ export const FloorPlan = ({
                       />
                     </span>
                   )}
-                  {who !== null && (
-                    <Figure
-                      member={castById.get(who)!}
-                      tag={tags.get(who)}
-                      isTarget={who === incident.target}
+                  {isTarget && answering ? (
+                    <TargetAnswer
+                      {...answering}
+                      character={target.character}
                       seat={seat}
-                      selected={who === selected}
-                      pointed={pointed.includes(who)}
-                      landing={who === landed}
-                      dim={
-                        denied.includes(who)
-                          ? LIGHTS_DOWN_FILTER
-                          : ending === 'named'
-                            ? lightsDown([position])
-                            : undefined
-                      }
-                      dimAfter={ending === 'asking' ? LIGHT_OUT_DELAY_MS : 0}
-                      duckAfter={
-                        ducking?.members.includes(who) ? ducking.delay : null
-                      }
-                      caught={ending === 'named' && who === selected}
-                      shake={
-                        shaking?.kind === 'figure' && shaking.member === who
-                          ? shaking.press
-                          : null
-                      }
-                    />
+                      raised={raisedOver(
+                        incident.board,
+                        position,
+                        answering.step,
+                      )}
+                    >
+                      {figure}
+                    </TargetAnswer>
+                  ) : (
+                    figure
                   )}
                   {who !== null && (allNames || who === selected) && (
                     <NameTag
@@ -703,6 +778,13 @@ export const FloorPlan = ({
         <Sign key={sign.room} sign={sign} out={isSignOut(sign)} />
       ))}
       {ghost && <GhostFigure move={ghost} />}
+      {answering && targetAt && (
+        <AnswerAround
+          {...answering}
+          x={CELLS_AT.x + (targetAt[1] - 0.5) * CELL}
+          y={CELLS_AT.y + targetAt[0] * CELL_HEIGHT - BASELINE}
+        />
+      )}
     </div>
   );
 };

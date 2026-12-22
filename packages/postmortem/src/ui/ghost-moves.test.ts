@@ -33,7 +33,20 @@ describe('the ghost over the board', () => {
   it('is beside whoever was named, pointing, as the answer comes', () => {
     const last = FLIGHT_MS / STEP_MS - 1;
     assert.deepEqual(frameAt({ kind: 'point', rest, to }, last, rest), to);
-    assert.deepEqual(frameAt({ kind: 'found', to }, 0, to), to);
+    const found: GhostMove = { kind: 'found', to, off: rest, size: 6 };
+    assert.deepEqual(frameAt(found, 0, to), to);
+  });
+
+  it('rides the wave, and is out of the target’s way as that answers', () => {
+    const found: GhostMove = { kind: 'found', to, off: rest, size: 6 };
+    const heights = Array.from(
+      { length: 18 },
+      (_, step) => frameAt(found, step, to)!.y,
+    );
+    assert.equal(Math.min(...heights), to.y - 10);
+    assert.deepEqual(frameAt(found, 20, to), to);
+    const { x, y } = frameAt(found, 27, to)!;
+    assert.deepEqual({ x, y }, rest);
   });
 
   it('says no beside them and goes back to wait', () => {
