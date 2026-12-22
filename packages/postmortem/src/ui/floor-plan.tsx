@@ -271,20 +271,32 @@ const Figure = ({
   );
 };
 
+/** How wide a letter of the game's typeface is, all the same, in em */
+const LETTER = 0.6;
+
 /**
  * Who a figure is, along the bottom of its own cell and never past it, so
- * it covers no other cell's furniture
+ * it covers no other cell's furniture. No word breaks: a long one
+ * ("Production") makes the name's letters smaller
  */
-const NameTag = ({ name }: { name: string }) => (
-  <span
-    aria-hidden
-    className="pointer-events-none absolute inset-x-0 bottom-0 z-12 flex justify-center overflow-hidden"
-  >
-    <span className="max-w-full bg-(--bui-ink)/85 px-[calc(var(--px)*0.5)] text-center text-[length:calc(var(--px)*5)] leading-[1.15] break-words text-(--bui-text-bright) tall:text-[length:calc(var(--px)*9)]">
-      {name}
+const NameTag = ({ name }: { name: string }) => {
+  const longest = Math.max(...name.split(' ').map(word => word.length));
+  return (
+    <span
+      aria-hidden
+      className="pointer-events-none absolute inset-x-0 bottom-0 z-12 flex justify-center overflow-hidden [--tag:calc(var(--px)*5)] tall:[--tag:calc(var(--px)*9)]"
+    >
+      <span
+        className="max-w-full bg-(--bui-ink)/85 px-[calc(var(--px)*0.5)] text-center leading-[1.15] text-(--bui-text-bright)"
+        style={{
+          fontSize: `min(var(--tag), calc((${artPx(CELL)} - var(--px)) / ${longest * LETTER}))`,
+        }}
+      >
+        {name}
+      </span>
     </span>
-  </span>
-);
+  );
+};
 
 const has = (cells: readonly Position[], cell: Position) =>
   cells.some(other => samePosition(other, cell));
