@@ -1,5 +1,5 @@
 import type { Position, RoomId } from './board';
-import type { Deduction, Step, Technique } from './engine';
+import type { Deduction, SolverStep, Technique } from './engine';
 import {
   CLUE_TIERS,
   type CastId,
@@ -115,7 +115,7 @@ const exclude = (
   clue: number | null,
   member: CastId | null,
   cells: readonly Position[],
-): Step => ({
+): SolverStep => ({
   technique,
   clue,
   cells,
@@ -127,7 +127,7 @@ const place = (
   clue: number | null,
   member: CastId,
   position: Position,
-): Step => ({
+): SolverStep => ({
   technique,
   clue,
   cells: [position],
@@ -146,7 +146,7 @@ const mustBeIn = (incident: Incident, state: State, id: CastId, room: RoomId) =>
 const mayBeIn = (incident: Incident, state: State, id: CastId, room: RoomId) =>
   cellsOf(state, id).some(cell => roomAt(incident.board, cell) === room);
 
-const directClue = (incident: Incident, state: State): Step[] =>
+const directClue = (incident: Incident, state: State): SolverStep[] =>
   incident.clues.flatMap((clue, i) => {
     if (
       CLUE_TIERS[clue.type] !== 1 ||
@@ -164,7 +164,7 @@ const directClue = (incident: Incident, state: State): Step[] =>
       : [];
   });
 
-const blockedCells = (incident: Incident, state: State): Step[] =>
+const blockedCells = (incident: Incident, state: State): SolverStep[] =>
   [...state.placed].flatMap(([id, at]) => {
     const cells = unplaced(incident, state)
       .filter(other => other !== id)
@@ -202,8 +202,8 @@ const quotas = (incident: Incident, state: State): RoomQuota[] => {
   return [...fromClues, ...fromRule];
 };
 
-const lastCell = (incident: Incident, state: State): Step[] => {
-  const steps: Step[] = [];
+const lastCell = (incident: Incident, state: State): SolverStep[] => {
+  const steps: SolverStep[] = [];
   const open = unplaced(incident, state);
   for (const id of open) {
     const cells = cellsOf(state, id);
@@ -331,7 +331,7 @@ const supported = (
   }
 };
 
-const combinedClue = (incident: Incident, state: State): Step[] =>
+const combinedClue = (incident: Incident, state: State): SolverStep[] =>
   incident.clues.flatMap((clue, i) => {
     if (CLUE_TIERS[clue.type] === 1 || !usable(state, clue)) return [];
     return unplaced(incident, state).flatMap(id => {
@@ -344,8 +344,8 @@ const combinedClue = (incident: Incident, state: State): Step[] =>
     });
   });
 
-const lockedPair = (incident: Incident, state: State): Step[] => {
-  const steps: Step[] = [];
+const lockedPair = (incident: Incident, state: State): SolverStep[] => {
+  const steps: SolverStep[] = [];
   const open = unplaced(incident, state);
   for (const axis of ['row', 'column'] as const) {
     const index = lineOf(axis);
@@ -403,7 +403,7 @@ export const contradicted = (incident: Incident, state: State): boolean => {
   });
 };
 
-type Runner = (incident: Incident, state: State) => Step[];
+type Runner = (incident: Incident, state: State) => SolverStep[];
 
 const SIMPLE: readonly [Technique, Runner][] = [
   ['directClue', directClue],
@@ -422,7 +422,7 @@ const simpleRunners = (state: State) =>
     ([name]) => techniqueRank(name) <= techniqueRank(state.limits.hardest),
   );
 
-const firstSimple = (incident: Incident, state: State): Step | null => {
+const firstSimple = (incident: Incident, state: State): SolverStep | null => {
   for (const [, technique] of simpleRunners(state)) {
     const [step] = technique(incident, state);
     if (step) return step;
@@ -468,7 +468,7 @@ export const availableDeductions = (incident: Incident, state: State): number =>
 export function* stepsOnOffer(
   incident: Incident,
   state: State,
-): Generator<Step> {
+): Generator<SolverStep> {
   if (contradicted(incident, state)) return;
   for (const [, technique] of simpleRunners(state))
     yield* technique(incident, state);
@@ -480,12 +480,15 @@ export const stepsOf = (
   technique: Technique,
   incident: Incident,
   state: State,
-): Step[] =>
+): SolverStep[] =>
   technique === 'whatIf'
     ? whatIf(incident, state)
     : SIMPLE.find(([name]) => name === technique)![1](incident, state);
 
-export const nextStep = (incident: Incident, state: State): Step | null => {
+export const nextStep = (
+  incident: Incident,
+  state: State,
+): SolverStep | null => {
   const [step] = stepsOnOffer(incident, state);
   return step ?? null;
 };
@@ -495,9 +498,9 @@ export const solveFrom = (
   incident: Incident,
   placements: Placements,
   limits: Limits = NO_LIMITS,
-): { steps: Step[]; solved: boolean } => {
+): { steps: SolverStep[]; solved: boolean } => {
   let state = startState(incident, placements, limits);
-  const steps: Step[] = [];
+  const steps: SolverStep[] = [];
   for (;;) {
     if (state.placed.size === incident.cast.length)
       return { steps, solved: !contradicted(incident, state) };

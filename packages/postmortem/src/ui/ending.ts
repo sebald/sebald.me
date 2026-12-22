@@ -1,8 +1,14 @@
+import type { CastId, Incident } from '../lib/incident';
+import { DUCK_DELAY_MS, STEP_MS } from './ghost-moves';
+
 /** Everything fits: the ghost asks who it was, then the culprit is named */
 export type EndingPhase = 'asking' | 'named';
 
 /** What a screen reader hears a press does, after whoever it is */
 export const NAMES_THEM = 'press to name them';
+
+/** What it hears of someone named already, who was not it */
+export const NOT_THEM = 'it was not them';
 
 /**
  * From the last figure landing to the ghost's word about the full board.
@@ -10,8 +16,28 @@ export const NAMES_THEM = 'press to name them';
  */
 export const SETTLE_MS = 700;
 
-/** How long the culprit's room stays lit before the result, unless a press skips it */
-export const NAMED_MS = 2600;
+/** The lit room before the scene, unless a press skips it: lights 3 steps, two hops 4, a hold of 7 */
+export const NAMED_MS = 14 * STEP_MS;
 
 /** A second tap right after the answer is the end of a double tap, not a skip */
 export const SKIP_AFTER_MS = 300;
+
+/** Someone's light goes out in the last three of the eight steps of the ghost's no */
+export const LIGHT_OUT_DELAY_MS = 5 * STEP_MS;
+
+/** Who ducks as the ghost says no, and how long after its move began */
+export interface Ducking {
+  members: readonly CastId[];
+  delay: number;
+}
+
+/** Every suspect at once, the culprit too: one who stood still would be the answer */
+export const duckOnDoubt = ({ suspects }: Incident): Ducking => ({
+  members: suspects.map(({ id }) => id),
+  delay: DUCK_DELAY_MS.doubt,
+});
+
+export const duckOnDenial = (member: CastId): Ducking => ({
+  members: [member],
+  delay: DUCK_DELAY_MS.deny,
+});
