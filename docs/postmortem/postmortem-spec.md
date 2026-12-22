@@ -469,7 +469,7 @@ There is no button and no window: the game notices a full board by itself, and o
 
 - **The goal is always visible,** under the incident’s title: “Who was alone with the company inbox?”, with the target of the incident.
 - **Once everyone has a place, the game checks the board,** 700 ms after the last one lands. Until then no press counts, so the press that places the last person is never an answer.
-- **Something is wrong:** the ghost says “Everyone has a place, but something doesn’t fit yet.”, with “Show me” (the normal hint, which counts as one) and “Keep looking” (Esc). It never says what or how much, and counts as nothing. Moving anyone closes it, and the next full board is checked again; ticks and notes do not bring it back.
+- **Something is wrong:** the ghost says “Everyone has a place, but something doesn’t fit yet. I’ve noted it on the card.”, with “Show me” (the normal hint, which counts as one) and “Keep looking” (Esc). It never says what or how much, and never who. The board counts on the result card, or filling in the last people at random and swapping until it fits would be free: each arrangement once per attempt, also through Undo, Redo and a restart. During play it costs nothing and locks nothing, and Day One does not count it. Moving anyone closes it, and the next full board is checked again; ticks and notes do not bring it back.
 - **Everything fits:** the lights go down, everyone stays bright, the statements make room and the ghost asks “Everything fits! So who was alone with the company inbox?”. Nobody can be moved, Hint and Notes are off, and Undo goes back to playing. A save with a full, right board opens at the question.
 - **One press on a person is the answer,** without a confirmation: on their cell, on their portrait, or by their number. A press on the target or on an empty cell does nothing.
 - **Wrong:** “Not Nadia. The company inbox was in another room. Look again!” That is always true, since only the culprit shares the target’s room. It counts as a wrong guess, the same person pressed again right after it does not, and the question stays open.
@@ -482,7 +482,7 @@ There is no button and no window: the game notices a full board by itself, and o
 The result screen is the postmortem of the incident. The clock runs hidden during play (more room and less pressure on a phone) and appears only here:
 
 - A short reveal scene with the culprit and their line, and a `Stamp` reading ROOT CAUSE.
-- A summary card: incident ID, severity, time, hints used, wrong guesses.
+- The incident ID, its severity and “best run” or “resolved” under the title, and a summary card: time, hints used, wrong guesses, full boards that did not fit (“none!” when there were none).
 - A share text in the style of Pushback’s result card, without spoilers.
 - Buttons for the next incident and the incident list.
 
@@ -772,7 +772,7 @@ Postmortem copies Pushback’s setup in the repo wherever it can, so both games 
 ### Saving
 
 - One versioned object in `localStorage` under `postmortem`, built like Pushback’s save: pure functions that take the storage as an argument, so tests pass a fake and the server gets an empty save.
-- Per incident: status (open or resolved), the board in progress (placements, notes, ticked statements), hints used, wrong guesses, time played and best time.
+- Per incident: status (open or resolved), the board in progress (placements, notes, ticked statements), hints used, wrong guesses, full boards that did not fit, time played and best time.
 - Game-wide: onboarding done or skipped, and the options that belong to the game (sound settings stay under their own key, as in Pushback).
 - **Erase save**, in Options on the title only: after a confirmation, whose first line is Cancel, all progress goes and the game is as on a first visit. The options (sound, music, names, dots) have their own keys and stay.
 - Every new save version ships a migration function with a test (Pushback simply drops old versions; Postmortem must not, since progress grows); an unreadable save becomes a fresh one and never stops the game. No accounts, no server.
@@ -791,7 +791,7 @@ Postmortem copies Pushback’s setup in the repo wherever it can, so both games 
 
 ### Events
 
-The game reports moments worth counting as typed events (`postmortem:event`), and the page forwards them to Vercel Analytics, the same way Pushback’s `trackPushback` does: screen shown, incident started, hint used, wrong guess (`postmortem:reject`), incident resolved, onboarding finished or skipped. Vercel’s plan allows two properties per event, so events are split (for example an incident event with action and ID, and a solve event with severity and hints), and their types join AnalyticsEvents in src/lib/analytics.ts. Nothing personal is sent.
+The game reports moments worth counting as typed events (`postmortem:event`), and the page forwards them to Vercel Analytics, the same way Pushback’s `trackPushback` does: screen shown, incident started, hint used, wrong guess (`postmortem:reject`), a full board that does not fit (`board:miss`), incident resolved, onboarding finished or skipped. Vercel’s plan allows two properties per event, so events are split (for example an incident event with action and ID, and a solve event with severity and hints), and their types join AnalyticsEvents in src/lib/analytics.ts. Nothing personal is sent.
 
 ### Accessibility
 

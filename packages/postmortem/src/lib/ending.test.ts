@@ -11,6 +11,7 @@ import {
   goalText,
   namedText,
   questionText,
+  wrongText,
 } from './ending';
 import { CastIdSchema, parseIncident } from './incident';
 import { act, emptyBoard } from './play';
@@ -88,6 +89,14 @@ describe('crimeRoom', () => {
 describe('what the ghost says', () => {
   it('asks and answers with the names of the incident', () => {
     assert.equal(goalText(incident), 'Who was alone with the laptop?');
+    assert.equal(
+      wrongText(incident),
+      'Everyone has a place, but something doesn’t fit yet.',
+    );
+    assert.match(
+      wrongText({ ...incident, id: 'INC-003' }),
+      / I’ve noted it on the card\.$/,
+    );
     assert.equal(
       questionText(incident),
       'Everything fits! So who was alone with the laptop?',

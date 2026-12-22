@@ -30,11 +30,14 @@ export type PostmortemEvent =
   | ({ type: 'hint:use'; hints: number } & IncidentInfo)
   /** Someone named who was not the culprit; a board that does not fit is never sent back */
   | ({ type: 'postmortem:reject'; reason: 'culprit' } & IncidentInfo)
+  /** A full board that does not fit, counted once per arrangement */
+  | ({ type: 'board:miss'; misses: number } & IncidentInfo)
   | ({
       type: 'incident:resolve';
       timeMs: number;
       hints: number;
       rejected: number;
+      misses: number;
     } & IncidentInfo)
   | { type: 'onboarding:finish' }
   | { type: 'onboarding:skip' }

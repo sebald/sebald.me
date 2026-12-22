@@ -155,6 +155,7 @@ describe('postmortemAnalytics', () => {
         timeMs: 372_000,
         hints: 1,
         rejected: 0,
+        misses: 1,
       }),
       [
         ['Postmortem Incident', { action: 'resolve', incident: 'INC-004' }],

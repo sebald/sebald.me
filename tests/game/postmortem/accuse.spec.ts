@@ -1,10 +1,21 @@
 import type { Page } from '@playwright/test';
 import type { Position } from '@sebald/postmortem/lib/board';
-import { CastIdSchema } from '@sebald/postmortem/lib/incident';
+import {
+  type CastId,
+  CastIdSchema,
+  type Incident,
+  parseIncident,
+} from '@sebald/postmortem/lib/incident';
 import { type Action, act, emptyBoard } from '@sebald/postmortem/lib/play';
-import { keepBoard, startIncident } from '@sebald/postmortem/lib/progress';
+import {
+  keepBoard,
+  skipOnboarding,
+  startIncident,
+} from '@sebald/postmortem/lib/progress';
+import { refusingAt } from '@sebald/postmortem/lib/rules';
 import type { Save } from '@sebald/postmortem/lib/save';
 
+import inc001 from '../../../packages/postmortem/src/incidents/inc-001.json' with { type: 'json' };
 import {
   castMember,
   cell,
@@ -12,6 +23,7 @@ import {
   dayOne,
   expect,
   longPress,
+  nameCulprit,
   openWith,
   press,
   recordEvents,
@@ -86,6 +98,27 @@ const heard = (page: Page, text: string) =>
     page.locator('[aria-live]').filter({ hasText: text }).first(),
   ).toBeAttached();
 
+const yoghurt = (): Incident => {
+  const result = parseIncident(inc001);
+  if (!result.ok) throw new Error(result.errors.join('\n'));
+  return result.incident;
+};
+
+/** Two people who trade columns, so every row and column still holds one */
+const traded = (of: Incident) => {
+  const entries = [...of.solution];
+  for (const [i, [one, [row, column]]] of entries.entries())
+    for (const [other, [otherRow, otherColumn]] of entries.slice(i + 1)) {
+      const cells: [CastId, Position][] = [
+        [one, [row, otherColumn]],
+        [other, [otherRow, column]],
+      ];
+      if (cells.every(([member, cell]) => !refusingAt(of, member, cell)))
+        return new Map([...of.solution, ...cells]);
+    }
+  throw new Error('nobody can trade');
+};
+
 test.describe('the ending', () => {
   test('the goal is on show from the start, and there is no button to file', async ({
     page,
@@ -123,6 +156,81 @@ test.describe('the ending', () => {
     await expect(castMember(page, 'Jo')).toHaveAccessibleName(/not placed/);
     await press(page, cell(page, incident, JO_OFF_THE_SOFA.jo!));
     await says(page, WRONG);
+  });
+
+  test('a full board that does not fit goes on the card, each arrangement once', async ({
+    page,
+  }) => {
+    const of = yoghurt();
+    const wrong = traded(of);
+    const events = await recordEvents(page);
+    const misses = async () =>
+      (await storedSave(page)).incidents['INC-001']?.current?.misses;
+    await openWith(
+      page,
+      saveWith(
+        skipOnboarding,
+        save => startIncident(save, 'INC-001'),
+        save =>
+          keepBoard(
+            save,
+            'INC-001',
+            [...wrong]
+              .map(([member, position]): Action => ({
+                kind: 'place',
+                member,
+                position,
+              }))
+              .reduce(act, emptyBoard()),
+          ),
+      ),
+    );
+    await choose(page, 'Continue');
+    const doubt = board(page).getByRole('region', { name: 'Ghost' });
+    await expect(doubt).toContainText('I’ve noted it on the card.');
+    await expect.poll(misses).toBe(1);
+    await expect.poll(events).toContainEqual({
+      type: 'board:miss',
+      incident: 'INC-001',
+      severity: of.severity,
+      misses: 1,
+    });
+
+    const [moved] = [...wrong].filter(
+      ([id, at]) => String(at) !== String(of.solution.get(id)),
+    );
+    const { name } = of.cast.find(({ id }) => id === moved![0])!;
+    await press(page, castMember(page, name));
+    await press(page, cell(page, of, moved![1]));
+    await expect(doubt).toBeHidden();
+    await press(page, action(page, 'Undo'));
+    await expect(doubt).toBeVisible();
+    await expect.poll(misses).toBe(1);
+
+    for (const [id, at] of of.solution) {
+      if (String(wrong.get(id)) === String(at)) continue;
+      const member = of.cast.find(other => other.id === id)!;
+      await press(page, castMember(page, member.name));
+      await press(page, cell(page, of, wrong.get(id)!));
+    }
+    for (const [id, at] of of.solution) {
+      if (String(wrong.get(id)) === String(at)) continue;
+      const member = of.cast.find(other => other.id === id)!;
+      if (
+        /not placed/.test(
+          (await castMember(page, member.name).getAttribute('aria-label')) ??
+            '',
+        )
+      ) {
+        await press(page, castMember(page, member.name));
+        await press(page, cell(page, of, at));
+      }
+    }
+    await nameCulprit(page, of.cast.find(({ id }) => id === of.culprit)!.name);
+    const result = screen(page, 'Result');
+    await expect(result).toBeVisible();
+    await expect(result.getByText('Boards that didn’t fit')).toBeVisible();
+    expect((await storedSave(page)).incidents['INC-001']?.best?.misses).toBe(1);
   });
 
   test('“Show me” is the normal hint and counts as one', async ({ page }) => {

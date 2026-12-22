@@ -32,9 +32,11 @@ const RunSchema = z.object({
   timeMs: z.int().min(0),
   hints: z.int().min(0),
   rejected: z.int().min(0),
+  /** Full boards that did not fit, each arrangement once; saves from before have none */
+  misses: z.int().min(0).default(0),
 });
 
-/** A run: time played, hints used and wrong guesses (`rejected`, the name saves already carry) */
+/** A run: time played, hints used, wrong guesses (`rejected`, the name saves already carry) and full boards that did not fit */
 export type Run = z.infer<typeof RunSchema>;
 
 const IncidentProgressSchema = z.object({
@@ -43,6 +45,8 @@ const IncidentProgressSchema = z.object({
     board: SavedBoardSchema,
     /** The hints counted so far (`hintKey`), so asking for one again is free */
     hinted: z.array(z.string()).default([]),
+    /** The arrangements counted in `misses` (`arrangementKey`), so one made again is not a new one */
+    missed: z.array(z.string()).default([]),
   }).nullable(),
   /** The best resolved run: fewer hints, then faster. Resolved when not null */
   best: RunSchema.nullable(),

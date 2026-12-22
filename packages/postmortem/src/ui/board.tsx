@@ -35,13 +35,13 @@ import {
   litFor,
 } from '../lib/checklist';
 import {
-  WRONG_TEXT,
   answerBy,
   checkBoard,
   deniedText,
   goalText,
   namedText,
   questionText,
+  wrongText,
 } from '../lib/ending';
 import { hint as hintOn } from '../lib/engine';
 import { type HintView, hintKey, viewHint } from '../lib/ghost';
@@ -90,6 +90,8 @@ interface BoardScreenProps {
   onChange: (board: BoardState) => void;
   /** A hint opened, by its `hintKey`: again each time the same one is */
   onHint: (hint: string) => void;
+  /** Everyone has a place and it does not fit: again each time the same arrangement is up */
+  onMiss: () => void;
   /** Someone named who was not the culprit */
   onWrongGuess: () => void;
   /** The culprit named on a board that fits: the incident is resolved */
@@ -140,6 +142,7 @@ const Play = ({
   board: saved,
   onChange,
   onHint,
+  onMiss,
   onWrongGuess,
   onResolve,
   onPlayed,
@@ -241,10 +244,11 @@ const Play = ({
 
   const settle = useEffectEvent(() => {
     setSettledOn(placements);
+    if (!fits) onMiss();
     if (!fits && keptLookingAt === placements) return;
     // The checklist's ghost types its question, a sound of its own
     if (!fits || done !== NAMING) sound.effect(SOUNDS.hint);
-    announce(fits ? questionText(incident) : WRONG_TEXT);
+    announce(fits ? questionText(incident) : wrongText(incident));
   });
   useEffect(() => {
     if (check === 'open') return;
@@ -545,7 +549,7 @@ const Play = ({
   );
   const ghostSays = doubted ? (
     <GhostSays
-      text={WRONG_TEXT}
+      text={wrongText(incident)}
       choices={[
         { label: 'Show me', keys: 'H', onClick: hint },
         {

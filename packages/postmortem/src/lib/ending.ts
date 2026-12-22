@@ -2,6 +2,7 @@ import type { Position } from './board';
 import { accuse } from './engine';
 import type { CastId, Incident } from './incident';
 import type { BoardState } from './play';
+import { missesCount } from './progress';
 import { culpritOf, roomAt } from './rules';
 
 /** What a board says about itself: `open` until everyone has a place */
@@ -49,9 +50,12 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 export const goalText = (incident: Incident) =>
   `Who was alone with ${nameOf(incident, incident.target)}?`;
 
-/** Never what is wrong, nor how much: that is what a hint is for */
-export const WRONG_TEXT =
-  'Everyone has a place, but something doesn’t fit yet.';
+/**
+ * Never what is wrong, nor how much: that is what a hint is for. It says
+ * the board is counted, so the result card holds no surprise
+ */
+export const wrongText = (incident: Incident) =>
+  `Everyone has a place, but something doesn’t fit yet.${missesCount(incident.id) ? ' I’ve noted it on the card.' : ''}`;
 
 export const questionText = (incident: Incident) =>
   `Everything fits! So who was alone with ${nameOf(incident, incident.target)}?`;

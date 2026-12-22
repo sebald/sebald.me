@@ -114,7 +114,7 @@ test.describe('the cheat, where the host allows it (the dev server)', () => {
     await nameCulprit(page, 'IT');
     await expect(screen(page, 'Result')).toBeVisible();
     await expect(screen(page, 'Result')).toContainText(
-      'Solution shown: not saved.',
+      'solution shown, not saved',
     );
     await expect(
       screen(page, 'Result').getByRole('button', { name: /^Next/ }),

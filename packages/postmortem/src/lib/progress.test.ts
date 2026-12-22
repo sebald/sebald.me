@@ -2,13 +2,15 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import inc000 from '../incidents/inc-000.json' with { type: 'json' };
-import { type IncidentId, parseIncident } from './incident';
+import type { Position } from './board';
+import { CastIdSchema, type IncidentId, parseIncident } from './incident';
 import { act, emptyBoard } from './play';
 import {
   type Listed,
   advanceChecklist,
   continueTarget,
   countHint,
+  countMiss,
   countRejection,
   hasProgress,
   keepBoard,
@@ -163,7 +165,14 @@ describe('a run', () => {
     const current = save.incidents['INC-000']?.current;
     assert.ok(current);
     const { board, ...counted } = current;
-    assert.deepEqual(counted, { timeMs: 0, hints: 0, rejected: 0, hinted: [] });
+    assert.deepEqual(counted, {
+      timeMs: 0,
+      hints: 0,
+      rejected: 0,
+      misses: 0,
+      hinted: [],
+      missed: [],
+    });
     assert.equal(fromSaved(incident, board).placements.size, 0);
   });
 
@@ -216,6 +225,38 @@ describe('a run', () => {
     assert.equal(restarted.hints, 1);
   });
 
+  it('counts each full board that does not fit once, whatever the order it was made in', () => {
+    const on = (...members: readonly (readonly [string, Position])[]) =>
+      members.reduce(
+        (state, [member, position]) =>
+          act(state, {
+            kind: 'place',
+            member: CastIdSchema.parse(member),
+            position,
+          }),
+        emptyBoard(),
+      );
+    const id = 'INC-001';
+    let save = startIncident(skipOnboarding(emptySave()), id);
+    save = countMiss(save, id, on(['jo', [1, 1]], ['it', [2, 2]]));
+    save = countMiss(save, id, on(['it', [2, 2]], ['jo', [1, 1]]));
+    assert.equal(save.incidents[id]?.current?.misses, 1);
+    save = countMiss(
+      restartIncident(parseSave(JSON.stringify(save)), id),
+      id,
+      on(['it', [2, 2]], ['jo', [1, 1]]),
+    );
+    assert.equal(save.incidents[id]?.current?.misses, 1);
+    save = countMiss(save, id, on(['jo', [1, 2]], ['it', [2, 1]]));
+    assert.equal(save.incidents[id]?.current?.misses, 2);
+    assert.equal(startIncident(save, id).incidents[id]?.current?.misses, 0);
+  });
+
+  it('counts none on Day One', () => {
+    const save = startIncident(emptySave(), 'INC-000');
+    assert.equal(countMiss(save, 'INC-000', emptyBoard()), save);
+  });
+
   it('counts the same hint once, through a restart and the stored save too', () => {
     const once = countHint(
       startIncident(emptySave(), 'INC-000'),
@@ -262,9 +303,14 @@ describe('resolving', () => {
     });
     assert.deepEqual(save.incidents['INC-002'], {
       current: null,
-      best: { timeMs: 5000, hints: 1, rejected: 0 },
+      best: { timeMs: 5000, hints: 1, rejected: 0, misses: 0 },
     });
-    assert.deepEqual(finished, { timeMs: 5000, hints: 1, rejected: 0 });
+    assert.deepEqual(finished, {
+      timeMs: 5000,
+      hints: 1,
+      rejected: 0,
+      misses: 0,
+    });
     assert.equal(best, true);
   });
 
