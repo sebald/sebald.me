@@ -6,7 +6,6 @@ import type { Position } from './board';
 import { CHECKLIST, type Moment, advance, litFor } from './checklist';
 import { CastIdSchema, parseIncident } from './incident';
 import { type Action, type BoardState, act, emptyBoard } from './play';
-import { clueCells } from './press';
 
 const parsed = parseIncident(inc000);
 if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
@@ -132,7 +131,7 @@ describe('the checklist', () => {
 
   it('lights a cell across a wall from a plant, and wants the Intern beside one', () => {
     const step = at('Walls matter');
-    const lit = litFor(incident, { done: step, focus: null });
+    const lit = litFor(incident, step);
     assert.equal(lit.length, 1);
     assert.deepEqual(lit[0], [3, 4]);
     assert.equal(
@@ -145,17 +144,9 @@ describe('the checklist', () => {
     );
   });
 
-  it('lights the cell the ghost talks about, not the statement at hand', () => {
-    const step = at('Walls matter');
-    const plants = incident.clues.findIndex(
-      clue => clue.type === 'besideFurniture',
-    );
-    assert.deepEqual(litFor(incident, { done: step, focus: plants }), [[3, 4]]);
-    assert.deepEqual(
-      litFor(incident, { done: at('Take notes'), focus: plants }),
-      clueCells(incident, incident.clues[plants]!),
-    );
-    assert.deepEqual(litFor(incident, { done: undefined, focus: null }), []);
+  it('lights nothing where the ghost points at nothing', () => {
+    assert.deepEqual(litFor(incident, at('Take notes')), []);
+    assert.deepEqual(litFor(incident, undefined), []);
   });
 
   it('wants a hint followed to its end', () => {

@@ -187,6 +187,16 @@ export const FloorMark = ({
   );
 };
 
+/** Light on the floor a statement names: softer than the tape, which is for the cursor and hints */
+export const FloorLight = ({ depth }: { depth: MarkerHeight }) => (
+  <span
+    aria-hidden
+    data-light
+    className="pointer-events-none absolute inset-x-0 bottom-0 bg-[#fff3c4]/42"
+    style={{ height: artPx(depth) }}
+  />
+);
+
 /** A line around a figure's own shape: a stage pixel of `fill`, then an art pixel of ink */
 const lineAround = (fill: string) => {
   const ring = (n: number, colour: string) =>
@@ -202,7 +212,7 @@ const lineAround = (fill: string) => {
 };
 
 export const SELECTED_LINE = lineAround('var(--bui-primary)');
-export const FLASH_LINE = lineAround('#ffffff');
+export const POINTED_LINE = lineAround('#ffffff');
 
 /** Furniture on a taken cell, dimmed as its floor is */
 export const TAKEN_FILTER = 'grayscale(0.3) brightness(0.68)';

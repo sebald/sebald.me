@@ -1,8 +1,14 @@
 import type { Position } from '@sebald/postmortem/lib/board';
+import { parseIncident } from '@sebald/postmortem/lib/incident';
 import { act, emptyBoard } from '@sebald/postmortem/lib/play';
-import { keepBoard, startIncident } from '@sebald/postmortem/lib/progress';
+import {
+  keepBoard,
+  skipOnboarding,
+  startIncident,
+} from '@sebald/postmortem/lib/progress';
 import type { Save } from '@sebald/postmortem/lib/save';
 
+import inc001 from '../../../packages/postmortem/src/incidents/inc-001.json' with { type: 'json' };
 import {
   atRest,
   castMember,
@@ -70,6 +76,11 @@ const action = (page: Parameters<typeof choose>[0], name: string) =>
 const boardIn = async (page: Parameters<typeof choose>[0]) =>
   (await storedSave(page)).incidents['INC-000']?.current?.board;
 
+const statementLines = (page: Parameters<typeof choose>[0]) =>
+  screen(page, 'Board')
+    .getByRole('list', { name: 'Statements' })
+    .getByRole('listitem');
+
 test.describe('the board', () => {
   test('Continue resumes the board in progress from the save', async ({
     page,
@@ -97,7 +108,7 @@ test.describe('the board', () => {
     );
   });
 
-  test('shows every name in the cast row, and whose statements are up', async ({
+  test('shows every name in the cast row, and the selected person’s statements on top', async ({
     page,
   }) => {
     await onBoard(page, saveWith(started));
@@ -105,9 +116,139 @@ test.describe('the board', () => {
     for (const name of ['IT', 'Intern', 'Jo', 'Laptop'])
       await expect(castRow.getByText(name, { exact: true })).toBeVisible();
     await press(page, castMember(page, 'Jo'));
+    await expect(statementLines(page).first()).toHaveText(
+      'Jo was sitting on the sofa.',
+    );
+  });
+
+  test('a mouse on the statements holds their order, so a press lands where it began', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name === 'phone', 'a mouse and keys at once');
+    await onBoard(page, saveWith(started));
+    await atRest(page);
+    const lines = statementLines(page);
+    const first = 'IT was in the IT corner.';
+    await expect(lines.first()).toHaveText(first);
+    await lines.first().getByText('corner.').hover();
+    await page.mouse.down();
+    await page.keyboard.press('3');
+    await expect(castMember(page, 'Jo')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(lines.first()).toHaveText(first);
+    await page.mouse.up();
     await expect(
-      screen(page, 'Board').getByText('Jo · placing', { exact: true }),
+      lines.getByRole('button', { name: first, exact: true }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await page.mouse.move(0, 0);
+    await expect(lines.first()).toHaveText('Jo was sitting on the sofa.');
+  });
+
+  test('a statement keeps the keyboard’s focus when selecting someone moves it', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name === 'phone', 'keys are the desktop’s');
+    const result = parseIncident(inc001);
+    if (!result.ok) throw new Error(result.errors.join('\n'));
+    const { cast, clues } = result.incident;
+    const last = clues.at(-1)!;
+    const keyOf = (id: string) =>
+      String(cast.findIndex(someone => someone.id === id) + 1);
+    // So low that an open hint leaves no room for every statement
+    await page.setViewportSize({ width: 770, height: 560 });
+    await onBoard(
+      page,
+      saveWith(skipOnboarding, save => startIncident(save, 'INC-001')),
+    );
+    await atRest(page);
+    await page.keyboard.press('h');
+    await page.keyboard.press(keyOf(last.subject));
+    await expect(
+      screen(page, 'Board').getByRole('button', { name: /^All statements/ }),
     ).toBeVisible();
+    const box = statementLines(page).getByRole('button', {
+      name: last.text,
+      exact: true,
+    });
+    await box.focus();
+    for (const { id } of cast) {
+      await page.keyboard.press(keyOf(id));
+      await expect(box).toBeFocused();
+      // In the list, not in the window: the page may still be scrolling
+      await expect
+        .poll(() =>
+          box.evaluate(button => {
+            const line = button.closest('li')!.getBoundingClientRect();
+            const list = button.closest('ul')!.getBoundingClientRect();
+            return line.top >= list.top - 1 && line.bottom <= list.bottom + 1;
+          }),
+        )
+        .toBe(true);
+    }
+    await page.keyboard.press('Enter');
+    await expect(box).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('a tap on a statement shows its people, a tap on its box ticks it', async ({
+    page,
+  }, { project }) => {
+    test.skip(project.name !== 'phone', 'a finger');
+    await onBoard(page, saveWith(placed));
+    await press(page, castMember(page, 'IT'));
+    await atRest(page);
+    const line = statementLines(page).first();
+    const box = line.getByRole('button', {
+      name: 'IT was in the IT corner.',
+      exact: true,
+    });
+    const figure = cell(page, incident, IT_CHAIR);
+    await page.waitForLoadState('networkidle');
+    const plain = await figure.screenshot();
+    const pointedAt = async () =>
+      looksDifferent(page, plain, await figure.screenshot());
+
+    await line.getByText('corner.').tap();
+    await expect.poll(pointedAt).toBe(true);
+    await expect(box).toHaveAttribute('aria-pressed', 'false');
+    await line.getByText('corner.').tap();
+    await expect.poll(pointedAt).toBe(false);
+
+    await box.tap();
+    await expect(box).toHaveAttribute('aria-pressed', 'true');
+    expect(await pointedAt()).toBe(false);
+  });
+
+  test('a statement’s box is easy to hit with a finger', async ({ page }, {
+    project,
+  }) => {
+    test.skip(project.name !== 'phone', 'a finger');
+    await onBoard(page, saveWith(started));
+    for (const [width, height] of [
+      [360, 640],
+      [375, 667],
+      [430, 932],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await atRest(page);
+      const boxes = await statementLines(page).evaluateAll(lines =>
+        lines.map(line => {
+          const { x, y, width, height } = line
+            .querySelector('button')!
+            .getBoundingClientRect();
+          return { x, y, width, height };
+        }),
+      );
+      for (const [i, box] of boxes.entries()) {
+        expect(box.width).toBeGreaterThanOrEqual(43.9);
+        expect(box.height).toBeGreaterThanOrEqual(43.9);
+        if (i > 0)
+          expect(box.y).toBeGreaterThanOrEqual(
+            boxes[i - 1]!.y + boxes[i - 1]!.height - 0.1,
+          );
+      }
+    }
   });
 
   test('a name in a statement says where that person is, and a press on it ticks nothing', async ({
@@ -426,9 +567,13 @@ test.describe('the board', () => {
     await press(page, action(page, 'Statements'));
     const all = page.getByRole('dialog', { name: 'Statements' });
     await expect(all).toBeVisible();
-    await expect(all.getByRole('button', { name: /^·|^✓/ })).toHaveCount(
-      incident.clues.length,
-    );
+    for (const { text } of incident.clues)
+      await expect(
+        all.getByRole('button', {
+          name: text === line!.clue.text ? `Ticked: ${text}` : text,
+          exact: true,
+        }),
+      ).toBeVisible();
     await choose(page, 'Back');
     await expect(all).toBeHidden();
   });

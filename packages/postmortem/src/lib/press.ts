@@ -1,6 +1,6 @@
 import { FURNITURE, type Position } from './board';
 import { type Refusal, checkPlacement } from './engine';
-import type { CastId, Clue, Incident } from './incident';
+import type { CastId, CastMember, Clue, Incident } from './incident';
 import type { Action, BoardState } from './play';
 import { blockingAt, furnitureAt, refusingAt, samePosition } from './rules';
 
@@ -251,15 +251,31 @@ export const clueCells = (
   }
 };
 
-/** The incident's statements, the selected person's first, each with its index */
+/** The people a statement names: its subject, and whoever it relates them to */
+export const namedIn = (incident: Incident, clue: Clue): CastMember[] =>
+  [clue.subject, 'other' in clue ? clue.other : null]
+    .map(id => incident.cast.find(member => member.id === id))
+    .filter((member): member is CastMember => member !== undefined);
+
+export interface Statement {
+  clue: Clue;
+  index: number;
+  /** It names the selected person */
+  about: boolean;
+}
+
+/** The incident's statements, those that name the selected person first */
 export const statementsFor = (
   incident: Incident,
   selected: CastId | null,
-): readonly { clue: Clue; index: number }[] => {
-  const all = incident.clues.map((clue, index) => ({ clue, index }));
-  if (selected === null) return all;
+): readonly Statement[] => {
+  const all = incident.clues.map((clue, index) => ({
+    clue,
+    index,
+    about: namedIn(incident, clue).some(({ id }) => id === selected),
+  }));
   return [
-    ...all.filter(({ clue }) => clue.subject === selected),
-    ...all.filter(({ clue }) => clue.subject !== selected),
+    ...all.filter(({ about }) => about),
+    ...all.filter(({ about }) => !about),
   ];
 };
