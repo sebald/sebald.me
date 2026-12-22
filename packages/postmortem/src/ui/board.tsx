@@ -122,7 +122,7 @@ interface BoardScreenProps {
   board: BoardState;
   /** Every change to the board, to keep in the save */
   onChange: (board: BoardState) => void;
-  /** A hint opened, by its `hintKey`: again each time the same one is */
+  /** A hint opened, by its `shownHintKey`: again each time the same one is */
   onHint: (hint: string) => void;
   /** Everyone has a place and it does not fit: again each time the same arrangement is up */
   onMiss: () => void;

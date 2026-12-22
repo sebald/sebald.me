@@ -181,7 +181,7 @@ export const playFor = (save: Save, id: IncidentId, ms: number): Save =>
 /** Hints are free in Day One and the yoghurt: the card counts them from INC-002 on */
 export const hintsCount = (id: IncidentId) => id !== DAY_ONE && id !== FIRST;
 
-/** Once per hint (`hintKey`), however often it is asked for or its levels opened */
+/** Once per hint (`shownHintKey`), however often it is asked for */
 export const countHint = (save: Save, id: IncidentId, hint: string): Save =>
   progressOf(save, id).current?.hinted.includes(hint)
     ? save

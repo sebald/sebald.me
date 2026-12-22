@@ -1,10 +1,17 @@
 import type { Page } from '@playwright/test';
 import type { Position } from '@sebald/postmortem/lib/board';
-import { CastIdSchema } from '@sebald/postmortem/lib/incident';
+import { hint, stepAction } from '@sebald/postmortem/lib/engine';
+import { CastIdSchema, parseIncident } from '@sebald/postmortem/lib/incident';
 import { act, emptyBoard } from '@sebald/postmortem/lib/play';
-import { keepBoard } from '@sebald/postmortem/lib/progress';
+import {
+  keepBoard,
+  skipOnboarding,
+  startIncident,
+} from '@sebald/postmortem/lib/progress';
 import type { Save } from '@sebald/postmortem/lib/save';
+import { showHint } from '@sebald/postmortem/lib/shown-hint';
 
+import file002 from '../../../packages/postmortem/src/incidents/inc-002.json' with { type: 'json' };
 import {
   choose,
   expect,
@@ -51,16 +58,37 @@ const ghost = (page: Page) =>
 const current = async (page: Page) =>
   (await storedSave(page)).incidents['INC-000']?.current;
 
+const inc002 = (() => {
+  const result = parseIncident(file002);
+  if (!result.ok) throw new Error(result.errors.join('\n'));
+  return result.incident;
+})();
+
+/** INC-002 played by its hints up to the first “what if” */
+const beforeWhatIf = (save: Save) => {
+  let board = emptyBoard();
+  for (;;) {
+    const found = hint({ incident: inc002, board });
+    if (found.kind !== 'step') throw new Error('INC-002 has no “what if”');
+    if (showHint(inc002, board, found).next)
+      return keepBoard(startIncident(save, 'INC-002', true), 'INC-002', board);
+    board = act(board, stepAction(found.step));
+  }
+};
+
+const button = (page: Page, name: RegExp) =>
+  ghost(page).getByRole('button', { name });
+
 test.describe('hints', () => {
-  test('the ghost nudges, explains, then makes the step', async ({ page }) => {
+  test('the ghost shows the step, then does it', async ({ page }) => {
     const events = await recordEvents(page);
     await onBoard(page, saveWith(started));
     await ask(page);
-    await expect(ghost(page)).toBeVisible();
-    const nudge = (await ghost(page).textContent()) ?? '';
-    await expect(ghost(page)).toContainText(/Look at/);
+    await expect(ghost(page)).toContainText(
+      'This is the only cell left for Jo.',
+    );
     await expect(
-      page.locator('[aria-live]').filter({ hasText: /Lit: / }),
+      page.locator('[aria-live]').filter({ hasText: / Jo: .+, .+\./ }),
     ).toBeAttached();
     await expect
       .poll(events)
@@ -68,18 +96,37 @@ test.describe('hints', () => {
         expect.objectContaining({ type: 'hint:use', incident: 'INC-000' }),
       );
 
-    await press(page, ghost(page).getByRole('button', { name: /^Explain/ }));
-    await expect
-      .poll(async () => ((await ghost(page).textContent()) ?? '').length)
-      .toBeGreaterThan(nudge.length);
-
-    const before = (await current(page))?.board;
-    await press(page, ghost(page).getByRole('button', { name: /^Do it/ }));
+    await press(page, button(page, /^Place Jo/));
     await expect(ghost(page)).toBeHidden();
     await expect
-      .poll(async () => (await current(page))?.board)
-      .not.toEqual(before);
+      .poll(async () => (await current(page))?.board.placements)
+      .toHaveProperty('jo');
     expect((await current(page))?.hints).toBe(1);
+  });
+
+  test('a “what if” goes on to what would go wrong, and one Undo takes it back', async ({
+    page,
+  }) => {
+    await onBoard(page, saveWith(skipOnboarding, beforeWhatIf));
+    const boardNow = async () =>
+      (await storedSave(page)).incidents['INC-002']?.current?.board;
+    const before = await boardNow();
+    await ask(page);
+    await expect(ghost(page)).toContainText(/^Say \S+ stood here\./);
+    await expect(ghost(page).getByRole('button')).toHaveCount(2);
+
+    await press(page, button(page, /^What then\?/));
+    await expect(ghost(page)).toContainText(/^Then /);
+    expect(await boardNow()).toEqual(before);
+
+    await press(page, button(page, /^Mark /));
+    await expect(ghost(page)).toBeHidden();
+    await expect.poll(boardNow).not.toEqual(before);
+    await press(
+      page,
+      screen(page, 'Board').getByRole('button', { name: /^Undo/ }),
+    );
+    await expect.poll(boardNow).toEqual(before);
   });
 
   test('a hint counts once, however often it is opened on one board', async ({
@@ -88,7 +135,7 @@ test.describe('hints', () => {
     const events = await recordEvents(page);
     await onBoard(page, saveWith(started));
     await ask(page);
-    await press(page, ghost(page).getByRole('button', { name: /^Close/ }));
+    await press(page, button(page, /^Got it/));
     await expect(ghost(page)).toBeHidden();
     await ask(page);
     await expect(ghost(page)).toBeVisible();
@@ -103,7 +150,7 @@ test.describe('hints', () => {
     await onBoard(page, saveWith(started));
     await ask(page);
     await expect(ghost(page)).toBeVisible();
-    await press(page, ghost(page).getByRole('button', { name: /^Close/ }));
+    await press(page, button(page, /^Got it/));
     await press(
       page,
       screen(page, 'Board')
@@ -128,26 +175,34 @@ test.describe('hints', () => {
     await onBoard(page, saveWith(withJoAt([3, 1])));
     await ask(page);
     await expect(ghost(page)).toContainText(
-      'Something on the board does not fit Jo’s statement.',
+      'This doesn’t fit yet. Jo was sitting on the sofa.',
     );
-    await press(page, ghost(page).getByRole('button', { name: /^Explain/ }));
-    await expect(ghost(page)).toContainText('Jo was sitting on the sofa.');
-    await expect(
-      ghost(page).getByRole('button', { name: /^Do it/ }),
-    ).toHaveCount(0);
+    await expect(ghost(page).getByRole('button')).toHaveCount(1);
+    await expect(button(page, /^Got it/)).toBeVisible();
   });
 
-  test('H opens the hint and goes on, Esc closes it before pausing', async ({
+  test('H opens a hint and closes it, and never makes the step', async ({
     page,
   }, info) => {
     test.skip(info.project.name === 'phone', 'keys are the desktop’s');
     await onBoard(page, saveWith(started));
+    const before = (await current(page))?.board;
     await page.keyboard.press('h');
     await expect(ghost(page)).toBeVisible();
     await page.keyboard.press('h');
-    await expect(
-      ghost(page).getByRole('button', { name: /^Do it/ }),
-    ).toBeVisible();
+    await expect(ghost(page)).toBeHidden();
+    expect((await current(page))?.board).toEqual(before);
+  });
+
+  test('H goes on in a “what if”, Esc closes it before pausing', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name === 'phone', 'keys are the desktop’s');
+    await onBoard(page, saveWith(skipOnboarding, beforeWhatIf));
+    await page.keyboard.press('h');
+    await expect(ghost(page)).toContainText(/^Say /);
+    await page.keyboard.press('h');
+    await expect(ghost(page)).toContainText(/^Then /);
     await page.keyboard.press('Escape');
     await expect(ghost(page)).toBeHidden();
     await expect(page.getByRole('dialog', { name: 'Paused' })).toBeHidden();

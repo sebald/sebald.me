@@ -154,6 +154,12 @@ test.describe('zoomed to 200%', () => {
     await page.keyboard.press('ArrowRight');
     await expect(at).toBeInViewport({ ratio: 1 });
     await page.keyboard.press('h');
+    await expect(
+      screen(page, 'Board').getByRole('region', { name: 'Hint' }),
+    ).toBeVisible();
+    await page.evaluate(() =>
+      window.scrollTo(0, document.documentElement.scrollHeight),
+    );
     await expect(at).not.toBeInViewport();
     await page.keyboard.press('Escape');
     await expect(at).toBeInViewport({ ratio: 1 });
