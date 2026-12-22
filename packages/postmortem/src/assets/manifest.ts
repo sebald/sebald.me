@@ -87,6 +87,24 @@ export const WALLS = {
  */
 export const MARK: Size = { width: 7, height: 7 };
 
+/** What lies on a cell's floor: the keyboard cursor, and a cell a statement or hint points at */
+export const MARKERS = ['cursor', 'hint'] as const;
+
+export type Marker = (typeof MARKERS)[number];
+
+/**
+ * How much of a cell's floor shows, and so how high its markers are: all of
+ * it, below a wall between rooms, below the back wall. Drawn for each
+ * height, so the corners keep their thickness
+ */
+export const MARKER_HEIGHTS = [
+  CELL,
+  CELL - (WALLS.top - WALLS.inside.rise + WALLS.inside.face),
+  CELL - WALLS.back.behind,
+] as [24, 15, 12];
+
+export type MarkerHeight = (typeof MARKER_HEIGHTS)[number];
+
 /**
  * Each person's main clothing colour, the tile behind their `MARK`: at
  * this size it carries the recognition. It is what covers most of them,
@@ -201,6 +219,7 @@ export type SpriteName =
   | `target/${keyof typeof TARGET_POSES}`
   | `object/${ObjectId}`
   | `mark/${CharacterId}`
+  | `marker/${Marker}/${MarkerHeight}`
   | `furniture/${FurnitureType}`
   | 'furniture/meetingTable-upright'
   | `floor/${RoomKind}`
@@ -215,7 +234,7 @@ const SQUARE: Size = { width: CELL, height: CELL };
 
 /** How big a sprite is drawn, so a placeholder takes its place exactly */
 export const sizeOf = (name: SpriteName): Size => {
-  const [kind, type] = name.split('/');
+  const [kind, type, height] = name.split('/');
   switch (kind) {
     case 'token':
     case 'landing':
@@ -228,6 +247,8 @@ export const sizeOf = (name: SpriteName): Size => {
       return TARGET_OBJECT;
     case 'mark':
       return MARK;
+    case 'marker':
+      return { width: CELL, height: Number(height) };
     case 'furniture':
       return name === 'furniture/meetingTable-upright'
         ? UPRIGHT_TABLE

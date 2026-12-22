@@ -2,7 +2,7 @@ import { FURNITURE, type Position } from './board';
 import { type Refusal, checkPlacement } from './engine';
 import type { CastId, Clue, Incident } from './incident';
 import type { Action, BoardState } from './play';
-import { blockingAt, furnitureAt, samePosition } from './rules';
+import { blockingAt, furnitureAt, refusingAt, samePosition } from './rules';
 
 /** What a press on a cell comes to, before anything changes */
 export type Press =
@@ -15,9 +15,7 @@ export type Press =
 export type PressRefusal =
   | Refusal
   /** A press on free floor with nobody selected */
-  | { reason: 'nobody' }
-  /** A note on a cell where nobody can be */
-  | { reason: 'blocked'; position: Position };
+  | { reason: 'nobody' };
 
 export interface PressInput {
   incident: Incident;
@@ -73,8 +71,9 @@ export const pressCell = ({
   if (selected === null)
     return { kind: 'refuse', refusal: { reason: 'nobody' } };
   if (notes) {
-    if (blockingAt(incident.board, position))
-      return { kind: 'refuse', refusal: { reason: 'blocked', position } };
+    const furniture = refusingAt(incident, selected, position);
+    if (furniture)
+      return { kind: 'refuse', refusal: { reason: 'furniture', furniture } };
     return {
       kind: 'act',
       action: { kind: 'mark', member: selected, position },
@@ -126,10 +125,6 @@ export const refusalText = (
   switch (refusal.reason) {
     case 'nobody':
       return 'Pick someone from the cast first.';
-    case 'blocked': {
-      const piece = furnitureAt(incident.board, refusal.position)!;
-      return `Nobody can be on ${article(FURNITURE[piece.type].name)} ${FURNITURE[piece.type].name}.`;
-    }
     case 'furniture': {
       const { name, seat } = FURNITURE[refusal.furniture];
       return seat
