@@ -899,6 +899,7 @@ const Play = ({
     </p>
   );
 
+  const enter = crossing ? 'put an X' : notes ? 'mark' : 'place';
   const legend = (
     <Legend
       // The name first, then its key, as on the buttons above it
@@ -913,12 +914,12 @@ const Play = ({
             ? // One line's room: the numbers stand under the faces
               [
                 ['move', '(arrows)'],
-                ['place', '(Enter)'],
+                [enter, '(Enter)'],
                 ['empty', '(X)'],
               ]
             : [
                 ['move', '(arrows)'],
-                ['place', '(Enter)'],
+                [enter, '(Enter)'],
                 ['person', '(1–9)'],
                 ['empty', '(X)'],
                 ['names', '(L)'],

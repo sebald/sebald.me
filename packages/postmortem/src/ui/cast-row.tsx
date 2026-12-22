@@ -30,10 +30,13 @@ interface CastRowProps {
   onLook: (member: CastId | null) => void;
 }
 
-/** As wide as the name's longest word, so a long one takes its room from the short ones.
- * 44 CSS pixels for a thumb, two less on a phone 360 wide, or Production would touch its neighbour */
+/**
+ * As wide as the name's longest word, so a long one takes its room from the
+ * short ones. 44 CSS pixels for a thumb, 40 on a phone 360 wide, or
+ * Production would touch its neighbour
+ */
 const SLOT =
-  'relative flex w-min min-w-[calc(var(--px)*22)] flex-col items-center tall:min-w-[min(2.75rem,11.7vw)]';
+  'relative flex w-min min-w-[calc(var(--px)*22)] flex-col items-center tall:min-w-[min(2.75rem,100vw-20rem)]';
 
 /**
  * What the next press on the board puts down: a thick line in place of the

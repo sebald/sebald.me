@@ -11,6 +11,10 @@ rules:
     check: stamp-letters
     fix: |
       <Stamp word="SHIPPED" />
+  - id: C-STAMP-3
+    text: Use size large only on art drawn at double size, and give stampSize the same size to place it.
+    web: neutral
+    markers: [review]
   - id: T-STAMP-1
     text: Keep the words short.
     web: neutral
