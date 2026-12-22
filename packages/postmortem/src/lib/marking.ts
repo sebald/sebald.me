@@ -145,7 +145,7 @@ interface Sheet {
 const sheets = new WeakMap<Incident, Sheet>();
 
 /** What each person's own statements and an empty room say on an empty board: it never changes in a solve */
-const sheetOf = (incident: Incident): Sheet => {
+export const sheetOf = (incident: Incident): Sheet => {
   const known = sheets.get(incident);
   if (known) return known;
   const standable = new Map<CastId, readonly Position[]>();
@@ -434,22 +434,22 @@ const groupLocks = (incident: Incident, state: MarkingState): MarkingStep[] => {
   );
 };
 
-/** Someone has nowhere left to be, or a line nobody left to hold */
-const isStuck = (incident: Incident, state: MarkingState): boolean => {
-  const open = unplacedOf(incident, state);
-  if (
-    open.some(
-      id => cellsFor(incident, state, id, 'relation').cells.length === 0,
-    )
-  )
-    return true;
-  const free = freeCells(incident, state);
-  const placed = [...state.placed.values()];
-  return AXES.some(([, index]) =>
-    Array.from({ length: incident.board.size }, (_, i) => i + 1).some(
-      line => ![...placed, ...free].some(cell => cell[index] === line),
-    ),
-  );
+/** Someone has nowhere left to be, or a line nobody left to hold it */
+export const stuckBecause = (
+  incident: Incident,
+  state: MarkingState,
+): Because | null => {
+  for (const member of unplacedOf(incident, state)) {
+    const reading = cellsFor(incident, state, member, 'relation');
+    if (reading.cells.length === 0)
+      return { kind: 'person', member, ...reading };
+  }
+  const held = [...state.placed.values(), ...freeCells(incident, state)];
+  for (const [axis, index] of AXES)
+    for (let line = 1; line <= incident.board.size; line++)
+      if (!held.some(cell => cell[index] === line))
+        return { kind: 'line', axis, index: line, cells: [] };
+  return null;
 };
 
 const failsAfter = (
@@ -459,7 +459,7 @@ const failsAfter = (
   let state = start;
   const steps: MarkingStep[] = [];
   for (;;) {
-    if (isStuck(incident, state)) return steps;
+    if (stuckBecause(incident, state)) return steps;
     if (steps.length === WHAT_IF_STEPS) return null;
     const step = nextMarkingStep(incident, state, 'groupLock');
     if (!step) return null;
