@@ -219,7 +219,11 @@ export const StatementLines = ({
     const cut = !whole.includes(true) && !keep;
     const from = Math.max(0, whole.indexOf(true));
     const to = cut ? 1 : whole.lastIndexOf(true) + 1;
-    setMore(cut && root.scrollTop + root.clientHeight < root.scrollHeight - 1);
+    // Only words cut off count, not the room under them; and a list with no
+    // height at all has no line to go on
+    const words = root.firstElementChild?.lastElementChild;
+    const below = words ? words.getBoundingClientRect().bottom - box.bottom : 0;
+    setMore(cut && box.height > 1 && below > 1);
     setFitting(last =>
       last.from === from && last.to === to && last.cut === cut
         ? last

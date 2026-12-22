@@ -11,8 +11,8 @@ import {
 } from 'react';
 
 import type { Sprite } from '../assets/art';
-import { MIN_DENSITY, PORTRAIT } from '../assets/manifest';
-import { artPixel, onArtGrid, snapOffset } from './art-pixel';
+import { CELL, MIN_DENSITY, PORTRAIT, TALL_CELL } from '../assets/manifest';
+import { artPixel, boardPixel, onArtGrid, snapOffset } from './art-pixel';
 
 interface SpriteImageProps {
   sprite: Sprite;
@@ -188,4 +188,16 @@ export const useOnDevicePixels = (ref: RefObject<HTMLElement | null>) => {
       window.removeEventListener('resize', measure);
     };
   });
+};
+
+/** The tall stage's width in stage pixels, whatever its height */
+const STAGE_WIDTH = 320;
+
+/** `useArtPixel` for the board, which takes more of a wide phone (`boardPixel`) */
+export const useBoardPixel = (): string => {
+  const { tall, rows, scale } = usePixels();
+  const whole = parseFloat(useArtPixel(tall ? TALL_CELL : CELL, CELL));
+  if (!tall) return `${whole}px`;
+  const width = STAGE_WIDTH * scale;
+  return `${boardPixel({ whole, cell: CELL, width, height: rows * scale })}px`;
 };

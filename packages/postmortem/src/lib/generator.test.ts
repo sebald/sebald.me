@@ -5,7 +5,8 @@ import inc000 from '../incidents/inc-000.json' with { type: 'json' };
 import { type Tails, type TemplateFile } from '../incidents/template';
 import { candidateClues, generate } from './generator';
 import { parseIncident } from './incident';
-import { validate } from './validate';
+import { playability } from './playable';
+import { soundness } from './validate';
 
 const {
   clues: _clues,
@@ -14,38 +15,48 @@ const {
   ...brief
 } = inc000;
 
-const dayOne = { ...brief, crimeRoom: 'I' } as unknown as TemplateFile;
+// Day One's own crime room is the IT corner, which is too small for a
+// draft that needs only the onboarding techniques: that one is written by hand
+const dayOne = { ...brief, crimeRoom: 'R' } as unknown as TemplateFile;
+
+/** Enough for the 4×4 board, and quick */
+const tries = 12;
 
 describe('generate', () => {
   it('drafts a sound incident from a brief', () => {
-    const result = generate(dayOne, { seed: 1, template: 'day-one' });
+    const result = generate(dayOne, { seed: 1, template: 'day-one', tries });
     assert.ok(result.ok, result.ok ? '' : result.reason);
     const parsed = parseIncident(result.file);
     assert.ok(parsed.ok, parsed.ok ? '' : parsed.errors.join('\n'));
-    assert.deepEqual(validate(parsed.incident), []);
+    assert.deepEqual(soundness(parsed.incident), []);
+    assert.deepEqual(playability(parsed.incident).faults, []);
     assert.equal(result.file.culprit, 'it');
     assert.equal(result.file.generator?.template, 'day-one');
   });
 
   it('gives the same draft for the same seed', () => {
-    const a = generate(dayOne, { seed: 5, template: 'day-one' });
-    const b = generate(dayOne, { seed: 5, template: 'day-one' });
+    const a = generate(dayOne, { seed: 5, template: 'day-one', tries });
+    const b = generate(dayOne, { seed: 5, template: 'day-one', tries });
     assert.deepEqual(a, b);
   });
 
   it('names the seed that reproduces its draft', () => {
-    const first = generate(dayOne, { seed: 40, template: 'day-one' });
+    const first = generate(dayOne, { seed: 40, template: 'day-one', tries });
     assert.ok(first.ok);
     const seed = first.file.generator!.seed;
-    assert.deepEqual(generate(dayOne, { seed, template: 'day-one' }), first);
+    assert.deepEqual(
+      generate(dayOne, { seed, template: 'day-one', tries: 1 }),
+      first,
+    );
   });
 
   it('gives up with a reason when no seed works', () => {
     const seated = {
       ...dayOne,
+      crimeRoom: 'I',
       board: { ...dayOne.board, furniture: ['F.cc', '.ccc', '....', 'sp..'] },
-    };
-    const result = generate(seated, { seed: 1, template: 'day-one' });
+    } as unknown as TemplateFile;
+    const result = generate(seated, { seed: 1, template: 'day-one', tries });
     assert.equal(result.ok, false);
     assert.match(
       !result.ok ? result.reason : '',
@@ -53,13 +64,28 @@ describe('generate', () => {
     );
   });
 
+  it('says nothing a player cannot use or would misread', () => {
+    const twoKinds = {
+      ...dayOne,
+      board: { ...dayOne.board, furniture: ['F.oc', '.d.c', '....', 'sp..'] },
+    } as TemplateFile;
+    for (const seed of [1, 2, 3]) {
+      const result = generate(twoKinds, { seed, template: 'day-one', tries });
+      assert.ok(result.ok, result.ok ? '' : result.reason);
+      const { clues } = result.file;
+      assert.ok(!clues.some(c => 'furniture' in c && c.furniture === 'chair'));
+      assert.ok(!clues.some(c => c.type === 'roomCount' && c.count > 0));
+      assert.ok(clues.filter(c => c.type.startsWith('not')).length <= 1);
+    }
+  });
+
   it('puts the culprit alone with the target', () => {
     for (const seed of [2, 3, 4]) {
-      const result = generate(dayOne, { seed, template: 'day-one' });
+      const result = generate(dayOne, { seed, template: 'day-one', tries });
       assert.ok(result.ok);
       const parsed = parseIncident(result.file);
       assert.ok(parsed.ok);
-      assert.deepEqual(validate(parsed.incident), [], `seed ${seed}`);
+      assert.deepEqual(playability(parsed.incident).faults, [], `seed ${seed}`);
     }
   });
 });
@@ -67,8 +93,9 @@ describe('generate', () => {
 describe('generate, the brief’s extras', () => {
   it('puts target and culprit in the crime room', () => {
     for (const seed of [1, 2, 3]) {
-      const result = generate({ ...dayOne, crimeRoom: 'R' } as TemplateFile, {
+      const result = generate(dayOne, {
         seed,
+        tries,
         template: 'day-one',
       });
       assert.ok(result.ok, result.ok ? '' : result.reason);
@@ -85,11 +112,17 @@ describe('generate, the brief’s extras', () => {
     };
     let tailed = 0;
     for (const seed of [1, 2, 3, 4, 5, 6]) {
-      const result = generate(dayOne, { seed, template: 'day-one', tails });
+      const result = generate(dayOne, {
+        seed,
+        template: 'day-one',
+        tries,
+        tails,
+      });
       assert.ok(result.ok);
       const parsed = parseIncident(result.file);
       assert.ok(parsed.ok);
-      assert.deepEqual(validate(parsed.incident), []);
+      assert.deepEqual(soundness(parsed.incident), []);
+      assert.deepEqual(playability(parsed.incident).faults, []);
       const jo = result.file.clues.filter(
         clue => clue.subject === 'jo' && clue.text.endsWith(', as always.'),
       );
@@ -116,7 +149,7 @@ describe('generate, the brief’s extras', () => {
       tails: { laptop: [{ text: 'still in its box' }] },
     };
     const tailed = [1, 2, 3, 4].flatMap(seed => {
-      const result = generate(own, { seed, template: 'day-one' });
+      const result = generate(own, { seed, template: 'day-one', tries });
       assert.ok(result.ok);
       assert.equal('tails' in result.file, false);
       assert.equal('crimeRoom' in result.file, false);
@@ -138,7 +171,7 @@ describe('candidateClues', () => {
     const check = parseIncident({ ...inc000, clues });
     assert.ok(check.ok);
     assert.deepEqual(
-      validate(check.incident).filter(
+      soundness(check.incident).filter(
         fault => !/statements, at most 2/.test(fault),
       ),
       [],
