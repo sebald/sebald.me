@@ -21,7 +21,15 @@ import { cellLabel } from '../lib/press';
 import { blockingAt, furnitureAt, samePosition } from '../lib/rules';
 import { Building } from './building';
 import { shortName } from './cast';
-import { type EndingPhase, NAMES_THEM } from './ending';
+import {
+  type Ducking,
+  type EndingPhase,
+  LIGHT_OUT_DELAY_MS,
+  NAMES_THEM,
+  NOT_THEM,
+} from './ending';
+import { GhostFigure } from './ghost-figure';
+import type { GhostMove } from './ghost-moves';
 import { type Shaker, takenCells } from './mark-layout';
 import {
   CellNotes,
@@ -65,6 +73,12 @@ interface FloorPlanProps {
   pointed: readonly CastId[];
   /** Everything fits: the lights are down, and once someone is named only their room is lit */
   ending: EndingPhase | null;
+  /** Named already, and it was not them: their light is out */
+  denied: readonly CastId[];
+  /** Who ducks under the ghost's no */
+  ducking: Ducking | null;
+  /** What the ghost acts out over the building */
+  ghost: GhostMove | null;
   /** Every placed figure wears its name, not only the selected one */
   allNames: boolean;
   /** The figure the player just placed: it drops in where it stands */
@@ -180,6 +194,9 @@ const Figure = ({
   landing,
   shake,
   dim,
+  dimAfter = 0,
+  duckAfter = null,
+  caught = false,
 }: {
   member: CastMember;
   tag: string | undefined;
@@ -192,8 +209,14 @@ const Figure = ({
   landing: boolean;
   /** The press they refuse, or null */
   shake: number | null;
-  /** In a room whose lights stay down */
+  /** In a room whose lights stay down, or it was not them */
   dim?: string;
+  /** Milliseconds until the light goes out */
+  dimAfter?: number;
+  /** Milliseconds until they duck, or null */
+  duckAfter?: number | null;
+  /** The culprit, as the lights come on */
+  caught?: boolean;
 }) => {
   const { character } = member;
   const posed =
@@ -217,10 +240,16 @@ const Figure = ({
     lands && character === 'leni'
       ? artFor(`landing/${character}/${pose}/2`)
       : undefined;
+  const ducks =
+    duckAfter !== null && isPerson(character)
+      ? artFor(`landing/${character}/${pose}/1`)
+      : undefined;
   const motion =
     shake !== null
       ? SHAKE
-      : landing && 'animate-figure-land motion-reduce:animate-none';
+      : caught
+        ? 'animate-figure-caught motion-reduce:animate-none'
+        : landing && 'animate-figure-land motion-reduce:animate-none';
   const noBounce: CSSProperties &
     Partial<Record<'--bounce' | '--bouncing-pose', string | number>> = settling
     ? { '--bounce': 0, '--bouncing-pose': 'hidden' }
@@ -260,6 +289,7 @@ const Figure = ({
         )}
         style={{
           filter: dim,
+          transitionDelay: dim && `${dimAfter}ms`,
           left: centred(width),
           width: artPx(width),
           height: artPx(height),
@@ -271,13 +301,25 @@ const Figure = ({
           className={cn(
             'block size-full',
             touchdown && 'animate-figure-pose motion-reduce:animate-none',
+            ducks && 'animate-figure-duck-pose motion-reduce:animate-none',
           )}
+          style={ducks && { animationDelay: `${duckAfter}ms` }}
         >
           <span
             className="block size-full"
             style={{ ...spriteBackground(sprite, width), ...line }}
           />
         </span>
+        {ducks && (
+          <span
+            className="invisible absolute inset-0 animate-figure-duck motion-reduce:animate-none"
+            style={{
+              ...spriteBackground(ducks, width),
+              ...line,
+              animationDelay: `${duckAfter}ms`,
+            }}
+          />
+        )}
         {touchdown && (
           <span
             className="invisible absolute inset-0 animate-figure-touchdown motion-reduce:animate-none"
@@ -411,6 +453,9 @@ export const FloorPlan = ({
   pointed,
   allNames,
   ending,
+  denied,
+  ducking,
+  ghost,
   landed,
   shaking,
   showSolution,
@@ -522,7 +567,7 @@ export const FloorPlan = ({
                   ending === 'asking' &&
                     who !== null &&
                     who !== incident.target &&
-                    NAMES_THEM,
+                    (denied.includes(who) ? NOT_THEM : NAMES_THEM),
                   answer && `solution: ${answer.name}`,
                 ]
                   .filter(Boolean)
@@ -615,8 +660,17 @@ export const FloorPlan = ({
                       pointed={pointed.includes(who)}
                       landing={who === landed}
                       dim={
-                        ending === 'named' ? lightsDown([position]) : undefined
+                        denied.includes(who)
+                          ? LIGHTS_DOWN_FILTER
+                          : ending === 'named'
+                            ? lightsDown([position])
+                            : undefined
                       }
+                      dimAfter={ending === 'asking' ? LIGHT_OUT_DELAY_MS : 0}
+                      duckAfter={
+                        ducking?.members.includes(who) ? ducking.delay : null
+                      }
+                      caught={ending === 'named' && who === selected}
                       shake={
                         shaking?.kind === 'figure' && shaking.member === who
                           ? shaking.press
@@ -648,6 +702,7 @@ export const FloorPlan = ({
       {signs.map(sign => (
         <Sign key={sign.room} sign={sign} out={isSignOut(sign)} />
       ))}
+      {ghost && <GhostFigure move={ghost} />}
     </div>
   );
 };

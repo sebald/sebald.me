@@ -9,11 +9,14 @@ import {
   crimeRoom,
   deniedText,
   goalText,
+  lastLine,
   namedText,
+  outcomeText,
   questionText,
+  solvedText,
   wrongText,
 } from './ending';
-import { CastIdSchema, parseIncident } from './incident';
+import { CastIdSchema, IncidentIdSchema, parseIncident } from './incident';
 import { act, emptyBoard } from './play';
 import { samePosition } from './rules';
 
@@ -109,5 +112,33 @@ describe('what the ghost says', () => {
       namedText(incident, id('it')),
       'IT! Alone with the laptop the whole time.',
     );
+  });
+});
+
+describe('what the result says', () => {
+  it('names who it was, the target and the room', () => {
+    assert.equal(
+      solvedText(incident),
+      'It was IT, alone with the laptop in the IT corner.',
+    );
+  });
+
+  it('quotes the culprit, unless they cannot talk', () => {
+    assert.equal(lastLine(incident), `“${incident.reveal}”`);
+    const cast = incident.cast.map(member =>
+      member.id === incident.culprit
+        ? { ...member, character: 'leni' as const }
+        : member,
+    );
+    assert.equal(lastLine({ ...incident, cast }), incident.reveal);
+  });
+
+  it('is a first try with nobody wrong named and no wrong board, whatever the hints', () => {
+    const later = { id: IncidentIdSchema.parse('INC-003') };
+    const first = 'Solved first try!';
+    assert.equal(outcomeText(later, { rejected: 0, misses: 0 }), first);
+    assert.equal(outcomeText(later, { rejected: 1, misses: 0 }), 'Solved!');
+    assert.equal(outcomeText(later, { rejected: 0, misses: 1 }), 'Solved!');
+    assert.equal(outcomeText(incident, { rejected: 0, misses: 0 }), 'Solved!');
   });
 });
