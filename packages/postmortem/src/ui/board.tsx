@@ -566,6 +566,13 @@ const Play = ({
         <ActionBarButton
           icon="list"
           label="Statements"
+          // How many there are, beside the icon: a phone never shows them
+          // all, and a line that says so takes the room of a statement
+          data-count={incident.clues.length}
+          aria-label={
+            tall ? `Statements, ${incident.clues.length} in all` : undefined
+          }
+          className="tall:after:absolute tall:after:top-[calc(50%-1.25rem)] tall:after:left-[calc(50%+0.9rem)] tall:after:text-[1.1em] tall:after:leading-5 tall:after:content-[attr(data-count)]"
           keys={key('S')}
           aria-keyshortcuts="S"
           onClick={() => setOverlay('statements')}
