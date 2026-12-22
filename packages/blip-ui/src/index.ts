@@ -251,10 +251,24 @@ export {
   ActionBar,
   ActionBarButton,
   type ActionBarButtonProps,
+  ActionBarGroup,
+  type ActionBarGroupProps,
+  ActionBarMenu,
+  type ActionBarMenuProps,
+  ActionBarPrimary,
+  type ActionBarPrimaryProps,
   type ActionBarProps,
   ActionBarToggle,
   type ActionBarToggleProps,
 } from './components/action-bar/action-bar';
+export {
+  MenuDivider,
+  type MenuDividerProps,
+  MenuItem,
+  type MenuItemProps,
+  MenuSwitch,
+  type MenuSwitchProps,
+} from './components/menu/menu';
 export { Form, type FormProps } from './components/form/form';
 export {
   FormPage,

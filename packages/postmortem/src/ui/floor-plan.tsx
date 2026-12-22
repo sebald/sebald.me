@@ -1,11 +1,11 @@
 'use client';
 
-import { Grid, GridCell, type GridPosition, usePixels } from '@sebald/blip-ui';
+import { Grid, GridCell, type GridPosition } from '@sebald/blip-ui';
 import { type CSSProperties, useEffect, useMemo, useRef } from 'react';
 
 import { artFor } from '../assets/art';
 import { loadImage } from '../assets/load';
-import { CELL, CELL_HEIGHT, TALL_CELL, TARGET_POSES } from '../assets/manifest';
+import { CELL, CELL_HEIGHT, TARGET_POSES } from '../assets/manifest';
 import {
   FURNITURE,
   type Furniture,
