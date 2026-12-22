@@ -4,8 +4,11 @@ import { ATLAS_BOXES, type AtlasName, type AtlasSprite } from './atlas';
 import pixelFigures from './atlas/pixel-figures.webp';
 import pixelFloors from './atlas/pixel-floors.webp';
 import pixelFurniture from './atlas/pixel-furniture.webp';
+import pixelLanding from './atlas/pixel-landing.webp';
+import pixelMarks from './atlas/pixel-marks.webp';
 import pixelObjects from './atlas/pixel-objects.webp';
 import pixelPortraits from './atlas/pixel-portraits.webp';
+import pixelWalls from './atlas/pixel-walls.webp';
 import type { SpriteName } from './manifest';
 
 export interface Rect {
@@ -17,10 +20,8 @@ export interface Rect {
 
 /**
  * One picture: the box of `image` it takes up, in the image's own pixels,
- * at least `MIN_DENSITY` of them per stage pixel of its `sizeOf`. Pixel art
- * (two image pixels per stage pixel) is drawn pixelated where an art pixel
- * covers whole device pixels;
- * the painted art still to be redrawn has more and is drawn smooth
+ * at least `MIN_DENSITY` of them per stage pixel of its `sizeOf`, drawn
+ * pixelated where an art pixel covers whole device pixels
  */
 export interface Sprite {
   image: StaticImageData;
@@ -67,6 +68,9 @@ const IMAGES: Record<AtlasName, StaticImageData> = {
   'pixel-furniture': pixelFurniture,
   'pixel-floors': pixelFloors,
   'pixel-objects': pixelObjects,
+  'pixel-landing': pixelLanding,
+  'pixel-marks': pixelMarks,
+  'pixel-walls': pixelWalls,
 };
 
 const sprites = (atlas: AtlasName): Partial<Record<AtlasSprite, Sprite>> =>
