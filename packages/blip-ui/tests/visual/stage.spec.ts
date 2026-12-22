@@ -187,6 +187,10 @@ test.describe('a stage as large as the window', () => {
       const box = (await stage.boundingBox())!;
       expect(box.width).toBeCloseTo(columns * scale, 1);
       expect(box.height).toBeCloseTo(rows * scale, 1);
+      // Storybook's frame pads the story: a game's page has nothing there
+      await stage.evaluate(element => {
+        element.parentElement!.style.padding = '0';
+      });
       const scrolls = await page.evaluate(() => {
         const { scrollWidth, clientWidth, scrollHeight, clientHeight } =
           document.documentElement;
