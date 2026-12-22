@@ -53,9 +53,11 @@ Hard rules, to be checked by the validator:
 2. The **marking solver** finishes it. It knows only the techniques allowed for the severity (below), and only what is on the board: X marks, people placed, and person marks where the severity allows them. It keeps no hidden list of cells per person.
 3. **No statement that can't be used:** at least one placement rests on it, traced back through the marks. Narrowing its own person's cells is not enough, and neither is a mark nothing later needs. The solve is the marking solver's, easiest technique first. A statement the solve could do without is reported as a note, not a fault.
 4. **An opening:** at the start there are at least two places to begin, two people whose statements (or an empty room that) lead to an X or a placement, so the player isn't hunting for the one that does.
-5. **No dead stretch:** after each step at least one next step exists, and on SEV-4 and SEV-3 usually two or more. The end, where only placements are left, doesn't count.
+5. **No dead stretch:** after each step at least one next step exists. On SEV-4 and SEV-3 usually two or more do, and never more than two steps in a row have only one. The end, where only placements are left, doesn't count.
 6. A chain, not a list: except in Day One, the first placement rests on at least two marking steps, and at most half the cast has one cell left by their own statements on the empty board.
-7. “What if” is not allowed up to SEV-2. On SEV-1 at most two per incident, each found wrong within two steps.
+7. **The culprit isn't shown at once:** the culprit's own statement and the target's don't put both in the same room. Not checked for Day One.
+8. **“Alone” has one reading:** where the target is an object, the incident solves to the same board for a player who doesn't count it as company.
+9. “What if” is not allowed up to SEV-2. On SEV-1 at most two per incident, each found wrong within two steps.
 
 Wishes, to be used for choosing between drafts:
 
@@ -77,7 +79,7 @@ Rated by the hardest technique needed and by how many next steps are open, becau
 | SEV-2      | 1 to 8     | Person marks: relations between two people, group locks |
 | SEV-1      | 1 to 9     | A single look ahead                                     |
 
-The thresholds for open next steps come from playtesting; the numbers here are a first proposal.
+The threshold for open next steps (rule 5) comes from the first drafts; playtesting may change it.
 
 ## Statements without ambiguity
 

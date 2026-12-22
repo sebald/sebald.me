@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import inc000 from '../incidents/inc-000.json' with { type: 'json' };
+import inc001 from '../incidents/inc-001.json' with { type: 'json' };
 import inc005 from '../incidents/inc-005.json' with { type: 'json' };
 import { type Incident, type Severity, parseIncident } from './incident';
-import { solveByMarking } from './marking';
-import { playability } from './playable';
+import { markingStart, solveByMarking, stepsFor } from './marking';
+import { narrowRunOf, playability } from './playable';
 import { supportsOf, traceBack } from './trace';
 
 /** The worked example of docs/postmortem/puzzle-design.md, on INC-005's floor plan */
@@ -25,21 +26,24 @@ const THEO = { subject: 'theo', type: 'besideFurniture', furniture: 'desk' };
 const POT = { subject: 'pot', type: 'rowOrColumn', axis: 'column', index: 2 };
 const EXAMPLE = [COACH, LENI, BO, INES, THEO, POT];
 
+const SOLUTION = {
+  coach: [5, 1],
+  leni: [6, 5],
+  bo: [1, 4],
+  ines: [3, 6],
+  theo: [2, 3],
+  pot: [4, 2],
+};
+
 const example = (
   clues: readonly object[] = EXAMPLE,
   severity: Severity = 'SEV-3',
+  solution: Record<string, readonly number[]> = SOLUTION,
 ): Incident => {
   const result = parseIncident({
     ...structuredClone(inc005),
     severity,
-    solution: {
-      coach: [5, 1],
-      leni: [6, 5],
-      bo: [1, 4],
-      ines: [3, 6],
-      theo: [2, 3],
-      pot: [4, 2],
-    },
+    solution,
     clues: clues.map(clue => ({ text: '.', ...clue })),
   });
   assert.ok(result.ok, result.ok ? '' : result.errors.join('\n'));
@@ -109,6 +113,47 @@ describe('playability', () => {
     mentions(faultsOf([BO, INES, column]), 'opening: 1 places');
   });
 
+  it('counts the longest stretch with a single way on', () => {
+    assert.equal(narrowRunOf([3, 2, 4]), 0);
+    assert.equal(narrowRunOf([2, 1, 1, 2, 1]), 2);
+    assert.equal(narrowRunOf([1, 1, 1]), 3);
+  });
+
+  it('fails three steps in a row with one way on, up to SEV-3', () => {
+    // A draft the generator found before the rule had its number
+    const clues = [
+      { subject: 'coach', type: 'besideFurniture', furniture: 'fridge' },
+      { subject: 'leni', type: 'rowOrColumn', axis: 'column', index: 4 },
+      { subject: 'bo', type: 'besideFurniture', furniture: 'sofa' },
+      INES,
+      { subject: 'theo', type: 'rowOrColumn', axis: 'row', index: 2 },
+      { subject: 'pot', type: 'inRoom', room: 'K' },
+    ];
+    const incident = example(clues, 'SEV-3', {
+      pot: [4, 2],
+      coach: [6, 1],
+      leni: [1, 4],
+      bo: [5, 5],
+      ines: [3, 6],
+      theo: [2, 3],
+    });
+    const { open, faults } = playability(incident);
+    assert.equal(narrowRunOf(open), 3);
+    mentions(faults, 'dead stretch: 3 steps');
+  });
+
+  it('fails when two statements put target and culprit in one room', () => {
+    const pot = { subject: 'pot', type: 'inRoom', room: 'K' };
+    mentions(faultsOf([...EXAMPLE, pot]), 'culprit: their own statement');
+    assert.ok(!faultsOf(EXAMPLE).some(fault => fault.startsWith('culprit')));
+  });
+
+  it('fails an "alone" that a player may read without the coffee pot', () => {
+    const alone = { subject: 'theo', type: 'alone', room: null };
+    const loose = playability(example([BO, alone])).faults;
+    mentions(loose, 'alone: a player');
+  });
+
   it('fails when one statement alone opens the solve', () => {
     mentions(faultsOf([BO, INES]), 'opening: 1 places');
   });
@@ -120,7 +165,51 @@ describe('playability', () => {
   });
 });
 
+describe('two people who narrow each other', () => {
+  it('does not credit a statement about the narrowed person', () => {
+    // Bo's cells are narrowed by where Ines can be; that he was not in the
+    // lounge rules out other cells, which no mark or placement rests on
+    const pair = {
+      subject: 'bo',
+      type: 'relativePosition',
+      other: 'ines',
+      direction: 'above',
+    };
+    const idle = { subject: 'bo', type: 'notInRoom', room: 'L' };
+    const incident = example([pair, INES, idle]);
+    const step = stepsFor(incident, markingStart(), 'pairRelation').find(
+      ({ marks }) => marks.kind === 'narrow' && marks.member === 'bo',
+    );
+    assert.ok(step?.because.kind === 'pair');
+    assert.deepEqual(step.because.partner.clues, [1]);
+    assert.deepEqual(step.because.partner.cells, [
+      [2, 6],
+      [3, 6],
+    ]);
+    const [support] = supportsOf(incident, [step]);
+    assert.deepEqual([...support!.clues].sort(), [0, 1]);
+  });
+});
+
 describe('what a step rests on', () => {
+  it('leaves out what a mark would allow anyway', () => {
+    // The Boss's third office chair, 4,3, shares a row with the crossed 4,6
+    const chairs = [
+      { subject: 'boss', type: 'onFurniture', furniture: 'officeChair' },
+      { subject: 'yoghurt', type: 'byWindow' },
+    ];
+    const result = parseIncident({
+      ...structuredClone(inc001),
+      clues: chairs.map(clue => ({ text: '.', ...clue })),
+    });
+    assert.ok(result.ok, result.ok ? '' : result.errors.join('\n'));
+    const { incident } = result;
+    const step = stepsFor(incident, markingStart(), 'seenByAll').find(
+      ({ because }) => because.kind === 'person' && because.member === 'boss',
+    );
+    assert.ok(!step || supportsOf(incident, [step])[0]!.steps.size === 0);
+  });
+
   it("traces Bo's placement back through the marks it needs", () => {
     const incident = example();
     const { steps } = solveByMarking(incident);

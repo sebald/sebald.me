@@ -1,0 +1,154 @@
+{
+  "id": "INC-004",
+  "title": "Slide 97",
+  "severity": "SEV-3",
+  "intro": "The Boss fell asleep in the quarterly review, on slide 97. Nobody dares to turn the lights back on.",
+  "reveal": "There were only 97 slides. The appendix was optional.",
+  "revealScene": "meetingRoom",
+  "board": {
+    "rooms": ["MMMMBB", "MMMMBB", "MMMMHH", "HHHHHH", "OOOKKK", "OOOKKK"],
+    "furniture": ["Bcccdo", "cmmcp.", ".cc.W.", "..f..P", "dodFK.", "o.pc.s"],
+    "roomLegend": {
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
+      },
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      },
+      "H": {
+        "kind": "hallway",
+        "name": "hallway"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
+      }
+    },
+    "rowNames": [
+      "the top row",
+      "the second row",
+      "the third row",
+      "the fourth row",
+      "the fifth row",
+      "the bottom row"
+    ],
+    "columnNames": [
+      "in the first column",
+      "in the second column",
+      "in the third column",
+      "in the fourth column",
+      "in the fifth column",
+      "in the last column"
+    ],
+    "windows": [
+      [1, 2],
+      [1, 3],
+      [1, 4],
+      [1, 6],
+      [2, 6]
+    ],
+    "doors": [
+      [
+        [3, 2],
+        [4, 2]
+      ],
+      [
+        [4, 2],
+        [5, 2]
+      ],
+      [
+        [2, 6],
+        [3, 6]
+      ],
+      [
+        [4, 5],
+        [5, 5]
+      ]
+    ],
+    "entrance": [6, 4]
+  },
+  "cast": [
+    {
+      "id": "nadia",
+      "character": "pm-nadia"
+    },
+    {
+      "id": "jo",
+      "character": "pm-jo"
+    },
+    {
+      "id": "piet",
+      "character": "pm-piet"
+    },
+    {
+      "id": "kim",
+      "character": "designer-kim"
+    },
+    {
+      "id": "sam",
+      "character": "dev-sam"
+    },
+    {
+      "id": "boss",
+      "character": "boss"
+    }
+  ],
+  "target": "boss",
+  "culprit": "nadia",
+  "clues": [
+    {
+      "subject": "nadia",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 3,
+      "text": "Nadia was in the third row, clicker in hand."
+    },
+    {
+      "subject": "jo",
+      "type": "besideFurniture",
+      "furniture": "filingCabinet",
+      "text": "Jo was beside the filing cabinet, calendar wide open."
+    },
+    {
+      "subject": "piet",
+      "type": "notBesideFurniture",
+      "furniture": "officeChair",
+      "text": "Piet was not beside any office chair."
+    },
+    {
+      "subject": "kim",
+      "type": "alone",
+      "room": "B",
+      "text": "Kim had the Boss’s office to themselves, exporting final_final."
+    },
+    {
+      "subject": "sam",
+      "type": "onFurniture",
+      "furniture": "officeChair",
+      "text": "Sam was sitting on an office chair, saying it works for him."
+    },
+    {
+      "subject": "boss",
+      "type": "byWindow",
+      "text": "The Boss was by a window, in a hurry."
+    }
+  ],
+  "solution": {
+    "boss": [1, 3],
+    "nadia": [3, 1],
+    "jo": [4, 4],
+    "piet": [6, 5],
+    "kim": [2, 6],
+    "sam": [5, 2]
+  },
+  "generator": {
+    "seed": 331,
+    "template": "inc-004"
+  }
+}

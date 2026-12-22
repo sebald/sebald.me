@@ -255,7 +255,7 @@ Techniques of the step solver, simplest first:
 
 ### Difficulty rating
 
-The severity of an incident follows from the step solver’s record: the hardest technique it needed, the number of steps, and how often only one step was available (a narrow path is harder). This mirrors how Sudoku difficulty is rated: by the complexity of individual steps and by how the steps depend on each other ([Pelánek](https://arxiv.org/abs/1403.7373)). Exact thresholds per severity are set by playtesting. With the marking solver, the severity is the easiest one whose techniques finish the incident; how many next steps are open is measured, and gets a threshold once the drafts' numbers are known.
+The severity of an incident follows from the step solver’s record: the hardest technique it needed, the number of steps, and how often only one step was available (a narrow path is harder). This mirrors how Sudoku difficulty is rated: by the complexity of individual steps and by how the steps depend on each other ([Pelánek](https://arxiv.org/abs/1403.7373)). Exact thresholds per severity are set by playtesting. With the marking solver, the severity is the easiest one whose techniques finish the incident; on SEV-4 and SEV-3 never more than two steps in a row have only one way on.
 
 | Severity   | Techniques allowed         |
 | ---------- | -------------------------- |
@@ -267,14 +267,14 @@ The severity of an incident follows from the step solver’s record: the hardest
 
 ### Generator
 
-The generator works offline as a command (`pnpm postmortem:generate`, like `pnpm pushback:simulate`) and writes a draft incident file. It follows the common pipeline for deduction puzzles: build a valid solution first, then pick clues until it is the only solution, then rate it ([how Griductive does it](https://dev.to/_a80b26c075279295b18e9/what-is-griductive-and-how-the-puzzles-are-made-24f5)).
+The generator works offline as a command (`pnpm postmortem:generate`, like `pnpm pushback:simulate`) and writes a draft incident file. It follows the common pipeline for deduction puzzles: build a valid solution first, then pick clues, then check how it solves ([how Griductive does it](https://dev.to/_a80b26c075279295b18e9/what-is-griductive-and-how-the-puzzles-are-made-24f5)).
 
 1. **Floor plan.** Take the incident’s hand-made template (`src/incidents/templates/inc-001.json`): an incident file without clues, solution and generator, plus `crimeRoom` (where target and culprit meet) and the incident’s own running-gag `tails`. Every field an incident has is copied into the draft as it is.
 2. **Solution.** Take the brief’s cast, target and culprit. Place target and culprit together in one room, then the other suspects at random on free cells, one per row and column, none of them in that room. The random source is seeded, so a seed always gives the same draft.
 3. **Candidate clues.** List every true clue of every type for this solution.
-4. **Pick clues.** Add clues one at a time until the exhaustive solver finds a single solution, preferring clues about people who have none yet and the tiers the severity calls for. Once the solution is unique, any cast member still without a statement gets one, preferring clues that keep the rating; nobody gets more than 2.
-5. **Trim.** Remove every clue the solution does not need, unless removing it would leave a cast member without a clue.
-6. **Rate.** Run the step solver. A draft that needs guessing, or lands outside the target severity, is thrown away and the next seed is tried.
+4. **Pick clues.** Start with one statement per person and change them one at a time (simulated annealing). A change is kept when the marking solver gets further with the severity's techniques, when the start has more ways in and more marks behind the first placement, and when an easier severity's techniques don't suffice. Left out: room counts other than “None of the cast was in …”, more than one “not” statement, and plain “chair” statements on a floor plan that has office chairs too.
+5. **Trim.** Remove every second statement the solve can do without.
+6. **Check and choose.** A draft that isn't sound or breaks a hard rule of [How a good incident solves](puzzle-design.md) is thrown away. Of the sound drafts from all seeds tried, the one that meets the guide's wishes best wins. It names its seed; that seed with `--tries 1` gives it again. Drafts go to `src/incidents/drafts/`, and `--steps` prints a draft's solve step by step.
 7. **Edit.** A person rewrites clue sentences, intro and reveal in the incident’s voice. The checks run again on every change.
 
 The generator never runs in the browser in the MVP; players only get reviewed incidents. Endless or daily random incidents can come later on top of the same command.
