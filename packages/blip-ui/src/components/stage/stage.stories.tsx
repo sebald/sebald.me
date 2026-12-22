@@ -65,3 +65,10 @@ export const Filled: Story = {
   parameters: { controls: { disable: true }, layout: 'fullscreen' },
   render: () => <FittedExample tallWhenSmall fill={4} />,
 };
+
+/** As large as the window it is in: `stage.spec.ts` opens it in several */
+export const WholeWindow: Story = {
+  tags: ['no-vrt'],
+  parameters: { controls: { disable: true }, layout: 'fullscreen' },
+  render: () => <FittedExample tallWhenSmall fill={4} wholeWindow />,
+};
