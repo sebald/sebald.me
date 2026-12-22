@@ -31,7 +31,7 @@ const LADDER = ['onboarding', 'SEV-4', 'SEV-3', 'SEV-2', 'SEV-1'] as const;
 
 /** Different places to start: a person's statements, or an empty room, that lead to a mark on the empty board */
 export const MIN_OPENING = 2;
-/** Marking steps the first placement needs behind it */
+/** Marking steps the first placement needs behind it; on a SEV-4, which starts with a foothold, any placement */
 export const MIN_CHAIN = 2;
 export const MAX_WHAT_IFS = 2;
 /** Steps in a row with only one way on, for SEV-4 and SEV-3: three quarters or more of the drafts found for these stay within it */
@@ -94,6 +94,26 @@ export const chainOf = (
   if (first < 0) return 0;
   const supports = supportsOf(incident, steps.slice(0, first + 1));
   return traceBack(supports, [first]).steps.size - 1;
+};
+
+/** Marking steps the placement with the most of them rests on */
+export const longestChainOf = (
+  incident: Incident,
+  steps: readonly MarkingStep[],
+): number => {
+  const supports = supportsOf(incident, steps);
+  return Math.max(
+    0,
+    ...steps.flatMap((step, i) =>
+      isPlacement(step)
+        ? [
+            [...traceBack(supports, [i]).steps].filter(
+              other => !isPlacement(steps[other]!),
+            ).length,
+          ]
+        : [],
+    ),
+  );
 };
 
 /** What the placements of a solve rest on: every statement and step it needs */
@@ -173,8 +193,30 @@ const aloneIsClear = (incident: Incident): boolean => {
 const quoted = (incident: Incident, i: number) =>
   `clues[${i}] "${incident.clues[i]!.text}"`;
 
+/** The easy severities start with someone to place, so the first move is never a search for an X */
+export const needsFoothold = (severity: Severity) =>
+  severity === 'onboarding' || severity === 'SEV-4';
+
+/**
+ * People one statement alone leaves a single cell. A target object doesn't
+ * count: that it never stands on a chair is nothing the player is told
+ */
+export const footholdsOf = (incident: Incident): CastId[] => {
+  const people = incident.cast.filter(({ character }) => isPerson(character));
+  return people
+    .map(({ id }) => id)
+    .filter(id =>
+      incident.clues.some(
+        clue =>
+          clue.subject === id &&
+          sheetOf({ ...incident, clues: [clue] }).direct.get(id)!.cells
+            .length === 1,
+      ),
+    );
+};
+
 /** One cell left by their own statements on the empty board */
-const fromOwnStatement = (incident: Incident): CastId[] =>
+export const fromOwnStatement = (incident: Incident): CastId[] =>
   [...sheetOf(incident).direct]
     .filter(([, { cells }]) => cells.length === 1)
     .map(([id]) => id);
@@ -235,7 +277,18 @@ export const playability = (incident: Incident): Playability => {
     faults.push(
       `chain: ${own.join(', ')} can be placed from their own statement, at most half the cast`,
     );
-  if (stated !== 'onboarding' && placements.length > 0) {
+  if (needsFoothold(stated) && footholdsOf(incident).length === 0)
+    faults.push(
+      'foothold: no person can be placed from a single statement on the empty board',
+    );
+  if (stated === 'SEV-4' && placements.length > 0) {
+    const chain = longestChainOf(incident, steps);
+    if (chain < MIN_CHAIN)
+      faults.push(
+        `chain: no placement rests on more than ${chain} marking steps, at least ${MIN_CHAIN}`,
+      );
+  }
+  if (!needsFoothold(stated) && placements.length > 0) {
     const chain = chainOf(incident, steps);
     if (chain < MIN_CHAIN)
       faults.push(
