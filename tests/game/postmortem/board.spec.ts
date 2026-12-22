@@ -10,6 +10,7 @@ import {
   dayOne,
   expect,
   longPress,
+  looksDifferent,
   open,
   openWith,
   press,
@@ -126,7 +127,8 @@ test.describe('the board', () => {
       plain = await figure.screenshot();
       expect(plain.equals(last)).toBe(true);
     }).toPass();
-    const pointedAt = async () => !plain.equals(await figure.screenshot());
+    const pointedAt = async () =>
+      looksDifferent(page, plain, await figure.screenshot());
 
     await line.getByText('corner.').hover();
     await expect.poll(pointedAt).toBe(true);
@@ -142,7 +144,9 @@ test.describe('the board', () => {
     }
     await expect(tick).toBeFocused();
     await expect.poll(pointedAt).toBe(true);
-    expect(unfocused.equals(await line.screenshot())).toBe(false);
+    expect(await looksDifferent(page, unfocused, await line.screenshot())).toBe(
+      true,
+    );
   });
 
   test('turns names on the board on and off, by L or in Options', async ({
