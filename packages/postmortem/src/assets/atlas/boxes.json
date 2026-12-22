@@ -982,38 +982,50 @@
       "width": 48,
       "height": 64
     },
-    "wall/front": {
+    "wall/door": {
       "x": 588,
       "y": 0,
       "width": 48,
       "height": 22
     },
-    "wall/front-entrance": {
+    "wall/front": {
       "x": 637,
       "y": 0,
       "width": 48,
       "height": 22
     },
-    "wall/front-window": {
+    "wall/front-entrance": {
       "x": 686,
       "y": 0,
       "width": 48,
       "height": 22
     },
-    "wall/side": {
+    "wall/front-window": {
       "x": 735,
+      "y": 0,
+      "width": 48,
+      "height": 22
+    },
+    "wall/side": {
+      "x": 784,
       "y": 0,
       "width": 6,
       "height": 44
     },
+    "wall/side-door": {
+      "x": 791,
+      "y": 0,
+      "width": 12,
+      "height": 44
+    },
     "wall/side-window": {
-      "x": 742,
+      "x": 804,
       "y": 0,
       "width": 6,
       "height": 44
     },
     "wall/top": {
-      "x": 749,
+      "x": 811,
       "y": 0,
       "width": 48,
       "height": 6
