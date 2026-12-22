@@ -54,7 +54,6 @@ import { FloorPlan } from './floor-plan';
 import { GhostHint, type HintLevel } from './ghost';
 import { SEVERITY_LABELS } from './incidents';
 import { type Shaker, shakerOf } from './mark-layout';
-import { useShowNames, setShowNames } from './names';
 import { Pause } from './pause';
 import { OFFICE_LOOP, SOUNDS, effectOf } from './sounds';
 import { Stage } from './stage';
@@ -65,6 +64,7 @@ import {
   StatementsDialog,
 } from './statements';
 import { cn } from './styles.utils';
+import { setShowNames, useShowNames } from './switches';
 import { useTrack } from './tracking';
 
 interface BoardScreenProps {

@@ -10,6 +10,7 @@ import {
   dayOne,
   expect,
   longPress,
+  open,
   openWith,
   press,
   recordEvents,
@@ -127,6 +128,47 @@ test.describe('the board', () => {
     await expect
       .poll(() => page.evaluate(() => localStorage.getItem('postmortem:names')))
       .toBe('off');
+  });
+
+  test('draws dots on taken cells only when asked to in Options', async ({
+    page,
+  }) => {
+    await onBoard(page, saveWith(placed));
+    // In the column IT holds, with nothing on it: only the dots can change it
+    const taken = cell(page, incident, FLOOR);
+    const plain = await taken.screenshot();
+    expect(plain.equals(await taken.screenshot())).toBe(true);
+    await pause(page);
+    await choose(page, 'Options');
+    const dots = page
+      .getByRole('dialog', { name: 'Options' })
+      .getByRole('button', { name: /^Dots on taken cells/ });
+    await expect(dots).toContainText('Off');
+    await choose(page, /^Dots on taken cells/);
+    await expect(dots).toContainText('On');
+    await choose(page, 'Back');
+    await choose(page, 'Resume');
+    await expect(page.getByRole('dialog', { name: 'Paused' })).toBeHidden();
+    await expect
+      .poll(async () => plain.equals(await taken.screenshot()))
+      .toBe(false);
+
+    await page.reload();
+    await choose(page, 'Options');
+    await expect(dots).toContainText('On');
+  });
+
+  test('starts with the dots on for a system that asks for more contrast', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ contrast: 'more' });
+    await open(page);
+    await choose(page, 'Options');
+    await expect(
+      page
+        .getByRole('dialog', { name: 'Options' })
+        .getByRole('button', { name: /^Dots on taken cells/ }),
+    ).toContainText('On');
   });
 
   test('places the selected person, then selects the next one', async ({
