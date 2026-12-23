@@ -14,7 +14,7 @@ const meta = {
     },
     size: {
       control: 'inline-radio',
-      options: ['default', 'small'],
+      options: ['default', 'small', 'large'],
       table: { defaultValue: { summary: 'default' } },
     },
     children: { control: 'text' },
@@ -42,6 +42,10 @@ export const Overview: Story = {
       <Text size="small">Whose side are you on today?</Text>
       <Label>call</Label>
       <Text variant="call">Press Enter to play</Text>
+      <Label>call, large</Label>
+      <Text variant="call" size="large">
+        Press Enter to play
+      </Text>
       <Label>ScreenTitle</Label>
       <div className="relative h-[calc(var(--px)*26+var(--bui-px)*2+1.5em)]">
         <ScreenTitle blurb="Whose side are you on today?">
