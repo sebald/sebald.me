@@ -51,6 +51,8 @@ Style, exactly as in the finished sprites: production sprites for a polished mod
 Pixels: every pixel is a square of exactly 10.6 by 10.6 image pixels, a figure is about 54 pixels tall, no finer; all on one grid; flat clusters with hard edges, no gradients, no dithering, no half pixels. Isolated on a transparent background with clear gaps between the pieces: no floor, no wall, no cast shadow, no text, no letters, no logos. Remove the grey guide boxes.
 ```
 
+Nadia's is not a render: it is her finished sitting sprite, changed pixel by pixel in its own colours (a raised arm, an open mouth, the mute sign). When a pose is made this way, take the old arm and hand away first and count the hands at a large zoom; a laptop belongs on the lap, close to the body, with the thighs showing below it.
+
 ## One piece between two finished ones
 
 ```text
