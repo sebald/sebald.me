@@ -169,6 +169,8 @@ export {
   type NotificationProps,
   NotificationProvider,
   type NotificationProviderProps,
+  type NotifyOptions,
+  useNotificationShown,
   useNotify,
 } from './components/notification/notification';
 export { Readout, type ReadoutProps } from './components/readout/readout';
