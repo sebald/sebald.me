@@ -32,6 +32,8 @@ interface SpriteImageProps {
    * @default PORTRAIT.width
    */
   width?: number;
+  /** How much of the art the frame may cut (`artPixel`) */
+  crop?: number;
 }
 
 export const px = (n: number) => `calc(var(--px) * ${n})`;
@@ -71,6 +73,7 @@ export const SpriteImage = ({
   sprite,
   size,
   width = PORTRAIT.width,
+  crop = FACE_CROP,
 }: SpriteImageProps) => {
   const frame = useRef<HTMLSpanElement>(null);
   const room = useWidth(frame);
@@ -82,7 +85,7 @@ export const SpriteImage = ({
     scale: 1,
     dpr,
     density: MIN_DENSITY,
-    crop: FACE_CROP,
+    crop,
   })}px`;
   const box = useRef<HTMLSpanElement>(null);
   useOnDevicePixels(box);
