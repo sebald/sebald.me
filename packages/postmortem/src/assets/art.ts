@@ -15,9 +15,11 @@ import pixelPortraits from './atlas/pixel-portraits.webp';
 import pixelWalls from './atlas/pixel-walls.webp';
 import agileCoach from './endings/agile-coach.webp';
 import boss from './endings/boss.webp';
+import ines from './endings/designer-ines.webp';
 import kim from './endings/designer-kim.webp';
 import theo from './endings/designer-theo.webp';
 import bo from './endings/dev-bo.webp';
+import lena from './endings/dev-lena.webp';
 import sam from './endings/dev-sam.webp';
 import ghost from './endings/ghost.webp';
 import intern from './endings/intern.webp';
@@ -113,12 +115,14 @@ const SCENES: Record<RevealScene, StaticImageData> = {
   studio: studioScene,
 };
 
-const REVEALS: Partial<Record<PersonId, StaticImageData>> = {
+const REVEALS: Record<PersonId, StaticImageData> = {
   'agile-coach': agileCoach,
   boss,
+  'designer-ines': ines,
   'designer-kim': kim,
   'designer-theo': theo,
   'dev-bo': bo,
+  'dev-lena': lena,
   'dev-sam': sam,
   intern,
   it,
