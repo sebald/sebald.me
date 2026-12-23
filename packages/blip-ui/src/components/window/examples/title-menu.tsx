@@ -1,5 +1,5 @@
 import { Picker, PickerItem } from '../../picker/picker';
-import { Legend, Window, type WindowProps } from '../window';
+import { Legend, Window } from '../window';
 
 const noop = () => {};
 
@@ -8,9 +8,9 @@ const noop = () => {};
  * with no title of its own, so the Picker has a label. The game places it
  * under its logo
  */
-export function TitleMenu({ size = 'large' }: Pick<WindowProps, 'size'>) {
+export function TitleMenu() {
   return (
-    <Window size={size}>
+    <Window size="large">
       <Picker label="Menu">
         <PickerItem
           id="continue"

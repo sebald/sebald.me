@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { onAStage } from '../../../.storybook/stage';
+import { Picker, PickerItem } from '../picker/picker';
 import { AMenu as AMenuExample } from './examples/a-menu';
 import { OnTheStage as OnTheStageExample } from './examples/on-the-stage';
 import { TitleMenu } from './examples/title-menu';
 import { WithLegend as WithLegendExample } from './examples/with-legend';
-import { Window } from './window';
+import { Legend, Window, type WindowProps } from './window';
 
 const meta = {
   title: 'Components/Window',
@@ -36,12 +37,26 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+const Menu = ({ size }: Pick<WindowProps, 'size'>) => (
+  <Window size={size}>
+    <Picker label={`Menu, ${size}`}>
+      <PickerItem id="continue" onSelect={() => {}}>
+        Continue
+      </PickerItem>
+      <PickerItem id="new" onSelect={() => {}}>
+        New game
+      </PickerItem>
+    </Picker>
+    <Legend keys={[['↑↓', 'choose']]} touch="Tap a line" />
+  </Window>
+);
+
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
     <div className="grid w-max grid-cols-[auto_auto] items-start gap-section tall:grid-cols-1">
-      <TitleMenu size="default" />
-      <TitleMenu size="large" />
+      <Menu size="default" />
+      <Menu size="large" />
     </div>
   ),
 };
