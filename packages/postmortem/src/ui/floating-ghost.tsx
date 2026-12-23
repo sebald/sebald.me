@@ -49,6 +49,10 @@ const DARK_WEIGHT = 1;
 const HINT_NEEDED = 500;
 /** The buttons under a hint: Undo is worth more than keeping the bubble beside the ghost */
 const HINT_ACTIONS = 60;
+/** The other lit cells: a whole row or column can be the reason, and a phone may have no room beside it */
+const HINT_LIT = 60;
+/** The faces, more than on an ordinary board: there is the dark part to lie on */
+const HINT_CAST = 20;
 /** Beside the ghost even over much of the dark board or the faces */
 const HINT_NO_TAIL = 5;
 /** How far the figures on a cell reach over it, of its height */
@@ -87,6 +91,8 @@ interface FloatingGhostProps {
    * stays with the ghost and may lie over the rest
    */
   overBoard?: boolean;
+  /** With a hint: `data-point` of every cell that is not dark */
+  lit?: readonly string[];
   /** The statements the words are about: on a phone their list makes room for the bubble */
   reading?: readonly string[];
 }
@@ -109,6 +115,7 @@ export const FloatingGhost = ({
   controls,
   label,
   overBoard = false,
+  lit = [],
   reading = [],
 }: FloatingGhostProps) => {
   const { tall, scale, scrolls } = usePixels();
@@ -119,6 +126,7 @@ export const FloatingGhost = ({
   const [at, setAt] = useState<Floating | null>(null);
   const points = targets.join('|');
   const needs = needed.join('|');
+  const bright = lit.join('|');
   const read = reading.join('|');
   useLayoutEffect(() => {
     const root = stage.current;
@@ -156,6 +164,7 @@ export const FloatingGhost = ({
         ...(tall
           ? []
           : find(read).map(box => ({ box, weight: HINT_NEEDED / 5 }))),
+        ...find(bright).map(box => ({ box, weight: HINT_LIT })),
         ...(overBoard
           ? find(needs).map(box => ({
               box: {
@@ -169,7 +178,10 @@ export const FloatingGhost = ({
         ...[
           ...REST.filter(([name]) => !(overBoard && name === '[data-taken]')),
           ...(overBoard
-            ? [['[aria-label=Actions]', HINT_ACTIONS] as const]
+            ? ([
+                ['[aria-label=Actions]', HINT_ACTIONS],
+                ['[aria-label=Cast]', HINT_CAST],
+              ] as const)
             : []),
           [
             tall ? PLAN.tall : PLAN.wide,
@@ -208,7 +220,7 @@ export const FloatingGhost = ({
       watch.disconnect();
       root.style.removeProperty(LOWERED);
     };
-  }, [stage, points, needs, read, art, scale, tall, overBoard]);
+  }, [stage, points, needs, bright, read, art, scale, tall, overBoard]);
 
   // Below the window's edge where the stage is higher than the window (a page
   // zoomed to 200%), and on a phone until the first tap centres the stage

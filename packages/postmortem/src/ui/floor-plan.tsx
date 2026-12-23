@@ -25,7 +25,7 @@ import type { CastId, CastMember, Incident } from '../lib/incident';
 import type { BoardState } from '../lib/play';
 import { cellLabel } from '../lib/press';
 import { blockingAt, furnitureAt, samePosition } from '../lib/rules';
-import type { Picture } from '../lib/shown-hint';
+import { isWhatIf, type Picture } from '../lib/shown-hint';
 import { answerOf } from './answers';
 import { Building } from './building';
 import { shortName } from './cast';
@@ -53,6 +53,7 @@ import {
 } from './late-wave';
 import { type Preview, type Shaker, takenCells } from './mark-layout';
 import {
+  AssumedFrame,
   CellNotes,
   FAINT,
   FloorLight,
@@ -404,9 +405,9 @@ const frameOf = (colour: string) =>
 
 /**
  * What the open hint draws on a cell: who could be here, faint and framed;
- * the X it rules the cell out with; who stands wrong, framed red. In the
- * second picture of a “what if” only what ends up empty is framed, or the
- * people in it would look like the answer
+ * the X it rules the cell out with; who stands wrong, framed red. In a
+ * “what if” only what ends up empty is framed, or the people in it would
+ * look like the answer; a dashed line says that they aren't placed either
  */
 const HintCell = ({
   hint,
@@ -422,7 +423,7 @@ const HintCell = ({
   tags: ReadonlyMap<string, string>;
 }) => {
   const here = hint.could.filter(({ cells }) => has(cells, position));
-  const isFollowed = hint.emptied.length > 0;
+  const isGuess = isWhatIf(hint);
   const isAmiss = has(hint.amiss, position);
   const isAssumed = here.some(({ assumed }) => assumed);
   const out =
@@ -433,7 +434,7 @@ const HintCell = ({
       ? castById.get(out.member)!
       : null;
   const faint = out && !other && out.member !== null ? out.member : null;
-  const isFramed = isAmiss || (here.length > 0 && !isFollowed);
+  const isFramed = isAmiss || (here.length > 0 && !isGuess);
   const frame = isFramed
     ? frameOf(isAmiss ? AMISS : 'var(--bui-primary)')
     : has(hint.emptied, position)
@@ -449,6 +450,7 @@ const HintCell = ({
       {frame && (
         <span className="absolute inset-0 z-11" style={{ boxShadow: frame }} />
       )}
+      {isGuess && here.length > 0 && <AssumedFrame />}
       {here.map(({ member, assumed }, i) => (
         <span
           key={member}
