@@ -2,12 +2,10 @@ import type { Position } from './board';
 import type { Incident } from './incident';
 import { litText } from './press';
 import { samePosition } from './rules';
-import type { Picture, ShownHint } from './shown-hint';
+import { type Picture, type ShownHint, isWhatIf } from './shown-hint';
 
 const has = (cells: readonly Position[], cell: Position) =>
   cells.some(other => samePosition(other, cell));
-
-const isWhatIf = ({ could }: Picture) => could.some(({ assumed }) => assumed);
 
 /** What would end up empty in the picture of a “what if”: the lit cells nobody stands on in it */
 export const emptiedIn = (

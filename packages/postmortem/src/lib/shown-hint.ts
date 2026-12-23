@@ -379,6 +379,9 @@ const seenPicture = (
   }
 };
 
+export const isWhatIf = ({ could }: Picture) =>
+  could.some(({ assumed }) => assumed);
+
 /** Everything a hint needs from its facts, in one picture before the X or placement they lead to */
 const factsPicture = (
   incident: Incident,
@@ -393,10 +396,12 @@ const factsPicture = (
   });
   const last = pictures.at(-1);
   if (!last) return null;
+  // Lit cells nobody stands on are what a “what if” would leave empty, so another fact lights none beside it
+  const guess = pictures.find(isWhatIf);
   return {
     text: pictures.map(({ text }) => text).join(' '),
     clues: [...new Set(pictures.flatMap(({ clues }) => clues))],
-    lit: pictures.flatMap(({ lit }) => lit),
+    lit: guess?.lit ?? pictures.flatMap(({ lit }) => lit),
     could: pictures.flatMap(({ could }) => could),
     out: last.out,
   };
