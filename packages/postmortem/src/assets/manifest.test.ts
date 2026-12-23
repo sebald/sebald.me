@@ -20,6 +20,7 @@ import {
   type RoomWallPiece,
   WALL_SIZE,
   type WallPiece,
+  TURN_PHONE_POSES,
 } from './manifest';
 
 const PIECES = Object.keys(WALL_SIZE) as WallPiece[];
@@ -55,6 +56,7 @@ const ALL: SpriteName[] = [
   'title/wide',
   'title/tall',
   'title/tall-photos',
+  ...TURN_PHONE_POSES.map(pose => `turn-phone/${pose}` as const),
 ];
 
 describe('sizeOf', () => {

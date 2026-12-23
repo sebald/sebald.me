@@ -36,10 +36,12 @@ import {
   REVEAL,
   type Size,
   type SpriteName,
+  TURN_PHONE,
 } from './manifest';
 import titleTallPhotos from './title/tall-photos.webp';
 import titleTall from './title/tall.webp';
 import titleWide from './title/wide.webp';
+import turnPhone from './turn-phone.webp';
 
 export { GHOST_CELLS, POSE_CELL };
 
@@ -151,6 +153,16 @@ const reveals = Object.fromEntries(
   ]),
 );
 
+const turnPhones = Object.fromEntries(
+  Object.entries(TURN_PHONE).map(([pose, { x, ...size }]) => [
+    `turn-phone/${pose}`,
+    {
+      image: turnPhone,
+      box: { x: x * MIN_DENSITY, y: 0, ...imagePixels(size) },
+    },
+  ]),
+);
+
 export const ART: { readonly [N in SpriteName]?: ArtFor<N> } = Object.assign(
   {},
   ...(Object.keys(IMAGES) as AtlasName[]).map(sprites),
@@ -163,6 +175,7 @@ export const ART: { readonly [N in SpriteName]?: ArtFor<N> } = Object.assign(
     'title/tall-photos': picture(titleTallPhotos),
     'title/wide': picture(titleWide),
   },
+  turnPhones,
 );
 
 export const artFor = <N extends SpriteName>(name: N): ArtFor<N> | undefined =>
