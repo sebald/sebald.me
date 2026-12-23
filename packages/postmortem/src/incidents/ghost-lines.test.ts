@@ -21,7 +21,7 @@ describe('the ghost’s lines after Day One', () => {
   it('keep their ids', () => {
     assert.deepEqual(
       GHOST_LINES.map(({ id }) => id),
-      ['first-incident', 'tick', 'hints-count', 'maybe'],
+      ['first-incident', 'tick', 'hints-count', 'maybe', 'move-first'],
     );
   });
 
@@ -37,9 +37,14 @@ describe('the ghost’s lines after Day One', () => {
     }
   });
 
-  it('name whoever is picked', () => {
+  it('name who they are about', () => {
     const maybe = GHOST_LINES.find(({ id }) => id === 'maybe')!;
     assert.equal(sayTo(maybe, 'Lena'), 'Not sure? Tap Lena again.');
+    const move = GHOST_LINES.find(({ id }) => id === 'move-first')!;
+    assert.equal(
+      sayTo(move, 'the coffee pot'),
+      'To move the coffee pot, pick the coffee pot first.',
+    );
   });
 
   it('wait for incidents the game has', () => {

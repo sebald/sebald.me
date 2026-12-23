@@ -32,6 +32,7 @@ import type { Beat, BeatMistake, BeatTarget } from '../incidents/day-one';
 import { type GhostLine, sayTo } from '../incidents/ghost-lines';
 import type { Position } from '../lib/board';
 import { isPerson } from '../lib/cast';
+import { changeText } from '../lib/change-text';
 import { typeCheat } from '../lib/cheats';
 import {
   answerBy,
@@ -69,6 +70,7 @@ import {
 } from '../lib/play';
 import {
   cellLabel,
+  EVERYONE_PLACED,
   clueCells,
   crossCell,
   hasMaybes,
@@ -315,8 +317,9 @@ const Play = ({
       : null;
   /** What the ghost says after Day One, until the player goes on or closes it */
   const [line, setLine] = useState<GhostLine | null>(() => lineOn('opened'));
-  /** Whose statement the line about ticking points at */
+  /** Who the line is about, if not whoever is picked */
   const [about, setAbout] = useState<CastId | null>(null);
+  const isMoveLine = line?.when.kind === 'undoneNext';
   /** Where a hint's step just wrote its notes */
   const [fresh, setFresh] = useState<readonly Position[]>([]);
   /** The cursor went on by keys while the hint was open, so it shows again */
@@ -510,6 +513,15 @@ const Play = ({
     return true;
   };
 
+  /** The last placement, while nothing else was done since */
+  const lastPlaced = useRef<{
+    member: CastId;
+    /** Who the game picked by itself after it */
+    next: CastId | null;
+    /** Who was placed right before, when `member` was the game's pick */
+    before: CastId | null;
+  } | null>(null);
+
   const letGo = (on: BoardState) => {
     if (doneRef.current === undefined) return;
     const now = beatAt(doneRef.current);
@@ -527,7 +539,7 @@ const Play = ({
     if (action?.kind === 'place') {
       setLine(lineOn('placed'));
       setAbout(action.member);
-    }
+    } else lastPlaced.current = null;
     if (action?.kind === 'tick' && isTickLine) setLine(null);
     setFresh([]);
     setDenied([]);
@@ -622,6 +634,12 @@ const Play = ({
 
   /** What a press came to, read together with what the ghost says next: the kit reads only the last thing said */
   const reply = useRef('');
+  const say = (text: string) => {
+    reply.current = text;
+    // What the ghost says to this press is told before; later lines stand alone
+    setTimeout(() => (reply.current = ''));
+    announce(text);
+  };
   const press = (position: Position) => {
     reply.current = '';
     setLooking(null);
@@ -640,6 +658,8 @@ const Play = ({
       case 'select':
         setSelected(result.member);
         setTwice(false);
+        lastPlaced.current = null;
+        if (isMoveLine && result.member === about) setLine(null);
         announce(`${nameOf(result.member)} selected`);
         return;
       case 'refuse': {
@@ -654,7 +674,9 @@ const Play = ({
         const text =
           result.refusal.reason === 'nobody' &&
           nextUnplaced(incident, board, null, mayPick) === null
-            ? idleNote()
+            ? beat
+              ? idleNote()
+              : EVERYONE_PLACED
             : refusalText(incident, result.refusal);
         if (!text) return;
         sound.effect(SOUNDS.refuse);
@@ -667,14 +689,32 @@ const Play = ({
         unaim(position);
         if (result.action.kind === 'cross') strip(position);
         else cover();
-        setSelected(
+        const picks =
           result.select === null || mayPick(result.select)
             ? result.select
-            : nextUnplaced(incident, next.present, selected, mayPick),
-        );
+            : nextUnplaced(incident, next.present, selected, mayPick);
+        setSelected(picks);
         letGo(next.present);
-        reply.current = cellLabel(incident, next.present, position);
-        announce(reply.current);
+        if (result.action.kind !== 'place') {
+          say(changeText(incident, board, next.present));
+          return;
+        }
+        const { member } = result.action;
+        const goesOn = picks === member ? null : picks;
+        const last = lastPlaced.current;
+        lastPlaced.current = {
+          member,
+          next: goesOn,
+          before: last?.next === member ? last.member : null,
+        };
+        say(
+          [
+            `${cellLabel(incident, next.present, position)}.`,
+            goesOn && `${lineStart(nameOf(goesOn))} is next.`,
+          ]
+            .filter(Boolean)
+            .join(' '),
+        );
       }
     }
   };
@@ -686,21 +726,18 @@ const Play = ({
     make(action);
     unaim(position);
     strip(position);
-    reply.current = cellLabel(
-      incident,
-      record(history, action).present,
-      position,
-    );
-    announce(reply.current);
+    say(changeText(incident, board, record(history, action).present));
   };
 
   const select = (member: CastId) => {
     setLooking(null);
+    lastPlaced.current = null;
     if (point(member) || !mayPick(member)) return;
     if (member === selected && !crossing) return switchMaybe(!maybe);
     setTwice(false);
     setCrossing(false);
     setSelected(member);
+    if (isMoveLine && member === about) setLine(null);
   };
 
   const switchMaybe = (on: boolean) => {
@@ -726,13 +763,23 @@ const Play = ({
 
   const back = () => {
     if (history.past.length === 0) return;
+    const meant = lastPlaced.current?.before ?? null;
+    const next = undo(history);
     sound.effect(SOUNDS.pickUp);
-    commit(undo(history));
+    commit(next);
+    const told = meant && lineOn('undoneNext');
+    if (told || isMoveLine) {
+      setLine(told);
+      setAbout(meant);
+    }
+    say(`Undone. ${changeText(incident, board, next.present)}`);
   };
   const forward = () => {
     if (history.future.length === 0) return;
+    const next = redo(history);
     sound.effect(SOUNDS.place);
-    commit(redo(history));
+    commit(next);
+    say(`Redone. ${changeText(incident, board, next.present)}`);
   };
 
   const pause = useCallback(() => {
@@ -1019,8 +1066,9 @@ const Play = ({
     </FloatingGhost>
   );
   const toldClue = incident.clues.findIndex(({ subject }) => subject === about);
+  const lineName = isMoveLine ? about : selected;
   const lineSays =
-    line && sayTo(line, selected === null ? '' : nameOf(selected));
+    line && sayTo(line, lineName === null ? '' : nameOf(lineName));
   const justPlaced = about === null ? undefined : placements.get(about);
   const lineTarget = (): string[] => {
     switch (line?.when.kind) {
@@ -1030,6 +1078,8 @@ const Play = ({
         if (toldClue < 0) return [];
         // On a phone theirs may be out of sight by now: the boxes are in one column
         return tall ? [pointAt.boxes] : [pointAt.clue(toldClue)];
+      case 'undoneNext':
+        return justPlaced ? [pointAt.cell(justPlaced)] : [];
       default:
         return [];
     }
@@ -1116,7 +1166,7 @@ const Play = ({
   const tell = useEffectEvent((text: string, how?: Ways) => {
     play('type', text, GHOST_VOICE);
     const said = [
-      reply.current && `${reply.current}.`,
+      reply.current,
       text,
       how && (touch ? how.touch : how.keys),
       litText(incident, lit),
@@ -1380,7 +1430,9 @@ const Play = ({
   );
 
   const enter = crossing ? 'put an X' : maybe ? 'maybe' : 'place';
-  const forX: [string, string][] = canCross ? [['empty', '(X)']] : [];
+  const isFull = check !== 'open';
+  const forX: [string, string][] =
+    canCross && !crossing ? [['put an X', '(X)']] : [];
   const legend = (
     <Legend
       // The name first, then its key, as on the buttons above it
@@ -1417,9 +1469,11 @@ const Play = ({
           : crossing
             ? 'Tap for an X'
             : selected === null
-              ? canCross
-                ? 'Hold for an X'
-                : ''
+              ? isFull
+                ? 'Tap someone to move them'
+                : canCross
+                  ? 'Hold for an X'
+                  : ''
               : maybe
                 ? `Tap where ${shortName(nameOf(selected))} might be`
                 : canMaybe && waiting
