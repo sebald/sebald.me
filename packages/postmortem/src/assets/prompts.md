@@ -255,7 +255,7 @@ Pixel size: exactly as in the first image, every art pixel a clean square of 12 
 
 ## The title's case wall
 
-Two renders: the wide one from a rough layout and a finished room as the reference, the tall one from the finished wide one. Both are snapped to their own grid in `sources/pixel/title`. The game shows neither as painted: `scripts/title.mjs` cuts out photos, notes and lamp, hangs them anew, tilted and overlapping, and draws the cork, the criss-cross of thread, the shadows and a light that fades without rings.
+Two renders: the wide one from a rough layout and a finished room as the reference, the tall one from the finished wide one. Both are snapped to their own grid in `sources/pixel/title`. The game shows neither as painted: `scripts/title.mjs` cuts out photos, notes and lamp, hangs them anew, tilted and overlapping, and draws the cork, the criss-cross of thread, the shadows and a light that fades without rings. It also writes a `-lit` picture for each: the same wall with the lamp at almost twice its power, only where that shows.
 
 ```text
 The first image is a rough blockout of a game's title background, 16:9: it only says where things go and how dark they are. The second image is a finished background from the same game: use it as the reference for pixel size, outlines, shading and the way things are drawn, not for its bright daylight and not for its room.

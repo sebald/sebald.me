@@ -211,7 +211,8 @@ export const LOGO: Size = { width: 104, height: 38 };
 /**
  * The title's background: `wide` fills the wide stage. On the tall one `tall`
  * hangs from the top, long enough for any phone, and `tall-photos` lies over
- * it on the stage's bottom edge
+ * it on the stage's bottom edge. Each has a `-lit` one to lie over it: what
+ * the lamp brightens while it flares, see-through elsewhere
  */
 export const TITLE = {
   wide: { width: 320, height: 214 },
@@ -338,7 +339,7 @@ export type SpriteName =
   | 'ghost'
   | `ghost/${GhostPose}`
   | 'logo'
-  | `title/${keyof typeof TITLE}`
+  | `title/${keyof typeof TITLE}${'' | '-lit'}`
   | `turn-phone/${TurnPhonePose}`;
 
 const FLOOR: Size = { width: CELL, height: CELL_HEIGHT };
@@ -379,7 +380,7 @@ export const sizeOf = (name: SpriteName): Size => {
     case 'logo':
       return LOGO;
     case 'title':
-      return TITLE[type as keyof typeof TITLE];
+      return TITLE[type!.replace(/-lit$/, '') as keyof typeof TITLE];
     case 'turn-phone': {
       const { width, height } = TURN_PHONE[type as TurnPhonePose];
       return { width, height };

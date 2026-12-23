@@ -3,8 +3,11 @@ import type { StaticImageData } from 'next/image';
 import type { Sprite } from './art';
 import logo from './logo.png';
 import { MIN_DENSITY, type Size, TITLE, TURN_PHONE } from './manifest';
+import titleTallLit from './title/tall-lit.webp';
+import titleTallPhotosLit from './title/tall-photos-lit.webp';
 import titleTallPhotos from './title/tall-photos.webp';
 import titleTall from './title/tall.webp';
+import titleWideLit from './title/wide-lit.webp';
 import titleWide from './title/wide.webp';
 import turnPhone from './turn-phone.webp';
 
@@ -21,7 +24,7 @@ export const picture = (image: StaticImageData): Sprite => ({
 
 type OpeningName =
   | 'logo'
-  | `title/${keyof typeof TITLE}`
+  | `title/${keyof typeof TITLE}${'' | '-lit'}`
   | `turn-phone/${keyof typeof TURN_PHONE}`;
 
 /**
@@ -33,6 +36,10 @@ export const OPENING_ART = {
   'title/tall': picture(titleTall),
   'title/tall-photos': picture(titleTallPhotos),
   'title/wide': picture(titleWide),
+  // The lamp's flare, which the title asks for only once the screens behind it are there
+  'title/tall-lit': picture(titleTallLit),
+  'title/tall-photos-lit': picture(titleTallPhotosLit),
+  'title/wide-lit': picture(titleWideLit),
   ...(Object.fromEntries(
     Object.entries(TURN_PHONE).map(([pose, { x, ...size }]) => [
       `turn-phone/${pose}`,
