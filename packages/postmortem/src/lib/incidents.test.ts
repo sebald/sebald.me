@@ -1,95 +1,109 @@
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 import { INCIDENT_FILES, TEMPLATE_FILES } from '../incidents';
 import { DRAFT_FILES } from '../incidents/drafts';
 import { type TemplateFile, parseTemplate } from '../incidents/template';
-import { countSolutions, rate, solve } from './engine';
 import { type IncidentFile, parseIncident } from './incident';
-import { emptyBoard } from './play';
-import { validate } from './validate';
+import { playability } from './playable';
+import { listed } from './progress';
+import { soundness } from './validate';
 
-const templates = new Map(
-  TEMPLATE_FILES.map(json => {
-    const file = json as TemplateFile;
-    return [file.id.toLowerCase(), file];
-  }),
-);
-const generated = (INCIDENT_FILES as IncidentFile[]).filter(
-  file => file.generator !== null,
-);
+const shipped = INCIDENT_FILES as readonly IncidentFile[];
+const drafts = DRAFT_FILES as readonly IncidentFile[];
+const templates = TEMPLATE_FILES as readonly TemplateFile[];
+const everyFile = [...shipped, ...drafts];
+const cases = everyFile.filter(({ severity }) => severity !== 'onboarding');
 
-describe('the shipped incidents, against the engine', () => {
-  for (const json of INCIDENT_FILES) {
-    const { id } = json as IncidentFile;
-    it(`${id} is sound, solvable without guessing and rated as filed`, () => {
-      const parsed = parseIncident(json);
-      assert.ok(parsed.ok, parsed.ok ? '' : parsed.errors.join('\n'));
-      const { incident } = parsed;
-      assert.deepEqual(validate(incident), []);
-      assert.equal(countSolutions(incident), 1);
-      const record = solve({ incident, board: emptyBoard() });
-      assert.ok(record.solved, 'the step solver gets stuck');
-      assert.equal(rate(incident, record).severity, incident.severity);
+const read = (file: IncidentFile) => {
+  const parsed = parseIncident(file);
+  assert.ok(parsed.ok, parsed.ok ? '' : parsed.errors.join('\n'));
+  return parsed.incident;
+};
+
+describe('every incident, shipped or a draft', () => {
+  for (const file of everyFile)
+    it(`${file.id} is sound and solved at its severity by looking and marking`, () => {
+      const incident = read(file);
+      assert.deepEqual(soundness(incident), []);
+      assert.deepEqual(playability(incident).faults, []);
+    });
+
+  for (const file of cases) {
+    it(`${file.id} has its statements in the order of the cast`, () => {
+      const order = file.cast.map(({ id }) => id);
+      const said = file.clues.map(({ subject }) => order.indexOf(subject));
+      assert.deepEqual(
+        said,
+        said.toSorted((a, b) => a - b),
+      );
+    });
+
+    it(`${file.id} still matches its template`, () => {
+      const template = templates.find(({ id }) => id === file.id);
+      assert.ok(template, 'no template');
+      const { crimeRoom, tails: _tails, ...brief } = template;
+      for (const [key, value] of Object.entries(brief))
+        assert.deepEqual(file[key as keyof IncidentFile], value, key);
+      const [row, column] = file.solution[file.target];
+      assert.equal(file.board.rooms[row - 1][column - 1], crimeRoom);
     });
   }
-});
 
-describe('the culprits', () => {
-  it('do not all have the same place in the cast', () => {
-    const files = [...INCIDENT_FILES, ...DRAFT_FILES] as IncidentFile[];
-    const places = files.map(({ cast, culprit }) =>
+  it('is a case of its own, with a number and a template of its own', () => {
+    const ids = cases.map(({ id }) => id);
+    assert.equal(new Set(ids).size, ids.length);
+    assert.deepEqual(
+      ids,
+      templates.map(({ id }) => id),
+    );
+    const stories = cases.map(({ target, culprit }) => `${target} ${culprit}`);
+    assert.equal(new Set(stories).size, stories.length);
+  });
+
+  it('has its culprit in no fixed place in the cast', () => {
+    const places = everyFile.map(({ cast, culprit }) =>
       cast.findIndex(({ id }) => id === culprit),
     );
     assert.ok(new Set(places).size >= 3);
   });
 });
 
-describe('the game’s templates', () => {
-  for (const json of TEMPLATE_FILES) {
-    const { id } = json as TemplateFile;
-    it(`${id} can be filled`, () => {
-      const parsed = parseTemplate(json);
-      assert.ok(parsed.ok, parsed.ok ? '' : parsed.errors.join('\n'));
-    });
-  }
-
-  it('each has its generated incident', () => {
-    const used = new Set(generated.map(file => file.generator?.template));
+describe('the shipped incidents', () => {
+  it('are numbered from the easiest severity to the hardest', () => {
     assert.deepEqual(
-      [...templates.keys()].filter(id => !used.has(id)),
-      [],
+      listed(shipped.map(read)).map(({ id }) => id),
+      shipped.map((_, i) => `INC-${String(i).padStart(3, '0')}`),
     );
+  });
+
+  it('come without the drafts', () => {
+    const src = new URL('../', import.meta.url);
+    const modules = readdirSync(src, {
+      recursive: true,
+      encoding: 'utf8',
+    }).filter(
+      name =>
+        /\.tsx?$/.test(name) &&
+        !/\.test\.tsx?$/.test(name) &&
+        !name.startsWith('incidents/drafts/'),
+    );
+    assert.ok(modules.includes('incidents/index.ts'));
+    // A dynamic import() is a chunk of its own, fetched only when it runs
+    const loads = modules.filter(name =>
+      /(from|^import)\s+['"][^'"]*\/drafts(\/[^'"]*)?['"]/m.test(
+        readFileSync(new URL(name, src), 'utf8'),
+      ),
+    );
+    assert.deepEqual(loads, []);
   });
 });
 
-describe('the generated incidents', () => {
-  for (const file of generated) {
-    it(`${file.id} still matches its template`, () => {
-      const template = templates.get(file.generator?.template ?? '');
-      assert.ok(template, `no template "${file.generator?.template}"`);
-      // The templates get the new row and column names first; the shipped
-      // files keep theirs until the redrafted incidents replace them
-      const unnamed = ({ board }: IncidentFile | TemplateFile) => ({
-        ...board,
-        rowNames: null,
-        columnNames: null,
-      });
-      assert.deepEqual(unnamed(file), unnamed(template), 'board');
-      for (const key of [
-        'id',
-        'severity',
-        'cast',
-        'target',
-        'culprit',
-      ] as const)
-        assert.deepEqual(file[key], template[key], key);
-      const [row, column] = file.solution[file.target];
-      assert.equal(
-        file.board.rooms[row - 1][column - 1],
-        template.crimeRoom,
-        'the target lies in the crime room',
-      );
+describe('the game’s templates', () => {
+  for (const file of templates)
+    it(`${file.id} can be filled`, () => {
+      const parsed = parseTemplate(file);
+      assert.ok(parsed.ok, parsed.ok ? '' : parsed.errors.join('\n'));
     });
-  }
 });

@@ -2,7 +2,6 @@ import { FURNITURE, type Position } from './board';
 import { byRoster } from './cast';
 import type { CastId, Clue, ClueType, Incident } from './incident';
 import { statementFault } from './phrases';
-import { rateRecord } from './rating';
 import {
   clueStatus,
   culpritOf,
@@ -11,7 +10,6 @@ import {
   roomAt,
 } from './rules';
 import { findSolutions } from './solutions';
-import { solveFrom } from './solver';
 
 const GIVEAWAY_TYPES: readonly ClueType[] = [
   'aloneWith',
@@ -79,7 +77,7 @@ export const givesCulpritAway = (incident: Incident, clue: Clue) => {
  * Whether an incident is a sound puzzle: the stored solution follows
  * every rule, it is the only one, its culprit is the stored one, and the
  * statements are fair. Empty when it is. How it solves is a question of
- * its own: `playability`, and `validate` for the shipped incidents
+ * its own, `playability`
  */
 export const soundness = (incident: Incident): readonly string[] => {
   const faults = solutionFaults(incident);
@@ -111,21 +109,4 @@ export const soundness = (incident: Incident): readonly string[] => {
       faults.push(`clues[${i}]: gives the culprit rule away`);
   });
   return faults;
-};
-
-/** `soundness`, and the step solver finishes it with the rating it is filed under */
-export const validate = (incident: Incident): readonly string[] => {
-  const faults = [...soundness(incident)];
-  // Against a wrong solution, how it solves says nothing
-  if (solutionFaults(incident).length > 0) return faults;
-  const record = solveFrom(incident, new Map());
-  if (!record.solved)
-    return [...faults, 'clues: the step solver gets stuck, it needs guessing'];
-  const { severity } = rateRecord(incident, record);
-  return severity === incident.severity
-    ? faults
-    : [
-        ...faults,
-        `severity: rates ${severity}, the file says ${incident.severity}`,
-      ];
 };

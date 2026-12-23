@@ -97,7 +97,7 @@ describe('what the ghost says', () => {
       'Everyone has a place, but something doesn’t fit yet.',
     );
     assert.match(
-      wrongText({ ...incident, id: 'INC-003' }),
+      wrongText({ ...incident, id: 'INC-004' }),
       / I’ve noted it on the card\.$/,
     );
     assert.equal(
@@ -134,7 +134,7 @@ describe('what the result says', () => {
   });
 
   it('is a first try with nobody wrong named and no wrong board, whatever the hints', () => {
-    const later = { id: IncidentIdSchema.parse('INC-003') };
+    const later = { id: IncidentIdSchema.parse('INC-004') };
     const first = 'Solved first try!';
     assert.equal(outcomeText(later, { rejected: 0, misses: 0 }), first);
     assert.equal(outcomeText(later, { rejected: 1, misses: 0 }), 'Solved!');

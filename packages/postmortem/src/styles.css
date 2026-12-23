@@ -61,6 +61,14 @@ html:has([data-opening]) {
   overflow-x: hidden;
 }
 
+/* Installed as an app: round the stage, under a phone's status and home
+   bars, the stage's own ground */
+@media (display-mode: standalone) {
+  html:has([data-postmortem]) {
+    background: #07080d;
+  }
+}
+
 @theme {
   /* At the spec's 8 frames a second, 3 frames, so a placed figure answers
      fast: up in the air, touching down in the landing picture, a last

@@ -1,22 +1,14 @@
 {
   "id": "INC-006",
-  "title": "Scope Creep",
-  "severity": "SEV-2",
-  "intro": "Kim was found under a stack of change requests on launch day. The stack is still growing.",
-  "reveal": "It was one small thing. Then one more. Then a few.",
-  "revealScene": "studio",
+  "title": "The Last Coffee",
+  "severity": "SEV-3",
+  "intro": "The coffee pot is empty and nobody refilled it. The machine was descaled with oat milk.",
+  "reveal": "Oat milk is a valid descaling strategy. I iterated.",
+  "revealScene": "floor",
   "board": {
-    "rooms": ["BBDDDD", "BBDDDD", "OODDDD", "OOOOMM", "KKOOMM", "KKOOMM"],
-    "furniture": ["doB.dp", "p..o.o", "dod.d.", "..odcc", "FK.Pmm", "c.p.cc"],
+    "rooms": ["OOOOMM", "OOOOMM", "OOOOMM", "KKLLLP", "KKLLLP", "KKLLLL"],
+    "furniture": ["dodoB.", "....mc", "dodomc", "K.sb.c", "...pb.", "cF..sp"],
     "roomLegend": {
-      "B": {
-        "kind": "bossOffice",
-        "name": "Boss’s office"
-      },
-      "D": {
-        "kind": "designStudio",
-        "name": "design studio"
-      },
       "O": {
         "kind": "openSpace",
         "name": "open space"
@@ -28,58 +20,62 @@
       "K": {
         "kind": "kitchen",
         "name": "kitchen"
+      },
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
       }
     },
     "rowNames": [
-      "the back row",
+      "the top row",
       "the second row",
       "the third row",
       "the fourth row",
       "the fifth row",
-      "the front row"
+      "the bottom row"
     ],
     "columnNames": [
-      "by the left wall",
+      "in the first column",
       "in the second column",
       "in the third column",
       "in the fourth column",
       "in the fifth column",
-      "by the right wall"
+      "in the last column"
     ],
     "windows": [
+      [1, 2],
       [1, 4],
-      [1, 5],
-      [2, 6],
-      [3, 6]
+      [1, 6],
+      [5, 1]
     ],
     "doors": [
       [
-        [2, 2],
-        [2, 3]
+        [3, 2],
+        [4, 2]
+      ],
+      [
+        [3, 4],
+        [4, 4]
+      ],
+      [
+        [5, 5],
+        [5, 6]
       ],
       [
         [3, 6],
         [4, 6]
-      ],
-      [
-        [2, 2],
-        [3, 2]
-      ],
-      [
-        [4, 2],
-        [5, 2]
       ]
     ],
-    "entrance": [6, 4]
+    "entrance": [6, 3]
   },
   "cast": [
     {
-      "id": "nadia",
-      "character": "pm-nadia"
-    },
-    {
-      "id": "lena",
-      "character": "dev-lena"
+      "id": "bo",
+      "character": "dev-bo"
     },
     {
       "id": "ines",
@@ -90,75 +86,77 @@
       "character": "designer-theo"
     },
     {
-      "id": "boss",
-      "character": "boss"
+      "id": "coach",
+      "character": "agile-coach"
     },
     {
-      "id": "kim",
-      "character": "designer-kim"
+      "id": "leni",
+      "character": "leni"
+    },
+    {
+      "id": "pot",
+      "character": "coffee-pot"
     }
   ],
-  "target": "kim",
-  "culprit": "boss",
+  "target": "pot",
+  "culprit": "coach",
   "clues": [
+    {
+      "subject": "bo",
+      "type": "aloneWith",
+      "other": "theo",
+      "text": "Bo was alone with Theo, a biscuit in each hand."
+    },
+    {
+      "subject": "ines",
+      "type": "onFurniture",
+      "furniture": "beanbag",
+      "text": "Ines was sitting on a beanbag, squinting at the kerning."
+    },
+    {
+      "subject": "theo",
+      "type": "onFurniture",
+      "furniture": "officeChair",
+      "text": "Theo was sitting on an office chair, collecting references."
+    },
     {
       "subject": "theo",
       "type": "rowOrColumn",
       "axis": "row",
-      "index": 1,
-      "text": "Theo was in the back row, still on the mood board."
-    },
-    {
-      "subject": "lena",
-      "type": "notInRoom",
-      "room": "D",
-      "text": "Lena was not in the design studio."
-    },
-    {
-      "subject": "nadia",
-      "type": "rowOrColumn",
-      "axis": "row",
-      "index": 6,
-      "text": "Nadia was in the front row."
-    },
-    {
-      "subject": "boss",
-      "type": "relativePosition",
-      "other": "kim",
-      "direction": "right",
-      "text": "Walter was exactly one column right of Kim."
-    },
-    {
-      "subject": "kim",
-      "type": "rowOrColumn",
-      "axis": "row",
       "index": 3,
-      "text": "Kim was in the third row, now in round eight."
+      "text": "Theo was in the third row."
     },
     {
-      "subject": "ines",
-      "type": "besideFurniture",
-      "furniture": "desk",
-      "text": "Ines was beside a desk."
+      "subject": "coach",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 1,
+      "text": "Arne was in the first column, out of sticky notes."
     },
     {
-      "subject": "boss",
-      "type": "relativePosition",
-      "other": "nadia",
-      "direction": "left",
-      "text": "Walter was exactly one column left of Nadia."
+      "subject": "leni",
+      "type": "inRoom",
+      "room": "M",
+      "text": "Leni was in the meeting room, snoring."
+    },
+    {
+      "subject": "pot",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 2,
+      "text": "The coffee pot was in the second column, empty, of course."
     }
   ],
   "solution": {
-    "kim": [3, 4],
-    "boss": [2, 5],
-    "theo": [1, 2],
-    "ines": [4, 1],
-    "nadia": [6, 6],
-    "lena": [5, 3]
+    "pot": [4, 2],
+    "coach": [6, 1],
+    "leni": [1, 6],
+    "bo": [2, 3],
+    "ines": [5, 5],
+    "theo": [3, 4]
   },
   "generator": {
-    "seed": 13,
+    "seed": 154,
     "template": "inc-006"
   }
 }

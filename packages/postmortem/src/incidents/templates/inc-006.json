@@ -1,22 +1,14 @@
 {
   "id": "INC-006",
-  "title": "Scope Creep",
-  "severity": "SEV-2",
-  "intro": "Kim was found under a stack of change requests on launch day. The stack is still growing.",
-  "reveal": "It was one small thing. Then one more. Then a few.",
-  "revealScene": "studio",
+  "title": "The Last Coffee",
+  "severity": "SEV-3",
+  "intro": "The coffee pot is empty and nobody refilled it. The machine was descaled with oat milk.",
+  "reveal": "Oat milk is a valid descaling strategy. I iterated.",
+  "revealScene": "floor",
   "board": {
-    "rooms": ["BBDDDD", "BBDDDD", "OODDDD", "OOOOMM", "KKOOMM", "KKOOMM"],
-    "furniture": ["doB.dp", "p..o.o", "dod.d.", "..odcc", "FK.Pmm", "c.p.cc"],
+    "rooms": ["OOOOMM", "OOOOMM", "OOOOMM", "KKLLLP", "KKLLLP", "KKLLLL"],
+    "furniture": ["dodoB.", "....mc", "dodomc", "K.sb.c", "...pb.", "cF..sp"],
     "roomLegend": {
-      "B": {
-        "kind": "bossOffice",
-        "name": "Boss’s office"
-      },
-      "D": {
-        "kind": "designStudio",
-        "name": "design studio"
-      },
       "O": {
         "kind": "openSpace",
         "name": "open space"
@@ -28,6 +20,14 @@
       "K": {
         "kind": "kitchen",
         "name": "kitchen"
+      },
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
       }
     },
     "rowNames": [
@@ -47,39 +47,35 @@
       "in the last column"
     ],
     "windows": [
+      [1, 2],
       [1, 4],
-      [1, 5],
-      [2, 6],
-      [3, 6]
+      [1, 6],
+      [5, 1]
     ],
     "doors": [
       [
-        [2, 2],
-        [2, 3]
+        [3, 2],
+        [4, 2]
+      ],
+      [
+        [3, 4],
+        [4, 4]
+      ],
+      [
+        [5, 5],
+        [5, 6]
       ],
       [
         [3, 6],
         [4, 6]
-      ],
-      [
-        [2, 2],
-        [3, 2]
-      ],
-      [
-        [4, 2],
-        [5, 2]
       ]
     ],
-    "entrance": [6, 4]
+    "entrance": [6, 3]
   },
   "cast": [
     {
-      "id": "nadia",
-      "character": "pm-nadia"
-    },
-    {
-      "id": "lena",
-      "character": "dev-lena"
+      "id": "bo",
+      "character": "dev-bo"
     },
     {
       "id": "ines",
@@ -90,24 +86,28 @@
       "character": "designer-theo"
     },
     {
-      "id": "boss",
-      "character": "boss"
+      "id": "coach",
+      "character": "agile-coach"
     },
     {
-      "id": "kim",
-      "character": "designer-kim"
+      "id": "leni",
+      "character": "leni"
+    },
+    {
+      "id": "pot",
+      "character": "coffee-pot"
     }
   ],
-  "target": "kim",
-  "culprit": "boss",
-  "crimeRoom": "D",
+  "target": "pot",
+  "culprit": "coach",
+  "crimeRoom": "K",
   "tails": {
-    "kim": [
+    "pot": [
       {
-        "text": "out of patience"
+        "text": "empty, of course"
       },
       {
-        "text": "very tired"
+        "text": "foaming gently"
       }
     ]
   }

@@ -1,33 +1,33 @@
 {
   "id": "INC-010",
-  "title": "Out of Office",
+  "title": "The Roadmap Heist",
   "severity": "SEV-1",
-  "intro": "Piet’s holiday was cancelled on the last day before it. The auto-reply was already on.",
-  "reveal": "The security training was due today. It’s mandatory.",
-  "revealScene": "office",
+  "intro": "The Q3 roadmap vanished from the wall the night before the board meeting. Only “Q3” is left.",
+  "reveal": "I didn’t steal it. I redesigned it. It’s on a mood board.",
+  "revealScene": "meetingRoom",
   "board": {
-    "rooms": ["IIOOBB", "IIOOBB", "IIOOOO", "OOOOKK", "RRRRKK", "RRRRKK"],
-    "furniture": ["R.d.do", ".o..p.", "R.d.dp", "P...FK", "s.p..c", ".do.W."],
+    "rooms": ["BBMMMM", "BBMMMM", "OOODDD", "OOODDD", "KKODDD", "KKOOOO"],
+    "furniture": ["doB..p", "f.cmmc", "do.B..", "dop.b.", "FK.d.p", "c.P..W"],
     "roomLegend": {
-      "I": {
-        "kind": "itCorner",
-        "name": "IT corner"
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
       },
       "O": {
         "kind": "openSpace",
         "name": "open space"
       },
-      "B": {
-        "kind": "bossOffice",
-        "name": "Boss’s office"
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
       },
       "K": {
         "kind": "kitchen",
         "name": "kitchen"
-      },
-      "R": {
-        "kind": "reception",
-        "name": "reception"
       }
     },
     "rowNames": [
@@ -47,67 +47,67 @@
       "in the last column"
     ],
     "windows": [
-      [1, 3],
       [1, 4],
-      [1, 6],
-      [2, 6]
+      [1, 5],
+      [3, 6],
+      [4, 6]
     ],
     "doors": [
       [
-        [4, 2],
-        [5, 2]
+        [2, 3],
+        [3, 3]
       ],
       [
         [2, 2],
-        [2, 3]
+        [3, 2]
       ],
       [
-        [5, 4],
-        [5, 5]
+        [5, 5],
+        [6, 5]
       ],
       [
-        [2, 4],
-        [2, 5]
+        [4, 2],
+        [5, 2]
       ]
     ],
-    "entrance": [6, 3]
+    "entrance": [6, 4]
   },
   "cast": [
     {
-      "id": "jo",
-      "character": "pm-jo"
+      "id": "piet",
+      "character": "pm-piet"
     },
     {
-      "id": "bo",
-      "character": "dev-bo"
+      "id": "theo",
+      "character": "designer-theo"
+    },
+    {
+      "id": "kim",
+      "character": "designer-kim"
     },
     {
       "id": "boss",
       "character": "boss"
     },
     {
-      "id": "intern",
-      "character": "intern"
+      "id": "leni",
+      "character": "leni"
     },
     {
-      "id": "it",
-      "character": "it"
-    },
-    {
-      "id": "piet",
-      "character": "pm-piet"
+      "id": "roadmap",
+      "character": "roadmap"
     }
   ],
-  "target": "piet",
-  "culprit": "it",
-  "crimeRoom": "I",
+  "target": "roadmap",
+  "culprit": "theo",
+  "crimeRoom": "D",
   "tails": {
-    "piet": [
+    "roadmap": [
       {
-        "text": "suitcase packed"
+        "text": "no dates on it"
       },
       {
-        "text": "auto-reply still on"
+        "text": "subject to change"
       }
     ]
   }

@@ -16,7 +16,7 @@ Trial and error is a fault of the incident, not of the player.
 
 ## What was wrong with the first ten incidents
 
-They had one solution and the step solver solved them “without guessing”, yet they played like guessing. Measured on 2026-12-22 with a simulated player who has only the statements, the X marks and the people already placed (techniques 1 to 6 below):
+They had one solution and the step solver solved them “without guessing”, yet they played like guessing. Measured on 2026-12-22 with a simulated player who has only the statements, the X marks and the people already placed (techniques 1 to 6 below). The numbers are the ones the incidents had then; the redrafted ones that replaced them follow the rules below:
 
 - That player finishes 1 of the 11 (INC-004). In 6 (INC-002, 003, 006, 008, 009, 010) nobody can ever be placed, in INC-000, 005 and 007 it ends after one person, in INC-001 after three. INC-006 to INC-010 are SEV-2 and SEV-1 and may ask for more than that, but they start with nothing to hold on to.
 - The step solver keeps a perfect list of open cells for every person at once. INC-009 takes it 37 steps before the first placement, 26 of its 50 steps are a “what if”. No one does that in their head.
@@ -109,7 +109,7 @@ The exact words, and the ones to avoid, are in the [glossary](glossary.md).
 
 A quick random search on six of our floor plans (INC-001, 003, 005, 006, 009, 010) found incidents for each that solve with techniques 1 to 6 alone. Of 206 layouts tried, 184 had a set of statements that does, and 102 of those had exactly one solution and at least two marking steps before the first placement. The best one on each floor plan needed one statement per person. So the floor plans can stay.
 
-An example on INC-005's floor plan, not a shipped incident:
+An example on the floor plan of The Last Coffee, not a shipped incident:
 
 - Arne was beside the coffee machine.
 - Leni was curled up on a sofa.

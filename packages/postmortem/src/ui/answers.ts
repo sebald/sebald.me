@@ -99,6 +99,18 @@ const letter = (up: number) => (sheet: Sheet) => {
   sheet.copy({ x: 5, y: 24, width: 23, height: 8 });
 };
 
+/** Pressed down to a `part` of its height, its foot where it is */
+const pressed =
+  (part: number) =>
+  ({ copy, size: { width, height } }: Sheet) => {
+    const shown = Math.round(height * part);
+    for (let y = 0; y < shown; y++)
+      copy(
+        { x: 0, y: Math.floor((y * height) / shown), width, height: 1 },
+        { y: height - shown + y },
+      );
+  };
+
 type Colour = readonly [number, number, number];
 
 /** The server's lamps, all on or all off */
@@ -208,6 +220,21 @@ export const ANSWERS: Record<TargetId, Answer> = {
       ],
     },
     peak: 2,
+  },
+  'rubber-duck': {
+    at: step => ({
+      paint: pressed(held([0.5, 1, 0.65, 1], step)),
+      up: held([0, 6, 0, 3, 0], step),
+    }),
+    // In as it is pressed, out as it pops up
+    sound: {
+      notes: [
+        pulse(0, 91, 0.062, 0.13, 0.25, { slideTo: 84 }),
+        pulse(0.125, 86, 0.1, 0.13, 0.25, { slideTo: 96 }),
+        pulse(0.375, 91, 0.062, 0.13, 0.25, { slideTo: 98 }),
+      ],
+    },
+    peak: 1,
   },
   boss: {
     at: (step, side) => ({
