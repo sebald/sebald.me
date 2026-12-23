@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 
 import { onAStage } from '../../../.storybook/stage';
 import { Picker, PickerItem } from '../picker/picker';
@@ -7,6 +7,15 @@ import { OnTheStage as OnTheStageExample } from './examples/on-the-stage';
 import { TitleMenu } from './examples/title-menu';
 import { WithLegend as WithLegendExample } from './examples/with-legend';
 import { Legend, Window, type WindowProps } from './window';
+
+/** A window alone, in a box as narrow as a small panel */
+const narrow: Decorator[] = [
+  Story => (
+    <div className="w-[calc(var(--px)*200)] max-w-full">
+      <Story />
+    </div>
+  ),
+];
 
 const meta = {
   title: 'Components/Window',
@@ -23,19 +32,12 @@ const meta = {
     },
     children: { control: 'text' },
   },
-  decorators: [
-    Story => (
-      <div className="w-[calc(var(--px)*200)] max-w-full">
-        <Story />
-      </div>
-    ),
-  ],
 } satisfies Meta<typeof Window>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { decorators: narrow };
 
 const Menu = ({ size }: Pick<WindowProps, 'size'>) => (
   <Window size={size}>
@@ -62,15 +64,18 @@ export const Overview: Story = {
 };
 
 export const WithLegend: Story = {
+  decorators: narrow,
   render: args => <WithLegendExample {...args} />,
 };
 
 export const OnTheStage: Story = {
+  decorators: narrow,
   parameters: { controls: { disable: true } },
   render: () => <OnTheStageExample />,
 };
 
 export const AMenu: Story = {
+  decorators: narrow,
   parameters: { controls: { disable: true } },
   render: () => <AMenuExample />,
 };
