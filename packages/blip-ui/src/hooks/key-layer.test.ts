@@ -55,6 +55,26 @@ describe('keys between menus on one layer', () => {
     leaves.forEach(leave => leave());
   });
 
+  it('go to a menu the pointer moves over, not one that opens under it at rest', () => {
+    const a = menu(1);
+    const b = menu(2);
+    const leaves = [
+      joinKeyScope('menu', null, a),
+      joinKeyScope('menu', null, b),
+    ];
+    const moveTo = (element: HTMLElement, clientX: number) =>
+      element.dispatchEvent(
+        Object.assign(new Event('pointermove'), { clientX, clientY: 0 }),
+      );
+    moveTo(a, 5);
+    press(b, 'pointerenter');
+    moveTo(b, 5);
+    assert.equal(holdsKeys('menu', null, a), true);
+    moveTo(b, 6);
+    assert.equal(holdsKeys('menu', null, b), true);
+    leaves.forEach(leave => leave());
+  });
+
   it('fall back to the first when the claimed menu goes', () => {
     const a = menu(1);
     const b = menu(2);
@@ -159,5 +179,32 @@ describe('a focused grid cell', () => {
     ])
       assert.equal(focusTakes(keyOn(target, key)), true, key);
     assert.equal(focusTakes(keyOn(target, 'x')), false);
+  });
+});
+
+const tab = (selected: boolean) => ({
+  getAttribute: (name: string) =>
+    ({ role: 'tab', 'aria-selected': String(selected) })[name] ?? null,
+  closest: (selector: string) => {
+    const ones = selector.split(',');
+    if (ones.includes(`[role=tab][aria-selected=${selected}]`)) return {};
+    if (ones.includes('[role=tablist]')) return { getAttribute: roleOfList };
+    return null;
+  },
+});
+const roleOfList = (name: string) => (name === 'role' ? 'tablist' : null);
+
+describe('a focused tab', () => {
+  it('takes Enter and Space until it is open, then leaves them', () => {
+    for (const key of ['Enter', ' ']) {
+      assert.equal(focusTakes(keyOn(tab(false), key)), true, key);
+      assert.equal(focusTakes(keyOn(tab(true), key)), false, key);
+    }
+  });
+
+  it('leaves Up and Down to a menu, open or not', () => {
+    for (const selected of [true, false])
+      for (const key of ['ArrowUp', 'ArrowDown'])
+        assert.equal(focusTakes(keyOn(tab(selected), key)), false, key);
   });
 });

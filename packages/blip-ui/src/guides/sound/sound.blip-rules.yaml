@@ -1,0 +1,27 @@
+page: sound
+rules:
+  - id: C-SOUND-1
+    text: Wrap the game once in a SoundProvider, around its stage, with a storageKey of its own, apart from the save.
+    web: neutral
+    markers: [review]
+    fix: |
+      <SoundProvider storageKey="postmortem:sound">
+        <Stage>…</Stage>
+      </SoundProvider>
+  - id: C-SOUND-2
+    text: Play a part's sound through useFeedback(), by what happened, and the game's own effects and music through useSound(), as data; no AudioContext or audio file of your own.
+    web: neutral
+    markers: [review]
+    fix: |
+      const { effect } = useSound();
+      effect(SOLVED);
+  - id: C-SOUND-3
+    text: Change one of the kit's sounds through the provider's overrides, never by playing a second sound over it.
+    web: neutral
+    markers: [review]
+    fix: |
+      <SoundProvider storageKey="pushback-sound" overrides={{ stamp: null }}>
+  - id: A-SOUND-1
+    text: Keep sound and music off until the player turns them on, give each its own switch, and never say anything by sound alone.
+    web: aligns
+    markers: [review]

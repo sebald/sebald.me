@@ -1,6 +1,9 @@
-import type { SVGAttributes } from 'react';
+'use client';
+
+import { type SVGAttributes, useEffect, useEffectEvent } from 'react';
 
 import { px } from '../../foundations/pixel';
+import { useFeedback } from '../../providers/feedback';
 import { stampLayout, type StampSize } from './stamp.layout';
 import { stamp } from './stamp.styles';
 
@@ -23,6 +26,12 @@ export interface StampProps extends Omit<
    * @default 'default'
    */
   size?: 'default' | 'large';
+  /**
+   * Play `stamp` through `useFeedback()` when it comes down: for the one
+   * that lands, not each of a list of results
+   * @default false
+   */
+  sound?: boolean;
 }
 
 /**
@@ -46,10 +55,16 @@ export const Stamp = ({
   word,
   variant = 'danger',
   size = 'default',
+  sound = false,
   className,
   style,
   ...props
 }: StampProps) => {
+  const play = useFeedback();
+  const land = useEffectEvent(() => play('stamp'));
+  useEffect(() => {
+    if (sound) land();
+  }, [sound]);
   const { width, height, frame, letters } = stampLayout(word, size);
   const lightRows = LIGHT_ROWS[variant][size];
   return (
