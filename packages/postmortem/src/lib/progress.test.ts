@@ -12,8 +12,10 @@ import {
   countHint,
   countMiss,
   countRejection,
+  hasMadeMaybe,
   hasProgress,
   keepBoard,
+  keepSaid,
   listed,
   nextUp,
   playFor,
@@ -22,6 +24,7 @@ import {
   skipOnboarding,
   startIncident,
   statusOf,
+  wouldCountHint,
 } from './progress';
 import { type Save, emptySave, fromSaved, parseSave } from './save';
 
@@ -280,6 +283,42 @@ describe('a run', () => {
     save = countHint(save, 'INC-000', 'a');
     save = startIncident(save, 'INC-000');
     assert.equal(save.incidents['INC-000']?.current?.hints, 0);
+  });
+});
+
+describe('what the ghost has to know', () => {
+  it('keeps a line it said once', () => {
+    const once = keepSaid(emptySave(), 'tick');
+    assert.deepEqual(once.said, ['tick']);
+    assert.equal(keepSaid(once, 'tick'), once);
+    assert.deepEqual(keepSaid(once, 'maybe').said, ['tick', 'maybe']);
+  });
+
+  it('knows a hint that would count: not a free one, nor one counted already', () => {
+    const save = startIncident(
+      resolved(emptySave(), 'INC-000', 'INC-001'),
+      'INC-002',
+    );
+    assert.equal(wouldCountHint(save, 'INC-002', 'a'), true);
+    const counted = countHint(save, 'INC-002', 'a');
+    assert.equal(wouldCountHint(counted, 'INC-002', 'a'), false);
+    assert.equal(wouldCountHint(counted, 'INC-002', 'b'), true);
+    const free = startIncident(resolved(emptySave(), 'INC-000'), 'INC-001');
+    assert.equal(wouldCountHint(free, 'INC-001', 'a'), false);
+  });
+
+  it('knows whether there is a maybe on any board in progress', () => {
+    const save = startIncident(emptySave(), 'INC-000');
+    assert.equal(hasMadeMaybe(emptySave()), false);
+    assert.equal(hasMadeMaybe(save), false);
+    const member = CastIdSchema.parse('jo');
+    const withMarks = (cells: readonly Position[]) =>
+      keepBoard(save, 'INC-000', {
+        ...emptyBoard(),
+        marks: new Map([[member, cells]]),
+      });
+    assert.equal(hasMadeMaybe(withMarks([[2, 3]])), true);
+    assert.equal(hasMadeMaybe(withMarks([])), false);
   });
 });
 

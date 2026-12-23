@@ -103,7 +103,12 @@ const besides = (target: Box, art: number): Beside[] => {
  * a target, over as little as it can of what the player needs. Where the
  * stage is too small for both, they hide the least
  */
-export const floatSpot = ({
+export const floatSpot = (room: Room): Floating | null =>
+  spotFor(room) ??
+  // Beside a target at the stage's edge there may be no room for the ghost
+  (room.targets.length > 0 ? spotFor({ ...room, targets: [] }) : null);
+
+const spotFor = ({
   stage,
   targets,
   obstacles,

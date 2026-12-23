@@ -80,6 +80,19 @@ describe('where the floating ghost goes', () => {
     assert.equal(area(words, statement), 0);
   });
 
+  it('only talks where there is no room beside what it should point at', () => {
+    const { stage, art, px } = stages.phone;
+    const at = floatSpot({
+      stage,
+      art,
+      px,
+      bubble: { width: 250, height: 110 },
+      targets: [{ x: 0, y: stage.height + 40, width: stage.width, height: 40 }],
+      obstacles: [],
+    });
+    assert.equal(at?.ghost.pose, 'talk');
+  });
+
   it('finds a gap just high enough for the ghost with its bubble beside it', () => {
     const { stage, art, px } = stages.phone;
     const bubble = { width: 250, height: 110 };

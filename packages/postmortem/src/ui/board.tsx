@@ -30,6 +30,7 @@ import {
 import { artFor } from '../assets/art';
 import { loadImage } from '../assets/load';
 import type { Beat, BeatMistake, BeatTarget } from '../incidents/day-one';
+import { type GhostLine, sayTo } from '../incidents/ghost-lines';
 import type { Position } from '../lib/board';
 import { isPerson } from '../lib/cast';
 import { typeCheat } from '../lib/cheats';
@@ -97,6 +98,7 @@ import {
 import { FloatingGhost, pointAt, RestingGhost } from './floating-ghost';
 import { FloorPlan } from './floor-plan';
 import { Choice, GhostSays } from './ghost';
+import { type LineMoment, lineFor } from './ghost-line';
 import { FLIGHT_MS, type GhostMove } from './ghost-moves';
 import { restingSpot, spotBeside, spotOff } from './ghost-spot';
 import { SEVERITY_LABELS } from './incidents';
@@ -125,6 +127,12 @@ interface BoardScreenProps {
   onChange: (board: BoardState) => void;
   /** A hint opened, by its `shownHintKey`: again each time the same one is */
   onHint: (hint: string) => void;
+  /** Whether that hint would add to the result */
+  costs: (hint: string) => boolean;
+  /** The ghost's lines the player has heard, on any board */
+  said: readonly string[];
+  hasMadeMaybe: boolean;
+  onSaid: (line: string) => void;
   /** Everyone has a place and it does not fit: again each time the same arrangement is up */
   onMiss: () => void;
   /** Someone named who was not the culprit */
@@ -215,6 +223,16 @@ const neededFor = (beat: Beat | null) => {
   return goal?.kind === 'cross' ? [pointAt.button('x')] : [];
 };
 
+type Ways = NonNullable<GhostLine['how']>;
+
+/** How to do what the ghost says, by keys or by touch */
+const How = ({ keys, touch }: Ways) => (
+  <>
+    <span className="touch:hidden"> {keys}</span>
+    <span className="hidden touch:inline"> {touch}</span>
+  </>
+);
+
 /** Between the wide column's parts: `section` with room, down to `related` (`useAir`) */
 const COLUMN_GAP =
   'gap-[calc(--theme(--spacing-related)_+_(--theme(--spacing-section)_-_--theme(--spacing-related))_*_var(--air,1))]';
@@ -229,6 +247,10 @@ const Play = ({
   board: saved,
   onChange,
   onHint,
+  costs,
+  said: heardLines,
+  hasMadeMaybe,
+  onSaid,
   onMiss,
   onWrongGuess,
   onResolve,
@@ -286,6 +308,14 @@ const Play = ({
     /** A “what if” on its second picture */
     further: boolean;
   } | null>(null);
+  const lineOn = (moment: LineMoment) =>
+    beats === undefined
+      ? lineFor(moment, { incident, said: heardLines, hasMadeMaybe })
+      : null;
+  /** What the ghost says after Day One, until the player goes on or closes it */
+  const [line, setLine] = useState<GhostLine | null>(() => lineOn('opened'));
+  /** Whose statement the line about ticking points at */
+  const [about, setAbout] = useState<CastId | null>(null);
   /** Where a hint's step just wrote its notes */
   const [fresh, setFresh] = useState<readonly Position[]>([]);
   /** The cursor went on by keys while the hint was open, so it shows again */
@@ -493,6 +523,12 @@ const Play = ({
     setShaking(null);
     setHistory(next);
     setGhost(null);
+    if (action?.kind === 'place') {
+      setLine(lineOn('placed'));
+      setAbout(action.member);
+    }
+    if (action?.kind === 'tick' && line?.when.kind === 'placedSomeone')
+      setLine(null);
     setFresh([]);
     setDenied([]);
     setFlight(null);
@@ -516,7 +552,11 @@ const Play = ({
     }
     const found = hintOn({ incident, board });
     const view = showHint(incident, board, found);
-    onHint(shownHintKey(board, view));
+    const key = shownHintKey(board, view);
+    const first = costs(key) ? lineOn('countedHint') : null;
+    setLine(first);
+    if (first) return;
+    onHint(key);
     setGhost({ hint: view, isStep: found.kind === 'step', further: false });
     setWalked(false);
     setLooking(null);
@@ -667,6 +707,7 @@ const Play = ({
     if (landing || fits || !canMaybe || !waiting) return;
     setCrossing(false);
     setTwice(on);
+    if (line?.when.kind === 'openedSeverity') setLine(null);
     announce(`${on ? 'Maybe' : 'Place'} ${shortName(nameOf(selected))}`);
   };
 
@@ -727,11 +768,25 @@ const Play = ({
     // The button stays while the next bubble has it too
     if (beatAt(doneRef.current ?? 0)?.move.kind !== 'next') leaveGhost();
   };
+  const isMaybeLine = line?.when.kind === 'openedSeverity';
+  const lineShows =
+    line !== null &&
+    ending === null &&
+    !landing &&
+    !ghost &&
+    !doubted &&
+    // It is about the picked face
+    (!isMaybeLine || (waiting && !crossing));
+  const closeLine = () => {
+    leaveGhost();
+    setLine(null);
+  };
   const escape = () => {
     if (ghost) closeHint();
     else if (doubted) setKeptLookingAt(placements);
     // Where it explains there is nothing to put away but its Next
     else if (open && !explains) hushGhost();
+    else if (lineShows) closeLine();
     else pause();
   };
   useKeys({ Escape: escape }, overlay === null && named === null, true);
@@ -957,11 +1012,46 @@ const Play = ({
       }
     >
       {says.say}
-      {how && (
+      {how && <How {...how} />}
+    </FloatingGhost>
+  );
+  const toldClue = incident.clues.findIndex(({ subject }) => subject === about);
+  const lineSays =
+    line && sayTo(line, selected === null ? '' : nameOf(selected));
+  const lineTarget = (): string[] => {
+    switch (line?.when.kind) {
+      case 'openedSeverity':
+        return selected === null ? [] : [pointAt.cast(selected)];
+      case 'placedSomeone':
+        // On a phone the ghost would stand on the statement above it
+        return tall || toldClue < 0 ? [] : [pointAt.clue(toldClue)];
+      default:
+        return [];
+    }
+  };
+  const lineBubble = lineShows && lineSays && (
+    <FloatingGhost
+      size={incident.board.size}
+      stage={stageRef}
+      label="Ghost"
+      together
+      says={lineSays}
+      targets={lineTarget()}
+      needed={[]}
+      controls={
         <>
-          <span className="touch:hidden"> {how.keys}</span>
-          <span className="hidden touch:inline"> {how.touch}</span>
+          {line.when.kind === 'countedHint' && (
+            <Choice main label="Show me" keys="H" onClick={hint} />
+          )}
+          <Choice label="Close" keys="Esc" onClick={closeLine} />
         </>
+      }
+    >
+      {lineSays}
+      {line.how && (
+        <span className="block">
+          <How {...line.how} />
+        </span>
       )}
     </FloatingGhost>
   );
@@ -1017,8 +1107,8 @@ const Play = ({
       {picture.text}
     </FloatingGhost>
   );
-  const line = open ? says.say : null;
-  const tell = useEffectEvent((text: string) => {
+  const beatLine = open ? says.say : null;
+  const tell = useEffectEvent((text: string, how?: Ways) => {
     play('type', text, GHOST_VOICE);
     const said = [
       reply.current && `${reply.current}.`,
@@ -1030,8 +1120,21 @@ const Play = ({
     announce(said.filter(Boolean).join(' '));
   });
   useEffect(() => {
-    if (line) tell(line);
-  }, [line]);
+    if (beatLine) tell(beatLine, how);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- `how` belongs to the line, and only a new line is told
+  }, [beatLine]);
+  const toldLine = useRef<string | null>(null);
+  const tellLine = useEffectEvent(() => {
+    if (!line || !lineSays || toldLine.current === line.id) return;
+    toldLine.current = line.id;
+    onSaid(line.id);
+    tell(lineSays, line.how);
+  });
+  // Not again for the next one picked, though the bubble then has their name
+  const lineShown = lineShows ? line.id : null;
+  useEffect(() => {
+    if (lineShown) tellLine();
+  }, [lineShown]);
   const ghostSays = doubted ? (
     <GhostSays
       text={wrongText(incident)}
@@ -1439,6 +1542,7 @@ const Play = ({
       )}
       {floating}
       {hintBubble}
+      {lineBubble}
       {talking && !open && (
         <RestingGhost size={incident.board.size} onCall={callGhost} />
       )}

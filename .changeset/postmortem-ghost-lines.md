@@ -1,4 +1,5 @@
 ---
+'@sebald/postmortem': patch
 ---
 
-Postmortem: what the ghost says once after Day One; not in the game yet.
+After Day One the ghost says four more things, each once: on opening INC-001, after the first placement (ticking statements off), before the first hint that counts, and how to make a maybe
