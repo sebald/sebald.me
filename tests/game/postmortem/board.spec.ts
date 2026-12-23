@@ -984,14 +984,16 @@ test.describe('the board', () => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await onBoard(
       page,
-      saveWith(skipOnboarding, solvedBefore(index), save =>
+      saveWith(skipOnboarding, ...solvedBefore(index), save =>
         startIncident(save, 'INC-004'),
       ),
     );
-    const list = statementLines(page);
-    await expect(list.getByRole('listitem')).toHaveCount(clues.length);
     const actions = (await action(page, 'Hint').boundingBox())!;
-    for (const line of await list.getByRole('listitem').all()) {
+    for (const { text } of clues) {
+      const line = statementLines(page).getByRole('button', {
+        name: text,
+        exact: true,
+      });
       await expect(line).toBeVisible();
       const { y, height } = (await line.boundingBox())!;
       expect(y + height).toBeLessThanOrEqual(actions.y);
