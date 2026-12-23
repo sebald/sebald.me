@@ -1,4 +1,6 @@
-import { cva } from '../../utils/styles';
+import { LARGE } from '../../foundations/text-size';
+import { type ClassValue, cva } from '../../utils/styles';
+import type { WindowProps } from './window';
 
 export const window = {
   // As wide as what is in it, never wider than its container: a box that
@@ -7,7 +9,16 @@ export const window = {
   // upright). In a bounded column (a `Screen`) it may get less room than
   // it would take: `min-h-0` lets it, and its menu takes the cut by
   // scrolling
-  root: cva({ base: 'relative flex min-h-0 w-fit max-w-full flex-col' }),
+  root: cva({
+    base: 'relative flex min-h-0 w-fit max-w-full flex-col',
+    variants: {
+      size: { default: '', large: LARGE } satisfies Record<
+        NonNullable<WindowProps['size']>,
+        ClassValue
+      >,
+    },
+    defaultVariants: { size: 'default' },
+  }),
   ring: cva({ base: 'absolute' }),
   body: cva({
     base: [

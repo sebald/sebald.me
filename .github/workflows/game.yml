@@ -2,8 +2,8 @@ name: Game
 
 # Plays Pushback and Postmortem through their screens (tests/game): the flows by keys and
 # by touch, and a screenshot of each screen against its baseline. Runs
-# only when the game, Blip UI (its screens are built from the kit), its
-# tests or this workflow change, or by hand.
+# only when the game, Blip UI (its screens are built from the kit), the
+# site's styles and fonts, the game's page, its tests or this workflow change, or by hand.
 on:
   pull_request:
     # blip-harness: its task pull requests change the kit the game is built
@@ -14,6 +14,9 @@ on:
       - 'packages/pushback/**'
       - 'packages/postmortem/**'
       - 'packages/blip-ui/**'
+      - 'src/css/**'
+      - 'src/app/(page)/lab/pushback/**'
+      - 'src/app/(page)/lab/postmortem/**'
       - 'tests/game/**'
       - 'playwright.game.config.ts'
       - '.github/workflows/game.yml'

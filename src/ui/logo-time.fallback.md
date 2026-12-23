@@ -1,6 +1,6 @@
 # TimeLogo fallback plan — option (b') preserved-weights redistribution
 
-This document exists so that if the current `logo-time.tsx` implementation
+This document exists so that if the current `logo-time-live.tsx` implementation
 (approach **(a')**: rotate the existing dither SVG) ever looks wrong, the
 alternative approach **(b')** is fully specified and ready to implement
 without re-running the design conversation.
@@ -9,7 +9,7 @@ without re-running the design conversation.
 
 ## Current approach — (a') rotate the SVG
 
-`logo-time.tsx` takes the hardcoded `DITHER_PATHS` from `logo-dither.ts` and
+`logo-time-live.tsx` takes the hardcoded `DITHER_PATHS` from `logo-dither.ts` and
 wraps them in a `<g transform="rotate(θ 16 16)">`, where `θ = (hour % 12) * 30°`.
 Palette colors swap based on the 24-hour clock (mist → dawn → noon → sunset).
 The clipPath circle stays stationary in the parent coordinate system; since a

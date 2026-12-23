@@ -1,4 +1,4 @@
-import NextImage from 'next/image';
+import { getImageProps } from 'next/image';
 import type { PropsWithChildren } from 'react';
 
 import type { VariantProps } from '@/lib/styles.utils';
@@ -80,16 +80,21 @@ const Tile = ({
   alt = '',
   sizes = '(min-width: 768px) 480px, 66vw',
   className,
-}: BentoTileProps) => (
-  <span data-slot="bento-tile" className={styles.tile({ className })}>
-    <NextImage
-      src={src}
-      alt={alt}
-      fill
-      sizes={sizes}
-      className={styles.picture()}
-    />
-  </span>
-);
+}: BentoTileProps) => {
+  const { props } = getImageProps({
+    src,
+    alt,
+    fill: true,
+    sizes,
+    className: styles.picture(),
+  });
+
+  return (
+    <span data-slot="bento-tile" className={styles.tile({ className })}>
+      {/* oxlint-disable-next-line nextjs/no-img-element, jsx-a11y/alt-text -- optimized through `getImageProps`, which spares the page next/image's client code */}
+      <img {...props} />
+    </span>
+  );
+};
 
 export const Bento = Object.assign(Root, { Tile });
