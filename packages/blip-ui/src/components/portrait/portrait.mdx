@@ -31,7 +31,7 @@ Mira: We need this by Monday.
 2. **Frame**, a one pixel line with a pixel of ink inside it, drawn over the
    art's edge so a picture never covers it
 3. **Fallback**, `PortraitFallback`: the character's initials in the stage's
-   font, two letters at most, sized in stage pixels like the art it stands for (10, 16 and 28 for the three sizes, so they fill the frame
+   font, two letters at most, sized in stage pixels like the art it stands for (10, 16 and 32 for the three sizes, so they fill the frame
    and fit at every scale), shown while a `PortraitImage` loads or when
    there is none
 
@@ -43,9 +43,11 @@ The frame and the art sit on the grid in `--px`, whole stage pixels at every sca
 | -------- | ------- | -------------- |
 | `small`  | 16 × 16 | 20 × 20        |
 | `medium` | 24 × 24 | 28 × 28        |
-| `large`  | 40 × 40 | 44 × 44        |
+| `large`  | 48 × 48 | 52 × 52        |
 
-`medium` is the default; the initials grow with the size.
+`medium` is the default; the initials grow with the size. A game that draws
+its faces 24 pixels square shows them 1:1 in `medium` and doubled, whole
+pixels still, in `large`.
 
 ## State
 

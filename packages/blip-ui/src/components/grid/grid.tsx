@@ -80,7 +80,7 @@ export interface GridProps {
   columns: number;
   /** The cell the keys are on, `[row, column]` from 1; the state lives with the caller */
   active: GridPosition;
-  /** Called with the cell an arrow key, Home, End or a press moves to */
+  /** Called with the cell an arrow key, Home, End, a press or the focus moves to */
   onActiveChange: (active: GridPosition) => void;
   /** Its `GridCell`s, each with its `row` and `column`, in reading order */
   children: ReactNode;
@@ -236,8 +236,8 @@ export interface GridCellProps {
 
 /**
  * A cell of a `Grid`, at its `row` and `column`. A press makes it the
- * active cell first, then calls `onPress`. The kit draws the focus mark
- * over it, a frame inside its edge.
+ * active cell first, as anything that focuses it does, then calls
+ * `onPress`. The kit draws the focus mark over it, a frame inside its edge.
  */
 export const GridCell = ({
   row,
@@ -276,6 +276,9 @@ export const GridCell = ({
       className={grid.cell({ className })}
       style={{ gridColumn: column }}
       {...longPress.handlers}
+      // A press let go over another cell focuses this one without a click:
+      // the active cell goes along, or both would show the mark
+      onFocus={() => context.activate(at)}
       onClick={(event: MouseEvent) => {
         if (longPress.swallowClick(event)) return;
         context.activate(at);

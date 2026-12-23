@@ -134,6 +134,16 @@ test('each game keeps its switches under its own key', async () => {
   assert.deepEqual(engine.getSettings(), { sound: true, music: false });
 });
 
+test('what one game muted is not what the next one turns on', async () => {
+  const { getSettings, setSettings, setStorageKey, toggle } = await load();
+  setStorageKey('one:sound');
+  setSettings({ sound: false, music: true });
+  toggle();
+  setStorageKey('two:sound');
+  toggle();
+  assert.deepEqual(getSettings(), { sound: true, music: true });
+});
+
 test('turned back on, the sound plays what says it worked', async () => {
   const engine = await load();
   engine.arm();

@@ -11,7 +11,10 @@ import {
   crisp,
   crispScale,
   fitFor,
+  grownFor,
   scaleFor,
+  PHONE_ROWS,
+  smallTallFor,
   tallFor,
 } from '../../foundations/scale';
 import type { PixelsValue } from '../../providers/pixels';
@@ -28,7 +31,13 @@ const UPRIGHT = '(orientation: portrait)';
 const SIDEWAYS =
   '(orientation: landscape) and (pointer: coarse) and (max-height: 500px)';
 
-const SETTLED = { crop: 0, tall: false, turn: false, small: false } as const;
+const SETTLED = {
+  crop: 0,
+  tall: false,
+  turn: false,
+  small: false,
+  scrolls: false,
+} as const;
 
 const same = (a: PixelsValue, b: PixelsValue) =>
   a.scale === b.scale &&
@@ -38,6 +47,7 @@ const same = (a: PixelsValue, b: PixelsValue) =>
   a.rows === b.rows &&
   a.turn === b.turn &&
   a.small === b.small &&
+  a.scrolls === b.scrolls &&
   a.crisp === b.crisp &&
   a.backing === b.backing;
 
@@ -64,11 +74,18 @@ const smallViewportHeight = () => {
  * pixels where that keeps the game large enough (`fitFor`,
  * `crispScale`). `fixed` pins the scale (docs, a workbench). The device
  * pixel ratio is read again on resize and when it changes (another
- * screen, a page zoom).
+ * screen, a page zoom). With `tallWhenSmall` a window under `MIN_SCALE`
+ * gets the tall stage too, but not a phone on its side, and so does one
+ * held upright, but no phone, too low for the tall screens. `fill` lets it
+ * grow past 3 to that scale (`grownFor`), and the tall one take the whole
+ * width. Called outside a `Stage`, it needs what that `Stage` is given, or
+ * the two measure different stages.
  */
 export const useScale = (
   fixed?: number,
   native: Native = NATIVE,
+  tallWhenSmall = false,
+  fill?: number,
 ): PixelsValue => {
   const { width, height } = native;
   const [state, setState] = useState<PixelsValue>({
@@ -83,6 +100,7 @@ export const useScale = (
     const size = { width, height };
     const upright = window.matchMedia(UPRIGHT);
     const sideways = window.matchMedia(SIDEWAYS);
+    const touch = window.matchMedia('(pointer: coarse)');
     const measure = () => {
       const dpr = window.devicePixelRatio || 1;
       const settle = (
@@ -99,18 +117,41 @@ export const useScale = (
           };
           return same(previous, next) ? previous : next;
         });
+      const settleTall = () => {
+        const { innerWidth, innerHeight } = window;
+        const { scale, rows } = smallTallFor(
+          innerWidth,
+          innerHeight,
+          dpr,
+          size,
+        );
+        settle(scale, { ...SETTLED, tall: true, rows, scrolls: true });
+      };
       if (fixed) {
         settle(fixed, { ...SETTLED, rows: height });
         return;
       }
       if (upright.matches) {
-        const tall = tallFor(
-          window.innerWidth,
-          smallViewportHeight(),
-          3,
-          dpr,
-          size,
-        );
+        const tallest = (filled: boolean) =>
+          tallFor(
+            window.innerWidth,
+            smallViewportHeight(),
+            3,
+            dpr,
+            size,
+            filled,
+          );
+        // Upright, but no phone: a window a screen's words may not fit. The
+        // same windows with `fill`, whose wider stage has fewer rows
+        if (
+          tallWhenSmall &&
+          !touch.matches &&
+          tallest(false).rows < PHONE_ROWS
+        ) {
+          settleTall();
+          return;
+        }
+        const tall = tallest(fill !== undefined);
         settle(tall.scale, { ...SETTLED, tall: true, rows: tall.rows });
         return;
       }
@@ -118,6 +159,21 @@ export const useScale = (
       // page to scroll, so all of it fits, uncropped; a phone on its side
       // can play
       const full = document.fullscreenElement !== null;
+      const gutter = full ? 0 : STAGE_GUTTER * 2;
+      const grown =
+        fill === undefined
+          ? null
+          : grownFor(
+              window.innerWidth - gutter,
+              window.innerHeight - gutter,
+              fill,
+              dpr,
+              size,
+            );
+      if (grown !== null) {
+        settle(grown, { ...SETTLED, rows: height });
+        return;
+      }
       const fit = full
         ? {
             scale: crispScale(
@@ -133,12 +189,18 @@ export const useScale = (
             dpr,
             size,
           );
+      const small = fit.scale < MIN_SCALE;
+      if (small && tallWhenSmall && !sideways.matches) {
+        settleTall();
+        return;
+      }
       settle(Math.max(MIN_SCALE, fit.scale), {
         crop: fit.crop,
         tall: false,
         rows: height,
         turn: sideways.matches && !full,
-        small: fit.scale < MIN_SCALE,
+        small,
+        scrolls: false,
       });
     };
     measure();
@@ -154,6 +216,6 @@ export const useScale = (
       sideways.removeEventListener('change', measure);
       unwatch();
     };
-  }, [fixed, width, height]);
+  }, [fixed, width, height, tallWhenSmall, fill]);
   return state;
 };

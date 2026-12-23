@@ -28,16 +28,42 @@ through `usePixels()`.
 Without `scale` the stage measures the window (`Fitted` shows it; the
 others pin the scale so they do not fight Storybook's frame):
 
-| Window                  | Stage                                                                      |
-| ----------------------- | -------------------------------------------------------------------------- |
-| Wide                    | 3x where it fits with a 24 px gutter, else what the width or height allows |
-| Dense screen            | The scale snaps to whole device pixels (`crispScale`), never under 2.25x   |
-| Between device pixels   | The origin snaps too: moved under a device pixel onto the nearest one      |
-| Short                   | `crop="fit"` takes up to 60 rows of ceiling off the top before it shrinks  |
-| Held upright (portrait) | Tall: the window's width, the height of the small viewport, `rows` rows    |
-| Fullscreen              | No gutter, all of it fits                                                  |
-| Phone on its side       | `turned`, if given, else the stage                                         |
-| Too small (under 2.25x) | `small`, if given, else the stage at 2.25x, wider than the window          |
+| Window                     | Stage                                                                      |
+| -------------------------- | -------------------------------------------------------------------------- |
+| Wide                       | 3x where it fits with a 24 px gutter, else what the width or height allows |
+| Dense screen               | The scale snaps to whole device pixels (`crispScale`), never under 2.25x   |
+| Between device pixels      | The origin snaps too: moved under a device pixel onto the nearest one      |
+| Short                      | `crop="fit"` takes up to 60 rows of ceiling off the top before it shrinks  |
+| Held upright (portrait)    | Tall: the window's width, the height of the small viewport, `rows` rows    |
+| Fullscreen                 | No gutter, all of it fits                                                  |
+| Phone on its side          | `turned`, if given, else the stage                                         |
+| Too small (under 2.25x)    | `small`, if given, else the stage at 2.25x, wider than the window          |
+| Too small, `tallWhenSmall` | Tall, 640 rows or more, 1.25x or more: the page scrolls if it must         |
+| Large, `fill={4}`          | Past 3x up to 4x, in whole device pixels, while all of it fits             |
+| Held upright, `fill`       | Tall, the window's whole width up to 960 px, a little fewer rows           |
+
+A window is too small for two reasons: someone made it small, or someone
+zoomed the page to read it. At 200% a laptop's window is 640 by 400 px, and
+"make the window bigger" helps nobody there. `tallWhenSmall` gives that player
+the phone's layout instead. It is higher than the window, so the page scrolls,
+and follows whatever takes the focus. Turn it on once every screen works tall
+by keyboard and mouse, not only by touch.
+
+A game stops at 3x, so it looks the same on every screen wide enough and stands
+in a page with room round it. One that is the page can take more with `fill`,
+the largest scale the wide stage may grow to. `fill={4}` is 1280 px wide in a
+1920 by 1080 window, and 3.5x on a dense screen where the window is 1168 by 797
+or more. Above 3x a stage pixel stays a whole number of device pixels: where
+the next step doesn't fit, or `fill` ends between two, the stage takes the one
+under it. Text grows with it (21 px at 4x).
+
+Held upright, a phone 412 px wide at 2.625 device pixels keeps 23 px free at
+each side, so its stage pixels stay whole. Any `fill` gives those to the stage
+(`fill={3}` does only that): it is then drawn at a fraction, as it is on most
+iPhones anyway. A wider stage has fewer rows in the same window (651 for 734 on
+that phone), so look at the screens that count them. It stays 960 px at most.
+
+A game that calls `useScale` outside its `Stage` passes it the same `fill`.
 
 A crisp stage pixel is only crisp on screen when the stage also starts on a
 whole device pixel. Where it starts is up to the page: the centring, what sits
@@ -51,7 +77,7 @@ the stage (dialogs, notes) is absolute inside it and moves with it, which a
 `position: fixed` element does not: it stays put in the window while the
 stage scales and snaps.
 
-The pure maths is `scaleFor`, `fitFor`, `tallFor`, `crispScale`, `crisp`,
+The pure maths is `scaleFor`, `fitFor`, `grownFor`, `tallFor`, `crispScale`, `crisp`,
 `backingFor`, `snapOffset` and `fontSizeFor` in `foundations/scale`, all but
 `snapOffset` taking the native size.
 
@@ -69,7 +95,9 @@ pins the scale (docs and workbenches only, never a game), `lift` and `crop`
 move the layer on the tall stage and a short window, `bar` is the tall bar's
 height in CSS pixels, `label` names the section, and `className` and `style`
 go to it. `turned` and `small` are what it shows instead of the game when
-the phone is on its side or the window is too small.
+the phone is on its side or the window is too small; `tallWhenSmall` shows
+the tall stage in that window instead of `small`. `fill` lets it grow past 3x
+and fill a phone's width.
 
 ## Usage
 
@@ -83,7 +111,8 @@ foundations do everywhere.
 
 ## Input
 
-Focusing the stage, or tapping it, centres it in the viewport. It has no
+Focusing the stage, or tapping it, centres it in the viewport; one higher than
+the window (`tallWhenSmall`) scrolls to what has the focus. It has no
 keys of its own: a game binds them with `useKeys`.
 
 ## Accessibility

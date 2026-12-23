@@ -9,8 +9,11 @@ import {
   crispScale,
   fitFor,
   fontSizeFor,
+  grownFor,
   scaleFor,
   snapOffset,
+  scrollToShow,
+  smallTallFor,
   tallFor,
 } from './scale';
 
@@ -53,6 +56,27 @@ describe('scaleFor', () => {
     // Never above the maximum, never fewer rows than the stage
     assert.equal(tallFor(1200, 1600).scale, 3);
     assert.equal(tallFor(400, 200).rows, 214);
+  });
+
+  it('grows past 3x in whole device pixels, while width and height fit', () => {
+    assert.equal(grownFor(1872, 1032, 4), 4);
+    assert.equal(grownFor(1392, 852, 4, 2), 3.5);
+    // 3.98 on a 1x screen is no whole step past 3
+    assert.equal(grownFor(1392, 852, 4), null);
+    assert.equal(grownFor(1232, 672, 4), null);
+    assert.equal(grownFor(2512, 1392, 6), 6);
+    assert.equal(grownFor(2512, 1392, 3), null);
+    // A maximum between two steps is the one under it
+    assert.equal(grownFor(2512, 1392, 3.5), null);
+    assert.equal(grownFor(2512, 1392, 3.9, 2), 3.5);
+    assert.equal(grownFor(2512, 1392, Number.NaN), null);
+  });
+
+  it('fills the width of a phone it would leave a margin on', () => {
+    assert.equal(tallFor(412, 839, 3, 2.625).scale, 3 / 2.625);
+    const filled = tallFor(412, 839, 3, 2.625, undefined, true);
+    assert.equal(filled.scale, 412 / 320);
+    assert.equal(filled.rows, Math.floor(839 / (412 / 320)));
   });
 
   it('keeps tall text at 17 px or more', () => {
@@ -145,5 +169,38 @@ describe('native size', () => {
     assert.deepEqual(tallFor(480, 700, 3, 1, native), { scale: 3, rows: 233 });
     assert.equal(tallFor(480, 100, 3, 1, native).rows, 100);
     assert.deepEqual(fitFor(480, 270, 3, 1, native), { scale: 3, crop: 10 });
+  });
+});
+
+describe('smallTallFor', () => {
+  it('is a phone’s size in a laptop’s window zoomed to 200%', () => {
+    assert.deepEqual(smallTallFor(640, 400, 2), {
+      scale: 1.25,
+      rows: 640,
+    });
+  });
+});
+
+describe('smallTallFor, held upright', () => {
+  it('shrinks until a phone’s rows fit, where the window has the height', () => {
+    const { scale, rows } = smallTallFor(900, 1400);
+    assert.equal(rows, 640);
+    assert.ok(scale * rows <= 1400 && scale > 2);
+  });
+});
+
+describe('scrollToShow', () => {
+  it('leaves what shows with room around it where it is', () => {
+    assert.equal(scrollToShow({ top: 150, bottom: 200 }, 400), 0);
+  });
+
+  it('brings in what is above, below or too near an edge', () => {
+    assert.equal(scrollToShow({ top: -50, bottom: 0 }, 400), -150);
+    assert.equal(scrollToShow({ top: 500, bottom: 550 }, 400), 250);
+    assert.equal(scrollToShow({ top: 360, bottom: 400 }, 400), 100);
+  });
+
+  it('shows the top of what is higher than the window', () => {
+    assert.equal(scrollToShow({ top: 90, bottom: 700 }, 400), 90);
   });
 });

@@ -50,6 +50,7 @@
     "build": "next build",
     "dev": "next dev",
     "start": "next start",
+    "perf:check": "node --import tsx scripts/perf-budget/check.ts",
     "types:check": "fumadocs-mdx && next typegen && tsc --noEmit",
     "postinstall": "fumadocs-mdx",
     "changeset": "changeset",
