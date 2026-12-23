@@ -303,7 +303,7 @@ export const StatementLines = ({
                   'group/line relative flex shrink-0 cursor-pointer items-center px-related py-[calc(var(--px)*1)] text-(--bui-text)',
                   'tall:min-h-11 tall:pr-window tall:pl-0',
                   'data-about:bg-(--bui-surface) data-about:text-(--bui-text-bright)',
-                  !mine && lines[n - 1]?.about && 'mt-related',
+                  !mine && lines[n - 1]?.about && 'not-tall:mt-related',
                   'data-hinted:bg-(--bui-surface-light) data-hinted:text-(--bui-text-bright) data-hinted:shadow-[inset_var(--px)_0_0_var(--bui-primary)]',
                   ticked && 'text-(--bui-muted) data-about:text-(--bui-muted)',
                   'data-looked:bg-(--bui-surface-light) data-looked:text-(--bui-text-bright)',
