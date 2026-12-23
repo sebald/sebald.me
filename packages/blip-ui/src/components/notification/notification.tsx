@@ -41,10 +41,11 @@ export type NotifyOptions =
        */
       at?: Element | null;
       /**
-       * What the label must not cover: who or what is the reason, as drawn
-       * (a figure, not its cell)
+       * Finds what the label must not cover: who or what is the reason, as
+       * drawn (a figure, not its cell). Asked when the label is laid out,
+       * as the refusal itself may draw the figure anew (to shake it)
        */
-      avoid?: Element | null | readonly (Element | null)[];
+      avoid?: () => Element | null | readonly (Element | null)[];
     };
 
 type Notify = (
@@ -56,7 +57,7 @@ type Notify = (
 interface Target {
   stage: HTMLElement;
   at: Element;
-  avoid: readonly Element[];
+  avoid: () => readonly Element[];
 }
 
 interface Message {
@@ -80,13 +81,14 @@ const soundOf = ({ variant }: Pick<Message, 'variant'>) =>
 
 const targetOf = (options: NotifyOptions): Target | null => {
   if (options.variant !== 'refusal' || !options.at) return null;
-  const { at, avoid = [] } = options;
+  const { at, avoid } = options;
   const stage = at.closest<HTMLElement>('[data-stage]');
   return (
     stage && {
       stage,
       at,
-      avoid: [avoid].flat().filter(other => other !== null) as Element[],
+      avoid: () =>
+        [avoid?.() ?? []].flat().filter(other => other !== null) as Element[],
     }
   );
 };
@@ -281,7 +283,7 @@ const Label = ({
       });
       const next = placeLabel({
         at: boxOf(at.getBoundingClientRect()),
-        avoid: avoid.map(other => boxOf(other.getBoundingClientRect())),
+        avoid: avoid().map(other => boxOf(other.getBoundingClientRect())),
         // Its size without the arrival's rise
         size: {
           width: label.offsetWidth / unit,
@@ -311,9 +313,13 @@ const Label = ({
     lay();
     const sized = new ResizeObserver(lay);
     sized.observe(stage);
+    // A cell taken away or moved by another: neither resizes the stage
+    const changed = new MutationObserver(lay);
+    changed.observe(stage, { childList: true, subtree: true });
     document.addEventListener('scroll', lay, { capture: true, passive: true });
     return () => {
       sized.disconnect();
+      changed.disconnect();
       document.removeEventListener('scroll', lay, { capture: true });
     };
   }, [stage, at, avoid, scrolls, onGone]);

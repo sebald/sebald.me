@@ -23,11 +23,11 @@ rules:
     web: aligns
     markers: [review]
   - id: C-NOTIFICATION-6
-    text: "Say why a press on a board did nothing with `notify(why, { variant: 'refusal', at, avoid })`: `at` is what was pressed, `avoid` who or what is the reason, as drawn. Call it from the press only, never from a hover or a cursor move."
+    text: "Say why a press on a board did nothing with `notify(why, { variant: 'refusal', at, avoid })`: `at` is what was pressed, `avoid` finds who or what is the reason, as drawn. Call it from the press only, never from a hover or a cursor move."
     web: neutral
     markers: [review]
     fix: |
-      notify('Jo is already in this row.', { variant: 'refusal', at: cell, avoid: figure });
+      notify('Jo is already in this row.', { variant: 'refusal', at: cell, avoid: () => figure.current });
   - id: A-NOTIFICATION-1
     text: Announce a Notification once and politely, through useNotify; make its place no live region, so a screen reader does not hear it twice.
     web: aligns

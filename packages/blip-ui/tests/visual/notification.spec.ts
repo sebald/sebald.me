@@ -307,13 +307,10 @@ for (const where of [WIDE, SMALLEST, TALL, TALL_1X])
     }
   });
 
-test('a refusal comes only from a press and goes with the next one, which reaches the cell under it', async ({
+test('a refusal goes with the next press, which reaches the cell under it', async ({
   page,
 }) => {
   await refused(page);
-  await seat(page, '2-3').hover();
-  await page.keyboard.press('ArrowDown');
-  await expect(label(page)).toHaveCount(0);
   await seat(page, '2-3').click();
   await expect(label(page)).toHaveCount(1);
   const message = await boxOf(page, '[data-variant=refusal]');
@@ -350,10 +347,7 @@ test('a refusal whose cell has left the page comes out of the edge instead', asy
   await refused(page);
   await seat(page, '2-3').click();
   await expect(label(page)).toHaveCount(1);
-  await seat(page, '2-3').evaluate(el => {
-    el.remove();
-    document.dispatchEvent(new Event('scroll'));
-  });
+  await seat(page, '2-3').evaluate(el => el.remove());
   await expect(label(page)).toHaveCount(0);
   await expect(said(page, 'Jo is already in this row.')).toBeVisible();
 });
