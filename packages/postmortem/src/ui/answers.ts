@@ -138,6 +138,21 @@ const lamps = (on: boolean) => (sheet: Sheet) => {
   g.putImageData(picture, x, y);
 };
 
+/** How far the marker has drawn */
+const drawn = (step: number) => held([0, 3, 6, 9, 12], step);
+
+/** Nadia, with or without the mute sign beside her hair */
+const onMute = (muted: boolean) => (sheet: Sheet) => {
+  if (muted) return whole(sheet);
+  const { copy, size } = sheet;
+  const left = 26;
+  const bottom = 22;
+  copy({ x: 0, y: 0, width: left, height: bottom });
+  // The strand of hair that touches the sign
+  copy({ x: left, y: 18, width: 1, height: bottom - 18 });
+  copy({ x: 0, y: bottom, width: size.width, height: size.height - bottom });
+};
+
 const NOTES = ['#ff7fb0', '#b9e34b', '#5fb4f0', '#ff7fb0'];
 
 export const ANSWERS: Record<TargetId, Answer> = {
@@ -312,6 +327,76 @@ export const ANSWERS: Record<TargetId, Answer> = {
     },
     peak: 4,
   },
+  'label-maker': {
+    at: step => ({
+      paint: whole,
+      x: step >= 1 && step < 6 ? (step % 2 ? 1 : -1) * 0.5 : 0,
+      up: held([4, 0, 0, 0, 0, 0, 2, 0], step),
+    }),
+    // It prints a label towards the culprit
+    around: (g, step, side) => {
+      const long = Math.min(step, 5) * 3;
+      if (long === 0) return;
+      const left = side > 0 ? 7 : -7 - long;
+      g.fillStyle = '#1d2036';
+      g.fillRect(left - 0.5, -9.5, long + 1, 5);
+      g.fillStyle = '#fdfdf6';
+      g.fillRect(left, -9, long, 4);
+      g.fillStyle = '#1d2036';
+      for (let x = 1.5; x + 1 < long; x += 2)
+        g.fillRect(side > 0 ? left + long - x - 1 : left + x, -7.5, 1, 1);
+    },
+    sound: {
+      notes: [
+        noise(0.125, 0.04, 0.1, 0.7, true),
+        noise(0.25, 0.04, 0.1, 0.7, true),
+        noise(0.375, 0.04, 0.1, 0.7, true),
+        noise(0.5, 0.04, 0.1, 0.7, true),
+        pulse(0.75, 88, 0.1, 0.13),
+      ],
+    },
+    peak: 5,
+  },
+  clock: {
+    at: (step, side) => ({
+      paint: lean(held([-3, 3, -3, 3, -3, 3, 0], step) * side),
+      up: held([0, 0, 0, 0, 0, 0, 3, 0], step),
+    }),
+    // Tick, tock, and the bell for the end of a meeting
+    sound: {
+      notes: [
+        noise(0, 0.02, 0.12, 1, true),
+        noise(0.25, 0.02, 0.12, 0.6, true),
+        noise(0.5, 0.02, 0.12, 1, true),
+        pulse(0.75, 91, 0.05, 0.13),
+        pulse(0.813, 91, 0.188, 0.13),
+      ],
+    },
+    peak: 1,
+  },
+  marker: {
+    at: step => ({
+      paint: lean(held([0, 2, 0, 2, 0, 0], step)),
+      x: drawn(step),
+    }),
+    // The line it draws stays: it is a permanent one. Its tip is at its left
+    around: (g, step) => {
+      const tip = -6;
+      g.fillStyle = '#1d2036';
+      g.fillRect(tip - 0.5, -3, drawn(step) + 2, 2.5);
+      g.fillStyle = '#7a4fd0';
+      g.fillRect(tip, -2.5, drawn(step) + 1, 1.5);
+    },
+    sound: {
+      notes: [
+        pulse(0, 93, 0.08, 0.08, 0.125, { slideTo: 98 }),
+        pulse(0.125, 95, 0.08, 0.08, 0.125, { slideTo: 91 }),
+        pulse(0.25, 93, 0.08, 0.08, 0.125, { slideTo: 98 }),
+        pulse(0.375, 95, 0.125, 0.08, 0.125, { slideTo: 100 }),
+      ],
+    },
+    peak: 3,
+  },
   boss: {
     at: (step, side) => ({
       paint: lean(held([1, 3, 5, 6, 6, 5], step) * side, 0.6),
@@ -338,6 +423,24 @@ export const ANSWERS: Record<TargetId, Answer> = {
       ],
     },
     peak: 3,
+  },
+  'pm-nadia': {
+    at: step => ({
+      paint: onMute([0, 2].includes(step)),
+      up: held([0, 0, 0, 0, 3, 0, 2, 0], step),
+    }),
+    // Muffled while the sign is there, then heard
+    sound: {
+      notes: [
+        triangle(0, 48, 0.1, 0.3),
+        triangle(0.125, 50, 0.1, 0.3),
+        noise(0.375, 0.03, 0.12, 1, true),
+        pulse(0.5, 74, 0.08, 0.13),
+        pulse(0.625, 79, 0.08, 0.13),
+        pulse(0.75, 76, 0.15, 0.13),
+      ],
+    },
+    peak: 4,
   },
   'designer-kim': {
     at: (step, side) => ({
