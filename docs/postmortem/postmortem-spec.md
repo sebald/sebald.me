@@ -859,7 +859,7 @@ Postmortem copies Pushback’s setup in the repo wherever it can, so both games 
 - Scripts: `pnpm postmortem:generate` for drafts, moved by hand into `src/incidents` to ship them; `pnpm postmortem:renumber` for numbering all incidents anew. Package changes get a changeset, as the repo requires.
 
 * **No copied art.** Postmortem’s art is all its own, drawn new (see Presentation), so none of Pushback’s pixel art is copied; only the sprite loader’s pattern is. Sound is not copied either: it moves into Blip UI (see Sound).
-* **Site wiring:** the root `package.json` depends on `@sebald/postmortem`, `src/css/styles.css` imports its styles, and the package brings its own `tall:` and `touch:` variants and `cn` helper, with no `@/` imports. The palette goes on the stage as `--bui-*` values.
+* **Site wiring:** the root `package.json` depends on `@sebald/postmortem`, the game's page imports its styles (`src/app/(page)/lab/postmortem/postmortem.css`, a superset of the site's), and the package brings its own `tall:` and `touch:` variants and `cn` helper, with no `@/` imports. The palette goes on the stage as `--bui-*` values.
 
 ### Saving
 

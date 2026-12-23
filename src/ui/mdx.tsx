@@ -1,9 +1,14 @@
-import defaultComponents from 'fumadocs-ui/mdx';
 import type { MDXComponents } from 'mdx/types';
 
 import { Blockquote } from '@/ui/blockquote';
 import { Callout } from '@/ui/callout';
-import { CodeBlock, CodeBlockTabs, CodeBlockTabsList } from '@/ui/codeblock';
+import {
+  CodeBlock,
+  CodeBlockTab,
+  CodeBlockTabs,
+  CodeBlockTabsList,
+  CodeBlockTabsTrigger,
+} from '@/ui/codeblock-lazy';
 import { Headline } from '@/ui/headline';
 import type { ImageProps } from '@/ui/image';
 import { Image } from '@/ui/image';
@@ -12,7 +17,6 @@ import { Link } from '@/ui/link';
 export const getMDXComponents = (
   components?: MDXComponents,
 ): MDXComponents => ({
-  ...defaultComponents,
   a: ({ children, href }) => <Link href={href ?? '#'}>{children}</Link>,
   blockquote: ({ children, cite, ...props }) => (
     <Blockquote cite={cite} {...props}>
@@ -54,9 +58,19 @@ export const getMDXComponents = (
     <Image alt={alt ?? ''} {...(props as Omit<ImageProps, 'alt'>)} />
   ),
 
+  // Focusable, so a table wider than the page scrolls by keyboard too
+  table: props => (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- it scrolls
+    <div className="my-6 overflow-auto" tabIndex={0}>
+      <table {...props} />
+    </div>
+  ),
+
   pre: ({ children, ...props }) => <CodeBlock {...props}>{children}</CodeBlock>,
   CodeBlockTabs,
   CodeBlockTabsList,
+  CodeBlockTabsTrigger,
+  CodeBlockTab,
 
   Callout,
 

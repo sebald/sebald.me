@@ -42,6 +42,32 @@ jobs:
       - name: Build Blip UI's docs
         run: pnpm --filter @sebald/blip-ui run prepack
 
+  # Fails when a page's first load outgrows its budget
+  # (scripts/perf-budget/budget.ts)
+  performance:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Check the performance budget
+        run: pnpm perf:check
+
   # A pull request that changes a package's code (Blip UI, Pushback) adds
   # a changeset naming it; which files count is `changedFilePatterns` in
   # `.changeset/config.json`. `pnpm changeset --empty` for none.
