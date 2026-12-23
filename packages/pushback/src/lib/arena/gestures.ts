@@ -78,8 +78,10 @@ function* win(arena: Arena, f: Fighter): Act {
 function* lose(arena: Arena, f: Fighter): Act {
   show(f, 'k4');
   yield* hold(16);
-  show(f, 'h4');
-  yield* jump(f, 0, 8, 13);
+  if (!f.actor.seated) {
+    show(f, 'h4');
+    yield* jump(f, 0, 8, 13);
+  }
   show(f, 'k6');
   f.sink = 2;
   land(arena, f);

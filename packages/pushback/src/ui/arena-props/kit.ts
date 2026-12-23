@@ -1,6 +1,7 @@
 import type { Fighter } from '../../lib/arena/arena';
-import type { Drawing } from '../../lib/arena/cast';
+import type { ArenaId, Drawing } from '../../lib/arena/cast';
 import type { Effect } from '../../lib/arena/effects';
+import type { SceneId } from '../../lib/characters';
 
 export const INK = '#211a36';
 export const LIGHT = '#fff3c4';
@@ -46,8 +47,13 @@ export interface Kit {
   box: (x: number, y: number, w: number, h: number, colour: string) => void;
   /** A small picture written as text, with an ink line round it */
   art: (rows: readonly string[], x: number, y: number, c: Colours) => void;
-  /** A sticky note, in one of its four folds and four colours */
-  note: (fold: number, x: number, y: number, colour?: number) => void;
+  /** A sticky note in one of its four folds: in one of `NOTES`, or a paper and shade of its own */
+  note: (
+    fold: number,
+    x: number,
+    y: number,
+    colour?: number | readonly [string, string],
+  ) => void;
   line: (
     x0: number,
     y0: number,
@@ -55,14 +61,17 @@ export interface Kit {
     y1: number,
     dot: (x: number, y: number, i: number) => void,
   ) => void;
+  scene: SceneId;
+  /** Anybody's sheet, for what is made of the other one */
+  sheetOf: (id: ArenaId) => HTMLImageElement;
   disc: (x: number, y: number, r: number, colour: string) => void;
 }
 
 /** A drawing of the person's own sheet, standing on `y` */
 export const sprite = (
   ctx: CanvasRenderingContext2D,
-  sheet: HTMLImageElement,
-  from: Drawing,
+  sheet: CanvasImageSource,
+  from: Omit<Drawing, 'foot'>,
   x: number,
   y: number,
   d: number,
@@ -89,6 +98,10 @@ export interface Props {
   /** Drawn under the fighters, and over them */
   under?: Effects;
   over?: Effects;
+  /** The empty chair, behind whoever fell out of it */
+  chair?: (x: number, f: Fighter, sheet: CanvasImageSource) => void;
+  /** Another sheet with the same drawings */
+  dye?: (f: Fighter) => CanvasImageSource;
   /** Another picture in place of the drawing: a square, centred on its place */
   instead?: (f: Fighter) => HTMLCanvasElement | null;
 }

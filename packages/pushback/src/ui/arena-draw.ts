@@ -198,7 +198,7 @@ export const createArenaPainter = ({
   };
 
   const note: Kit['note'] = (fold, x, y, colour = 0) => {
-    const [paper, shade] = NOTES[colour]!;
+    const [paper, shade] = typeof colour === 'number' ? NOTES[colour]! : colour;
     art(NOTE[fold]!, x, y, { y: paper, o: shade });
   };
 
@@ -224,6 +224,8 @@ export const createArenaPainter = ({
       ctx.fillRect(Math.round(x - w * q), FLOOR - y, Math.round(w * q * 2), 1);
   };
 
+  const chairAt = (f: Fighter) => f.base + f.dir * ((f.chair?.x ?? 0) + 4);
+
   const shadow = (f: Fighter) => {
     if (f.hidden || f.y > 110 || f.x < -200) return;
     const l = pointOf(f, 4, 0)[0];
@@ -234,6 +236,7 @@ export const createArenaPainter = ({
       Math.max(18, Math.round(w - f.y / 3)),
       f.y > 6 ? 0.34 : 0.48,
     );
+    if (f.chair) oval(chairAt(f), 20, 0.4);
   };
 
   const disc: Kit['disc'] = (x, y, r, colour) => {
@@ -244,12 +247,23 @@ export const createArenaPainter = ({
     }
   };
 
-  const kit: Kit = { ctx, box, art, note, line, disc };
+  const sheetOf = (id: ArenaId) => people.get(id)!.sheet;
+  const kit: Kit = {
+    ctx,
+    scene,
+    box,
+    art,
+    note,
+    line,
+    disc,
+    sheetOf,
+  };
   const props = [...people.values()].map(p => p.props(kit, p.sheet));
 
   const person = (arena: Arena, f: Fighter) => {
     if (f.hidden) return;
-    const sheet = people.get(f.actor.id)!.sheet;
+    const dye = f.dyed && props.find(own => own.dye)?.dye;
+    const sheet = dye ? dye(f) : sheetOf(f.actor.id);
     const at = (by: number) => f.base + f.dir * (f.x + by);
     const shake =
       arena.shaken === f && arena.frozen > 0
@@ -258,6 +272,7 @@ export const createArenaPainter = ({
           : -1
         : 0;
     const d = drawingOf(f);
+    if (f.chair) for (const { chair } of props) chair?.(chairAt(f), f, sheet);
     for (const { instead } of props) {
       const picture = instead?.(f);
       if (!picture) continue;

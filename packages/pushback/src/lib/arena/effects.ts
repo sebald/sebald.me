@@ -4,6 +4,8 @@ import type { Fighter } from './arena';
  * What flies, bursts and lies about beside the fighters. Each is drawn
  * from its age `t` alone (`ui/arena-draw.ts`) and is gone at `life`.
  */
+type Point = readonly [number, number];
+
 type Kinds =
   | { kind: 'dust'; x: number; d: number }
   | { kind: 'swing'; x: number; y: number; d: number }
@@ -73,6 +75,83 @@ type Kinds =
       colour: number;
       down?: boolean;
     }
+  | {
+      /** The floor passes a stomp on */
+      kind: 'beat';
+      from: number;
+      to: number;
+      ticks: number;
+    }
+  | {
+      /** Lena's server rack, `up` rows out of the floor */
+      kind: 'rack';
+      x: number;
+      up: number;
+      brokenAt?: number;
+    }
+  | { kind: 'orb'; at: () => Point; size: number; still?: boolean }
+  | {
+      kind: 'pull';
+      x: number;
+      y: number;
+      angle: number;
+      from: number;
+      colour: number;
+    }
+  | { kind: 'progress'; percent: number }
+  | { kind: 'beam'; at: () => Point; d: number; length: number; height: number }
+  | {
+      /** Ines's measuring tape, out of her hand and round an ankle */
+      kind: 'tape';
+      from: () => Point;
+      to: () => Point;
+      ticks: number;
+    }
+  | { kind: 'snap'; x: number; y: number }
+  | { kind: 'ruler'; x: number; y: number; to: number }
+  | { kind: 'fault'; x: number; y: number }
+  | {
+      /** The brand book, `up` rows out of the floor: 0 lies open, 3 is shut */
+      kind: 'tome';
+      x: number;
+      up: number;
+      shut: 0 | 1 | 2 | 3;
+      jolt: number;
+    }
+  | { kind: 'plane'; x: number; y: number; vx: number; vy: number }
+  | { kind: 'fall'; x: number; y: number; d: number }
+  | {
+      /** The sheet over somebody, and what the chops make of it */
+      kind: 'fold';
+      x: number;
+      up: number;
+      shape: 'sheet' | 'ghost' | 'house' | 'dart';
+      d: number;
+    }
+  | { kind: 'slash'; x: number; y: number; d: number }
+  | {
+      /** Whoever was under the sheet looks out of it by `out` rows */
+      kind: 'jet';
+      rider: Fighter;
+      x: number;
+      y: number;
+      heading: number;
+      d: number;
+      out: number;
+      crashed?: boolean;
+      trail?: [number, number][];
+    }
+  | { kind: 'wind'; x: number; d: number }
+  | { kind: 'tornado'; x: number; height: number }
+  | { kind: 'ball'; x: number; y: number }
+  | {
+      kind: 'comet';
+      x0: number;
+      y0: number;
+      x: number;
+      y: number;
+    }
+  | { kind: 'lost-ball'; x: number; d: number }
   | WaveInit
   | NoteBit;
 

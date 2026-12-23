@@ -296,6 +296,7 @@ export const actor: Actor = {
   drawings: { ...drawings, e6: drawings.e5 },
   face: [35, 17],
   nape: [11, 16],
+  bust: [25, 18, 23, 17],
   heavy: false,
   attack: invite,
   epic: allHands,

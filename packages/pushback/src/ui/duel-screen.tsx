@@ -243,7 +243,7 @@ export const DuelScreen = ({
   const { character } = state.setup;
   const scene = SCENE_OF[character.role];
   const playerSheet = PLAYER_SHEETS[state.setup.role][look];
-  // Both are drawn for the arena: the duel is fought there.
+  // Fought in the arena; with the sheets as before when it can't be loaded.
   // Under reduced motion it holds their poses and nobody attacks
   const wanted = useMemo(
     () => arenaCast(playerSheet, character.sheet, scene),

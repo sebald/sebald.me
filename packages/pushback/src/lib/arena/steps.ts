@@ -13,6 +13,8 @@ export function* hold(ticks: number): Act {
 export type Ease = (q: number) => number;
 export const easeOut: Ease = q => 1 - (1 - q) * (1 - q);
 export const easeIn: Ease = q => q * q;
+export const easeInOut: Ease = q =>
+  q < 0.5 ? 2 * q * q : 1 - 2 * (1 - q) * (1 - q);
 export const linear: Ease = q => q;
 
 const drawing = (f: Fighter, id: DrawingId) => f.actor.drawings[id];
@@ -142,7 +144,7 @@ export function* nod(
 }
 
 /** The drawing for being hit: whoever sits in a chair only throws up the arms */
-export const reel = (f: Fighter, id: 'h1' | 'h2' | 'h4'): DrawingId =>
+export const reel = (f: Fighter, id: DrawingId): DrawingId =>
   f.actor.seated ? 'k4' : id;
 
 /** The middle of the body, whatever is shown */
@@ -151,7 +153,14 @@ export const middle = (f: Fighter): number =>
 
 /** Back to the own place in small guard hops, with a crouch and a landing */
 export function* home(arena: Arena, f: Fighter): Act {
-  const { heavy } = f.actor;
+  const { heavy, seated } = f.actor;
+  if (seated) {
+    show(f, 'k1');
+    if (Math.abs(f.x) <= 2) return;
+    yield* squash(f, 3);
+    yield* glide(f, 0, Math.floor(10 + Math.abs(f.x) / 6), easeInOut);
+    return;
+  }
   let hops = Math.ceil(Math.abs(f.x) / 46);
   if (Math.abs(f.x) < 3) {
     f.x = 0;
