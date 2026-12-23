@@ -8,8 +8,9 @@
  * YOU WIN at 144, half as fast again. The duel has a loop per room, one
  * groove in four moods: the open-plan floor's is the original.
  */
+import { type BarChord, PATTERNS, type Piece } from '@sebald/blip-ui/sound';
+
 import type { SceneId } from '../characters';
-import { type BarChord, PATTERNS, type Piece } from './notes';
 
 const NIGHT_TUNE =
   'G4 - - - - - - - C5 - - - D5 - Eb5 - C5 - - - - - - - . . . . Ab4 - C5 - Bb4 - - - - - - - G4 - - - Bb4 - Eb5 - D5 - - - - - - - - - - - . . . . G5 - - - - - - - Eb5 - - - F5 - G5 - Ab5 - - - G5 - - - Eb5 - - - C5 - - - F5 - - - Eb5 - - - C5 - - - Ab4 - - - B4 - - - D5 - - - G5 - - - - - - -';

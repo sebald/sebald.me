@@ -1,6 +1,6 @@
 'use client';
 
-import { Announcer, FeedbackProvider, Text } from '@sebald/blip-ui';
+import { Announcer, SoundProvider, Text } from '@sebald/blip-ui';
 import dynamic from 'next/dynamic';
 import { useRef } from 'react';
 
@@ -8,7 +8,7 @@ import type { PushbackEvent } from '../lib/events';
 import { PALETTE } from './palette';
 import { Stage } from './stage';
 import { TrackingProvider } from './tracking';
-import { feedback } from './use-sound';
+import { SILENCED, SOUND_KEY } from './use-sound';
 
 // The game reads `localStorage` and `matchMedia` on mount and later draws
 // into a canvas, none of which exists on the server, so it is client-only.
@@ -52,13 +52,13 @@ export const Game = ({ onEvent }: GameProps) => {
       style={{ ['--pb-bg' as string]: PALETTE.bg }}
     >
       <TrackingProvider onEvent={onEvent} target={root}>
-        <FeedbackProvider play={feedback}>
+        <SoundProvider storageKey={SOUND_KEY} overrides={SILENCED}>
           {/* One live region for every screen: each renders its own stage,
               and a screen speaks from outside it (the duel's narration) */}
           <Announcer>
             <Pushback />
           </Announcer>
-        </FeedbackProvider>
+        </SoundProvider>
       </TrackingProvider>
     </div>
   );

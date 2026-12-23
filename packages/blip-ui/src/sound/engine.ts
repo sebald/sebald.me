@@ -1,13 +1,12 @@
-import { MUSIC, type Cue } from '../../lib/audio/music';
-import { type Schedule, compile } from '../../lib/audio/notes';
+import { type Effect, type Voice, playEffect, playVoice } from './effect';
+import { type Piece, type Schedule, compile } from './notes';
 import {
-  DEFAULT_SOUND,
+  SILENT,
   type SoundSettings,
-  loadSound,
-  writeSound,
-} from '../../lib/audio/settings';
-import { type BlipVoice, type Effect, EFFECTS, blip } from './effects';
-import { filterOf, gainOf, voiceOf } from './synth';
+  loadSettings,
+  writeSettings,
+} from './settings';
+import { filterOf, gainOf, instrumentOf } from './synth';
 
 /** The grit: fewer bits, a lower rate, the 9-bit DAC's ladder at low volume */
 const GRIT = 0.6;
@@ -17,7 +16,7 @@ const FADE = 0.25;
 const LOOKAHEAD = 0.14;
 const TICK_MS = 25;
 
-const CRUSH = `registerProcessor('pushback-crush', class extends AudioWorkletProcessor {
+const CRUSH = `registerProcessor('blip-crush', class extends AudioWorkletProcessor {
   static get parameterDescriptors() { return [
     { name: 'bits', defaultValue: 16 }, { name: 'hold', defaultValue: 1 }, { name: 'ladder', defaultValue: 0 }
   ]; }
@@ -42,7 +41,7 @@ const CRUSH = `registerProcessor('pushback-crush', class extends AudioWorkletPro
 });`;
 
 interface Playing {
-  cue: Cue;
+  piece: Piece;
   schedule: Schedule;
   tracks: GainNode[];
   level: GainNode;
@@ -59,11 +58,14 @@ interface Graph {
 }
 
 let graph: Graph | null = null;
+let key: string | null = null;
 let settings: SoundSettings | null = null;
+/** What M turns back on: the switches as they were when it muted */
+let unmuted: SoundSettings | null = null;
 const listeners = new Set<() => void>();
-let wanted: Cue | null = null;
+let wanted: Piece | null = null;
 let playing: Playing | null = null;
-let momentum = 0;
+let layer = 0;
 let armed = 0;
 let quiet = false;
 let paused = false;
@@ -72,33 +74,50 @@ const hasWindow = () => typeof window !== 'undefined';
 
 export const canPlay = () => hasWindow() && 'AudioContext' in window;
 
+const notify = () => {
+  for (const listener of listeners) listener();
+};
+
+/** Where the settings live: the key of the game that is open */
+export const setStorageKey = (next: string) => {
+  if (key === next) return;
+  key = next;
+  settings = null;
+  unmuted = null;
+  notify();
+};
+
 export const getSettings = (): SoundSettings => {
-  if (!hasWindow()) return DEFAULT_SOUND;
-  settings ??= loadSound();
+  if (!hasWindow() || key === null) return SILENT;
+  settings ??= loadSettings(key);
   return settings;
 };
 
 export const subscribe = (listener: () => void) => {
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 };
 
 export const setSettings = (next: SoundSettings) => {
   settings = next;
-  writeSound(next);
-  for (const listener of listeners) listener();
-  if (next.music || next.effects) unlock();
+  if (key !== null) writeSettings(key, next);
+  notify();
+  if (next.music || next.sound) unlock();
   apply();
 };
 
-let unmuted: SoundSettings | null = null;
-
-export const toggleSound = () => {
+/**
+ * Everything off, or back on as it was (both on, the first time). Turned
+ * on with sound, `heard` plays, so the player hears that it worked.
+ */
+export const toggle = (heard?: Effect | null) => {
   const current = getSettings();
-  const on = current.music || current.effects;
+  const on = current.music || current.sound;
   if (on) unmuted = current;
-  setSettings(on ? DEFAULT_SOUND : (unmuted ?? { music: true, effects: true }));
-  if (!on && getSettings().effects) effect('confirm');
+  setSettings(on ? SILENT : (unmuted ?? { sound: true, music: true }));
+  if (!on && heard && getSettings().sound) effect(heard);
 };
 
 const gatedImpulse = (ctx: AudioContext) => {
@@ -139,7 +158,7 @@ const build = (): Graph => {
   ctx.audioWorklet
     ?.addModule(blob)
     .then(() => {
-      const crush = new AudioWorkletNode(ctx, 'pushback-crush', {
+      const crush = new AudioWorkletNode(ctx, 'blip-crush', {
         outputChannelCount: [2],
       });
       crush.parameters.get('bits')?.setValueAtTime(16 - 9 * GRIT, 0);
@@ -184,24 +203,31 @@ export const unlock = (by?: Event) => {
  * Judged from the context and the event that made it, so whichever listener
  * hears the key first does not matter.
  */
-export const muteKey = (event: Event) => {
-  const { music, effects } = getSettings();
-  const heard =
+export const muteKey = (event: Event, heard?: Effect | null) => {
+  const { music, sound } = getSettings();
+  const running =
     graph !== null && madeBy !== event && graph.ctx.state === 'running';
-  if ((music || effects) && !heard) unlock(event);
-  else toggleSound();
+  if ((music || sound) && !running) unlock(event);
+  else toggle(heard);
   madeBy = null;
 };
 
+/**
+ * Listen for the player's first key or tap, the only moment a browser
+ * lets sound start; while anything is armed the music may play
+ */
 export const arm = () => {
   if (!hasWindow()) return () => {};
   const onGesture = (event: Event) => {
-    const { music, effects } = getSettings();
-    if (music || effects) unlock(event);
+    const { music, sound } = getSettings();
+    if (music || sound) unlock(event);
   };
   window.addEventListener('pointerdown', onGesture, true);
   window.addEventListener('keydown', onGesture, true);
   armed++;
+  // A screen's music asked for before this (its effect runs before its
+  // parent's) starts now, when audio was made on an earlier visit
+  apply();
   return () => {
     armed--;
     window.removeEventListener('pointerdown', onGesture, true);
@@ -220,9 +246,8 @@ const fadeOut = (piece: Playing, seconds: number) => {
   setTimeout(() => piece.level.disconnect(), (seconds + 3) * 1000);
 };
 
-const start = (cue: Cue, at: number): Playing => {
+const start = (piece: Piece, at: number): Playing => {
   const { ctx, chip, reverb } = graph!;
-  const piece = MUSIC[cue];
   const schedule = compile(piece);
   const level = gainOf(ctx, 0);
   level.gain.setValueAtTime(0, at - 0.01);
@@ -234,13 +259,13 @@ const start = (cue: Cue, at: number): Playing => {
   convolver.buffer = reverb;
   convolver.connect(gainOf(ctx, 0.5)).connect(level);
   const tracks = piece.tracks.map(track => {
-    const gain = gainOf(ctx, track.layer <= momentum ? 1 : 0);
+    const gain = gainOf(ctx, track.layer <= layer ? 1 : 0);
     gain.connect(dry);
     if (track.reverb)
       gain.connect(gainOf(ctx, track.reverb)).connect(convolver);
     return gain;
   });
-  const voices = piece.tracks.map(track => track.chip);
+  const chips = piece.tracks.map(track => track.chip);
   const limit = piece.once ? schedule.steps : Infinity;
   let next = 0;
   const tick = () => {
@@ -248,7 +273,7 @@ const start = (cue: Cue, at: number): Playing => {
     while (next < limit && at + next * schedule.stepSeconds < horizon) {
       const time = at + next * schedule.stepSeconds;
       for (const event of schedule.byStep[next % schedule.steps]!) {
-        voiceOf(voices[event.track]!, event.sound)?.(
+        instrumentOf(chips[event.track]!, event.sound)?.(
           time,
           event.midi,
           event.steps * schedule.stepSeconds * 0.9,
@@ -262,9 +287,10 @@ const start = (cue: Cue, at: number): Playing => {
   };
   const timer = setInterval(tick, TICK_MS);
   tick();
-  return { cue, schedule, tracks, level, timer };
+  return { piece, schedule, tracks, level, timer };
 };
 
+/** The music's level: silent while paused, half under something said */
 export const musicLevel = ({
   paused,
   quiet,
@@ -275,29 +301,35 @@ export const musicLevel = ({
 
 const apply = () => {
   if (!graph) return;
-  const cue = armed && getSettings().music ? wanted : null;
+  const piece = armed && getSettings().music ? wanted : null;
   const now = graph.ctx.currentTime;
   graph.musicLevel.gain.setTargetAtTime(
     musicLevel({ paused, quiet }),
     now,
     0.05,
   );
-  if (playing?.cue === cue) return;
+  if (playing?.piece === piece) return;
   const previous = playing;
   if (previous) fadeOut(previous, FADE);
-  playing = cue ? start(cue, now + (previous ? FADE : 0.05)) : null;
+  playing = piece ? start(piece, now + (previous ? FADE : 0.05)) : null;
 };
 
 export interface MusicOptions {
+  /** Half as loud, under something said */
   quiet?: boolean;
 }
 
-export const music = (cue: Cue | null, options: MusicOptions = {}) => {
-  wanted = cue;
+/**
+ * Play a piece from its start, crossfading from the one before; null
+ * stops. The same object again plays on; it is told apart by identity
+ */
+export const music = (piece: Piece | null, options: MusicOptions = {}) => {
+  wanted = piece;
   quiet = options.quiet ?? false;
   apply();
 };
 
+/** Stop the music at once, for a sound that must stand alone */
 export const cut = () => {
   wanted = null;
   if (playing && graph) {
@@ -306,12 +338,13 @@ export const cut = () => {
   }
 };
 
-export const setMomentum = (value: number) => {
-  momentum = value;
+/** Bring in the tracks up to this layer, fade out those above */
+export const layers = (value: number) => {
+  layer = value;
   if (!playing || !graph) return;
-  const piece = MUSIC[playing.cue];
+  const { piece, tracks } = playing;
   piece.tracks.forEach((track, i) =>
-    playing!.tracks[i]!.gain.setTargetAtTime(
+    tracks[i]!.gain.setTargetAtTime(
       track.layer <= value ? 1 : 0,
       graph!.ctx.currentTime,
       0.08,
@@ -319,7 +352,7 @@ export const setMomentum = (value: number) => {
   );
 };
 
-export const setPaused = (value: boolean) => {
+export const pause = (value: boolean) => {
   paused = value;
   apply();
 };
@@ -334,16 +367,18 @@ const dip = (depth: number, ms: number) => {
   gain.setTargetAtTime(1, now + ms / 1000, 0.2);
 };
 
-const effectsOn = () => graph !== null && armed > 0 && getSettings().effects;
+const soundOn = () => graph !== null && armed > 0 && getSettings().sound;
 
-export const effect = (name: Effect) => {
-  if (!effectsOn()) return;
-  EFFECTS[name](graph!.effects, graph!.ctx.currentTime + 0.01, dip);
+export const effect = (sound: Effect) => {
+  if (!soundOn()) return;
+  playEffect(sound, graph!.effects, graph!.ctx.currentTime + 0.01);
+  if (sound.duck) dip(sound.duck.depth, sound.duck.ms);
 };
 
-export const speak = (voice: BlipVoice, typed: string) => {
-  const char = [...typed].reverse().find(c => /\p{L}/u.test(c));
-  if (!char || !effectsOn()) return;
-  blip(graph!.effects, graph!.ctx.currentTime + 0.01, voice, char);
+/** A voice's blip for the last letter of what was typed */
+export const speak = (voice: Voice, typed: string) => {
+  const letter = [...typed].reverse().find(c => /\p{L}/u.test(c));
+  if (!letter || !soundOn()) return;
+  playVoice(voice, letter, graph!.effects, graph!.ctx.currentTime + 0.01);
   dip(0.6, 160);
 };

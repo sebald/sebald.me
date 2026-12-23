@@ -18,7 +18,6 @@ import { LOOKS, type Look } from '../lib/characters';
 import { ROLE_LABELS, ROLES, type Role } from '../lib/lines';
 import { PLAYER_SHEETS } from '../lib/sprites';
 import { LAYOUT } from '../lib/stage';
-import { effect } from './audio/engine';
 import { Character } from './character';
 import { Controls, useBack } from './controls';
 import { Backdrop } from './frame';
@@ -27,10 +26,11 @@ import { Portrait } from './portrait';
 import { SHEETS } from './sheets';
 import { Stage, TALL_BAR, px } from './stage';
 import { cn, cva } from './styles.utils';
+import { useSfx } from './use-sound';
 
 const PORTRAIT_SCALE = { wide: 2, tall: 3 } as const;
 
-const STAMP_BOTTOM = 6;
+const STAMP_BOTTOM = 0;
 
 const PLACE = {
   grid: { x: 10, y: 40, gap: { column: 10, row: 4 } },
@@ -98,6 +98,7 @@ export const SelectScreen = ({
   onConfirm,
   onBack,
 }: SelectScreenProps) => {
+  const effect = useSfx();
   const [cursor, setCursor] = useState({ column: 0, row: 0 });
   const role = ROLES[cursor.column]!;
   const look: Look = cursor.row === 0 ? 'a' : 'b';
@@ -134,7 +135,7 @@ export const SelectScreen = ({
         Enter: play,
         ' ': play,
       };
-    }, [role, look, onConfirm]),
+    }, [effect, role, look, onConfirm]),
   );
   const back = useBack(onBack);
 
@@ -213,12 +214,13 @@ export const SelectScreen = ({
                   {stamped && (
                     <Stamp
                       word="SHIPPED"
+                      size="large"
                       className="absolute"
                       style={{
                         left: px(
                           (tile -
                             place.frame * 2 -
-                            stampSize('SHIPPED').width) /
+                            stampSize('SHIPPED', 'large').width) /
                             2,
                         ),
                         bottom: px(STAMP_BOTTOM),
