@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { useKeys } from '../../../hooks/use-keys';
 import {
   ActionBar,
   ActionBarButton,
@@ -20,6 +21,7 @@ export function MoreMenu() {
   const [sound, setSound] = useState(false);
   const [asking, setAsking] = useState(false);
   const [chosen, setChosen] = useState('nothing');
+  useKeys({ o: () => setOpen(true) });
 
   return (
     <div className="absolute inset-0 flex flex-col justify-between not-tall:p-edge tall:pt-edge">
