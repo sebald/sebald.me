@@ -15,6 +15,7 @@ import {
   scrollToShow,
   smallTallFor,
   tallFor,
+  wholeWindowFor,
 } from './scale';
 
 describe('scaleFor', () => {
@@ -202,5 +203,30 @@ describe('scrollToShow', () => {
 
   it('shows the top of what is higher than the window', () => {
     assert.equal(scrollToShow({ top: 90, bottom: 700 }, 400), 90);
+  });
+});
+
+describe('wholeWindowFor', () => {
+  it('is the whole stage pixels a window holds', () => {
+    assert.deepEqual(wholeWindowFor(1440, 900, 3.5), {
+      columns: 411,
+      rows: 257,
+    });
+    assert.deepEqual(wholeWindowFor(1920, 1080, 4), {
+      columns: 480,
+      rows: 270,
+    });
+  });
+
+  it('is never less than the native size', () => {
+    assert.deepEqual(wholeWindowFor(1280, 600, 3), { columns: 426, rows: 214 });
+    assert.deepEqual(wholeWindowFor(700, 1000, 2.25), {
+      columns: 320,
+      rows: 444,
+    });
+    assert.deepEqual(wholeWindowFor(100, 100, 1, { width: 160, height: 120 }), {
+      columns: 160,
+      rows: 120,
+    });
   });
 });
