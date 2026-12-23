@@ -130,9 +130,9 @@
     },
     {
       "subject": "intern",
-      "type": "notInRoom",
-      "room": "K",
-      "text": "Finn was not in the kitchen."
+      "type": "inRoom",
+      "room": "O",
+      "text": "Finn was in the open space."
     },
     {
       "subject": "coach",
