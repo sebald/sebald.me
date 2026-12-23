@@ -15,8 +15,9 @@ import {
   Tag,
   Title,
   useKeys,
+  usePixels,
 } from '@sebald/blip-ui';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import type { Incident, IncidentId } from '../lib/incident';
 import { FIRST, inProgress, listed, nextUp, statusOf } from '../lib/progress';
@@ -37,10 +38,107 @@ interface IncidentListProps {
   onBack: () => void;
 }
 
+/** Upright an incident's note is under the window: four lines of it and its frame */
+const NOTE_ROOM =
+  'tall:[--s-bottom:calc(var(--bui-bar)+var(--px)*12+0.85em*1.35*4+--theme(--spacing-edge))]';
+
 const lockedNote = (incident: Incident) =>
   incident.id === FIRST
     ? 'Opens once Day One is resolved or skipped.'
     : `Opens once ${FIRST} is resolved.`;
+
+interface QueueProps extends Omit<IncidentListProps, 'incidents'> {
+  incidents: readonly Incident[];
+  next: IncidentId | undefined;
+}
+
+/** Upright only the level, under `SEV`: a narrow column leaves the titles the width */
+const severityIn = ({ severity }: Incident, tall: boolean) => {
+  if (!tall) return SEVERITY_LABELS[severity];
+  return severity === 'onboarding' ? '–' : severity.replace('SEV-', '');
+};
+
+const Queue = ({
+  incidents,
+  next,
+  save,
+  drafts,
+  onOpen,
+  onBack,
+}: QueueProps) => {
+  const { tall } = usePixels();
+  const root = useRef<HTMLDivElement>(null);
+  // The picker brings its row just into view, at the list's edge. Opened
+  // further down, the one before it is whole above it, and half of another
+  // says there is more
+  useEffect(() => {
+    const list = root.current?.querySelector('ul');
+    if (!list) return;
+    // The stage has no size yet when the list mounts
+    const sized = new ResizeObserver(() => {
+      if (list.clientHeight === 0) return;
+      sized.disconnect();
+      const rows = [...list.querySelectorAll('button')];
+      const at = rows.findIndex(row => row.ariaCurrent === 'true');
+      const top = list.getBoundingClientRect().top - list.scrollTop;
+      const boxOf = (row: number) => rows[row]!.getBoundingClientRect();
+      const room = list.clientHeight - Number(list.dataset.pinned ?? 0);
+      if (at < 2 || boxOf(at).bottom - top <= room) {
+        list.scrollTop = 0;
+        return;
+      }
+      const half = boxOf(at - 2);
+      list.scrollTop =
+        half.top + half.height / 2 - top - Number(list.dataset.covered ?? 0);
+    });
+    sized.observe(list);
+    return () => sized.disconnect();
+  }, []);
+  return (
+    <Picker
+      ref={root}
+      // At its end the wheel stays in the list, the page never moves under it
+      className="overscroll-contain"
+      columns={['Incident', tall ? 'SEV' : 'Severity']}
+      position
+      initial={next}
+    >
+      {incidents.map(incident => {
+        const status = statusOf(save, incident.id, drafts);
+        const playing = inProgress(save, incident.id);
+        return (
+          <PickerItem
+            key={incident.id}
+            id={incident.id}
+            disabled={status === 'locked'}
+            note={
+              status === 'locked'
+                ? lockedNote(incident)
+                : playing
+                  ? `Board in progress. ${incident.intro}`
+                  : incident.intro
+            }
+            onSelect={() => onOpen(incident.id)}
+          >
+            {`${incident.id} ${incident.title}`}
+            {status === 'resolved' && (
+              <Tag variant="done" className="inline-block">
+                Resolved
+              </Tag>
+            )}
+            {incident.id === next && <Tag>Next</Tag>}
+            <PickerItemValue>{severityIn(incident, tall)}</PickerItemValue>
+          </PickerItem>
+        );
+      })}
+      <PickerGroup pinned="bottom">
+        <PickerItem id="back" variant="back" onSelect={onBack}>
+          Back
+        </PickerItem>
+      </PickerGroup>
+    </Picker>
+  );
+};
 
 /** The ticket queue: every incident by severity, next up marked */
 export const IncidentList = ({
@@ -65,7 +163,7 @@ export const IncidentList = ({
 
   return (
     <Stage name="Incidents" wholeWindow>
-      <Page>
+      <Page className={NOTE_ROOM}>
         <ScreenTitle blurb={`${resolved.length} of ${all.length} resolved.`}>
           {drafts ? 'Draft incidents' : 'Incidents'}
         </ScreenTitle>
@@ -84,43 +182,14 @@ export const IncidentList = ({
           <TabPanel value={show}>
             <Title>Queue</Title>
             <Actions>
-              <Picker columns={['Incident', 'Severity']} initial={next?.id}>
-                {shown.map(incident => {
-                  const status = statusOf(save, incident.id, drafts);
-                  const playing = inProgress(save, incident.id);
-                  return (
-                    <PickerItem
-                      key={incident.id}
-                      id={incident.id}
-                      disabled={status === 'locked'}
-                      note={
-                        status === 'locked'
-                          ? lockedNote(incident)
-                          : playing
-                            ? `Board in progress. ${incident.intro}`
-                            : incident.intro
-                      }
-                      onSelect={() => onOpen(incident.id)}
-                    >
-                      {`${incident.id} ${incident.title}`}
-                      {status === 'resolved' && (
-                        <Tag variant="done" className="inline-block">
-                          Resolved
-                        </Tag>
-                      )}
-                      {incident.id === next?.id && <Tag>Next</Tag>}
-                      <PickerItemValue>
-                        {SEVERITY_LABELS[incident.severity]}
-                      </PickerItemValue>
-                    </PickerItem>
-                  );
-                })}
-                <PickerGroup pinned="bottom">
-                  <PickerItem id="back" variant="back" onSelect={onBack}>
-                    Back
-                  </PickerItem>
-                </PickerGroup>
-              </Picker>
+              <Queue
+                incidents={shown}
+                next={next?.id}
+                save={save}
+                drafts={drafts}
+                onOpen={onOpen}
+                onBack={onBack}
+              />
             </Actions>
             <Legend
               keys={[
