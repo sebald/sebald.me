@@ -1,55 +1,24 @@
 'use client';
 
-import {
-  Announcer,
-  Stage as BlipStage,
-  SoundProvider,
-  Text,
-} from '@sebald/blip-ui';
+import { Announcer, SoundProvider } from '@sebald/blip-ui';
 import dynamic from 'next/dynamic';
-import { useRef, useSyncExternalStore } from 'react';
+import { useRef } from 'react';
 
 import type { PostmortemEvent } from '../lib/events';
 import { CheatsProvider } from './cheats';
+import { Loading } from './loading';
 import { SOUNDS } from './sounds';
-import { Stage } from './stage';
 import { TrackingProvider } from './tracking';
 
 const SOUND_KEY = 'postmortem:sound';
 
 const OVERRIDES = { refuse: SOUNDS.refuse };
-const never = () => () => {};
 
-/**
- * The stage measures the window only in the browser. Until then, in the
- * server's page, `data-opening` gives it the window's size by CSS alone, so
- * the game is as large from the first paint as on every screen after it
- */
-const Loading = () => {
-  const opening = useSyncExternalStore(
-    never,
-    () => false,
-    () => true,
-  );
-  return (
-    <div data-opening={opening || undefined}>
-      <Stage name="Loading" wholeWindow>
-        <BlipStage.Center>
-          <Text>Loading…</Text>
-        </BlipStage.Center>
-      </Stage>
-    </div>
-  );
-};
-
-// The game reads `localStorage` on mount, which the server has not;
-// `ssr: false` is only allowed in a Client Component, hence this wrapper
+// Rendered by the server too, though the game itself starts in the browser
+// (`Postmortem`): so the page names its code, which loads with the page's own
 const Postmortem = dynamic(
   () => import('./postmortem').then(module => module.Postmortem),
-  {
-    ssr: false,
-    loading: () => <Loading />,
-  },
+  { loading: () => <Loading /> },
 );
 
 export interface GameProps {

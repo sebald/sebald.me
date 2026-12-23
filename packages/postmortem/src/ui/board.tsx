@@ -173,13 +173,6 @@ interface Looking {
   clue?: number;
 }
 
-/**
- * The scale from which the bar's names with their keys fit one line,
- * the focus cursor between them. On a smaller wide stage only the names
- * show, so the bar never takes a second line
- */
-const KEYS_FROM = 2.95;
-
 /** One line on a phone 360 wide: a longer name (“Permanent marker”) leaves no room for “Tap to” */
 const LONG_NAME = 11;
 
@@ -272,7 +265,7 @@ const Play = ({
   onBeats,
   restarted,
 }: BoardScreenProps & { restarted: boolean }) => {
-  const { tall, rows, scale, scrolls } = usePixels();
+  const { tall, rows, scrolls } = usePixels();
   const short = tall && rows < SHORT_ROWS;
   const { refuse, showing: refusing, cell: refused } = useRefused();
   const announce = useAnnounce();
