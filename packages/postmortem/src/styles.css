@@ -11,39 +11,40 @@
 }
 
 /* The page comes to rest with the stage filling the window, where the stage
-   cannot be higher than that (`data-scrolls`). The page's two ends are
-   resting places as well: with the stage alone Chrome pulls even a jump to
-   the top back to it, and nobody reaches the page's header */
-html:has([data-postmortem] [data-slot='stage']:not([data-scrolls])) {
-  scroll-snap-type: y proximity;
+   cannot be higher than that (`data-scrolls`). Only for a mouse: on an
+   iPhone a swipe up from the stage always ended back on it, and nobody
+   reached the page's header. The page's two ends are resting places as
+   well: with the stage alone Chrome pulls even a jump to the top back to it */
+@media (hover: hover) and (pointer: fine) {
+  html:has([data-postmortem] [data-slot='stage']:not([data-scrolls])) {
+    scroll-snap-type: y proximity;
 
-  /* The box around the stage, as high as it, never the stage itself: that
-     moves itself onto whole device pixels (`useSnap`), the page would snap
-     after it, and at 2.625 device pixels the two never came to rest */
-  & [data-postmortem] {
-    scroll-snap-align: center;
-  }
+    /* The box around the stage, as high as it, never the stage itself: that
+       moves itself onto whole device pixels (`useSnap`), the page would snap
+       after it, and at 2.625 device pixels the two never came to rest */
+    & [data-postmortem] {
+      scroll-snap-align: center;
+    }
 
-  & body::before,
-  & body::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    width: 1px;
-    height: 1px;
-    pointer-events: none;
-  }
+    & body::before,
+    & body::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
 
-  /* Not while the page opens: the stage's pull is what brings it into view
-     before the game's code has arrived */
-  &:not(:has([data-opening])) body::before {
-    top: 0;
-    scroll-snap-align: start;
-  }
+    & body::before {
+      top: 0;
+      scroll-snap-align: start;
+    }
 
-  & body::after {
-    bottom: 0;
-    scroll-snap-align: end;
+    & body::after {
+      bottom: 0;
+      scroll-snap-align: end;
+    }
   }
 }
 
@@ -55,10 +56,8 @@ html:has([data-postmortem] [data-slot='stage']:not([data-scrolls])) {
   margin-inline: calc(50% - 50vw) !important;
 }
 
+/* 100vw counts a scrollbar that takes room */
 html:has([data-opening]) {
-  /* In a low window the header is too high for `proximity` to pull */
-  scroll-snap-type: y mandatory !important;
-  /* 100vw counts a scrollbar that takes room */
   overflow-x: hidden;
 }
 

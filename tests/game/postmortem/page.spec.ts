@@ -62,10 +62,10 @@ test.describe('the page around the game', () => {
   }) => {
     await openWith(page, solved);
     const first = await boxOf(page, 'Title');
-    const window = page.viewportSize()!;
+    const size = page.viewportSize()!;
     // Whole stage pixels: at most one short of the window
-    expect(window.width - first.width).toBeLessThan(4);
-    expect(window.height - first.height).toBeLessThan(4);
+    expect(size.width - first.width).toBeLessThan(4);
+    expect(size.height - first.height).toBeLessThan(4);
     await choose(page, 'Incidents');
     expect(await boxOf(page, 'Incidents')).toEqual(first);
     await choose(page, /^INC-000/);
@@ -85,38 +85,39 @@ test.describe('the page around the game', () => {
     const page = await context.newPage();
     await page.goto('/lab/postmortem');
     const box = await boxOf(page, 'Loading');
-    const window = page.viewportSize()!;
-    expect(box.width).toBe(window.width);
-    expect(box.height).toBe(window.height);
-    expect(Math.abs(box.y)).toBeLessThan(1);
+    const size = page.viewportSize()!;
+    expect(box.width).toBe(size.width);
+    expect(box.height).toBe(size.height);
+    // The page's header stays in reach, should the code never arrive
+    await page.evaluate(() => window.scrollTo(0, 0));
+    expect(await restsAt(page)).toBe(0);
     await context.close();
   });
 
-  test('stands still on a low phone with 2.625 device pixels', async ({
-    page,
-  }, { project }) => {
-    test.skip(project.name !== 'phone', 'a phone with such a screen');
-    await page.setViewportSize({ width: 375, height: 553 });
+  test('scrolls freely by touch, up to its header', async ({ page }, {
+    project,
+  }) => {
+    test.skip(project.name !== 'phone', 'only touch scrolls freely');
     await open(page);
-    await restsAt(page);
-    const places = await screen(page, 'Title').evaluate(
-      stage =>
-        new Promise<number>(resolve => {
-          const tops = new Set<number>();
-          const look = (left: number) => {
-            tops.add(stage.getBoundingClientRect().top);
-            if (left === 0) resolve(tops.size);
-            else requestAnimationFrame(() => look(left - 1));
-          };
-          look(30);
-        }),
-    );
-    expect(places).toBe(1);
+    const game = await restsAt(page);
+    expect(
+      await page.evaluate(
+        () => getComputedStyle(document.documentElement).scrollSnapType,
+      ),
+    ).toBe('none');
+    await page.evaluate(top => window.scrollTo(0, top), game - 30);
+    expect(await restsAt(page)).toBe(game - 30);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    expect(await restsAt(page)).toBe(0);
+    await expect(
+      page.getByRole('link', { name: 'Back to home' }),
+    ).toBeInViewport({ ratio: 1 });
   });
 
-  test('rests on the game, on its header and on its footer', async ({
-    page,
+  test('rests on the game, on its header and on its footer', async ({ page }, {
+    project,
   }) => {
+    test.skip(project.name === 'phone', 'only a mouse snaps');
     await open(page);
     const game = await restsAt(page);
     const home = page.getByRole('link', { name: 'Back to home' });
