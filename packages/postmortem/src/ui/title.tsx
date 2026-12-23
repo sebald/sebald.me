@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  Legend,
   Picker,
   PickerItem,
   Text,
@@ -9,6 +10,7 @@ import {
   useFeedback,
   useInputKind,
   usePixels,
+  Window,
 } from '@sebald/blip-ui';
 import { useEffect, useState } from 'react';
 
@@ -97,6 +99,7 @@ const TitleView = ({
   };
   const close = () => setView('menu');
   const { logo, call, lines } = useLayout(splash);
+  const touch = useInputKind() === 'touch';
   return (
     <div className="absolute inset-0">
       <CaseWall />
@@ -106,12 +109,8 @@ const TitleView = ({
       {splash ? (
         <Call top={call} onPlay={onPlay} />
       ) : (
-        <div
-          // No window, but a line's note goes under or beside the nearest one,
-          // and without one over the lines below
-          data-slot="window"
-          // The words in the middle, without the cursor's column on their left
-          className="absolute right-cursor-clear left-0 mx-auto w-max text-[1.35em] tall:text-[1.1em]"
+        <Window
+          className="absolute inset-x-0 mx-auto text-[1.35em] tall:text-[1.1em]"
           style={{ top: px(lines) }}
         >
           <Picker label="Menu" active={view === 'menu'}>
@@ -134,7 +133,16 @@ const TitleView = ({
               Options
             </PickerItem>
           </Picker>
-        </div>
+          {!touch && (
+            <Legend
+              keys={[
+                ['↑↓', 'choose'],
+                ['Enter', 'confirm'],
+              ]}
+              touch=""
+            />
+          )}
+        </Window>
       )}
       <p className="absolute inset-x-0 bottom-[calc(var(--px)*6)] m-0 px-edge text-center text-[0.85em] text-balance text-(--bui-text-bright) tall:bottom-[calc(var(--bui-bar)+var(--px)*8)] tall:px-[calc(var(--px)*13)] tall:text-[0.7em]">
         {FICTION}
