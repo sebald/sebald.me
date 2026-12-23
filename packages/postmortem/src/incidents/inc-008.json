@@ -1,163 +1,162 @@
 {
   "id": "INC-008",
-  "title": "Could Have Been an Email",
+  "title": "Force Push",
   "severity": "SEV-2",
-  "intro": "Arne has been in a meeting about meetings since nine. The agenda just got a second page.",
-  "reveal": "I only added a follow-up to align on the follow-ups.",
-  "revealScene": "meetingRoom",
+  "intro": "Two weeks of work vanished from the main branch overnight. Its history now starts this morning.",
+  "reveal": "My version was more up to date. Mine was the main one.",
+  "revealScene": "floor",
   "board": {
-    "rooms": ["MMMMPO", "MMMMPO", "MMMMOO", "HHHHOO", "KKKHOO", "KKKHOO"],
-    "furniture": ["Bccpcd", "cmmc.o", "ccc.do", ".W...p", "FK..do", "c.cf.P"],
+    "rooms": ["SSOOOO", "SSOOOO", "KKOOOO", "KKLLMM", "KKLLMM", "LLLLMM"],
+    "furniture": ["RRd.do", ".....p", "F.dodo", "K.s.Bc", "c.bpmm", "s.b.cc"],
     "roomLegend": {
-      "M": {
-        "kind": "meetingRoom",
-        "name": "meeting room"
-      },
-      "P": {
-        "kind": "phoneBooth",
-        "name": "phone booth"
+      "S": {
+        "kind": "serverRoom",
+        "name": "server room"
       },
       "O": {
         "kind": "openSpace",
         "name": "open space"
       },
-      "H": {
-        "kind": "hallway",
-        "name": "hallway"
-      },
       "K": {
         "kind": "kitchen",
         "name": "kitchen"
+      },
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
+      "M": {
+        "kind": "meetingRoom",
+        "name": "meeting room"
       }
     },
     "rowNames": [
-      "the back row",
+      "the top row",
       "the second row",
       "the third row",
       "the fourth row",
       "the fifth row",
-      "the front row"
+      "the bottom row"
     ],
     "columnNames": [
-      "by the left wall",
+      "in the first column",
       "in the second column",
       "in the third column",
       "in the fourth column",
       "in the fifth column",
-      "by the right wall"
+      "in the last column"
     ],
     "windows": [
-      [1, 2],
-      [1, 3],
       [1, 4],
-      [2, 6],
-      [3, 6]
+      [1, 6],
+      [3, 6],
+      [6, 1]
     ],
     "doors": [
       [
-        [2, 4],
-        [2, 5]
+        [2, 2],
+        [2, 3]
       ],
       [
-        [3, 3],
-        [4, 3]
+        [3, 4],
+        [4, 4]
       ],
       [
-        [2, 5],
-        [2, 6]
+        [3, 6],
+        [4, 6]
       ],
       [
-        [4, 3],
-        [5, 3]
+        [2, 2],
+        [3, 2]
       ]
     ],
     "entrance": [6, 3]
   },
   "cast": [
     {
-      "id": "jo",
-      "character": "pm-jo"
+      "id": "piet",
+      "character": "pm-piet"
     },
     {
-      "id": "nadia",
-      "character": "pm-nadia"
+      "id": "sam",
+      "character": "dev-sam"
     },
     {
-      "id": "kim",
-      "character": "designer-kim"
+      "id": "lena",
+      "character": "dev-lena"
     },
     {
-      "id": "boss",
-      "character": "boss"
+      "id": "bo",
+      "character": "dev-bo"
     },
     {
-      "id": "intern",
-      "character": "intern"
+      "id": "it",
+      "character": "it"
     },
     {
-      "id": "coach",
-      "character": "agile-coach"
+      "id": "main",
+      "character": "main-branch"
     }
   ],
-  "target": "coach",
-  "culprit": "jo",
+  "target": "main",
+  "culprit": "sam",
   "clues": [
     {
-      "subject": "intern",
-      "type": "relativePosition",
-      "other": "nadia",
-      "direction": "below",
-      "text": "Finn was exactly one row below Nadia."
+      "subject": "piet",
+      "type": "inRoom",
+      "room": "M",
+      "text": "Piet was in the meeting room, itching to deploy."
     },
     {
-      "subject": "coach",
+      "subject": "sam",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 6,
+      "text": "Sam was in the last column, blaming the cache."
+    },
+    {
+      "subject": "lena",
+      "type": "relativePosition",
+      "other": "bo",
+      "direction": "right",
+      "text": "Lena was in the column just right of Bo’s, sorting labels by colour."
+    },
+    {
+      "subject": "lena",
+      "type": "onFurniture",
+      "furniture": "sofa",
+      "text": "Lena was sitting on a sofa."
+    },
+    {
+      "subject": "bo",
+      "type": "notBesideFurniture",
+      "furniture": "officeChair",
+      "text": "Bo was not beside any office chair."
+    },
+    {
+      "subject": "it",
+      "type": "besideFurniture",
+      "furniture": "coffeeMachine",
+      "text": "Uwe was beside the coffee machine, suggesting a restart."
+    },
+    {
+      "subject": "main",
       "type": "rowOrColumn",
       "axis": "row",
-      "index": 3,
-      "text": "Arne was in the third row, under a layer of sticky notes."
-    },
-    {
-      "subject": "intern",
-      "type": "relativePosition",
-      "other": "coach",
-      "direction": "left",
-      "text": "Finn was exactly one column left of Arne."
-    },
-    {
-      "subject": "jo",
-      "type": "notInRoom",
-      "room": "O",
-      "text": "Jo was not in the open space."
-    },
-    {
-      "subject": "kim",
-      "type": "besideFurniture",
-      "furniture": "printer",
-      "text": "Kim was beside the printer, now in round nine."
-    },
-    {
-      "subject": "boss",
-      "type": "differentRoomFrom",
-      "other": "intern",
-      "text": "Walter was not in the same room as Finn."
-    },
-    {
-      "subject": "nadia",
-      "type": "inRoom",
-      "room": "H",
-      "text": "Nadia was in the hallway."
+      "index": 2,
+      "text": "The main branch was in the second row, two weeks lighter."
     }
   ],
   "solution": {
-    "coach": [3, 4],
-    "jo": [1, 2],
-    "nadia": [4, 1],
-    "kim": [6, 5],
-    "intern": [5, 3],
-    "boss": [2, 6]
+    "main": [2, 4],
+    "sam": [1, 6],
+    "bo": [3, 2],
+    "lena": [4, 3],
+    "piet": [6, 5],
+    "it": [5, 1]
   },
   "generator": {
-    "seed": 37,
+    "seed": 30,
     "template": "inc-008"
   }
 }

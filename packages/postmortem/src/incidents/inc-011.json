@@ -1,5 +1,5 @@
 {
-  "id": "INC-010",
+  "id": "INC-011",
   "title": "Out of Office",
   "severity": "SEV-1",
   "intro": "Piet’s holiday was cancelled on the last day before it. The auto-reply was already on.",
@@ -162,6 +162,6 @@
   },
   "generator": {
     "seed": 13,
-    "template": "inc-010"
+    "template": "inc-011"
   }
 }

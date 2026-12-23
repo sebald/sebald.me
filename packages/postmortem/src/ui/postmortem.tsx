@@ -333,7 +333,7 @@ export const Postmortem = ({ drafts: files }: PostmortemProps) => {
       incidents={INCIDENTS}
       saveKey={SAVE_KEY}
       back={back}
-      onDrafts={files && (() => setDrafting(true))}
+      onDrafts={files?.length ? () => setDrafting(true) : undefined}
     />
   );
 };

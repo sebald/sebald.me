@@ -16,7 +16,7 @@ import {
   roomAt,
   samePosition,
 } from '../lib/rules';
-import { validate } from '../lib/validate';
+import { soundness } from '../lib/validate';
 import {
   type Beat,
   type BeatGoal,
@@ -143,7 +143,7 @@ const rulesOut = (beat: Beat, cell: Position) =>
 
 describe('Day One’s board', () => {
   it('is a sound incident that keeps every rule of the puzzle guide', () => {
-    assert.deepEqual(validate(incident), []);
+    assert.deepEqual(soundness(incident), []);
     assert.deepEqual(playability(incident).faults, []);
   });
 

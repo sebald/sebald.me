@@ -1,29 +1,29 @@
 {
   "id": "INC-009",
-  "title": "The Roadmap Heist",
-  "severity": "SEV-1",
-  "intro": "The Q3 roadmap vanished from the wall the night before the board meeting. Only “Q3” is left.",
-  "reveal": "I didn’t steal it. I redesigned it. It’s on a mood board.",
+  "title": "Could Have Been an Email",
+  "severity": "SEV-2",
+  "intro": "Arne has been in a meeting about meetings since nine. The agenda just got a second page.",
+  "reveal": "I only added a follow-up to align on the follow-ups.",
   "revealScene": "meetingRoom",
   "board": {
-    "rooms": ["BBMMMM", "BBMMMM", "OOODDD", "OOODDD", "KKODDD", "KKOOOO"],
-    "furniture": ["doB..p", "f.cmmc", "do.B..", "dop.b.", "FK.d.p", "c.P..W"],
+    "rooms": ["MMMMPO", "MMMMPO", "MMMMOO", "HHHHOO", "KKKHOO", "KKKHOO"],
+    "furniture": ["Bccpcd", "cmmc.o", "ccc.do", ".W...p", "FK..do", "c.cf.P"],
     "roomLegend": {
-      "B": {
-        "kind": "bossOffice",
-        "name": "Boss’s office"
-      },
       "M": {
         "kind": "meetingRoom",
         "name": "meeting room"
+      },
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
       },
       "O": {
         "kind": "openSpace",
         "name": "open space"
       },
-      "D": {
-        "kind": "designStudio",
-        "name": "design studio"
+      "H": {
+        "kind": "hallway",
+        "name": "hallway"
       },
       "K": {
         "kind": "kitchen",
@@ -47,39 +47,40 @@
       "in the last column"
     ],
     "windows": [
+      [1, 2],
+      [1, 3],
       [1, 4],
-      [1, 5],
-      [3, 6],
-      [4, 6]
+      [2, 6],
+      [3, 6]
     ],
     "doors": [
       [
-        [2, 3],
-        [3, 3]
+        [2, 4],
+        [2, 5]
       ],
       [
-        [2, 2],
-        [3, 2]
+        [3, 3],
+        [4, 3]
       ],
       [
-        [5, 5],
-        [6, 5]
+        [2, 5],
+        [2, 6]
       ],
       [
-        [4, 2],
-        [5, 2]
+        [4, 3],
+        [5, 3]
       ]
     ],
-    "entrance": [6, 4]
+    "entrance": [6, 3]
   },
   "cast": [
     {
-      "id": "piet",
-      "character": "pm-piet"
+      "id": "jo",
+      "character": "pm-jo"
     },
     {
-      "id": "theo",
-      "character": "designer-theo"
+      "id": "nadia",
+      "character": "pm-nadia"
     },
     {
       "id": "kim",
@@ -90,24 +91,21 @@
       "character": "boss"
     },
     {
-      "id": "leni",
-      "character": "leni"
+      "id": "intern",
+      "character": "intern"
     },
     {
-      "id": "roadmap",
-      "character": "roadmap"
+      "id": "coach",
+      "character": "agile-coach"
     }
   ],
-  "target": "roadmap",
-  "culprit": "theo",
-  "crimeRoom": "D",
+  "target": "coach",
+  "culprit": "jo",
+  "crimeRoom": "M",
   "tails": {
-    "roadmap": [
+    "coach": [
       {
-        "text": "no dates on it"
-      },
-      {
-        "text": "subject to change"
+        "text": "in hour four"
       }
     ]
   }

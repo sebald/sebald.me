@@ -9,6 +9,7 @@ import inc007 from './inc-007.json' with { type: 'json' };
 import inc008 from './inc-008.json' with { type: 'json' };
 import inc009 from './inc-009.json' with { type: 'json' };
 import inc010 from './inc-010.json' with { type: 'json' };
+import inc011 from './inc-011.json' with { type: 'json' };
 import tails from './tails.json' with { type: 'json' };
 import template001 from './templates/inc-001.json' with { type: 'json' };
 import template002 from './templates/inc-002.json' with { type: 'json' };
@@ -35,6 +36,7 @@ export const INCIDENT_FILES: readonly unknown[] = [
   inc008,
   inc009,
   inc010,
+  inc011,
 ];
 
 /** The generator's floor plan templates, in order; read with `parseTemplate` */

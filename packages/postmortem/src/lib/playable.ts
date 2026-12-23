@@ -222,9 +222,9 @@ export const fromOwnStatement = (incident: Incident): CastId[] =>
     .map(([id]) => id);
 
 /**
- * The hard rules of docs/postmortem/puzzle-design.md, for an incident
- * `validate` finds sound: can it be solved by looking and marking, and
- * does it feel like a chain
+ * The hard rules of docs/postmortem/puzzle-design.md, for a sound incident
+ * (`soundness`): can it be solved by looking and marking, and does it feel
+ * like a chain
  */
 export const playability = (incident: Incident): Playability => {
   const { severity: stated, cast } = incident;
