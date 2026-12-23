@@ -31,11 +31,10 @@ export const lightsAt = (step: number): Lights =>
 export const isAnswered = (step: number) => step >= WAVE_AT;
 
 /** The steps in which something about the board changes; in between it only moves, which the browser does alone */
-const CUES = [0, WAVE_AT, ROOM_AT, HOP_AT];
+const CUES = [0, WAVE_AT, ROOM_AT, HOP_AT, ANSWER_AT];
 
-/** The last step that changed the board, so it is not drawn again for the others: the answer is a picture a step */
-export const cueAt = (step: number) =>
-  step >= ANSWER_AT ? step : CUES.findLast(cue => cue <= step)!;
+/** The last step that changed the board, so it is not drawn again for the others: the answer counts its own (`useAnswerStep`) */
+export const cueAt = (step: number) => CUES.findLast(cue => cue <= step)!;
 
 /** Off the floor and back, in steps and stage pixels */
 export interface Rise {

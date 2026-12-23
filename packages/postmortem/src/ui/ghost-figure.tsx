@@ -5,10 +5,19 @@ import { useEffect, useRef, useState } from 'react';
 
 import { artFor } from '../assets/art';
 import { GHOST } from '../assets/manifest';
-import { frameAt, type GhostMove, ghostRise, STEP_MS } from './ghost-moves';
+import {
+  frameAt,
+  type GhostFrame,
+  type GhostMove,
+  ghostRise,
+  STEP_MS,
+} from './ghost-moves';
 import type { Spot } from './ghost-spot';
 import { riseStyle } from './rise';
 import { artPx, spriteBackground } from './sprite';
+
+const sameFrame = (a: GhostFrame | null, b: GhostFrame | null) =>
+  a === b || (a?.pose === b?.pose && a?.x === b?.x && a?.y === b?.y);
 
 /**
  * The ghost over the building, acting out `move`: a new one starts from
@@ -17,25 +26,28 @@ import { artPx, spriteBackground } from './sprite';
  */
 export const GhostFigure = ({ move }: { move: GhostMove }) => {
   const reduced = useReducedMotion();
-  const [{ playing, step, from }, setPlay] = useState<{
+  const [{ playing, frame }, setPlay] = useState<{
     playing: GhostMove;
-    step: number;
-    from: Spot | null;
-  }>({ playing: move, step: 0, from: null });
+    frame: GhostFrame | null;
+  }>(() => ({ playing: move, frame: frameAt(move, 0, null, reduced) }));
   const latest = useRef<Spot | null>(null);
-  const frame = frameAt(playing, step, from, reduced);
   useEffect(() => {
     latest.current = frame;
   });
   useEffect(() => {
     const started = performance.now();
     const start = latest.current;
-    const play = () =>
-      setPlay({
-        playing: move,
-        step: Math.floor((performance.now() - started) / STEP_MS),
-        from: start,
-      });
+    const play = () => {
+      const step = Math.floor((performance.now() - started) / STEP_MS);
+      const next = frameAt(move, step, start, reduced);
+      // It waits for an answer as long as the player likes, and hovers in two
+      // pictures of half a second: most steps change nothing
+      setPlay(shown =>
+        shown.playing === move && sameFrame(shown.frame, next)
+          ? shown
+          : { playing: move, frame: next },
+      );
+    };
     play();
     if (reduced) return;
     const timer = setInterval(play, STEP_MS);

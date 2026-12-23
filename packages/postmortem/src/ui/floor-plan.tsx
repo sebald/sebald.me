@@ -86,7 +86,7 @@ import { cn } from './styles.utils';
 import { AnswerAround, TargetAnswer } from './target-answer';
 import { buildingSize, CELLS_AT, floorDepth } from './walls';
 
-interface FloorPlanProps {
+export interface FloorPlanProps {
   incident: Incident;
   board: BoardState;
   tags: ReadonlyMap<string, string>;
@@ -693,7 +693,8 @@ export const FloorPlan = ({
     culpritAt &&
     targetAt && {
       answer,
-      step: wave.step - ANSWER_AT,
+      begun: wave.step >= ANSWER_AT,
+      still: wave.moves ? null : wave.step - ANSWER_AT,
       side: sideOf(targetAt, culpritAt),
     };
   /** Whoever sits the wave out keeps their furniture down as well */
@@ -949,11 +950,9 @@ export const FloorPlan = ({
                       {...answering}
                       character={target.character}
                       seat={seat}
-                      raised={raisedOver(
-                        incident.board,
-                        position,
-                        answering.step,
-                      )}
+                      raisedAt={step =>
+                        raisedOver(incident.board, position, step)
+                      }
                     >
                       {figure}
                     </TargetAnswer>

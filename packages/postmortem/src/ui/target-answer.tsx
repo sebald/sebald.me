@@ -19,6 +19,7 @@ import { ContactShadow } from './contact-shadow';
 import { figureName } from './figure-name';
 import { artPx } from './sprite';
 import { standOf } from './stand';
+import { useAnswerStep } from './use-answer-step';
 
 /** Room for what leans, on either side, in art pixels */
 const ROOM = 8;
@@ -64,6 +65,12 @@ const Canvas = ({
   );
 };
 
+/** When the answer comes (`useAnswerStep`) */
+interface Turn {
+  begun: boolean;
+  still: number | null;
+}
+
 /**
  * The target making its small move on its own cell: its picture bent in
  * code, since each is six pictures and two directions. `children`, the
@@ -73,21 +80,21 @@ export const TargetAnswer = ({
   answer,
   character,
   seat,
-  step,
+  begun,
+  still,
   side,
-  raised,
+  raisedAt,
   children,
 }: {
   answer: Answer;
   character: CharacterId;
   seat: SeatType | null;
-  /** From its first step on; before it, less than 0 */
-  step: number;
   side: number;
-  /** Stage pixels an object answers higher up, over what stands before it */
-  raised: number;
+  /** Stage pixels an object answers higher up at a step, over what stands before it */
+  raisedAt: (step: number) => number;
   children: ReactNode;
-}) => {
+} & Turn) => {
+  const step = useAnswerStep(begun, still);
   const [image, setImage] = useState<HTMLImageElement | null>(null);
   const name = figureName(character, true, seat);
   const sprite = artFor(name);
@@ -134,7 +141,9 @@ export const TargetAnswer = ({
         className="pointer-events-none absolute max-w-none"
         style={{
           left: `calc(50% + ${artPx(x - width / MIN_DENSITY / 2)})`,
-          bottom: artPx(stand.bottom + up + (isPerson(character) ? 0 : raised)),
+          bottom: artPx(
+            stand.bottom + up + (isPerson(character) ? 0 : raisedAt(step)),
+          ),
         }}
       />
     </>
@@ -147,19 +156,20 @@ const AROUND = { width: 56, above: 48, below: 4 };
 /** Zs, sheets and sticky notes, over everyone: `x` and `y` are the target's feet on the building */
 export const AnswerAround = ({
   answer: { around },
-  step,
+  begun,
+  still,
   side,
   x,
   y,
 }: {
   answer: Answer;
-  step: number;
   side: number;
   x: number;
   y: number;
-}) =>
-  around &&
-  step >= 0 && (
+} & Turn) => {
+  const step = useAnswerStep(begun, still);
+  if (!around || step < 0) return null;
+  return (
     <Canvas
       width={AROUND.width * MIN_DENSITY}
       height={(AROUND.above + AROUND.below) * MIN_DENSITY}
@@ -175,3 +185,4 @@ export const AnswerAround = ({
       }}
     />
   );
+};
