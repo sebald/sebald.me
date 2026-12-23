@@ -4,8 +4,24 @@
 export const TOOLS = 'Bash,Read,Write,Edit,Glob,Grep,Skill,Agent';
 
 // Configurations (spec 3.4). `built: false` ones stop with "not built yet".
+// A configuration with `docs` (ladder's five) keeps that much of the
+// package's docs (`DOCS` in lib/docs-setup.mjs), a README naming only those,
+// and pages pointing at files instead of `blip docs`; the others get the
+// package as packed. `starters: 'hand'` swaps the template's Blip starter
+// screens for hand-built ones
 export const CONFIGS = {
-  'no-cli': { built: true, cli: false, plugin: null },
+  'no-cli': { built: true, cli: false, docs: 'pages', plugin: null },
+  // ladder: `no-cli` with a part of the docs or the starters taken away
+  'no-rules': { built: true, cli: false, docs: 'no-rules', plugin: null },
+  'rules-only': { built: true, cli: false, docs: 'rules-only', plugin: null },
+  'types-only': { built: true, cli: false, docs: 'none', plugin: null },
+  'hand-starters': {
+    built: true,
+    cli: false,
+    docs: 'pages',
+    starters: 'hand',
+    plugin: null,
+  },
   // `no-cli` plus a reviewer that knows nothing of Blip but the package's docs:
   // what a second look adds by itself, held as `reviewer`'s is
   'no-cli-review': {
@@ -84,6 +100,13 @@ for arg in "$@"; do
 done
 exec node "$(dirname "$0")/../@sebald/blip-ui/dist/cli/bin.js" "$@"
 `;
+
+/**
+ * The template's starter screens that `starters: 'hand'` replaces, by the
+ * hand-built files in `starters-hand/`. Their hashes are frozen by
+ * run-lib.test.mjs
+ */
+export const HAND_STARTERS = ['camp.tsx', 'party.tsx'];
 
 /** The name Blip UI's plugin goes by, its skills' prefix */
 export const PLUGIN = 'blip-ui';

@@ -130,5 +130,20 @@
     "runsChanged": [],
     "scoring": "59f74447e62b",
     "validator": "01024b1d647a"
+  },
+  {
+    "date": "2026-12-23",
+    "why": "`collect.mjs` checks the judge's Claude Code version through `runRuleFor`, so a ladder label is held to its pinned version too; nothing that scores a run changed.",
+    "before": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "runsChanged": [],
+    "scoring": "21aa258eec6b",
+    "validator": "01024b1d647a"
   }
 ]

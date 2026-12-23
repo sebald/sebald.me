@@ -106,7 +106,7 @@ import {
   spotTemplate,
   wrongRatePercent,
 } from './lib/labels.mjs';
-import { fourArmRuleFor, ruleFor } from './lib/rule.mjs';
+import { fourArmRuleFor, ruleFor, runRuleFor } from './lib/rule.mjs';
 import { changedLines } from './lib/tree.mjs';
 import { isLabelName } from './run-lib.mjs';
 
@@ -468,7 +468,7 @@ const main = async () => {
       );
     const claudeVersion = judgeClaudeVersion();
     const wrongClaude = wrongJudgeClaude(
-      fourArmRuleFor(values.label),
+      runRuleFor(values.label),
       claudeVersion,
     );
     if (wrongClaude && !values.dry) throw new Error(wrongClaude);

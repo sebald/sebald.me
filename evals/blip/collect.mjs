@@ -35,7 +35,7 @@ import {
   readJsonFiles,
   readSecondAgreement,
 } from './lib/labels.mjs';
-import { fourArmRuleFor, ruleFor } from './lib/rule.mjs';
+import { fourArmRuleFor, ruleFor, runRuleFor } from './lib/rule.mjs';
 import { writeSummary } from './lib/summary.mjs';
 import { analyseTranscript } from './lib/transcript.mjs';
 import { PACKAGE, analyseTree, checkBuild, collectorEnv } from './lib/tree.mjs';
@@ -577,8 +577,7 @@ const main = async () => {
     const judgeModel = values['judge-model'] ?? DEFAULT_MODEL;
     const judgeClaude = values.judge ? judgeClaudeVersion() : null;
     const wrongClaude =
-      judgeClaude &&
-      wrongJudgeClaude(fourArmRuleFor(values.label), judgeClaude);
+      judgeClaude && wrongJudgeClaude(runRuleFor(values.label), judgeClaude);
     if (wrongClaude) {
       console.error(wrongClaude);
       process.exit(1);

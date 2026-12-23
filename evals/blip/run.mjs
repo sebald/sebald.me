@@ -22,12 +22,14 @@ import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
+import { applyDocs } from './lib/docs-setup.mjs';
 import { repoLinks } from './lib/isolation.mjs';
-import { fourArmRuleFor } from './lib/rule.mjs';
+import { runRuleFor } from './lib/rule.mjs';
 import {
   canaryPrompt,
   probeLine,
   CONFIGS,
+  HAND_STARTERS,
   canaryArgs,
   baselineOf,
   checkInit,
@@ -237,8 +239,8 @@ if (opts.replay)
 const pending = runs.filter(r => r.state !== 'skip');
 const label = readJson(labelFile);
 
-// A four-arm label's agent and kit are part of its rule
-const fourArm = fourArmRuleFor(opts.label);
+// A four-arm or ladder label's agent and kit are part of its rule
+const fourArm = runRuleFor(opts.label);
 if (fourArm?.agentModel && opts.model !== fourArm.agentModel)
   fail(
     `Label "${opts.label}" runs the agent on ${fourArm.agentModel} (lib/rule.mjs): pass --model ${fourArm.agentModel}`,
@@ -701,6 +703,17 @@ const prepare = async r => {
   // goes (`strippedPaths`: the packed package, and for `no-cli` the CLI and plugin)
   for (const path of strippedPaths(r.config))
     rmSync(join(r.dir, path), { recursive: true, force: true });
+  if (CONFIGS[r.config].docs)
+    applyDocs(
+      join(r.dir, 'node_modules', '@sebald', 'blip-ui'),
+      CONFIGS[r.config].docs,
+    );
+  if (CONFIGS[r.config].starters === 'hand')
+    for (const file of HAND_STARTERS)
+      cpSync(
+        join(HERE, 'starters-hand', file),
+        join(r.dir, 'src', 'screens', file),
+      );
   // `cli-no-validate`: the CLI's shim answers that `validate` isn't there
   if (CONFIGS[r.config].validate === false) {
     const bin = join(r.dir, 'node_modules', '.bin', 'blip');

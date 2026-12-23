@@ -327,6 +327,45 @@ export const fourArmRuleFor = label =>
   FOUR_ARM_RULES.find(r => r.label === label) ?? null;
 
 /**
+ * Ladder (docs/blip-harness/tasks/ladder.md): `no-cli`, the shipped setup
+ * without the CLI, against four setups that each take one part away. Agent,
+ * Claude Code and kit are four-arm-5-6's, so its `no-cli` differs from that
+ * label's only by the README and pages cleaned of the CLI (`applyDocs`).
+ * Decided on the statement share, each pair with Holm across the four; the
+ * hand rounds as four-arm's, with `baseline` in `full`'s place
+ */
+export const LADDER_RULE = {
+  label: 'ladder',
+  measure: 'statementShare',
+  baseline: 'no-cli',
+  /** Each against `baseline`, Holm across them at `alpha` */
+  pairs: ['no-rules', 'rules-only', 'types-only', 'hand-starters'],
+  alpha: 0.05,
+  tasks: FOUR_ARM_TASKS,
+  reps: 3,
+  rubrics: FOUR_ARM_RULE.rubrics,
+  tickets: FOUR_ARM_RULE.tickets,
+  scoringLogged: true,
+  agentModel: FOUR_ARM_5_6_RULE.agentModel,
+  agentClaude: FOUR_ARM_5_6_RULE.agentClaude,
+  tarball: FOUR_ARM_5_6_RULE.tarball,
+  judgeModel: FOUR_ARM_RULE.judgeModel,
+  judgeClaude: FOUR_ARM_RULE.judgeClaude,
+  judgeCheck: 'bound',
+  /** sha256 of `starters-hand/`, the screens `hand-starters` gets */
+  starters: {
+    'camp.tsx':
+      '9a3975714eb6c004de3a95556f621dc049d4deb7433014d98c5e435be3ad04bf',
+    'party.tsx':
+      'f783a6df1d2520dca5b183aa37ff454414d092eff000bfe911a73762ff4d530a',
+  },
+};
+
+/** The rule that pins a label's agent, kit and judge: four-arm's or ladder's */
+export const runRuleFor = label =>
+  fourArmRuleFor(label) ?? (label === LADDER_RULE.label ? LADDER_RULE : null);
+
+/**
  * Reported, never decided: how much `full`'s lead over `no-cli` changes from
  * four-arm's agent to four-arm-5-6's (the second label's lead minus the
  * first's), with its 95% interval, read only once both labels' hand rounds
