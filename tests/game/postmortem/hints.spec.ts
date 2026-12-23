@@ -13,7 +13,10 @@ import { showHint } from '@sebald/postmortem/lib/shown-hint';
 
 import { INCIDENT_FILES } from '../../../packages/postmortem/src/incidents/index';
 import {
+  castMember,
+  cell,
   choose,
+  dayOne,
   expect,
   openWith,
   press,
@@ -26,6 +29,10 @@ import {
 } from './game';
 
 const started = (save: Save) => startDayOne(save);
+
+const JO_ON_THE_SOFA: Position = dayOne().solution.get(
+  CastIdSchema.parse('jo'),
+)!;
 
 const withJoAt = (position: Position) => (save: Save) =>
   keepBoard(
@@ -87,6 +94,9 @@ const atFact = (save: Save) => {
 const button = (page: Page, name: RegExp) =>
   ghost(page).getByRole('button', { name });
 
+/** Closes a hint that shows a step: the player's own to make */
+const leaveIt = (page: Page) => press(page, button(page, /^I’ll do it myself/));
+
 test.describe('hints', () => {
   test('the ghost shows where someone fits, and the player places them', async ({
     page,
@@ -107,10 +117,16 @@ test.describe('hints', () => {
       );
 
     await expect(ghost(page).getByRole('button')).toHaveCount(1);
-    await press(page, button(page, /^Got it/));
+    await leaveIt(page);
     await expect(ghost(page)).toBeHidden();
     expect((await current(page))?.board.placements).toEqual({});
     expect((await current(page))?.hints).toBe(1);
+
+    await press(page, castMember(page, 'Jo'));
+    await press(page, cell(page, dayOne(), JO_ON_THE_SOFA));
+    await ask(page);
+    await expect(ghost(page)).toBeVisible();
+    await expect(ghost(page)).not.toContainText('Jo is still missing.');
   });
 
   test('a fact goes on to the X it leads to, and one Undo takes those back', async ({
@@ -125,8 +141,10 @@ test.describe('hints', () => {
     await expect(ghost(page)).toContainText(fact);
     await expect(ghost(page).getByRole('button')).toHaveCount(2);
 
+    await expect(button(page, /^Got it/)).toBeVisible();
     await press(page, button(page, /^What then\?/));
     await expect(ghost(page)).toContainText(step);
+    await expect(button(page, /^I’ll do it myself/)).toBeVisible();
     expect(await boardNow()).toEqual(before);
 
     await press(page, button(page, /^Add the X/));
@@ -145,7 +163,7 @@ test.describe('hints', () => {
     const events = await recordEvents(page);
     await onBoard(page, saveWith(started));
     await ask(page);
-    await press(page, button(page, /^Got it/));
+    await leaveIt(page);
     await expect(ghost(page)).toBeHidden();
     await ask(page);
     await expect(ghost(page)).toBeVisible();
@@ -160,7 +178,7 @@ test.describe('hints', () => {
     await onBoard(page, saveWith(started));
     await ask(page);
     await expect(ghost(page)).toBeVisible();
-    await press(page, button(page, /^Got it/));
+    await leaveIt(page);
     await press(
       page,
       screen(page, 'Board')
