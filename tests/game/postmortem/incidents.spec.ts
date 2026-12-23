@@ -11,12 +11,12 @@ import { INCIDENTS } from '../../../packages/postmortem/src/ui/incidents';
 import {
   choose,
   expect,
+  goBack,
   open,
   openWith,
   saveWith,
   screen,
   test,
-  touching,
 } from './game';
 
 const firstResolved = (save: Save) =>
@@ -38,12 +38,6 @@ const showTab = async (page: Page, name: string) => {
     });
   }).toPass();
 };
-
-/** The list's last line, on a phone the bar's */
-const goBack = async (page: Page) =>
-  (await touching(page))
-    ? screen(page, 'Incidents').getByRole('button', { name: 'Back' }).tap()
-    : choose(page, 'Back');
 
 test.describe('the incident list', () => {
   test('lists Day One as next up on a first visit', async ({ page }) => {
