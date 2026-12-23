@@ -17,6 +17,11 @@ import { cn, cva } from '@/lib/styles.utils';
 import { Button } from './button';
 import { toast } from './toast';
 
+export {
+  CodeBlockTab,
+  CodeBlockTabsTrigger,
+} from 'fumadocs-ui/components/codeblock';
+
 const style = {
   codeblock: cva({
     base: [

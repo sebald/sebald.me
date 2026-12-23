@@ -716,7 +716,7 @@ requires-dist = [
     { name = "kokoro", specifier = "==0.9.4" },
     { name = "misaki", extras = ["en"], specifier = "==0.9.4" },
     { name = "murmurhash", specifier = "==1.0.16" },
-    { name = "preshed", specifier = "==3.0.10" },
+    { name = "preshed", specifier = "==3.0.16" },
     { name = "pyyaml", specifier = ">=6" },
     { name = "soundfile", specifier = ">=0.13" },
     { name = "spacy", specifier = "==3.8.7" },
@@ -942,21 +942,22 @@ wheels = [
 
 [[package]]
 name = "preshed"
-version = "3.0.10"
+version = "3.0.16"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cymem" },
     { name = "murmurhash" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/4d/3a/db814f67a05b6d7f9c15d38edef5ec9b21415710705b393883de92aee5ef/preshed-3.0.10.tar.gz", hash = "sha256:5a5c8e685e941f4ffec97f1fbf32694b8107858891a4bc34107fac981d8296ff", size = 15039, upload-time = "2025-05-26T15:18:33.612Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/74/5a/3960ce99e5bb1c122ab17e1d16232e59ff9236c885579daf88f412cfa3eb/preshed-3.0.16.tar.gz", hash = "sha256:54b106e850a40dd1e2a9b03f191e1dc7198dcdafcacdc08fbc2c708db6ad14fd", size = 29849, upload-time = "2026-12-05T00:28:05.33Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c3/14/322a4f58bc25991a87f216acb1351800739b0794185d27508ee86c35f382/preshed-3.0.10-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:6e9c46933d55c8898c8f7a6019a8062cd87ef257b075ada2dd5d1e57810189ea", size = 131367, upload-time = "2025-05-26T15:18:02.408Z" },
-    { url = "https://files.pythonhosted.org/packages/38/80/67507653c35620cace913f617df6d6f658b87e8da83087b851557d65dd86/preshed-3.0.10-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:5c4ebc4f8ef0114d55f2ffdce4965378129c7453d0203664aeeb03055572d9e4", size = 126535, upload-time = "2025-05-26T15:18:03.589Z" },
-    { url = "https://files.pythonhosted.org/packages/db/b1/ab4f811aeaf20af0fa47148c1c54b62d7e8120d59025bd0a3f773bb67725/preshed-3.0.10-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:6ab5ab4c6dfd3746fb4328e7fbeb2a0544416b872db02903bfac18e6f5cd412f", size = 864907, upload-time = "2025-05-26T15:18:04.794Z" },
-    { url = "https://files.pythonhosted.org/packages/fb/db/fe37c1f99cfb26805dd89381ddd54901307feceb267332eaaca228e9f9c1/preshed-3.0.10-cp312-cp312-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:40586fd96ae3974c552a7cd78781b6844ecb1559ee7556586f487058cf13dd96", size = 869329, upload-time = "2025-05-26T15:18:06.353Z" },
-    { url = "https://files.pythonhosted.org/packages/a7/fd/efb6a6233d1cd969966f3f65bdd8e662579c3d83114e5c356cec1927b1f7/preshed-3.0.10-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:a606c24cda931306b98e0edfafed3309bffcf8d6ecfe07804db26024c4f03cd6", size = 846829, upload-time = "2025-05-26T15:18:07.716Z" },
-    { url = "https://files.pythonhosted.org/packages/14/49/0e4ce5db3bf86b081abb08a404fb37b7c2dbfd7a73ec6c0bc71b650307eb/preshed-3.0.10-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:394015566f9354738be903447039e8dbc6d93ba5adf091af694eb03c4e726b1e", size = 874008, upload-time = "2025-05-26T15:18:09.364Z" },
-    { url = "https://files.pythonhosted.org/packages/6f/17/76d6593fc2d055d4e413b68a8c87b70aa9b7697d4972cb8062559edcf6e9/preshed-3.0.10-cp312-cp312-win_amd64.whl", hash = "sha256:fd7e38225937e580420c84d1996dde9b4f726aacd9405093455c3a2fa60fede5", size = 116701, upload-time = "2025-05-26T15:18:11.905Z" },
+    { url = "https://files.pythonhosted.org/packages/a7/bf/9c699fd0da523bc064c76183c7bf8b4f53937ae3362a3934b28065e97b03/preshed-3.0.16-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:7dc4490bc5db6c18d89b35bd860b89de2bdbe4627d46fb6801df10665548492d", size = 167762, upload-time = "2026-12-05T00:26:53.846Z" },
+    { url = "https://files.pythonhosted.org/packages/a9/3c/71f0e5a36f1e51764a545960c652ead7d055e5c78bfb2fffe450d1054adc/preshed-3.0.16-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:ad62ecf0e019ba45a459a0dd9a7d921bd713bcccdc31275dac3d5d8b37e4540e", size = 169578, upload-time = "2026-12-05T00:26:54.921Z" },
+    { url = "https://files.pythonhosted.org/packages/28/3b/97d383e73ac14a859de650778adf615fe5a9ae11a6ff03d1d8f68f084146/preshed-3.0.16-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:603cb59dfc034867904cd8c0ddf97b94c5526a93b4b222b11103cc8d2e5a06ae", size = 977408, upload-time = "2026-12-05T00:26:56.079Z" },
+    { url = "https://files.pythonhosted.org/packages/95/1e/bbe79c68a41839805f8eb2f923d36ca7a6cdb6901cd2a1bdede4c82d2749/preshed-3.0.16-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:5a2f92dd621c80cf800308740a7d40d8c8d4f366929d713ea0d15b613edc1e6c", size = 982620, upload-time = "2026-12-05T00:26:57.468Z" },
+    { url = "https://files.pythonhosted.org/packages/e3/e3/64226702bbaed3bcc271f5c8663693b8aca89610a9ffae58dafe7926f133/preshed-3.0.16-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:7f4cd1b9483b9a97ff1f65e1684f9a56011dd28e3b7abdb7b6031360532902f8", size = 1943181, upload-time = "2026-12-05T00:26:58.718Z" },
+    { url = "https://files.pythonhosted.org/packages/35/a4/1ff71a8b098013010bbc41464fa5f054fd1241b820a803599358a06b2d06/preshed-3.0.16-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:87dab9fdc91c07796933667d2248593cbde342d80c9e42fa536249f48cb86af2", size = 2010131, upload-time = "2026-12-05T00:27:00.07Z" },
+    { url = "https://files.pythonhosted.org/packages/ef/fb/a027390f5a88ed167751d52744e7c0b716f6c35ec3dc6081fc4ca791d29e/preshed-3.0.16-cp312-cp312-win_amd64.whl", hash = "sha256:a01b15eef7e16a2fe9462059d8136911ab099962037552b7e51cd083ea60fc05", size = 142105, upload-time = "2026-12-05T00:27:01.769Z" },
+    { url = "https://files.pythonhosted.org/packages/00/71/0df6fd941647fbfa46586716ae84e720f099849676e9c7af04cc5099e2db/preshed-3.0.16-cp312-cp312-win_arm64.whl", hash = "sha256:0c4bcc32308c2eec79bfdfd49dcb31b4f9df352cd17b12c5e495cb71bc48055b", size = 135747, upload-time = "2026-12-05T00:27:02.795Z" },
 ]
 
 [[package]]
