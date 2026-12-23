@@ -2,8 +2,8 @@
 
 import { usePixels } from '@sebald/blip-ui';
 
-import { artFor } from '../assets/art';
 import { TITLE } from '../assets/manifest';
+import { OPENING_ART } from '../assets/opening';
 import { onArtGrid } from './art-pixel';
 import { px, useDevicePixelRatio } from './sprite';
 import { wideTitle } from './title-layout';
@@ -30,7 +30,7 @@ export const CaseWall = ({ lamp }: CaseWallProps) => {
     ? columns / TITLE.tall.width
     : wideTitle({ columns, rows }).wall;
   const layer = (name: Layer, position: string, light: '' | '-lit' = '') => {
-    const { image } = artFor(`title/${name}${light}`)!;
+    const { image } = OPENING_ART[`title/${name}${light}`];
     const { width, height } = TITLE[name];
     const devices = (width * grow * scale * dpr) / image.width;
     return {
@@ -43,6 +43,10 @@ export const CaseWall = ({ lamp }: CaseWallProps) => {
         : undefined,
     };
   };
+  // Until a stage has measured the window it is wide, at scale 1, which no
+  // wide one is. The browser loads a picture as soon as it is asked for: a
+  // phone got the wide one too
+  if (!tall && scale <= 1) return null;
   return (
     <div aria-hidden className="absolute inset-0 overflow-hidden">
       {tall ? (

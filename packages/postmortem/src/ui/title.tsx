@@ -16,7 +16,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { CaseWall } from './case-wall';
 import { Controls } from './controls';
-import { useAfterPaint, useEnterMenu } from './enter-menu';
+import { useEnterMenu } from './enter-menu';
 import { Logo } from './logo';
 import { Options } from './options';
 import { Rules } from './rules';
@@ -25,6 +25,7 @@ import { Stage } from './stage';
 import { cn } from './styles.utils';
 import { tallTitle, wideTitle } from './title-layout';
 import { useTrack } from './tracking';
+import { useScreens } from './use-screens';
 
 const FICTION =
   'All characters are fictional. Any resemblance to actual persons or teams is coincidental.';
@@ -111,10 +112,11 @@ const TitleView = ({
   const touch = kind === 'touch';
   const stage = useRef<HTMLDivElement>(null);
   const { entering, play } = useEnterMenu(stage, onPlay);
-  const painted = useAfterPaint();
+  // The lamp's light is only for show: it waits for the code a fast player needs
+  const ready = useScreens() !== null;
   return (
     <div ref={stage} className="absolute inset-0">
-      <CaseWall lamp={painted && (splash || entering)} />
+      <CaseWall lamp={ready && (splash || entering)} />
       <Logo top={logo.top} width={logo.width}>
         Postmortem
       </Logo>

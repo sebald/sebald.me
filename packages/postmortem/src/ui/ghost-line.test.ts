@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import type { CastId, Incident } from '../lib/incident';
 import { type LineMoment, type Listener, lineFor } from './ghost-line';
 
 const on = (
@@ -8,7 +9,8 @@ const on = (
   severity: Listener['incident']['severity'],
   rest: Partial<Listener> = {},
 ): Listener => ({
-  incident: { id, severity },
+  incident: { id, severity, clues: [] },
+  picked: null,
   said: [],
   hasMadeMaybe: false,
   ...rest,
@@ -36,6 +38,26 @@ describe('lineFor', () => {
     assert.equal(idOf('opened', on('INC-001', 'SEV-4', { said })), null);
     assert.equal(idOf('placed', on('INC-001', 'SEV-4', { said })), null);
     assert.equal(idOf('countedHint', on('INC-002', 'SEV-4', { said })), null);
+  });
+
+  it('explains “beside” when someone it is said of is picked', () => {
+    const jo = 'jo' as CastId;
+    const bo = 'bo' as CastId;
+    const clues = [
+      { type: 'besideFurniture', subject: jo, furniture: 'fridge', text: '' },
+      { type: 'row', subject: bo, row: 1, text: '' },
+    ] as unknown as Incident['clues'];
+    const listener = (picked: CastId | null, said: string[] = []) =>
+      on('INC-002', 'SEV-4', {
+        incident: { id: 'INC-002', severity: 'SEV-4', clues },
+        picked,
+        said,
+      });
+    assert.equal(idOf('picked', listener(jo)), 'beside');
+    assert.equal(idOf('opened', listener(jo)), 'beside');
+    assert.equal(idOf('picked', listener(bo)), null);
+    assert.equal(idOf('picked', listener(null)), null);
+    assert.equal(idOf('picked', listener(jo, ['beside'])), null);
   });
 
   it('explains no maybe to a player who has made one', () => {

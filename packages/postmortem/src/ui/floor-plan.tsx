@@ -37,6 +37,7 @@ import {
   NAMES_THEM,
   NOT_THEM,
 } from './ending';
+import { FigureLine } from './figure-line';
 import { figureName } from './figure-name';
 import { pointAt } from './floating-ghost';
 import { GhostFigure } from './ghost-figure';
@@ -58,9 +59,10 @@ import {
   FloorLight,
   FloorMark,
   NoSign,
+  INK,
   LIGHTS_DOWN_FILTER,
-  POINTED_LINE,
-  SELECTED_LINE,
+  POINTED_COLOUR,
+  SELECTED_COLOUR,
   TAKEN_FILTER,
 } from './marks';
 import { riseStyle, touchdownStyle } from './rise';
@@ -86,7 +88,7 @@ import { cn } from './styles.utils';
 import { AnswerAround, TargetAnswer } from './target-answer';
 import { buildingSize, CELLS_AT, floorDepth } from './walls';
 
-interface FloorPlanProps {
+export interface FloorPlanProps {
   incident: Incident;
   board: BoardState;
   tags: ReadonlyMap<string, string>;
@@ -282,9 +284,11 @@ const Figure = ({
     Partial<Record<'--bounce' | '--bouncing-pose', string | number>> = settling
     ? { '--bounce': 0, '--bouncing-pose': 'hidden' }
     : {};
-  const line: CSSProperties = {
-    filter: pointed ? POINTED_LINE : selected ? SELECTED_LINE : undefined,
-  };
+  const colour = pointed
+    ? POINTED_COLOUR
+    : selected
+      ? SELECTED_COLOUR
+      : undefined;
   if (!sprite)
     return (
       <span
@@ -295,7 +299,13 @@ const Figure = ({
           motion,
           'relative flex size-[calc(var(--px)*16)] items-center justify-center rounded-full bg-(--bui-paper) text-[length:calc(var(--px)*8)] text-(--bui-paper-foreground) tall:size-[calc(var(--px)*32)] tall:text-[length:calc(var(--px)*14)]',
         )}
-        style={selected || pointed ? line : undefined}
+        style={
+          colour
+            ? {
+                boxShadow: `0 0 0 ${artPx(1)} ${colour}, 0 0 0 ${artPx(1.5)} ${INK}`,
+              }
+            : undefined
+        }
       >
         {tag}
       </span>
@@ -340,31 +350,38 @@ const Figure = ({
           style={ducks && ducksAt}
         >
           <span
-            className="block size-full"
-            style={{ ...spriteBackground(sprite, width), ...line }}
-          />
+            className="relative block size-full"
+            style={spriteBackground(sprite, width)}
+          >
+            {colour && <FigureLine sprite={sprite} colour={colour} />}
+          </span>
         </span>
         {ducks && (
           <span
             className="invisible absolute inset-0 animate-figure-duck motion-reduce:animate-none"
             style={{
               ...spriteBackground(ducks, width),
-              ...line,
               ...ducksAt,
             }}
-          />
+          >
+            {colour && <FigureLine sprite={ducks} colour={colour} />}
+          </span>
         )}
         {touchdown && (
           <span
             className="invisible absolute inset-0 animate-figure-touchdown motion-reduce:animate-none"
-            style={{ ...spriteBackground(touchdown, width), ...line }}
-          />
+            style={spriteBackground(touchdown, width)}
+          >
+            {colour && <FigureLine sprite={touchdown} colour={colour} />}
+          </span>
         )}
         {settling && (
           <span
             className="invisible absolute inset-0 animate-figure-touchdown [animation-delay:125ms] motion-reduce:animate-none"
-            style={{ ...spriteBackground(settling, width), ...line }}
-          />
+            style={spriteBackground(settling, width)}
+          >
+            {colour && <FigureLine sprite={settling} colour={colour} />}
+          </span>
         )}
       </span>
     </>
@@ -693,7 +710,8 @@ export const FloorPlan = ({
     culpritAt &&
     targetAt && {
       answer,
-      step: wave.step - ANSWER_AT,
+      begun: wave.step >= ANSWER_AT,
+      still: wave.moves ? null : wave.step - ANSWER_AT,
       side: sideOf(targetAt, culpritAt),
     };
   /** Whoever sits the wave out keeps their furniture down as well */
@@ -949,11 +967,9 @@ export const FloorPlan = ({
                       {...answering}
                       character={target.character}
                       seat={seat}
-                      raised={raisedOver(
-                        incident.board,
-                        position,
-                        answering.step,
-                      )}
+                      raisedAt={step =>
+                        raisedOver(incident.board, position, step)
+                      }
                     >
                       {figure}
                     </TargetAnswer>

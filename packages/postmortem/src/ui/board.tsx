@@ -98,9 +98,8 @@ import {
   SKIP_AFTER_MS,
 } from './ending';
 import { FloatingGhost, pointAt, RestingGhost } from './floating-ghost';
-import { FloorPlan } from './floor-plan';
 import { Choice, GhostSays } from './ghost';
-import { type LineMoment, lineFor } from './ghost-line';
+import { besideClue, type LineMoment, lineFor } from './ghost-line';
 import { FLIGHT_MS, type GhostMove } from './ghost-moves';
 import { restingSpot, spotBeside, spotOff } from './ghost-spot';
 import { SEVERITY_LABELS } from './incidents';
@@ -108,9 +107,7 @@ import {
   ANSWER_AT,
   idleCandidates,
   isAnswered,
-  cueAt,
   WAVE_SOUNDS_AT,
-  WAVE_STEPS,
 } from './late-wave';
 import { hasSign, type Shaker, previewOf, shakerOf } from './mark-layout';
 import { Pause } from './pause';
@@ -122,7 +119,7 @@ import { setShowNames, useShowNames } from './switches';
 import { useTrack } from './tracking';
 import { useAir } from './use-air';
 import { useRefused } from './use-refused';
-import { useStep } from './use-step';
+import { WavingPlan } from './waving-plan';
 
 interface BoardScreenProps {
   incident: Incident;
@@ -312,15 +309,20 @@ const Play = ({
     /** A “what if” on its second picture */
     further: boolean;
   } | null>(null);
-  const lineOn = (moment: LineMoment) =>
+  const lineOn = (moment: LineMoment, picked = selected) =>
     beats === undefined
-      ? lineFor(moment, { incident, said: heardLines, hasMadeMaybe })
+      ? lineFor(moment, { incident, picked, said: heardLines, hasMadeMaybe })
       : null;
   /** What the ghost says after Day One, until the player goes on or closes it */
   const [line, setLine] = useState<GhostLine | null>(() => lineOn('opened'));
   /** Who the line is about, if not whoever is picked */
   const [about, setAbout] = useState<CastId | null>(null);
   const isMoveLine = line?.when.kind === 'undoneNext';
+  const isBesideLine = line?.when.kind === 'pickedBeside';
+  /** A line about whoever is picked comes and goes with them, but never takes another's place */
+  const meet = (member: CastId) => {
+    if (line === null || isBesideLine) setLine(lineOn('picked', member));
+  };
   /** Where a hint's step just wrote its notes */
   const [fresh, setFresh] = useState<readonly Position[]>([]);
   /** The cursor went on by keys while the hint was open, so it shows again */
@@ -452,17 +454,17 @@ const Play = ({
 
   const target = incident.cast.find(({ id }) => id === incident.target)!;
   const answer = answerOf(target.character);
-  const played = useStep(named !== null && !reduced, WAVE_STEPS, cueAt);
-  const step = reduced ? ANSWER_AT + (answer?.peak ?? 0) : played;
+  /** Everyone's lights are on again: the ghost says who it was */
+  const [waved, setWaved] = useState(false);
   /** The colleague who sits the wave out with the culprit, someone else each time */
   const [idle, setIdle] = useState<CastId | null>(null);
-  const hearWave = useEffectEvent(() => {
-    if (named === null || reduced) return;
+  const onWave = (step: number) => {
+    if (isAnswered(step)) setWaved(true);
+    if (reduced) return;
     if (step === WAVE_SOUNDS_AT.wave) sound.effect(SOUNDS.wave);
     if (step === WAVE_SOUNDS_AT.hop) sound.effect(SOUNDS.lateHop);
     if (step === WAVE_SOUNDS_AT.answer && answer) sound.effect(answer.sound);
-  });
-  useEffect(() => hearWave(), [step]);
+  };
 
   const isDoubleTap = () =>
     performance.now() - namedAt.current <= SKIP_AFTER_MS;
@@ -683,6 +685,7 @@ const Play = ({
     switch (result.kind) {
       case 'select':
         setSelected(result.member);
+        meet(result.member);
         setTwice(false);
         lastPlaced.current = null;
         if (isMoveLine && result.member === about) setLine(null);
@@ -735,6 +738,8 @@ const Play = ({
         }
         const { member } = result.action;
         const goesOn = picks === member ? null : picks;
+        const met = lineOn('picked', goesOn);
+        if (met) setLine(met);
         const last = lastPlaced.current;
         lastPlaced.current = {
           member,
@@ -771,6 +776,7 @@ const Play = ({
     setTwice(false);
     setCrossing(false);
     setSelected(member);
+    meet(member);
     if (isMoveLine && member === about) setLine(null);
   };
 
@@ -861,6 +867,7 @@ const Play = ({
     (!isMaybeLine || (waiting && !crossing)) &&
     // The message may lie over the box it is about
     !(isTickLine && refusing);
+  const beside = besideClue(incident, selected);
   const closeLine = () => {
     leaveGhost();
     setLine(null);
@@ -1010,7 +1017,7 @@ const Play = ({
 
   const lastDenied = denied.at(-1);
   const answered =
-    named !== null && isAnswered(step)
+    named !== null && waved
       ? namedText(incident, named)
       : lastDenied !== undefined && flight === null
         ? deniedText(incident, lastDenied)
@@ -1108,6 +1115,9 @@ const Play = ({
     switch (line?.when.kind) {
       case 'openedSeverity':
         return selected === null ? [] : [pointAt.cast(selected)];
+      case 'pickedBeside':
+        // On a phone it would stand on the other statements or the faces: the lit one says enough
+        return tall || beside === null ? [] : [pointAt.clue(beside)];
       case 'placedSomeone':
         if (toldClue < 0) return [];
         // On a phone theirs may be out of sight by now: the boxes are in one column
@@ -1302,7 +1312,7 @@ const Play = ({
         if (!currentTarget.contains(relatedTarget)) release();
       }}
     >
-      <FloorPlan
+      <WavingPlan
         incident={incident}
         board={board}
         tags={tags}
@@ -1310,7 +1320,9 @@ const Play = ({
         ending={ending}
         denied={denied}
         ducking={ducking}
-        wave={named === null ? null : { step, idle, moves: !reduced }}
+        wave={named === null ? null : { idle }}
+        still={reduced ? ANSWER_AT + (answer?.peak ?? 0) : null}
+        onStep={onWave}
         ghost={move}
         lit={lit}
         hint={shown}
@@ -1524,13 +1536,15 @@ const Play = ({
     () => ({ ...incident, clues: incident.clues.slice(0, statementCount) }),
     [incident, statementCount],
   );
+  const stressed =
+    shownClue?.clue ?? (lineShows && isBesideLine ? beside : null);
   const statements = (
     <StatementLines
       incident={told}
       board={board}
       selected={selected}
       at={looking?.clue ?? null}
-      hinted={picture?.clues ?? (shownClue ? [shownClue.clue] : [])}
+      hinted={picture?.clues ?? (stressed === null ? [] : [stressed])}
       pointing={pointing}
       onTick={tick}
       onLook={clue =>

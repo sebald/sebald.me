@@ -56,6 +56,38 @@
   margin-inline: calc(50% - 50vw) !important;
 }
 
+[data-opening] [data-slot='stage'] > div {
+  height: 100% !important;
+}
+
+/* The title's wall as `CaseWall` lays it out, before anything can measure:
+   each picture is loaded only where its rule applies. None on a phone held
+   sideways, which is asked to turn */
+@media (orientation: landscape) {
+  [data-opening-wall] {
+    background: var(--wall-wide) center / cover no-repeat;
+  }
+}
+
+@media (orientation: portrait) {
+  [data-opening-wall] {
+    background:
+      var(--wall-photos) bottom / 100% auto no-repeat,
+      var(--wall-tall) top / 100% auto no-repeat;
+  }
+}
+
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 500px) {
+  [data-opening-wall] {
+    background: none;
+  }
+}
+
+/* Every stage comes in from the dark, but the wall is there already */
+[data-first-screen] [data-slot='stage'] > div {
+  animation: none;
+}
+
 /* 100vw counts a scrollbar that takes room */
 html:has([data-opening]) {
   overflow-x: hidden;

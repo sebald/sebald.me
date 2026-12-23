@@ -47,7 +47,7 @@ describe('the late wave', () => {
       assert.equal(lightsAt(cueAt(step)), lightsAt(step));
     for (const step of Object.values(WAVE_SOUNDS_AT))
       assert.ok(drawn.has(step));
-    assert.equal([...drawn].filter(step => step < ANSWER_AT).length, 4);
+    assert.equal(drawn.size, 5);
   });
 
   it('raises an answer over tall furniture, on every cell of every board', () => {

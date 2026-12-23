@@ -1,11 +1,5 @@
 import { useReducedMotion } from '@sebald/blip-ui';
-import {
-  type RefObject,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
+import { type RefObject, useLayoutEffect, useRef, useState } from 'react';
 
 import { type Entrance, openWindow, together } from './open-window';
 
@@ -84,15 +78,20 @@ const enterMenu = (stage: HTMLElement, from: Place): Entrance => {
   const opened = [...stage.querySelectorAll<HTMLElement>('[data-slot=window]')]
     .slice(0, 1)
     .map(panel => openWindow(panel, { delay: ANSWER }));
+  // Not one of those below: ended before the window is open, it would bring the
+  // call back. It stays out until the call is taken away
+  const blinks = part('call').map(blinkOut);
   const moved = together([
-    ...part('call').map(blinkOut),
     ...part('logo').map(logo => moveLogo(logo, from)),
     ...part('light').map(flare),
   ]);
   const all = [moved, ...opened];
   return {
     ended: Promise.all(all.map(({ ended }) => ended)).then(() => {}),
-    finish: () => all.forEach(({ finish }) => finish()),
+    finish: () => {
+      for (const blink of blinks) blink.finish();
+      for (const { finish } of all) finish();
+    },
   };
 };
 
@@ -142,14 +141,4 @@ export const useEnterMenu = (
     onPlay();
   };
   return { entering, play };
-};
-
-/** False for the first paint: what only comes later is not loaded before the page shows */
-export const useAfterPaint = () => {
-  const [painted, setPainted] = useState(false);
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setPainted(true));
-    return () => cancelAnimationFrame(frame);
-  }, []);
-  return painted;
 };
