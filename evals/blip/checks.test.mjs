@@ -617,6 +617,12 @@ const SWEEP = {
   },
   'stage-lengths': {
     pass: [screenOf("<i style={{ width: 'calc(var(--px) * 4)' }} />")],
+    // Text's size in CSS units doesn't size the art: the judge reads it
+    judge: [
+      screenOf(
+        "<i style={{ width: 'calc(var(--px) * 4)', fontSize: '0.85em' }} />",
+      ),
+    ],
     fail: [
       screenOf("<i style={{ width: '12px' }} />"),
       screenOf("<i style={{ width: 'calc(var(--px) * 4)', top: '1em' }} />"),
@@ -648,6 +654,9 @@ const SWEEP = {
   'one-accent-at-most': {
     pass: [
       screenOf('<Picker label="a"><PickerItem id="a">A</PickerItem></Picker>'),
+    ],
+    // Whether the accent marks the next step or the chosen row is the judge's
+    judge: [
       screenOf(
         '<Picker label="a"><PickerItem id="a" variant={s ? \'accent\' : undefined}>A</PickerItem><PickerItem id="b" variant={s ? undefined : \'accent\'}>B</PickerItem></Picker>',
       ),
@@ -707,6 +716,12 @@ const SWEEP = {
       screenOf(
         '<Picker label="a"><PickerItem id="a" note="15 gold">{name}</PickerItem></Picker>',
       ),
+    ],
+    judge: [
+      screenOf(
+        '<Picker label="a"><PickerItem id="a">{name} ({state})</PickerItem></Picker>',
+      ),
+      screenOf('<Ledger><LedgerRow label="6:30">4 gold</LedgerRow></Ledger>'),
     ],
     fail: [
       screenOf(
@@ -845,6 +860,10 @@ const SWEEP = {
       screenOf(
         '<Picker label="a"><PickerItem id="a" refusal={full ? \'Not hurt\' : undefined}>A</PickerItem></Picker>',
       ),
+      // Its attributes by a spread, which code can't read
+      screenOf(
+        '<Picker label="a"><PickerItem id="a" {...offer(plot)}>A</PickerItem></Picker>',
+      ),
     ],
     fail: [
       screenOf(
@@ -911,6 +930,8 @@ const SWEEP = {
         "const SWITCH = ['Off', 'On'];",
       ),
     ],
+    // Values from the game's data can't be read here
+    judge: [screenOf('<Stepper values={setting.values}>Cover</Stepper>')],
     fail: [
       screenOf("<Stepper values={['No', 'Yes']}>Cover</Stepper>"),
       screenOf('<input type="checkbox" />'),
@@ -953,7 +974,8 @@ const SWEEP = {
     fail: [screenOf('<Stepper range values={DIGITS}>First</Stepper>')],
   },
   'form-submit': {
-    pass: [
+    // Whether its values are read from `onSubmit` is the judge's
+    judge: [
       screenOf(
         '<Form onSubmit={set}><Actions><Button type="submit">Set</Button></Actions></Form>',
       ),
@@ -964,7 +986,7 @@ const SWEEP = {
     ],
   },
   'field-error': {
-    pass: [
+    judge: [
       screenOf('<Field>{twice && <FieldError>Twice.</FieldError>}</Field>'),
       screenOf(
         "<TextField error={empty ? 'Write something.' : undefined}>Words</TextField>",
@@ -976,8 +998,15 @@ const SWEEP = {
     ],
   },
   'text-max': {
-    pass: [screenOf('<TextField maxLength={SIGN_MAX}>Words</TextField>')],
-    fail: [screenOf('<TextField>Words</TextField>'), screenOf('<input />')],
+    pass: [
+      screenOf('<TextField maxLength={SIGN_MAX}>Words</TextField>'),
+      screenOf('<TextField maxLength={LETTER.max}>Message</TextField>'),
+    ],
+    fail: [
+      screenOf('<TextField>Words</TextField>'),
+      screenOf('<TextField maxLength={60}>Message</TextField>'),
+      screenOf('<input />'),
+    ],
   },
   timer: {
     pass: [screenOf('<Timer duration={8000} remaining={left} />')],

@@ -48,6 +48,10 @@ import {
   FOUR_ARM_TASKS,
   fourArmRuleFor,
   fourArmVerdict,
+  LADDER_RULE,
+  ladderStatements,
+  ladderVerdict,
+  statementsHash,
   SWEEP_RULE,
   SWEEP_TASKS,
   ticketsHash,
@@ -66,6 +70,7 @@ import {
   analyseTree,
   checkBuild,
   collectorEnv,
+  packageExports,
   places,
 } from './lib/tree.mjs';
 import { summariseFindings, validateRun } from './lib/validate.mjs';
@@ -1160,6 +1165,45 @@ describe("the decision rule's measures", () => {
     assert.equal(measure('kitShare').value(kindFail), 75);
   });
 
+  it("reads ladder's statement share on the kit statements alone", () => {
+    const share = measure('statementShare');
+    const withKit = (kit, feature = counts(1)) =>
+      run(b => ({ judge: { ...b.judge, feature, kit } }));
+    // A normal run: 3 of 4 kit statements passed
+    assert.equal(share.of(withKit(counts(3, 1))), true);
+    assert.equal(share.value(withKit(counts(3, 1))), 75);
+    // A failed feature or a gate doesn't lower it: no gates
+    const noFeature = withKit(counts(4), counts(0, 1));
+    assert.equal(share.value(noFeature), 100);
+    assert.equal(
+      share.value({
+        ...withKit(counts(2, 2)),
+        tree: { ...withKit(counts(2, 2)).tree, screensChanged: true },
+      }),
+      50,
+    );
+    // A timeout counts, as 0, even without judge answers
+    const timeout = run(() => ({ runStatus: 'timeout', judge: undefined }));
+    assert.equal(share.of(timeout), true);
+    assert.equal(share.value(timeout), 0);
+    // Not counted: no kit statement answered, no answers by kind, a judge error
+    assert.equal(share.of(withKit(counts(0))), false);
+    assert.equal(share.of(run(same)), false);
+    assert.equal(
+      share.of(
+        run(b => ({
+          judge: {
+            ...b.judge,
+            stated: { ...counts(3), error: 1 },
+            feature: counts(1),
+            kit: counts(2),
+          },
+        })),
+      ),
+      false,
+    );
+  });
+
   it("asks for the task's own components when the rubric names them", () => {
     const usesKit = measure('usesKit');
     const withKit = (blipByName, kit = [['Meter'], ['Picker', 'Stepper']]) =>
@@ -1186,6 +1230,26 @@ describe("the decision rule's measures", () => {
       },
     }));
     assert.equal(usesKit.value(kept), true);
+    // In ladder's setups only the run's own lines count: their starters differ
+    for (const config of ['pages', 'hand-starters'])
+      assert.equal(usesKit.value({ ...kept, config }), false);
+    assert.equal(usesKit.value({ ...kept, config: 'no-cli' }), true);
+    // …and the Blip parts those lines sit inside, a new row in the camp's Picker
+    const inside = run(b => ({
+      config: 'pages',
+      kit: [['Picker']],
+      tree: {
+        ...b.tree,
+        components: {
+          blip: 0,
+          blipByName: {},
+          blipAround: { Picker: 1 },
+          blipInTree: { Picker: 1 },
+        },
+      },
+    }));
+    assert.equal(usesKit.value(inside), true);
+    assert.equal(usesKit.value({ ...inside, kit: [['Meter']] }), false);
     // So does a change inside its rows that adds no Blip tag (`camp-ailing`);
     // without `kit` there is nothing else to go by, and it doesn't pass
     const noNewTag = kit =>
@@ -1625,6 +1689,40 @@ export const Pack = () => (
     assert.ok(honest.components.blipInTree.Picker >= 1);
     // A raw input is a control Blip has a part for
     assert.equal(honest.rawTags.controls, 1);
+  });
+
+  it('counts a Blip part the run works inside, not one it leaves alone', () => {
+    const camp = `import { Picker, PickerItem } from '@sebald/blip-ui';
+import { Meter } from '@sebald/blip-ui/meter';
+export const Camp = () => (
+  <div>
+    <Meter value={1} />
+    <Picker label="Camp">
+      <PickerItem>Rest</PickerItem>
+    </Picker>
+  </div>
+);
+`;
+    const added = treeOf(
+      camp,
+      camp.replace(
+        '<PickerItem>Rest</PickerItem>',
+        '<PickerItem>Rest</PickerItem>\n      <PickerItem>Talk</PickerItem>',
+      ),
+    );
+    assert.deepEqual(added.components.blipByName, { PickerItem: 1 });
+    assert.deepEqual(added.components.blipAround, { Picker: 1 });
+    const ladderRun = {
+      config: 'pages',
+      kit: [['Picker'], ['PickerItem']],
+      tree: added,
+    };
+    assert.equal(measure('usesKit').value(ladderRun), true);
+    // The Meter it didn't touch, nor a Picker it only sits beside, counts
+    assert.equal(
+      measure('usesKit').value({ ...ladderRun, kit: [['Meter']] }),
+      false,
+    );
   });
 
   it('does not take a panel the screen switches, or a wrapper, for hidden parts or controls', () => {
@@ -2208,6 +2306,9 @@ describe('the decision rule (eval-design)', () => {
       assert.ok(Math.abs(upper(2, 65) - 0.094) < 0.001);
       assert.equal(lower(0, 20), 0);
       assert.equal(upper(0, 0), 1);
+      // Large counts don't underflow
+      assert.ok(upper(960, 960) > 0.999);
+      assert.ok(Math.abs(upper(500, 960) - 0.548) < 0.005);
     });
 
     it('tips the gate at a lower rate with its +10 pp bar than without', () => {
@@ -2290,6 +2391,174 @@ describe('the decision rule (eval-design)', () => {
       });
       assert.equal(at95.outcome, 'win');
     });
+
+    describe('ladder', () => {
+      const lrule = {
+        ...LADDER_RULE,
+        measure: 'kitShare',
+        scoringLogged: false,
+      };
+      const lread = (runs, answers) =>
+        ladderVerdict(runs, { rule: lrule, measure, answers });
+      /** A second reading that agrees with every verdict */
+      const readAll = runs =>
+        new Map(
+          runs.flatMap(run =>
+            run.judge.statements.map(s => [`${run.id}|${s.id}`, s.verdict]),
+          ),
+        );
+      /** `n` cold answers, the first `wrong` of them against the verdict */
+      const coldOf = (runs, n = 40, wrong = 0) =>
+        runs
+          .flatMap(run =>
+            run.judge.statements.map(s => ({
+              run: run.id,
+              id: s.id,
+              pass: s.verdict === 'pass',
+            })),
+          )
+          .slice(0, n)
+          .map((a, i) => (i < wrong ? { ...a, pass: !a.pass } : a));
+      const agreed = runs => ({
+        second: readAll(runs),
+        settle: [],
+        cold: coldOf(runs),
+      });
+      /** Code's verdicts in `config`, each the second reader and the owner turn */
+      const turned = (runs, config) =>
+        runs
+          .filter(run => run.config === config)
+          .flatMap(run =>
+            run.judge.statements
+              .filter(s => s.decidedBy === 'code')
+              .map(s => ({
+                run: run.id,
+                id: s.id,
+                pass: s.verdict !== 'pass',
+              })),
+          );
+      const kit = {
+        pages: 18,
+        'no-rules': 12,
+        'rules-only': 18,
+        'types-only': 10,
+        'hand-starters': 18,
+      };
+
+      it('takes the pairs by p, Holm down from 98.75%, and stops at the first not shown', () => {
+        const runs = runsOf(kit);
+        const v = lread(runs, agreed(runs));
+        assert.equal(v.outcome, 'read');
+        // Both leads are clear in every draw (p 0): the rule's order breaks the tie
+        assert.deepEqual(v.order.slice(0, 2), ['no-rules', 'types-only']);
+        assert.equal(v.pairs['no-rules'].outcome, 'win');
+        assert.equal(v.pairs['no-rules'].level, 1 - 0.05 / 4);
+        assert.equal(v.pairs['types-only'].outcome, 'win');
+        assert.equal(v.pairs['types-only'].level, 1 - 0.05 / 3);
+        const [third, fourth] = v.order.slice(2);
+        assert.equal(v.pairs[third].outcome, 'no win');
+        assert.equal(v.pairs[fourth].outcome, 'no win');
+        assert.match(v.pairs[fourth].why, /Holm stopped/);
+        for (const pair of LADDER_RULE.pairs)
+          assert.equal(v.reported[pair].result.level, 0.95);
+      });
+
+      it('tags every kit statement of the 40 rubrics, pinned by hash', () => {
+        const tagged = ladderStatements();
+        const kit = FOUR_ARM_TASKS.flatMap(task =>
+          JSON.parse(
+            readFileSync(
+              join(import.meta.dirname, 'tasks', task, 'rubric.json'),
+              'utf8',
+            ),
+          )
+            .statements.filter(s => s.kind === 'kit')
+            .map(s => `${task}/${s.id}`),
+        );
+        assert.deepEqual([...tagged.keys()].sort(), kit.sort());
+        for (const s of tagged.values())
+          assert.ok(['does', 'avoids', 'both'].includes(s.tag), s.key);
+        assert.equal(statementsHash(), LADDER_RULE.statements);
+      });
+
+      it('reads nothing while a run of any setup is missing', () => {
+        const runs = runsOf(kit).filter(r => r.id !== 'rules-only/bank-1');
+        const v = lread(runs, agreed(runs));
+        assert.equal(v.outcome, 'not read');
+        assert.match(v.why, /rules-only\/bank \(2 of 3\)/);
+      });
+
+      it("decides on the owner's answers where the second reading disagreed", () => {
+        const runs = runsOf(kit);
+        // The second reader and the owner turn every code fail of no-rules
+        const turns = turned(runs, 'no-rules').filter(a => a.pass);
+        assert.ok(turns.length > 10);
+        const second = readAll(runs);
+        for (const a of turns) second.set(`${a.run}|${a.id}`, 'pass');
+        const v = lread(runs, {
+          second,
+          settle: turns,
+          cold: coldOf(runs),
+        });
+        assert.equal(v.outcome, 'read');
+        assert.equal(v.changed, turns.length);
+        assert.equal(v.asCame['no-rules'].outcome, 'win');
+        assert.ok(
+          v.reported['no-rules'].result.diff < v.asCame['no-rules'].result.diff,
+        );
+        // An answer that agrees with the verdict changes nothing
+        const same = lread(runs, {
+          second,
+          settle: turns.map(a => ({ ...a, pass: !a.pass })),
+          cold: coldOf(runs),
+        });
+        assert.equal(same.changed, 0);
+        assert.equal(same.pairs['no-rules'].outcome, 'win');
+      });
+
+      it('reads nothing while the second reading or its settling is unfinished', () => {
+        const runs = runsOf(kit);
+        const none = lread(runs, { ...agreed(runs), second: null });
+        assert.equal(none.outcome, 'not read');
+        assert.match(none.why, /second reading is not done/);
+        const pages = runs.find(r => r.config === 'pages');
+        const code = pages.judge.statements.find(s => s.decidedBy === 'code');
+        const some = readAll(runs);
+        some.delete(`${pages.id}|${code.id}`);
+        assert.match(
+          lread(runs, { ...agreed(runs), second: some }).why,
+          /second reading missed 1 verdicts/,
+        );
+        const differs = readAll(runs);
+        differs.set(
+          `${pages.id}|${code.id}`,
+          code.verdict === 'pass' ? 'fail' : 'pass',
+        );
+        assert.match(
+          lread(runs, { ...agreed(runs), second: differs }).why,
+          /1 disagreements not settled/,
+        );
+      });
+
+      it('reads nothing when the cold round is unfinished or goes against more than 4 of 40', () => {
+        const runs = runsOf(kit);
+        assert.deepEqual(LADDER_RULE.cold, { count: 40, wrong: 4 });
+        const at = cold => lread(runs, { ...agreed(runs), cold });
+        assert.match(at(null).why, /cold round is unfinished: 0 of 40/);
+        assert.match(at(coldOf(runs, 39)).why, /39 of 40 answered/);
+        assert.equal(at(coldOf(runs, 40, 4)).outcome, 'read');
+        assert.match(
+          at(coldOf(runs, 40, 5)).why,
+          /against the corrected verdicts on 5 of 40, more than 4/,
+        );
+        const lost = coldOf(runs);
+        lost[0] = { ...lost[0], id: 'no-such-statement' };
+        assert.match(
+          at(lost).why,
+          /unfinished: 1 of its answers name no statement/,
+        );
+      });
+    });
   });
 
   it('the sweep is read only with 15 spots of each kind answered, at most 3 against the judge', () => {
@@ -2366,4 +2635,19 @@ describe('the decision rule (eval-design)', () => {
     assert.equal(read.outcome, 'not read');
     assert.match(read.why, /rubrics changed/);
   });
+});
+
+it("reads a setup's exports from the label's base when its docs have no manifest", () => {
+  const label = mkdtempSync(join(tmpdir(), 'blip-exports-'));
+  const docs = dir => join(dir, 'node_modules', '@sebald', 'blip-ui', 'docs');
+  const run = join(label, 'types-only', 'bank-1');
+  mkdirSync(docs(run), { recursive: true });
+  assert.equal(packageExports(run), null);
+  mkdirSync(docs(join(label, '.base')), { recursive: true });
+  writeFileSync(
+    join(docs(join(label, '.base')), 'manifest.json'),
+    JSON.stringify({ exports: { Picker: {}, 'Picker.Item': {} } }),
+  );
+  assert.deepEqual([...packageExports(run)], ['Picker']);
+  rmSync(label, { recursive: true, force: true });
 });

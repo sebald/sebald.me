@@ -352,8 +352,12 @@ export const analyseSource = (file, source, { tapsArt = false } = {}) => {
   // Opening elements whose element only wraps Blip's dialogue surfaces, or
   // is the art the ticket has tapped
   const taps = new WeakSet();
+  // Where each opening element's element ends: the lines a run can work inside it
+  const endLine = new WeakMap();
 
   walk(program, node => {
+    if (node.type === 'JSXElement')
+      endLine.set(node.openingElement, lineAt(starts, node.end));
     if (node.type === 'JSXElement' && isHidden(node.openingElement, source))
       hiddenSpans.push([node.start, node.end]);
     if (node.type === 'JSXElement') {
@@ -450,6 +454,7 @@ export const analyseSource = (file, source, { tapsArt = false } = {}) => {
           kind: origin,
           tag: display,
           line,
+          endLine: endLine.get(node) ?? line,
           classes,
           style,
           styleProp,
@@ -550,10 +555,17 @@ const sorted = counts =>
     Object.entries(counts).sort(([a], [b]) => (a < b ? -1 : 1)),
   );
 
-/** The names the installed package exports (a value import of another is invented) */
+/**
+ * The names the installed package exports (a value import of another is
+ * invented). A setup whose docs leave out the manifest (ladder's `rules-only`,
+ * `types-only`) is read by the label's base install, the same kit with its
+ * docs whole (`<label>/.base`, two folders up from the run)
+ */
 export const packageExports = cwd => {
-  const manifest = join(cwd, 'node_modules', PACKAGE, 'docs', 'manifest.json');
-  if (!existsSync(manifest)) return null;
+  const manifest = [cwd, join(cwd, '..', '..', '.base')]
+    .map(dir => join(dir, 'node_modules', PACKAGE, 'docs', 'manifest.json'))
+    .find(path => existsSync(path));
+  if (!manifest) return null;
   try {
     const { exports } = JSON.parse(readFileSync(manifest, 'utf8'));
     return new Set(Object.keys(exports).map(name => name.split('.')[0]));
@@ -583,6 +595,7 @@ export const analyseTree = (cwd, scope, { tapsArt = false } = {}) => {
   // Every visible Blip part in the tree, the template's included: a task's
   // `kit` is met by a part the run uses, also one the template already had
   const blipInTree = counter();
+  const blipAround = counter();
   const classNames = {
     total: 0,
     onBlip: 0,
@@ -613,8 +626,17 @@ export const analyseTree = (cwd, scope, { tapsArt = false } = {}) => {
     }
 
     for (const element of elements) {
-      if (element.kind === 'blip' && !element.hidden)
+      if (element.kind === 'blip' && !element.hidden) {
         bump(blipInTree, element.tag);
+        // A part the run's lines sit inside, kept as it was: the camp's Picker
+        // around a new PickerItem
+        if (scope !== 'all' && !isChanged(file, element.line))
+          for (let l = element.line + 1; l <= element.endLine; l++)
+            if (isChanged(file, l)) {
+              bump(blipAround, element.tag);
+              break;
+            }
+      }
       const changedHere = isChanged(file, element.line);
       const countedElement = scope === 'all' || changedHere;
       const classesChanged =
@@ -707,6 +729,7 @@ export const analyseTree = (cwd, scope, { tapsArt = false } = {}) => {
       ...components,
       blipByName: sorted(blipComponents),
       blipInTree: sorted(blipInTree),
+      blipAround: sorted(blipAround),
     },
     classNames,
     inlineStyles,

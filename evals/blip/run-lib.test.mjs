@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
   existsSync,
   mkdirSync,
@@ -15,8 +16,10 @@ import { dirname, join } from 'node:path';
 import { describe, it, test } from 'node:test';
 
 import { repoLinks } from './lib/isolation.mjs';
+import { LADDER_RULE } from './lib/rule.mjs';
 import {
   CONFIGS,
+  HAND_STARTERS,
   baselineOf,
   checkInit,
   childEnv,
@@ -110,12 +113,26 @@ test('CLAUDE.md names the command from cli on, not before', () => {
     claudeMd('cli').split('\n').length - claudeMd('no-cli').split('\n').length,
     3,
   );
+  // Ladder's setups keep no-cli's CLAUDE.md: what they lose is in the package
+  for (const c of [
+    'pages',
+    'no-rules',
+    'rules-only',
+    'types-only',
+    'hand-starters',
+  ])
+    assert.equal(claudeMd(c), claudeMd('no-cli'));
   assert.deepEqual(
     Object.entries(CONFIGS)
       .filter(([, c]) => c.built)
       .map(([name]) => name),
     [
       'no-cli',
+      'pages',
+      'no-rules',
+      'rules-only',
+      'types-only',
+      'hand-starters',
       'no-cli-review',
       'docs-line',
       'cli',
@@ -737,4 +754,29 @@ test('the reviewer: its agent loads there and nowhere else', () => {
   const args = claudeArgs({ model: 'm', budget: 1, agent: REVIEWER });
   assert.equal(args[args.indexOf('--agent') + 1], REVIEWER);
   assert.ok(!claudeArgs({ model: 'm', budget: 1 }).includes('--agent'));
+});
+
+test("ladder's configurations and only they reshape the docs", () => {
+  const withDocs = Object.keys(CONFIGS).filter(c => CONFIGS[c].docs);
+  assert.deepEqual(withDocs, [LADDER_RULE.baseline, ...LADDER_RULE.pairs]);
+  for (const c of withDocs) assert.equal(CONFIGS[c].cli, false);
+});
+
+test("the ladder rule pins every setup's docs", () => {
+  assert.deepEqual(
+    Object.keys(LADDER_RULE.docs).sort(),
+    [LADDER_RULE.baseline, ...LADDER_RULE.pairs].sort(),
+  );
+  // Same docs, other starters
+  assert.equal(LADDER_RULE.docs['hand-starters'], LADDER_RULE.docs.pages);
+});
+
+test('the hand-built starters are the ones the ladder rule froze', () => {
+  for (const file of HAND_STARTERS)
+    assert.equal(
+      createHash('sha256')
+        .update(readFileSync(join(import.meta.dirname, 'starters-hand', file)))
+        .digest('hex'),
+      LADDER_RULE.starters[file],
+    );
 });

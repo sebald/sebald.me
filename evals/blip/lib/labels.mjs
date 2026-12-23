@@ -503,7 +503,13 @@ export const pickCodeRound = (
  */
 export const pickColdRound = (
   runs,
-  { labelled = {}, taken = new Set(), perConfig = 10, seed } = {},
+  {
+    labelled = {},
+    taken = new Set(),
+    perConfig = 10,
+    seed,
+    kitOnly = false,
+  } = {},
 ) =>
   pickCells(
     verdictsOf(runs, {
@@ -511,7 +517,7 @@ export const pickColdRound = (
       taken,
       salt: 'cold',
       seed,
-      decided: () => true,
+      decided: s => !kitOnly || s.kind === 'kit',
     }),
     [...new Set(runs.map(run => run.config))]
       .sort()
@@ -892,3 +898,33 @@ export const readSecondAgreement = (
     readJsonFiles(join(dir, settle)),
     stampOf,
   );
+
+/**
+ * The statements a second reading asks: those of `ids`, without their
+ * `check`. With it, `judgeRun` hands a statement back to code, which would
+ * only repeat its own verdict
+ */
+export const secondStatements = (statements, ids) =>
+  statements.filter(s => ids.has(s.id)).map(({ check, ...s }) => s);
+
+/** The second reading's answers that code gave (`run statement`): none may */
+export const codeAnswered = judged =>
+  Object.entries(judged).flatMap(([run, j]) =>
+    j.statements.filter(s => s.decidedBy === 'code').map(s => `${run} ${s.id}`),
+  );
+
+/**
+ * The ids where the second reading's verdict and the results' differ, both a
+ * pass or a fail: each is settled by hand
+ */
+export const secondDisagreements = (answered, second) =>
+  second
+    .filter(s => {
+      const first = answered.find(a => a.id === s.id)?.verdict;
+      const verdicts = [first, s.verdict];
+      return (
+        verdicts.every(v => v === 'pass' || v === 'fail') &&
+        verdicts[0] !== verdicts[1]
+      );
+    })
+    .map(s => s.id);

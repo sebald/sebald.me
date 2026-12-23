@@ -13,6 +13,9 @@ import { against, BASELINE, familyLevel } from './compare.mjs';
 import {
   fourArmRuleFor,
   fourArmVerdict,
+  LADDER_RULE,
+  ladderReported,
+  ladderVerdict,
   ruleFor,
   SWEEP_REVIEW_RULE,
   SWEEP_RULE,
@@ -298,6 +301,78 @@ export const writeSummary = ({
       out.push(
         `Reported, not decided, \`${config}\` against \`${baseline}\`: ${result ? `${pp(result.diff)}, interval ${pp(result.low)} to ${pp(result.high)}` : 'not read'}.`,
       );
+  }
+
+  // Ladder's four pairs, Holm across them, on its own label only
+  if (label === LADDER_RULE.label) {
+    const L = LADDER_RULE;
+    const v = ladderVerdict(runs, {
+      answers: fourArm ?? { second: null, settle: null, cold: null },
+    });
+    const interval = r =>
+      `${pp(r.diff)}, interval ${pp(r.low)} to ${pp(r.high)}, tasks better / same / worse ${r.better} / ${r.same} / ${r.worse}`;
+    out.push('## Decision');
+    out.push(
+      `The rule written before this label was collected (\`lib/rule.mjs\`, \`docs/blip-harness/tasks/ladder.md\`), on \`${L.measure}\`, ${L.tasks.length} tasks × ${L.reps} repetitions in each of five setups. \`${L.baseline}\` against each of ${L.pairs.map(p => `\`${p}\``).join(', ')}, Holm across the four at ${100 * L.alpha}%: taken in the order of their bootstrap p, the first read at ${(100 * (1 - L.alpha / 4)).toFixed(2)}%, the next at ${(100 * (1 - L.alpha / 3)).toFixed(2)}%, and so on; one is shown when its interval's lower end is above 0; the first not shown stops the rest. It is read on the corrected verdicts: the second reading (\`labels/${L.label}/${L.answers.second}/\`) read every kit verdict again, code's and the judge's, passes and fails, and where it disagreed the owner's answer (\`${L.answers.settle}/\`) replaces the verdict. The cold round (\`${L.answers.cold}/\`, ${L.cold.count} statements answered before any verdict was seen) stops the decision when more than ${L.cold.wrong} go against the corrected verdicts. "Not shown" means the run couldn't tell at this size, never that there is no difference.`,
+    );
+    if (v.outcome === 'not read') out.push(`**Not read**: ${v.why}.`);
+    else
+      for (const pair of v.order) {
+        const x = v.pairs[pair];
+        out.push(
+          `\`${L.baseline}\` against \`${pair}\` (${(100 * x.level).toFixed(2)}%): ${
+            x.outcome === 'win'
+              ? `**Shown**: ${interval(x.result)}.`
+              : x.outcome === 'not read'
+                ? `**Not read**: ${x.why}.`
+                : `**Not shown**${x.result ? `: ${interval(x.result)}` : ''}${x.why ? ` (${x.why})` : ''}.`
+          }`,
+        );
+      }
+    if (v.outcome === 'read')
+      out.push(`The owner's answers changed ${v.changed} verdicts.`);
+    for (const pair of L.pairs) {
+      const r = v.reported[pair].result;
+      const raw = v.asCame[pair].result;
+      if (r)
+        out.push(
+          `Reported, not decided, \`${L.baseline}\` against \`${pair}\` at 95%: ${interval(r)}${v.outcome === 'read' && raw ? `; on the verdicts as they came, ${interval(raw)}` : ''}.`,
+        );
+    }
+    if (v.outcome === 'read') {
+      const more = ladderReported(v.runs);
+      const cell = r =>
+        r ? `${pp(r.diff)} (${pp(r.low)} to ${pp(r.high)})` : '–';
+      out.push(
+        `Also reported, never decided, each at 95% (\`ladder-statements.json\`): the statement share over the kit statements tagged \`does\`, \`avoids\` and \`both\`; the decision read on the runs that use the kit only; the decision without the ${more.left} runs that left their folder; and \`no-rules\` without the statements citing a rule the docs pages cover only partly or not at all.`,
+      );
+      out.push(
+        table(
+          [
+            `\`${L.baseline}\` against`,
+            'does',
+            'avoids',
+            'both',
+            'kit users only',
+            'without leavers',
+          ],
+          L.pairs.map(pair => [
+            `\`${pair}\``,
+            cell(more.byTag.does[pair]),
+            cell(more.byTag.avoids[pair]),
+            cell(more.byTag.both[pair]),
+            cell(more.kitUsers[pair]),
+            cell(more.withoutLeavers[pair]),
+          ]),
+        ),
+      );
+      out.push(
+        `\`${L.baseline}\` against \`no-rules\` without those statements (70): ${cell(more.withoutWeak)}; without the 15 that rest on such rules alone: ${cell(more.withoutWeakOnly)}.`,
+      );
+      out.push(
+        `The 2×2 of docs pages and rules, on \`${L.measure}\`, reported only (the interaction can't be shown at this size): rules ${cell(more.effects.rules)}, docs pages ${cell(more.effects.docsPages)}, interaction ${cell(more.effects.interaction)} (negative: each adds less when the other is there).`,
+      );
+    }
   }
 
   out.push('## Runs');

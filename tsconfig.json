@@ -39,6 +39,7 @@
     "packages/blip-ui/docs",
     "packages/blip-ui/cli/validate/fixtures",
     "evals/blip/template",
+    "evals/blip/starters-hand",
     "evals/blip/fixtures"
   ]
 }

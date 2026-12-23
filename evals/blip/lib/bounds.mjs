@@ -9,15 +9,20 @@ import { against } from './compare.mjs';
 
 /** P(X <= k) for X ~ Binomial(n, p) */
 const atMost = (k, n, p) => {
-  if (p <= 0) return 1;
-  if (p >= 1) return k >= n ? 1 : 0;
-  let sum = 0;
-  let term = Math.pow(1 - p, n);
+  if (p <= 0 || k >= n) return 1;
+  if (p >= 1) return 0;
+  // In logs: (1 - p)^n underflows to 0 for a large n
+  const logs = [];
+  let log = n * Math.log1p(-p);
   for (let i = 0; i <= k; i++) {
-    sum += term;
-    term *= ((n - i) / (i + 1)) * (p / (1 - p));
+    logs.push(log);
+    log += Math.log((n - i) / (i + 1)) + Math.log(p / (1 - p));
   }
-  return sum;
+  const top = Math.max(...logs);
+  return Math.min(
+    1,
+    Math.exp(top) * logs.reduce((s, l) => s + Math.exp(l - top), 0),
+  );
 };
 
 const bisect = below => {

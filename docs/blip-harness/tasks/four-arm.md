@@ -139,6 +139,24 @@ Both checks cover every comparison the rule decides: the gate and the two of the
   rate of the judge's passes in `full`. Known limit: the second reader (`claude-sonnet-5-5`) is the agent's
   model, so it may share the agent's blind spots where the judge (`claude-opus-5-5`) doesn't; a second
   reader of another family isn't available here.
+
+  Note 2026-12-23 (docs only, found in ladder's review, PR 583): the second reading ran on one run per task
+  and setup (160 files of 480 runs in each label), while this check counts every judge pass of the setups
+  as read, so a pass never read again counted as right and the bound came out lower than it was. No result
+  changes: in both labels the gate's interval wasn't shown (+3 pp, −8 to +14; +4 pp, −5 to +13), so the
+  check never ran. Ladder has the second model read every kit verdict, code's and the
+  judge's, and decides on the owner's corrected verdicts (`correctedRuns`), reading nothing while one is
+  unread or unsettled. The same review found `upper()` and `lower()` underflowing for large counts; the
+  counts here were small, so no bound changes.
+
+  Note 2026-12-23 (docs only, found in ladder's review, PR 583): the reported "uses the kit" measure
+  (`usesKit`) reads the whole tree, the template's parts included. In 9 of the 40 tasks (bridge-lamps,
+  cider-stand, daily-chores, fortune-teller, herb-patch, journey-log, lost-and-found, song-requests, stable,
+  each asking for a `Picker`) the Blip starter screens meet the task's kit before the agent changes anything,
+  so there a run passes it by not adding a raw control. The starters were the same in every setup, so the
+  setups are compared alike; the measure's level is too high, not its differences. It was reported only, never
+  the gate. Ladder counts the run's lines and the parts they sit in.
+
 - A check whose answers are missing, or have one unanswered, leaves its comparison not read.
 - **The owner's own round:** 40 statements by hash across setups, answered cold before either check, so
   agreement with the judge and with code is measured on statements not picked for a disagreement.

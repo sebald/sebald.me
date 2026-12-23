@@ -7,9 +7,9 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { isResult, MEASURES } from './aggregate.mjs';
-import { codeCheck, judgeCheck } from './bounds.mjs';
-import { against, BASELINE } from './compare.mjs';
+import { isResult, MEASURES, timedOut } from './aggregate.mjs';
+import { codeCheck, judgeCheck, withVerdicts } from './bounds.mjs';
+import { against, BASELINE, contrast } from './compare.mjs';
 import { unlogged } from './scoring.mjs';
 
 export const RULE = {
@@ -327,6 +327,79 @@ export const fourArmRuleFor = label =>
   FOUR_ARM_RULES.find(r => r.label === label) ?? null;
 
 /**
+ * Ladder (docs/blip-harness/tasks/ladder.md): `pages`, the shipped setup
+ * without the CLI, against four setups that each take one part away. Agent,
+ * Claude Code and kit are four-arm-5-6's, so `pages` differs from that
+ * label's `no-cli` only by the README and pages cleaned of the CLI
+ * (`applyDocs`). A ladder run names all five, so they share its batches.
+ * Decided on the statement share, each pair with Holm across the four; the
+ * hand rounds as four-arm's, with `baseline` in `full`'s place
+ */
+export const LADDER_RULE = {
+  label: 'ladder',
+  measure: 'statementShare',
+  baseline: 'pages',
+  /** Each against `baseline`, Holm across them at `alpha` */
+  pairs: ['no-rules', 'rules-only', 'types-only', 'hand-starters'],
+  alpha: 0.05,
+  tasks: FOUR_ARM_TASKS,
+  reps: 3,
+  rubrics: FOUR_ARM_RULE.rubrics,
+  tickets: FOUR_ARM_RULE.tickets,
+  scoringLogged: true,
+  agentModel: FOUR_ARM_5_6_RULE.agentModel,
+  agentClaude: FOUR_ARM_5_6_RULE.agentClaude,
+  tarball: FOUR_ARM_5_6_RULE.tarball,
+  judgeModel: FOUR_ARM_RULE.judgeModel,
+  judgeClaude: FOUR_ARM_RULE.judgeClaude,
+  judgeCheck: 'bound',
+  /** sha256 (12) of `ladder-statements.json`, the statements' tags */
+  statements: 'e06c29c70d1b',
+  /**
+   * What the decision reads, in `labels/ladder/`: the second reading of every
+   * kit verdict, code's and the judge's, passes and fails (`second`), the owner's answers
+   * where it disagrees (`settle`), which replace those verdicts
+   * (`correctedRuns`), and the cold round (`cold`)
+   */
+  answers: { second: 'second', settle: 'settle', cold: 'cold' },
+  /** Code's verdicts are read a second time, not sampled */
+  codeCheck: 'second',
+  /**
+   * The cold round: `count` statements the owner answers before seeing any
+   * verdict (8 per setup); more than `wrong` against the corrected verdicts
+   * and nothing is read. It catches a second reader that shares code's or the
+   * judge's mistakes often; 40 answers can't bound a shared rate of 1–3%
+   */
+  cold: { count: 40, wrong: 4 },
+  /**
+   * `docsHash` of what each setup's agent reads of the docs (README and
+   * `docs/`), applied to `tarball`
+   */
+  docs: {
+    pages: '939c1b58f498d7c77ba29993d0c1069156a9acd2b0a0dbb7d6815df3f6618c82',
+    'no-rules':
+      'b453b550dc047c9d10324055ee20d8dee35c377f4c1ce4ad87e88ce1b0f9009b',
+    'rules-only':
+      'de8cf18e0931b82c42de783ebb5f2287a1ef73eb2fecbd30fb4d5da7d2a4f356',
+    'types-only':
+      '9794a71ccd2386f54935c22790583092c0815e100c8163b041693b373b9205f4',
+    'hand-starters':
+      '939c1b58f498d7c77ba29993d0c1069156a9acd2b0a0dbb7d6815df3f6618c82',
+  },
+  /** sha256 of `starters-hand/`, the screens `hand-starters` gets */
+  starters: {
+    'camp.tsx':
+      '9a3975714eb6c004de3a95556f621dc049d4deb7433014d98c5e435be3ad04bf',
+    'party.tsx':
+      'f783a6df1d2520dca5b183aa37ff454414d092eff000bfe911a73762ff4d530a',
+  },
+};
+
+/** The rule that pins a label's agent, kit and judge: four-arm's or ladder's */
+export const runRuleFor = label =>
+  fourArmRuleFor(label) ?? (label === LADDER_RULE.label ? LADDER_RULE : null);
+
+/**
  * Reported, never decided: how much `full`'s lead over `no-cli` changes from
  * four-arm's agent to four-arm-5-6's (the second label's lead minus the
  * first's), with its 95% interval, read only once both labels' hand rounds
@@ -429,6 +502,307 @@ export const fourArmVerdict = (
     ]),
   );
   return { gate, pair, reported };
+};
+
+/** What ladder's second reading reads: every kit verdict, code's and the judge's, pass and fail */
+const secondReads = s =>
+  s.kind === 'kit' && (s.verdict === 'pass' || s.verdict === 'fail');
+
+/**
+ * Ladder's runs with the owner's answer in place of each verdict the second
+ * reading disagreed with. `second` maps `run|id` to the second reader's
+ * verdict, `settle` holds the owner's answers. The second reading must have
+ * read every kit verdict of the five setups' runs, and every
+ * disagreement must be settled; until then `why` says what is missing
+ */
+export const correctedRuns = (runs, { second, settle }, rule = LADDER_RULE) => {
+  if (!second)
+    return { why: 'the second reading is not done (`labels.mjs second`)' };
+  const owner = new Map((settle ?? []).map(a => [`${a.run}|${a.id}`, a.pass]));
+  const setups = [rule.baseline, ...rule.pairs];
+  let missed = 0;
+  let open = 0;
+  const fix = new Map();
+  for (const run of runs) {
+    if (!setups.includes(run.config) || !rule.tasks.includes(run.task))
+      continue;
+    for (const s of run.judge?.statements ?? []) {
+      if (!secondReads(s)) continue;
+      const key = `${run.id}|${s.id}`;
+      const again = second.get(key);
+      if (again !== 'pass' && again !== 'fail') missed++;
+      else if (again === s.verdict) continue;
+      else if (!owner.has(key)) open++;
+      else if ((owner.get(key) ? 'pass' : 'fail') !== s.verdict)
+        fix.set(key, owner.get(key) ? 'pass' : 'fail');
+    }
+  }
+  const why = [
+    missed && `the second reading missed ${missed} verdicts`,
+    open && `${open} disagreements not settled (\`labels.mjs serve --settle\`)`,
+  ]
+    .filter(Boolean)
+    .join('; ');
+  if (why) return { why };
+  return {
+    runs: runs.map(run =>
+      withVerdicts(run, s => fix.get(`${run.id}|${s.id}`) ?? s.verdict),
+    ),
+    changed: fix.size,
+  };
+};
+
+/**
+ * Why the cold round doesn't let ladder be read, or null when it does: fewer
+ * than `rule.cold.count` answered, or more than `rule.cold.wrong` of them
+ * against the corrected verdict
+ */
+const coldTripped = (runs, cold, rule) => {
+  const { count, wrong } = rule.cold;
+  if (!cold || cold.length < count)
+    return `the cold round is unfinished: ${cold?.length ?? 0} of ${count} answered (\`labels.mjs round --cold\`)`;
+  const byId = new Map(runs.map(r => [r.id, r]));
+  const found = cold.map(({ run, id, pass }) => ({
+    s: byId.get(run)?.judge?.statements?.find(x => x.id === id),
+    pass,
+  }));
+  const lost = found.filter(({ s }) => !s).length;
+  if (lost)
+    return `the cold round is unfinished: ${lost} of its answers name no statement of the runs`;
+  const against = found.filter(
+    ({ s, pass }) => (s.verdict === 'pass') !== pass,
+  ).length;
+  return against > wrong
+    ? `the cold round goes against the corrected verdicts on ${against} of ${cold.length}, more than ${wrong}`
+    : null;
+};
+
+/**
+ * Ladder's decision (docs/blip-harness/tasks/ladder.md), on the corrected
+ * verdicts (`correctedRuns`): `baseline` against each of `pairs` on
+ * `measure`, Holm across them at `alpha`. The pairs are taken in the order of
+ * their `p` (the share of bootstrap draws with no lead for `baseline`); the
+ * i-th (from 0) is shown when its interval at 1 - alpha / (pairs - i) has its
+ * lower end above 0; the first that doesn't stops the family. Every pair's
+ * 95% interval is reported beside it, corrected and as the verdicts came.
+ * Nothing is read while a run is missing or unjudged in any of the five
+ * setups, the second reading or its settling is unfinished, or the cold round
+ * trips (`coldTripped`)
+ */
+export const ladderVerdict = (
+  runs,
+  {
+    answers = { second: null, settle: null, cold: null },
+    rule = LADDER_RULE,
+    measure = MEASURES.find(m => m.id === rule.measure),
+  } = {},
+) => {
+  const at = (on, pair, level) =>
+    verdict(on, {
+      rule: {
+        ...rule,
+        config: rule.baseline,
+        baseline: pair,
+        level,
+        minDiff: 0,
+      },
+      measure,
+    });
+  const asCame = Object.fromEntries(
+    rule.pairs.map(pair => [pair, at(runs, pair, 0.95)]),
+  );
+  const notRead = why => ({
+    outcome: 'not read',
+    why,
+    pairs: {},
+    reported: asCame,
+    asCame,
+  });
+  const unread = rule.pairs.filter(p => asCame[p].outcome === 'not read');
+  const tags =
+    rule.statements &&
+    statementsHash() !== rule.statements &&
+    'the statement tags changed since the rule was committed (`statementsHash`)';
+  if (unread.length || tags)
+    return notRead(
+      [...new Set(unread.map(p => asCame[p].why)), tags]
+        .filter(Boolean)
+        .join('; '),
+    );
+  const fixed = correctedRuns(runs, answers, rule);
+  if (fixed.why) return notRead(fixed.why);
+  const cold = coldTripped(fixed.runs, answers.cold, rule);
+  if (cold) return notRead(cold);
+  const reported = Object.fromEntries(
+    rule.pairs.map(pair => [pair, at(fixed.runs, pair, 0.95)]),
+  );
+  const order = [...rule.pairs].sort(
+    (a, b) =>
+      reported[a].result.p - reported[b].result.p ||
+      rule.pairs.indexOf(a) - rule.pairs.indexOf(b),
+  );
+  const pairs = {};
+  let stopped = null;
+  order.forEach((pair, i) => {
+    const level = 1 - rule.alpha / (order.length - i);
+    if (stopped) {
+      pairs[pair] = {
+        outcome: 'no win',
+        why: `Holm stopped at \`${stopped}\``,
+        level,
+      };
+      return;
+    }
+    const one = at(fixed.runs, pair, level);
+    if (one.outcome !== 'win') stopped = pair;
+    pairs[pair] = { ...one, level };
+  });
+  return {
+    outcome: 'read',
+    order,
+    pairs,
+    reported,
+    asCame,
+    changed: fixed.changed,
+    runs: fixed.runs,
+  };
+};
+
+/** `ladder-statements.json`: each kit statement's tag and weak rules, by key */
+const STATEMENTS = join(import.meta.dirname, '..', 'ladder-statements.json');
+
+/** sha256 (12) of the tags file, which `LADDER_RULE.statements` pins */
+export const statementsHash = (file = STATEMENTS) =>
+  createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 12);
+
+export const ladderStatements = (file = STATEMENTS) =>
+  new Map(
+    JSON.parse(readFileSync(file, 'utf8')).statements.map(s => [s.key, s]),
+  );
+
+/** The statement share over the kit statements `keep` takes; a timeout 0 */
+const kitShareOf = (id, keep) => {
+  const answered = run =>
+    (run.judge?.statements ?? []).filter(
+      s =>
+        s.kind === 'kit' &&
+        (s.verdict === 'pass' || s.verdict === 'fail') &&
+        keep(s),
+    );
+  return {
+    id,
+    percent: true,
+    of: run => timedOut(run) || answered(run).length > 0,
+    value: run => {
+      if (timedOut(run)) return 0;
+      const list = answered(run);
+      return (
+        (100 * list.filter(s => s.verdict === 'pass').length) / list.length
+      );
+    },
+  };
+};
+
+/**
+ * Ladder's reported reads, never decided, each `baseline` against a pair at
+ * 95%: the statement share over the statements tagged `does`, `avoids` and
+ * `both` (`ladder-statements.json`), the decision's measure on the runs that
+ * use the kit only, the same without the runs that left their folder,
+ * `no-rules` without the statements that cite a rule the docs pages cover
+ * only partly or not at all (and without those resting on such rules alone),
+ * and the 2×2 of docs pages and rules: both main effects and the interaction
+ */
+export const ladderReported = (
+  runs,
+  { rule = LADDER_RULE, statements = ladderStatements() } = {},
+) => {
+  const mine = runs.filter(r => isResult(r) && rule.tasks.includes(r.task));
+  const read = (measure, pair, set = mine) =>
+    against(set, measure, {
+      config: rule.baseline,
+      baseline: pair,
+      level: 0.95,
+    });
+  const tagOf = s => statements.get(s.key)?.tag;
+  const byTag = Object.fromEntries(
+    ['does', 'avoids', 'both'].map(tag => [
+      tag,
+      Object.fromEntries(
+        rule.pairs.map(pair => [
+          pair,
+          read(
+            kitShareOf(`statements-${tag}`, s => tagOf(s) === tag),
+            pair,
+          ),
+        ]),
+      ),
+    ]),
+  );
+  const uses = MEASURES.find(m => m.id === 'usesKit').value;
+  const decision = MEASURES.find(m => m.id === rule.measure);
+  const kitUsers = Object.fromEntries(
+    rule.pairs.map(pair => [
+      pair,
+      read(
+        decision,
+        pair,
+        mine.filter(r => !timedOut(r) && uses(r)),
+      ),
+    ]),
+  );
+  // `no-rules` without the statements citing a weakly covered rule (70), and
+  // without those resting on such rules alone (15)
+  const withoutWeak = read(
+    kitShareOf('statements-covered', s => !statements.get(s.key)?.weakRules),
+    'no-rules',
+  );
+  const withoutWeakOnly = read(
+    kitShareOf(
+      'statements-not-weak-only',
+      s => !statements.get(s.key)?.weakOnly,
+    ),
+    'no-rules',
+  );
+  // The decision once more without the runs that left their folder: `.base`
+  // holds the full docs, which matters most for `types-only`
+  const leaves = MEASURES.find(m => m.id === 'leavesRun');
+  const stayed = mine.filter(r => !(leaves.of(r) && leaves.value(r)));
+  const withoutLeavers = Object.fromEntries(
+    rule.pairs.map(pair => [pair, read(decision, pair, stayed)]),
+  );
+  // The 2×2 of the docs pages and the rules: `pages` both, `no-rules` the
+  // pages, `rules-only` the rules, `types-only` neither
+  const twoByTwo = weights =>
+    contrast(mine, decision, weights, { level: 0.95 });
+  const effects = {
+    rules: twoByTwo({
+      pages: 0.5,
+      'rules-only': 0.5,
+      'no-rules': -0.5,
+      'types-only': -0.5,
+    }),
+    docsPages: twoByTwo({
+      pages: 0.5,
+      'no-rules': 0.5,
+      'rules-only': -0.5,
+      'types-only': -0.5,
+    }),
+    interaction: twoByTwo({
+      pages: 1,
+      'types-only': 1,
+      'no-rules': -1,
+      'rules-only': -1,
+    }),
+  };
+  return {
+    byTag,
+    kitUsers,
+    withoutWeak,
+    withoutWeakOnly,
+    withoutLeavers,
+    left: mine.length - stayed.length,
+    effects,
+  };
 };
 
 /** Every committed rule, one per label */

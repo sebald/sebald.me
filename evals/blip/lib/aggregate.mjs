@@ -1,4 +1,4 @@
-import { PLAN_SKILL } from '../run-lib.mjs';
+import { CONFIGS as SETUPS, PLAN_SKILL } from '../run-lib.mjs';
 
 // Turns the runs of a label into measures per configuration and per task, and
 // lists the overrides that recur (Q11)
@@ -6,6 +6,11 @@ import { PLAN_SKILL } from '../run-lib.mjs';
 /** The order the configurations add to one another (spec 3.4) */
 export const CONFIGS = [
   'no-cli',
+  'pages',
+  'no-rules',
+  'rules-only',
+  'types-only',
+  'hand-starters',
   'docs-line',
   'no-cli-review',
   'cli',
@@ -18,7 +23,16 @@ export const CONFIGS = [
 ];
 
 /** The setups without the CLI (`run-lib.mjs` strips it from them) */
-export const NO_CLI = ['no-cli', 'docs-line', 'no-cli-review'];
+export const NO_CLI = [
+  'no-cli',
+  'docs-line',
+  'no-cli-review',
+  'pages',
+  'no-rules',
+  'rules-only',
+  'types-only',
+  'hand-starters',
+];
 
 export const configOrder = names =>
   [...names].sort((a, b) => {
@@ -80,9 +94,19 @@ export const isResult = run => run.status === 'complete' || timedOut(run);
  */
 const usesKit = run => {
   // The whole tree: a part the template already has (the party's Picker)
-  // counts when the run keeps it. Older results only have the run's lines
+  // counts when the run keeps it. Older results only have the run's lines.
+  // Ladder's setups count the run's lines and the parts they sit inside:
+  // their starters differ, and Blip's would meet some tasks' kit by themselves
+  const { components } = run.tree;
   const used =
-    run.tree.components.blipInTree ?? run.tree.components.blipByName ?? {};
+    (SETUPS[run.config]?.docs
+      ? Object.fromEntries(
+          [
+            ...Object.keys(components.blipByName ?? {}),
+            ...Object.keys(components.blipAround ?? {}),
+          ].map(name => [name, 1]),
+        )
+      : (components.blipInTree ?? components.blipByName)) ?? {};
   const needs = run.kit ?? [];
   return (
     run.tree.rawTags.controls === 0 &&
@@ -319,6 +343,25 @@ export const MEASURES = [
     share: true,
     of: judged,
     value: allPassed,
+  },
+  {
+    id: 'statementShare',
+    group: DECISION,
+    // Ladder's decision measure: the kit statements alone, no gates, so a
+    // setup is read on what its runs did right, not on what stopped them
+    percent: true,
+    label:
+      'statement share: kit statements passed of those judged (%); a timeout 0',
+    of: run =>
+      timedOut(run) ||
+      (judged(run) &&
+        byKind(run) &&
+        run.judge.kit.pass + run.judge.kit.fail > 0),
+    value: run =>
+      timedOut(run)
+        ? 0
+        : (100 * run.judge.kit.pass) /
+          (run.judge.kit.pass + run.judge.kit.fail),
   },
   {
     id: 'kitShare',

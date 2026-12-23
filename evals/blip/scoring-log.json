@@ -115,5 +115,195 @@
     "runsChanged": [],
     "scoring": "b8d746a4066e",
     "validator": "01024b1d647a"
+  },
+  {
+    "date": "2026-12-23",
+    "why": "`text-max` also accepts `maxLength={LETTER.max}`: write-home asks for `LETTER.max`, but the check knew only signpost’s `SIGN_MAX` or 32, so it failed the right code in all 24 write-home runs of four-arm and four-arm-5-6, in every setup alike. For the next run only; both four-arm labels keep their committed results.",
+    "before": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "runsChanged": [],
+    "scoring": "59f74447e62b",
+    "validator": "01024b1d647a"
+  },
+  {
+    "date": "2026-12-23",
+    "why": "`collect.mjs` checks the judge's Claude Code version through `runRuleFor`, so a ladder label is held to its pinned version too; nothing that scores a run changed.",
+    "before": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "runsChanged": [],
+    "scoring": "21aa258eec6b",
+    "validator": "01024b1d647a"
+  },
+  {
+    "date": "2026-12-23",
+    "why": "Ladder gets its own baseline config (`pages`) so four-arm's no-cli is as before; the ladder setups join the config order, the no-CLI list and the sibling-folder leak check. Four-arm's runs never used these names, so nothing of theirs moves",
+    "before": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "runsChanged": [],
+    "scoring": "580e9bb48a91",
+    "validator": "01024b1d647a"
+  },
+  {
+    "date": "2026-12-23",
+    "why": "LADDER_RULE pins each setup's docs by hash (README and docs/, applied to the pinned kit); run.mjs refuses a ladder run whose docs differ. Nothing is scored differently",
+    "before": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "runsChanged": [],
+    "scoring": "80f29ed86115",
+    "validator": "01024b1d647a"
+  },
+  {
+    "date": "2026-12-23",
+    "why": "Ladder review (PR 583): in ladder's setups usesKit counts only the run's own lines, since Blip's starters would meet 9 tasks' kit by themselves; the render baseline is built once per kind of starter screens, so hand-starters runs are read against their own template. Four-arm's setups and template path are unchanged",
+    "before": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "runsChanged": [],
+    "scoring": "966d34566698",
+    "validator": "01024b1d647a"
+  },
+  {
+    "date": "2026-12-23",
+    "why": "Ladder review (PR 583): the decision code before the run. A new measure statementShare (kit statements passed of those judged, a timeout 0), `against` also returns p (the share of draws with no lead), and ladderVerdict reads LADDER_RULE: pages against each pair, Holm across four, the hand checks per shown pair. Four-arm's measures and verdicts are unchanged",
+    "before": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "runsChanged": [],
+    "scoring": "a0e6a1ead9e3",
+    "validator": "01024b1d647a"
+  },
+  {
+    "date": "2026-12-23",
+    "why": "Ladder review (PR 583): the kit statements' tags (does, avoids, both) and their weak rules in ladder-statements.json, pinned by hash; ladderReported adds the reads by tag, on kit users only, and no-rules without the weak-rule statements, all reported, never decided. Nothing of four-arm's is scored differently",
+    "before": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "runsChanged": [],
+    "scoring": "af809cd85d82",
+    "validator": "01024b1d647a"
+  },
+  {
+    "date": "2026-12-23",
+    "why": "Ladder review (PR 583): packageExports falls back to the label's base install when a run's docs have no manifest, so invented imports are measured in ladder's rules-only and types-only. Every earlier run has its manifest, so none changes",
+    "before": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "runsChanged": [],
+    "scoring": "755c38817cb4",
+    "validator": "01024b1d647a"
+  },
+  {
+    "date": "2026-12-23",
+    "why": "Ladder review (PR 583, second round): code verdicts read a second time for ladder (secondCodeCheck, every cell must stand), the judge check refuses unread passes when given what was read, Holm on the intervals alone with each shown pair checked by itself, upper() and lower() in logs so large counts no longer underflow (small counts unchanged), ladder kit use counts Blip parts the run works inside, new reported reads (2x2 contrast, weak-only, without leavers). None changes a pilot run",
+    "before": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "runsChanged": [],
+    "scoring": "183de89d2eb4",
+    "validator": "01024b1d647a"
+  },
+  {
+    "date": "2026-12-23",
+    "why": "Ladder review (PR 583, third round): secondCodeCheck compares code's wrong verdicts between the two setups of a pair, like the judge check (wrong passes in the baseline against the pair's, wrong fails in the pair against the baseline's), so a mistake code makes as often in both no longer stops a pair; the ladder second reading reads every code verdict. None changes a pilot run",
+    "before": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "runsChanged": [],
+    "scoring": "38aee602f9f6",
+    "validator": "01024b1d647a"
+  },
+  {
+    "date": "2026-12-23",
+    "why": "Ladder review (PR 583, fourth round): ladder is decided on corrected verdicts (`correctedRuns`), so `secondCodeCheck` is gone and `judgeCheck` reads no second reading; the ladder second reading reads every kit verdict. Code's checks hand to the judge where four-arm's owner overruled them: `on-off-setting` (values from data), `row-parts` (a `LedgerRow`, a state in brackets), `stage-lengths` (CSS units only on text or a frame's line), `unavailable` (a spread), `form-submit` and `field-error` (their passes), `one-accent-at-most` (any accent row). The 9 pilot runs below now have 13 statements for the judge that were never asked (cached answers only), so their score is left out until a judge run",
+    "before": {
+      "no-cli": 65.6,
+      "cli": 81.1
+    },
+    "after": {
+      "no-cli": 64.7,
+      "cli": 79.1
+    },
+    "runsChanged": [
+      "no-cli/night-watch",
+      "no-cli/party-fallen",
+      "no-cli/send-cart",
+      "no-cli/signpost",
+      "cli/bess-thanks",
+      "cli/night-watch",
+      "cli/party-fallen",
+      "cli/send-cart",
+      "cli/signpost"
+    ],
+    "scoring": "8c699cb5b4cb",
+    "validator": "01024b1d647a"
+  },
+  {
+    "date": "2026-12-23",
+    "why": "Ladder review (PR 583, fifth round): the second reading asks the second model about code's verdicts too (`secondStatements` drops `check`; it refuses an answer code gave), ladder's cold round picks kit statements only, and a cold answer naming no statement counts as unfinished. Nothing the pilot reads changes",
+    "before": {
+      "no-cli": 64.7,
+      "cli": 79.1
+    },
+    "after": {
+      "no-cli": 64.7,
+      "cli": 79.1
+    },
+    "runsChanged": [],
+    "scoring": "c012248f9bc4",
+    "validator": "01024b1d647a"
   }
 ]

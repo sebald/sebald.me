@@ -35,11 +35,12 @@ import {
   readJsonFiles,
   readSecondAgreement,
 } from './lib/labels.mjs';
-import { fourArmRuleFor, ruleFor } from './lib/rule.mjs';
+import { ruleFor, runRuleFor } from './lib/rule.mjs';
 import { writeSummary } from './lib/summary.mjs';
 import { analyseTranscript } from './lib/transcript.mjs';
 import { PACKAGE, analyseTree, checkBuild, collectorEnv } from './lib/tree.mjs';
 import { VALIDATOR, validateRun } from './lib/validate.mjs';
+import { CONFIGS as RUN_CONFIGS } from './run-lib.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '../..');
@@ -448,6 +449,7 @@ export const renderRuns = async ({
       task: run.task,
       dir: run.dir,
       scope: scopeOf(run.task),
+      starters: RUN_CONFIGS[run.config]?.starters,
     })),
     urlsOf: task => rubricUrls(task, tasksDir),
     log: message => console.error(message),
@@ -509,6 +511,37 @@ const answersIn = (label, folder) => {
       answers.push({ run, id, pass });
     }
   return answers;
+};
+
+/**
+ * The second reader's verdict on each statement a label's second reading
+ * read (`labels.mjs second`), by `run|id`, from its files; null while there
+ * are none
+ */
+const secondReadIn = (label, folder) => {
+  const files = readJsonFiles(join(HERE, 'labels', label, folder));
+  if (!files.length) return null;
+  return new Map(
+    files.flatMap(({ run, statements }) =>
+      statements.map(s => [`${run}|${s.id}`, s.second?.verdict]),
+    ),
+  );
+};
+
+/** What a rule's checks read: the owner's answers, ladder's second reading and cold round */
+const answersOf = label => {
+  const rule = runRuleFor(label);
+  if (!rule?.answers) return null;
+  return rule.codeCheck === 'second'
+    ? {
+        second: secondReadIn(label, rule.answers.second),
+        settle: answersIn(label, rule.answers.settle),
+        cold: answersIn(label, rule.answers.cold),
+      }
+    : {
+        code: answersIn(label, rule.answers.code),
+        settle: answersIn(label, rule.answers.settle),
+      };
 };
 
 /**
@@ -577,8 +610,7 @@ const main = async () => {
     const judgeModel = values['judge-model'] ?? DEFAULT_MODEL;
     const judgeClaude = values.judge ? judgeClaudeVersion() : null;
     const wrongClaude =
-      judgeClaude &&
-      wrongJudgeClaude(fourArmRuleFor(values.label), judgeClaude);
+      judgeClaude && wrongJudgeClaude(runRuleFor(values.label), judgeClaude);
     if (wrongClaude) {
       console.error(wrongClaude);
       process.exit(1);
@@ -611,18 +643,7 @@ const main = async () => {
         ? readJsonFiles(join(HERE, 'labels', values.label, 'spot'))
         : [],
       rechecks: readJsonFiles(join(HERE, 'labels', values.label, 'recheck')),
-      fourArm: fourArmRuleFor(values.label)
-        ? {
-            code: answersIn(
-              values.label,
-              fourArmRuleFor(values.label).answers.code,
-            ),
-            settle: answersIn(
-              values.label,
-              fourArmRuleFor(values.label).answers.settle,
-            ),
-          }
-        : null,
+      fourArm: answersOf(values.label),
     });
     if (judgeClaude) done.results.judge.claudeVersion = judgeClaude;
     const dir = write(done, outRoot, date);

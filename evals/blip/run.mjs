@@ -8,6 +8,7 @@ import {
   createWriteStream,
   existsSync,
   mkdirSync,
+  mkdtempSync,
   readdirSync,
   readFileSync,
   realpathSync,
@@ -17,17 +18,19 @@ import {
   cpSync,
   writeFileSync,
 } from 'node:fs';
-import { homedir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
+import { applyDocs, docsHash } from './lib/docs-setup.mjs';
 import { repoLinks } from './lib/isolation.mjs';
-import { fourArmRuleFor } from './lib/rule.mjs';
+import { runRuleFor } from './lib/rule.mjs';
 import {
   canaryPrompt,
   probeLine,
   CONFIGS,
+  HAND_STARTERS,
   canaryArgs,
   baselineOf,
   checkInit,
@@ -237,8 +240,8 @@ if (opts.replay)
 const pending = runs.filter(r => r.state !== 'skip');
 const label = readJson(labelFile);
 
-// A four-arm label's agent and kit are part of its rule
-const fourArm = fourArmRuleFor(opts.label);
+// A four-arm or ladder label's agent and kit are part of its rule
+const fourArm = runRuleFor(opts.label);
 if (fourArm?.agentModel && opts.model !== fourArm.agentModel)
   fail(
     `Label "${opts.label}" runs the agent on ${fourArm.agentModel} (lib/rule.mjs): pass --model ${fourArm.agentModel}`,
@@ -255,6 +258,40 @@ if (fourArm?.tarball) {
       `Label "${opts.label}" installs the kit recorded for four-arm (${fourArm.tarball.slice(0, 12)}): pass --tarball with that file`,
     );
 }
+if (fourArm?.pairs) {
+  const setups = [fourArm.baseline, ...fourArm.pairs];
+  if (
+    configs.length !== setups.length ||
+    !setups.every(c => configs.includes(c))
+  )
+    fail(
+      `Label "${opts.label}" runs its setups together, interleaved: pass --config ${setups.join(',')}`,
+    );
+}
+// What each setup's agent will read of the docs, built from the pinned kit
+const kitFile = opts.tarball ? resolve(opts.tarball) : label?.tarball.file;
+if (fourArm?.docs && kitFile) {
+  const scratch = mkdtempSync(join(tmpdir(), 'blip-docs-'));
+  try {
+    execFileSync('tar', ['-xzf', kitFile, '-C', scratch]);
+    for (const c of configs) {
+      const pkg = join(scratch, c);
+      cpSync(join(scratch, 'package'), pkg, { recursive: true });
+      applyDocs(pkg, CONFIGS[c].docs);
+      if (docsHash(pkg) !== fourArm.docs[c])
+        fail(
+          `Setup "${c}" would read other docs than label "${opts.label}" pinned (lib/rule.mjs): lib/docs-setup.mjs or the kit changed`,
+        );
+    }
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+}
+for (const [file, hash] of Object.entries(fourArm?.starters ?? {}))
+  if (sha256(join(HERE, 'starters-hand', file)) !== hash)
+    fail(
+      `starters-hand/${file} is not the screen label "${opts.label}" pinned (lib/rule.mjs)`,
+    );
 
 const args = () =>
   claudeArgs({
@@ -701,6 +738,17 @@ const prepare = async r => {
   // goes (`strippedPaths`: the packed package, and for `no-cli` the CLI and plugin)
   for (const path of strippedPaths(r.config))
     rmSync(join(r.dir, path), { recursive: true, force: true });
+  if (CONFIGS[r.config].docs)
+    applyDocs(
+      join(r.dir, 'node_modules', '@sebald', 'blip-ui'),
+      CONFIGS[r.config].docs,
+    );
+  if (CONFIGS[r.config].starters === 'hand')
+    for (const file of HAND_STARTERS)
+      cpSync(
+        join(HERE, 'starters-hand', file),
+        join(r.dir, 'src', 'screens', file),
+      );
   // `cli-no-validate`: the CLI's shim answers that `validate` isn't there
   if (CONFIGS[r.config].validate === false) {
     const bin = join(r.dir, 'node_modules', '.bin', 'blip');

@@ -50,7 +50,10 @@ import {
   pickDoubts,
   pickRandomSpots,
   pickCodeRound,
+  codeAnswered,
   pickColdRound,
+  secondDisagreements,
+  secondStatements,
   mixName,
   FOUR_ARM_CODE_QUOTA,
   pickRound,
@@ -493,6 +496,55 @@ describe('the diff and what the judge may see', () => {
       },
     ],
   };
+
+  it("the second reading asks the model about code's verdicts and settles a disagreement", async () => {
+    const run = runOf('cli/shop-1');
+    const coded = {
+      id: 'c',
+      text: 'It is one screen.',
+      from: 'diff',
+      check: 'screen',
+    };
+    const readWith = async (statements, verdictOf = () => 'pass') => {
+      let asked = 0;
+      const judged = await judgeRuns({
+        runs: [run],
+        label: 'fx',
+        rubricOf: () => ({
+          ticket: '# Ticket',
+          rubric: { task: run.task, statements },
+        }),
+        labelDir: cache,
+        judgeDir: mkdtempSync(join(dir, 'second-')),
+        prompt,
+        askFn: async () => {
+          asked += 1;
+          return answer(verdictOf());
+        },
+      });
+      return { judged, asked };
+    };
+    // As the results have it: code decides and nothing is asked
+    const first = await readWith([coded]);
+    assert.equal(first.asked, 0);
+    const codeVerdict = first.judged[run.id].statements[0].verdict;
+    assert.ok(['pass', 'fail'].includes(codeVerdict), codeVerdict);
+    assert.deepEqual(codeAnswered(first.judged), [`${run.id} c`]);
+    // The second reading: the model is asked, and disagrees
+    const second = await readWith(
+      secondStatements([coded], new Set(['c'])),
+      () => (codeVerdict === 'pass' ? 'fail' : 'pass'),
+    );
+    assert.equal(second.asked, 1);
+    assert.deepEqual(codeAnswered(second.judged), []);
+    assert.deepEqual(
+      secondDisagreements(
+        [{ id: 'c', verdict: codeVerdict }],
+        second.judged[run.id].statements,
+      ),
+      ['c'],
+    );
+  });
 
   it('is the diff of src/ since the first commit, and only that', () => {
     const diff = srcDiff(runOf('cli/shop-1').dir);
