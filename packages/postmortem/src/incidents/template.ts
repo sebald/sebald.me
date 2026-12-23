@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod/mini';
 
 import {
   type Board,
@@ -33,17 +33,21 @@ const furnitureTypes = Object.keys(FURNITURE) as [
 export const TailSchema = z.strictObject({
   text: z
     .string()
-    .regex(
-      /^[^\s,.](.*[^\s.])?$/,
-      'is not a tail: no comma or space first, no full stop',
+    .check(
+      z.regex(
+        /^[^\s,.](.*[^\s.])?$/,
+        'is not a tail: no comma or space first, no full stop',
+      ),
     ),
-  when: z
-    .strictObject({
-      types: z.array(z.enum(clueTypes)).min(1).optional(),
-      rooms: z.array(z.enum(ROOM_KINDS)).min(1).optional(),
-      furniture: z.array(z.enum(furnitureTypes)).min(1).optional(),
-    })
-    .optional(),
+  when: z.optional(
+    z.strictObject({
+      types: z.optional(z.array(z.enum(clueTypes)).check(z.minLength(1))),
+      rooms: z.optional(z.array(z.enum(ROOM_KINDS)).check(z.minLength(1))),
+      furniture: z.optional(
+        z.array(z.enum(furnitureTypes)).check(z.minLength(1)),
+      ),
+    }),
+  ),
 });
 
 export type Tail = z.infer<typeof TailSchema>;
@@ -81,7 +85,7 @@ export const tailFits = ({ when }: Tail, clue: Clue, board: Board): boolean => {
 /** The characters' running gags, `src/incidents/tails.json` */
 export const TailsFileSchema = z.partialRecord(
   z.enum(PEOPLE),
-  z.array(TailSchema).min(1),
+  z.array(TailSchema).check(z.minLength(1)),
 );
 
 export type Tails = z.infer<typeof TailsFileSchema>;
@@ -91,16 +95,21 @@ export type Tails = z.infer<typeof TailsFileSchema>;
  * file before the generator adds clues and a solution. The generator copies
  * every incident field as it is
  */
-export const TemplateFileSchema = IncidentFileSchema.omit({
-  clues: true,
-  solution: true,
-  generator: true,
-}).extend({
-  /** Where the generator puts the target and the culprit, alone together */
-  crimeRoom: RoomIdSchema,
-  /** Tails for this incident's cast, mostly its target, by cast id */
-  tails: z.record(CastIdSchema, z.array(TailSchema).min(1)).optional(),
-});
+export const TemplateFileSchema = z.extend(
+  z.omit(IncidentFileSchema, {
+    clues: true,
+    solution: true,
+    generator: true,
+  }),
+  {
+    /** Where the generator puts the target and the culprit, alone together */
+    crimeRoom: RoomIdSchema,
+    /** Tails for this incident's cast, mostly its target, by cast id */
+    tails: z.optional(
+      z.record(CastIdSchema, z.array(TailSchema).check(z.minLength(1))),
+    ),
+  },
+);
 
 export type TemplateFile = z.infer<typeof TemplateFileSchema>;
 
@@ -110,7 +119,7 @@ export type TemplateResult =
   | { ok: true; template: Template }
   | { ok: false; errors: string[] };
 
-const fail = (error: z.ZodError) => ({
+const fail = (error: z.core.$ZodError) => ({
   ok: false as const,
   errors: [z.prettifyError(error)],
 });

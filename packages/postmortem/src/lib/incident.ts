@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod/mini';
 
 import {
   type Board,
@@ -20,7 +20,7 @@ import { type CharacterId, NAMES, OBJECTS, PEOPLE, isPerson } from './cast';
 /** A cast member's id within one incident: "jo", "laptop" */
 export const CastIdSchema = z
   .string()
-  .regex(/^[a-z][a-z0-9-]*$/)
+  .check(z.regex(/^[a-z][a-z0-9-]*$/))
   .brand<'CastId'>();
 
 export type CastId = z.infer<typeof CastIdSchema>;
@@ -45,7 +45,12 @@ export const REVEAL_SCENES = [
 
 export type RevealScene = (typeof REVEAL_SCENES)[number];
 
-const PositionSchema = z.tuple([z.int().min(1), z.int().min(1)]);
+const text = z.string().check(z.minLength(1));
+
+const PositionSchema = z.tuple([
+  z.int().check(z.minimum(1)),
+  z.int().check(z.minimum(1)),
+]);
 
 const furnitureTypes = Object.keys(FURNITURE) as [
   FurnitureType,
@@ -54,11 +59,14 @@ const furnitureTypes = Object.keys(FURNITURE) as [
 
 const seatTypes = furnitureTypes.filter(type => FURNITURE[type].seat);
 
-const clue = <T extends string, S extends z.ZodRawShape>(type: T, shape: S) =>
+const clue = <T extends string, S extends z.core.$ZodShape>(
+  type: T,
+  shape: S,
+) =>
   z.strictObject({
     type: z.literal(type),
     subject: CastIdSchema,
-    text: z.string().min(1),
+    text: text,
     ...shape,
   });
 
@@ -72,14 +80,17 @@ export const ClueSchema = z.discriminatedUnion('type', [
   }),
   clue('rowOrColumn', {
     axis: z.enum(['row', 'column']),
-    index: z.int().min(1),
+    index: z.int().check(z.minimum(1)),
   }),
   clue('byWindow', {}),
   clue('besideFurniture', { furniture: z.enum(furnitureTypes) }),
   clue('notBesideFurniture', { furniture: z.enum(furnitureTypes) }),
-  clue('roomCount', { room: RoomIdSchema, count: z.int().min(0).max(3) }),
+  clue('roomCount', {
+    room: RoomIdSchema,
+    count: z.int().check(z.minimum(0), z.maximum(3)),
+  }),
   /** `room` null: "was alone in a room", any room */
-  clue('alone', { room: RoomIdSchema.nullable() }),
+  clue('alone', { room: z.nullable(RoomIdSchema) }),
   clue('sameRoomAs', other),
   clue('differentRoomFrom', other),
   clue('besidePerson', other),
@@ -125,30 +136,30 @@ export const TARGET_CLUE_TYPES: readonly ClueType[] = [
 
 export const IncidentIdSchema = z.templateLiteral([
   'INC-',
-  z.string().regex(/^\d{3}$/),
+  z.string().check(z.regex(/^\d{3}$/)),
 ]);
 
 export type IncidentId = z.infer<typeof IncidentIdSchema>;
 
-const grid = z.array(z.string()).min(1);
+const grid = z.array(z.string()).check(z.minLength(1));
 
 /** An incident file as it is written: `src/incidents/inc-000.json` */
 export const IncidentFileSchema = z.strictObject({
   id: IncidentIdSchema,
-  title: z.string().min(1),
+  title: text,
   severity: z.enum(SEVERITIES),
-  intro: z.string().min(1),
-  reveal: z.string().min(1),
+  intro: text,
+  reveal: text,
   revealScene: z.enum(REVEAL_SCENES),
   board: z.strictObject({
     rooms: grid,
     furniture: grid,
     roomLegend: z.record(
       RoomIdSchema,
-      z.strictObject({ kind: z.enum(ROOM_KINDS), name: z.string().min(1) }),
+      z.strictObject({ kind: z.enum(ROOM_KINDS), name: text }),
     ),
-    rowNames: z.array(z.string().min(1)),
-    columnNames: z.array(z.string().min(1)),
+    rowNames: z.array(text),
+    columnNames: z.array(text),
     windows: z.array(PositionSchema),
     doors: z.array(z.tuple([PositionSchema, PositionSchema])),
     entrance: PositionSchema,
@@ -159,17 +170,15 @@ export const IncidentFileSchema = z.strictObject({
         id: CastIdSchema,
         character: z.enum([...PEOPLE, ...OBJECTS]),
         /** Overrides the character's name in this incident: "Nadia's yoghurt" */
-        name: z.string().min(1).optional(),
+        name: z.optional(text),
       }),
     )
-    .min(1),
+    .check(z.minLength(1)),
   target: CastIdSchema,
   culprit: CastIdSchema,
-  clues: z.array(ClueSchema).min(1),
+  clues: z.array(ClueSchema).check(z.minLength(1)),
   solution: z.record(CastIdSchema, PositionSchema),
-  generator: z
-    .strictObject({ seed: z.int(), template: z.string().min(1) })
-    .nullable(),
+  generator: z.nullable(z.strictObject({ seed: z.int(), template: text })),
 });
 
 export type IncidentFile = z.infer<typeof IncidentFileSchema>;

@@ -1403,6 +1403,7 @@ test.describe('the board', () => {
     await openWith(page, saveWith(placed));
     await page.clock.install();
     await choose(page, 'Continue');
+    await expect(screen(page, 'Board')).toBeVisible();
     await page.clock.runFor(5000);
     await pause(page);
     const before =
