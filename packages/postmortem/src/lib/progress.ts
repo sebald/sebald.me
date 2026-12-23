@@ -191,6 +191,26 @@ export const countHint = (save: Save, id: IncidentId, hint: string): Save =>
         hinted: [...current.hinted, hint],
       }));
 
+/** Whether asking for this hint would add to the result: not where hints are free, nor for one counted already */
+export const wouldCountHint = (
+  save: Save,
+  id: IncidentId,
+  hint: string,
+): boolean =>
+  hintsCount(id) && !progressOf(save, id).current?.hinted.includes(hint);
+
+/** One of the ghost's lines, said once per player */
+export const keepSaid = (save: Save, line: string): Save =>
+  save.said.includes(line) ? save : { ...save, said: [...save.said, line] };
+
+/** On any board in progress */
+export const hasMadeMaybe = ({ incidents }: Save): boolean =>
+  Object.values<IncidentProgress | undefined>(incidents).some(progress =>
+    Object.values<readonly unknown[]>(
+      progress?.current?.board.marks ?? {},
+    ).some(cells => cells.length > 0),
+  );
+
 export const countRejection = (save: Save, id: IncidentId): Save =>
   withCurrent(save, id, current => ({
     ...current,

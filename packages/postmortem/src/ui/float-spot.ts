@@ -30,6 +30,13 @@ interface Room {
    * @default NO_TAIL
    */
   noTail?: number;
+  /**
+   * What the stage's height between the ghost and its bubble costs
+   * @default APART
+   */
+  apart?: number;
+  /** The only way it may point, where the others would hide what lies between */
+  only?: GhostPose;
 }
 
 export interface Floating {
@@ -53,7 +60,6 @@ const MARGIN = 2;
 const STEPS = 12;
 /** Without a tail it is less clear who speaks */
 const NO_TAIL = 0.6;
-/** For the stage's height between it and the ghost */
 const APART = 2;
 
 const cover = (box: Box, obstacles: readonly Obstacle[]) =>
@@ -103,7 +109,14 @@ const besides = (target: Box, art: number): Beside[] => {
  * a target, over as little as it can of what the player needs. Where the
  * stage is too small for both, they hide the least
  */
-export const floatSpot = ({
+export const floatSpot = (room: Room): Floating | null =>
+  spotFor(room) ??
+  // Beside a target at the stage's edge there may be no room for the ghost
+  (room.targets.length > 0
+    ? spotFor({ ...room, targets: [], only: undefined })
+    : null);
+
+const spotFor = ({
   stage,
   targets,
   obstacles,
@@ -111,6 +124,8 @@ export const floatSpot = ({
   art,
   px,
   noTail = NO_TAIL,
+  apart = APART,
+  only,
 }: Room): Floating | null => {
   const ghostSize = { width: GHOST.width * art, height: GHOST.height * art };
   const margin = MARGIN * px;
@@ -175,7 +190,7 @@ export const floatSpot = ({
           cost:
             hides +
             noTail +
-            (APART * gap({ ...spot, ...bubble }, body)) / stage.height,
+            (apart * gap({ ...spot, ...bubble }, body)) / stage.height,
         })),
     ];
   };
@@ -191,7 +206,9 @@ export const floatSpot = ({
   const ghosts: Floating['ghost'][] =
     targets.length === 0
       ? anywhere()
-      : targets.flatMap(target => besides(target, art));
+      : targets
+          .flatMap(target => besides(target, art))
+          .filter(({ pose }) => !only || pose === only);
 
   let best: (Floating & { cost: number }) | null = null;
   for (const ghost of ghosts) {
