@@ -255,6 +255,9 @@ export const TARGET_POSES = {
   'agile-coach': 'slumped over sticky notes',
   'pm-piet': 'staring at his phone',
   'pm-nadia': 'presenting on mute',
+  it: 'locked out of a laptop',
+  intern: 'reading a very thick handbook',
+  'dev-sam': 'waiting for an update',
 } as const satisfies Partial<Record<PersonId, string>>;
 
 export const FLOOR_STYLES = {

@@ -113,7 +113,7 @@
       "subject": "nadia",
       "type": "besideFurniture",
       "furniture": "officeChair",
-      "text": "Nadia was beside an office chair, with a slide for that."
+      "text": "Nadia was beside an office chair."
     },
     {
       "subject": "kim",
@@ -126,13 +126,13 @@
       "type": "rowOrColumn",
       "axis": "row",
       "index": 5,
-      "text": "Walter was in the fifth row, full of ideas."
+      "text": "Walter was in the fifth row."
     },
     {
       "subject": "intern",
-      "type": "notInRoom",
-      "room": "K",
-      "text": "Finn was not in the kitchen."
+      "type": "inRoom",
+      "room": "O",
+      "text": "Finn was in the open space."
     },
     {
       "subject": "coach",
