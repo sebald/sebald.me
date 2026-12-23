@@ -22,7 +22,7 @@ export const portrait = {
       size: {
         small: 'size-[calc(var(--px)*20)] text-[length:calc(var(--px)*10)]',
         medium: 'size-[calc(var(--px)*28)] text-[length:calc(var(--px)*16)]',
-        large: 'size-[calc(var(--px)*44)] text-[length:calc(var(--px)*28)]',
+        large: 'size-[calc(var(--px)*52)] text-[length:calc(var(--px)*32)]',
       } satisfies Record<NonNullable<PortraitProps['size']>, ClassValue>,
       /** The state, told in the frame's line or a texture, never by colour alone */
       state: {

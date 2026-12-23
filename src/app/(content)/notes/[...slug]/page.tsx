@@ -1,4 +1,3 @@
-import { MarkdownLogoIcon } from '@phosphor-icons/react/ssr';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
@@ -8,10 +7,10 @@ import { neighbours } from '@/lib/notes.utils';
 import { openGraphDefaults, twitterDefaults } from '@/lib/og';
 import { notesSource, pageImage, sortByDate } from '@/lib/source';
 import { readingTime } from '@/lib/string.utils';
-import { ActionMenu, ActionMenuItem, CopyLinkItem } from '@/ui/action-menu';
 import { Article } from '@/ui/layout/article';
 import { getMDXComponents } from '@/ui/mdx';
 import { NarrationPlayer } from '@/ui/narration-player';
+import { NoteActions } from '@/ui/note-actions';
 import { NoteEnd } from '@/ui/note-end';
 import { NoteMeta } from '@/ui/note-meta';
 import { PageToolbar } from '@/ui/page-toolbar';
@@ -84,13 +83,7 @@ const Page = async (props: PageProps<'/[...slug]'>) => {
             note={page.url}
           />
         )}
-        <ActionMenu label="Article actions">
-          <CopyLinkItem />
-          <ActionMenuItem href={`${page.url}.md`} event="View Markdown">
-            <MarkdownLogoIcon weight="bold" aria-hidden />
-            View as markdown
-          </ActionMenuItem>
-        </ActionMenu>
+        <NoteActions label="Article actions" markdown={`${page.url}.md`} />
       </PageToolbar>
       <Article aria-labelledby={titleId}>
         <Article.Header>

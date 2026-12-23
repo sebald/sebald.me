@@ -89,17 +89,35 @@ export interface StageProps extends PropsWithChildren {
    * @default false
    */
   tallWhenSmall?: boolean;
+  /**
+   * Fill more of the window, and the scale the wide stage may grow to: 4 is
+   * 1280 px wide where that fits, 3 as large as ever. It grows in whole
+   * device pixels only, while all of it fits, so a fraction counts as the
+   * step under it. Held upright the stage takes the window's whole width,
+   * up to 960 px, where it would leave a margin on some phones to keep its
+   * pixels whole; it then has fewer rows. Without it a stage stops at 3x
+   */
+  fill?: number;
+  /**
+   * Give the wide stage the whole window, not only its native size: the
+   * scale stays what it is without it, and `usePixels().columns` and `.rows`
+   * say how many stage pixels that makes, never fewer than the native size.
+   * It ignores `crop`. The tall stage and a fixed `scale` stay as they are
+   * @default false
+   */
+  wholeWindow?: boolean;
 }
 
 /**
  * The scaled stage every screen sits in: the native size (320 by 214)
  * times its scale, breaking out of the page column to the viewport's
- * centre. Held upright it is tall instead: the window's width and the
- * height of its small viewport, `rows` stage pixels down
- * (`data-layout="tall"`, the `tall:` variant), with the text at 17 px or
- * more. Everything inside positions in stage pixels through `--px` and
- * sizes text in em, its origin kept on a whole device pixel (`useSnap`).
- * It provides what it measures through `usePixels`.
+ * centre, or with `wholeWindow` as large as the window. Held upright it is
+ * tall instead: the window's width and the height of its small viewport,
+ * `rows` stage pixels down (`data-layout="tall"`, the `tall:` variant),
+ * with the text at 17 px or more. Everything inside positions in stage
+ * pixels through `--px` and sizes text in em, its origin kept on a whole
+ * device pixel (`useSnap`). It provides what it measures through
+ * `usePixels`.
  */
 export const Stage = ({
   children,
@@ -115,14 +133,19 @@ export const Stage = ({
   turned,
   small: smallScreen,
   tallWhenSmall = false,
+  fill,
+  wholeWindow = false,
 }: StageProps) => {
   const measured = useScale(
     fixed,
     { width: nativeWidth, height: nativeHeight },
     tallWhenSmall,
+    fill,
+    wholeWindow,
   );
-  const { scale, tall, rows, turn, small, scrolls } = measured;
-  const crop = cropProp === 'fit' ? measured.crop : cropProp;
+  const { scale, tall, columns, rows, turn, small, scrolls } = measured;
+  const whole = wholeWindow && !tall && !fixed;
+  const crop = whole ? 0 : cropProp === 'fit' ? measured.crop : cropProp;
   const lift = tall ? liftProp : 0;
   const [root, setRoot] = useState<HTMLElement | null>(null);
   // Settled once the measured size has been painted: from then on a
@@ -133,7 +156,7 @@ export const Stage = ({
     return () => cancelAnimationFrame(frame);
   }, []);
   // The origin on a whole device pixel, wherever the page puts it
-  useSnap(root, scale);
+  useSnap(root, scale, fill !== undefined);
   // Focusing the game (a tap on it, or focus arriving from the page)
   // centres the stage in the viewport
   const centre = () =>
@@ -212,11 +235,11 @@ export const Stage = ({
       </section>
     );
   }
-  const widthPx = nativeWidth * scale;
+  const widthPx = columns * scale;
   const style: CSSProperties = {
     ...styleProp,
     width: widthPx,
-    height: (tall ? rows : nativeHeight - crop) * scale,
+    height: (tall ? rows : rows - crop) * scale,
     marginInline: `calc(50% - ${widthPx / 2}px)`,
     fontSize: fontSizeFor(scale, tall),
     ['--px' as string]: `${scale}px`,
@@ -232,6 +255,7 @@ export const Stage = ({
       data-stage
       data-layout={tall ? 'tall' : undefined}
       data-scrolls={scrolls || undefined}
+      data-whole-window={whole || undefined}
       tabIndex={-1}
       aria-label={label}
       data-slot="stage"
@@ -247,11 +271,13 @@ export const Stage = ({
         <StageContext value={root}>
           <Announcer>
             <div
-              data-settled={settled || undefined}
+              // The whole window's stage follows the window at once: moving
+              // smoothly, its lower edge would trail behind a resize
+              data-settled={(settled && !whole) || undefined}
               className={stage.layer()}
               style={{
                 top: (lift - crop) * scale,
-                height: (tall ? rows - lift : nativeHeight) * scale,
+                height: (rows - lift) * scale,
               }}
             >
               {children}

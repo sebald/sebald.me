@@ -9,11 +9,13 @@ import {
   crispScale,
   fitFor,
   fontSizeFor,
+  grownFor,
   scaleFor,
   snapOffset,
   scrollToShow,
   smallTallFor,
   tallFor,
+  wholeWindowFor,
 } from './scale';
 
 describe('scaleFor', () => {
@@ -55,6 +57,27 @@ describe('scaleFor', () => {
     // Never above the maximum, never fewer rows than the stage
     assert.equal(tallFor(1200, 1600).scale, 3);
     assert.equal(tallFor(400, 200).rows, 214);
+  });
+
+  it('grows past 3x in whole device pixels, while width and height fit', () => {
+    assert.equal(grownFor(1872, 1032, 4), 4);
+    assert.equal(grownFor(1392, 852, 4, 2), 3.5);
+    // 3.98 on a 1x screen is no whole step past 3
+    assert.equal(grownFor(1392, 852, 4), null);
+    assert.equal(grownFor(1232, 672, 4), null);
+    assert.equal(grownFor(2512, 1392, 6), 6);
+    assert.equal(grownFor(2512, 1392, 3), null);
+    // A maximum between two steps is the one under it
+    assert.equal(grownFor(2512, 1392, 3.5), null);
+    assert.equal(grownFor(2512, 1392, 3.9, 2), 3.5);
+    assert.equal(grownFor(2512, 1392, Number.NaN), null);
+  });
+
+  it('fills the width of a phone it would leave a margin on', () => {
+    assert.equal(tallFor(412, 839, 3, 2.625).scale, 3 / 2.625);
+    const filled = tallFor(412, 839, 3, 2.625, undefined, true);
+    assert.equal(filled.scale, 412 / 320);
+    assert.equal(filled.rows, Math.floor(839 / (412 / 320)));
   });
 
   it('keeps tall text at 17 px or more', () => {
@@ -180,5 +203,30 @@ describe('scrollToShow', () => {
 
   it('shows the top of what is higher than the window', () => {
     assert.equal(scrollToShow({ top: 90, bottom: 700 }, 400), 90);
+  });
+});
+
+describe('wholeWindowFor', () => {
+  it('is the whole stage pixels a window holds', () => {
+    assert.deepEqual(wholeWindowFor(1440, 900, 3.5), {
+      columns: 411,
+      rows: 257,
+    });
+    assert.deepEqual(wholeWindowFor(1920, 1080, 4), {
+      columns: 480,
+      rows: 270,
+    });
+  });
+
+  it('is never less than the native size', () => {
+    assert.deepEqual(wholeWindowFor(1280, 600, 3), { columns: 426, rows: 214 });
+    assert.deepEqual(wholeWindowFor(700, 1000, 2.25), {
+      columns: 320,
+      rows: 444,
+    });
+    assert.deepEqual(wholeWindowFor(100, 100, 1, { width: 160, height: 120 }), {
+      columns: 160,
+      rows: 120,
+    });
   });
 });

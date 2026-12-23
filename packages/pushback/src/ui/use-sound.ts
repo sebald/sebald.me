@@ -1,66 +1,40 @@
 'use client';
 
-import type { Feedback, FeedbackEvent } from '@sebald/blip-ui';
-import { useEffect, useSyncExternalStore } from 'react';
+import { type SoundOverrides, useSound } from '@sebald/blip-ui';
+import { useCallback, useEffect } from 'react';
 
-import type { Cue } from '../lib/audio/music';
-import { DEFAULT_SOUND } from '../lib/audio/settings';
-import type { BlipVoice, Effect } from './audio/effects';
-import {
-  arm,
-  canPlay,
-  effect,
-  getSettings,
-  muteKey,
-  music,
-  speak,
-  subscribe,
-} from './audio/engine';
+import { type Cue, MUSIC } from '../lib/audio/music';
+import { EFFECTS, type EffectName } from './sounds';
 
-const FEEDBACK: Record<Exclude<FeedbackEvent, 'type'>, Effect> = {
-  move: 'cursor',
-  confirm: 'confirm',
-  back: 'cancel',
-  bump: 'bump',
-  tick: 'tick',
-  ping: 'flash',
-};
-
-export const feedback: Feedback = event => {
-  if (event !== 'type') effect(FEEDBACK[event]);
-};
-
-export const voiced =
-  (voice: BlipVoice): Feedback =>
-  (event, text) =>
-    event === 'type' ? speak(voice, text ?? '') : feedback(event);
-
-export const useSoundSettings = () =>
-  useSyncExternalStore(subscribe, getSettings, () => DEFAULT_SOUND);
-
-export const useSoundArm = () => useEffect(() => arm(), []);
-
-export const useMusic = (cue: Cue | null | undefined, quiet = false) => {
-  useEffect(() => {
-    if (cue !== undefined) music(cue, { quiet });
-  }, [cue, quiet]);
-};
+/** Where the switches are kept: the name Pushback has always used, so returning players keep theirs */
+export const SOUND_KEY = 'pushback-sound';
 
 /**
- * M mutes and unmutes, on every screen and mid-duel. Taken before the
- * screens hear it, so it is not the any key that starts or ends the demo.
+ * The kit's sounds Pushback has none of: its dialogs, notices and stamps
+ * stay as quiet as they were, and a line plays only in a speaker's voice
  */
-export const useMuteKey = () =>
+export const SILENCED: SoundOverrides = {
+  open: null,
+  close: null,
+  notify: null,
+  stamp: null,
+  type: null,
+};
+
+/** Whether this browser can play anything: without it the switches hide */
+export const canPlay = () =>
+  typeof window !== 'undefined' && 'AudioContext' in window;
+
+/** Play one of the game's effects by its name */
+export const useSfx = () => {
+  const { effect } = useSound();
+  return useCallback((name: EffectName) => effect(EFFECTS[name]), [effect]);
+};
+
+/** The piece for a cue while this is mounted; undefined leaves the music as it is */
+export const useMusic = (cue: Cue | null | undefined, quiet = false) => {
+  const { music } = useSound();
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() !== 'm') return;
-      if (event.metaKey || event.ctrlKey || event.altKey || event.repeat)
-        return;
-      if (!canPlay()) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      muteKey(event);
-    };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, []);
+    if (cue !== undefined) music(cue === null ? null : MUSIC[cue], { quiet });
+  }, [music, cue, quiet]);
+};
