@@ -1,8 +1,8 @@
 import type { ArtSet } from './art-set';
-import { isProp } from './art-set';
-import { median } from './colour';
+import { type Drawing, guardOf, isProp } from './art-set';
+import { type Lab, distance, labOf, median, rgbAt } from './colour';
 import type { Face } from './face';
-import { FACE_LEFT, faces } from './face';
+import { FACE_LEFT, HEAD, faces } from './face';
 import { type Measures, measure } from './measure';
 
 export interface Finding {
@@ -22,6 +22,35 @@ export interface Finding {
 // is no wider than that. Planted damage starts above 4
 const SMUDGED = 1.9;
 
+// OKLab distance. Pushback's drawings reach 0.114, from turned heads and hands
+// in the hair; the two seen by eye in Postmortem's endings have 0.18 and 0.25
+const RIM = 0.14;
+
+/** The pixels around the top of the head, down to the eyes: below, collars and shoulders come and go with the pose */
+export const headEdge = (
+  { width, height, pixels }: Drawing,
+  { x: left, y: top }: Pick<Face, 'x' | 'y'>,
+) => {
+  const on = (x: number, y: number) =>
+    x >= 0 &&
+    y >= 0 &&
+    x < width &&
+    y < height &&
+    pixels[(y * width + x) * 4 + 3] > 0;
+  const edge: number[] = [];
+  for (let y = top; y < top + HEAD.eyes; y++)
+    for (let x = left; x < left + HEAD.width; x++)
+      if (
+        on(x, y) &&
+        !(on(x - 1, y) && on(x + 1, y) && on(x, y - 1) && on(x, y + 1))
+      )
+        edge.push(y * width + x);
+  return edge;
+};
+
+const middleColour = (colours: Lab[]) =>
+  [0, 1, 2].map(i => median(colours.map(colour => colour[i]))) as Lab;
+
 const percent = (share: number) => `${(share * 100).toFixed(0)} %`;
 
 /** Finding faces is the slow part, and a person's drawings mostly stay the same between two calls */
@@ -37,7 +66,7 @@ export const facesOf = ({ cast, manifest }: ArtSet, who: string) => {
     hit.pixels.every((buffer, i) => buffer === pixels[i])
   )
     return hit.faces;
-  const found = faces(cast[who], manifest.eyes[who]);
+  const found = faces(cast[who], manifest.eyes[who], guardOf(manifest));
   knownFaces.set(who, { pixels, faces: found });
   return found;
 };
@@ -62,6 +91,17 @@ export function checkDrawings(set: ArtSet): Finding[] {
   const findings: Finding[] = [];
   for (const { who, drawings } of people) {
     const faces = facesOf(set, who);
+    const rims = new Map(
+      drawings.map(drawing => [
+        drawing.key,
+        middleColour(
+          headEdge(drawing, faces[drawing.key]).map(i =>
+            labOf(rgbAt(drawing.pixels, i)),
+          ),
+        ),
+      ]),
+    );
+    const usualRim = middleColour([...rims.values()]);
     for (const drawing of drawings) {
       const { key } = drawing;
       const add = (rule: string, score: number, text: string) =>
@@ -90,6 +130,14 @@ export function checkDrawings(set: ArtSet): Finding[] {
           'transparent',
           m.translucent,
           `${m.translucent} half transparent pixels`,
+        );
+      const rim = distance(rims.get(key)!, usualRim);
+      // Of two drawings neither is the usual one
+      if (drawings.length > 2 && rim > RIM)
+        add(
+          'rim',
+          rim,
+          "the edge of the head has another colour than in this person's other drawings",
         );
       const { missing, doubled } = m;
       if (missing > 0) add('holes', missing, `${missing} missing pixels`);

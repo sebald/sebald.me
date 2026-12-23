@@ -1,0 +1,34 @@
+{
+  "people": [
+    "agile-coach",
+    "boss",
+    "designer-theo",
+    "dev-sam",
+    "intern",
+    "it",
+    "leni",
+    "pm-jo",
+    "pm-nadia",
+    "pm-piet"
+  ],
+  "rooms": [],
+  "guard": "idle",
+  "files": {
+    "folder": "../../../postmortem/src/assets/sources/pixel/endings",
+    "drawings": ["idle", "talk", "win"]
+  },
+  "eyes": {
+    "agile-coach": [27, 18],
+    "boss": [28, 19],
+    "designer-theo": [19, 19],
+    "dev-sam": [24, 18],
+    "intern": [23, 22],
+    "it": [26, 19],
+    "leni": [29, 19],
+    "pm-jo": [21, 24],
+    "pm-nadia": [24, 20],
+    "pm-piet": [24, 19]
+  },
+  "seated": [],
+  "exceptions": {}
+}

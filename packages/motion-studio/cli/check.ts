@@ -1,4 +1,4 @@
-import { type ArtSet, loadSet } from './art-set';
+import { type ArtSet, hasPlayer, loadSet } from './art-set';
 import { type Finding, checkDrawings } from './drawings';
 import { checkMotion, unmarkedSeats } from './motion';
 import { trace } from './trace';
@@ -28,7 +28,7 @@ export const unusedExceptions = (findings: Finding[], { manifest }: ArtSet) => {
 
 export async function checkSet(dir: string) {
   const set = await loadSet(dir);
-  const moves = await trace(set);
+  const moves = hasPlayer(set) ? await trace(set) : [];
   const verdicts = withReasons(
     [...checkDrawings(set), ...checkMotion(set, moves)],
     set,
@@ -44,7 +44,11 @@ export async function check(dir: string): Promise<boolean> {
   );
   const shown = moves.reduce((sum, move) => sum + move.pictures.length, 0);
   const faults = verdicts.filter(({ reason }) => !reason);
-  console.log(`${drawings} drawings, ${moves.length} moves, ${shown} pictures`);
+  console.log(
+    hasPlayer(set)
+      ? `${drawings} drawings, ${moves.length} moves, ${shown} pictures`
+      : `${drawings} drawings, no player and so no moves`,
+  );
   for (const { rule, who, key, text, where } of faults)
     console.log(
       [

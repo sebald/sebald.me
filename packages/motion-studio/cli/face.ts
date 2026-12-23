@@ -20,7 +20,7 @@ export interface Face {
 }
 
 // A head at the cast's art density (a 480 x 270 stage)
-const HEAD = { width: 40, height: 46, eyes: 22 };
+export const HEAD = { width: 40, height: 46, eyes: 22 };
 // The band with the eyes and the cheeks: a lost beard or cheek is a small part
 // of the head but a large part of this
 const MIDDLE = [16, 30] as const;
@@ -138,6 +138,7 @@ const mainOf = ({ middle }: Look) => middle.indexOf(Math.max(...middle));
 export function faces(
   drawings: Record<string, Drawing>,
   eyes: readonly [number, number],
+  guardKey = 'k1',
 ): Record<string, Face> {
   const bodies = Object.values(drawings).filter(({ key }) => !isProp(key));
   const palette = families(bodies);
@@ -188,7 +189,7 @@ export function faces(
     middle: typical(looks.map(({ middle }) => middle)),
   });
 
-  const guard = counter(drawings.k1, familyOf, palette.length);
+  const guard = counter(drawings[guardKey], familyOf, palette.length);
   const guardX = eyes[0] - HEAD.width / 2;
   const guardY = eyes[1] - HEAD.eyes;
   const guardLook: Look = {
@@ -211,7 +212,7 @@ export function faces(
 
   return Object.fromEntries(
     found.map(({ key, x, y, middle }) => {
-      const colour = lost && key === 'k1' ? lost.colour : main;
+      const colour = lost && key === guardKey ? lost.colour : main;
       return [
         key,
         {

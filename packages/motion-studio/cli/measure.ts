@@ -32,20 +32,19 @@ const LINE = 0.08;
 const FOOT_DEPTH = 8;
 
 /** Empty pixels closed in by the body, up to five together: more is a gap that was drawn */
-const missingPixels = ({ width, height, pixels }: Drawing) => {
+export const missingPixels = ({ width, height, pixels }: Drawing) => {
   const seen = new Uint8Array(width * height);
-  let missing = 0;
+  const missing: number[] = [];
   for (let start = 0; start < seen.length; start++) {
     if (seen[start] || pixels[start * 4 + 3]) continue;
     const open = [start];
+    const gap = [start];
     seen[start] = 1;
     let outside = false;
-    let size = 0;
     while (open.length > 0) {
       const i = open.pop()!;
       const x = i % width;
       const y = (i / width) | 0;
-      size++;
       if (x === 0 || y === 0 || x === width - 1 || y === height - 1)
         outside = true;
       for (const [dx, dy] of [
@@ -60,9 +59,10 @@ const missingPixels = ({ width, height, pixels }: Drawing) => {
         if (seen[next] || pixels[next * 4 + 3]) continue;
         seen[next] = 1;
         open.push(next);
+        gap.push(next);
       }
     }
-    if (!outside && size <= 5) missing += size;
+    if (!outside && gap.length <= 5) missing.push(...gap);
   }
   return missing;
 };
@@ -194,7 +194,7 @@ function count(drawing: Drawing): Measures {
     smudge: faint / Math.max(1, steps) / (Math.max(1, lines) / area),
     darkEdge: dark / edge,
     translucent,
-    missing: missingPixels(drawing),
+    missing: missingPixels(drawing).length,
     doubled: doubleSize(drawing),
     offBalance: x < from ? from - x : x > to ? x - to : 0,
     gap: Math.max(0, floor - under),

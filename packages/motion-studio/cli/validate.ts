@@ -7,7 +7,7 @@ import {
   workerData,
 } from 'node:worker_threads';
 
-import { type ArtSet, isProp, loadSet } from './art-set';
+import { type ArtSet, guardOf, hasPlayer, isProp, loadSet } from './art-set';
 import { type Finding, checkDrawings } from './drawings';
 import {
   DRAWING_FAULTS,
@@ -41,18 +41,18 @@ const newOnOthers = (
 
 export async function scoreDrawingFault(
   set: ArtSet,
-  { name, rule, key: only, plant }: DrawingFault,
+  { name, rule, onlyGuard, plant }: DrawingFault,
 ): Promise<Score> {
   const clean = new Set(checkDrawings(set).map(idOf));
   const targets = Object.values(set.cast)
     .flatMap(person => Object.values(person))
     .filter(
       ({ who, key }) =>
-        (only ? key === only : !isProp(key)) &&
+        (onlyGuard ? key === guardOf(set.manifest) : !isProp(key)) &&
         !clean.has(`${who} ${key} ${rule}`),
     );
   const random = seeded(7 + name.length);
-  const chosen = only
+  const chosen = onlyGuard
     ? targets
     : Array.from(
         { length: SAMPLES },
@@ -125,9 +125,11 @@ export async function validate(
   report: (name: string, score: Score) => void = print,
 ) {
   const set = await loadSet(dir);
-  const moves = await trace(set);
-  for (const fault of MOTION_FAULTS)
-    report(fault.name, scoreMotionFault(set, moves, fault));
+  if (hasPlayer(set)) {
+    const moves = await trace(set);
+    for (const fault of MOTION_FAULTS)
+      report(fault.name, scoreMotionFault(set, moves, fault));
+  }
 
   // Every planted fault means judging the cast again, so threads share the
   // work. A thread loads and judges the whole set before its first fault, so

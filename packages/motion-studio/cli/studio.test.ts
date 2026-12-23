@@ -112,9 +112,9 @@ test('finds nothing in a clean cast', () => {
   assert.deepEqual(checkMotion(set, moves), []);
 });
 
-for (const { name, rule, key: only, plant } of DRAWING_FAULTS)
+for (const { name, rule, onlyGuard, plant } of DRAWING_FAULTS)
   test(`notices in a drawing: ${name}`, async () => {
-    const drawing = set.cast.ben[only ?? 'k5'];
+    const drawing = set.cast.ben[onlyGuard ? 'k1' : 'k5'];
     const pixels = await plant(drawing, set, seeded(7));
     const findings = checkDrawings({
       ...set,

@@ -1,8 +1,8 @@
 import sharp from 'sharp';
 
-import { type ArtSet, type Drawing, isProp } from './art-set';
-import { distance, labOf, rgbAt } from './colour';
-import { facesOf } from './drawings';
+import { type ArtSet, type Drawing, guardOf, isProp } from './art-set';
+import { distance, labOf, median, rgbAt } from './colour';
+import { facesOf, headEdge } from './drawings';
 import { measure } from './measure';
 import { SEATS } from './motion';
 import type { Move } from './trace';
@@ -20,8 +20,8 @@ export interface DrawingFault {
   name: string;
   /** The rule that has to notice it */
   rule: string;
-  /** Only in this drawing of each person, otherwise in a random choice */
-  key?: string;
+  /** Only in each person's guard drawing, otherwise in a random choice */
+  onlyGuard?: true;
   plant(
     drawing: Drawing,
     set: ArtSet,
@@ -221,6 +221,22 @@ export const DRAWING_FAULTS: DrawingFault[] = [
     },
   },
   {
+    name: 'edge of the head in another colour',
+    rule: 'rim',
+    plant: (drawing, set) => {
+      const { who, key, pixels } = drawing;
+      const out = Buffer.from(pixels);
+      const edge = headEdge(drawing, facesOf(set, who)[key]);
+      const light = median(edge.map(i => labOf(rgbAt(pixels, i))[0]));
+      // A dark edge gets paler, a pale one darker
+      const towards = light < 0.5 ? 255 : 0;
+      for (const i of edge)
+        for (let c = i * 4; c < i * 4 + 3; c++)
+          out[c] = Math.round(pixels[c] * 0.55 + towards * 0.45);
+      return out;
+    },
+  },
+  {
     name: 'part of the face gone (like the beard)',
     rule: 'face',
     plant: loseFace,
@@ -228,7 +244,7 @@ export const DRAWING_FAULTS: DrawingFault[] = [
   {
     name: 'part of the face gone in the guard drawing',
     rule: 'face',
-    key: 'k1',
+    onlyGuard: true,
     plant: loseFace,
   },
 ];
@@ -285,7 +301,10 @@ export const MOTION_FAULTS: MotionFault[] = [
     rule: 'unbalanced',
     targets: set =>
       everyDrawing(set).filter(drawing => {
-        if (drawing.key !== 'k1' || set.manifest.seated.includes(drawing.who))
+        if (
+          drawing.key !== guardOf(set.manifest) ||
+          set.manifest.seated.includes(drawing.who)
+        )
           return false;
         const { width, height, hang, pixels } = oneFoot(drawing);
         const floor = (height - 1 - hang) * width;
