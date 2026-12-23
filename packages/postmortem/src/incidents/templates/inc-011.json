@@ -1,33 +1,33 @@
 {
   "id": "INC-011",
-  "title": "Duck Typing",
-  "severity": "SEV-4",
-  "intro": "The rubber duck is gone from the dev desks. It had only heard half of the bug.",
-  "reveal": "We had a one-on-one. It never interrupted me once.",
-  "revealScene": "meetingRoom",
+  "title": "Out of Office",
+  "severity": "SEV-1",
+  "intro": "Piet’s holiday was cancelled on the last day before it. The auto-reply was already on.",
+  "reveal": "The security training was due today. It’s mandatory.",
+  "revealScene": "office",
   "board": {
-    "rooms": ["DDDLLL", "DDDLLL", "DDDMMM", "OOOMMM", "OOOKKK", "OOOKKK"],
-    "furniture": ["do.p.b", "..B.s.", ".do.mm", "p..c.c", "do.FK.", ".doc.P"],
+    "rooms": ["IIOOBB", "IIOOBB", "IIOOOO", "OOOOKK", "RRRRKK", "RRRRKK"],
+    "furniture": ["R.d.do", ".o..p.", "R.d.dp", "P...FK", "s.p..c", ".do.W."],
     "roomLegend": {
-      "D": {
-        "kind": "designStudio",
-        "name": "design studio"
-      },
-      "L": {
-        "kind": "lounge",
-        "name": "lounge"
-      },
-      "M": {
-        "kind": "meetingRoom",
-        "name": "meeting room"
+      "I": {
+        "kind": "itCorner",
+        "name": "IT corner"
       },
       "O": {
         "kind": "openSpace",
         "name": "open space"
       },
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      },
       "K": {
         "kind": "kitchen",
         "name": "kitchen"
+      },
+      "R": {
+        "kind": "reception",
+        "name": "reception"
       }
     },
     "rowNames": [
@@ -47,44 +47,39 @@
       "in the last column"
     ],
     "windows": [
-      [1, 1],
       [1, 3],
-      [1, 5],
-      [3, 1],
-      [6, 1]
+      [1, 4],
+      [1, 6],
+      [2, 6]
     ],
     "doors": [
       [
-        [2, 3],
-        [2, 4]
+        [4, 2],
+        [5, 2]
       ],
       [
-        [3, 3],
-        [4, 3]
+        [2, 2],
+        [2, 3]
       ],
       [
-        [4, 3],
-        [4, 4]
+        [5, 4],
+        [5, 5]
       ],
       [
-        [6, 3],
-        [6, 4]
+        [2, 4],
+        [2, 5]
       ]
     ],
     "entrance": [6, 3]
   },
   "cast": [
     {
-      "id": "lena",
-      "character": "dev-lena"
+      "id": "jo",
+      "character": "pm-jo"
     },
     {
-      "id": "ines",
-      "character": "designer-ines"
-    },
-    {
-      "id": "kim",
-      "character": "designer-kim"
+      "id": "bo",
+      "character": "dev-bo"
     },
     {
       "id": "boss",
@@ -95,20 +90,24 @@
       "character": "intern"
     },
     {
-      "id": "duck",
-      "character": "rubber-duck"
+      "id": "it",
+      "character": "it"
+    },
+    {
+      "id": "piet",
+      "character": "pm-piet"
     }
   ],
-  "target": "duck",
-  "culprit": "boss",
-  "crimeRoom": "M",
+  "target": "piet",
+  "culprit": "it",
+  "crimeRoom": "I",
   "tails": {
-    "duck": [
+    "piet": [
       {
-        "text": "listening closely"
+        "text": "suitcase packed"
       },
       {
-        "text": "saying nothing"
+        "text": "auto-reply still on"
       }
     ]
   }

@@ -19,8 +19,7 @@ const read = (file: unknown): Incident => {
 };
 
 const dayOne = read(inc000);
-const drafts = DRAFT_FILES.map(read);
-const shipped = INCIDENT_FILES.map(read);
+const incidents = [...INCIDENT_FILES, ...DRAFT_FILES].map(read);
 
 const show = (incident: Incident, board: BoardState) =>
   showHint(incident, board, hint({ incident, board }));
@@ -55,15 +54,14 @@ const turnsOf = (incident: Incident): Turn[] => {
   }
 };
 
-const played = drafts.flatMap(turnsOf);
-const all = [...played, ...shipped.flatMap(turnsOf)];
+const all = incidents.flatMap(turnsOf);
 
 /** What the ghost shows one after the other */
 const picturesOf = (view: ShownHint) =>
   view.next ? [view, view.next] : [view];
 
 const because = (kind: string) =>
-  played.filter(({ step }) => step.because?.kind === kind);
+  all.filter(({ step }) => step.because?.kind === kind);
 
 describe('showHint, on every step of every incident', () => {
   it('says at most two short sentences, and leaves the pointing to the ghost', () => {
@@ -156,7 +154,7 @@ describe('showHint, on every step of every incident', () => {
   });
 
   it('shows figures only where they could be, the right cell among them', () => {
-    for (const { incident, step, view } of played) {
+    for (const { incident, step, view } of all) {
       if (step.because?.kind === 'whatIf') continue;
       for (const { member, cells, assumed } of view.could) {
         assert.equal(assumed, undefined);
@@ -324,7 +322,7 @@ describe('showHint, on a wrong board', () => {
   });
 
   it('frames both people of a statement about two', () => {
-    const incident = drafts.find(({ clues }) =>
+    const incident = incidents.find(({ clues }) =>
       clues.some(clue => clue.type === 'relativePosition'),
     )!;
     const clue = incident.clues.find(c => c.type === 'relativePosition')!;
@@ -343,7 +341,7 @@ describe('showHint, on a wrong board', () => {
   });
 
   it('frames whoever else is in a room someone had to themselves', () => {
-    const incident = drafts.find(({ clues }) =>
+    const incident = incidents.find(({ clues }) =>
       clues.some(clue => clue.type === 'alone' && clue.room !== null),
     )!;
     const clue = incident.clues.find(c => c.type === 'alone' && c.room)!;
@@ -380,7 +378,7 @@ describe('showHint, on a wrong board', () => {
 
 describe('shownHintKey', () => {
   it('tells apart steps that read the same but are about other cells', () => {
-    for (const incident of [...drafts, ...shipped]) {
+    for (const incident of incidents) {
       // A statement about two people can narrow the same one again: that is one hint
       const keys = turnsOf(incident)
         .filter(({ step }) => step.because?.kind !== 'pair')
@@ -391,7 +389,7 @@ describe('shownHintKey', () => {
 
   it('is the same once the player added some of the X themselves', () => {
     let checked = 0;
-    for (const { incident, step, view, before } of played) {
+    for (const { incident, step, view, before } of all) {
       if (step.deduction.kind !== 'exclude') continue;
       const [first, ...rest] = step.deduction.cells;
       if (rest.length === 0) continue;

@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test';
+import { DRAFT_FILES } from '@sebald/postmortem/drafts';
 import { CHEAT_CODE } from '@sebald/postmortem/lib/cheats';
+import type { IncidentFile } from '@sebald/postmortem/lib/incident';
 import { type Action, act, emptyBoard } from '@sebald/postmortem/lib/play';
 import { keepBoard } from '@sebald/postmortem/lib/progress';
 import { DRAFTS_SAVE_KEY, parseSave } from '@sebald/postmortem/lib/save';
@@ -135,8 +137,11 @@ test.describe('the cheat, where the host allows it (the dev server)', () => {
   });
 });
 
+const draftId = (DRAFT_FILES as IncidentFile[]).at(-1)?.id ?? '';
+
 test.describe('the drafts, where the host hands them over (the dev server)', () => {
   test.skip(BUILT, 'a production build has no drafts');
+  test.skip(DRAFT_FILES.length === 0, 'every incident has shipped');
 
   test('all of them open from Options, play into a save of their own and send nothing', async ({
     page,
@@ -151,12 +156,12 @@ test.describe('the drafts, where the host hands them over (the dev server)', () 
       list.getByRole('heading', { name: 'Draft incidents' }),
     ).toBeVisible();
     const drafts = list.getByRole('button', { name: /^INC-/ });
-    await expect(drafts).toHaveCount(11);
+    await expect(drafts).toHaveCount(DRAFT_FILES.length);
     for (const draft of await drafts.all())
       await expect(draft).not.toHaveAttribute('aria-disabled', 'true');
     const sent = (await events()).length;
 
-    await choose(page, /^INC-010/);
+    await choose(page, new RegExp(`^${draftId}`));
     await choose(page, /^Start/);
     await expect(screen(page, 'Board')).toBeVisible();
     expect(await storedSave(page)).toEqual(before);
@@ -164,12 +169,12 @@ test.describe('the drafts, where the host hands them over (the dev server)', () 
       key => localStorage.getItem(key),
       DRAFTS_SAVE_KEY,
     );
-    expect(parseSave(own).last).toBe('INC-010');
+    expect(parseSave(own).last).toBe(draftId);
 
     await reload(page);
     await choose(page, 'Options');
     await choose(page, 'Draft incidents');
-    await choose(page, /^INC-010/);
+    await choose(page, new RegExp(`^${draftId}`));
     await expect(
       screen(page, 'Briefing').getByRole('button', { name: /^Continue/ }),
     ).toBeVisible();
@@ -183,6 +188,18 @@ test.describe('the drafts, where the host hands them over (the dev server)', () 
     expect(after.filter(type => type === 'game:open')).toHaveLength(1);
     expect(after).not.toContain('incident:start');
   });
+});
+
+test('without a draft to play, Options does not offer any', async ({
+  page,
+}) => {
+  test.skip(DRAFT_FILES.length > 0, 'there are drafts');
+  await openWith(page, started);
+  await choose(page, 'Options');
+  await expect(
+    screen(page, 'Title').getByRole('button', { name: /^Erase save/ }),
+  ).toBeVisible();
+  await expect(page.getByText('Draft incidents')).toHaveCount(0);
 });
 
 test.describe('the cheat in a production build', () => {

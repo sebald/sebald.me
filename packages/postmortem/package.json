@@ -20,6 +20,7 @@
   },
   "scripts": {
     "generate": "node --import tsx scripts/generate.ts",
+    "renumber": "node --import tsx scripts/renumber.ts",
     "test": "node --import tsx --test 'src/**/*.test.ts'",
     "typecheck": "tsc --noEmit"
   },

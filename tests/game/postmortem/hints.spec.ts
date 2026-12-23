@@ -11,7 +11,7 @@ import {
 import type { Save } from '@sebald/postmortem/lib/save';
 import { showHint } from '@sebald/postmortem/lib/shown-hint';
 
-import file002 from '../../../packages/postmortem/src/incidents/inc-002.json' with { type: 'json' };
+import { INCIDENT_FILES } from '../../../packages/postmortem/src/incidents';
 import {
   choose,
   expect,
@@ -58,22 +58,26 @@ const ghost = (page: Page) =>
 const current = async (page: Page) =>
   (await storedSave(page)).incidents['INC-000']?.current;
 
-const inc002 = (() => {
-  const result = parseIncident(file002);
-  if (!result.ok) throw new Error(result.errors.join('\n'));
-  return result.incident;
+/** The first incident with a “what if” in it, played by its hints up to there */
+const beforeWhatIf = (() => {
+  for (const file of INCIDENT_FILES) {
+    const parsed = parseIncident(file);
+    if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
+    const { incident } = parsed;
+    let board = emptyBoard();
+    for (;;) {
+      const found = hint({ incident, board });
+      if (found.kind !== 'step') break;
+      if (showHint(incident, board, found).next) return { incident, board };
+      board = act(board, stepAction(found.step));
+    }
+  }
+  throw new Error('No incident has a “what if”');
 })();
 
-/** INC-002 played by its hints up to the first “what if” */
-const beforeWhatIf = (save: Save) => {
-  let board = emptyBoard();
-  for (;;) {
-    const found = hint({ incident: inc002, board });
-    if (found.kind !== 'step') throw new Error('INC-002 has no “what if”');
-    if (showHint(inc002, board, found).next)
-      return keepBoard(startIncident(save, 'INC-002', true), 'INC-002', board);
-    board = act(board, stepAction(found.step));
-  }
+const atWhatIf = (save: Save) => {
+  const { incident, board } = beforeWhatIf;
+  return keepBoard(startIncident(save, incident.id, true), incident.id, board);
 };
 
 const button = (page: Page, name: RegExp) =>
@@ -107,9 +111,10 @@ test.describe('hints', () => {
   test('a “what if” goes on to what would go wrong, and one Undo takes it back', async ({
     page,
   }) => {
-    await onBoard(page, saveWith(skipOnboarding, beforeWhatIf));
+    const { id } = beforeWhatIf.incident;
+    await onBoard(page, saveWith(skipOnboarding, atWhatIf));
     const boardNow = async () =>
-      (await storedSave(page)).incidents['INC-002']?.current?.board;
+      (await storedSave(page)).incidents[id]?.current?.board;
     const before = await boardNow();
     await ask(page);
     await expect(ghost(page)).toContainText(/^Say \S+ stood here\./);
@@ -198,7 +203,7 @@ test.describe('hints', () => {
     page,
   }, info) => {
     test.skip(info.project.name === 'phone', 'keys are the desktop’s');
-    await onBoard(page, saveWith(skipOnboarding, beforeWhatIf));
+    await onBoard(page, saveWith(skipOnboarding, atWhatIf));
     await page.keyboard.press('h');
     await expect(ghost(page)).toContainText(/^Say /);
     await page.keyboard.press('h');

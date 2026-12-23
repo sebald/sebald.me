@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import inc001 from '../incidents/inc-001.json' with { type: 'json' };
-import inc005 from '../incidents/inc-005.json' with { type: 'json' };
+import lastCoffee from '../incidents/inc-006.json' with { type: 'json' };
 import inc000 from './fixtures/four-by-four.json' with { type: 'json' };
 import { type Incident, type Severity, parseIncident } from './incident';
 import { markingStart, solveByMarking, stepsFor } from './marking';
 import { footholdsOf, narrowRunOf, playability } from './playable';
 import { supportsOf, traceBack } from './trace';
 
-/** The worked example of docs/postmortem/puzzle-design.md, on INC-005's floor plan */
+/** The worked example of docs/postmortem/puzzle-design.md, on The Last Coffee's floor plan */
 const COACH = {
   subject: 'coach',
   type: 'besideFurniture',
@@ -41,9 +41,11 @@ const example = (
   solution: Record<string, readonly number[]> = SOLUTION,
 ): Incident => {
   const result = parseIncident({
-    ...structuredClone(inc005),
+    ...structuredClone(lastCoffee),
     // In the guide's order: which of two equal steps comes first follows the cast
-    cast: Object.keys(SOLUTION).map(id => inc005.cast.find(m => m.id === id)),
+    cast: Object.keys(SOLUTION).map(id =>
+      lastCoffee.cast.find(m => m.id === id),
+    ),
     severity,
     solution,
     clues: clues.map(clue => ({ text: '.', ...clue })),

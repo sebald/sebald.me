@@ -257,7 +257,7 @@ test.describe('the board', () => {
       result => (result.ok ? [result.incident] : []),
     );
     // Bo's statement there is the one that is too long for this phone
-    const last = incidents.find(({ id }) => id === 'INC-010')!;
+    const last = incidents.find(({ id }) => id === 'INC-011')!;
     const before = incidents.filter(
       ({ id }) => id !== 'INC-000' && id < last.id,
     );
@@ -983,7 +983,7 @@ test.describe('the board', () => {
     );
     // The longest words, and Production, short on the board only
     const short = new Map([['INC-002', 'Prod']]);
-    for (const id of ['INC-002', 'INC-001', 'INC-009']) {
+    for (const id of ['INC-002', 'INC-001', 'INC-010']) {
       const index = incidents.findIndex(one => one.id === id);
       const large = incidents[index]!;
       await onBoard(

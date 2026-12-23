@@ -1,33 +1,33 @@
 {
   "id": "INC-003",
-  "title": "Reply All",
-  "severity": "SEV-3",
-  "intro": "Someone replied to the 2,000-person welcome mail with “Thanks!”. The company inbox has not recovered.",
-  "reveal": "Everyone else said thanks too. Eventually.",
-  "revealScene": "floor",
+  "title": "Duck Typing",
+  "severity": "SEV-4",
+  "intro": "The rubber duck is gone from the dev desks. It had only heard half of the bug.",
+  "reveal": "We had a one-on-one. It never interrupted me once.",
+  "revealScene": "meetingRoom",
   "board": {
-    "rooms": ["MMMKKK", "MMMKKK", "OOOOOP", "OOOOOP", "RRROOO", "RRRRRR"],
-    "furniture": ["BmmFK.", "ccc.cW", "d.d.dc", "o.o.o.", "s.pdo.", ".do..p"],
+    "rooms": ["DDDLLL", "DDDLLL", "DDDMMM", "OOOMMM", "OOOKKK", "OOOKKK"],
+    "furniture": ["do.p.b", "..B.s.", ".do.mm", "p..c.c", "do.FK.", ".doc.P"],
     "roomLegend": {
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
+      },
+      "L": {
+        "kind": "lounge",
+        "name": "lounge"
+      },
       "M": {
         "kind": "meetingRoom",
         "name": "meeting room"
-      },
-      "K": {
-        "kind": "kitchen",
-        "name": "kitchen"
       },
       "O": {
         "kind": "openSpace",
         "name": "open space"
       },
-      "P": {
-        "kind": "phoneBooth",
-        "name": "phone booth"
-      },
-      "R": {
-        "kind": "reception",
-        "name": "reception"
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
       }
     },
     "rowNames": [
@@ -47,72 +47,68 @@
       "in the last column"
     ],
     "windows": [
-      [1, 6],
+      [1, 1],
+      [1, 3],
+      [1, 5],
       [3, 1],
-      [4, 1],
-      [6, 4],
-      [6, 5]
+      [6, 1]
     ],
     "doors": [
       [
-        [2, 2],
-        [3, 2]
+        [2, 3],
+        [2, 4]
       ],
       [
-        [2, 5],
-        [3, 5]
+        [3, 3],
+        [4, 3]
       ],
       [
-        [3, 5],
-        [3, 6]
+        [4, 3],
+        [4, 4]
       ],
       [
-        [4, 2],
-        [5, 2]
-      ],
-      [
-        [5, 5],
-        [6, 5]
+        [6, 3],
+        [6, 4]
       ]
     ],
-    "entrance": [6, 2]
+    "entrance": [6, 3]
   },
   "cast": [
     {
-      "id": "nadia",
-      "character": "pm-nadia"
-    },
-    {
-      "id": "bo",
-      "character": "dev-bo"
+      "id": "lena",
+      "character": "dev-lena"
     },
     {
       "id": "ines",
       "character": "designer-ines"
     },
     {
+      "id": "kim",
+      "character": "designer-kim"
+    },
+    {
+      "id": "boss",
+      "character": "boss"
+    },
+    {
       "id": "intern",
       "character": "intern"
     },
     {
-      "id": "coach",
-      "character": "agile-coach"
-    },
-    {
-      "id": "inbox",
-      "character": "inbox"
+      "id": "duck",
+      "character": "rubber-duck"
     }
   ],
-  "target": "inbox",
-  "culprit": "intern",
-  "crimeRoom": "R",
+  "target": "duck",
+  "culprit": "boss",
+  "crimeRoom": "M",
   "tails": {
-    "inbox": [
+    "duck": [
       {
-        "text": "1,999 unread"
+        "text": "listening closely"
       },
       {
-        "text": "still pinging"
+        "text": "saying nothing"
       }
     ]
   }

@@ -33,11 +33,11 @@ const edit = (change: (file: typeof inc001) => void) => {
 };
 
 describe('parseTemplate', () => {
-  it('reads one template per incident, INC-001 to INC-011 in order', () => {
+  it('reads one template per incident, numbered without a gap', () => {
     assert.deepEqual(
       TEMPLATE_FILES.map(file => parsed(file).id),
       Array.from(
-        { length: 11 },
+        { length: TEMPLATE_FILES.length },
         (_, i) => `INC-${String(i + 1).padStart(3, '0')}`,
       ),
     );

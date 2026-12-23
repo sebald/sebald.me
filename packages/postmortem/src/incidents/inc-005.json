@@ -1,56 +1,57 @@
 {
   "id": "INC-005",
-  "title": "The Last Coffee",
+  "title": "Slide 97",
   "severity": "SEV-3",
-  "intro": "The coffee pot is empty and nobody refilled it. The machine was descaled with oat milk.",
-  "reveal": "Oat milk is a valid descaling strategy. I iterated.",
-  "revealScene": "floor",
+  "intro": "Walter fell asleep in the quarterly review, on slide 97. Nobody dares to turn the lights back on.",
+  "reveal": "There were only 97 slides. The appendix was optional.",
+  "revealScene": "meetingRoom",
   "board": {
-    "rooms": ["OOOOMM", "OOOOMM", "OOOOMM", "KKLLLP", "KKLLLP", "KKLLLL"],
-    "furniture": ["dodoB.", "....mc", "dodomc", "K.sb.c", "...pb.", "cF..sp"],
+    "rooms": ["MMMMBB", "MMMMBB", "MMMMHH", "HHHHHH", "OOOKKK", "OOOKKK"],
+    "furniture": ["Bcccdo", "cmmcp.", ".cc.W.", "..f..P", "dodFK.", "o.pc.s"],
     "roomLegend": {
-      "O": {
-        "kind": "openSpace",
-        "name": "open space"
-      },
       "M": {
         "kind": "meetingRoom",
         "name": "meeting room"
       },
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      },
+      "H": {
+        "kind": "hallway",
+        "name": "hallway"
+      },
+      "O": {
+        "kind": "openSpace",
+        "name": "open space"
+      },
       "K": {
         "kind": "kitchen",
         "name": "kitchen"
-      },
-      "L": {
-        "kind": "lounge",
-        "name": "lounge"
-      },
-      "P": {
-        "kind": "phoneBooth",
-        "name": "phone booth"
       }
     },
     "rowNames": [
-      "the back row",
+      "the top row",
       "the second row",
       "the third row",
       "the fourth row",
       "the fifth row",
-      "the front row"
+      "the bottom row"
     ],
     "columnNames": [
-      "by the left wall",
+      "in the first column",
       "in the second column",
       "in the third column",
       "in the fourth column",
       "in the fifth column",
-      "by the right wall"
+      "in the last column"
     ],
     "windows": [
       [1, 2],
+      [1, 3],
       [1, 4],
       [1, 6],
-      [5, 1]
+      [2, 6]
     ],
     "doors": [
       [
@@ -58,103 +59,96 @@
         [4, 2]
       ],
       [
-        [3, 4],
-        [4, 4]
+        [4, 2],
+        [5, 2]
       ],
       [
-        [5, 5],
-        [5, 6]
+        [2, 6],
+        [3, 6]
       ],
       [
-        [3, 6],
-        [4, 6]
+        [4, 5],
+        [5, 5]
       ]
     ],
-    "entrance": [6, 3]
+    "entrance": [6, 4]
   },
   "cast": [
     {
-      "id": "bo",
-      "character": "dev-bo"
+      "id": "jo",
+      "character": "pm-jo"
     },
     {
-      "id": "ines",
-      "character": "designer-ines"
+      "id": "piet",
+      "character": "pm-piet"
     },
     {
-      "id": "theo",
-      "character": "designer-theo"
+      "id": "nadia",
+      "character": "pm-nadia"
     },
     {
-      "id": "coach",
-      "character": "agile-coach"
+      "id": "sam",
+      "character": "dev-sam"
     },
     {
-      "id": "leni",
-      "character": "leni"
+      "id": "kim",
+      "character": "designer-kim"
     },
     {
-      "id": "pot",
-      "character": "coffee-pot"
+      "id": "boss",
+      "character": "boss"
     }
   ],
-  "target": "pot",
-  "culprit": "coach",
+  "target": "boss",
+  "culprit": "nadia",
   "clues": [
     {
-      "subject": "theo",
-      "type": "relativePosition",
-      "other": "ines",
-      "direction": "right",
-      "text": "Theo was exactly one column right of Ines."
-    },
-    {
-      "subject": "bo",
+      "subject": "jo",
       "type": "besideFurniture",
-      "furniture": "plant",
-      "text": "Bo was beside a plant, a biscuit in each hand."
+      "furniture": "filingCabinet",
+      "text": "Jo was beside the filing cabinet, double-booked again."
     },
     {
-      "subject": "coach",
+      "subject": "piet",
       "type": "notBesideFurniture",
-      "furniture": "coffeeMachine",
-      "text": "Arne was not beside the coffee machine."
+      "furniture": "officeChair",
+      "text": "Piet was not beside any office chair."
     },
     {
-      "subject": "ines",
-      "type": "aloneWith",
-      "other": "theo",
-      "text": "Ines was alone with Theo."
+      "subject": "nadia",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 3,
+      "text": "Nadia was in the third row, skipping a slide."
     },
     {
-      "subject": "leni",
-      "type": "besideFurniture",
-      "furniture": "whiteboard",
-      "text": "Leni was beside the whiteboard, snoring."
+      "subject": "sam",
+      "type": "onFurniture",
+      "furniture": "officeChair",
+      "text": "Sam was sitting on an office chair, saying it works for him."
     },
     {
-      "subject": "pot",
-      "type": "notInRoom",
-      "room": "O",
-      "text": "The coffee pot was not in the open space."
-    },
-    {
-      "subject": "bo",
+      "subject": "kim",
       "type": "alone",
-      "room": null,
-      "text": "Bo was alone in a room."
+      "room": "B",
+      "text": "Kim had the Boss’s office to themselves, exporting final_final."
+    },
+    {
+      "subject": "boss",
+      "type": "byWindow",
+      "text": "Walter was by a window, in a hurry."
     }
   ],
   "solution": {
-    "pot": [4, 2],
-    "coach": [6, 1],
-    "leni": [1, 6],
-    "bo": [5, 5],
-    "ines": [2, 3],
-    "theo": [3, 4]
+    "boss": [1, 3],
+    "nadia": [3, 1],
+    "jo": [4, 4],
+    "piet": [6, 5],
+    "kim": [2, 6],
+    "sam": [5, 2]
   },
   "generator": {
-    "seed": 2,
+    "seed": 331,
     "template": "inc-005"
   }
 }

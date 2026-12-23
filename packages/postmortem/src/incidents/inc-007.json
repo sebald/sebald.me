@@ -1,65 +1,61 @@
 {
   "id": "INC-007",
-  "title": "Force Push",
+  "title": "Scope Creep",
   "severity": "SEV-2",
-  "intro": "Two weeks of work vanished from the main branch overnight. Its history now starts this morning.",
-  "reveal": "My version was more up to date. Mine was the main one.",
-  "revealScene": "floor",
+  "intro": "Kim was found under a stack of change requests on launch day. The stack is still growing.",
+  "reveal": "It was one small thing. Then one more. Then a few.",
+  "revealScene": "studio",
   "board": {
-    "rooms": ["SSOOOO", "SSOOOO", "KKOOOO", "KKLLMM", "KKLLMM", "LLLLMM"],
-    "furniture": ["RRd.do", ".....p", "F.dodo", "K.s.Bc", "c.bpmm", "s.b.cc"],
+    "rooms": ["BBDDDD", "BBDDDD", "OODDDD", "OOOOMM", "KKOOMM", "KKOOMM"],
+    "furniture": ["doB.dp", "p..o.o", "dod.d.", "..odcc", "FK.Pmm", "c.p.cc"],
     "roomLegend": {
-      "S": {
-        "kind": "serverRoom",
-        "name": "server room"
+      "B": {
+        "kind": "bossOffice",
+        "name": "Boss’s office"
+      },
+      "D": {
+        "kind": "designStudio",
+        "name": "design studio"
       },
       "O": {
         "kind": "openSpace",
         "name": "open space"
       },
-      "K": {
-        "kind": "kitchen",
-        "name": "kitchen"
-      },
-      "L": {
-        "kind": "lounge",
-        "name": "lounge"
-      },
       "M": {
         "kind": "meetingRoom",
         "name": "meeting room"
+      },
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
       }
     },
     "rowNames": [
-      "the back row",
+      "the top row",
       "the second row",
       "the third row",
       "the fourth row",
       "the fifth row",
-      "the front row"
+      "the bottom row"
     ],
     "columnNames": [
-      "by the left wall",
+      "in the first column",
       "in the second column",
       "in the third column",
       "in the fourth column",
       "in the fifth column",
-      "by the right wall"
+      "in the last column"
     ],
     "windows": [
       [1, 4],
-      [1, 6],
-      [3, 6],
-      [6, 1]
+      [1, 5],
+      [2, 6],
+      [3, 6]
     ],
     "doors": [
       [
         [2, 2],
         [2, 3]
-      ],
-      [
-        [3, 4],
-        [4, 4]
       ],
       [
         [3, 6],
@@ -68,94 +64,100 @@
       [
         [2, 2],
         [3, 2]
+      ],
+      [
+        [4, 2],
+        [5, 2]
       ]
     ],
-    "entrance": [6, 3]
+    "entrance": [6, 4]
   },
   "cast": [
     {
-      "id": "piet",
-      "character": "pm-piet"
-    },
-    {
-      "id": "sam",
-      "character": "dev-sam"
+      "id": "nadia",
+      "character": "pm-nadia"
     },
     {
       "id": "lena",
       "character": "dev-lena"
     },
     {
-      "id": "bo",
-      "character": "dev-bo"
+      "id": "ines",
+      "character": "designer-ines"
     },
     {
-      "id": "it",
-      "character": "it"
+      "id": "theo",
+      "character": "designer-theo"
     },
     {
-      "id": "main",
-      "character": "main-branch"
+      "id": "boss",
+      "character": "boss"
+    },
+    {
+      "id": "kim",
+      "character": "designer-kim"
     }
   ],
-  "target": "main",
-  "culprit": "sam",
+  "target": "kim",
+  "culprit": "boss",
   "clues": [
     {
-      "subject": "piet",
-      "type": "differentRoomFrom",
-      "other": "it",
-      "text": "Piet was not in the same room as Uwe."
+      "subject": "nadia",
+      "type": "besideFurniture",
+      "furniture": "meetingTable",
+      "text": "Nadia was beside the meeting table, skipping a slide."
     },
     {
       "subject": "lena",
-      "type": "notInRoom",
-      "room": "M",
-      "text": "Lena was not in the meeting room."
+      "type": "relativePosition",
+      "other": "nadia",
+      "direction": "above",
+      "text": "Lena was in the row just above Nadia’s, labelling the labels."
     },
     {
-      "subject": "main",
-      "type": "byWindow",
-      "text": "The main branch was by the window, two weeks lighter."
+      "subject": "ines",
+      "type": "alone",
+      "room": "B",
+      "text": "Ines had the Boss’s office to themselves, squinting at the kerning."
     },
     {
-      "subject": "it",
-      "type": "rowOrColumn",
-      "axis": "column",
-      "index": 1,
-      "text": "Uwe was by the left wall, turning it off and on again."
+      "subject": "theo",
+      "type": "inRoom",
+      "room": "O",
+      "text": "Theo was in the open space, collecting references."
     },
     {
-      "subject": "piet",
+      "subject": "theo",
       "type": "roomCount",
       "room": "K",
-      "count": 1,
-      "text": "Exactly one person was in the kitchen."
+      "count": 0,
+      "text": "None of the cast was in the kitchen."
     },
     {
-      "subject": "sam",
+      "subject": "boss",
       "type": "relativePosition",
-      "other": "piet",
+      "other": "nadia",
       "direction": "right",
-      "text": "Sam was exactly one column right of Piet."
+      "text": "Walter was in the column just right of Nadia’s, full of ideas."
     },
     {
-      "subject": "bo",
-      "type": "besideFurniture",
-      "furniture": "coffeeMachine",
-      "text": "Bo was beside the coffee machine, as always."
+      "subject": "kim",
+      "type": "rowOrColumn",
+      "axis": "row",
+      "index": 2,
+      "text": "Kim was in the second row, awaiting more feedback."
     }
   ],
   "solution": {
-    "main": [1, 4],
-    "sam": [3, 6],
-    "bo": [4, 2],
-    "lena": [5, 3],
-    "piet": [6, 5],
-    "it": [2, 1]
+    "kim": [2, 4],
+    "boss": [3, 6],
+    "theo": [4, 1],
+    "ines": [1, 2],
+    "nadia": [6, 5],
+    "lena": [5, 3]
   },
   "generator": {
-    "seed": 76,
+    "seed": 24,
     "template": "inc-007"
   }
 }

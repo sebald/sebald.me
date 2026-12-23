@@ -1,170 +1,164 @@
 {
   "id": "INC-004",
-  "title": "Slide 97",
+  "title": "Reply All",
   "severity": "SEV-3",
-  "intro": "Walter fell asleep in the quarterly review, on slide 97. Nobody dares to turn the lights back on.",
-  "reveal": "There were only 97 slides. The appendix was optional.",
-  "revealScene": "meetingRoom",
+  "intro": "Someone replied to the 2,000-person welcome mail with “Thanks!”. The company inbox has not recovered.",
+  "reveal": "Everyone else said thanks too. Eventually.",
+  "revealScene": "floor",
   "board": {
-    "rooms": ["MMMMBB", "MMMMBB", "MMMMHH", "HHHHHH", "OOOKKK", "OOOKKK"],
-    "furniture": ["Bcccdo", "cmmcp.", ".cc.W.", "..f..P", "dodFK.", "o.pc.s"],
+    "rooms": ["MMMKKK", "MMMKKK", "OOOOOP", "OOOOOP", "RRROOO", "RRRRRR"],
+    "furniture": ["BmmFK.", "ccc.cW", "d.d.dc", "o.o.o.", "s.pdo.", ".do..p"],
     "roomLegend": {
       "M": {
         "kind": "meetingRoom",
         "name": "meeting room"
       },
-      "B": {
-        "kind": "bossOffice",
-        "name": "Boss’s office"
-      },
-      "H": {
-        "kind": "hallway",
-        "name": "hallway"
+      "K": {
+        "kind": "kitchen",
+        "name": "kitchen"
       },
       "O": {
         "kind": "openSpace",
         "name": "open space"
       },
-      "K": {
-        "kind": "kitchen",
-        "name": "kitchen"
+      "P": {
+        "kind": "phoneBooth",
+        "name": "phone booth"
+      },
+      "R": {
+        "kind": "reception",
+        "name": "reception"
       }
     },
     "rowNames": [
-      "the back row",
+      "the top row",
       "the second row",
       "the third row",
       "the fourth row",
       "the fifth row",
-      "the front row"
+      "the bottom row"
     ],
     "columnNames": [
-      "by the left wall",
+      "in the first column",
       "in the second column",
       "in the third column",
       "in the fourth column",
       "in the fifth column",
-      "by the right wall"
+      "in the last column"
     ],
     "windows": [
-      [1, 2],
-      [1, 3],
-      [1, 4],
       [1, 6],
-      [2, 6]
+      [3, 1],
+      [4, 1],
+      [6, 4],
+      [6, 5]
     ],
     "doors": [
       [
-        [3, 2],
-        [4, 2]
+        [2, 2],
+        [3, 2]
+      ],
+      [
+        [2, 5],
+        [3, 5]
+      ],
+      [
+        [3, 5],
+        [3, 6]
       ],
       [
         [4, 2],
         [5, 2]
       ],
       [
-        [2, 6],
-        [3, 6]
-      ],
-      [
-        [4, 5],
-        [5, 5]
+        [5, 5],
+        [6, 5]
       ]
     ],
-    "entrance": [6, 4]
+    "entrance": [6, 2]
   },
   "cast": [
-    {
-      "id": "jo",
-      "character": "pm-jo"
-    },
-    {
-      "id": "piet",
-      "character": "pm-piet"
-    },
     {
       "id": "nadia",
       "character": "pm-nadia"
     },
     {
-      "id": "sam",
-      "character": "dev-sam"
+      "id": "bo",
+      "character": "dev-bo"
     },
     {
-      "id": "kim",
-      "character": "designer-kim"
+      "id": "ines",
+      "character": "designer-ines"
     },
     {
-      "id": "boss",
-      "character": "boss"
+      "id": "intern",
+      "character": "intern"
+    },
+    {
+      "id": "coach",
+      "character": "agile-coach"
+    },
+    {
+      "id": "inbox",
+      "character": "inbox"
     }
   ],
-  "target": "boss",
-  "culprit": "nadia",
+  "target": "inbox",
+  "culprit": "intern",
   "clues": [
     {
-      "subject": "sam",
-      "type": "relativePosition",
-      "other": "kim",
-      "direction": "above",
-      "text": "Sam was exactly one row above Kim."
-    },
-    {
-      "subject": "boss",
-      "type": "rowOrColumn",
-      "axis": "row",
-      "index": 3,
-      "text": "Walter was in the third row, still on slide 97."
-    },
-    {
-      "subject": "kim",
-      "type": "rowOrColumn",
-      "axis": "column",
-      "index": 4,
-      "text": "Kim was in the fourth column, in feedback round seven."
-    },
-    {
-      "subject": "sam",
-      "type": "alone",
-      "room": "O",
-      "text": "Sam had the open space to themselves, saying it works for him."
-    },
-    {
-      "subject": "jo",
-      "type": "alone",
-      "room": null,
-      "text": "Jo was alone in a room."
-    },
-    {
-      "subject": "piet",
-      "type": "inRoom",
-      "room": "B",
-      "text": "Piet was in the Boss’s office."
-    },
-    {
-      "subject": "boss",
-      "type": "rowOrColumn",
-      "axis": "column",
-      "index": 1,
-      "text": "Walter was by the left wall."
+      "subject": "nadia",
+      "type": "notInRoom",
+      "room": "R",
+      "text": "Nadia was not in the reception."
     },
     {
       "subject": "nadia",
-      "type": "differentRoomFrom",
-      "other": "kim",
-      "text": "Nadia was not in the same room as Kim."
+      "type": "byWindow",
+      "text": "Nadia was by a window, with a slide for that."
+    },
+    {
+      "subject": "bo",
+      "type": "aloneWith",
+      "other": "nadia",
+      "text": "Bo was alone with Nadia, a biscuit in each hand."
+    },
+    {
+      "subject": "ines",
+      "type": "besideFurniture",
+      "furniture": "meetingTable",
+      "text": "Ines was beside the meeting table, squinting at the kerning."
+    },
+    {
+      "subject": "intern",
+      "type": "relativePosition",
+      "other": "nadia",
+      "direction": "right",
+      "text": "Finn was in the column just right of Nadia’s."
+    },
+    {
+      "subject": "coach",
+      "type": "rowOrColumn",
+      "axis": "column",
+      "index": 6,
+      "text": "Arne was in the last column, out of sticky notes."
+    },
+    {
+      "subject": "inbox",
+      "type": "byWindow",
+      "text": "The company inbox was by a window, still pinging."
     }
   ],
   "solution": {
-    "boss": [3, 1],
-    "nadia": [1, 3],
-    "jo": [4, 5],
-    "piet": [2, 6],
-    "kim": [6, 4],
-    "sam": [5, 2]
+    "inbox": [6, 5],
+    "intern": [5, 2],
+    "nadia": [4, 1],
+    "bo": [3, 4],
+    "ines": [2, 3],
+    "coach": [1, 6]
   },
   "generator": {
-    "seed": 3,
+    "seed": 479,
     "template": "inc-004"
   }
 }

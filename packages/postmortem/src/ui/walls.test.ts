@@ -13,7 +13,7 @@ const boards = INCIDENT_FILES.map(file => {
   return parsed.incident;
 });
 
-const board = boards.find(({ id }) => id === 'INC-003')!.board;
+const board = boards.find(({ id }) => id === 'INC-004')!.board;
 
 describe('buildingSize', () => {
   it('puts the outer walls outside the cells', () => {

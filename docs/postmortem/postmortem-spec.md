@@ -97,7 +97,7 @@ Both mockups were made with Gemini from Pushback art as style reference; they sh
 
 ## Incidents
 
-The MVP ships 11 puzzles (an onboarding incident plus 10 regular ones), called **incidents**. Each one is filed like a ticket with an ID and a severity: SEV-4 is the easiest, SEV-1 the hardest. With the title Postmortem, the pair explains itself: you solve the incident, then write the postmortem.
+The MVP ships 12 puzzles (an onboarding incident plus 11 regular ones), called **incidents**. Each one is filed like a ticket with an ID and a severity: SEV-4 is the easiest, SEV-1 the hardest. With the title Postmortem, the pair explains itself: you solve the incident, then write the postmortem.
 
 | Word       | Difficulty scale          | Fit                                               |
 | ---------- | ------------------------- | ------------------------------------------------- |
@@ -106,23 +106,23 @@ The MVP ships 11 puzzles (an onboarding incident plus 10 regular ones), called *
 | Escalation | Level 1 to 4              | Funny, but awkward in a list (“Escalation 7”)     |
 | Bug report | Severity                  | Narrow to software; a crime is not a bug          |
 
-All incidents after Day One use the 6×6 board. Objects and people alternate as targets; when a person is the target, something harmless happened to them (they fell asleep, got snowed under, had their holiday cancelled). Severity rises across the set, with INC-000 as the tutorial and INC-001 as the first real incident.
+All incidents after Day One use the 6×6 board. Objects and people alternate as targets; when a person is the target, something harmless happened to them (they fell asleep, got snowed under, had their holiday cancelled). The numbers run by severity, easiest first, with INC-000 as the tutorial and INC-001 as the first real incident. When cases are added, `pnpm postmortem:renumber` gives all of them new numbers and every mention of one follows; the save then gets a new version, since progress is kept by number.
 
 | ID      | Incident                 | What happened                                                                           | Target | Severity |
 | ------- | ------------------------ | --------------------------------------------------------------------------------------- | ------ | -------- |
 | INC-001 | The Missing Yoghurt      | A yoghurt with a name on it vanished from the office fridge.                            | Object | SEV-4    |
 | INC-002 | Who Broke Prod?          | Someone deployed at 16:55 on a Friday, and production went down.                        | Object | SEV-4    |
-| INC-003 | Reply All                | Someone answered the 2,000-person welcome mail with “Thanks!” to everyone.              | Object | SEV-3    |
-| INC-004 | Slide 97                 | Walter dozed off in the meeting room on slide 97 of the quarterly review.               | Person | SEV-3    |
-| INC-005 | The Last Coffee          | The coffee machine is empty, nobody refilled it, and someone descaled it with oat milk. | Object | SEV-3    |
-| INC-006 | Scope Creep              | A Designer got snowed under with change requests on launch day.                         | Person | SEV-2    |
-| INC-007 | Force Push               | Two weeks of work disappeared from the main branch.                                     | Object | SEV-2    |
-| INC-008 | Could Have Been an Email | Arne is still stuck in hour four of a meeting about meetings.                           | Person | SEV-2    |
-| INC-009 | The Roadmap Heist        | The Q3 roadmap vanished from the whiteboard the night before the board meeting.         | Object | SEV-1    |
-| INC-010 | Out of Office            | A PM’s holiday got cancelled on their last day before it, auto-reply already on.        | Person | SEV-1    |
-| INC-011 | Duck Typing              | The rubber duck vanished from the dev desks, halfway through a bug. A draft for now.    | Object | SEV-4    |
+| INC-003 | Duck Typing              | The rubber duck vanished from the dev desks, halfway through a bug.                     | Object | SEV-4    |
+| INC-004 | Reply All                | Someone answered the 2,000-person welcome mail with “Thanks!” to everyone.              | Object | SEV-3    |
+| INC-005 | Slide 97                 | Walter dozed off in the meeting room on slide 97 of the quarterly review.               | Person | SEV-3    |
+| INC-006 | The Last Coffee          | The coffee machine is empty, nobody refilled it, and someone descaled it with oat milk. | Object | SEV-3    |
+| INC-007 | Scope Creep              | A Designer got snowed under with change requests on launch day.                         | Person | SEV-2    |
+| INC-008 | Force Push               | Two weeks of work disappeared from the main branch.                                     | Object | SEV-2    |
+| INC-009 | Could Have Been an Email | Arne is still stuck in hour four of a meeting about meetings.                           | Person | SEV-2    |
+| INC-010 | The Roadmap Heist        | The Q3 roadmap vanished from the whiteboard the night before the board meeting.         | Object | SEV-1    |
+| INC-011 | Out of Office            | A PM’s holiday got cancelled on their last day before it, auto-reply already on.        | Person | SEV-1    |
 
-Targets, culprits and reveal lines are in the incident briefs under Content (INC-011’s only in its template until it has been played); floor plans, clues and final wording come from the generator and the hand edit.
+Targets, culprits and reveal lines are in the incident briefs under Content (INC-003’s only in its files until it has been played); floor plans, clues and final wording come from the generator and the hand edit.
 
 ### Onboarding: INC-000 and INC-001
 
@@ -800,14 +800,14 @@ Each incident is briefed by hand before the generator runs: the floor plan templ
 | INC-000 Day One                  | Reception, IT corner, kitchen (4×4)                                      | The new joiner’s laptop     | Uwe     | “It’s not missing. It’s being imaged. Since Tuesday.”       |
 | INC-001 The Missing Yoghurt      | Kitchen, meeting room, open space, phone booth, server room, Boss office | Nadia's yoghurt             | Leni    | Leni looks up, yoghurt on her nose. She regrets nothing.    |
 | INC-002 Who Broke Prod?          | Server room, open space, kitchen, meeting room, phone booth              | Production                  | Piet    | “It was a one-word copy change. On a Friday. So what?”      |
-| INC-003 Reply All                | Open space, reception, phone booth, kitchen, meeting room                | The company inbox           | Finn    | “Everyone else said thanks too. Eventually.”                |
-| INC-004 Slide 97                 | Meeting room, kitchen, open space, Boss office, hallway                  | Walter (dozing)             | Nadia   | “There were only 97 slides. The appendix was optional.”     |
-| INC-005 The Last Coffee          | Kitchen, lounge, open space, meeting room, phone booth                   | The coffee pot              | Arne    | “Oat milk is a valid descaling strategy. I iterated.”       |
-| INC-006 Scope Creep              | Design studio, meeting room, open space, kitchen, Boss office            | Kim (snowed under)          | Walter  | “It was one small thing. Then one more. Then a few.”        |
-| INC-007 Force Push               | Open space, server room, kitchen, meeting room, lounge                   | The main branch             | Sam     | “My version was more up to date. Mine was the main one.”    |
-| INC-008 Could Have Been an Email | Meeting room, hallway, kitchen, open space, phone booth                  | Arne (stuck in the meeting) | Jo      | “I only added a follow-up to align on the follow-ups.”      |
-| INC-009 The Roadmap Heist        | Meeting room, design studio, open space, Boss office, kitchen            | The Q3 roadmap              | Theo    | “I didn’t steal it. I redesigned it. It’s on a mood board.” |
-| INC-010 Out of Office            | Open space, IT corner, kitchen, Boss office, reception                   | Piet (holiday cancelled)    | Uwe     | “The security training was due today. It’s mandatory.”      |
+| INC-004 Reply All                | Open space, reception, phone booth, kitchen, meeting room                | The company inbox           | Finn    | “Everyone else said thanks too. Eventually.”                |
+| INC-005 Slide 97                 | Meeting room, kitchen, open space, Boss office, hallway                  | Walter (dozing)             | Nadia   | “There were only 97 slides. The appendix was optional.”     |
+| INC-006 The Last Coffee          | Kitchen, lounge, open space, meeting room, phone booth                   | The coffee pot              | Arne    | “Oat milk is a valid descaling strategy. I iterated.”       |
+| INC-007 Scope Creep              | Design studio, meeting room, open space, kitchen, Boss office            | Kim (snowed under)          | Walter  | “It was one small thing. Then one more. Then a few.”        |
+| INC-008 Force Push               | Open space, server room, kitchen, meeting room, lounge                   | The main branch             | Sam     | “My version was more up to date. Mine was the main one.”    |
+| INC-009 Could Have Been an Email | Meeting room, hallway, kitchen, open space, phone booth                  | Arne (stuck in the meeting) | Jo      | “I only added a follow-up to align on the follow-ups.”      |
+| INC-010 The Roadmap Heist        | Meeting room, design studio, open space, Boss office, kitchen            | The Q3 roadmap              | Theo    | “I didn’t steal it. I redesigned it. It’s on a mood board.” |
+| INC-011 Out of Office            | Open space, IT corner, kitchen, Boss office, reception                   | Piet (holiday cancelled)    | Uwe     | “The security training was due today. It’s mandatory.”      |
 
 Culprits are spread across the cast, and every role is guilty at least once; Bo, Lena, Ines and Kim stay suspects for now and get their turn in later incidents.
 
@@ -820,14 +820,14 @@ Every incident has as many cast members as its board has rows: 5 suspects plus t
 | INC-000 | The laptop        | Uwe, Finn, Jo                   | Floor        |
 | INC-001 | Nadia’s yoghurt   | Leni, Nadia, Bo, Jo, Walter     | Floor        |
 | INC-002 | Production        | Piet, Sam, Lena, Theo, Uwe      | Floor        |
-| INC-003 | The company inbox | Finn, Nadia, Bo, Ines, Arne     | Floor        |
-| INC-004 | Walter            | Nadia, Jo, Piet, Kim, Sam       | Meeting room |
-| INC-005 | The coffee pot    | Arne, Leni, Bo, Ines, Theo      | Floor        |
-| INC-006 | Kim               | Walter, Theo, Ines, Nadia, Lena | Studio       |
-| INC-007 | The main branch   | Sam, Bo, Lena, Piet, Uwe        | Floor        |
-| INC-008 | Arne              | Jo, Nadia, Kim, Finn, Walter    | Meeting room |
-| INC-009 | The Q3 roadmap    | Theo, Piet, Walter, Kim, Leni   | Meeting room |
-| INC-010 | Piet              | Uwe, Jo, Walter, Finn, Bo       | Office       |
+| INC-004 | The company inbox | Finn, Nadia, Bo, Ines, Arne     | Floor        |
+| INC-005 | Walter            | Nadia, Jo, Piet, Kim, Sam       | Meeting room |
+| INC-006 | The coffee pot    | Arne, Leni, Bo, Ines, Theo      | Floor        |
+| INC-007 | Kim               | Walter, Theo, Ines, Nadia, Lena | Studio       |
+| INC-008 | The main branch   | Sam, Bo, Lena, Piet, Uwe        | Floor        |
+| INC-009 | Arne              | Jo, Nadia, Kim, Finn, Walter    | Meeting room |
+| INC-010 | The Q3 roadmap    | Theo, Piet, Walter, Kim, Leni   | Meeting room |
+| INC-011 | Piet              | Uwe, Jo, Walter, Finn, Bo       | Office       |
 
 Every character appears at least twice, Leni three times and never as the target, and nobody is both target and suspect in the same incident. Nadia is a suspect in her own yoghurt’s disappearance, on purpose. Lena (the Dev) and Leni (the dog) never appear in the same incident, since their names are easy to mix up.
 
@@ -840,18 +840,18 @@ Postmortem copies Pushback’s setup in the repo wherever it can, so both games 
 - Package `packages/postmortem` (`@sebald/postmortem`), depending on `@sebald/blip-ui`. It exports `Game` and a typed event, like `@sebald/pushback`.
 - `src/lib` holds everything pure (engine, generator, save, events) and runs under the Node test runner; `src/ui` holds the screens; `src/incidents` holds the incident files; `src/assets` holds sheets with their Gemini sources.
 - Page at `src/app/(page)/lab/postmortem`, with a `TrackedGame` client wrapper, a lab entry in `src/lib/lab.ts` (title, blurb, bento tiles for the home page) and Open Graph and Twitter images, all like Pushback’s page.
-- Scripts: `pnpm postmortem:generate` for drafts. Package changes get a changeset, as the repo requires.
+- Scripts: `pnpm postmortem:generate` for drafts, `pnpm postmortem:renumber` to ship them and number the incidents anew. Package changes get a changeset, as the repo requires.
 
 * **No copied art.** Postmortem’s art is all its own, drawn new (see Presentation), so none of Pushback’s pixel art is copied; only the sprite loader’s pattern is. Sound is not copied either: it moves into Blip UI (see Sound).
 * **Site wiring:** the root `package.json` depends on `@sebald/postmortem`, `src/css/styles.css` imports its styles, and the package brings its own `tall:` and `touch:` variants and `cn` helper, with no `@/` imports. The palette goes on the stage as `--bui-*` values.
 
 ### Saving
 
-- One versioned object in `localStorage` under `postmortem`, built like Pushback’s save: pure functions that take the storage as an argument, so tests pass a fake and the server gets an empty save. The drafts, which only the dev server and previews list (Options, “Draft incidents”, none of them locked), have the shipped incidents’ ids and so an object of their own, `postmortem:drafts`; they send no events.
+- One versioned object in `localStorage` under `postmortem`, built like Pushback’s save: pure functions that take the storage as an argument, so tests pass a fake and the server gets an empty save. The drafts, which only the dev server and previews list (Options, “Draft incidents”, none of them locked), have an object of their own, `postmortem:drafts`; they send no events. Their numbers go on after the shipped ones, and without any draft Options has no such line.
 - Per incident: status (open or resolved), the board in progress (placements, notes, ticked statements), hints used, wrong guesses, full boards that did not fit, time played and best time.
 - Game-wide: onboarding done or skipped, and the options that belong to the game (sound settings stay under their own key, as in Pushback).
 - **Erase save**, in Options on the title only: after a confirmation, whose first line is Cancel, all progress goes and the game is as on a first visit. The options (sound, music, names, dots) have their own keys and stay.
-- Every new save version ships a migration function with a test (Pushback simply drops old versions; Postmortem must not, since progress grows); an unreadable save becomes a fresh one and never stops the game. No accounts, no server.
+- Every new save version ships a migration function with a test (Pushback simply drops old versions; Postmortem must not, since progress grows). When incidents get new numbers or boards, only Day One’s progress is carried over: a run or a best time belongs to the board it was played on. An unreadable save becomes a fresh one and never stops the game. No accounts, no server.
 
 ### Progression
 
@@ -895,7 +895,7 @@ Today every test and check names Pushback only, so Postmortem adds: its own fold
 
 ### Sharing
 
-The postmortem card offers a share text without spoilers, in the style of Pushback’s result card: “Postmortem INC-004 Slide 97, SEV-3, resolved in 6:12 with 1 hint” and the link.
+The postmortem card offers a share text without spoilers, in the style of Pushback’s result card: “Postmortem INC-005 Slide 97, SEV-3, resolved in 6:12 with 1 hint” and the link.
 
 ### After the MVP: cloud save
 
@@ -993,12 +993,12 @@ The work runs in three phases: a short contract step done in sequence, five trac
 | B Blip UI    | `packages/blip-ui`                                      | Sound engine with sounds attached to components, Pushback switched over; keyboard grid; action bar and icons; Stamp letters. Each its own pull request against `main` | Contracts    |
 | C Art        | `packages/postmortem/src/assets`                        | All the game’s art: board figures, portraits, furniture and floor tiles, target icons and poses, reveal sheets and scenes, the logo                                   | Art manifest |
 | D Game shell | `packages/postmortem/src/ui` (screens)                  | Title, incident list, briefing, pause, options, saving, progression, against INC-000 and placeholder art                                                              | Contracts    |
-| E Content    | `packages/postmortem/src/incidents` (briefs, templates) | Floor plan templates for INC-001 to INC-010, intros, reveal lines, running-gag tails                                                                                  | Contracts    |
+| E Content    | `packages/postmortem/src/incidents` (briefs, templates) | Floor plan templates for INC-001 to INC-011, intros, reveal lines, running-gag tails                                                                                  | Contracts    |
 
 **Phase 3: joins.**
 
 1. **Playable board:** placing, notes, statements, hints with the ghost, accusation and the result, built on A’s solvers and B’s grid and action bar. Placeholder art is fine.
-2. **Incidents:** A’s generator turns E’s templates into INC-001 to INC-010, which are then edited by hand.
+2. **Incidents:** A’s generator turns E’s templates into INC-001 to INC-011, which are then edited by hand.
 3. **Finish:** C’s art replaces the placeholders, then animation, the music, events, sharing, the accessibility pass, game flow tests and screenshots.
 
 The critical path runs through the engine: contracts, then solvers, then the generator and the playable board. Art (C) is the longest track but blocks nobody, so it starts on day one.

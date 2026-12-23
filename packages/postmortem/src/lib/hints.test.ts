@@ -203,13 +203,13 @@ describe('hint, ruling out cells for one person', () => {
 
 describe('explain', () => {
   it('quotes every statement a step used but the one the nudge shows', () => {
-    for (const draft of drafts)
-      for (const { step } of played(draft, emptyBoard()).made) {
+    for (const one of incidents)
+      for (const { step } of played(one, emptyBoard()).made) {
         if (step.because?.kind !== 'person') continue;
-        const sentence = explain(draft, step);
+        const sentence = explain(one, step);
         for (const clue of step.because.clues)
           assert.equal(
-            sentence.includes(draft.clues[clue]!.text),
+            sentence.includes(one.clues[clue]!.text),
             clue !== step.clue,
           );
       }
@@ -227,7 +227,7 @@ describe('explain', () => {
   });
 });
 
-const drafts = DRAFT_FILES.map(file => {
+const incidents = [...INCIDENT_FILES, ...DRAFT_FILES].map(file => {
   const result = parseIncident(file);
   assert.ok(result.ok);
   return result.incident;
@@ -249,26 +249,26 @@ const played = (of: typeof incident, from: BoardState) => {
 };
 
 describe('hint, on an incident solved by marking', () => {
-  for (const draft of drafts)
-    it(`${draft.id}: every step to the end can be seen on the board`, () => {
-      const { made, end } = played(draft, emptyBoard());
+  for (const one of incidents)
+    it(`${one.id}: every step to the end can be seen on the board`, () => {
+      const { made, end } = played(one, emptyBoard());
       assert.equal(end, 'file');
       for (const { step } of made) {
         assert.ok(step.because, 'comes from the marking solver');
         assert.ok(step.cells.length > 0);
-        const sentence = explain(draft, step);
+        const sentence = explain(one, step);
         assert.doesNotMatch(sentence, /undefined|\s\s| \./);
         assert.match(sentence, /\.$/);
       }
     });
 
   it('goes on from the player’s own X marks instead of repeating them', () => {
-    const draft = drafts[0]!;
-    const first = hint({ incident: draft, board: emptyBoard() });
+    const one = incidents[1]!;
+    const first = hint({ incident: one, board: emptyBoard() });
     assert.ok(first.kind === 'step' && first.step.deduction.kind === 'exclude');
     const { cells } = first.step.deduction;
     const next = hint({
-      incident: draft,
+      incident: one,
       board: { ...emptyBoard(), crossed: cells },
     });
     assert.ok(next.kind === 'step');
@@ -276,29 +276,23 @@ describe('hint, on an incident solved by marking', () => {
   });
 
   it('is not led astray by marks that leave out the right cell', () => {
-    for (const draft of drafts) {
+    for (const one of incidents) {
       const wrong = new Map(
-        draft.cast.map(({ id: member }) => [
+        one.cast.map(({ id: member }) => [
           member,
-          [[...draft.solution].find(([other]) => other !== member)![1]],
+          [[...one.solution].find(([other]) => other !== member)![1]],
         ]),
       );
-      const { made, end } = played(draft, { ...emptyBoard(), marks: wrong });
-      assert.equal(end, 'file', draft.id);
+      const { made, end } = played(one, { ...emptyBoard(), marks: wrong });
+      assert.equal(end, 'file', one.id);
       for (const { step } of made)
         if (step.deduction.kind === 'place')
           assert.deepEqual(
             step.deduction.position,
-            draft.solution.get(step.deduction.member),
+            one.solution.get(step.deduction.member),
           );
     }
   });
-});
-
-const shipped = INCIDENT_FILES.map(file => {
-  const result = parseIncident(file);
-  assert.ok(result.ok);
-  return result.incident;
 });
 
 describe('hint, whatever the player noted', () => {
@@ -315,7 +309,7 @@ describe('hint, whatever the player noted', () => {
     );
   };
 
-  for (const of of [...drafts, ...shipped])
+  for (const of of incidents)
     it(`${of.id}: only ever writes marks that hold, off the X marks`, () => {
       played(of, emptyBoard()).made.forEach(({ before }, turn) => {
         const marks = guesses(of, before, turn);
@@ -331,8 +325,8 @@ describe('hint, whatever the player noted', () => {
       });
     });
 
-  it('explains every step in whole sentences on the shipped floor plans too', () => {
-    for (const of of shipped)
+  it('explains every step in whole sentences whatever the floor plan', () => {
+    for (const of of incidents)
       for (const { step } of played(of, emptyBoard()).made)
         assert.doesNotMatch(
           explain(of, step),
